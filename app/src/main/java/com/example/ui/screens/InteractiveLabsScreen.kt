@@ -134,7 +134,10 @@ private val presetVerses = listOf(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun InteractiveLabsScreen() {
+fun InteractiveLabsScreen(
+    onOpenLesson: (String) -> Unit = {},
+    onSelectSubject: (String) -> Unit = {}
+) {
     var selectedLabIndex by remember { mutableIntStateOf(-1) }
     var topSectionMode by remember { mutableIntStateOf(0) } // 0 = 8 Labs, 1 = Trees & Animations, 2 = Top Rankers & Social Tricks
     val primaryColor = MaterialTheme.colorScheme.primary
@@ -232,6 +235,13 @@ fun InteractiveLabsScreen() {
                     ComprehensiveLexiconAndPoetryHubCard()
                 }
             } else {
+                item(key = "labs_emergency_therapy_clinic") {
+                    com.example.ui.components.EmergencyTherapyClinicCard(
+                        onOpenLesson = onOpenLesson,
+                        onSelectSubject = onSelectSubject,
+                        initiallyExpanded = true
+                    )
+                }
                 items(labTabs.size) { index ->
                     val (title, subtitle, _) = labTabs[index]
                     Surface(

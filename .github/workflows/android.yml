@@ -61,7 +61,8 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease -x test -x testDebugUnitTest --no-daemon -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=1024m -Djava.awt.headless=true"
-          cp app/build/outputs/apk/release/*.apk app/build/outputs/apk/release/Sefr_Ta_Farhangian_v3.6.apk
+          cp -f app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Sefr_Ta_Farhangian_v3.6.apk || cp -f app/build/outputs/apk/release/*.apk app/build/outputs/apk/release/Sefr_Ta_Farhangian_v3.6.apk
+
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4

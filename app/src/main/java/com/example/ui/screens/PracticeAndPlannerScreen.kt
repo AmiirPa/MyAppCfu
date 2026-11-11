@@ -1370,8 +1370,10 @@ private fun KonkoorPastExamsArchiveView(
     val filteredPapers = remember(selectedYearFilter, allPapers) {
         when (selectedYearFilter) {
             0 -> allPapers
+            -2 -> allPapers.filter { it.isOtherStreamFarhangian }
             -1 -> allPapers.filter { it.isFarhangianSpecial }
-            else -> allPapers.filter { it.year == selectedYearFilter && !it.isFarhangianSpecial }
+            -3 -> allPapers.filter { it.isFarhangianSpecial && !it.isOtherStreamFarhangian }
+            else -> allPapers.filter { it.year == selectedYearFilter }
         }
     }
 
@@ -2411,10 +2413,13 @@ private fun KonkoorPastExamsArchiveView(
                 }
             }
 
-            // ۲. نوار فیلتر سریع بر اساس سال (اسکرول چپ و راست)
+            // ۲. نوار فیلتر سریع بر اساس سال و دفترچه اختصاصی فرهنگیان (انسانی + تجربی و ریاضی)
             item {
                 val yearChips = listOf(
-                    0 to "همه سال‌ها",
+                    0 to "همه دفترچه‌ها",
+                    -2 to "فرهنگیان تجربی و ریاضی (سایر رشته‌ها)",
+                    -1 to "همه دفترچه‌های فرهنگیان",
+                    -3 to "فرهنگیان انسانی",
                     1405 to "کنکور ۱۴۰۵",
                     1404 to "کنکور ۱۴۰۴",
                     1403 to "کنکور ۱۴۰۳",
@@ -2422,8 +2427,7 @@ private fun KonkoorPastExamsArchiveView(
                     1401 to "کنکور ۱۴۰۱",
                     1400 to "کنکور ۱۴۰۰",
                     1399 to "کنکور ۱۳۹۹",
-                    1398 to "کنکور ۱۳۹۸",
-                    -1 to "ویژه فرهنگیان"
+                    1398 to "کنکور ۱۳۹۸"
                 )
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -2452,9 +2456,9 @@ private fun KonkoorPastExamsArchiveView(
             items(filteredPapers, key = { it.id }) { paper ->
                 if (paper.isFarhangianSpecial) {
                     // طراحی کاملاً جدید، گرافیکی و متمایز ویژه دفترچه اختصاصی دانشگاه فرهنگیان
-                    val emeraldDark = Color(0xFF064E3B)
-                    val emeraldMid = Color(0xFF047857)
-                    val tealBright = Color(0xFF0D9488)
+                    val emeraldDark = if (paper.isOtherStreamFarhangian) Color(0xFF1E3A8A) else Color(0xFF064E3B)
+                    val emeraldMid = if (paper.isOtherStreamFarhangian) Color(0xFF0284C7) else Color(0xFF047857)
+                    val tealBright = if (paper.isOtherStreamFarhangian) Color(0xFF0D9488) else Color(0xFF0D9488)
                     val goldAccent = Color(0xFFF59E0B)
 
                     Card(
@@ -2561,7 +2565,7 @@ private fun KonkoorPastExamsArchiveView(
                                             border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.35f))
                                         ) {
                                             Text(
-                                                text = BidiFormatter.formatMixedPersianText("کنکور ${paper.year}"),
+                                                text = BidiFormatter.formatMixedPersianText("گروه: ${paper.targetStreamLabel} • ${paper.year}"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.White,
@@ -4224,24 +4228,30 @@ private fun ContentCoverageMatrixView(uiState: KonkoorUiState) {
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "جدول کنترل کیفیت و پوشش کامل منابع رسمی (${BidiFormatter.toPersianDigits(filtered.size.toString())} مبحث فعال)",
+                        text = "جدول کنترل کیفیت و پوشش کامل منابع رسمی (${BidiFormatter.toPersianDigits(filtered.size.toString())} از ${BidiFormatter.toPersianDigits(matrix.size.toString())} مبحث فعال)",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = PlannerText
                     )
                     Text(
-                        text = "تطبیق واقعی دروس با منابع رسمی (chap.sch.ir / sanjesh.org / medu.gov.ir) به تفکیک پایه، سال چاپ (۱۴۰۴–۱۴۰۵)، وجود درس‌نامه، پیش‌نیاز، مثال، نمودار، انیمیشن، تست و سؤال نهایی.",
+                        text = "تطبیق واقعی تمام ۲۳۸ درس‌نامه در ۲۰ درس با منابع رسمی (chap.sch.ir / sanjesh.org / medu.gov.ir) به تفکیک پایه و سال چاپ (۱۴۰۴–۱۴۰۶).",
                         style = MaterialTheme.typography.bodySmall,
                         color = PlannerMuted
+                    )
+                    VerticalSubjectSelectorCard(
+                        subjects = uiState.subjects,
+                        selectedSubjectId = selectedSubject,
+                        allLabel = "همه ۲۰ درس (${BidiFormatter.toPersianDigits(matrix.size.toString())} مبحث)",
+                        onSelectSubject = { selectedSubject = it }
                     )
                 }
             }
         }
 
-        items(filtered.take(60), key = { it.lessonId }) { item ->
+        items(filtered, key = { it.lessonId }) { item ->
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = PlannerSurface,

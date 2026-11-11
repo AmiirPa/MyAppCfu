@@ -138,9 +138,9 @@ class MainActivity : ComponentActivity() {
                 s
             } else null
 
-            val viewModel = remember {
+            val viewModel = remember(currentUser?.uid) {
                 val store = LocalKonkoorStore(context.applicationContext)
-                val user = try { Firebase.auth.currentUser } catch (_: Exception) { null }
+                val user = currentUser ?: try { Firebase.auth.currentUser } catch (_: Exception) { null }
                 val repo = if (user != null) {
                     try { KonkoorCloudRepository(context.applicationContext) } catch (_: Exception) { null }
                 } else null
@@ -669,7 +669,15 @@ private fun MoreSectionScreen(
                     uiState = uiState,
                     onNavigateTab = { viewModel.selectTab(it) }
                 )
-                1 -> InteractiveLabsScreen()
+                1 -> InteractiveLabsScreen(
+                    onOpenLesson = { lessonId ->
+                        viewModel.selectTab(AppTab.HOME)
+                        viewModel.openLesson(lessonId)
+                    },
+                    onSelectSubject = { subjectId ->
+                        viewModel.selectSubject(subjectId, navigateToLessons = true)
+                    }
+                )
                 2 -> MasterKonkoorRoadmapScreen(
                     uiState = uiState,
                     onOpenLesson = { lessonId ->

@@ -172,11 +172,19 @@ fun MasterKonkoorRoadmapScreen(
         contentPadding = PaddingValues(start = 14.dp, top = 14.dp, end = 14.dp, bottom = 90.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            RoadmapHeroProgressCard(
+                completedSteps = completedCount,
+                totalSteps = totalSteps,
+                progressPct = progressPct
+            )
+        }
+
         // منوی فهرست‌وار عمودی بخش‌های نقشه راه (مرتب و بازشونده بدون شلوغی بالای صفحه)
         item {
             var isRoadmapMenuExpanded by remember { mutableStateOf(false) }
             val roadmapNavItems = listOf(
-                Triple(0, "🎯 ۱. مسیر مرحله‌بندی شده کنکور ۱۴۰۶ (۵ درس)", "ادبیات، عربی، معارف، روان‌شناسی و جامعه‌شناسی (۸۰ ایستگاه)"),
+                Triple(0, "🎯 ۱. مسیر مرحله‌بندی شده کنکور ۱۴۰۶ (تمام دروس)", "ادبیات، عروض، عربی، ریاضی، معارف، روان، جامعه، تاریخ، جغرافیا، فلسفه، منطق، اقتصاد و فرهنگیان"),
                 Triple(1, "🌳 ۲. درختواره پیش‌نیازها و روابط دروس", "ارتباط درختی دروس دهم، یازدهم و دوازدهم"),
                 Triple(2, "🧭 ۳. نقشه ترتیبی و گام‌به‌گام کل دروس", "اول چی بخونیم؟ بعدش چی؟ از زیر صفر تا رتبه‌برتری"),
                 Triple(3, "🔍 ۴. رادار عیب‌یاب و درمان ضعف‌ها", "اگر تستی را متوجه نمی‌شوی، کجای پیش‌نیاز لنگ می‌زند؟"),
@@ -332,7 +340,14 @@ fun MasterKonkoorRoadmapScreen(
             }
 
             2 -> {
-                // TAB 1: CHRONOLOGICAL ROADMAP (اول چی بخونیم؟ بعدش چی؟)
+                // TAB 2: CHRONOLOGICAL ROADMAP (اول چی بخونیم؟ بعدش چی؟)
+                item {
+                    StudentLevelDetectorCard(
+                        selectedLevel = selectedStudentLevel,
+                        onSelectLevel = { selectedStudentLevel = it }
+                    )
+                }
+
                 item {
                     RoadmapGuidanceIntroCard()
                 }

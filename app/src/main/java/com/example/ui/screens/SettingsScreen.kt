@@ -99,6 +99,8 @@ import com.example.ui.theme.TextAlignmentPreset
 import com.example.ui.theme.UnderlineColorPalette
 import java.io.File
 import java.io.FileInputStream
+import kotlinx.coroutines.launch
+
 
 @Composable
 fun ExpressiveDynamicAppLogo(
@@ -1749,20 +1751,44 @@ fun SettingsScreen(
             // ۴.۵ ذخیره مستقیم فایل نصبی APK و عیب‌یاب
             item {
                 val apkExportLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.CreateDocument("application/vnd.android.package-archive")
+                    contract = ActivityResultContracts.CreateDocument("application/octet-stream")
                 ) { targetUri ->
                     if (targetUri != null) {
-                        runCatching {
-                            val sourceApk = File(context.applicationInfo.sourceDir)
-                            FileInputStream(sourceApk).use { input ->
-                                context.contentResolver.openOutputStream(targetUri)?.use { output ->
-                                    input.copyTo(output)
+                        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                            val result = runCatching {
+                                val sourceApk = File(context.applicationInfo.sourceDir)
+                                FileInputStream(sourceApk).buffered(64 * 1024).use { input ->
+                                    val pfd = runCatching {
+                                        context.contentResolver.openFileDescriptor(targetUri, "w")
+                                    }.getOrNull()
+                                    if (pfd != null) {
+                                        pfd.use { descriptor ->
+                                            java.io.FileOutputStream(descriptor.fileDescriptor)
+                                                .buffered(64 * 1024)
+                                                .use { output ->
+                                                    input.copyTo(output, 64 * 1024)
+                                                    output.flush()
+                                                }
+                                        }
+                                    } else {
+                                        val outStream = runCatching {
+                                            context.contentResolver.openOutputStream(targetUri, "wt")
+                                        }.getOrNull() ?: context.contentResolver.openOutputStream(targetUri)
+                                            ?: error("امکان باز کردن مسیر ذخیره‌سازی وجود ندارد.")
+                                        outStream.buffered(64 * 1024).use { output ->
+                                            input.copyTo(output, 64 * 1024)
+                                            output.flush()
+                                        }
+                                    }
                                 }
                             }
-                        }.onSuccess {
-                            onShowMessage("فایل نصبی با نام رسمی «Sefr_Ta_Farhangian_v3.6.apk» ذخیره شد.")
-                        }.onFailure {
-                            onShowMessage("خطا در ذخیره فایل نصبی: ${it.localizedMessage ?: "مجدداً تلاش کنید"}")
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                result.onSuccess {
+                                    onShowMessage("فایل نصبی با نام رسمی «Sefr_Ta_Farhangian_v3.6.apk» ذخیره شد.")
+                                }.onFailure {
+                                    onShowMessage("برای ذخیره در این پوشه از دکمه «ارسال مستقیم» استفاده کنید.")
+                                }
+                            }
                         }
                     }
                 }
@@ -1774,35 +1800,78 @@ fun SettingsScreen(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "ذخیره فایل نصبی APK در دستگاه",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "خروجی با نام استاندارد Sefr_Ta_Farhangian_v3.6.apk",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "ذخیره فایل نصبی APK در دستگاه",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "خروجی با نام استاندارد Sefr_Ta_Farhangian_v3.6.apk",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Button(
+                                onClick = {
+                                    apkExportLauncher.launch("Sefr_Ta_Farhangian_v3.6.apk")
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.testTag("export_clean_apk_btn")
+                            ) {
+                                Text("ذخیره APK", style = MaterialTheme.typography.labelMedium)
+                            }
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Button(
+                        OutlinedButton(
                             onClick = {
-                                apkExportLauncher.launch("Sefr_Ta_Farhangian_v3.6.apk")
+                                scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                    runCatching {
+                                        val sourceApk = File(context.applicationInfo.sourceDir)
+                                        val targetApk = File(context.cacheDir, "Sefr_Ta_Farhangian_v3.6.apk")
+                                        sourceApk.inputStream().buffered(64 * 1024).use { input ->
+                                            targetApk.outputStream().buffered(64 * 1024).use { output ->
+                                                input.copyTo(output, 64 * 1024)
+                                            }
+                                        }
+                                        val uri = androidx.core.content.FileProvider.getUriForFile(
+                                            context,
+                                            "${context.packageName}.fileprovider",
+                                            targetApk
+                                        )
+                                        val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                            type = "application/vnd.android.package-archive"
+                                            putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                                            addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        }
+                                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                            context.startActivity(
+                                                android.content.Intent.createChooser(shareIntent, "ارسال یا ذخیره فایل نصبی APK")
+                                            )
+                                        }
+                                    }.onFailure {
+                                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                            onShowMessage("امکان اشتراک‌گذاری مستقیم در این لحظه وجود ندارد.")
+                                        }
+                                    }
+                                }
                             },
                             shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.testTag("export_clean_apk_btn")
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("ذخیره APK", style = MaterialTheme.typography.labelMedium)
+                            Text("ارسال و اشتراک‌گذاری مستقیم فایل نصبی APK", style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }

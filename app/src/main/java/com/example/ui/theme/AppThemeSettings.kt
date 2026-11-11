@@ -790,25 +790,38 @@ class AppThemeController(context: Context) {
 
     fun importCustomFontFromUri(uri: Uri): Result<String> {
         return runCatching {
-            val displayName = queryDisplayName(uri) ?: "custom_font.ttf"
-            val lower = displayName.lowercase()
-            require(lower.endsWith(".ttf") || lower.endsWith(".otf")) {
-                "لطفاً یک فایل فونت معتبر با پسوند .ttf یا .otf انتخاب کنید."
+            val rawName = queryDisplayName(uri) ?: "custom_font.ttf"
+            val lower = rawName.lowercase()
+            val ext = when {
+                lower.endsWith(".otf") -> ".otf"
+                lower.endsWith(".ttf") -> ".ttf"
+                else -> ".ttf"
             }
+            val displayName = if (lower.endsWith(".ttf") || lower.endsWith(".otf")) rawName else "$rawName$ext"
 
             val fontsDir = File(appContext.filesDir, "custom_fonts").apply { mkdirs() }
-            fontsDir.listFiles()?.forEach { it.delete() }
-            val ext = if (lower.endsWith(".otf")) ".otf" else ".ttf"
+            fontsDir.listFiles()?.forEach { runCatching { it.delete() } }
             val targetFile = File(fontsDir, "user_font_${System.currentTimeMillis()}$ext")
 
-            appContext.contentResolver.openInputStream(uri)?.use { input ->
-                targetFile.outputStream().use { output ->
-                    input.copyTo(output)
+            val inputStream = runCatching {
+                appContext.contentResolver.openInputStream(uri)
+            }.getOrNull() ?: runCatching {
+                appContext.contentResolver.openFileDescriptor(uri, "r")?.let { pfd ->
+                    java.io.FileInputStream(pfd.fileDescriptor)
                 }
-            } ?: error("امکان خواندن فایل فونت انتخاب‌شده وجود ندارد.")
+            }.getOrNull() ?: error("امکان خواندن فایل فونت انتخاب‌شده وجود ندارد.")
+
+            inputStream.use { input ->
+                targetFile.outputStream().buffered(32 * 1024).use { output ->
+                    input.copyTo(output, 32 * 1024)
+                }
+            }
 
             val loadedFamily = loadFontFamilyFromPath(targetFile.absolutePath, forceBold = isBoldTextEnabled)
-                ?: error("فایل انتخاب‌شده یک فونت استاندارد TTF یا OTF نیست.")
+                ?: run {
+                    runCatching { targetFile.delete() }
+                    error("فایل انتخاب‌شده یک فونت استاندارد TTF یا OTF نیست.")
+                }
 
             customFontFamily = loadedFamily
             customFontPath = targetFile.absolutePath
@@ -837,7 +850,7 @@ class AppThemeController(context: Context) {
                         if (idx >= 0) cursor.getString(idx) else null
                     } else null
                 }
-        }.getOrNull() ?: uri.lastPathSegment
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: uri.lastPathSegment?.substringAfterLast('/')
     }
 
     fun updateArabicDiacriticsScale(scale: Float) {

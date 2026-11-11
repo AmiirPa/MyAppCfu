@@ -1373,7 +1373,8 @@ object NativeTextbookPdfGenerator {
 
     fun startOfficialMinistryPdfDownload(context: Context, book: OfficialTextbookPdf) {
         try {
-            val request = DownloadManager.Request(Uri.parse(book.officialChapPdfUrl))
+            val httpsUrl = book.officialChapPdfUrl.replaceFirst("http://", "https://")
+            val request = DownloadManager.Request(Uri.parse(httpsUrl))
                 .setTitle("دانلود PDF رسمی: ${book.title}")
                 .setDescription("پایگاه کتاب‌های درسی آموزش و پرورش — کد کتاب ${book.ministryCode}")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
@@ -1393,7 +1394,10 @@ object NativeTextbookPdfGenerator {
             ).show()
         } catch (_: Exception) {
             try {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(book.officialChapPdfUrl))
+                val httpsUrl = book.officialChapPdfUrl.replaceFirst("http://", "https://")
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(httpsUrl)).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
                 context.startActivity(intent)
             } catch (_: Exception) {
                 Toast.makeText(
@@ -1446,9 +1450,20 @@ fun InAppTextbookPdfViewerDialog(
                     val file = pdfFile ?: NativeTextbookPdfGenerator.generateOrGetPdfFile(context, book, lessons).also {
                         pdfFile = it
                     }
-                    context.contentResolver.openOutputStream(uri)?.use { out ->
-                        file.inputStream().use { input ->
-                            input.copyTo(out)
+                    file.inputStream().buffered(32 * 1024).use { input ->
+                        val pfd = runCatching { context.contentResolver.openFileDescriptor(uri, "w") }.getOrNull()
+                        if (pfd != null) {
+                            pfd.use { descriptor ->
+                                FileOutputStream(descriptor.fileDescriptor).buffered(32 * 1024).use { out ->
+                                    input.copyTo(out, 32 * 1024)
+                                    out.flush()
+                                }
+                            }
+                        } else {
+                            context.contentResolver.openOutputStream(uri)?.buffered(32 * 1024)?.use { out ->
+                                input.copyTo(out, 32 * 1024)
+                                out.flush()
+                            }
                         }
                     }
                     withContext(Dispatchers.Main) {
@@ -1494,8 +1509,8 @@ fun InAppTextbookPdfViewerDialog(
                     PdfRenderer(pfd).use { renderer ->
                         if (currentPdfBitmapPage in 0 until renderer.pageCount) {
                             renderer.openPage(currentPdfBitmapPage).use { page ->
-                                val bmpWidth = page.width * 2
-                                val bmpHeight = page.height * 2
+                                val bmpWidth = (page.width * 2).coerceAtLeast(1)
+                                val bmpHeight = (page.height * 2).coerceAtLeast(1)
                                 val bmp = Bitmap.createBitmap(bmpWidth, bmpHeight, Bitmap.Config.ARGB_8888)
                                 val canvas = Canvas(bmp)
                                 canvas.drawColor(AndroidColor.WHITE)
