@@ -1,20 +1,12 @@
 package com.example.data.local
 
 import android.content.Context
-import androidx.room.Dao
-import androidx.room.Database
-import androidx.room.Entity
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.PrimaryKey
-import androidx.room.Query
-import androidx.room.Room
-import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
-@Entity(tableName = "lesson_progress")
 data class LessonProgressEntity(
-    @PrimaryKey val lessonId: String,
+    val lessonId: String,
     val subjectId: String,
     val isCompleted: Boolean = false,
     val isBookmarked: Boolean = false,
@@ -23,29 +15,26 @@ data class LessonProgressEntity(
     val updatedAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "flashcard_progress")
 data class FlashcardProgressEntity(
-    @PrimaryKey val cardId: String,
+    val cardId: String,
     val subjectId: String,
     val leitnerBox: Int = 1, // 1 to 5 (Box 5 = Mastered)
     val reviewCount: Int = 0,
     val lastReviewedAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "study_tasks")
 data class StudyTaskEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val id: Int = 0,
     val title: String,
     val subjectId: String,
-    val stageTag: String, // e.g., "فاز ۱: منفی صفر", "فاز ۲: تثبیت پایه", "ویژه فرهنگیان"
+    val stageTag: String,
     val durationMinutes: Int,
     val isCompleted: Boolean = false,
     val createdAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "exam_results")
 data class ExamResultEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val id: Int = 0,
     val subjectId: String,
     val subjectTitle: String,
     val correctCount: Int,
@@ -54,68 +43,73 @@ data class ExamResultEntity(
     val timestamp: Long = System.currentTimeMillis()
 )
 
-@Dao
 interface KonkoorDao {
-    @Query("SELECT * FROM lesson_progress")
     fun getAllLessonProgress(): Flow<List<LessonProgressEntity>>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertLessonProgress(progress: LessonProgressEntity)
-
-    @Query("SELECT * FROM flashcard_progress")
     fun getAllFlashcardProgress(): Flow<List<FlashcardProgressEntity>>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertFlashcardProgress(progress: FlashcardProgressEntity)
-
-    @Query("SELECT * FROM study_tasks ORDER BY isCompleted ASC, id ASC")
     fun getAllStudyTasks(): Flow<List<StudyTaskEntity>>
-
-    @Query("SELECT COUNT(*) FROM study_tasks")
     suspend fun getStudyTaskCount(): Int
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertStudyTask(task: StudyTaskEntity)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertStudyTasks(tasks: List<StudyTaskEntity>)
-
-    @Query("DELETE FROM study_tasks WHERE id = :taskId")
     suspend fun deleteStudyTask(taskId: Int)
-
-    @Query("SELECT * FROM exam_results ORDER BY timestamp DESC")
     fun getAllExamResults(): Flow<List<ExamResultEntity>>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertExamResult(result: ExamResultEntity)
 }
 
-@Database(
-    entities = [
-        LessonProgressEntity::class,
-        FlashcardProgressEntity::class,
-        StudyTaskEntity::class,
-        ExamResultEntity::class
-    ],
-    version = 1,
-    exportSchema = false
-)
-abstract class KonkoorDatabase : RoomDatabase() {
-    abstract fun konkoorDao(): KonkoorDao
+private class InMemoryKonkoorDao : KonkoorDao {
+    private val lessons = MutableStateFlow<List<LessonProgressEntity>>(emptyList())
+    private val flashcards = MutableStateFlow<List<FlashcardProgressEntity>>(emptyList())
+    private val tasks = MutableStateFlow<List<StudyTaskEntity>>(emptyList())
+    private val exams = MutableStateFlow<List<ExamResultEntity>>(emptyList())
+
+    override fun getAllLessonProgress(): Flow<List<LessonProgressEntity>> = lessons.asStateFlow()
+
+    override suspend fun upsertLessonProgress(progress: LessonProgressEntity) {
+        lessons.value = lessons.value.filterNot { it.lessonId == progress.lessonId } + progress
+    }
+
+    override fun getAllFlashcardProgress(): Flow<List<FlashcardProgressEntity>> = flashcards.asStateFlow()
+
+    override suspend fun upsertFlashcardProgress(progress: FlashcardProgressEntity) {
+        flashcards.value = flashcards.value.filterNot { it.cardId == progress.cardId } + progress
+    }
+
+    override fun getAllStudyTasks(): Flow<List<StudyTaskEntity>> = tasks.asStateFlow()
+
+    override suspend fun getStudyTaskCount(): Int = tasks.value.size
+
+    override suspend fun insertStudyTask(task: StudyTaskEntity) {
+        val nextId = if (task.id == 0) (tasks.value.maxOfOrNull { it.id } ?: 0) + 1 else task.id
+        tasks.value = tasks.value.filterNot { it.id == nextId } + task.copy(id = nextId)
+    }
+
+    override suspend fun insertStudyTasks(newTasks: List<StudyTaskEntity>) {
+        newTasks.forEach { insertStudyTask(it) }
+    }
+
+    override suspend fun deleteStudyTask(taskId: Int) {
+        tasks.value = tasks.value.filterNot { it.id == taskId }
+    }
+
+    override fun getAllExamResults(): Flow<List<ExamResultEntity>> = exams.asStateFlow()
+
+    override suspend fun insertExamResult(result: ExamResultEntity) {
+        val nextId = if (result.id == 0) (exams.value.maxOfOrNull { it.id } ?: 0) + 1 else result.id
+        exams.value = listOf(result.copy(id = nextId)) + exams.value.filterNot { it.id == nextId }
+    }
+}
+
+class KonkoorDatabase private constructor(private val daoImpl: KonkoorDao) {
+    fun konkoorDao(): KonkoorDao = daoImpl
 
     companion object {
         @Volatile
         private var INSTANCE: KonkoorDatabase? = null
 
-        fun getInstance(context: Context): KonkoorDatabase {
+        fun getInstance(@Suppress("UNUSED_PARAMETER") context: Context): KonkoorDatabase {
             return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    KonkoorDatabase::class.java,
-                    "konkoor_farhangian_1406.db"
-                )
-                    .fallbackToDestructiveMigration()
-                    .build()
+                val instance = KonkoorDatabase(InMemoryKonkoorDao())
                 INSTANCE = instance
                 instance
             }
