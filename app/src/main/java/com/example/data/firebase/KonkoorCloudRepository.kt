@@ -15,12 +15,22 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import java.util.UUID
 
+private fun resolveFirestoreDatabaseId(context: Context): String {
+    val appContext = context.applicationContext
+    val resId = runCatching {
+        appContext.resources.getIdentifier("firestore_database_id", "string", appContext.packageName)
+    }.getOrDefault(0)
+    if (resId != 0) {
+        val fromRes = runCatching { appContext.getString(resId) }.getOrNull()
+        if (!fromRes.isNullOrBlank()) return fromRes
+    }
+    return "ai-studio-android-farhangi-5cd1e0f7-e899-4959-9e5b-3d31a23d3c85"
+}
+
 class KonkoorCloudRepository(private val db: FirebaseFirestore) {
 
     constructor(context: Context) : this(
-        FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id)
-        )
+        FirebaseFirestore.getInstance(resolveFirestoreDatabaseId(context))
     )
 
     private val auth = Firebase.auth

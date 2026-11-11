@@ -26,6 +26,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
 private const val TAG = "Auth"
+private const val FALLBACK_WEB_CLIENT_ID =
+    "477717264566-vud2f2e2jah6bpci6ad8p7ktsamhm84n.apps.googleusercontent.com"
+
+private fun resolveDefaultWebClientId(context: Context): String {
+    val resId = runCatching {
+        context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+    }.getOrDefault(0)
+    if (resId != 0) {
+        val fromRes = runCatching { context.getString(resId) }.getOrNull()
+        if (!fromRes.isNullOrBlank()) return fromRes
+    }
+    return FALLBACK_WEB_CLIENT_ID
+}
 
 internal fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
     val listener = FirebaseAuth.AuthStateListener { auth ->
@@ -47,9 +60,8 @@ fun attemptAutoSignIn(
         onAuthSuccess()
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (e: Exception) {
+    val clientId = resolveDefaultWebClientId(context)
+    if (clientId.isBlank()) {
         onUnauthenticated()
         return
     }
@@ -91,9 +103,8 @@ fun onGoogleSignInClicked(
     scope: CoroutineScope,
     onAuthCancelled: () -> Unit = {}
 ) {
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (e: Exception) {
+    val clientId = resolveDefaultWebClientId(context)
+    if (clientId.isBlank()) {
         onAuthError("تنظیمات ورود گوگل (default_web_client_id) یافت نشد.")
         return
     }
