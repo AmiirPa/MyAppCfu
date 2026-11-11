@@ -76,8 +76,9 @@ object StagedLearningPathRepository {
             val jsonText = context.assets.open(JSON_ASSET_FILE_NAME).bufferedReader(Charsets.UTF_8).use { it.readText() }
             val parsed = parseJsonCurriculum(jsonText)
             if (parsed.isNotEmpty()) {
-                cachedJsonPaths = parsed
-                parsed
+                val merged = (parsed + buildAdditionalKonkoorSubjectPaths()).distinctBy { it.subjectId }
+                cachedJsonPaths = merged
+                merged
             } else {
                 getAllStagedPaths()
             }
@@ -1624,23 +1625,113 @@ object StagedLearningPathRepository {
         )
     )
 
-    fun getAllStagedPaths(): List<StagedSubjectPath> = cachedJsonPaths ?: listOf(
-        literatureAndFonoonPath,
-        arabicPath,
-        maarefAndDiniPath,
-        psychologyPath,
-        sociologyPath
-    )
+    /**
+     * ساخت خودکار مسیرهای مرحله‌بندی‌شده برای سایر دروس کلیدی کنکور و امتحان نهایی
+     * (ریاضی و آمار، عروض و قافیه، تاریخ، جغرافیا، منطق، فلسفه، اقتصاد، هوش فرهنگیان، فارسی و زبان نهایی)
+     * بر اساس تمام درس‌نامه‌های موجود در بانک جامع درس‌ها
+     */
+    private fun buildAdditionalKonkoorSubjectPaths(): List<StagedSubjectPath> {
+        val extraSubjects = listOf(
+            Triple("math", "ریاضی و آمار ۱، ۲ و ۳ کنکور ۱۴۰۶", "ضریب ۶ کنکور انسانی • ۲۰ سوال اول دفترچه ۱ (سکوی پرتاب تراز)"),
+            Triple("arooz", "عروض و قافیه تخصصی کنکور ۱۴۰۶", "تست‌های قطعی تقطیع، وزن‌شناسی، اختیارات شاعری و قافیه در علوم و فنون"),
+            Triple("history", "تاریخ جامع دهم، یازدهم و دوازدهم", "۱۵ سوال دفترچه ۲ کنکور انسانی + امتحان نهایی دوازدهم"),
+            Triple("geography", "جغرافیا جامع دهم، یازدهم و دوازدهم", "۱۵ سوال دفترچه ۲ کنکور انسانی + مخاطرات و قطب‌های قدرت"),
+            Triple("logic", "منطق دهم کنکور ۱۴۰۶", "۱۰ سوال اول درس فلسفه و منطق در دفترچه ۲ (تضمین درصد با قواعد صوری)"),
+            Triple("philosophy", "فلسفه یازدهم و دوازدهم کنکور ۱۴۰۶", "۱۰ سوال مفهومی دفترچه ۲ + ۲۰ نمره قطعی امتحان نهایی دوازدهم"),
+            Triple("economics", "اقتصاد دهم کنکور ۱۴۰۶", "۱۵ سوال پایانی دفترچه ۲ با بالاترین بازدهی ساعت مطالعه (۱۰۰٪ تضمینی)"),
+            Triple("farhangian", "هوش و مهارت معلمی ویژه کنکور فرهنگیان ۱۴۰۶", "دفترچه اختصاصی دانشگاه فرهنگیان (تعلیم و تربیت اسلامی + هوش و استعداد)"),
+            Triple("farsi", "فارسی ۳ و نگارش (ویژه ۲۰ قطعی امتحان نهایی)", "ضریب بالای سوابق تحصیلی ۶۰٪ قطعی در تراز کل کنکور ۱۴۰۶"),
+            Triple("english", "زبان انگلیسی ۳ (ویژه امتحان نهایی دوازدهم)", "گرامر، واژگان و کلوزتست امتحان نهایی با تاثیر مستقیم در تراز سنجش")
+        )
+
+        val allLessons = FlashcardAndQuizBank.allLessons
+
+        return extraSubjects.mapNotNull { (subjId, fullTitle, weightInfo) ->
+            val meta = SubjectCatalog.getSubjectById(subjId)
+            val subjLessons = allLessons.filter { it.normalizedSubjectId() == subjId }
+            if (subjLessons.isEmpty()) return@mapNotNull null
+
+            val zeroLessons = subjLessons.filter { it.subcategoryFolder().first == 1 }
+            val g10Lessons = subjLessons.filter { it.subcategoryFolder().first == 2 }
+            val g11Lessons = subjLessons.filter { it.subcategoryFolder().first == 3 }
+            val g12Lessons = subjLessons.filter { it.subcategoryFolder().first !in listOf(1, 2, 3) }
+
+            val rawGroups = listOf(
+                Triple("مرحله ۱: فونداسیون زیرِ صفر و پیش‌نیازهای طلایی", "تسلط بر مفاهیم پایه بدون نیاز به پیش‌زمینه قبلی", zeroLessons),
+                Triple("مرحله ۲: تسلط بر مباحث پایه دهم و استراتژی تست‌زنی", "پوشش کامل سرفصل‌های پایه دهم و تیپ‌بندی تست‌های کنکور", g10Lessons),
+                Triple("مرحله ۳: تسلط بر مباحث پایه یازدهم و دام‌های طراحان", "تثبیت نکات ترکیبی پایه یازدهم و حل سریع تست‌ها", g11Lessons),
+                Triple("مرحله ۴: تسلط ۱۰۰٪ بر پایه دوازدهم، نهایی و جمع‌بندی کنکور ۱۴۰۶", "آمادگی کامل برای ۲۰ امتحان نهایی و تست‌های سطح بالای کنکور ۱۴۰۶", g12Lessons)
+            ).filter { it.third.isNotEmpty() }
+
+            var runningStationNum = 1
+            val phases = rawGroups.mapIndexed { idx, (phaseTitle, goal, lessonsInPhase) ->
+                val stations = lessonsInPhase.map { lesson ->
+                    val st = LearningStation(
+                        id = "${subjId}_st_${lesson.id}",
+                        stationNumber = runningStationNum++,
+                        title = lesson.title,
+                        subtitle = lesson.subtitle,
+                        estimatedHours = 2,
+                        targetTestCount = 25,
+                        keyConcepts = lesson.goldenFormulas.take(4).ifEmpty {
+                            lesson.steps.take(3).map { "${it.title}: ${it.simpleExplanation}" }
+                        },
+                        goldenTechnique = lesson.steps.firstOrNull { it.memoryTrick.isNotBlank() }?.memoryTrick
+                            ?: lesson.goldenFormulas.firstOrNull()
+                            ?: lesson.subtitle,
+                        commonMistakeTrap = lesson.workedExamples.firstOrNull()?.commonTrapAlert
+                            ?: "بی‌دقتی در تشخیص قیدهای سلبی و ایجابی صورت سوال در کنکور سراسری.",
+                        targetExamYield = "${lesson.levelBadge} • پوشش مستقیم کنکور سراسری و امتحان نهایی",
+                        targetLessonId = lesson.id
+                    )
+                    st
+                }
+                CurriculumPhase(
+                    phaseNumber = idx + 1,
+                    title = phaseTitle,
+                    milestoneGoal = goal,
+                    badge = "${stations.size} ایستگاه درسی",
+                    estimatedTotalHours = stations.size * 2,
+                    stations = stations
+                )
+            }
+
+            val totalStations = phases.sumOf { it.stations.size }
+            StagedSubjectPath(
+                subjectId = subjId,
+                subjectName = fullTitle,
+                totalPhasesCount = phases.size,
+                totalStationsCount = totalStations,
+                konkoorWeightInfo = weightInfo,
+                themeColor = meta.color,
+                badgeTag = meta.konkoorCoefficient,
+                iconDescription = meta.shortTitle,
+                summaryDescription = "مسیر گام‌به‌گام از سطح زیر صفر تا تسلط ۱۰۰٪ بر تمام فصول کتاب درسی و تست‌های کنکور ۱۴۰۶ (${totalStations} ایستگاه مستقیم متصل به درس‌نامه)",
+                phases = phases
+            )
+        }
+    }
+
+    fun getAllStagedPaths(): List<StagedSubjectPath> = cachedJsonPaths ?: (
+        listOf(
+            literatureAndFonoonPath,
+            arabicPath,
+            maarefAndDiniPath,
+            psychologyPath,
+            sociologyPath
+        ) + buildAdditionalKonkoorSubjectPaths()
+    ).distinctBy { it.subjectId }
 
     fun getStagedPathBySubject(subjectId: String): StagedSubjectPath? {
         val paths = getAllStagedPaths()
-        return when (subjectId) {
+        return paths.find { it.subjectId == subjectId } ?: when (subjectId) {
             "fonoon", "arooz" -> paths.find { it.subjectId == "fonoon" } ?: literatureAndFonoonPath
             "arabic" -> paths.find { it.subjectId == "arabic" } ?: arabicPath
             "dini", "farhangian" -> paths.find { it.subjectId == "dini" } ?: maarefAndDiniPath
             "psychology" -> paths.find { it.subjectId == "psychology" } ?: psychologyPath
             "sociology" -> paths.find { it.subjectId == "sociology" } ?: sociologyPath
-            else -> paths.find { it.subjectId == subjectId }
+            else -> paths.firstOrNull()
         }
     }
 }
+

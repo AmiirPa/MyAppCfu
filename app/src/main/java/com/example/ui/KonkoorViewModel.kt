@@ -276,7 +276,17 @@ class KonkoorViewModel(
     }
 
     fun openLesson(lessonId: String?) {
-        _activeLessonId.value = lessonId
+        if (lessonId == null) {
+            _activeLessonId.value = null
+            return
+        }
+        val resolved = FlashcardAndQuizBank.resolveLessonByIdOrKeyword(lessonId, _selectedSubjectId.value)
+        if (resolved != null) {
+            _selectedSubjectId.value = resolved.normalizedSubjectId()
+            _activeLessonId.value = resolved.id
+        } else {
+            _activeLessonId.value = lessonId
+        }
     }
 
     fun clearStatusMessage() {

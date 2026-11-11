@@ -546,7 +546,32 @@ object FlashcardAndQuizBank {
             backAnswer = "به زبان خودمونی:\n• آب مجازی: کل آبی که در تمام مراحل تولید یک کالا (مثلاً از کاشت علوفه تا تولید ۱ کیلو گوشت) مصرف شده است.\n• نمایه توده بدنی (BMI): وزن (کیلوگرم) تقسیم بر مجذور قد (متر مربع)؛ عدد ۱۸/۵ تا ۲۵ طبیعی است.\n• فن شهادت: استفاده از افراد مشهور (ورزشکار/بازیگر) برای تبلیغ یک کالا.",
             memoryTrickOrHook = "آب پنهان تولید = آب مجازی | وزن بر قد² = BMI | سلبریتی در تبلیغ = فن شهادت!"
         )
-    ) + MasteryEncyclopedia1405.flashcards + ZeroToHundredMasterCurriculum1405.flashcards)
+    ) + MasteryEncyclopedia1405.flashcards + ZeroToHundredMasterCurriculum1405.flashcards +
+        allLessons.mapIndexedNotNull { idx, lesson ->
+            val firstFormula = lesson.goldenFormulas.firstOrNull() ?: return@mapIndexedNotNull null
+            val secondFormula = lesson.goldenFormulas.getOrNull(1)
+            val firstTrap = lesson.workedExamples.firstOrNull()?.commonTrapAlert
+            val firstTrick = lesson.steps.firstOrNull { it.memoryTrick.isNotBlank() }?.memoryTrick
+            com.example.data.curriculum.FlashcardItem(
+                id = "fc_lesson_auto_${lesson.id}",
+                subjectId = lesson.normalizedSubjectId(),
+                categoryTag = "${lesson.title} (${lesson.levelBadge})",
+                frontQuestion = "نکته طلایی و شاه‌کلید کنکوری درس «${lesson.title}» چیست؟",
+                backAnswer = buildString {
+                    append("• ")
+                    append(firstFormula)
+                    if (!secondFormula.isNullOrBlank()) {
+                        append("\n• ")
+                        append(secondFormula)
+                    }
+                    if (!firstTrap.isNullOrBlank()) {
+                        append("\n⚠️ دام تستی: ")
+                        append(firstTrap)
+                    }
+                },
+                memoryHook = firstTrick ?: lesson.subtitle
+            )
+        })
         .distinctBy { it.id }
     }
 
@@ -1157,7 +1182,120 @@ object FlashcardAndQuizBank {
             zeroLevelSolution = "۱. فرمول BMI = وزن تقسیم بر (قد به توان ۲) ⟹ ۱۰۰ ÷ (۲ × ۲) = ۱۰۰ ÷ ۴ = ۲۵.\n۲. وقتی پیام رسانه‌ای می‌گوید «همه دارند این کار را می‌کنند پس تو هم عقب نمان»، از «فن همنوایی» استفاده کرده است.",
             shortcutTechnique = "BMI = وزن ÷ قد² (۱۰۰ ÷ ۴ = ۲۵) | «همه می‌خرند» = فن همنوایی!"
         )
-    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions)
+    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions +
+        allLessons.mapNotNull { lesson ->
+            val mc = lesson.miniCheck
+            if (mc.options.size >= 4 && mc.question.isNotBlank()) {
+                QuizQuestionItem(
+                    id = "q_lesson_mc_${lesson.id}",
+                    subjectId = lesson.normalizedSubjectId(),
+                    difficultyTag = "${lesson.title} • ${lesson.levelBadge}",
+                    questionText = mc.question,
+                    options = mc.options.take(4),
+                    correctOptionIndex = mc.correctIndex.coerceIn(0, 3),
+                    zeroLevelSolution = mc.explanation.ifBlank { lesson.steps.firstOrNull()?.simpleExplanation ?: lesson.subtitle },
+                    shortcutTechnique = lesson.goldenFormulas.firstOrNull() ?: lesson.subtitle
+                )
+            } else null
+        })
         .distinctBy { it.id }
     }
+
+    /**
+     * مسیریاب هوشمند درس‌ها (Smart Lesson Resolver):
+     * هر شناسه مستقیم یا شناسه مرحله‌ای/نقشه راه (مانند lesson_arooz_*, lesson_arab_*, arooz_00_*)
+     * را به درس واقعی متناظر در بانک ۲۳۸ درس متصل می‌کند تا هیچ دکمه «ورود به درس» بی‌مقصد نماند.
+     */
+    fun resolveLessonByIdOrKeyword(lessonId: String?, subjectHint: String? = null): ZeroLesson? {
+        if (lessonId.isNullOrBlank()) return null
+        val cleanId = lessonId.trim()
+
+        // ۱. تطبیق دقیق شناسه
+        allLessons.firstOrNull { it.id == cleanId }?.let { return it }
+
+        // ۲. نگاشت مستقیم شناسه‌های خاص نقشه راه و ایستگاه‌ها
+        val directAliasMap = mapOf(
+            "arooz_00_zero_syllable_chopper_khodemoni" to "arooz_00_clapping_zero",
+            "math_00_table_division_zero_to_hero" to "math_00_elementary_school",
+            "phil_00_logic_zero_gift_box" to "phil_00_khodemoni_logic_10_complete",
+            "history_00_timeline_mastery" to "hist_00_elementary_to_9th_zero",
+            "lesson_arooz_basics_1" to "arooz_00_clapping_zero",
+            "lesson_arooz_phonetic_2" to "arooz_00_phonetic_spelling",
+            "lesson_arooz_exceptions_3" to "arooz_01_ebdalaat_exceptions",
+            "lesson_ghafieh_rules_4" to "fon_03_ghafieh_radif_rules",
+            "lesson_arooz_ear_training_5" to "arooz_00_samai_ear_training",
+            "lesson_arooz_19_weights_6" to "arooz_01_arkaan_homayouni",
+            "lesson_arooz_dolakhti_7" to "arooz_02_dolakhti_split",
+            "lesson_araye_bayan_8" to "fon_00_elementary_farsi",
+            "lesson_araye_iham_paradox_9" to "fon_02_badi_maanavi_iham",
+            "lesson_araye_badi_lafzi_10" to "fon_10_lafzi_badie_complete",
+            "lesson_sabk_khorasani_eraqi_11" to "fon_01_sabk_history",
+            "lesson_sabk_hendi_bazgasht_12" to "fon_11_all_centuries_complete",
+            "lesson_sabk_mashrouteh_moaser_13" to "fon_12_modern_genres_complete",
+            "lesson_tarikh_adabiat_14" to "fon_01_sabk_history",
+            "lesson_gherabat_meaning_15" to "fon_04_gherabat_semantic_matrix",
+            "lesson_fonoon_full_exam_16" to "fon_100_12_complete_mastery",
+            "lesson_arab_base_pronouns" to "arab_00_alphabet_harakat",
+            "lesson_arab_14_sighas_mastery" to "arab_00_elementary_pronouns",
+            "lesson_arab_8_babs_formula" to "arab_01_thalathi_mazid",
+            "lesson_arab_translation_tense" to "arab_01_translation_secrets",
+            "lesson_arab_jar_mudaf_sifat" to "arab_02_roles_and_earab",
+            "lesson_arab_marifa_nakira_translation" to "arab_10_complete_8_lessons",
+            "lesson_arab_adad_saat" to "arab_10_all_lessons_deep",
+            "lesson_arab_ism_fael_mafool_makan" to "arab_03_ism_fael_mafool_makan",
+            "lesson_arab_shart_lazem_motaaddi" to "arab_11_complete_7_lessons",
+            "lesson_arab_tafzeel_taajob" to "arab_11_all_lessons_deep",
+            "lesson_arab_hal_concept" to "arab_04_hal_tamyiz_istithna",
+            "lesson_arab_tamyiz_concept" to "arab_12_complete_4_lessons",
+            "lesson_arab_istithna_concept" to "arab_04_hal_tamyiz_istithna",
+            "lesson_arab_munada_la_nafi" to "arab_05_la_nafi_munada_mabni",
+            "lesson_arab_muthanna_jam_noon" to "arab_12_all_lessons_deep",
+            "lesson_arab_full_comprehension_sim" to "arab_100_12_complete_mastery"
+        )
+        directAliasMap[cleanId]?.let { mappedId ->
+            allLessons.firstOrNull { it.id == mappedId }?.let { return it }
+        }
+
+        // ۳. تشخیص درس بر اساس پیشوند شناسه و انتخاب هوشمند درس متناظر
+        val targetSubject = when {
+            !subjectHint.isNullOrBlank() && subjectHint != "all" -> SubjectCatalog.getSubjectById(subjectHint).id
+            cleanId.startsWith("lesson_arooz") || cleanId.startsWith("arooz_") -> "arooz"
+            cleanId.startsWith("lesson_araye") || cleanId.startsWith("lesson_sabk") ||
+                cleanId.startsWith("lesson_tarikh_adabiat") || cleanId.startsWith("lesson_gherabat") ||
+                cleanId.startsWith("lesson_ghafieh") || cleanId.startsWith("lesson_fonoon") ||
+                cleanId.startsWith("fon_") -> "fonoon"
+            cleanId.startsWith("lesson_arab") || cleanId.startsWith("arab_") -> "arabic"
+            cleanId.startsWith("lesson_dini") || cleanId.startsWith("dini_") -> "dini"
+            cleanId.startsWith("lesson_farhangian") || cleanId.startsWith("far_") -> "farhangian"
+            cleanId.startsWith("lesson_psych") || cleanId.startsWith("psych_") -> "psychology"
+            cleanId.startsWith("lesson_soc") || cleanId.startsWith("soc_") -> "sociology"
+            cleanId.startsWith("lesson_math") || cleanId.startsWith("math_") -> "math"
+            cleanId.startsWith("lesson_hist") || cleanId.startsWith("hist_") -> "history"
+            cleanId.startsWith("lesson_geo") || cleanId.startsWith("geo_") -> "geography"
+            cleanId.startsWith("lesson_logic") || cleanId.startsWith("logic_") -> "logic"
+            cleanId.startsWith("lesson_phil") || cleanId.startsWith("phil_") -> "philosophy"
+            cleanId.startsWith("lesson_econ") || cleanId.startsWith("econ_") -> "economics"
+            cleanId.startsWith("lesson_farsi") || cleanId.startsWith("farsi_") || cleanId.startsWith("persian_") -> "farsi"
+            cleanId.startsWith("lesson_eng") || cleanId.startsWith("eng_") -> "english"
+            else -> null
+        }
+
+        if (targetSubject != null) {
+            val subjectLessons = allLessons.filter { it.normalizedSubjectId() == targetSubject }
+            if (subjectLessons.isNotEmpty()) {
+                val hashIdx = kotlin.math.abs(cleanId.hashCode()) % subjectLessons.size
+                return subjectLessons[hashIdx]
+            }
+        }
+
+        // ۴. جستجوی زیررشته‌ای در شناسه یا عنوان
+        allLessons.firstOrNull {
+            it.id.contains(cleanId, ignoreCase = true) ||
+                cleanId.contains(it.id, ignoreCase = true) ||
+                it.title.contains(cleanId, ignoreCase = true)
+        }?.let { return it }
+
+        return allLessons.firstOrNull()
+    }
 }
+

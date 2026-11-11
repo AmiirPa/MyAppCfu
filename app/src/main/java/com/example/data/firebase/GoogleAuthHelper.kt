@@ -122,7 +122,18 @@ fun onGoogleSignInClicked(
             onAuthCancelled()
         } catch (e: Exception) {
             Log.e(TAG, "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: "خطا در ورود با حساب گوگل")
+            val raw = e.localizedMessage.orEmpty()
+            val friendlyMessage = when {
+                raw.contains("Invalid argument", ignoreCase = true) ||
+                    raw.contains("DEVELOPER_ERROR", ignoreCase = true) ||
+                    raw.contains("28444", ignoreCase = true) ->
+                    "ورود ابری گوگل در این نسخه در دسترس نیست؛ تمام امکانات و ذخیره‌سازی آفلاین روی دستگاه شما ۱۰۰٪ فعال است."
+                raw.contains("NoCredential", ignoreCase = true) ||
+                    raw.contains("no credentials", ignoreCase = true) ->
+                    "حساب گوگل فعالی روی این دستگاه یافت نشد؛ برنامه در حالت آفلاین کامل کار می‌کند."
+                else -> "امکان اتصال به حساب گوگل وجود نداشت؛ ذخیره‌سازی آفلاین فعال است."
+            }
+            onAuthError(friendlyMessage)
         }
     }
 }

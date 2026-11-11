@@ -751,11 +751,26 @@ fun HomeDashboardScreen(
         nextLesson?.normalizedSubjectId() ?: "fonoon"
     }
 
+    val continueSubjectTitle = remember(lastStudiedOrBookmarkedLesson, currentSubjectTitle) {
+        if (lastStudiedOrBookmarkedLesson != null) {
+            SubjectCatalog.getSubjectById(lastStudiedOrBookmarkedLesson.normalizedSubjectId()).shortTitle.ifBlank {
+                SubjectCatalog.getSubjectById(lastStudiedOrBookmarkedLesson.normalizedSubjectId()).title.substringAfter(". ")
+            }
+        } else {
+            currentSubjectTitle
+        }
+    }
+    val continueLessonTitle = remember(lastStudiedOrBookmarkedLesson, currentLessonTitle) {
+        lastStudiedOrBookmarkedLesson?.title ?: currentLessonTitle
+    }
+
     StudyFirstHomeScreen(
         dateText = BidiFormatter.applyPreferredDigits("برنامه مطالعاتی کنکور انسانی و فرهنگیان ۱۴۰۶"),
         studentName = cleanStudentName,
         currentSubject = BidiFormatter.applyPreferredDigits(currentSubjectTitle),
         currentLesson = BidiFormatter.applyPreferredDigits(currentLessonTitle),
+        continueSubject = BidiFormatter.applyPreferredDigits(continueSubjectTitle),
+        continueLesson = BidiFormatter.applyPreferredDigits(continueLessonTitle),
         currentSubjectId = currentSubjectId,
         dailyProgress = dailyProgressPct,
         completedLessonsCount = uiState.completedLessonsCount,
@@ -780,6 +795,9 @@ fun HomeDashboardScreen(
         onOpenSubject = { subjectUi ->
             onSelectSubjectForLessons(subjectUi.id)
         },
+        onSelectSubjectById = { subId ->
+            onSelectSubjectForLessons(subId)
+        },
         onOpenAllSubjects = {
             onNavigateTab(AppTab.LESSONS)
         },
@@ -797,6 +815,9 @@ fun HomeDashboardScreen(
         },
         onOpenRoadmap = {
             onNavigateTab(AppTab.ROADMAP)
+        },
+        onOpenLessonById = { lessonId ->
+            onOpenLesson(lessonId)
         }
     )
 }
@@ -808,6 +829,8 @@ fun StudyFirstHomeScreen(
     studentName: String,
     currentSubject: String,
     currentLesson: String,
+    continueSubject: String = currentSubject,
+    continueLesson: String = currentLesson,
     currentSubjectId: String = "fonoon",
     dailyProgress: Int,
     completedLessonsCount: Int = 0,
@@ -817,12 +840,14 @@ fun StudyFirstHomeScreen(
     onStartStudy: () -> Unit,
     onContinueStudy: () -> Unit,
     onOpenSubject: (StudySubjectUi) -> Unit,
+    onSelectSubjectById: (String) -> Unit = {},
     onOpenAllSubjects: () -> Unit = {},
     onOpenPlanner: () -> Unit,
     onOpenTests: () -> Unit,
     onOpenMore: () -> Unit,
     onOpenLab: () -> Unit = onOpenMore,
-    onOpenRoadmap: () -> Unit = onOpenMore
+    onOpenRoadmap: () -> Unit = onOpenMore,
+    onOpenLessonById: (String) -> Unit = {}
 ) {
     val isDark = androidx.compose.foundation.isSystemInDarkTheme()
     val themeController = LocalAppThemeController.current
@@ -866,14 +891,28 @@ fun StudyFirstHomeScreen(
                     )
                 }
 
+                // 2.5. Emergency Therapy Clinic for the 9 Konkoor Pain Points (کلینیک درمان قطعی ۹ درد کنکوری از زیرِ صفر)
+                item(key = "home_emergency_therapy_clinic") {
+                    com.example.ui.components.EmergencyTherapyClinicCard(
+                        onOpenLesson = { lessonId -> onOpenLessonById(lessonId) },
+                        onSelectSubject = { subjectId -> onSelectSubjectById(subjectId) },
+                        initiallyExpanded = true
+                    )
+                }
+
                 // 3. Continue Study (ادامه مطالعه آخرین مبحث)
                 item(key = "home_continue_study") {
                     ExpressiveContinueStudyCard(
-                        subject = currentSubject,
-                        lesson = currentLesson,
+                        subject = continueSubject,
+                        lesson = continueLesson,
                         token = subjectToken,
                         onContinue = onContinueStudy
                     )
+                }
+
+                // 3.5 پیام آرامش و انرژی امروز
+                item(key = "home_morale_card") {
+                    PsychologyMoraleCard(themeController = themeController)
                 }
 
                 // 4. Academic Progress Dashboard (رادار پیشرفت تحصیلی)
@@ -966,6 +1005,32 @@ fun StudyFirstHomeScreen(
                             }
                         }
                     }
+                }
+
+                // 7. راهنمای ویژه دین و زندگی و مصوبه سنجش (نهایی + دفترچه ۳ فرهنگیان)
+                item(key = "home_dini_hero_callout") {
+                    DinOZendegiHeroCalloutCard(
+                        onOpenDiniLessons = { onSelectSubjectById("dini") }
+                    )
+                }
+
+                // 8. متدهای طلایی ۵ درس اصلی کنکور انسانی
+                item(key = "home_master_five_methods") {
+                    MasterFiveSubjectsMethodsCard()
+                }
+
+                // 9. فرهنگ‌نامه خودمانی اصطلاحات سخت کنکور
+                item(key = "home_simple_jargon_dictionary") {
+                    SimpleJargonDictionaryCard(
+                        subjectId = currentSubjectId,
+                        accentColor = subjectToken.accentColor,
+                        initiallyExpanded = false
+                    )
+                }
+
+                // 10. مراجع رسمی سازمان سنجش و آموزش و پرورش
+                item(key = "home_official_sources") {
+                    OfficialSourceLinksCard()
                 }
             }
         }
@@ -2077,6 +2142,13 @@ fun ZeroLessonsScreen(
                             ),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+                            item(key = "subject_specific_therapy_banner") {
+                                com.example.ui.components.SubjectSpecificTherapyBanner(
+                                    subjectId = currentSubject.id,
+                                    onOpenLesson = { lessonId -> onOpenLesson(lessonId) }
+                                )
+                            }
+
                             item(key = "subject_topic_search") {
                                 OutlinedTextField(
                                     value = lessonSearchQuery,
@@ -3782,8 +3854,8 @@ private fun LessonDetailView(
                 }
             }
 
-            // ۴. کارگاه تصویری تعاملی و نمودارها (منحصراً در تب اختصاصی ۲ کارگاه — استفاده از enrichedLesson)
-            if (studySectionFilter == 2) {
+            // ۴. کارگاه تصویری تعاملی و نمودارها (در تب ۲ و همچنین در تب ۴ نمایش یکجا)
+            if (studySectionFilter in listOf(2, 4)) {
                 item(key = "${enrichedLesson.id}_interactive_visual_card") {
                     LessonInteractiveVisualCard(
                         lesson = enrichedLesson,
@@ -4601,9 +4673,32 @@ fun SubjectTestBankView(
     val responsive = LocalResponsiveDimens.current
 
     val quizItems = remember(subjectId, lessons) {
-        lessons.map { lesson ->
+        val fromLessons = lessons.map { lesson ->
             Pair(lesson.title, lesson.miniCheck)
         }
+        val fromBank = FlashcardAndQuizBank.quizQuestions
+            .filter {
+                it.subjectId == subjectId ||
+                    SubjectCatalog.getSubjectById(it.subjectId).id == subjectId
+            }
+            .map { q ->
+                Pair(
+                    q.difficultyTag.ifBlank { subjectTitle },
+                    MiniCheckQuestion(
+                        question = q.questionText,
+                        options = q.options,
+                        correctIndex = q.correctOptionIndex,
+                        explanation = buildString {
+                            append(q.zeroLevelSolution)
+                            if (q.shortcutTechnique.isNotBlank()) {
+                                append("\n⚡ تکنیک سریع: ")
+                                append(q.shortcutTechnique)
+                            }
+                        }
+                    )
+                )
+            }
+        (fromLessons + fromBank).distinctBy { it.second.question.trim() }
     }
 
     if (quizItems.isEmpty()) {

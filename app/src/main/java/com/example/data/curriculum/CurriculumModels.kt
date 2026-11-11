@@ -145,7 +145,16 @@ object SubjectCatalog {
             color = SubjectFonoonColor,
             zeroReassurance = "تاریخ ادبیات، سبک‌شناسی و آرایه‌ها را با الگوهای چشمی و مفهومی یاد می‌گیری."
         ),
-
+        SubjectMeta(
+            id = "arooz",
+            shortTitle = "عروض و قافیه",
+            title = "عروض و قافیه ۱، ۲ و ۳ (تقطیع، وزن‌شناسی و قافیه)",
+            subtitle = "تقطیع هجایی، وزن‌های همسان، دولختی و دوری، اختیارات شاعری و قواعد قافیه و ردیف",
+            konkoorCoefficient = "ضریب ۳ کنکور انسانی (بخش قطعی دفترچه ۱ علوم و فنون)",
+            targetForZeroStudent = "هدف قطعی: تشخیص وزن و قافیه هر بیت در کمتر از ۱۰ ثانیه",
+            color = SubjectAroozColor,
+            zeroReassurance = "حتی اگر گوش موسیقایی نداری، با روش بارکد چشمی و برش هجایی ۱۰۰٪ تست‌های عروض و قافیه را می‌زنی!"
+        ),
         SubjectMeta(
             id = "sociology",
             shortTitle = "جامعه‌شناسی",
@@ -322,6 +331,9 @@ object SubjectCatalog {
         val mappedId = when (id) {
             "history_geo" -> "history"
             "social_psych_econ" -> "sociology"
+            "persian" -> "farsi"
+            "salamat" -> "general_humanities"
+            "general" -> "farhangian"
             else -> id
         }
         return subjects.find { it.id == mappedId } ?: subjects.first()
@@ -441,15 +453,16 @@ fun ZeroLesson.normalizedSubjectId(): String = when (id) {
         id.startsWith("logic_") -> "logic"
         id.startsWith("hist_") -> "history"
         id.startsWith("geo_") -> "geography"
-        id.startsWith("arabic_") -> "arabic"
-        id.startsWith("eng_") -> "english"
+        id.startsWith("arabic_") || id.startsWith("arab_") -> "arabic"
+        id.startsWith("eng_") || id.startsWith("english_") -> "english"
         id.startsWith("dini_") -> "dini"
-        id.startsWith("farsi_") -> "farsi"
+        id.startsWith("farsi_") || id.startsWith("persian_") -> "farsi"
         id.startsWith("negaresh_") -> "negaresh"
         id.startsWith("salamat_") -> "general_humanities"
-        id.startsWith("resaneh_") || id.startsWith("mohit_") || id.startsWith("family_") -> "media_environment"
+        id.startsWith("hoviyat_") || id.startsWith("social_") -> "social_identity"
+        id.startsWith("resaneh_") || id.startsWith("mohit_") || id.startsWith("family_") || id.startsWith("media_") || id.startsWith("env_") -> "media_environment"
         id.startsWith("study_") -> "study_methods"
-        id.startsWith("far_") -> "farhangian"
+        id.startsWith("far_") || id.startsWith("farhangian_") -> "farhangian"
         else -> when (subjectId) {
             "history_geo" -> if (id.startsWith("geo_")) "geography" else "history"
             "social_psych_econ" -> when {
@@ -457,6 +470,9 @@ fun ZeroLesson.normalizedSubjectId(): String = when (id) {
                 id.startsWith("psych_") -> "psychology"
                 else -> "sociology"
             }
+            "persian" -> "farsi"
+            "salamat" -> "general_humanities"
+            "general" -> "farhangian"
             else -> subjectId
         }
     }

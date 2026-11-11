@@ -25,6 +25,14 @@ public/assets/
 /public/
 /public/assets/
 
-# AI Studio workspace internals
+# AI Studio workspace internals & build outputs
 .aistudio/
 /.aistudio/
+.build-outputs/
+/.build-outputs/
+*.apk
+*.aab
+*.ap_
+*.dex
+my-upload-key.jks.old
+
