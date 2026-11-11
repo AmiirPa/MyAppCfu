@@ -51,9 +51,9 @@ data class KonkoorUiState(
     val activeTab: AppTab = AppTab.HOME,
     val statusMessage: String? = null,
     val completedRoadmapSteps: Set<String> = emptySet(),
-    val allLessons: List<ZeroLesson> = emptyList(),
-    val allFlashcards: List<FlashcardItem> = emptyList(),
-    val allQuizQuestions: List<QuizQuestionItem> = emptyList()
+    val allLessons: List<ZeroLesson> = FlashcardAndQuizBank.allLessons,
+    val allFlashcards: List<FlashcardItem> = FlashcardAndQuizBank.flashcards,
+    val allQuizQuestions: List<QuizQuestionItem> = FlashcardAndQuizBank.quizQuestions
 ) {
     val completedLessonsCount: Int
         get() = lessonProgressMap.values.count { it.isCompleted }
@@ -99,17 +99,15 @@ class KonkoorViewModel(
     private val _statusMessage = MutableStateFlow<String?>(null)
     private val _completedRoadmapSteps = MutableStateFlow(localStore?.getCompletedRoadmapSteps() ?: emptySet())
     private val _curriculumDataFlow = MutableStateFlow(
-        Triple(emptyList<ZeroLesson>(), emptyList<FlashcardItem>(), emptyList<QuizQuestionItem>())
+        Triple(
+            FlashcardAndQuizBank.allLessons,
+            FlashcardAndQuizBank.flashcards,
+            FlashcardAndQuizBank.quizQuestions
+        )
     )
     val statusMessage: StateFlow<String?> = _statusMessage.asStateFlow()
 
     init {
-        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
-            val lessons = FlashcardAndQuizBank.allLessons
-            val cards = FlashcardAndQuizBank.flashcards
-            val quizzes = FlashcardAndQuizBank.quizQuestions
-            _curriculumDataFlow.value = Triple(lessons, cards, quizzes)
-        }
         if (isCloudAuthenticated) {
             viewModelScope.launch {
                 repository?.seedInitialCloudRoadmapIfNeeded()
@@ -239,7 +237,16 @@ class KonkoorViewModel(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000L),
-        initialValue = KonkoorUiState()
+        initialValue = KonkoorUiState(
+            lessonProgressMap = (localStore?.lessonProgress?.value ?: emptyList()).associateBy { it.lessonId },
+            flashcardProgressMap = (localStore?.flashcardProgress?.value ?: emptyList()).associateBy { it.cardId },
+            studyTasks = localStore?.studyTasks?.value ?: emptyList(),
+            examResults = localStore?.examResults?.value ?: emptyList(),
+            completedRoadmapSteps = localStore?.getCompletedRoadmapSteps() ?: emptySet(),
+            allLessons = FlashcardAndQuizBank.allLessons,
+            allFlashcards = FlashcardAndQuizBank.flashcards,
+            allQuizQuestions = FlashcardAndQuizBank.quizQuestions
+        )
     )
 
     fun toggleRoadmapStep(stepId: String) {
@@ -254,7 +261,11 @@ class KonkoorViewModel(
         if (tab == AppTab.SETTINGS) {
             _activeLessonId.value = null
         }
-        _activeTab.value = tab
+        val normalizedTab = if (tab == AppTab.LESSONS) AppTab.HOME else tab
+        if (normalizedTab == AppTab.HOME && _activeTab.value == AppTab.HOME) {
+            _selectedSubjectId.value = "all"
+        }
+        _activeTab.value = normalizedTab
     }
 
     fun selectGradeFilter(grade: Int) {
@@ -265,7 +276,7 @@ class KonkoorViewModel(
     fun selectSubject(subjectId: String, navigateToLessons: Boolean = false) {
         _selectedSubjectId.value = subjectId
         if (navigateToLessons) {
-            _activeTab.value = AppTab.LESSONS
+            _activeTab.value = AppTab.HOME
         }
     }
 

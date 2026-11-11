@@ -360,13 +360,17 @@ private fun LeitnerDeckView(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        softWrap = false,
                                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                                     )
                                 }
                                 Text(
                                     text = BidiFormatter.formatMixedPersianText("کارت ${safeIndex + 1} از ${cards.size}"),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -586,7 +590,9 @@ private fun KonkoorQuizEngineView(
                                     "سوال ${safeQuizIndex + 1} از ${questions.size}"
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
 
@@ -718,16 +724,25 @@ private fun KonkoorQuizEngineView(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            Text(exam.subjectTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                exam.subjectTitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                             Text(
                                 BidiFormatter.formatMixedPersianText(
                                     "${exam.correctCount} صحیح از ${exam.totalCount} سوال"
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Surface(
                             color = MaterialTheme.colorScheme.primaryContainer,
                             shape = RoundedCornerShape(10.dp)
@@ -736,6 +751,8 @@ private fun KonkoorQuizEngineView(
                                 text = BidiFormatter.formatMixedPersianText("${exam.scorePercent}٪"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                             )
                         }
@@ -849,15 +866,21 @@ fun StudyPlannerAndFarhangianScreen(
                                     ) {
                                         Text(
                                             text = "برنامه مطالعاتی من",
-                                            fontSize = 17.sp,
+                                            fontSize = 16.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = PlannerText
+                                            color = PlannerText,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
                                         )
+                                        Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = BidiFormatter.applyPreferredDigits("$doneCount از $totalCount انجام‌شده"),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = PlannerPrimary
+                                            color = PlannerPrimary,
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
                                     Box(
@@ -1047,13 +1070,19 @@ fun StudyPlannerAndFarhangianScreen(
                                             text = BidiFormatter.applyPreferredDigits(cleanTitle),
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = PlannerText
+                                            color = PlannerText,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
                                         )
+                                        Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = BidiFormatter.applyPreferredDigits("$pct٪"),
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = PlannerPrimary
+                                            color = PlannerPrimary,
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
                                     Box(
@@ -1236,6 +1265,8 @@ private fun VerticalSubjectSelectorCard(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -1273,7 +1304,10 @@ private fun VerticalSubjectSelectorCard(
                                     text = allLabel,
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = if (isAllSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isAllSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                                    color = if (isAllSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
                                 )
                                 if (isAllSelected) {
                                     Icon(
@@ -1313,7 +1347,10 @@ private fun VerticalSubjectSelectorCard(
                                     text = "$idxFa. $cleanTitle",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) sub.color else MaterialTheme.colorScheme.onSurface
+                                    color = if (isSelected) sub.color else MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
                                 )
                                 if (isSelected) {
                                     Icon(
@@ -1463,6 +1500,7 @@ private fun KonkoorPastExamsArchiveView(
                                 onClick = { activeExamMode = 0 },
                                 modifier = Modifier.weight(1f).height(40.dp),
                                 shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (activeExamMode == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
                                 )
@@ -1472,6 +1510,8 @@ private fun KonkoorPastExamsArchiveView(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
                                     color = if (activeExamMode == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
@@ -1482,6 +1522,7 @@ private fun KonkoorPastExamsArchiveView(
                                 },
                                 modifier = Modifier.weight(1f).height(40.dp),
                                 shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (activeExamMode == 1) Color(0xFFD97706) else MaterialTheme.colorScheme.surface
                                 )
@@ -1491,6 +1532,8 @@ private fun KonkoorPastExamsArchiveView(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
                                     color = if (activeExamMode == 1) Color.White else MaterialTheme.colorScheme.onSurface
                                 )
                             }
@@ -1498,6 +1541,7 @@ private fun KonkoorPastExamsArchiveView(
                                 onClick = { activeExamMode = 2 },
                                 modifier = Modifier.weight(1f).height(40.dp),
                                 shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (activeExamMode == 2) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surface
                                 )
@@ -1507,6 +1551,8 @@ private fun KonkoorPastExamsArchiveView(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
                                     color = if (activeExamMode == 2) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
@@ -1533,7 +1579,10 @@ private fun KonkoorPastExamsArchiveView(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
                                         Icon(
                                             imageVector = Icons.Default.Timer,
                                             contentDescription = null,
@@ -1545,7 +1594,9 @@ private fun KonkoorPastExamsArchiveView(
                                             text = BidiFormatter.formatMixedPersianText("زمان باقی‌مانده: $timeFormatted"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Black,
-                                            color = Color(0xFFD97706)
+                                            color = Color(0xFFD97706),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
 
@@ -1569,7 +1620,13 @@ private fun KonkoorPastExamsArchiveView(
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                                         ) {
-                                            Text("پایان آزمون", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                            Text(
+                                                "پایان آزمون",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
                                         }
                                     }
                                 }
@@ -1608,13 +1665,19 @@ private fun KonkoorPastExamsArchiveView(
                                 text = BidiFormatter.formatMixedPersianText("📑 فهرست عمودی دروس دفترچه: $activeSubjectLabel"),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Black,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
                             )
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = if (isSubjectListExpanded) "بستن فهرست ▲" else "انتخاب درس ▼",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                         if (isSubjectListExpanded) {
@@ -1647,14 +1710,20 @@ private fun KonkoorPastExamsArchiveView(
                                                 text = BidiFormatter.formatMixedPersianText(subjLabel),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = if (isSelected) FontWeight.Black else FontWeight.SemiBold,
-                                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f)
                                             )
                                             if (isSelected) {
+                                                Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
                                                     text = "فعال ✓",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Black,
-                                                    color = MaterialTheme.colorScheme.onPrimary
+                                                    color = MaterialTheme.colorScheme.onPrimary,
+                                                    maxLines = 1,
+                                                    softWrap = false
                                                 )
                                             }
                                         }
@@ -1739,8 +1808,12 @@ private fun KonkoorPastExamsArchiveView(
                                         text = BidiFormatter.formatMixedPersianText("📘 بخش دفترچه: ${subject.title}"),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Black,
-                                        color = subject.color
+                                        color = subject.color,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
                                     )
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     Surface(
                                         color = subject.color,
                                         shape = RoundedCornerShape(8.dp)
@@ -1750,6 +1823,8 @@ private fun KonkoorPastExamsArchiveView(
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = Color.White,
+                                            maxLines = 1,
+                                            softWrap = false,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
@@ -1791,7 +1866,9 @@ private fun KonkoorPastExamsArchiveView(
                                     Text(
                                         text = BidiFormatter.formatMixedPersianText("سوال ${idx + 1} از ${questions.size}"),
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
 
@@ -1965,7 +2042,10 @@ private fun KonkoorPastExamsArchiveView(
                                     }
                                 }
 
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
                                     Button(
                                         onClick = {
                                             currentQuestionIdx = 0
@@ -1977,23 +2057,44 @@ private fun KonkoorPastExamsArchiveView(
                                             remainingSeconds = paper.totalTimeMinutes * 60
                                             isTimerRunning = true
                                         },
+                                        modifier = Modifier.weight(1f),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(15.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("شروع مجدد شبیه‌ساز")
+                                        Text(
+                                            "شروع مجدد",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
                                     }
                                     OutlinedButton(
                                         onClick = { activeExamMode = 2 },
+                                        modifier = Modifier.weight(1f),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Text("مشاهده پاسخ‌نامه")
+                                        Text(
+                                            "پاسخ‌نامه",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
                                     }
                                     OutlinedButton(
                                         onClick = { activePaper = null },
+                                        modifier = Modifier.weight(1f),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Text("سایر دفترچه‌ها")
+                                        Text(
+                                            "سایر دفترچه‌ها",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
                                     }
                                 }
                             }
@@ -2063,20 +2164,26 @@ private fun KonkoorPastExamsArchiveView(
                                 ) {
                                     Surface(
                                         color = subject.color.copy(alpha = 0.15f),
-                                        shape = RoundedCornerShape(8.dp)
+                                        shape = RoundedCornerShape(8.dp),
+                                        modifier = Modifier.weight(1f, fill = false)
                                     ) {
                                         Text(
                                             text = BidiFormatter.formatMixedPersianText("${q.difficultyTag}"),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = subject.color,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
                                     }
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = BidiFormatter.formatMixedPersianText("سوال ${safeIdx + 1} از ${questions.size}"),
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
 
@@ -2919,8 +3026,12 @@ private fun NahaeeExamsAndTarmimView() {
                             text = "امتحانات نهایی و ترمیم معدل",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = PlannerText
+                            color = PlannerText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
+                        Spacer(modifier = Modifier.width(8.dp))
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = MaterialTheme.colorScheme.primaryContainer
@@ -2930,6 +3041,8 @@ private fun NahaeeExamsAndTarmimView() {
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             )
                         }
@@ -3079,16 +3192,20 @@ private fun NahaeeExamsAndTarmimView() {
                             ) {
                                 Surface(
                                     shape = RoundedCornerShape(50),
-                                    color = MaterialTheme.colorScheme.primaryContainer
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    modifier = Modifier.weight(1f, fill = false)
                                 ) {
                                     Text(
                                         text = "📄 ${booklet.sessionTitle}",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Black,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                     )
                                 }
+                                Spacer(modifier = Modifier.width(6.dp))
                                 Surface(
                                     shape = RoundedCornerShape(50),
                                     color = MaterialTheme.colorScheme.tertiaryContainer
@@ -3098,6 +3215,8 @@ private fun NahaeeExamsAndTarmimView() {
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Black,
                                         color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        maxLines = 1,
+                                        softWrap = false,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                     )
                                 }
@@ -3133,6 +3252,7 @@ private fun NahaeeExamsAndTarmimView() {
                                                 color = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.weight(1f)
                                             )
+                                            Spacer(modifier = Modifier.width(6.dp))
                                             Surface(
                                                 shape = RoundedCornerShape(50),
                                                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
@@ -3142,6 +3262,8 @@ private fun NahaeeExamsAndTarmimView() {
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Black,
                                                     color = MaterialTheme.colorScheme.primary,
+                                                    maxLines = 1,
+                                                    softWrap = false,
                                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                                 )
                                             }
@@ -3337,6 +3459,8 @@ private fun NahaeeExamsAndTarmimView() {
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Black,
                                             color = MaterialTheme.colorScheme.onPrimary,
+                                            maxLines = 1,
+                                            softWrap = false,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                         )
                                     }
@@ -3368,6 +3492,7 @@ private fun NahaeeExamsAndTarmimView() {
                                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                                             modifier = Modifier.weight(1f)
                                         )
+                                        Spacer(modifier = Modifier.width(6.dp))
                                         Surface(
                                             shape = RoundedCornerShape(50),
                                             color = MaterialTheme.colorScheme.primary
@@ -3377,6 +3502,8 @@ private fun NahaeeExamsAndTarmimView() {
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Black,
                                                 color = MaterialTheme.colorScheme.onPrimary,
+                                                maxLines = 1,
+                                                softWrap = false,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                             )
                                         }
@@ -3431,6 +3558,8 @@ private fun NahaeeExamsAndTarmimView() {
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Black,
                                         color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        maxLines = 1,
+                                        softWrap = false,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                     )
                                 }
@@ -3535,7 +3664,9 @@ private fun NahaeeExamsAndTarmimView() {
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = if (isPicked) FontWeight.Black else FontWeight.SemiBold,
                                                     color = if (isPicked) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 1
+                                                    maxLines = 1,
+                                                    softWrap = false,
+                                                    overflow = TextOverflow.Ellipsis
                                                 )
                                             }
                                         }
@@ -4271,8 +4402,12 @@ private fun ContentCoverageMatrixView(uiState: KonkoorUiState) {
                             text = "${item.subjectTitle} • ${item.gradeLabel}",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = PlannerPrimary
+                            color = PlannerPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Surface(
                             shape = RoundedCornerShape(6.dp),
                             color = MaterialTheme.colorScheme.tertiaryContainer
@@ -4282,6 +4417,8 @@ private fun ContentCoverageMatrixView(uiState: KonkoorUiState) {
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }

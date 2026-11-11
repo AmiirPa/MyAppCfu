@@ -3,7 +3,6 @@ package com.example.ui.theme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AltRoute
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Calculate
@@ -19,15 +18,15 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.Translate
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * Material 3 Expressive Subject Design Tokens.
- * Provides distinct visual personality, iconography, and colors for all 18 curriculum areas.
+ * Natural, AMOLED-Calibrated Subject Design Tokens.
+ * Uses soft, desaturated mineral tones and subtle dark graphite containers so subject folders
+ * look refined, organic, and comfortable on Wide-Gamut OLED / AMOLED displays.
  */
 @Immutable
 data class SubjectDesignToken(
@@ -42,259 +41,243 @@ data class SubjectDesignToken(
 
 object SubjectDesignSystem {
 
+    private fun buildToken(
+        id: String,
+        icon: ImageVector,
+        isDark: Boolean,
+        lightAccent: Color,
+        lightContainer: Color,
+        lightOnContainer: Color,
+        darkAccent: Color,
+        darkContainer: Color,
+        darkOnContainer: Color,
+        shortBadge: String
+    ): SubjectDesignToken {
+        val accent = if (isDark) darkAccent else lightAccent
+        val container = if (isDark) darkContainer else lightContainer
+        val onContainer = if (isDark) darkOnContainer else lightOnContainer
+        val gradient = if (isDark) {
+            Brush.linearGradient(
+                listOf(
+                    darkContainer,
+                    Color(0xFF0B0E14)
+                )
+            )
+        } else {
+            Brush.linearGradient(
+                listOf(
+                    lightContainer.copy(alpha = 0.65f),
+                    lightContainer
+                )
+            )
+        }
+        return SubjectDesignToken(
+            id = id,
+            icon = icon,
+            accentColor = accent,
+            containerColor = container,
+            onContainerColor = onContainer,
+            gradientBrush = gradient,
+            shortBadge = shortBadge
+        )
+    }
+
     fun getToken(subjectId: String, isDark: Boolean = false): SubjectDesignToken {
         val cleanId = subjectId.lowercase().trim()
         return when {
-            cleanId.contains("math") -> SubjectDesignToken(
+            cleanId.contains("math") -> buildToken(
                 id = "math",
                 icon = Icons.Default.Calculate,
-                accentColor = if (isDark) Color(0xFF818CF8) else Color(0xFF4338CA),
-                containerColor = if (isDark) Color(0xFF1E1B4B) else Color(0xFFEEF2FF),
-                onContainerColor = if (isDark) Color(0xFFE0E7FF) else Color(0xFF312E81),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF312E81), Color(0xFF1E1B4B)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFEEF2FF), Color(0xFFE0E7FF)))
-                },
+                isDark = isDark,
+                lightAccent = Color(0xFF345680),
+                lightContainer = Color(0xFFE3EAF3),
+                lightOnContainer = Color(0xFF162840),
+                darkAccent = Color(0xFF8AAED9),
+                darkContainer = Color(0xFF141E2E),
+                darkOnContainer = Color(0xFFD8E5F5),
                 shortBadge = "ریاضی و آمار"
             )
 
-            cleanId.contains("fonoon") || cleanId.contains("adabi") -> SubjectDesignToken(
+            cleanId.contains("fonoon") || cleanId.contains("adabi") || cleanId.contains("arooz") -> buildToken(
                 id = "fonoon",
                 icon = Icons.Default.AutoStories,
-                accentColor = if (isDark) Color(0xFFFB7185) else Color(0xFF9F1239),
-                containerColor = if (isDark) Color(0xFF4C0519) else Color(0xFFFFE4E6),
-                onContainerColor = if (isDark) Color(0xFFFFE4E6) else Color(0xFF4C0519),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF4C0519), Color(0xFF1F030B)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFFFF1F2), Color(0xFFFFE4E6)))
-                },
-                shortBadge = "علوم و فنون"
+                isDark = isDark,
+                lightAccent = Color(0xFF85354B),
+                lightContainer = Color(0xFFF3E2E7),
+                lightOnContainer = Color(0xFF38101B),
+                darkAccent = Color(0xFFD490A2),
+                darkContainer = Color(0xFF24141A),
+                darkOnContainer = Color(0xFFF2DCE2),
+                shortBadge = "فنون و عروض"
             )
 
-            cleanId.contains("arabic") -> SubjectDesignToken(
+            cleanId.contains("arabic") -> buildToken(
                 id = "arabic",
                 icon = Icons.Default.Translate,
-                accentColor = if (isDark) Color(0xFF2DD4BF) else Color(0xFF0F766E),
-                containerColor = if (isDark) Color(0xFF115E59) else Color(0xFFCCFBF1),
-                onContainerColor = if (isDark) Color(0xFFCCFBF1) else Color(0xFF042F2E),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF0F766E), Color(0xFF042F2E)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFE6FFFA), Color(0xFFCCFBF1)))
-                },
-                shortBadge = "عربی تخصصی"
+                isDark = isDark,
+                lightAccent = Color(0xFF21635E),
+                lightContainer = Color(0xFFDCECEB),
+                lightOnContainer = Color(0xFF0A2926),
+                darkAccent = Color(0xFF76B8B0),
+                darkContainer = Color(0xFF112422),
+                darkOnContainer = Color(0xFFD4ECE9),
+                shortBadge = "عربی تخصصی و عمومی"
             )
 
-            cleanId.contains("philosophy") -> SubjectDesignToken(
+            cleanId.contains("philosophy") || cleanId.contains("logic") -> buildToken(
                 id = "philosophy",
                 icon = Icons.Default.Psychology,
-                accentColor = if (isDark) Color(0xFFFBBF24) else Color(0xFFB45309),
-                containerColor = if (isDark) Color(0xFF451A03) else Color(0xFFFEF3C7),
-                onContainerColor = if (isDark) Color(0xFFFEF3C7) else Color(0xFF451A03),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF78350F), Color(0xFF451A03)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFFFFBEB), Color(0xFFFEF3C7)))
-                },
-                shortBadge = "فلسفه"
+                isDark = isDark,
+                lightAccent = Color(0xFF855826),
+                lightContainer = Color(0xFFF3E8D8),
+                lightOnContainer = Color(0xFF301D08),
+                darkAccent = Color(0xFFD4AE7A),
+                darkContainer = Color(0xFF241C12),
+                darkOnContainer = Color(0xFFF2E4CE),
+                shortBadge = "فلسفه و منطق"
             )
 
-            cleanId.contains("logic") -> SubjectDesignToken(
-                id = "logic",
-                icon = Icons.Default.AltRoute,
-                accentColor = if (isDark) Color(0xFFA78BFA) else Color(0xFF6366F1),
-                containerColor = if (isDark) Color(0xFF2E1065) else Color(0xFFEDE9FE),
-                onContainerColor = if (isDark) Color(0xFFEDE9FE) else Color(0xFF2E1065),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF3B0764), Color(0xFF1E1035)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFF5F3FF), Color(0xFFEDE9FE)))
-                },
-                shortBadge = "منطق"
-            )
-
-            cleanId.contains("psychology") -> SubjectDesignToken(
+            cleanId.contains("psychology") -> buildToken(
                 id = "psychology",
                 icon = Icons.Default.EmojiObjects,
-                accentColor = if (isDark) Color(0xFFC084FC) else Color(0xFF7E22CE),
-                containerColor = if (isDark) Color(0xFF3B0764) else Color(0xFFF3E8FF),
-                onContainerColor = if (isDark) Color(0xFFF3E8FF) else Color(0xFF3B0764),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF4A044E), Color(0xFF2A002E)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFFAF5FF), Color(0xFFF3E8FF)))
-                },
+                isDark = isDark,
+                lightAccent = Color(0xFF5D4687),
+                lightContainer = Color(0xFFE8E2F3),
+                lightOnContainer = Color(0xFF23163B),
+                darkAccent = Color(0xFFB09CD6),
+                darkContainer = Color(0xFF1D162B),
+                darkOnContainer = Color(0xFFE6E0F5),
                 shortBadge = "روان‌شناسی"
             )
 
-            cleanId.contains("economics") -> SubjectDesignToken(
+            cleanId.contains("economics") -> buildToken(
                 id = "economics",
                 icon = Icons.Default.AccountBalance,
-                accentColor = if (isDark) Color(0xFF38BDF8) else Color(0xFF0369A1),
-                containerColor = if (isDark) Color(0xFF0C4A6E) else Color(0xFFE0F2FE),
-                onContainerColor = if (isDark) Color(0xFFE0F2FE) else Color(0xFF082F49),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF075985), Color(0xFF082F49)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFF0F9FF), Color(0xFFE0F2FE)))
-                },
+                isDark = isDark,
+                lightAccent = Color(0xFF245D7A),
+                lightContainer = Color(0xFFDCEAF2),
+                lightOnContainer = Color(0xFF0B2533),
+                darkAccent = Color(0xFF7CB2CF),
+                darkContainer = Color(0xFF12202B),
+                darkOnContainer = Color(0xFFD6E9F5),
                 shortBadge = "اقتصاد"
             )
 
-            cleanId.contains("farhangian") -> SubjectDesignToken(
+            cleanId.contains("farhangian") || cleanId.contains("study") -> buildToken(
                 id = "farhangian",
                 icon = Icons.Default.School,
-                accentColor = if (isDark) Color(0xFF34D399) else Color(0xFF047857),
-                containerColor = if (isDark) Color(0xFF064E3B) else Color(0xFFD1FAE5),
-                onContainerColor = if (isDark) Color(0xFFD1FAE5) else Color(0xFF022C22),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF065F46), Color(0xFF022C22)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFECFDF5), Color(0xFFD1FAE5)))
-                },
-                shortBadge = "فرهنگیان"
+                isDark = isDark,
+                lightAccent = Color(0xFF24634D),
+                lightContainer = Color(0xFFDCECE6),
+                lightOnContainer = Color(0xFF0A291E),
+                darkAccent = Color(0xFF76BA9E),
+                darkContainer = Color(0xFF12241D),
+                darkOnContainer = Color(0xFFD4EFE4),
+                shortBadge = "منابع فرهنگیان"
             )
 
-            cleanId.contains("dini") -> SubjectDesignToken(
+            cleanId.contains("dini") -> buildToken(
                 id = "dini",
                 icon = Icons.Default.Spa,
-                accentColor = if (isDark) Color(0xFF4ADE80) else Color(0xFF15803D),
-                containerColor = if (isDark) Color(0xFF052E16) else Color(0xFFDCFCE7),
-                onContainerColor = if (isDark) Color(0xFFDCFCE7) else Color(0xFF052E16),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF166534), Color(0xFF052E16)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFF0FDF4), Color(0xFFDCFCE7)))
-                },
+                isDark = isDark,
+                lightAccent = Color(0xFF2C6644),
+                lightContainer = Color(0xFFDDECE2),
+                lightOnContainer = Color(0xFF0D2918),
+                darkAccent = Color(0xFF7EB894),
+                darkContainer = Color(0xFF132419),
+                darkOnContainer = Color(0xFFD6EFE0),
                 shortBadge = "دین و زندگی"
             )
 
-            cleanId.contains("sociology") -> SubjectDesignToken(
+            cleanId.contains("sociology") -> buildToken(
                 id = "sociology",
                 icon = Icons.Default.Groups,
-                accentColor = if (isDark) Color(0xFF2DD4BF) else Color(0xFF0D9488),
-                containerColor = if (isDark) Color(0xFF134E4A) else Color(0xFFCCFBF1),
-                onContainerColor = if (isDark) Color(0xFFCCFBF1) else Color(0xFF042F2E),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF115E59), Color(0xFF042F2E)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFF0FDFA), Color(0xFFCCFBF1)))
-                },
+                isDark = isDark,
+                lightAccent = Color(0xFF266369),
+                lightContainer = Color(0xFFDCECED),
+                lightOnContainer = Color(0xFF0A2629),
+                darkAccent = Color(0xFF78B5BA),
+                darkContainer = Color(0xFF122224),
+                darkOnContainer = Color(0xFFD6ECED),
                 shortBadge = "جامعه‌شناسی"
             )
 
-            cleanId.contains("history") -> SubjectDesignToken(
+            cleanId.contains("history") -> buildToken(
                 id = "history",
                 icon = Icons.Default.HistoryEdu,
-                accentColor = if (isDark) Color(0xFFFB923C) else Color(0xFFC2410C),
-                containerColor = if (isDark) Color(0xFF431407) else Color(0xFFFFEDD5),
-                onContainerColor = if (isDark) Color(0xFFFFEDD5) else Color(0xFF431407),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF7C2D12), Color(0xFF431407)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFFFF7ED), Color(0xFFFFEDD5)))
-                },
+                isDark = isDark,
+                lightAccent = Color(0xFF8C4A27),
+                lightContainer = Color(0xFFF3E3DA),
+                lightOnContainer = Color(0xFF33180A),
+                darkAccent = Color(0xFFD69B7A),
+                darkContainer = Color(0xFF261812),
+                darkOnContainer = Color(0xFFF2DFD4),
                 shortBadge = "تاریخ"
             )
 
-            cleanId.contains("geography") -> SubjectDesignToken(
+            cleanId.contains("geography") -> buildToken(
                 id = "geography",
                 icon = Icons.Default.Public,
-                accentColor = if (isDark) Color(0xFFF97316) else Color(0xFFEA580C),
-                containerColor = if (isDark) Color(0xFF431407) else Color(0xFFFFEDD5),
-                onContainerColor = if (isDark) Color(0xFFFFEDD5) else Color(0xFF431407),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF9A3412), Color(0xFF431407)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFFFF7ED), Color(0xFFFFEDD5)))
-                },
+                isDark = isDark,
+                lightAccent = Color(0xFF7A5429),
+                lightContainer = Color(0xFFF2E6D8),
+                lightOnContainer = Color(0xFF2E1C09),
+                darkAccent = Color(0xFFD1A678),
+                darkContainer = Color(0xFF241B12),
+                darkOnContainer = Color(0xFFF0E2D2),
                 shortBadge = "جغرافیا"
             )
 
-            cleanId.contains("farsi") -> SubjectDesignToken(
+            cleanId.contains("farsi") || cleanId.contains("negaresh") -> buildToken(
                 id = "farsi",
                 icon = Icons.Default.MenuBook,
-                accentColor = if (isDark) Color(0xFFF472B6) else Color(0xFFBE185D),
-                containerColor = if (isDark) Color(0xFF500724) else Color(0xFFFCE7F3),
-                onContainerColor = if (isDark) Color(0xFFFCE7F3) else Color(0xFF500724),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF831843), Color(0xFF500724)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFFDF2F8), Color(0xFFFCE7F3)))
-                },
-                shortBadge = "ادبیات فارسی"
+                isDark = isDark,
+                lightAccent = Color(0xFF7D3250),
+                lightContainer = Color(0xFFF2E1E8),
+                lightOnContainer = Color(0xFF330E1D),
+                darkAccent = Color(0xFFD18FA8),
+                darkContainer = Color(0xFF24141B),
+                darkOnContainer = Color(0xFFF2DCE5),
+                shortBadge = "فارسی و نگارش"
             )
 
-            cleanId.contains("negaresh") -> SubjectDesignToken(
-                id = "negaresh",
-                icon = Icons.Default.EditNote,
-                accentColor = if (isDark) Color(0xFFF472B6) else Color(0xFFDB2777),
-                containerColor = if (isDark) Color(0xFF700B33) else Color(0xFFFCE7F3),
-                onContainerColor = if (isDark) Color(0xFFFCE7F3) else Color(0xFF500724),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF9D174D), Color(0xFF500724)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFFDF2F8), Color(0xFFFCE7F3)))
-                },
-                shortBadge = "نگارش"
-            )
-
-            cleanId.contains("english") -> SubjectDesignToken(
+            cleanId.contains("english") -> buildToken(
                 id = "english",
                 icon = Icons.Default.Language,
-                accentColor = if (isDark) Color(0xFF60A5FA) else Color(0xFF2563EB),
-                containerColor = if (isDark) Color(0xFF1E3A8A) else Color(0xFFDBEAFE),
-                onContainerColor = if (isDark) Color(0xFFDBEAFE) else Color(0xFF1E3A8A),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF1D4ED8), Color(0xFF1E3A8A)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFEFF6FF), Color(0xFFDBEAFE)))
-                },
+                isDark = isDark,
+                lightAccent = Color(0xFF2E5485),
+                lightContainer = Color(0xFFDDE6F2),
+                lightOnContainer = Color(0xFF102238),
+                darkAccent = Color(0xFF88ACD6),
+                darkContainer = Color(0xFF141D2B),
+                darkOnContainer = Color(0xFFD8E5F5),
                 shortBadge = "زبان انگلیسی"
             )
 
-            cleanId.contains("identity") || cleanId.contains("social") -> SubjectDesignToken(
-                id = "social_identity",
-                icon = Icons.Default.Badge,
-                accentColor = if (isDark) Color(0xFF818CF8) else Color(0xFF4F46E5),
-                containerColor = if (isDark) Color(0xFF1E1B4B) else Color(0xFFEEF2FF),
-                onContainerColor = if (isDark) Color(0xFFEEF2FF) else Color(0xFF1E1B4B),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF3730A3), Color(0xFF1E1B4B)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFEEF2FF), Color(0xFFE0E7FF)))
-                },
-                shortBadge = "هویت اجتماعی"
-            )
-
-            cleanId.contains("health") || cleanId.contains("general") -> SubjectDesignToken(
+            cleanId.contains("identity") || cleanId.contains("social") || cleanId.contains("health") || cleanId.contains("general") || cleanId.contains("media") -> buildToken(
                 id = "general_humanities",
                 icon = Icons.Default.Favorite,
-                accentColor = if (isDark) Color(0xFF38BDF8) else Color(0xFF0284C7),
-                containerColor = if (isDark) Color(0xFF082F49) else Color(0xFFE0F2FE),
-                onContainerColor = if (isDark) Color(0xFFE0F2FE) else Color(0xFF082F49),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF0369A1), Color(0xFF082F49)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFF0F9FF), Color(0xFFE0F2FE)))
-                },
-                shortBadge = "سلامت و بهداشت"
+                isDark = isDark,
+                lightAccent = Color(0xFF385E78),
+                lightContainer = Color(0xFFDFE9F0),
+                lightOnContainer = Color(0xFF122533),
+                darkAccent = Color(0xFF86B0CC),
+                darkContainer = Color(0xFF141F29),
+                darkOnContainer = Color(0xFFD8E8F2),
+                shortBadge = "سلامت و دروس عمومی"
             )
 
-            else -> SubjectDesignToken(
+            else -> buildToken(
                 id = "default",
                 icon = Icons.Default.MenuBook,
-                accentColor = if (isDark) Color(0xFF82D5C8) else Color(0xFF006A60),
-                containerColor = if (isDark) Color(0xFF005048) else Color(0xFF9EF2E4),
-                onContainerColor = if (isDark) Color(0xFF9EF2E4) else Color(0xFF00201C),
-                gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF005048), Color(0xFF00201C)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xFFF0FDF4), Color(0xFFDCFCE7)))
-                },
-                shortBadge = "درس عمومی"
+                isDark = isDark,
+                lightAccent = Color(0xFF245E56),
+                lightContainer = Color(0xFFDCECE9),
+                lightOnContainer = Color(0xFF0A2924),
+                darkAccent = Color(0xFF74B5AA),
+                darkContainer = Color(0xFF122420),
+                darkOnContainer = Color(0xFFD4ECE8),
+                shortBadge = "درس کنکور"
             )
         }
     }

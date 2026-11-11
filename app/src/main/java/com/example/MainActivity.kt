@@ -159,18 +159,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                MyApplicationTheme(themeController = themeController) {
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.background
-                    ) {
-                        AppScaffold(
-                            viewModel = viewModel,
-                            currentUserId = currentUser?.uid,
-                            userDisplayName = currentUser?.displayName ?: currentUser?.email
-                        )
-                    }
+            MyApplicationTheme(themeController = themeController) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    AppScaffold(
+                        viewModel = viewModel,
+                        currentUserId = currentUser?.uid,
+                        userDisplayName = currentUser?.displayName ?: currentUser?.email
+                    )
                 }
             }
         }
@@ -192,7 +190,7 @@ private fun AppScaffold(
     val isDark = themeController.resolveIsDarkTheme(systemDark)
 
     val isSubLevelOpen = uiState.activeLessonId != null ||
-        (uiState.activeTab == AppTab.LESSONS && uiState.selectedSubjectId != "all") ||
+        ((uiState.activeTab == AppTab.HOME || uiState.activeTab == AppTab.LESSONS) && uiState.selectedSubjectId != "all") ||
         uiState.activeTab == AppTab.SETTINGS
 
     var lastNonSettingsTab by remember { mutableStateOf(AppTab.HOME) }
@@ -208,7 +206,7 @@ private fun AppScaffold(
             uiState.activeTab == AppTab.SETTINGS -> {
                 viewModel.selectTab(lastNonSettingsTab)
             }
-            uiState.activeTab == AppTab.LESSONS && uiState.selectedSubjectId != "all" -> {
+            (uiState.activeTab == AppTab.HOME || uiState.activeTab == AppTab.LESSONS) && uiState.selectedSubjectId != "all" -> {
                 viewModel.selectSubject("all", navigateToLessons = false)
             }
             else -> {
@@ -226,11 +224,10 @@ private fun AppScaffold(
         }
     }
 
-    // 5 Primary Bottom Bar Destinations: HOME | LESSONS | PLANNER | EXAMS | MORE (Settings is a separate top-level destination)
+    // 4 Primary Bottom Bar Destinations (Home & Lessons completely merged into a single Folder Hub)
     val navTabs = remember(themeController.appLanguage) {
         listOf(
-            Triple(AppTab.HOME, Icons.Default.Home, themeController.tr("خانه", "Home")),
-            Triple(AppTab.LESSONS, Icons.Default.MenuBook, themeController.tr("درس‌ها", "Lessons")),
+            Triple(AppTab.HOME, Icons.Default.Home, themeController.tr("خانه و درس‌ها", "Home & Lessons")),
             Triple(AppTab.PLANNER, Icons.Default.CalendarMonth, themeController.tr("برنامه", "Planner")),
             Triple(AppTab.PRACTICE, Icons.Default.Quiz, themeController.tr("آزمون‌ها", "Exams")),
             Triple(AppTab.COUNSELING, Icons.Default.Explore, themeController.tr("بیشتر", "More"))
@@ -245,8 +242,11 @@ private fun AppScaffold(
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     val currentSectionTitle = when (uiState.activeTab) {
-        AppTab.HOME -> themeController.tr("صفر تا فرهنگیان", "Zero to Farhangian")
-        AppTab.LESSONS -> themeController.tr("درس‌ها و منابع آموزشی", "Subjects & Lessons")
+        AppTab.HOME, AppTab.LESSONS -> if (uiState.selectedSubjectId == "all") {
+            themeController.tr("صفر تا فرهنگیان (پوشه دروس)", "Zero to Farhangian")
+        } else {
+            themeController.tr("پوشه درس و سرفصل‌ها", "Subject Folder")
+        }
         AppTab.PLANNER -> themeController.tr("دفتر برنامه‌ریزی تحصیلی", "Smart Study Planner")
         AppTab.PRACTICE -> themeController.tr("آزمون‌ها و بانک سوالات", "Exams & Flashcards")
         AppTab.SETTINGS -> themeController.tr("تنظیمات برنامه", "App Settings")
@@ -401,13 +401,15 @@ private fun AppScaffold(
                         navTabs.forEach { (tab, icon, label) ->
                             val isMoreGroup = tab == AppTab.COUNSELING &&
                                 uiState.activeTab in setOf(AppTab.COUNSELING, AppTab.LAB, AppTab.ROADMAP)
-                            val isSelected = uiState.activeTab == tab || isMoreGroup
+                            val isHomeGroup = tab == AppTab.HOME &&
+                                (uiState.activeTab == AppTab.HOME || uiState.activeTab == AppTab.LESSONS)
+                            val isSelected = uiState.activeTab == tab || isMoreGroup || isHomeGroup
 
                             NavigationBarItem(
                                 selected = isSelected,
                                 onClick = {
                                     viewModel.openLesson(null)
-                                    if (tab == AppTab.LESSONS && uiState.activeTab == AppTab.LESSONS) {
+                                    if (tab == AppTab.HOME) {
                                         viewModel.selectSubject("all", navigateToLessons = false)
                                     }
                                     viewModel.selectTab(tab)
@@ -456,12 +458,17 @@ private fun AppScaffold(
                         navTabs.forEach { (tab, icon, label) ->
                             val isMoreGroup = tab == AppTab.COUNSELING &&
                                 uiState.activeTab in setOf(AppTab.COUNSELING, AppTab.LAB, AppTab.ROADMAP)
-                            val isSelected = uiState.activeTab == tab || isMoreGroup
+                            val isHomeGroup = tab == AppTab.HOME &&
+                                (uiState.activeTab == AppTab.HOME || uiState.activeTab == AppTab.LESSONS)
+                            val isSelected = uiState.activeTab == tab || isMoreGroup || isHomeGroup
 
                             NavigationRailItem(
                                 selected = isSelected,
                                 onClick = {
                                     viewModel.openLesson(null)
+                                    if (tab == AppTab.HOME) {
+                                        viewModel.selectSubject("all", navigateToLessons = false)
+                                    }
                                     viewModel.selectTab(tab)
                                 },
                                 icon = {
@@ -507,25 +514,16 @@ private fun AppScaffold(
                             label = "TabTransition"
                         ) { targetTab ->
                             when (targetTab) {
-                                AppTab.HOME -> HomeDashboardScreen(
+                                AppTab.HOME, AppTab.LESSONS -> HomeDashboardScreen(
                                     uiState = uiState,
                                     studentDisplayName = userDisplayName,
                                     onSelectSubjectForLessons = { subjectId ->
-                                        viewModel.selectSubject(subjectId, navigateToLessons = true)
+                                        viewModel.selectSubject(subjectId, navigateToLessons = false)
                                     },
                                     onOpenLesson = { viewModel.openLesson(it) },
                                     onNavigateTab = { viewModel.selectTab(it) },
                                     onSelectGradeFilter = { viewModel.selectGradeFilter(it) },
                                     onSelectSubjectAndGrade = { sub, grade -> viewModel.selectSubjectAndGrade(sub, grade) },
-                                    onSaveLessonState = { lesson, isCompleted, isBookmarked, note, mastery ->
-                                        viewModel.saveLessonState(lesson, isCompleted, isBookmarked, note, mastery)
-                                    }
-                                )
-
-                                AppTab.LESSONS -> ZeroLessonsScreen(
-                                    uiState = uiState,
-                                    onSelectSubject = { viewModel.selectSubject(it, navigateToLessons = false) },
-                                    onOpenLesson = { viewModel.openLesson(it) },
                                     onSaveLessonState = { lesson, isCompleted, isBookmarked, note, mastery ->
                                         viewModel.saveLessonState(lesson, isCompleted, isBookmarked, note, mastery)
                                     }
@@ -602,10 +600,10 @@ private fun MoreSectionScreen(
     // Strictly educational & learning tools (Settings is separated into its own standalone destination)
     val items = remember(themeController.appLanguage) {
         listOf(
-            Triple(0, themeController.tr("مشاوره و تجربیات", "Counseling & Guides"), "sub_section_counseling"),
-            Triple(1, themeController.tr("آزمایشگاه یادگیری", "Learning Lab"), "nav_tab_lab"),
-            Triple(2, themeController.tr("نقشه راه ۱۴۰۶", "1406 Roadmap"), "nav_tab_roadmap"),
-            Triple(3, themeController.tr("کتابخانه و منابع", "Library & PDFs"), "sub_section_library")
+            Triple(0, themeController.tr("مشاوره", "Counseling"), "sub_section_counseling"),
+            Triple(1, themeController.tr("کارگاه‌ها", "Labs"), "nav_tab_lab"),
+            Triple(2, themeController.tr("نقشه راه", "Roadmap"), "nav_tab_roadmap"),
+            Triple(3, themeController.tr("کتابخانه", "Library"), "sub_section_library")
         )
     }
 
@@ -618,7 +616,7 @@ private fun MoreSectionScreen(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 10.dp),
             shape = RoundedCornerShape(14.dp),
             color = surfaceColor,
             border = BorderStroke(1.dp, borderColor)
@@ -626,30 +624,35 @@ private fun MoreSectionScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 items.forEach { (idx, label, tag) ->
                     val isSelected = activeSection == idx
                     Surface(
                         modifier = Modifier
+                            .weight(1f)
                             .clip(RoundedCornerShape(10.dp))
                             .clickable { activeSection = idx }
                             .testTag(tag),
                         color = if (isSelected) primaryColor else Color.Transparent,
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text(
-                            text = BidiFormatter.applyPreferredDigits(label),
-                            fontSize = 13.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) onPrimaryColor else mutedColor,
-                            maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp)
-                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 9.dp)
+                        ) {
+                            Text(
+                                text = BidiFormatter.applyPreferredDigits(label),
+                                fontSize = 12.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) onPrimaryColor else mutedColor,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }

@@ -349,7 +349,7 @@ private fun ResourceItemCard(
                         }
                     }
 
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = item.title,
                             style = MaterialTheme.typography.titleSmall,
@@ -364,9 +364,11 @@ private fun ResourceItemCard(
                     }
                 }
 
+                Spacer(modifier = Modifier.width(6.dp))
+
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     // نشان ضریب
                     Surface(
@@ -378,6 +380,8 @@ private fun ResourceItemCard(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = item.badgeColor,
+                            maxLines = 1,
+                            softWrap = false,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                         )
                     }
@@ -426,8 +430,12 @@ private fun ResourceItemCard(
                             text = "🏷️ سال چاپ مجاز سنجش: ${item.authorizedEditionYear}",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
+                        Spacer(modifier = Modifier.width(6.dp))
 
                         // تیک منبع تهیه شده
                         Surface(
@@ -450,7 +458,9 @@ private fun ResourceItemCard(
                                     text = if (isOwned) "تهیه کرده‌ام ✓" else "علامت‌گذاری تهیه کتاب",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (isOwned) Color(0xFF059669) else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }

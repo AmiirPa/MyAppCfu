@@ -286,7 +286,10 @@ fun SettingsScreen(
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                        textAlign = TextAlign.Center
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -386,7 +389,10 @@ fun SettingsScreen(
                         ).forEach { (langCode, langTitle, tag) ->
                             val isLangSelected = themeController.appLanguage == langCode
                             Surface(
-                                onClick = { themeController.updateAppLanguage(langCode) },
+                                onClick = {
+                                    themeController.updateAppLanguage(langCode)
+                                    onShowMessage(if (langCode == "en") "App language switched to English (LTR)" else "زبان برنامه به فارسی (راست‌به‌چپ) تغییر یافت.")
+                                },
                                 shape = RoundedCornerShape(10.dp),
                                 color = if (isLangSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
                                 border = BorderStroke(
@@ -403,7 +409,10 @@ fun SettingsScreen(
                                     fontWeight = if (isLangSelected) FontWeight.Bold else FontWeight.Medium,
                                     color = if (isLangSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(vertical = 9.dp, horizontal = 8.dp)
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(vertical = 9.dp, horizontal = 6.dp)
                                 )
                             }
                         }
@@ -462,6 +471,7 @@ fun SettingsScreen(
                                     .clip(RoundedCornerShape(10.dp))
                                     .clickable {
                                         themeController.selectColorPalette(palette)
+                                        onShowMessage("پالت رنگی «${palette.persianTitle}» در کل برنامه فعال شد.")
                                     }
                                     .testTag("featured_palette_${palette.name.lowercase()}"),
                                 shape = RoundedCornerShape(10.dp),
@@ -777,7 +787,10 @@ fun SettingsScreen(
                         ).forEach { (scaleVal, label) ->
                             val isSelected = kotlin.math.abs(themeController.fontScale - scaleVal) < 0.03f
                             Surface(
-                                onClick = { themeController.updateFontScale(scaleVal) },
+                                onClick = {
+                                    themeController.updateFontScale(scaleVal)
+                                    onShowMessage("اندازه متن کل برنامه روی ${BidiFormatter.applyPreferredDigits(label)} تنظیم شد.")
+                                },
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
                                 border = BorderStroke(
@@ -792,6 +805,9 @@ fun SettingsScreen(
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(vertical = 7.dp, horizontal = 2.dp)
                                 )
                             }
@@ -819,13 +835,16 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         listOf(
-                            Triple(0, "معمولی (Regular)", "font_weight_regular"),
-                            Triple(1, "نیمه‌پررنگ (Medium)", "font_weight_medium"),
+                            Triple(0, "معمولی", "font_weight_regular"),
+                            Triple(1, "نیمه‌پررنگ", "font_weight_medium"),
                             Triple(2, "پررنگ (Bold)", "font_weight_bold")
                         ).forEach { (level, label, tag) ->
                             val isWeightSelected = themeController.fontWeightLevel == level
                             Surface(
-                                onClick = { themeController.updateFontWeightLevel(level) },
+                                onClick = {
+                                    themeController.updateFontWeightLevel(level)
+                                    onShowMessage("ضخامت نوشته روی «$label» تنظیم شد.")
+                                },
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (isWeightSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
                                 border = BorderStroke(
@@ -846,6 +865,9 @@ fun SettingsScreen(
                                     },
                                     color = if (isWeightSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
                                 )
                             }
@@ -869,6 +891,7 @@ fun SettingsScreen(
                                     .clip(RoundedCornerShape(10.dp))
                                     .clickable {
                                         themeController.updatePersianDigits(isPersian)
+                                        onShowMessage(if (isPersian) "نمایش اعداد فارسی (۱۲۳۴) فعال شد." else "نمایش اعداد انگلیسی (1234) فعال شد.")
                                     }
                                     .testTag(tag),
                                 shape = RoundedCornerShape(10.dp),
@@ -883,7 +906,7 @@ fun SettingsScreen(
                                 )
                             ) {
                                 Box(
-                                    modifier = Modifier.padding(vertical = 9.dp, horizontal = 8.dp),
+                                    modifier = Modifier.padding(vertical = 9.dp, horizontal = 6.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
@@ -892,7 +915,9 @@ fun SettingsScreen(
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                         textAlign = TextAlign.Center,
-                                        maxLines = 1
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -943,7 +968,10 @@ fun SettingsScreen(
                         ).forEach { (key, label) ->
                             val sel = themeController.learningStartLevel == key
                             Surface(
-                                onClick = { themeController.updateLearningStartLevel(key) },
+                                onClick = {
+                                    themeController.updateLearningStartLevel(key)
+                                    onShowMessage("سطح شروع آموزش روی «$label» تنظیم شد.")
+                                },
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background,
                                 border = BorderStroke(
@@ -958,6 +986,9 @@ fun SettingsScreen(
                                     fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
                                     color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(vertical = 8.dp, horizontal = 2.dp)
                                 )
                             }
@@ -982,7 +1013,10 @@ fun SettingsScreen(
                         ).forEach { (key, label) ->
                             val sel = themeController.explanationDetailLevel == key
                             Surface(
-                                onClick = { themeController.updateExplanationDetailLevel(key) },
+                                onClick = {
+                                    themeController.updateExplanationDetailLevel(key)
+                                    onShowMessage("میزان جزئیات درس‌نامه‌ها روی «$label» تنظیم شد.")
+                                },
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
                                 border = BorderStroke(
@@ -997,6 +1031,9 @@ fun SettingsScreen(
                                     fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
                                     color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
                                 )
                             }
@@ -1021,7 +1058,10 @@ fun SettingsScreen(
                         ).forEach { (key, label) ->
                             val sel = themeController.tableDisplayPreference == key
                             Surface(
-                                onClick = { themeController.updateTableDisplayPreference(key) },
+                                onClick = {
+                                    themeController.updateTableDisplayPreference(key)
+                                    onShowMessage("نمایش جدول‌ها روی «$label» تنظیم شد.")
+                                },
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
                                 border = BorderStroke(
@@ -1036,6 +1076,9 @@ fun SettingsScreen(
                                     fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
                                     color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
                                 )
                             }
@@ -1083,7 +1126,24 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "کاهش حرکت و انیمیشن (تکز و دسترس‌پذیری)",
+                            text = "نمایش سوال خودآزمایی انتهای هر درس",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = themeController.showUnderstandingCheck,
+                            onCheckedChange = { themeController.updateShowUnderstandingCheck(it) }
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "کاهش حرکت و انیمیشن (تمرکز و دسترس‌پذیری)",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
@@ -1266,97 +1326,6 @@ fun SettingsScreen(
         }
 
         if (showAdvancedSettings) {
-            // ۴.۱ پالت رنگ برنامه
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Palette,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "پالت رنگ اختصاصی برنامه",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                            maxItemsInEachRow = 2
-                        ) {
-                            AppColorPalette.entries.forEach { palette ->
-                                val isSelected = !themeController.useDynamicColor &&
-                                    themeController.selectedColorPalette == palette
-                                Surface(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .clickable {
-                                            themeController.selectColorPalette(palette)
-                                        }
-                                        .testTag("color_palette_${palette.name.lowercase()}"),
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.background
-                                    },
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                                    )
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 9.dp, vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(18.dp)
-                                                .clip(CircleShape)
-                                                .background(palette.previewPrimary)
-                                        )
-                                        Text(
-                                            text = palette.persianTitle,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        if (isSelected) {
-                                            Icon(
-                                                imageVector = Icons.Default.CheckCircle,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
             // ۴.۲ فاصله خطوط، ضخامت متن و تراز پاراگراف‌ها
             item {
                 Card(
@@ -1466,194 +1435,6 @@ fun SettingsScreen(
                                         softWrap = false,
                                         modifier = Modifier.padding(vertical = 7.dp, horizontal = 2.dp)
                                     )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // ۴.۳ رنگ هایلایت و خط زیر نکات مهم دروس
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = "شدت و رنگ هایلایت و خط زیر نکات کلیدی دروس",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-
-                        // انتخاب ۳ سطحی شدت هایلایت (خاموش / ملایم / متوسط)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            listOf(
-                                Triple(0, "هایلایت: خاموش", "highlight_intensity_0"),
-                                Triple(1, "ملایم (پیشنهادی)", "highlight_intensity_1"),
-                                Triple(2, "متوسط (پررنگ‌تر)", "highlight_intensity_2")
-                            ).forEach { (lvl, title, tag) ->
-                                val isSel = (if (themeController.isHighlighterEnabled) themeController.highlightIntensity else 0) == lvl
-                                Surface(
-                                    onClick = { themeController.updateHighlightIntensity(lvl) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (isSel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
-                                    border = BorderStroke(1.dp, if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .testTag(tag)
-                                ) {
-                                    Text(
-                                        text = title,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp)
-                                    )
-                                }
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Surface(
-                                onClick = {
-                                    themeController.updateHighlighter(!themeController.isHighlighterEnabled)
-                                },
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (themeController.isHighlighterEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
-                                border = BorderStroke(1.dp, if (themeController.isHighlighterEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(
-                                    text = if (themeController.isHighlighterEnabled) "هایلایت: روشن" else "هایلایت: خاموش",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-                                )
-                            }
-
-                            Surface(
-                                onClick = {
-                                    themeController.updateUnderlineKeyPoints(!themeController.isUnderlineKeyPointsEnabled)
-                                },
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (themeController.isUnderlineKeyPointsEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
-                                border = BorderStroke(1.dp, if (themeController.isUnderlineKeyPointsEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(
-                                    text = if (themeController.isUnderlineKeyPointsEnabled) "خط زیر نکات: روشن" else "خط زیر نکات: خاموش",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-                                )
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            HighlighterColorPalette.entries.forEach { hlPalette ->
-                                val isSelected = themeController.selectedHighlighterPalette == hlPalette
-                                Surface(
-                                    onClick = {
-                                        themeController.selectHighlighterPalette(hlPalette)
-                                        if (!themeController.isHighlighterEnabled) {
-                                            themeController.updateHighlighter(true)
-                                        }
-                                        onShowMessage("رنگ هایلایت «${hlPalette.title}» فعال شد.")
-                                    },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
-                                    border = BorderStroke(
-                                        width = 1.dp,
-                                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                                    ),
-                                    modifier = Modifier.testTag("highlighter_color_${hlPalette.id}")
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(14.dp)
-                                                .clip(CircleShape)
-                                                .background(hlPalette.previewSwatch)
-                                        )
-                                        Text(
-                                            text = hlPalette.title,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            UnderlineColorPalette.entries.forEach { ulPalette ->
-                                val isSelected = themeController.selectedUnderlinePalette == ulPalette
-                                Surface(
-                                    onClick = {
-                                        themeController.selectUnderlinePalette(ulPalette)
-                                        if (!themeController.isUnderlineKeyPointsEnabled) {
-                                            themeController.updateUnderlineKeyPoints(true)
-                                        }
-                                        onShowMessage("رنگ خط زیر نکات «${ulPalette.title}» فعال شد.")
-                                    },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
-                                    border = BorderStroke(
-                                        width = 1.dp,
-                                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                                    ),
-                                    modifier = Modifier.testTag("underline_color_${ulPalette.id}")
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(14.dp)
-                                                .clip(CircleShape)
-                                                .background(ulPalette.lightColor)
-                                        )
-                                        Text(
-                                            text = ulPalette.title,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            maxLines = 1
-                                        )
-                                    }
                                 }
                             }
                         }

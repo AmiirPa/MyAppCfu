@@ -126,12 +126,24 @@ enum class BuiltInFontPreset(
     @FontRes val regularRes: Int,
     @FontRes val boldRes: Int = regularRes
 ) {
-    // === ۱. خانواده فونت‌های مدرن و استاندارد فارسی ===
+    // === ۱. خانواده فونت‌های مدرن، اسپاتیفای و استاندارد فارسی ===
     VAZIRMATN(
         persianTitle = "وزیرمتن استاندارد (Vazirmatn)",
         persianSubtitle = "فونت استاندارد و طلایی فارسی با اعداد و اعراب کامل",
         regularRes = R.font.vazirmatn,
         boldRes = R.font.vazirmatn_bold
+    ),
+    SPOTIFY_MIX(
+        persianTitle = "اسپاتیفای مدرن (Spotify Mix + فارسی گرد)",
+        persianSubtitle = "ترکیب تایپوگرافی مدرن اسپاتیفای (Plus Jakarta) با وزیرمتن گرد فارسی",
+        regularRes = R.font.vazirmatn_rd,
+        boldRes = R.font.vazirmatn_rd_bold
+    ),
+    SPOTIFY_CIRCULAR_RUBIK(
+        persianTitle = "اسپاتیفای سیرکولار (Spotify Circular Style)",
+        persianSubtitle = "استایل هندسی دایره‌ای اسپاتیفای با کاراکترهای نرم روبیک و وزیر گرد",
+        regularRes = R.font.rubik,
+        boldRes = R.font.vazirmatn_rd_bold
     ),
     VAZIRMATN_RD(
         persianTitle = "وزیرمتن نقطه‌گرد (Vazirmatn RD)",
@@ -407,8 +419,8 @@ enum class BuiltInFontPreset(
     fun toFontFamily(forceBold: Boolean = false): FontFamily {
         val key = "${this.name}_$forceBold"
         return fontFamilyCache.getOrPut(key) {
-            if (this == VAZIRMATN) {
-                createDualFontFamily(
+            when (this) {
+                VAZIRMATN -> createDualFontFamily(
                     regularRes = R.font.vazirmatn,
                     boldRes = R.font.vazirmatn_bold,
                     mediumRes = R.font.vazirmatn_medium,
@@ -416,8 +428,44 @@ enum class BuiltInFontPreset(
                     blackRes = R.font.vazirmatn_black,
                     forceBold = forceBold
                 )
-            } else {
-                createDualFontFamily(
+                SPOTIFY_MIX -> {
+                    val faReg = if (forceBold) R.font.vazirmatn_rd_bold else R.font.vazirmatn_rd
+                    val faMed = if (forceBold) R.font.vazirmatn_rd_bold else R.font.vazirmatn_medium
+                    val faBold = R.font.vazirmatn_rd_bold
+                    FontFamily(
+                        Font(R.font.plus_jakarta_sans, FontWeight.Light),
+                        Font(faReg, FontWeight.Light),
+                        Font(R.font.plus_jakarta_sans, FontWeight.Normal),
+                        Font(faReg, FontWeight.Normal),
+                        Font(R.font.plus_jakarta_sans, FontWeight.Medium),
+                        Font(faMed, FontWeight.Medium),
+                        Font(R.font.plus_jakarta_sans, FontWeight.SemiBold),
+                        Font(faBold, FontWeight.SemiBold),
+                        Font(R.font.plus_jakarta_sans, FontWeight.Bold),
+                        Font(faBold, FontWeight.Bold),
+                        Font(R.font.plus_jakarta_sans, FontWeight.Black),
+                        Font(R.font.vazirmatn_black, FontWeight.Black)
+                    )
+                }
+                SPOTIFY_CIRCULAR_RUBIK -> {
+                    val faReg = if (forceBold) R.font.vazirmatn_rd_bold else R.font.rubik
+                    val faBold = R.font.vazirmatn_rd_bold
+                    FontFamily(
+                        Font(R.font.dm_sans, FontWeight.Light),
+                        Font(faReg, FontWeight.Light),
+                        Font(R.font.dm_sans, FontWeight.Normal),
+                        Font(faReg, FontWeight.Normal),
+                        Font(R.font.dm_sans, FontWeight.Medium),
+                        Font(faReg, FontWeight.Medium),
+                        Font(R.font.dm_sans, FontWeight.SemiBold),
+                        Font(faBold, FontWeight.SemiBold),
+                        Font(R.font.dm_sans, FontWeight.Bold),
+                        Font(faBold, FontWeight.Bold),
+                        Font(R.font.dm_sans, FontWeight.Black),
+                        Font(faBold, FontWeight.Black)
+                    )
+                }
+                else -> createDualFontFamily(
                     regularRes = regularRes,
                     boldRes = boldRes,
                     forceBold = forceBold

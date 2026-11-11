@@ -1025,6 +1025,11 @@ private fun buildRichHighlightedPersianText(
     } else {
         Color.Transparent
     }
+    val markerSecondaryBg = if (effectiveHighlightActive) {
+        highlighterPalette.resolveSecondaryBackground(isDarkTheme, highlightIntensity)
+    } else {
+        Color.Transparent
+    }
     val underlineAccentColor = underlinePalette.resolveColor(isDarkTheme)
     val effectiveUnderlineOrKeyColor = if (isUnderlineMode) underlineAccentColor else primaryEmphasisColor
     val textOnMarker = if (effectiveHighlightActive) {
@@ -1070,36 +1075,38 @@ private fun buildRichHighlightedPersianText(
             )
         }
 
-        // 1. Apply explicit **...** spans (Important Lesson Sections — NEVER apply background when highlighter is OFF)
+        // 1. Apply explicit **...** spans (Primary Marker Highlight — clean box without underline collision)
         for (range in explicitBoldRanges) {
             safeSpanAdd(
                 style = SpanStyle(
                     fontWeight = FontWeight.Bold,
                     color = if (effectiveHighlightActive) textOnMarker else effectiveUnderlineOrKeyColor,
                     background = if (effectiveHighlightActive) markerPrimaryBg else Color.Transparent,
-                    textDecoration = if (isUnderlineMode) TextDecoration.Underline else TextDecoration.None
+                    textDecoration = if (!effectiveHighlightActive && isUnderlineMode) TextDecoration.Underline else TextDecoration.None
                 ),
                 rawStart = range.first,
                 rawEnd = range.last + 1
             )
         }
 
-        // 1.5 Apply explicit __...__ underline spans
+        // 1.5 Apply explicit __...__ spans (Clean Key-Point Underline — never covered by a box if underline mode is active)
         for (range in explicitUnderlineRanges) {
+            val useUnderlineStyle = isUnderlineMode || !effectiveHighlightActive
             safeSpanAdd(
                 style = SpanStyle(
                     fontWeight = FontWeight.Bold,
-                    color = if (effectiveHighlightActive) textOnMarker else underlineAccentColor,
-                    textDecoration = TextDecoration.Underline,
-                    background = if (effectiveHighlightActive) markerPrimaryBg else Color.Transparent
+                    color = if (useUnderlineStyle) underlineAccentColor else textOnMarker,
+                    textDecoration = if (isUnderlineMode) TextDecoration.Underline else TextDecoration.None,
+                    background = if (!isUnderlineMode && effectiveHighlightActive) markerSecondaryBg else Color.Transparent
                 ),
                 rawStart = range.first,
                 rawEnd = range.last + 1
             )
         }
 
-        if (enableSmartHighlights && strippedText.length >= 6) {
-            // 2. Highlight lead-in titles before ':' on each line (e.g., "• تعریف استعاره:", "۱. اصل اول:")
+        // Smart prose highlights only run on actual instructional paragraphs (length >= 42), never on short UI labels
+        if (enableSmartHighlights && strippedText.length >= 42) {
+            // 2. Cleanly accent lead-in titles before ':' on each line (bold + natural accent color ONLY, no messy underline or box)
             var lineStart = 0
             while (lineStart < strippedText.length) {
                 val nextNewline = strippedText.indexOf('\n', lineStart)
@@ -1107,15 +1114,16 @@ private fun buildRichHighlightedPersianText(
                 val colonIdx = strippedText.indexOf(':', lineStart)
                 if (colonIdx in (lineStart + 2) until lineEnd) {
                     val prefixLen = colonIdx - lineStart
-                    if (prefixLen <= 52) {
+                    if (prefixLen in 2..36) {
                         val prefixSub = strippedText.substring(lineStart, colonIdx)
-                        // Ensure it's a Persian/educational lead-in, not a time like 12:30 or URL
-                        if (prefixSub.any { BidiFormatter.isPersianOrArabicLetterOrPunct(it) }) {
+                        val overlapsExplicit = explicitBoldRanges.any { it.first <= colonIdx && it.last >= lineStart } ||
+                            explicitUnderlineRanges.any { it.first <= colonIdx && it.last >= lineStart }
+                        if (!overlapsExplicit && prefixSub.any { BidiFormatter.isPersianOrArabicLetterOrPunct(it) }) {
                             safeSpanAdd(
                                 style = SpanStyle(
                                     fontWeight = FontWeight.Bold,
-                                    color = effectiveUnderlineOrKeyColor,
-                                    textDecoration = if (isUnderlineMode) TextDecoration.Underline else TextDecoration.None
+                                    color = primaryEmphasisColor,
+                                    textDecoration = TextDecoration.None
                                 ),
                                 rawStart = lineStart,
                                 rawEnd = colonIdx + 1
@@ -1126,39 +1134,69 @@ private fun buildRichHighlightedPersianText(
                 lineStart = lineEnd + 1
             }
 
-            // 3. Bold & Accent key terms inside Persian guillemets «...» (max 64 chars so full sentences aren't highlighted)
+            // 3. Key terms inside Persian guillemets «...» (2..38 chars):
+            // Clean separation: if Underline Mode is ON, use clean underline + underlineAccentColor (no box).
+            // Otherwise if Highlighter Mode is ON, use soft secondary marker tint (no underline).
             var searchIdx = 0
             while (searchIdx < strippedText.length) {
                 val openG = strippedText.indexOf('«', searchIdx)
                 if (openG == -1) break
                 val closeG = strippedText.indexOf('»', openG + 1)
                 if (closeG == -1) break
-                if (closeG - openG in 2..64) {
-                    val inside = strippedText.substring(openG + 1, closeG)
-                    val isArabicWithDiacritics = inside.any { isArabicDiacriticMark(it) } ||
-                        inside.contains("الله") || inside.contains("اللَّه") || inside.contains("اللَّه")
-                    val spanDecoration = if (isUnderlineMode && !isArabicWithDiacritics) TextDecoration.Underline else TextDecoration.None
-                    val spanBg = if (effectiveHighlightActive && !isArabicWithDiacritics) markerPrimaryBg else Color.Transparent
-                    val spanColor = if (isArabicWithDiacritics) {
-                        if (isDarkTheme) Color(0xFF34D399) else Color(0xFF047857)
-                    } else if (effectiveHighlightActive) {
-                        textOnMarker
-                    } else if (isUnderlineMode) {
-                        underlineAccentColor
-                    } else {
-                        secondaryEmphasisColor
+                val spanLen = closeG - openG - 1
+                if (spanLen in 2..38) {
+                    val overlapsExplicit = explicitBoldRanges.any { it.first <= closeG && it.last >= openG } ||
+                        explicitUnderlineRanges.any { it.first <= closeG && it.last >= openG }
+                    if (!overlapsExplicit) {
+                        val inside = strippedText.substring(openG + 1, closeG)
+                        val isArabicWithDiacritics = inside.any { isArabicDiacriticMark(it) } ||
+                            inside.contains("الله") || inside.contains("اللَّه") || inside.contains("اللَّه")
+                        when {
+                            isArabicWithDiacritics -> {
+                                safeSpanAdd(
+                                    style = SpanStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isDarkTheme) Color(0xFF78C2A4) else Color(0xFF1E6148)
+                                    ),
+                                    rawStart = openG,
+                                    rawEnd = closeG + 1
+                                )
+                            }
+                            isUnderlineMode -> {
+                                // Clean underline on the inner word only (not the « » brackets!)
+                                safeSpanAdd(
+                                    style = SpanStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        color = underlineAccentColor,
+                                        textDecoration = TextDecoration.Underline
+                                    ),
+                                    rawStart = openG + 1,
+                                    rawEnd = closeG
+                                )
+                            }
+                            effectiveHighlightActive -> {
+                                safeSpanAdd(
+                                    style = SpanStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        color = textOnMarker,
+                                        background = markerSecondaryBg
+                                    ),
+                                    rawStart = openG,
+                                    rawEnd = closeG + 1
+                                )
+                            }
+                            else -> {
+                                safeSpanAdd(
+                                    style = SpanStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        color = secondaryEmphasisColor
+                                    ),
+                                    rawStart = openG,
+                                    rawEnd = closeG + 1
+                                )
+                            }
+                        }
                     }
-
-                    safeSpanAdd(
-                        style = SpanStyle(
-                            fontWeight = FontWeight.Bold,
-                            color = spanColor,
-                            textDecoration = spanDecoration,
-                            background = spanBg
-                        ),
-                        rawStart = openG,
-                        rawEnd = closeG + 1
-                    )
                 }
                 searchIdx = closeG + 1
             }
@@ -1265,20 +1303,23 @@ private fun BiDiProseBlock(
 
     val effectiveHighlightActive = isHighlighterMode && highlightIntensity > 0
     val hasExplicitMarkdown = formatted.contains("**") || formatted.contains("__")
-    val hasGuillemets = formatted.contains("«") && formatted.contains("»")
-    val hasColonOrKeyword = formatted.contains(":") || formatted.contains("⟹") || formatted.contains("⟵")
+    val isLongProse = formatted.length >= 42
+    val hasProseMarkers = isLongProse && (
+        (formatted.contains("«") && formatted.contains("»")) ||
+            formatted.contains(":")
+        )
     val hasArabicDiacritics = isColoredDiacritics && containsArabicDiacritic
-    val enableSmartHighlights = hasExplicitMarkdown || effectiveHighlightActive || isUnderlineMode || hasGuillemets || hasColonOrKeyword
+    val enableSmartHighlights = hasExplicitMarkdown || (hasProseMarkers && (effectiveHighlightActive || isUnderlineMode))
 
     val primaryEmphasisColor = if (color != Color.Unspecified && color != colorScheme.onSurface && color != colorScheme.onSurfaceVariant) {
         color
     } else {
-        underlinePalette.resolveColor(isDarkTheme)
+        if (isDarkTheme) Color(0xFF8AB4DF) else Color(0xFF235285)
     }
     val secondaryEmphasisColor = if (color != Color.Unspecified && color != colorScheme.onSurface && color != colorScheme.onSurfaceVariant) {
         color
     } else {
-        if (isDarkTheme) Color(0xFFFBBF24) else Color(0xFF9A3412)
+        if (isDarkTheme) Color(0xFFD9B26F) else Color(0xFF8C5812)
     }
     val highlightBgColor = if (effectiveHighlightActive) {
         highlighterPalette.resolveBackground(isDarkTheme, highlightIntensity)

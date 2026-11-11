@@ -226,6 +226,7 @@ fun MasterKonkoorRoadmapScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
@@ -238,7 +239,9 @@ fun MasterKonkoorRoadmapScreen(
                                     text = if (isRoadmapMenuExpanded) "بستن فهرست" else "سایر بخش‌ها",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Icon(
@@ -460,6 +463,7 @@ private fun RoadmapHeroProgressCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
+                    modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -477,7 +481,7 @@ private fun RoadmapHeroProgressCard(
                             )
                         }
                     }
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "نقشه راه رتبه‌ساز کنکور و فرهنگیان",
                             style = MaterialTheme.typography.titleMedium,
@@ -492,6 +496,8 @@ private fun RoadmapHeroProgressCard(
                     }
                 }
 
+                Spacer(modifier = Modifier.width(8.dp))
+
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.primary
@@ -501,6 +507,8 @@ private fun RoadmapHeroProgressCard(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimary,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -518,18 +526,23 @@ private fun RoadmapHeroProgressCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "گام‌های فتح‌شده: ${BidiFormatter.toPersianDigits(completedSteps.toString())} از ${BidiFormatter.toPersianDigits(totalSteps.toString())} ایستگاه",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.weight(1f)
                 )
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = if (progressPct >= 80) "🏆 در آستانه رتبه تک‌رقمی!" else if (progressPct >= 40) "🚀 موتور روشن شد، ادامه بده!" else "🌱 قدم اول رو محکم بردار",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -709,7 +722,9 @@ private fun RoadmapStepCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable { onToggle() }
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onToggle() }
                 ) {
                     Icon(
                         imageVector = if (isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
@@ -727,10 +742,13 @@ private fun RoadmapStepCard(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = step.phaseBadgeColor,
+                            maxLines = 1,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.width(6.dp))
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
@@ -740,6 +758,8 @@ private fun RoadmapStepCard(
                         text = step.durationRecommendation,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -844,7 +864,7 @@ private fun RoadmapStepCard(
                     ) {
                         Icon(Icons.Default.Science, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("کارگاه تصویری", style = MaterialTheme.typography.labelSmall)
+                        Text("کارگاه تصویری", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                     }
                 }
 
@@ -852,7 +872,7 @@ private fun RoadmapStepCard(
                     onClick = { onToggle() },
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(if (isCompleted) "لغو تیک" else "تیک تکمیل", style = MaterialTheme.typography.labelSmall)
+                    Text(if (isCompleted) "لغو تیک" else "تیک تکمیل", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -1074,7 +1094,7 @@ private fun DiagnosticTroubleCard(
                     ) {
                         Icon(Icons.Default.Science, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("کارگاه تعاملی", style = MaterialTheme.typography.labelSmall)
+                        Text("کارگاه تعاملی", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                     }
                 }
 
@@ -1084,7 +1104,7 @@ private fun DiagnosticTroubleCard(
                 ) {
                     Icon(Icons.Default.Quiz, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("تست", style = MaterialTheme.typography.labelSmall)
+                    Text("تست", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                 }
             }
         }

@@ -86,15 +86,26 @@ fun MyApplicationTheme(
     val screenWidth = configuration.screenWidthDp
     val screenHeight = configuration.screenHeightDp
 
-    val responsiveDimens = remember(screenWidth, screenHeight) {
+    val responsiveDimens = remember(screenWidth, screenHeight, controller.fontScale) {
         when {
-            screenWidth < 360 -> ResponsiveDimens(
+            screenWidth < 330 || (screenWidth < 360 && controller.fontScale > 1.08f) -> ResponsiveDimens(
+                screenWidthDp = screenWidth,
+                screenHeightDp = screenHeight,
+                isCompactPhone = true,
+                isExpandedScreen = false,
+                horizontalScreenPadding = 10.dp,
+                cardInnerPadding = 10.dp,
+                cardCornerRadius = 16.dp,
+                itemVerticalSpacing = 8.dp,
+                subjectGridColumns = 1
+            )
+            screenWidth < 385 -> ResponsiveDimens(
                 screenWidthDp = screenWidth,
                 screenHeightDp = screenHeight,
                 isCompactPhone = true,
                 isExpandedScreen = false,
                 horizontalScreenPadding = 12.dp,
-                cardInnerPadding = 12.dp,
+                cardInnerPadding = 11.dp,
                 cardCornerRadius = 18.dp,
                 itemVerticalSpacing = 8.dp,
                 subjectGridColumns = 2
@@ -116,8 +127,8 @@ fun MyApplicationTheme(
                 isCompactPhone = false,
                 isExpandedScreen = false,
                 horizontalScreenPadding = 14.dp,
-                cardInnerPadding = 14.dp,
-                cardCornerRadius = 22.dp,
+                cardInnerPadding = 13.dp,
+                cardCornerRadius = 20.dp,
                 itemVerticalSpacing = 10.dp,
                 subjectGridColumns = 2
             )
@@ -137,10 +148,20 @@ fun MyApplicationTheme(
         buildAppTypography(
             bodyFontFamily = activeFontFamily,
             headlineFontFamily = activeFontFamily,
-            scale = controller.fontScale,
+            scale = 1.0f,
             isBoldText = isBold,
             fontWeightLevel = weightLevel,
             lineSpacingScale = controller.lineSpacingScale
+        )
+    }
+
+    val baseDensity = LocalDensity.current
+    val scaledDensity = remember(baseDensity.density, screenWidth, controller.fontScale) {
+        val widthRatio = (screenWidth.toFloat() / 412f).coerceIn(0.74f, 1.02f)
+        val smartFontScale = (widthRatio * controller.fontScale * 0.88f).coerceIn(0.68f, 1.15f)
+        Density(
+            density = baseDensity.density,
+            fontScale = smartFontScale
         )
     }
 
@@ -159,6 +180,7 @@ fun MyApplicationTheme(
     CompositionLocalProvider(
         LocalAppThemeController provides controller,
         LocalResponsiveDimens provides responsiveDimens,
+        LocalDensity provides scaledDensity,
         androidx.compose.ui.platform.LocalLayoutDirection provides layoutDir
     ) {
         MaterialTheme(

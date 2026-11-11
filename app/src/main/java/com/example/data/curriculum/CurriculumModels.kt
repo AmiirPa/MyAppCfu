@@ -137,23 +137,13 @@ object SubjectCatalog {
         ),
         SubjectMeta(
             id = "fonoon",
-            shortTitle = "علوم و فنون ادبی",
-            title = "علوم و فنون ادبی ۱، ۲ و ۳",
-            subtitle = "آرایه‌ها، تاریخ ادبیات، سبک‌شناسی و عروض و قافیه",
-            konkoorCoefficient = "ضریب ۳ کنکور انسانی (رتبه‌سازترین درس)",
-            targetForZeroStudent = "هدف قطعی: نمره کامل نهایی و درصد بالای ۸۰ کنکور",
+            shortTitle = "علوم و فنون و عروض",
+            title = "علوم و فنون ادبی ۱، ۲ و ۳ جامع (آرایه‌ها، سبک‌شناسی، تاریخ ادبیات و عروض و قافیه)",
+            subtitle = "ادغام کامل ۲۴ آرایه ادبی، تاریخ ادبیات، سبک‌شناسی، تقطیع هجایی، ۱۶ وزن عروضی، اختیارات شاعری و قافیه در یک پوشه یکپارچه",
+            konkoorCoefficient = "ضریب ۳ کنکور انسانی (رتبه‌سازترین درس دفترچه ۱) + امتحان نهایی",
+            targetForZeroStudent = "هدف قطعی: نمره ۲۰ نهایی و درصد بالای ۸۰ علوم و فنون و عروض در کنکور",
             color = SubjectFonoonColor,
-            zeroReassurance = "تاریخ ادبیات، سبک‌شناسی و آرایه‌ها را با الگوهای چشمی و مفهومی یاد می‌گیری."
-        ),
-        SubjectMeta(
-            id = "arooz",
-            shortTitle = "عروض و قافیه",
-            title = "عروض و قافیه ۱، ۲ و ۳ (تقطیع، وزن‌شناسی و قافیه)",
-            subtitle = "تقطیع هجایی، وزن‌های همسان، دولختی و دوری، اختیارات شاعری و قواعد قافیه و ردیف",
-            konkoorCoefficient = "ضریب ۳ کنکور انسانی (بخش قطعی دفترچه ۱ علوم و فنون)",
-            targetForZeroStudent = "هدف قطعی: تشخیص وزن و قافیه هر بیت در کمتر از ۱۰ ثانیه",
-            color = SubjectAroozColor,
-            zeroReassurance = "حتی اگر گوش موسیقایی نداری، با روش بارکد چشمی و برش هجایی ۱۰۰٪ تست‌های عروض و قافیه را می‌زنی!"
+            zeroReassurance = "هم آرایه‌ها و تاریخ ادبیات و هم تقطیع و وزن‌شناسی عروض را بدون پراکنده شدن ذهن، یک‌جا و به زبان خودمانی یاد می‌گیری!"
         ),
         SubjectMeta(
             id = "sociology",
@@ -162,7 +152,7 @@ object SubjectCatalog {
             subtitle = "کنش اجتماعی، جهان‌های فرهنگی، هویت و نظام نوین جهانی",
             konkoorCoefficient = "ضریب ۲ کنکور انسانی + امتحان نهایی",
             targetForZeroStudent = "هدف قطعی: درک مفهومی متن کتاب و نمره ۲۰ نهایی",
-            color = Color(0xFF0D9488),
+            color = Color(0xFF266369),
             zeroReassurance = "تمام اصطلاحات جامعه‌شناسی را با مثال‌های ملموس جامعه و زندگی یاد می‌گیری."
         ),
         SubjectMeta(
@@ -172,7 +162,7 @@ object SubjectCatalog {
             subtitle = "رشد، احساس و ادراک، حافظه، تفکر، تصمیم‌گیری، انگیزش و سلامت روان",
             konkoorCoefficient = "ضریب ۲ کنکور انسانی (۲۰ سوال)",
             targetForZeroStudent = "هدف قطعی: تسلط ۱۰۰٪ بر ۸ درس کتاب درسی",
-            color = Color(0xFF0891B2),
+            color = Color(0xFF5D4687),
             zeroReassurance = "شیرین‌ترین درس کنکور را با کاربردهای روزمره و سناریوهای واقعی بیاموز."
         ),
         SubjectMeta(
@@ -182,28 +172,18 @@ object SubjectCatalog {
             subtitle = "مفاهیم بازار، عرضه و تقاضا، پول و بانک، تورم و مالیات و حل مسائل",
             konkoorCoefficient = "ضریب ۱ کنکور انسانی (۱۵ سوال)",
             targetForZeroStudent = "هدف قطعی: حل سریع مسائل محاسباتی و تست‌های مفهومی",
-            color = Color(0xFF059669),
+            color = Color(0xFF245D7A),
             zeroReassurance = "روش‌های گام‌به‌گام برای مسائل مالیات، دهک‌ها و ارزش افزوده بدون سردرگمی."
         ),
         SubjectMeta(
             id = "philosophy",
-            shortTitle = "فلسفه",
-            title = "فلسفه ۱ و ۲ (یازدهم و دوازدهم)",
-            subtitle = "چیستی فلسفه، معرفت‌شناسی، اصالت وجود، علیت و مکاتب فلسفی",
+            shortTitle = "فلسفه و منطق",
+            title = "فلسفه و منطق جامع (منطق دهم + فلسفه ۱ یازدهم و فلسفه ۲ دوازدهم)",
+            subtitle = "ادغام کامل منطق پایه دهم (تصور، تصدیق، قضایا، قیاس و مغالطات) و فلسفه ۱ و ۲ (معرفت‌شناسی، اصالت وجود، علیت و ملاصدرا)",
             konkoorCoefficient = "ضریب ۳ کنکور انسانی + امتحان نهایی فلسفه ۲",
-            targetForZeroStudent = "هدف قطعی: درک عمیق مسائل هستی‌شناسی و نمره ۲۰ نهایی",
+            targetForZeroStudent = "هدف قطعی: تسلط کامل بر تست‌های منطق و فلسفه کنکور و نمره ۲۰ نهایی",
             color = SubjectPhilosophyColor,
-            zeroReassurance = "سیر اندیشه فیلسوفان را با مقایسه‌های روشن و دسته‌بندی‌شده فرا بگیر."
-        ),
-        SubjectMeta(
-            id = "logic",
-            shortTitle = "منطق",
-            title = "منطق پایه دهم",
-            subtitle = "تعریف، نسبت‌های چهارگانه، قضیه حملی و شرطی، قیاس و مغالطات",
-            konkoorCoefficient = "ضریب ۳ کنکور انسانی (بخش دهم فلسفه و منطق)",
-            targetForZeroStudent = "هدف قطعی: پاسخگویی به تمام تست‌های منطق و آزمون نهایی",
-            color = Color(0xFF6366F1),
-            zeroReassurance = "با یادگیری شرایط انتاج و قواعد عکس مستوی، تست‌های منطق قطعی حل می‌شوند."
+            zeroReassurance = "منطق دهم و فلسفه یازدهم و دوازدهم دقیقاً مثل دفترچه کنکور در یک پوشه منظم و به زبان کاملاً خودمانی چیده شده‌اند."
         ),
         SubjectMeta(
             id = "history",
@@ -212,7 +192,7 @@ object SubjectCatalog {
             subtitle = "ایران و جهان باستان، تاریخ اسلام و ایران، و تاریخ معاصر",
             konkoorCoefficient = "ضریب ۱ کنکور انسانی + امتحان نهایی تاریخ ۳",
             targetForZeroStudent = "هدف قطعی: تسلط بر خط زمانی رویدادها، سلسله‌ها و پیمان‌ها",
-            color = Color(0xFFD97706),
+            color = Color(0xFF8C4A27),
             zeroReassurance = "رویدادها را بر محور زمان پیوسته و با جداول منظم به خاطر بسپار."
         ),
         SubjectMeta(
@@ -222,7 +202,7 @@ object SubjectCatalog {
             subtitle = "جغرافیای ایران، جغرافیای ناحیه‌ای و جغرافیای کاربردی",
             konkoorCoefficient = "ضریب ۱ کنکور انسانی + امتحان نهایی جغرافیا ۳",
             targetForZeroStudent = "هدف قطعی: یادگیری کامل نقشه‌ها، نمودارها و مسائل مقیاس",
-            color = Color(0xFFEA580C),
+            color = Color(0xFF7A5429),
             zeroReassurance = "مفاهیم محیطی، زیست‌بوم‌ها و عوارض زمین را با نقشه‌های واضح مرور کن."
         ),
         SubjectMeta(
@@ -236,104 +216,66 @@ object SubjectCatalog {
             zeroReassurance = "با تمرکز بر نشانه‌های کلیدی، در کوتاه‌ترین زمان به سوالات عربی پاسخ بده."
         ),
         SubjectMeta(
+            id = "dini",
+            shortTitle = "دین و زندگی",
+            title = "دین و زندگی ۱، ۲ و ۳ جامع (دهم، یازدهم و دوازدهم)",
+            subtitle = "آموزش خط‌به‌خط تمام دروس دینی ۱۰، ۱۱ و ۱۲ انسانی + بانک پیام آیات، توحید ذاتی/صفاتی/افعالی/عملی، قضا و قدر و معاد",
+            konkoorCoefficient = "ضریب بالا در سوابق تحصیلی نهایی (۶۰٪) + دفترچه اختصاصی فرهنگیان",
+            targetForZeroStudent = "هدف قطعی: نمره ۲۰ نهایی دینی و ۱۰۰٪ تست‌های دینی فرهنگیان ۱۴۰۶",
+            color = Color(0xFF2C6644),
+            zeroReassurance = "تک‌تک آیات عربی کتاب دینی دهم، یازدهم و دوازدهم را با ۱ کلیدواژهٔ رنگی به مفهوم فارسی‌اش قفل کرده‌ایم!"
+        ),
+        SubjectMeta(
+            id = "farsi",
+            shortTitle = "فارسی و نگارش",
+            title = "فارسی و نگارش ۱، ۲ و ۳ جامع (دستور، لغت، املا، سه قلمرو و قالب انشا)",
+            subtitle = "ادغام کامل فارسی ۱، ۲ و ۳ (نقش‌های دستوری، ساختمان واژه، گروه اسمی، املا و قلمروها) + نگارش ۱، ۲ و ۳ و قالب نمره ۲۰ نهایی",
+            konkoorCoefficient = "بالاترین ضریب در ۶۰٪ سوابق تحصیلی امتحانات نهایی (فارسی ۳ + نگارش ۳)",
+            targetForZeroStudent = "هدف قطعی: نمره ۲۰ قطعی در هر دو امتحان نهایی فارسی ۳ و نگارش ۳",
+            color = Color(0xFF7D3250),
+            zeroReassurance = "تمام مباحث دستور، املا، قلمروهای فارسی و فرمول‌های ۵ پاراگرافی نگارش و انشا یک‌جا در همین پوشه ادغام شده‌اند!"
+        ),
+        SubjectMeta(
             id = "english",
             shortTitle = "زبان انگلیسی",
             title = "زبان انگلیسی (پایه‌های دهم تا دوازدهم)",
-            subtitle = "گرامر، واژگان کلیدی، کلوزتست و درک مطلب",
+            subtitle = "گرامر، واژگان کلیدی، کلوزتست و درک مطلب به زبان فارسی",
             konkoorCoefficient = "تأثیر مستقیم در سوابق تحصیلی امتحانات نهایی",
             targetForZeroStudent = "هدف قطعی: نمره کامل ۲۰ در امتحان نهایی زبان انگلیسی",
             color = SubjectEnglishColor,
             zeroReassurance = "با ساختار گرامری شفاف و الگوهای تکرارشونده، زبان را از پایه بیاموز."
         ),
         SubjectMeta(
-            id = "dini",
-            shortTitle = "دین و زندگی",
-            title = "دین و زندگی ۱، ۲ و ۳ جامع (دهم ۱۴۰۳، یازدهم ۱۴۰۴، دوازدهم ۱۴۰۵)",
-            subtitle = "آموزش خط‌به‌خط تمام دروس دینی ۱۰، ۱۱ و ۱۲ انسانی + بانک پیام آیات، توحید ذاتی/صفاتی/افعالی/عملی، قضا و قدر و معاد",
-            konkoorCoefficient = "ضریب بالا در سوابق تحصیلی نهایی (۶۰٪) + دفترچه اختصاصی فرهنگیان",
-            targetForZeroStudent = "هدف قطعی: نمره ۲۰ نهایی دینی و ۱۰۰٪ تست‌های دینی فرهنگیان ۱۴۰۶",
-            color = Color(0xFF15803D),
-            zeroReassurance = "تک‌تک آیات عربی کتاب دینی دهم، یازدهم و دوازدهم را با ۱ کلیدواژهٔ رنگی به مفهوم فارسی‌اش قفل کرده‌ایم!"
-        ),
-        SubjectMeta(
-            id = "farsi",
-            shortTitle = "فارسی ۱، ۲ و ۳",
-            title = "فارسی ۱، ۲ و ۳ جامع (دستور، لغت، املا و سه قلمرو)",
-            subtitle = "از کلاس اول ابتدایی تا فارسی دوازدهم (چاپ ۱۴۰۵): نقش‌های دستوری، ساختمان واژه، گروه اسمی، املا و قلمروهای زبانی، ادبی و فکری",
-            konkoorCoefficient = "بالاترین ضریب در ۶۰٪ سوابق تحصیلی امتحان نهایی دوازدهم",
-            targetForZeroStudent = "هدف قطعی: نمره ۲۰ قطعی در امتحان نهایی فارسی ۳",
-            color = Color(0xFFBE185D),
-            zeroReassurance = "تمام نقش‌های دستوری (نهاد، مفعول، متمم، مسند)، ساختمان واژه (ساده، مشتق، مرکب) و املای هم‌آواها را یک‌جا داری!"
-        ),
-        SubjectMeta(
-            id = "negaresh",
-            shortTitle = "نگارش و انشا",
-            title = "نگارش ۱، ۲ و ۳ و قالب آماده نمره ۲۰ امتحان نهایی",
-            subtitle = "آموزش عملی مثل‌نویسی، حکایت‌نگاری، بازآفرینی، زندگینامه‌نویسی، گزارش‌نویسی و قالب‌های آماده انشای استدلالی و تحلیلی",
-            konkoorCoefficient = "امتحان نهایی پایه دوازدهم (تأثیر مستقیم در تراز سوابق تحصیلی)",
-            targetForZeroStudent = "هدف قطعی: نمره ۲۰ قطعی در امتحان نهایی نگارش ۳ بدون نیاز به ذوق نویسندگی قبلی",
-            color = Color(0xFFDB2777),
-            zeroReassurance = "حتی اگر نمی‌دانی انشا را از کجا شروع کنی، با فرمول ۵ پاراگرافی و جملات طلایی آماده، برگه‌ات ۲۰ کامل می‌شود!"
-        ),
-        SubjectMeta(
             id = "farhangian",
-            shortTitle = "منابع فرهنگیان",
-            title = "منابع اختصاصی دانشگاه فرهنگیان ۱۴۰۶ (قرائتی، هوش و مصاحبه)",
-            subtitle = "صفحه ۰ تا آخر مهارت‌های معلمی استاد قرائتی + سند تحول بنیادین + هوش و استعداد معلمی + سناریوهای کانون ارزیابی و مصاحبه",
+            shortTitle = "فرهنگیان و روش مطالعه",
+            title = "منابع اختصاصی دانشگاه فرهنگیان ۱۴۰۶ + تکنیک‌های مطالعه و تست‌زنی",
+            subtitle = "مهارت‌های معلمی استاد قرائتی + سند تحول بنیادین + هوش و استعداد معلمی + مصاحبه گزینش + تکنیک فاینمن، لایتنر و مدیریت زمان کنکور",
             konkoorCoefficient = "دفترچه اختصاصی کنکور فرهنگیان ۱۴۰۶ + مصاحبه گزینش",
             targetForZeroStudent = "هدف قطعی: قبولی قطعی در دانشگاه فرهنگیان ۱۴۰۶ از رشته انسانی",
             color = SubjectFarhangianColor,
-            zeroReassurance = "همه منابع دفترچه اختصاصی فرهنگیان (قرائتی، هوش معلمی، دینی) و سوالات واقعی کانون ارزیابی و مصاحبه حضوری آماده است."
-        ),
-        SubjectMeta(
-            id = "social_identity",
-            shortTitle = "هویت اجتماعی ۱۲",
-            title = "هویت اجتماعی دوازدهم (چاپ ۱۴۰۵ ویژه امتحان نهایی)",
-            subtitle = "صفحه ۰ تا آخر فصل‌های ۱ تا ۶ هویت اجتماعی ۱۲: کنش اجتماعی، هویت فردی و جمعی، تحولات هویتی، هویت ایرانی-اسلامی و جهانی‌شدن",
-            konkoorCoefficient = "امتحان نهایی دوازدهم (تأثیر مستقیم در ۶۰٪ سوابق تحصیلی)",
-            targetForZeroStudent = "هدف قطعی: نمره ۲۰ کامل در امتحان نهایی هویت اجتماعی دوازدهم",
-            color = Color(0xFF4F46E5),
-            zeroReassurance = "تمام تعاریف، نمودارها و سوالات پرتکرار امتحان نهایی هویت اجتماعی دوازدهم را خط‌به‌خط و خلاصه آماده کرده‌ایم."
+            zeroReassurance = "همه منابع دفترچه اختصاصی فرهنگیان، سوالات مصاحبه و تکنیک‌های علمی مطالعه و تست‌زنی یک‌جا در این پوشه جمع شده‌اند."
         ),
         SubjectMeta(
             id = "general_humanities",
-            shortTitle = "سلامت و بهداشت ۱۲",
-            title = "سلامت و بهداشت دوازدهم (چاپ ۱۴۰۵ ویژه امتحان نهایی)",
-            subtitle = "صفحه ۰ تا آخر سلامت و بهداشت ۱۲: ابعاد سلامت، تغذیه و فرمول BMI، بیماری‌های واگیر و غیرواگیر، بهداشت روان، اعتیاد و کمک‌های اولیه",
-            konkoorCoefficient = "امتحان نهایی دوازدهم (تأثیر مستقیم در ۶۰٪ سوابق تحصیلی)",
-            targetForZeroStudent = "هدف قطعی: نمره ۲۰ کامل در امتحان نهایی سلامت و بهداشت دوازدهم",
-            color = Color(0xFF0284C7),
-            zeroReassurance = "از فرمول نمایه توده بدنی (BMI) تا جدول بیماری‌ها و سوالات قطعی امتحان نهایی سلامت و بهداشت را در کمترین زمان جمع‌بندی کن."
-        ),
-        SubjectMeta(
-            id = "media_environment",
-            shortTitle = "رسانه، محیط زیست و خانواده",
-            title = "تفکر و سواد رسانه‌ای ۱۰، انسان و محیط زیست ۱۱ و مدیریت خانواده ۱۲",
-            subtitle = "پوشش کامل دروس مهارتی و عمومی: فنون اقناع و رژیم مصرف رسانه، آب مجازی و ردپای محیط‌زیستی، مدیریت خانواده و کارآفرینی",
-            konkoorCoefficient = "امتحانات نهایی و داخلی پایه دهم، یازدهم و دوازدهم انسانی",
-            targetForZeroStudent = "هدف قطعی: نمره ۲۰ در امتحانات سواد رسانه‌ای، محیط زیست، مدیریت خانواده و کارآفرینی",
-            color = Color(0xFF16A34A),
-            zeroReassurance = "تمام مفاهیم کلیدی سواد رسانه‌ای، محیط زیست، مدیریت خانواده و کارآفرینی را با جدول و مثال‌های واقعی یک‌جا داری."
-        ),
-        SubjectMeta(
-            id = "study_methods",
-            shortTitle = "روش‌های نوین یادگیری",
-            title = "روش‌های نوین یادگیری، تندخوانی و تکنیک‌های تست‌زنی کنکور",
-            subtitle = "تکنیک فاینمن، بازیابی فعال (Active Recall)، مرور فاصله‌دار لایتنر، یادداشت‌برداری کرنل، نقشه ذهنی، تندخوانی و مدیریت زمان کنکور",
-            konkoorCoefficient = "شتاب‌دهنده ۳ برابری سرعت مطالعه و حافظه",
-            targetForZeroStudent = "هدف قطعی: یادگیری ۳ برابر سریع‌تر بدون فراموشی + مدیریت زمان حرفه‌ای سر جلسه کنکور",
-            color = Color(0xFF7C3AED),
-            zeroReassurance = "یاد می‌گیری چطور هر درس را با تکنیک فاینمن و بازیابی فعال طوری بخوانی که تا روز کنکور و امتحان نهایی ۱٪ هم یادت نرود!"
+            shortTitle = "سلامت، هویت و عمومی",
+            title = "سلامت و بهداشت ۱۲، هویت اجتماعی ۱۲، سواد رسانه‌ای ۱۰ و محیط زیست ۱۱",
+            subtitle = "پوشش یکپارچه تمام دروس عمومی و مهارتی امتحان نهایی: سلامت و بهداشت دوازدهم، هویت اجتماعی دوازدهم، مدیریت خانواده، محیط زیست و رسانه",
+            konkoorCoefficient = "تأثیر مستقیم در ۶۰٪ سوابق تحصیلی امتحانات نهایی",
+            targetForZeroStudent = "هدف قطعی: نمره ۲۰ کامل در امتحانات نهایی سلامت و بهداشت و هویت اجتماعی دوازدهم",
+            color = Color(0xFF385E78),
+            zeroReassurance = "به‌جای پراکندگی در چند پوشه مختلف، تمام دروس عمومی امتحان نهایی (سلامت، هویت، محیط زیست و رسانه) به تفکیک پایه در همین یک پوشه قرار دارند."
         )
     )
 
     fun getSubjectById(id: String): SubjectMeta {
         val mappedId = when (id) {
+            "arooz" -> "fonoon"
+            "logic" -> "philosophy"
+            "negaresh", "persian" -> "farsi"
+            "social_identity", "media_environment", "salamat" -> "general_humanities"
+            "study_methods", "general" -> "farhangian"
             "history_geo" -> "history"
             "social_psych_econ" -> "sociology"
-            "persian" -> "farsi"
-            "salamat" -> "general_humanities"
-            "general" -> "farhangian"
             else -> id
         }
         return subjects.find { it.id == mappedId } ?: subjects.first()
@@ -341,7 +283,7 @@ object SubjectCatalog {
 }
 
 fun ZeroLesson.normalizedSubjectId(): String = when (id) {
-    // Logic lessons separated into "logic"
+    // Logic & Philosophy unified into "philosophy"
     "phil_00_khodemoni_logic_10_complete",
     "phil_01_logic_concepts_five_universals",
     "phil_02_logic_propositions_square",
@@ -352,16 +294,16 @@ fun ZeroLesson.normalizedSubjectId(): String = when (id) {
     "logic_10_lesson1_2_concepts_terms",
     "logic_10_lesson3_4_relations_five_universals",
     "logic_10_lesson5_definitions",
-    "logic_phil_complete_mastery" -> "logic"
+    "logic_phil_complete_mastery" -> "philosophy"
 
-    // History lessons separated into "history"
+    // History lessons in "history"
     "hist_00_elementary_to_9th_zero",
     "hist_01_grade10_1403",
     "hist_02_grade11_1404",
     "hist_03_grade12_1405",
     "hist_04_treaties_kings_konkoor_tables" -> "history"
 
-    // Geography lessons separated into "geography"
+    // Geography lessons in "geography"
     "geo_00_zero_maps_coordinates",
     "geo_01_grade10_1403",
     "geo_10_ch1_location_topography_climate_rivers",
@@ -372,7 +314,7 @@ fun ZeroLesson.normalizedSubjectId(): String = when (id) {
     "geo_03_grade12_1405",
     "geo_12_ch1_applied_geography_hazards" -> "geography"
 
-    // Sociology lessons separated into "sociology"
+    // Sociology lessons in "sociology"
     "soc_000_khodemoni_zero_to_100",
     "soc_00_elementary_to_9th_zero",
     "soc_01_grade10_1403_complete",
@@ -385,17 +327,17 @@ fun ZeroLesson.normalizedSubjectId(): String = when (id) {
     "soc_03_grade12_1405_complete",
     "soc_12_ch1_three_approaches_social_sciences" -> "sociology"
 
-    // Psychology lessons separated into "psychology"
+    // Psychology lessons in "psychology"
     "psych_00_zero_khodemoni",
     "psych_01_grade11_1404_complete",
     "psych_02_sensation_memory_forgetting" -> "psychology"
 
-    // Economics lessons separated into "economics"
+    // Economics lessons in "economics"
     "econ_01_grade10_1403_complete",
     "econ_02_math_problems_shortcuts_100",
     "econ_03_gdp_inflation_unemployment_budget" -> "economics"
 
-    // Din o Zendegi 1, 2, 3 separated into "dini"
+    // Din o Zendegi 1, 2, 3 in "dini"
     "dini_01_grade10_1403_complete",
     "dini_10_ch1_purpose_creation_theology",
     "dini_10_ch3_friendship_ethics_society",
@@ -406,73 +348,66 @@ fun ZeroLesson.normalizedSubjectId(): String = when (id) {
     "far_05_dini_farhangian_ensani",
     "far_08_dini_complete_10_11_12_1406" -> "dini"
 
-    // Farsi 1, 2, 3 separated into "farsi"
+    // Farsi & Negaresh 1, 2, 3 unified into "farsi"
     "far_09_farsi_grammar_1_to_12_1406",
     "farsi_02_vocab_spelling_3_realms",
     "farsi_10_ch2_literary_intellectual_realms",
     "farsi_12_ch1_syntax_noun_phrase_realms",
-    "farsi_12_ch2_final_exam_vocab_spelling_authors" -> "farsi"
-
-    // Negaresh 1, 2, 3 separated into "negaresh"
+    "farsi_12_ch2_final_exam_vocab_spelling_authors",
     "farsi_03_negaresh_final_exam_20",
     "negaresh_10_ch2_proverb_parable_writing",
-    "negaresh_master_10_11_12_complete" -> "negaresh"
+    "negaresh_master_10_11_12_complete" -> "farsi"
 
-    // Social Identity 12 separated into "social_identity"
+    // Social Identity 12, Health & Hygiene 12, Media 10, Environment 11, Family 12 unified into "general_humanities"
     "gen_02_hoviyat_family_grade12_1405",
     "hoviyat_04_iranian_islamic_identity_globalization",
-    "hoviyat_master_grade12_final20" -> "social_identity"
-
-    // Health & Hygiene 12 in "general_humanities"
+    "hoviyat_master_grade12_final20",
     "gen_01_salamat_grade12_1405",
     "salamat_01_health_dimensions_nutrition_bmi",
-    "salamat_master_grade12_final20" -> "general_humanities"
-
-    // Media Literacy 10, Environment 11, Family Management 12 in "media_environment"
+    "salamat_master_grade12_final20",
     "gen_03_mohit_zist_grade11_1404",
     "gen_04_savad_resaneh_karafarini_grade10_1403",
     "resaneh_10_ch2_media_diet_ethics_entrepreneurship",
     "mohit_11_ch2_biodiversity_energy_pollution",
     "family_12_management_lifestyle_complete",
-    "far_10_remaining_humanities_books_10_11_12" -> "media_environment"
+    "far_10_remaining_humanities_books_10_11_12" -> "general_humanities"
 
-    // Modern Learning Methods & Konkoor Strategies in "study_methods"
+    // Modern Learning Methods & Farhangian unified into "farhangian"
     "study_01_feynman_active_recall_leitner",
     "study_02_cornell_mindmap_speed_reading",
     "study_03_konkoor_test_strategy_final20",
-    "study_04_feynman_technique_deep_mastery" -> "study_methods"
+    "study_04_feynman_technique_deep_mastery",
+    "persian_internet_konkoor_gems" -> "farhangian"
 
     else -> when {
         id.startsWith("math_") -> "math"
-        id.startsWith("fonoon_") -> "fonoon"
-        id.startsWith("arooz_") -> "arooz"
+        id.startsWith("fonoon_") || id.startsWith("arooz_") -> "fonoon"
         id.startsWith("soc_") -> "sociology"
         id.startsWith("psych_") -> "psychology"
         id.startsWith("econ_") -> "economics"
-        id.startsWith("phil_") || id.startsWith("philo_") -> "philosophy"
-        id.startsWith("logic_") -> "logic"
+        id.startsWith("phil_") || id.startsWith("philo_") || id.startsWith("logic_") -> "philosophy"
         id.startsWith("hist_") -> "history"
         id.startsWith("geo_") -> "geography"
         id.startsWith("arabic_") || id.startsWith("arab_") -> "arabic"
         id.startsWith("eng_") || id.startsWith("english_") -> "english"
         id.startsWith("dini_") -> "dini"
-        id.startsWith("farsi_") || id.startsWith("persian_") -> "farsi"
-        id.startsWith("negaresh_") -> "negaresh"
-        id.startsWith("salamat_") -> "general_humanities"
-        id.startsWith("hoviyat_") || id.startsWith("social_") -> "social_identity"
-        id.startsWith("resaneh_") || id.startsWith("mohit_") || id.startsWith("family_") || id.startsWith("media_") || id.startsWith("env_") -> "media_environment"
-        id.startsWith("study_") -> "study_methods"
-        id.startsWith("far_") || id.startsWith("farhangian_") -> "farhangian"
+        id.startsWith("farsi_") || id.startsWith("persian_") || id.startsWith("negaresh_") -> "farsi"
+        id.startsWith("salamat_") || id.startsWith("hoviyat_") || id.startsWith("social_") ||
+            id.startsWith("resaneh_") || id.startsWith("mohit_") || id.startsWith("family_") ||
+            id.startsWith("media_") || id.startsWith("env_") -> "general_humanities"
+        id.startsWith("study_") || id.startsWith("far_") || id.startsWith("farhangian_") -> "farhangian"
         else -> when (subjectId) {
+            "arooz" -> "fonoon"
+            "logic" -> "philosophy"
+            "negaresh", "persian" -> "farsi"
+            "social_identity", "media_environment", "salamat" -> "general_humanities"
+            "study_methods", "general" -> "farhangian"
             "history_geo" -> if (id.startsWith("geo_")) "geography" else "history"
             "social_psych_econ" -> when {
                 id.startsWith("econ_") -> "economics"
                 id.startsWith("psych_") -> "psychology"
                 else -> "sociology"
             }
-            "persian" -> "farsi"
-            "salamat" -> "general_humanities"
-            "general" -> "farhangian"
             else -> subjectId
         }
     }
@@ -480,10 +415,8 @@ fun ZeroLesson.normalizedSubjectId(): String = when (id) {
 
 /**
  * Organizes every lesson into its official Textbook / Level Subcategory Folder
- * with verified textbook edition years for the Konkoor 1406 cohort:
- * - Grade 10: چاپ ۱۴۰۳ (سال تحصیلی ۱۴۰۳-۱۴۰۴)
- * - Grade 11: چاپ ۱۴۰۴ (سال تحصیلی ۱۴۰۴-۱۴۰۵)
- * - Grade 12: چاپ ۱۴۰۵ (سال تحصیلی ۱۴۰۵-۱۴۰۶)
+ * with verified textbook edition years for the Konkoor 1406 cohort.
+ * Guaranteed unique folder title per (normalizedSubjectId, folderOrder).
  */
 fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
     // 1. Math & Statistics (ریاضی و آمار ۱، ۲ و ۳ انسانی + پایه اول تا نهم)
@@ -576,42 +509,37 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
     "english_full_nahaee_konkoor",
     "english_full_persian_mastery" -> 4 to "📕 پایه دوازدهم (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب Vision 3 + بانک کامل لغات هفتم تا دوازدهم"
 
-    // 4. Arooz & Prosody (موسیقی شعر و قافیه — علوم و فنون ۱، ۲ و ۳)
+    // 4 & 5 Unified: Fonoon & Arooz (علوم و فنون ادبی ۱، ۲ و ۳ به همراه عروض و قافیه یکپارچه)
     "arooz_00_clapping_zero",
     "arooz_01_syllables_zero",
-    "arooz_02_cutting_u_dash" -> 1 to "📘 مبانی پایه و علوم و فنون ۱ (چاپ ۱۴۰۳) — بخش کردن کلمات، هجای کوتاه و بلند و خط عروضی"
+    "arooz_02_cutting_u_dash",
+    "fonoon_00_zero_to_100_all_24_arrayeh_step_by_step" -> 1 to "📘 پیش‌نیاز از منفی صفر — الفبای عروض (بخش، هجای کوتاه و بلند) و آموزش پله‌به‌پله ۲۴ آرایه ادبی"
 
     "arooz_04_ghafieh_rules",
     "arooz_02_ghafieh_radif",
     "arooz_10_ch1_syllables_and_script",
-    "arooz_10_ch2_ghafieh_tabsareha" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۱ (خط عروضی، هجا، قافیه و ردیف)"
+    "arooz_10_ch2_ghafieh_tabsareha",
+    "fonoon_10_ch1_history_khorasani",
+    "fonoon_10_ch2_badi_tarsee_movazeneh",
+    "fonoon_10_ch3_tashbih_majaz_10",
+    "fonoon_01b_verbal_figures_saj" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳) — علوم و فنون ادبی ۱ کامل (سبک خراسانی، آرایه‌ها، قافیه و تقطیع هجایی)"
 
     "arooz_00_bahr_barcode",
     "arooz_03_samaei_rhythms",
     "arooz_03_meters_samaei",
     "arooz_11_ch2_nahamsan_meters",
-    "arooz_04_mnemonics_mastery" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۲ (اوزان همسان و دولختی)"
+    "arooz_04_mnemonics_mastery",
+    "fonoon_11_ch1_history_eraqi",
+    "fonoon_11_ch2_tashbih_types",
+    "fonoon_11_ch3_estearah_majaz_kenayeh",
+    "fonoon_01_four_pillars",
+    "fonoon_01_bayani_figures" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴) — علوم و فنون ادبی ۲ کامل (سبک عراقی، تشبیه و استعاره، اوزان همسان و دولختی)"
 
     "arooz_03b_poetic_licenses",
     "arooz_05_all_16_konkoor_meters",
     "arooz_06_konkoor_100_speed_scansion",
     "arooz_fonoon_ultra_fast_techniques",
-    "arooz_master_complete_100" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۳ (اوزان دوری، ۱۶ وزن و اختیارات شاعری)"
-
-    // 5. Fonoon (زیبایی‌شناسی، تاریخ ادبیات و سبک‌شناسی — علوم و فنون ۱، ۲ و ۳)
-    "fonoon_00_zero_to_100_all_24_arrayeh_step_by_step" -> 1 to "📘 پیش‌نیاز از منفی صفر — آموزش پله‌به‌پله تمام ۲۴ آرایه ادبی از ساده‌ترین تا پیشرفته‌ترین"
-
-    "fonoon_10_ch1_history_khorasani",
-    "fonoon_10_ch2_badi_tarsee_movazeneh",
-    "fonoon_10_ch3_tashbih_majaz_10",
-    "fonoon_01b_verbal_figures_saj" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۱ کامل (درس ۱ تا ۱۲)"
-
-    "fonoon_11_ch1_history_eraqi",
-    "fonoon_11_ch2_tashbih_types",
-    "fonoon_11_ch3_estearah_majaz_kenayeh",
-    "fonoon_01_four_pillars",
-    "fonoon_01_bayani_figures" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۲ کامل (درس ۱ تا ۱۲)"
-
+    "arooz_master_complete_100",
     "fonoon_12_ch1_history_hindi_bazgasht",
     "fonoon_02_iham_paradox_badie",
     "fonoon_02_badi_figures",
@@ -622,9 +550,9 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
     "fonoon_05_styles_history_comprehensive",
     "fonoon_07_complete_literary_history_10_11_12",
     "fonoon_04_mnemonics_final20",
-    "fonoon_master_arrayeh_micro_notes" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — علوم و فنون ۳ + کل تاریخ ادبیات و سبک‌شناسی دهم تا دوازدهم"
+    "fonoon_master_arrayeh_micro_notes" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵) — علوم و فنون ادبی ۳ کامل (سبک هندی، ایهام و بدیع، اوزان دوری و اختیارات شاعری)"
 
-    // 6. Logic (منطق دهم چاپ ۱۴۰۳)
+    // 6 & 7 Unified: Philosophy & Logic (منطق دهم + فلسفه ۱ یازدهم + فلسفه ۲ دوازدهم)
     "phil_00_khodemoni_logic_10_complete",
     "logic_10_lesson1_2_concepts_terms",
     "logic_10_lesson3_4_relations_five_universals",
@@ -637,7 +565,6 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
     "philo_03_logic_syllogism_conditional",
     "logic_phil_complete_mastery" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب منطق کامل به زبان خودمونی (درس ۱ تا ۱۰)"
 
-    // 7. Philosophy 1 & 2 (فلسفه ۱ یازدهم ۱۴۰۴ و فلسفه ۲ دوازدهم ۱۴۰۵)
     "phil_11_ch1_what_is_philosophy_greeks",
     "phil_11_ch2_epistemology_knowledge",
     "phil_11_ch3_islamic_philosophy_ethics",
@@ -733,27 +660,28 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
     "far_05_dini_farhangian_ensani",
     "far_08_dini_complete_10_11_12_1406" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵) و فرهنگیان — دین و زندگی ۳ + بانک جامع پیام آیات"
 
-    // 14. Farsi 1, 2, 3 (فارسی ۱، ۲ و ۳)
+    // 14 & 15 Unified: Farsi & Negaresh 1, 2, 3 (فارسی و نگارش ۱، ۲ و ۳ یکپارچه)
     "far_09_farsi_grammar_1_to_12_1406" -> 1 to "📘 از کلاس اول ابتدایی تا دوازدهم — دستور زبان فارسی، نقش‌ها، گروه اسمی و ساختمان واژه"
     "farsi_01_syntax_roles_groups",
     "farsi_10_ch1_grammar_vocab_realms",
-    "farsi_10_ch2_literary_intellectual_realms" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — فارسی ۱ (قلمرو زبانی، ادبی و فکری)"
-    "farsi_02_word_morphology",
-    "farsi_11_ch1_grammar_vocab_realms",
-    "farsi_02_vocab_spelling_3_realms" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — فارسی ۲ (ساختمان واژه، نقش‌های تبعی، املا و قلمروها)"
-    "farsi_12_ch1_syntax_noun_phrase_realms",
-    "farsi_12_ch2_final_exam_vocab_spelling_authors",
-    "farsi_04_advanced_syntax_pronoun_shift" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور و نهایی) — فارسی ۳ و فنون زبانی پیشرفته"
-
-    // 15. Negaresh 1, 2, 3 (نگارش ۱، ۲ و ۳)
+    "farsi_10_ch2_literary_intellectual_realms",
     "negaresh_01_grade10_objective_subjective",
     "negaresh_10_ch2_proverb_parable_writing",
-    "negaresh_master_10_11_12_complete" -> 2 to "📗 پایه دهم و یازدهم (چاپ ۱۴۰۳ و ۱۴۰۴) — نگارش ۱ و ۲ (مثل‌نویسی، حکایت‌نگاری، بازآفرینی و گزارش‌نویسی)"
-    "negaresh_03_grade11_report_dialogue_recreate" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴) — نگارش ۲ (گزارش‌نویسی، گفتگو و بازآفرینی مثل)"
+    "negaresh_master_10_11_12_complete" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳) — فارسی ۱ (قلمرو زبانی، ادبی و فکری) + نگارش ۱ (مثل‌نویسی و حکایت‌نگاری)"
+    "farsi_02_word_morphology",
+    "farsi_11_ch1_grammar_vocab_realms",
+    "farsi_02_vocab_spelling_3_realms",
+    "negaresh_03_grade11_report_dialogue_recreate" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴) — فارسی ۲ (ساختمان واژه، املا و قلمروها) + نگارش ۲ (گزارش‌نویسی و بازآفرینی)"
+    "farsi_12_ch1_syntax_noun_phrase_realms",
+    "farsi_12_ch2_final_exam_vocab_spelling_authors",
+    "farsi_04_advanced_syntax_pronoun_shift",
     "negaresh_02_grade12_final_20_templates",
-    "farsi_03_negaresh_final_exam_20" -> 4 to "📕 پایه دوازدهم (چاپ ۱۴۰۵ ویژه امتحان نهایی) — نگارش ۳ و قالب آماده نمره ۲۰ نهایی"
+    "farsi_03_negaresh_final_exam_20" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه امتحان نهایی) — فارسی ۳ + قالب آماده نمره ۲۰ نگارش ۳"
 
-    // 16. Farhangian Exclusive Resources (منابع اختصاصی فرهنگیان ۱۴۰۶)
+    // 16 & 20 Unified: Farhangian Exclusive Resources & Study Methods (منابع فرهنگیان + روش‌های مطالعه و تست‌زنی)
+    "study_01_feynman_active_recall_leitner",
+    "study_04_feynman_technique_deep_mastery",
+    "study_02_cornell_mindmap_speed_reading" -> 1 to "📘 روش‌های علمی یادگیری و تندخوانی — تکنیک فاینمن، بازیابی فعال (Active Recall)، لایتنر و خلاصه‌نویسی کرنل"
     "far_01_roadmap_1406",
     "far_08_qaraati_teacher_methods_complete",
     "far_02_gharaati_talim" -> 3 to "📙 دفترچه اختصاصی فرهنگیان ۱۴۰۶ — مهارت‌های معلمی استاد قرائتی (فصل ۱ تا ۳) و سند تحول بنیادین"
@@ -764,39 +692,30 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
     "far_06_comprehensive_interview_scenarios",
     "far_07_konkoor_full_package_humanities_tables",
     "farhangian_04_mnemonics_final20",
-    "persian_internet_konkoor_gems" -> 4 to "📕 هوش و استعداد معلمی + سوالات کانون ارزیابی و مصاحبه حضوری فرهنگیان ۱۴۰۶"
+    "persian_internet_konkoor_gems",
+    "study_03_konkoor_test_strategy_final20" -> 4 to "📕 هوش و استعداد معلمی + سوالات کانون ارزیابی، مصاحبه حضوری فرهنگیان و استراتژی جلسه کنکور"
 
-    // 17. Social Identity 12 (هویت اجتماعی دوازدهم چاپ ۱۴۰۵)
-    "hoviyat_master_grade12_final20" -> 3 to "📙 بانک سوالات پرتکرار و جداول مقایسه‌ای هویت اجتماعی دوازدهم (نمره ۲۰ قطعی نهایی)"
-    "hoviyat_01_action_phenomena",
-    "hoviyat_02_society_culture",
-    "hoviyat_03_reproduction_changes",
-    "hoviyat_04_iranian_islamic_identity_globalization",
-    "gen_02_hoviyat_family_grade12_1405" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه نهایی) — صفحه ۰ تا آخر کتاب هویت اجتماعی دوازدهم"
-
-    // 18. Health & Hygiene 12 (سلامت و بهداشت دوازدهم چاپ ۱۴۰۵)
-    "salamat_master_grade12_final20" -> 3 to "📙 جداول طلایی، تغذیه، بیماری‌ها و سوالات قطعی امتحان نهایی سلامت و بهداشت دوازدهم"
-    "salamat_01_health_dimensions_nutrition_bmi",
-    "gen_01_salamat_grade12_1405",
-    "salamat_02_diseases_communicable_non",
-    "salamat_03_mental_health_first_aid" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه نهایی) — صفحه ۰ تا آخر کتاب سلامت و بهداشت دوازدهم"
-
-    // 19. Media Literacy 10, Environment 11, Family Management 12 (رسانه، محیط زیست و خانواده)
+    // 17, 18 & 19 Unified: General Humanities & Final Exam Books (سلامت و بهداشت ۱۲، هویت اجتماعی ۱۲، محیط زیست ۱۱ و سواد رسانه‌ای ۱۰)
     "gen_04_savad_resaneh_karafarini_grade10_1403",
     "resaneh_01_persuasion_techniques",
     "resaneh_10_ch2_media_diet_ethics_entrepreneurship" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳) — تفکر و سواد رسانه‌ای دهم + کارگاه کارآفرینی و تولید دهم"
     "gen_03_mohit_zist_grade11_1404",
     "mohit_11_ch2_biodiversity_energy_pollution" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴) — انسان و محیط زیست یازدهم (فصل ۱ تا ۷ کامل)"
+    "hoviyat_master_grade12_final20",
+    "hoviyat_01_action_phenomena",
+    "hoviyat_02_society_culture",
+    "hoviyat_03_reproduction_changes",
+    "hoviyat_04_iranian_islamic_identity_globalization",
+    "gen_02_hoviyat_family_grade12_1405",
+    "salamat_master_grade12_final20",
+    "salamat_01_health_dimensions_nutrition_bmi",
+    "gen_01_salamat_grade12_1405",
+    "salamat_02_diseases_communicable_non",
+    "salamat_03_mental_health_first_aid",
     "family_12_management_lifestyle_complete",
-    "far_10_remaining_humanities_books_10_11_12" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵) — مدیریت خانواده و سبک زندگی ۱۲ و جمع‌بندی دروس مهارتی"
+    "far_10_remaining_humanities_books_10_11_12" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه امتحان نهایی) — سلامت و بهداشت ۱۲، هویت اجتماعی ۱۲ و مدیریت خانواده"
 
-    // 20. Scientific Learning Methods & Speed Reading (روش‌های نوین یادگیری و تست‌زنی)
-    "study_01_feynman_active_recall_leitner",
-    "study_04_feynman_technique_deep_mastery" -> 1 to "📘 روش‌های علمی یادگیری جهانی — تکنیک فاینمن، بازیابی فعال (Active Recall) و مرور فاصله‌دار لایتنر"
-    "study_02_cornell_mindmap_speed_reading" -> 2 to "📗 خلاصه‌نویسی و تندخوانی — روش کرنل (Cornell)، نقشه ذهنی (Mind Map)، رمزگردانی دوگانه و تندخوانی"
-    "study_03_konkoor_test_strategy_final20" -> 4 to "📕 مهندسی جلسه کنکور و امتحان نهایی — تکنیک ضربدر و منها، زمان‌های نقصانی، رد گزینه و فرمول نمره ۲۰ نهایی"
-
-    else -> 4 to "📕 مباحث تکمیلی کتاب درسی و جمع‌بندی کنکور ۱۴۰۶"
+    else -> 5 to "📕 مباحث تکمیلی کتاب درسی و جمع‌بندی کنکور ۱۴۰۶"
 }
 
 /**

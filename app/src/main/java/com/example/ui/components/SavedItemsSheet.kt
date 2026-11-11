@@ -247,7 +247,10 @@ fun SavedItemsContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
                 Surface(
                     color = Color(0xFFD97706),
                     shape = RoundedCornerShape(10.dp),
@@ -263,17 +266,21 @@ fun SavedItemsContent(
                     }
                 }
                 Spacer(modifier = Modifier.width(10.dp))
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "⭐ مباحث و درس‌های نشان‌شده (علاقه‌مندی‌ها)",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = "$savedCountFa مبحث برای مرور سریع قبل از آزمون و تست‌زنی",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -524,8 +531,12 @@ private fun SavedLessonItemRow(
                 Text(
                     text = "${lesson.steps.size} گام تدریس خط‌به‌خط",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
+                Spacer(modifier = Modifier.width(6.dp))
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = subjectColor.copy(alpha = 0.12f)
@@ -538,7 +549,9 @@ private fun SavedLessonItemRow(
                             text = "ورود به مبحث ◀",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = subjectColor
+                            color = subjectColor,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
