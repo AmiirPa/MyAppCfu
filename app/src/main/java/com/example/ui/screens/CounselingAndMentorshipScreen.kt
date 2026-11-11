@@ -76,6 +76,13 @@ import com.example.ui.AppTab
 import com.example.ui.KonkoorUiState
 import com.example.ui.components.BiDiText
 import com.example.ui.components.BidiFormatter
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.ViewCarousel
+import androidx.compose.material.icons.filled.ViewList
+import androidx.compose.ui.text.style.TextOverflow
 
 data class CounselingArticle(
     val id: String,
@@ -90,103 +97,482 @@ data class CounselingArticle(
     val suitableForSoldierTeachers: String
 )
 
+data class CounselingFolderInfo(
+    val categoryId: Int,
+    val title: String,
+    val subtitle: String,
+    val accentColor: Color
+)
+
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun CounselingAndMentorshipScreen(
     uiState: KonkoorUiState,
     onNavigateTab: (AppTab) -> Unit
 ) {
-    var selectedCategoryTab by remember { mutableIntStateOf(0) }
+    // -1 = نمایش یکپارچه و مرتب همه پوشه‌ها (پیش‌فرض بدون شلوغی)، 0..5 = فیلتر پوشه خاص
+    var selectedCategoryTab by remember { mutableIntStateOf(-1) }
+    var folderDisplayMode by remember { mutableStateOf(FolderDisplayMode.VERTICAL_GRID) }
+    var isResourcesFolderExpanded by remember { mutableStateOf(false) }
     val articles = remember { buildComprehensiveCounselingArticles() }
 
-    val filteredArticles = remember(selectedCategoryTab, articles) {
-        articles.filter { it.tabCategory == selectedCategoryTab }
+    val folders = remember {
+        listOf(
+            CounselingFolderInfo(
+                categoryId = 0,
+                title = "پوشه ۱: تکنیک‌های یادگیری",
+                subtitle = "روش فاینمن و خلاصه‌نویسی کرنل",
+                accentColor = Color(0xFF8B5CF6)
+            ),
+            CounselingFolderInfo(
+                categoryId = 1,
+                title = "پوشه ۲: مدیریت زمان و تمرکز",
+                subtitle = "برنامه اختصاصی شاغلین و سربازمعلم‌ها",
+                accentColor = Color(0xFF10B981)
+            ),
+            CounselingFolderInfo(
+                categoryId = 2,
+                title = "پوشه ۳: استراتژی تست‌زنی",
+                subtitle = "تکنیک ضربدر-منها و زمان‌های نقصانی",
+                accentColor = Color(0xFFF59E0B)
+            ),
+            CounselingFolderInfo(
+                categoryId = 3,
+                title = "پوشه ۴: کنترل استرس کنکور",
+                subtitle = "تنفس ۴-۷-۸ و آرامش شب آزمون",
+                accentColor = Color(0xFFEF4444)
+            ),
+            CounselingFolderInfo(
+                categoryId = 4,
+                title = "پوشه ۵: تجربیات رتبه‌های برتر",
+                subtitle = "مسیر واقعی رتبه‌های تک‌رقمی انسانی",
+                accentColor = Color(0xFFD97706)
+            ),
+            CounselingFolderInfo(
+                categoryId = 5,
+                title = "پوشه ۶: راهنمای منابع مطالعاتی",
+                subtitle = "معرفی کتب تست، درسنامه و جمع‌بندی",
+                accentColor = Color(0xFF3B82F6)
+            )
+        )
     }
 
-    val categories = listOf(
-        0 to "تکنیک‌های یادگیری",
-        1 to "مدیریت زمان و تمرکز",
-        2 to "استراتژی تست‌زنی",
-        3 to "کنترل استرس",
-        4 to "تجربیات رتبه‌ها",
-        5 to "کتابخانه و منابع"
-    )
+    val filteredArticles = remember(selectedCategoryTab, articles) {
+        if (selectedCategoryTab < 0 || selectedCategoryTab == 5) {
+            articles
+        } else {
+            articles.filter { it.tabCategory == selectedCategoryTab }
+        }
+    }
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .testTag("screen_counseling_hub"),
-        contentPadding = PaddingValues(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 92.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 92.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "مشاوره و روش مطالعه",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    text = "راهنمای علمی مطالعه، مدیریت زمان، و استراتژی آزمون",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        // نوار تمیز تنظیم حالت نمایش پوشه‌های مشاوره (عمودی | افقی | لیستی)
+        item(key = "counseling_folder_header_and_mode") {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Folder,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "پوشه‌های مشاوره و روش مطالعه (۶ پوشه)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "روی هر پوشه یا مقاله بزنید تا باز شود",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+
+                        if (selectedCategoryTab != -1) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { selectedCategoryTab = -1 }
+                            ) {
+                                Text(
+                                    text = "همه پوشه‌ها",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    FolderDisplayModeSelectorBar(
+                        currentMode = folderDisplayMode,
+                        onSelectMode = { folderDisplayMode = it }
+                    )
+                }
             }
         }
 
-        item {
-            ScrollableTabRow(
-                selectedTabIndex = selectedCategoryTab,
-                edgePadding = 0.dp,
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.primary,
-                indicator = {},
-                divider = {}
-            ) {
-                categories.forEach { (idx, title) ->
-                    val isSelected = selectedCategoryTab == idx
-                    Surface(
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable { selectedCategoryTab = idx },
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(
-                            1.dp,
-                            if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                        )
+        // نمایش ۶ پوشه مشاوره بر اساس حالت انتخابی کاربر (عمودی ۲ ستونی / افقی / لیستی)
+        when (folderDisplayMode) {
+            FolderDisplayMode.HORIZONTAL_ROW -> {
+                item(key = "counseling_folders_horizontal") {
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(vertical = 2.dp)
                     ) {
-                        Text(
-                            text = title,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            fontSize = 12.sp,
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                        )
+                        items(folders, key = { "h_folder_${it.categoryId}" }) { folder ->
+                            val isSelected = selectedCategoryTab == folder.categoryId
+                            CounselingFolderGridTile(
+                                folder = folder,
+                                isSelected = isSelected,
+                                onClick = {
+                                    if (folder.categoryId == 5) {
+                                        isResourcesFolderExpanded = !isResourcesFolderExpanded
+                                    }
+                                    selectedCategoryTab = if (isSelected) -1 else folder.categoryId
+                                },
+                                modifier = Modifier.width(210.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            FolderDisplayMode.COMPACT_LIST -> {
+                items(folders, key = { "list_folder_${it.categoryId}" }) { folder ->
+                    val isSelected = selectedCategoryTab == folder.categoryId
+                    CounselingFolderListRow(
+                        folder = folder,
+                        isSelected = isSelected,
+                        onClick = {
+                            if (folder.categoryId == 5) {
+                                isResourcesFolderExpanded = !isResourcesFolderExpanded
+                            }
+                            selectedCategoryTab = if (isSelected) -1 else folder.categoryId
+                        }
+                    )
+                }
+            }
+
+            FolderDisplayMode.VERTICAL_GRID -> {
+                val rows = folders.chunked(2)
+                items(rows.size, key = { "grid_row_$it" }) { rowIndex ->
+                    val pair = rows[rowIndex]
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        pair.forEach { folder ->
+                            val isSelected = selectedCategoryTab == folder.categoryId
+                            CounselingFolderGridTile(
+                                folder = folder,
+                                isSelected = isSelected,
+                                onClick = {
+                                    if (folder.categoryId == 5) {
+                                        isResourcesFolderExpanded = !isResourcesFolderExpanded
+                                    }
+                                    selectedCategoryTab = if (isSelected) -1 else folder.categoryId
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        if (pair.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                     }
                 }
             }
         }
 
-        if (selectedCategoryTab == 5) {
-            item(key = "counseling_resources_hub") {
-                com.example.ui.components.ComprehensiveStudyResourcesHubCard(
-                    onNavigateTab = onNavigateTab
-                )
-            }
-        } else {
-            filteredArticles.forEachIndexed { index, article ->
+        // فهرست مقالات مشاوره (در حالت پیش‌فرض بسته و مرتب تا صفحه شلوغ نشود)
+        if (selectedCategoryTab != 5) {
+            filteredArticles.forEach { article ->
                 item(key = article.id) {
                     CounselingArticleCard(
                         article = article,
-                        initiallyExpanded = index == 0
+                        initiallyExpanded = false
                     )
                 }
+            }
+        }
+
+        // پوشه ۶: راهنمای جامع منابع مطالعاتی (نگهداری کامل بدون حذف، بازشونده و مرتب)
+        if (selectedCategoryTab == -1 || selectedCategoryTab == 5) {
+            item(key = "counseling_resources_hub_folder") {
+                val openResources = selectedCategoryTab == 5 || isResourcesFolderExpanded
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp)),
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(
+                        1.dp,
+                        if (openResources) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { isResourcesFolderExpanded = !openResources },
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = Color(0xFF3B82F6).copy(alpha = 0.14f),
+                                    modifier = Modifier.size(38.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = if (openResources) Icons.Default.FolderOpen else Icons.Default.Folder,
+                                            contentDescription = null,
+                                            tint = Color(0xFF3B82F6),
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "پوشه راهنمای جامع منابع و کتب کمک‌آموزشی",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "بهترین منابع سطح منفی صفر، متوسط و رتبه‌برتر برای هر درس",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(
+                                imageVector = if (openResources) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = if (openResources) "بستن" else "مشاهده منابع",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        AnimatedVisibility(
+                            visible = openResources,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically()
+                        ) {
+                            com.example.ui.components.ComprehensiveStudyResourcesHubCard(
+                                onNavigateTab = onNavigateTab
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CounselingFolderGridTile(
+    folder: CounselingFolderInfo,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = if (isSelected) folder.accentColor.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            if (isSelected) 1.5.dp else 1.dp,
+            if (isSelected) folder.accentColor else MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = folder.accentColor.copy(alpha = 0.16f),
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (isSelected) Icons.Default.FolderOpen else Icons.Default.Folder,
+                            contentDescription = null,
+                            tint = folder.accentColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = if (isSelected) folder.accentColor else MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Text(
+                        text = if (isSelected) "باز" else "پوشه",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
+            Text(
+                text = folder.title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = folder.subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun CounselingFolderListRow(
+    folder: CounselingFolderInfo,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        color = if (isSelected) folder.accentColor.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            if (isSelected) 1.5.dp else 1.dp,
+            if (isSelected) folder.accentColor else MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = folder.accentColor.copy(alpha = 0.16f),
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (isSelected) Icons.Default.FolderOpen else Icons.Default.Folder,
+                            contentDescription = null,
+                            tint = folder.accentColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = folder.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = folder.subtitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = if (isSelected) folder.accentColor else MaterialTheme.colorScheme.primaryContainer
+            ) {
+                Text(
+                    text = if (isSelected) "فیلتر فعال" else "مشاهده ←",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
             }
         }
     }
@@ -207,29 +593,50 @@ private fun CounselingArticleCard(
             .testTag("counseling_card_${article.id}"),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(
+            if (isExpanded) 1.5.dp else 1.dp,
+            if (isExpanded) article.badgeColor else MaterialTheme.colorScheme.outlineVariant
+        )
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = article.badgeColor.copy(alpha = 0.14f)
+                    ) {
+                        Text(
+                            text = article.badgeTag,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = article.badgeColor,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                     Text(
-                        text = article.badgeTag,
-                        style = MaterialTheme.typography.labelSmall,
+                        text = article.title,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = if (isExpanded) 2 else 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
                 }
+                Spacer(modifier = Modifier.width(6.dp))
                 Icon(
                     imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                     contentDescription = if (isExpanded) "بستن" else "مشاهده جزئیات",
@@ -238,16 +645,11 @@ private fun CounselingArticleCard(
             }
 
             Text(
-                text = article.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Text(
                 text = article.subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (isExpanded) 3 else 1,
+                overflow = TextOverflow.Ellipsis
             )
 
             AnimatedVisibility(

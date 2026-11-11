@@ -150,6 +150,11 @@ object ArabicTextProcessor {
             .replace("</u>", "")
             .replace("<U>", "")
             .replace("</U>", "")
+            .replace("OSASCOMP", "ترتیب صفات (نظر، اندازه، سن، رنگ، ملیت و جنس)")
+            .replace("WDPAHPW", "افعال طرفدار to")
+            .replace("EMFAKSI", "افعال طرفدار ing")
+            .replace("SFJAYELR", "قیود نشانهٔ ماضی نقلی")
+            .replace("jarang", "جنگ‌های ایران و روس")
         val step1 = normalizeCharactersAndDiacritics(cleanedRaw)
         var result = sanitizeZwnjInArabicAndPersianStructure(step1)
         for ((regex, replacement) in compoundZwnjReplacements) {

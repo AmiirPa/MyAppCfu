@@ -562,55 +562,43 @@ object BismillahAndMnemonicsCurriculum {
             subjectId = "english",
             orderIndex = 5,
             levelBadge = "پایه صفر (مبانی انگلیسی)",
-            title = "مبانی بنیادین زبان انگلیسی: رمزهای مخفف «WDPAHPW / EMFAKSI / FANBOYS» و ساختار امتحان نهایی",
-            subtitle = "خلاصه تمام گرامر هفتم تا دوازدهم با کلمات رمزی + قالب آماده Writing امتحان نهایی",
+            title = "مبانی بنیادین زبان انگلیسی: افعال طرفدار to، افعال طرفدار ing، کلمات ربط FANBOYS و ساختار امتحان نهایی",
+            subtitle = "خلاصه تمام گرامر هفتم تا دوازدهم به زبان ساده + قالب آماده Writing امتحان نهایی",
             estimatedMinutes = 25,
-            whyStudentsStruggle = "بچه‌ها می‌گویند معنی جمله انگلیسی را نمی‌فهمم پس نمی‌توانم تست یا امتحان نهایی را حل کنم؛ در حالی که با رمزهای مخفف، فقط با دیدن ۱ کلمه قبل از جای خالی جواب پیدا می‌شود!",
+            whyStudentsStruggle = "بچه‌ها می‌گویند معنی جمله انگلیسی را نمی‌فهمم پس نمی‌توانم تست یا امتحان نهایی را حل کنم؛ در حالی که با شناخت کلیدواژه‌های دستوری، فقط با دیدن ۱ کلمه قبل از جای خالی جواب پیدا می‌شود!",
             steps = listOf(
                 ZeroStep(
                     stepNumber = 1,
-                    title = "رمز مخفف «WDPAHPW» (افعال طرفدار to) در برابر «EMFAKSI» (افعال طرفدار ing)",
-                    simpleExplanation = "👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):\n• زبان انگلیسی امتحان نهایی و کنکور رو می‌شه حتی با دایره لغات کم هم ۱۰۰٪ زد، به شرطی که «فرمولِ جایگاه کلمات قبل و بعد از جای خالی» رو بلد باشی! بیاید این قاعده رو به ساده‌ترین شکل ممکن یاد بگیریم:\n• به زبان خیلی ساده، وقتی توی مبحث «رمز مخفف «WDPAHPW» (افعال طرفدار to) در برابر «EMFAKSI» (افعال طرفدار ing)» صحبت از «در پایه یازدهم و دوازدهم، فعلِ قبل از جای خالی تعیین می‌کند که گزینه «to + V» بزنی یا «V-ing»» می‌شه، یعنی باید اول مفهومِ پایه رو تصویرسازی کنی و بعد سراغ جزئیات بری.\n• چطور توی ذهنمون قفلش کنیم؟ هر وقت به «گروه ۱ با رمز «WDPAHPW» (want, decide, plan, agree, hope, promise, wish)  همیشه «to + فعل ساده»» رسیدی، از خودت بپرس: «تفاوت اصلی این مورد با حالت‌های مشابه چیه و طراح کجای این جمله رو دستکاری می‌کنه؟» حالا با این دید، نکات کامل و خط‌به‌خط زیر رو بخون تا ۱۰۰٪ ملکه ذهنت بشه:\n\n📖 آموزش کامل و پله‌به‌پله مفاهیم این گام:\nدر پایه یازدهم و دوازدهم، فعلِ قبل از جای خالی تعیین می‌کند که گزینه «to + V» بزنی یا «V-ing»:\n• گروه ۱ با رمز «WDPAHPW» (want, decide, plan, agree, hope, promise, wish)  همیشه «to + فعل ساده».\n• گروه ۲ با رمز «EMFAKSI» (enjoy, mind, finish, avoid, keep, suggest, imagine) + تمام حروف اضافه (in, on, of, for, by, without)  همیشه «فعل + ing»!",
+                    title = "گروه افعال آینده‌نگر (طرفدار to) در برابر افعال استمرار و حرف اضافه (طرفدار ing)",
+                    simpleExplanation = "👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):\n• زبان انگلیسی امتحان نهایی و کنکور رو می‌شه حتی با دایره لغات کم هم ۱۰۰٪ زد، به شرطی که «فرمولِ جایگاه کلمات قبل و بعد از جای خالی» رو بلد باشی!\n• در پایه یازدهم و دوازدهم، فعلِ قبل از جای خالی تعیین می‌کند که گزینه «to + V» بزنی یا «V-ing»:\n• گروه ۱ (افعال آینده‌نگر و تصمیم‌گیری: want, decide, plan, agree, hope, promise, wish) ⬅ همیشه «to + فعل ساده».\n• گروه ۲ (افعال لذت، پایان و پرهیز: enjoy, mind, finish, avoid, keep, suggest, imagine) + تمام حروف اضافه (in, on, of, for, by, without) ⬅ همیشه «فعل + ing»!",
                     visualDiagramText = "want / decide / plan / hope / promise + ___ ⟹ to + Verb\nenjoy / finish / avoid / keep / mind / of / in / by + ___ ⟹ Verb + ing",
-                    memoryTrick = "رمز WDPAHPW = to + V | رمز EMFAKSI و حروف اضافه = V-ing!"
+                    memoryTrick = "افعال تصمیم و امید (want, decide, plan, hope) = to + V | افعال لذت و پایان (enjoy, finish, avoid, keep) و حروف اضافه = V-ing!"
                 ),
                 ZeroStep(
                     stepNumber = 2,
-                    title = "رمز «SFJAYELR» برای ماضی نقلی و رمز «FANBOYS» برای کلمات ربط",
-                    simpleExplanation = "👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):\n• زبان انگلیسی امتحان نهایی و کنکور رو می‌شه حتی با دایره لغات کم هم ۱۰۰٪ زد، به شرطی که «فرمولِ جایگاه کلمات قبل و بعد از جای خالی» رو بلد باشی! بیاید این قاعده رو به ساده‌ترین شکل ممکن یاد بگیریم:\n• به زبان خیلی ساده، وقتی توی مبحث «رمز «SFJAYELR» برای ماضی نقلی و رمز «FANBOYS» برای کلمات ربط» صحبت از «هر گاه یکی از قیود رمز «SFJAYELR» (since, for, just, already, yet, ever, lately, recently) را در جمله دیدی، فو» می‌شه، یعنی باید اول مفهومِ پایه رو تصویرسازی کنی و بعد سراغ جزئیات بری.\n• چطور توی ذهنمون قفلش کنیم؟ هر وقت به «در کلمات ربط هم‌پایه با رمز «FANBOYS»» رسیدی، از خودت بپرس: «تفاوت اصلی این مورد با حالت‌های مشابه چیه و طراح کجای این جمله رو دستکاری می‌کنه؟» حالا با این دید، نکات کامل و خط‌به‌خط زیر رو بخون تا ۱۰۰٪ ملکه ذهنت بشه:\n\n📖 آموزش کامل و پله‌به‌پله مفاهیم این گام:\n• هر گاه یکی از قیود رمز «SFJAYELR» (since, for, just, already, yet, ever, lately, recently) را در جمله دیدی، فوراً «have / has + P.P» انتخاب کن!\n• در کلمات ربط هم‌پایه با رمز «FANBOYS»:\n- and = و (دو جمله هم‌جهت)\n- but = اما (دو جمله متضاد)\n- so = بنابراین (جمله دوم نتیجه جمله اول است)\n- or = یا (انتخاب یا هشدار).",
+                    title = "قیود زمان ماضی نقلی (since / for) و کلمات ربط هم‌پایه (FANBOYS)",
+                    simpleExplanation = "👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):\n• هر گاه یکی از قیود زمان ماضی نقلی (since, for, just, already, yet, ever, lately, recently) را در جمله دیدی، فوراً «have / has + P.P» انتخاب کن!\n• در کلمات ربط هم‌پایه با رمز «FANBOYS»:\n- and = و (دو جمله هم‌جهت)\n- but = اما (دو جمله متضاد)\n- so = بنابراین (جمله دوم نتیجه جمله اول است)\n- or = یا (انتخاب یا هشدار).",
                     visualDiagramText = "since 2020 / for 5 years / recently / yet ⟹ have / has + P.P\nHe studied hard, SO he passed the exam. (نتیجه)\nHe studied hard, BUT he didn't pass. (تضاد)",
                     memoryTrick = "دیدن since و for = have/has + P.P | علت و نتیجه = so | تضاد = but!"
                 ),
                 ZeroStep(
                     stepNumber = 3,
                     title = "قالب آماده پاراگراف‌نویسی (Writing) برای گرفتن نمره کامل در امتحان نهایی دوازدهم",
-                    simpleExplanation = "👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):\n• زبان انگلیسی امتحان نهایی و کنکور رو می‌شه حتی با دایره لغات کم هم ۱۰۰٪ زد، به شرطی که «فرمولِ جایگاه کلمات قبل و بعد از جای خالی» رو بلد باشی! بیاید این قاعده رو به ساده‌ترین شکل ممکن یاد بگیریم:\n• به زبان خیلی ساده، وقتی توی مبحث «قالب آماده پاراگراف‌نویسی (Writing) برای گرفتن نمره کامل در امتحان نهایی دوازدهم» صحبت از «در امتحان نهایی زبان دوازدهم، بخش Writing نمره بسیار بالایی دارد. برای نوشتن یک پاراگراف استاندارد درباره هر م» می‌شه، یعنی باید اول مفهومِ پایه رو تصویرسازی کنی و بعد سراغ جزئیات بری.\n• چطور توی ذهنمون قفلش کنیم؟ هر وقت به «Topic Sentence (جمله عنوان): [Topic] is one of the most important issues in our life today» رسیدی، از خودت بپرس: «تفاوت اصلی این مورد با حالت‌های مشابه چیه و طراح کجای این جمله رو دستکاری می‌کنه؟» حالا با این دید، نکات کامل و خط‌به‌خط زیر رو بخون تا ۱۰۰٪ ملکه ذهنت بشه:\n\n📖 آموزش کامل و پله‌به‌پله مفاهیم این گام:\nدر امتحان نهایی زبان دوازدهم، بخش Writing نمره بسیار بالایی دارد. برای نوشتن یک پاراگراف استاندارد درباره هر موضوعی (مثلاً Saving Energy یا Respecting Parents)، از این ۴ جمله آماده استفاده کن:\n۱. Topic Sentence (جمله عنوان): [Topic] is one of the most important issues in our life today.\n۲. Supporting 1: First of all, it helps us have a better and healthier society.\n۳. Supporting 2: In addition, everyone can play a key role by following simple rules.\n۴. Concluding Sentence (نتیجه‌گیری): In short, we should all do our best to support [Topic].",
+                    simpleExplanation = "👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):\nدر امتحان نهایی زبان دوازدهم، بخش Writing نمره بسیار بالایی دارد. برای نوشتن یک پاراگراف استاندارد درباره هر موضوعی (مثلاً Saving Energy یا Respecting Parents)، از این ۴ جمله آماده استفاده کن:\n۱. Topic Sentence (جمله عنوان): [Topic] is one of the most important issues in our life today.\n۲. Supporting 1: First of all, it helps us have a better and healthier society.\n۳. Supporting 2: In addition, everyone can play a key role by following simple rules.\n۴. Concluding Sentence (نتیجه‌گیری): In short, we should all do our best to support [Topic].",
                     visualDiagramText = "1. Topic Sentence: [موضوع] is very important in our life.\n2. Body 1: First, it helps people live better.\n3. Body 2: Also, we should teach children about it.\n4. Conclusion: In short, [موضوع] makes our world a better place.",
                     memoryTrick = "۴ جمله با کلمات ربط First, Also, In short = نمره کامل پاراگراف‌نویسی نهایی!"
-                ),
-                ZeroStep(
-                    stepNumber = 4,
-                    title = "کارگاه دست‌به‌قلم: تکنیک حل سوال تشریحی نهایی و تست «مبانی بنیادین زبان انگلیسی: رمزهای مخفف «WDPAHPW»",
-                    simpleExplanation = "👨‍🏫 آموزش عملی حل سوال (چطور سر جلسه دست‌به‌قلم بشیم و نمره کامل بگیریم؟):\n• خیلی وقت‌ها درس رو بلدی، اما سر جلسه نمی‌دونی از کجای سوال شروع کنی! بیاید فرمولِ ۳ مرحله‌ای حل سوالات این درس رو با هم تمرین کنیم:\n  ۱) مرحله اول (شکار کلیدواژه در ۳ ثانیه اول): زیرِ کلمات کلیدی صورت سوال خط بکش. آیا طراح داره دربارهٔ «رمز مخفف «WDPAHPW» (افعال طرفدار to) در برابر «EMFAKSI» (افعال طرفدار ing)» سوال می‌پرسه یا «رمز «SFJAYELR» برای ماضی نقلی و رمز «FANBOYS» برای کلمات ربط»؟\n  ۲) مرحله دوم (حذف ۲ گزینهٔ تله در تست): طراح همیشه یک گزینه رو برعکسِ قاعدهٔ اصلی می‌نویسه (مثلاً ویژگی‌های «رمز مخفف «WDPAHPW» (افعال طرفدار to» رو به «رمز «SFJAYELR» برای ماضی نقلی و رمز» نسبت می‌ده). به محض دیدن این جابه‌جایی، اون گزینه رو خط بزن!\n  ۳) مرحله سوم (فرمول گرفتن نمره کامل ۲۰ در امتحان نهایی): در برگهٔ تشریحی نهایی، اول «تعریف یا حکم اصلی کتاب درسی» رو بنویس، بعد «مثال یا مصداق خواسته شده در سوال» رو مشخص کن و در خط آخر «نتیجه‌گیری» رو بنویس تا مصحح نمرهٔ کامل بارم رو بهت بده.",
-                    visualDiagramText = "┌── الگوریتم ۳ مرحله‌ای حل سوال (نهایی + کنکور) ──┐\n│ گام ۱: خط کشیدن زیر کلیدواژه (رمز مخفف «WDPAHPW» (افعال / رمز «SFJAYELR» برای ماضی )\n│ گام ۲: رد گزینه‌هایی که ویژگی دو بخش را جابه‌جا کرده‌اند\n│ گام ۳: نوشتن [تعریف کتاب + مصداق سوال] در پاسخبرگ نهایی\n└─────────────────────────────────────────────────┘",
-                    memoryTrick = "فرمول ۲۰ نهایی و تست: اول شکار کلیدواژه، دوم حذف گزینهٔ معکوس، سوم تطبیق دقیق با حکم کتاب!"
                 )
             ),
             goldenFormulas = listOf(
-                "رمز WDPAHPW (want, decide, plan, agree, hope, promise, wish) ⟹ to + Verb",
-                "رمز EMFAKSI (enjoy, mind, finish, avoid, keep, suggest, imagine) + حروف اضافه ⟹ V-ing",
-                "رمز SFJAYELR (since, for, just, already, yet, ever, lately, recently) ⟹ have/has + P.P"
+                "افعال آینده‌نگر و تصمیم‌گیری (want, decide, plan, agree, hope, promise, wish) ⟹ to + Verb",
+                "افعال استمرار و پرهیز (enjoy, mind, finish, avoid, keep, suggest, imagine) + حروف اضافه ⟹ V-ing",
+                "قیود نشانهٔ ماضی نقلی (since, for, just, already, yet, ever, lately, recently) ⟹ have/has + P.P"
             ),
             workedExamples = listOf(
                 WorkedExample(
                     question = "گزینه صحیح را انتخاب کنید:\n«Sara enjoys _____ elders, and she has decided _____ a charity group since last month.»",
-                    stepByStepSolution = "۱. بعد از «enjoys» (از گروه EMFAKSI) باید فعل با -ing بیاید  helping.\n۲. بعد از «decided» (از گروه WDPAHPW) باید to + فعل ساده بیاید  to join.",
+                    stepByStepSolution = "۱. بعد از «enjoys» باید فعل با -ing بیاید ⬅ helping.\n۲. بعد از «decided» باید to + فعل ساده بیاید ⬅ to join.",
                     commonTrapAlert = "گولِ since در آخر جمله را برای جای خالی بعد از decided نخور؛ فعل بلافاصله بعد از decide همیشه to می‌گیرد!"
-                ),
-                WorkedExample(
-                    question = "سوال تشریحی امتحان نهایی و تستی: تفاوت و رابطهٔ اصلی میان «رمز مخفف «WDPAHPW» (افعال طرفدار to) در برابر «EMFAKSI» (افعال طرفدار ing)» و «رمز «SFJAYELR» برای ماضی نقلی و رمز «FANBOYS» برای کلمات ربط» را با ذکر نشانهٔ هر کدام توضیح دهید.",
-                    stepByStepSolution = "۱. گام اول (تحلیل بخش اول): در مبحث «رمز مخفف «WDPAHPW» (افعال طرفدار to) در برابر «EMFAKSI» (افعال طرفدار ing)»، نشانه و حکم کلیدی عبارت است از: در پایه یازدهم و دوازدهم، فعلِ قبل از جای خالی تعیین می‌کند که گزینه «to + V» بزنی یا.\n۲. گام دوم (تحلیل بخش دوم): در مبحث «رمز «SFJAYELR» برای ماضی نقلی و رمز «FANBOYS» برای کلمات ربط»، نشانه و حکم کلیدی عبارت است از: هر گاه یکی از قیود رمز «SFJAYELR» (since, for, just, already, yet, ever, lately, rece.\n۳. نتیجه‌گیری برای امتحان نهایی و تست: با مقایسهٔ این دو نشانه، در صورت سوال ابتدا کلیدواژهٔ اصلی را مشخص کرده و حکم متناظر با همان بخش را می‌نویسیم.",
-                    commonTrapAlert = "دام پرتکرار طراح: جابه‌جا کردن ویژگی‌های «رمز مخفف «WDPAHPW» (افعال طرفدار to) در برابر «EMFAKSI» (افعال طرفدار ing)» با «رمز «SFJAYELR» برای ماضی نقلی و رمز «FANBOYS» برای کلمات ربط» در گزینه‌های انحرافی؛ همیشه قبل از انتخاب گزینه، کلیدواژهٔ صورت سوال را چک کنید."
                 )
             ),
             miniCheck = MiniCheckQuestion(
@@ -622,7 +610,7 @@ object BismillahAndMnemonicsCurriculum {
                     "been"
                 ),
                 correctIndex = 0,
-                explanation = "فعل «avoid» در رمز «EMFAKSI» قرار دارد و بعد از آن همیشه فعل به صورت «V-ing» (یعنی being) می‌آید!"
+                explanation = "بعد از فعل «avoid» همیشه فعل به صورت «V-ing» (یعنی being) می‌آید!"
             )
         ),
         ZeroLesson(

@@ -583,6 +583,8 @@ fun EmergencyTherapyClinicCard(
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
                                     color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
                                 )
                             }
@@ -908,7 +910,9 @@ fun EmergencyTherapyClinicCard(
                             Text(
                                 text = "شروع درس ۱ از زیرِ صفر",
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
 
@@ -931,7 +935,9 @@ fun EmergencyTherapyClinicCard(
                                 text = "همه درس‌های این کتاب",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = accent
+                                color = accent,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -966,16 +972,19 @@ private fun InteractivePainPointSimulator(
                         fontWeight = FontWeight.ExtraBold,
                         color = accentColor
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         FilterChip(
                             selected = calcMode == 0,
                             onClick = { calcMode = 0 },
-                            label = { Text("۱. تولید کل، GDP و ارزش افزوده") }
+                            label = { Text("۱. تولید کل، GDP و ارزش افزوده", maxLines = 1) }
                         )
                         FilterChip(
                             selected = calcMode == 1,
                             onClick = { calcMode = 1 },
-                            label = { Text("۲. سود حسابداری و اقتصادی") }
+                            label = { Text("۲. سود حسابداری و اقتصادی", maxLines = 1) }
                         )
                     }
                     if (calcMode == 0) {

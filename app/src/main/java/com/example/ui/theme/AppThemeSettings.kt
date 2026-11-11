@@ -83,16 +83,16 @@ enum class DiacriticsColorPalette(
 
     fun colorForDiacritic(ch: Char, isDarkTheme: Boolean): Color = when (this) {
         EDUCATIONAL_MULTICOLOR -> when (ch) {
-            '\u064F', '\u064C' -> if (isDarkTheme) Color(0xFF38BDF8) else Color(0xFF0284C7) // ضمه و تنوین رفع (آبی)
-            '\u064E', '\u064B', '\u0670' -> if (isDarkTheme) Color(0xFFFB7185) else Color(0xFFE11D48) // فتحه و تنوین نصب (قرمز)
-            '\u0650', '\u064D' -> if (isDarkTheme) Color(0xFF34D399) else Color(0xFF059669) // کسره و تنوین جر (سبز)
-            else -> if (isDarkTheme) Color(0xFFFBBF24) else Color(0xFFD97706) // سکون و تشدید (نارنجی/طلایی)
+            '\u064F', '\u064C' -> if (isDarkTheme) Color(0xFF7CB8E8) else Color(0xFF1D6FA5) // ضمه و تنوین رفع (آبی ملایم)
+            '\u064E', '\u064B', '\u0670' -> if (isDarkTheme) Color(0xFFE08A9B) else Color(0xFFB8324F) // فتحه و تنوین نصب (رز/قرمز ملایم)
+            '\u0650', '\u064D' -> if (isDarkTheme) Color(0xFF76C4A0) else Color(0xFF1E7A56) // کسره و تنوین جر (سبز یشمی)
+            else -> if (isDarkTheme) Color(0xFFD9B26F) else Color(0xFFB36B1E) // سکون و تشدید (کهربایی طبیعی)
         }
-        CRIMSON_RUBY -> if (isDarkTheme) Color(0xFFF87171) else Color(0xFFDC2626)
-        EMERALD_QURANIC -> if (isDarkTheme) Color(0xFF34D399) else Color(0xFF059669)
-        ROYAL_CYAN -> if (isDarkTheme) Color(0xFF38BDF8) else Color(0xFF0284C7)
-        GOLDEN_AMBER -> if (isDarkTheme) Color(0xFFFBBF24) else Color(0xFFD97706)
-        AMETHYST_PURPLE -> if (isDarkTheme) Color(0xFFC084FC) else Color(0xFF7C3AED)
+        CRIMSON_RUBY -> if (isDarkTheme) Color(0xFFE08A9B) else Color(0xFFB8324F)
+        EMERALD_QURANIC -> if (isDarkTheme) Color(0xFF76C4A0) else Color(0xFF1E7A56)
+        ROYAL_CYAN -> if (isDarkTheme) Color(0xFF7CB8E8) else Color(0xFF1D6FA5)
+        GOLDEN_AMBER -> if (isDarkTheme) Color(0xFFD9B26F) else Color(0xFFB36B1E)
+        AMETHYST_PURPLE -> if (isDarkTheme) Color(0xFFB69EE0) else Color(0xFF6342A6)
     }
 }
 
@@ -113,58 +113,58 @@ enum class HighlighterColorPalette(
     val darkFgColor: Color
 ) {
     SUNNY_YELLOW(
-        persianTitle = "زرد کهربایی ملایم (استاندارد)",
-        shortTitle = "زرد طلایی",
-        previewColor = Color(0xFFD97706),
-        lightBgColor = Color(0xFFFEF3C7),
-        darkBgColor = Color(0xFF451A03),
-        lightFgColor = Color(0xFF451A03),
-        darkFgColor = Color(0xFFFEF3C7)
+        persianTitle = "کهربایی گرم طبیعی (بهینه AMOLED)",
+        shortTitle = "کهربایی طبیعی",
+        previewColor = Color(0xFFC99738),
+        lightBgColor = Color(0xFFF7E8B5),
+        darkBgColor = Color(0xFFD4A74A),
+        lightFgColor = Color(0xFF2E2005),
+        darkFgColor = Color(0xFFF7E8C4)
     ),
     MINT_EMERALD(
-        persianTitle = "سبز نعنایی ملایم",
-        shortTitle = "سبز نعنایی",
-        previewColor = Color(0xFF059669),
-        lightBgColor = Color(0xFFD1FAE5),
-        darkBgColor = Color(0xFF064E3B),
-        lightFgColor = Color(0xFF064E3B),
-        darkFgColor = Color(0xFFD1FAE5)
+        persianTitle = "سبز یشمی ملایم (بهینه AMOLED)",
+        shortTitle = "سبز یشمی",
+        previewColor = Color(0xFF3B8F74),
+        lightBgColor = Color(0xFFCFEFE2),
+        darkBgColor = Color(0xFF4CA88A),
+        lightFgColor = Color(0xFF092B20),
+        darkFgColor = Color(0xFFD9F5EA)
     ),
     SKY_CYAN(
-        persianTitle = "آبی آسمانی ملایم",
-        shortTitle = "آبی آسمانی",
-        previewColor = Color(0xFF0284C7),
-        lightBgColor = Color(0xFFE0F2FE),
-        darkBgColor = Color(0xFF0C4A6E),
-        lightFgColor = Color(0xFF0C4A6E),
-        darkFgColor = Color(0xFFE0F2FE)
+        persianTitle = "آبی سنگی ملایم (بهینه AMOLED)",
+        shortTitle = "آبی سنگی",
+        previewColor = Color(0xFF3E7FA8),
+        lightBgColor = Color(0xFFD4EAF7),
+        darkBgColor = Color(0xFF5698C4),
+        lightFgColor = Color(0xFF0C2638),
+        darkFgColor = Color(0xFFDCEEFB)
     ),
     CORAL_PEACH(
-        persianTitle = "نارنجی هلویی ملایم",
-        shortTitle = "نارنجی هلویی",
-        previewColor = Color(0xFFEA580C),
-        lightBgColor = Color(0xFFFFEDD5),
-        darkBgColor = Color(0xFF431407),
-        lightFgColor = Color(0xFF431407),
-        darkFgColor = Color(0xFFFFEDD5)
+        persianTitle = "تراکوتا و هلویی مات",
+        shortTitle = "هلویی مات",
+        previewColor = Color(0xFFC46D42),
+        lightBgColor = Color(0xFFF7E0D2),
+        darkBgColor = Color(0xFFD48359),
+        lightFgColor = Color(0xFF331507),
+        darkFgColor = Color(0xFFF9E4D8)
     ),
     ROSE_PINK(
-        persianTitle = "صورتی یاقوتی ملایم",
-        shortTitle = "صورتی",
-        previewColor = Color(0xFFE11D48),
-        lightBgColor = Color(0xFFFFE4E6),
-        darkBgColor = Color(0xFF4C0519),
-        lightFgColor = Color(0xFF4C0519),
-        darkFgColor = Color(0xFFFFE4E6)
+        persianTitle = "رز خاکی ملایم",
+        shortTitle = "رز خاکی",
+        previewColor = Color(0xFFB34B66),
+        lightBgColor = Color(0xFFF5DCE3),
+        darkBgColor = Color(0xFFC96B84),
+        lightFgColor = Color(0xFF360D19),
+        darkFgColor = Color(0xFFF9E0E7)
     ),
     LAVENDER_PURPLE(
-        persianTitle = "بنفش یاسی ملایم",
-        shortTitle = "بنفش یاسی",
-        previewColor = Color(0xFF7C3AED),
-        lightBgColor = Color(0xFFEDE9FE),
-        darkBgColor = Color(0xFF2E1065),
-        lightFgColor = Color(0xFF2E1065),
-        darkFgColor = Color(0xFFEDE9FE)
+        persianTitle = "اسطوخودوسی ملایم",
+        shortTitle = "اسطوخودوسی",
+        previewColor = Color(0xFF6E57A8),
+        lightBgColor = Color(0xFFE6E0F7),
+        darkBgColor = Color(0xFF8C75C4),
+        lightFgColor = Color(0xFF1F1238),
+        darkFgColor = Color(0xFFECE6FA)
     );
 
     val id: String get() = name.lowercase()
@@ -172,12 +172,27 @@ enum class HighlighterColorPalette(
     val previewSwatch: Color get() = previewColor
     val lightTextColor: Color get() = lightFgColor
 
+    /**
+     * Resolves a clean, translucent editorial highlight background.
+     * On AMOLED dark themes, uses low-opacity natural tint (0.18f / 0.27f) so it never looks like
+     * a muddy brown/maroon brick behind the text.
+     */
     fun resolveBackground(isDarkTheme: Boolean, intensity: Int = 1): Color {
         if (intensity <= 0) return Color.Transparent
         val base = if (isDarkTheme) darkBgColor else lightBgColor
         val alpha = when (intensity) {
-            1 -> if (isDarkTheme) 0.55f else 0.65f
-            else -> if (isDarkTheme) 0.85f else 0.92f
+            1 -> if (isDarkTheme) 0.18f else 0.52f
+            else -> if (isDarkTheme) 0.27f else 0.74f
+        }
+        return base.copy(alpha = alpha)
+    }
+
+    fun resolveSecondaryBackground(isDarkTheme: Boolean, intensity: Int = 1): Color {
+        if (intensity <= 0) return Color.Transparent
+        val base = if (isDarkTheme) darkBgColor else lightBgColor
+        val alpha = when (intensity) {
+            1 -> if (isDarkTheme) 0.12f else 0.34f
+            else -> if (isDarkTheme) 0.18f else 0.48f
         }
         return base.copy(alpha = alpha)
     }
@@ -193,46 +208,46 @@ enum class UnderlineColorPalette(
     val darkColor: Color
 ) {
     ROYAL_BLUE(
-        persianTitle = "آبی سلطنتی (استاندارد)",
-        shortTitle = "آبی سلطنتی",
-        previewColor = Color(0xFF2563EB),
-        lightColor = Color(0xFF1D4ED8),
-        darkColor = Color(0xFF60A5FA)
+        persianTitle = "آبی نوردیک طبیعی (استاندارد)",
+        shortTitle = "آبی نوردیک",
+        previewColor = Color(0xFF3B6FA8),
+        lightColor = Color(0xFF235285),
+        darkColor = Color(0xFF88B4E0)
     ),
     CRIMSON_RED(
-        persianTitle = "قرمز یاقوتی (تأکید بالا)",
-        shortTitle = "قرمز یاقوتی",
-        previewColor = Color(0xFFEF4444),
-        lightColor = Color(0xFFDC2626),
-        darkColor = Color(0xFFF87171)
+        persianTitle = "اناری مات (تأکید طبیعی)",
+        shortTitle = "اناری مات",
+        previewColor = Color(0xFFB34256),
+        lightColor = Color(0xFF94293D),
+        darkColor = Color(0xFFE08D9D)
     ),
     EMERALD_GREEN(
-        persianTitle = "سبز زمردی",
-        shortTitle = "سبز زمردی",
-        previewColor = Color(0xFF059669),
-        lightColor = Color(0xFF047857),
-        darkColor = Color(0xFF34D399)
+        persianTitle = "یشمی طبیعی (آرامش‌بخش)",
+        shortTitle = "یشمی طبیعی",
+        previewColor = Color(0xFF2E7A5E),
+        lightColor = Color(0xFF1E6148),
+        darkColor = Color(0xFF78C2A4)
     ),
     GOLDEN_AMBER(
-        persianTitle = "طلایی کهربایی",
-        shortTitle = "طلایی",
-        previewColor = Color(0xFFD97706),
-        lightColor = Color(0xFFB45309),
-        darkColor = Color(0xFFFBBF24)
+        persianTitle = "کهربایی مات (گرم و خوانا)",
+        shortTitle = "کهربایی مات",
+        previewColor = Color(0xFFB87B28),
+        lightColor = Color(0xFF8C5812),
+        darkColor = Color(0xFFD9B26F)
     ),
     ROYAL_PURPLE(
-        persianTitle = "بنفش شاهانه",
-        shortTitle = "بنفش",
-        previewColor = Color(0xFF7C3AED),
-        lightColor = Color(0xFF6D28D9),
-        darkColor = Color(0xFFC084FC)
+        persianTitle = "اسطوخودوسی سنگی",
+        shortTitle = "اسطوخودوسی",
+        previewColor = Color(0xFF6B529E),
+        lightColor = Color(0xFF523A82),
+        darkColor = Color(0xFFB49EE0)
     ),
     TEAL_CYAN(
-        persianTitle = "فیروزه‌ای مدرن",
-        shortTitle = "فیروزه‌ای",
-        previewColor = Color(0xFF0891B2),
-        lightColor = Color(0xFF0E7490),
-        darkColor = Color(0xFF22D3EE)
+        persianTitle = "فیروزه‌ای معدنی مات",
+        shortTitle = "فیروزه‌ای مات",
+        previewColor = Color(0xFF287887),
+        lightColor = Color(0xFF1A5E6B),
+        darkColor = Color(0xFF78BAC7)
     );
 
     val id: String get() = name.lowercase()
@@ -484,18 +499,23 @@ class AppThemeController(context: Context) {
 
     fun updateThemeMode(mode: AppThemeMode) {
         themeMode = mode
+        fontRevision++
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
     }
 
     fun selectColorPalette(palette: AppColorPalette) {
         selectedColorPalette = palette
+        useDynamicColor = false
+        fontRevision++
         prefs.edit()
             .putString(KEY_COLOR_PALETTE, palette.name)
+            .putBoolean(KEY_DYNAMIC_COLOR, false)
             .apply()
     }
 
     fun updateDynamicColor(enabled: Boolean) {
         useDynamicColor = enabled
+        fontRevision++
         prefs.edit().putBoolean(KEY_DYNAMIC_COLOR, enabled).apply()
     }
 
@@ -595,6 +615,7 @@ class AppThemeController(context: Context) {
     fun updateWeekStartDay(day: Int) {
         val clamped = day.coerceIn(0, 2)
         weekStartDay = clamped
+        fontRevision++
         prefs.edit().putInt(KEY_WEEK_START_DAY, clamped).apply()
     }
 
@@ -657,31 +678,37 @@ class AppThemeController(context: Context) {
 
     fun updateLearningStartLevel(level: String) {
         learningStartLevel = level
+        fontRevision++
         prefs.edit().putString(KEY_LEARNING_START_LEVEL, level).apply()
     }
 
     fun updateLearningPaceMode(pace: String) {
         learningPaceMode = pace
+        fontRevision++
         prefs.edit().putString(KEY_LEARNING_PACE_MODE, pace).apply()
     }
 
     fun updateExplanationDetailLevel(detail: String) {
         explanationDetailLevel = detail
+        fontRevision++
         prefs.edit().putString(KEY_EXPLANATION_DETAIL_LEVEL, detail).apply()
     }
 
     fun updateShowPrerequisitesBeforeLesson(enabled: Boolean) {
         showPrerequisitesBeforeLesson = enabled
+        fontRevision++
         prefs.edit().putBoolean(KEY_SHOW_PREREQUISITES, enabled).apply()
     }
 
     fun updateShowUnderstandingCheck(enabled: Boolean) {
         showUnderstandingCheck = enabled
+        fontRevision++
         prefs.edit().putBoolean(KEY_SHOW_UNDERSTANDING_CHECK, enabled).apply()
     }
 
     fun updateShowMnemonicsAndMemoryTricks(enabled: Boolean) {
         showMnemonicsAndMemoryTricks = enabled
+        fontRevision++
         prefs.edit().putBoolean(KEY_SHOW_MNEMONICS, enabled).apply()
     }
 
@@ -693,18 +720,21 @@ class AppThemeController(context: Context) {
 
     fun updateReduceMotion(enabled: Boolean) {
         reduceMotionEnabled = enabled
+        fontRevision++
         prefs.edit().putBoolean(KEY_REDUCE_MOTION, enabled).apply()
     }
 
     fun updateTtsSpeechRate(rate: Float) {
         val clamped = rate.coerceIn(0.6f, 1.5f)
         ttsSpeechRate = clamped
+        fontRevision++
         prefs.edit().putFloat(KEY_TTS_SPEECH_RATE, clamped).apply()
     }
 
     fun updateDailyStudyGoalMinutes(minutes: Int) {
         val clamped = minutes.coerceIn(30, 480)
         dailyStudyGoalMinutes = clamped
+        fontRevision++
         prefs.edit().putInt(KEY_DAILY_STUDY_GOAL_MIN, clamped).apply()
     }
 
@@ -716,7 +746,7 @@ class AppThemeController(context: Context) {
                 if (file.isFile && file.delete()) count++
             }
             com.example.ui.components.ArabicTextProcessor.clearCacheIfNeeded()
-            "حافظه موقت با موفقیت پاک‌سازی شد (${BidiFormatter.toPersianDigits(count.toString())} فایل موقت)."
+            "حافظه موقت با موفقیت پاک‌سازی شد (${BidiFormatter.applyPreferredDigits(count.toString())} فایل موقت)."
         }.getOrDefault("حافظه موقت پاک‌سازی شد.")
     }
 
@@ -731,9 +761,11 @@ class AppThemeController(context: Context) {
         fontScale = 0.94f
         textVerticalSpacingDp = 1.5f
         lineSpacingScale = 1.0f
+        fontWeightLevel = 0
         isBoldTextEnabled = false
-        isUnderlineKeyPointsEnabled = true
+        highlightIntensity = 1
         isHighlighterEnabled = true
+        isUnderlineKeyPointsEnabled = true
         isColoredDiacriticsEnabled = true
         arabicDiacriticsScale = 1.0f
         arabicDedicatedFont = ArabicFontPreset.MATCH_APP
@@ -741,11 +773,23 @@ class AppThemeController(context: Context) {
         textAlignmentPreset = TextAlignmentPreset.SMART_AUTO
         usePersianDigits = true
         BidiFormatter.setDigitMode(true)
+        appLanguage = "fa"
+        learningStartLevel = "MINUS_ZERO"
+        learningPaceMode = "STEP_BY_STEP"
+        explanationDetailLevel = "COMPLETE"
+        showPrerequisitesBeforeLesson = true
+        showUnderstandingCheck = true
+        showMnemonicsAndMemoryTricks = true
+        tableDisplayPreference = "AUTO"
+        reduceMotionEnabled = false
+        ttsSpeechRate = 1.0f
+        dailyStudyGoalMinutes = 180
+        weekStartDay = 0
         bugLogs = emptyList()
         fontRevision++
         prefs.edit()
             .putString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
-            .putString(KEY_COLOR_PALETTE, AppColorPalette.PIXEL_EXPRESSIVE_17.name)
+            .putString(KEY_COLOR_PALETTE, AppColorPalette.EMERALD_PERSIAN_ROYAL.name)
             .putBoolean(KEY_DYNAMIC_COLOR, false)
             .putString(KEY_FONT_PRESET, BuiltInFontPreset.VAZIRMATN.name)
             .remove(KEY_CUSTOM_FONT_PATH)
@@ -753,15 +797,29 @@ class AppThemeController(context: Context) {
             .putFloat(KEY_FONT_SCALE, 0.94f)
             .putFloat(KEY_TEXT_VERTICAL_SPACING, 1.5f)
             .putFloat(KEY_LINE_SPACING_SCALE, 1.0f)
+            .putInt(KEY_FONT_WEIGHT_LEVEL, 0)
             .putBoolean(KEY_IS_BOLD_TEXT, false)
-            .putBoolean(KEY_UNDERLINE_KEY_POINTS, true)
+            .putInt(KEY_HIGHLIGHT_INTENSITY, 1)
             .putBoolean(KEY_HIGHLIGHTER_ENABLED, true)
+            .putBoolean(KEY_UNDERLINE_KEY_POINTS, true)
             .putBoolean(KEY_COLORED_DIACRITICS, true)
             .putFloat(KEY_ARABIC_DIACRITICS_SCALE, 1.0f)
             .putString(KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.MATCH_APP.name)
             .putString(KEY_DIACRITICS_PALETTE, DiacriticsColorPalette.EDUCATIONAL_MULTICOLOR.name)
             .putString(KEY_TEXT_ALIGNMENT_PRESET, TextAlignmentPreset.SMART_AUTO.name)
             .putBoolean(KEY_USE_PERSIAN_DIGITS, true)
+            .putString(KEY_APP_LANGUAGE, "fa")
+            .putString(KEY_LEARNING_START_LEVEL, "MINUS_ZERO")
+            .putString(KEY_LEARNING_PACE_MODE, "STEP_BY_STEP")
+            .putString(KEY_EXPLANATION_DETAIL_LEVEL, "COMPLETE")
+            .putBoolean(KEY_SHOW_PREREQUISITES, true)
+            .putBoolean(KEY_SHOW_UNDERSTANDING_CHECK, true)
+            .putBoolean(KEY_SHOW_MNEMONICS, true)
+            .putString(KEY_TABLE_DISPLAY_PREF, "AUTO")
+            .putBoolean(KEY_REDUCE_MOTION, false)
+            .putFloat(KEY_TTS_SPEECH_RATE, 1.0f)
+            .putInt(KEY_DAILY_STUDY_GOAL_MIN, 180)
+            .putInt(KEY_WEEK_START_DAY, 0)
             .remove(KEY_BUG_LOGS)
             .apply()
     }

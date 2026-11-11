@@ -959,7 +959,8 @@ fun SmartSoldierTeacherPlannerCard(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.weight(1f)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.LocalFireDepartment,
@@ -972,9 +973,11 @@ fun SmartSoldierTeacherPlannerCard(
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Black,
                                 color = MaterialTheme.colorScheme.tertiary,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
+                        Spacer(modifier = Modifier.width(6.dp))
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -990,7 +993,8 @@ fun SmartSoldierTeacherPlannerCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -1541,8 +1545,12 @@ fun SmartSoldierTeacherPlannerCard(
                                 text = "مدت استراحت بین پارت‌ها:",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
                             )
+                            Spacer(modifier = Modifier.width(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 listOf(10, 15, 20).forEach { breakM ->
                                     val isBreakSelected = customBreakDuration == breakM
@@ -1557,6 +1565,8 @@ fun SmartSoldierTeacherPlannerCard(
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = if (isBreakSelected) FontWeight.Black else FontWeight.Normal,
                                             color = if (isBreakSelected) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            softWrap = false,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
                                     }
@@ -1710,6 +1720,8 @@ fun SmartSoldierTeacherPlannerCard(
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Black,
                                             color = Color.White,
+                                            maxLines = 1,
+                                            softWrap = false,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
@@ -1721,7 +1733,8 @@ fun SmartSoldierTeacherPlannerCard(
                                         modifier = Modifier
                                             .weight(1f)
                                             .padding(horizontal = 8.dp),
-                                        maxLines = 1
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                     if (slot.requiredTestCount > 0) {
                                         Surface(
@@ -1733,6 +1746,8 @@ fun SmartSoldierTeacherPlannerCard(
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                maxLines = 1,
+                                                softWrap = false,
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                             )
                                         }

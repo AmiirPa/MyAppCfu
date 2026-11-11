@@ -573,6 +573,7 @@ object FlashcardAndQuizBank {
             )
         })
         .distinctBy { it.id }
+        .map { ArabicTextProcessor.processFlashcard(it) }
     }
 
     // Helper constructor overload for FlashcardItem
