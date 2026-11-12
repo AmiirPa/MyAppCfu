@@ -16,8 +16,8 @@ android {
   defaultConfig {
     applicationId = "com.aistudio.konkoorensani.fhkzqp"
     minSdk = 24
-    versionCode = 17
-    versionName = "17.0"
+    versionCode = 21
+    versionName = "21.0"
     resourceConfigurations += setOf("fa", "en")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

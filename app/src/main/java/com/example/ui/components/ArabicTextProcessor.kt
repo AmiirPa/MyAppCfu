@@ -65,7 +65,7 @@ object ArabicTextProcessor {
         "نامه", "پرداز", "پردازی"
     )
 
-    // ترکیبات عربی و اصطلاحات قواعدی که باید با فاصله مجازی (ZWNJ) استاندارد شوند تا نه به هم بچسبند و نه بشکنند
+    // ترکیبات عربی و فارسی که باید با فاصله مجازی (ZWNJ) استاندارد شوند تا هرگز به هم نچسبند
     private val compoundZwnjReplacements: List<Pair<Regex, String>> = listOf(
         Regex("""مضاف(?:\s+|)الیه""") to "مضاف\u200Cالیه",
         Regex("""مسند(?:\s+|)الیه""") to "مسند\u200Cالیه",
@@ -82,13 +82,38 @@ object ArabicTextProcessor {
         Regex("""تحت(?:\s+|)الشعاع""") to "تحت\u200Cالشعاع",
         Regex("""فارغ(?:\s+|)التحصیل""") to "فارغ\u200Cالتحصیل",
         Regex("""اولی(?:\s+|)الامر""") to "اولی\u200Cالامر",
-        Regex("""شبه(?:\s+)جمله""") to "شبه\u200Cجمله",
-        Regex("""پیش(?:\s+)نیاز""") to "پیش\u200Cنیاز",
-        Regex("""دانش(?:\s+)آموز""") to "دانش\u200Cآموز",
-        Regex("""جمع(?:\s+)بندی""") to "جمع\u200Cبندی",
-        Regex("""علامت(?:\s+)گذاری""") to "علامت\u200Cگذاری",
-        // پیشوندهای فعلی «می» و «نمی» در توضیحات قواعد عربی که با فاصله عادی نوشته شده‌اند
-        Regex("""\b(ن?می)\s+(رود|روند|روم|روی|رویم|روید|شود|شوند|شوم|شوی|شویم|شوید|کند|کنند|کنم|کنی|کنیم|کنید|آید|آیند|آیم|آیی|آییم|آیید|گوید|گویند|گویم|گویی|گوییم|گویید|دهد|دهند|دهم|دهی|دهیم|دهید|گیرد|گیرند|گیرم|گیری|گیریم|گیرید|باشد|باشند|باشم|باشی|باشیم|باشید|توان|تواند|توانند|توانم|توانی|توانیم|توانید|خواند|خوانند|خوانم|خوانی|خوانیم|خوانید|نویسد|نویسند|نویسم|نویسی|نویسیم|نویسید|پرسد|پرسند|پرسم|پرسی|پرسیم|پرسید|داند|دانند|دانم|دانی|دانیم|دانید|برند|برد|برم|بری|بریم|برید)\b""") to "$1\u200C$2"
+        Regex("""شبه(?:\s+|)جمله""") to "شبه\u200Cجمله",
+        Regex("""پیش(?:\s+|)نیاز""") to "پیش\u200Cنیاز",
+        Regex("""پیش(?:\s+|)فرض""") to "پیش\u200Cفرض",
+        Regex("""دانش(?:\s+|)آموز""") to "دانش\u200Cآموز",
+        Regex("""جمع(?:\s+|)بندی""") to "جمع\u200Cبندی",
+        Regex("""جمع(?:\s+|)آوری""") to "جمع\u200Cآوری",
+        Regex("""علامت(?:\s+|)گذاری""") to "علامت\u200Cگذاری",
+        Regex("""پله(?:\s+|)به(?:\s+|)پله""") to "پله\u200Cبه\u200Cپله",
+        Regex("""گام(?:\s+|)به(?:\s+|)گام""") to "گام\u200Cبه\u200Cگام",
+        Regex("""خط(?:\s+|)به(?:\s+|)خط""") to "خط\u200Cبه\u200Cخط",
+        Regex("""نشان(?:\s+|)شده""") to "نشان\u200Cشده",
+        Regex("""تأیید(?:\s+|)شده""") to "تأیید\u200Cشده",
+        Regex("""تایید(?:\s+|)شده""") to "تأیید\u200Cشده",
+        Regex("""وزن(?:\s+|)شناسی""") to "وزن\u200Cشناسی",
+        Regex("""سبک(?:\s+|)شناسی""") to "سبک\u200Cشناسی",
+        Regex("""معرفت(?:\s+|)شناسی""") to "معرفت\u200Cشناسی",
+        Regex("""هستی(?:\s+|)شناسی""") to "هستی\u200Cشناسی",
+        Regex("""انسان(?:\s+|)شناسی""") to "انسان\u200Cشناسی",
+        Regex("""جامعه(?:\s+|)شناسی""") to "جامعه\u200Cشناسی",
+        Regex("""روان(?:\s+|)شناسی""") to "روان\u200Cشناسی",
+        Regex("""برنامه(?:\s+|)ریزی""") to "برنامه\u200Cریزی",
+        Regex("""تست(?:\s+|)زنی""") to "تست\u200Cزنی",
+        Regex("""فلش(?:\s+|)کارت""") to "فلش\u200Cکارت",
+        Regex("""سه(?:\s+|)بعدی""") to "سه\u200Cبعدی",
+        Regex("""شگفت(?:\s+|)انگیز""") to "شگفت\u200Cانگیز",
+        Regex("""رتبه(?:\s+|)ساز""") to "رتبه\u200Cساز",
+        Regex("""هدف(?:\s+|)گذاری""") to "هدف\u200Cگذاری",
+        Regex("""سیاست(?:\s+|)گذاری""") to "سیاست\u200Cگذاری",
+        Regex("""سرمایه(?:\s+|)گذاری""") to "سرمایه\u200Cگذاری",
+        Regex("""شبیه(?:\s+|)سازی""") to "شبیه\u200Cسازی",
+        // پیشوندهای فعلی «می» و «نمی» در توضیحات قواعد عربی که با فاصله عادی یا بدون نیم‌فاصله نوشته شده‌اند
+        Regex("""\b(ن?می)(?:\s+|)(رود|روند|روم|روی|رویم|روید|شود|شوند|شوم|شوی|شویم|شوید|کند|کنند|کنم|کنی|کنیم|کنید|آید|آیند|آیم|آیی|آییم|آیید|گوید|گویند|گویم|گویی|گوییم|گویید|دهد|دهند|دهم|دهی|دهیم|دهید|گیرد|گیرند|گیرم|گیری|گیریم|گیرید|باشد|باشند|باشم|باشی|باشیم|باشید|توان|تواند|توانند|توانم|توانی|توانیم|توانید|خواند|خوانند|خوانم|خوانی|خوانیم|خوانید|نویسد|نویسند|نویسم|نویسی|نویسیم|نویسید|پرسد|پرسند|پرسم|پرسی|پرسیم|پرسید|داند|دانند|دانم|دانی|دانیم|دانید|برند|برد|برم|بری|بریم|برید)\b""") to "$1\u200C$2"
     )
 
     /**
@@ -139,7 +164,7 @@ object ArabicTextProcessor {
      * ۱. جایگزینی «ي / ى» و «ك» عربی با «ی» و «ک» فارسی
      * ۲. اصلاح ترتیب تشدید و حرکت (Shadda + Haraka) و حذف الف خنجری (U+0670) روی «ی» مقصوره
      * ۳. اصلاح جایگاه کشیده (Tatweel «ـ») در پیشوندهای آموزشی (بـِ ⬅ بِـ)
-     * ۴. مدیریت دقیق فاصله مجازی (ZWNJ) برای جلوگیری از شکستگی یا جدا شدن حروف عربی و فارسی
+     * ۴. مدیریت دقیق فاصله مجازی (ZWNJ) برای حفظ کامل نیم‌فاصله‌های فارسی و جلوگیری از چسبیدن کلمات
      */
     fun processArabicText(raw: String): String {
         if (raw.isEmpty()) return raw
@@ -176,14 +201,13 @@ object ArabicTextProcessor {
         while (i < n) {
             val ch = normalizeArabicYehAndKafChar(input[i])
 
-            // حذفVariation Selector اضافی که در برخی فونت‌ها باعث شکستگی اتصال می‌شود
+            // حذف Variation Selector اضافی که در برخی فونت‌ها باعث شکستگی اتصال می‌شود
             if (ch == '\uFE0F' || ch == '\uFE0E') {
                 i++
                 continue
             }
 
-            // اگر الف خنجری (U+0670) بلافاصله بعد از «ی» (که در اصل الف مقصوره «ىٰ» بوده، مانند قَضَىٰ، إِلَىٰ، عَلَىٰ، الْيَتَامَىٰ)
-            // قرار گرفته باشد، در فونت‌های فارسی «ی» دوطرفه جایگزین شده و وجود U+0670 روی «ی» باعث تداخل یا جدایی می‌شود
+            // اگر الف خنجری (U+0670) بلافاصله بعد از «ی» قرار گرفته باشد
             if (ch == SUPERSCRIPT_ALEF && sb.isNotEmpty()) {
                 val lastBase = findLastNonDiacriticChar(sb)
                 if (lastBase == PERSIAN_YEH) {
@@ -193,14 +217,13 @@ object ArabicTextProcessor {
             }
 
             // اگر فاصله مجازی (ZWNJ) یا ZWJ بلافاصله قبل از علامت اعراب عربی آمده باشد، آن را حذف کن
-            // تا اعراب از حرف پایه جدا نشود (جلوگیری از نمایش دایره نقطه‌چین ◌ و شکستگی حرف)
+            // تا اعراب از حرف پایه جدا نشود
             if ((ch == ZWNJ || ch == ZWJ) && i + 1 < n && isArabicDiacritic(input[i + 1])) {
                 i++
                 continue
             }
 
-            // اصلاح الگوی «حرف پایه + کشیده (ـ) + اعراب» (مانند «بـِ»، «لـِ»، «کـَ»، «تـُ») به «حرف پایه + اعراب + کشیده (ـ)» («بِـ»، «لِـ»، «کَـ»، «تُـ»)
-            // تا حرکت دقیقاً روی خود حرف قرار گیرد و خط کشیده دنباله حرف را بدون شکستگی امتداد دهد
+            // اصلاح الگوی «حرف پایه + کشیده (ـ) + اعراب» به «حرف پایه + اعراب + کشیده (ـ)»
             if (ch == TATWEEL &&
                 sb.isNotEmpty() &&
                 isDualJoiningLetter(sb[sb.length - 1]) &&
@@ -208,7 +231,6 @@ object ArabicTextProcessor {
                 isArabicDiacritic(input[i + 1]) &&
                 (i + 2 >= n || !isArabicOrPersianBaseLetter(normalizeArabicYehAndKafChar(input[i + 2])))
             ) {
-                // ابتدا تمام اعراب‌های بلافاصله بعدی را روی حرف پایه سوار کن، سپس کشیده (TATWEEL) را بگذار
                 var j = i + 1
                 while (j < n && isArabicDiacritic(input[j])) {
                     sb.append(input[j])
@@ -229,6 +251,7 @@ object ArabicTextProcessor {
             if (isVowelOrTanween(chars[idx]) && chars[idx + 1] == SHADDA) {
                 val tmp = chars[idx]
                 chars[idx] = SHADDA
+                chars[idx] = SHADDA
                 chars[idx + 1] = tmp
             }
         }
@@ -236,12 +259,14 @@ object ArabicTextProcessor {
     }
 
     /**
-     * گام ۳: مدیریت هوشمند فاصله مجازی (ZWNJ) در ساختار کلمات عربی و فارسی:
-     * - جلوگیری از تکرار ZWNJ (تبدیل \u200C\u200C+ به یک \u200C)
-     * - حذف ZWNJ در ابتدا/انتهای خط یا در مجاورت فاصله و علائم نگارشی
-     * - حذف ZWNJ بعد از حروفی که از چپ نمی‌چسبند (ا، د، ذ، ر، ز، ژ، و، ة) مگر قبل از «ای/ام/ات/اش/اند/ایم/اید»
-     * - حذف ZWNJ مخرب بعد از «ال» تعریف عربی (مانند «ال‌کتاب» ⬅ «الکتاب»)
-     * - حذف ZWNJ مخرب در میان کلمات معرب عربی (کلمات دارای اعراب که پسوند فارسی ندارند)
+     * گام ۳: مدیریت هوشمند فاصله مجازی (ZWNJ):
+     * تمامی نیم‌فاصله‌های (ZWNJ) کلمات مرکب فارسی (مانند دانش‌آموزان، پله‌به‌پله، گام‌به‌گام، نشان‌شده‌ها، تأیید‌شده، وزن‌شناسی و...)
+     * کاملاً حفظ می‌شوند تا هیچ دو کلمه‌ای در فارسی به هم نچسبند!
+     * تنها ZWNJهای مخرب در موارد زیر حذف می‌شوند:
+     * ۱. تکرار متوالی ZWNJ
+     * ۲. در ابتدا/انتهای متن یا در مجاورت فاصله و علائم نگارشی
+     * ۳. بلافاصله قبل از اعراب عربی
+     * ۴. بلافاصله بعد از «ال» تعریف عربی (مانند «ال‌کتاب» ⬅ «الکتاب»)
      */
     private fun sanitizeZwnjInArabicAndPersianStructure(input: String): String {
         if (!input.contains(ZWNJ)) return input
@@ -282,54 +307,13 @@ object ArabicTextProcessor {
                 continue
             }
 
-            // ۴. اگر حرف قبلی فقط از راست می‌چسبد (ا، د، ذ، ر، ز، ژ، و، ة)، خودش به صورت طبیعی به حرف بعدی نمی‌چسبد؛
-            // تنها استثناء زمانی است که بعد از «ا / و» پسوند «ای / ام / ات / اش / اند / ایم / اید» بیاید.
-            if (isRightOnlyJoiningLetter(prevBase)) {
-                val rem = input.substring(nextIdx)
-                val needsZwnjAfterVowel = (prevBase == 'ا' || prevBase == 'آ' || prevBase == 'و') &&
-                    (rem.startsWith("ای") || rem.startsWith("ام") || rem.startsWith("ات") ||
-                        rem.startsWith("اش") || rem.startsWith("اند") || rem.startsWith("ایم") || rem.startsWith("اید"))
-                if (!needsZwnjAfterVowel) {
-                    i++
-                    continue
-                }
-            }
-
-            // ۵. جلوگیری از شکستگی «ال» تعریف عربی:
-            // اگر قبل از ZWNJ حرف «ل» باشد و قبل از آن «ا / أ / إ / آ» (یعنی «الـ» تعریف عربی مانند «ال‌کتاب» یا «الْمُعَلِّم»)،
-            // هرگز نباید بعد از «ل» فاصله مجازی قرار بگیرد، چون «ل» باید به حرف آغازین کلمه عربی بچسبد!
+            // ۴. جلوگیری از شکستگی «ال» تعریف عربی (مانند «ال‌کتاب» ⬅ «الکتاب»)
             if (prevBase == 'ل' && isPrecededByAlefOfAl(sb)) {
                 i++
                 continue
             }
 
-            // ۶. اگر درون یک کلمه (چه معرب عربی چه فارسی) فاصله مجازی افتاده باشد و بخش دوم
-            // نه «الـ» باشد، نه «الیه/به» باشد، و نه پسوند فارسی (مثل «‌ها / ‌های / ‌ای»)،
-            // آن فاصله مجازی مخرب را حذف کن تا کلمه دچار شکستگی نشود.
-            val currentWordBefore = extractWordSuffixNonSpace(sb)
-            val currentWordAfter = extractWordPrefixNonSpace(input, nextIdx)
-            val cleanBefore = stripDiacritics(currentWordBefore)
-            val cleanAfter = stripDiacritics(currentWordAfter)
-
-            val isLegitimateCompoundOrSuffix =
-                cleanAfter.startsWith("ال") ||
-                    cleanAfter.startsWith("الیه") ||
-                    cleanAfter.startsWith("به") ||
-                    cleanBefore == "می" ||
-                    cleanBefore == "نمی" ||
-                    cleanBefore == "بی" ||
-                    cleanBefore == "هم" ||
-                    validPersianZwnjSuffixes.any { cleanAfter == it || cleanAfter.startsWith(it) }
-
-            // NEW RULE: If both letters are dual-joining and it's not a legitimate compound, remove ZWNJ
-            val bothDualJoining = isDualJoiningLetter(prevBase) && isDualJoiningLetter(nextCh)
-            
-            if (!isLegitimateCompoundOrSuffix || (bothDualJoining && !isLegitimateCompoundOrSuffix)) {
-                // حذف ZWNJ مخرب
-                i++
-                continue
-            }
-
+            // در سایر موارد (تمامی نیم‌فاصله‌های فارسی مانند دانش‌آموزان، پله‌به‌پله، نشان‌شده‌ها، گام‌به‌گام و...) نیم‌فاصله را کاملاً حفظ کن!
             sb.append(ZWNJ)
             i++
         }
@@ -480,18 +464,10 @@ object ArabicTextProcessor {
             cleaned.contains("┌── جدول مقایسه‌ای و تفکیک") ||
             cleaned.contains("قطب اول (") ||
             cleaned.contains("├── شاخه ۱:")
-        if (!isTruncatedSynthetic) {
-            return cleaned
+        if (isTruncatedSynthetic) {
+            return ""
         }
-        val sentences = extractCleanSentences(cleanExplanation, 3)
-        if (sentences.isEmpty()) return ""
-        return buildString {
-            appendLine("بخش مفهومی | نکته کلیدی و کاربرد در درس")
-            sentences.forEachIndexed { index, sentence ->
-                val numFa = BidiFormatter.toPersianDigits((index + 1).toString())
-                appendLine("محور $numFa ($stepTitle) | $sentence")
-            }
-        }.trim()
+        return cleaned
     }
 
     private fun cleanMemoryTrickText(rawTrick: String, stepTitle: String, cleanExplanation: String): String {
@@ -501,12 +477,12 @@ object ArabicTextProcessor {
             .trim()
         val isTruncatedSynthetic = cleaned.startsWith("رمز طلایی «") ||
             cleaned.startsWith("رمز تفکیک سریع:") ||
-            cleaned.contains("قطب اول")
-        if (!isTruncatedSynthetic) {
-            return cleaned
+            cleaned.contains("قطب اول") ||
+            cleaned.contains("همیشه به خاطر بسپار ⬅")
+        if (isTruncatedSynthetic) {
+            return ""
         }
-        val firstSentence = extractCleanSentences(cleanExplanation, 1).firstOrNull() ?: cleanExplanation
-        return "نکته کلیدی ($stepTitle): $firstSentence"
+        return cleaned
     }
 
     fun enrichLessonContent(lesson: ZeroLesson): ZeroLesson {

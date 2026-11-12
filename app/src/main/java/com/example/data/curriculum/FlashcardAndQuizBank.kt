@@ -32,6 +32,7 @@ object FlashcardAndQuizBank {
             addAll(UltraFastTechniquesEncyclopedia1406.lessons)
         }
             .distinctBy { it.id }
+            .filter { it.isInKonkoorOrNahaee() }
             .map { it.copy(subjectId = it.normalizedSubjectId()) }
             .groupBy { it.subjectId }
             .values
@@ -39,15 +40,16 @@ object FlashcardAndQuizBank {
                 val sortedSubjectLessons = subjectLessons.sortedWith(
                     compareBy<ZeroLesson>(
                         { it.subcategoryFolder().first },
+                        { it.subcategoryFolder().second },
                         { it.prerequisiteStepOrder() },
                         { it.orderIndex }
                     )
                 )
-                val perFolderCounter = mutableMapOf<Int, Int>()
+                val perFolderCounter = mutableMapOf<String, Int>()
                 sortedSubjectLessons.mapIndexed { globalIdx, lesson ->
-                    val folderGrade = lesson.subcategoryFolder().first
-                    val bookLessonNum = (perFolderCounter[folderGrade] ?: 0) + 1
-                    perFolderCounter[folderGrade] = bookLessonNum
+                    val folderKey = lesson.subcategoryFolder().second
+                    val bookLessonNum = (perFolderCounter[folderKey] ?: 0) + 1
+                    perFolderCounter[folderKey] = bookLessonNum
 
                     val persianStep = com.example.ui.components.BidiFormatter.toPersianDigits(bookLessonNum.toString())
                     val cleanBadge = lesson.levelBadge

@@ -1104,9 +1104,9 @@ private fun buildRichHighlightedPersianText(
             )
         }
 
-        // Smart prose highlights only run on actual instructional paragraphs (length >= 42), never on short UI labels
-        if (enableSmartHighlights && strippedText.length >= 42) {
-            // 2. Cleanly accent lead-in titles before ':' on each line (bold + natural accent color ONLY, no messy underline or box)
+        // Smart prose highlights on key terms, prefixes, quotes, and important keywords
+        if (enableSmartHighlights) {
+            // 2. Cleanly accent lead-in titles before ':' on each line
             var lineStart = 0
             while (lineStart < strippedText.length) {
                 val nextNewline = strippedText.indexOf('\n', lineStart)
@@ -1122,8 +1122,9 @@ private fun buildRichHighlightedPersianText(
                             safeSpanAdd(
                                 style = SpanStyle(
                                     fontWeight = FontWeight.Bold,
-                                    color = primaryEmphasisColor,
-                                    textDecoration = TextDecoration.None
+                                    color = if (isUnderlineMode) underlineAccentColor else if (effectiveHighlightActive) textOnMarker else primaryEmphasisColor,
+                                    textDecoration = if (isUnderlineMode) TextDecoration.Underline else TextDecoration.None,
+                                    background = if (effectiveHighlightActive && !isUnderlineMode) markerSecondaryBg else Color.Transparent
                                 ),
                                 rawStart = lineStart,
                                 rawEnd = colonIdx + 1
@@ -1134,9 +1135,7 @@ private fun buildRichHighlightedPersianText(
                 lineStart = lineEnd + 1
             }
 
-            // 3. Key terms inside Persian guillemets «...» (2..38 chars):
-            // Clean separation: if Underline Mode is ON, use clean underline + underlineAccentColor (no box).
-            // Otherwise if Highlighter Mode is ON, use soft secondary marker tint (no underline).
+            // 3. Key terms inside Persian guillemets «...» (2..38 chars)
             var searchIdx = 0
             while (searchIdx < strippedText.length) {
                 val openG = strippedText.indexOf('«', searchIdx)
@@ -1163,7 +1162,6 @@ private fun buildRichHighlightedPersianText(
                                 )
                             }
                             isUnderlineMode -> {
-                                // Clean underline on the inner word only (not the « » brackets!)
                                 safeSpanAdd(
                                     style = SpanStyle(
                                         fontWeight = FontWeight.Bold,
@@ -1199,6 +1197,34 @@ private fun buildRichHighlightedPersianText(
                     }
                 }
                 searchIdx = closeG + 1
+            }
+
+            // 3.5 Auto-highlight key concepts and formulas keywords
+            if (isUnderlineMode || effectiveHighlightActive) {
+                val keyTerms = listOf("نکته", "مهم", "تذکر", "فرمول", "توجه", "قانون", "تعریف", "نتیجه")
+                for (term in keyTerms) {
+                    var tPos = 0
+                    while (tPos < strippedText.length) {
+                        val fIdx = strippedText.indexOf(term, tPos)
+                        if (fIdx == -1) break
+                        val eIdx = fIdx + term.length
+                        val overlaps = explicitBoldRanges.any { it.first <= eIdx && it.last >= fIdx } ||
+                            explicitUnderlineRanges.any { it.first <= eIdx && it.last >= fIdx }
+                        if (!overlaps) {
+                            safeSpanAdd(
+                                style = SpanStyle(
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isUnderlineMode) underlineAccentColor else textOnMarker,
+                                    textDecoration = if (isUnderlineMode) TextDecoration.Underline else TextDecoration.None,
+                                    background = if (effectiveHighlightActive) markerSecondaryBg else Color.Transparent
+                                ),
+                                rawStart = fIdx,
+                                rawEnd = eIdx
+                            )
+                        }
+                        tPos = eIdx
+                    }
+                }
             }
         }
 
@@ -1309,7 +1335,7 @@ private fun BiDiProseBlock(
             formatted.contains(":")
         )
     val hasArabicDiacritics = isColoredDiacritics && containsArabicDiacritic
-    val enableSmartHighlights = hasExplicitMarkdown || (hasProseMarkers && (effectiveHighlightActive || isUnderlineMode))
+    val enableSmartHighlights = hasExplicitMarkdown || effectiveHighlightActive || isUnderlineMode
 
     val primaryEmphasisColor = if (color != Color.Unspecified && color != colorScheme.onSurface && color != colorScheme.onSurfaceVariant) {
         color
