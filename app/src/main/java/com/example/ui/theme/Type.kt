@@ -127,6 +127,12 @@ enum class BuiltInFontPreset(
     @FontRes val boldRes: Int = regularRes
 ) {
     // === ۱. خانواده فونت‌های مدرن، اسپاتیفای و استاندارد فارسی ===
+    SPOTIFY_PERSIAN(
+        persianTitle = "فونت فارسی اسپاتیفای (Spotify Persian)",
+        persianSubtitle = "تایپوگرافی رسمی اسپاتیفای فارسی با استایل گرد، مدرن و فوق‌العاده خوانا",
+        regularRes = R.font.vazirmatn_rd,
+        boldRes = R.font.vazirmatn_rd_bold
+    ),
     VAZIRMATN(
         persianTitle = "وزیرمتن استاندارد (Vazirmatn)",
         persianSubtitle = "فونت استاندارد و طلایی فارسی با اعداد و اعراب کامل",
@@ -530,8 +536,8 @@ fun buildAppTypography(
             fontFamily = headlineFontFamily,
             fontWeight = displayWeight,
             fontSynthesis = activeSynthesis,
-            fontSize = (17.5f * effectiveScale).sp,
-            lineHeight = (26f * lhScale).sp,
+            fontSize = (18f * effectiveScale).sp,
+            lineHeight = (30f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -539,8 +545,8 @@ fun buildAppTypography(
             fontFamily = headlineFontFamily,
             fontWeight = displayWeight,
             fontSynthesis = activeSynthesis,
-            fontSize = (16.5f * effectiveScale).sp,
-            lineHeight = (24.5f * lhScale).sp,
+            fontSize = (17f * effectiveScale).sp,
+            lineHeight = (28f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -548,8 +554,8 @@ fun buildAppTypography(
             fontFamily = headlineFontFamily,
             fontWeight = displayWeight,
             fontSynthesis = activeSynthesis,
-            fontSize = (15.5f * effectiveScale).sp,
-            lineHeight = (23.5f * lhScale).sp,
+            fontSize = (16f * effectiveScale).sp,
+            lineHeight = (27f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -557,8 +563,8 @@ fun buildAppTypography(
             fontFamily = headlineFontFamily,
             fontWeight = headlineWeight,
             fontSynthesis = activeSynthesis,
-            fontSize = (15.0f * effectiveScale).sp,
-            lineHeight = (23f * lhScale).sp,
+            fontSize = (15.5f * effectiveScale).sp,
+            lineHeight = (26f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -566,8 +572,8 @@ fun buildAppTypography(
             fontFamily = headlineFontFamily,
             fontWeight = headlineWeight,
             fontSynthesis = activeSynthesis,
-            fontSize = (14.4f * effectiveScale).sp,
-            lineHeight = (22f * lhScale).sp,
+            fontSize = (14.8f * effectiveScale).sp,
+            lineHeight = (25f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -575,8 +581,8 @@ fun buildAppTypography(
             fontFamily = headlineFontFamily,
             fontWeight = headlineWeight,
             fontSynthesis = activeSynthesis,
-            fontSize = (13.8f * effectiveScale).sp,
-            lineHeight = (21.5f * lhScale).sp,
+            fontSize = (14.2f * effectiveScale).sp,
+            lineHeight = (24f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -584,8 +590,8 @@ fun buildAppTypography(
             fontFamily = headlineFontFamily,
             fontWeight = headlineWeight,
             fontSynthesis = activeSynthesis,
-            fontSize = (15.2f * effectiveScale).sp,
-            lineHeight = (25f * lhScale).sp,
+            fontSize = (15.5f * effectiveScale).sp,
+            lineHeight = (27f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -593,8 +599,8 @@ fun buildAppTypography(
             fontFamily = bodyFontFamily,
             fontWeight = titleWeight,
             fontSynthesis = activeSynthesis,
-            fontSize = (14.2f * effectiveScale).sp,
-            lineHeight = (23.5f * lhScale).sp,
+            fontSize = (14.5f * effectiveScale).sp,
+            lineHeight = (25f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -602,8 +608,8 @@ fun buildAppTypography(
             fontFamily = bodyFontFamily,
             fontWeight = titleWeight,
             fontSynthesis = activeSynthesis,
-            fontSize = (13.4f * effectiveScale).sp,
-            lineHeight = (22f * lhScale).sp,
+            fontSize = (13.5f * effectiveScale).sp,
+            lineHeight = (23.5f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -611,8 +617,8 @@ fun buildAppTypography(
             fontFamily = bodyFontFamily,
             fontWeight = bodyWeight,
             fontSynthesis = activeSynthesis,
-            fontSize = (14.2f * effectiveScale).sp,
-            lineHeight = (26f * lhScale).sp,
+            fontSize = (14.5f * effectiveScale).sp,
+            lineHeight = (28f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -620,8 +626,8 @@ fun buildAppTypography(
             fontFamily = bodyFontFamily,
             fontWeight = bodyWeight,
             fontSynthesis = activeSynthesis,
-            fontSize = (13.2f * effectiveScale).sp,
-            lineHeight = (24f * lhScale).sp,
+            fontSize = (13.5f * effectiveScale).sp,
+            lineHeight = (26f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -630,7 +636,7 @@ fun buildAppTypography(
             fontWeight = bodyWeight,
             fontSynthesis = activeSynthesis,
             fontSize = (12.2f * effectiveScale).sp,
-            lineHeight = (21.5f * lhScale).sp,
+            lineHeight = (23f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -639,7 +645,7 @@ fun buildAppTypography(
             fontWeight = labelWeight,
             fontSynthesis = activeSynthesis,
             fontSize = (12.0f * effectiveScale).sp,
-            lineHeight = (18.5f * lhScale).sp,
+            lineHeight = (21f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -648,7 +654,7 @@ fun buildAppTypography(
             fontWeight = labelWeight,
             fontSynthesis = activeSynthesis,
             fontSize = (11.4f * effectiveScale).sp,
-            lineHeight = (17.5f * lhScale).sp,
+            lineHeight = (19.5f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         ),
@@ -657,7 +663,7 @@ fun buildAppTypography(
             fontWeight = labelWeight,
             fontSynthesis = activeSynthesis,
             fontSize = (10.8f * effectiveScale).sp,
-            lineHeight = (16.5f * lhScale).sp,
+            lineHeight = (18.5f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
             fontFeatureSettings = defaultFeatureSettings
         )

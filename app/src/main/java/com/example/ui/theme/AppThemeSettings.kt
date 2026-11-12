@@ -453,8 +453,8 @@ class AppThemeController(context: Context) {
     }
 
     private fun loadFontPreset(): BuiltInFontPreset {
-        val saved = prefs.getString(KEY_FONT_PRESET, BuiltInFontPreset.VAZIRMATN.name)
-        return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.VAZIRMATN
+        val saved = prefs.getString(KEY_FONT_PRESET, BuiltInFontPreset.SPOTIFY_PERSIAN.name)
+        return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.SPOTIFY_PERSIAN
     }
 
     private fun loadDiacriticsPalette(): DiacriticsColorPalette {

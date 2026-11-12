@@ -93,6 +93,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.firebase.KonkoorCloudRepository
 import com.example.data.firebase.authStateFlow
 import com.example.data.local.LocalKonkoorStore
+import com.example.data.curriculum.SubjectCatalog
 import com.example.ui.AppTab
 import com.example.ui.KonkoorViewModel
 import com.example.ui.ai.configureAppCheck
@@ -102,6 +103,7 @@ import com.example.ui.screens.CounselingAndMentorshipScreen
 import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.InteractiveLabsScreen
 import com.example.ui.screens.MasterKonkoorRoadmapScreen
+import com.example.ui.screens.OrganizedMoreSectionScreen
 import com.example.ui.screens.PracticeLeitnerAndQuizScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.StudyPlannerAndFarhangianScreen
@@ -243,14 +245,17 @@ private fun AppScaffold(
 
     val currentSectionTitle = when (uiState.activeTab) {
         AppTab.HOME, AppTab.LESSONS -> if (uiState.selectedSubjectId == "all") {
-            themeController.tr("صفر تا فرهنگیان (پوشه دروس)", "Zero to Farhangian")
+            themeController.tr("کنکور و فرهنگیان ۱۴۰۶", "Konkoor 1406")
         } else {
-            themeController.tr("پوشه درس و سرفصل‌ها", "Subject Folder")
+            val subName = SubjectCatalog.getSubjectById(uiState.selectedSubjectId).shortTitle.ifBlank {
+                SubjectCatalog.getSubjectById(uiState.selectedSubjectId).title
+            }
+            themeController.tr("پوشه درس $subName", subName)
         }
-        AppTab.PLANNER -> themeController.tr("دفتر برنامه‌ریزی تحصیلی", "Smart Study Planner")
-        AppTab.PRACTICE -> themeController.tr("آزمون‌ها و بانک سوالات", "Exams & Flashcards")
-        AppTab.SETTINGS -> themeController.tr("تنظیمات برنامه", "App Settings")
-        AppTab.COUNSELING, AppTab.LAB, AppTab.ROADMAP -> themeController.tr("امکانات و خدمات آموزشی", "Educational Tools & Library")
+        AppTab.PLANNER -> themeController.tr("دفتر برنامه‌ریزی", "Study Planner")
+        AppTab.PRACTICE -> themeController.tr("آزمون‌ها و کنکورها", "Exams & Tests")
+        AppTab.SETTINGS -> themeController.tr("تنظیمات", "Settings")
+        AppTab.COUNSELING, AppTab.LAB, AppTab.ROADMAP -> themeController.tr("امکانات و ابزارها", "Tools & Library")
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -261,22 +266,6 @@ private fun AppScaffold(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 if (uiState.activeLessonId == null) {
-                    var showSavedItemsSheet by remember { mutableStateOf(false) }
-
-                    if (showSavedItemsSheet) {
-                        SavedItemsModalSheet(
-                            uiState = uiState,
-                            onOpenLesson = { lessonId ->
-                                showSavedItemsSheet = false
-                                viewModel.openLesson(lessonId)
-                            },
-                            onToggleBookmark = { lesson ->
-                                viewModel.toggleBookmark(lesson)
-                            },
-                            onDismiss = { showSavedItemsSheet = false }
-                        )
-                    }
-
                     Column(modifier = Modifier.fillMaxWidth()) {
                         TopAppBar(
                             title = {
@@ -310,36 +299,6 @@ private fun AppScaffold(
                                 }
                             },
                             actions = {
-                                val bookmarkedCount = uiState.bookmarkedLessonsCount
-                                IconButton(
-                                    onClick = { showSavedItemsSheet = true },
-                                    modifier = Modifier.testTag("action_saved_items")
-                                ) {
-                                    BadgedBox(
-                                        badge = {
-                                            if (bookmarkedCount > 0) {
-                                                Badge(
-                                                    containerColor = primaryColor,
-                                                    contentColor = onPrimaryColor
-                                                ) {
-                                                    Text(
-                                                        text = BidiFormatter.applyPreferredDigits(bookmarkedCount.toString()),
-                                                        fontSize = 10.sp,
-                                                        fontWeight = FontWeight.Bold
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    ) {
-                                        Icon(
-                                            imageVector = if (bookmarkedCount > 0) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                            contentDescription = themeController.tr("نشان‌شده‌ها", "Saved Items"),
-                                            tint = if (bookmarkedCount > 0) primaryColor else mutedColor,
-                                            modifier = Modifier.size(21.dp)
-                                        )
-                                    }
-                                }
-
                                 val themeIcon = when (themeController.themeMode) {
                                     AppThemeMode.SYSTEM -> Icons.Default.BrightnessAuto
                                     AppThemeMode.LIGHT -> Icons.Default.LightMode
@@ -384,7 +343,7 @@ private fun AppScaffold(
                                 titleContentColor = textColor
                             )
                         )
-                        HorizontalDivider(thickness = 1.dp, color = barBorderColor)
+                        HorizontalDivider(thickness = 0.8.dp, color = barBorderColor.copy(alpha = 0.45f))
                     }
                 }
             },
@@ -563,143 +522,26 @@ private fun AppScaffold(
 
                                 AppTab.COUNSELING, AppTab.LAB, AppTab.ROADMAP -> {
                                     val initialSection = when (targetTab) {
-                                        AppTab.COUNSELING -> 0
-                                        AppTab.LAB -> 1
-                                        AppTab.ROADMAP -> 2
+                                        AppTab.COUNSELING -> 0 // Hub
+                                        AppTab.LAB -> 1       // Labs
+                                        AppTab.ROADMAP -> 2   // Roadmap
                                         else -> 0
                                     }
-                                    MoreSectionScreen(
+                                    OrganizedMoreSectionScreen(
                                         initialSubSection = initialSection,
                                         uiState = uiState,
-                                        viewModel = viewModel
+                                        viewModel = viewModel,
+                                        currentUserId = currentUserId,
+                                        userDisplayName = userDisplayName,
+                                        onShowMessage = { msg ->
+                                            scope.launch { snackbarHostState.showSnackbar(msg) }
+                                        }
                                     )
                                 }
                             }
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MoreSectionScreen(
-    initialSubSection: Int,
-    uiState: com.example.ui.KonkoorUiState,
-    viewModel: KonkoorViewModel
-) {
-    var activeSection by remember(initialSubSection) { mutableIntStateOf(initialSubSection) }
-    val themeController = LocalAppThemeController.current
-    val surfaceColor = MaterialTheme.colorScheme.surface
-    val borderColor = MaterialTheme.colorScheme.outlineVariant
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
-    val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
-
-    // Strictly educational & learning tools (Settings is separated into its own standalone destination)
-    val items = remember(themeController.appLanguage) {
-        listOf(
-            Triple(0, themeController.tr("مشاوره", "Counseling"), "sub_section_counseling"),
-            Triple(1, themeController.tr("کارگاه‌ها", "Labs"), "nav_tab_lab"),
-            Triple(2, themeController.tr("نقشه راه", "Roadmap"), "nav_tab_roadmap"),
-            Triple(3, themeController.tr("کتابخانه", "Library"), "sub_section_library")
-        )
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .testTag("more_educational_section_root")
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            shape = RoundedCornerShape(14.dp),
-            color = surfaceColor,
-            border = BorderStroke(1.dp, borderColor)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                items.forEach { (idx, label, tag) ->
-                    val isSelected = activeSection == idx
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable { activeSection = idx }
-                            .testTag(tag),
-                        color = if (isSelected) primaryColor else Color.Transparent,
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 9.dp)
-                        ) {
-                            Text(
-                                text = BidiFormatter.applyPreferredDigits(label),
-                                fontSize = 12.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) onPrimaryColor else mutedColor,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        AnimatedContent(
-            targetState = activeSection,
-            transitionSpec = {
-                fadeIn(animationSpec = tween(180)) togetherWith
-                    fadeOut(animationSpec = tween(140))
-            },
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            label = "MoreSubSectionAnim"
-        ) { sectionIdx ->
-            when (sectionIdx) {
-                0 -> CounselingAndMentorshipScreen(
-                    uiState = uiState,
-                    onNavigateTab = { viewModel.selectTab(it) }
-                )
-                1 -> InteractiveLabsScreen(
-                    onOpenLesson = { lessonId ->
-                        viewModel.selectTab(AppTab.HOME)
-                        viewModel.openLesson(lessonId)
-                    },
-                    onSelectSubject = { subjectId ->
-                        viewModel.selectSubject(subjectId, navigateToLessons = true)
-                    }
-                )
-                2 -> MasterKonkoorRoadmapScreen(
-                    uiState = uiState,
-                    onOpenLesson = { lessonId ->
-                        viewModel.selectTab(AppTab.HOME)
-                        viewModel.openLesson(lessonId)
-                    },
-                    onSelectSubject = { subjectId ->
-                        viewModel.selectSubject(subjectId, navigateToLessons = true)
-                    },
-                    onNavigateTab = { tab -> viewModel.selectTab(tab) },
-                    onToggleStep = { stepId -> viewModel.toggleRoadmapStep(stepId) }
-                )
-                else -> com.example.ui.components.LibraryAndResourcesCatalogView(
-                    allLessons = uiState.allLessons,
-                    onOpenLesson = { lessonId ->
-                        viewModel.selectTab(AppTab.LESSONS)
-                        viewModel.openLesson(lessonId)
-                    }
-                )
             }
         }
     }
