@@ -27,6 +27,9 @@ data class ZeroStep(
     val visualDiagramText: String = "",
     val memoryTrick: String = ""
 ) {
+    val cleanExplanation: String
+        get() = cleanLessonExplanation(simpleExplanation)
+
     constructor(
         stepNumber: Int,
         title: String,
@@ -37,6 +40,31 @@ data class ZeroStep(
         simpleExplanation = explanation
     )
 }
+
+fun cleanLessonExplanation(rawText: String): String {
+    if (rawText.isBlank()) return rawText
+    var text = rawText
+    // Remove all boilerplate headers and repetitive copy-paste intro lines
+    text = text.replace(Regex("""👨‍🏫\s*توضیح و یاد دادن به زبان خودمانی[^\n]*\n?"""), "")
+    text = text.replace(Regex("""•\s*بیاید این مبحث[^\n]*\n?"""), "")
+    text = text.replace(Regex("""•\s*به زبان خیلی ساده، وقتی توی مبحث[^\n]*\n?"""), "")
+    text = text.replace(Regex("""•\s*چطور توی ذهنمون قفلش کنیم؟[^\n]*\n?"""), "")
+    text = text.replace(Regex("""📖\s*آموزش کامل و پله‌به‌پله مفاهیم این گام:\s*\n?"""), "")
+    text = text.replace(Regex("""👨‍🏫\s*آموزش عملی حل سوال[^\n]*\n?"""), "")
+    text = text.replace(Regex("""•\s*خیلی وقت‌ها درس رو بلدی، اما سر جلسه نمی‌دونی[^\n]*\n?"""), "")
+    text = text.replace(Regex("""•\s*تا اینجا در گام اول با[^\n]*؟»\n?"""), "")
+    text = text.replace(Regex("""•\s*رازِ یادگیری عمیق اینه که[^\n]*\n?"""), "")
+    text = text.replace(Regex("""•\s*با این دسته‌بندی ذهنی، هم جواب تشریحی[^\n]*\n?"""), "")
+    text = text.replace(Regex("""•\s*تشریح خط‌به‌خط مطابق کتاب درسی[^\n]*\n?"""), "")
+    text = text.replace(Regex("""\s*۳\)\s*در سوالات تشریحی امتحان نهایی، نوشتن تعریف دقیق[^\n]*\n?"""), "")
+    text = text.replace(Regex("""\s*۱\)\s*در این گام ابتدا کلیدواژهٔ اصلی مبحث[^\n]*\n?"""), "")
+    text = text.replace(Regex("""\s*۲\)\s*قاعدهٔ محوری این بخش:[^\n]*\n?"""), "")
+    text = text.replace(Regex("""نتیجه‌گیری برای امتحان نهایی و تست:[^\n]*\n?"""), "")
+    text = text.replace(Regex("""همیشه قبل از انتخاب گزینه، کلیدواژهٔ صورت سوال را چک کنید[^\n]*\n?"""), "")
+    return text.trim()
+}
+
+
 
 data class WorkedExample(
     val question: String,
@@ -419,12 +447,12 @@ fun ZeroLesson.normalizedSubjectId(): String = when (id) {
  * Guaranteed unique folder title per (normalizedSubjectId, folderOrder).
  */
 fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
-    // 1. Math & Statistics (ریاضی و آمار ۱، ۲ و ۳ انسانی + پایه اول تا نهم)
+    // 1. Math & Statistics (ریاضی و آمار ۱، ۲ و ۳ انسانی + پیش‌نیاز + نکات ریز کنکوری)
     "math_000_bismillah_mastery",
     "math_00_elementary_school",
     "math_01_signs_fractions",
     "math_01b_powers_radicals_identities",
-    "math_02b_sets_venn_intervals" -> 1 to "📘 پایه اول ابتدایی تا نهم — مبانی محاسبات، مجموعه اعداد و کسرها"
+    "math_02b_sets_venn_intervals" -> 1 to "📘 پیش‌نیاز ریاضی (مربوط به: درس ریاضی پایه اول ابتدایی تا نهم ⬅ پیش‌نیاز ریاضی و آمار ۱، ۲ و ۳)"
 
     "math_02_equations",
     "math_03_radicals_powers",
@@ -432,88 +460,91 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
     "math_06_statistics_dispersion",
     "math_09_statistics_percentiles",
     "math_10_ch4_data_display",
-    "math_03_functions" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۱"
+    "math_03_functions" -> 2 to "📗 کتاب ریاضی و آمار ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۱۵)"
 
     "math_08_logic_propositions",
     "math_11_grade11_functions_exponential",
     "math_07_grade12_regression_time_series",
     "math_05_logic_stats_prob",
-    "math_05c_grade11_functions_indices" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۲"
+    "math_05c_grade11_functions_indices" -> 3 to "📙 کتاب ریاضی و آمار ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۵)"
 
     "math_07_combinatorics_probability",
     "math_10_conditional_probability",
     "math_05_sequences_arithmetic",
-    "math_12_konkoor_80_percent_shortcuts",
     "math_04_sequences",
     "math_05b_counting_permutations_combinations",
-    "math_06_grade12_normal_conditional_probability",
-    "math_ultra_fast_techniques" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۳"
+    "math_06_grade12_normal_conditional_probability" -> 4 to "📕 کتاب ریاضی و آمار ۳ — پایه دوازدهم انسانی (چاپ ۱۴۰۵، کد ۱۱۲۲۱۵)"
 
-    // 2. Arabic (عربی، زبان قرآن ۱، ۲ و ۳ اختصاصی انسانی + پایه هفتم تا نهم)
+    "math_12_konkoor_80_percent_shortcuts",
+    "math_ultra_fast_techniques" -> 5 to "💎 نکات ریز، فرمول‌نامه و شگردهای تستی کنکور ریاضی و آمار"
+
+    // 2. Arabic (عربی، زبان قرآن ۱، ۲ و ۳ اختصاصی انسانی + پیش‌نیاز + نکات ریز کنکوری)
     "arabic_step01_alphabet_diacritics_nouns",
     "arabic_0000_absolute_zero_7th_to_12th_khodemoni",
     "arabic_01_word_types_pronouns",
     "arabic_step03_complete_14_sigha_tables",
     "arabic_00_sigha_hand_code",
     "arabic_00_seventh_grade_sigha",
-    "arabic_000_bismillah_mastery" -> 1 to "📘 پایه هفتم تا نهم (از زیرِ صفر به زبان خودمونی) — حرکات، اسم و فعل، ضمایر و ۱۴ صیغه"
+    "arabic_000_bismillah_mastery" -> 1 to "📘 پیش‌نیاز عربی (مربوط به: درس عربی پایه هفتم، هشتم و نهم ⬅ پیش‌نیاز عربی ۱، ۲ و ۳ انسانی)"
 
     "arabic_01b_numbers_time_nouns",
     "arabic_01_sigha_fingerprint",
     "arabic_step06_all_8_abwab_master_table",
     "arabic_02_verbs_abwab",
-    "arabic_02_feal_bab_majhool" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۱"
+    "arabic_02_feal_bab_majhool" -> 2 to "📗 کتاب عربی، زبان قرآن ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۱۱)"
 
     "arabic_02b_derived_nouns_qaleb",
     "arabic_11_ch1_tafzeel_makan_zaman",
     "arabic_11_ch2_shart_and_naqeseh",
     "arabic_11_ch3_moqarabeh_vasfiyeh_huruf",
-    "arabic_03b_grade11_shart_naqeseh_vasf" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲"
+    "arabic_03b_grade11_shart_naqeseh_vasf" -> 3 to "📙 کتاب عربی، زبان قرآن ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱)"
 
     "arabic_03_grade12_rules",
     "arabic_03_mansoobat_grade12",
     "arabic_04_grade12_istisna_hasr_hal",
-    "arabic_step11_mansoobat_estisna_monada_table",
+    "arabic_step11_mansoobat_estisna_monada_table" -> 4 to "📕 کتاب عربی، زبان قرآن ۳ — پایه دوازدهم انسانی (چاپ ۱۴۰۵، کد ۱۱۲۲۱۱)"
+
     "arabic_05_konkoor_translation_keys",
     "arabic_06_konkoor_100_tables_and_traps",
     "arabic_04_mnemonics_final20",
     "arabic_ultra_fast_techniques",
-    "arabic_visual_persian_mastery" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳ و جمع‌بندی ۱۰۰٪"
+    "arabic_visual_persian_mastery" -> 5 to "💎 نکات ریز، کلیدهای ۵ ثانیه‌ای ترجمه و جداول کنکوری عربی"
 
-    // 3. English (Prospect 1-3 & Vision 1, 2, 3)
+    // 3. English (Prospect 1-3 & Vision 1, 2, 3 + نکات ریز کنکوری)
     "english_000_zero_dictionary_grammar_words",
     "english_step01_pronouns_tobe_sentence_table",
     "english_01_sentence_zero",
     "english_step03_all_tenses_step_by_step_table",
     "english_00_seventh_grade_train",
     "english_00_seventh_grade_abc",
-    "english_000_bismillah_mastery" -> 1 to "📘 پایه هفتم تا نهم (از زیرِ صفر) — معنی کلمات گرامری (Verb، Subject...) و جمله‌سازی پایه"
+    "english_000_bismillah_mastery" -> 1 to "📘 پیش‌نیاز زبان انگلیسی (مربوط به: کتب Prospect پایه هفتم تا نهم ⬅ پیش‌نیاز زبان دهم تا دوازدهم)"
 
     "english_01_tenses_modals",
     "english_01b_nouns_comparatives_adjectives",
     "english_10_vision1_lesson1_saving_nature",
     "english_10_vision1_lesson2_wonders_creation",
-    "english_10_vision1_lesson3_value_knowledge" -> 2 to "📗 پایه دهم (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب Vision 1 کامل"
+    "english_10_vision1_lesson3_value_knowledge" -> 2 to "📗 کتاب زبان انگلیسی ۱ (Vision 1) — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۱۲)"
 
     "english_01c_gerund_infinitive_conjunctions",
     "english_11_vision2_lesson1_healthy_lifestyle",
     "english_11_vision2_lesson2_gerund_infinitive",
-    "english_11_vision2_lesson3_culture_and_art" -> 3 to "📙 پایه یازدهم (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب Vision 2 کامل"
+    "english_11_vision2_lesson3_culture_and_art" -> 3 to "📙 کتاب زبان انگلیسی ۲ (Vision 2) — پایه یازدهم (چاپ ۱۴۰۴، کد ۱۱۱۲۱۲)"
 
     "english_02_grade12_grammar",
     "english_04_tag_questions_condition_passive",
     "english_step11_passive_conditionals_relative_tags",
-    "english_03_grade12_reading_cloze_vocab",
+    "english_03_grade12_reading_cloze_vocab" -> 4 to "📕 کتاب زبان انگلیسی ۳ (Vision 3) — پایه دوازدهم (چاپ ۱۴۰۵، کد ۱۱۲۲۱۲)"
+
     "english_05_konkoor_100_master_tables",
     "english_06_full_vocab_7_to_12_konkoor",
     "english_full_nahaee_konkoor",
-    "english_full_persian_mastery" -> 4 to "📕 پایه دوازدهم (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب Vision 3 + بانک کامل لغات هفتم تا دوازدهم"
+    "english_full_persian_mastery" -> 5 to "💎 نکات ریز گرامر، بانک جامع لغات و جمع‌بندی کنکوری زبان انگلیسی"
 
-    // 4 & 5 Unified: Fonoon & Arooz (علوم و فنون ادبی ۱، ۲ و ۳ به همراه عروض و قافیه یکپارچه)
+    // 4 & 5 Unified: Fonoon & Arooz (علوم و فنون ادبی ۱، ۲ و ۳ + پیش‌نیاز + نکات ریز کنکوری)
     "arooz_00_clapping_zero",
     "arooz_01_syllables_zero",
     "arooz_02_cutting_u_dash",
-    "fonoon_00_zero_to_100_all_24_arrayeh_step_by_step" -> 1 to "📘 پیش‌نیاز از منفی صفر — الفبای عروض (بخش، هجای کوتاه و بلند) و آموزش پله‌به‌پله ۲۴ آرایه ادبی"
+    "fonoon_00_zero_to_100_all_24_arrayeh_step_by_step" -> 1 to "📘 پیش‌نیاز فنون و عروض (مربوط به: فارسی هفتم تا نهم و فصل ۱ فنون دهم ⬅ پیش‌نیاز فنون ۱، ۲ و ۳)"
 
     "arooz_04_ghafieh_rules",
     "arooz_02_ghafieh_radif",
@@ -522,7 +553,7 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
     "fonoon_10_ch1_history_khorasani",
     "fonoon_10_ch2_badi_tarsee_movazeneh",
     "fonoon_10_ch3_tashbih_majaz_10",
-    "fonoon_01b_verbal_figures_saj" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳) — علوم و فنون ادبی ۱ کامل (سبک خراسانی، آرایه‌ها، قافیه و تقطیع هجایی)"
+    "fonoon_01b_verbal_figures_saj" -> 2 to "📗 کتاب علوم و فنون ادبی ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۱۸)"
 
     "arooz_00_bahr_barcode",
     "arooz_03_samaei_rhythms",
@@ -533,26 +564,27 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
     "fonoon_11_ch2_tashbih_types",
     "fonoon_11_ch3_estearah_majaz_kenayeh",
     "fonoon_01_four_pillars",
-    "fonoon_01_bayani_figures" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴) — علوم و فنون ادبی ۲ کامل (سبک عراقی، تشبیه و استعاره، اوزان همسان و دولختی)"
+    "fonoon_01_bayani_figures" -> 3 to "📙 کتاب علوم و فنون ادبی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۸)"
 
     "arooz_03b_poetic_licenses",
-    "arooz_05_all_16_konkoor_meters",
-    "arooz_06_konkoor_100_speed_scansion",
-    "arooz_fonoon_ultra_fast_techniques",
-    "arooz_master_complete_100",
     "fonoon_12_ch1_history_hindi_bazgasht",
     "fonoon_02_iham_paradox_badie",
     "fonoon_02_badi_figures",
     "fonoon_02b_spiritual_figures_talmih",
-    "fonoon_04_grade12_lafo_nashr_esloob_hasan",
+    "fonoon_04_grade12_lafo_nashr_esloob_hasan" -> 4 to "📕 کتاب علوم و فنون ادبی ۳ — پایه دوازدهم انسانی (چاپ ۱۴۰۵، کد ۱۱۲۲۱۸)"
+
+    "arooz_05_all_16_konkoor_meters",
+    "arooz_06_konkoor_100_speed_scansion",
+    "arooz_fonoon_ultra_fast_techniques",
+    "arooz_master_complete_100",
     "fonoon_06_advanced_konkoor_arrayeh_traps",
     "fonoon_03_styles_history",
     "fonoon_05_styles_history_comprehensive",
     "fonoon_07_complete_literary_history_10_11_12",
     "fonoon_04_mnemonics_final20",
-    "fonoon_master_arrayeh_micro_notes" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵) — علوم و فنون ادبی ۳ کامل (سبک هندی، ایهام و بدیع، اوزان دوری و اختیارات شاعری)"
+    "fonoon_master_arrayeh_micro_notes" -> 5 to "💎 نکات ریز، آرایه‌های ترکیبی، تاریخ ادبیات و جمع‌بندی کنکوری علوم و فنون"
 
-    // 6 & 7 Unified: Philosophy & Logic (منطق دهم + فلسفه ۱ یازدهم + فلسفه ۲ دوازدهم)
+    // 6 & 7 Unified: Philosophy & Logic (کتاب منطق دهم + کتاب فلسفه ۱ یازدهم + کتاب فلسفه ۲ دوازدهم + نکات ریز کنکوری)
     "phil_00_khodemoni_logic_10_complete",
     "logic_10_lesson1_2_concepts_terms",
     "logic_10_lesson3_4_relations_five_universals",
@@ -562,160 +594,161 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
     "phil_03_logic_syllogisms_fallacies",
     "philo_01_logic_concepts_definitions",
     "philo_02_logic_propositions_square",
-    "philo_03_logic_syllogism_conditional",
-    "logic_phil_complete_mastery" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب منطق کامل به زبان خودمونی (درس ۱ تا ۱۰)"
+    "philo_03_logic_syllogism_conditional" -> 2 to "📗 کتاب منطق — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۲۰ — پیش‌نیاز فلسفه ۱ و ۲)"
 
     "phil_11_ch1_what_is_philosophy_greeks",
     "phil_11_ch2_epistemology_knowledge",
     "phil_11_ch3_islamic_philosophy_ethics",
     "phil_04_grade11_history_epistemology",
-    "philo_04_grade11_history_epistemology" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (درس ۱ تا ۱۲ تفکیک‌شده)"
+    "philo_04_grade11_history_epistemology" -> 3 to "📙 کتاب فلسفه ۱ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۹)"
 
     "phil_05_grade12_existence_quiddity",
     "phil_06_grade12_causality_motion_schools",
     "phil_07_grade12_mulla_sadra_and_theology",
+    "philo_05_grade12_existence_causality",
+    "philo_06_grade12_theology_islamic_schools" -> 4 to "📕 کتاب فلسفه ۲ — پایه دوازدهم انسانی (چاپ ۱۴۰۵، کد ۱۱۲۲۱۹)"
+
+    "logic_phil_complete_mastery",
     "phil_08_konkoor_100_master_tables",
     "phil_09_khodemoni_philosophy_11_12_complete",
-    "philo_05_grade12_existence_causality",
-    "philo_06_grade12_theology_islamic_schools",
-    "philo_07_mnemonics_final20" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۲ کامل به زبان خودمونی (درس ۱ تا ۱۱)"
+    "philo_07_mnemonics_final20" -> 5 to "💎 نکات ریز، جداول مقایسه‌ای مکاتب و جمع‌بندی کنکوری فلسفه و منطق"
 
-    // 8. History 1, 2, 3 (تاریخ ۱، ۲ و ۳)
-    "hist_00_elementary_to_9th_zero" -> 1 to "📘 پایه اول ابتدایی تا نهم (سطح زیرِ صفر) — محاسبه قرن‌ها، گاه‌شماری و الفبای تاریخ"
+    // 8. History 1, 2, 3 (تاریخ ۱، ۲ و ۳ + پیش‌نیاز + نکات ریز کنکوری)
+    "hist_00_elementary_to_9th_zero" -> 1 to "📘 پیش‌نیاز تاریخ (مربوط به: درس مطالعات اجتماعی پایه چهارم تا نهم ⬅ پیش‌نیاز تاریخ ۱، ۲ و ۳)"
     "hist_10_ch1_ancient_world_mesopotamia_egypt",
     "hist_10_ch2_ancient_iran_medes_achaemenids_parthians_sasanians",
-    "hist_01_grade10_1403" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب تاریخ ۱ (ایران و جهان باستان)"
+    "hist_01_grade10_1403" -> 2 to "📗 کتاب تاریخ ۱ (ایران و جهان باستان) — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۱۷)"
     "hist_11_ch1_islam_prophet_caliphates",
     "hist_11_ch2_iran_islamic_dynasties_tahirid_to_timurid",
-    "hist_02_grade11_1404" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب تاریخ ۲ (اسلام و ایران تا صفویه)"
+    "hist_02_grade11_1404" -> 3 to "📙 کتاب تاریخ ۲ (اسلام و ایران تا صفویه) — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۲۰)"
     "hist_12_ch1_afshar_zand_qajar_constitution",
     "hist_12_ch2_pahlavi_oil_nationalization_revolution",
-    "hist_03_grade12_1405",
+    "hist_03_grade12_1405" -> 4 to "📕 کتاب تاریخ ۳ (ایران و جهان معاصر) — پایه دوازدهم انسانی (چاپ ۱۴۰۵، کد ۱۱۲۲۲۰)"
     "hist_05_safavid_constitutional_oil",
-    "hist_04_treaties_kings_konkoor_tables" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب تاریخ ۳ معاصر + جداول عهدنامه‌ها و سلسله‌ها"
+    "hist_04_treaties_kings_konkoor_tables" -> 5 to "💎 نکات ریز، جداول عهدنامه‌ها، سلسله‌ها و جمع‌بندی کنکوری تاریخ"
 
-    // 9. Geography 1, 2, 3 (جغرافیا ۱، ۲ و ۳)
-    "geo_00_zero_maps_coordinates" -> 1 to "📘 از زیرِ صفر به زبان کوچه و بازار — حل چشمی مسائل ساعت، نصف‌النهار و مقیاس نقشه"
+    // 9. Geography 1, 2, 3 (جغرافیا ۱، ۲ و ۳ + پیش‌نیاز + نکات ریز کنکوری)
+    "geo_00_zero_maps_coordinates" -> 1 to "📘 پیش‌نیاز جغرافیا (مربوط به: مطالعات اجتماعی هفتم تا نهم ⬅ پیش‌نیاز مسائل نقشه و ساعت جغرافیا)"
     "geo_01_grade10_1403",
     "geo_10_ch1_location_topography_climate_rivers",
     "geo_10_ch2_iran_population_settlements_economy",
-    "geo_10_ch3_economy_transport_borders" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جغرافیای ایران (دهم)"
+    "geo_10_ch3_economy_transport_borders" -> 2 to "📗 کتاب جغرافیای ایران — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۰۹)"
     "geo_02_grade11_1404",
     "geo_11_ch1_regions_biomes_culture",
     "geo_11_ch2_economic_political_regions_seas",
-    "geo_11_ch3_case_studies_sw_asia_europe" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جغرافیا ۲ (ناحیه‌ای جهان)"
+    "geo_11_ch3_case_studies_sw_asia_europe" -> 3 to "📙 کتاب جغرافیا ۲ (ناحیه‌ای جهان) — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۷)"
     "geo_03_grade12_1405",
-    "geo_04_iran_climate_rivers_gis",
     "geo_12_ch1_applied_geography_hazards",
-    "geo_12_ch2_climate_spatial_planning_gis" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جغرافیا ۳ (کاربردی)"
+    "geo_12_ch2_climate_spatial_planning_gis" -> 4 to "📕 کتاب جغرافیا ۳ (کاربردی) — پایه دوازدهم انسانی (چاپ ۱۴۰۵، کد ۱۱۲۲۱۷)"
+    "geo_04_iran_climate_rivers_gis" -> 5 to "💎 نکات ریز، رودها، نواحی آب‌وهوایی و جمع‌بندی کنکوری جغرافیا"
 
-    // 10. Sociology 1, 2, 3 (جامعه‌شناسی ۱، ۲ و ۳)
+    // 10. Sociology 1, 2, 3 (جامعه‌شناسی ۱، ۲ و ۳ + پیش‌نیاز + نکات ریز کنکوری)
     "soc_000_khodemoni_zero_to_100",
-    "soc_00_elementary_to_9th_zero" -> 1 to "📘 از زیرِ صفر به زبان کوچه و بازار — ترجمه تمام کلمات قلمبه‌سلمبه جامعه‌شناسی ۱، ۲ و ۳"
+    "soc_00_elementary_to_9th_zero" -> 1 to "📘 پیش‌نیاز جامعه‌شناسی (مربوط به: مطالعات اجتماعی هفتم تا نهم ⬅ پیش‌نیاز جامعه‌شناسی ۱، ۲ و ۳)"
     "soc_10_ch1_human_social_action",
     "soc_10_ch2_culture_layers_values",
     "soc_01_grade10_1403_complete",
-    "soc_01b_grade10_identity_mobility_control" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جامعه‌شناسی ۱ (درس ۱ تا ۱۴)"
+    "soc_01b_grade10_identity_mobility_control" -> 2 to "📗 کتاب جامعه‌شناسی ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۲۲)"
     "soc_11_ch1_cultural_world_globalization",
     "soc_02_grade11_1404_complete",
-    "soc_02b_grade11_west_islam_modernity" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جامعه‌شناسی ۲ (درس ۱ تا ۱۴)"
+    "soc_02b_grade11_west_islam_modernity" -> 3 to "📙 کتاب جامعه‌شناسی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۲۲)"
     "soc_12_ch1_three_approaches_social_sciences",
     "soc_03_grade12_1405_complete",
-    "soc_12_ch2_social_order_family_policy",
-    "soc_master_10_11_12_full_encyclopedia" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جامعه‌شناسی ۳ و ۳ رویکرد کنکور"
+    "soc_12_ch2_social_order_family_policy" -> 4 to "📕 کتاب جامعه‌شناسی ۳ — پایه دوازدهم انسانی (چاپ ۱۴۰۵، کد ۱۱۲۲۲۲)"
+    "soc_master_10_11_12_full_encyclopedia" -> 5 to "💎 نکات ریز، جدول مقایسه‌ای ۳ رویکرد و جمع‌بندی کنکوری جامعه‌شناسی"
 
-    // 11. Psychology 11 (روان‌شناسی یازدهم چاپ ۱۴۰۴)
-    "psych_00_zero_khodemoni" -> 1 to "📘 از زیرِ صفر به زبان کوچه و بازار — ترجمه تمام کلمات سخت روان‌شناسی به زبان خودمونی"
+    // 11. Psychology 11 (روان‌شناسی یازدهم + پیش‌نیاز + نکات ریز کنکوری)
+    "psych_00_zero_khodemoni" -> 1 to "📘 پیش‌نیاز روان‌شناسی (مربوط به: مفاهیم پایه روان‌شناسی یازدهم ⬅ پیش‌نیاز فصل ۱ تا ۸)"
     "psych_11_ch1_schools_and_development",
-    "psych_01_grade11_1404_complete",
     "psych_02_sensation_memory_forgetting",
     "psych_03_perception_attention_gestalt",
     "psych_04_memory_forgetting_strategies",
     "psych_11_ch3_thinking_problem_solving",
-    "psych_11_ch4_stress_mental_health" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب روان‌شناسی یازدهم (فصل ۱ تا ۸ کامل)"
+    "psych_11_ch4_stress_mental_health" -> 3 to "📙 کتاب روان‌شناسی — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۲۱ — فصل ۱ تا ۸)"
+    "psych_01_grade11_1404_complete" -> 5 to "💎 نکات ریز، شرطی‌سازی، حافظه و جمع‌بندی کنکوری روان‌شناسی"
 
-    // 12. Economics 10 (اقتصاد دهم چاپ ۱۴۰۳)
+    // 12. Economics 10 (اقتصاد دهم + پیش‌نیاز + نکات ریز کنکوری)
     "econ_02_math_problems_shortcuts_100",
-    "econ_full_math_mastery",
-    "economics_speed_shortcuts_master" -> 1 to "📘 شگردهای ۵ ثانیه‌ای و بدون فرمول برای حل تمام ۱۰ تیپ مسائل ریاضی اقتصاد کنکور"
+    "econ_full_math_mastery" -> 1 to "📘 پیش‌نیاز محاسبات اقتصاد (مربوط به: درصد و تناسب ریاضی هفتم تا نهم ⬅ پیش‌نیاز مسائل اقتصاد دهم)"
     "econ_01_grade10_1403_complete",
     "econ_04_market_equilibrium_curves",
     "econ_10_ch2_market_supply_demand",
     "econ_05_tax_gini_distribution",
     "econ_03_gdp_inflation_unemployment_budget",
-    "econ_10_ch4_trade_exchange_resilience" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب اقتصاد دهم (فصل ۱ تا ۵ کامل)"
+    "econ_10_ch4_trade_exchange_resilience" -> 2 to "📗 کتاب اقتصاد — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۲۱ — فصل ۱ تا ۵)"
+    "economics_speed_shortcuts_master" -> 5 to "💎 نکات ریز، فرمول‌های ۵ ثانیه‌ای مسائل و جمع‌بندی کنکوری اقتصاد"
 
-    // 13. Din o Zendegi 1, 2, 3 (دین و زندگی ۱، ۲ و ۳)
+    // 13. Din o Zendegi 1, 2, 3 (دین و زندگی ۱، ۲ و ۳ + نکات ریز و بانک آیات کنکوری)
     "dini_10_ch1_purpose_creation_theology",
     "dini_10_ch2_death_barzakh_hereafter",
     "dini_10_ch3_friendship_ethics_society",
-    "dini_01_grade10_1403_complete" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۱ (درس ۱ تا ۱۲)"
+    "dini_01_grade10_1403_complete" -> 2 to "📗 کتاب دین و زندگی ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۰۱)"
     "dini_11_ch1_divine_guidance_quran_prophet",
     "dini_11_ch2_imamate_ghadir_velayat",
     "dini_11_ch3_imams_life_ghaybat_velayat",
-    "dini_02_grade11_1404_complete" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۲ انسانی (درس ۱ تا ۱۴)"
+    "dini_02_grade11_1404_complete" -> 3 to "📙 کتاب دین و زندگی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۴)"
     "dini_01_tawheed_degrees",
     "dini_03_grade12_1405_complete",
-    "dini_04_divine_laws_sunan_barzakh",
+    "dini_04_divine_laws_sunan_barzakh" -> 4 to "📕 کتاب دین و زندگی ۳ — پایه دوازدهم انسانی (چاپ ۱۴۰۵، کد ۱۱۲۲۱۴)"
     "far_05_dini_farhangian_ensani",
-    "far_08_dini_complete_10_11_12_1406" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵) و فرهنگیان — دین و زندگی ۳ + بانک جامع پیام آیات"
+    "far_08_dini_complete_10_11_12_1406" -> 5 to "💎 نکات ریز، بانک جامع پیام آیات و جمع‌بندی کنکوری دین و زندگی"
 
-    // 14 & 15 Unified: Farsi & Negaresh 1, 2, 3 (فارسی و نگارش ۱، ۲ و ۳ یکپارچه)
-    "far_09_farsi_grammar_1_to_12_1406" -> 1 to "📘 از کلاس اول ابتدایی تا دوازدهم — دستور زبان فارسی، نقش‌ها، گروه اسمی و ساختمان واژه"
+    // 14 & 15 Unified: Farsi & Negaresh 1, 2, 3 (هر کتاب فارسی و هر کتاب نگارش در زیرمجموعه مستقل خودش)
+    "far_09_farsi_grammar_1_to_12_1406" -> 1 to "📘 پیش‌نیاز دستور زبان فارسی (مربوط به: ادبیات فارسی پایه هفتم تا نهم ⬅ پیش‌نیاز فارسی ۱، ۲ و ۳)"
     "farsi_01_syntax_roles_groups",
     "farsi_10_ch1_grammar_vocab_realms",
-    "farsi_10_ch2_literary_intellectual_realms",
+    "farsi_10_ch2_literary_intellectual_realms" -> 2 to "📗 کتاب فارسی ۱ — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۰۳)"
     "negaresh_01_grade10_objective_subjective",
-    "negaresh_10_ch2_proverb_parable_writing",
-    "negaresh_master_10_11_12_complete" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳) — فارسی ۱ (قلمرو زبانی، ادبی و فکری) + نگارش ۱ (مثل‌نویسی و حکایت‌نگاری)"
+    "negaresh_10_ch2_proverb_parable_writing" -> 2 to "📗 کتاب نگارش ۱ — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۰۴)"
     "farsi_02_word_morphology",
-    "farsi_11_ch1_grammar_vocab_realms",
-    "farsi_02_vocab_spelling_3_realms",
-    "negaresh_03_grade11_report_dialogue_recreate" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴) — فارسی ۲ (ساختمان واژه، املا و قلمروها) + نگارش ۲ (گزارش‌نویسی و بازآفرینی)"
+    "farsi_11_ch1_grammar_vocab_realms" -> 3 to "📙 کتاب فارسی ۲ — پایه یازدهم (چاپ ۱۴۰۴، کد ۱۱۱۲۰۳)"
+    "negaresh_03_grade11_report_dialogue_recreate" -> 3 to "📙 کتاب نگارش ۲ — پایه یازدهم (چاپ ۱۴۰۴، کد ۱۱۱۲۰۴)"
     "farsi_12_ch1_syntax_noun_phrase_realms",
     "farsi_12_ch2_final_exam_vocab_spelling_authors",
-    "farsi_04_advanced_syntax_pronoun_shift",
+    "farsi_04_advanced_syntax_pronoun_shift" -> 4 to "📕 کتاب فارسی ۳ — پایه دوازدهم (چاپ ۱۴۰۵، کد ۱۱۲۲۰۳)"
     "negaresh_02_grade12_final_20_templates",
-    "farsi_03_negaresh_final_exam_20" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه امتحان نهایی) — فارسی ۳ + قالب آماده نمره ۲۰ نگارش ۳"
+    "farsi_03_negaresh_final_exam_20" -> 4 to "📕 کتاب نگارش ۳ — پایه دوازدهم (چاپ ۱۴۰۵، کد ۱۱۲۲۰۴)"
+    "farsi_02_vocab_spelling_3_realms",
+    "negaresh_master_10_11_12_complete" -> 5 to "💎 نکات ریز املا، واژگان، قلمروها و جمع‌بندی نهایی فارسی و نگارش"
 
-    // 16 & 20 Unified: Farhangian Exclusive Resources & Study Methods (منابع فرهنگیان + روش‌های مطالعه و تست‌زنی)
+    // 16 & 20 Unified: Farhangian Exclusive Resources (هر منبع در زیرمجموعه مستقل خودش)
     "study_01_feynman_active_recall_leitner",
     "study_04_feynman_technique_deep_mastery",
-    "study_02_cornell_mindmap_speed_reading" -> 1 to "📘 روش‌های علمی یادگیری و تندخوانی — تکنیک فاینمن، بازیابی فعال (Active Recall)، لایتنر و خلاصه‌نویسی کرنل"
+    "study_02_cornell_mindmap_speed_reading" -> 1 to "📘 پیش‌نیاز مهارت‌های مطالعه، تندخوانی و فاینمن (ویژه تمامی دروس و فرهنگیان)"
     "far_01_roadmap_1406",
     "far_08_qaraati_teacher_methods_complete",
-    "far_02_gharaati_talim" -> 3 to "📙 دفترچه اختصاصی فرهنگیان ۱۴۰۶ — مهارت‌های معلمی استاد قرائتی (فصل ۱ تا ۳) و سند تحول بنیادین"
+    "far_02_gharaati_talim" -> 2 to "📗 کتاب مهارت‌های معلمی استاد قرائتی و تعلیم و تربیت اسلامی (دفترچه فرهنگیان)"
     "far_03a_verbal_logical_math_intelligence_full",
     "far_03_teacher_intelligence",
-    "far_09_teacher_aptitude_reasoning",
+    "far_09_teacher_aptitude_reasoning" -> 3 to "📙 کتاب هوش و استعداد معلمی (کلامی، منطقی، تحلیلی و ریاضی)"
     "far_04_interview_humanities",
-    "far_06_comprehensive_interview_scenarios",
+    "far_06_comprehensive_interview_scenarios" -> 4 to "📕 کانون ارزیابی، مصاحبه تخصصی و گزینش عقیدتی فرهنگیان"
     "far_07_konkoor_full_package_humanities_tables",
     "farhangian_04_mnemonics_final20",
     "persian_internet_konkoor_gems",
-    "study_03_konkoor_test_strategy_final20" -> 4 to "📕 هوش و استعداد معلمی + سوالات کانون ارزیابی، مصاحبه حضوری فرهنگیان و استراتژی جلسه کنکور"
+    "study_03_konkoor_test_strategy_final20" -> 5 to "💎 نکات ریز، جداول طلایی و استراتژی تست‌زنی کنکور و فرهنگیان"
 
-    // 17, 18 & 19 Unified: General Humanities & Final Exam Books (سلامت و بهداشت ۱۲، هویت اجتماعی ۱۲، محیط زیست ۱۱ و سواد رسانه‌ای ۱۰)
+    // 17, 18 & 19 Unified: General Humanities & Final Exam Books (هر کتاب در زیرمجموعه مستقل خودش)
     "gen_04_savad_resaneh_karafarini_grade10_1403",
     "resaneh_01_persuasion_techniques",
-    "resaneh_10_ch2_media_diet_ethics_entrepreneurship" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳) — تفکر و سواد رسانه‌ای دهم + کارگاه کارآفرینی و تولید دهم"
+    "resaneh_10_ch2_media_diet_ethics_entrepreneurship" -> 2 to "📗 کتاب تفکر و سواد رسانه‌ای و کارآفرینی — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۱۶)"
     "gen_03_mohit_zist_grade11_1404",
-    "mohit_11_ch2_biodiversity_energy_pollution" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴) — انسان و محیط زیست یازدهم (فصل ۱ تا ۷ کامل)"
-    "hoviyat_master_grade12_final20",
-    "hoviyat_01_action_phenomena",
-    "hoviyat_02_society_culture",
-    "hoviyat_03_reproduction_changes",
-    "hoviyat_04_iranian_islamic_identity_globalization",
-    "gen_02_hoviyat_family_grade12_1405",
+    "mohit_11_ch2_biodiversity_energy_pollution" -> 3 to "📙 کتاب انسان و محیط زیست — پایه یازدهم (چاپ ۱۴۰۴، کد ۱۱۱۲۱۶)"
     "salamat_master_grade12_final20",
     "salamat_01_health_dimensions_nutrition_bmi",
     "gen_01_salamat_grade12_1405",
     "salamat_02_diseases_communicable_non",
-    "salamat_03_mental_health_first_aid",
-    "family_12_management_lifestyle_complete",
-    "far_10_remaining_humanities_books_10_11_12" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه امتحان نهایی) — سلامت و بهداشت ۱۲، هویت اجتماعی ۱۲ و مدیریت خانواده"
+    "salamat_03_mental_health_first_aid" -> 4 to "📕 کتاب سلامت و بهداشت — پایه دوازدهم (چاپ ۱۴۰۵، کد ۱۱۲۲۰۸)"
+    "hoviyat_master_grade12_final20",
+    "hoviyat_01_action_phenomena",
+    "hoviyat_02_society_culture",
+    "hoviyat_03_reproduction_changes",
+    "hoviyat_04_iranian_islamic_identity_globalization" -> 4 to "📕 کتاب هویت اجتماعی — پایه دوازدهم (چاپ ۱۴۰۵، کد ۱۱۲۲۲۵)"
+    "gen_02_hoviyat_family_grade12_1405",
+    "family_12_management_lifestyle_complete" -> 4 to "📕 کتاب مدیریت خانواده و سبک زندگی — پایه دوازدهم (چاپ ۱۴۰۵، کد ۱۱۲۲۰۹)"
+    "far_10_remaining_humanities_books_10_11_12" -> 5 to "💎 نکات ریز و جمع‌بندی نهایی سلامت، هویت اجتماعی، محیط زیست و رسانه"
 
-    else -> 5 to "📕 مباحث تکمیلی کتاب درسی و جمع‌بندی کنکور ۱۴۰۶"
+    else -> 5 to "💎 نکات ریز، جداول طلایی و جمع‌بندی کنکوری این درس"
 }
 
 /**
@@ -1043,17 +1076,17 @@ fun ZeroLesson.prerequisiteStepOrder(): Int = when (id) {
     "logic_phil_complete_mastery" -> 9
 
     // 7. PHILOSOPHY (فلسفه ۱ یازدهم و فلسفه ۲ دوازدهم): Lesson 1..12 Grade 11 -> Lesson 1..11 Grade 12 -> Master Tables
-    "phil_11_ch1_what_is_philosophy_greeks" -> 1
-    "phil_11_ch2_epistemology_knowledge" -> 2
-    "phil_11_ch3_islamic_philosophy_ethics" -> 3
-    "phil_04_grade11_history_epistemology" -> 4
-    "philo_04_grade11_history_epistemology" -> 5
-    "phil_09_khodemoni_philosophy_11_12_complete" -> 6
-    "phil_05_grade12_existence_quiddity" -> 7
-    "phil_06_grade12_causality_motion_schools" -> 8
-    "phil_07_grade12_mulla_sadra_and_theology" -> 9
-    "phil_08_konkoor_100_master_tables" -> 10
-    "philo_07_mnemonics_final20" -> 11
+    "phil_11_ch1_what_is_philosophy_greeks" -> 10
+    "phil_11_ch2_epistemology_knowledge" -> 11
+    "phil_11_ch3_islamic_philosophy_ethics" -> 12
+    "phil_04_grade11_history_epistemology" -> 13
+    "philo_04_grade11_history_epistemology" -> 14
+    "phil_09_khodemoni_philosophy_11_12_complete" -> 15
+    "phil_05_grade12_existence_quiddity" -> 16
+    "phil_06_grade12_causality_motion_schools" -> 17
+    "phil_07_grade12_mulla_sadra_and_theology" -> 18
+    "phil_08_konkoor_100_master_tables" -> 19
+    "philo_07_mnemonics_final20" -> 20
 
     // 8. SOCIOLOGY: Step-by-step from zero dictionary -> elementary -> Grade 10 -> Grade 11 -> Grade 12 -> Full Encyclopedia
     "soc_000_khodemoni_zero_to_100" -> 1
@@ -1208,6 +1241,85 @@ data class LessonPrerequisiteLink(
     val note: String
 )
 
+/**
+ * مشخص می‌کند هر مبحث پیش‌نیاز (یا هر درسنامه) دقیقاً مربوط به کدام پایه تحصیلی و کدام درس/کتاب درسی است
+ * و پیش‌نیازِ کدام مباحث در دهم، یازدهم و دوازدهم محسوب می‌شود.
+ */
+fun ZeroLesson.prerequisiteGradeAndCourseInfo(): String = when (id) {
+    // 1. ریاضی و آمار
+    "math_000_bismillah_mastery" -> "مربوط به: درس ریاضی (پایه اول ابتدایی تا نهم) ⬅ پیش‌نیاز مستقیمِ ریاضی و آمار ۱ (پایه دهم)، ریاضی ۲ (یازدهم) و ریاضی ۳ (دوازدهم)"
+    "math_00_elementary_school" -> "مربوط به: درس ریاضی (پایه سوم تا ششم دبستان: ضرب، تقسیم و کسر) ⬅ پیش‌نیاز مستقیمِ فصل ۱ و ۲ ریاضی دهم و آمار یازدهم و دوازدهم"
+    "math_01_signs_fractions" -> "مربوط به: درس ریاضی (پایه هفتم و هشتم: اعداد علامت‌دار و کسرها) ⬅ پیش‌نیاز مستقیمِ معادلات و توابع ریاضی دهم، یازدهم و دوازدهم انسانی"
+    "math_01b_powers_radicals_identities" -> "مربوط به: درس ریاضی (پایه هشتم و نهم: توان، رادیکال و اتحادها) ⬅ پیش‌نیاز مستقیمِ فصل ۱ ریاضی دهم (معادله درجه ۲) و فصل ۲ ریاضی یازدهم (تابع نمایی)"
+    "math_02b_sets_venn_intervals" -> "مربوط به: درس ریاضی (فصل ۱ پایه نهم: مجموعه‌ها و نمودار ون) ⬅ پیش‌نیاز مستقیمِ فصل ۲ ریاضی دهم (دامنه و برد تابع) و فصل ۱ ریاضی دوازدهم (احتمال)"
+
+    // 2. عربی، زبان قرآن
+    "arabic_step01_alphabet_diacritics_nouns" -> "مربوط به: درس عربی (پایه هفتم متوسطه اول: حرکات، اسم، فعل و مثنی/جمع) ⬅ پیش‌نیاز مستقیمِ عربی ۱ (پایه دهم)، عربی ۲ (یازدهم) و عربی ۳ (دوازدهم)"
+    "arabic_0000_absolute_zero_7th_to_12th_khodemoni" -> "مربوط به: درس عربی (پایه هفتم تا نهم متوسطه اول) ⬅ پیش‌نیاز جامع قواعد و ترجمه عربی پایه دهم، یازدهم و دوازدهم انسانی"
+    "arabic_01_word_types_pronouns" -> "مربوط به: درس عربی (پایه هفتم و هشتم: اقسام کلمه، ضمایر و اعراب) ⬅ پیش‌نیاز مستقیمِ ترجمه و قواعد عربی دهم، یازدهم و دوازدهم"
+    "arabic_step03_complete_14_sigha_tables" -> "مربوط به: درس عربی (پایه هفتم، هشتم و نهم: صرف ۱۴ صیغه ماضی، مضارع و امر) ⬅ پیش‌نیاز مستقیمِ درس ۱ تا ۸ عربی دهم، یازدهم و دوازدهم"
+    "arabic_00_sigha_hand_code" -> "مربوط به: درس عربی (پایه هفتم و هشتم: تشخیص صیغه‌های فعل) ⬅ پیش‌نیاز مستقیمِ افعال مزید و مجهول در عربی دهم، یازدهم و دوازدهم"
+    "arabic_00_seventh_grade_sigha" -> "مربوط به: درس عربی (پایه هفتم متوسطه اول) ⬅ پیش‌نیاز مستقیمِ فعل ماضی و مضارع در عربی دهم انسانی"
+    "arabic_000_bismillah_mastery" -> "مربوط به: درس عربی (پایه هفتم تا نهم متوسطه اول) ⬅ پیش‌نیاز مستقیمِ کتاب عربی، زبان قرآن ۱ (پایه دهم)، ۲ (یازدهم) و ۳ (دوازدهم)"
+
+    // 3. زبان انگلیسی
+    "english_000_zero_dictionary_grammar_words" -> "مربوط به: درس زبان انگلیسی (پایه هفتم تا نهم: اصطلاحات گرامری فاعل، فعل و مفعول) ⬅ پیش‌نیاز مستقیمِ زبان انگلیسی دهم (Vision 1)، یازدهم (Vision 2) و دوازدهم (Vision 3)"
+    "english_step01_pronouns_tobe_sentence_table" -> "مربوط به: درس زبان انگلیسی (پایه هفتم و هشتم: ضمایر و افعال To Be) ⬅ پیش‌نیاز مستقیمِ جمله‌سازی و گرامر زبان دهم، یازدهم و دوازدهم"
+    "english_01_sentence_zero" -> "مربوط به: درس زبان انگلیسی (پایه هفتم تا نهم — کتب Prospect 1-3) ⬅ پیش‌نیاز مستقیمِ گرامر پایه دهم (Vision 1) تا دوازدهم (Vision 3)"
+    "english_step03_all_tenses_step_by_step_table" -> "مربوط به: درس زبان انگلیسی (پایه هشتم تا دهم: ساختار ۸ زمان اصلی انگلیسی) ⬅ پیش‌نیاز مستقیمِ گرامر شرطی و مجهول در زبان یازدهم و دوازدهم"
+    "english_00_seventh_grade_train" -> "مربوط به: درس زبان انگلیسی (پایه هفتم تا نهم متوسطه اول) ⬅ پیش‌نیاز مستقیمِ درس ۱ تا ۳ زبان دهم، یازدهم و دوازدهم"
+    "english_00_seventh_grade_abc" -> "مربوط به: درس زبان انگلیسی (پایه هفتم متوسطه اول — Prospect 1) ⬅ پیش‌نیاز پایه خواندن و گرامر زبان دهم تا دوازدهم"
+    "english_000_bismillah_mastery" -> "مربوط به: درس زبان انگلیسی (پایه هفتم تا نهم — کتب Prospect 1, 2, 3) ⬅ پیش‌نیاز مستقیمِ زبان دهم (Vision 1)، یازدهم (Vision 2) و دوازدهم (Vision 3)"
+
+    // 4. علوم و فنون ادبی و عروض
+    "arooz_00_clapping_zero" -> "مربوط به: درس علوم و فنون ادبی ۱ (پایه دهم انسانی — درس ۱ و ۳) ⬅ پیش‌نیاز مستقیمِ تقطیع هجایی و وزن‌شناسی علوم و فنون دهم، یازدهم و دوازدهم"
+    "arooz_01_syllables_zero" -> "مربوط به: درس علوم و فنون ادبی ۱ (پایه دهم انسانی — درس ۳ و ۶: هجای کوتاه، بلند و کشیده) ⬅ پیش‌نیاز مستقیمِ عروض پایه دهم، یازدهم و دوازدهم"
+    "arooz_02_cutting_u_dash" -> "مربوط به: درس علوم و فنون ادبی ۱ (پایه دهم انسانی — درس ۶: خط عروضی و تبدیل به U و –) ⬅ پیش‌نیاز مستقیمِ اوزان همسان (یازدهم) و اوزان دوری و اختیارات شاعری (دوازدهم)"
+    "fonoon_00_zero_to_100_all_24_arrayeh_step_by_step" -> "مربوط به: درس فارسی (پایه هفتم تا نهم) و علوم و فنون ادبی (پایه دهم تا دوازدهم) ⬅ پیش‌نیاز مستقیمِ تمام ۲۴ آرایه ادبی علوم و فنون ۱ (دهم)، ۲ (یازدهم) و ۳ (دوازدهم)"
+
+    // 5. منطق و فلسفه
+    "phil_00_khodemoni_logic_10_complete" -> "مربوط به: درس منطق (پایه دهم انسانی — درس ۱ تا ۱۰ کامل) ⬅ پیش‌نیاز مستقیمِ درس فلسفه ۱ (پایه یازدهم) و فلسفه ۲ (پایه دوازدهم انسانی)"
+
+    // 6. تاریخ
+    "hist_00_elementary_to_9th_zero" -> "مربوط به: درس مطالعات اجتماعی (پایه چهارم ابتدایی تا نهم متوسطه اول) ⬅ پیش‌نیاز مستقیمِ درس تاریخ ۱ (پایه دهم)، تاریخ ۲ (پایه یازدهم) و تاریخ ۳ (پایه دوازدهم انسانی)"
+
+    // 7. جغرافیا
+    "geo_00_zero_maps_coordinates" -> "مربوط به: درس مطالعات اجتماعی (پایه هفتم تا نهم) و جغرافیای ایران (پایه دهم) ⬅ پیش‌نیاز مستقیمِ مسائل نقشه، مقیاس و ساعت در جغرافیای دهم، یازدهم و دوازدهم انسانی"
+
+    // 8. جامعه‌شناسی
+    "soc_000_khodemoni_zero_to_100" -> "مربوط به: درس مطالعات اجتماعی (پایه هشتم و نهم) و جامعه‌شناسی (پایه دهم تا دوازدهم) ⬅ پیش‌نیاز مستقیمِ مفاهیم جامعه‌شناسی ۱ (دهم)، ۲ (یازدهم) و ۳ (دوازدهم انسانی)"
+    "soc_00_elementary_to_9th_zero" -> "مربوط به: درس مطالعات اجتماعی (پایه هفتم تا نهم متوسطه اول) ⬅ پیش‌نیاز مستقیمِ فصل ۱ تا ۴ کتاب جامعه‌شناسی ۱ (پایه دهم انسانی)"
+
+    // 9. روان‌شناسی
+    "psych_00_zero_khodemoni" -> "مربوط به: درس روان‌شناسی (پایه یازدهم انسانی — مفاهیم پایه فصل ۱ تا ۸) ⬅ پیش‌نیاز مستقیمِ درک مکاتب، رشد، حافظه و شرطی‌سازی در روان‌شناسی یازدهم"
+
+    // 10. اقتصاد
+    "econ_02_math_problems_shortcuts_100",
+    "econ_full_math_mastery",
+    "economics_speed_shortcuts_master" -> "مربوط به: درس ریاضی (پایه هفتم تا نهم: درصد و تناسب) و درس اقتصاد (پایه دهم انسانی) ⬅ پیش‌نیاز مستقیمِ حل تمام مسائل محاسباتی کتاب اقتصاد پایه دهم"
+
+    // 11. فارسی و نگارش
+    "far_09_farsi_grammar_1_to_12_1406" -> "مربوط به: درس ادبیات فارسی (پایه هفتم، هشتم و نهم متوسطه اول) ⬅ پیش‌نیاز مستقیمِ قلمرو زبانی و دستور زبان در فارسی ۱ (پایه دهم)، فارسی ۲ (یازدهم) و فارسی ۳ (دوازدهم)"
+
+    // 12. فرهنگیان و روش مطالعه
+    "study_01_feynman_active_recall_leitner",
+    "study_04_feynman_technique_deep_mastery",
+    "study_02_cornell_mindmap_speed_reading" -> "مربوط به: مهارت‌های مطالعه و یادگیری (پایه دهم، یازدهم و دوازدهم انسانی و دفترچه فرهنگیان) ⬅ پیش‌نیاز روش مطالعه و مرور تمامی دروس اختصاصی و عمومی"
+
+    else -> {
+        val (gradeNum, _) = subcategoryFolder()
+        val subjTitle = SubjectCatalog.getSubjectById(normalizedSubjectId()).shortTitle
+        val gradeLabel = when (gradeNum) {
+            1 -> "پیش‌نیاز پایه (متوسطه اول تا دهم)"
+            2 -> "پایه دهم انسانی"
+            3 -> "پایه یازدهم انسانی"
+            4 -> "پایه دوازدهم انسانی"
+            else -> "نکات ریز و جمع‌بندی کنکوری"
+        }
+        "مربوط به: درس $subjTitle ($gradeLabel) • ${officialTextbookReference().removePrefix("📚 ").trim()}"
+    }
+}
+
 fun ZeroLesson.getPrerequisiteLinks(allLessons: List<ZeroLesson>): List<LessonPrerequisiteLink> {
     val results = mutableListOf<LessonPrerequisiteLink>()
     val currentSubjId = this.normalizedSubjectId()
@@ -1223,35 +1335,39 @@ fun ZeroLesson.getPrerequisiteLinks(allLessons: List<ZeroLesson>): List<LessonPr
                 prerequisiteLessonId = directPrior.id,
                 prerequisiteTitle = directPrior.title,
                 prerequisiteBadge = directPrior.levelBadge,
-                note = "پایه و پیش‌نیاز مستقیم این درس در سلسله‌مراتب آموزشی"
+                note = directPrior.prerequisiteGradeAndCourseInfo()
             )
         )
     }
 
     if (currentSubjId == "philosophy") {
-        allLessons.find { it.normalizedSubjectId() == "logic" && it.prerequisiteStepOrder() <= 2 }?.let { logicLesson ->
+        val logicFoundation = allLessons.find {
+            it.id == "phil_00_khodemoni_logic_10_complete" || it.id == "logic_10_lesson1_2_concepts_terms"
+        }
+        if (logicFoundation != null && logicFoundation.id != this.id && !results.any { it.prerequisiteLessonId == logicFoundation.id }) {
             results.add(
                 LessonPrerequisiteLink(
-                    prerequisiteLessonId = logicLesson.id,
-                    prerequisiteTitle = logicLesson.title,
-                    prerequisiteBadge = "منطق دهم (پایه استدلال)",
-                    note = "فلسفه بر پایه منطق بنا شده؛ در صورت ابهام در استدلال، این درس را بخوان."
+                    prerequisiteLessonId = logicFoundation.id,
+                    prerequisiteTitle = logicFoundation.title,
+                    prerequisiteBadge = "درس منطق — پایه دهم انسانی",
+                    note = logicFoundation.prerequisiteGradeAndCourseInfo()
                 )
             )
         }
     }
-    if (currentSubjId in listOf("fonoon", "arooz") && this.id != "arooz_0" && this.id != "fonoon_0") {
-        allLessons.find { it.id == "arooz_0" || it.id.contains("step01") }?.let { baseArooz ->
-            if (baseArooz.id != this.id && !results.any { it.prerequisiteLessonId == baseArooz.id }) {
-                results.add(
-                    LessonPrerequisiteLink(
-                        prerequisiteLessonId = baseArooz.id,
-                        prerequisiteTitle = baseArooz.title,
-                        prerequisiteBadge = "پایه تقطیع هجایی",
-                        note = "برای یادگیری اوزان، اختیارات و بحور ابتدا تقطیع هجایی را مسلط شو."
-                    )
+    if (currentSubjId in listOf("fonoon", "arooz")) {
+        val baseArooz = allLessons.find {
+            it.id == "arooz_00_clapping_zero" || it.id == "fonoon_00_zero_to_100_all_24_arrayeh_step_by_step"
+        }
+        if (baseArooz != null && baseArooz.id != this.id && !results.any { it.prerequisiteLessonId == baseArooz.id }) {
+            results.add(
+                LessonPrerequisiteLink(
+                    prerequisiteLessonId = baseArooz.id,
+                    prerequisiteTitle = baseArooz.title,
+                    prerequisiteBadge = "پیش‌نیاز علوم و فنون ۱ — پایه دهم انسانی",
+                    note = baseArooz.prerequisiteGradeAndCourseInfo()
                 )
-            }
+            )
         }
     }
     if (currentSubjId == "math") {
@@ -1261,8 +1377,8 @@ fun ZeroLesson.getPrerequisiteLinks(allLessons: List<ZeroLesson>): List<LessonPr
                 LessonPrerequisiteLink(
                     prerequisiteLessonId = mathZero.id,
                     prerequisiteTitle = mathZero.title,
-                    prerequisiteBadge = "منفی صفر ریاضی",
-                    note = "اگر در کسرها، اعداد علامت‌دار یا حل معادلات ساده گیر می‌کنی، این درس را ببین."
+                    prerequisiteBadge = "درس ریاضی — پایه اول تا نهم",
+                    note = mathZero.prerequisiteGradeAndCourseInfo()
                 )
             )
         }

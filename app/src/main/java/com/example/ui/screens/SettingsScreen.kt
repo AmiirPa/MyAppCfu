@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.SettingsBrightness
@@ -609,85 +610,6 @@ fun SettingsScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    var showFontPopup by remember { mutableStateOf(false) }
-
-                    if (showFontPopup) {
-                        ModalBottomSheet(
-                            onDismissRequest = { showFontPopup = false }
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = "انتخاب فونت برنامه (${BuiltInFontPreset.entries.size} فونت)",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                                LazyColumn(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(420.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    items(BuiltInFontPreset.entries.toList()) { preset ->
-                                        val isSelected = themeController.customFontName == null &&
-                                            themeController.selectedFontPreset == preset
-                                        val presetFontFamily = remember(preset, themeController.isBoldTextEnabled) {
-                                            preset.toFontFamily(forceBold = themeController.isBoldTextEnabled)
-                                        }
-                                        Surface(
-                                            onClick = {
-                                                themeController.selectBuiltInFontPreset(preset)
-                                                showFontPopup = false
-                                                onShowMessage("فونت «${preset.persianTitle}» اعمال شد.")
-                                            },
-                                            shape = RoundedCornerShape(10.dp),
-                                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                                            border = BorderStroke(
-                                                1.dp,
-                                                if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                                            ),
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.padding(12.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.SpaceBetween
-                                            ) {
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    Text(
-                                                        text = preset.persianTitle,
-                                                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = presetFontFamily),
-                                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                                    )
-                                                    Text(
-                                                        text = preset.persianSubtitle,
-                                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = presetFontFamily),
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                }
-                                                if (isSelected) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.CheckCircle,
-                                                        contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.primary,
-                                                        modifier = Modifier.size(20.dp)
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.FontDownload,
@@ -697,25 +619,157 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         BiDiText(
-                            text = "فونت و اندازه متن مطالعه",
+                            text = "فونت و تایپوگرافی اختصاصی برنامه",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
                     }
 
-                    Button(
-                        onClick = { showFontPopup = true },
+                    // کارت ویژه و متمایز فعال‌سازی مستقیم فونت فارسی اسپاتیفای
+                    val isSpotifyActive = themeController.selectedFontPreset == BuiltInFontPreset.SPOTIFY_PERSIAN
+                    Surface(
                         shape = RoundedCornerShape(12.dp),
+                        color = if (isSpotifyActive) Color(0xFF1DB954).copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        border = BorderStroke(1.4.dp, if (isSpotifyActive) Color(0xFF1DB954) else MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag("open_font_popup_btn")
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                themeController.selectBuiltInFontPreset(BuiltInFontPreset.SPOTIFY_PERSIAN)
+                                onShowMessage("فونت رسمی فارسی اسپاتیفای با موفقیت اعمال شد.")
+                            }
+                            .testTag("spotify_font_settings_card")
                     ) {
-                        Icon(Icons.Default.FontDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = Color(0xFF1DB954),
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Default.MusicNote,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                                Column {
+                                    Text(
+                                        text = "فونت فارسی اسپاتیفای (Spotify Persian)",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = if (isSpotifyActive) "در حال حاضر در تمام بخش‌های برنامه فعال است ✓" else "لمس کنید تا این فونت گرد و مدرن فعال شود",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (isSpotifyActive) Color(0xFF1DB954) else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (isSpotifyActive) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    tint = Color(0xFF1DB954),
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    // باز و بسته شدن فهرست سایر فونت‌ها به صورت درون‌صفحه‌ای (بدون پاپ‌آپ)
+                    var showAllFontsInline by remember { mutableStateOf(false) }
+
+                    OutlinedButton(
+                        onClick = { showAllFontsInline = !showAllFontsInline },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = if (showAllFontsInline) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "انتخاب فونت (${themeController.selectedFontPreset.persianTitle})",
+                            text = if (showAllFontsInline) "بستن فهرست سایر فونت‌ها ▲" else "مشاهده و تغییر به سایر فونت‌ها (${themeController.selectedFontPreset.persianTitle}) ▼",
                             style = MaterialTheme.typography.labelLarge
                         )
+                    }
+
+                    if (showAllFontsInline) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                BuiltInFontPreset.entries.forEach { preset ->
+                                    val isSelected = themeController.customFontName == null &&
+                                        themeController.selectedFontPreset == preset
+                                    val presetFontFamily = remember(preset, themeController.isBoldTextEnabled) {
+                                        preset.toFontFamily(forceBold = themeController.isBoldTextEnabled)
+                                    }
+                                    Surface(
+                                        onClick = {
+                                            themeController.selectBuiltInFontPreset(preset)
+                                            onShowMessage("فونت «${preset.persianTitle}» اعمال شد.")
+                                        },
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                        ),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(10.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = preset.persianTitle,
+                                                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = presetFontFamily),
+                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                                                )
+                                                Text(
+                                                    text = preset.persianSubtitle,
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = presetFontFamily),
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            if (isSelected) {
+                                                Icon(
+                                                    imageVector = Icons.Default.CheckCircle,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     Row(

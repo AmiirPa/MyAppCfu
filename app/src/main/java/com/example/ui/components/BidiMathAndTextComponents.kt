@@ -48,10 +48,10 @@ import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.curriculum.FlashcardItem
@@ -1396,6 +1396,12 @@ private fun BiDiProseBlock(
         }
 
         CompositionLocalProvider(LocalLayoutDirection provides effectiveLayoutDir) {
+            val minLineHeight = (effectiveFontSize.value * 1.68f).sp
+            val effectiveLineHeight = if (style.lineHeight.isSpecified && style.lineHeight > minLineHeight) {
+                style.lineHeight
+            } else {
+                minLineHeight
+            }
             Text(
                 text = annotated,
                 modifier = spacedModifier,
@@ -1403,6 +1409,7 @@ private fun BiDiProseBlock(
                 style = style.copy(
                     fontFamily = activeFontFamily,
                     fontSize = effectiveFontSize,
+                    lineHeight = effectiveLineHeight,
                     fontWeight = effectiveFontWeight,
                     fontSynthesis = if (isBoldMode) FontSynthesis.Weight else FontSynthesis.None,
                     shadow = boldStrokeShadow,
@@ -1419,6 +1426,12 @@ private fun BiDiProseBlock(
         }
     } else {
         CompositionLocalProvider(LocalLayoutDirection provides effectiveLayoutDir) {
+            val minLineHeight = (effectiveFontSize.value * 1.68f).sp
+            val effectiveLineHeight = if (style.lineHeight.isSpecified && style.lineHeight > minLineHeight) {
+                style.lineHeight
+            } else {
+                minLineHeight
+            }
             Text(
                 text = formatted,
                 modifier = spacedModifier,
@@ -1426,6 +1439,7 @@ private fun BiDiProseBlock(
                 style = style.copy(
                     fontFamily = activeFontFamily,
                     fontSize = effectiveFontSize,
+                    lineHeight = effectiveLineHeight,
                     fontWeight = effectiveFontWeight,
                     fontSynthesis = if (isBoldMode) FontSynthesis.All else FontSynthesis.None,
                     shadow = boldStrokeShadow,

@@ -112,7 +112,6 @@ fun CounselingAndMentorshipScreen(
 ) {
     // -1 = نمایش یکپارچه و مرتب همه پوشه‌ها (پیش‌فرض بدون شلوغی)، 0..5 = فیلتر پوشه خاص
     var selectedCategoryTab by remember { mutableIntStateOf(-1) }
-    var folderDisplayMode by remember { mutableStateOf(FolderDisplayMode.VERTICAL_GRID) }
     var isResourcesFolderExpanded by remember { mutableStateOf(false) }
     val articles = remember { buildComprehensiveCounselingArticles() }
 
@@ -173,8 +172,8 @@ fun CounselingAndMentorshipScreen(
         contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 92.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // نوار تمیز تنظیم حالت نمایش پوشه‌های مشاوره (عمودی | افقی | لیستی)
-        item(key = "counseling_folder_header_and_mode") {
+        // نوار تمیز راهنما و فیلتر پوشه‌های مشاوره
+        item(key = "counseling_folder_header_and_chips") {
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surface,
@@ -211,7 +210,7 @@ fun CounselingAndMentorshipScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "روی هر پوشه یا مقاله بزنید تا باز شود",
+                                    text = "روی هر پوشه بزنید تا مقالات آن نمایش داده شود",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -230,7 +229,7 @@ fun CounselingAndMentorshipScreen(
                                     .clickable { selectedCategoryTab = -1 }
                             ) {
                                 Text(
-                                    text = "همه پوشه‌ها",
+                                    text = "نمایش همه",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -242,45 +241,49 @@ fun CounselingAndMentorshipScreen(
                         }
                     }
 
-                    FolderDisplayModeSelectorBar(
-                        currentMode = folderDisplayMode,
-                        onSelectMode = { folderDisplayMode = it }
-                    )
-                }
-            }
-        }
-
-        // نمایش ۶ پوشه مشاوره بر اساس حالت انتخابی کاربر (عمودی ۲ ستونی / افقی / لیستی)
-        when (folderDisplayMode) {
-            FolderDisplayMode.HORIZONTAL_ROW -> {
-                item(key = "counseling_folders_horizontal") {
+                    // ردیف فیلتر افقی شیک و سریع
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         contentPadding = PaddingValues(vertical = 2.dp)
                     ) {
-                        items(folders, key = { "h_folder_${it.categoryId}" }) { folder ->
-                            val isSelected = selectedCategoryTab == folder.categoryId
-                            CounselingFolderGridTile(
-                                folder = folder,
-                                isSelected = isSelected,
-                                onClick = {
-                                    if (folder.categoryId == 5) {
-                                        isResourcesFolderExpanded = !isResourcesFolderExpanded
-                                    }
-                                    selectedCategoryTab = if (isSelected) -1 else folder.categoryId
-                                },
-                                modifier = Modifier.width(210.dp)
+                        item {
+                            FilterChip(
+                                selected = selectedCategoryTab == -1,
+                                onClick = { selectedCategoryTab = -1 },
+                                label = { Text("همه پوشه‌ها", fontSize = 11.sp) }
                             )
+                        }
+                        folders.forEach { f ->
+                            item {
+                                FilterChip(
+                                    selected = selectedCategoryTab == f.categoryId,
+                                    onClick = {
+                                        if (f.categoryId == 5) {
+                                            isResourcesFolderExpanded = !isResourcesFolderExpanded
+                                        }
+                                        selectedCategoryTab = if (selectedCategoryTab == f.categoryId) -1 else f.categoryId
+                                    },
+                                    label = { Text(f.title.substringAfter(": "), fontSize = 11.sp) }
+                                )
+                            }
                         }
                     }
                 }
             }
+        }
 
-            FolderDisplayMode.COMPACT_LIST -> {
-                items(folders, key = { "list_folder_${it.categoryId}" }) { folder ->
+        // نمایش تمیز و منظم ۶ پوشه مشاوره در شبکه ۲ ستونی استاندارد
+        val rows = folders.chunked(2)
+        items(rows.size, key = { "clean_grid_row_$it" }) { rowIndex ->
+            val pair = rows[rowIndex]
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                pair.forEach { folder ->
                     val isSelected = selectedCategoryTab == folder.categoryId
-                    CounselingFolderListRow(
+                    CounselingFolderGridTile(
                         folder = folder,
                         isSelected = isSelected,
                         onClick = {
@@ -288,37 +291,12 @@ fun CounselingAndMentorshipScreen(
                                 isResourcesFolderExpanded = !isResourcesFolderExpanded
                             }
                             selectedCategoryTab = if (isSelected) -1 else folder.categoryId
-                        }
+                        },
+                        modifier = Modifier.weight(1f)
                     )
                 }
-            }
-
-            FolderDisplayMode.VERTICAL_GRID -> {
-                val rows = folders.chunked(2)
-                items(rows.size, key = { "grid_row_$it" }) { rowIndex ->
-                    val pair = rows[rowIndex]
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        pair.forEach { folder ->
-                            val isSelected = selectedCategoryTab == folder.categoryId
-                            CounselingFolderGridTile(
-                                folder = folder,
-                                isSelected = isSelected,
-                                onClick = {
-                                    if (folder.categoryId == 5) {
-                                        isResourcesFolderExpanded = !isResourcesFolderExpanded
-                                    }
-                                    selectedCategoryTab = if (isSelected) -1 else folder.categoryId
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                        if (pair.size == 1) {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
+                if (pair.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }

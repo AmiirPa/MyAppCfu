@@ -1361,7 +1361,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "عربی دهم و یازدهم",
         whyFirst = "۸ باب در تمام تست‌های ترجمه، تعریب و قواعد دهم تا دوازدهم تکرار می‌شود؛ بدون آن نیمی از سوالات دفترچه قفل است.",
         whatToMaster = "• ۸ قالب فارسی: اخراج، تعلیم، مسابقه، تشکر، تصادف، احترام، انفجار، استخدام\n• تشخیص فرق چشمی ماضی (تَعَلَّمَ با فتحه) و مصدر (تَعَلُّم با ضمه)\n• اسم فاعل (مُفْعِل) و اسم مفعول (مُفْعَل)",
-        targetLessonId = null,
+        targetLessonId = "arabic_step06_all_8_abwab_master_table",
         hasLab = true,
         durationRecommendation = "زمان پیشنهادی: ۵ روز (روزی ۱ ساعت)",
         trapAlert = "حفظ کردن اسامی وزن‌ها به جای استفاده از ۸ کلمه آشنای فارسی روزمره."
@@ -1377,7 +1377,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "علوم و فنون دهم و یازدهم",
         whyFirst = "آرایه‌ها و سبک‌شناسی نیمی از ۳۰ سوال علوم و فنون کنکور است و بالاترین ضریب (ضریب ۳) را دارد.",
         whatToMaster = "• ۴ رکن تشبیه و تفاوت آن با استعاره (استعاره = تشبیه بی‌مادر!)\n• مجاز با علاقه کلیه و جزئیه و کنایه با معنی دور و نزدیک\n• ویژگی‌های فکری، زبانی و ادبی سبک خراسانی و عراقی",
-        targetLessonId = null,
+        targetLessonId = "fonoon_00_zero_to_100_all_24_arrayeh_step_by_step",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۶ روز (روزی ۹۰ دقیقه)",
         trapAlert = "حفظ کردن ابیات کتاب به جای یاد گرفتن شیوه پیدا کردن آرایه در بیت جدید کنکور."
@@ -1393,7 +1393,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "جامعه‌شناسی جامع",
         whyFirst = "جامعه‌شناسی ضریب ۲ کنکور است و با یاد گرفتن ۳ رویکرد اصلی، ۱۰۰٪ تست‌ها را بدون حفظ کردن طوطی‌وار حل می‌کنی.",
         whatToMaster = "• رویکرد پوزیتیویستی (تبیینی)، پدیدارشناسی (تفسیری) و مکتب فرانکفورت (انتقادی)\n• لایه‌های عمیق و سطحی فرهنگ و جهان غرب و جهان اسلام",
-        targetLessonId = null,
+        targetLessonId = "soc_12_ch1_three_approaches_social_sciences",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۵ روز (روزی ۱ ساعت)",
         trapAlert = "خواندن کلمات سنگین بدون تصویرسازی با مصادیق روزمره جامعه ایران."
@@ -1409,7 +1409,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "روان‌شناسی یازدهم",
         whyFirst = "روان‌شناسی فقط ۱ کتاب دارد اما ۲۰ سوال کنکور (ضریب ۲) را شامل می‌شود؛ زودبازده‌ترین درس کنکور انسانی است!",
         whatToMaster = "• ۴ مرحله رشد شناختی پیاژه (حسی‌حرکتی، پیش‌عملیاتی، عینی، صوری)\n• حافظه حسی، کوتاه‌مدت و بلندمدت و اثر موقعیت زنجیره‌ای\n• روش‌های حل مسئله: الگوریتم در برابر بینش و اکتشافی",
-        targetLessonId = null,
+        targetLessonId = "psych_11_ch1_schools_and_development",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۵ روز (روزی ۹۰ دقیقه)",
         trapAlert = "قاطی کردن نظریه اریکسون با پیاژه در سوالات ترکیبی رشد."
@@ -1425,7 +1425,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "اقتصاد دهم",
         whyFirst = "۵ تست از ۱۵ تست اقتصاد، مسئله ریاضی است. اگر با شگردهای بدون فرمول یاد بگیری، ۵ تست را در کمتر از ۳ دقیقه صددرصد می‌زنی.",
         whatToMaster = "• روش پله‌ای مالیات تصاعدی بر درآمد\n• نقطه سربه‌سر (هزینه ثابت ÷ سود هر واحد)\n• درآمد ملی، تولید ناخالص داخلی (GDP) و ارزش افزوده",
-        targetLessonId = null,
+        targetLessonId = "econ_02_math_problems_shortcuts_100",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۴ روز (روزی ۱ ساعت)",
         trapAlert = "حل کردن مسائل با روش تشریحی کتاب درسی که در کنکور ۵ دقیقه وقت می‌برد!"
@@ -1441,7 +1441,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "فلسفه ۱ یازدهم",
         whyFirst = "فلسفه یازدهم پیش‌نیاز قطعی فلسفه دوازدهم (ملاصدرا و ابن‌سینا) است؛ بدون شناخت نظریه مثل افلاطون و ماده و صورت ارسطو، دوازدهم مبهم خواهد بود.",
         whatToMaster = "• روش مامایی سقراط در دیالوگ‌ها\n• عالم مثل افلاطون در برابر جهان تجربی ارسطو\n• شک دکارت و عقل‌گرایی در برابر تجربه‌گرایی لاک و هیوم",
-        targetLessonId = null,
+        targetLessonId = "phil_11_ch1_what_is_philosophy_greeks",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۵ روز (روزی ۹۰ دقیقه)",
         trapAlert = "حفظ کردن اسامی فیلسوفان بدون درک سوال محوری هر کدام (آیا واقعیت وجود دارد؟ چگونه می‌شناسیم؟)."
@@ -1459,7 +1459,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "دروس نهایی دوازدهم",
         whyFirst = "سوابق تحصیلی ۶۰٪ تراز کنکور سراسری را تعیین می‌کند؛ نمره ۲۰ امتحان نهایی دوازدهم تو را صدها پله از رقبا جلو می‌اندازد.",
         whatToMaster = "• مفعول مطلق، حال و تمییز در عربی ۳\n• اختیارات شاعری و بحور عروضی دوازدهم در فنون ۳\n• وجود و ماهیت و علیت در فلسفه ۲\n• سوالات نهایی سال‌های ۱۴۰۲ و ۱۴۰۳ با پاسخنامه مصححان",
-        targetLessonId = null,
+        targetLessonId = "fonoon_04_mnemonics_final20",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۱۰ روز (روزی ۲ ساعت)",
         trapAlert = "تست‌زنی صرف و فراموش کردن حل سوالات نهایی خرداد و شهریور."
@@ -1475,7 +1475,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "آزمون پذیرش دانشگاه فرهنگیان",
         whyFirst = "دفترچه ویژه فرهنگیان ۵۰٪ تراز قبولی تربیت معلم است و ضریب فوق‌العاده بالایی دارد؛ سوالات آن مهارتی هستند نه حفظی.",
         whatToMaster = "• تکنیک اسکن سریع پاراگراف برای پاسخ به سوالات درک مطلب\n• جدول استدلال تحلیلی و چیدمان منطقی داده‌ها\n• تقارن، دوران اشکال هندسی و الگوهای عددی",
-        targetLessonId = null,
+        targetLessonId = "far_03a_verbal_logical_math_intelligence_full",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۶ روز (روزی ۹۰ دقیقه)",
         trapAlert = "استرس گرفتن از سوالات طولانی هوش؛ این سوالات فقط ظاهر شلوغی دارند و با جدول داده‌ها در ۳۰ ثانیه حل می‌شوند."
@@ -1491,7 +1491,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "مهارت معلمی فرهنگیان",
         whyFirst = "بخش دوم دفترچه اختصاصی فرهنگیان است و سوالات آن مستقیماً از کتاب استاد قرائتی و سند تحول بنیادین مطرح می‌شود.",
         whatToMaster = "• ویژگی‌های معلم تراز انقلاب اسلامی و روش‌های کلاسداری\n• داستان‌ها و تمثیل‌های قرآنی استاد قرائتی در تربیت کودک و نوجوان\n• شبیه‌سازی سناریوهای مصاحبه حضوری و کانون ارزیابی",
-        targetLessonId = null,
+        targetLessonId = "far_02_gharaati_talim",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۴ روز (روزی ۱ ساعت)",
         trapAlert = "نادیده گرفتن این درس به بهانه ساده بودن؛ تراز این درس تعیین‌کننده دعوت به مصاحبه است."
@@ -1507,7 +1507,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "دین و زندگی دهم تا دوازدهم",
         whyFirst = "دینی بالاترین ضریب عمومی در امتحانات نهایی را دارد و در مصاحبه و گزینش دانشگاه فرهنگیان پای ثابت سوالات است.",
         whatToMaster = "• کدگذاری کلمات کلیدی آیات با تیترهای کتاب درسی\n• توحید ذاتی، افعالی، صفاتی و عبادی در دینی دوازدهم\n• علل انحراف جامعه پس از پیامبر و ولایت فقیه در حکومت اسلامی",
-        targetLessonId = null,
+        targetLessonId = "far_08_dini_complete_10_11_12_1406",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۵ روز (روزی ۱ ساعت)",
         trapAlert = "حفظ کردن متن عربی آیه بدون دانستن ارتباط عبارت کلیدی آیه با مفهوم درس."
@@ -1525,7 +1525,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "مهندسی تست‌زنی کنکور",
         whyFirst = "حتی اگر ۱۰۰٪ کتاب‌ها را بلد باشی، بدون مدیریت زمان دفترچه را سفید می‌گذاری! این تکنیک ۱۵ تا ۲۰ دقیقه زمان ذخیره ایجاد می‌کند.",
         whatToMaster = "• دور اول: فقط حل تست‌های فوری و بدون شک (زیر ۳۰ ثانیه)\n• تست‌های وقت‌گیر: علامت ضربدر (برگشت در دور دوم)\n• تست‌های سخت یا مبهم: علامت منها (رد شدن قطعی بدون عذاب وجدان)",
-        targetLessonId = null,
+        targetLessonId = "study_03_konkoor_test_strategy_final20",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۳ روز تمرین روی تست‌های زمان‌دار",
         trapAlert = "گیر دادن به یک تست سخت ریاضی یا منطق و از دست دادن ۵ تست آسان جامعه‌شناسی و اقتصاد!"
@@ -1541,7 +1541,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "تحلیل آزمون رتبه‌ساز",
         whyFirst = "هر سوال غلط در آزمون آزمایشی گنج توست! اگر همان روز ریشه غلطت را در نیاوری، در کنکور دقیقاً همان تله را تکرار می‌کنی.",
         whatToMaster = "• جدول ۳ ستونه: ۱) سوال چه بود؟ ۲) من چی فکر کردم؟ ۳) تله طراح کجا بود؟\n• مرور دفترچه اشتباهات در شب قبل از هر آزمون آزمایشی",
-        targetLessonId = null,
+        targetLessonId = "study_01_feynman_active_recall_leitner",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: عصر روز هر آزمون آزمایشی",
         trapAlert = "نگاه کردن به درصد و تراز و نبستن پرونده سوالات غلط و نزده."
@@ -1557,7 +1557,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "تورق سریع رتبه‌ساز",
         whyFirst = "در روزهای پایانی نباید کتاب قطور خواند؛ مرور یک درختواره درختی در ۵ دقیقه تمام نکات یک فصل را در مغز بازیابی می‌کند.",
         whatToMaster = "• مرور چشمی ۲۴ درختواره مفهومی تاریخ، فنون، فلسفه، عربی و جامعه‌شناسی\n• مرور جدول ۱۴ صیغه و فرمول‌های سریع ریاضی و اقتصاد",
-        targetLessonId = null,
+        targetLessonId = "study_02_cornell_mindmap_speed_reading",
         hasLab = true,
         durationRecommendation = "زمان پیشنهادی: هفته آخر منتهی به کنکور",
         trapAlert = "خواندن مبحث جدید در روزهای پایانی؛ فقط مرور و تثبیت آموخته‌های قبلی!"
@@ -1573,7 +1573,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "شبیه‌سازی کنکور سراسری",
         whyFirst = "آخرین گام برای از بین بردن استرس جلسه کنکور؛ پوشیدن لباس کنکور، نشستن روی صندلی غیرراحت و زدن آزمون راس ساعت ۸:۰۰ صبح.",
         whatToMaster = "• پاسخگویی به دفترچه ۱ و دفترچه ۲ در زمان استاندارد سازمان سنجش\n• پر کردن پاسخبرگ تستی با مداد نرم مشکی بدون اشتباه در جابه‌جایی گزینه‌ها\n• محاسبه درصد با احتساب نمره منفی (۳ غلط = ۱ درست می‌سوزد)",
-        targetLessonId = null,
+        targetLessonId = "far_07_konkoor_full_package_humanities_tables",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: هر ۳ روز یک کنکور جامع در ماه پایانی",
         trapAlert = "حل تست‌های کنکور به صورت پراکنده؛ حتماً باید کل دفترچه را یکجا و زمان‌دار بزنی."
@@ -1604,7 +1604,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "باب‌ها را طوطی‌وار حفظ می‌کنی؛ در حالی که این باب‌ها دقیقاً همان کلمات روزمره فارسی هستند که هر روز می‌گویی!",
         missingPrerequisite = "کارگاه ۸ کلمه روزمره فارسی (اخراج، تعلیم، مسابقه...) + آجرهای رنگی ریشه و حروف زائد",
         quickFiveMinuteCure = "۸ کلمه فارسی را حفظ کن: اخراج (إفعال)، تعلیم (تفعیل)، مسابقه (مفاعلة)، تشکر (تفعّل)، تصادف (تفاعل)، احترام (افتعال)، انفجار (انفعال)، استخدام (استفعال). فتحه = فعل، ضمه = مصدر!",
-        targetLessonId = null,
+        targetLessonId = "arabic_step06_all_8_abwab_master_table",
         targetLabTab = true,
         badgeColor = SubjectArabicColor
     ),
@@ -1616,7 +1616,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "سعی می‌کنی کل جمله بلند انگلیسی را معنی کنی! این تست‌ها اصلاً نیازی به ترجمه ندارند.",
         missingPrerequisite = "کارگاه جعبه دوطرفه چپ و راست جای خالی در زبان انگلیسی",
         quickFiveMinuteCure = "فقط به کلمه چپ و راست جای خالی نگاه کن: چپ غیرانسان بود ⬅️ which | چپ انسان و راست فعل بود ⬅️ who | راست فاعل (I, you, Ali) بود ⬅️ whom | راست اسم بدون the بود ⬅️ whose!",
-        targetLessonId = null,
+        targetLessonId = "english_step11_passive_conditionals_relative_tags",
         targetLabTab = true,
         badgeColor = SubjectEnglishColor
     ),
@@ -1640,7 +1640,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "فکر می‌کنی عروض یعنی آواز خواندن؛ در حالی که عروض فقط بخش کردن کلمات مثل کلاس اول دبستان است!",
         missingPrerequisite = "درس تقطیع هجایی از کلاس اول دبستان: صامت و مصوت کوتاه و بلند",
         quickFiveMinuteCure = "شعر را بخوان و برای هر هجا علامت بگذار: اگر مصوت کوتاه (ـَـِـُ) داشت ⬅️ علامت کوتاه (U)؛ اگر مصوت بلند (آ، او، ای) یا حرف بی‌صدا داشت ⬅️ علامت بلند (—). تمام!",
-        targetLessonId = "arooz_00_zero_syllable_chopper_khodemoni",
+        targetLessonId = "arooz_00_clapping_zero",
         targetLabTab = true,
         badgeColor = SubjectAroozColor
     ),
@@ -1652,7 +1652,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "نمی‌دانی که استعاره در واقع همان تشبیه است که مشبه یا مشبه‌به آن حذف شده است!",
         missingPrerequisite = "درس ۲۴ آرایه ادبی علوم و فنون: فرمول ۴ رکن تشبیه و تشبیه بلیغ",
         quickFiveMinuteCure = "از خودت بپرس: آیا هر دو طرف (مثلاً یار و ماه) در بیت هستند؟ اگر هر دو هستند ⬅️ تشبیه؛ اگر فقط «ماه» آمده و منظورش یار است ⬅️ استعاره!",
-        targetLessonId = null,
+        targetLessonId = "fonoon_11_ch2_tashbih_types",
         targetLabTab = false,
         badgeColor = SubjectFonoonColor
     ),
@@ -1664,7 +1664,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "از دوره راهنمایی مفهوم ضرب علامت‌ها و پرانتز را تجسم نکرده‌ای.",
         missingPrerequisite = "درس ۰ و ۱ ریاضی انسانی: جدول ضرب مکمل ۱۰، تقسیم پیتزایی و جمع کسرها",
         quickFiveMinuteCure = "قاعده دوستانه: دوستِ دوستم = دوستم (+ در + = +) | دشمنِ دشمنم = دوستم (- در - = +) | دشمنِ دوستم = دشمنم (- در + = -). پرانتز همیشه اولویت اول است!",
-        targetLessonId = "math_00_table_division_zero_to_hero",
+        targetLessonId = "math_01_signs_fractions",
         targetLabTab = false,
         badgeColor = SubjectMathColor
     ),
@@ -1676,7 +1676,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "مسائل را با روش‌های طولانی جبری حل می‌کنی؛ مسائل کنکور برای حل ۳۰ ثانیه‌ای طراحی شده‌اند!",
         missingPrerequisite = "درس اقتصاد دهم: شگردهای ۵ ثانیه‌ای بدون فرمول مسائل کنکور",
         quickFiveMinuteCure = "در مالیات تصاعدی جدول پله‌ای بکش و فقط مازاد هر پله را در درصد ضرب کن؛ در نقطه سربه‌سر، هزینه ثابت را تقسیم بر (قیمت فروش - هزینه متغیر) کن!",
-        targetLessonId = null,
+        targetLessonId = "econ_02_math_problems_shortcuts_100",
         targetLabTab = false,
         badgeColor = Color(0xFF059669)
     ),
@@ -1688,7 +1688,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "مربع تقابل را به صورت تصویری روی کاغذ نکشیده‌ای و حفظی فکر می‌کنی.",
         missingPrerequisite = "درس ۵ و ۶ منطق دهم: جعبه کادو و مربع تقابل رنگی",
         quickFiveMinuteCure = "یک مربع بکش: گوشه بالا چپ = هر الف ب است (موجبه کلی) | قطر روبرو = بعضی الف ب نیست (سالبه جزئی). قطرها همیشه با هم «متناقض» هستند (یکی راست، آن یکی حتماً دروغ)!",
-        targetLessonId = "phil_00_logic_zero_gift_box",
+        targetLessonId = "phil_02_logic_propositions_square",
         targetLabTab = false,
         badgeColor = Color(0xFF6366F1)
     ),
@@ -1700,7 +1700,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "فلسفه یازدهم (بحث سوفسطائیان، سقراط و ارسطو) را نفهمیده‌ای و وارد مباحث انتزاعی شده‌ای.",
         missingPrerequisite = "درس‌های پایه فلسفه یازدهم: تفاوت عقل و حس و چیستی حقیقت",
         quickFiveMinuteCure = "وجود یعنی «هستی و بودن» (نور خورشید)؛ ماهیت یعنی «قالب و چیستی شیء» (شیشه رنگی که نور از آن رد می‌شود). به همین سادگی!",
-        targetLessonId = null,
+        targetLessonId = "phil_05_grade12_existence_quiddity",
         targetLabTab = false,
         badgeColor = SubjectPhilosophyColor
     ),
@@ -1712,7 +1712,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "عینک فیلسوفان جامعه‌شناس را در ذهن تجسم نکرده‌ای.",
         missingPrerequisite = "درس جامعه‌شناسی دهم و یازدهم: داستان خودمونی ۳ عینک جامعه‌شناسان",
         quickFiveMinuteCure = "عینک تبیینی = انسان را مثل سنگ و آزمایشگاه می‌بیند (طبیعت‌گرا) | عینک تفسیری = دنبال معنی و نیت انسان در کنش است | عینک انتقادی = دنبال رهایی از ظلم و نابرابری سرمایه‌داری است!",
-        targetLessonId = null,
+        targetLessonId = "soc_12_ch1_three_approaches_social_sciences",
         targetLabTab = false,
         badgeColor = Color(0xFF0D9488)
     ),
@@ -1724,7 +1724,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "مطالب را جدا از هم حفظ می‌کنی به جای اینکه زنجیره خط زمان را به عنوان یک قصه دنبال کنی.",
         missingPrerequisite = "درس تاریخ جامع: خط زمان مصور پادشاهان و سلسله‌های ایران",
         quickFiveMinuteCure = "رمز ۵ سلسله باستان: «مهشس» (ماد ⬅️ هخامنشی ⬅️ سلوکی ⬅️ اشکانی ⬅️ ساسانی). با همین ۱ رمز ۳ تست توالی کنکور را در ۳ ثانیه می‌زنی!",
-        targetLessonId = "history_00_timeline_mastery",
+        targetLessonId = "hist_00_elementary_to_9th_zero",
         targetLabTab = false,
         badgeColor = Color(0xFFD97706)
     ),
@@ -1736,7 +1736,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "کلمات کلیدی درون آیه را با تیترهای کتاب کدگذاری نکرده‌ای.",
         missingPrerequisite = "درس دین و زندگی جامع: دیکشنری کلمات کلیدی آیات و تیترهای کتاب",
         quickFiveMinuteCure = "در هر آیه ۱ کلمه شاه‌کلید است؛ مثلاً کلمه «یُسَبِّحُ» ⬅️ توحید در خالقیت و تسبیح همگانی؛ کلمه «ذلِکَ لِمَن لَم یَکُن...» ⬅️ ارسال رسل و اتمام حجت!",
-        targetLessonId = null,
+        targetLessonId = "far_08_dini_complete_10_11_12_1406",
         targetLabTab = false,
         badgeColor = Color(0xFFF59E0B)
     ),
@@ -1748,7 +1748,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "فکر می‌کنی مثل کنکور عادی است و باید کتاب حفظ کنی؛ در حالی که این درس مهارت تحلیلی می‌خواهد.",
         missingPrerequisite = "پکیج طلایی آزمون پذیرش دانشگاه فرهنگیان: هوش تحلیلی و مهارت معلمی",
         quickFiveMinuteCure = "تست‌های هوش کلامی و درک مطلب را با تکنیک علامت‌گذاری واژگان کلیدی بخوان و کتاب مهارت‌های معلمی استاد قرائتی را مثل داستان مرور کن!",
-        targetLessonId = null,
+        targetLessonId = "far_03a_verbal_logical_math_intelligence_full",
         targetLabTab = false,
         badgeColor = SubjectFarhangianColor
     ),
@@ -1760,7 +1760,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "سنین و کارهای هر دوره را به یک کودک واقعی در خانواده‌ات وصل نکرده‌ای.",
         missingPrerequisite = "درس روان‌شناسی یازدهم: مراحل رشد پیاژه با مثال‌های روزمره",
         quickFiveMinuteCure = "حسی‌حرکتی (۰ تا ۲ سال: پایداری شیء) | پیش‌عملیاتی (۲ تا ۷ سال: خودمیان‌بینی) | عینی (۷ تا ۱۱ سال: نگهداری ذهنی حجم و وزن) | صوری (۱۲ سال به بالا: فرضیه‌سازی و انتزاعی)!",
-        targetLessonId = null,
+        targetLessonId = "psych_11_ch1_schools_and_development",
         targetLabTab = false,
         badgeColor = Color(0xFF0891B2)
     ),
@@ -1772,7 +1772,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "روی سوالات سخت کلنجار می‌روی و احساس می‌کنی باید به ترتیب شماره دفترچه پاسخ بدهی!",
         missingPrerequisite = "تکنیک ضربدر-منها و استراتژی زمان‌های نقصانی در دفترچه",
         quickFiveMinuteCure = "قانون ۲ دقیقه‌ای: اگر بعد از خواندن سوال راه حل به ذهنت نرسید، فوراً ضربدر بزن و رد شو! هیچ سوالی بیش از ۱ نمره ندارد؛ سوال آسان و سخت هم‌نمره هستند!",
-        targetLessonId = null,
+        targetLessonId = "study_03_konkoor_test_strategy_final20",
         targetLabTab = false,
         badgeColor = Color(0xFF8B5CF6)
     )
@@ -2022,6 +2022,22 @@ private fun RoadmapTreeNodeBranchItem(
                     }
                 }
 
+                // Explicit Grade & Course Tag
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = node.badgeColor.copy(alpha = 0.12f),
+                    border = BorderStroke(0.8.dp, node.badgeColor.copy(alpha = 0.35f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "📌 مربوط به درس و پایه: ${node.levelBadge}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = node.badgeColor,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
+
                 // Summary
                 Text(
                     text = node.conceptSummary,
@@ -2112,56 +2128,56 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
     RoadmapPrerequisiteNode(
         id = "tree_arabic_root",
         title = "🌴 ۱. شاخه عربی جامع (از زیرِ منفی صفر تا کنکور دوازدهم)",
-        levelBadge = "پیش‌نیاز ریشه‌ای",
+        levelBadge = "درس عربی (پایه هفتم، هشتم و نهم) ⬅ پیش‌نیاز عربی ۱ دهم، عربی ۲ یازدهم و عربی ۳ دوازدهم انسانی",
         subjectId = "arabic",
         subjectTitle = "عربی",
         badgeColor = SubjectArabicColor,
-        conceptSummary = "اگر از کلاس هفتم تا دوازدهم قواعد و ترجمه عربی را قاطی می‌کنی، تمام شاخه‌های زیر به صورت پیش‌نیاز ریشه‌ای متصل شده‌اند:",
+        conceptSummary = "مربوط به درس عربی پایه هفتم تا نهم متوسطه اول که پیش‌نیاز مستقیم تمام قواعد و ترجمه عربی دهم، یازدهم و دوازدهم انسانی است:",
         targetLessonId = "arabic_0000_absolute_zero_7th_to_12th_khodemoni",
         hasLab = true,
         children = listOf(
             RoadmapPrerequisiteNode(
                 id = "tree_arabic_sighas",
                 title = "۱۴ صیغه عربی روی ۵ انگشت دست (غایب، مخاطب، متکلم)",
-                levelBadge = "کلاس هفتم تا دهم",
+                levelBadge = "درس عربی (پایه هفتم و هشتم) ⬅ پیش‌نیاز درس ۱ تا ۸ عربی پایه دهم، یازدهم و دوازدهم انسانی",
                 subjectId = "arabic",
                 subjectTitle = "عربی",
                 badgeColor = SubjectArabicColor,
-                conceptSummary = "سر و دم افعال ماضی و مضارع با کد ۱ ثانیه‌ای انگشتان دست (ـوا، ـتَ، ـتِ، یـ...ونَ، تـ...ینَ)",
+                conceptSummary = "تشخیص صیغه‌های ماضی، مضارع، امر و نهی و ضمایر متصل/منفصل (پیش‌نیاز مستقیم ترجمه و تعریب در دهم تا دوازدهم)",
                 targetLessonId = "arabic_0000_absolute_zero_7th_to_12th_khodemoni",
                 hasLab = true
             ),
             RoadmapPrerequisiteNode(
                 id = "tree_arabic_8_baabs",
-                title = "۸ باب ثلاثی مزید با ۸ کلمه روزمره فارسی (اخراج، تعلیم، مسابقه...)",
-                levelBadge = "پایه دهم",
+                title = "۸ باب ثلاثی مزید و فعل مجهول (اخراج، تعلیم، مسابقه...)",
+                levelBadge = "درس عربی، زبان قرآن ۱ (پایه دهم انسانی — درس ۳ تا ۸) ⬅ پیش‌نیاز عربی یازدهم و دوازدهم",
                 subjectId = "arabic",
                 subjectTitle = "عربی",
                 badgeColor = SubjectArabicColor,
-                conceptSummary = "آجرهای سبز ریشه + آجرهای قرمز اضافه + اسکنر چشمی فرق ماضی (فتحه) و مصدر (ضمه)",
-                targetLessonId = null,
+                conceptSummary = "تشخیص وزن ماضی، مضارع و مصدر ۸ باب ثلاثی مزید در عربی دهم که پیش‌نیاز مستقیم اسم فاعل، اسم مفعول و منصوبات در یازدهم و دوازدهم است",
+                targetLessonId = "arabic_02_feal_bab_majhool",
                 hasLab = true,
                 children = listOf(
                     RoadmapPrerequisiteNode(
                         id = "tree_arabic_mansoobat",
                         title = "قواعد منصوبات (حال، تمییز و مفعول مطلق)",
-                        levelBadge = "پایه دوازدهم",
+                        levelBadge = "درس عربی، زبان قرآن ۳ (پایه دوازدهم انسانی — درس ۱، ۲ و ۳)",
                         subjectId = "arabic",
                         subjectTitle = "عربی",
                         badgeColor = SubjectArabicColor,
-                        conceptSummary = "قید حالت (مشتق منصوب)، رفع ابهام عدد/نسبت و مصدر هم‌ریشه فعل",
-                        targetLessonId = null,
+                        conceptSummary = "قید حالت (مشتق منصوب)، رفع ابهام عدد/نسبت و مصدر هم‌ریشه فعل (وابسته به تشخیص مصدر باب‌ها در عربی دهم و مشتقات عربی یازدهم)",
+                        targetLessonId = "arabic_03_grade12_rules",
                         hasLab = true
                     ),
                     RoadmapPrerequisiteNode(
                         id = "tree_arabic_istisna",
                         title = "استثناء (إلّا)، منادا و لای نفی جنس",
-                        levelBadge = "پایه دوازدهم",
+                        levelBadge = "درس عربی، زبان قرآن ۳ (پایه دوازدهم انسانی — درس ۳ و ۴)",
                         subjectId = "arabic",
                         subjectTitle = "عربی",
                         badgeColor = SubjectArabicColor,
-                        conceptSummary = "مستثنی، کلمه بعد از یا (منادا) و لای نفی جنس بدون ال و تنوین",
-                        targetLessonId = null,
+                        conceptSummary = "اعراب مستثنی، منادا و لای نفی جنس در عربی دوازدهم (وابسته به شناخت اعراب اسم و نقش فاعل و مفعول از عربی هفتم تا دهم)",
+                        targetLessonId = "arabic_04_grade12_istisna_hasr_hal",
                         hasLab = true
                     )
                 )
@@ -2172,35 +2188,35 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
     // 2. ENGLISH PREREQUISITE TREE
     RoadmapPrerequisiteNode(
         id = "tree_english_root",
-        title = "🌴 ۲. شاخه زبان انگلیسی جامع (Vision 1, 2, 3)",
-        levelBadge = "پیش‌نیاز ریشه‌ای",
+        title = "🌴 ۲. شاخه زبان انگلیسی جامع (Prospect 1-3 تا Vision 1, 2, 3)",
+        levelBadge = "درس زبان انگلیسی (پایه هفتم تا نهم Prospect) ⬅ پیش‌نیاز زبان دهم، یازدهم و دوازدهم (Vision 1-3)",
         subjectId = "english",
         subjectTitle = "زبان انگلیسی",
         badgeColor = SubjectEnglishColor,
-        conceptSummary = "قطار ۳ واگنه Subject + Verb + Object و رادار زمان‌ها بدون نیاز به ترجمه جملات",
+        conceptSummary = "مربوط به جمله‌سازی پایه (Subject + Verb + Object) و افعال کمکی در زبان هفتم تا نهم که پیش‌نیاز مستقیم کل گرامر دهم تا دوازدهم است",
         targetLessonId = "english_00_seventh_grade_train",
         hasLab = true,
         children = listOf(
             RoadmapPrerequisiteNode(
                 id = "tree_english_relatives",
-                title = "ضمایر موصولی who / whom / which / whose با فرمول جعبه دوطرفه",
-                levelBadge = "زبان دوازدهم",
+                title = "ضمایر موصولی who / whom / which / whose و جملات شرطی",
+                levelBadge = "درس زبان انگلیسی ۲ و ۳ (پایه یازدهم درس ۳ و پایه دوازدهم درس ۲ و ۳)",
                 subjectId = "english",
                 subjectTitle = "زبان انگلیسی",
                 badgeColor = SubjectEnglishColor,
-                conceptSummary = "غیرانسان ⬅ which | انسان + فعل ⬅ who | انسان + فاعل ⬅ whom | مالکیت ⬅ whose",
-                targetLessonId = null,
+                conceptSummary = "وابسته به تشخیص فاعل (Subject)، مفعول (Object) و زمان‌ها از زبان پایه هفتم تا دهم",
+                targetLessonId = "english_02_grade12_grammar",
                 hasLab = true
             ),
             RoadmapPrerequisiteNode(
                 id = "tree_english_passive_tag",
-                title = "مجهول (Be + P.P) و دنباله سؤالی (Tag Questions)",
-                levelBadge = "زبان دوازدهم",
+                title = "جملات مجهول (Be + P.P) و دنباله سؤالی (Tag Questions)",
+                levelBadge = "درس زبان انگلیسی ۳ — Vision 3 (پایه دوازدهم — درس ۱)",
                 subjectId = "english",
                 subjectTitle = "زبان انگلیسی",
                 badgeColor = SubjectEnglishColor,
-                conceptSummary = "شیء بی‌جان + to be + قسمت سوم فعل | قانون آینه برعکس برای Tag Questions",
-                targetLessonId = null,
+                conceptSummary = "وابسته به شناخت افعال To Be و ۸ زمان اصلی انگلیسی از پایه هفتم تا یازدهم",
+                targetLessonId = "english_04_tag_questions_condition_passive",
                 hasLab = true
             )
         )
@@ -2210,23 +2226,23 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
     RoadmapPrerequisiteNode(
         id = "tree_arooz_root",
         title = "🌴 ۳. شاخه علوم و فنون ادبی و عروض (آرایه‌ها، وزن و سبک‌شناسی)",
-        levelBadge = "پیش‌نیاز ریشه‌ای",
-        subjectId = "arooz",
-        subjectTitle = "عروض و فنون",
+        levelBadge = "درس فارسی (هفتم تا نهم) و علوم و فنون ۱ (پایه دهم) ⬅ پیش‌نیاز فنون ۲ (یازدهم) و فنون ۳ (دوازدهم)",
+        subjectId = "fonoon",
+        subjectTitle = "علوم و فنون و عروض",
         badgeColor = SubjectAroozColor,
-        conceptSummary = "تقطیع هجایی از کلاس اول دبستان (U و —) بدون نیاز به خواندن آواز",
-        targetLessonId = "arooz_00_zero_syllable_chopper_khodemoni",
+        conceptSummary = "مربوط به بخش‌کردن کلمات، خط عروضی و تشخیص هجای کوتاه (U) و بلند (—) در درس ۳ و ۶ علوم و فنون دهم که پیش‌نیاز تمام اوزان یازدهم و دوازدهم است",
+        targetLessonId = "arooz_00_clapping_zero",
         hasLab = true,
         children = listOf(
             RoadmapPrerequisiteNode(
                 id = "tree_fonoon_arayeha",
-                title = "۲۴ آرایه ادبی: تشبیه بلیغ، استعاره، مجاز، کنایه، ایهام و پارادوکس",
-                levelBadge = "پایه یازدهم و دوازدهم",
+                title = "۲۴ آرایه ادبی: تشبیه، استعاره، مجاز، کنایه، ایهام و تناقض",
+                levelBadge = "درس علوم و فنون ادبی ۱ (پایه دهم)، ۲ (پایه یازدهم) و ۳ (پایه دوازدهم انسانی)",
                 subjectId = "fonoon",
                 subjectTitle = "علوم و فنون",
                 badgeColor = SubjectFonoonColor,
-                conceptSummary = "فرمول برعکس کردن + «مثلِ» برای تشخیص تشبیه از استعاره • کنایه و اسلوب معادله",
-                targetLessonId = null,
+                conceptSummary = "تشبیه و سجع در پایه دهم پیش‌نیاز مستقیمِ استعاره، مجاز و کنایه در پایه یازدهم و ایهام، لف‌ونشر و اسلوب معادله در پایه دوازدهم است",
+                targetLessonId = "fonoon_00_zero_to_100_all_24_arrayeh_step_by_step",
                 hasLab = false
             )
         )
@@ -2236,34 +2252,34 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
     RoadmapPrerequisiteNode(
         id = "tree_math_root",
         title = "🌴 ۴. شاخه ریاضی و آمار انسانی (از اول دبستان تا کنکور دوازدهم)",
-        levelBadge = "پیش‌نیاز ریشه‌ای",
+        levelBadge = "درس ریاضی (پایه اول ابتدایی تا نهم) ⬅ پیش‌نیاز مستقیم ریاضی و آمار ۱ (دهم)، ۲ (یازدهم) و ۳ (دوازدهم)",
         subjectId = "math",
         subjectTitle = "ریاضی انسانی",
         badgeColor = SubjectMathColor,
-        conceptSummary = "جدول ضرب مکمل ۱۰، تقسیم پیتزایی، ضرب علامت‌های منفی و اولویت پرانتزها",
-        targetLessonId = "math_00_table_division_zero_to_hero",
+        conceptSummary = "مربوط به عملیات کسرها، قانون علامت‌ها، توان، رادیکال و مجموعه‌ها در ریاضی پایه تا نهم که پیش‌نیاز کل ریاضی دهم تا دوازدهم انسانی است",
+        targetLessonId = "math_00_elementary_school",
         hasLab = false,
         children = listOf(
             RoadmapPrerequisiteNode(
                 id = "tree_math_eq_func",
-                title = "معادله درجه ۲ (شگرد a+b+c=0) و دامنه توابع رادیکالی و کسری",
-                levelBadge = "پایه دهم و یازدهم",
+                title = "معادله درجه ۲ و دامنه و برد توابع رادیکالی، کسری و نمایی",
+                levelBadge = "درس ریاضی و آمار ۱ (پایه دهم فصل ۱ و ۲) و ریاضی و آمار ۲ (پایه یازدهم فصل ۲)",
                 subjectId = "math",
                 subjectTitle = "ریاضی انسانی",
                 badgeColor = SubjectMathColor,
-                conceptSummary = "ریشه‌های ۱ و c/a • مخرج ≠ ۰ • زیر رادیکال ≥ ۰",
-                targetLessonId = null,
+                conceptSummary = "وابسته به اتحادها، تجزیه و مجموعه‌ها از ریاضی پایه هشتم و نهم",
+                targetLessonId = "math_02_equations",
                 hasLab = false
             ),
             RoadmapPrerequisiteNode(
                 id = "tree_math_logic_stats",
-                title = "منطق ریاضی (p ⟹ q)، دنباله حسابی/هندسی و واریانس آمار",
-                levelBadge = "پایه یازدهم و دوازدهم",
+                title = "منطق ریاضی، آمار و واریانس، شمارش، احتمال و دنباله‌های حسابی و هندسی",
+                levelBadge = "درس ریاضی و آمار ۱ (دهم فصل ۳)، ریاضی ۲ (یازدهم فصل ۱ و ۳) و ریاضی ۳ (دوازدهم فصل ۱، ۲ و ۳)",
                 subjectId = "math",
                 subjectTitle = "ریاضی انسانی",
                 badgeColor = SubjectMathColor,
-                conceptSummary = "شرطی T ⟹ F • جاگذاری n=1,2 در دنباله‌ها • بی‌اثری جمع در واریانس",
-                targetLessonId = null,
+                conceptSummary = "وابسته به محاسبات کسری، توان و معادله خط از ریاضی هفتم تا دهم",
+                targetLessonId = "math_07_combinatorics_probability",
                 hasLab = false
             )
         )
@@ -2273,23 +2289,23 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
     RoadmapPrerequisiteNode(
         id = "tree_logic_root",
         title = "🌴 ۵. شاخه منطق دهم و فلسفه یازدهم و دوازدهم",
-        levelBadge = "پیش‌نیاز ریشه‌ای",
+        levelBadge = "درس منطق (پایه دهم انسانی — درس ۱ تا ۱۰) ⬅ پیش‌نیاز مستقیم فلسفه ۱ (یازدهم) و فلسفه ۲ (دوازدهم)",
         subjectId = "philosophy",
         subjectTitle = "فلسفه و منطق",
         badgeColor = SubjectPhilosophyColor,
-        conceptSummary = "تصور و تصدیق، کلیات خمس، ۴ شرط تعریف درست و مربع تقابل",
-        targetLessonId = "phil_00_logic_zero_gift_box",
+        conceptSummary = "مربوط به کتاب منطق پایه دهم انسانی (تصور و تصدیق، کلیات خمس، تعریف، قضایا و قیاس) که پیش‌نیاز مستقیم فهم براهین فلسفه یازدهم و دوازدهم است",
+        targetLessonId = "phil_00_khodemoni_logic_10_complete",
         hasLab = false,
         children = listOf(
             RoadmapPrerequisiteNode(
                 id = "tree_phil_11_12",
-                title = "فلسفه ۱۱ (سقراط، افلاطون، ارسطو) و فلسفه ۱۲ (ابن‌سینا، سهروردی، ملاصدرا)",
-                levelBadge = "پایه یازدهم و دوازدهم",
+                title = "فلسفه ۱ (یونان و معرفت‌شناسی) و فلسفه ۲ (وجود، علیت، ابن‌سینا، سهروردی و ملاصدرا)",
+                levelBadge = "درس فلسفه ۱ (پایه یازدهم انسانی) و درس فلسفه ۲ (پایه دوازدهم انسانی)",
                 subjectId = "philosophy",
                 subjectTitle = "فلسفه",
                 badgeColor = SubjectPhilosophyColor,
-                conceptSummary = "عالم مثل افلاطون • حکمت مشاء، اشراق و حکمت متعالیه ملاصدرا (اصالت وجود)",
-                targetLessonId = null,
+                conceptSummary = "فلسفه ۱ پایه یازدهم پیش‌نیاز مستقیم هستی‌شناسی، علیت و حکمت متعالیه در فلسفه ۲ پایه دوازدهم است",
+                targetLessonId = "phil_09_khodemoni_philosophy_11_12_complete",
                 hasLab = false
             )
         )
@@ -2298,39 +2314,39 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
     // 6. HISTORY & GEOGRAPHY PREREQUISITE TREE
     RoadmapPrerequisiteNode(
         id = "tree_history_root",
-        title = "🌴 ۶. شاخه تاریخ ۱، ۲، ۳ و جغرافیای انسانی",
-        levelBadge = "پیش‌نیاز ریشه‌ای",
+        title = "🌴 ۶. شاخه تاریخ ۱، ۲، ۳ و جغرافیای ۱، ۲، ۳ انسانی",
+        levelBadge = "درس مطالعات اجتماعی (چهارم تا نهم) ⬅ پیش‌نیاز تاریخ و جغرافیای پایه دهم، یازدهم و دوازدهم انسانی",
         subjectId = "history",
         subjectTitle = "تاریخ و جغرافیا",
         badgeColor = Color(0xFFD97706),
-        conceptSummary = "خط زمان مصور سلسله‌های ایران باستان (رمز «مهشس») و تاریخ اسلام و معاصر",
-        targetLessonId = "history_00_timeline_mastery",
+        conceptSummary = "محاسبه قرن‌ها، گاه‌شماری، مقیاس نقشه و اختلاف ساعت (پیش‌نیاز تاریخ ۱، ۲، ۳ و جغرافیای ۱، ۲، ۳ انسانی)",
+        targetLessonId = "hist_00_elementary_to_9th_zero",
         hasLab = false
     ),
 
-    // 7. SOCIOLOGY & PSYCHOLOGY PREREQUISITE TREE
+    // 7. SOCIOLOGY, PSYCHOLOGY & ECONOMICS PREREQUISITE TREE
     RoadmapPrerequisiteNode(
         id = "tree_sociology_root",
-        title = "🌴 ۷. شاخه جامعه‌شناسی ۱، ۲، ۳ و روان‌شناسی یازدهم",
-        levelBadge = "پیش‌نیاز ریشه‌ای",
+        title = "🌴 ۷. شاخه جامعه‌شناسی ۱، ۲، ۳، روان‌شناسی یازدهم و اقتصاد دهم",
+        levelBadge = "درس مطالعات اجتماعی (هفتم تا نهم) ⬅ پیش‌نیاز جامعه‌شناسی (دهم تا دوازدهم)، روان‌شناسی (یازدهم) و اقتصاد (دهم)",
         subjectId = "sociology",
-        subjectTitle = "جامعه و روان",
+        subjectTitle = "جامعه، روان و اقتصاد",
         badgeColor = Color(0xFF0D9488),
-        conceptSummary = "۳ عینک جامعه‌شناسی (تبیینی، تفسیری، انتقادی) + مراحل رشد پیاژه در روان‌شناسی",
-        targetLessonId = null,
+        conceptSummary = "مفاهیم کنش اجتماعی و فرهنگ در جامعه‌شناسی ۱ (پایه دهم) پیش‌نیاز مستقیم جامعه‌شناسی ۲ (یازدهم) و ۳ رویکرد تبیینی/تفسیری/انتقادی در جامعه‌شناسی ۳ (دوازدهم) است",
+        targetLessonId = "soc_000_khodemoni_zero_to_100",
         hasLab = false
     ),
 
     // 8. FARHANGIAN PREREQUISITE TREE
     RoadmapPrerequisiteNode(
         id = "tree_farhangian_root",
-        title = "🌴 ۸. شاخه آزمون اختصاصی پذیرش دانشگاه فرهنگیان",
-        levelBadge = "دفترچه فرهنگیان",
+        title = "🌴 ۸. شاخه دینی، فارسی و آزمون اختصاصی دانشگاه فرهنگیان",
+        levelBadge = "دستور فارسی (هفتم تا دوازدهم)، دین و زندگی (دهم تا دوازدهم) و دفترچه اختصاصی فرهنگیان",
         subjectId = "farhangian",
         subjectTitle = "فرهنگیان",
         badgeColor = SubjectFarhangianColor,
-        conceptSummary = "مهارت‌های معلمی استاد قرائتی، هوش و استعداد تحلیلی و سناریوهای کانون ارزیابی",
-        targetLessonId = null,
+        conceptSummary = "مربوط به دستور زبان فارسی (پایه هفتم تا دوازدهم)، دین و زندگی ۱ تا ۳، مهارت‌های معلمی استاد قرائتی و هوش و استعداد معلمی",
+        targetLessonId = "far_01_roadmap_1406",
         hasLab = false
     )
 )

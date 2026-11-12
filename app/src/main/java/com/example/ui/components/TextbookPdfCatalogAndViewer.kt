@@ -1,35 +1,8 @@
 package com.example.ui.components
 
-import com.example.data.curriculum.subcategoryFolder
-import android.app.DownloadManager
-import android.content.Context
-import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color as AndroidColor
-import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.Typeface
-import android.graphics.pdf.PdfDocument
-import android.graphics.pdf.PdfRenderer
-import android.net.Uri
-import android.os.Environment
-import android.os.ParcelFileDescriptor
-import android.text.Layout
-import android.text.StaticLayout
-import android.text.TextDirectionHeuristics
-import android.text.TextPaint
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas as ComposeCanvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,74 +17,48 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.SaveAlt
-import androidx.compose.material.icons.filled.ZoomIn
-import androidx.compose.material.icons.filled.ZoomOut
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.core.content.res.ResourcesCompat
-import com.example.R
-import com.example.data.curriculum.AdvancedMnemonicEngine
+import androidx.compose.ui.unit.sp
 import com.example.data.curriculum.ZeroLesson
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.FileOutputStream
+import com.example.data.curriculum.normalizedSubjectId
+import com.example.data.curriculum.subcategoryFolder
+import com.example.ui.theme.BespokeTextbookCoverBadge
+import com.example.ui.theme.SubjectDesignSystem
+import androidx.compose.foundation.isSystemInDarkTheme
 
 data class OfficialTextbookPdf(
     val bookId: String,
@@ -121,7 +68,7 @@ data class OfficialTextbookPdf(
     val title: String,
     val gradeBadge: String,
     val editionYear: String,
-    val officialChapPdfUrl: String,
+    val officialChapPdfUrl: String = "https://chap.sch.ir",
     val officialChapters: List<String>
 )
 
@@ -865,1682 +812,10 @@ object TextbookPdfCatalog {
 /**
  * تولیدکننده فایل PDF چندصفحه‌ای با فونت رسمی وزیرمتن، کادربندی استاندارد دولایه، راست‌چین دقیق و گرافیک کتاب درسی
  */
-object NativeTextbookPdfGenerator {
-
-    fun generateOrGetPdfFile(
-        context: Context,
-        book: OfficialTextbookPdf,
-        lessons: List<ZeroLesson>
-    ): File {
-        val dir = File(context.filesDir, "textbooks_pdf")
-        if (!dir.exists()) dir.mkdirs()
-        val outFile = File(dir, "${book.bookId}_v5.pdf")
-        if (outFile.exists() && outFile.length() > 2048L) {
-            return outFile
-        }
-
-        val pageWidth = 595 // استاندارد A4
-        val pageHeight = 842
-        val outerMargin = 20f
-        val innerMargin = 26f
-        val contentMargin = 38f
-        val contentWidth = (pageWidth - contentMargin * 2).toInt()
-
-        val vazirRegular = runCatching {
-            ResourcesCompat.getFont(context, R.font.vazirmatn)
-        }.getOrNull() ?: Typeface.DEFAULT
-
-        val vazirBold = runCatching {
-            ResourcesCompat.getFont(context, R.font.vazirmatn_bold)
-        }.getOrNull() ?: Typeface.create(vazirRegular, Typeface.BOLD)
-
-        val pdfDocument = PdfDocument()
-
-        val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(17, 62, 122)
-            textSize = 14.5f
-            typeface = vazirBold
-        }
-        val subtitlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(30, 58, 138)
-            textSize = 11.2f
-            typeface = vazirBold
-        }
-        val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(24, 27, 35)
-            textSize = 10.2f
-            typeface = vazirRegular
-        }
-        val formulaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(6, 95, 70)
-            textSize = 10.5f
-            typeface = vazirBold
-        }
-        val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(100, 116, 139)
-            textSize = 9f
-            typeface = vazirBold
-        }
-        val outerFramePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(37, 99, 235)
-            style = Paint.Style.STROKE
-            strokeWidth = 2.2f
-        }
-        val innerFramePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(147, 197, 253)
-            style = Paint.Style.STROKE
-            strokeWidth = 1f
-        }
-        val cornerOrnamentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(29, 78, 216)
-            style = Paint.Style.FILL
-        }
-        val boxBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(239, 246, 255)
-            style = Paint.Style.FILL
-        }
-        val boxBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(59, 130, 246)
-            style = Paint.Style.STROKE
-            strokeWidth = 1.2f
-        }
-        val formulaBoxBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(236, 253, 245)
-            style = Paint.Style.FILL
-        }
-        val formulaBoxBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(16, 185, 129)
-            style = Paint.Style.STROKE
-            strokeWidth = 1.2f
-        }
-        val headerBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(23, 37, 84)
-            style = Paint.Style.FILL
-        }
-        val headerAccentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.rgb(59, 130, 246)
-            style = Paint.Style.FILL
-        }
-        val whiteTitlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.WHITE
-            textSize = 13.5f
-            typeface = vazirBold
-        }
-
-        var pageNumber = 1
-
-        fun buildRtlLayout(
-            text: String,
-            paint: TextPaint,
-            width: Int = contentWidth,
-            alignment: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL
-        ): StaticLayout {
-            val cleanText = BidiFormatter.formatMixedPersianText(
-                BidiFormatter.convertCaretsToSuperscripts(text)
-            )
-            return StaticLayout.Builder
-                .obtain(cleanText, 0, cleanText.length, paint, width.coerceAtLeast(100))
-                .setTextDirection(TextDirectionHeuristics.RTL)
-                .setAlignment(alignment)
-                .setLineSpacing(3.5f, 1.22f)
-                .setIncludePad(false)
-                .build()
-        }
-
-        fun drawFramedPageChrome(canvas: Canvas, pageNum: Int) {
-            canvas.drawColor(AndroidColor.rgb(252, 253, 255))
-            // کادر بیرونی ضخیم استاندارد کتاب درسی
-            canvas.drawRoundRect(
-                RectF(outerMargin, outerMargin, pageWidth - outerMargin, pageHeight - outerMargin),
-                14f,
-                14f,
-                outerFramePaint
-            )
-            // کادر درونی ظریف استاندارد کتاب درسی
-            canvas.drawRoundRect(
-                RectF(innerMargin, innerMargin, pageWidth - innerMargin, pageHeight - innerMargin),
-                10f,
-                10f,
-                innerFramePaint
-            )
-            // گل‌میخ‌های گرافیکی چهار گوشه کادر
-            val corners = listOf(
-                outerMargin to outerMargin,
-                (pageWidth - outerMargin) to outerMargin,
-                outerMargin to (pageHeight - outerMargin),
-                (pageWidth - outerMargin) to (pageHeight - outerMargin)
-            )
-            corners.forEach { (cx, cy) ->
-                canvas.drawCircle(cx, cy, 4.5f, cornerOrnamentPaint)
-            }
-            // نوار شماره صفحه و کد کتاب در پایین کادر
-            val footerLayout = buildRtlLayout(
-                "صفحه $pageNum • ${book.title} (کد رسمی: ${book.ministryCode})",
-                footerPaint,
-                contentWidth,
-                Layout.Alignment.ALIGN_CENTER
-            )
-            canvas.save()
-            canvas.translate(contentMargin, pageHeight - innerMargin - 18f)
-            footerLayout.draw(canvas)
-            canvas.restore()
-        }
-
-        fun drawFramedBox(
-            canvas: Canvas,
-            text: String,
-            paint: TextPaint,
-            topY: Float,
-            bgPaint: Paint? = null,
-            borderPaint: Paint? = null,
-            headerRibbonTitle: String? = null,
-            ribbonColorRgb: Int = AndroidColor.rgb(37, 99, 235)
-        ): Float {
-            val innerW = if (bgPaint != null || borderPaint != null) contentWidth - 24 else contentWidth
-            val layout = buildRtlLayout(text, paint, innerW)
-            val ribbonH = if (headerRibbonTitle != null) 22f else 0f
-            val boxH = ribbonH + layout.height + if (bgPaint != null || borderPaint != null) 18f else 6f
-            val rect = RectF(contentMargin, topY, pageWidth - contentMargin, topY + boxH)
-            if (bgPaint != null) {
-                canvas.drawRoundRect(rect, 10f, 10f, bgPaint)
-            }
-            if (headerRibbonTitle != null) {
-                val rPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = ribbonColorRgb
-                    style = Paint.Style.FILL
-                }
-                canvas.drawRoundRect(
-                    RectF(contentMargin, topY, pageWidth - contentMargin, topY + ribbonH),
-                    10f,
-                    10f,
-                    rPaint
-                )
-                val rTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = AndroidColor.WHITE
-                    textSize = 10f
-                    typeface = vazirBold
-                }
-                val rLayout = buildRtlLayout(headerRibbonTitle, rTextPaint, innerW)
-                canvas.save()
-                canvas.translate(contentMargin + 12f, topY + 3f)
-                rLayout.draw(canvas)
-                canvas.restore()
-            }
-            if (borderPaint != null) {
-                canvas.drawRoundRect(rect, 10f, 10f, borderPaint)
-            }
-            canvas.save()
-            val offsetX = if (bgPaint != null || borderPaint != null) contentMargin + 12f else contentMargin
-            val offsetY = topY + ribbonH + if (bgPaint != null || borderPaint != null) 9f else 2f
-            canvas.translate(offsetX, offsetY)
-            layout.draw(canvas)
-            canvas.restore()
-            return topY + boxH + 8f
-        }
-
-        fun drawVectorInfographicDiagramOnPdf(
-            canvas: Canvas,
-            topY: Float,
-            diagramTitle: String,
-            node1: String,
-            node2: String,
-            node3: String
-        ): Float {
-            val boxH = 74f
-            val fullRect = RectF(contentMargin, topY, pageWidth - contentMargin, topY + boxH)
-            val cardBg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = AndroidColor.rgb(248, 250, 252)
-                style = Paint.Style.FILL
-            }
-            val cardBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = AndroidColor.rgb(99, 102, 241)
-                style = Paint.Style.STROKE
-                strokeWidth = 1.5f
-            }
-            canvas.drawRoundRect(fullRect, 10f, 10f, cardBg)
-            canvas.drawRoundRect(fullRect, 10f, 10f, cardBorder)
-
-            val diagHeaderLayout = buildRtlLayout(
-                "📐 نمودار و ساختار گرافیکی فصل: $diagramTitle",
-                subtitlePaint,
-                contentWidth - 20,
-                Layout.Alignment.ALIGN_CENTER
-            )
-            canvas.save()
-            canvas.translate(contentMargin + 10f, topY + 5f)
-            diagHeaderLayout.draw(canvas)
-            canvas.restore()
-
-            val nodeTop = topY + 28f
-            val nodeBottom = topY + boxH - 8f
-            val gap = 14f
-            val singleW = (contentWidth - 24f - gap * 2f) / 3f
-            val nodeColors = listOf(
-                AndroidColor.rgb(37, 99, 235),
-                AndroidColor.rgb(124, 58, 237),
-                AndroidColor.rgb(5, 150, 105)
-            )
-            val nodes = listOf(node3, node2, node1) // RTL order right-to-left
-            nodes.forEachIndexed { i, label ->
-                val left = contentMargin + 12f + i * (singleW + gap)
-                val right = left + singleW
-                val nFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = nodeColors[i]
-                    style = Paint.Style.FILL
-                    alpha = 28
-                }
-                val nStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = nodeColors[i]
-                    style = Paint.Style.STROKE
-                    strokeWidth = 1.6f
-                }
-                canvas.drawRoundRect(RectF(left, nodeTop, right, nodeBottom), 8f, 8f, nFill)
-                canvas.drawRoundRect(RectF(left, nodeTop, right, nodeBottom), 8f, 8f, nStroke)
-
-                val nPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = nodeColors[i]
-                    textSize = 8.8f
-                    typeface = vazirBold
-                }
-                val nLayout = buildRtlLayout(label, nPaint, (singleW - 10f).toInt(), Layout.Alignment.ALIGN_CENTER)
-                canvas.save()
-                canvas.translate(left + 5f, nodeTop + 6f)
-                nLayout.draw(canvas)
-                canvas.restore()
-            }
-            return topY + boxH + 8f
-        }
-
-        // ==================== صفحه ۱: جلد گرافیکی و فهرست کادربندی‌شده فصول ====================
-        run {
-            val currentNum = pageNumber++
-            val pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, currentNum).create()
-            val page = pdfDocument.startPage(pageInfo)
-            val canvas = page.canvas
-            drawFramedPageChrome(canvas, currentNum)
-
-            // کادر سرصفحه گرافیکی جلد
-            val headerRect = RectF(contentMargin, 36f, pageWidth - contentMargin, 130f)
-            canvas.drawRoundRect(headerRect, 14f, 14f, headerBgPaint)
-            canvas.drawRoundRect(
-                RectF(contentMargin + 6f, 42f, pageWidth - contentMargin - 6f, 52f),
-                6f,
-                6f,
-                headerAccentPaint
-            )
-
-            val headerLayout = buildRtlLayout(
-                "کتاب درسی و درسنامه جامع: ${book.title}\n${book.editionYear} • کد رسمی وزارت آموزش و پرورش: ${book.ministryCode}",
-                whiteTitlePaint,
-                contentWidth - 28,
-                Layout.Alignment.ALIGN_CENTER
-            )
-            canvas.save()
-            canvas.translate(contentMargin + 14f, 60f)
-            headerLayout.draw(canvas)
-            canvas.restore()
-
-            var y = 142f
-            y = drawVectorInfographicDiagramOnPdf(
-                canvas = canvas,
-                topY = y,
-                diagramTitle = book.title,
-                node1 = "۱. آموزش خط‌به‌خط کتاب",
-                node2 = "۲. نمودار و فرمول ۵ ثانیه‌ای",
-                node3 = "۳. حل تست و نمونه سوال نهایی"
-            )
-
-            y = drawFramedBox(
-                canvas = canvas,
-                text = "در این کتاب تمام فصول رسمی آموزش و پرورش با کادربندی استاندارد، فونت وزیرمتن و نمودارهای درختی چیدمان شده‌اند:",
-                paint = bodyPaint,
-                topY = y,
-                bgPaint = boxBgPaint,
-                borderPaint = boxBorderPaint,
-                headerRibbonTitle = "📑 فهرست رسمی فصول و درس‌های کتاب (${book.officialChapters.size} فصل)",
-                ribbonColorRgb = AndroidColor.rgb(29, 78, 216)
-            )
-
-            book.officialChapters.forEachIndexed { idx, ch ->
-                if (y < pageHeight - 95f) {
-                    y = drawFramedBox(
-                        canvas,
-                        "فصل / بخش ${idx + 1}: $ch",
-                        bodyPaint,
-                        y,
-                        formulaBoxBgPaint,
-                        formulaBoxBorderPaint
-                    )
-                }
-            }
-
-            if (y < pageHeight - 90f) {
-                y = drawFramedBox(
-                    canvas,
-                    "✨ در صفحات بعدی: آموزش گام‌به‌گام، کادرهای گرافیکی فرمول و جدول، تکنیک‌های ابداعی ۵ ثانیه‌ای و نمونه سوالات حل‌شده هر فصل با فونت وزیرمتن آورده شده است.",
-                    subtitlePaint,
-                    y + 4f,
-                    boxBgPaint,
-                    boxBorderPaint
-                )
-            }
-
-            pdfDocument.finishPage(page)
-        }
-
-        // ==================== صفحات ۲ به بعد: درسنامه‌های کادربندی‌شده با نمودار گرافیکی ====================
-        lessons.forEachIndexed { index, lesson ->
-            var currentNum = pageNumber++
-            var pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, currentNum).create()
-            var page = pdfDocument.startPage(pageInfo)
-            var canvas = page.canvas
-            drawFramedPageChrome(canvas, currentNum)
-
-            var y = 38f
-
-            fun ensureSpace(neededHeight: Float) {
-                if (y + neededHeight > pageHeight - 52f) {
-                    pdfDocument.finishPage(page)
-                    currentNum = pageNumber++
-                    pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, currentNum).create()
-                    page = pdfDocument.startPage(pageInfo)
-                    canvas = page.canvas
-                    drawFramedPageChrome(canvas, currentNum)
-                    y = 38f
-                }
-            }
-
-            // سرصفحه کادربندی‌شده درس با نوار رنگی بالا
-            y = drawFramedBox(
-                canvas = canvas,
-                text = lesson.subtitle,
-                paint = subtitlePaint,
-                topY = y,
-                bgPaint = boxBgPaint,
-                borderPaint = boxBorderPaint,
-                headerRibbonTitle = "📘 درس ${index + 1}: ${lesson.title}",
-                ribbonColorRgb = AndroidColor.rgb(30, 58, 138)
-            )
-
-            // نمودار گرافیکی ۳ مرحله‌ای بالای هر درس در PDF
-            val s1 = lesson.steps.getOrNull(0)?.title ?: "مفهوم پایه"
-            val s2 = lesson.steps.getOrNull(1)?.title ?: "فرمول و رابطه"
-            val s3 = lesson.steps.getOrNull(2)?.title ?: "تکنیک تست کنکور"
-            ensureSpace(85f)
-            y = drawVectorInfographicDiagramOnPdf(
-                canvas = canvas,
-                topY = y,
-                diagramTitle = lesson.title,
-                node1 = "۱. $s1",
-                node2 = "۲. $s2",
-                node3 = "۳. $s3"
-            )
-
-            if (lesson.whyStudentsStruggle.isNotBlank()) {
-                ensureSpace(65f)
-                y = drawFramedBox(
-                    canvas,
-                    "🎯 نکته کلیدی و هدف درس: ${lesson.whyStudentsStruggle}",
-                    subtitlePaint,
-                    y
-                )
-            }
-
-            lesson.steps.forEach { step ->
-                ensureSpace(125f)
-                y = drawFramedBox(
-                    canvas = canvas,
-                    text = step.simpleExplanation,
-                    paint = bodyPaint,
-                    topY = y,
-                    bgPaint = boxBgPaint,
-                    borderPaint = boxBorderPaint,
-                    headerRibbonTitle = "بخش ${step.stepNumber}: ${step.title}",
-                    ribbonColorRgb = AndroidColor.rgb(37, 99, 235)
-                )
-                if (step.visualDiagramText.isNotBlank()) {
-                    ensureSpace(90f)
-                    y = drawFramedBox(
-                        canvas = canvas,
-                        text = step.visualDiagramText,
-                        paint = formulaPaint,
-                        topY = y,
-                        bgPaint = formulaBoxBgPaint,
-                        borderPaint = formulaBoxBorderPaint,
-                        headerRibbonTitle = "📊 کادر گرافیکی فرمول، جدول و نمودار",
-                        ribbonColorRgb = AndroidColor.rgb(5, 150, 105)
-                    )
-                }
-                if (step.memoryTrick.isNotBlank()) {
-                    ensureSpace(50f)
-                    y = drawFramedBox(
-                        canvas,
-                        "💡 رمز و تکنیک سریع: ${step.memoryTrick}",
-                        subtitlePaint,
-                        y
-                    )
-                }
-            }
-
-            val advMethod = AdvancedMnemonicEngine.getMethodForLesson(lesson)
-            ensureSpace(130f)
-            y = drawFramedBox(
-                canvas,
-                "⚡ ${advMethod.methodTitle}\n• کد رمز حافظه: ${advMethod.mnemonicCode}\n• الگوریتم ۵ ثانیه‌ای تست: ${advMethod.fiveSecondAlgorithm}\n• مثال سریع: ${advMethod.exampleShortcut}",
-                formulaPaint,
-                y,
-                formulaBoxBgPaint,
-                formulaBoxBorderPaint
-            )
-
-            if (lesson.goldenFormulas.isNotEmpty()) {
-                ensureSpace(90f)
-                val joinedFormulas = "🏆 کادر جمع‌بندی قواعد و فرمول‌های طلایی:\n" +
-                    lesson.goldenFormulas.joinToString("\n") { "• $it" }
-                y = drawFramedBox(
-                    canvas,
-                    joinedFormulas,
-                    formulaPaint,
-                    y,
-                    boxBgPaint,
-                    boxBorderPaint
-                )
-            }
-
-            if (lesson.workedExamples.isNotEmpty()) {
-                lesson.workedExamples.forEachIndexed { exIdx, ex ->
-                    ensureSpace(100f)
-                    y = drawFramedBox(
-                        canvas,
-                        "✏️ نمونه سوال امتحانی و کنکوری ${exIdx + 1}: ${ex.question}\n✅ پاسخ تشریحی: ${ex.stepByStepSolution}\n⚠️ دام تستی: ${ex.commonTrapAlert}",
-                        bodyPaint,
-                        y,
-                        boxBgPaint,
-                        boxBorderPaint
-                    )
-                }
-            }
-
-            pdfDocument.finishPage(page)
-        }
-
-        FileOutputStream(outFile).use { fos ->
-            pdfDocument.writeTo(fos)
-        }
-        pdfDocument.close()
-        return outFile
-    }
-
-    fun startOfficialMinistryPdfDownload(context: Context, book: OfficialTextbookPdf) {
-        try {
-            val httpsUrl = book.officialChapPdfUrl.replaceFirst("http://", "https://")
-            val request = DownloadManager.Request(Uri.parse(httpsUrl))
-                .setTitle("دانلود PDF رسمی: ${book.title}")
-                .setDescription("پایگاه کتاب‌های درسی آموزش و پرورش — کد کتاب ${book.ministryCode}")
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(
-                    Environment.DIRECTORY_DOWNLOADS,
-                    "Ketab_${book.ministryCode}.pdf"
-                )
-                .setAllowedOverMetered(true)
-                .setAllowedOverRoaming(true)
-
-            val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            dm.enqueue(request)
-            Toast.makeText(
-                context,
-                "دانلود PDF رسمی کتاب (کد ${book.ministryCode}) در پوشه Downloads آغاز شد.",
-                Toast.LENGTH_LONG
-            ).show()
-        } catch (_: Exception) {
-            try {
-                val httpsUrl = book.officialChapPdfUrl.replaceFirst("http://", "https://")
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(httpsUrl)).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(intent)
-            } catch (_: Exception) {
-                Toast.makeText(
-                    context,
-                    "نسخه کامل کتاب درسی همین الان در داخل برنامه باز است.",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-    }
-}
 
 /**
- * پنجره تمام‌صفحه مطالعه گرافیکی، کادربندی‌شده و ورق‌زن (اسکرول چپ و راست) کتاب درسی و PDF
- * طراحی‌شده بر اساس Pixel UI و Material 3 Expressive اندروید ۱۷ با فونت وزیرمتن و شکل‌های گرافیکی
- */
-@Composable
-fun InAppTextbookPdfViewerDialog(
-    book: OfficialTextbookPdf,
-    lessons: List<ZeroLesson>,
-    accentColor: Color,
-    onDismiss: () -> Unit,
-    onSelectLessonFromToc: (String) -> Unit = {}
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-
-    // تعداد کل صفحات کتاب گرافیکی: صفحه ۰ (جلد و فهرست رسمی) + ۱ صفحه کادربندی‌شده کامل برای هر درس
-    val totalInteractivePages = remember(lessons.size) { 1 + lessons.size }
-    val pagerState = rememberPagerState(
-        initialPage = 0,
-        pageCount = { totalInteractivePages }
-    )
-
-    // حالت نمایش: false = نمای کتاب گرافیکی کادربندی‌شده با فونت وزیرمتن و شکل‌ها (پیش‌فرض) | true = پیش‌نمایش چاپی PDF
-    var isPrintBitmapMode by remember { mutableStateOf(false) }
-    var pdfFile by remember(book.bookId) { mutableStateOf<File?>(null) }
-    var pdfPageCount by remember(book.bookId) { mutableIntStateOf(1) }
-    var currentPdfBitmapPage by remember(book.bookId) { mutableIntStateOf(0) }
-    var renderedBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var isGeneratingPdf by remember(book.bookId) { mutableStateOf(false) }
-    var zoomScale by remember { mutableFloatStateOf(1f) }
-
-    val savePdfLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/pdf")
-    ) { uri: Uri? ->
-        if (uri != null) {
-            scope.launch(Dispatchers.IO) {
-                try {
-                    val file = pdfFile ?: NativeTextbookPdfGenerator.generateOrGetPdfFile(context, book, lessons).also {
-                        pdfFile = it
-                    }
-                    file.inputStream().buffered(32 * 1024).use { input ->
-                        val pfd = runCatching { context.contentResolver.openFileDescriptor(uri, "w") }.getOrNull()
-                        if (pfd != null) {
-                            pfd.use { descriptor ->
-                                FileOutputStream(descriptor.fileDescriptor).buffered(32 * 1024).use { out ->
-                                    input.copyTo(out, 32 * 1024)
-                                    out.flush()
-                                }
-                            }
-                        } else {
-                            context.contentResolver.openOutputStream(uri)?.buffered(32 * 1024)?.use { out ->
-                                input.copyTo(out, 32 * 1024)
-                                out.flush()
-                            }
-                        }
-                    }
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(
-                            context,
-                            "فایل PDF کادربندی‌شده «${book.title}» با موفقیت ذخیره شد.",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                } catch (_: Exception) {
-                }
-            }
-        }
-    }
-
-    LaunchedEffect(book.bookId, lessons.size, isPrintBitmapMode) {
-        if (isPrintBitmapMode && pdfFile == null) {
-            isGeneratingPdf = true
-            withContext(Dispatchers.IO) {
-                val generated = NativeTextbookPdfGenerator.generateOrGetPdfFile(context, book, lessons)
-                pdfFile = generated
-                try {
-                    ParcelFileDescriptor.open(generated, ParcelFileDescriptor.MODE_READ_ONLY)?.use { pfd ->
-                        PdfRenderer(pfd).use { renderer ->
-                            pdfPageCount = renderer.pageCount.coerceAtLeast(1)
-                        }
-                    }
-                } catch (_: Exception) {
-                    pdfPageCount = 1
-                }
-            }
-            isGeneratingPdf = false
-        }
-    }
-
-    LaunchedEffect(pdfFile, currentPdfBitmapPage, isPrintBitmapMode) {
-        if (!isPrintBitmapMode) return@LaunchedEffect
-        val file = pdfFile ?: return@LaunchedEffect
-        if (!file.exists()) return@LaunchedEffect
-        withContext(Dispatchers.IO) {
-            try {
-                ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)?.use { pfd ->
-                    PdfRenderer(pfd).use { renderer ->
-                        if (currentPdfBitmapPage in 0 until renderer.pageCount) {
-                            renderer.openPage(currentPdfBitmapPage).use { page ->
-                                val bmpWidth = (page.width * 2).coerceAtLeast(1)
-                                val bmpHeight = (page.height * 2).coerceAtLeast(1)
-                                val bmp = Bitmap.createBitmap(bmpWidth, bmpHeight, Bitmap.Config.ARGB_8888)
-                                val canvas = Canvas(bmp)
-                                canvas.drawColor(AndroidColor.WHITE)
-                                page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                                renderedBitmap = bmp
-                            }
-                        }
-                    }
-                }
-            } catch (_: Exception) {
-            }
-        }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            renderedBitmap = null
-        }
-    }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("in_app_pdf_viewer_dialog"),
-            color = MaterialTheme.colorScheme.background
-        ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                // ==================== ۱. هدر Pixel UI Expressive ====================
-                Surface(
-                    color = accentColor,
-                    tonalElevation = 6.dp,
-                    shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Surface(
-                                    onClick = onDismiss,
-                                    shape = CircleShape,
-                                    color = Color.White.copy(alpha = 0.2f),
-                                    modifier = Modifier.size(36.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Default.Close,
-                                            contentDescription = "بستن کتاب",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Column {
-                                    Text(
-                                        text = BidiFormatter.formatMixedPersianText("📕 ${book.title}"),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = BidiFormatter.formatMixedPersianText("${book.editionYear} • کد رسمی: ${book.ministryCode}"),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White.copy(alpha = 0.92f),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-
-                            // دکمه سوییچ بین نمای کتاب گرافیکی و پیش‌نمایش PDF چاپی
-                            Surface(
-                                onClick = { isPrintBitmapMode = !isPrintBitmapMode },
-                                color = Color.White,
-                                shape = RoundedCornerShape(50)
-                            ) {
-                                Text(
-                                    text = if (isPrintBitmapMode) "🎨 نمای گرافیکی کتاب" else "🖨️ نمای چاپی A4",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = accentColor,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                )
-                            }
-                        }
-
-                        // ردیف دکمه‌های ذخیره و دانلود PDF و پرش به فهرست
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Button(
-                                onClick = {
-                                    savePdfLauncher.launch("${book.title.replace(" ", "_")}.pdf")
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.White,
-                                    contentColor = accentColor
-                                ),
-                                shape = RoundedCornerShape(50),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.SaveAlt,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "ذخیره فایل PDF",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-
-                            Button(
-                                onClick = {
-                                    NativeTextbookPdfGenerator.startOfficialMinistryPdfDownload(context, book)
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.Black.copy(alpha = 0.25f),
-                                    contentColor = Color.White
-                                ),
-                                shape = RoundedCornerShape(50),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Download,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = BidiFormatter.formatMixedPersianText("دانلود چاپ (${book.ministryCode})"),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-
-                            if (!isPrintBitmapMode && pagerState.currentPage != 0) {
-                                Button(
-                                    onClick = {
-                                        scope.launch { pagerState.animateScrollToPage(0) }
-                                    },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color.White.copy(alpha = 0.22f),
-                                        contentColor = Color.White
-                                    ),
-                                    shape = RoundedCornerShape(50),
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                                ) {
-                                    Text(
-                                        text = "📑 فهرست",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // ==================== ۲. بدنه اصلی کتاب درسی (گرافیکی ورق‌زن یا چاپی) ====================
-                if (!isPrintBitmapMode) {
-                    // نمای گرافیکی کادربندی‌شده با فونت وزیرمتن، شکل‌های تعاملی و اسکرول چپ و راست (HorizontalPager)
-                    HorizontalPager(
-                        state = pagerState,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                    ) { pageIdx ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 10.dp, vertical = 8.dp)
-                        ) {
-                            // کادر استاندارد دو لایه کتاب درسی (Double Framed Textbook Page)
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .border(
-                                        width = 2.5.dp,
-                                        color = accentColor.copy(alpha = 0.85f),
-                                        shape = RoundedCornerShape(26.dp)
-                                    )
-                                    .padding(4.dp)
-                                    .border(
-                                        width = 1.dp,
-                                        color = accentColor.copy(alpha = 0.35f),
-                                        shape = RoundedCornerShape(22.dp)
-                                    ),
-                                shape = RoundedCornerShape(22.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surface
-                                ),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-                            ) {
-                                if (pageIdx == 0) {
-                                    // صفحه اول: جلد گرافیکی کادربندی‌شده + فهرست رسمی فصول + فهرست درسنامه‌ها
-                                    LazyColumn(
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(16.dp),
-                                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                                    ) {
-                                        item {
-                                            FramedTextbookGraphicHeaderBanner(
-                                                book = book,
-                                                pageLabel = "صفحه ۱ • جلد، نقشه مفهومی و فهرست رسمی کتاب درسی",
-                                                accentColor = accentColor
-                                            )
-                                        }
-
-                                        // اینفوگرافیک و نقشه مفهومی گرافیکی کتاب در صفحه اول PDF
-                                        item {
-                                            Surface(
-                                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                                shape = RoundedCornerShape(18.dp),
-                                                border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.45f)),
-                                                modifier = Modifier.fillMaxWidth()
-                                            ) {
-                                                Column(
-                                                    modifier = Modifier.padding(12.dp),
-                                                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                                                ) {
-                                                    Surface(
-                                                        color = accentColor,
-                                                        shape = RoundedCornerShape(10.dp),
-                                                        modifier = Modifier.fillMaxWidth()
-                                                    ) {
-                                                        Text(
-                                                            text = BidiFormatter.formatMixedPersianText("🎨 نقشه گرافیکی و ساختار استاندارد این کتاب درسی"),
-                                                            style = MaterialTheme.typography.labelLarge,
-                                                            fontWeight = FontWeight.ExtraBold,
-                                                            color = Color.White,
-                                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                                        )
-                                                    }
-                                                    Row(
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                                    ) {
-                                                        val pillars = listOf(
-                                                            Triple("۱. درسنامه کادربندی", "${lessons.size} فصل کامل", Color(0xFF2563EB)),
-                                                            Triple("۲. نمودار و جدول", "گرافیک برداری", Color(0xFF7C3AED)),
-                                                            Triple("۳. فرمول و تست", "تکنیک ۵ ثانیه‌ای", Color(0xFF059669))
-                                                        )
-                                                        pillars.forEach { (pTitle, pSub, pCol) ->
-                                                            Surface(
-                                                                color = pCol.copy(alpha = 0.12f),
-                                                                shape = RoundedCornerShape(14.dp),
-                                                                border = BorderStroke(1.5.dp, pCol.copy(alpha = 0.45f)),
-                                                                modifier = Modifier.weight(1f)
-                                                            ) {
-                                                                Column(
-                                                                    modifier = Modifier.padding(8.dp),
-                                                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                                                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                                                                ) {
-                                                                    Text(
-                                                                        text = BidiFormatter.formatMixedPersianText(pTitle),
-                                                                        style = MaterialTheme.typography.labelSmall,
-                                                                        fontWeight = FontWeight.ExtraBold,
-                                                                        color = pCol,
-                                                                        textAlign = TextAlign.Center
-                                                                    )
-                                                                    Text(
-                                                                        text = BidiFormatter.formatMixedPersianText(pSub),
-                                                                        style = MaterialTheme.typography.labelSmall,
-                                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                        textAlign = TextAlign.Center
-                                                                    )
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                    Text(
-                                                        text = BidiFormatter.formatMixedPersianText(
-                                                            "👈 برای ورق زدن صفحات کتاب، صفحه را به چپ یا راست بکشید یا روی هر فصل کلیک کنید."
-                                                        ),
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = accentColor
-                                                    )
-                                                }
-                                            }
-                                        }
-
-                                        item {
-                                            Text(
-                                                text = BidiFormatter.formatMixedPersianText("📐 سرفصل‌های رسمی وزارت آموزش و پرورش (${book.title}):"),
-                                                style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = accentColor
-                                            )
-                                        }
-
-                                        itemsIndexed(book.officialChapters) { idx, chapterTitle ->
-                                            Surface(
-                                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                                shape = RoundedCornerShape(16.dp),
-                                                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.25f)),
-                                                modifier = Modifier.fillMaxWidth()
-                                            ) {
-                                                Row(
-                                                    modifier = Modifier.padding(12.dp),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    Surface(
-                                                        color = accentColor,
-                                                        shape = CircleShape,
-                                                        modifier = Modifier.size(26.dp)
-                                                    ) {
-                                                        Box(contentAlignment = Alignment.Center) {
-                                                            Text(
-                                                                text = BidiFormatter.formatMixedPersianText("${idx + 1}"),
-                                                                color = Color.White,
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                fontWeight = FontWeight.Bold
-                                                            )
-                                                        }
-                                                    }
-                                                    Spacer(modifier = Modifier.width(10.dp))
-                                                    Text(
-                                                        text = BidiFormatter.formatMixedPersianText(chapterTitle),
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        color = MaterialTheme.colorScheme.onSurface
-                                                    )
-                                                }
-                                            }
-                                        }
-
-                                        if (lessons.isNotEmpty()) {
-                                            item {
-                                                Spacer(modifier = Modifier.height(4.dp))
-                                                Text(
-                                                    text = BidiFormatter.formatMixedPersianText("📚 صفحات درس‌به‌درس با گرافیک، جدول و فرمول (کلیک برای باز شدن صفحه):"),
-                                                    style = MaterialTheme.typography.titleSmall,
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                    color = accentColor
-                                                )
-                                            }
-
-                                            itemsIndexed(lessons) { idx, lesson ->
-                                                Surface(
-                                                    onClick = {
-                                                        scope.launch {
-                                                            pagerState.animateScrollToPage(idx + 1)
-                                                        }
-                                                    },
-                                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                    shape = RoundedCornerShape(18.dp),
-                                                    border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.4f)),
-                                                    modifier = Modifier.fillMaxWidth()
-                                                ) {
-                                                    Row(
-                                                        modifier = Modifier
-                                                            .fillMaxWidth()
-                                                            .padding(14.dp),
-                                                        verticalAlignment = Alignment.CenterVertically,
-                                                        horizontalArrangement = Arrangement.SpaceBetween
-                                                    ) {
-                                                        Column(modifier = Modifier.weight(1f)) {
-                                                            Text(
-                                                                text = BidiFormatter.formatMixedPersianText("صفحه ${idx + 2} • ${lesson.title}"),
-                                                                style = MaterialTheme.typography.bodyMedium,
-                                                                fontWeight = FontWeight.Bold,
-                                                                color = MaterialTheme.colorScheme.onSurface,
-                                                                maxLines = 2,
-                                                                overflow = TextOverflow.Ellipsis
-                                                            )
-                                                            Text(
-                                                                text = BidiFormatter.formatMixedPersianText(lesson.subtitle),
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                maxLines = 2,
-                                                                overflow = TextOverflow.Ellipsis
-                                                            )
-                                                        }
-                                                        Surface(
-                                                            color = accentColor,
-                                                            shape = RoundedCornerShape(50)
-                                                        ) {
-                                                            Text(
-                                                                text = BidiFormatter.formatMixedPersianText("صفحه ${idx + 2} ⬅"),
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                fontWeight = FontWeight.Bold,
-                                                                color = Color.White,
-                                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    // صفحات درس‌ها (کادربندی‌شده + گرافیک + جدول + فرمول + تکنیک ۵ ثانیه‌ای)
-                                    val lesson = lessons.getOrNull(pageIdx - 1)
-                                    if (lesson != null) {
-                                        val advMethod = remember(lesson.id) {
-                                            AdvancedMnemonicEngine.getMethodForLesson(lesson)
-                                        }
-                                        LazyColumn(
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentPadding = PaddingValues(16.dp),
-                                            verticalArrangement = Arrangement.spacedBy(14.dp)
-                                        ) {
-                                            // ۱. بنر گرافیکی بالای صفحه کتاب
-                                            item {
-                                                FramedTextbookGraphicHeaderBanner(
-                                                    book = book,
-                                                    pageLabel = "صفحه ${pageIdx + 1} از $totalInteractivePages • درس ${pageIdx}: ${lesson.title}",
-                                                    accentColor = accentColor
-                                                )
-                                            }
-
-                                            // ۲. کادر هدف و اهمیت درس در کتاب درسی
-                                            item {
-                                                Surface(
-                                                    color = accentColor.copy(alpha = 0.08f),
-                                                    shape = RoundedCornerShape(18.dp),
-                                                    border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.4f)),
-                                                    modifier = Modifier.fillMaxWidth()
-                                                ) {
-                                                    Column(
-                                                        modifier = Modifier.padding(14.dp),
-                                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                                    ) {
-                                                        Row(
-                                                            modifier = Modifier.fillMaxWidth(),
-                                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                                            verticalAlignment = Alignment.CenterVertically
-                                                        ) {
-                                                            Text(
-                                                                text = BidiFormatter.formatMixedPersianText("🎯 چکیده و هدف این فصل از کتاب:"),
-                                                                style = MaterialTheme.typography.titleSmall,
-                                                                fontWeight = FontWeight.ExtraBold,
-                                                                color = accentColor
-                                                            )
-                                                            OutlinedButton(
-                                                                onClick = {
-                                                                    onDismiss()
-                                                                    onSelectLessonFromToc(lesson.id)
-                                                                },
-                                                                shape = RoundedCornerShape(50),
-                                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                                                            ) {
-                                                                Text(
-                                                                    text = "ورود به کارگاه تست درس",
-                                                                    style = MaterialTheme.typography.labelSmall,
-                                                                    fontWeight = FontWeight.Bold,
-                                                                    color = accentColor
-                                                                )
-                                                            }
-                                                        }
-                                                        BiDiText(
-                                                            text = lesson.whyStudentsStruggle,
-                                                            style = MaterialTheme.typography.bodyMedium,
-                                                            color = MaterialTheme.colorScheme.onSurface
-                                                        )
-                                                    }
-                                                }
-                                            }
-
-                                            // ۳. شکل و اینفوگرافیک تعاملی اختصاصی این درس در داخل صفحه PDF
-                                            item {
-                                                LessonInteractiveVisualCard(
-                                                    lesson = lesson,
-                                                    subjectColor = accentColor
-                                                )
-                                            }
-
-                                            // ۴. گام‌های کادربندی‌شده درس با نمودار و فرمول استاندارد
-                                            itemsIndexed(lesson.steps) { _, step ->
-                                                Surface(
-                                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                                    shape = RoundedCornerShape(20.dp),
-                                                    border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.35f)),
-                                                    modifier = Modifier.fillMaxWidth()
-                                                ) {
-                                                    Column(
-                                                        modifier = Modifier.padding(14.dp),
-                                                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                                                    ) {
-                                                        // سرخط کادر گام
-                                                        Row(
-                                                            verticalAlignment = Alignment.CenterVertically,
-                                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                                        ) {
-                                                            Surface(
-                                                                color = accentColor,
-                                                                shape = RoundedCornerShape(10.dp)
-                                                            ) {
-                                                                Text(
-                                                                    text = BidiFormatter.formatMixedPersianText("بخش ${step.stepNumber}"),
-                                                                    style = MaterialTheme.typography.labelMedium,
-                                                                    fontWeight = FontWeight.ExtraBold,
-                                                                    color = Color.White,
-                                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                                                )
-                                                            }
-                                                            Text(
-                                                                text = BidiFormatter.formatMixedPersianText(step.title),
-                                                                style = MaterialTheme.typography.titleSmall,
-                                                                fontWeight = FontWeight.ExtraBold,
-                                                                color = MaterialTheme.colorScheme.onSurface
-                                                            )
-                                                        }
-
-                                                        HorizontalDivider(color = accentColor.copy(alpha = 0.2f))
-
-                                                        BiDiText(
-                                                            text = step.simpleExplanation,
-                                                            style = MaterialTheme.typography.bodyMedium,
-                                                            color = MaterialTheme.colorScheme.onSurface
-                                                        )
-
-                                                        if (step.visualDiagramText.isNotBlank()) {
-                                                            SmartDiagramAndFormulaBlock(
-                                                                rawText = step.visualDiagramText,
-                                                                accentColor = accentColor
-                                                            )
-                                                        }
-
-                                                        if (step.memoryTrick.isNotBlank()) {
-                                                            Surface(
-                                                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
-                                                                shape = RoundedCornerShape(14.dp),
-                                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
-                                                                modifier = Modifier.fillMaxWidth()
-                                                            ) {
-                                                                BiDiText(
-                                                                    text = "💡 رمز طلایی کتاب: ${step.memoryTrick}",
-                                                                    style = MaterialTheme.typography.bodySmall,
-                                                                    fontWeight = FontWeight.Bold,
-                                                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                                    modifier = Modifier.padding(10.dp)
-                                                                )
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-
-                                            // ۵. کادر متد ابداعی و میان‌بر ۵ ثانیه‌ای
-                                            item {
-                                                Surface(
-                                                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-                                                    shape = RoundedCornerShape(20.dp),
-                                                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f)),
-                                                    modifier = Modifier.fillMaxWidth()
-                                                ) {
-                                                    Column(
-                                                        modifier = Modifier.padding(14.dp),
-                                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                                    ) {
-                                                        Text(
-                                                            text = BidiFormatter.formatMixedPersianText("⚡ ${advMethod.methodTitle}"),
-                                                            style = MaterialTheme.typography.titleSmall,
-                                                            fontWeight = FontWeight.ExtraBold,
-                                                            color = MaterialTheme.colorScheme.tertiary
-                                                        )
-                                                        BiDiText(
-                                                            text = "🔑 کد رمز حافظه:\n${advMethod.mnemonicCode}",
-                                                            style = MaterialTheme.typography.bodySmall,
-                                                            fontWeight = FontWeight.Bold,
-                                                            color = MaterialTheme.colorScheme.onSurface
-                                                        )
-                                                        BiDiText(
-                                                            text = "🚀 الگوریتم ۵ ثانیه‌ای حل تست:\n${advMethod.fiveSecondAlgorithm}",
-                                                            style = MaterialTheme.typography.bodySmall,
-                                                            color = MaterialTheme.colorScheme.onSurface
-                                                        )
-                                                    }
-                                                }
-                                            }
-
-                                            // ۶. کادر فرمول‌ها و قواعد طلایی
-                                            if (lesson.goldenFormulas.isNotEmpty()) {
-                                                item {
-                                                    Surface(
-                                                        color = accentColor.copy(alpha = 0.1f),
-                                                        shape = RoundedCornerShape(20.dp),
-                                                        border = BorderStroke(1.5.dp, accentColor),
-                                                        modifier = Modifier.fillMaxWidth()
-                                                    ) {
-                                                        Column(
-                                                            modifier = Modifier.padding(14.dp),
-                                                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                                                        ) {
-                                                            Text(
-                                                                text = "🏆 کادر جمع‌بندی فرمول‌ها و قواعد طلایی فصل:",
-                                                                style = MaterialTheme.typography.titleSmall,
-                                                                fontWeight = FontWeight.ExtraBold,
-                                                                color = accentColor
-                                                            )
-                                                            lesson.goldenFormulas.forEachIndexed { fIdx, gf ->
-                                                                SmartDiagramAndFormulaBlock(
-                                                                    rawText = "${fIdx + 1}) $gf",
-                                                                    accentColor = accentColor
-                                                                )
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-
-                                            // ۷. کادر نمونه سوالات حل‌شده امتحانی و کنکوری
-                                            if (lesson.workedExamples.isNotEmpty()) {
-                                                item {
-                                                    Text(
-                                                        text = "✏️ کادر نمونه سوالات امتحانی و کنکوری حل‌شده:",
-                                                        style = MaterialTheme.typography.titleSmall,
-                                                        fontWeight = FontWeight.ExtraBold,
-                                                        color = accentColor
-                                                    )
-                                                }
-                                                itemsIndexed(lesson.workedExamples) { exIdx, ex ->
-                                                    Surface(
-                                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                        shape = RoundedCornerShape(18.dp),
-                                                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f)),
-                                                        modifier = Modifier.fillMaxWidth()
-                                                    ) {
-                                                        Column(
-                                                            modifier = Modifier.padding(14.dp),
-                                                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                                                        ) {
-                                                            BiDiText(
-                                                                text = "سوال ${exIdx + 1}: ${ex.question}",
-                                                                style = MaterialTheme.typography.bodyMedium,
-                                                                fontWeight = FontWeight.ExtraBold,
-                                                                color = MaterialTheme.colorScheme.onSurface
-                                                            )
-                                                            HorizontalDivider(color = accentColor.copy(alpha = 0.2f))
-                                                            BiDiText(
-                                                                text = "✅ پاسخ گام‌به‌گام:\n${ex.stepByStepSolution}",
-                                                                style = MaterialTheme.typography.bodyMedium,
-                                                                color = MaterialTheme.colorScheme.onSurface
-                                                            )
-                                                            Surface(
-                                                                color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
-                                                                shape = RoundedCornerShape(12.dp),
-                                                                modifier = Modifier.fillMaxWidth()
-                                                            ) {
-                                                                BiDiText(
-                                                                    text = "⚠️ هشدار تله طراح: ${ex.commonTrapAlert}",
-                                                                    style = MaterialTheme.typography.bodySmall,
-                                                                    fontWeight = FontWeight.Bold,
-                                                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                                                    modifier = Modifier.padding(10.dp)
-                                                                )
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // ==================== ۳. نوار پایین Pixel UI برای ورق زدن صفحات و اسکرول افقی صفحات ====================
-                    Surface(
-                        tonalElevation = 8.dp,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            // نوار اسکرول افقی چپ و راست برای پرش سریع بین صفحات کتاب
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                for (idx in 0 until totalInteractivePages) {
-                                    val isCurrent = pagerState.currentPage == idx
-                                    Surface(
-                                        onClick = {
-                                            scope.launch { pagerState.animateScrollToPage(idx) }
-                                        },
-                                        shape = RoundedCornerShape(50),
-                                        color = if (isCurrent) accentColor else MaterialTheme.colorScheme.surface,
-                                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f))
-                                    ) {
-                                        Text(
-                                            text = if (idx == 0) {
-                                                "📑 جلد و فهرست"
-                                            } else {
-                                                BidiFormatter.formatMixedPersianText("صفحه ${idx + 1}")
-                                            },
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (isCurrent) FontWeight.ExtraBold else FontWeight.Medium,
-                                            color = if (isCurrent) Color.White else MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                                        )
-                                    }
-                                }
-                            }
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Button(
-                                    onClick = {
-                                        if (pagerState.currentPage > 0) {
-                                            scope.launch {
-                                                pagerState.animateScrollToPage(pagerState.currentPage - 1)
-                                            }
-                                        }
-                                    },
-                                    enabled = pagerState.currentPage > 0,
-                                    colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                                    shape = RoundedCornerShape(50),
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                        contentDescription = "صفحه قبل",
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text("صفحه قبل", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                }
-
-                                Text(
-                                    text = BidiFormatter.formatMixedPersianText(
-                                        "صفحه ${pagerState.currentPage + 1} از $totalInteractivePages (اسکرول چپ و راست)"
-                                    ),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-
-                                Button(
-                                    onClick = {
-                                        if (pagerState.currentPage < totalInteractivePages - 1) {
-                                            scope.launch {
-                                                pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                                            }
-                                        }
-                                    },
-                                    enabled = pagerState.currentPage < totalInteractivePages - 1,
-                                    colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                                    shape = RoundedCornerShape(50),
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                                ) {
-                                    Text("صفحه بعد", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "صفحه بعد",
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    // نمای چاپی A4 (PdfRenderer با فونت وزیرمتن و کادر دو لایه)
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceContainerLowest),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (isGeneratingPdf) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                CircularProgressIndicator(color = accentColor)
-                                Text(
-                                    text = BidiFormatter.formatMixedPersianText("در حال صفحه‌آرایی و کادربندی PDF با فونت وزیرمتن..."),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        } else {
-                            val bmp = renderedBitmap
-                            if (bmp != null) {
-                                val transformState = rememberTransformableState { zoomChange, _, _ ->
-                                    zoomScale = (zoomScale * zoomChange).coerceIn(1f, 2.5f)
-                                }
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .verticalScroll(rememberScrollState())
-                                        .horizontalScroll(rememberScrollState())
-                                        .padding(12.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Card(
-                                        shape = RoundedCornerShape(16.dp),
-                                        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-                                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                                        border = BorderStroke(2.dp, accentColor)
-                                    ) {
-                                        Image(
-                                            bitmap = bmp.asImageBitmap(),
-                                            contentDescription = "صفحه چاپی ${currentPdfBitmapPage + 1} کتاب ${book.title}",
-                                            contentScale = ContentScale.FillWidth,
-                                            modifier = Modifier
-                                                .width((360 * zoomScale).dp)
-                                                .transformable(state = transformState)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Surface(
-                        tonalElevation = 6.dp,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Button(
-                                onClick = {
-                                    if (currentPdfBitmapPage > 0) currentPdfBitmapPage--
-                                },
-                                enabled = currentPdfBitmapPage > 0,
-                                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                                shape = RoundedCornerShape(50),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                    contentDescription = "صفحه قبل",
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("صفحه قبل", style = MaterialTheme.typography.labelSmall)
-                            }
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                IconButton(
-                                    onClick = { zoomScale = (zoomScale - 0.25f).coerceAtLeast(1f) },
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Icon(Icons.Default.ZoomOut, contentDescription = "کوچک‌نمایی")
-                                }
-                                Text(
-                                    text = BidiFormatter.formatMixedPersianText("برگه چاپی ${currentPdfBitmapPage + 1} از ${pdfPageCount.coerceAtLeast(1)}"),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                IconButton(
-                                    onClick = { zoomScale = (zoomScale + 0.25f).coerceAtMost(2.25f) },
-                                    modifier = Modifier.size(32.dp)
-                                ) {
-                                    Icon(Icons.Default.ZoomIn, contentDescription = "بزرگ‌نمایی")
-                                }
-                            }
-
-                            Button(
-                                onClick = {
-                                    if (currentPdfBitmapPage < pdfPageCount - 1) currentPdfBitmapPage++
-                                },
-                                enabled = currentPdfBitmapPage < pdfPageCount - 1,
-                                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                                shape = RoundedCornerShape(50),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Text("صفحه بعد", style = MaterialTheme.typography.labelSmall)
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "صفحه بعد",
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * بنر گرافیکی برداری (Canvas) بالای هر صفحه از کتاب درسی در داخل نمایشگر PDF
- */
-@Composable
-private fun FramedTextbookGraphicHeaderBanner(
-    book: OfficialTextbookPdf,
-    pageLabel: String,
-    accentColor: Color
-) {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = accentColor.copy(alpha = 0.12f),
-        border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.45f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            // پس‌زمینه گرافیکی با دوایر و خطوط هندسی کتاب درسی
-            ComposeCanvas(
-                modifier = Modifier
-                    .matchParentSize()
-                    .clip(RoundedCornerShape(20.dp))
-            ) {
-                drawCircle(
-                    color = accentColor.copy(alpha = 0.12f),
-                    radius = size.minDimension * 0.65f,
-                    center = Offset(size.width * 0.12f, size.height * 0.25f)
-                )
-                drawCircle(
-                    color = accentColor.copy(alpha = 0.08f),
-                    radius = size.minDimension * 0.45f,
-                    center = Offset(size.width * 0.88f, size.height * 0.8f)
-                )
-                drawRoundRect(
-                    color = accentColor.copy(alpha = 0.22f),
-                    topLeft = Offset(8.dp.toPx(), 8.dp.toPx()),
-                    size = Size(size.width - 16.dp.toPx(), size.height - 16.dp.toPx()),
-                    cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx()),
-                    style = Stroke(width = 1.dp.toPx())
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        color = accentColor,
-                        shape = RoundedCornerShape(50)
-                    ) {
-                        Text(
-                            text = BidiFormatter.formatMixedPersianText(book.gradeBadge),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                        )
-                    }
-                    Surface(
-                        color = MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f))
-                    ) {
-                        Text(
-                            text = BidiFormatter.formatMixedPersianText("کد کتاب: ${book.ministryCode}"),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = accentColor,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                        )
-                    }
-                }
-
-                Text(
-                    text = BidiFormatter.formatMixedPersianText(book.title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Text(
-                    text = BidiFormatter.formatMixedPersianText(pageLabel),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = accentColor
-                )
-            }
-        }
-    }
-}
-
-/**
- * کتابخانه مدرن و فهرست جامع کتاب‌های درسی و منابع رسمی کنکور انسانی و فرهنگیان
- * با سلسله‌مراتب تایپوگرافی استاندارد، جست‌وجو، فیلتر پایه و بدون بریدگی عنوان‌های طولانی.
+ * کتابخانه جامع کتاب‌های درسی و منابع رسمی کنکور انسانی و فرهنگیان
+ * با جست‌وجو، فیلتر پایه و دسترسی مستقیم به درسنامه‌ها (بدون فایل‌های غیرکاربردی PDF)
  */
 @Composable
 fun LibraryAndResourcesCatalogView(
@@ -2548,34 +823,11 @@ fun LibraryAndResourcesCatalogView(
     onOpenLesson: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     val themeController = com.example.ui.theme.LocalAppThemeController.current
     val allBooks = remember { TextbookPdfCatalog.allBooks }
     var searchQuery by remember { mutableStateOf("") }
     var selectedGradeFilter by remember { mutableIntStateOf(0) } // 0=All, 2=10th, 3=11th, 4=12th, 5=Farhangian, 1=Base
     var expandedBookId by remember { mutableStateOf<String?>(null) }
-    var activeBookForViewer by remember { mutableStateOf<OfficialTextbookPdf?>(null) }
-
-    activeBookForViewer?.let { book ->
-        val bookLessons = remember(book.bookId, allLessons) {
-            allLessons.filter {
-                it.subjectId == book.subjectId &&
-                    (it.subcategoryFolder().first == book.gradeLevel || book.subjectId == "farhangian")
-            }.ifEmpty {
-                allLessons.filter { it.subjectId == book.subjectId }
-            }
-        }
-        InAppTextbookPdfViewerDialog(
-            book = book,
-            lessons = bookLessons,
-            accentColor = MaterialTheme.colorScheme.primary,
-            onDismiss = { activeBookForViewer = null },
-            onSelectLessonFromToc = { lessonId ->
-                activeBookForViewer = null
-                onOpenLesson(lessonId)
-            }
-        )
-    }
 
     val filteredBooks = remember(allBooks, searchQuery, selectedGradeFilter) {
         allBooks.filter { book ->
@@ -2634,8 +886,8 @@ fun LibraryAndResourcesCatalogView(
                             Text(
                                 text = BidiFormatter.applyPreferredDigits(
                                     themeController.tr(
-                                        "${filteredBooks.size} کتاب و منبع رسمی با سرفصل مصوب، کد چاپ و مطالعه آفلاین",
-                                        "${filteredBooks.size} official textbooks with ministry code & offline reader"
+                                        "${filteredBooks.size} کتاب و منبع رسمی با سرفصل مصوب و مطالعه مستقیم درسنامه‌ها",
+                                        "${filteredBooks.size} official textbooks with ministry code & direct lesson access"
                                     )
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
@@ -2648,31 +900,56 @@ fun LibraryAndResourcesCatalogView(
                         ) {
                             Text(
                                 text = BidiFormatter.applyPreferredDigits("${allBooks.size} جلد"),
-                                style = MaterialTheme.typography.labelMedium,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
                     }
 
-                    androidx.compose.material3.OutlinedTextField(
+                    OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("library_search_field"),
                         placeholder = {
                             Text(
-                                text = themeController.tr(
-                                    "جست‌وجوی نام کتاب، کد چاپ یا سرفصل...",
-                                    "Search book title, ministry code, or chapter..."
-                                ),
+                                text = themeController.tr("جستجو در نام کتاب، کد یا سرفصل...", "Search books, codes, chapters..."),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = "" }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "پاک کردن",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        },
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("library_search_input")
+                        shape = RoundedCornerShape(12.dp)
+                    )
+
+                    // Grade Filters
+                    val filterOptions = listOf(
+                        0 to themeController.tr("همه کتاب‌ها", "All"),
+                        1 to themeController.tr("پیش‌نیازها", "Base"),
+                        2 to themeController.tr("پایه دهم", "Grade 10"),
+                        3 to themeController.tr("پایه یازدهم", "Grade 11"),
+                        4 to themeController.tr("پایه دوازدهم", "Grade 12"),
+                        5 to themeController.tr("فرهنگیان", "Farhangian")
                     )
 
                     Row(
@@ -2681,31 +958,23 @@ fun LibraryAndResourcesCatalogView(
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        val filters = listOf(
-                            0 to themeController.tr("همه منابع", "All"),
-                            2 to themeController.tr("پایه دهم", "Grade 10"),
-                            3 to themeController.tr("پایه یازدهم", "Grade 11"),
-                            4 to themeController.tr("پایه دوازدهم", "Grade 12"),
-                            5 to themeController.tr("اختصاصی فرهنگیان", "Farhangian"),
-                            1 to themeController.tr("پیش‌نیاز پایه", "Prerequisites")
-                        )
-                        filters.forEach { (code, label) ->
-                            val isSelected = selectedGradeFilter == code
+                        filterOptions.forEach { (filterVal, label) ->
+                            val isSelected = selectedGradeFilter == filterVal
                             Surface(
-                                onClick = { selectedGradeFilter = code },
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                                )
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { selectedGradeFilter = filterVal }
+                                    .testTag("library_filter_$filterVal"),
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                border = if (isSelected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
                                 Text(
                                     text = label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                 )
                             }
                         }
@@ -2714,203 +983,213 @@ fun LibraryAndResourcesCatalogView(
             }
         }
 
-        if (filteredBooks.isEmpty()) {
-            item(key = "library_empty_state") {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = themeController.tr(
-                                "کتابی با این عبارت یافت نشد.",
-                                "No matching textbook found."
-                            ),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = themeController.tr(
-                                "فیلتر پایه را تغییر دهید یا عبارت کوتاه‌تری جست‌وجو کنید.",
-                                "Try changing the grade filter or search term."
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+        items(filteredBooks, key = { it.bookId }) { book ->
+            val isExpanded = expandedBookId == book.bookId
+            val isDark = isSystemInDarkTheme()
+            val normalizedBookSubj = when (book.subjectId) {
+                "arooz" -> "fonoon"
+                "logic" -> "philosophy"
+                "negaresh" -> "farsi"
+                else -> book.subjectId
             }
-        } else {
-            itemsIndexed(filteredBooks, key = { _, b -> b.bookId }) { _, book ->
-                val isExpanded = expandedBookId == book.bookId
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            val (bookPrimary, bookSecondary, _) = SubjectDesignSystem.getBookGradePalette(
+                subjectId = normalizedBookSubj,
+                gradeLevel = book.gradeLevel,
+                isDark = isDark
+            )
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("library_book_card_${book.bookId}"),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.2.dp, bookPrimary.copy(alpha = 0.45f))
+            ) {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("library_book_card_${book.bookId}")
+                        .background(bookPrimary.copy(alpha = 0.04f))
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(
-                            verticalAlignment = Alignment.Top,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.size(42.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Default.MenuBook,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                            }
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
+                            BespokeTextbookCoverBadge(
+                                subjectId = normalizedBookSubj,
+                                gradeLevel = book.gradeLevel,
+                                badgeText = book.gradeBadge,
+                                isDark = isDark
+                            )
+
+                            Column {
                                 Text(
-                                    text = BidiFormatter.applyPreferredDigits(book.title),
+                                    text = book.title,
                                     style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.ExtraBold,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Surface(
-                                        color = MaterialTheme.colorScheme.secondaryContainer,
-                                        shape = RoundedCornerShape(6.dp)
-                                    ) {
-                                        Text(
-                                            text = BidiFormatter.applyPreferredDigits(book.gradeBadge),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                                        )
-                                    }
-                                    Text(
-                                        text = BidiFormatter.applyPreferredDigits("${book.editionYear} • کد: ${book.ministryCode}"),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-
-                        if (isExpanded) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(10.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(
-                                        text = BidiFormatter.applyPreferredDigits("فهرست فصول رسمی (${book.officialChapters.size} بخش):"),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    book.officialChapters.forEach { ch ->
-                                        Text(
-                                            text = BidiFormatter.applyPreferredDigits("• $ch"),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Button(
-                                onClick = { activeBookForViewer = book },
-                                shape = RoundedCornerShape(10.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.MenuBook,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = themeController.tr("مطالعه در برنامه", "Read in App"),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1
-                                )
-                            }
-
-                            OutlinedButton(
-                                onClick = {
-                                    NativeTextbookPdfGenerator.startOfficialMinistryPdfDownload(context, book)
-                                },
-                                shape = RoundedCornerShape(10.dp),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Download,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = themeController.tr("دانلود PDF", "PDF"),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1
-                                )
-                            }
-
-                            OutlinedButton(
-                                onClick = {
-                                    expandedBookId = if (isExpanded) null else book.bookId
-                                },
-                                shape = RoundedCornerShape(10.dp),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-                            ) {
-                                Text(
-                                    text = if (isExpanded) {
-                                        themeController.tr("بستن فصول", "Hide")
-                                    } else {
-                                        BidiFormatter.applyPreferredDigits(
-                                            themeController.tr("${book.officialChapters.size} فصل", "${book.officialChapters.size} Ch")
-                                        )
-                                    },
+                                    text = BidiFormatter.applyPreferredDigits("کد وزارت: ${book.ministryCode} • ${book.editionYear}"),
                                     style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = bookPrimary.copy(alpha = 0.14f),
+                            border = BorderStroke(0.8.dp, bookPrimary.copy(alpha = 0.4f))
+                        ) {
+                            Text(
+                                text = book.gradeBadge,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = bookPrimary,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+
+                    if (isExpanded) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = bookPrimary.copy(alpha = 0.07f),
+                            border = BorderStroke(0.9.dp, bookPrimary.copy(alpha = 0.3f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = "سرفصل‌های رسمی مصوب (کلیک جهت مطالعه درسنامه):",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = bookPrimary
+                                )
+                                val bookLessons = allLessons.filter {
+                                    it.normalizedSubjectId() == normalizedBookSubj &&
+                                        it.subcategoryFolder().first == book.gradeLevel
+                                }.ifEmpty {
+                                    allLessons.filter { it.normalizedSubjectId() == normalizedBookSubj }
+                                }
+                                book.officialChapters.forEachIndexed { i, ch ->
+                                    val chKeywords = ch.substringAfter(":").trim().split("،", " ", "(", ")").filter { it.length >= 3 }
+                                    val matchedLesson = bookLessons.firstOrNull { l ->
+                                        chKeywords.any { kw -> l.title.contains(kw) || l.subtitle.contains(kw) }
+                                    } ?: bookLessons.getOrNull(i.coerceAtMost((bookLessons.size - 1).coerceAtLeast(0)))
+                                        ?: allLessons.firstOrNull { it.normalizedSubjectId() == normalizedBookSubj }
+
+                                    Surface(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable {
+                                                if (matchedLesson != null) onOpenLesson(matchedLesson.id)
+                                            },
+                                        color = MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(0.7.dp, bookPrimary.copy(alpha = 0.22f)),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = BidiFormatter.applyPreferredDigits("${i + 1}. $ch"),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                                contentDescription = "مطالعه درس",
+                                                tint = bookPrimary,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            onClick = {
+                                val targetLesson = allLessons.firstOrNull {
+                                    it.normalizedSubjectId() == normalizedBookSubj &&
+                                        it.subcategoryFolder().first == book.gradeLevel
+                                } ?: allLessons.firstOrNull {
+                                    it.normalizedSubjectId() == normalizedBookSubj
+                                }
+                                if (targetLesson != null) {
+                                    onOpenLesson(targetLesson.id)
+                                }
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = bookPrimary),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MenuBook,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = themeController.tr("مطالعه درسنامه‌های این کتاب", "Study Book Lessons"),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                maxLines = 1
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                expandedBookId = if (isExpanded) null else book.bookId
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, bookPrimary.copy(alpha = 0.5f)),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                text = if (isExpanded) {
+                                    themeController.tr("بستن سرفصل‌ها", "Hide")
+                                } else {
+                                    BidiFormatter.applyPreferredDigits(
+                                        themeController.tr("${book.officialChapters.size} فصل", "${book.officialChapters.size} Ch")
+                                    )
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = bookPrimary,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
@@ -2918,4 +1197,3 @@ fun LibraryAndResourcesCatalogView(
         }
     }
 }
-

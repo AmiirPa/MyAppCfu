@@ -99,6 +99,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.example.ui.components.BidiFormatter
@@ -772,7 +775,11 @@ fun StudyPlannerAndFarhangianScreen(
     onOpenLesson: (String) -> Unit = {},
     onSaveLessonState: (com.example.data.curriculum.ZeroLesson, Boolean, Boolean, String, Int) -> Unit = { _, _, _, _, _ -> }
 ) {
-    var showAddDialog by remember { mutableStateOf(false) }
+    var isAddingTaskInline by remember { mutableStateOf(false) }
+    var newTitle by remember { mutableStateOf("") }
+    var newDuration by remember { mutableStateOf("45") }
+    var selectedSubId by remember { mutableStateOf("math") }
+    var selectedStage by remember { mutableStateOf("مطالعه و مرور") }
     var plannerTab by remember { mutableIntStateOf(0) } // 0: برنامه روزانه, 1: گزارش پیشرفت, 2: تقویم هوشمند
 
     Scaffold(
@@ -781,12 +788,15 @@ fun StudyPlannerAndFarhangianScreen(
         floatingActionButton = {
             if (plannerTab == 0) {
                 FloatingActionButton(
-                    onClick = { showAddDialog = true },
+                    onClick = { isAddingTaskInline = !isAddingTaskInline },
                     containerColor = PlannerPrimary,
                     contentColor = PlannerOnPrimary,
                     modifier = Modifier.testTag("add_study_task_fab")
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "افزودن برنامه مطالعاتی")
+                    Icon(
+                        imageVector = if (isAddingTaskInline) Icons.Default.Close else Icons.Default.Add,
+                        contentDescription = "افزودن برنامه مطالعاتی"
+                    )
                 }
             }
         }
@@ -899,7 +909,7 @@ fun StudyPlannerAndFarhangianScreen(
                                         )
                                     }
                                     Button(
-                                        onClick = { showAddDialog = true },
+                                        onClick = { isAddingTaskInline = true },
                                         modifier = Modifier.fillMaxWidth(),
                                         shape = RoundedCornerShape(12.dp),
                                         colors = ButtonDefaults.buttonColors(
@@ -912,6 +922,125 @@ fun StudyPlannerAndFarhangianScreen(
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 13.sp
                                         )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (isAddingTaskInline) {
+                            item(key = "inline_add_task_form") {
+                                Surface(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("inline_add_task_card"),
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = PlannerSurface,
+                                    border = BorderStroke(1.5.dp, PlannerPrimary)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Row(
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Add,
+                                                    contentDescription = null,
+                                                    tint = PlannerPrimary
+                                                )
+                                                Text(
+                                                    text = "افزودن مبحث جدید به برنامه",
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = PlannerText
+                                                )
+                                            }
+                                            IconButton(onClick = { isAddingTaskInline = false }) {
+                                                Icon(Icons.Default.Close, contentDescription = "بستن فرم", tint = PlannerMuted)
+                                            }
+                                        }
+
+                                        OutlinedTextField(
+                                            value = newTitle,
+                                            onValueChange = { newTitle = it },
+                                            label = { Text("عنوان مبحث (مثلاً: علوم و فنون درس ۱)") },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .testTag("new_task_title_input"),
+                                            singleLine = true
+                                        )
+
+                                        OutlinedTextField(
+                                            value = newDuration,
+                                            onValueChange = { newDuration = it },
+                                            label = { Text("مدت زمان به دقیقه (مثلاً 45)") },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            singleLine = true
+                                        )
+
+                                        Text(
+                                            text = "انتخاب درس مربوطه:",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = PlannerMuted
+                                        )
+
+                                        VerticalSubjectSelectorCard(
+                                            subjects = SubjectCatalog.subjects,
+                                            selectedSubjectId = selectedSubId,
+                                            allLabel = null,
+                                            onSelectSubject = { selectedSubId = it }
+                                        )
+
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Button(
+                                                onClick = {
+                                                    val cleanTitle = newTitle.trim()
+                                                    if (cleanTitle.isNotBlank()) {
+                                                        val isDuplicate = uiState.studyTasks.any {
+                                                            it.title.trim().equals(cleanTitle, ignoreCase = true) && it.subjectId == selectedSubId
+                                                        }
+                                                        if (!isDuplicate) {
+                                                            onAddTask(
+                                                                cleanTitle,
+                                                                selectedSubId,
+                                                                selectedStage,
+                                                                newDuration.toIntOrNull() ?: 45
+                                                            )
+                                                        }
+                                                        newTitle = ""
+                                                        isAddingTaskInline = false
+                                                    }
+                                                },
+                                                colors = ButtonDefaults.buttonColors(containerColor = PlannerPrimary),
+                                                shape = RoundedCornerShape(12.dp),
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .testTag("confirm_add_task_btn")
+                                            ) {
+                                                Text("ذخیره در برنامه", fontWeight = FontWeight.Bold)
+                                            }
+                                            OutlinedButton(
+                                                onClick = {
+                                                    newTitle = ""
+                                                    isAddingTaskInline = false
+                                                },
+                                                shape = RoundedCornerShape(12.dp),
+                                                modifier = Modifier.weight(0.5f)
+                                            ) {
+                                                Text("انصراف")
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -1136,72 +1265,6 @@ fun StudyPlannerAndFarhangianScreen(
                 }
             }
         }
-    }
-
-    if (showAddDialog) {
-        var newTitle by remember { mutableStateOf("") }
-        var newDuration by remember { mutableStateOf("45") }
-        var selectedSubId by remember { mutableStateOf("math") }
-        var selectedStage by remember { mutableStateOf("مطالعه و مرور") }
-
-        AlertDialog(
-            onDismissRequest = { showAddDialog = false },
-            title = { Text("افزودن مبحث به برنامه مطالعه") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
-                        value = newTitle,
-                        onValueChange = { newTitle = it },
-                        label = { Text("عنوان مبحث (مثلاً: علوم و فنون درس ۱)") },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("new_task_title_input")
-                    )
-                    OutlinedTextField(
-                        value = newDuration,
-                        onValueChange = { newDuration = it },
-                        label = { Text("مدت زمان به دقیقه (مثلاً 45)") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    VerticalSubjectSelectorCard(
-                        subjects = SubjectCatalog.subjects,
-                        selectedSubjectId = selectedSubId,
-                        allLabel = null,
-                        onSelectSubject = { selectedSubId = it }
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val cleanTitle = newTitle.trim()
-                        if (cleanTitle.isNotBlank()) {
-                            val isDuplicate = uiState.studyTasks.any {
-                                it.title.trim().equals(cleanTitle, ignoreCase = true) && it.subjectId == selectedSubId
-                            }
-                            if (!isDuplicate) {
-                                onAddTask(
-                                    cleanTitle,
-                                    selectedSubId,
-                                    selectedStage,
-                                    newDuration.toIntOrNull() ?: 45
-                                )
-                            }
-                            showAddDialog = false
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = PlannerPrimary),
-                    modifier = Modifier.testTag("confirm_add_task_btn")
-                ) {
-                    Text("ذخیره در برنامه")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) {
-                    Text("انصراف")
-                }
-            }
-        )
     }
 }
 
@@ -2367,51 +2430,84 @@ private fun KonkoorPastExamsArchiveView(
 
                         if (showScheduleDetails) {
                             HorizontalDivider(thickness = 1.dp, color = PlannerBorder)
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("• ۰۷:۰۰ صبح ⟵ باز شدن درب حوزه‌ها و ورود داوطلبان"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
+
+                            KonkoorTimelineScheduleItem(
+                                timeBadge = "۰۷:۰۰ صبح",
+                                title = "باز شدن درب حوزه‌های امتحانی",
+                                description = "ورود کلیه داوطلبان به محل حوزه، بازرسی بدنی و راهنمایی به سالن‌ها",
+                                isCrucial = false
                             )
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("• ۰۷:۳۰ صبح ⟵ بسته‌شدن قطعی درب‌های حوزه و استقرار روی صندلی"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
+
+                            KonkoorTimelineScheduleItem(
+                                timeBadge = "۰۷:۳۰ صبح",
+                                title = "بسته‌شدن قطعی درب‌های حوزه",
+                                description = "استقرار نهایی روی صندلی و دریافت توصیه‌های مراقبین (تأخیر منجر به منع ورود می‌شود)",
+                                isCrucial = true,
+                                badgeColor = MaterialTheme.colorScheme.errorContainer,
+                                badgeTextColor = MaterialTheme.colorScheme.onErrorContainer
                             )
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("• ۰۸:۰۰ صبح ⟵ شروع رسمی آزمون و توزیع دفترچه شماره ۱"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = PlannerPrimary
+
+                            KonkoorTimelineScheduleItem(
+                                timeBadge = "۰۸:۰۰ تا ۰۹:۱۵",
+                                title = "دفترچه ۱ — دروس اختصاصی پایه (۷۵ دقیقه)",
+                                description = "شروع رسمی آزمون و توزیع دفترچه شماره ۱ و پاسخ‌نامه اول:",
+                                subDetails = listOf(
+                                    "ریاضی و آمار" to "۲۰ سوال / ۲۵ دقیقه (هر تست ۷۵ ثانیه)",
+                                    "علوم و فنون ادبی" to "۳۰ سوال / ۳۰ دقیقه (هر تست ۶۰ ثانیه)",
+                                    "جامعه‌شناسی" to "۲۰ سوال / ۱۵ دقیقه (هر تست ۴۵ ثانیه)",
+                                    "روان‌شناسی" to "۱۵ سوال / ۱۵ دقیقه (هر تست ۶۰ ثانیه)"
+                                ),
+                                isCrucial = true
                             )
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("دفترچه ۱ (۰۸:۰۰ تا ۰۹:۱۵ — ۷۵ دقیقه):\n  - ۰۸:۰۰ تا ۰۸:۲۵ ⟵ ریاضی و آمار (۲۰ سوال / ۲۵ دقیقه — هر تست ۷۵ ثانیه)\n  - ۰۸:۲۵ تا ۰۸:۵۵ ⟵ علوم و فنون ادبی (۳۰ سوال / ۳۰ دقیقه — هر تست ۶۰ ثانیه)\n  - ۰۸:۵۵ تا ۰۹:۱۰ ⟵ جامعه‌شناسی (۲۰ سوال / ۱۵ دقیقه — هر تست ۴۵ ثانیه)\n  - ۰۹:۱۰ تا ۰۹:۲۵ ⟵ روان‌شناسی (۱۵ سوال / ۱۵ دقیقه — هر تست ۶۰ ثانیه)"),
-                                style = MaterialTheme.typography.bodySmall
+
+                            KonkoorTimelineScheduleItem(
+                                timeBadge = "۰۹:۱۵ صبح",
+                                title = "پایان دفترچه ۱ و جمع‌آوری پاسخ‌نامه ۱",
+                                description = "توزیع فوری دفترچه ۲ بدون وقفه و ادامه آزمون",
+                                badgeColor = MaterialTheme.colorScheme.errorContainer,
+                                badgeTextColor = MaterialTheme.colorScheme.onErrorContainer
                             )
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("• ۰۹:۱۵ صبح ⟵ پایان دفترچه ۱ و جمع‌آوری پاسخ‌نامه ۱"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.error
+
+                            KonkoorTimelineScheduleItem(
+                                timeBadge = "۰۹:۱۵ تا ۱۰:۳۰",
+                                title = "دفترچه ۲ — دروس تخصصی انسانی (۷۵ دقیقه)",
+                                description = "شامل ۴ درس تعیین‌کننده کنکور انسانی:",
+                                subDetails = listOf(
+                                    "عربی تخصصی" to "۲۰ سوال / ۲۰ دقیقه (هر تست ۶۰ ثانیه)",
+                                    "تاریخ و جغرافیا" to "۳۰ سوال / ۲۵ دقیقه (هر تست ۵۰ ثانیه)",
+                                    "فلسفه و منطق" to "۳۰ سوال / ۳۰ دقیقه (هر تست ۶۰ ثانیه)",
+                                    "اقتصاد (شناور)" to "۱۵ سوال / ۱۵ دقیقه (هر تست ۶۰ ثانیه)"
+                                ),
+                                isCrucial = true
                             )
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("دفترچه ۲ (۰۹:۱۵ تا ۱۰:۳۰ — ۷۵ دقیقه):\n  - ۰۹:۱۵ تا ۰۹:۳۵ ⟵ عربی تخصصی (۲۰ سوال / ۲۰ دقیقه — هر تست ۶۰ ثانیه)\n  - ۰۹:۳۵ تا ۱۰:۰۰ ⟵ تاریخ و جغرافیا (۳۰ سوال / ۲۵ دقیقه — هر تست ۵۰ ثانیه)\n  - ۱۰:۰۰ تا ۱۰:۳۰ ⟵ فلسفه و منطق (۳۰ سوال / ۳۰ دقیقه — هر تست ۶۰ ثانیه)\n  - شناور ⟵ اقتصاد (۱۵ سوال / ۱۵ دقیقه — هر تست ۶۰ ثانیه)"),
-                                style = MaterialTheme.typography.bodySmall
+
+                            KonkoorTimelineScheduleItem(
+                                timeBadge = "۱۰:۳۰ صبح",
+                                title = "پایان دفترچه ۲ و اتمام آزمون داوطلبان عادی",
+                                description = "داوطلبان متقاضی دانشگاه فرهنگیان در جلسه باقی می‌مانند.",
+                                badgeColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                badgeTextColor = MaterialTheme.colorScheme.onTertiaryContainer
                             )
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("• ۱۰:۳۰ صبح ⟵ پایان دفترچه ۲ و اتمام کنکور داوطلبان عادی"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.error
+
+                            KonkoorTimelineScheduleItem(
+                                timeBadge = "۱۰:۳۰ تا ۱۱:۳۰",
+                                title = "دفترچه ۳ — ویژه دانشگاه فرهنگیان (۶۰ دقیقه)",
+                                description = "دفترچه اختصاصی تربیت معلم و دانشگاه فرهنگیان:",
+                                subDetails = listOf(
+                                    "هوش و استعداد معلمی" to "۲۰ سوال / ۴۰ دقیقه (هر تست ۱۲۰ ثانیه)",
+                                    "تعلیم و تربیت اسلامی" to "۲۰ سوال / ۲۰ دقیقه (هر تست ۶۰ ثانیه)"
+                                ),
+                                isCrucial = true,
+                                badgeColor = MaterialTheme.colorScheme.primaryContainer,
+                                badgeTextColor = MaterialTheme.colorScheme.onPrimaryContainer
                             )
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("دفترچه ۳ اختصاصی فرهنگیان (۱۰:۳۰ تا ۱۱:۳۰ — ۶۰ دقیقه):\n  - ۱۰:۳۰ تا ۱۱:۱۰ ⟵ هوش و استعداد معلمی (۲۰ سوال / ۴۰ دقیقه — هر تست ۱۲۰ ثانیه)\n  - ۱۱:۱۰ تا ۱۱:۳۰ ⟵ تعلیم و تربیت اسلامی (۲۰ سوال / ۲۰ دقیقه — هر تست ۶۰ ثانیه)"),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("• ۱۱:۳۰ صبح ⟵ پایان کامل آزمون اختصاصی فرهنگیان"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = PlannerGreen
+
+                            KonkoorTimelineScheduleItem(
+                                timeBadge = "۱۱:۳۰ صبح",
+                                title = "🏁 اتمام قطعی کنکور سراسری و فرهنگیان",
+                                description = "پایان رسمی کلیه آزمون‌ها و خروج داوطلبان از حوزه‌ها",
+                                badgeColor = PlannerGreen.copy(alpha = 0.2f),
+                                badgeTextColor = PlannerGreen
                             )
                         }
                     }
@@ -2469,15 +2565,16 @@ private fun KonkoorPastExamsArchiveView(
                             overflow = TextOverflow.Ellipsis
                         )
 
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(horizontal = 2.dp)
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            items(standaloneYearlyPapers, key = { it.id }) { yearlyPaper ->
+                            standaloneYearlyPapers.forEach { yearlyPaper ->
                                 val persianYr = BidiFormatter.toPersianDigits(yearlyPaper.year.toString())
                                 val qCount = BidiFormatter.toPersianDigits(yearlyPaper.questions.size.toString())
                                 Surface(
                                     modifier = Modifier
+                                        .fillMaxWidth()
                                         .clip(RoundedCornerShape(14.dp))
                                         .clickable {
                                             activePaper = yearlyPaper
@@ -2491,27 +2588,81 @@ private fun KonkoorPastExamsArchiveView(
                                     color = PlannerBg,
                                     border = BorderStroke(1.dp, PlannerBorder)
                                 ) {
-                                    Column(
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(
-                                            text = "کنکور $persianYr",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            color = PlannerPrimary,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                        Text(
-                                            text = "$qCount سوال",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Medium,
-                                            color = PlannerMuted,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
+                                        Row(
+                                            modifier = Modifier.weight(1f),
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(40.dp)
+                                                    .clip(CircleShape)
+                                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Quiz,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Text(
+                                                    text = "کنکور سراسری و فرهنگیان $persianYr",
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = PlannerText
+                                                )
+                                                Row(
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Surface(
+                                                        shape = RoundedCornerShape(6.dp),
+                                                        color = MaterialTheme.colorScheme.secondaryContainer
+                                                    ) {
+                                                        Text(
+                                                            text = "$qCount سوال استاندارد",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                        )
+                                                    }
+                                                    Text(
+                                                        text = "کل دروس سال",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = PlannerMuted
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        FilledTonalButton(
+                                            onClick = {
+                                                activePaper = yearlyPaper
+                                                currentQuestionIdx = 0
+                                                selectedOptionIdx = -1
+                                                correctAnswersCount = 0
+                                                isExamFinished = false
+                                            },
+                                            shape = RoundedCornerShape(10.dp)
+                                        ) {
+                                            Text("شروع", fontWeight = FontWeight.Bold)
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -2972,8 +3123,8 @@ private fun KonkoorPastExamsArchiveView(
 
 @Composable
 private fun NahaeeExamsAndTarmimView() {
-    // به صورت پیش‌فرض مستقیم روی تب ۲ (بانک سوالات امتحانات نهایی + شبیه‌ساز تصحیح برگه) باز می‌شود تا کاربر فوراً به همه سوالات دسترسی داشته باشد
-    var subTab by remember { mutableIntStateOf(2) }
+    // به صورت پیش‌فرض مستقیم روی تب ۶ (۱۲ دفترچه کامل رسمی ۲۰ نمره‌ای نهایی از سوال ۱ تا آخر) باز می‌شود
+    var subTab by remember { mutableIntStateOf(6) }
     var selectedSubjectFilter by remember { mutableStateOf("all") }
     var selectedSessionFilter by remember { mutableStateOf("all") } // "all", "خرداد", "شهریور", "دی"
     var examSelfGradingMode by remember { mutableStateOf(false) } // حالت شبیه‌ساز برگه امتحانی (مخفی کردن کلید مصحح تا کلیک کاربر)
@@ -3061,8 +3212,8 @@ private fun NahaeeExamsAndTarmimView() {
         // 2. Clean Sub-Tab Bar
         item(key = "nahaee_sub_tabs") {
             val nahaeeTabs = listOf(
-                Pair(2, "سوالات تشریحی (${BidiFormatter.toPersianDigits(allQuestions.size.toString())})"),
-                Pair(6, "دفترچه‌های کامل ۲۰ نمره‌ای"),
+                Pair(6, "📄 ۱۲ دفترچه کامل رسمی (۲۰ نمره)"),
+                Pair(2, "بانک سوالات تشریحی (${BidiFormatter.toPersianDigits(allQuestions.size.toString())})"),
                 Pair(4, "ماشین‌حساب تراز ۶۰٪"),
                 Pair(5, "جمع‌بندی شب امتحان"),
                 Pair(1, "بارم‌بندی ۲۰ نمره"),
@@ -4449,4 +4600,95 @@ private fun ContentCoverageMatrixView(uiState: KonkoorUiState) {
         }
     }
 }
+
+@Composable
+private fun KonkoorTimelineScheduleItem(
+    timeBadge: String,
+    title: String,
+    description: String? = null,
+    subDetails: List<Pair<String, String>> = emptyList(),
+    badgeColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    badgeTextColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    isCrucial: Boolean = false
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = if (isCrucial) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else PlannerBg,
+        border = BorderStroke(1.dp, if (isCrucial) PlannerPrimary.copy(alpha = 0.5f) else PlannerBorder)
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = badgeColor
+                ) {
+                    Text(
+                        text = BidiFormatter.toPersianDigits(timeBadge),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = badgeTextColor,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = PlannerText,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp)
+                )
+            }
+            if (!description.isNullOrBlank()) {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PlannerMuted,
+                    lineHeight = 20.sp
+                )
+            }
+            if (subDetails.isNotEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(PlannerSurface)
+                        .padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    subDetails.forEach { (subName, timingInfo) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "• $subName",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = PlannerText
+                            )
+                            Text(
+                                text = BidiFormatter.toPersianDigits(timingInfo),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PlannerPrimary,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 

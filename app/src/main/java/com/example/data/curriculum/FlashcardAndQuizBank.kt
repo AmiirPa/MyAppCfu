@@ -1214,79 +1214,179 @@ object FlashcardAndQuizBank {
         // ۱. تطبیق دقیق شناسه
         allLessons.firstOrNull { it.id == cleanId }?.let { return it }
 
-        // ۲. نگاشت مستقیم شناسه‌های خاص نقشه راه و ایستگاه‌ها
+        // ۲. نگاشت مستقیم شناسه‌های خاص نقشه راه، کلینیک درمانی و ایستگاه‌ها به شناسه‌های واقعی در allLessons
         val directAliasMap = mapOf(
+            // شناسه‌های کلینیک درمانی و نقشه راه
+            "math_zero_1" to "math_00_elementary_school",
+            "arab_zero_1" to "arabic_step01_alphabet_diacritics_nouns",
+            "eng_zero_1" to "english_000_zero_dictionary_grammar_words",
+            "arooz_10_1" to "arooz_00_clapping_zero",
+            "fonoon_11_1" to "fonoon_11_ch2_tashbih_types",
+            "econ_10_1" to "econ_02_math_problems_shortcuts_100",
+            "soc_10_1" to "soc_000_khodemoni_zero_to_100",
+            "phil_11_1" to "phil_11_ch1_what_is_philosophy_greeks",
+            "logic_10_1" to "phil_00_khodemoni_logic_10_complete",
             "arooz_00_zero_syllable_chopper_khodemoni" to "arooz_00_clapping_zero",
             "math_00_table_division_zero_to_hero" to "math_00_elementary_school",
             "phil_00_logic_zero_gift_box" to "phil_00_khodemoni_logic_10_complete",
             "history_00_timeline_mastery" to "hist_00_elementary_to_9th_zero",
+
+            // ایستگاه‌های علوم و فنون و عروض
             "lesson_arooz_basics_1" to "arooz_00_clapping_zero",
-            "lesson_arooz_phonetic_2" to "arooz_00_phonetic_spelling",
-            "lesson_arooz_exceptions_3" to "arooz_01_ebdalaat_exceptions",
-            "lesson_ghafieh_rules_4" to "fon_03_ghafieh_radif_rules",
-            "lesson_arooz_ear_training_5" to "arooz_00_samai_ear_training",
-            "lesson_arooz_19_weights_6" to "arooz_01_arkaan_homayouni",
-            "lesson_arooz_dolakhti_7" to "arooz_02_dolakhti_split",
-            "lesson_araye_bayan_8" to "fon_00_elementary_farsi",
-            "lesson_araye_iham_paradox_9" to "fon_02_badi_maanavi_iham",
-            "lesson_araye_badi_lafzi_10" to "fon_10_lafzi_badie_complete",
-            "lesson_sabk_khorasani_eraqi_11" to "fon_01_sabk_history",
-            "lesson_sabk_hendi_bazgasht_12" to "fon_11_all_centuries_complete",
-            "lesson_sabk_mashrouteh_moaser_13" to "fon_12_modern_genres_complete",
-            "lesson_tarikh_adabiat_14" to "fon_01_sabk_history",
-            "lesson_gherabat_meaning_15" to "fon_04_gherabat_semantic_matrix",
-            "lesson_fonoon_full_exam_16" to "fon_100_12_complete_mastery",
-            "lesson_arab_base_pronouns" to "arab_00_alphabet_harakat",
-            "lesson_arab_14_sighas_mastery" to "arab_00_elementary_pronouns",
-            "lesson_arab_8_babs_formula" to "arab_01_thalathi_mazid",
-            "lesson_arab_translation_tense" to "arab_01_translation_secrets",
-            "lesson_arab_jar_mudaf_sifat" to "arab_02_roles_and_earab",
-            "lesson_arab_marifa_nakira_translation" to "arab_10_complete_8_lessons",
-            "lesson_arab_adad_saat" to "arab_10_all_lessons_deep",
-            "lesson_arab_ism_fael_mafool_makan" to "arab_03_ism_fael_mafool_makan",
-            "lesson_arab_shart_lazem_motaaddi" to "arab_11_complete_7_lessons",
-            "lesson_arab_tafzeel_taajob" to "arab_11_all_lessons_deep",
-            "lesson_arab_hal_concept" to "arab_04_hal_tamyiz_istithna",
-            "lesson_arab_tamyiz_concept" to "arab_12_complete_4_lessons",
-            "lesson_arab_istithna_concept" to "arab_04_hal_tamyiz_istithna",
-            "lesson_arab_munada_la_nafi" to "arab_05_la_nafi_munada_mabni",
-            "lesson_arab_muthanna_jam_noon" to "arab_12_all_lessons_deep",
-            "lesson_arab_full_comprehension_sim" to "arab_100_12_complete_mastery"
+            "lesson_arooz_phonetic_2" to "arooz_10_ch1_syllables_and_script",
+            "lesson_arooz_samaii_mastery" to "arooz_03_samaei_rhythms",
+            "lesson_arooz_hamsan_weights" to "arooz_05_all_16_konkoor_meters",
+            "lesson_arooz_ekhtiyarat_shaeri" to "arooz_03b_poetic_licenses",
+            "lesson_arooz_exceptions_3" to "arooz_03b_poetic_licenses",
+            "lesson_ghafieh_rules_4" to "arooz_04_ghafieh_rules",
+            "lesson_arooz_ear_training_5" to "arooz_03_samaei_rhythms",
+            "lesson_arooz_19_weights_6" to "arooz_05_all_16_konkoor_meters",
+            "lesson_arooz_dolakhti_7" to "arooz_11_ch2_nahamsan_meters",
+            "lesson_araye_bayan_8" to "fonoon_00_zero_to_100_all_24_arrayeh_step_by_step",
+            "lesson_araye_tashbih_advanced" to "fonoon_11_ch2_tashbih_types",
+            "lesson_araye_esteareh_tashkhis" to "fonoon_11_ch3_estearah_majaz_kenayeh",
+            "lesson_araye_iham_tanasob" to "fonoon_02_iham_paradox_badie",
+            "lesson_araye_iham_paradox_9" to "fonoon_02_iham_paradox_badie",
+            "lesson_araye_osloob_moadeleh" to "fonoon_04_grade12_lafo_nashr_esloob_hasan",
+            "lesson_araye_jenas_saj" to "fonoon_01b_verbal_figures_saj",
+            "lesson_araye_badi_lafzi_10" to "fonoon_10_ch2_badi_tarsee_movazeneh",
+            "lesson_sabk_khorasani_eraqi_11" to "fonoon_10_ch1_history_khorasani",
+            "lesson_sabk_khorasani_comprehensive" to "fonoon_10_ch1_history_khorasani",
+            "lesson_sabk_eraghi_mystical" to "fonoon_11_ch1_history_eraqi",
+            "lesson_sabk_hendi_bazgasht_12" to "fonoon_12_ch1_history_hindi_bazgasht",
+            "lesson_sabk_hendi_and_bazgasht" to "fonoon_12_ch1_history_hindi_bazgasht",
+            "lesson_sabk_mashrouteh_moaser_13" to "fonoon_05_styles_history_comprehensive",
+            "lesson_tarikh_adabiat_14" to "fonoon_07_complete_literary_history_10_11_12",
+            "lesson_tarikh_adabiat_mnemonics" to "fonoon_04_mnemonics_final20",
+            "lesson_gherabat_meaning_15" to "farsi_10_ch2_literary_intellectual_realms",
+            "lesson_gherabat_core_concepts" to "farsi_10_ch2_literary_intellectual_realms",
+            "lesson_gherabat_elimination_tactics" to "farsi_02_vocab_spelling_3_realms",
+            "lesson_fonoon_full_exam_16" to "fonoon_master_arrayeh_micro_notes",
+            "lesson_fonoon_comprehensive_sim" to "fonoon_master_arrayeh_micro_notes",
+
+            // ایستگاه‌های عربی
+            "lesson_arab_base_pronouns" to "arabic_step01_alphabet_diacritics_nouns",
+            "lesson_arab_14_sighas_mastery" to "arabic_step03_complete_14_sigha_tables",
+            "lesson_arab_dhamayer_connections" to "arabic_01_word_types_pronouns",
+            "lesson_arab_amr_nahy_jazm" to "arabic_000_bismillah_mastery",
+            "lesson_arab_motal_verbs" to "arabic_06_konkoor_100_tables_and_traps",
+            "lesson_arab_8_babs_formula" to "arabic_step06_all_8_abwab_master_table",
+            "lesson_arab_salasi_mazeed_doors" to "arabic_step06_all_8_abwab_master_table",
+            "lesson_arab_esme_fael_mafool" to "arabic_02b_derived_nouns_qaleb",
+            "lesson_arab_ism_fael_mafool_makan" to "arabic_02b_derived_nouns_qaleb",
+            "lesson_arab_moshtaghat_takmili" to "arabic_11_ch1_tafzeel_makan_zaman",
+            "lesson_arab_tafzeel_taajob" to "arabic_11_ch1_tafzeel_makan_zaman",
+            "lesson_arab_marfooat_mastery" to "arabic_01_word_types_pronouns",
+            "lesson_arab_jar_mudaf_sifat" to "arabic_01_word_types_pronouns",
+            "lesson_arab_navasekh_rules" to "arabic_11_ch2_shart_and_naqeseh",
+            "lesson_arab_shart_lazem_motaaddi" to "arabic_11_ch2_shart_and_naqeseh",
+            "lesson_arab_mansoobat_mafool" to "arabic_03_grade12_rules",
+            "lesson_arab_hal_and_jomleh" to "arabic_04_grade12_istisna_hasr_hal",
+            "lesson_arab_hal_concept" to "arabic_04_grade12_istisna_hasr_hal",
+            "lesson_arab_tamyees_estesna" to "arabic_step11_mansoobat_estisna_monada_table",
+            "lesson_arab_tamyiz_concept" to "arabic_step11_mansoobat_estisna_monada_table",
+            "lesson_arab_istithna_concept" to "arabic_04_grade12_istisna_hasr_hal",
+            "lesson_arab_munada_la_nafi" to "arabic_03_grade12_rules",
+            "lesson_arab_adad_saat" to "arabic_01b_numbers_time_nouns",
+            "lesson_arab_muthanna_jam_noon" to "arabic_step01_alphabet_diacritics_nouns",
+            "lesson_arab_translation_tense" to "arabic_05_konkoor_translation_keys",
+            "lesson_arab_verb_tenses_translation" to "arabic_05_konkoor_translation_keys",
+            "lesson_arab_pronoun_reference_tricks" to "arabic_05_konkoor_translation_keys",
+            "lesson_arab_marifa_nakira_translation" to "arabic_05_konkoor_translation_keys",
+            "lesson_arab_nakereh_translation" to "arabic_11_ch3_moqarabeh_vasfiyeh_huruf",
+            "lesson_arab_hasr_shart_translation" to "arabic_04_grade12_istisna_hasr_hal",
+            "lesson_arab_reading_comprehension" to "arabic_06_konkoor_100_tables_and_traps",
+            "lesson_arab_full_comprehension_sim" to "arabic_visual_persian_mastery",
+            "lesson_arab_full_exam_sim" to "arabic_06_konkoor_100_tables_and_traps",
+
+            // ایستگاه‌های دین و زندگی و فرهنگیان
+            "lesson_dini_tohid_zati_advanced" to "dini_01_tawheed_degrees",
+            "lesson_dini_tohid_sefati_nuance" to "dini_01_tawheed_degrees",
+            "lesson_dini_tohid_afeali_quad" to "dini_03_grade12_1405_complete",
+            "lesson_dini_tohid_ebadi_amali" to "dini_03_grade12_1405_complete",
+            "lesson_dini_sonan_elahi_mastery" to "dini_04_divine_laws_sunan_barzakh",
+            "lesson_dini_ghaza_and_ghadar" to "dini_03_grade12_1405_complete",
+            "lesson_dini_maad_and_barzakh" to "dini_10_ch2_death_barzakh_hereafter",
+            "lesson_dini_ayat_causality" to "far_08_dini_complete_10_11_12_1406",
+            "lesson_dini_ekhlas_and_niyat" to "dini_03_grade12_1405_complete",
+            "lesson_dini_tobe_and_maghferat" to "dini_03_grade12_1405_complete",
+            "lesson_dini_ahkam_khanevadeh" to "dini_10_ch3_friendship_ethics_society",
+            "lesson_dini_velayat_and_tamadon" to "dini_11_ch3_imams_life_ghaybat_velayat",
+            "lesson_farhangian_motahari_talim" to "far_02_gharaati_talim",
+            "lesson_farhangian_gharaati_skills" to "far_08_qaraati_teacher_methods_complete",
+            "lesson_farhangian_scenarios_pedagogy" to "far_06_comprehensive_interview_scenarios",
+            "lesson_farhangian_full_exam_sim" to "far_07_konkoor_full_package_humanities_tables",
+
+            // ایستگاه‌های روان‌شناسی
+            "lesson_psych_definition_goals" to "psych_00_zero_khodemoni",
+            "lesson_psych_approaches" to "psych_11_ch1_schools_and_development",
+            "lesson_psych_research_variables" to "psych_11_ch1_schools_and_development",
+            "lesson_psych_maturation_growth" to "psych_11_ch1_schools_and_development",
+            "lesson_psych_piaget_stages" to "psych_11_ch1_schools_and_development",
+            "lesson_psych_parenting_adolescence" to "psych_11_ch1_schools_and_development",
+            "lesson_psych_sensation_perception" to "psych_03_perception_attention_gestalt",
+            "lesson_psych_memory_architecture" to "psych_02_sensation_memory_forgetting",
+            "lesson_psych_forgetting_interference" to "psych_04_memory_forgetting_strategies",
+            "lesson_psych_problem_solving" to "psych_11_ch3_thinking_problem_solving",
+            "lesson_psych_decision_creativity" to "psych_11_ch3_thinking_problem_solving",
+            "lesson_psych_attribution_emotion" to "psych_11_ch3_thinking_problem_solving",
+            "lesson_psych_stress_coping" to "psych_11_ch4_stress_mental_health",
+            "lesson_psych_full_sim" to "psych_01_grade11_1404_complete",
+
+            // ایستگاه‌های جامعه‌شناسی
+            "lesson_soc_human_action" to "soc_10_ch1_human_social_action",
+            "lesson_soc_social_phenomena" to "soc_10_ch1_human_social_action",
+            "lesson_soc_social_world_layers" to "soc_10_ch2_culture_layers_values",
+            "lesson_soc_identity_socialization" to "soc_01b_grade10_identity_mobility_control",
+            "lesson_soc_culture_ideal_real" to "soc_10_ch2_culture_layers_values",
+            "lesson_soc_colonialism_globalization" to "soc_11_ch1_cultural_world_globalization",
+            "lesson_soc_western_modernity" to "soc_02b_grade11_west_islam_modernity",
+            "lesson_soc_positivist_sociology" to "soc_12_ch1_three_approaches_social_sciences",
+            "lesson_soc_interpretive_sociology" to "soc_12_ch1_three_approaches_social_sciences",
+            "lesson_soc_critical_sociology" to "soc_12_ch1_three_approaches_social_sciences",
+            "lesson_soc_three_paradigms_matrix" to "soc_master_10_11_12_full_encyclopedia",
+            "lesson_soc_social_order_conflict" to "soc_12_ch2_social_order_family_policy",
+            "lesson_soc_family_perspectives" to "soc_12_ch2_social_order_family_policy",
+            "lesson_soc_leisure_consumption" to "soc_03_grade12_1405_complete",
+            "lesson_soc_islamic_revolution" to "soc_02b_grade11_west_islam_modernity",
+            "lesson_soc_full_exam_sim" to "soc_master_10_11_12_full_encyclopedia"
         )
         directAliasMap[cleanId]?.let { mappedId ->
             allLessons.firstOrNull { it.id == mappedId }?.let { return it }
         }
 
-        // ۳. تشخیص درس بر اساس پیشوند شناسه و انتخاب هوشمند درس متناظر
-        val targetSubject = when {
-            !subjectHint.isNullOrBlank() && subjectHint != "all" -> SubjectCatalog.getSubjectById(subjectHint).id
-            cleanId.startsWith("lesson_arooz") || cleanId.startsWith("arooz_") -> "arooz"
+        // ۳. تشخیص درس بر اساس پیشوند شناسه (اولویت اول با پیشوند خود cleanId است، نه subjectHint)
+        val rawTargetSubject = when {
+            cleanId.startsWith("lesson_arooz") || cleanId.startsWith("arooz_") -> "fonoon"
             cleanId.startsWith("lesson_araye") || cleanId.startsWith("lesson_sabk") ||
                 cleanId.startsWith("lesson_tarikh_adabiat") || cleanId.startsWith("lesson_gherabat") ||
                 cleanId.startsWith("lesson_ghafieh") || cleanId.startsWith("lesson_fonoon") ||
-                cleanId.startsWith("fon_") -> "fonoon"
-            cleanId.startsWith("lesson_arab") || cleanId.startsWith("arab_") -> "arabic"
+                cleanId.startsWith("fon_") || cleanId.startsWith("fonoon_") -> "fonoon"
+            cleanId.startsWith("lesson_arab") || cleanId.startsWith("arab_") || cleanId.startsWith("arabic_") -> "arabic"
             cleanId.startsWith("lesson_dini") || cleanId.startsWith("dini_") -> "dini"
-            cleanId.startsWith("lesson_farhangian") || cleanId.startsWith("far_") -> "farhangian"
+            cleanId.startsWith("lesson_farhangian") || cleanId.startsWith("far_") || cleanId.startsWith("study_") -> "farhangian"
             cleanId.startsWith("lesson_psych") || cleanId.startsWith("psych_") -> "psychology"
             cleanId.startsWith("lesson_soc") || cleanId.startsWith("soc_") -> "sociology"
             cleanId.startsWith("lesson_math") || cleanId.startsWith("math_") -> "math"
             cleanId.startsWith("lesson_hist") || cleanId.startsWith("hist_") -> "history"
             cleanId.startsWith("lesson_geo") || cleanId.startsWith("geo_") -> "geography"
-            cleanId.startsWith("lesson_logic") || cleanId.startsWith("logic_") -> "logic"
-            cleanId.startsWith("lesson_phil") || cleanId.startsWith("phil_") -> "philosophy"
+            cleanId.startsWith("lesson_logic") || cleanId.startsWith("logic_") ||
+                cleanId.startsWith("lesson_phil") || cleanId.startsWith("phil_") || cleanId.startsWith("philo_") -> "philosophy"
             cleanId.startsWith("lesson_econ") || cleanId.startsWith("econ_") -> "economics"
-            cleanId.startsWith("lesson_farsi") || cleanId.startsWith("farsi_") || cleanId.startsWith("persian_") -> "farsi"
-            cleanId.startsWith("lesson_eng") || cleanId.startsWith("eng_") -> "english"
+            cleanId.startsWith("lesson_farsi") || cleanId.startsWith("farsi_") ||
+                cleanId.startsWith("persian_") || cleanId.startsWith("negaresh_") -> "farsi"
+            cleanId.startsWith("lesson_eng") || cleanId.startsWith("eng_") || cleanId.startsWith("english_") -> "english"
+            !subjectHint.isNullOrBlank() && subjectHint != "all" -> SubjectCatalog.getSubjectById(subjectHint).id
             else -> null
         }
 
-        if (targetSubject != null) {
-            val subjectLessons = allLessons.filter { it.normalizedSubjectId() == targetSubject }
-            if (subjectLessons.isNotEmpty()) {
-                val hashIdx = kotlin.math.abs(cleanId.hashCode()) % subjectLessons.size
-                return subjectLessons[hashIdx]
-            }
+        val normalizedTarget = when (rawTargetSubject) {
+            "arooz" -> "fonoon"
+            "logic" -> "philosophy"
+            "negaresh", "persian" -> "farsi"
+            "study_methods" -> "farhangian"
+            "social_identity", "media_environment", "salamat" -> "general_humanities"
+            else -> rawTargetSubject
         }
 
         // ۴. جستجوی زیررشته‌ای در شناسه یا عنوان
@@ -1295,6 +1395,14 @@ object FlashcardAndQuizBank {
                 cleanId.contains(it.id, ignoreCase = true) ||
                 it.title.contains(cleanId, ignoreCase = true)
         }?.let { return it }
+
+        if (normalizedTarget != null) {
+            val subjectLessons = allLessons.filter { it.normalizedSubjectId() == normalizedTarget }
+            if (subjectLessons.isNotEmpty()) {
+                val hashIdx = kotlin.math.abs(cleanId.hashCode()) % subjectLessons.size
+                return subjectLessons[hashIdx]
+            }
+        }
 
         return allLessons.firstOrNull()
     }
