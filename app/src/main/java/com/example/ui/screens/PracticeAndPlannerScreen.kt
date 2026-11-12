@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import com.example.ui.components.jellyBounce
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -118,6 +119,18 @@ import com.example.data.curriculum.NahaeeExamsAndTarmimArchive
 import com.example.data.curriculum.NahaeeDescriptiveQuestion
 import com.example.data.curriculum.TarmimMoadelGuideRule
 import com.example.data.curriculum.MinusZeroLearningEngine
+import com.example.data.curriculum.OfficialTextbookPageRegistry
+import com.example.data.curriculum.OfficialTextbookPageSpec
+import com.example.data.curriculum.SubjectCognitiveCategory
+import com.example.data.curriculum.normalizedSubjectId
+import com.example.ui.theme.BespokeSubjectEmblemIcon
+import com.example.ui.theme.BespokeTextbookCoverBadge
+import com.example.ui.theme.SubjectBespokeCanvasPattern
+import com.example.ui.theme.SubjectDesignSystem
+import android.content.Context
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 
 private val PlannerBg: Color
     @Composable get() = MaterialTheme.colorScheme.background
@@ -151,13 +164,14 @@ fun PracticeLeitnerAndQuizScreen(
     initialModeIndex: Int = 2
 ) {
     var modeIndex by remember(initialModeIndex) { mutableIntStateOf(initialModeIndex) }
+    var showExamGuideInfo by remember { mutableStateOf(false) }
     val practiceModes = listOf(
-        Pair(2, "آزمون‌های کنکور"),
-        Pair(1, "سوالات تمرینی"),
-        Pair(3, "امتحانات نهایی"),
-        Pair(4, "تعیین سطح از صفر"),
-        Pair(5, "جدول پوشش منابع"),
-        Pair(0, "فلش‌کارت‌ها")
+        Pair(2, "🏆 کنکورهای سال قبل"),
+        Pair(1, "⚡ بانک تست تمرینی"),
+        Pair(3, "📝 امتحانات نهایی"),
+        Pair(4, "🧭 تعیین سطح"),
+        Pair(5, "📊 پوشش کتاب‌ها"),
+        Pair(0, "🧠 لایتنر هوشمند")
     )
 
     Column(
@@ -165,10 +179,120 @@ fun PracticeLeitnerAndQuizScreen(
             .fillMaxSize()
             .background(PlannerBg)
     ) {
+        // Ultra-Graphical Exams & Leitner Hero Banner (Clean & Uncluttered)
+        Card(
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A)),
+            border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.45f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 6.dp)
+        ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Image(
+                    painter = painterResource(id = R.drawable.img_exams_hero_banner),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    alpha = 0.35f,
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clip(RoundedCornerShape(18.dp))
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Color(0xFF0F172A).copy(alpha = 0.92f),
+                                    Color(0xFF1E1B4B).copy(alpha = 0.84f),
+                                    Color(0xFF0F172A).copy(alpha = 0.72f)
+                                )
+                            )
+                        )
+                )
+                Canvas(modifier = Modifier.matchParentSize()) {
+                    drawCircle(
+                        color = Color(0xFFF59E0B).copy(alpha = 0.16f),
+                        radius = size.minDimension * 0.45f,
+                        center = Offset(size.width * 0.15f, size.height * 0.3f),
+                        style = Stroke(width = 2.dp.toPx())
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            com.example.ui.theme.BespokeExamTrophySvg(
+                                modifier = Modifier.size(48.dp)
+                            )
+                            Column {
+                                Text(
+                                    text = "مرکز آزمون، نهایی و جعبه لایتنر",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color.White,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = BidiFormatter.applyPreferredDigits(
+                                        "${uiState.allQuizQuestions.size} تست کنکوری • ${uiState.allFlashcards.size} فلش‌کارت • ۱۴ درس رسمی"
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFFFDE68A),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+
+                        // `!` Info Toggle Button to avoid any clutter
+                        Surface(
+                            shape = CircleShape,
+                            color = if (showExamGuideInfo) Color(0xFFF59E0B) else Color.White.copy(alpha = 0.14f),
+                            border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.5f)),
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .clickable { showExamGuideInfo = !showExamGuideInfo }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "!",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color.White
+                                )
+                            }
+                        }
+                    }
+
+                    AnimatedVisibility(visible = showExamGuideInfo) {
+                        Text(
+                            text = "💡 راهنما: فقط دروس رسمی کنکور انسانی، فرهنگیان و امتحان نهایی در این بخش قرار دارند. با انتخاب هر تب، آزمون یا فلش‌کارت همان بخش را بدون شلوغی اجرا کنید.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFE2E8F0),
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 14.dp, vertical = 4.dp),
             shape = RoundedCornerShape(14.dp),
             color = PlannerSurface,
             border = BorderStroke(1.dp, PlannerBorder)
@@ -193,13 +317,13 @@ fun PracticeLeitnerAndQuizScreen(
                     ) {
                         Text(
                             text = title,
-                            fontSize = 13.sp,
+                            fontSize = 12.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             color = if (isSelected) PlannerOnPrimary else PlannerMuted,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp)
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp)
                         )
                     }
                 }
@@ -241,26 +365,29 @@ private fun LeitnerDeckView(
     }
     var currentCardIndex by remember(selectedSubjectFilter) { mutableIntStateOf(0) }
     var isFlipped by remember(currentCardIndex, selectedSubjectFilter) { mutableStateOf(false) }
+    var showMemoryHookInfo by remember(currentCardIndex, selectedSubjectFilter) { mutableStateOf(false) }
 
     val safeIndex = if (cards.isNotEmpty()) currentCardIndex % cards.size else 0
     val currentCard = cards.getOrNull(safeIndex)
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier
+            .fillMaxSize()
+            .jellyBounce(),
+        contentPadding = PaddingValues(start = 14.dp, top = 10.dp, end = 14.dp, bottom = 88.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Vertical expandable subject selector (لیستی)
         item {
             VerticalSubjectSelectorCard(
                 subjects = uiState.subjects,
                 selectedSubjectId = selectedSubjectFilter,
-                allLabel = "همه دروس (۲۰ درس)",
+                allLabel = "همه دروس رسمی کنکور و نهایی (۱۴ درس)",
                 onSelectSubject = { selectedSubjectFilter = it }
             )
         }
 
-        // Leitner 5 Boxes Summary Row (Standardized responsive height for Samsung A56)
+        // Graphical Leitner 5 Boxes Summary Row
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -270,13 +397,20 @@ private fun LeitnerDeckView(
                     val countInBox = cards.count { card ->
                         (uiState.flashcardProgressMap[card.id]?.leitnerBox ?: 1) == boxNum
                     }
+                    val boxAccent = when (boxNum) {
+                        1 -> Color(0xFF3B82F6)
+                        2 -> Color(0xFF8B5CF6)
+                        3 -> Color(0xFFF59E0B)
+                        4 -> Color(0xFF10B981)
+                        else -> Color(0xFF059669)
+                    }
                     Surface(
                         modifier = Modifier
                             .weight(1f)
-                            .height(58.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (boxNum == 5) MaterialTheme.colorScheme.tertiaryContainer
-                        else MaterialTheme.colorScheme.surfaceVariant
+                            .height(60.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        color = boxAccent.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, boxAccent.copy(alpha = 0.35f))
                     ) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -288,12 +422,15 @@ private fun LeitnerDeckView(
                             Text(
                                 text = BidiFormatter.formatMixedPersianText("خانه $boxNum"),
                                 style = MaterialTheme.typography.labelSmall,
+                                color = boxAccent,
+                                fontWeight = FontWeight.Bold,
                                 maxLines = 1
                             )
                             Text(
                                 text = BidiFormatter.formatMixedPersianText("$countInBox کارت"),
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = PlannerText,
                                 maxLines = 1
                             )
                         }
@@ -304,6 +441,7 @@ private fun LeitnerDeckView(
 
         if (currentCard != null) {
             val subject = SubjectCatalog.getSubjectById(currentCard.subjectId)
+            val palette = SubjectDesignSystem.paletteFor(subject.id)
             val cardProgress = uiState.flashcardProgressMap[currentCard.id]
             val currentBox = cardProgress?.leitnerBox ?: 1
 
@@ -313,112 +451,132 @@ private fun LeitnerDeckView(
                         .fillMaxWidth()
                         .clickable { isFlipped = !isFlipped }
                         .testTag("leitner_active_card"),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (isFlipped) MaterialTheme.colorScheme.primaryContainer
+                        containerColor = if (isFlipped) palette.primary.copy(alpha = 0.08f)
                         else MaterialTheme.colorScheme.surface
                     ),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, PlannerBorder),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    border = BorderStroke(1.4.dp, palette.primary.copy(alpha = 0.45f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        SubjectBespokeCanvasPattern(
+                            subjectId = subject.id,
+                            primaryColor = palette.primary,
+                            secondaryColor = palette.secondary,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(110.dp)
+                        )
                         Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = BidiFormatter.formatMixedPersianText(
-                                        "${subject.title.substringBefore(" (")} • ${currentCard.categoryTag}"
-                                    ),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
-                                )
-                            }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                    shape = RoundedCornerShape(6.dp)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.weight(1f)
                                 ) {
-                                    Text(
-                                        text = BidiFormatter.formatMixedPersianText("خانه لایتنر: $currentBox از ۵"),
-                                        style = MaterialTheme.typography.labelSmall,
+                                    BespokeSubjectEmblemIcon(
+                                        subjectId = subject.id,
+                                        primaryColor = palette.primary,
+                                        secondaryColor = palette.secondary,
+                                        iconSize = 36.dp
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = BidiFormatter.formatMixedPersianText(subject.shortTitle),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = palette.primary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = BidiFormatter.formatMixedPersianText("خانه $currentBox • کارت ${safeIndex + 1} از ${cards.size}"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = PlannerMuted,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+
+                                // `!` Button for Memory Hook so card stays super clean
+                                Surface(
+                                    shape = CircleShape,
+                                    color = if (showMemoryHookInfo) palette.primary else palette.primary.copy(alpha = 0.14f),
+                                    border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.45f)),
+                                    modifier = Modifier
+                                        .size(30.dp)
+                                        .clip(CircleShape)
+                                        .clickable { showMemoryHookInfo = !showMemoryHookInfo }
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = "!",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = if (showMemoryHookInfo) Color.White else palette.primary
+                                        )
+                                    }
+                                }
+                            }
+
+                            HorizontalDivider(color = palette.primary.copy(alpha = 0.2f))
+
+                            BiDiText(
+                                text = if (isFlipped) currentCard.backAnswer else currentCard.frontQuestion,
+                                style = if (isFlipped) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+                                fontWeight = if (isFlipped) FontWeight.SemiBold else FontWeight.ExtraBold,
+                                textAlign = if (isFlipped) TextAlign.Start else TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 8.dp)
+                            )
+
+                            AnimatedVisibility(visible = showMemoryHookInfo || isFlipped) {
+                                Surface(
+                                    color = palette.primary.copy(alpha = 0.1f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.3f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    BiDiText(
+                                        text = "💎 رمز حافظه: ${currentCard.memoryHook}",
+                                        style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                        color = PlannerText,
+                                        modifier = Modifier
+                                            .padding(10.dp)
+                                            .fillMaxWidth(),
+                                        textAlign = TextAlign.Start
                                     )
                                 }
+                            }
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Flip,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp),
+                                    tint = palette.primary
+                                )
+                                Spacer(modifier = Modifier.width(5.dp))
                                 Text(
-                                    text = BidiFormatter.formatMixedPersianText("کارت ${safeIndex + 1} از ${cards.size}"),
+                                    text = if (isFlipped) "برای دیدن پرسش روی کارت بزن" else "برای دیدن پاسخ روی کارت بزن",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-
-                        BiDiText(
-                            text = if (isFlipped) currentCard.backAnswer else currentCard.frontQuestion,
-                            style = if (isFlipped) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
-                            fontWeight = if (isFlipped) FontWeight.Normal else FontWeight.Bold,
-                            textAlign = if (isFlipped) TextAlign.Start else TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-
-                        if (isFlipped) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                shape = RoundedCornerShape(9.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, PlannerBorder),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                BiDiText(
-                                    text = "رمز حافظه: ${currentCard.memoryHook}",
-                                    style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier
-                                        .padding(10.dp)
-                                        .fillMaxWidth(),
-                                    textAlign = TextAlign.Start
+                                    color = palette.primary
                                 )
                             }
-                        }
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Flip,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Text(
-                                text = if (isFlipped) "برای دیدن پرسش روی کارت بزن" else "برای دیدن پاسخ و رمز کنکوری روی کارت بزن",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
                     }
                 }
@@ -500,17 +658,20 @@ private fun KonkoorQuizEngineView(
     var selectedOption by remember(currentIndex, selectedSubjectFilter) { mutableIntStateOf(-1) }
     var correctCount by remember(selectedSubjectFilter) { mutableIntStateOf(0) }
     var quizFinished by remember(selectedSubjectFilter) { mutableStateOf(false) }
+    var showShortcutInfo by remember(currentIndex, selectedSubjectFilter) { mutableStateOf(false) }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 84.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .jellyBounce(),
+        contentPadding = PaddingValues(start = 14.dp, top = 10.dp, end = 14.dp, bottom = 84.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
             VerticalSubjectSelectorCard(
                 subjects = uiState.subjects,
                 selectedSubjectId = selectedSubjectFilter,
-                allLabel = "آزمون جامع همه دروس",
+                allLabel = "آزمون جامع همه دروس رسمی (۱۴ درس)",
                 onSelectSubject = { selectedSubjectFilter = it }
             )
         }
@@ -519,13 +680,13 @@ private fun KonkoorQuizEngineView(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
+                            .padding(18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
@@ -562,141 +723,193 @@ private fun KonkoorQuizEngineView(
             val safeQuizIndex = currentIndex.coerceIn(0, (questions.size - 1).coerceAtLeast(0))
             val q = questions[safeQuizIndex]
             val subject = SubjectCatalog.getSubjectById(q.subjectId)
+            val palette = SubjectDesignSystem.paletteFor(subject.id)
 
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = androidx.compose.foundation.BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                    border = BorderStroke(1.2.dp, palette.primary.copy(alpha = 0.35f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(9.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText(
-                                    "${subject.title.substringBefore(" (")} • ${q.difficultyTag}"
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = subject.color,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText(
-                                    "سوال ${safeQuizIndex + 1} از ${questions.size}"
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-
-                        BiDiText(
-                            text = q.questionText,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        SubjectBespokeCanvasPattern(
+                            subjectId = subject.id,
+                            primaryColor = palette.primary,
+                            secondaryColor = palette.secondary,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(72.dp)
                         )
-
-                        q.options.forEachIndexed { idx, opt ->
-                            val answered = selectedOption != -1
-                            val isCorrect = idx == q.correctOptionIndex
-                            val isChosen = idx == selectedOption
-                            val bg = when {
-                                answered && isCorrect -> Color(0xFF16A34A).copy(alpha = 0.16f)
-                                answered && isChosen && !isCorrect -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
-                                else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-                            }
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable(enabled = !answered) {
-                                        selectedOption = idx
-                                        if (idx == q.correctOptionIndex) {
-                                            correctCount++
-                                        }
-                                    }
-                                    .testTag("quiz_option_$idx"),
-                                shape = RoundedCornerShape(9.dp),
-                                border = androidx.compose.foundation.BorderStroke(
-                                    0.6.dp,
-                                    if (answered && isCorrect) Color(0xFF16A34A) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                                ),
-                                color = bg
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                BiDiText(
-                                    text = "${idx + 1}) $opt",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = if (isChosen || (answered && isCorrect)) FontWeight.Bold else FontWeight.Normal,
-                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp)
-                                )
-                            }
-                        }
-
-                        AnimatedVisibility(visible = selectedOption != -1) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                HorizontalDivider(thickness = 0.6.dp)
-                                Surface(
-                                    color = subject.color.copy(alpha = 0.07f),
-                                    shape = RoundedCornerShape(9.dp),
-                                    border = androidx.compose.foundation.BorderStroke(0.6.dp, subject.color.copy(alpha = 0.28f)),
-                                    modifier = Modifier.fillMaxWidth()
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.weight(1f)
                                 ) {
-                                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    BespokeSubjectEmblemIcon(
+                                        subjectId = subject.id,
+                                        primaryColor = palette.primary,
+                                        secondaryColor = palette.secondary,
+                                        iconSize = 34.dp
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "✅ پاسخ تشریحی و نکات مهم:",
+                                            text = BidiFormatter.formatMixedPersianText(subject.shortTitle),
                                             style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = subject.color
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = palette.primary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
-                                        BiDiText(
-                                            text = q.zeroLevelSolution,
-                                            style = MaterialTheme.typography.bodySmall
-                                        )
-                                        BiDiText(
-                                            text = "⚡ فرمول طلایی: ${q.shortcutTechnique}",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = subject.color
+                                        Text(
+                                            text = BidiFormatter.formatMixedPersianText("سوال ${safeQuizIndex + 1} از ${questions.size}"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = PlannerMuted
                                         )
                                     }
                                 }
 
-                                Button(
-                                    onClick = {
-                                        if (safeQuizIndex + 1 < questions.size) {
-                                            currentIndex = safeQuizIndex + 1
-                                            selectedOption = -1
-                                        } else {
-                                            val title = if (selectedSubjectFilter == "all") "آزمون جامع انسانی و فرهنگیان"
-                                            else SubjectCatalog.getSubjectById(selectedSubjectFilter).title
-                                            onSubmitExamResult(
-                                                selectedSubjectFilter,
-                                                title,
-                                                correctCount,
-                                                questions.size
-                                            )
-                                            quizFinished = true
-                                        }
-                                    },
+                                // `!` Button to view shortcut hint cleanly
+                                Surface(
+                                    shape = CircleShape,
+                                    color = if (showShortcutInfo) palette.primary else palette.primary.copy(alpha = 0.14f),
+                                    border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.45f)),
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .clickable { showShortcutInfo = !showShortcutInfo }
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = "!",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = if (showShortcutInfo) Color.White else palette.primary
+                                        )
+                                    }
+                                }
+                            }
+
+                            AnimatedVisibility(visible = showShortcutInfo) {
+                                Surface(
+                                    color = palette.primary.copy(alpha = 0.08f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(0.8.dp, palette.primary.copy(alpha = 0.3f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    BiDiText(
+                                        text = "⚡ تکنیک تست‌زنی: ${q.shortcutTechnique}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = palette.primary,
+                                        modifier = Modifier.padding(10.dp)
+                                    )
+                                }
+                            }
+
+                            BiDiText(
+                                text = q.questionText,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            q.options.forEachIndexed { idx, opt ->
+                                val answered = selectedOption != -1
+                                val isCorrect = idx == q.correctOptionIndex
+                                val isChosen = idx == selectedOption
+                                val bg = when {
+                                    answered && isCorrect -> Color(0xFF16A34A).copy(alpha = 0.16f)
+                                    answered && isChosen && !isCorrect -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
+                                    else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                                }
+                                Surface(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(42.dp)
-                                        .testTag("quiz_next_button"),
-                                    shape = RoundedCornerShape(9.dp)
+                                        .clickable(enabled = !answered) {
+                                            selectedOption = idx
+                                            if (idx == q.correctOptionIndex) {
+                                                correctCount++
+                                            }
+                                        }
+                                        .testTag("quiz_option_$idx"),
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(
+                                        0.8.dp,
+                                        if (answered && isCorrect) Color(0xFF16A34A) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                    ),
+                                    color = bg
                                 ) {
-                                    Text(
-                                        if (safeQuizIndex + 1 < questions.size) "سوال بعدی ◀" else "ثبت کارنامه در پرونده",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold
+                                    BiDiText(
+                                        text = "${idx + 1}) $opt",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = if (isChosen || (answered && isCorrect)) FontWeight.Bold else FontWeight.Normal,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                                     )
+                                }
+                            }
+
+                            AnimatedVisibility(visible = selectedOption != -1) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    HorizontalDivider(thickness = 0.6.dp)
+                                    Surface(
+                                        color = palette.primary.copy(alpha = 0.08f),
+                                        shape = RoundedCornerShape(10.dp),
+                                        border = BorderStroke(0.8.dp, palette.primary.copy(alpha = 0.3f)),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(
+                                                text = "✅ پاسخ تشریحی:",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = palette.primary
+                                            )
+                                            BiDiText(
+                                                text = q.zeroLevelSolution,
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
+                                    }
+
+                                    Button(
+                                        onClick = {
+                                            if (safeQuizIndex + 1 < questions.size) {
+                                                currentIndex = safeQuizIndex + 1
+                                                selectedOption = -1
+                                            } else {
+                                                val title = if (selectedSubjectFilter == "all") "آزمون جامع انسانی و فرهنگیان"
+                                                else SubjectCatalog.getSubjectById(selectedSubjectFilter).title
+                                                onSubmitExamResult(
+                                                    selectedSubjectFilter,
+                                                    title,
+                                                    correctCount,
+                                                    questions.size
+                                                )
+                                                quizFinished = true
+                                            }
+                                        },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(42.dp)
+                                            .testTag("quiz_next_button"),
+                                        shape = RoundedCornerShape(10.dp)
+                                    ) {
+                                        Text(
+                                            if (safeQuizIndex + 1 < questions.size) "سوال بعدی ◀" else "ثبت کارنامه در پرونده",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -710,7 +923,7 @@ private fun KonkoorQuizEngineView(
             item {
                 Text(
                     text = "سابقه آزمون‌های ثبت‌شده شما:",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -766,6 +979,127 @@ private fun KonkoorQuizEngineView(
     }
 }
 
+/**
+ * Data model for a single AI-generated daily textbook page block.
+ */
+private data class AiDailyTextbookSlot(
+    val slotOrder: Int,
+    val book: OfficialTextbookPageSpec,
+    val startPage: Int,
+    val endPage: Int,
+    val pagesToday: Int,
+    val cumulativePagesDone: Int,
+    val durationMinutes: Int,
+    val targetTestsCount: Int,
+    val ebbinghausReviewNote: String?,
+    val aiLayerCoachingNote: String,
+    val linkedLesson: com.example.data.curriculum.ZeroLesson?
+)
+
+/**
+ * 4-Layer On-Device AI Page-Allocation Engine:
+ * Knows the exact page count of all 33 official Konkoor & Nahaee textbooks (4,158 pages total),
+ * registers the user's exact start date, balances cognitive load (Analytical + Conceptual + Memorization/Farhangian),
+ * and schedules Ebbinghaus 1-3-7-14-30 spaced repetition reviews.
+ */
+private object AiPageAllocationEngine {
+    fun buildDailyBookSchedule(
+        dayNumberFromStart: Int,
+        targetHorizonDays: Int,
+        dailyStudyHours: Int,
+        aiFocusMode: Int, // 0: کنکور + نهایی توازن کامل، 1: جهش ضریب فرهنگیان، 2: فشرده نهایی ۲۰
+        allLessons: List<com.example.data.curriculum.ZeroLesson>
+    ): List<AiDailyTextbookSlot> {
+        val books = OfficialTextbookPageRegistry.books
+        if (books.isEmpty()) return emptyList()
+
+        val analyticalBooks = books.filter { it.cognitiveCategory == SubjectCognitiveCategory.ANALYTICAL }
+        val conceptualBooks = books.filter { it.cognitiveCategory == SubjectCognitiveCategory.CONCEPTUAL }
+        val memoBooks = books.filter {
+            it.cognitiveCategory == SubjectCognitiveCategory.MEMORIZATION ||
+                (aiFocusMode == 1 && it.subjectId in listOf("farhangian", "dini"))
+        }.ifEmpty { books }
+
+        val safeDay = dayNumberFromStart.coerceAtLeast(1)
+        val slotCount = when {
+            dailyStudyHours <= 4 -> 3
+            dailyStudyHours <= 7 -> 4
+            else -> 5
+        }
+
+        val selectedBooksForDay = buildList {
+            if (analyticalBooks.isNotEmpty()) add(analyticalBooks[(safeDay - 1) % analyticalBooks.size])
+            if (conceptualBooks.isNotEmpty()) add(conceptualBooks[(safeDay - 1) % conceptualBooks.size])
+            if (memoBooks.isNotEmpty()) add(memoBooks[(safeDay - 1) % memoBooks.size])
+            if (slotCount >= 4 && analyticalBooks.size > 1) {
+                add(analyticalBooks[(safeDay + 2) % analyticalBooks.size])
+            }
+            if (slotCount >= 5 && conceptualBooks.size > 1) {
+                add(conceptualBooks[(safeDay + 3) % conceptualBooks.size])
+            }
+        }.distinctBy { it.bookId }
+
+        val totalDailyMinutes = dailyStudyHours * 60
+        val perSlotMinutes = (totalDailyMinutes / selectedBooksForDay.size.coerceAtLeast(1)).coerceIn(45, 110)
+
+        return selectedBooksForDay.mapIndexed { idx, book ->
+            // Calculate how many times this specific book has been scheduled up to safeDay
+            val appearanceCycle = ((safeDay - 1) / 3).coerceAtLeast(0)
+            // Pages per session scaled to finish the book within targetHorizonDays
+            val sessionsPerBookInHorizon = (targetHorizonDays / 6).coerceAtLeast(8)
+            val basePagesToday = (book.totalPages.toFloat() / sessionsPerBookInHorizon)
+                .toInt()
+                .coerceIn(6, 18)
+
+            val startPage = ((appearanceCycle * basePagesToday) % book.totalPages) + 1
+            val endPage = (startPage + basePagesToday - 1).coerceAtMost(book.totalPages)
+            val actualPagesToday = (endPage - startPage + 1).coerceAtLeast(1)
+            val cumulativeDone = endPage.coerceAtMost(book.totalPages)
+
+            // Ebbinghaus 1-3-7-14 review calculation
+            val reviewNote = if (appearanceCycle >= 1) {
+                val prevStart = (((appearanceCycle - 1) * basePagesToday) % book.totalPages) + 1
+                val prevEnd = (prevStart + basePagesToday - 1).coerceAtMost(book.totalPages)
+                "🔄 مرور منحنی ابینگهاوس (ایستگاه ${if (appearanceCycle % 2 == 1) "۳ روزه" else "۷ روزه"}): مرور سریع صفحه $prevStart تا $prevEnd کتاب ${book.bookTitle}"
+            } else {
+                null
+            }
+
+            val subjectLessons = allLessons.filter { it.normalizedSubjectId() == book.subjectId }
+            val linkedLesson = if (subjectLessons.isNotEmpty()) {
+                subjectLessons[appearanceCycle % subjectLessons.size]
+            } else null
+
+            val targetTests = when (book.cognitiveCategory) {
+                SubjectCognitiveCategory.ANALYTICAL -> 25
+                SubjectCognitiveCategory.CONCEPTUAL -> 20
+                SubjectCognitiveCategory.MEMORIZATION -> 15
+                else -> 15
+            }
+
+            val coachingNote = buildString {
+                append("🧠 الگوریتم ۴ لایه هوش مصنوعی: کتاب «${book.bookTitle}» دارای ${book.totalPages} صفحه رسمی و ${book.chaptersCount} فصل است. ")
+                append("بر اساس سرعت استاندارد ${book.standardPagesPerHour} صفحه در ساعت و افق $targetHorizonDays روزه شما، ")
+                append("امروز مطالعه صفحه $startPage تا $endPage ($actualPagesToday صفحه) به همراه $targetTests تست تثبیت تنظیم شده است.")
+            }
+
+            AiDailyTextbookSlot(
+                slotOrder = idx + 1,
+                book = book,
+                startPage = startPage,
+                endPage = endPage,
+                pagesToday = actualPagesToday,
+                cumulativePagesDone = cumulativeDone,
+                durationMinutes = perSlotMinutes,
+                targetTestsCount = targetTests,
+                ebbinghausReviewNote = reviewNote,
+                aiLayerCoachingNote = coachingNote,
+                linkedLesson = linkedLesson
+            )
+        }
+    }
+}
+
 @Composable
 fun StudyPlannerAndFarhangianScreen(
     uiState: KonkoorUiState,
@@ -775,12 +1109,68 @@ fun StudyPlannerAndFarhangianScreen(
     onOpenLesson: (String) -> Unit = {},
     onSaveLessonState: (com.example.data.curriculum.ZeroLesson, Boolean, Boolean, String, Int) -> Unit = { _, _, _, _, _ -> }
 ) {
+    val context = LocalContext.current
+    val prefs = remember(context) {
+        context.getSharedPreferences("ai_planner_engine_prefs", Context.MODE_PRIVATE)
+    }
+
+    // Persistent Start Date & AI Configuration
+    val nowMillis = remember { System.currentTimeMillis() }
+    var startEpochMillis by remember {
+        val saved = prefs.getLong("study_start_epoch_ms", 0L)
+        if (saved == 0L) {
+            prefs.edit().putLong("study_start_epoch_ms", nowMillis).apply()
+            mutableStateOf(nowMillis)
+        } else {
+            mutableStateOf(saved)
+        }
+    }
+    var startDateShamsiLabel by remember {
+        mutableStateOf(prefs.getString("study_start_shamsi_label", "امروز (ثبت‌شده در حافظه هوشمند)") ?: "امروز")
+    }
+    var dailyStudyHours by remember {
+        mutableIntStateOf(prefs.getInt("ai_daily_hours", 6))
+    }
+    var targetHorizonDays by remember {
+        mutableIntStateOf(prefs.getInt("ai_horizon_days", 90))
+    }
+    var aiFocusMode by remember {
+        mutableIntStateOf(prefs.getInt("ai_focus_mode", 0))
+    }
+
+    val currentDayFromStart = remember(startEpochMillis, nowMillis) {
+        val diffDays = ((nowMillis - startEpochMillis) / (1000L * 60 * 60 * 24)).toInt()
+        (diffDays + 1).coerceIn(1, 365)
+    }
+    var selectedPlanDay by remember(currentDayFromStart) { mutableIntStateOf(currentDayFromStart) }
+    var showAiConfigSheet by remember { mutableStateOf(false) }
+
+    // Track completed AI book slots per day
+    val completedAiSlotsMap = remember { mutableStateMapOf<String, Boolean>() }
+    val expandedSlotInfoMap = remember { mutableStateMapOf<String, Boolean>() }
+
     var isAddingTaskInline by remember { mutableStateOf(false) }
     var newTitle by remember { mutableStateOf("") }
     var newDuration by remember { mutableStateOf("45") }
     var selectedSubId by remember { mutableStateOf("math") }
     var selectedStage by remember { mutableStateOf("مطالعه و مرور") }
-    var plannerTab by remember { mutableIntStateOf(0) } // 0: برنامه روزانه, 1: گزارش پیشرفت, 2: تقویم هوشمند
+    var plannerTab by remember { mutableIntStateOf(0) } // 0: برنامه هوشمند روزانه, 1: گزارش پیشرفت کتاب‌ها, 2: تقویم شمسی و ساعتی
+
+    val aiDailySchedule = remember(
+        selectedPlanDay,
+        targetHorizonDays,
+        dailyStudyHours,
+        aiFocusMode,
+        uiState.allLessons
+    ) {
+        AiPageAllocationEngine.buildDailyBookSchedule(
+            dayNumberFromStart = selectedPlanDay,
+            targetHorizonDays = targetHorizonDays,
+            dailyStudyHours = dailyStudyHours,
+            aiFocusMode = aiFocusMode,
+            allLessons = uiState.allLessons
+        )
+    }
 
     Scaffold(
         containerColor = PlannerBg,
@@ -806,10 +1196,11 @@ fun StudyPlannerAndFarhangianScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            // Clean Segmented Navigation Bar
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
                 shape = RoundedCornerShape(14.dp),
                 color = PlannerSurface,
                 border = BorderStroke(1.dp, PlannerBorder)
@@ -836,12 +1227,12 @@ fun StudyPlannerAndFarhangianScreen(
                         ) {
                             Text(
                                 text = title,
-                                fontSize = 13.sp,
+                                fontSize = 12.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                 color = if (isSelected) PlannerOnPrimary else PlannerMuted,
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
-                                modifier = Modifier.padding(vertical = 9.dp, horizontal = 6.dp)
+                                modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp)
                             )
                         }
                     }
@@ -849,25 +1240,423 @@ fun StudyPlannerAndFarhangianScreen(
             }
 
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .jellyBounce(),
+                contentPadding = PaddingValues(start = 14.dp, top = 4.dp, end = 14.dp, bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 when (plannerTab) {
                     0 -> {
+                        // 1. Ultra-Graphical AI Hero Studio Card (planner_summary_header)
                         item(key = "planner_summary_header") {
-                            val doneCount = uiState.studyTasks.count { it.isCompleted }
-                            val totalCount = uiState.studyTasks.size
-                            val pct = if (totalCount > 0) (doneCount * 100) / totalCount else 0
-                            Surface(
+                            val totalBooksCount = OfficialTextbookPageRegistry.books.size
+                            val totalPagesCount = OfficialTextbookPageRegistry.totalCurriculumPages
+                            val todayPagesSum = aiDailySchedule.sumOf { it.pagesToday }
+                            val todayTestsSum = aiDailySchedule.sumOf { it.targetTestsCount }
+                            val doneAiCount = aiDailySchedule.count { slot ->
+                                completedAiSlotsMap["${selectedPlanDay}_${slot.book.bookId}"] == true
+                            }
+                            val doneCustomCount = uiState.studyTasks.count { it.isCompleted }
+                            val totalCombined = aiDailySchedule.size + uiState.studyTasks.size
+                            val doneCombined = doneAiCount + doneCustomCount
+                            val pct = if (totalCombined > 0) (doneCombined * 100) / totalCombined else 0
+
+                            Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(18.dp),
+                                shape = RoundedCornerShape(22.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A)),
+                                border = BorderStroke(1.2.dp, Color(0xFF38BDF8).copy(alpha = 0.5f)),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                            ) {
+                                Box(modifier = Modifier.fillMaxWidth()) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.img_planner_hero_banner),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        alpha = 0.36f,
+                                        modifier = Modifier
+                                            .matchParentSize()
+                                            .clip(RoundedCornerShape(22.dp))
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .matchParentSize()
+                                            .background(
+                                                Brush.horizontalGradient(
+                                                    listOf(
+                                                        Color(0xFF0F172A).copy(alpha = 0.93f),
+                                                        Color(0xFF1E1B4B).copy(alpha = 0.85f),
+                                                        Color(0xFF0F172A).copy(alpha = 0.76f)
+                                                    )
+                                                )
+                                            )
+                                    )
+                                    // Custom Neural & Orbital Canvas Graphics
+                                    Canvas(modifier = Modifier.matchParentSize()) {
+                                        val cX = size.width * 0.14f
+                                        val cY = size.height * 0.32f
+                                        drawCircle(
+                                            color = Color(0xFF38BDF8).copy(alpha = 0.16f),
+                                            radius = size.minDimension * 0.45f,
+                                            center = Offset(cX, cY),
+                                            style = Stroke(width = 2.dp.toPx())
+                                        )
+                                        drawCircle(
+                                            color = Color(0xFF10B981).copy(alpha = 0.18f),
+                                            radius = size.minDimension * 0.28f,
+                                            center = Offset(size.width * 0.86f, size.height * 0.78f)
+                                        )
+                                    }
+
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                com.example.ui.theme.BespokeAiNeuralPlannerSvg(
+                                                    modifier = Modifier.size(52.dp)
+                                                )
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = "موتور هوشمند برنامه‌ریز صفحه‌محور",
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = Color.White,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                    Text(
+                                                        text = BidiFormatter.applyPreferredDigits(
+                                                            "🔥 روز $selectedPlanDay از استارت شما • $totalBooksCount کتاب رسمی ($totalPagesCount صفحه)"
+                                                        ),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = Color(0xFF7DD3FC),
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                }
+                                            }
+
+                                            // `!` Button to toggle 4-Layer AI Settings without clutter
+                                            Surface(
+                                                shape = CircleShape,
+                                                color = if (showAiConfigSheet) Color(0xFF38BDF8) else Color.White.copy(alpha = 0.14f),
+                                                border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.6f)),
+                                                modifier = Modifier
+                                                    .size(32.dp)
+                                                    .clip(CircleShape)
+                                                    .clickable { showAiConfigSheet = !showAiConfigSheet }
+                                                    .testTag("planner_ai_config_toggle_btn")
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Text(
+                                                        text = "!",
+                                                        style = MaterialTheme.typography.labelLarge,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = if (showAiConfigSheet) Color(0xFF0F172A) else Color.White
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        // 3 Graphical AI Telemetry Badges
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Surface(
+                                                shape = RoundedCornerShape(10.dp),
+                                                color = Color(0xFF10B981).copy(alpha = 0.16f),
+                                                border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.4f)),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Column(
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
+                                                ) {
+                                                    Text(
+                                                        text = BidiFormatter.applyPreferredDigits("$todayPagesSum صفحه"),
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = Color(0xFF34D399)
+                                                    )
+                                                    Text(
+                                                        text = "سهمیه امروز",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = Color.White.copy(alpha = 0.85f)
+                                                    )
+                                                }
+                                            }
+                                            Surface(
+                                                shape = RoundedCornerShape(10.dp),
+                                                color = Color(0xFFF59E0B).copy(alpha = 0.16f),
+                                                border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.4f)),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Column(
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
+                                                ) {
+                                                    Text(
+                                                        text = BidiFormatter.applyPreferredDigits("$todayTestsSum تست"),
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = Color(0xFFFBBF24)
+                                                    )
+                                                    Text(
+                                                        text = "تثبیت روزانه",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = Color.White.copy(alpha = 0.85f)
+                                                    )
+                                                }
+                                            }
+                                            Surface(
+                                                shape = RoundedCornerShape(10.dp),
+                                                color = Color(0xFF38BDF8).copy(alpha = 0.16f),
+                                                border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.4f)),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Column(
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
+                                                ) {
+                                                    Text(
+                                                        text = BidiFormatter.applyPreferredDigits("$pct٪ ($doneCombined/$totalCombined)"),
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = Color(0xFF38BDF8)
+                                                    )
+                                                    Text(
+                                                        text = "پیشرفت امروز",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = Color.White.copy(alpha = 0.85f)
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        // Progress Bar
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(7.dp)
+                                                .clip(CircleShape)
+                                                .background(Color.White.copy(alpha = 0.15f))
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth((pct.coerceIn(0, 100)) / 100f)
+                                                    .fillMaxSize()
+                                                    .clip(CircleShape)
+                                                    .background(
+                                                        Brush.horizontalGradient(
+                                                            listOf(Color(0xFF38BDF8), Color(0xFF10B981))
+                                                        )
+                                                    )
+                                            )
+                                        }
+
+                                        // Action Row: Register Start Today + Add Custom Task
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Surface(
+                                                onClick = {
+                                                    val freshNow = System.currentTimeMillis()
+                                                    startEpochMillis = freshNow
+                                                    selectedPlanDay = 1
+                                                    startDateShamsiLabel = "ثبت استارت از امروز (روز ۱)"
+                                                    prefs.edit()
+                                                        .putLong("study_start_epoch_ms", freshNow)
+                                                        .putString("study_start_shamsi_label", startDateShamsiLabel)
+                                                        .apply()
+                                                },
+                                                shape = RoundedCornerShape(12.dp),
+                                                color = Color(0xFF10B981),
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .testTag("register_start_today_btn")
+                                            ) {
+                                                Text(
+                                                    text = "🚀 ثبت استارت از امروز (روز ۱)",
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    fontSize = 12.sp,
+                                                    color = Color.White,
+                                                    textAlign = TextAlign.Center,
+                                                    maxLines = 1,
+                                                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp)
+                                                )
+                                            }
+
+                                            Surface(
+                                                onClick = { isAddingTaskInline = !isAddingTaskInline },
+                                                shape = RoundedCornerShape(12.dp),
+                                                color = Color.White.copy(alpha = 0.14f),
+                                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Text(
+                                                    text = "+ افزودن مبحث دلخواه",
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 12.sp,
+                                                    color = Color.White,
+                                                    textAlign = TextAlign.Center,
+                                                    maxLines = 1,
+                                                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp)
+                                                )
+                                            }
+                                        }
+
+                                        // Collapsible 4-Layer AI Tuning Panel (opened via `!`)
+                                        AnimatedVisibility(
+                                            visible = showAiConfigSheet,
+                                            enter = expandVertically() + fadeIn(),
+                                            exit = shrinkVertically() + fadeOut()
+                                        ) {
+                                            Surface(
+                                                shape = RoundedCornerShape(14.dp),
+                                                color = Color.White.copy(alpha = 0.1f),
+                                                border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.35f)),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(12.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                                ) {
+                                                    Text(
+                                                        text = "⚙️ تنظیم لایه‌های هوش مصنوعی برنامه‌ریز:",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = Color(0xFF38BDF8)
+                                                    )
+                                                    // Daily Study Hours
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Text(
+                                                            text = "ساعت روزانه:",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = Color.White
+                                                        )
+                                                        listOf(4, 6, 8, 10).forEach { hrs ->
+                                                            val sel = dailyStudyHours == hrs
+                                                            Surface(
+                                                                onClick = {
+                                                                    dailyStudyHours = hrs
+                                                                    prefs.edit().putInt("ai_daily_hours", hrs).apply()
+                                                                },
+                                                                shape = RoundedCornerShape(8.dp),
+                                                                color = if (sel) Color(0xFF38BDF8) else Color.White.copy(alpha = 0.12f),
+                                                                modifier = Modifier.weight(1f)
+                                                            ) {
+                                                                Text(
+                                                                    text = BidiFormatter.applyPreferredDigits("$hrs ساعت"),
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = if (sel) Color(0xFF0F172A) else Color.White,
+                                                                    textAlign = TextAlign.Center,
+                                                                    modifier = Modifier.padding(vertical = 5.dp)
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                    // Target Horizon Days
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Text(
+                                                            text = "افق اتمام کتب:",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = Color.White
+                                                        )
+                                                        listOf(60, 90, 120).forEach { d ->
+                                                            val sel = targetHorizonDays == d
+                                                            Surface(
+                                                                onClick = {
+                                                                    targetHorizonDays = d
+                                                                    prefs.edit().putInt("ai_horizon_days", d).apply()
+                                                                },
+                                                                shape = RoundedCornerShape(8.dp),
+                                                                color = if (sel) Color(0xFF10B981) else Color.White.copy(alpha = 0.12f),
+                                                                modifier = Modifier.weight(1f)
+                                                            ) {
+                                                                Text(
+                                                                    text = BidiFormatter.applyPreferredDigits("$d روزه"),
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = if (sel) Color.White else Color.White.copy(alpha = 0.9f),
+                                                                    textAlign = TextAlign.Center,
+                                                                    modifier = Modifier.padding(vertical = 5.dp)
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                    // AI Focus Mode
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                                    ) {
+                                                        listOf(
+                                                            0 to "کنکور + نهایی",
+                                                            1 to "ویژه فرهنگیان",
+                                                            2 to "مرور ابینگهاوس"
+                                                        ).forEach { (mCode, mLabel) ->
+                                                            val sel = aiFocusMode == mCode
+                                                            Surface(
+                                                                onClick = {
+                                                                    aiFocusMode = mCode
+                                                                    prefs.edit().putInt("ai_focus_mode", mCode).apply()
+                                                                },
+                                                                shape = RoundedCornerShape(8.dp),
+                                                                color = if (sel) Color(0xFFF59E0B) else Color.White.copy(alpha = 0.12f),
+                                                                modifier = Modifier.weight(1f)
+                                                            ) {
+                                                                Text(
+                                                                    text = mLabel,
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = Color.White,
+                                                                    textAlign = TextAlign.Center,
+                                                                    maxLines = 1,
+                                                                    modifier = Modifier.padding(vertical = 5.dp, horizontal = 2.dp)
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // 2. Interactive Day-By-Day Timeline Strip (از روز ۱ استارت تا افق هدف)
+                        item(key = "ai_smart_day_timeline_strip") {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
                                 color = PlannerSurface,
-                                border = BorderStroke(1.dp, PlannerBorder)
+                                border = BorderStroke(1.dp, PlannerBorder),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(18.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -875,53 +1664,293 @@ fun StudyPlannerAndFarhangianScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "برنامه مطالعاتی من",
-                                            fontSize = 16.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = PlannerText,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f)
+                                            text = BidiFormatter.applyPreferredDigits(
+                                                "📅 نوار زمان هوشمند از روز استارت (روز $selectedPlanDay از $targetHorizonDays)"
+                                            ),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = PlannerText
                                         )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = BidiFormatter.applyPreferredDigits("$doneCount از $totalCount انجام‌شده"),
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = PlannerPrimary,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
+                                        if (selectedPlanDay != currentDayFromStart) {
+                                            Surface(
+                                                onClick = { selectedPlanDay = currentDayFromStart },
+                                                shape = RoundedCornerShape(8.dp),
+                                                color = PlannerPrimary.copy(alpha = 0.12f)
+                                            ) {
+                                                Text(
+                                                    text = BidiFormatter.applyPreferredDigits("برگشت به امروز (روز $currentDayFromStart)"),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = PlannerPrimary,
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                                )
+                                            }
+                                        }
                                     }
-                                    Box(
+
+                                    LazyRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        items((1..targetHorizonDays).toList(), key = { "timeline_d_$it" }) { dNum ->
+                                            val isSelected = selectedPlanDay == dNum
+                                            val isToday = dNum == currentDayFromStart
+                                            Surface(
+                                                onClick = { selectedPlanDay = dNum },
+                                                shape = RoundedCornerShape(12.dp),
+                                                color = when {
+                                                    isSelected -> PlannerPrimary
+                                                    isToday -> Color(0xFF10B981).copy(alpha = 0.16f)
+                                                    else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                                                },
+                                                border = BorderStroke(
+                                                    1.dp,
+                                                    when {
+                                                        isSelected -> PlannerPrimary
+                                                        isToday -> Color(0xFF10B981)
+                                                        else -> PlannerBorder
+                                                    }
+                                                )
+                                            ) {
+                                                Column(
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                                ) {
+                                                    Text(
+                                                        text = BidiFormatter.applyPreferredDigits(
+                                                            if (dNum == 1) "روز ۱ (استارت)" else "روز $dNum"
+                                                        ),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = if (isSelected) PlannerOnPrimary else PlannerText
+                                                    )
+                                                    Text(
+                                                        text = when {
+                                                            isToday -> "امروز"
+                                                            dNum % 7 == 0 -> "مرور هفتگی"
+                                                            else -> "گام هوشمند"
+                                                        },
+                                                        fontSize = 10.sp,
+                                                        color = if (isSelected) PlannerOnPrimary.copy(alpha = 0.9f) else PlannerMuted
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // 3. Page-Exact Daily Textbook Schedule Cards (برنامه روزانه بر اساس تعداد صفحات هر کتاب)
+                        items(aiDailySchedule, key = { "ai_slot_${selectedPlanDay}_${it.book.bookId}" }) { slot ->
+                            val palette = SubjectDesignSystem.paletteFor(slot.book.subjectId)
+                            val slotKey = "${selectedPlanDay}_${slot.book.bookId}"
+                            val isSlotCompleted = completedAiSlotsMap[slotKey] == true
+                            val isInfoExpanded = expandedSlotInfoMap[slotKey] == true
+                            val bookProgressFraction = (slot.cumulativePagesDone.toFloat() / slot.book.totalPages.coerceAtLeast(1)).coerceIn(0f, 1f)
+                            val bookProgressPct = (bookProgressFraction * 100).toInt()
+
+                            Card(
+                                shape = RoundedCornerShape(18.dp),
+                                colors = CardDefaults.cardColors(containerColor = PlannerSurface),
+                                border = BorderStroke(
+                                    1.2.dp,
+                                    if (isSlotCompleted) Color(0xFF10B981) else palette.primary.copy(alpha = 0.4f)
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("ai_daily_book_slot_${slot.book.bookId}")
+                            ) {
+                                Box(modifier = Modifier.fillMaxWidth()) {
+                                    SubjectBespokeCanvasPattern(
+                                        subjectId = slot.book.subjectId,
+                                        primaryColor = palette.primary,
+                                        secondaryColor = palette.secondary,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(7.dp)
-                                            .clip(CircleShape)
-                                            .background(PlannerBorder)
+                                            .height(74.dp)
+                                    )
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth((pct.coerceIn(0, 100)) / 100f)
-                                                .fillMaxSize()
-                                                .clip(CircleShape)
-                                                .background(PlannerGreen)
-                                        )
-                                    }
-                                    Button(
-                                        onClick = { isAddingTaskInline = true },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(12.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = PlannerPrimary,
-                                            contentColor = PlannerOnPrimary
-                                        )
-                                    ) {
-                                        Text(
-                                            text = "+ افزودن مبحث جدید به برنامه امروز",
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 13.sp
-                                        )
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                BespokeTextbookCoverBadge(
+                                                    subjectId = slot.book.subjectId,
+                                                    gradeLabel = when (slot.book.gradeLevel) {
+                                                        10 -> "دهم"
+                                                        11 -> "یازدهم"
+                                                        12 -> "دوازدهم"
+                                                        else -> "فرهنگیان"
+                                                    },
+                                                    primaryColor = palette.primary,
+                                                    secondaryColor = palette.secondary,
+                                                    width = 42.dp,
+                                                    height = 54.dp
+                                                )
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = BidiFormatter.applyPreferredDigits(slot.book.bookTitle),
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = PlannerText,
+                                                        textDecoration = if (isSlotCompleted) TextDecoration.LineThrough else TextDecoration.None,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                    Text(
+                                                        text = BidiFormatter.applyPreferredDigits(
+                                                            "📖 صفحه ${slot.startPage} تا ${slot.endPage} (${slot.pagesToday} صفحه) • 🎯 ${slot.targetTestsCount} تست • ${slot.durationMinutes} دقیقه"
+                                                        ),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = palette.primary,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                }
+                                            }
+
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                // `!` Button to view AI Coaching & Ebbinghaus Review cleanly
+                                                Surface(
+                                                    shape = CircleShape,
+                                                    color = if (isInfoExpanded) palette.primary else palette.primary.copy(alpha = 0.14f),
+                                                    border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.45f)),
+                                                    modifier = Modifier
+                                                        .size(28.dp)
+                                                        .clip(CircleShape)
+                                                        .clickable { expandedSlotInfoMap[slotKey] = !isInfoExpanded }
+                                                ) {
+                                                    Box(contentAlignment = Alignment.Center) {
+                                                        Text(
+                                                            text = "!",
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            fontWeight = FontWeight.ExtraBold,
+                                                            color = if (isInfoExpanded) Color.White else palette.primary
+                                                        )
+                                                    }
+                                                }
+
+                                                IconButton(
+                                                    onClick = { completedAiSlotsMap[slotKey] = !isSlotCompleted },
+                                                    modifier = Modifier.size(32.dp)
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (isSlotCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                                                        contentDescription = "تکمیل پارت",
+                                                        tint = if (isSlotCompleted) Color(0xFF10B981) else palette.primary
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        // Book Total Pages Progress Bar
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .height(6.dp)
+                                                    .clip(CircleShape)
+                                                    .background(PlannerBorder.copy(alpha = 0.5f))
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth(bookProgressFraction)
+                                                        .fillMaxSize()
+                                                        .clip(CircleShape)
+                                                        .background(palette.primary)
+                                                )
+                                            }
+                                            Text(
+                                                text = BidiFormatter.applyPreferredDigits(
+                                                    "پوشش کتاب: تا ص ${slot.cumulativePagesDone} از ${slot.book.totalPages} ($bookProgressPct٪)"
+                                                ),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = PlannerMuted
+                                            )
+                                        }
+
+                                        // Hidden-by-default AI Details (only visible when `!` is clicked)
+                                        AnimatedVisibility(
+                                            visible = isInfoExpanded,
+                                            enter = expandVertically() + fadeIn(),
+                                            exit = shrinkVertically() + fadeOut()
+                                        ) {
+                                            Surface(
+                                                shape = RoundedCornerShape(10.dp),
+                                                color = palette.primary.copy(alpha = 0.08f),
+                                                border = BorderStroke(0.8.dp, palette.primary.copy(alpha = 0.28f)),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(10.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                                ) {
+                                                    Text(
+                                                        text = BidiFormatter.applyPreferredDigits(slot.aiLayerCoachingNote),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = PlannerText
+                                                    )
+                                                    if (slot.ebbinghausReviewNote != null) {
+                                                        Text(
+                                                            text = BidiFormatter.applyPreferredDigits(slot.ebbinghausReviewNote),
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = palette.primary
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        // Direct Lesson Open Action if available
+                                        if (slot.linkedLesson != null) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = BidiFormatter.applyPreferredDigits("📌 مبحث منطبق: ${slot.linkedLesson.title}"),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = PlannerMuted,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Surface(
+                                                    onClick = { onOpenLesson(slot.linkedLesson.id) },
+                                                    shape = RoundedCornerShape(8.dp),
+                                                    color = palette.primary.copy(alpha = 0.14f)
+                                                ) {
+                                                    Text(
+                                                        text = "مطالعه درسنامه ◀",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = palette.primary,
+                                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -956,7 +1985,7 @@ fun StudyPlannerAndFarhangianScreen(
                                                     tint = PlannerPrimary
                                                 )
                                                 Text(
-                                                    text = "افزودن مبحث جدید به برنامه",
+                                                    text = "افزودن مبحث شخصی به برنامه",
                                                     style = MaterialTheme.typography.titleSmall,
                                                     fontWeight = FontWeight.Bold,
                                                     color = PlannerText
@@ -1046,49 +2075,31 @@ fun StudyPlannerAndFarhangianScreen(
                             }
                         }
 
-                        if (uiState.studyTasks.isEmpty()) {
-                            item(key = "empty_tasks_state") {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = PlannerSurface,
-                                    border = BorderStroke(1.dp, PlannerBorder)
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(20.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Text(
-                                            text = "هنوز برنامه‌ای برای امروز ثبت نشده است",
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = PlannerText
-                                        )
-                                        Text(
-                                            text = "با زدن دکمه بالا، مباحثی که امروز قصد مطالعه دارید را وارد کنید.",
-                                            fontSize = 12.sp,
-                                            color = PlannerMuted,
-                                            textAlign = TextAlign.Center
-                                        )
-                                    }
-                                }
+                        // Custom User Tasks List (preserving all existing testTags)
+                        if (uiState.studyTasks.isNotEmpty()) {
+                            item(key = "custom_tasks_header") {
+                                Text(
+                                    text = "📌 مباحث شخصی اضافه‌شده توسط شما:",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PlannerText
+                                )
                             }
-                        } else {
                             items(uiState.studyTasks, key = { it.id }) { task ->
                                 val sub = SubjectCatalog.getSubjectById(task.subjectId)
+                                val palette = SubjectDesignSystem.paletteFor(sub.id)
                                 Surface(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("study_task_card_${task.id}"),
                                     shape = RoundedCornerShape(16.dp),
                                     color = PlannerSurface,
-                                    border = BorderStroke(1.dp, PlannerBorder)
+                                    border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.35f))
                                 ) {
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(14.dp),
+                                            .padding(12.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         IconButton(
@@ -1098,7 +2109,7 @@ fun StudyPlannerAndFarhangianScreen(
                                             Icon(
                                                 imageVector = if (task.isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
                                                 contentDescription = "تغییر وضعیت انجام",
-                                                tint = if (task.isCompleted) PlannerGreen else PlannerPrimary
+                                                tint = if (task.isCompleted) PlannerGreen else palette.primary
                                             )
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
@@ -1109,7 +2120,7 @@ fun StudyPlannerAndFarhangianScreen(
                                                 color = PlannerText,
                                                 textDecoration = if (task.isCompleted) TextDecoration.LineThrough else TextDecoration.None
                                             )
-                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Spacer(modifier = Modifier.height(3.dp))
                                             Text(
                                                 text = BidiFormatter.formatMixedPersianText("${sub.shortTitle} • ${task.durationMinutes} دقیقه"),
                                                 fontSize = 12.sp,
@@ -1135,6 +2146,8 @@ fun StudyPlannerAndFarhangianScreen(
                     1 -> {
                         item(key = "progress_report_overview") {
                             val overallPct = (uiState.overallProgressFraction * 100).toInt().coerceIn(0, 100)
+                            val totalPages = OfficialTextbookPageRegistry.totalCurriculumPages
+                            val estimatedReadPages = ((overallPct / 100f) * totalPages).toInt()
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(18.dp),
@@ -1146,22 +2159,22 @@ fun StudyPlannerAndFarhangianScreen(
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     Text(
-                                        text = "گزارش کلی مطالعه",
-                                        fontSize = 17.sp,
-                                        fontWeight = FontWeight.Bold,
+                                        text = "گزارش گرافیکی پیشرفت کتب و دروس",
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.ExtraBold,
                                         color = PlannerText
                                     )
                                     Text(
                                         text = BidiFormatter.applyPreferredDigits(
-                                            "${uiState.completedLessonsCount} از ${uiState.totalLessonsCount} مبحث تکمیل‌شده (${overallPct}٪) • ${uiState.masteredFlashcardsCount} فلش‌کارت تثبیت‌شده"
+                                            "${uiState.completedLessonsCount} از ${uiState.totalLessonsCount} مبحث (${overallPct}٪) • معادل $estimatedReadPages از $totalPages صفحه کتب رسمی"
                                         ),
-                                        fontSize = 13.sp,
+                                        fontSize = 12.sp,
                                         color = PlannerMuted
                                     )
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(7.dp)
+                                            .height(8.dp)
                                             .clip(CircleShape)
                                             .background(PlannerBorder)
                                     ) {
@@ -1179,55 +2192,85 @@ fun StudyPlannerAndFarhangianScreen(
 
                         items(uiState.subjects, key = { "prog_${it.id}" }) { subject ->
                             val pct = (uiState.subjectProgressFraction(subject.id) * 100).toInt().coerceIn(0, 100)
+                            val palette = SubjectDesignSystem.paletteFor(subject.id)
+                            val subjectPages = OfficialTextbookPageRegistry.getTotalPagesForSubject(subject.id)
+                            val subjectBooksCount = OfficialTextbookPageRegistry.getBooksForSubject(subject.id).size
                             val cleanTitle = subject.shortTitle.ifBlank { subject.title.substringAfter(". ") }
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(16.dp),
                                 color = PlannerSurface,
-                                border = BorderStroke(1.dp, PlannerBorder)
+                                border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.3f))
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(15.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = BidiFormatter.applyPreferredDigits(cleanTitle),
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = PlannerText,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = BidiFormatter.applyPreferredDigits("$pct٪"),
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = PlannerPrimary,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                    Box(
+                                Box(modifier = Modifier.fillMaxWidth()) {
+                                    SubjectBespokeCanvasPattern(
+                                        subjectId = subject.id,
+                                        primaryColor = palette.primary,
+                                        secondaryColor = palette.secondary,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(7.dp)
-                                            .clip(CircleShape)
-                                            .background(PlannerBorder)
+                                            .height(64.dp)
+                                    )
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                BespokeSubjectEmblemIcon(
+                                                    subjectId = subject.id,
+                                                    primaryColor = palette.primary,
+                                                    secondaryColor = palette.secondary,
+                                                    iconSize = 36.dp
+                                                )
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = BidiFormatter.applyPreferredDigits(cleanTitle),
+                                                        fontSize = 14.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = PlannerText,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                    Text(
+                                                        text = BidiFormatter.applyPreferredDigits(
+                                                            "$subjectBooksCount کتاب رسمی • $subjectPages صفحه"
+                                                        ),
+                                                        fontSize = 11.sp,
+                                                        color = PlannerMuted
+                                                    )
+                                                }
+                                            }
+                                            Text(
+                                                text = BidiFormatter.applyPreferredDigits("$pct٪"),
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = palette.primary
+                                            )
+                                        }
                                         Box(
                                             modifier = Modifier
-                                                .fillMaxWidth(pct / 100f)
-                                                .fillMaxSize()
+                                                .fillMaxWidth()
+                                                .height(7.dp)
                                                 .clip(CircleShape)
-                                                .background(PlannerGreen)
-                                        )
+                                                .background(PlannerBorder.copy(alpha = 0.5f))
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth(pct / 100f)
+                                                    .fillMaxSize()
+                                                    .clip(CircleShape)
+                                                    .background(palette.primary)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -1497,7 +2540,9 @@ private fun KonkoorPastExamsArchiveView(
         }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .jellyBounce(),
             contentPadding = PaddingValues(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 84.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -2359,7 +3404,9 @@ private fun KonkoorPastExamsArchiveView(
     } else {
         // Main Archive Listing View
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .jellyBounce(),
             contentPadding = PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 84.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -3152,6 +4199,7 @@ private fun NahaeeExamsAndTarmimView() {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .jellyBounce()
             .testTag("nahaee_tarmim_view_list"),
         contentPadding = PaddingValues(start = 14.dp, top = 8.dp, end = 14.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)

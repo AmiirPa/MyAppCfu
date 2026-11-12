@@ -2,11 +2,16 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -26,69 +31,72 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import com.example.ui.components.jellyBounce
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccountTree
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.TrendingUp
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.data.curriculum.OfficialTextbookPageRegistry
+import com.example.data.curriculum.OfficialTextbookPageSpec
+import com.example.data.curriculum.SubjectCatalog
 import com.example.ui.AppTab
 import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
 import com.example.ui.components.BidiFormatter
+import com.example.ui.theme.BespokeSubjectEmblemIcon
+import com.example.ui.theme.BespokeTextbookCoverBadge
 import com.example.ui.theme.LocalAppThemeController
+import com.example.ui.theme.SubjectBespokeCanvasPattern
+import com.example.ui.theme.SubjectDesignSystem
 
 /**
- * Clean, delightfully organized Hub and Section Controller for the "More" (بیشتر) tab.
- * Eliminates visual chaos and confusing nested layouts by providing a crystal-clear
- * Central Educational Hub (پیشخوان) with direct, one-tap navigation to all sub-tools,
- * clear back handlers, and no frustrating popups or multi-level mode selectors.
+ * Ultra-graphical, strictly organized, zero-clutter Hub and Section Controller for the "More" (بیشتر) tab.
+ * Organizes all tools and resources cleanly by Official Textbook (بر اساس کتاب درسی) and keeps extra
+ * descriptions tucked behind `!` toggle buttons so everything is in its proper place without visual noise.
  */
 @Composable
 fun OrganizedMoreSectionScreen(
@@ -99,12 +107,11 @@ fun OrganizedMoreSectionScreen(
     userDisplayName: String? = null,
     onShowMessage: (String) -> Unit = {}
 ) {
-    // 0: پیشخوان (Hub Overview), 1: کارگاه‌ها (Labs), 2: نقشه راه (Roadmap),
+    // 0: پیشخوان کتاب‌محور (Hub Overview), 1: کارگاه‌ها (Labs), 2: نقشه راه (Roadmap),
     // 3: مشاوره (Counseling), 4: کتابخانه (Library), 5: تنظیمات (Settings)
     var activeSection by remember(initialSubSection) { mutableIntStateOf(initialSubSection) }
     val themeController = LocalAppThemeController.current
 
-    // System BackHandler: When in a sub-section, pressing back cleanly returns to the Hub
     BackHandler(enabled = activeSection != 0) {
         activeSection = 0
     }
@@ -122,7 +129,8 @@ fun OrganizedMoreSectionScreen(
             HubNavItem(1, themeController.tr("کارگاه‌ها", "Labs"), Icons.Default.Science, "more_tab_labs"),
             HubNavItem(2, themeController.tr("نقشه راه", "Roadmap"), Icons.Default.Map, "more_tab_roadmap"),
             HubNavItem(3, themeController.tr("مشاوره", "Counseling"), Icons.Default.School, "more_tab_counseling"),
-            HubNavItem(4, themeController.tr("کتابخانه", "Library"), Icons.Default.MenuBook, "more_tab_library")
+            HubNavItem(4, themeController.tr("کتابخانه", "Library"), Icons.Default.MenuBook, "more_tab_library"),
+            HubNavItem(5, themeController.tr("تنظیمات", "Settings"), Icons.Default.Settings, "more_tab_settings")
         )
     }
 
@@ -267,7 +275,10 @@ fun OrganizedMoreSectionScreen(
                 0 -> EducationalCentralHubView(
                     uiState = uiState,
                     onNavigateSection = { targetSection -> activeSection = targetSection },
-                    onNavigateTab = { viewModel.selectTab(it) }
+                    onNavigateTab = { viewModel.selectTab(it) },
+                    onSelectSubject = { subjectId ->
+                        viewModel.selectSubject(subjectId, navigateToLessons = true)
+                    }
                 )
 
                 1 -> InteractiveLabsScreen(
@@ -305,6 +316,12 @@ fun OrganizedMoreSectionScreen(
                         viewModel.openLesson(lessonId)
                     }
                 )
+
+                else -> SettingsScreen(
+                    currentUserId = currentUserId,
+                    userDisplayName = userDisplayName,
+                    onShowMessage = onShowMessage
+                )
             }
         }
     }
@@ -318,15 +335,16 @@ private data class HubNavItem(
 )
 
 /**
- * The Central Tranquil Hub View (پیشخوان جامع)
- * Neatly groups all features into 5 distinct, high-contrast, informative cards.
+ * Ultra-Graphical, Strictly Book-Organized Central Hub View (پیشخوان کتاب‌محور)
+ * Zero clutter: concise visual tiles + expandable Official Textbook Shelves per subject.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EducationalCentralHubView(
     uiState: KonkoorUiState,
     onNavigateSection: (Int) -> Unit,
-    onNavigateTab: (AppTab) -> Unit
+    onNavigateTab: (AppTab) -> Unit,
+    onSelectSubject: (String) -> Unit
 ) {
     val themeController = LocalAppThemeController.current
     val primaryColor = MaterialTheme.colorScheme.primary
@@ -335,15 +353,267 @@ private fun EducationalCentralHubView(
     val textColor = MaterialTheme.colorScheme.onSurface
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
 
+    // Track which subject book-shelf is expanded (clean, closed by default except the first or user-selected)
+    var expandedSubjectShelfId by remember { mutableStateOf<String?>(null) }
+    val expandedBookInfoMap = remember { mutableStateMapOf<String, Boolean>() }
+    var gradeFilter by remember { mutableIntStateOf(0) } // 0: همه پایه‌ها، 10: دهم، 11: یازدهم، 12: دوازدهم، 13: فرهنگیان
+
+    val allOfficialBooks = remember { OfficialTextbookPageRegistry.books }
+    val totalOfficialPages = remember { OfficialTextbookPageRegistry.totalCurriculumPages }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .jellyBounce()
             .testTag("educational_central_hub_view"),
         contentPadding = PaddingValues(start = 14.dp, top = 6.dp, end = 14.dp, bottom = 92.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Hero Card: Overview & Quick Theme Toggle
+        // 1. Ultra-Graphical Hero Studio Card
         item(key = "hub_hero_overview") {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A)),
+                border = BorderStroke(1.2.dp, Color(0xFF38BDF8).copy(alpha = 0.45f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Image(
+                        painter = painterResource(id = R.drawable.img_more_settings_banner),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        alpha = 0.38f,
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clip(RoundedCornerShape(22.dp))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        Color(0xFF0F172A).copy(alpha = 0.92f),
+                                        Color(0xFF1E1B4B).copy(alpha = 0.84f),
+                                        Color(0xFF0F172A).copy(alpha = 0.72f)
+                                    )
+                                )
+                            )
+                    )
+                    Canvas(modifier = Modifier.matchParentSize()) {
+                        drawCircle(
+                            color = Color(0xFF38BDF8).copy(alpha = 0.14f),
+                            radius = size.minDimension * 0.48f,
+                            center = Offset(size.width * 0.12f, size.height * 0.25f),
+                            style = Stroke(width = 2.dp.toPx())
+                        )
+                        drawCircle(
+                            color = Color(0xFFF59E0B).copy(alpha = 0.16f),
+                            radius = size.minDimension * 0.32f,
+                            center = Offset(size.width * 0.88f, size.height * 0.8f)
+                        )
+                    }
+
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                com.example.ui.theme.BespokeMoreBookshelfSvg(
+                                    modifier = Modifier.size(52.dp)
+                                )
+                                Column {
+                                    Text(
+                                        text = "پیشخوان منظم کتاب‌ها و ابزارها",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White
+                                    )
+                                    Text(
+                                        text = BidiFormatter.applyPreferredDigits(
+                                            "۱۴ درس کنکور و نهایی • ${allOfficialBooks.size} کتاب رسمی ($totalOfficialPages صفحه)"
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFFBAE6FD)
+                                    )
+                                }
+                            }
+
+                            // Instant Dark/Light Theme Switcher
+                            val isCurrentlyDark = themeController.themeMode == com.example.ui.theme.AppThemeMode.DARK ||
+                                (themeController.themeMode == com.example.ui.theme.AppThemeMode.SYSTEM && isSystemInDarkTheme())
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.White.copy(alpha = 0.14f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)),
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .clickable { themeController.cycleThemeMode() }
+                                    .testTag("hub_theme_toggle_btn")
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(9.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (isCurrentlyDark) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                        contentDescription = "تغییر حالت شب/روز",
+                                        tint = Color(0xFFFDE047),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        // 4 Graphical Status Badges
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            HubMiniStatusPill(
+                                icon = Icons.Default.MenuBook,
+                                label = "${allOfficialBooks.size} کتاب رسمی",
+                                accentColor = Color(0xFF38BDF8),
+                                modifier = Modifier.weight(1f)
+                            )
+                            HubMiniStatusPill(
+                                icon = Icons.Default.Science,
+                                label = "۸ کارگاه عملی",
+                                accentColor = Color(0xFF34D399),
+                                modifier = Modifier.weight(1f)
+                            )
+                            HubMiniStatusPill(
+                                icon = Icons.Default.Map,
+                                label = "نقشه راه",
+                                accentColor = Color(0xFFFBBF24),
+                                modifier = Modifier.weight(1f)
+                            )
+                            HubMiniStatusPill(
+                                icon = Icons.Default.School,
+                                label = "مشاوره",
+                                accentColor = Color(0xFFC084FC),
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Clean 5-Section Graphical Quick-Access Cards (with `!` toggle for details so zero clutter!)
+        item(key = "hub_card_interactive_labs") {
+            OrganizedHubServiceCard(
+                categoryNumber = "۱",
+                title = "کارگاه‌های عملی و ابزارهای محاسباتی",
+                badgeText = "۸ کارگاه تعاملی",
+                badgeColor = Color(0xFF10B981),
+                description = "تخمین تراز فرهنگیان، عروض سماعی، صرف ۱۴ صیغه عربی، حل معادله ریاضی، مربع منطق و فرمول‌های اقتصاد.",
+                icon = Icons.Default.Science,
+                buttonText = "ورود به کارگاه‌ها",
+                onClick = { onNavigateSection(1) },
+                quickPills = listOf(
+                    "⚡ تخمین تراز فرهنگیان",
+                    "🎵 عروض سماعی",
+                    "📖 صرف عربی",
+                    "📐 حل معادلات ریاضی",
+                    "⚖️ مربع منطق",
+                    "📊 فرمول‌های اقتصاد"
+                )
+            )
+        }
+
+        item(key = "hub_card_roadmap_diagnostics") {
+            val completedRoadmapSteps = uiState.completedRoadmapSteps.size
+            OrganizedHubServiceCard(
+                categoryNumber = "۲",
+                title = "نقشه راه و کلینیک عیب‌یابی درصدها",
+                badgeText = "$completedRoadmapSteps گام تکمیل‌شده",
+                badgeColor = Color(0xFFF59E0B),
+                description = "مسیر گام‌به‌گام از صفر تا قبولی فرهنگیان به همراه کلینیک درمان درجا زدن درصدها.",
+                icon = Icons.Default.Map,
+                buttonText = "مشاهده نقشه راه",
+                onClick = { onNavigateSection(2) },
+                quickPills = listOf(
+                    "فاز صفر: پیش‌نیازها",
+                    "فاز پایه دهم و یازدهم",
+                    "فاز فرهنگیان و نهایی",
+                    "کلینیک عیب‌یابی درصدها"
+                )
+            )
+        }
+
+        item(key = "hub_card_counseling_mentorship") {
+            OrganizedHubServiceCard(
+                categoryNumber = "۳",
+                title = "مرکز مشاوره یکپارچه و برنامه‌ریزی تخصصی",
+                badgeText = "۶ پوشه منظم مشاوره",
+                badgeColor = Color(0xFF8B5CF6),
+                description = "تجمیع کامل تمامی مباحث مشاوره: تکنیک‌های یادگیری، برنامه‌ریزی اختصاصی شاغلین و سربازمعلم‌ها، روش‌های تست‌زنی، مدیریت استرس و تجربیات رتبه‌برترها همگی یکجا در ۶ پوشه مرتب و بدون شلوغی.",
+                icon = Icons.Default.School,
+                buttonText = "ورود به مرکز مشاوره",
+                onClick = { onNavigateSection(3) },
+                quickPills = listOf(
+                    "💡 تکنیک فاینمن و کرنل",
+                    "📅 برنامه شاغلین و سربازمعلم‌ها",
+                    "🎯 مدیریت آزمون ضربدر-منها",
+                    "🧘 کنترل استرس آزمون",
+                    "🏆 تجربیات رتبه‌برترها",
+                    "📚 راهنمای منابع کنکور"
+                )
+            )
+        }
+
+        item(key = "hub_card_textbook_library") {
+            OrganizedHubServiceCard(
+                categoryNumber = "۴",
+                title = "کتابخانه رسمی آموزش و پرورش (PDF و فصول)",
+                badgeText = "${allOfficialBooks.size} کتاب کنکور و نهایی",
+                badgeColor = Color(0xFF3B82F6),
+                description = "دسترسی یکجا به تمام کتب رسمی پایه دهم، یازدهم و دوازدهم انسانی و منابع فرهنگیان (بدون دروس حذف‌شده).",
+                icon = Icons.Default.MenuBook,
+                buttonText = "باز کردن کتابخانه",
+                onClick = { onNavigateSection(4) },
+                quickPills = listOf(
+                    "کتب دهم انسانی",
+                    "کتب یازدهم انسانی",
+                    "کتب دوازدهم و نهایی",
+                    "منابع آزمون فرهنگیان"
+                )
+            )
+        }
+
+        item(key = "hub_card_app_settings") {
+            OrganizedHubServiceCard(
+                categoryNumber = "۵",
+                title = "تنظیمات گرافیکی، فونت و شخصی‌سازی",
+                badgeText = "شخصی‌سازی کامل",
+                badgeColor = primaryColor,
+                description = "تنظیم پالت رنگی، فونت فارسی اسپاتیفای، اندازه قلم، حالت شب و پشتیبان‌گیری ابری.",
+                icon = Icons.Default.Settings,
+                buttonText = "تنظیمات برنامه",
+                onClick = { onNavigateSection(5) },
+                quickPills = listOf(
+                    "فونت فارسی اسپاتیفای",
+                    "پالت‌های رنگی استاندارد",
+                    "اندازه قلم و فاصله خطوط",
+                    "پشتیبان‌گیری ابری"
+                )
+            )
+        }
+
+        // 3. قفسه منظم کتاب‌به‌کتاب (Official Textbooks Organized by Book & Subject)
+        item(key = "hub_bookshelf_header") {
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = surfaceColor),
@@ -351,8 +621,8 @@ private fun EducationalCentralHubView(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -365,200 +635,411 @@ private fun EducationalCentralHubView(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = primaryColor.copy(alpha = 0.12f),
-                                modifier = Modifier.size(42.dp)
+                                color = primaryColor.copy(alpha = 0.14f),
+                                modifier = Modifier.size(38.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Default.Dashboard,
+                                        imageVector = Icons.Default.AutoStories,
                                         contentDescription = null,
                                         tint = primaryColor,
-                                        modifier = Modifier.size(24.dp)
+                                        modifier = Modifier.size(20.dp)
                                     )
                                 }
                             }
                             Column {
                                 Text(
-                                    text = "پیشخوان ابزارها و خدمات کنکور",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
+                                    text = "دسته‌بندی منظم بر اساس کتاب درسی",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold,
                                     color = textColor
                                 )
                                 Text(
-                                    text = "مجموعه امکانات مکمل برای موفقیت در کنکور و فرهنگیان",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    text = BidiFormatter.applyPreferredDigits(
+                                        "فقط دروس رسمی کنکور و امتحان نهایی (${allOfficialBooks.size} کتاب • $totalOfficialPages صفحه)"
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = mutedColor
-                                )
-                            }
-                        }
-
-                        // Instant Dark/Light Theme Switcher for user comfort
-                        val isCurrentlyDark = themeController.themeMode == com.example.ui.theme.AppThemeMode.DARK ||
-                            (themeController.themeMode == com.example.ui.theme.AppThemeMode.SYSTEM && isSystemInDarkTheme())
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            border = BorderStroke(1.dp, borderColor),
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .clickable {
-                                    themeController.cycleThemeMode()
-                                }
-                                .testTag("hub_theme_toggle_btn")
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.padding(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (isCurrentlyDark) Icons.Default.LightMode else Icons.Default.DarkMode,
-                                    contentDescription = "تغییر حالت شب/روز",
-                                    tint = primaryColor,
-                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
                     }
 
-                    HorizontalDivider(thickness = 1.dp, color = borderColor.copy(alpha = 0.5f))
-
-                    // Quick Stats & Badges
+                    // Clean Grade Filter Pills
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        HubMiniStatusPill(
-                            icon = Icons.Default.Science,
-                            label = "۸ کارگاه تخصصی",
-                            accentColor = Color(0xFF10B981)
-                        )
-                        HubMiniStatusPill(
-                            icon = Icons.Default.School,
-                            label = "۶ پوشه مشاوره",
-                            accentColor = Color(0xFF8B5CF6)
-                        )
-                        HubMiniStatusPill(
-                            icon = Icons.Default.Map,
-                            label = "نقشه راه مرحله‌ای",
-                            accentColor = Color(0xFFF59E0B)
-                        )
-                        HubMiniStatusPill(
-                            icon = Icons.Default.MenuBook,
-                            label = "کتابخانه رسمی",
-                            accentColor = Color(0xFF3B82F6)
-                        )
+                        listOf(
+                            0 to "همه کتاب‌ها (${allOfficialBooks.size})",
+                            10 to "پایه دهم",
+                            11 to "پایه یازدهم",
+                            12 to "دوازدهم و نهایی",
+                            13 to "ویژه فرهنگیان"
+                        ).forEach { (gradeCode, label) ->
+                            val selected = gradeFilter == gradeCode
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (selected) primaryColor else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                border = BorderStroke(1.dp, if (selected) primaryColor else borderColor),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { gradeFilter = gradeCode }
+                            ) {
+                                Text(
+                                    text = BidiFormatter.applyPreferredDigits(label),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (selected) MaterialTheme.colorScheme.onPrimary else textColor,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
 
-        // Card 1: 🛠️ کارگاه‌های عملی و تحلیلی (Interactive Labs)
-        item(key = "hub_card_interactive_labs") {
-            OrganizedHubServiceCard(
-                categoryNumber = "۱",
-                title = "کارگاه‌های عملی و ابزارهای مهارتی",
-                badgeText = "۸ کارگاه هوشمند",
-                badgeColor = Color(0xFF10B981),
-                description = "ابزارهای محاسباتی، حل معادله ریاضی، تقطیع عروض سماعی، صرف عربی، منطق، اقتصاد و تخمین تراز فرهنگیان.",
-                icon = Icons.Default.Science,
-                buttonText = "ورود به کارگاه‌های آموزشی ←",
-                onClick = { onNavigateSection(1) },
-                quickPills = listOf(
-                    "⚡ تخمین تراز فرهنگیان",
-                    "🎵 عروض و قافیه سماعی",
-                    "📖 صرف ۱۴ صیغه عربی",
-                    "📐 حل معادلات ریاضی",
-                    "⚖️ مربع تقابل منطق",
-                    "📊 فرمول‌های اقتصاد",
-                    "🌳 نمودارهای درختی",
-                    "🚨 اورژانس درصدها"
-                )
-            )
-        }
+        // Render each Subject Folder with its Official Textbooks cleanly inside
+        items(SubjectCatalog.subjects, key = { "more_shelf_${it.id}" }) { subject ->
+            val subjectBooks = remember(subject.id, gradeFilter) {
+                OfficialTextbookPageRegistry.getBooksForSubject(subject.id).filter { book ->
+                    gradeFilter == 0 || book.gradeLevel == gradeFilter
+                }
+            }
+            if (subjectBooks.isNotEmpty()) {
+                val palette = SubjectDesignSystem.paletteFor(subject.id)
+                val isShelfExpanded = expandedSubjectShelfId == subject.id
+                val totalSubjectPages = subjectBooks.sumOf { it.totalPages }
 
-        // Card 2: 🗺️ نقشه راه و عیب‌یابی درصدها (Master Roadmap)
-        item(key = "hub_card_roadmap_diagnostics") {
-            val completedRoadmapSteps = uiState.completedRoadmapSteps.size
-            OrganizedHubServiceCard(
-                categoryNumber = "۲",
-                title = "مسیر جامع، نقشه راه و کلینیک عیب‌یابی",
-                badgeText = "صفر تا قبولی فرهنگیان",
-                badgeColor = Color(0xFFF59E0B),
-                description = "مسیر گام‌به‌گام مطالعاتی از زیر صفر تا رتبه‌برتری به همراه کلینیک درمان ریشه‌ای درجا زدن درصدها و کمبود پیش‌نیازها.",
-                icon = Icons.Default.Map,
-                buttonText = "مشاهده نقشه راه و عیب‌یابی ←",
-                onClick = { onNavigateSection(2) },
-                quickPills = listOf(
-                    "گام‌های تکمیل‌شده: $completedRoadmapSteps گام",
-                    "فاز صفر: پیش‌نیازهای پایه‌ای",
-                    "فاز فرهنگیان: هوش و مهارت معلمی",
-                    "کلینیک عیب‌یابی درصدها"
-                )
-            )
-        }
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = surfaceColor),
+                    border = BorderStroke(
+                        if (isShelfExpanded) 1.5.dp else 1.dp,
+                        if (isShelfExpanded) palette.primary else borderColor
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("more_book_folder_${subject.id}")
+                ) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        SubjectBespokeCanvasPattern(
+                            subjectId = subject.id,
+                            primaryColor = palette.primary,
+                            secondaryColor = palette.secondary,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(68.dp)
+                        )
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            // Folder Header Row
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        expandedSubjectShelfId = if (isShelfExpanded) null else subject.id
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    BespokeSubjectEmblemIcon(
+                                        subjectId = subject.id,
+                                        primaryColor = palette.primary,
+                                        secondaryColor = palette.secondary,
+                                        iconSize = 42.dp
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = BidiFormatter.applyPreferredDigits(subject.shortTitle),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = textColor,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = BidiFormatter.applyPreferredDigits(
+                                                "${subjectBooks.size} کتاب رسمی • $totalSubjectPages صفحه • ${subject.weightTag}"
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = palette.primary,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
 
-        // Card 3: 💡 مشاوره تخصصی و متدهای رتبه‌برترها (Counseling)
-        item(key = "hub_card_counseling_mentorship") {
-            OrganizedHubServiceCard(
-                categoryNumber = "۳",
-                title = "مشاوره تخصصی و متدهای مطالعه رتبه‌های برتر",
-                badgeText = "۶ پوشه طلایی",
-                badgeColor = Color(0xFF8B5CF6),
-                description = "استراتژی‌های اثبات‌شده یادگیری، خلاصه‌نویسی کرنل، برنامه ویژه شاغلین و سربازمعلم‌ها، تکنیک ضربدر-منها و منابع.",
-                icon = Icons.Default.School,
-                buttonText = "مطالعه مقالات مشاوره ←",
-                onClick = { onNavigateSection(3) },
-                quickPills = listOf(
-                    "تکنیک فاینمن و خلاصه‌نویسی",
-                    "برنامه شاغلین و سربازمعلم‌ها",
-                    "تکنیک ضربدر-منها در آزمون",
-                    "کنترل استرس و شب کنکور",
-                    "تجربیات رتبه‌های تک‌رقمی",
-                    "راهنمای طلایی منابع"
-                )
-            )
-        }
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = palette.primary.copy(alpha = 0.12f),
+                                    border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.3f))
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                                    ) {
+                                        Text(
+                                            text = BidiFormatter.applyPreferredDigits("${subjectBooks.size} کتاب"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = palette.primary
+                                        )
+                                        Icon(
+                                            imageVector = if (isShelfExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                            contentDescription = null,
+                                            tint = palette.primary,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                }
+                            }
 
-        // Card 4: 📚 کتابخانه جامع و کتب درسی رسمی (Library)
-        item(key = "hub_card_textbook_library") {
-            OrganizedHubServiceCard(
-                categoryNumber = "۴",
-                title = "کتابخانه و کتب درسی آموزش و پرورش",
-                badgeText = "نسخه رسمی آموزش و پرورش",
-                badgeColor = Color(0xFF3B82F6),
-                description = "دسترسی مستقیم و منظم به کتب درسی پایه‌های دهم، یازدهم و دوازدهم علوم انسانی و منابع آزمون فرهنگیان.",
-                icon = Icons.Default.MenuBook,
-                buttonText = "مشاهده کتب و سرفصل‌ها ←",
-                onClick = { onNavigateSection(4) },
-                quickPills = listOf(
-                    "کتب دهم انسانی",
-                    "کتب یازدهم انسانی",
-                    "کتب دوازدهم نهایی",
-                    "مهارت معلمی استاد قرائتی",
-                    "تعلیم و تربیت اسلامی"
-                )
-            )
+                            // Expandable Individual Books List
+                            AnimatedVisibility(
+                                visible = isShelfExpanded,
+                                enter = expandVertically() + fadeIn(),
+                                exit = shrinkVertically() + fadeOut()
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    HorizontalDivider(color = borderColor.copy(alpha = 0.5f))
+                                    subjectBooks.forEach { book ->
+                                        val isInfoShown = expandedBookInfoMap[book.bookId] == true
+                                        OrganizedTextbookItemCard(
+                                            book = book,
+                                            accentColor = palette.primary,
+                                            secondaryColor = palette.secondary,
+                                            isInfoShown = isInfoShown,
+                                            onToggleInfo = {
+                                                expandedBookInfoMap[book.bookId] = !isInfoShown
+                                            },
+                                            onOpenSubjectLessons = {
+                                                onSelectSubject(subject.id)
+                                            },
+                                            onOpenLabs = { onNavigateSection(1) },
+                                            onOpenLibrary = { onNavigateSection(4) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
+    }
+}
 
-        // Card 5: ⚙️ تنظیمات و سفارشی‌سازی (Settings)
-        item(key = "hub_card_app_settings") {
-            OrganizedHubServiceCard(
-                categoryNumber = "۵",
-                title = "تنظیمات، شخصی‌سازی و همگام‌سازی",
-                badgeText = "شخصی‌سازی کامل",
-                badgeColor = primaryColor,
-                description = "تنظیم تم رنگی، اندازه فونت فارسی، پشتیبان‌گیری ابری و مشاهده مشخصات داوطلب.",
-                icon = Icons.Default.Settings,
-                buttonText = "ورود به تنظیمات برنامه ←",
-                onClick = { onNavigateSection(5) },
-                quickPills = listOf(
-                    "تغییر اندازه قلم و فونت",
-                    "تم تاریک و روشن",
-                    "ذخیره ابری پیشرفت",
-                    "پشتیبانی و نسخه برنامه"
-                )
-            )
+@Composable
+private fun OrganizedTextbookItemCard(
+    book: OfficialTextbookPageSpec,
+    accentColor: Color,
+    secondaryColor: Color,
+    isInfoShown: Boolean,
+    onToggleInfo: () -> Unit,
+    onOpenSubjectLessons: () -> Unit,
+    onOpenLabs: () -> Unit,
+    onOpenLibrary: () -> Unit
+) {
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.28f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("more_book_card_${book.bookId}")
+    ) {
+        Column(
+            modifier = Modifier.padding(11.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    BespokeTextbookCoverBadge(
+                        subjectId = book.subjectId,
+                        gradeLabel = when (book.gradeLevel) {
+                            10 -> "دهم"
+                            11 -> "یازدهم"
+                            12 -> "دوازدهم"
+                            else -> "فرهنگیان"
+                        },
+                        primaryColor = accentColor,
+                        secondaryColor = secondaryColor,
+                        width = 40.dp,
+                        height = 52.dp
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = BidiFormatter.applyPreferredDigits(book.bookTitle),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = textColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = BidiFormatter.applyPreferredDigits(
+                                "${book.totalPages} صفحه رسمی • ${book.chaptersCount} فصل/درس"
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = accentColor
+                        )
+                    }
+                }
+
+                // `!` Info Toggle Button to avoid cluttering the book card
+                Surface(
+                    shape = CircleShape,
+                    color = if (isInfoShown) accentColor else accentColor.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .clickable { onToggleInfo() }
+                        .testTag("more_book_info_${book.bookId}")
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "!",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (isInfoShown) Color.White else accentColor
+                        )
+                    }
+                }
+            }
+
+            // Extra Metadata revealed ONLY when `!` is clicked
+            AnimatedVisibility(
+                visible = isInfoShown,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = accentColor.copy(alpha = 0.08f),
+                    border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.25f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(9.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        val examTypeLabel = when {
+                            book.isInKonkoor && book.isInNahaee -> "منبع رسمی کنکور سراسری + امتحان نهایی"
+                            book.isInKonkoor -> "منبع رسمی کنکور سراسری و فرهنگیان"
+                            else -> "منبع رسمی امتحان نهایی (تاثیر مستقیم در سوابق تحصیلی)"
+                        }
+                        Text(
+                            text = BidiFormatter.applyPreferredDigits("📌 جایگاه آزمون: $examTypeLabel"),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = accentColor
+                        )
+                        Text(
+                            text = BidiFormatter.applyPreferredDigits(
+                                "⏱️ سرعت استاندارد مطالعه هوشمند: ${book.standardPagesPerHour} صفحه در ساعت • ضریب اهمیت: ${book.examWeightCoefficient}"
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = mutedColor
+                        )
+                    }
+                }
+            }
+
+            // 3 Clean 1-Tap Book Action Chips
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = accentColor.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onOpenSubjectLessons() }
+                ) {
+                    Text(
+                        text = "📖 درسنامه‌های کتاب",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = accentColor,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
+                    )
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, borderColor),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onOpenLibrary() }
+                ) {
+                    Text(
+                        text = "📚 شناسنامه و PDF",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = textColor,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
+                    )
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, borderColor),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onOpenLabs() }
+                ) {
+                    Text(
+                        text = "🧪 کارگاه عملی",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = textColor,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
+                    )
+                }
+            }
         }
     }
 }
@@ -567,17 +1048,19 @@ private fun EducationalCentralHubView(
 private fun HubMiniStatusPill(
     icon: ImageVector,
     label: String,
-    accentColor: Color
+    accentColor: Color,
+    modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = accentColor.copy(alpha = 0.1f),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.25f))
+        modifier = modifier,
+        shape = RoundedCornerShape(10.dp),
+        color = accentColor.copy(alpha = 0.15f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f))
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
         ) {
             Icon(
                 imageVector = icon,
@@ -585,20 +1068,23 @@ private fun HubMiniStatusPill(
                 tint = accentColor,
                 modifier = Modifier.size(13.dp)
             )
+            Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = BidiFormatter.applyPreferredDigits(label),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
-                color = accentColor,
+                color = Color.White,
                 maxLines = 1,
-                softWrap = false
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
 }
 
 /**
- * Clean, structured Hub card for each category with badges, descriptions, quick chips, and action button.
+ * Clean, zero-clutter Graphical Hub card for each category.
+ * Long descriptions and pills are hidden behind the `!` button by default so the screen stays super clean!
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -617,22 +1103,21 @@ private fun OrganizedHubServiceCard(
     val borderColor = MaterialTheme.colorScheme.outlineVariant
     val textColor = MaterialTheme.colorScheme.onSurface
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val primaryColor = MaterialTheme.colorScheme.primary
+    var showDetails by remember { mutableStateOf(false) }
 
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = surfaceColor),
-        border = BorderStroke(1.dp, borderColor),
+        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.32f)),
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .clickable { onClick() }
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Header Row: Category Badge + Title + Icon
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -641,20 +1126,20 @@ private fun OrganizedHubServiceCard(
                 Row(
                     modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = badgeColor.copy(alpha = 0.12f),
-                        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.3f)),
-                        modifier = Modifier.size(38.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        color = badgeColor.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.35f)),
+                        modifier = Modifier.size(44.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = icon,
                                 contentDescription = null,
                                 tint = badgeColor,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(22.dp)
                             )
                         }
                     }
@@ -663,72 +1148,102 @@ private fun OrganizedHubServiceCard(
                         Text(
                             text = title,
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             color = textColor,
-                            lineHeight = 22.sp
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "بخش $categoryNumber • $badgeText",
+                            text = BidiFormatter.applyPreferredDigits("بخش $categoryNumber • $badgeText"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = badgeColor
                         )
                     }
                 }
-            }
 
-            // Description
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = mutedColor,
-                lineHeight = 20.sp
-            )
-
-            // Flow of Quick Pills
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                quickPills.forEach { pill ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    // `!` button to toggle description & pills without cluttering the hub
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                        border = BorderStroke(0.5.dp, borderColor.copy(alpha = 0.5f))
+                        shape = CircleShape,
+                        color = if (showDetails) badgeColor else badgeColor.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.4f)),
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .clickable { showDetails = !showDetails }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = "!",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (showDetails) Color.White else badgeColor
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = badgeColor,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onClick() }
                     ) {
                         Text(
-                            text = BidiFormatter.applyPreferredDigits(pill),
+                            text = buttonText,
                             style = MaterialTheme.typography.labelSmall,
-                            color = textColor.copy(alpha = 0.85f),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(2.dp))
-
-            // Action Button
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = primaryColor.copy(alpha = 0.1f),
-                border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.35f)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable { onClick() }
+            // Expandable details & quick pills only when `!` is tapped
+            AnimatedVisibility(
+                visible = showDetails,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.padding(vertical = 9.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    HorizontalDivider(color = borderColor.copy(alpha = 0.5f))
                     Text(
-                        text = buttonText,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = primaryColor
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = mutedColor,
+                        lineHeight = 20.sp
                     )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        quickPills.forEach { pill ->
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = badgeColor.copy(alpha = 0.08f),
+                                border = BorderStroke(0.6.dp, badgeColor.copy(alpha = 0.25f))
+                            ) {
+                                Text(
+                                    text = BidiFormatter.applyPreferredDigits(pill),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Medium,
+                                    color = textColor,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

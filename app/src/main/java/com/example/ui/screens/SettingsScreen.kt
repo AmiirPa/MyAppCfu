@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import com.example.ui.components.jellyBounce
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ModalBottomSheet
@@ -111,18 +112,15 @@ fun ExpressiveDynamicAppLogo(
     Surface(
         modifier = modifier.size(size),
         shape = RoundedCornerShape(percent = 28),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        color = Color(0xFF0F172A),
+        border = BorderStroke(1.2.dp, Color(0xFF38BDF8).copy(alpha = 0.5f))
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Default.MenuBook,
-                contentDescription = "لوگوی صفر تا فرهنگیان",
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(size * 0.52f)
+            com.example.ui.theme.BespokeSettingsStudioSvg(
+                modifier = Modifier.size(size * 0.82f)
             )
         }
     }
@@ -207,11 +205,72 @@ fun SettingsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .jellyBounce()
             .background(MaterialTheme.colorScheme.background)
             .testTag("settings_screen"),
-        contentPadding = PaddingValues(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 92.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 92.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // 0. هدر گرافیکی استودیو تنظیمات و تایپوگرافی (همراه با SVG اختصاصی)
+        item(key = "settings_graphical_hero_banner") {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A)),
+                border = BorderStroke(1.2.dp, Color(0xFF38BDF8).copy(alpha = 0.45f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Image(
+                        painter = painterResource(id = R.drawable.img_more_settings_banner),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        alpha = 0.36f,
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clip(RoundedCornerShape(22.dp))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        Color(0xFF0F172A).copy(alpha = 0.92f),
+                                        Color(0xFF1E1B4B).copy(alpha = 0.85f),
+                                        Color(0xFF0F172A).copy(alpha = 0.75f)
+                                    )
+                                )
+                            )
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        com.example.ui.theme.BespokeSettingsStudioSvg(
+                            modifier = Modifier.size(54.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "استودیو شخصی‌سازی، رنگ و فونت",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White
+                            )
+                            Text(
+                                text = "تنظیم گرافیکی پالت‌های رنگی، فونت فارسی اسپاتیفای و پشتیبان‌گیری ابری",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFBAE6FD)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         // ۱. کارت حالت نمایش و رنگ پویا (اصلی‌ترین تنظیمات ظاهری)
         item {
             Card(
@@ -666,13 +725,13 @@ fun SettingsScreen(
                                 }
                                 Column {
                                     Text(
-                                        text = "فونت فارسی اسپاتیفای (Spotify Persian)",
+                                        text = "فونت فارسی اسپاتیفای (استعداد • Estedad)",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        text = if (isSpotifyActive) "در حال حاضر در تمام بخش‌های برنامه فعال است ✓" else "لمس کنید تا این فونت گرد و مدرن فعال شود",
+                                        text = if (isSpotifyActive) "دقیقاً مطابق متن ترانه‌های اسپاتیفای (نقطه‌های پیوسته کپسولی، هندسی و مدرن) ✓" else "لمس کنید تا فونت رسمی لیریکس اسپاتیفای (استعداد) فعال شود",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (isSpotifyActive) Color(0xFF1DB954) else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -877,54 +936,134 @@ fun SettingsScreen(
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                    // کنترل مستقل وزن و ضخامت فونت (بدون تغییر اندازه فونت)
+                    // کنترل کامل و مدرن وزن و ضخامت قلم (از فوق‌نازک تا فوق‌ضخیم)
                     Text(
-                        text = "وزن و ضخامت نوشته (مستقل از اندازه متن):",
+                        text = "وزن و ضخامت نوشته (امکان نازک‌سازی و بولدسازی):",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        listOf(
-                            Triple(0, "معمولی", "font_weight_regular"),
-                            Triple(1, "نیمه‌پررنگ", "font_weight_medium"),
-                            Triple(2, "پررنگ (Bold)", "font_weight_bold")
-                        ).forEach { (level, label, tag) ->
-                            val isWeightSelected = themeController.fontWeightLevel == level
-                            Surface(
-                                onClick = {
-                                    themeController.updateFontWeightLevel(level)
-                                    onShowMessage("ضخامت نوشته روی «$label» تنظیم شد.")
-                                },
-                                shape = RoundedCornerShape(8.dp),
-                                color = if (isWeightSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (isWeightSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                                ),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag(tag)
-                            ) {
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = when (level) {
-                                        2 -> FontWeight.Bold
-                                        1 -> FontWeight.Medium
-                                        else -> FontWeight.Normal
+                    
+                    val fontWeightsList = listOf(
+                        Triple(-2, "فوق‌نازک 🪶", "font_weight_thin"),
+                        Triple(-1, "نازک 🍃", "font_weight_light"),
+                        Triple(0, "معمولی ✏️", "font_weight_regular"),
+                        Triple(1, "نیمه‌پررنگ ✍️", "font_weight_medium"),
+                        Triple(2, "پررنگ ⚡", "font_weight_bold"),
+                        Triple(3, "فوق‌ضخیم 💥", "font_weight_extrabold")
+                    )
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            fontWeightsList.take(3).forEach { (level, label, tag) ->
+                                val isWeightSelected = themeController.fontWeightLevel == level
+                                Surface(
+                                    onClick = {
+                                        themeController.updateFontWeightLevel(level)
+                                        onShowMessage("ضخامت قلم روی «$label» تنظیم شد.")
                                     },
-                                    color = if (isWeightSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
-                                )
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (isWeightSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                                    border = BorderStroke(
+                                        1.2.dp,
+                                        if (isWeightSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag(tag)
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = when (level) {
+                                            3 -> FontWeight.Black
+                                            2 -> FontWeight.Bold
+                                            1 -> FontWeight.SemiBold
+                                            0 -> FontWeight.Normal
+                                            -1 -> FontWeight.Light
+                                            else -> FontWeight.W200
+                                        },
+                                        color = if (isWeightSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 2.dp)
+                                    )
+                                }
                             }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            fontWeightsList.drop(3).forEach { (level, label, tag) ->
+                                val isWeightSelected = themeController.fontWeightLevel == level
+                                Surface(
+                                    onClick = {
+                                        themeController.updateFontWeightLevel(level)
+                                        onShowMessage("ضخامت قلم روی «$label» تنظیم شد.")
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (isWeightSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                                    border = BorderStroke(
+                                        1.2.dp,
+                                        if (isWeightSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag(tag)
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = when (level) {
+                                            3 -> FontWeight.Black
+                                            2 -> FontWeight.Bold
+                                            1 -> FontWeight.SemiBold
+                                            0 -> FontWeight.Normal
+                                            -1 -> FontWeight.Light
+                                            else -> FontWeight.W200
+                                        },
+                                        color = if (isWeightSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // کارت پیش‌نمایش پویای ضخامت و تایپوگرافی
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "✨ پیش‌نمایش پویای متن با فونت ${themeController.selectedFontPreset.persianTitle}:",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "محتوای آموزشی و نکات طلایی کنکور با این ضخامت و کیفیت خوانایی نمایش داده می‌شوند.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
                         }
                     }
 

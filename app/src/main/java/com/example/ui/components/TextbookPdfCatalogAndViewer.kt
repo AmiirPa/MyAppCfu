@@ -654,61 +654,72 @@ object TextbookPdfCatalog {
             )
         ),
 
-        // ======================== ۱۲. فارسی و نگارش ۱، ۲ و ۳ ========================
+        // ======================== ۱۲. فارسی ۱، ۲، ۳ و نگارش ۳ نهایی ========================
         OfficialTextbookPdf(
             bookId = "pdf_farsi_10",
             subjectId = "farsi",
             gradeLevel = 2,
-            ministryCode = "110202",
-            title = "فارسی ۱ و نگارش ۱ — پایه دهم",
-            gradeBadge = "پایه دهم",
+            ministryCode = "110203",
+            title = "فارسی ۱ — پایه دهم (۱۵۲ صفحه)",
+            gradeBadge = "پایه دهم • ۱۵۲ صفحه",
             editionYear = "چاپ ۱۴۰۳ آموزش و پرورش",
             officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/110202.pdf",
             officialChapters = listOf(
                 "قلمرو زبانی فارسی ۱: انواع فعل (اسنادی، گذرا به مفعول/متمم)، گروه اسمی (وابسته‌های پیشین و پسین)",
-                "قلمرو ادبی و فکری فارسی ۱: واژگان، املا (هم‌آواها)، تاریخ ادبیات و درک مطلب دروس ۱ تا ۱۸",
-                "نگارش ۱: توصیف، جان‌بخشی، مثل‌نویسی و بازگردانی شعر به نثر"
+                "قلمرو ادبی و فکری فارسی ۱: واژگان، املا (هم‌آواها)، تاریخ ادبیات و درک مطلب دروس ۱ تا ۱۸"
             )
         ),
         OfficialTextbookPdf(
             bookId = "pdf_farsi_11",
             subjectId = "farsi",
             gradeLevel = 3,
-            ministryCode = "111202",
-            title = "فارسی ۲ و نگارش ۲ — پایه یازدهم",
-            gradeBadge = "پایه یازدهم",
+            ministryCode = "111203",
+            title = "فارسی ۲ — پایه یازدهم نهایی (۱۴۴ صفحه)",
+            gradeBadge = "پایه یازدهم • ۱۴۴ صفحه",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
             officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111202.pdf",
             officialChapters = listOf(
                 "قلمرو زبانی فارسی ۲: ساختمان واژه (ساده، مشتق، مرکب، مشتق-مرکب) و نقش‌های تبعی (معطوف، بدل، تکرار)",
-                "قلمرو ادبی و فکری فارسی ۲: واژگان، املا و تاریخ ادبیات دروس ۱ تا ۱۸",
-                "نگارش ۲: مقایسه‌نویسی، استدلال‌نویسی و تحلیل ضرب‌المثل"
+                "قلمرو ادبی و فکری فارسی ۲: واژگان، املا و تاریخ ادبیات دروس ۱ تا ۱۸"
             )
         ),
         OfficialTextbookPdf(
             bookId = "pdf_farsi_12",
             subjectId = "farsi",
             gradeLevel = 4,
-            ministryCode = "112202",
-            title = "فارسی ۳ و نگارش ۳ — پایه دوازدهم (ویژه نهایی)",
-            gradeBadge = "پایه دوازدهم",
+            ministryCode = "112203",
+            title = "فارسی ۳ — پایه دوازدهم نهایی (۱۶۰ صفحه)",
+            gradeBadge = "دوازدهم نهایی • ۱۶۰ صفحه",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
             officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112202.pdf",
             officialChapters = listOf(
                 "قلمرو زبانی فارسی ۳: شمارش تکواژ و واژه، وابسته‌های وابسته و حذف به قرینه لفظی و معنایی",
-                "قلمرو ادبی و فکری فارسی ۳: لغات، املا، آثار و درک مطلب دروس ۱ تا ۱۸ ویژه امتحان نهایی",
-                "نگارش ۳: قالب‌های آماده نمره ۲۰ در انشای تحلیلی، حکایت‌نویسی و درک متن نهایی"
+                "قلمرو ادبی و فکری فارسی ۳: لغات، املا، آثار و درک مطلب دروس ۱ تا ۱۸ ویژه امتحان نهایی"
+            )
+        ),
+        OfficialTextbookPdf(
+            bookId = "pdf_negaresh_12",
+            subjectId = "farsi",
+            gradeLevel = 4,
+            ministryCode = "112204",
+            title = "نگارش ۳ — پایه دوازدهم نهایی (۱۱۲ صفحه)",
+            gradeBadge = "دوازدهم نهایی • ۱۱۲ صفحه",
+            editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112204.pdf",
+            officialChapters = listOf(
+                "بخش ۱: قالب‌های آماده نمره ۲۰ در انشای تحلیلی و استدلالی امتحان نهایی",
+                "بخش ۲: بازآفرینی حکایت، درک متن، مثل‌نویسی و نقد و نظر در نگارش ۳"
             )
         ),
 
-        // ======================== ۱۳. منابع اختصاصی فرهنگیان و دروس عمومی ========================
+        // ======================== ۱۳. منابع اختصاصی فرهنگیان و دروس نهایی دوازدهم ========================
         OfficialTextbookPdf(
             bookId = "pdf_farhangian_gharaati",
             subjectId = "farhangian",
             gradeLevel = 3,
             ministryCode = "FAR-1406",
-            title = "مهارت‌های معلمی استاد قرائتی + سند تحول بنیادین",
-            gradeBadge = "دفترچه فرهنگیان",
+            title = "مهارت‌های معلمی استاد قرائتی + تعلیم و تربیت اسلامی (۱۱۰ صفحه)",
+            gradeBadge = "دفترچه فرهنگیان • ۱۱۰ صفحه",
             editionYear = "منبع رسمی آزمون اختصاصی فرهنگیان ۱۴۰۶",
             officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112215.pdf",
             officialChapters = listOf(
@@ -719,28 +730,12 @@ object TextbookPdfCatalog {
             )
         ),
         OfficialTextbookPdf(
-            bookId = "pdf_farhangian_motahari",
-            subjectId = "farhangian",
-            gradeLevel = 3,
-            ministryCode = "FAR-MOT",
-            title = "تعلیم و تربیت در اسلام — استاد شهید مرتضی مطهری",
-            gradeBadge = "منبع رسمی فرهنگیان",
-            editionYear = "منبع رسمی مصوب سازمان سنجش برای دانشگاه فرهنگیان",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112216.pdf",
-            officialChapters = listOf(
-                "بخش اول: پرورش عقل و تفکر مستقل در نظام تربیتی اسلام",
-                "بخش دوم: عوامل مؤثر در تربیت (عادت، تقوا، عبادت، کار و معاشرت)",
-                "بخش سوم: کرامت نفس و تفاوت عزت‌نفس مؤمن با تکبر و خودبزرگ‌بینی",
-                "بخش چهارم: پیوند علم و ایمان در فرآیند یاددهی-یادگیری دانش‌آموزان"
-            )
-        ),
-        OfficialTextbookPdf(
             bookId = "pdf_farhangian_intelligence",
             subjectId = "farhangian",
             gradeLevel = 4,
             ministryCode = "FAR-INT",
-            title = "هوش و استعداد معلمی + مصاحبه و کانون ارزیابی فرهنگیان",
-            gradeBadge = "هوش و مصاحبه",
+            title = "هوش و استعداد معلمی + مصاحبه تخصصی فرهنگیان (۱۸۰ صفحه)",
+            gradeBadge = "هوش و مصاحبه • ۱۸۰ صفحه",
             editionYear = "ویژه کنکور و مصاحبه فرهنگیان ۱۴۰۶",
             officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/110220.pdf",
             officialChapters = listOf(
@@ -751,49 +746,33 @@ object TextbookPdfCatalog {
             )
         ),
         OfficialTextbookPdf(
-            bookId = "pdf_farhangian_tamaddon",
-            subjectId = "farhangian",
-            gradeLevel = 2,
-            ministryCode = "FAR-CIV",
-            title = "فرهنگ و تمدن اسلام و ایران ویژه کنکور دانشگاه فرهنگیان",
-            gradeBadge = "فرهنگ و تمدن",
-            editionYear = "گزیده منابع رسمی اعلامی سازمان سنجش آموزش کشور",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/110218.pdf",
-            officialChapters = listOf(
-                "فصل ۱: پیدایش تمدن اسلامی و شکوفایی مراکز علمی، نظامیه‌ها و رصدخانه‌ها",
-                "فصل ۲: سهم دانشمندان ایرانی و مسلمان در ریاضیات، نجوم، طب و فلسفه",
-                "فصل ۳: تاریخ تحول آموزش و پرورش ایران از مکتب‌خانه‌ها تا دارالفنون و دانشگاه"
-            )
-        ),
-        OfficialTextbookPdf(
-            bookId = "pdf_farhangian_ayat_ahkam",
-            subjectId = "farhangian",
-            gradeLevel = 2,
-            ministryCode = "FAR-REL",
-            title = "آیات، روایات و احکام گزینش و مصاحبه تخصصی فرهنگیان",
-            gradeBadge = "آیات و احکام",
-            editionYear = "جمع‌آوری جامع پرسش‌های پرتکرار آزمون کتبی و مصاحبه گزینش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/110219.pdf",
-            officialChapters = listOf(
-                "بخش ۱: پیام آیات دهم و یازدهم مرتبط با هدایت، امامت، اخلاص و تفکر",
-                "بخش ۲: احکام مبتلابه و پرتکرار گزینش (نماز، روزه، ولایت فقیه، خمس، غسل)",
-                "بخش ۳: مسائل روز، قانون اساسی، تاریخ اسلام و سند تحول بنیادین"
-            )
-        ),
-        OfficialTextbookPdf(
-            bookId = "pdf_general_10_11_12",
+            bookId = "pdf_salamat_12",
             subjectId = "general_humanities",
             gradeLevel = 4,
-            ministryCode = "112226",
-            title = "سلامت و بهداشت ۱۲، هویت اجتماعی ۱۲، محیط زیست ۱۱ و سواد رسانه‌ای ۱۰",
-            gradeBadge = "دروس نهایی",
-            editionYear = "چاپ ۱۴۰۳ تا ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112226.pdf",
+            ministryCode = "112208",
+            title = "سلامت و بهداشت — پایه دوازدهم نهایی (۱۲۸ صفحه)",
+            gradeBadge = "نهایی دوازدهم • ۱۲۸ صفحه",
+            editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112208.pdf",
             officialChapters = listOf(
-                "کتاب ۱: سلامت و بهداشت دوازدهم (فرمول BMI، بیماری‌های واگیر و غیرواگیر، تغذیه سالم)",
-                "کتاب ۲: هویت اجتماعی دوازدهم و مدیریت خانواده و سبک زندگی دوازدهم",
-                "کتاب ۳: انسان و محیط زیست یازدهم (آب مجازی، ردپای محیط‌زیستی، انرژی‌های پاک)",
-                "کتاب ۴: تفکر و سواد رسانه‌ای دهم (فنون اقناع، کلیشه‌سازی و رژیم مصرف رسانه‌ای)"
+                "فصل ۱ و ۲: ابعاد سلامت، تغذیه سالم، هرم غذایی و محاسبه نمایه توده بدنی (BMI)",
+                "فصل ۳ و ۴: پیشگیری از بیماری‌های واگیر و غیرواگیر (دیابت، قلبی-عروقی، سرطان)",
+                "فصل ۵ و ۶: بهداشت روان، پیشگیری از اعتیاد، ایمنی و کمک‌های اولیه (امتحان نهایی)"
+            )
+        ),
+        OfficialTextbookPdf(
+            bookId = "pdf_hoviyat_12",
+            subjectId = "general_humanities",
+            gradeLevel = 4,
+            ministryCode = "112225",
+            title = "هویت اجتماعی — پایه دوازدهم نهایی (۱۱۲ صفحه)",
+            gradeBadge = "نهایی دوازدهم • ۱۱۲ صفحه",
+            editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112225.pdf",
+            officialChapters = listOf(
+                "درس ۱ و ۲: کنش انسانی، کنش اجتماعی، پدیده‌های اجتماعی، جامعه و فرهنگ",
+                "درس ۳ و ۴: بازتولید هویت اجتماعی، جامعه‌پذیری، تحرک اجتماعی و تغییرات فرهنگی",
+                "درس ۵ و ۶: هویت ایرانی-اسلامی، انقلاب اسلامی و جهانی شدن (امتحان نهایی)"
             )
         )
     )

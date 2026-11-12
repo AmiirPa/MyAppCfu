@@ -308,13 +308,16 @@ class AppThemeController(context: Context) {
     var isBoldTextEnabled by mutableStateOf(prefs.getBoolean(KEY_IS_BOLD_TEXT, false))
         private set
 
-    // 0 = معمولی (Normal), 1 = نیمه‌پررنگ (Medium/SemiBold), 2 = پررنگ (Bold)
+    // -2 = فوق‌نازک (Thin), -1 = نازک (Light), 0 = معمولی (Normal), 1 = نیمه‌پررنگ (Medium), 2 = پررنگ (Bold), 3 = فوق‌ضخیم (Black)
     var fontWeightLevel by mutableIntStateOf(
-        prefs.getInt(KEY_FONT_WEIGHT_LEVEL, if (prefs.getBoolean(KEY_IS_BOLD_TEXT, false)) 2 else 0).coerceIn(0, 2)
+        prefs.getInt(KEY_FONT_WEIGHT_LEVEL, if (prefs.getBoolean(KEY_IS_BOLD_TEXT, false)) 2 else 0).coerceIn(-2, 3)
     )
         private set
 
     var isUnderlineKeyPointsEnabled by mutableStateOf(prefs.getBoolean(KEY_UNDERLINE_KEY_POINTS, true))
+        private set
+
+    var isNotebookLinesEnabled by mutableStateOf(prefs.getBoolean(KEY_NOTEBOOK_LINES_ENABLED, false))
         private set
 
     var isHighlighterEnabled by mutableStateOf(prefs.getBoolean(KEY_HIGHLIGHTER_ENABLED, true))
@@ -575,9 +578,9 @@ class AppThemeController(context: Context) {
     }
 
     fun updateFontWeightLevel(level: Int) {
-        val clamped = level.coerceIn(0, 2)
+        val clamped = level.coerceIn(-2, 3)
         fontWeightLevel = clamped
-        isBoldTextEnabled = clamped == 2
+        isBoldTextEnabled = clamped >= 2
         if (!customFontPath.isNullOrBlank()) {
             customFontFamily = loadFontFamilyFromPath(customFontPath, forceBold = isBoldTextEnabled)
         }
@@ -592,6 +595,12 @@ class AppThemeController(context: Context) {
         isUnderlineKeyPointsEnabled = enabled
         fontRevision++
         prefs.edit().putBoolean(KEY_UNDERLINE_KEY_POINTS, enabled).apply()
+    }
+
+    fun updateNotebookLines(enabled: Boolean) {
+        isNotebookLinesEnabled = enabled
+        fontRevision++
+        prefs.edit().putBoolean(KEY_NOTEBOOK_LINES_ENABLED, enabled).apply()
     }
 
     fun updateHighlighter(enabled: Boolean) {
@@ -957,6 +966,7 @@ class AppThemeController(context: Context) {
         private const val KEY_LINE_SPACING_SCALE = "line_spacing_scale_v35"
         private const val KEY_IS_BOLD_TEXT = "is_bold_text"
         private const val KEY_UNDERLINE_KEY_POINTS = "is_underline_key_points_v35"
+        private const val KEY_NOTEBOOK_LINES_ENABLED = "is_notebook_lines_enabled_v35"
         private const val KEY_HIGHLIGHTER_ENABLED = "is_highlighter_enabled_v35"
         private const val KEY_COLORED_DIACRITICS = "colored_diacritics_enabled_v35"
         private const val KEY_ARABIC_DIACRITICS_SCALE = "arabic_diacritics_scale_v35"

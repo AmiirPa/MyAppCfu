@@ -128,10 +128,10 @@ enum class BuiltInFontPreset(
 ) {
     // === ۱. خانواده فونت‌های مدرن، اسپاتیفای و استاندارد فارسی ===
     SPOTIFY_PERSIAN(
-        persianTitle = "فونت فارسی اسپاتیفای (Spotify Persian)",
-        persianSubtitle = "تایپوگرافی رسمی اسپاتیفای فارسی با استایل گرد، مدرن و فوق‌العاده خوانا",
-        regularRes = R.font.vazirmatn_rd,
-        boldRes = R.font.vazirmatn_rd_bold
+        persianTitle = "فونت فارسی اسپاتیفای (Spotify Persian - استعداد)",
+        persianSubtitle = "دقیقاً مطابق لیریکس و متن ترانه‌های اسپاتیفای (فونت استعداد با نقطه‌های پیوسته، هندسی و مدرن)",
+        regularRes = R.font.estedad,
+        boldRes = R.font.estedad_bold
     ),
     VAZIRMATN(
         persianTitle = "وزیرمتن استاندارد (Vazirmatn)",
@@ -140,16 +140,16 @@ enum class BuiltInFontPreset(
         boldRes = R.font.vazirmatn_bold
     ),
     SPOTIFY_MIX(
-        persianTitle = "اسپاتیفای مدرن (Spotify Mix + فارسی گرد)",
-        persianSubtitle = "ترکیب تایپوگرافی مدرن اسپاتیفای (Plus Jakarta) با وزیرمتن گرد فارسی",
-        regularRes = R.font.vazirmatn_rd,
-        boldRes = R.font.vazirmatn_rd_bold
+        persianTitle = "اسپاتیفای مدرن (Spotify Mix + فونت استعداد)",
+        persianSubtitle = "ترکیب تایپوگرافی مدرن اسپاتیفای (Plus Jakarta) با فونت هندسی استعداد",
+        regularRes = R.font.estedad,
+        boldRes = R.font.estedad_bold
     ),
     SPOTIFY_CIRCULAR_RUBIK(
-        persianTitle = "اسپاتیفای سیرکولار (Spotify Circular Style)",
-        persianSubtitle = "استایل هندسی دایره‌ای اسپاتیفای با کاراکترهای نرم روبیک و وزیر گرد",
-        regularRes = R.font.rubik,
-        boldRes = R.font.vazirmatn_rd_bold
+        persianTitle = "اسپاتیفای سیرکولار (Spotify Circular + استعداد)",
+        persianSubtitle = "استایل هندسی دایره‌ای اسپاتیفای با کاراکترهای نرم و مدرن استعداد",
+        regularRes = R.font.estedad,
+        boldRes = R.font.estedad_bold
     ),
     VAZIRMATN_RD(
         persianTitle = "وزیرمتن نقطه‌گرد (Vazirmatn RD)",
@@ -434,41 +434,48 @@ enum class BuiltInFontPreset(
                     blackRes = R.font.vazirmatn_black,
                     forceBold = forceBold
                 )
+                SPOTIFY_PERSIAN -> createDualFontFamily(
+                    regularRes = R.font.estedad,
+                    boldRes = R.font.estedad_bold,
+                    mediumRes = R.font.estedad,
+                    lightRes = R.font.estedad,
+                    blackRes = R.font.estedad_bold,
+                    forceBold = forceBold
+                )
                 SPOTIFY_MIX -> {
-                    val faReg = if (forceBold) R.font.vazirmatn_rd_bold else R.font.vazirmatn_rd
-                    val faMed = if (forceBold) R.font.vazirmatn_rd_bold else R.font.vazirmatn_medium
-                    val faBold = R.font.vazirmatn_rd_bold
+                    val faReg = if (forceBold) R.font.estedad_bold else R.font.estedad
+                    val faBold = R.font.estedad_bold
                     FontFamily(
-                        Font(R.font.plus_jakarta_sans, FontWeight.Light),
                         Font(faReg, FontWeight.Light),
-                        Font(R.font.plus_jakarta_sans, FontWeight.Normal),
+                        Font(R.font.plus_jakarta_sans, FontWeight.Light),
                         Font(faReg, FontWeight.Normal),
+                        Font(R.font.plus_jakarta_sans, FontWeight.Normal),
+                        Font(faReg, FontWeight.Medium),
                         Font(R.font.plus_jakarta_sans, FontWeight.Medium),
-                        Font(faMed, FontWeight.Medium),
-                        Font(R.font.plus_jakarta_sans, FontWeight.SemiBold),
                         Font(faBold, FontWeight.SemiBold),
-                        Font(R.font.plus_jakarta_sans, FontWeight.Bold),
+                        Font(R.font.plus_jakarta_sans, FontWeight.SemiBold),
                         Font(faBold, FontWeight.Bold),
-                        Font(R.font.plus_jakarta_sans, FontWeight.Black),
-                        Font(R.font.vazirmatn_black, FontWeight.Black)
+                        Font(R.font.plus_jakarta_sans, FontWeight.Bold),
+                        Font(faBold, FontWeight.Black),
+                        Font(R.font.plus_jakarta_sans, FontWeight.Black)
                     )
                 }
                 SPOTIFY_CIRCULAR_RUBIK -> {
-                    val faReg = if (forceBold) R.font.vazirmatn_rd_bold else R.font.rubik
-                    val faBold = R.font.vazirmatn_rd_bold
+                    val faReg = if (forceBold) R.font.estedad_bold else R.font.estedad
+                    val faBold = R.font.estedad_bold
                     FontFamily(
-                        Font(R.font.dm_sans, FontWeight.Light),
                         Font(faReg, FontWeight.Light),
-                        Font(R.font.dm_sans, FontWeight.Normal),
+                        Font(R.font.dm_sans, FontWeight.Light),
                         Font(faReg, FontWeight.Normal),
-                        Font(R.font.dm_sans, FontWeight.Medium),
+                        Font(R.font.dm_sans, FontWeight.Normal),
                         Font(faReg, FontWeight.Medium),
-                        Font(R.font.dm_sans, FontWeight.SemiBold),
+                        Font(R.font.dm_sans, FontWeight.Medium),
                         Font(faBold, FontWeight.SemiBold),
-                        Font(R.font.dm_sans, FontWeight.Bold),
+                        Font(R.font.dm_sans, FontWeight.SemiBold),
                         Font(faBold, FontWeight.Bold),
-                        Font(R.font.dm_sans, FontWeight.Black),
-                        Font(faBold, FontWeight.Black)
+                        Font(R.font.dm_sans, FontWeight.Bold),
+                        Font(faBold, FontWeight.Black),
+                        Font(R.font.dm_sans, FontWeight.Black)
                     )
                 }
                 else -> createDualFontFamily(
@@ -499,37 +506,56 @@ fun buildAppTypography(
     // CRITICAL: Font weight must NEVER alter fontSize or lineHeight!
     val effectiveScale = scale
     val lhScale = effectiveScale * lineSpacingScale.coerceIn(0.85f, 1.50f)
-    val resolvedLevel = if (isBoldText && fontWeightLevel == 0) 2 else fontWeightLevel.coerceIn(0, 2)
+    val resolvedLevel = if (isBoldText && fontWeightLevel == 0) 2 else fontWeightLevel.coerceIn(-2, 3)
 
     val displayWeight = when (resolvedLevel) {
+        3 -> FontWeight.Black
         2 -> FontWeight.Bold
         1 -> FontWeight.SemiBold
-        else -> FontWeight.Medium
+        0 -> FontWeight.Medium
+        -1 -> FontWeight.Light
+        else -> FontWeight.W200
     }
     val headlineWeight = when (resolvedLevel) {
+        3 -> FontWeight.Black
         2 -> FontWeight.Bold
         1 -> FontWeight.SemiBold
-        else -> FontWeight.Medium
+        0 -> FontWeight.Medium
+        -1 -> FontWeight.Light
+        else -> FontWeight.W200
     }
     val titleWeight = when (resolvedLevel) {
+        3 -> FontWeight.ExtraBold
         2 -> FontWeight.Bold
         1 -> FontWeight.Medium
-        else -> FontWeight.Normal
+        0 -> FontWeight.Normal
+        -1 -> FontWeight.Light
+        else -> FontWeight.W200
     }
     val bodyWeight = when (resolvedLevel) {
+        3 -> FontWeight.ExtraBold
         2 -> FontWeight.Bold
         1 -> FontWeight.Medium
-        else -> FontWeight.Normal
+        0 -> FontWeight.Normal
+        -1 -> FontWeight.Light
+        else -> FontWeight.W200
     }
     val labelWeight = when (resolvedLevel) {
+        3 -> FontWeight.ExtraBold
         2 -> FontWeight.Bold
         1 -> FontWeight.Medium
-        else -> FontWeight.Normal
+        0 -> FontWeight.Normal
+        -1 -> FontWeight.Light
+        else -> FontWeight.W200
     }
 
     val defaultFeatureSettings = "liga 1, rlig 1"
     val defaultLetterSpacing = androidx.compose.ui.unit.TextUnit.Unspecified
-    val activeSynthesis = if (resolvedLevel == 2) FontSynthesis.Weight else FontSynthesis.None
+    val activeSynthesis = when {
+        resolvedLevel >= 2 -> FontSynthesis.Weight
+        resolvedLevel <= -1 -> FontSynthesis.Style
+        else -> FontSynthesis.None
+    }
 
     return Typography(
         displayLarge = TextStyle(

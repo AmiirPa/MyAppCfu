@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.example.data.curriculum.OfficialTextbookPageRegistry
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
@@ -98,32 +99,32 @@ private object ShamsiHolidayCatalog {
             2 to "عید نوروز (تعطیل رسمی)",
             3 to "عید نوروز (تعطیل رسمی)",
             4 to "عید نوروز (تعطیل رسمی)",
-            12 to "روز جمهوری اسلامی (تعطیل رسمی)",
+            12 to "روز جمهوری اسلامی ایران (تعطیل رسمی)",
             13 to "روز طبیعت / سیزده‌به‌در (تعطیل رسمی)"
         ),
         2 to mapOf(
             2 to "عید سعید فطر (تعطیل رسمی)",
             3 to "تعطیل به مناسبت عید سعید فطر",
-            25 to "شهادت امام جعفر صادق (ع) (تعطیل رسمی)"
+            25 to "شهادت حضرت امام جعفر صادق (ع) (تعطیل رسمی)"
         ),
         3 to mapOf(
             14 to "رحلت حضرت امام خمینی (ره) (تعطیل رسمی)",
             15 to "قیام ۱۵ خرداد (تعطیل رسمی)",
             16 to "عید سعید قربان (تعطیل رسمی)",
-            24 to "عید سعید غدیر خم (تعطیل رسمی)"
+            24 to "عید سعید غدیر خم — عید ولایت حضرت علی (ع) (تعطیل رسمی)"
         ),
         4 to mapOf(
-            15 to "تاسوعای حسینی (تعطیل رسمی)",
-            16 to "عاشورای حسینی (تعطیل رسمی)"
+            15 to "تاسوعای حسینی — شهادت حضرت ابوالفضل العباس (ع) (تعطیل رسمی)",
+            16 to "عاشورای حسینی — شهادت حضرت امام حسین (ع) (تعطیل رسمی)"
         ),
         5 to mapOf(
-            24 to "اربعین حسینی (تعطیل رسمی)"
+            24 to "اربعین حسینی — چهلمین روز شهادت حضرت امام حسین (ع) (تعطیل رسمی)"
         ),
         6 to mapOf(
-            2 to "رحلت پیامبر اکرم (ص) و شهادت امام حسن مجتبی (ع) (تعطیل رسمی)",
-            4 to "شهادت امام رضا (ع) (تعطیل رسمی)",
-            12 to "شهادت امام حسن عسکری (ع) (تعطیل رسمی)",
-            21 to "میلاد پیامبر اکرم (ص) و امام جعفر صادق (ع) (تعطیل رسمی)"
+            2 to "رحلت حضرت پیامبر اکرم (ص) و شهادت حضرت امام حسن مجتبی (ع) (تعطیل رسمی)",
+            4 to "شهادت حضرت امام علی بن موسی الرضا (ع) (تعطیل رسمی)",
+            12 to "شهادت حضرت امام حسن عسکری (ع) و آغاز امامت حضرت مهدی (عج) (تعطیل رسمی)",
+            21 to "میلاد حضرت پیامبر اکرم (ص) و حضرت امام جعفر صادق (ع) (تعطیل رسمی)"
         ),
         7 to mapOf(
             13 to "جمعه طلایی جمع‌بندی مهرماه"
@@ -135,15 +136,15 @@ private object ShamsiHolidayCatalog {
             13 to "شهادت حضرت فاطمه زهرا (س) — روایت دوم (تعطیل رسمی)"
         ),
         10 to mapOf(
-            13 to "ولادت امام علی (ع) و روز پدر (تعطیل رسمی)",
+            13 to "ولادت حضرت امام علی (ع) و روز پدر (تعطیل رسمی)",
             27 to "مبعث حضرت رسول اکرم (ص) (تعطیل رسمی)"
         ),
         11 to mapOf(
-            15 to "ولادت حضرت قائم (عج) — نیمه شعبان (تعطیل رسمی)",
+            15 to "ولادت حضرت ولی عصر امام مهدی (عج) — نیمه شعبان (تعطیل رسمی)",
             22 to "پیروزی انقلاب اسلامی ایران (تعطیل رسمی)"
         ),
         12 to mapOf(
-            20 to "شهادت حضرت علی (ع) — شب قدر (تعطیل رسمی)",
+            20 to "شهادت حضرت امیرالمؤمنین امام علی (ع) — شب قدر (تعطیل رسمی)",
             29 to "روز ملی شدن صنعت نفت ایران (تعطیل رسمی)"
         )
     )
@@ -329,7 +330,7 @@ fun SmartSoldierTeacherPlannerCard(
     ) {
         val poolBox1Analytical = buildZeroBasedInterleavedPool(
             allLessons = uiState.allLessons,
-            subjectOrder = listOf("arabic", "fonoon", "english", "arooz", "math"),
+            subjectOrder = listOf("arabic", "fonoon", "english", "math"),
             minGradeFolder = startingLevelGrade
         )
         val poolBox2Conceptual = buildZeroBasedInterleavedPool(
@@ -339,12 +340,12 @@ fun SmartSoldierTeacherPlannerCard(
         )
         val poolBox3Farhangian = buildZeroBasedInterleavedPool(
             allLessons = uiState.allLessons,
-            subjectOrder = listOf("study_methods", "dini", "farhangian"),
+            subjectOrder = listOf("dini", "farhangian"),
             minGradeFolder = startingLevelGrade
         )
         val poolBox4HistoryFarsi = buildZeroBasedInterleavedPool(
             allLessons = uiState.allLessons,
-            subjectOrder = listOf("history", "geography", "farsi", "negaresh", "social_identity", "general_humanities", "media_environment"),
+            subjectOrder = listOf("history", "geography", "farsi", "general_humanities"),
             minGradeFolder = startingLevelGrade
         )
 
@@ -399,7 +400,7 @@ fun SmartSoldierTeacherPlannerCard(
     // 2: پارت شبانه جبرانی اختصاصی (ساعت ۲۲:۰۰)
     // 3: ریست هوشمند و شروع نو بدون استرس
     var catchUpStrategy by remember { mutableIntStateOf(0) }
-    var isCatchUpPanelExpanded by remember { mutableStateOf(true) }
+    var isCatchUpPanelExpanded by remember { mutableStateOf(false) }
 
     // تشخیص دروس عقب‌افتاده از روزهای قبل تا روز انتخابی فعلی
     val overdueLessons = remember(thirtyDayPlans, selectedDayNumber, uiState.lessonProgressMap) {
@@ -1314,7 +1315,8 @@ fun SmartSoldierTeacherPlannerCard(
                     }
                 }
 
-                // ۴. تنظیم کاملاً دلخواه ساعت و دقیقه شروع مطالعه + شدت برنامه روزانه
+                // ۴. تنظیم کاملاً دلخواه ساعت و دقیقه شروع مطالعه + شدت برنامه روزانه (بازشونده برای جلوگیری از شلوغی)
+                var isTimeSettingsExpanded by remember { mutableStateOf(false) }
                 val formattedStartClock = "${BidiFormatter.toPersianDigits(String.format(java.util.Locale.US, "%02d", customStudyStartHour))}:${BidiFormatter.toPersianDigits(String.format(java.util.Locale.US, "%02d", customStudyStartMinute))}"
                 Surface(
                     shape = RoundedCornerShape(14.dp),
@@ -1330,20 +1332,22 @@ fun SmartSoldierTeacherPlannerCard(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { isTimeSettingsExpanded = !isTimeSettingsExpanded },
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "⏰ ساعت شروع مطالعه دلخواه من: $formattedStartClock",
+                                    text = "⏰ ساعت شروع مطالعه: $formattedStartClock",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Black,
                                     color = if (isWeekendSchedule) Color(0xFFE11D48) else MaterialTheme.colorScheme.primary,
                                     maxLines = 1
                                 )
                                 Text(
-                                    text = "ساعت و دقیقه شروع را خودت تنظیم کن تا تمام باکس‌ها خودکار از همان لحظه چیده شوند:",
+                                    text = if (isTimeSettingsExpanded) "برای بستن تنظیمات ساعت و استراحت بزنید ▲" else "برای تغییر ساعت شروع و شدت مطالعه بزنید ▼",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1
@@ -1369,6 +1373,7 @@ fun SmartSoldierTeacherPlannerCard(
                             }
                         }
 
+                        if (isTimeSettingsExpanded) {
                         // کنترل دستی ساعت و دقیقه (با دکمه‌های - و + و انتخابگر اسکرولی کامل از ۴ صبح تا ۲۲ شب)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -1606,6 +1611,7 @@ fun SmartSoldierTeacherPlannerCard(
                                 }
                             }
                         }
+                        }
 
                         // خلاصه مجموع ساعات مطالعه روزانه
                         val totalStudyMins = hourlyRoutineSlots.filter { it.isStudySlot }.sumOf { slot ->
@@ -1783,6 +1789,17 @@ fun SmartSoldierTeacherPlannerCard(
                                                 .weight(1f)
                                                 .padding(horizontal = 4.dp)
                                         ) {
+                                            val bookSpecs = OfficialTextbookPageRegistry.getBooksForSubject(lesson.normalizedSubjectId())
+                                            val activeBook = bookSpecs.find { it.gradeLevel == when (lesson.subcategoryFolder().first) { 2 -> 10; 3 -> 11; 4 -> 12; else -> 10 } }
+                                                ?: bookSpecs.firstOrNull()
+                                            val pageBadgeText = if (activeBook != null) {
+                                                val pagesPerStep = (activeBook.totalPages / activeBook.chaptersCount.coerceAtLeast(1)).coerceIn(6, 16)
+                                                val startPage = (((activeDayPlan.stepIndexFromZero - 1) * pagesPerStep) % activeBook.totalPages) + 1
+                                                val endPage = (startPage + pagesPerStep - 1).coerceAtMost(activeBook.totalPages)
+                                                "📖 ${activeBook.bookTitle}: ص ${BidiFormatter.toPersianDigits(startPage.toString())} تا ${BidiFormatter.toPersianDigits(endPage.toString())} (از ${BidiFormatter.toPersianDigits(activeBook.totalPages.toString())} ص)"
+                                            } else {
+                                                subMeta.shortTitle
+                                            }
                                             BiDiText(
                                                 text = lesson.title,
                                                 style = MaterialTheme.typography.bodySmall,
@@ -1791,7 +1808,7 @@ fun SmartSoldierTeacherPlannerCard(
                                                 maxLines = 1
                                             )
                                             BiDiText(
-                                                text = "${subMeta.shortTitle} • هدف: ${BidiFormatter.toPersianDigits(slot.requiredTestCount.toString())} تست کنکوری",
+                                                text = "$pageBadgeText • 🎯 ${BidiFormatter.toPersianDigits(slot.requiredTestCount.toString())} تست",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = slot.accentColor,
                                                 maxLines = 1

@@ -460,29 +460,37 @@ object SubjectDesignSystem {
             1 -> Triple(
                 if (isDark) Color(0xFFF59E0B) else Color(0xFFD97706),
                 if (isDark) Color(0xFF2A1E0D) else Color(0xFFFEF3C7),
-                "جلد طلایی پیش‌نیاز"
+                "پیش‌نیاز پایه"
             )
             2 -> Triple(
                 subjectToken.accentColor,
                 subjectToken.containerColor,
-                "کتاب پایه دهم (چاپ ۱۴۰۵)"
+                "پایه دهم"
             )
             3 -> Triple(
                 subjectToken.secondaryAccentColor,
                 if (isDark) subjectToken.containerColor.copy(alpha = 0.85f) else subjectToken.secondaryAccentColor.copy(alpha = 0.14f),
-                "کتاب پایه یازدهم (چاپ ۱۴۰۵)"
+                "پایه یازدهم"
             )
             4 -> Triple(
                 if (isDark) Color(0xFF38BDF8) else Color(0xFF0284C7),
                 if (isDark) Color(0xFF0F2438) else Color(0xFFE0F2FE),
-                "کتاب پایه دوازدهم و نهایی"
+                "پایه دوازدهم"
             )
             else -> Triple(
                 if (isDark) Color(0xFFC084FC) else Color(0xFF7C3AED),
                 if (isDark) Color(0xFF23153C) else Color(0xFFEDE9FE),
-                "گنجینه نکات ریز و کنکوری"
+                "نکات کنکوری"
             )
         }
+    }
+
+    fun paletteFor(subjectId: String, isDark: Boolean = false): SubjectPalettePair {
+        val token = getToken(subjectId, isDark)
+        return SubjectPalettePair(
+            primary = token.accentColor,
+            secondary = token.secondaryAccentColor
+        )
     }
 }
 
@@ -1014,3 +1022,326 @@ fun BespokeTextbookCoverBadge(
         }
     }
 }
+
+@Immutable
+data class SubjectPalettePair(
+    val primary: Color,
+    val secondary: Color
+)
+
+fun SubjectDesignSystem.paletteFor(subjectId: String, isDark: Boolean = false): SubjectPalettePair {
+    val token = getToken(subjectId, isDark)
+    return SubjectPalettePair(
+        primary = token.accentColor,
+        secondary = token.secondaryAccentColor
+    )
+}
+
+@Composable
+fun BespokeSubjectEmblemIcon(
+    subjectId: String,
+    primaryColor: Color,
+    secondaryColor: Color,
+    iconSize: androidx.compose.ui.unit.Dp = 42.dp,
+    modifier: Modifier = Modifier
+) {
+    BespokeSubjectEmblemIcon(
+        subjectId = subjectId,
+        modifier = modifier.size(iconSize)
+    )
+}
+
+@Composable
+fun SubjectBespokeCanvasPattern(
+    subjectId: String,
+    primaryColor: Color,
+    secondaryColor: Color,
+    modifier: Modifier = Modifier,
+    unusedFlag: Boolean = true
+) {
+    SubjectBespokeCanvasPattern(
+        subjectId = subjectId,
+        accentColor = primaryColor,
+        secondaryColor = secondaryColor,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun BespokeTextbookCoverBadge(
+    subjectId: String,
+    gradeLabel: String,
+    primaryColor: Color,
+    secondaryColor: Color,
+    width: androidx.compose.ui.unit.Dp = 44.dp,
+    height: androidx.compose.ui.unit.Dp = 56.dp,
+    modifier: Modifier = Modifier
+) {
+    val gradeNum = when {
+        gradeLabel.contains("دهم") -> 10
+        gradeLabel.contains("یازدهم") -> 11
+        gradeLabel.contains("دوازدهم") -> 12
+        else -> 13
+    }
+    BespokeTextbookCoverBadge(
+        subjectId = subjectId,
+        gradeLevel = gradeNum,
+        badgeText = gradeLabel,
+        modifier = modifier.size(width = width, height = height)
+    )
+}
+
+/**
+ * 1. گرافیک برداری SVG اختصاصی برای بخش برنامه‌ریز هوشمند و تقویم (Bespoke AI Neural & Calendar SVG)
+ */
+@Composable
+fun BespokeAiNeuralPlannerSvg(
+    modifier: Modifier = Modifier,
+    primaryColor: Color = Color(0xFF38BDF8),
+    secondaryColor: Color = Color(0xFF10B981),
+    goldColor: Color = Color(0xFFFBBF24)
+) {
+    Canvas(modifier = modifier.size(64.dp)) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val r = size.minDimension / 2f
+
+        // هاله کیهانی پس‌زمینه
+        drawCircle(
+            brush = Brush.radialGradient(
+                listOf(primaryColor.copy(alpha = 0.35f), secondaryColor.copy(alpha = 0.12f), Color.Transparent)
+            ),
+            radius = r
+        )
+
+        // مدارهای عصبی و تقویمی
+        drawCircle(
+            color = primaryColor.copy(alpha = 0.65f),
+            radius = r * 0.82f,
+            style = Stroke(width = 2.2f)
+        )
+        drawArc(
+            color = goldColor,
+            startAngle = -60f,
+            sweepAngle = 210f,
+            useCenter = false,
+            topLeft = Offset(cx - r * 0.82f, cy - r * 0.82f),
+            size = Size(r * 1.64f, r * 1.64f),
+            style = Stroke(width = 3.5f, cap = StrokeCap.Round)
+        )
+
+        // کتاب باز سه‌بعدی در پایین
+        val bookPath = Path().apply {
+            moveTo(cx, cy + r * 0.45f)
+            quadraticBezierTo(cx - r * 0.35f, cy + r * 0.32f, cx - r * 0.55f, cy + r * 0.42f)
+            lineTo(cx - r * 0.55f, cy + r * 0.08f)
+            quadraticBezierTo(cx - r * 0.30f, cy - r * 0.02f, cx, cy + r * 0.12f)
+            quadraticBezierTo(cx + r * 0.30f, cy - r * 0.02f, cx + r * 0.55f, cy + r * 0.08f)
+            lineTo(cx + r * 0.55f, cy + r * 0.42f)
+            quadraticBezierTo(cx + r * 0.35f, cy + r * 0.32f, cx, cy + r * 0.45f)
+            close()
+        }
+        drawPath(
+            path = bookPath,
+            brush = Brush.linearGradient(listOf(primaryColor.copy(alpha = 0.85f), secondaryColor.copy(alpha = 0.85f)))
+        )
+        drawPath(
+            path = bookPath,
+            color = Color.White.copy(alpha = 0.85f),
+            style = Stroke(width = 1.6f)
+        )
+
+        // گره‌های شبکه عصبی هوش مصنوعی در بالای کتاب
+        val nodes = listOf(
+            Offset(cx, cy - r * 0.46f),
+            Offset(cx - r * 0.36f, cy - r * 0.22f),
+            Offset(cx + r * 0.36f, cy - r * 0.22f),
+            Offset(cx, cy - r * 0.14f)
+        )
+        drawLine(color = goldColor.copy(alpha = 0.8f), start = nodes[0], end = nodes[1], strokeWidth = 2f)
+        drawLine(color = goldColor.copy(alpha = 0.8f), start = nodes[0], end = nodes[2], strokeWidth = 2f)
+        drawLine(color = primaryColor, start = nodes[1], end = nodes[3], strokeWidth = 2f)
+        drawLine(color = primaryColor, start = nodes[2], end = nodes[3], strokeWidth = 2f)
+        nodes.forEachIndexed { idx, pt ->
+            drawCircle(
+                color = if (idx == 0) goldColor else Color.White,
+                radius = if (idx == 0) 5f else 3.8f,
+                center = pt
+            )
+        }
+    }
+}
+
+/**
+ * 2. گرافیک برداری SVG اختصاصی برای بخش آزمون‌ها و لایتنر (Bespoke Exam Trophy & Stopwatch SVG)
+ */
+@Composable
+fun BespokeExamTrophySvg(
+    modifier: Modifier = Modifier,
+    goldColor: Color = Color(0xFFFBBF24),
+    accentColor: Color = Color(0xFF38BDF8)
+) {
+    Canvas(modifier = modifier.size(60.dp)) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val r = size.minDimension / 2f
+
+        drawCircle(
+            brush = Brush.radialGradient(
+                listOf(goldColor.copy(alpha = 0.32f), accentColor.copy(alpha = 0.10f), Color.Transparent)
+            ),
+            radius = r
+        )
+        drawCircle(
+            color = goldColor.copy(alpha = 0.55f),
+            radius = r * 0.84f,
+            style = Stroke(width = 2f)
+        )
+
+        // جام قهرمانی کنکور
+        val cupPath = Path().apply {
+            moveTo(cx - r * 0.36f, cy - r * 0.38f)
+            lineTo(cx + r * 0.36f, cy - r * 0.38f)
+            quadraticBezierTo(cx + r * 0.34f, cy + r * 0.12f, cx, cy + r * 0.18f)
+            quadraticBezierTo(cx - r * 0.34f, cy + r * 0.12f, cx - r * 0.36f, cy - r * 0.38f)
+            close()
+        }
+        drawPath(
+            path = cupPath,
+            brush = Brush.verticalGradient(listOf(Color(0xFFFDE047), goldColor, Color(0xFFD97706)))
+        )
+        drawPath(
+            path = cupPath,
+            color = Color.White.copy(alpha = 0.8f),
+            style = Stroke(width = 1.6f)
+        )
+        // پایه جام
+        drawLine(
+            color = goldColor,
+            start = Offset(cx, cy + r * 0.18f),
+            end = Offset(cx, cy + r * 0.42f),
+            strokeWidth = 4f
+        )
+        drawRoundRect(
+            color = goldColor,
+            topLeft = Offset(cx - r * 0.28f, cy + r * 0.40f),
+            size = Size(r * 0.56f, r * 0.14f),
+            cornerRadius = CornerRadius(4f, 4f)
+        )
+        // ستاره درخشان وسط جام
+        drawCircle(color = Color.White, radius = 4.2f, center = Offset(cx, cy - r * 0.14f))
+    }
+}
+
+/**
+ * 3. گرافیک برداری SVG اختصاصی برای بخش بیشتر و قفسه کتاب‌ها (Bespoke Bookshelf & Compass SVG)
+ */
+@Composable
+fun BespokeMoreBookshelfSvg(
+    modifier: Modifier = Modifier,
+    primaryColor: Color = Color(0xFF38BDF8),
+    emeraldColor: Color = Color(0xFF34D399),
+    amberColor: Color = Color(0xFFFBBF24)
+) {
+    Canvas(modifier = modifier.size(60.dp)) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val r = size.minDimension / 2f
+
+        drawCircle(
+            brush = Brush.radialGradient(
+                listOf(primaryColor.copy(alpha = 0.32f), emeraldColor.copy(alpha = 0.12f), Color.Transparent)
+            ),
+            radius = r
+        )
+
+        // شمسه ۸ پر خلفی
+        for (deg in listOf(0f, 45f)) {
+            rotate(deg, Offset(cx, cy)) {
+                drawRoundRect(
+                    color = primaryColor.copy(alpha = 0.45f),
+                    topLeft = Offset(cx - r * 0.62f, cy - r * 0.62f),
+                    size = Size(r * 1.24f, r * 1.24f),
+                    cornerRadius = CornerRadius(8f, 8f),
+                    style = Stroke(width = 1.8f)
+                )
+            }
+        }
+
+        // سه جلد کتاب ایستاده گرافیکی در قفسه
+        val bookW = r * 0.26f
+        val bookH = r * 0.72f
+        val baseY = cy - bookH / 2f
+        drawRoundRect(
+            color = primaryColor,
+            topLeft = Offset(cx - r * 0.44f, baseY + 4f),
+            size = Size(bookW, bookH - 4f),
+            cornerRadius = CornerRadius(3f, 3f)
+        )
+        drawRoundRect(
+            color = emeraldColor,
+            topLeft = Offset(cx - bookW / 2f, baseY),
+            size = Size(bookW, bookH),
+            cornerRadius = CornerRadius(3f, 3f)
+        )
+        drawRoundRect(
+            color = amberColor,
+            topLeft = Offset(cx + r * 0.18f, baseY + 6f),
+            size = Size(bookW, bookH - 6f),
+            cornerRadius = CornerRadius(3f, 3f)
+        )
+        // طبقه زیرین قفسه کتاب
+        drawRoundRect(
+            color = Color.White,
+            topLeft = Offset(cx - r * 0.54f, baseY + bookH + 2f),
+            size = Size(r * 1.08f, 4f),
+            cornerRadius = CornerRadius(2f, 2f)
+        )
+    }
+}
+
+/**
+ * 4. گرافیک برداری SVG اختصاصی برای استودیو تنظیمات و تایپوگرافی (Bespoke Settings Studio SVG)
+ */
+@Composable
+fun BespokeSettingsStudioSvg(
+    modifier: Modifier = Modifier,
+    primaryColor: Color = Color(0xFF38BDF8),
+    secondaryColor: Color = Color(0xFFF472B6),
+    goldColor: Color = Color(0xFFFBBF24)
+) {
+    Canvas(modifier = modifier.size(60.dp)) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val r = size.minDimension / 2f
+
+        drawCircle(
+            brush = Brush.radialGradient(
+                listOf(primaryColor.copy(alpha = 0.32f), secondaryColor.copy(alpha = 0.14f), Color.Transparent)
+            ),
+            radius = r
+        )
+        drawCircle(
+            color = primaryColor.copy(alpha = 0.55f),
+            radius = r * 0.84f,
+            style = Stroke(width = 2f)
+        )
+
+        // سه حلقه رنگی منشور RGB/CMYK
+        drawCircle(color = primaryColor.copy(alpha = 0.75f), radius = r * 0.32f, center = Offset(cx - r * 0.18f, cy - r * 0.12f))
+        drawCircle(color = secondaryColor.copy(alpha = 0.75f), radius = r * 0.32f, center = Offset(cx + r * 0.18f, cy - r * 0.12f))
+        drawCircle(color = goldColor.copy(alpha = 0.75f), radius = r * 0.32f, center = Offset(cx, cy + r * 0.18f))
+
+        // سرقلم خوشنویسی در مرکز
+        val nibPath = Path().apply {
+            moveTo(cx, cy - r * 0.42f)
+            lineTo(cx + r * 0.20f, cy + r * 0.05f)
+            lineTo(cx, cy + r * 0.38f)
+            lineTo(cx - r * 0.20f, cy + r * 0.05f)
+            close()
+        }
+        drawPath(nibPath, color = Color.White.copy(alpha = 0.92f))
+        drawCircle(color = Color(0xFF0F172A), radius = 3f, center = Offset(cx, cy - r * 0.04f))
+    }
+}
+

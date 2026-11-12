@@ -298,6 +298,7 @@ class KonkoorViewModel(
         } else {
             _activeLessonId.value = lessonId
         }
+        _activeTab.value = AppTab.HOME
     }
 
     fun clearStatusMessage() {

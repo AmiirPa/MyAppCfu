@@ -33,6 +33,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import com.example.ui.components.jellyBounce
+import com.example.ui.components.jellyHorizontalBounce
+import com.example.ui.components.DynamicAmbientBackground
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -1000,8 +1003,13 @@ fun StudyFirstHomeScreen(
             .testTag("home_dashboard_list"),
         color = MaterialTheme.colorScheme.background
     ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+        DynamicAmbientBackground(
+            enabled = !themeController.reduceMotionEnabled
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .jellyBounce(),
             contentPadding = PaddingValues(
                 horizontal = responsive.horizontalScreenPadding,
                 vertical = 14.dp
@@ -1368,69 +1376,6 @@ fun StudyFirstHomeScreen(
                                     color = token.accentColor.copy(alpha = 0.28f)
                                 )
 
-                                // شناسنامه و هدر هویت بصری اختصاصی درس داخل پوشه
-                                val totalLessons = subject.gradeFolders.sumOf { it.lessons.size }
-                                val booksCount = subject.gradeFolders.size
-                                Surface(
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = token.accentColor.copy(alpha = 0.09f),
-                                    border = BorderStroke(1.dp, token.accentColor.copy(alpha = 0.28f)),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = "✨ ${token.visualThemeTitle}",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = token.accentColor
-                                                )
-                                                Text(
-                                                    text = "${BidiFormatter.applyPreferredDigits(booksCount.toString())} زیرمجموعه و کتاب مستقل • ${BidiFormatter.applyPreferredDigits(totalLessons.toString())} درسنامه جامع",
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                    color = MaterialTheme.colorScheme.onSurface
-                                                )
-                                                Text(
-                                                    text = subject.subtitle,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
-                                            Surface(
-                                                shape = RoundedCornerShape(8.dp),
-                                                color = token.accentColor
-                                            ) {
-                                                Text(
-                                                    text = "${BidiFormatter.applyPreferredDigits(subject.progress.toString())}٪ تسلط",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                    color = Color.White,
-                                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
-                                                )
-                                            }
-                                        }
-
-                                        LinearProgressIndicator(
-                                            progress = { (subject.progress / 100f).coerceIn(0.04f, 1f) },
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(6.dp)
-                                                .clip(RoundedCornerShape(3.dp)),
-                                            color = token.accentColor,
-                                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                                        )
-                                    }
-                                }
-
                                 // زیرمجموعه‌های مستقل هر کتاب درسی و زیرمجموعه نکات ریز کنکوری زیر خودِ همان درس
                                 subject.gradeFolders.forEach { subFolder ->
                                     val gradeNum = subFolder.gradeLevel
@@ -1507,25 +1452,15 @@ fun StudyFirstHomeScreen(
                                                         bookTitleHint = subFolder.folderTitle
                                                     )
 
-                                                    Column(
-                                                        modifier = Modifier.weight(1f),
-                                                        verticalArrangement = Arrangement.spacedBy(3.dp)
-                                                    ) {
-                                                        Text(
-                                                            text = subFolder.folderTitle,
-                                                            style = MaterialTheme.typography.titleSmall,
-                                                            fontWeight = FontWeight.ExtraBold,
-                                                            color = bookPrimary,
-                                                            maxLines = 2,
-                                                            overflow = TextOverflow.Ellipsis
-                                                        )
-                                                        Text(
-                                                            text = "$bookSubtitleLabel • ${subFolder.badge}",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            fontWeight = FontWeight.SemiBold,
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                        )
-                                                    }
+                                                    Text(
+                                                        text = subFolder.folderTitle,
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = bookPrimary,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.weight(1f)
+                                                    )
                                                 }
 
                                                 Surface(
@@ -1574,6 +1509,7 @@ fun StudyFirstHomeScreen(
                                                         val topGoldenPoint = lesson.goldenFormulas.firstOrNull()
                                                             ?: lesson.steps.firstOrNull { it.memoryTrick.isNotBlank() }?.memoryTrick
                                                         val topTrap = lesson.workedExamples.firstOrNull { it.commonTrapAlert.isNotBlank() }?.commonTrapAlert
+                                                        var showLessonExtraInfo by remember(lesson.id) { mutableStateOf(false) }
 
                                                         Surface(
                                                             modifier = Modifier
@@ -1619,58 +1555,89 @@ fun StudyFirstHomeScreen(
                                                                             overflow = TextOverflow.Ellipsis
                                                                         )
                                                                     }
-                                                                    Icon(
-                                                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                                                        contentDescription = "مطالعه درس",
-                                                                        tint = bookPrimary,
-                                                                        modifier = Modifier.size(16.dp)
-                                                                    )
-                                                                }
 
-                                                                // درج کامل پایه و نام کتاب/درس مربوطه برای تمام پیش‌نیازها و دروس
-                                                                Surface(
-                                                                    shape = RoundedCornerShape(8.dp),
-                                                                    color = bookPrimary.copy(alpha = 0.10f),
-                                                                    modifier = Modifier.fillMaxWidth()
-                                                                ) {
-                                                                    Text(
-                                                                        text = "📌 $originInfo",
-                                                                        style = MaterialTheme.typography.labelSmall,
-                                                                        fontWeight = if (isPrereqLesson) FontWeight.Bold else FontWeight.Medium,
-                                                                        color = bookPrimary,
-                                                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                                                    )
-                                                                }
-
-                                                                // درج نکته ریز کنکوری و دام تستی هر مبحث دقیقاً زیر مجموعه همان کتاب و همان درس
-                                                                if (!topGoldenPoint.isNullOrBlank() || !topTrap.isNullOrBlank()) {
-                                                                    Surface(
-                                                                        shape = RoundedCornerShape(8.dp),
-                                                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                                                                        border = BorderStroke(0.7.dp, bookPrimary.copy(alpha = 0.25f)),
-                                                                        modifier = Modifier.fillMaxWidth()
+                                                                    Row(
+                                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                                        verticalAlignment = Alignment.CenterVertically
                                                                     ) {
-                                                                        Column(
-                                                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                                                                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                                                                        // دکمه «!» برای مشاهده توضیحات پایه/کتاب و نکته کنکوری فقط در صورت کلیک کاربر
+                                                                        Surface(
+                                                                            shape = CircleShape,
+                                                                            color = if (showLessonExtraInfo) bookPrimary else bookPrimary.copy(alpha = 0.14f),
+                                                                            border = BorderStroke(1.dp, bookPrimary.copy(alpha = 0.55f)),
+                                                                            modifier = Modifier
+                                                                                .size(26.dp)
+                                                                                .clip(CircleShape)
+                                                                                .clickable { showLessonExtraInfo = !showLessonExtraInfo }
+                                                                                .testTag("lesson_info_btn_${lesson.id}")
                                                                         ) {
-                                                                            if (!topGoldenPoint.isNullOrBlank()) {
+                                                                            Box(contentAlignment = Alignment.Center) {
                                                                                 Text(
-                                                                                    text = "💎 نکته کنکوری: $topGoldenPoint",
-                                                                                    style = MaterialTheme.typography.labelSmall,
-                                                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                                                    maxLines = 2,
-                                                                                    overflow = TextOverflow.Ellipsis
+                                                                                    text = "!",
+                                                                                    style = MaterialTheme.typography.labelMedium,
+                                                                                    fontWeight = FontWeight.Black,
+                                                                                    color = if (showLessonExtraInfo) Color.White else bookPrimary
                                                                                 )
                                                                             }
-                                                                            if (!topTrap.isNullOrBlank()) {
-                                                                                Text(
-                                                                                    text = "⚠️ دام طراح: $topTrap",
-                                                                                    style = MaterialTheme.typography.labelSmall,
-                                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                                    maxLines = 1,
-                                                                                    overflow = TextOverflow.Ellipsis
-                                                                                )
+                                                                        }
+
+                                                                        Icon(
+                                                                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                                                            contentDescription = "مطالعه درس",
+                                                                            tint = bookPrimary,
+                                                                            modifier = Modifier.size(16.dp)
+                                                                        )
+                                                                    }
+                                                                }
+
+                                                                // نمایش توضیحات پایه/کتاب و نکته کنکوری فقط زمانی که کاربر روی علامت «!» کلیک کند
+                                                                AnimatedVisibility(visible = showLessonExtraInfo) {
+                                                                    Column(
+                                                                        modifier = Modifier
+                                                                            .fillMaxWidth()
+                                                                            .padding(top = 4.dp),
+                                                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                                                    ) {
+                                                                        Surface(
+                                                                            shape = RoundedCornerShape(8.dp),
+                                                                            color = bookPrimary.copy(alpha = 0.10f),
+                                                                            modifier = Modifier.fillMaxWidth()
+                                                                        ) {
+                                                                            Text(
+                                                                                text = "📌 $originInfo",
+                                                                                style = MaterialTheme.typography.labelSmall,
+                                                                                fontWeight = if (isPrereqLesson) FontWeight.Bold else FontWeight.Medium,
+                                                                                color = bookPrimary,
+                                                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                                                            )
+                                                                        }
+
+                                                                        if (!topGoldenPoint.isNullOrBlank() || !topTrap.isNullOrBlank()) {
+                                                                            Surface(
+                                                                                shape = RoundedCornerShape(8.dp),
+                                                                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                                                                                border = BorderStroke(0.7.dp, bookPrimary.copy(alpha = 0.25f)),
+                                                                                modifier = Modifier.fillMaxWidth()
+                                                                            ) {
+                                                                                Column(
+                                                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                                                                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                                                                ) {
+                                                                                    if (!topGoldenPoint.isNullOrBlank()) {
+                                                                                        Text(
+                                                                                            text = "💎 نکته کنکوری: $topGoldenPoint",
+                                                                                            style = MaterialTheme.typography.labelSmall,
+                                                                                            color = MaterialTheme.colorScheme.onSurface
+                                                                                        )
+                                                                                    }
+                                                                                    if (!topTrap.isNullOrBlank()) {
+                                                                                        Text(
+                                                                                            text = "⚠️ دام طراح: $topTrap",
+                                                                                            style = MaterialTheme.typography.labelSmall,
+                                                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                                                        )
+                                                                                    }
+                                                                                }
                                                                             }
                                                                         }
                                                                     }
@@ -1707,6 +1674,7 @@ fun StudyFirstHomeScreen(
         }
     }
 }
+}
 
 @Composable
 private fun SubjectEmbeddedKonkoorNotesVault(
@@ -1714,6 +1682,7 @@ private fun SubjectEmbeddedKonkoorNotesVault(
     subjectLessons: List<ZeroLesson>,
     accentColor: Color
 ) {
+    var expanded by remember(subjectId) { mutableStateOf(false) }
     val speedMethod = remember(subjectId, subjectLessons) {
         val sampleLesson = subjectLessons.firstOrNull()
         if (sampleLesson != null) AdvancedMnemonicEngine.getMethodForLesson(sampleLesson) else null
@@ -1729,60 +1698,95 @@ private fun SubjectEmbeddedKonkoorNotesVault(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f)),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { expanded = !expanded }
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Icon(
-                    imageVector = Icons.Default.Bolt,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = "⚡ تکنیک‌های ۵ ثانیه‌ای و نکات ریز کنکوری ویژه این درس:",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = accentColor
-                )
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Bolt,
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = "⚡ خلاصه تکنیک ۵ ثانیه‌ای و قانون طلایی این درس",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = accentColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Surface(
+                    shape = CircleShape,
+                    color = if (expanded) accentColor else accentColor.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.55f)),
+                    modifier = Modifier.size(26.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "!",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Black,
+                            color = if (expanded) Color.White else accentColor
+                        )
+                    }
+                }
             }
 
-            if (speedMethod != null) {
-                Text(
-                    text = "• ${speedMethod.methodTitle}",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = "🔑 ${speedMethod.mnemonicCode}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = accentColor,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = speedMethod.fiveSecondAlgorithm,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            AnimatedVisibility(visible = expanded) {
+                Column(
+                    modifier = Modifier.padding(top = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (speedMethod != null) {
+                        Text(
+                            text = "• ${speedMethod.methodTitle}",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "🔑 ${speedMethod.mnemonicCode}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = accentColor,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = speedMethod.fiveSecondAlgorithm,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
-            if (fiveSubjectMethod != null) {
-                HorizontalDivider(color = accentColor.copy(alpha = 0.2f))
-                Text(
-                    text = "🏆 قانون طلایی: ${fiveSubjectMethod.goldenRuleText}",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                    if (fiveSubjectMethod != null) {
+                        HorizontalDivider(color = accentColor.copy(alpha = 0.2f))
+                        Text(
+                            text = "🏆 قانون طلایی: ${fiveSubjectMethod.goldenRuleText}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
             }
         }
     }
@@ -2112,6 +2116,7 @@ private fun HorizontalSubjectFoldersCarouselView(
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
+                .jellyHorizontalBounce()
                 .testTag("horizontal_folders_lazy_row"),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(horizontal = 2.dp)
@@ -2848,6 +2853,7 @@ private fun SeamlessStudioLessonCard(
         4 -> "پایه دوازدهم / نهایی"
         else -> "سرفصل"
     }
+    var showExtraDetails by remember(lesson.id) { mutableStateOf(false) }
 
     Surface(
         modifier = Modifier
@@ -2937,6 +2943,27 @@ private fun SeamlessStudioLessonCard(
                         }
                     }
 
+                    // دکمه «!» برای نمایش توضیحات اضافه، شناسنامه پایه/کتاب و منبع فقط در صورت کلیک کاربر
+                    Surface(
+                        shape = CircleShape,
+                        color = if (showExtraDetails) accentColor else accentColor.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.55f)),
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clip(CircleShape)
+                            .clickable { showExtraDetails = !showExtraDetails }
+                            .testTag("studio_lesson_info_btn_${lesson.id}")
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = "!",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Black,
+                                color = if (showExtraDetails) Color.White else accentColor
+                            )
+                        }
+                    }
+
                     IconButton(
                         onClick = onToggleBookmark,
                         modifier = Modifier.size(28.dp)
@@ -2959,62 +2986,67 @@ private fun SeamlessStudioLessonCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            if (lesson.subtitle.isNotBlank()) {
-                Text(
-                    text = BidiFormatter.formatMixedPersianText(lesson.subtitle),
-                    fontSize = 11.5.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 18.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            val originInfo = lesson.prerequisiteGradeAndCourseInfo()
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = if (gradeNum == 1) {
-                    Color(0xFFD97706).copy(alpha = 0.12f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-                },
-                border = BorderStroke(
-                    width = 0.8.dp,
-                    color = if (gradeNum == 1) {
-                        Color(0xFFD97706).copy(alpha = 0.45f)
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                    }
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = BidiFormatter.formatMixedPersianText("📌 $originInfo"),
-                    fontSize = 11.sp,
-                    fontWeight = if (gradeNum == 1) FontWeight.Bold else FontWeight.Medium,
-                    color = if (gradeNum == 1) Color(0xFFB45309) else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                )
-            }
-
-            if (refText.isNotBlank()) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+            AnimatedVisibility(visible = showExtraDetails) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.MenuBook,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Text(
-                        text = BidiFormatter.formatMixedPersianText(refText),
-                        fontSize = 10.5.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (lesson.subtitle.isNotBlank()) {
+                        Text(
+                            text = BidiFormatter.formatMixedPersianText(lesson.subtitle),
+                            fontSize = 11.5.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 18.sp
+                        )
+                    }
+
+                    val originInfo = lesson.prerequisiteGradeAndCourseInfo()
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (gradeNum == 1) {
+                            Color(0xFFD97706).copy(alpha = 0.12f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                        },
+                        border = BorderStroke(
+                            width = 0.8.dp,
+                            color = if (gradeNum == 1) {
+                                Color(0xFFD97706).copy(alpha = 0.45f)
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                            }
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = BidiFormatter.formatMixedPersianText("📌 $originInfo"),
+                            fontSize = 11.sp,
+                            fontWeight = if (gradeNum == 1) FontWeight.Bold else FontWeight.Medium,
+                            color = if (gradeNum == 1) Color(0xFFB45309) else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+
+                    if (refText.isNotBlank()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MenuBook,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                text = BidiFormatter.formatMixedPersianText(refText),
+                                fontSize = 10.5.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                            )
+                        }
+                    }
                 }
             }
 
@@ -3121,16 +3153,10 @@ fun ZeroLessonsScreen(
     }
 
     val displayedLessons = remember(filteredLessons, lessonSearchQuery) {
-        val q = lessonSearchQuery.trim()
-        if (q.isEmpty()) {
-            filteredLessons
-        } else {
-            filteredLessons.filter { lesson ->
-                lesson.title.contains(q, ignoreCase = true) ||
-                    lesson.subtitle.contains(q, ignoreCase = true) ||
-                    lesson.officialTextbookReference().contains(q, ignoreCase = true)
-            }
-        }
+        com.example.ui.ai.AdvancedSearchEngine.searchLessons(
+            query = lessonSearchQuery,
+            lessons = filteredLessons
+        )
     }
 
     Surface(
@@ -3338,6 +3364,7 @@ fun ZeroLessonsScreen(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
+                            .jellyBounce()
                             .testTag("lessons_lazy_column"),
                         contentPadding = PaddingValues(
                             start = 16.dp,
@@ -3489,11 +3516,6 @@ fun ZeroLessonsScreen(
                                                                 style = MaterialTheme.typography.titleSmall,
                                                                 fontWeight = FontWeight.ExtraBold,
                                                                 color = bookPrimary
-                                                            )
-                                                            Text(
-                                                                text = "$bookSubtitleLabel • ${BidiFormatter.applyPreferredDigits(folderLessons.size.toString())} درسنامه",
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                color = HomeMuted
                                                             )
                                                         }
                                                     }
@@ -4091,7 +4113,9 @@ private fun LessonDetailView(
         var guidedSelectedOption by remember(enrichedLesson.id) { mutableIntStateOf(-1) }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .jellyBounce(),
             contentPadding = PaddingValues(
                 start = 20.dp,
                 top = 16.dp,
@@ -4100,105 +4124,6 @@ private fun LessonDetailView(
             ),
             verticalArrangement = Arrangement.spacedBy(LessonSpacing.table)
         ) {
-            // شناسنامه کامل پایه، درس و پیش‌نیازهای این مبحث
-            item(key = "${enrichedLesson.id}_prerequisite_and_course_identity") {
-                val originInfo = enrichedLesson.prerequisiteGradeAndCourseInfo()
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (gradeNum == 1) Color(0xFFD97706).copy(alpha = 0.10f) else HomeSurface(),
-                    border = BorderStroke(
-                        width = 1.2.dp,
-                        color = if (gradeNum == 1) Color(0xFFD97706).copy(alpha = 0.55f) else HomePrimary.copy(alpha = 0.4f)
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("lesson_prerequisite_identity_card")
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = if (gradeNum == 1) {
-                                "📌 شناسنامه پیش‌نیاز (این مبحث مربوط به کدام پایه و کدام درس است؟)"
-                            } else {
-                                "📌 شناسنامه پایه، درس و پیش‌نیازهای این مبحث"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = if (gradeNum == 1) Color(0xFFB45309) else HomePrimary
-                        )
-
-                        Text(
-                            text = BidiFormatter.formatMixedPersianText(originInfo),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = HomeText
-                        )
-
-                        if (prerequisiteLinks.isNotEmpty()) {
-                            HorizontalDivider(
-                                thickness = 0.8.dp,
-                                color = HomeBorder.copy(alpha = 0.5f)
-                            )
-                            Text(
-                                text = "پیش‌نیازهای مستقیمِ این مبحث (همراه با نام پایه و درس):",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = HomeMuted
-                            )
-                            prerequisiteLinks.forEach { link ->
-                                Surface(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .clickable { onNavigateToLesson(link.prerequisiteLessonId) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = HomeBackground,
-                                    border = BorderStroke(0.8.dp, HomeBorder)
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(10.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "🔗 ${link.prerequisiteTitle}",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = HomePrimary,
-                                                modifier = Modifier.weight(1f)
-                                            )
-                                            Surface(
-                                                shape = RoundedCornerShape(6.dp),
-                                                color = HomePrimary.copy(alpha = 0.12f)
-                                            ) {
-                                                Text(
-                                                    text = link.prerequisiteBadge,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = HomePrimary,
-                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                                )
-                                            }
-                                        }
-                                        Text(
-                                            text = "📌 ${link.note}",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = HomeMuted
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
             // ۰. کارت تمرین تعاملی محو و نمایش کلمات کلیدی (Cloze Active Recall Card)
             if (isClozePracticeActive && extractedClozeItems.isNotEmpty()) {
                 item(key = "${enrichedLesson.id}_cloze_memory_drill") {
@@ -4219,20 +4144,14 @@ private fun LessonDetailView(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "تمرین حافظه فعال: بازیابی کلمات کلیدی",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = HomePrimary,
-                                        maxLines = 1
-                                    )
-                                    Text(
-                                        text = "کلمات کلیدی محو شده‌اند؛ ابتدا در ذهن پاسخ دهید، سپس روی هر کادر بزنید:",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = HomeMuted
-                                    )
-                                }
+                                Text(
+                                    text = "تمرین حافظه فعال (بازیابی کلمات کلیدی)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = HomePrimary,
+                                    maxLines = 1,
+                                    modifier = Modifier.weight(1f)
+                                )
                                 Surface(
                                     onClick = {
                                         val allRevealed = extractedClozeItems.all { revealedClozeKeys[it.first] == true }
@@ -4276,122 +4195,18 @@ private fun LessonDetailView(
                                             isUnderlineEnabled = isRevealed,
                                             isHighlighterEnabled = isRevealed
                                         )
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(6.dp),
-                                                color = if (isRevealed) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer
-                                            ) {
-                                                Text(
-                                                    text = if (isRevealed) "پاسخ کلیدی: $hiddenWord" else "ضربه بزنید تا کلمه کلیدی نمایش داده شود",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = if (isRevealed) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
-                                                    maxLines = 1,
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // ۰. بخش پیش‌نیازهای مبحث (طراحی فشرده، جمع‌وجور و غیرمزاحم)
-            if (themeController.showPrerequisitesBeforeLesson && prerequisiteLinks.isNotEmpty() && studySectionFilter in listOf(0, 4)) {
-                item(key = "${enrichedLesson.id}_prerequisite_links") {
-                    var prereqExpanded by remember(enrichedLesson.id) { mutableStateOf(false) }
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
-                        border = BorderStroke(1.dp, HomeBorder)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { prereqExpanded = !prereqExpanded },
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Link,
-                                        contentDescription = null,
-                                        tint = HomePrimary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Text(
-                                        text = "پیش‌نیاز پیشنهادی: ${prerequisiteLinks.first().prerequisiteTitle}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Text(
-                                    text = if (prereqExpanded) "بستن ▲" else "مشاهده ◀",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = HomePrimary
-                                )
-                            }
-
-                            AnimatedVisibility(visible = prereqExpanded) {
-                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    prerequisiteLinks.forEach { link ->
                                         Surface(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .clickable { onNavigateToLesson(link.prerequisiteLessonId) },
-                                            shape = RoundedCornerShape(10.dp),
-                                            color = HomeSurface(),
-                                            border = BorderStroke(1.dp, HomeBorder)
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = if (isRevealed) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer
                                         ) {
-                                            Row(
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.SpaceBetween
-                                            ) {
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    Text(
-                                                        text = "${link.prerequisiteTitle} (${link.prerequisiteBadge})",
-                                                        style = MaterialTheme.typography.labelMedium,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = HomeText,
-                                                        maxLines = 2
-                                                    )
-                                                    Text(
-                                                        text = link.note,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = HomeMuted,
-                                                        maxLines = 2
-                                                    )
-                                                }
-                                                Text(
-                                                    text = "مطالعه ←",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = HomePrimary,
-                                                    modifier = Modifier.padding(start = 8.dp)
-                                                )
-                                            }
+                                            Text(
+                                                text = if (isRevealed) "پاسخ کلیدی: $hiddenWord" else "ضربه بزنید تا پاسخ نمایش داده شود",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isRevealed) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                                                maxLines = 1,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            )
                                         }
                                     }
                                 }
@@ -4401,150 +4216,11 @@ private fun LessonDetailView(
                 }
             }
 
-            // ۱. باکس معرفی و پیام درس (در تب درس‌نامه و نمایش یکجا)
+            // ۱. نوار خلاصه و ابزار کمک‌معلم (تمیز، مستقیم و بدون توضیحات اضافه؛ جزئیات منبع پشت دکمه «!»)
             if (studySectionFilter in listOf(0, 4)) {
                 item(key = "${enrichedLesson.id}_overview") {
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = HomeSurface(),
-                        border = BorderStroke(1.dp, HomeBorder),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("${enrichedLesson.levelBadge} • ${enrichedLesson.subcategoryFolder().second}"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = lessonAccent,
-                                maxLines = 1
-                            )
-                            BiDiText(
-                                text = enrichedLesson.subtitle,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = HomeText
-                            )
-                            if (enrichedLesson.whyStudentsStruggle.isNotBlank() && enrichedLesson.whyStudentsStruggle != enrichedLesson.subtitle) {
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "هدف و کلید یادگیری این درس:",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = lessonAccent
-                                )
-                                BiDiText(
-                                    text = enrichedLesson.whyStudentsStruggle,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    isUnderlineEnabled = themeController.isUnderlineKeyPointsEnabled,
-                                    isHighlighterEnabled = themeController.isHighlighterEnabled
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        isBookmarked = !isBookmarked
-                                        onSaveState(
-                                            isCompleted,
-                                            isBookmarked,
-                                            userNote,
-                                            if (isCompleted) 100 else (progress?.masteryPercent ?: 50)
-                                        )
-                                    }
-                                    .testTag("toggle_favorite_banner"),
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (isBookmarked) MaterialTheme.colorScheme.primaryContainer else HomeBackground,
-                                border = BorderStroke(1.dp, if (isBookmarked) lessonAccent else HomeBorder)
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 9.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Row(
-                                        modifier = Modifier.weight(1f),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                            contentDescription = null,
-                                            tint = if (isBookmarked) lessonAccent else HomeMuted,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = if (isBookmarked) "این مبحث در نشان‌شده‌ها ذخیره شده است" else "ذخیره این مبحث در نشان‌شده‌ها برای مرور سریع",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (isBookmarked) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isBookmarked) MaterialTheme.colorScheme.onPrimaryContainer else HomeText,
-                                            maxLines = 1,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = if (isBookmarked) "حذف ✕" else "+ نشان کردن",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = lessonAccent,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                            }
-
-                            // شناسنامه منبع رسمی و سال انتشار مبحث
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = HomeBackground,
-                                border = BorderStroke(1.dp, HomeBorder),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(10.dp),
-                                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                                ) {
-                                    Text(
-                                        text = "منبع رسمی: ${minusZeroGuide.sourceMetadata.textbookTitle}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = HomeText
-                                    )
-                                    Text(
-                                        text = "${minusZeroGuide.sourceMetadata.publicationYear} • ${minusZeroGuide.sourceMetadata.yearVerificationNote}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = HomeMuted
-                                    )
-                                    val masteryStatus = MinusZeroLearningEngine.resolveRealMasteryStatus(
-                                        isCompleted = isCompleted,
-                                        masteryPercent = progress?.masteryPercent ?: 0,
-                                        answeredMiniCheckCorrectly = (selectedMiniOption == enrichedLesson.miniCheck.correctIndex) ||
-                                            (guidedSelectedOption == minusZeroGuide.guidedExerciseCorrectIndex),
-                                        answeredMiniCheckWrong = (selectedMiniOption != -1 && selectedMiniOption != enrichedLesson.miniCheck.correctIndex) ||
-                                            (guidedSelectedOption != -1 && guidedSelectedOption != minusZeroGuide.guidedExerciseCorrectIndex)
-                                    )
-                                    Text(
-                                        text = "وضعیت واقعی یادگیری شما: ${masteryStatus.first} — ${masteryStatus.second}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = lessonAccent
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // ۱.۵ نوار ۷ دکمه کمک‌آموزشی واقعی و الگوی ۱۰ مرحله‌ای «از منفی صفر»
-                item(key = "${enrichedLesson.id}_minus_zero_assistant_bar") {
+                    var showOverviewMeta by remember(enrichedLesson.id) { mutableStateOf(false) }
+                    val originInfo = enrichedLesson.prerequisiteGradeAndCourseInfo()
                     Surface(
                         shape = RoundedCornerShape(18.dp),
                         color = HomeSurface(),
@@ -4554,42 +4230,155 @@ private fun LessonDetailView(
                             .testTag("minus_zero_assistant_card")
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "دستیار آموزش از منفی صفر (کمک‌معلم گام‌به‌گام)",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = HomeText
-                                    )
-                                    Text(
-                                        text = "هر جا ابهامی داری، یکی از دکمه‌های زیر را بزن تا همان لحظه ساده‌تر یا با شکل توضیح دهم:",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = HomeMuted
-                                    )
-                                }
-                                Surface(
-                                    onClick = {
-                                        activeAssistAction = if (activeAssistAction == 7) -1 else 7
-                                    },
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = if (activeAssistAction == 7) lessonAccent else MaterialTheme.colorScheme.primaryContainer,
-                                    modifier = Modifier.testTag("toggle_10_step_guide_btn")
+                                Text(
+                                    text = BidiFormatter.formatMixedPersianText(enrichedLesson.subcategoryFolder().second),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = lessonAccent,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        text = if (activeAssistAction == 7) "بستن الگوی ۱۰گانه" else "درس‌نامه ۱۰ مرحله‌ای",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (activeAssistAction == 7) HomeOnPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                    )
+                                    Surface(
+                                        onClick = {
+                                            activeAssistAction = if (activeAssistAction == 7) -1 else 7
+                                        },
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = if (activeAssistAction == 7) lessonAccent else MaterialTheme.colorScheme.primaryContainer,
+                                        modifier = Modifier.testTag("toggle_10_step_guide_btn")
+                                    ) {
+                                        Text(
+                                            text = if (activeAssistAction == 7) "بستن خلاصه" else "خلاصه ۱۰ گام",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (activeAssistAction == 7) HomeOnPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        )
+                                    }
+
+                                    Surface(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable {
+                                                isBookmarked = !isBookmarked
+                                                onSaveState(
+                                                    isCompleted,
+                                                    isBookmarked,
+                                                    userNote,
+                                                    if (isCompleted) 100 else (progress?.masteryPercent ?: 50)
+                                                )
+                                            }
+                                            .testTag("toggle_favorite_banner"),
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = if (isBookmarked) MaterialTheme.colorScheme.primaryContainer else HomeBackground,
+                                        border = BorderStroke(1.dp, if (isBookmarked) lessonAccent else HomeBorder)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                                                contentDescription = null,
+                                                tint = if (isBookmarked) lessonAccent else HomeMuted,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Text(
+                                                text = if (isBookmarked) "نشان‌شده" else "نشان کردن",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isBookmarked) MaterialTheme.colorScheme.onPrimaryContainer else HomeText
+                                            )
+                                        }
+                                    }
+
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = if (showOverviewMeta) lessonAccent else lessonAccent.copy(alpha = 0.14f),
+                                        border = BorderStroke(1.dp, lessonAccent.copy(alpha = 0.55f)),
+                                        modifier = Modifier
+                                            .size(28.dp)
+                                            .clip(CircleShape)
+                                            .clickable { showOverviewMeta = !showOverviewMeta }
+                                            .testTag("lesson_prerequisite_identity_card")
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                text = "!",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Black,
+                                                color = if (showOverviewMeta) Color.White else lessonAccent
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            BiDiText(
+                                text = "💡 به زبان ساده: ${enrichedLesson.subtitle}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = HomeText
+                            )
+
+                            AnimatedVisibility(visible = showOverviewMeta) {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = HomeBackground,
+                                    border = BorderStroke(1.dp, HomeBorder),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = BidiFormatter.formatMixedPersianText("📌 $originInfo"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = lessonAccent
+                                        )
+                                        Text(
+                                            text = "منبع: ${minusZeroGuide.sourceMetadata.textbookTitle}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = HomeMuted
+                                        )
+                                        if (prerequisiteLinks.isNotEmpty()) {
+                                            prerequisiteLinks.forEach { link ->
+                                                Surface(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .clickable { onNavigateToLesson(link.prerequisiteLessonId) },
+                                                    shape = RoundedCornerShape(8.dp),
+                                                    color = HomeSurface(),
+                                                    border = BorderStroke(0.8.dp, HomeBorder)
+                                                ) {
+                                                    Text(
+                                                        text = "🔗 پیش‌نیاز: ${link.prerequisiteTitle}",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = HomePrimary,
+                                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
 
@@ -4873,7 +4662,92 @@ private fun LessonDetailView(
                 }
             }
 
-            // ۲. گام‌های تدریس مفهومی کتاب درسی (هر گام در یک پوشهٔ مستقل و بازشونده تا مطالب پی‌درپی زیر هم نریزند)
+            // ۰.۵. راهنمای تصویری زیر صفر عربی و انگلیسی + کارت متد ابداعی رمزنگاری و شگرد حل ۵ ثانیه‌ای
+            if (studySectionFilter in listOf(0, 4)) {
+                if (enrichedLesson.normalizedSubjectId() == "arabic") {
+                    item(key = "${enrichedLesson.id}_arabic_zero_guide") {
+                        com.example.ui.components.ArabicZeroToMasterVisualGuide(
+                            accentColor = lessonAccent,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+                }
+                if (enrichedLesson.normalizedSubjectId() == "english") {
+                    item(key = "${enrichedLesson.id}_english_zero_guide") {
+                        com.example.ui.components.EnglishZeroToMasterVisualGuide(
+                            accentColor = lessonAccent,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+                }
+
+                item(key = "${enrichedLesson.id}_speed_mnemonic_card") {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = HomeSurface(),
+                        border = BorderStroke(1.2.dp, lessonAccent.copy(alpha = 0.5f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp)
+                            .testTag("speed_mnemonic_card")
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Lightbulb,
+                                    contentDescription = null,
+                                    tint = lessonAccent,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = BidiFormatter.formatMixedPersianText(advancedMethod.methodTitle),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Black,
+                                    color = lessonAccent
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = lessonAccent.copy(alpha = 0.08f),
+                                border = BorderStroke(0.8.dp, lessonAccent.copy(alpha = 0.3f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                BiDiText(
+                                    text = "🧠 ${advancedMethod.mnemonicCode}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = HomeText,
+                                    modifier = Modifier.padding(12.dp)
+                                )
+                            }
+                            BiDiText(
+                                text = "⚡ الگوریتم ۵ ثانیه‌ای حل تست بدون گیر افتادن در حفظیات:\n${advancedMethod.fiveSecondAlgorithm}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = HomeText
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = HomeBackground,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                BiDiText(
+                                    text = "✨ مثال و کلید ابداعی: ${advancedMethod.exampleShortcut}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = lessonAccent,
+                                    modifier = Modifier.padding(10.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ۲. گام‌های تدریس مفهومی کتاب درسی
             if (studySectionFilter in listOf(0, 4)) {
                 val detailLevel = themeController.explanationDetailLevel
                 val showMnemonics = themeController.showMnemonicsAndMemoryTricks
@@ -4881,8 +4755,8 @@ private fun LessonDetailView(
                     enrichedLesson.steps,
                     key = { _, step -> "${enrichedLesson.id}_step_${step.stepNumber}_${step.title.hashCode()}" }
                 ) { stepIdx, step ->
-                    var isStepFolderExpanded by remember(enrichedLesson.id, stepIdx, detailLevel) {
-                        mutableStateOf(stepIdx == 0 || studySectionFilter == 4 || detailLevel == "COMPLETE")
+                    var isStepFolderExpanded by remember(enrichedLesson.id, stepIdx) {
+                        mutableStateOf(true)
                     }
                     val stepMaskKey = "step_body_mask_${step.stepNumber}"
                     val isStepMasked = isClozePracticeActive && revealedClozeKeys[stepMaskKey] != true
@@ -4941,20 +4815,20 @@ private fun LessonDetailView(
                                         Surface(
                                             color = lessonAccent,
                                             shape = RoundedCornerShape(8.dp),
-                                            modifier = Modifier.size(30.dp)
+                                            modifier = Modifier.size(28.dp)
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    imageVector = if (isStepFolderExpanded) Icons.Default.FolderOpen else Icons.Default.Folder,
-                                                    contentDescription = null,
-                                                    tint = HomeOnPrimary,
-                                                    modifier = Modifier.size(17.dp)
+                                                Text(
+                                                    text = BidiFormatter.toPersianDigits(step.stepNumber.toString()),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Black,
+                                                    color = HomeOnPrimary
                                                 )
                                             }
                                         }
                                         Spacer(modifier = Modifier.width(10.dp))
                                         BiDiText(
-                                            text = "پوشه گام ${step.stepNumber}: ${step.title}",
+                                            text = step.title,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = HomeText,
@@ -6227,7 +6101,9 @@ fun SubjectTestBankView(
         }
     } else {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .jellyBounce(),
             contentPadding = PaddingValues(
                 start = responsive.horizontalPadding,
                 top = 6.dp,
@@ -6420,7 +6296,9 @@ fun SubjectStudyMethodView(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .jellyBounce(),
         contentPadding = PaddingValues(
             start = responsive.horizontalPadding,
             top = 6.dp,
@@ -6566,7 +6444,9 @@ fun SubjectFlashcardsView(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .jellyBounce(),
         contentPadding = PaddingValues(
             start = responsive.horizontalPadding,
             top = 6.dp,
@@ -6702,7 +6582,9 @@ fun SubjectBudgetingView(
     val responsive = LocalResponsiveDimens.current
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .jellyBounce(),
         contentPadding = PaddingValues(
             start = responsive.horizontalPadding,
             top = 6.dp,
@@ -6796,7 +6678,9 @@ fun SubjectNahaeeExamsView(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .jellyBounce(),
         contentPadding = PaddingValues(
             start = responsive.horizontalPadding,
             top = 6.dp,
