@@ -34,5 +34,8 @@ public/assets/
 *.aab
 *.ap_
 *.dex
+my-upload-key.jks
+my-upload-key.jks.base64
 my-upload-key.jks.old
+*.jks
 

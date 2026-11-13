@@ -10,14 +10,14 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.aistudio.konkoorensani.fhkzqp"
   compileSdk = 36
 
   defaultConfig {
     applicationId = "com.aistudio.konkoorensani.fhkzqp"
     minSdk = 24
-    versionCode = 21
-    versionName = "21.0"
+    versionCode = 26
+    versionName = "26.0"
     resourceConfigurations += setOf("fa", "en")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -139,6 +139,7 @@ dependencies {
   // implementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
+  // implementation(libs.androidx.work.runtime.ktx)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
