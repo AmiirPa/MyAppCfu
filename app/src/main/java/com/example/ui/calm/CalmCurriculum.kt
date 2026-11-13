@@ -180,8 +180,4 @@ fun orderedSiblings(lesson: ZeroLesson, allLessons: List<ZeroLesson>): List<Zero
 
 fun faDigits(n: Int): String = faDigits(n.toString())
 
-fun faDigits(s: String): String {
-    val sb = StringBuilder(s.length)
-    s.forEach { c -> sb.append(if (c in '0'..'9') ('۰' + (c - '0')) else c) }
-    return sb.toString()
-}
+fun faDigits(s: String): String = com.example.ui.components.BidiFormatter.applyPreferredDigits(s)

@@ -3,6 +3,8 @@ package com.example.ui.calm
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,6 +13,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import com.example.ui.theme.LocalAppThemeController
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -137,6 +140,7 @@ fun CalmAppRoot(
     val top = nav.stack.lastOrNull()
     val immersive = top is Route.Lesson || top is Route.Quiz || top is Route.Flashcards
     val screen = ScreenKey(tab, top, nav.stack.size)
+    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -145,8 +149,8 @@ fun CalmAppRoot(
         bottomBar = {
             AnimatedVisibility(
                 visible = !immersive,
-                enter = slideInVertically(tween(220)) { it } + fadeIn(tween(220)),
-                exit = slideOutVertically(tween(180)) { it } + fadeOut(tween(180))
+                enter = if (reduceMotion) EnterTransition.None else slideInVertically(tween(220)) { it } + fadeIn(tween(220)),
+                exit = if (reduceMotion) ExitTransition.None else slideOutVertically(tween(180)) { it } + fadeOut(tween(180))
             ) {
                 androidx.compose.foundation.layout.Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -190,15 +194,19 @@ fun CalmAppRoot(
                 targetState = screen,
                 contentKey = { it.key },
                 transitionSpec = {
-                    when {
-                        // جلو رفتن در RTL: صفحهٔ تازه از سمت چپ می‌آید.
-                        targetState.depth > initialState.depth ->
-                            (slideInHorizontally(tween(260)) { -it / 6 } + fadeIn(tween(260))) togetherWith
-                                (slideOutHorizontally(tween(220)) { it / 10 } + fadeOut(tween(180)))
-                        targetState.depth < initialState.depth ->
-                            (slideInHorizontally(tween(260)) { it / 6 } + fadeIn(tween(260))) togetherWith
-                                (slideOutHorizontally(tween(220)) { -it / 10 } + fadeOut(tween(180)))
-                        else -> fadeIn(tween(220)) togetherWith fadeOut(tween(160))
+                    if (reduceMotion) {
+                        EnterTransition.None togetherWith ExitTransition.None
+                    } else {
+                        when {
+                            // جلو رفتن در RTL: صفحهٔ تازه از سمت چپ می‌آید.
+                            targetState.depth > initialState.depth ->
+                                (slideInHorizontally(tween(260)) { -it / 6 } + fadeIn(tween(260))) togetherWith
+                                    (slideOutHorizontally(tween(220)) { it / 10 } + fadeOut(tween(180)))
+                            targetState.depth < initialState.depth ->
+                                (slideInHorizontally(tween(260)) { it / 6 } + fadeIn(tween(260))) togetherWith
+                                    (slideOutHorizontally(tween(220)) { -it / 10 } + fadeOut(tween(180)))
+                            else -> fadeIn(tween(220)) togetherWith fadeOut(tween(160))
+                        }
                     }
                 },
                 label = "calmNav"

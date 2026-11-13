@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.LocalAppThemeController
 
 /** فاصلهٔ افقی یکدست همهٔ صفحه‌ها. */
 val ScreenPadding = 20.dp
@@ -64,9 +65,10 @@ fun CalmCard(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
     val scale by animateFloatAsState(
-        targetValue = if (pressed && onClick != null) 0.98f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        targetValue = if (pressed && onClick != null && !reduceMotion) 0.98f else 1f,
+        animationSpec = if (reduceMotion) tween(0) else spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
         label = "cardPress"
     )
     val colors = MaterialTheme.colorScheme
@@ -155,7 +157,12 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 /** نوار پیشرفت باریک با انیمیشن. */
 @Composable
 fun ThinProgress(fraction: Float, modifier: Modifier = Modifier, height: Dp = 6.dp) {
-    val animated by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(700), label = "thinProgress")
+    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
+    val animated by animateFloatAsState(
+        targetValue = fraction.coerceIn(0f, 1f),
+        animationSpec = if (reduceMotion) tween(0) else tween(700),
+        label = "thinProgress"
+    )
     val track = MaterialTheme.colorScheme.surfaceVariant
     val bar = MaterialTheme.colorScheme.primary
     Box(
@@ -178,7 +185,12 @@ fun ThinProgress(fraction: Float, modifier: Modifier = Modifier, height: Dp = 6.
 /** حلقهٔ کوچک پیشرفت. */
 @Composable
 fun ProgressRing(fraction: Float, size: Dp = 56.dp, stroke: Dp = 6.dp, label: String? = null) {
-    val animated by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(900), label = "ring")
+    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
+    val animated by animateFloatAsState(
+        targetValue = fraction.coerceIn(0f, 1f),
+        animationSpec = if (reduceMotion) tween(0) else tween(900),
+        label = "ring"
+    )
     val track = MaterialTheme.colorScheme.surfaceVariant
     val bar = MaterialTheme.colorScheme.primary
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(size)) {
