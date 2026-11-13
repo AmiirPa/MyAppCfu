@@ -30,4 +30,5 @@
     <string name="settings_highlight">شدت هایلایت</string>
     <string name="settings_persian_digits">ارقام فارسی</string>
     <string name="settings_dynamic_color">رنگ پویا (Material You)</string>
+    <string name="default_web_client_id" translatable="false">477717264566-vud2f2e2jah6bpci6ad8p7ktsamhm84n.apps.googleusercontent.com</string>
 </resources>

@@ -1,12 +1,12 @@
 <div align="center">
 
 # 🎓 اپلیکیشن جامع صفر تا فرهنگیان و کنکور انسانی ۱۴۰۶
-### بزرگ‌ترین مرجع آموزشی، درسنامه خط‌به‌خط، آزمون‌ساز، کارگاه‌های دیداری و رادار ارتقای تراز (آفلاین‌محور با همگام‌سازی اختیاری ابری)
+### بزرگ‌ترین مرجع آموزشی، درسنامه خط‌به‌خط، آزمون‌ساز، کارگاه‌های دیداری و رادار ارتقای تراز (۱۰۰٪ آفلاین)
 
 [![Android](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](#)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](#)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-M3-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](#)
-[![Offline-First](https://img.shields.io/badge/Offline_First-Optional_Cloud_Sync-059669?style=for-the-badge)](#)
+[![Offline](https://img.shields.io/badge/Offline-100%25_No_Internet-059669?style=for-the-badge)](#)
 [![Build Android APK](https://github.com/AmiirPa/MyApp/actions/workflows/build-apk.yml/badge.svg?branch=main)](https://github.com/AmiirPa/MyApp/actions/workflows/build-apk.yml)
 
 <br/>
@@ -21,13 +21,14 @@
 
 [مشاهده وضعیت ساخت و خروجی‌های موقت (GitHub Actions)](https://github.com/AmiirPa/MyApp/actions/workflows/build-apk.yml)
 
+
 </div>
 
 ---
 
 ## ⚡ راهنمای دانلود و نصب آسان
 1. روی لینک **[دانلود مستقیم آخرین نسخه رسمی APK](https://github.com/AmiirPa/MyApp/releases/latest/download/Sefr_Ta_Farhangian_v3.6.apk)** کلیک کنید.
-2. همچنین می‌توانید از **[بخش انتشارها (Releases)](https://github.com/AmiirPa/MyApp/releases)** در منوی کناری مخزن، فایل رسمی **`Sefr_Ta_Farhangian_v3.6.apk`** (بهینه‌شده با R8) را مستقیماً دریافت نمایید.
+2. همچنین می‌توانید از **[بخش انتشارها (Releases)](https://github.com/AmiirPa/MyApp/releases)** در منوی کناری مخزن، فایل رسمی **`Sefr_Ta_Farhangian_v3.6.apk`** (با حجم بهینه حدود ۳۱ مگابایت) را مستقیماً دریافت نمایید.
 3. پس از دانلود، فایل را در گوشی اندرویدی خود باز کرده و گزینه **Install / Update** را بزنید.
 
 ---

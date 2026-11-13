@@ -4,25 +4,28 @@ import java.time.Duration
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
-  // alias(libs.plugins.google.devtools.ksp)
+  alias(libs.plugins.google.devtools.ksp)
   alias(libs.plugins.secrets)
   alias(libs.plugins.google.services)
 }
 
 android {
-  namespace = "com.aistudio.konkoorensani.fhkzqp"
+  namespace = "com.example"
   compileSdk = 36
 
   defaultConfig {
     applicationId = "com.aistudio.konkoorensani.fhkzqp"
     minSdk = 24
-    versionCode = 27
-    versionName = "27.0"
+    versionCode = (System.getenv("BUILD_NUMBER")?.toIntOrNull() ?: 27)
+    versionName = "4.0"
     resourceConfigurations += setOf("fa", "en")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
+  base {
+    archivesName.set("Sefr_Ta_Farhangian_v4.0")
+  }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
   // and updating Android apps in AI Studio.
@@ -30,20 +33,13 @@ android {
     create("release") {
       val customPath = System.getenv("KEYSTORE_PATH")
       val keystoreFile = if (customPath != null) file(customPath) else file("${rootDir}/my-upload-key.jks")
-      val debugFile = file("${rootDir}/debug.keystore")
-      
       if (keystoreFile.exists() && !System.getenv("STORE_PASSWORD").isNullOrBlank()) {
         storeFile = keystoreFile
         storePassword = System.getenv("STORE_PASSWORD")
         keyAlias = if (!System.getenv("KEY_ALIAS").isNullOrBlank()) System.getenv("KEY_ALIAS") else "upload"
         keyPassword = if (!System.getenv("KEY_PASSWORD").isNullOrBlank()) System.getenv("KEY_PASSWORD") else System.getenv("STORE_PASSWORD")
-      } else if (debugFile.exists()) {
-        storeFile = debugFile
-        storePassword = "android"
-        keyAlias = "androiddebugkey"
-        keyPassword = "android"
       } else {
-        storeFile = debugFile
+        storeFile = file("${rootDir}/debug.keystore")
         storePassword = "android"
         keyAlias = "androiddebugkey"
         keyPassword = "android"
@@ -86,9 +82,6 @@ android {
     compose = true
     buildConfig = true
   }
-  androidResources {
-    noCompress += listOf("ttf", "otf", "json")
-  }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
     includeInApk = false
@@ -103,6 +96,7 @@ tasks.withType<Test> {
   }
 }
 
+
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
 // to match the convention used in Web projects.
 secrets {
@@ -112,6 +106,19 @@ secrets {
 }
 
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
+
+// Room schema export location (required now that exportSchema = true in KonkoorDatabase;
+// version is 1 and fallbackToDestructiveMigration() was removed, so no silent data loss)
+ksp {
+  arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// kspDebugKotlin and kspReleaseKotlin both read/write the same Room schema JSON in
+// app/schemas; when Gradle runs them in parallel one can read a half-written file
+// ("JsonDecodingException: Expected start of the object '{', but had 'EOF'").
+// Serialize the KSP tasks so the schema file is never read mid-write.
+tasks.matching { it.name == "kspReleaseKotlin" }.configureEach { mustRunAfter("kspDebugKotlin") }
+tasks.matching { it.name == "kspDebugUnitTestKotlin" }.configureEach { mustRunAfter("kspDebugKotlin", "kspReleaseKotlin") }
 
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
@@ -127,19 +134,18 @@ dependencies {
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.lifecycle.viewmodel.compose)
-  // implementation(libs.androidx.room.ktx)
-  // implementation(libs.androidx.room.runtime)
-  // implementation(libs.firebase.ai)
+  implementation(libs.androidx.room.ktx)
+  implementation(libs.androidx.room.runtime)
+  implementation(libs.firebase.ai)
   implementation(libs.firebase.firestore)
   implementation(libs.firebase.auth)
   implementation(libs.androidx.credentials)
   implementation(libs.androidx.credentials.play.services)
   implementation(libs.googleid)
-  // implementation(libs.firebase.appcheck.recaptcha)
-  // implementation(libs.firebase.appcheck.debug)
+  implementation(libs.firebase.appcheck.recaptcha)
+  debugImplementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
-  // implementation(libs.androidx.work.runtime.ktx)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
@@ -153,5 +159,5 @@ dependencies {
   androidTestImplementation(libs.androidx.runner)
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
-  // "ksp"(libs.androidx.room.compiler)
+  "ksp"(libs.androidx.room.compiler)
 }

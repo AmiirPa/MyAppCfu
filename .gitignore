@@ -16,6 +16,10 @@
 local.properties
 .env
 debug.keystore
+my-upload-key.jks
+*.base64
+*.keystore
+*.jks
 
 *-debug.log
 
@@ -25,17 +29,6 @@ public/assets/
 /public/
 /public/assets/
 
-# AI Studio workspace internals & build outputs
+# AI Studio workspace internals
 .aistudio/
 /.aistudio/
-.build-outputs/
-/.build-outputs/
-*.apk
-*.aab
-*.ap_
-*.dex
-my-upload-key.jks
-my-upload-key.jks.base64
-my-upload-key.jks.old
-*.jks
-
