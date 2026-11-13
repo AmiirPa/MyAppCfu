@@ -3406,8 +3406,41 @@ private val MATH_BOOK_GRADES = mapOf(
 
 private val BOOK_SUBJECTS_RE = Regex("""(فارسی|عربی|ریاضی و آمار|دین و زندگی|دینی|تاریخ|جغرافیا|جامعه‌شناسی|انگلیسی|نگارش|فلسفه|علوم و فنون|منطق|روان‌شناسی|اقتصاد)\s*([۱۲۳])(?![۱۲۳۴۵۶۷۸۹0-9])""")
 
+private val TITLE_SPLIT_RE = Regex("""[\s،؛:()\[\]«»."“”!؟]+""")
+private val ELEM_MID_ID_RE = Regex("""^(elem|mid)(\d)""")
+private val FARSI_GRADE_ID_RE = Regex("""^(far|farsi)([123])[-_]""")
+private val DINI_GRADE_ID_RE = Regex("""^dini([123])[-_]""")
+private val DINI_ZERO_PAD_ID_RE = Regex("""^dini_0([123])_""")
+private val HIST_GRADE_ID_RE = Regex("""^hist([123])[-_]""")
+private val HIST_ZERO_PAD_ID_RE = Regex("""^hist_0([123])_""")
+private val SOC_GRADE_ID_RE = Regex("""^soc([123])[-_]""")
+private val GEO_GRADE_ID_RE = Regex("""^geo([123])[-_]""")
+private val GEO_ZERO_PAD_ID_RE = Regex("""^geo_0([123])_""")
+private val NEG_GRADE_ID_RE = Regex("""^neg([123])b?[-_]""")
+private val NEG_PRAC_ID_RE = Regex("""^neg-practice-\d+-neg([123])""")
+private val FON_GRADE_ID_RE = Regex("""^fon([123])[-_]""")
+private val FON_PRAC_ID_RE = Regex("""^fon-practice-\d+-fon([123])""")
+private val PHIL_GRADE_ID_RE = Regex("""^phil([12])[-_]""")
+private val NON_GRADE_ORDINALS_RE = Regex("""(امام|روز)\s*(دهم|یازدهم|دوازدهم|نهم|هشتم|هفتم)""")
+private val GRADE_78_TO_9_RE = Regex("""پایه\s*(هفتم|هشتم)\s*تا\s*نهم""")
+private val GRADE_WORD_RE = Regex("""پایه\s*(اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم)""")
+private val GRADE_DIGIT_RE = Regex("""پایه\s*([۱۲۳۴۵۶۷۸۹])(?![۱۲۳۴۵۶۷۸۹0-9])""")
+private val MID_SUBJECT_GRADE_RE = Regex("""(فارسی|ریاضی|علوم|عربی|دینی|مطالعات|پیام|هدیه|قرآن|هنر|تفکر|کارآفرینی|انگلیسی|زبان)\s+(هفتم|هشتم|نهم)\b""")
+private val MULTI_GRADE_LIST_RE = Regex("""[۱۲۳]\s*،\s*[۱۲۳]\s*و\s*[۱۲۳]""")
+private val VISION_GRADE_RE = Regex("""Vision\s*([123])""", RegexOption.IGNORE_CASE)
+private val PRAC_ARABI_RE = Regex("arabi([123])")
+private val PRAC_ELEM_RE = Regex("elem(\\d)")
+private val PRAC_MID_RE = Regex("mid(\\d)")
+private val PRAC_HIGH_ID_RE = Regex("(?:farsi|math|dini|geo|his|soc|eng|neg|fonoon|arooz|psy|phil|logic|fon)0?([123])")
+private val PRAC_PERSIAN_BOOK_RE = Regex("(?:فارسی|عربی|ریاضی|دینی|تاریخ|جغرافیا|جامعه‌شناسی|جامعه|انگلیسی|نگارش|فلسفه|علوم و فنون(?: ادبی)?|علوم|قرآن|هدیه|پیام|هنر|تفکر|کارآفرینی)\\s*([۱۲۳])")
+private val PRAC_PAYEH_DIGIT_RE = Regex("پایه\\s*([۰-۹\\d])")
+
+private val SUBJECT_SHORT_TITLES_BY_ID: Map<String, String> by lazy {
+    SubjectCatalog.subjects.associate { it.id to it.shortTitle }
+}
+
 private fun titleWords(title: String): List<String> =
-    title.split(Regex("""[\s،؛:()\[\]«»."“”!؟]+""")).filter { it.isNotEmpty() }
+    title.split(TITLE_SPLIT_RE).filter { it.isNotEmpty() }
 
 /**
  * پایه‌ی هر درس — اول از الگوی شناسه و عنوان، folder فقط سیگنال ضعیف.
@@ -3429,32 +3462,35 @@ private fun titleWords(title: String): List<String> =
  * پرچم: ۱۵۹ درس‌اند که پایه‌ی شناسه/عنوان با folder نمی‌خواند (بیشترین‌ها:
  * نگارش ۲۳، فارسی ۲۰، روش مطالعه ۲۰، اقتصاد ۱۷، ریاضی ۱۶، دینی ۱۶).
  */
-fun ZeroLesson.hierarchyGrade(): Grade {
+fun ZeroLesson.hierarchyGrade(): Grade =
+    hierarchyGrade(normalizedSubjectId(), subcategoryFolder())
+
+fun ZeroLesson.hierarchyGrade(resolvedSubjectId: String, resolvedFolder: Pair<Int, String>): Grade {
     if (ZERO_TRACK_ID_RE.containsMatchIn(id)) return Grade.SUB_ZERO
     if (id.startsWith("found1406")) return Grade.SUB_ZERO
     bookGradeFromId(id)?.let { return it }
     gradeFromTitle(title)?.let { return it }
-    return folderGradeFallback()
+    return folderGradeFallback(resolvedSubjectId, resolvedFolder)
 }
 
 private fun bookGradeFromId(id: String): Grade? {
     MATH_BOOK_GRADES[id]?.let { return it }
-    Regex("""^(elem|mid)(\d)""").find(id)?.let { return grade1to9(it.groupValues[2].toInt()) }
-    Regex("""^(far|farsi)([123])[-_]""").find(id)?.let { return grade10plus(it.groupValues[2].toInt()) }
-    Regex("""^dini([123])[-_]""").find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
-    Regex("""^dini_0([123])_""").find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
-    Regex("""^hist([123])[-_]""").find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
-    Regex("""^hist_0([123])_""").find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
-    Regex("""^soc([123])[-_]""").find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
-    Regex("""^geo([123])[-_]""").find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
-    Regex("""^geo_0([123])_""").find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
-    Regex("""^neg([123])b?[-_]""").find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
-    Regex("""^neg-practice-\d+-neg([123])""").find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
-    Regex("""^fon([123])[-_]""").find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
-    Regex("""^fon-practice-\d+-fon([123])""").find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    ELEM_MID_ID_RE.find(id)?.let { return grade1to9(it.groupValues[2].toInt()) }
+    FARSI_GRADE_ID_RE.find(id)?.let { return grade10plus(it.groupValues[2].toInt()) }
+    DINI_GRADE_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    DINI_ZERO_PAD_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    HIST_GRADE_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    HIST_ZERO_PAD_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    SOC_GRADE_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    GEO_GRADE_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    GEO_ZERO_PAD_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    NEG_GRADE_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    NEG_PRAC_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    FON_GRADE_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    FON_PRAC_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
     if (id.startsWith("ar12")) return Grade.G12
     // فلسفه: کتاب ۱ یازدهم و کتاب ۲ دوازدهم است (فلسفه‌ی دهم نداریم؛ منطق دهم است).
-    Regex("""^phil([12])[-_]""").find(id)?.let {
+    PHIL_GRADE_ID_RE.find(id)?.let {
         return when (it.groupValues[1].toInt()) { 1 -> Grade.G11; else -> Grade.G12 }
     }
     if (id.startsWith("arooz12") || id.startsWith("fon12")) return Grade.G12
@@ -3474,13 +3510,17 @@ private fun bookGradeFromId(id: String): Grade? {
 private fun gradeFromTitle(title: String): Grade? {
     if (title.isBlank()) return null
     // «امام دهم» (امام دهم) و «روز دهم» (روز عاشورا) پایه نیستند.
-    val clean = title.replace(Regex("""(امام|روز)\s*(دهم|یازدهم|دوازدهم|نهم|هشتم|هفتم)"""), "")
+    val clean = if (title.contains("امام") || title.contains("روز")) {
+        NON_GRADE_ORDINALS_RE.replace(title, "")
+    } else {
+        title
+    }
     val words = titleWords(clean)
     if ("دوازدهم" in words) return Grade.G12
     if ("یازدهم" in words) return Grade.G11
     if ("دهم" in words) return Grade.G10
-    Regex("""پایه\s*(هفتم|هشتم)\s*تا\s*نهم""").find(clean)?.let { return Grade.G9 }
-    Regex("""پایه\s*(اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم)""").find(clean)?.let {
+    GRADE_78_TO_9_RE.find(clean)?.let { return Grade.G9 }
+    GRADE_WORD_RE.find(clean)?.let {
         return grade1to9(
             when (it.groupValues[1]) {
                 "اول" -> 1; "دوم" -> 2; "سوم" -> 3; "چهارم" -> 4; "پنجم" -> 5
@@ -3488,28 +3528,31 @@ private fun gradeFromTitle(title: String): Grade? {
             }
         )
     }
-    Regex("""پایه\s*([۱۲۳۴۵۶۷۸۹])(?![۱۲۳۴۵۶۷۸۹0-9])""").find(clean)?.let {
+    GRADE_DIGIT_RE.find(clean)?.let {
         return grade1to9(persianDigitToInt(it.groupValues[1].first()) ?: 9)
     }
-    Regex("""(فارسی|ریاضی|علوم|عربی|دینی|مطالعات|پیام|هدیه|قرآن|هنر|تفکر|کارآفرینی|انگلیسی|زبان)\s+(هفتم|هشتم|نهم)\b""").find(clean)?.let {
+    MID_SUBJECT_GRADE_RE.find(clean)?.let {
         return when (it.groupValues[2]) { "هفتم" -> Grade.G7; "هشتم" -> Grade.G8; else -> Grade.G9 }
     }
-    if (Regex("""[۱۲۳]\s*،\s*[۱۲۳]\s*و\s*[۱۲۳]""").containsMatchIn(clean)) return Grade.G12
+    if (MULTI_GRADE_LIST_RE.containsMatchIn(clean)) return Grade.G12
     BOOK_SUBJECTS_RE.find(clean)?.let {
         return grade10plus(persianDigitToInt(it.groupValues[2].first()) ?: 3)
     }
-    Regex("""Vision\s*([123])""", RegexOption.IGNORE_CASE).find(clean)?.let {
+    VISION_GRADE_RE.find(clean)?.let {
         return grade10plus(it.groupValues[1].toInt())
     }
     return null
 }
 
 /** سیگنال ضعیف folder؛ فقط وقتی شناسه و عنوان هیچ پایه‌ای ندادند. */
-private fun ZeroLesson.folderGradeFallback(): Grade {
-    val (folderNum, folderTitle) = subcategoryFolder()
+private fun ZeroLesson.folderGradeFallback(
+    resolvedSubjectId: String = normalizedSubjectId(),
+    resolvedFolder: Pair<Int, String> = subcategoryFolder()
+): Grade {
+    val (folderNum, folderTitle) = resolvedFolder
     if ("مباحث تکمیلی" in folderTitle) return Grade.G12
     if (folderNum == 20) return guessPracticeGrade()
-    if (normalizedSubjectId() in DIRECT_FOLDER_SUBJECTS) {
+    if (resolvedSubjectId in DIRECT_FOLDER_SUBJECTS) {
         return when (folderNum) {
             1 -> Grade.G1
             2 -> Grade.G2
@@ -3576,33 +3619,33 @@ private fun persianDigitToInt(c: Char): Int? = when (c) {
  * قاعده‌ها به ترتیب اولویت‌اند؛ «اقتصاد» فقط پایه‌ی دهم دارد، «انسان و محیط
  * زیست» فقط یازدهم و «سلامت و بهداشت» فقط دوازدهم.
  */
+private val PRAC_GRADE_WORDS = listOf(
+    "دوازدهم" to Grade.G12, "یازدهم" to Grade.G11, "دهم" to Grade.G10,
+    "نهم" to Grade.G9, "هشتم" to Grade.G8, "هفتم" to Grade.G7
+)
+
 fun ZeroLesson.guessPracticeGrade(): Grade {
     val haystack = "$id $title"
-    Regex("arabi([123])").find(haystack)?.let {
+    PRAC_ARABI_RE.find(haystack)?.let {
         return grade10plus(it.groupValues[1].toInt())
     }
-    Regex("elem(\\d)").find(haystack)?.let {
+    PRAC_ELEM_RE.find(haystack)?.let {
         return grade1to9(it.groupValues[1].toInt())
     }
-    Regex("mid(\\d)").find(haystack)?.let {
+    PRAC_MID_RE.find(haystack)?.let {
         return grade1to9(it.groupValues[1].toInt())
     }
-    Regex("(?:farsi|math|dini|geo|his|soc|eng|neg|fonoon|arooz|psy|phil|logic|fon)0?([123])")
-        .find(haystack)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    PRAC_HIGH_ID_RE.find(haystack)?.let { return grade10plus(it.groupValues[1].toInt()) }
     if ("اقتصاد" in haystack) return Grade.G10
-    Regex("(?:فارسی|عربی|ریاضی|دینی|تاریخ|جغرافیا|جامعه‌شناسی|جامعه|انگلیسی|نگارش|فلسفه|علوم و فنون(?: ادبی)?|علوم|قرآن|هدیه|پیام|هنر|تفکر|کارآفرینی)\\s*([۱۲۳])")
-        .find(haystack)?.let {
-            return grade10plus(persianDigitToInt(it.groupValues[1].first()) ?: 3)
-        }
+    PRAC_PERSIAN_BOOK_RE.find(haystack)?.let {
+        return grade10plus(persianDigitToInt(it.groupValues[1].first()) ?: 3)
+    }
     if ("انسان و محیط زیست" in haystack) return Grade.G11
     if ("سلامت و بهداشت" in haystack) return Grade.G12
-    for ((word, grade) in listOf(
-        "دوازدهم" to Grade.G12, "یازدهم" to Grade.G11, "دهم" to Grade.G10,
-        "نهم" to Grade.G9, "هشتم" to Grade.G8, "هفتم" to Grade.G7
-    )) {
+    for ((word, grade) in PRAC_GRADE_WORDS) {
         if (word in haystack) return grade
     }
-    Regex("پایه\\s*([۰-۹\\d])").find(haystack)?.let {
+    PRAC_PAYEH_DIGIT_RE.find(haystack)?.let {
         val n = persianDigitToInt(it.groupValues[1].first()) ?: return@let
         if (n in 1..9) return grade1to9(n)
     }
@@ -3628,14 +3671,22 @@ fun ZeroLesson.hierarchySectionType(folderNum: Int): SectionType {
  * روی پایه‌ی اشتقاق‌شده (شناسه/عنوان) است، نه روی شماره‌ی folder.
  */
 fun ZeroLesson.hierarchyBookTitle(): String {
-    val (_, folderTitle) = subcategoryFolder()
-    val afterKetab = folderTitle.substringAfter("کتاب ", "").trim()
+    val folder = subcategoryFolder()
+    val normSubject = normalizedSubjectId()
+    val grade = hierarchyGrade(normSubject, folder)
+    return hierarchyBookTitle(normSubject, folder.second, grade)
+}
+
+fun ZeroLesson.hierarchyBookTitle(
+    resolvedSubjectId: String,
+    resolvedFolderTitle: String,
+    resolvedGrade: Grade
+): String {
+    val afterKetab = resolvedFolderTitle.substringAfter("کتاب ", "").trim()
     if (afterKetab.isNotBlank()) return afterKetab
-    val grade = hierarchyGrade()
-    if (grade == Grade.SUB_ZERO) return "مبانی و پیش‌نیازها"
-    val short = SubjectCatalog.subjects.find { it.id == normalizedSubjectId() }?.shortTitle?.ifBlank { null }
-        ?: normalizedSubjectId()
-    return "$short ${grade.label}"
+    if (resolvedGrade == Grade.SUB_ZERO) return "مبانی و پیش‌نیازها"
+    val short = SUBJECT_SHORT_TITLES_BY_ID[resolvedSubjectId]?.ifBlank { null } ?: resolvedSubjectId
+    return "$short ${resolvedGrade.label}"
 }
 
 /**
@@ -4219,50 +4270,69 @@ fun ZeroLesson.getPrerequisiteLinks(allLessons: List<ZeroLesson>): List<LessonPr
     return results
 }
 
+private val LEADING_INDEX_RE = Regex("^[۰-۹\\d]+\\.\\s*")
+private val TEXTBOOK_RANGE_RE = Regex("^درس\\s+[۰-۹\\d]+\\s*(تا|و|،)")
+private val ZERO_STEP_RE = Regex("^درس\\s+زیرِ?\\s*صفر\\s*(.*)$")
+private val SINGLE_STEP_RE = Regex("^(?:درس|پله|گام)\\s+[۰-۹\\d]+\\s*(.*)$")
+
+internal fun intToPersianDigits(value: Int): String {
+    if (value in 0..9) return ('۰' + value).toString()
+    val str = value.toString()
+    val sb = StringBuilder(str.length)
+    for (i in 0 until str.length) {
+        val ch = str[i]
+        sb.append(if (ch in '0'..'9') ('۰' + (ch - '0')) else ch)
+    }
+    return sb.toString()
+}
+
 /**
  * Normalizes the leading lesson number in `rawTitle` so that every lesson in a subject
  * is sequentially titled "درس ۱", "درس ۲", ..., "درس N" matching its exact row badge `stepNum`
  * without deleting a single word of the topic or textbook chapter description.
  */
 fun normalizeSequentialLessonTitle(rawTitle: String, stepNum: Int): String {
-    val persianDigits = charArrayOf('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹')
-    val persianStep = stepNum.toString().map { ch ->
-        if (ch in '0'..'9') persianDigits[ch - '0'] else ch
-    }.joinToString("")
+    val persianStep = intToPersianDigits(stepNum)
 
     var t = rawTitle.trim()
 
     // 1. Strip stray old catalog index numbers like "۴. ", "۹. ", "۱۰. "
-    t = t.replace(Regex("^[۰-۹\\d]+\\.\\s*"), "")
+    if (t.isNotEmpty() && (t[0] in '0'..'9' || t[0] in '۰'..'۹')) {
+        t = LEADING_INDEX_RE.replace(t, "")
+    }
 
     // 2. If it starts with a textbook chapter/lesson range like "درس ۱ تا ۶ فلسفه ۱..." or "درس ۱، ۴ و ۷ فنون ۱..."
     // preserve the textbook lesson range and prepend "درس X — "
-    if (Regex("^درس\\s+[۰-۹\\d]+\\s*(تا|و|،)").containsMatchIn(t)) {
+    if (t.startsWith("درس") && TEXTBOOK_RANGE_RE.containsMatchIn(t)) {
         return "درس $persianStep — $t"
     }
 
     // 3. If it starts with "درس زیر صفر" or "درس زیرِ صفر"
-    val zeroMatch = Regex("^درس\\s+زیرِ?\\s*صفر\\s*(.*)$").find(t)
-    if (zeroMatch != null) {
-        val rest = zeroMatch.groupValues[1].trim()
-        return if (rest.startsWith(":")) {
-            "درس $persianStep (زیر صفر)$rest"
-        } else {
-            "درس $persianStep (زیر صفر): $rest"
+    if (t.startsWith("درس")) {
+        val zeroMatch = ZERO_STEP_RE.find(t)
+        if (zeroMatch != null) {
+            val rest = zeroMatch.groupValues[1].trim()
+            return if (rest.startsWith(":")) {
+                "درس $persianStep (زیر صفر)$rest"
+            } else {
+                "درس $persianStep (زیر صفر): $rest"
+            }
         }
     }
 
     // 4. If it starts with "درس X", "پله X", or "گام X" (single number)
-    val singleStepMatch = Regex("^(?:درس|پله|گام)\\s+[۰-۹\\d]+\\s*(.*)$").find(t)
-    if (singleStepMatch != null) {
-        val rest = singleStepMatch.groupValues[1].trim()
-        return when {
-            rest.startsWith(":") || rest.startsWith("—") || rest.startsWith("-") ->
-                "درس $persianStep$rest"
-            rest.startsWith("(") ->
-                "درس $persianStep $rest"
-            else ->
-                "درس $persianStep: $rest"
+    if (t.startsWith("درس") || t.startsWith("پله") || t.startsWith("گام")) {
+        val singleStepMatch = SINGLE_STEP_RE.find(t)
+        if (singleStepMatch != null) {
+            val rest = singleStepMatch.groupValues[1].trim()
+            return when {
+                rest.startsWith(":") || rest.startsWith("—") || rest.startsWith("-") ->
+                    "درس $persianStep$rest"
+                rest.startsWith("(") ->
+                    "درس $persianStep $rest"
+                else ->
+                    "درس $persianStep: $rest"
+            }
         }
     }
 

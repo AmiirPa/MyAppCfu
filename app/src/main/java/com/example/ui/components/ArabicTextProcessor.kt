@@ -66,31 +66,39 @@ object ArabicTextProcessor {
         "نامه", "پرداز", "پردازی"
     )
 
+    private data class GuardedRegexRule(val trigger: String, val regex: Regex, val replacement: String)
+
     // ترکیبات عربی و اصطلاحات قواعدی که باید با فاصله مجازی (ZWNJ) استاندارد شوند تا نه به هم بچسبند و نه بشکنند
-    private val compoundZwnjReplacements: List<Pair<Regex, String>> = listOf(
-        Regex("""مضاف(?:\s+|)الیه""") to "مضاف\u200Cالیه",
-        Regex("""مسند(?:\s+|)الیه""") to "مسند\u200Cالیه",
-        Regex("""منتهی(?:\s+|)الیه""") to "منتهی\u200Cالیه",
-        Regex("""مشبه(?:\s+|)به""") to "مشبه\u200Cبه",
-        Regex("""مع(?:\s+|)الغیر""") to "مع\u200Cالغیر",
-        Regex("""بین(?:\s+|)الملل""") to "بین\u200Cالملل",
-        Regex("""فوق(?:\s+|)العاده""") to "فوق\u200Cالعاده",
-        Regex("""بیت(?:\s+|)المال""") to "بیت\u200Cالمال",
-        Regex("""نصف(?:\s+|)النهار""") to "نصف\u200Cالنهار",
-        Regex("""مابه(?:\s+|)التفاوت""") to "مابه\u200Cالتفاوت",
-        Regex("""ما\s*به\s*الاشتراک""") to "مابه\u200Cالاشتراک",
-        Regex("""ما\s*به\s*الامتیاز""") to "مابه\u200Cالامتیاز",
-        Regex("""تحت(?:\s+|)الشعاع""") to "تحت\u200Cالشعاع",
-        Regex("""فارغ(?:\s+|)التحصیل""") to "فارغ\u200Cالتحصیل",
-        Regex("""اولی(?:\s+|)الامر""") to "اولی\u200Cالامر",
-        Regex("""شبه(?:\s+)جمله""") to "شبه\u200Cجمله",
-        Regex("""پیش(?:\s+)نیاز""") to "پیش\u200Cنیاز",
-        Regex("""دانش(?:\s+)آموز""") to "دانش\u200Cآموز",
-        Regex("""جمع(?:\s+)بندی""") to "جمع\u200Cبندی",
-        Regex("""علامت(?:\s+)گذاری""") to "علامت\u200Cگذاری",
+    private val compoundZwnjRules: List<GuardedRegexRule> = listOf(
+        GuardedRegexRule("الیه", Regex("""مضاف(?:\s+|)الیه"""), "مضاف\u200Cالیه"),
+        GuardedRegexRule("الیه", Regex("""مسند(?:\s+|)الیه"""), "مسند\u200Cالیه"),
+        GuardedRegexRule("الیه", Regex("""منتهی(?:\s+|)الیه"""), "منتهی\u200Cالیه"),
+        GuardedRegexRule("مشبه", Regex("""مشبه(?:\s+|)به"""), "مشبه\u200Cبه"),
+        GuardedRegexRule("الغیر", Regex("""مع(?:\s+|)الغیر"""), "مع\u200Cالغیر"),
+        GuardedRegexRule("الملل", Regex("""بین(?:\s+|)الملل"""), "بین\u200Cالملل"),
+        GuardedRegexRule("العاده", Regex("""فوق(?:\s+|)العاده"""), "فوق\u200Cالعاده"),
+        GuardedRegexRule("المال", Regex("""بیت(?:\s+|)المال"""), "بیت\u200Cالمال"),
+        GuardedRegexRule("النهار", Regex("""نصف(?:\s+|)النهار"""), "نصف\u200Cالنهار"),
+        GuardedRegexRule("التفاوت", Regex("""مابه(?:\s+|)التفاوت"""), "مابه\u200Cالتفاوت"),
+        GuardedRegexRule("الاشتراک", Regex("""ما\s*به\s*الاشتراک"""), "مابه\u200Cالاشتراک"),
+        GuardedRegexRule("الامتیاز", Regex("""ما\s*به\s*الامتیاز"""), "مابه\u200Cالامتیاز"),
+        GuardedRegexRule("الشعاع", Regex("""تحت(?:\s+|)الشعاع"""), "تحت\u200Cالشعاع"),
+        GuardedRegexRule("التحصیل", Regex("""فارغ(?:\s+|)التحصیل"""), "فارغ\u200Cالتحصیل"),
+        GuardedRegexRule("الامر", Regex("""اولی(?:\s+|)الامر"""), "اولی\u200Cالامر"),
+        GuardedRegexRule("شبه", Regex("""شبه(?:\s+)جمله"""), "شبه\u200Cجمله"),
+        GuardedRegexRule("پیش", Regex("""پیش(?:\s+)نیاز"""), "پیش\u200Cنیاز"),
+        GuardedRegexRule("دانش", Regex("""دانش(?:\s+)آموز"""), "دانش\u200Cآموز"),
+        GuardedRegexRule("جمع", Regex("""جمع(?:\s+)بندی"""), "جمع\u200Cبندی"),
+        GuardedRegexRule("علامت", Regex("""علامت(?:\s+)گذاری"""), "علامت\u200Cگذاری"),
         // پیشوندهای فعلی «می» و «نمی» در توضیحات قواعد عربی که با فاصله عادی نوشته شده‌اند
-        Regex("""\b(ن?می)\s+(رود|روند|روم|روی|رویم|روید|شود|شوند|شوم|شوی|شویم|شوید|کند|کنند|کنم|کنی|کنیم|کنید|آید|آیند|آیم|آیی|آییم|آیید|گوید|گویند|گویم|گویی|گوییم|گویید|دهد|دهند|دهم|دهی|دهیم|دهید|گیرد|گیرند|گیرم|گیری|گیریم|گیرید|باشد|باشند|باشم|باشی|باشیم|باشید|توان|تواند|توانند|توانم|توانی|توانیم|توانید|خواند|خوانند|خوانم|خوانی|خوانیم|خوانید|نویسد|نویسند|نویسم|نویسی|نویسیم|نویسید|پرسد|پرسند|پرسم|پرسی|پرسیم|پرسید|داند|دانند|دانم|دانی|دانیم|دانید|برند|برد|برم|بری|بریم|برید)\b""") to "$1\u200C$2"
+        GuardedRegexRule(
+            "می",
+            Regex("""\b(ن?می)\s+(رود|روند|روم|روی|رویم|روید|شود|شوند|شوم|شوی|شویم|شوید|کند|کنند|کنم|کنی|کنیم|کنید|آید|آیند|آیم|آیی|آییم|آیید|گوید|گویند|گویم|گویی|گوییم|گویید|دهد|دهند|دهم|دهی|دهیم|دهید|گیرد|گیرند|گیرم|گیری|گیریم|گیرید|باشد|باشند|باشم|باشی|باشیم|باشید|توان|تواند|توانند|توانم|توانی|توانیم|توانید|خواند|خوانند|خوانم|خوانی|خوانیم|خوانید|نویسد|نویسند|نویسم|نویسی|نویسیم|نویسید|پرسد|پرسند|پرسم|پرسی|پرسیم|پرسید|داند|دانند|دانم|دانی|دانیم|دانید|برند|برد|برم|بری|بریم|برید)\b"""),
+            "$1\u200C$2"
+        )
     )
+
+    private val SENTENCE_SPLIT_REGEX = Regex("[\\n.!؟؛]+")
 
     /**
      * بررسی می‌کند آیا کاراکتر ورودی جزو علائم اعراب و حرکات عربی است یا خیر.
@@ -146,19 +154,50 @@ object ArabicTextProcessor {
         if (raw.isEmpty()) return raw
         cache[raw]?.let { return it }
 
-        val cleanedRaw = raw
-            .replace("<u>", "")
-            .replace("</u>", "")
-            .replace("<U>", "")
-            .replace("</U>", "")
+        val cleanedRaw = if (raw.indexOf('<') >= 0) {
+            raw
+                .replace("<u>", "")
+                .replace("</u>", "")
+                .replace("<U>", "")
+                .replace("</U>", "")
+        } else {
+            raw
+        }
         val step1 = normalizeCharactersAndDiacritics(cleanedRaw)
         var result = sanitizeZwnjInArabicAndPersianStructure(step1)
-        for ((regex, replacement) in compoundZwnjReplacements) {
-            result = regex.replace(result, replacement)
+        for (rule in compoundZwnjRules) {
+            if (result.contains(rule.trigger)) {
+                if (rule.trigger == "می" && !hasMiFollowedByWhitespace(result)) continue
+                result = rule.regex.replace(result, rule.replacement)
+            }
         }
 
         cache[raw] = result
         return result
+    }
+
+    private fun hasMiFollowedByWhitespace(s: String): Boolean {
+        var idx = s.indexOf("می")
+        while (idx >= 0) {
+            val afterIdx = idx + 2
+            if (afterIdx < s.length && s[afterIdx].isWhitespace()) return true
+            idx = s.indexOf("می", idx + 2)
+        }
+        return false
+    }
+
+    private fun needsCharOrDiacriticPass(input: String): Boolean {
+        val n = input.length
+        for (i in 0 until n) {
+            val ch = input[i]
+            if (normalizeArabicYehAndKafChar(ch) != ch) return true
+            if (ch == '\uFE0F' || ch == '\uFE0E') return true
+            if (ch == SUPERSCRIPT_ALEF) return true
+            if ((ch == ZWNJ || ch == ZWJ) && i + 1 < n && isArabicDiacritic(input[i + 1])) return true
+            if (ch == TATWEEL && i + 1 < n && isArabicDiacritic(input[i + 1])) return true
+            if (ch == SHADDA && i > 0 && isVowelOrTanween(input[i - 1])) return true
+        }
+        return false
     }
 
     /**
@@ -166,6 +205,7 @@ object ArabicTextProcessor {
      * و اصلاح پیشوندهای دارای کشیده (بـِ ⬅ بِـ، لـِ ⬅ لِـ، کـَ ⬅ کَـ).
      */
     private fun normalizeCharactersAndDiacritics(input: String): String {
+        if (!needsCharOrDiacriticPass(input)) return input
         val n = input.length
         val sb = StringBuilder(n)
         var i = 0
@@ -453,7 +493,7 @@ object ArabicTextProcessor {
 
     private fun extractCleanSentences(text: String, maxCount: Int = 3): List<String> {
         val rawParts = text
-            .split(Regex("[\\n.!؟؛]+"))
+            .split(SENTENCE_SPLIT_REGEX)
             .map { it.trim().trimStart('•', '-', '*', ' ') }
             .filter { it.length >= 12 }
         return if (rawParts.isNotEmpty()) {

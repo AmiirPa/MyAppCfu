@@ -5,6 +5,40 @@ import java.util.concurrent.ConcurrentHashMap
 
 object FlashcardAndQuizBank {
     private val enrichedLessonCache = ConcurrentHashMap<String, ZeroLesson>()
+    private val LEADING_BADGE_REGEX = Regex("^(پله|درس)\\s*[\\d۰-۹]+\\s*(•|-)?\\s*")
+
+    private fun hasArabicYehOrKaf(text: String): Boolean {
+        for (i in 0 until text.length) {
+            val ch = text[i]
+            if (ch == '\u064A' || ch == '\u0649' || ch == '\u0643') return true
+        }
+        return false
+    }
+
+    private fun fastNormalizeYehKaf(text: String): String {
+        if (!hasArabicYehOrKaf(text)) return text
+        val sb = StringBuilder(text.length)
+        for (i in 0 until text.length) {
+            val ch = text[i]
+            sb.append(
+                when (ch) {
+                    '\u064A', '\u0649' -> '\u06CC'
+                    '\u0643' -> '\u06A9'
+                    else -> ch
+                }
+            )
+        }
+        return sb.toString()
+    }
+
+    private class PreparedLessonMeta(
+        val lesson: ZeroLesson,
+        val normSubjectId: String,
+        val folderNum: Int,
+        val folderTitle: String,
+        val grade: Grade,
+        val prereqOrder: Int
+    )
 
     fun getEnrichedLesson(lesson: ZeroLesson): ZeroLesson {
         return enrichedLessonCache.getOrPut(lesson.id) {
@@ -295,65 +329,88 @@ object FlashcardAndQuizBank {
             addAll(GapArabicLesson8Completion1406.lessons)
     addAll(GapFamilyGirlsCompletion1406.lessons)
         }
-            .distinctBy { it.id }
-            .map { it.copy(subjectId = it.normalizedSubjectId()) }
-            // گام ۱ fix-plan: اشتقاق سلسله‌مراتب از folder، قبل از sort.
-            .map { lesson ->
-                val (folderNum, folderTitle) = lesson.subcategoryFolder()
-                lesson.copy(
-                    grade = lesson.hierarchyGrade(),
-                    bookTitle = lesson.hierarchyBookTitle(),
-                    chapterNumber = folderNum,
-                    chapterTitle = folderTitle,
-                    sectionType = lesson.hierarchySectionType(folderNum)
-                    // sectionNumber در mapIndexed پایین = bookLessonNum پر می‌شود.
-                )
-            }
-            .groupBy { it.subjectId }
-            .values
-            .flatMap { subjectLessons ->
-                val sortedSubjectLessons = subjectLessons.sortedWith(
-                    compareBy<ZeroLesson>(
-                        { it.grade.number },
-                        { it.chapterNumber },
-                        { it.prerequisiteStepOrder() },
-                        { it.orderIndex }
+            .let { rawList ->
+                val seenIds = HashSet<String>(rawList.size)
+                val bySubject = LinkedHashMap<String, ArrayList<PreparedLessonMeta>>(24)
+                for (lesson in rawList) {
+                    if (!seenIds.add(lesson.id)) continue
+                    val normSubjectId = lesson.normalizedSubjectId()
+                    val folder = lesson.subcategoryFolder()
+                    val grade = lesson.hierarchyGrade(normSubjectId, folder)
+                    val meta = PreparedLessonMeta(
+                        lesson = lesson,
+                        normSubjectId = normSubjectId,
+                        folderNum = folder.first,
+                        folderTitle = folder.second,
+                        grade = grade,
+                        prereqOrder = lesson.prerequisiteStepOrder()
                     )
-                )
-                val perFolderCounter = mutableMapOf<Int, Int>()
-                sortedSubjectLessons.mapIndexed { globalIdx, lesson ->
-                    val folderGrade = lesson.subcategoryFolder().first
-                    val bookLessonNum = (perFolderCounter[folderGrade] ?: 0) + 1
-                    perFolderCounter[folderGrade] = bookLessonNum
-
-                    val persianStep = com.example.ui.components.BidiFormatter.toPersianDigits(bookLessonNum.toString())
-                    val cleanBadge = lesson.levelBadge
-                        .replace(Regex("^(پله|درس)\\s*[\\d۰-۹]+\\s*(•|-)?\\s*"), "")
-                        .trim()
-                    val normalizedTitle = normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
-                        .replace('\u064A', '\u06CC')
-                        .replace('\u0649', '\u06CC')
-                        .replace('\u0643', '\u06A9')
-                    val normalizedLesson = lesson.copy(
-                        orderIndex = globalIdx + 1,
-                        sectionNumber = bookLessonNum,
-                        title = normalizedTitle,
-                        levelBadge = "درس $persianStep • $cleanBadge",
-                        steps = lesson.steps.map { step ->
-                            step.copy(
-                                title = step.title
-                                    .replace('\u064A', '\u06CC')
-                                    .replace('\u0649', '\u06CC')
-                                    .replace('\u0643', '\u06A9'),
-                                simpleExplanation = step.simpleExplanation
-                                    .replace('\u064A', '\u06CC')
-                                    .replace('\u0649', '\u06CC')
-                                    .replace('\u0643', '\u06A9')
-                            )
-                        }
-                    )
-                    ArabicTextProcessor.enrichLessonContent(normalizedLesson)
+                    bySubject.getOrPut(normSubjectId) { ArrayList() }.add(meta)
                 }
+
+                val metaComparator = compareBy<PreparedLessonMeta>(
+                    { it.grade.number },
+                    { it.folderNum },
+                    { it.prereqOrder },
+                    { it.lesson.orderIndex }
+                )
+
+                val result = ArrayList<ZeroLesson>(seenIds.size)
+                for (subjectGroup in bySubject.values) {
+                    subjectGroup.sortWith(metaComparator)
+                    val perFolderCounter = HashMap<Int, Int>()
+                    for (globalIdx in 0 until subjectGroup.size) {
+                        val meta = subjectGroup[globalIdx]
+                        val lesson = meta.lesson
+                        val folderNum = meta.folderNum
+                        val bookLessonNum = (perFolderCounter[folderNum] ?: 0) + 1
+                        perFolderCounter[folderNum] = bookLessonNum
+
+                        val persianStep = intToPersianDigits(bookLessonNum)
+                        val cleanBadge = LEADING_BADGE_REGEX.replace(lesson.levelBadge, "").trim()
+                        val normalizedTitle = fastNormalizeYehKaf(
+                            normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
+                        )
+                        val needsStepNorm = lesson.steps.any {
+                            hasArabicYehOrKaf(it.title) || hasArabicYehOrKaf(it.simpleExplanation)
+                        }
+                        val normalizedSteps = if (needsStepNorm) {
+                            lesson.steps.map { step ->
+                                if (hasArabicYehOrKaf(step.title) || hasArabicYehOrKaf(step.simpleExplanation)) {
+                                    step.copy(
+                                        title = fastNormalizeYehKaf(step.title),
+                                        simpleExplanation = fastNormalizeYehKaf(step.simpleExplanation)
+                                    )
+                                } else {
+                                    step
+                                }
+                            }
+                        } else {
+                            lesson.steps
+                        }
+
+                        result.add(
+                            lesson.copy(
+                                subjectId = meta.normSubjectId,
+                                grade = meta.grade,
+                                bookTitle = lesson.hierarchyBookTitle(
+                                    meta.normSubjectId,
+                                    meta.folderTitle,
+                                    meta.grade
+                                ),
+                                chapterNumber = folderNum,
+                                chapterTitle = meta.folderTitle,
+                                sectionType = lesson.hierarchySectionType(folderNum),
+                                orderIndex = globalIdx + 1,
+                                sectionNumber = bookLessonNum,
+                                title = normalizedTitle,
+                                levelBadge = "درس $persianStep • $cleanBadge",
+                                steps = normalizedSteps
+                            )
+                        )
+                    }
+                }
+                result
             }
     }
 
