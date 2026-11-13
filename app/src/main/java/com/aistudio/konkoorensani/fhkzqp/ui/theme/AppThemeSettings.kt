@@ -296,10 +296,10 @@ class AppThemeController(context: Context) {
     var customFontName by mutableStateOf(prefs.getString(KEY_CUSTOM_FONT_NAME, null))
         private set
 
-    var fontScale by mutableFloatStateOf(prefs.getFloat(KEY_FONT_SCALE, 0.94f))
+    var fontScale by mutableFloatStateOf(prefs.getFloat(KEY_FONT_SCALE, 1.0f))
         private set
 
-    var textVerticalSpacingDp by mutableFloatStateOf(prefs.getFloat(KEY_TEXT_VERTICAL_SPACING, 1.5f))
+    var textVerticalSpacingDp by mutableFloatStateOf(prefs.getFloat(KEY_TEXT_VERTICAL_SPACING, 0f))
         private set
 
     var lineSpacingScale by mutableFloatStateOf(prefs.getFloat(KEY_LINE_SPACING_SCALE, 1.0f))
@@ -317,7 +317,7 @@ class AppThemeController(context: Context) {
     var isUnderlineKeyPointsEnabled by mutableStateOf(prefs.getBoolean(KEY_UNDERLINE_KEY_POINTS, true))
         private set
 
-    var isNotebookLinesEnabled by mutableStateOf(prefs.getBoolean(KEY_NOTEBOOK_LINES_ENABLED, true))
+    var isNotebookLinesEnabled by mutableStateOf(prefs.getBoolean(KEY_NOTEBOOK_LINES_ENABLED, false))
         private set
 
     var isHighlighterEnabled by mutableStateOf(prefs.getBoolean(KEY_HIGHLIGHTER_ENABLED, true))
@@ -456,8 +456,8 @@ class AppThemeController(context: Context) {
     }
 
     private fun loadFontPreset(): BuiltInFontPreset {
-        val saved = prefs.getString(KEY_FONT_PRESET, BuiltInFontPreset.SPOTIFY_PERSIAN.name)
-        return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.SPOTIFY_PERSIAN
+        val saved = prefs.getString(KEY_FONT_PRESET, BuiltInFontPreset.VAZIRMATN.name)
+        return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.VAZIRMATN
     }
 
     private fun loadDiacriticsPalette(): DiacriticsColorPalette {
@@ -767,14 +767,15 @@ class AppThemeController(context: Context) {
         customFontFamily = null
         customFontPath = null
         customFontName = null
-        fontScale = 0.94f
-        textVerticalSpacingDp = 1.5f
+        fontScale = 1.0f
+        textVerticalSpacingDp = 0f
         lineSpacingScale = 1.0f
         fontWeightLevel = 0
         isBoldTextEnabled = false
         highlightIntensity = 1
         isHighlighterEnabled = true
         isUnderlineKeyPointsEnabled = true
+        isNotebookLinesEnabled = false
         isColoredDiacriticsEnabled = true
         arabicDiacriticsScale = 1.0f
         arabicDedicatedFont = ArabicFontPreset.MATCH_APP
@@ -803,14 +804,15 @@ class AppThemeController(context: Context) {
             .putString(KEY_FONT_PRESET, BuiltInFontPreset.VAZIRMATN.name)
             .remove(KEY_CUSTOM_FONT_PATH)
             .remove(KEY_CUSTOM_FONT_NAME)
-            .putFloat(KEY_FONT_SCALE, 0.94f)
-            .putFloat(KEY_TEXT_VERTICAL_SPACING, 1.5f)
+            .putFloat(KEY_FONT_SCALE, 1.0f)
+            .putFloat(KEY_TEXT_VERTICAL_SPACING, 0f)
             .putFloat(KEY_LINE_SPACING_SCALE, 1.0f)
             .putInt(KEY_FONT_WEIGHT_LEVEL, 0)
             .putBoolean(KEY_IS_BOLD_TEXT, false)
             .putInt(KEY_HIGHLIGHT_INTENSITY, 1)
             .putBoolean(KEY_HIGHLIGHTER_ENABLED, true)
             .putBoolean(KEY_UNDERLINE_KEY_POINTS, true)
+            .putBoolean(KEY_NOTEBOOK_LINES_ENABLED, false)
             .putBoolean(KEY_COLORED_DIACRITICS, true)
             .putFloat(KEY_ARABIC_DIACRITICS_SCALE, 1.0f)
             .putString(KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.MATCH_APP.name)
@@ -958,16 +960,16 @@ class AppThemeController(context: Context) {
         private const val KEY_COLOR_PALETTE = "color_palette"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
         private const val KEY_USE_PERSIAN_DIGITS = "use_persian_digits"
-        private const val KEY_FONT_PRESET = "font_preset_v35"
+        private const val KEY_FONT_PRESET = "font_preset_v37"
         private const val KEY_CUSTOM_FONT_PATH = "custom_font_path"
         private const val KEY_CUSTOM_FONT_NAME = "custom_font_name"
-        private const val KEY_FONT_SCALE = "font_scale_v35"
-        private const val KEY_TEXT_VERTICAL_SPACING = "text_vertical_spacing_dp_v35"
-        private const val KEY_LINE_SPACING_SCALE = "line_spacing_scale_v35"
+        private const val KEY_FONT_SCALE = "font_scale_v37"
+        private const val KEY_TEXT_VERTICAL_SPACING = "text_vertical_spacing_dp_v37"
+        private const val KEY_LINE_SPACING_SCALE = "line_spacing_scale_v37"
         private const val KEY_IS_BOLD_TEXT = "is_bold_text"
-        private const val KEY_UNDERLINE_KEY_POINTS = "is_underline_key_points_v36"
-        private const val KEY_NOTEBOOK_LINES_ENABLED = "is_notebook_lines_enabled_v36"
-        private const val KEY_HIGHLIGHTER_ENABLED = "is_highlighter_enabled_v36"
+        private const val KEY_UNDERLINE_KEY_POINTS = "is_underline_key_points_v37"
+        private const val KEY_NOTEBOOK_LINES_ENABLED = "is_notebook_lines_enabled_v37"
+        private const val KEY_HIGHLIGHTER_ENABLED = "is_highlighter_enabled_v37"
         private const val KEY_COLORED_DIACRITICS = "colored_diacritics_enabled_v35"
         private const val KEY_ARABIC_DIACRITICS_SCALE = "arabic_diacritics_scale_v35"
         private const val KEY_ARABIC_DEDICATED_FONT = "arabic_dedicated_font_v35"

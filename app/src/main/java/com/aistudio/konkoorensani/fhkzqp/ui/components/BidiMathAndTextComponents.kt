@@ -1191,31 +1191,14 @@ private fun buildRichHighlightedPersianText(
                 searchIdx = closeG + 1
             }
 
-            // 3.5 Auto-highlight and/or underline key concepts, formulas, and important clauses
+            // 3.5 Auto-highlight and/or underline key exam terms and lead-in definitions on lesson prose
             if (isUnderlineMode || effectiveHighlightActive) {
-                val allKeywords = IMPORTANT_EXAM_KEYWORDS + listOf(
-                    "نکته", "مهم", "تذکر", "فرمول", "توجه", "قانون", "تعریف", "نتیجه",
-                    "یعنی", "شرط", "کلید", "رمز", "خلاصه", "یادت باشه", "کافیست", "کافیه"
-                )
-                for (term in allKeywords) {
+                for (term in IMPORTANT_EXAM_KEYWORDS) {
                     var tPos = 0
                     while (tPos < strippedText.length) {
                         val fIdx = strippedText.indexOf(term, tPos)
                         if (fIdx == -1) break
-                        var eIdx = fIdx + term.length
-                        // Extend highlight/underline to cover the key clause following the keyword if it's followed by ':' or space
-                        var scan = eIdx
-                        val maxClauseEnd = (fIdx + 55).coerceAtMost(strippedText.length)
-                        while (scan < maxClauseEnd) {
-                            val ch = strippedText[scan]
-                            if (ch == '\n' || ch == '.' || ch == '؛' || ch == '!' || ch == '؟') {
-                                break
-                            }
-                            scan++
-                        }
-                        if (scan > eIdx && (strippedText.substring(fIdx, scan).contains(':') || term in IMPORTANT_EXAM_KEYWORDS)) {
-                            eIdx = scan
-                        }
+                        val eIdx = fIdx + term.length
                         val overlaps = explicitBoldRanges.any { it.first <= eIdx && it.last >= fIdx } ||
                             explicitUnderlineRanges.any { it.first <= eIdx && it.last >= fIdx }
                         if (!overlaps) {
@@ -1332,18 +1315,13 @@ private fun BiDiProseBlock(
         formatted.any { isArabicDiacriticMark(it) }
     }
 
-    // Keep font size 100% uniform and standard across all texts (never inflate individual lines with diacritics)
     val effectiveFontSize = style.fontSize
 
     val effectiveHighlightActive = isHighlighterMode && highlightIntensity > 0
     val hasExplicitMarkdown = formatted.contains("**") || formatted.contains("__")
-    val isLongProse = formatted.length >= 42
-    val hasProseMarkers = isLongProse && (
-        (formatted.contains("«") && formatted.contains("»")) ||
-            formatted.contains(":")
-        )
+    val isLessonProseBlock = maxLines > 2 && formatted.length >= 48
     val hasArabicDiacritics = isColoredDiacritics && containsArabicDiacritic
-    val enableSmartHighlights = hasExplicitMarkdown || effectiveHighlightActive || isUnderlineMode
+    val enableSmartHighlights = hasExplicitMarkdown || (isLessonProseBlock && (effectiveHighlightActive || isUnderlineMode))
 
     val primaryEmphasisColor = if (color != Color.Unspecified && color != colorScheme.onSurface && color != colorScheme.onSurfaceVariant) {
         color
@@ -1384,55 +1362,44 @@ private fun BiDiProseBlock(
     val effectiveLayoutDir = if (isPredominantlyLtr) LayoutDirection.Ltr else LayoutDirection.Rtl
 
     val verticalSpacingDp = themeController.textVerticalSpacingDp.dp
-    val isNotebookLinesEnabled = themeController.isNotebookLinesEnabled
+    val shouldDrawNotebookLines = themeController.isNotebookLinesEnabled && isLessonProseBlock
     var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
 
     val ruledLineColor = if (isDarkTheme) {
-        Color(0xFF60A5FA).copy(alpha = 0.28f)
+        Color(0xFF60A5FA).copy(alpha = 0.22f)
     } else {
-        Color(0xFF2563EB).copy(alpha = 0.24f)
-    }
-    val marginLineColor = if (isDarkTheme) {
-        Color(0xFFF87171).copy(alpha = 0.24f)
-    } else {
-        Color(0xFFEF4444).copy(alpha = 0.22f)
+        Color(0xFF2563EB).copy(alpha = 0.18f)
     }
 
-    val spacedModifier = (if (themeController.textVerticalSpacingDp > 0.1f) {
+    val spacedModifier = (if (isLessonProseBlock && themeController.textVerticalSpacingDp > 0.1f) {
         modifier.padding(vertical = verticalSpacingDp)
     } else {
         modifier
     }).let { baseMod ->
-        if (isNotebookLinesEnabled) {
+        if (shouldDrawNotebookLines) {
             baseMod.drawBehind {
                 val layout = textLayoutResult ?: return@drawBehind
-                val strokePx = 1.dp.toPx()
+                val strokePx = 0.85.dp.toPx()
                 for (lineIdx in 0 until layout.lineCount) {
-                    val lineBottom = (layout.getLineBottom(lineIdx) - 1.dp.toPx()).coerceAtMost(size.height - 0.5f)
-                    val lineLeft = layout.getLineLeft(lineIdx)
-                    val lineRight = layout.getLineRight(lineIdx)
-                    val startX = if (layout.lineCount > 1) 0f else minOf(0f, lineLeft)
-                    val endX = if (layout.lineCount > 1) size.width else maxOf(size.width, lineRight)
+                    val lineBottom = (layout.getLineBottom(lineIdx) - 1.5.dp.toPx()).coerceAtMost(size.height - 0.5f)
                     drawLine(
                         color = ruledLineColor,
-                        start = Offset(startX, lineBottom),
-                        end = Offset(endX, lineBottom),
+                        start = Offset(0f, lineBottom),
+                        end = Offset(size.width, lineBottom),
                         strokeWidth = strokePx
-                    )
-                }
-                if (layout.lineCount >= 2 && size.width > 120.dp.toPx()) {
-                    val marginX = size.width - 2.dp.toPx()
-                    drawLine(
-                        color = marginLineColor,
-                        start = Offset(marginX, 0f),
-                        end = Offset(marginX, size.height),
-                        strokeWidth = 1.2.dp.toPx()
                     )
                 }
             }
         } else {
             baseMod
         }
+    }
+
+    val minLineHeight = (effectiveFontSize.value * 1.58f).sp
+    val effectiveLineHeight = if (style.lineHeight.isSpecified && style.lineHeight >= minLineHeight) {
+        style.lineHeight
+    } else {
+        minLineHeight
     }
 
     val needsAnnotatedString = enableSmartHighlights || hasArabicDiacritics
@@ -1475,12 +1442,6 @@ private fun BiDiProseBlock(
         }
 
         CompositionLocalProvider(LocalLayoutDirection provides effectiveLayoutDir) {
-            val minLineHeight = (effectiveFontSize.value * if (isNotebookLinesEnabled) 1.82f else 1.68f).sp
-            val effectiveLineHeight = if (style.lineHeight.isSpecified && style.lineHeight > minLineHeight) {
-                style.lineHeight
-            } else {
-                minLineHeight
-            }
             Text(
                 text = annotated,
                 modifier = spacedModifier,
@@ -1506,12 +1467,6 @@ private fun BiDiProseBlock(
         }
     } else {
         CompositionLocalProvider(LocalLayoutDirection provides effectiveLayoutDir) {
-            val minLineHeight = (effectiveFontSize.value * if (isNotebookLinesEnabled) 1.82f else 1.68f).sp
-            val effectiveLineHeight = if (style.lineHeight.isSpecified && style.lineHeight > minLineHeight) {
-                style.lineHeight
-            } else {
-                minLineHeight
-            }
             Text(
                 text = formatted,
                 modifier = spacedModifier,

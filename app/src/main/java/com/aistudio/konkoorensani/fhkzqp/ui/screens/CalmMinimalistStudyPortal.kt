@@ -269,7 +269,7 @@ fun CalmMinimalistStudyPortal(
 }
 
 /**
- * ۱. صفحه اصلی خلوت: هر درس در پوشه و ردیف مجزای خودش + نوار ابزار خطوط دفتر و هایلایت
+ * ۱. صفحه اصلی خلوت: فهرست استاندارد و تمیز دروس با تایپوگرافی استاندارد
  */
 @Composable
 private fun CalmPortalHome(
@@ -281,65 +281,65 @@ private fun CalmPortalHome(
         listOf(
             CalmSubjectCardData(
                 id = "math",
-                title = "پوشه ریاضی و آمار",
+                title = "ریاضی و آمار",
                 iconEmoji = "🔢",
-                simpleDescription = "از یکان و دهگان، علامت‌های مثبت و منفی تا حل معادله و آمار (هر مبحث در پوشه مجزا).",
+                simpleDescription = "از یکان و دهگان، علامت‌های مثبت و منفی تا حل معادله در چند دقیقه.",
                 bgColor = Color(0xFF0284C7)
             ),
             CalmSubjectCardData(
                 id = "arabic",
-                title = "پوشه عربی زبان قرآن",
+                title = "عربی زبان قرآن",
                 iconEmoji = "📖",
                 simpleDescription = "شناخت اسم و فعل، فاعل (کی کار رو کرد؟) و مفعول با رنگ‌های مشخص.",
                 bgColor = Color(0xFF0D9488)
             ),
             CalmSubjectCardData(
                 id = "fonoon",
-                title = "پوشه علوم و فنون ادبی و عروض",
+                title = "علوم و فنون ادبی و عروض",
                 iconEmoji = "🎵",
-                simpleDescription = "شنیدن ریتم شعر با کف‌زدن، هجاهای کوتاه و بلند و آرایه‌های ادبی.",
+                simpleDescription = "شنیدن ریتم شعر با کف‌زدن، هجاهای کوتاه و بلند و آرایه‌های شیرین.",
                 bgColor = Color(0xFF7C3AED)
             ),
             CalmSubjectCardData(
                 id = "philosophy",
-                title = "پوشه فلسفه و منطق",
+                title = "فلسفه و منطق",
                 iconEmoji = "💡",
-                simpleDescription = "قواعد درست فکر کردن، گزاره‌ها، قیاس و کشف مغالطه در گفت‌وگوها.",
+                simpleDescription = "درست فکر کردن، کشف مغلطه در حرف‌ها مثل گفت‌وگوی روزمره دو دوست.",
                 bgColor = Color(0xFFD97706)
             ),
             CalmSubjectCardData(
                 id = "economics",
-                title = "پوشه اقتصاد",
+                title = "اقتصاد",
                 iconEmoji = "💰",
-                simpleDescription = "سود و زیان، عرضه و تقاضا و دخل و خرج به زبان ساده.",
+                simpleDescription = "سود و زیان و دخل و خرج مثل حساب‌کتاب یک مغازه واقعی.",
                 bgColor = Color(0xFF059669)
             ),
             CalmSubjectCardData(
                 id = "psychology",
-                title = "پوشه روان‌شناسی",
+                title = "روان‌شناسی",
                 iconEmoji = "🧠",
-                simpleDescription = "احساس، ادراک، تقویت حافظه، شرطی‌سازی و رشد انسان.",
+                simpleDescription = "چطور چیزها را می‌بینیم و یاد می‌گیریم؟ تقویت حافظه و انگیزه.",
                 bgColor = Color(0xFFBE185D)
             ),
             CalmSubjectCardData(
                 id = "sociology",
-                title = "پوشه جامعه‌شناسی",
+                title = "جامعه‌شناسی",
                 iconEmoji = "👥",
-                simpleDescription = "کنش اجتماعی، فرهنگ، هویت و قواعد زندگی در جامعه.",
+                simpleDescription = "فرهنگ، هویت و قواعد زندگی کنار دیگران به زبان ساده.",
                 bgColor = Color(0xFF4338CA)
             ),
             CalmSubjectCardData(
                 id = "history",
-                title = "پوشه تاریخ و جغرافیا",
+                title = "تاریخ و جغرافیا",
                 iconEmoji = "🏛️",
-                simpleDescription = "رویدادهای تاریخی ایران و جهان به همراه نقشه‌خوانی و آب‌وهوا.",
+                simpleDescription = "داستان‌های شیرین گذشته ایران و جهان به همراه نقشه‌خوانی.",
                 bgColor = Color(0xFFB45309)
             ),
             CalmSubjectCardData(
                 id = "farhangian",
-                title = "پوشه منابع ویژه آزمون فرهنگیان",
+                title = "منابع ویژه آزمون فرهنگیان",
                 iconEmoji = "🎓",
-                simpleDescription = "مهارت معلمی استاد قرائتی، تعلیم و تربیت مطهری و هوش تحلیلی.",
+                simpleDescription = "مهارت معلمی استاد قرائتی، تعلیم و تربیت و هوش معلمی.",
                 bgColor = Color(0xFF15803D)
             )
         )
@@ -354,7 +354,7 @@ private fun CalmPortalHome(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Welcome Calm Header + Notebook/Highlight/Underline Quick Toggles
+        // Welcome Calm Header
         item(key = "calm_welcome_header") {
             Card(
                 shape = RoundedCornerShape(22.dp),
@@ -388,31 +388,30 @@ private fun CalmPortalHome(
                         }
                         Column {
                             Text(
-                                text = "محیط آرامش و آموزش پوشه‌بندی‌شده از پایه",
+                                text = "محیط آرامش و آموزش از پایه",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = "هر درس در پوشه خودش • لینک مستقیم پیش‌نیازها • حالت دفتر مشق",
+                                text = "هر درس در پوشه مجزا • لینک مستقیم پیش‌نیازها • بدون شلوغی",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                             )
                         }
                     }
 
-                    BiDiText(
-                        text = "نکته مهم: تمام درس‌ها تفکیک شده‌اند تا هیچ مطلبی قاطی نشود. هر پوشه را باز کنید، **پیش‌نیازهای هر درس** را در بالای آن ببینید و با خطوط دفتر مطالعه کنید:",
+                    Text(
+                        text = "سلام رفیق! اینجا تمام درس‌ها و پایه‌ها در پوشه‌های مجزا دسته‌بندی شده‌اند تا هیچ مطلبی قاطی نشود. کافیست درس مورد نظرت را لمس کنی:",
                         style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
-
-                    CalmNotebookAndHighlightToolbar()
                 }
             }
         }
 
-        // Subject Folder Rows
+        // Subject Rows
         items(subjectsInfo, key = { it.id }) { subject ->
             val lessonCount = allLessons.count { it.normalizedSubjectId() == subject.id }
             Card(
@@ -449,7 +448,7 @@ private fun CalmPortalHome(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "📂 ${subject.title}",
+                                text = subject.title,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -460,7 +459,7 @@ private fun CalmPortalHome(
                                     color = MaterialTheme.colorScheme.surfaceVariant
                                 ) {
                                     Text(
-                                        text = BidiFormatter.applyPreferredDigits("$lessonCount درس مجزا"),
+                                        text = BidiFormatter.applyPreferredDigits("$lessonCount مبحث"),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -470,7 +469,7 @@ private fun CalmPortalHome(
                             }
                         }
 
-                        BiDiText(
+                        Text(
                             text = subject.simpleDescription,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -479,7 +478,7 @@ private fun CalmPortalHome(
 
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "ورود به پوشه درس",
+                        contentDescription = "ورود به درس",
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -521,7 +520,7 @@ private data class CalmSubjectCardData(
 
 /**
  * ۲. فهرست پوشه‌بندی‌شده درس‌های یک مبحث:
- * هر پایه/بخش در پوشهٔ مجزای خودش قرار دارد و هر درس نیز در ردیف پوشهٔ مستقل خودش است تا هیچ پیوستگی گیج‌کننده‌ای وجود نداشته باشد.
+ * هر پایه/بخش در پوشهٔ مجزای خودش قرار دارد و هر درس نیز در ردیف مستقل خودش است.
  */
 @Composable
 private fun CalmSubjectLessonsList(
@@ -551,7 +550,6 @@ private fun CalmSubjectLessonsList(
         }.entries.sortedBy { orderMap[it.key] ?: 99 }
     }
 
-    // به صورت پیش‌فرض فقط پوشه اول باز است تا صفحه شلوغ نشود و هر پوشه جداگانه باز شود
     var expandedFolderKey by remember(subjectTitle) {
         mutableStateOf(groupedFolders.firstOrNull()?.key)
     }
@@ -561,46 +559,40 @@ private fun CalmSubjectLessonsList(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Top Bar + Notebook/Highlight Toolbar
+        // Top Bar
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         ) {
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "بازگشت"
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "پوشه‌های مبحث $subjectTitle",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = BidiFormatter.applyPreferredDigits(
-                                "${groupedFolders.size} پوشه مجزا • ${lessons.size} درس تفکیک‌شده (هر درس در ردیف مستقل)"
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = "بازگشت"
+                    )
                 }
-                CalmNotebookAndHighlightToolbar()
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = subjectTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = BidiFormatter.applyPreferredDigits(
+                            "${groupedFolders.size} پوشه مجزا • ${lessons.size} درس تفکیک‌شده"
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 
@@ -618,9 +610,9 @@ private fun CalmSubjectLessonsList(
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = if (isFolderOpen) {
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
                             } else {
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                             }
                         ),
                         border = BorderStroke(
@@ -651,18 +643,18 @@ private fun CalmSubjectLessonsList(
                                 ) {
                                     Text(
                                         text = if (isFolderOpen) "📂" else "📁",
-                                        fontSize = 22.sp
+                                        fontSize = 20.sp
                                     )
                                     Column {
                                         Text(
                                             text = BidiFormatter.applyPreferredDigits(folderTitle),
                                             style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.ExtraBold,
+                                            fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = BidiFormatter.applyPreferredDigits(
-                                                "${folderLessons.size} درس در این پوشه • برای ${if (isFolderOpen) "بستن پوشه" else "باز کردن پوشه"} لمس کنید"
+                                                "${folderLessons.size} درس مجزا در این پوشه"
                                             ),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -675,7 +667,7 @@ private fun CalmSubjectLessonsList(
                                     color = if (isFolderOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
                                 ) {
                                     Text(
-                                        text = if (isFolderOpen) "باز ▲" else "بسته ▼",
+                                        text = if (isFolderOpen) "باز ▲" else "مشاهده ▼",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = if (isFolderOpen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
@@ -731,13 +723,13 @@ private fun CalmSubjectLessonsList(
                                                         verticalArrangement = Arrangement.spacedBy(2.dp)
                                                     ) {
                                                         Text(
-                                                            text = BidiFormatter.applyPreferredDigits("📄 درس ${idxInFolder + 1}: $cleanTitle"),
+                                                            text = BidiFormatter.applyPreferredDigits(cleanTitle),
                                                             style = MaterialTheme.typography.titleSmall,
                                                             fontWeight = FontWeight.Bold,
                                                             color = MaterialTheme.colorScheme.onSurface
                                                         )
-                                                        BiDiText(
-                                                            text = lesson.subtitle,
+                                                        Text(
+                                                            text = BidiFormatter.applyPreferredDigits(lesson.subtitle),
                                                             style = MaterialTheme.typography.bodySmall,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                             maxLines = 2
@@ -752,7 +744,6 @@ private fun CalmSubjectLessonsList(
                                                     )
                                                 }
 
-                                                // نمایش لینک مستقیم پیش‌نیازها روی ردیف هر درس
                                                 if (prereqs.isNotEmpty()) {
                                                     Row(
                                                         modifier = Modifier
@@ -776,7 +767,7 @@ private fun CalmSubjectLessonsList(
                                                                 border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f))
                                                             ) {
                                                                 Text(
-                                                                    text = BidiFormatter.applyPreferredDigits("↪ $pClean"),
+                                                                    text = BidiFormatter.applyPreferredDigits(pClean),
                                                                     style = MaterialTheme.typography.labelSmall,
                                                                     fontWeight = FontWeight.Bold,
                                                                     color = MaterialTheme.colorScheme.onTertiaryContainer,

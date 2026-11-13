@@ -156,9 +156,8 @@ fun MyApplicationTheme(
     }
 
     val baseDensity = LocalDensity.current
-    val scaledDensity = remember(baseDensity.density, screenWidth, controller.fontScale) {
-        val widthRatio = (screenWidth.toFloat() / 392f).coerceIn(0.92f, 1.05f)
-        val smartFontScale = (widthRatio * controller.fontScale).coerceIn(0.85f, 1.25f)
+    val scaledDensity = remember(baseDensity.density, controller.fontScale) {
+        val smartFontScale = controller.fontScale.coerceIn(0.85f, 1.25f)
         Density(
             density = baseDensity.density,
             fontScale = smartFontScale
