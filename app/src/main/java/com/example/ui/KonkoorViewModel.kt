@@ -541,13 +541,18 @@ class KonkoorViewModel(
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
             // بارگذاری برنامه درسی هرگز نباید برنامه را بکشد؛ اگر درسی خراب
             // باشد، برنامه با فهرست خالی بالا می‌آید و خطا ثبت می‌شود.
+            val lessons = runCatching { FlashcardAndQuizBank.allLessons }
+                .onFailure { Log.w(TAG, "Curriculum lessons load failed", it) }
+                .getOrDefault(emptyList())
+            if (lessons.isNotEmpty()) {
+                _curriculumDataFlow.value = Triple(lessons, emptyList(), emptyList())
+            }
+            refreshAdaptiveState()
             runCatching {
-                val lessons = FlashcardAndQuizBank.allLessons
                 val cards = FlashcardAndQuizBank.flashcards
                 val quizzes = FlashcardAndQuizBank.quizQuestions
                 _curriculumDataFlow.value = Triple(lessons, cards, quizzes)
-            }.onFailure { Log.w(TAG, "Curriculum load failed", it) }
-            refreshAdaptiveState()
+            }.onFailure { Log.w(TAG, "Flashcards/quizzes load failed", it) }
         }
         // جلسه‌های تمرکز (§۸): هر جلسه تازه ثبت‌شده، فلوهای تمرکز و گزارش را
         // زنده به‌روز می‌کند؛ بدون فروشگاه، این اشتراک اصلاً ساخته نمی‌شود.
