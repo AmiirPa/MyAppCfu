@@ -435,6 +435,9 @@ fun SettingsScreen(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(MaterialTheme.colorScheme.background)
                                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                                .clickable {
+                                    themeController.updateDynamicColor(!themeController.useDynamicColor)
+                                }
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -1091,7 +1094,13 @@ fun SettingsScreen(
 
                     // ۲. سوئیچ‌های کاربردی یادگیری و دسترس‌پذیری
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                themeController.updateShowPrerequisitesBeforeLesson(!themeController.showPrerequisitesBeforeLesson)
+                            }
+                            .padding(vertical = 2.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -1108,7 +1117,13 @@ fun SettingsScreen(
                     }
 
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                themeController.updateShowMnemonicsAndMemoryTricks(!themeController.showMnemonicsAndMemoryTricks)
+                            }
+                            .padding(vertical = 2.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -1125,12 +1140,18 @@ fun SettingsScreen(
                     }
 
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                themeController.updateReduceMotion(!themeController.reduceMotionEnabled)
+                            }
+                            .padding(vertical = 2.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "کاهش حرکت و انیمیشن (تکز و دسترس‌پذیری)",
+                            text = "کاهش حرکت و انیمیشن (دسترس‌پذیری)",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
@@ -1477,7 +1498,13 @@ fun SettingsScreen(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    themeController.updateBoldText(!themeController.isBoldTextEnabled)
+                                }
+                                .padding(vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
@@ -1748,7 +1775,13 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    themeController.updateColoredDiacritics(!themeController.isColoredDiacriticsEnabled)
+                                }
+                                .padding(vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -1823,6 +1856,7 @@ fun SettingsScreen(
 
             // ۴.۵ ذخیره مستقیم فایل نصبی APK و عیب‌یاب
             item {
+                val apkFileName = "Sefr_Ta_Farhangian_v${com.example.BuildConfig.VERSION_NAME}.apk"
                 val apkExportLauncher = rememberLauncherForActivityResult(
                     contract = ActivityResultContracts.CreateDocument("application/vnd.android.package-archive")
                 ) { targetUri ->
@@ -1835,7 +1869,7 @@ fun SettingsScreen(
                                 }
                             }
                         }.onSuccess {
-                            onShowMessage("فایل نصبی با نام رسمی «Sefr_Ta_Farhangian_v3.6.apk» ذخیره شد.")
+                            onShowMessage("فایل نصبی با نام رسمی «$apkFileName» ذخیره شد.")
                         }.onFailure {
                             onShowMessage("خطا در ذخیره فایل نصبی: ${it.localizedMessage ?: "مجدداً تلاش کنید"}")
                         }
@@ -1864,7 +1898,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "خروجی با نام استاندارد Sefr_Ta_Farhangian_v3.6.apk",
+                                text = "خروجی با نام استاندارد $apkFileName",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1872,7 +1906,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Button(
                             onClick = {
-                                apkExportLauncher.launch("Sefr_Ta_Farhangian_v3.6.apk")
+                                apkExportLauncher.launch(apkFileName)
                             },
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.testTag("export_clean_apk_btn")

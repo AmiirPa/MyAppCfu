@@ -149,9 +149,10 @@ private fun Choice(options: List<String>, selected: Int, onSelect: (Int) -> Unit
 @Composable
 private fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier, flat: Boolean = false, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
+    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
     val bg by animateColorAsState(
         if (selected) (if (flat) c.surface else c.primaryContainer) else (if (flat) c.surfaceVariant else c.surface),
-        tween(200), label = "pill"
+        if (reduceMotion) tween(0) else tween(200), label = "pill"
     )
     Box(
         modifier = modifier

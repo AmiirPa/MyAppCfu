@@ -392,10 +392,14 @@ class AppThemeController(context: Context) {
     fun selectHighlighterPalette(palette: HighlighterColorPalette) {
         selectedHighlighterPalette = palette
         isHighlighterEnabled = true
+        if (highlightIntensity <= 0) {
+            highlightIntensity = 1
+        }
         fontRevision++
         prefs.edit()
             .putString(KEY_HIGHLIGHTER_PALETTE, palette.name)
             .putBoolean(KEY_HIGHLIGHTER_ENABLED, true)
+            .putInt(KEY_HIGHLIGHT_INTENSITY, highlightIntensity)
             .apply()
     }
 
@@ -489,8 +493,10 @@ class AppThemeController(context: Context) {
 
     fun selectColorPalette(palette: AppColorPalette) {
         selectedColorPalette = palette
+        useDynamicColor = false
         prefs.edit()
             .putString(KEY_COLOR_PALETTE, palette.name)
+            .putBoolean(KEY_DYNAMIC_COLOR, false)
             .apply()
     }
 
@@ -704,6 +710,7 @@ class AppThemeController(context: Context) {
         themeMode = AppThemeMode.SYSTEM
         selectedColorPalette = AppColorPalette.EMERALD_PERSIAN_ROYAL
         useDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        appLanguage = "fa"
         selectedFontPreset = BuiltInFontPreset.IRANSANSX
         customFontFamily = null
         customFontPath = null
@@ -711,15 +718,24 @@ class AppThemeController(context: Context) {
         fontScale = 0.94f
         textVerticalSpacingDp = 1.5f
         lineSpacingScale = 1.0f
+        fontWeightLevel = 0
         isBoldTextEnabled = false
         isUnderlineKeyPointsEnabled = true
+        highlightIntensity = 1
         isHighlighterEnabled = true
         isColoredDiacriticsEnabled = true
         arabicDiacriticsScale = 1.0f
         arabicDedicatedFont = ArabicFontPreset.MATCH_APP
         selectedDiacriticsPalette = DiacriticsColorPalette.EDUCATIONAL_MULTICOLOR
+        selectedHighlighterPalette = HighlighterColorPalette.SUNNY_YELLOW
+        selectedUnderlinePalette = UnderlineColorPalette.ROYAL_BLUE
         textAlignmentPreset = TextAlignmentPreset.SMART_AUTO
         usePersianDigits = true
+        weekStartDay = 0
+        showPrerequisitesBeforeLesson = true
+        showMnemonicsAndMemoryTricks = true
+        tableDisplayPreference = "AUTO"
+        reduceMotionEnabled = false
         BidiFormatter.setDigitMode(true)
         bugLogs = emptyList()
         fontRevision++
@@ -727,21 +743,31 @@ class AppThemeController(context: Context) {
             .putString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
             .putString(KEY_COLOR_PALETTE, AppColorPalette.EMERALD_PERSIAN_ROYAL.name)
             .putBoolean(KEY_DYNAMIC_COLOR, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+            .putString(KEY_APP_LANGUAGE, "fa")
             .putString(KEY_FONT_PRESET, BuiltInFontPreset.IRANSANSX.name)
             .remove(KEY_CUSTOM_FONT_PATH)
             .remove(KEY_CUSTOM_FONT_NAME)
             .putFloat(KEY_FONT_SCALE, 0.94f)
             .putFloat(KEY_TEXT_VERTICAL_SPACING, 1.5f)
             .putFloat(KEY_LINE_SPACING_SCALE, 1.0f)
+            .putInt(KEY_FONT_WEIGHT_LEVEL, 0)
             .putBoolean(KEY_IS_BOLD_TEXT, false)
             .putBoolean(KEY_UNDERLINE_KEY_POINTS, true)
+            .putInt(KEY_HIGHLIGHT_INTENSITY, 1)
             .putBoolean(KEY_HIGHLIGHTER_ENABLED, true)
             .putBoolean(KEY_COLORED_DIACRITICS, true)
             .putFloat(KEY_ARABIC_DIACRITICS_SCALE, 1.0f)
             .putString(KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.MATCH_APP.name)
             .putString(KEY_DIACRITICS_PALETTE, DiacriticsColorPalette.EDUCATIONAL_MULTICOLOR.name)
+            .putString(KEY_HIGHLIGHTER_PALETTE, HighlighterColorPalette.SUNNY_YELLOW.name)
+            .putString(KEY_UNDERLINE_PALETTE, UnderlineColorPalette.ROYAL_BLUE.name)
             .putString(KEY_TEXT_ALIGNMENT_PRESET, TextAlignmentPreset.SMART_AUTO.name)
             .putBoolean(KEY_USE_PERSIAN_DIGITS, true)
+            .putInt(KEY_WEEK_START_DAY, 0)
+            .putBoolean(KEY_SHOW_PREREQUISITES, true)
+            .putBoolean(KEY_SHOW_MNEMONICS, true)
+            .putString(KEY_TABLE_DISPLAY_PREF, "AUTO")
+            .putBoolean(KEY_REDUCE_MOTION, false)
             .remove(KEY_BUG_LOGS)
             .apply()
     }

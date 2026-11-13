@@ -1,10 +1,13 @@
 package com.example.ui.calm
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import com.example.ui.theme.LocalAppThemeController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -171,10 +174,17 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(12.dp))
+            val themeController = LocalAppThemeController.current
             CalmCard(onClick = { flipped = !flipped }, contentPadding = PaddingValues(24.dp), modifier = Modifier.heightIn(min = 220.dp)) {
                 AnimatedContent(
                     targetState = flipped,
-                    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(150)) },
+                    transitionSpec = {
+                        if (themeController.reduceMotionEnabled) {
+                            EnterTransition.None togetherWith ExitTransition.None
+                        } else {
+                            fadeIn(tween(220)) togetherWith fadeOut(tween(150))
+                        }
+                    },
                     label = "flip"
                 ) { f ->
                     Column {
@@ -185,7 +195,7 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
                         )
                         Spacer(Modifier.height(12.dp))
                         ReadingText(if (f) card.backAnswer else card.frontQuestion)
-                        if (f && card.memoryHook.isNotBlank()) {
+                        if (f && themeController.showMnemonicsAndMemoryTricks && card.memoryHook.isNotBlank()) {
                             Spacer(Modifier.height(16.dp))
                             QuietBox(title = "برای یادآوری") { ReadingText(card.memoryHook) }
                         }
