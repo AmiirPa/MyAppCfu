@@ -16,8 +16,8 @@ android {
   defaultConfig {
     applicationId = "com.aistudio.konkoorensani.fhkzqp"
     minSdk = 24
-    versionCode = (System.getenv("BUILD_NUMBER")?.toIntOrNull() ?: 27)
-    versionName = "4.0"
+    versionCode = 28
+    versionName = "4.1"
     resourceConfigurations += setOf("fa", "en")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
