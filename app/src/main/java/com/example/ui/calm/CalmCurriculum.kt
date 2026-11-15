@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.Grade
 import com.example.data.curriculum.LearningPath1406
 import com.example.data.curriculum.LearningPathElementary1406
@@ -65,9 +66,14 @@ fun buildSubjectSummaries(
     allLessons: List<ZeroLesson>,
     progress: Map<String, CloudLessonProgress>
 ): List<SubjectSummary> {
-    val bySubject = allLessons.groupBy { it.normalizedSubjectId() }
+    val useGlobalIndex = allLessons === FlashcardAndQuizBank.allLessons
+    val bySubject = if (useGlobalIndex) null else allLessons.groupBy { it.normalizedSubjectId() }
     return subjects.mapNotNull { meta ->
-        val lessons = bySubject[meta.id].orEmpty().sortedWith(lessonTeachingOrder)
+        val lessons = if (useGlobalIndex) {
+            FlashcardAndQuizBank.lessonsBySubjectSorted[meta.id].orEmpty()
+        } else {
+            bySubject?.get(meta.id).orEmpty().sortedWith(lessonTeachingOrder)
+        }
         if (lessons.isEmpty()) return@mapNotNull null
         SubjectSummary(
             meta = meta,
@@ -89,8 +95,8 @@ private fun gradeCaption(grade: Grade): String =
     if (grade == Grade.SUB_ZERO) "پایه‌ها، از صفر" else "پایهٔ ${grade.label}"
 
 /** فصل‌های یک درس به ترتیب آموزشی. */
-fun buildChapters(subjectLessons: List<ZeroLesson>): List<ChapterGroup> {
-    val ordered = subjectLessons.sortedWith(lessonTeachingOrder)
+fun buildChapters(subjectLessons: List<ZeroLesson>, alreadySorted: Boolean = false): List<ChapterGroup> {
+    val ordered = if (alreadySorted) subjectLessons else subjectLessons.sortedWith(lessonTeachingOrder)
     val groups = LinkedHashMap<String, MutableList<ZeroLesson>>()
     ordered.forEach { l ->
         val key = "${l.grade.name}|${l.chapterNumber}|${l.chapterTitle}"
@@ -145,13 +151,22 @@ fun buildPathState(
         if (start != PathStage.HIGH) add("متوسطه اول" to LearningPathMiddle1406.steps)
         add("متوسطه دوم و کنکور" to LearningPath1406.steps)
     }
-    val seen = HashSet<String>()
-    val views = stages.flatMap { (label, steps) ->
-        steps.filter { it.status == LearningPathStatus.READY && it.lessonIds.isNotEmpty() }
-            .mapNotNull { step ->
-                val lessons = step.lessonIds.mapNotNull { id -> lessonById[id]?.takeIf { seen.add(id) } }
-                if (lessons.isEmpty()) null else PathStepView(step, label, lessons)
+    val seen = HashSet<String>(512)
+    val views = ArrayList<PathStepView>()
+    for ((label, steps) in stages) {
+        for (step in steps) {
+            if (step.status != LearningPathStatus.READY || step.lessonIds.isEmpty()) continue
+            val lessons = ArrayList<ZeroLesson>(step.lessonIds.size)
+            for (id in step.lessonIds) {
+                val l = lessonById[id]
+                if (l != null && seen.add(id)) {
+                    lessons.add(l)
+                }
             }
+            if (lessons.isNotEmpty()) {
+                views.add(PathStepView(step, label, lessons))
+            }
+        }
     }
     if (views.isEmpty()) {
         val ordered = allLessons.sortedWith(lessonTeachingOrder)
@@ -162,11 +177,15 @@ fun buildPathState(
     var nextStep: PathStepView? = null
     var done = 0
     var total = 0
-    views.forEach { v ->
-        v.lessons.forEach { l ->
+    for (v in views) {
+        for (l in v.lessons) {
             total++
-            if (progress[l.id]?.isCompleted == true) done++
-            else if (nextLesson == null) { nextLesson = l; nextStep = v }
+            if (progress[l.id]?.isCompleted == true) {
+                done++
+            } else if (nextLesson == null) {
+                nextLesson = l
+                nextStep = v
+            }
         }
     }
     return PathState(views, nextLesson, nextStep, done, total)
@@ -175,7 +194,11 @@ fun buildPathState(
 /** ترتیب درس‌های یک درس (برای قبلی/بعدی داخل صفحهٔ درس). */
 fun orderedSiblings(lesson: ZeroLesson, allLessons: List<ZeroLesson>): List<ZeroLesson> {
     val sid = lesson.normalizedSubjectId()
-    return allLessons.filter { it.normalizedSubjectId() == sid }.sortedWith(lessonTeachingOrder)
+    return if (allLessons === FlashcardAndQuizBank.allLessons) {
+        FlashcardAndQuizBank.lessonsBySubjectSorted[sid].orEmpty()
+    } else {
+        allLessons.filter { it.normalizedSubjectId() == sid }.sortedWith(lessonTeachingOrder)
+    }
 }
 
 fun faDigits(n: Int): String = faDigits(n.toString())

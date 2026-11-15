@@ -1495,4 +1495,24 @@ object FlashcardAndQuizBank {
     ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions)
         .distinctBy { it.id }
     }
+
+    private val LESSON_TEACHING_COMPARATOR: Comparator<ZeroLesson> =
+        compareBy({ it.grade.number }, { it.chapterNumber }, { it.sectionNumber }, { it.sectionType.ordinal }, { it.orderIndex })
+
+    val lessonsById: Map<String, ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        allLessons.associateBy { it.id }
+    }
+
+    val lessonsBySubjectSorted: Map<String, List<ZeroLesson>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        allLessons.groupBy { it.normalizedSubjectId() }
+            .mapValues { (_, list) -> list.sortedWith(LESSON_TEACHING_COMPARATOR) }
+    }
+
+    val flashcardsBySubject: Map<String, List<FlashcardItem>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        flashcards.groupBy { SubjectCatalog.getSubjectById(it.subjectId).id }
+    }
+
+    val quizQuestionsBySubject: Map<String, List<QuizQuestionItem>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        quizQuestions.groupBy { SubjectCatalog.getSubjectById(it.subjectId).id }
+    }
 }

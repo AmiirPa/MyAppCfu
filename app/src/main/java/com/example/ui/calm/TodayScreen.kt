@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
@@ -34,7 +35,10 @@ import com.example.ui.KonkoorViewModel
 fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val prefs = LocalCalmPrefs.current
     val reviewQueue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
-    val lessonById = remember(uiState.allLessons) { uiState.allLessons.associateBy { it.id } }
+    val lessonById = remember(uiState.allLessons) {
+        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        else uiState.allLessons.associateBy { it.id }
+    }
     val path = remember(prefs.startStage, uiState.allLessons, uiState.lessonProgressMap) {
         buildPathState(prefs.startStage, uiState.allLessons, lessonById, uiState.lessonProgressMap)
     }
@@ -57,6 +61,8 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             }
         )
 
+        Spacer(Modifier.height(8.dp))
+        CalmHeroIllustration()
         Spacer(Modifier.height(12.dp))
 
         // ── کارت بزرگ درس بعدی ──

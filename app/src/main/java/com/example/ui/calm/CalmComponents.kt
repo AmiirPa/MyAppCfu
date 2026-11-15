@@ -63,25 +63,29 @@ fun CalmCard(
     contentPadding: PaddingValues = PaddingValues(18.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && onClick != null && !reduceMotion) 0.98f else 1f,
-        animationSpec = if (reduceMotion) tween(0) else spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-        label = "cardPress"
-    )
     val colors = MaterialTheme.colorScheme
-    val indication = androidx.compose.foundation.LocalIndication.current
-    Surface(
-        modifier = modifier
+    val interactiveModifier = if (onClick != null) {
+        val interaction = remember { MutableInteractionSource() }
+        val pressed by interaction.collectIsPressedAsState()
+        val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
+        val scale by animateFloatAsState(
+            targetValue = if (pressed && !reduceMotion) 0.98f else 1f,
+            animationSpec = if (reduceMotion) tween(0) else spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+            label = "cardPress"
+        )
+        val indication = androidx.compose.foundation.LocalIndication.current
+        modifier
             .fillMaxWidth()
             .scale(scale)
             .clip(MaterialTheme.shapes.large)
-            .then(
-                if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = indication, onClick = onClick)
-                else Modifier
-            ),
+            .clickable(interactionSource = interaction, indication = indication, onClick = onClick)
+    } else {
+        modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+    }
+    Surface(
+        modifier = interactiveModifier,
         shape = MaterialTheme.shapes.large,
         color = if (tonal) colors.primaryContainer else colors.surface,
         border = if (tonal) null else BorderStroke(1.dp, colors.outlineVariant)
@@ -165,20 +169,21 @@ fun ThinProgress(fraction: Float, modifier: Modifier = Modifier, height: Dp = 6.
     )
     val track = MaterialTheme.colorScheme.surfaceVariant
     val bar = MaterialTheme.colorScheme.primary
-    Box(
+    Canvas(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .clip(CircleShape)
-            .background(track)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(animated)
-                .height(height)
-                .clip(CircleShape)
-                .background(bar)
-        )
+        val r = size.height / 2f
+        val radius = androidx.compose.ui.geometry.CornerRadius(r, r)
+        drawRoundRect(color = track, cornerRadius = radius)
+        if (animated > 0f) {
+            drawRoundRect(
+                color = bar,
+                size = Size(width = (size.width * animated).coerceAtLeast(size.height).coerceAtMost(size.width), height = size.height),
+                cornerRadius = radius
+            )
+        }
     }
 }
 

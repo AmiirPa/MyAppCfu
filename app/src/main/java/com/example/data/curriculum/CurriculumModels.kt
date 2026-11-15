@@ -4211,12 +4211,24 @@ data class LessonPrerequisiteLink(
 fun ZeroLesson.getPrerequisiteLinks(allLessons: List<ZeroLesson>): List<LessonPrerequisiteLink> {
     val results = mutableListOf<LessonPrerequisiteLink>()
     val currentSubjId = this.normalizedSubjectId()
-    val sameSubjectLessons = allLessons
-        .filter { it.normalizedSubjectId() == currentSubjId }
-        .sortedBy { it.prerequisiteStepOrder() }
+    val useGlobalIndex = allLessons === FlashcardAndQuizBank.allLessons
+    val sameSubjectPool = if (useGlobalIndex) {
+        FlashcardAndQuizBank.lessonsBySubjectSorted[currentSubjId].orEmpty()
+    } else {
+        allLessons.filter { it.normalizedSubjectId() == currentSubjId }
+    }
 
     val currentStepOrder = this.prerequisiteStepOrder()
-    val directPrior = sameSubjectLessons.lastOrNull { it.prerequisiteStepOrder() < currentStepOrder && it.id != this.id }
+    var directPrior: ZeroLesson? = null
+    var bestPriorOrder = Int.MIN_VALUE
+    for (candidate in sameSubjectPool) {
+        if (candidate.id == this.id) continue
+        val candOrder = candidate.prerequisiteStepOrder()
+        if (candOrder < currentStepOrder && candOrder >= bestPriorOrder) {
+            bestPriorOrder = candOrder
+            directPrior = candidate
+        }
+    }
     if (directPrior != null) {
         results.add(
             LessonPrerequisiteLink(
@@ -4229,7 +4241,13 @@ fun ZeroLesson.getPrerequisiteLinks(allLessons: List<ZeroLesson>): List<LessonPr
     }
 
     if (currentSubjId == "philosophy") {
-        allLessons.find { it.isLogicLesson() && it.prerequisiteStepOrder() <= 2 }?.let { logicLesson ->
+        val searchPool = if (useGlobalIndex) {
+            FlashcardAndQuizBank.lessonsBySubjectSorted["philosophy"].orEmpty() +
+                FlashcardAndQuizBank.lessonsBySubjectSorted["logic"].orEmpty()
+        } else {
+            allLessons
+        }
+        searchPool.find { it.isLogicLesson() && it.prerequisiteStepOrder() <= 2 }?.let { logicLesson ->
             results.add(
                 LessonPrerequisiteLink(
                     prerequisiteLessonId = logicLesson.id,
@@ -4241,7 +4259,14 @@ fun ZeroLesson.getPrerequisiteLinks(allLessons: List<ZeroLesson>): List<LessonPr
         }
     }
     if (currentSubjId == "fonoon" && this.id != "arooz_0" && this.id != "fonoon_0") {
-        allLessons.find { it.id == "arooz_0" || it.id.contains("step01") }?.let { baseArooz ->
+        val aroozCandidate = if (useGlobalIndex) {
+            FlashcardAndQuizBank.lessonsById["arooz_0"]
+                ?: sameSubjectPool.find { it.id == "arooz_0" || it.id.contains("step01") }
+                ?: allLessons.find { it.id == "arooz_0" || it.id.contains("step01") }
+        } else {
+            allLessons.find { it.id == "arooz_0" || it.id.contains("step01") }
+        }
+        aroozCandidate?.let { baseArooz ->
             if (baseArooz.id != this.id && !results.any { it.prerequisiteLessonId == baseArooz.id }) {
                 results.add(
                     LessonPrerequisiteLink(
@@ -4255,7 +4280,7 @@ fun ZeroLesson.getPrerequisiteLinks(allLessons: List<ZeroLesson>): List<LessonPr
         }
     }
     if (currentSubjId == "math") {
-        val mathZero = allLessons.find { it.normalizedSubjectId() == "math" && it.orderIndex == 0 }
+        val mathZero = sameSubjectPool.find { it.normalizedSubjectId() == "math" && it.orderIndex == 0 }
         if (mathZero != null && mathZero.id != this.id && !results.any { it.prerequisiteLessonId == mathZero.id } && currentStepOrder > 2) {
             results.add(
                 LessonPrerequisiteLink(

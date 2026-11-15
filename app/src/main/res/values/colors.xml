@@ -8,14 +8,14 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Day Mode Adaptive Icon Colors (صبح و روز: سفید مدرن، شفاف و درخشان) -->
+    <!-- Day Mode Adaptive Icon Colors (مینیمال مشکی و سفید - حالت روشن) -->
     <color name="icon_bg_start">#FFFFFFFF</color>
-    <color name="icon_bg_end">#FFF1F5F9</color>
-    <color name="icon_ring_stroke">#FFDBEAFE</color>
-    <color name="icon_card_surface">#FFEFF6FF</color>
-    <color name="icon_fg_primary">#FF1D4ED8</color>
-    <color name="icon_fg_secondary">#FF2563EB</color>
-    <color name="icon_fg_accent">#FFF59E0B</color>
-    <color name="icon_fg_badge">#FF059669</color>
+    <color name="icon_bg_end">#FFF4F4F5</color>
+    <color name="icon_ring_stroke">#FFE4E4E7</color>
+    <color name="icon_card_surface">#FFFAFAFA</color>
+    <color name="icon_fg_primary">#FF09090B</color>
+    <color name="icon_fg_secondary">#FF3F3F46</color>
+    <color name="icon_fg_accent">#FF18181B</color>
+    <color name="icon_fg_badge">#FF09090B</color>
     <color name="icon_page_fill">#FFFFFFFF</color>
 </resources>

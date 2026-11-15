@@ -44,10 +44,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.SubjectCatalog
 import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
 import com.example.ui.screens.buildQuizExamAttempt
+import kotlin.random.Random
 
 @Composable
 fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
@@ -97,7 +99,10 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
 @Composable
 fun ReviewScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val queue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
-    val lessonById = remember(uiState.allLessons) { uiState.allLessons.associateBy { it.id } }
+    val lessonById = remember(uiState.allLessons) {
+        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        else uiState.allLessons.associateBy { it.id }
+    }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { BackHeader("مرور امروز", subtitle = if (queue.isEmpty()) null else "${faDigits(queue.size)} مورد", onBack = { nav.pop() }) }
         if (queue.isEmpty()) {
@@ -135,9 +140,15 @@ private fun matchesSubject(raw: String, target: String?): Boolean =
 @Composable
 fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     // کارت‌هایی که هنوز در جعبهٔ آخر نیستند، کم‌جعبه‌ترها اول. فهرست یک بار ساخته می‌شود.
-    val deck = remember(subjectId, uiState.allFlashcards.size) {
-        uiState.allFlashcards
-            .filter { matchesSubject(it.subjectId, subjectId) }
+    val deck = remember(subjectId, uiState.allFlashcards) {
+        val pool = if (subjectId != null && uiState.allFlashcards === FlashcardAndQuizBank.flashcards) {
+            FlashcardAndQuizBank.flashcardsBySubject[subjectId].orEmpty()
+        } else if (subjectId == null) {
+            uiState.allFlashcards
+        } else {
+            uiState.allFlashcards.filter { matchesSubject(it.subjectId, subjectId) }
+        }
+        pool
             .filter { (uiState.flashcardProgressMap[it.id]?.leitnerBox ?: 1) < 5 }
             .sortedBy { uiState.flashcardProgressMap[it.id]?.leitnerBox ?: 1 }
             .take(20)
@@ -232,11 +243,27 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
 
 @Composable
 fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
-    val questions = remember(subjectId, uiState.allQuizQuestions.size) {
-        uiState.allQuizQuestions
-            .filter { matchesSubject(it.subjectId, subjectId) && it.options.size >= 2 }
-            .shuffled()
-            .take(10)
+    val questions = remember(subjectId, uiState.allQuizQuestions) {
+        val pool = if (subjectId != null && uiState.allQuizQuestions === FlashcardAndQuizBank.quizQuestions) {
+            FlashcardAndQuizBank.quizQuestionsBySubject[subjectId].orEmpty()
+        } else if (subjectId == null) {
+            uiState.allQuizQuestions
+        } else {
+            uiState.allQuizQuestions.filter { matchesSubject(it.subjectId, subjectId) }
+        }
+        val valid = pool.filter { it.options.size >= 2 }
+        if (valid.size <= 10) {
+            valid.shuffled()
+        } else {
+            val mutable = valid.toMutableList()
+            for (i in 0 until 10) {
+                val j = Random.nextInt(i, mutable.size)
+                val tmp = mutable[i]
+                mutable[i] = mutable[j]
+                mutable[j] = tmp
+            }
+            mutable.subList(0, 10).toList()
+        }
     }
     var index by remember(subjectId) { mutableIntStateOf(0) }
     val answers = remember(subjectId) { mutableStateMapOf<String, Int>() }
