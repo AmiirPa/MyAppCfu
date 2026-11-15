@@ -2,8 +2,6 @@ package com.example.ui.calm
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -12,6 +10,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,10 +44,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontSynthesis
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.curriculum.FlashcardAndQuizBank
@@ -61,12 +63,10 @@ import com.example.data.curriculum.getPrerequisiteLinks
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
-import com.example.ui.components.BiDiText
 import com.example.ui.components.BidiFormatter
 import com.example.ui.components.LessonInteractiveVisualCard
 import com.example.ui.components.SmartDiagramAndFormulaBlock
 import com.example.ui.theme.LocalAppThemeController
-import com.example.ui.theme.TextAlignmentPreset
 
 /** هر بخش درس فقط یک ایده است. */
 private sealed interface LessonSection {
@@ -90,7 +90,11 @@ private fun buildSections(lesson: ZeroLesson): List<LessonSection> = buildList {
 
 @Composable
 fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
-    val raw = remember(lessonId, uiState.allLessons) { uiState.allLessons.firstOrNull { it.id == lessonId } }
+    val lessonById = remember(uiState.allLessons) {
+        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        else uiState.allLessons.associateBy { it.id }
+    }
+    val raw = remember(lessonId, lessonById) { lessonById[lessonId] }
     if (raw == null) {
         Column(Modifier.fillMaxSize()) {
             BackHeader("درس", onBack = { nav.pop() })
@@ -109,7 +113,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     var chosenOption by remember(lesson.id) { mutableIntStateOf(-1) }
 
     val prefs = LocalCalmPrefs.current
-    val lessonById = remember(uiState.allLessons) { uiState.allLessons.associateBy { it.id } }
+    val prerequisiteLinks = remember(lesson.id, uiState.allLessons) {
+        runCatching { lesson.getPrerequisiteLinks(uiState.allLessons) }.getOrDefault(emptyList())
+    }
     val path = remember(prefs.startStage, uiState.allLessons, uiState.lessonProgressMap) {
         buildPathState(prefs.startStage, uiState.allLessons, lessonById, uiState.lessonProgressMap)
     }
@@ -153,13 +159,13 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         )
 
         // ── متن بخش ──
-        val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
             AnimatedContent(
                 targetState = if (finished) -1 else index,
                 transitionSpec = {
                     if (reduceMotion) {
-                        EnterTransition.None togetherWith ExitTransition.None
+                        fadeIn(tween(0)) togetherWith fadeOut(tween(0))
                     } else {
                         val forward = targetState == -1 || targetState > initialState
                         if (forward) {
@@ -183,9 +189,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                     } else {
                         when (val s = sections[i]) {
                             LessonSection.Intro -> IntroSection(
-                                lesson = lesson,
-                                sectionCount = sections.size,
-                                allLessons = uiState.allLessons,
+                                lesson,
+                                sections.size,
+                                prerequisiteLinks = prerequisiteLinks,
                                 onOpenLesson = { id -> nav.openLesson(id) }
                             )
                             is LessonSection.Step -> StepSection(lesson, s, accent)
@@ -237,48 +243,94 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
 
 @Composable
 private fun readingStyle(): androidx.compose.ui.text.TextStyle {
-    val prefs = LocalCalmPrefs.current
+    val scale = LocalCalmPrefs.current.readingScale
     val controller = LocalAppThemeController.current
-    val effectiveScale = (prefs.readingScale * controller.fontScale).coerceIn(0.75f, 1.50f)
-    val lhScale = effectiveScale * controller.lineSpacingScale.coerceIn(0.85f, 1.50f)
-    val weightLevel = if (controller.isBoldTextEnabled && controller.fontWeightLevel == 0) 2 else controller.fontWeightLevel.coerceIn(0, 2)
-    val resolvedWeight = when (weightLevel) {
-        2 -> FontWeight.Bold
-        1 -> FontWeight.Medium
-        else -> FontWeight.Normal
-    }
-    val activeFontFamily = controller.customFontFamily
-        ?: controller.selectedFontPreset.toFontFamily(forceBold = controller.isBoldTextEnabled)
-    return MaterialTheme.typography.bodyLarge.copy(
-        fontFamily = activeFontFamily,
-        fontSize = (18f * effectiveScale).sp,
-        lineHeight = (34f * lhScale).sp,
-        fontWeight = resolvedWeight,
-        fontSynthesis = if (weightLevel == 2) FontSynthesis.Weight else FontSynthesis.None,
+    val base = MaterialTheme.typography.bodyLarge
+    return base.copy(
+        fontSize = (18f * controller.fontScale * scale).sp,
+        lineHeight = (34f * controller.fontScale * scale * controller.lineSpacingScale).sp,
         textDirection = TextDirection.Content
     )
 }
 
 private const val BoxChars = "│┌┐└┘├┤┬┴┼═║╔╗╚╝─|"
+private val PARAGRAPH_SPLIT_REGEX = Regex("\\n\\s*\\n")
 
-/** متن درس: پاراگراف‌های جدا با اتصال زنده به تنظیمات فونت، هایلایت، خط زیر و اعراب؛ نمودارهای متنی با همان نمایشگر قبلی. */
+/** متن درس: پاراگراف‌های جدا، فونت بزرگ؛ نمودارهای متنی با همان نمایشگر قبلی. */
 @Composable
 fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) {
-    val paragraphs = remember(raw) { raw.trim().split(Regex("\\n\\s*\\n")).map { it.trim() }.filter { it.isNotEmpty() } }
+    val paragraphs = remember(raw) {
+        raw.trim().split(PARAGRAPH_SPLIT_REGEX).mapNotNull { part ->
+            part.trim().takeIf { it.isNotEmpty() }
+        }
+    }
     val style = readingStyle()
     val onSurface = MaterialTheme.colorScheme.onSurface
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val controller = LocalAppThemeController.current
+    val paragraphSpacing = controller.textVerticalSpacingDp.dp
+    val textAlign = when (controller.textAlignmentPreset) {
+        com.example.ui.theme.TextAlignmentPreset.RIGHT -> TextAlign.Right
+        com.example.ui.theme.TextAlignmentPreset.CENTER -> TextAlign.Center
+        com.example.ui.theme.TextAlignmentPreset.LEFT -> TextAlign.Left
+        else -> TextAlign.Start
+    }
+    val isDark = controller.resolveIsDarkTheme(androidx.compose.foundation.isSystemInDarkTheme())
+    val highlightBg = if (controller.isHighlighterEnabled) {
+        controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity)
+    } else null
+    val underline = controller.isUnderlineKeyPointsEnabled
+    Column(verticalArrangement = Arrangement.spacedBy(paragraphSpacing)) {
         paragraphs.forEach { p ->
             if (p.any { it in BoxChars }) {
                 SmartDiagramAndFormulaBlock(rawText = p, accentColor = accent)
             } else {
-                BiDiText(
-                    text = p,
-                    modifier = Modifier.fillMaxWidth(),
+                val styled = remember(p, accent, highlightBg, underline) {
+                    val formatted = runCatching {
+                        BidiFormatter.formatMixedPersianText(BidiFormatter.convertCaretsToSuperscripts(p))
+                    }.getOrDefault(p)
+                    buildEmphasizedAnnotatedString(formatted, accent, highlightBg, underline)
+                }
+                Text(
+                    text = styled,
+                    style = style,
                     color = onSurface,
-                    style = style
+                    textAlign = textAlign
                 )
             }
+        }
+    }
+}
+
+private fun buildEmphasizedAnnotatedString(
+    text: String,
+    accent: Color,
+    highlightBg: Color?,
+    underline: Boolean
+): AnnotatedString = buildAnnotatedString {
+    var i = 0
+    while (i < text.length) {
+        when {
+            text.startsWith("**", i) -> {
+                val end = text.indexOf("**", i + 2)
+                if (end > i + 2) {
+                    withStyle(
+                        SpanStyle(
+                            fontWeight = FontWeight.Bold,
+                            background = highlightBg ?: Color.Transparent,
+                            textDecoration = if (underline) TextDecoration.Underline else null
+                        )
+                    ) { append(text.substring(i + 2, end)) }
+                    i = end + 2
+                } else { append("**"); i += 2 }
+            }
+            text[i] == '«' -> {
+                val end = text.indexOf('»', i + 1)
+                if (end > i && end - i < 60) {
+                    withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Medium)) { append(text.substring(i, end + 1)) }
+                    i = end + 1
+                } else { append(text[i]); i++ }
+            }
+            else -> { append(text[i]); i++ }
         }
     }
 }
@@ -291,23 +343,8 @@ private fun SectionKicker(text: String) {
 
 @Composable
 private fun SectionHeading(text: String) {
-    val controller = LocalAppThemeController.current
-    val formatted = remember(text, controller.usePersianDigits, controller.fontRevision) {
-        runCatching { BidiFormatter.formatMixedPersianText(text, controller.usePersianDigits) }.getOrDefault(text)
-    }
-    val align = when (controller.textAlignmentPreset) {
-        TextAlignmentPreset.RIGHT -> TextAlign.Right
-        TextAlignmentPreset.CENTER -> TextAlign.Center
-        TextAlignmentPreset.LEFT -> TextAlign.Left
-        TextAlignmentPreset.SMART_AUTO -> TextAlign.Start
-    }
-    Text(
-        text = formatted,
-        modifier = Modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.headlineSmall,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = align
-    )
+    val formatted = remember(text) { runCatching { BidiFormatter.formatMixedPersianText(text) }.getOrDefault(text) }
+    Text(formatted, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
     Spacer(Modifier.height(18.dp))
 }
 
@@ -315,54 +352,27 @@ private fun SectionHeading(text: String) {
 private fun IntroSection(
     lesson: ZeroLesson,
     sectionCount: Int,
-    allLessons: List<ZeroLesson>,
-    onOpenLesson: (String) -> Unit
+    prerequisiteLinks: List<com.example.data.curriculum.LessonPrerequisiteLink> = emptyList(),
+    onOpenLesson: (String) -> Unit = {}
 ) {
-    val themeController = LocalAppThemeController.current
+    val controller = LocalAppThemeController.current
     SectionKicker("درس تازه")
     SectionHeading(lesson.title)
     if (lesson.subtitle.isNotBlank()) ReadingText(lesson.subtitle)
-    val prerequisites = remember(lesson.id, allLessons.size) {
-        lesson.getPrerequisiteLinks(allLessons)
-    }
-    if (themeController.showPrerequisitesBeforeLesson && prerequisites.isNotEmpty()) {
-        Spacer(Modifier.height(18.dp))
-        QuietBox(title = "پیش‌نیاز پیشنهادی") {
+    if (controller.showPrerequisitesBeforeLesson && prerequisiteLinks.isNotEmpty()) {
+        Spacer(Modifier.height(22.dp))
+        QuietBox(title = "پیش‌نیاز این درس") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                prerequisites.forEach { link ->
-                    Surface(
-                        onClick = { onOpenLesson(link.prerequisiteLessonId) },
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Link,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = BidiFormatter.formatMixedPersianText(link.prerequisiteTitle, themeController.usePersianDigits),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                if (link.note.isNotBlank()) {
-                                    Text(
-                                        text = BidiFormatter.formatMixedPersianText(link.note, themeController.usePersianDigits),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
+                prerequisiteLinks.take(4).forEach { link ->
+                    Text(
+                        text = "• ${link.prerequisiteTitle}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenLesson(link.prerequisiteLessonId) }
+                            .padding(vertical = 2.dp)
+                    )
                 }
             }
         }
@@ -387,7 +397,7 @@ private fun IntroSection(
 
 @Composable
 private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color) {
-    val themeController = LocalAppThemeController.current
+    val controller = LocalAppThemeController.current
     SectionKicker("بخش ${faDigits(s.index + 1)} از ${faDigits(s.total)}")
     if (s.step.title.isNotBlank()) SectionHeading(s.step.title)
     ReadingText(s.step.simpleExplanation, accent)
@@ -395,7 +405,7 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         Spacer(Modifier.height(18.dp))
         SmartDiagramAndFormulaBlock(rawText = s.step.visualDiagramText, accentColor = accent)
     }
-    if (themeController.showMnemonicsAndMemoryTricks && s.step.memoryTrick.isNotBlank()) {
+    if (controller.showMnemonicsAndMemoryTricks && s.step.memoryTrick.isNotBlank()) {
         Spacer(Modifier.height(18.dp))
         QuietBox(title = "برای اینکه یادت بماند") { ReadingText(s.step.memoryTrick, accent) }
     }
@@ -419,7 +429,7 @@ private fun ExampleSection(s: LessonSection.Example, accent: Color) {
     }
     AnimatedVisibility(
         visible = show,
-        enter = if (reduceMotion) EnterTransition.None else fadeIn(tween(250)) + expandVertically(tween(250))
+        enter = if (reduceMotion) fadeIn(tween(0)) else fadeIn(tween(250)) + expandVertically(tween(250))
     ) {
         Column {
             QuietBox(title = "راه‌حل") {
@@ -457,7 +467,6 @@ private fun SummarySection(s: LessonSection.Summary) {
 @Composable
 private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Unit) {
     val q = lesson.miniCheck
-    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
     SectionKicker("یک سؤال کوتاه")
     ReadingText(q.question)
     Spacer(Modifier.height(18.dp))
@@ -475,10 +484,7 @@ private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Uni
             )
         }
     }
-    AnimatedVisibility(
-        visible = chosen != -1,
-        enter = if (reduceMotion) EnterTransition.None else fadeIn(tween(250)) + expandVertically(tween(250))
-    ) {
+    AnimatedVisibility(visible = chosen != -1, enter = fadeIn(tween(250)) + expandVertically(tween(250))) {
         Column {
             Spacer(Modifier.height(18.dp))
             Text(
@@ -504,6 +510,7 @@ fun OptionCard(text: String, state: OptionState, onClick: () -> Unit) {
         OptionState.WRONG -> BorderStroke(2.dp, c.error)
         else -> BorderStroke(1.dp, c.outlineVariant)
     }
+    val formatted = remember(text) { runCatching { BidiFormatter.formatMixedPersianText(text) }.getOrDefault(text) }
     Surface(
         onClick = onClick,
         enabled = state == OptionState.IDLE,
@@ -512,15 +519,11 @@ fun OptionCard(text: String, state: OptionState, onClick: () -> Unit) {
         border = border,
         modifier = Modifier.fillMaxWidth()
     ) {
-        BiDiText(
-            text = text,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
+        Text(
+            formatted,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
             style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
-            color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface,
-            isHighlighterEnabled = false,
-            isUnderlineEnabled = false
+            color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
         )
     }
 }

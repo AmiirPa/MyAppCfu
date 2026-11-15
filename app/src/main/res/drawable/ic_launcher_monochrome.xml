@@ -4,23 +4,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <!-- Crown at top of emblem -->
+    <!-- Pure white silhouette for Android 13+ dynamic Material You / monochrome themed icons -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M54,24 L61,36 L72,29 L67,44 L41,44 L36,29 L47,36 Z" />
-
-    <!-- Fountain Pen Nib in center -->
+        android:pathData="M54,28 L58.5,34.5 L54,41 L49.5,34.5 Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M48,46 L60,46 L64,58 L54,76 L44,58 Z" />
-
-    <!-- Open Book Shield Wings -->
+        android:pathData="M52,46 C44.5,43 36.5,43 30,45.5 L30,71.5 C36.5,69 44.5,69 52,73 Z" />
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="3.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M32,48 L32,72 L54,82 L76,72 L76,48 M37,45 L37,68 L54,76 L71,68 L71,45" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M56,46 C63.5,43 71.5,43 78,45.5 L78,71.5 C71.5,69 63.5,69 56,73 Z" />
 </vector>

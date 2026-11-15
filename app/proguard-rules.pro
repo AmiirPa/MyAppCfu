@@ -1,6 +1,5 @@
 # ProGuard rules for Jetpack Compose, Firebase, Room, and Coroutines
 -dontobfuscate
--dontoptimize
 -keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
 
 # Keep data models, Firestore DTOs, and Room entities for reflection & serialization

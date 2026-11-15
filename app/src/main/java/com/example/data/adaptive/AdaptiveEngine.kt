@@ -37,6 +37,25 @@ class AdaptiveEngine(private val store: AdaptiveLocalStore) {
         )
     }
 
+    /** نسخهٔ بهینه‌شده برای محاسبهٔ یک‌جای وضعیت همهٔ مباحث با اندیس ازپیش‌ساخته. */
+    fun topicStatusIndexed(
+        topicId: String,
+        lesson: LessonEvidence?,
+        attemptsForTopic: List<QuestionAttempt>,
+        reviewState: ReviewCardState?,
+        prerequisiteStatus: TopicStatus?,
+        miniCheckCorrect: Boolean,
+        miniCheckAttempted: Boolean
+    ): TopicStatusResult = TopicStatusEngine.resolveTopicStatus(
+        topicId = topicId,
+        lesson = lesson,
+        attempts = attemptsForTopic,
+        reviewState = reviewState,
+        prerequisiteStatus = prerequisiteStatus,
+        miniCheckCorrect = miniCheckCorrect,
+        miniCheckAttempted = miniCheckAttempted
+    )
+
     /** ثبت نتیجه یک آزمون کامل + به‌روزرسانی کارت‌های مرور مباحث آن. */
     fun recordExamResult(attempt: ExamAttempt, todayEpochDay: Long = StreakCalculator.todayEpochDay()) {
         store.recordExamAttempt(attempt)

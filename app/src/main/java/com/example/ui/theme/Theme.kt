@@ -82,12 +82,14 @@ fun MyApplicationTheme(
     val resolvedDynamicColor = dynamicColor || controller.useDynamicColor
     val selectedPalette = controller.selectedColorPalette
 
-    val colorScheme = when {
-        resolvedDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (resolvedDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val colorScheme = remember(resolvedDarkTheme, resolvedDynamicColor, selectedPalette, context) {
+        when {
+            resolvedDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                if (resolvedDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }
+            resolvedDarkTheme -> selectedPalette.toDarkColorScheme()
+            else -> selectedPalette.toLightColorScheme()
         }
-        resolvedDarkTheme -> selectedPalette.toDarkColorScheme()
-        else -> selectedPalette.toLightColorScheme()
     }
 
     val revision = controller.fontRevision

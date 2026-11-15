@@ -40,17 +40,21 @@ import com.example.data.focus.FocusSessionStore
 import com.example.data.local.LocalKonkoorStore
 import com.example.ui.components.BidiFormatter
 import com.example.util.StreakCalculator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -209,7 +213,15 @@ class KonkoorViewModel(
     private val _curriculumDataFlow = MutableStateFlow(
         Triple(emptyList<ZeroLesson>(), emptyList<FlashcardItem>(), emptyList<QuizQuestionItem>())
     )
+    private val refreshSignals = MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
     val statusMessage: StateFlow<String?> = _statusMessage.asStateFlow()
+
+    private fun scheduleAdaptiveRefresh() {
+        refreshSignals.tryEmit(Unit)
+    }
 
     // ---------- موتور تطبیقی (AdaptiveEngine) ----------
     // وضعیت تطبیقی جدا از KonkoorUiState نگه داشته می‌شود تا ترکیب سنگین
@@ -338,15 +350,42 @@ class KonkoorViewModel(
     private fun adaptiveTopicStatuses(): Map<String, TopicStatusResult> {
         val engine = adaptiveEngine ?: return emptyMap()
         val state = uiState.value
-        val topicsWithEvidence = HashSet<String>()
+        val lessonsById = if (state.allLessons === FlashcardAndQuizBank.allLessons) {
+            FlashcardAndQuizBank.lessonsById
+        } else {
+            state.allLessons.associateBy { it.id }
+        }
+        val topicsWithEvidence = HashSet<String>(state.lessonProgressMap.size + 16)
         state.lessonProgressMap.keys.forEach { topicsWithEvidence.add(it) }
-        engine.examAttempts.value.flatMap { it.questions }.forEach { topicsWithEvidence.add(it.topicId) }
+
+        val attemptsByTopic = HashMap<String, MutableList<QuestionAttempt>>()
+        val miniCheckLastByTopic = HashMap<String, Boolean>()
+        for (exam in engine.examAttempts.value) {
+            for (q in exam.questions) {
+                topicsWithEvidence.add(q.topicId)
+                attemptsByTopic.getOrPut(q.topicId) { ArrayList() }.add(q)
+                if (q.questionId == "minicheck:${q.topicId}") {
+                    miniCheckLastByTopic[q.topicId] = q.isCorrect
+                }
+            }
+        }
         engine.diagnosticSessions.value.forEach { topicsWithEvidence.add(it.topicId) }
-        val lessonsById = state.allLessons.associateBy { it.id }
-        val result = HashMap<String, TopicStatusResult>()
+        val reviewByTopic = engine.reviewCards.value.associateBy { it.topicId }
+
+        val result = HashMap<String, TopicStatusResult>(topicsWithEvidence.size)
         for (topicId in topicsWithEvidence) {
-            val lesson = lessonsById[topicId] ?: continue
-            result[topicId] = adaptiveTopicStatus(lesson)
+            if (lessonsById[topicId] == null) continue
+            val progress = state.lessonProgressMap[topicId]
+            val miniCorrect = miniCheckLastByTopic[topicId]
+            result[topicId] = engine.topicStatusIndexed(
+                topicId = topicId,
+                lesson = progress?.let { lessonEvidenceOf(it) },
+                attemptsForTopic = attemptsByTopic[topicId].orEmpty(),
+                reviewState = reviewByTopic[topicId],
+                prerequisiteStatus = null,
+                miniCheckCorrect = miniCorrect ?: false,
+                miniCheckAttempted = miniCorrect != null
+            )
         }
         return result
     }
@@ -419,7 +458,7 @@ class KonkoorViewModel(
             )
         )
         engine.saveDailyPlan(plan)
-        refreshAdaptiveState()
+        scheduleAdaptiveRefresh()
         return plan
     }
 
@@ -443,7 +482,7 @@ class KonkoorViewModel(
         val merged = (missed + todaysRemaining).distinctBy { it.lessonId + it.kind.name }
         val replanned = engine.replanAfterMissedDays(merged, availableMinutes.coerceIn(0, 600), today)
         engine.saveDailyPlan(replanned.plan)
-        refreshAdaptiveState()
+        scheduleAdaptiveRefresh()
         return replanned
     }
 
@@ -462,7 +501,7 @@ class KonkoorViewModel(
                 answeredAtEpochDay = StreakCalculator.todayEpochDay()
             )
         )
-        refreshAdaptiveState()
+        scheduleAdaptiveRefresh()
     }
 
     /** ثبت نتیجه یک مرور (کارت صف مرور) — بلد بود / بلد نبود. */
@@ -480,7 +519,7 @@ class KonkoorViewModel(
                 answeredAtEpochDay = StreakCalculator.todayEpochDay()
             )
         )
-        refreshAdaptiveState()
+        scheduleAdaptiveRefresh()
     }
 
     /** ثبت یک آزمون کامل با داده هر سؤال + مسیر تجمیعی موجود (بدون تغییر رفتار قبلی). */
@@ -502,13 +541,13 @@ class KonkoorViewModel(
             )
         }
         adaptiveEngine?.recordExamResult(attempt)
-        refreshAdaptiveState()
+        scheduleAdaptiveRefresh()
     }
 
     /** ثبت نتیجه یک جلسه تشخیصی. */
     fun recordDiagnosticSession(session: DiagnosticSession) {
         adaptiveEngine?.recordDiagnosticSession(session)
-        refreshAdaptiveState()
+        scheduleAdaptiveRefresh()
     }
 
     /** سؤال تشخیصی بعدی برای یک مبحث (از روی پاسخ‌های تا اینجا). */
@@ -534,31 +573,41 @@ class KonkoorViewModel(
      */
     fun recordDiagnosticAnswer(attempt: QuestionAttempt) {
         adaptiveEngine?.recordQuestionAttempt(attempt)
-        refreshAdaptiveState()
+        scheduleAdaptiveRefresh()
     }
 
     init {
-        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+        viewModelScope.launch(Dispatchers.Default) {
+            refreshSignals.collect {
+                refreshAdaptiveState()
+            }
+        }
+        viewModelScope.launch(Dispatchers.Default) {
             // بارگذاری برنامه درسی هرگز نباید برنامه را بکشد؛ اگر درسی خراب
             // باشد، برنامه با فهرست خالی بالا می‌آید و خطا ثبت می‌شود.
-            val lessons = runCatching { FlashcardAndQuizBank.allLessons }
-                .onFailure { Log.w(TAG, "Curriculum lessons load failed", it) }
+            val lessons = runCatching {
+                FlashcardAndQuizBank.allLessons.also {
+                    // گرم‌کردن اندیس‌های O(1) در پس‌زمینه پیش از نمایش به UI
+                    FlashcardAndQuizBank.lessonsById
+                    FlashcardAndQuizBank.lessonsBySubjectSorted
+                }
+            }.onFailure { Log.w(TAG, "Curriculum lessons load failed", it) }
                 .getOrDefault(emptyList())
             if (lessons.isNotEmpty()) {
                 _curriculumDataFlow.value = Triple(lessons, emptyList(), emptyList())
             }
             refreshAdaptiveState()
             runCatching {
-                val cards = FlashcardAndQuizBank.flashcards
-                val quizzes = FlashcardAndQuizBank.quizQuestions
+                val cards = FlashcardAndQuizBank.flashcards.also { FlashcardAndQuizBank.flashcardsBySubject }
+                val quizzes = FlashcardAndQuizBank.quizQuestions.also { FlashcardAndQuizBank.quizQuestionsBySubject }
                 _curriculumDataFlow.value = Triple(lessons, cards, quizzes)
             }.onFailure { Log.w(TAG, "Flashcards/quizzes load failed", it) }
         }
         // جلسه‌های تمرکز (§۸): هر جلسه تازه ثبت‌شده، فلوهای تمرکز و گزارش را
         // زنده به‌روز می‌کند؛ بدون فروشگاه، این اشتراک اصلاً ساخته نمی‌شود.
         focusStore?.let { store ->
-            viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
-                store.sessions.collect { refreshAdaptiveState() }
+            viewModelScope.launch(Dispatchers.Default) {
+                store.sessions.collect { scheduleAdaptiveRefresh() }
             }
         }
         _cloudSession.value?.let { seedCloudRoadmapIfNeeded(it) }
@@ -649,6 +698,37 @@ class KonkoorViewModel(
     // HomeDashboardScreen never invoked either callback, so the whole filter was
     // write-only state: selecting a grade changed nothing on screen. Removed
     // entirely (state, writers, callbacks) — behaviour-preserving.
+    private data class ProcessedUserData(
+        val lessonProgressMap: Map<String, CloudLessonProgress>,
+        val completedStudyDays: Set<Long>,
+        val flashcardProgressMap: Map<String, CloudFlashcardProgress>,
+        val studyTasks: List<CloudStudyTask>,
+        val examResults: List<CloudExamResult>
+    )
+
+    private val processedDataFlow: Flow<ProcessedUserData> = intermediateFlow
+        .map { state ->
+            val sortedTasks = state.tasks.sortedWith(
+                compareBy<CloudStudyTask> { it.isCompleted }
+                    .thenByDescending { it.createdAt?.seconds ?: 0L }
+            )
+            val sortedExams = state.exams.sortedByDescending { it.createdAt?.seconds ?: 0L }
+            val studyDaysFromProgress = state.lessons
+                .asSequence()
+                .filter { it.isCompleted }
+                .mapNotNull { it.updatedAt }
+                .map { StreakCalculator.epochDayFromMillis(it.seconds * 1000L) }
+                .toSet()
+            ProcessedUserData(
+                lessonProgressMap = state.lessons.associateBy { it.lessonId },
+                completedStudyDays = state.completedDays + studyDaysFromProgress,
+                flashcardProgressMap = state.cards.associateBy { it.cardId },
+                studyTasks = sortedTasks,
+                examResults = sortedExams
+            )
+        }
+        .flowOn(Dispatchers.Default)
+
     private data class UiSettingsState(
         val selectedSubject: String,
         val activeLesson: String?,
@@ -681,26 +761,16 @@ class KonkoorViewModel(
     }
 
     val uiState: StateFlow<KonkoorUiState> = combine(
-        intermediateFlow,
+        processedDataFlow,
         uiSettingsFlow,
         _curriculumDataFlow
-    ) { state, settings, curriculum ->
-        val sortedTasks = state.tasks.sortedWith(
-            compareBy<CloudStudyTask> { it.isCompleted }
-                .thenByDescending { it.createdAt?.seconds ?: 0L }
-        )
-        val sortedExams = state.exams.sortedByDescending { it.createdAt?.seconds ?: 0L }
-        val studyDaysFromProgress = state.lessons
-            .filter { it.isCompleted }
-            .mapNotNull { it.updatedAt }
-            .map { StreakCalculator.epochDayFromMillis(it.seconds * 1000L) }
-            .toSet()
+    ) { data, settings, curriculum ->
         KonkoorUiState(
-            lessonProgressMap = state.lessons.associateBy { it.lessonId },
-            completedStudyDays = state.completedDays + studyDaysFromProgress,
-            flashcardProgressMap = state.cards.associateBy { it.cardId },
-            studyTasks = sortedTasks,
-            examResults = sortedExams,
+            lessonProgressMap = data.lessonProgressMap,
+            completedStudyDays = data.completedStudyDays,
+            flashcardProgressMap = data.flashcardProgressMap,
+            studyTasks = data.studyTasks,
+            examResults = data.examResults,
             selectedSubjectId = settings.selectedSubject,
             activeLessonId = settings.activeLesson,
             activeTab = settings.tab,
@@ -776,8 +846,8 @@ class KonkoorViewModel(
             )
         }
         // تکمیل درس به‌تنهایی «تلاش سؤال» نیست؛ هیچ تلاشی ساخته نمی‌شود،
-        // فقط وضعیت تطبیقی با شواهد تازه بازخوانی می‌شود.
-        refreshAdaptiveState()
+        // فقط وضعیت تطبیقی با شواهد تازه در پس‌زمینه بازخوانی می‌شود.
+        scheduleAdaptiveRefresh()
         _statusMessage.value = if (isCompleted) "درس با موفقیت تکمیل و ذخیره شد!" else "یادداشت و وضعیت درس ذخیره شد."
     }
 
@@ -843,7 +913,7 @@ class KonkoorViewModel(
                 answeredAtEpochDay = StreakCalculator.todayEpochDay()
             )
         )
-        refreshAdaptiveState()
+        scheduleAdaptiveRefresh()
     }
 
     fun addStudyTask(title: String, subjectId: String, stageTag: String, durationMinutes: Int) {
@@ -893,7 +963,7 @@ class KonkoorViewModel(
         }
         // نتیجه تجمیعی، داده هر سؤال ندارد؛ در موتور ثبت نمی‌شود (ثبت آن
         // با سؤال‌های ساختگی، تحلیل را آلوده می‌کرد). فقط گزارش بازخوانی می‌شود.
-        refreshAdaptiveState()
+        scheduleAdaptiveRefresh()
     }
 
     private data class Quadruple<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
