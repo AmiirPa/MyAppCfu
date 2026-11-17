@@ -7,37 +7,16 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](#)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-M3-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](#)
 [![Offline](https://img.shields.io/badge/Offline-100%25_No_Internet-059669?style=for-the-badge)](#)
-[![Build Android APK](https://github.com/AmiirPa/MyApp/actions/workflows/build-apk.yml/badge.svg?branch=main)](https://github.com/AmiirPa/MyApp/actions/workflows/build-apk.yml)
-
-<br/>
-
-### 📥 دانلود مستقیم اپلیکیشن
-
-[⬇️ دانلود مستقیم آخرین نسخه رسمی APK (نسخه ۳.۶)](https://github.com/AmiirPa/MyApp/releases/latest/download/Sefr_Ta_Farhangian_v3.6.apk)
-
-[مشاهده تمام نسخه‌ها و تغییرات (Releases)](https://github.com/AmiirPa/MyApp/releases)
-
-[دانلود سورس کامل پروژه به‌صورت ZIP](https://github.com/AmiirPa/MyApp/archive/refs/heads/main.zip)
-
-[مشاهده وضعیت ساخت و خروجی‌های موقت (GitHub Actions)](https://github.com/AmiirPa/MyApp/actions/workflows/build-apk.yml)
-
 
 </div>
 
 ---
 
-## ⚡ راهنمای دانلود و نصب آسان
-1. روی لینک **[دانلود مستقیم آخرین نسخه رسمی APK](https://github.com/AmiirPa/MyApp/releases/latest/download/Sefr_Ta_Farhangian_v3.6.apk)** کلیک کنید.
-2. همچنین می‌توانید از **[بخش انتشارها (Releases)](https://github.com/AmiirPa/MyApp/releases)** در منوی کناری مخزن، فایل رسمی **`Sefr_Ta_Farhangian_v3.6.apk`** (با حجم بهینه حدود ۳۱ مگابایت) را مستقیماً دریافت نمایید.
-3. پس از دانلود، فایل را در گوشی اندرویدی خود باز کرده و گزینه **Install / Update** را بزنید.
+## 📊 مشخصات نسخه نصبی
 
----
-
-## 📊 مشخصات آخرین نسخه نصبی
-
-| نام فایل | فرمت | نسخه (Version) | کد نسخه (Code) | وضعیت |
-| :--- | :---: | :---: | :---: | :--- |
-| **Sefr_Ta_Farhangian_v3.6.apk** | APK | ۳.۶ | ۱۵ | نسخه رسمی نهایی (Release) با طراحی Material 3 Expressive و آیکون اختصاصی |
+| نام برنامه | فرمت | وضعیت |
+| :--- | :---: | :--- |
+| **Zero to Farhangian** | APK / AAB | نسخه رسمی نهایی (Release) با طراحی Material 3 و آیکون تطبیقی استاندارد |
 
 ---
 

@@ -12,7 +12,7 @@ import org.junit.Test
 /**
  * Tests for the tab-independent Pomodoro timer (PomodoroTimer.kt): the pure
  * one-second transition and the ticker that used to live in remember-state
- * inside SmartSoldierTeacherPlannerCard (and was lost on every tab switch).
+ * inside SmartStudyPlannerCard (and was lost on every tab switch).
  */
 class PomodoroTimerTest {
 

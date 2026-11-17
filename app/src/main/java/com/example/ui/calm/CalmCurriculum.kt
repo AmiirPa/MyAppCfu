@@ -20,10 +20,11 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** دسته‌بندی‌های اصلی فهرست دروس برای انتخاب سریع و منظم توسط دانش‌آموز. */
 enum class SubjectGroup(val title: String, val shortLabel: String) {
-    SPECIALIZED("دروس تخصصی کنکور انسانی", "تخصصی انسانی"),
-    GENERAL("دروس عمومی و امتحان نهایی", "عمومی و نهایی"),
-    FARHANGIAN("منابع فرهنگیان و مهارت مطالعه", "فرهنگیان و مهارت"),
-    FOUNDATION("پایه دبستان و متوسطه اول", "دبستان و متوسطه اول")
+    SPECIALIZED("دروس تخصصی", "دروس تخصصی"),
+    GENERAL("دروس عمومی", "دروس عمومی"),
+    FINAL_EXAM("دروس نهایی", "دروس نهایی"),
+    FARHANGIAN("منابع فرهنگیان و مهارت", "فرهنگیان و مهارت"),
+    FOUNDATION("پایه دبستان و متوسطه اول", "پایه و پیش‌نیاز")
 }
 
 /** دروس تخصصی کنکور انسانی. */
@@ -32,10 +33,21 @@ private val specializedIds = listOf(
     "sociology", "philosophy", "psychology"
 )
 
-/** دروس عمومی و امتحانات نهایی متوسطه دوم. */
+/** دروس عمومی مشترک کنکور و مدرسه. */
 private val generalIds = listOf(
-    "farsi", "dini", "english", "negaresh",
-    "social_identity", "general_humanities", "media_environment"
+    "farsi", "dini", "english"
+)
+
+/** دروس ویژهٔ امتحانات نهایی و سوابق تحصیلی (۶۰٪ تراز). */
+private val finalExamOnlyIds = listOf(
+    "negaresh", "social_identity", "general_humanities", "media_environment"
+)
+
+/** تمام دروسی که در امتحانات نهایی پایه دوازدهم (سوابق تحصیلی ۶۰٪) حضور دارند. */
+private val allFinalExamIds = setOf(
+    "negaresh", "social_identity", "general_humanities", "media_environment",
+    "farsi", "dini", "english",
+    "arabic", "fonoon", "math", "history", "geography", "sociology", "philosophy"
 )
 
 /** منابع اختصاصی دانشگاه فرهنگیان و مهارت‌های یادگیری و تست‌زنی. */
@@ -46,15 +58,21 @@ private val farhangianIds = listOf(
 fun subjectGroupOf(subjectId: String): SubjectGroup = when (subjectId) {
     in specializedIds -> SubjectGroup.SPECIALIZED
     in generalIds -> SubjectGroup.GENERAL
+    in finalExamOnlyIds -> SubjectGroup.FINAL_EXAM
     in farhangianIds -> SubjectGroup.FARHANGIAN
     else -> SubjectGroup.FOUNDATION
 }
+
+/** آیا این درس جزو دروس دارای امتحان نهایی رسمی است؟ */
+fun isFinalExamSubject(subjectId: String): Boolean = subjectId in allFinalExamIds
 
 private fun groupOrder(subjectId: String): Int {
     val s = specializedIds.indexOf(subjectId)
     if (s >= 0) return s
     val g = generalIds.indexOf(subjectId)
     if (g >= 0) return g
+    val fe = finalExamOnlyIds.indexOf(subjectId)
+    if (fe >= 0) return fe
     val f = farhangianIds.indexOf(subjectId)
     if (f >= 0) return f
     return 100

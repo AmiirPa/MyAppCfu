@@ -80,13 +80,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
  */
 object BidiFormatter {
     private const val LRI = "\u2066" // Left-to-Right Isolate
+    private const val RLI = "\u2067" // Right-to-Left Isolate
     private const val PDI = "\u2069" // Pop Directional Isolate
     private const val LRO = "\u202D" // Left-to-Right Override (forces strong L on digits, parens & operators)
+    private const val RLO = "\u202E" // Right-to-Left Override (forces strong R on Persian prosody scansion signs U and –)
     private const val PDF = "\u202C" // Pop Directional Formatting
     private const val LRM = "\u200E" // Left-to-Right Mark
     private const val RLM = "\u200F" // Right-to-Left Mark
     private const val MATH_MINUS = '−' // U+2212 true mathematical minus
-    private val BIDI_CONTROL_REGEX = Regex("[\u2066\u2069\u202D\u202C\u200E\u200F]")
+    private val BIDI_CONTROL_REGEX = Regex("[\u2066\u2067\u2068\u2069\u202A-\u202E\u200E\u200F]")
 
     private val persianDigits = charArrayOf('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹')
     private val memoCache: MutableMap<String, String> = Collections.synchronizedMap(
@@ -137,9 +139,9 @@ object BidiFormatter {
     }
 
     /**
-     * Splits chained math equations (separated by `|` or `⟹`) onto individual clean lines
-     * and separates equations from long Persian prefixes ending with `:` so formulas never
-     * stick together or break mid-equation across lines.
+     * Splits chained math equations (separated by `|`) onto individual clean lines
+     * and separates equations or English grammar formulas from Persian prefixes ending with `:`
+     * so formulas never stick to RTL prose or reverse direction.
      */
     private fun splitChainedFormulasIntoCleanLines(input: String): String {
         return input.lines().joinToString("\n") { rawLine ->
@@ -150,130 +152,219 @@ object BidiFormatter {
                 trimmed.startsWith("┌") ||
                 trimmed.startsWith("│") ||
                 trimmed.startsWith("├") ||
-                trimmed.startsWith("└")
+                trimmed.startsWith("└") ||
+                (trimmed.contains("|") && !hasMathEquationInLine(trimmed))
             ) {
                 line
             } else {
-                val hasMathEquation = line.contains('=') && line.any { it in "+−-×÷" } &&
-                    line.any { it in '0'..'9' || it in '۰'..'۹' }
-                if (!hasMathEquation) {
-                    line
-                } else {
-                    processMathEquationLineSeparation(line)
-                }
+                processFormulaAndHeaderSeparation(line)
             }
         }
     }
 
-    private fun processMathEquationLineSeparation(line: String): String {
-        var working = line
-        // 1. If there is a Persian label before ':' followed by a math equation (e.g. "فرمول دو برابر کن به علاوه یک: ۹۵ × ۲ = ۱۹۰")
-        val lastColonIdx = working.lastIndexOf(':')
+    private val PROSODY_KEYWORDS = listOf(
+        "هجا", "تقطیع", "عروض", "فعولن", "فاعلن", "فعلن", "فعول",
+        "مفاعیلن", "مفاعیل", "فاعلاتن", "فاعلات", "مستفعلن", "مفتعلن",
+        "فعلاتن", "فعلات", "مفاعلن", "متفاعلن", "مفعولن", "مفعول",
+        "بحر ", "مصراع", "رکن", "ارکان", "اوزان", "همسان", "ناهمسان", "دولختی"
+    )
+
+    private val COMPACT_PROSODY_REGEX = Regex(
+        """(\([U–\-—\s|]{1,32}\)|\[[U–\-—\s|]{1,32}\]|(?:^|[\s:،؛«=|\(\[])(?:U[\s–\-—U|]+|[–\-—][\s–\-—U|]*U[\s–\-—U|]*|[–\-—]\s+[–\-—](?:\s+[–\-—])*)(?=$|[\s:،؛»=|\)\]]))"""
+    )
+
+    fun isProsodyScansionOrLine(s: String): Boolean {
+        val clean = s.replace(BIDI_CONTROL_REGEX, "").trim()
+        if (clean.isEmpty()) return false
+        if (PROSODY_KEYWORDS.any { clean.contains(it) }) return true
+        // Check if the non-space characters of the string are purely prosody symbols (U, –, -, —, |, (), [])
+        val strippedProsody = clean.filterNot {
+            it == ' ' || it == '\u00A0' || it == '|' || it == '/' ||
+                it == '(' || it == ')' || it == '[' || it == ']' || it == '«' || it == '»'
+        }
+        if (strippedProsody.isNotEmpty() &&
+            strippedProsody.all { it == 'U' || it == '–' || it == '-' || it == '—' || it == '−' }
+        ) {
+            return true
+        }
+        return COMPACT_PROSODY_REGEX.containsMatchIn(clean)
+    }
+
+    private fun normalizeProsodyNotation(input: String): String {
+        if (!input.contains('U') && !input.contains('–') && !input.contains('-') && !input.contains('—')) {
+            return input
+        }
+        var out = input
+            .replace("──>", " ⟹ ")
+            .replace("(-U)", "(– U)")
+            .replace("(–U)", "(– U)")
+            .replace("(—U)", "(– U)")
+            .replace("(U-)", "(U –)")
+            .replace("(U–)", "(U –)")
+            .replace("(U—)", "(U –)")
+            .replace("(UU)", "(U U)")
+            .replace("(U---)", "(U – – –)")
+            .replace("(-U--)", "(– U – –)")
+            .replace("(--U-)", "(– – U –)")
+            .replace("(UU--)", "(U U – –)")
+            .replace("(U-U-)", "(U – U –)")
+            .replace("(UU-U-)", "(U U – U –)")
+            .replace("(-UU-)", "(– U U –)")
+            .replace("(-)", "(–)")
+            .replace("(—)", "(–)")
+            .replace("[ — ]", "[ – ]")
+            .replace("[ - ]", "[ – ]")
+            .replace("–U", "– U")
+            .replace("—U", "– U")
+        if (out.contains("UU") && isProsodyScansionOrLine(out)) {
+            out = out.replace("UU", "U U")
+        }
+        return out
+    }
+
+    private fun hasMathEquationInLine(line: String): Boolean {
+        if (isProsodyScansionOrLine(line)) return false
+        return (line.contains('=') || line.contains('⟹') || line.contains('⟺')) &&
+            (line.any { it in "+−-×÷√²³ⁿ₁₂∧∨~¬" } || line.any { it in '0'..'9' || it in '۰'..'۹' })
+    }
+
+    private fun processFormulaAndHeaderSeparation(line: String): String {
+        val working = line.trim()
+        if (isProsodyScansionOrLine(working)) return line
+        // Check if there is a Persian label before ':' followed by an LTR English grammar formula or a math equation
+        val colonIdx = findHeaderColonIndex(working)
         var prefixHeader = ""
-        var mathBody = working
-        if (lastColonIdx in 3 until (working.length - 4)) {
-            val beforeColon = working.substring(0, lastColonIdx + 1).trim()
-            val afterColon = working.substring(lastColonIdx + 1).trim()
+        var bodyAfterColon = working
+        if (colonIdx != -1) {
+            val beforeColon = working.substring(0, colonIdx + 1).trim()
+            val afterColon = working.substring(colonIdx + 1).trim()
             val beforeHasPersian = beforeColon.any { isPersianOrArabicLetterOrPunct(it) }
-            val afterHasMathEq = afterColon.contains('=') && afterColon.any { it in "+−-×÷" }
-            if (beforeHasPersian && afterHasMathEq) {
+            val afterIsLtrFormula = afterColon.length >= 6 && !isProsodyScansionOrLine(afterColon) && (
+                isPredominantlyLtrFormulaOrEnglish(afterColon) ||
+                    (hasMathEquationInLine(afterColon) && afterColon.none { isPersianOrArabicLetterOrPunct(it) })
+                )
+            if (beforeHasPersian && afterIsLtrFormula) {
                 prefixHeader = beforeColon
-                mathBody = afterColon
+                bodyAfterColon = afterColon
             }
         }
 
-        // 2. If mathBody has chained steps separated by '|' or '⟹', split them into distinct lines
-        val hasPipeSteps = mathBody.contains('|') && mathBody.split('|').count { part ->
-            part.contains('=') || part.any { it in "+−-×÷" }
+        // If bodyAfterColon has chained math equations separated by '|', split them onto distinct lines
+        val hasPipeMathSteps = bodyAfterColon.contains('|') && bodyAfterColon.split('|').count { part ->
+            hasMathEquationInLine(part)
         } >= 2
 
-        val steps = mutableListOf<String>()
-        if (hasPipeSteps) {
-            val pipeParts = mathBody.split('|').map { it.trim() }.filter { it.isNotEmpty() }
-            for (part in pipeParts) {
-                if (part.contains('⟹') && part.split('⟹').all { sub -> sub.any { it in '0'..'9' || it in '۰'..'۹' } }) {
-                    val arrowParts = part.split('⟹').map { it.trim() }.filter { it.isNotEmpty() }
-                    arrowParts.forEachIndexed { idx, ap ->
-                        if (idx == 0) steps.add(ap) else steps.add("نتیجه ⟵ $ap")
-                    }
-                } else {
-                    steps.add(part)
-                }
-            }
-        } else if (mathBody.contains('⟹') && mathBody.count { it == '=' } >= 2) {
-            val arrowParts = mathBody.split('⟹').map { it.trim() }.filter { it.isNotEmpty() }
-            arrowParts.forEachIndexed { idx, ap ->
-                if (idx == 0) steps.add(ap) else steps.add("نتیجه ⟵ $ap")
+        if (hasPipeMathSteps) {
+            val pipeParts = bodyAfterColon.split('|').map { it.trim() }.filter { it.isNotEmpty() }
+            val joinedSteps = pipeParts.joinToString("\n")
+            return if (prefixHeader.isNotEmpty()) {
+                "$prefixHeader\n$joinedSteps"
+            } else {
+                joinedSteps
             }
         }
 
-        return when {
-            steps.size >= 2 -> {
-                val formattedSteps = steps.mapIndexed { idx, s ->
-                    val stepNum = persianDigits[(idx + 1).coerceAtMost(9)]
-                    "گام $stepNum: $s"
-                }.joinToString("\n")
-                if (prefixHeader.isNotEmpty()) {
-                    "$prefixHeader\n$formattedSteps"
-                } else {
-                    formattedSteps
-                }
-            }
-            prefixHeader.isNotEmpty() && prefixHeader.length >= 14 -> {
-                "$prefixHeader\n$mathBody"
-            }
-            else -> working
+        return if (prefixHeader.isNotEmpty()) {
+            "$prefixHeader\n$bodyAfterColon"
+        } else {
+            line
         }
     }
 
     /**
-     * Automatically balances any unclosed '(' inside Persian guillemets «...» or at the end of a line
-     * so truncated parentheses never invert following bracket pairs.
+     * Finds the colon `:` that separates a Persian lead-in header from a formula (ignoring colons inside `[...]` or `(...)`).
+     */
+    private fun findHeaderColonIndex(line: String): Int {
+        var parenDepth = 0
+        var bracketDepth = 0
+        for (i in line.indices) {
+            when (line[i]) {
+                '(' -> parenDepth++
+                ')' -> if (parenDepth > 0) parenDepth--
+                '[' -> bracketDepth++
+                ']' -> if (bracketDepth > 0) bracketDepth--
+                ':' -> {
+                    if (parenDepth == 0 && bracketDepth == 0 && i in 3 until (line.length - 5)) {
+                        return i
+                    }
+                }
+            }
+        }
+        return -1
+    }
+
+    /**
+     * Balances any unclosed '(' inside Persian guillemets «...» or at the end of a line
+     * WITHOUT prematurely closing an outer '(' when '»' is reached, and strips stray unmatched ')' or empty '()'.
      */
     private fun balanceUnclosedParenthesesInLine(line: String): String {
-        if (!line.contains('(') && !line.contains(')')) return line
-        val sb = StringBuilder(line.length + 4)
-        var openCount = 0
-        for (i in line.indices) {
-            val c = line[i]
-            when (c) {
+        val cleaned = if (line.contains("()")) {
+            line.replace(" ()", "").replace("()", "")
+        } else {
+            line
+        }
+        if (!cleaned.contains('(') && !cleaned.contains(')')) return cleaned
+        val sb = StringBuilder(cleaned.length + 4)
+        var outerOpenCount = 0
+        var guillemetOpenCount = 0
+        var insideGuillemet = false
+
+        for (i in cleaned.indices) {
+            when (val c = cleaned[i]) {
+                '«' -> {
+                    insideGuillemet = true
+                    guillemetOpenCount = 0
+                    sb.append(c)
+                }
                 '(' -> {
-                    openCount++
+                    if (insideGuillemet) {
+                        guillemetOpenCount++
+                    } else {
+                        outerOpenCount++
+                    }
                     sb.append(c)
                 }
                 ')' -> {
-                    if (openCount > 0) {
-                        openCount--
-                        sb.append(c)
-                    } else {
-                        sb.append(c)
+                    when {
+                        insideGuillemet && guillemetOpenCount > 0 -> {
+                            guillemetOpenCount--
+                            sb.append(c)
+                        }
+                        outerOpenCount > 0 -> {
+                            outerOpenCount--
+                            sb.append(c)
+                        }
+                        isRtlListMarkerCloseParen(cleaned, i) -> {
+                            sb.append(c)
+                        }
+                        else -> {
+                            // Stray unmatched closing parenthesis — skip it so it does not invert adjacent brackets
+                        }
                     }
                 }
                 '»' -> {
-                    while (openCount > 0) {
+                    // Only close parentheses that were opened INSIDE this «...» quote!
+                    while (guillemetOpenCount > 0) {
                         sb.append(')')
-                        openCount--
+                        guillemetOpenCount--
                     }
+                    insideGuillemet = false
                     sb.append(c)
                 }
                 else -> sb.append(c)
             }
         }
-        while (openCount > 0) {
+        while (guillemetOpenCount > 0) {
             sb.append(')')
-            openCount--
+            guillemetOpenCount--
+        }
+        while (outerOpenCount > 0) {
+            sb.append(')')
+            outerOpenCount--
         }
         return sb.toString()
     }
 
-    /**
-     * Formats any Persian/mixed string with O(1) LruCache lookup:
-     * 1. Strips any stray HTML `<u>` / `</u>` tags.
-     * 2. Converts en-dash `–` or hyphen `-` used as a math minus into `−` (`U+2212`).
-     * 3. Converts digits to Persian (`۰-۹`) or English (`0-9`) according to user preference.
-     * 4. Separates multi-step equations onto distinct lines and wraps every LTR/math island
-     *    in `\u2066\u202D...\u202C\u2069` while keeping Persian/mixed parentheses properly paired in RTL.
-     */
     private val prophetHonorificRegex = Regex(
         "(پیامبر\\s*اکرم|پیامبر\\s*اسلام|رسول\\s*خدا|رسول\\s*اکرم|حضرت\\s*محمد|پیامبر\\s*گرامی)(?!\\s*(\\(|ص|صل))"
     )
@@ -316,8 +407,12 @@ object BidiFormatter {
                 .replace("</U>", "")
         )
         val arabicProcessed = ArabicTextProcessor.processArabicText(withoutHtmlTags)
-        val cleaned = convertCaretsToSuperscripts(arabicProcessed)
+        val cleaned = normalizeProsodyNotation(convertCaretsToSuperscripts(arabicProcessed))
+            .replace("<===>", " ⟺ ")
+            .replace("<==>", " ⟺ ")
+            .replace("<->", " ⟺ ")
             .replace("===>", " ⟹ ")
+            .replace("==>", " ⟹ ")
             .replace("--->", " ⟹ ")
             .replace("-->", " ⟹ ")
             .replace("->", " ⟹ ")
@@ -336,12 +431,38 @@ object BidiFormatter {
         if (isPredominantlyLtrFormulaOrEnglish(line)) {
             return formatLtrFormula(line, persianDigitsMode)
         }
-        val normalized = normalizeDigitsAndMinusInMixedLine(line, persianDigitsMode)
-        return wrapMathAndSignedIslands(normalized)
+        val prosodyNormalized = normalizeProsodyNotation(line)
+        val normalized = normalizeDigitsAndMinusInMixedLine(prosodyNormalized, persianDigitsMode)
+        val withIslands = wrapMathAndSignedIslands(normalized)
+        return convertRtlArrowsOutsideLtrIslands(withIslands)
     }
 
-    private fun isProsodyLine(line: String): Boolean {
-        return line.contains("U") && (line.contains("–") || line.contains("—") || line.contains("- U") || line.contains("U -"))
+    /**
+     * In RTL Persian/Arabic lines, any `⟹` (`U+27F9`, right-pointing) or `→` (`U+2192`, right-pointing)
+     * that is OUTSIDE `$LRI...$PDI` LTR islands is in the RTL reading flow (Right-to-Left).
+     * Converting it to `⟵` (`U+27F8`, left-pointing) or `←` (`U+2190`, left-pointing) ensures the arrow
+     * points forward toward the result on the left instead of pointing backward at the previous word on the right!
+     */
+    private fun convertRtlArrowsOutsideLtrIslands(line: String): String {
+        if (!line.contains('⟹') && !line.contains('→')) return line
+        val sb = StringBuilder(line.length)
+        var lriDepth = 0
+        for (ch in line) {
+            when (ch) {
+                '\u2066', '\u202D' -> {
+                    lriDepth++
+                    sb.append(ch)
+                }
+                '\u2069', '\u202C' -> {
+                    if (lriDepth > 0) lriDepth--
+                    sb.append(ch)
+                }
+                '⟹' -> sb.append(if (lriDepth > 0) '⟹' else '⟵')
+                '→' -> sb.append(if (lriDepth > 0) '→' else '←')
+                else -> sb.append(ch)
+            }
+        }
+        return sb.toString()
     }
 
     /**
@@ -369,33 +490,76 @@ object BidiFormatter {
     }
 
     /**
+     * Returns the index of the matching closing bracket (`)` or `]`) ONLY if the bracketed group at `openIdx`
+     * is a pure prosody (`عروض`) scansion group such as `(U)`, `(–)`, `(– U)`, `(U – –)`, `(– U – – | – U –)`, `[ U — — — ]`.
+     */
+    private fun isProsodyBracketGroup(line: String, openIdx: Int): Int {
+        if (openIdx >= line.length || (line[openIdx] != '(' && line[openIdx] != '[')) return -1
+        val closeIdx = findMatchingCloseBracket(line, openIdx)
+        if (closeIdx == -1 || closeIdx <= openIdx + 1) return -1
+        val inside = line.substring(openIdx + 1, closeIdx).trim()
+        if (inside.isEmpty()) return -1
+        val allProsodyChars = inside.all {
+            it == 'U' || it == '–' || it == '-' || it == '—' || it == MATH_MINUS ||
+                it == '|' || it == '/' || it == ' ' || it == '\u00A0'
+        }
+        val hasSign = inside.any { it == 'U' || it == '–' || it == '-' || it == '—' || it == MATH_MINUS }
+        return if (allProsodyChars && hasSign) closeIdx else -1
+    }
+
+    /**
      * Returns the index of the matching closing bracket ONLY if the bracketed group at `openIdx`
-     * contains zero Persian/Arabic characters and at least one Latin/Math character (e.g. `(verb)`, `(Infinitive)`, `(x - 2)`).
-     * Returns -1 if the bracketed group contains any Persian/Arabic text (e.g. `(وِرب)`, `(اسم مصدر / Gerund)`).
+     * contains zero Persian/Arabic characters, is NOT a prosody scansion group, and has at least one Latin/Math character
+     * (e.g. `(verb)`, `(Infinitive)`, `(x - 2)`, `(-15)`, `(~p ∨ r)`).
+     * Returns -1 if the bracketed group contains any Persian/Arabic text or is a prosody group.
      */
     private fun isPureLtrBracketGroup(line: String, openIdx: Int): Int {
         if (openIdx >= line.length || line[openIdx] !in "([{") return -1
+        if (isProsodyBracketGroup(line, openIdx) != -1) return -1
         val closeIdx = findMatchingCloseBracket(line, openIdx)
         if (closeIdx == -1 || closeIdx <= openIdx + 1) return -1
         val inside = line.substring(openIdx + 1, closeIdx)
         val hasPersianOrArabic = inside.any { isPersianOrArabicLetterOrPunct(it) }
-        val hasMathOrLatin = inside.any { isCoreLtrChar(it) || isMathOrLtrConnector(it) }
+        val hasMathOrLatin = inside.any {
+            isCoreLtrChar(it) || isMathOrLtrConnector(it)
+        }
         return if (!hasPersianOrArabic && hasMathOrLatin) closeIdx else -1
     }
 
     /**
-     * Wraps an LTR math or English island in LRI + LRO + ... + PDF + PDI so that:
-     * - Parentheses in `(verb)`, `(Infinitive)`, `(x + 1)` NEVER invert to `)verb(`.
-     * - Persian digits `۰-۹` and math operators `×`, `+`, `−`, `=` in `۵ × ۲ + ۱ = ۱۱` NEVER reverse to `۱۱ = ۱ + ۲ × ۵`.
-     * - Spaces around math operators in compact equations use non-breaking spaces `\u00A0` so equations never split mid-operation.
+     * Wraps a prosody (`عروض`) scansion sequence or bracketed prosody group in `$RLI$RLO...$PDF$PDI`
+     * so that prosody signs (`U` and `–`) and multi-foot patterns (`U – – | U – –`) ALWAYS flow
+     * Right-to-Left (`از راست به چپ`) matching the Persian verse and syllable order, and never flip!
+     */
+    private fun wrapProsodyRtlIsland(island: String): String {
+        if (island.isEmpty()) return ""
+        val sb = StringBuilder(island.length + 8)
+        for (i in island.indices) {
+            val ch = island[i]
+            when {
+                ch == '-' || ch == '—' || ch == MATH_MINUS -> sb.append('–')
+                else -> sb.append(ch)
+            }
+        }
+        val normalized = sb.toString()
+            .replace("–U", "– U")
+            .replace("U–", "U –")
+        return "$RLI$RLO$normalized$PDF$PDI"
+    }
+
+    /**
+     * Wraps an LTR math, logic, or English island in LRI + LRO + ... + PDF + PDI so that:
+     * - Parentheses in `(verb)`, `(Infinitive)`, `(x + 1)`, `(−۱۵)` NEVER invert.
+     * - Persian digits `۰-۹` and math/logic operators `×`, `+`, `−`, `=`, `∨`, `∧`, `⟹`, `⟺` NEVER reverse in RTL.
      */
     private fun wrapLtrIslandWithStrongOverride(island: String): String {
         if (island.isEmpty()) return ""
         if (island.any { isPersianOrArabicLetterOrPunct(it) }) {
             return island
         }
-        val isMathExpr = island.any { it in "=×÷+−" } && island.any { it in '0'..'9' || it in '۰'..'۹' }
-        val lockedIsland = if (isMathExpr && island.length <= 48) {
+        val isMathExpr = island.any { it in "=×÷+−∧∨⟹⟺" } &&
+            island.any { it in '0'..'9' || it in '۰'..'۹' || it in "pqrstxyzabn" }
+        val lockedIsland = if (isMathExpr && island.length <= 54) {
             island
                 .replace(" × ", "\u00A0×\u00A0")
                 .replace(" ÷ ", "\u00A0÷\u00A0")
@@ -410,13 +574,18 @@ object BidiFormatter {
 
     /**
      * Checks if a digit sequence starting at `idx` is the beginning of a mathematical expression
-     * (e.g. `2x + 3 = 7`, `۲x² − ۵x = ۰`, `۳ × ۴ = ۱۲`, `۲³ × ۲⁴ = ۲⁷`) rather than a plain prose number.
+     * (e.g. `2x + 3 = 7`, `۲x² − ۵x = ۰`, `۳ × ۴ = ۱۲`, `۱۰ − ۲ × (۱ + ۲)²`) rather than a plain prose number.
      */
     private fun isStartOfDigitLedMathIsland(line: String, idx: Int): Boolean {
         val c = line[idx]
         if (c !in '0'..'9' && c !in '۰'..'۹') return false
         var p = idx
-        while (p < line.length && (line[p] in '0'..'9' || line[p] in '۰'..'۹')) p++
+        while (p < line.length && (line[p] in '0'..'9' || line[p] in '۰'..'۹' || line[p] == '.' || line[p] == '/')) {
+            if ((line[p] == '.' || line[p] == '/') && (p + 1 >= line.length || (line[p + 1] !in '0'..'9' && line[p + 1] !in '۰'..'۹'))) {
+                break
+            }
+            p++
+        }
         if (p < line.length && (line[p] == '.' || line[p] == ')' || line[p] == '-')) {
             val afterPunct = skipSpaces(line, p + 1)
             if (afterPunct >= line.length || isPersianOrArabicLetterOrPunct(line[afterPunct])) {
@@ -429,15 +598,97 @@ object BidiFormatter {
                 return true
             }
             val afterSpace = skipSpaces(line, p)
-            if (afterSpace < line.length && line[afterSpace] in "+−=×÷<>≤≥≠≈") {
-                return true
+            if (afterSpace < line.length && line[afterSpace] in "+−-×÷=<>≤≥≠≈⟹⟺") {
+                // Only treat as a digit-led math island if after the operator there is another math/LTR token (not Persian words)
+                val afterOp = skipSpaces(line, afterSpace + 1)
+                if (afterOp < line.length && !isPersianOrArabicLetterOrPunct(line[afterOp])) {
+                    return true
+                }
             }
         }
         return false
     }
 
     /**
-     * Advances `end` across a contiguous LTR/Math island starting from `initialEnd`,
+     * Detects prosody scansion sequences (`عروض`) starting at `startIdx`, such as:
+     * `- U - -`, `U - - -`, `– U – –`, `U – – | U – – | U – – | U –`, `– –`, `U U`, or single `U`/`–` in a prosody line.
+     * Returns the end index of the prosody scansion sequence, or -1 if not a prosody sequence.
+     */
+    private fun scanProsodyScansionEnd(line: String, startIdx: Int, isProsodyLineContext: Boolean): Int {
+        val first = line[startIdx]
+        if (first != 'U' && first != '-' && first != '–' && first != '—') return -1
+        // Ensure 'U' is not the start of an English word like "Unless" or "Unit"
+        if (first == 'U' && startIdx + 1 < line.length && (line[startIdx + 1] in 'a'..'z' || line[startIdx + 1] in 'A'..'T' || line[startIdx + 1] in 'V'..'Z')) {
+            return -1
+        }
+        var p = startIdx
+        var uCount = 0
+        var dashCount = 0
+        while (p < line.length) {
+            val ch = line[p]
+            when {
+                ch == 'U' -> {
+                    if (p + 1 < line.length && (line[p + 1] in 'a'..'z' || line[p + 1] in 'A'..'T' || line[p + 1] in 'V'..'Z')) {
+                        break
+                    }
+                    uCount++
+                    p++
+                }
+                ch == '-' || ch == '–' || ch == '—' -> {
+                    dashCount++
+                    p++
+                }
+                ch == '|' -> {
+                    val nextNonSpace = skipSpaces(line, p + 1)
+                    if (nextNonSpace < line.length && (line[nextNonSpace] == 'U' || line[nextNonSpace] == '-' || line[nextNonSpace] == '–' || line[nextNonSpace] == '—')) {
+                        p = nextNonSpace
+                    } else {
+                        break
+                    }
+                }
+                ch == ' ' || ch == '\u00A0' -> {
+                    val nextNonSpace = skipSpaces(line, p)
+                    if (nextNonSpace < line.length) {
+                        val nextCh = line[nextNonSpace]
+                        if (nextCh == 'U' || nextCh == '-' || nextCh == '–' || nextCh == '—') {
+                            if (nextCh == 'U' && nextNonSpace + 1 < line.length &&
+                                (line[nextNonSpace + 1] in 'a'..'z' || line[nextNonSpace + 1] in 'A'..'T' || line[nextNonSpace + 1] in 'V'..'Z')
+                            ) {
+                                break
+                            }
+                            p = nextNonSpace
+                        } else if (nextCh == '|') {
+                            val afterPipe = skipSpaces(line, nextNonSpace + 1)
+                            if (afterPipe < line.length && (line[afterPipe] == 'U' || line[afterPipe] == '-' || line[afterPipe] == '–' || line[afterPipe] == '—')) {
+                                p = afterPipe
+                            } else {
+                                break
+                            }
+                        } else {
+                            break
+                        }
+                    } else {
+                        break
+                    }
+                }
+                else -> break
+            }
+        }
+        val totalSigns = uCount + dashCount
+        if (totalSigns >= 2 && (uCount >= 1 || dashCount >= 2)) {
+            return p
+        }
+        if (totalSigns == 1 && isProsodyLineContext) {
+            val afterEnd = if (p < line.length) line[p] else ' '
+            if (afterEnd in " \u00A0)»]،؛:.|\n") {
+                return p
+            }
+        }
+        return -1
+    }
+
+    /**
+     * Advances `end` across a contiguous LTR/Math/Logic island starting from `initialEnd`,
      * ONLY consuming bracket groups if they are 100% pure LTR (`isPureLtrBracketGroup != -1`)
      * and NEVER consuming standalone `(` or `)` that belong to the surrounding Persian/Arabic sentence.
      */
@@ -474,7 +725,20 @@ object BidiFormatter {
                         } else {
                             break
                         }
-                    } else if (isCoreLtrChar(nextCh) || isMathOrLtrConnector(nextCh) || nextCh in "ℕ𝕎ℤℚℝ") {
+                    } else if (isMathOrLtrConnector(nextCh)) {
+                        // Only consume a binary connector (like =, +, −, ⟹) across space if there is a valid LTR/math token AFTER it!
+                        val afterConn = skipSpaces(line, nextIdx + 1)
+                        val hasLtrAfterConn = afterConn < n && !isPersianOrArabicLetterOrPunct(line[afterConn]) && (
+                            isCoreLtrChar(line[afterConn]) ||
+                                line[afterConn] in "+−-~¬ℕ𝕎ℤℚℝ√" ||
+                                (line[afterConn] in "([{" && isPureLtrBracketGroup(line, afterConn) != -1)
+                            )
+                        if (hasLtrAfterConn) {
+                            end = nextIdx + 1
+                        } else {
+                            break
+                        }
+                    } else if (isCoreLtrChar(nextCh) || nextCh in "ℕ𝕎ℤℚℝ") {
                         end = nextIdx
                     } else {
                         break
@@ -489,12 +753,16 @@ object BidiFormatter {
         return end
     }
 
+    /**
+     * Strips trailing spaces, punctuation, and any dangling binary operators (`=`, `+`, `−`, `-`, `⟹`, `⟺`, `→`)
+     * that do not have a right-hand LTR operand (because the next token is Persian/Arabic).
+     */
     private fun trimTrailingPunctuationFromLtrIsland(line: String, start: Int, end: Int): Int {
         var trimmedEnd = end
         while (trimmedEnd > start) {
             val last = line[trimmedEnd - 1]
             when {
-                last in " :.,;?" -> trimmedEnd--
+                last in " \u00A0:.,;?=+−-×÷/*⟹⟺→↔⟵←<>≤≥" -> trimmedEnd--
                 last == '!' -> {
                     val prev = if (trimmedEnd - 2 >= start) line[trimmedEnd - 2] else ' '
                     val isFactorial = prev in '0'..'9' || prev in '۰'..'۹' || prev in 'a'..'z' || prev in 'A'..'Z' || prev == ')'
@@ -518,11 +786,8 @@ object BidiFormatter {
     }
 
     private fun wrapMathAndSignedIslands(line: String): String {
-        if (isProsodyLine(line)) {
-            return line
-        }
         val hasExplicitMathOrLatinOrParens = line.any {
-            it in "=×÷^√Δπ()[]{}≤≥≠≈≡∪∩⊆⊂∈∉∧∨%±∞/" ||
+            it in "=×÷^√Δπ()[]{}≤≥≠≈≡∪∩⊆⊂∈∉∧∨~¬%±∞/⟹⟺→–-" ||
                 it in 'a'..'z' ||
                 it in 'A'..'Z' ||
                 it == MATH_MINUS
@@ -530,6 +795,7 @@ object BidiFormatter {
         if (!hasExplicitMathOrLatinOrParens) {
             return line
         }
+        val isProsodyLineContext = isProsodyScansionOrLine(line)
         val n = line.length
         val sb = StringBuilder(n + 48)
         // Track closing brackets of Persian/mixed parenthesized groups so they also get RLM anchors
@@ -550,27 +816,59 @@ object BidiFormatter {
                 continue
             }
 
-            // Case 1: Signed number or signed math expression (−۵, −2x + 3 = 0)
-            if ((c == MATH_MINUS || c == '+') && i + 1 < n &&
-                (line[i + 1] in '۰'..'۹' || line[i + 1] in '0'..'9' || line[i + 1] in 'a'..'z' || line[i + 1] in 'A'..'Z')
+            // Case 0: Prosody scansion sequence (- U - -, U - - -, – U, U – – | U – –) outside brackets
+            if ((c == 'U' || c == '-' || c == '–' || c == '—') &&
+                (i == 0 || line[i - 1] in " \u00A0:،؛(«=[|/→←⟵⟹+")
             ) {
-                val prev = if (i > 0) line[i - 1] else ' '
-                if (prev == ' ' || prev == '\u00A0' || prev in "([{،:؛=" || i == 0) {
-                    val end = scanLtrIslandEnd(line, i + 1)
-                    val trimmedEnd = trimTrailingPunctuationFromLtrIsland(line, i, end)
-                    val island = line.substring(i, trimmedEnd)
-                    sb.append(wrapLtrIslandWithStrongOverride(island))
-                    if (trimmedEnd < end) sb.append(line, trimmedEnd, end)
-                    i = end
+                val prosodyEnd = scanProsodyScansionEnd(line, i, isProsodyLineContext)
+                if (prosodyEnd != -1) {
+                    val prosodyIsland = line.substring(i, prosodyEnd).trimEnd()
+                    sb.append(wrapProsodyRtlIsland(prosodyIsland))
+                    if (prosodyIsland.length < prosodyEnd - i) {
+                        sb.append(line, i + prosodyIsland.length, prosodyEnd)
+                    }
+                    i = prosodyEnd
                     continue
+                }
+            }
+
+            // Case 1: Signed number or signed math/parenthesized expression (−۵, −2x + 3 = 0, −(−۱۵), −۸ − (−۱۵) + (−۴))
+            if ((c == MATH_MINUS || c == '+') && i + 1 < n) {
+                val nextAfterSign = line[i + 1]
+                val isSignedMathStart = nextAfterSign in '۰'..'۹' ||
+                    nextAfterSign in '0'..'9' ||
+                    nextAfterSign in 'a'..'z' ||
+                    nextAfterSign in 'A'..'Z' ||
+                    nextAfterSign == '√' ||
+                    (nextAfterSign in "([{" && isPureLtrBracketGroup(line, i + 1) != -1)
+                if (isSignedMathStart) {
+                    val prev = if (i > 0) line[i - 1] else ' '
+                    if (prev == ' ' || prev == '\u00A0' || prev in "([{،:؛=" || i == 0) {
+                        val end = scanLtrIslandEnd(line, i + 1)
+                        val trimmedEnd = trimTrailingPunctuationFromLtrIsland(line, i, end)
+                        val island = line.substring(i, trimmedEnd)
+                        sb.append(wrapLtrIslandWithStrongOverride(island))
+                        if (trimmedEnd < end) sb.append(line, trimmedEnd, end)
+                        i = end
+                        continue
+                    }
                 }
             }
 
             // Case 1B: Opening Bracket '(', '[', '{'
             if (c == '(' || c == '[' || c == '{') {
+                val prosodyCloseIdx = isProsodyBracketGroup(line, i)
+                if (prosodyCloseIdx != -1) {
+                    // Pure prosody bracket group like (U), (–), (– U), (U – – –), (– U – – | – U –), [ U — — — ]
+                    // Wrap strictly in Right-to-Left Override and do NOT merge with following tokens!
+                    val prosodyGroup = line.substring(i, prosodyCloseIdx + 1)
+                    sb.append(wrapProsodyRtlIsland(prosodyGroup))
+                    i = prosodyCloseIdx + 1
+                    continue
+                }
                 val closeIdx = isPureLtrBracketGroup(line, i)
                 if (closeIdx != -1) {
-                    // Pure LTR/Math bracket group like (verb), (Infinitive), (Simple Present), (x - 2), (۱ + ۲)² = ۹
+                    // Pure LTR/Math/Logic/English bracket group like (verb), (x - 2), (−۱۵), (~p ∨ r) ⟺ q
                     val end = scanLtrIslandEnd(line, closeIdx + 1)
                     val trimmedEnd = trimTrailingPunctuationFromLtrIsland(line, i, end)
                     val fullIsland = line.substring(i, trimmedEnd)
@@ -579,7 +877,7 @@ object BidiFormatter {
                     i = end
                     continue
                 } else {
-                    // Persian or Mixed Persian+English bracket group like (وِرب), (اسم مصدر / Gerund), (Verb، Subject و...)
+                    // Persian or Mixed Persian+English bracket group like (وِرب), (اسم مصدر / Gerund), (کشیده – U)
                     // Anchor both opening and closing brackets in RTL with RLM so they ALWAYS pair & mirror properly in RTL!
                     val matchClose = findMatchingCloseBracket(line, i)
                     if (matchClose != -1) {
@@ -607,15 +905,18 @@ object BidiFormatter {
                     end++
                 }
                 if (slashCount in 1..2 && end > i + 2 && line[end - 1] != '/') {
-                    val fractionOrDate = line.substring(i, end)
-                    sb.append(wrapLtrIslandWithStrongOverride(fractionOrDate))
-                    i = end
+                    val afterFrac = scanLtrIslandEnd(line, end)
+                    val trimmedEnd = trimTrailingPunctuationFromLtrIsland(line, i, afterFrac)
+                    val fractionOrExpr = line.substring(i, trimmedEnd)
+                    sb.append(wrapLtrIslandWithStrongOverride(fractionOrExpr))
+                    if (trimmedEnd < afterFrac) sb.append(line, trimmedEnd, afterFrac)
+                    i = afterFrac
                     continue
                 }
             }
 
-            // Case 2: Math/English island starting with a Latin letter, math symbol, or digit-led equation (e.g. 2x + 3 = 7, ۵ × ۲ + ۱ = ۱۱)
-            if (c in 'a'..'z' || c in 'A'..'Z' || c in "ℕ𝕎ℤℚℝ√Δπσx̄" || isStartOfDigitLedMathIsland(line, i)) {
+            // Case 2: Math/Logic/English island starting with a Latin letter, logic negation (~, ¬), math symbol, or digit-led equation
+            if (c in 'a'..'z' || c in 'A'..'Z' || c in "ℕ𝕎ℤℚℝ√Δπσx̄~¬∀∃" || isStartOfDigitLedMathIsland(line, i)) {
                 val start = i
                 val end = scanLtrIslandEnd(line, i + 1)
                 val trimmedEnd = trimTrailingPunctuationFromLtrIsland(line, start, end)
@@ -646,22 +947,49 @@ object BidiFormatter {
         for (i in chars.indices) {
             val c = chars[i]
             if (isDashChar(c)) {
-                val nextNonSpace = chars.drop(i + 1).firstOrNull { !it.isWhitespace() }
+                var nextNonSpaceIdx = i + 1
+                while (nextNonSpaceIdx < chars.size && chars[nextNonSpaceIdx].isWhitespace()) {
+                    nextNonSpaceIdx++
+                }
+                val nextNonSpace = if (nextNonSpaceIdx < chars.size) chars[nextNonSpaceIdx] else null
                 val prevNonSpace = if (i > 0) chars.take(i).lastOrNull { !it.isWhitespace() } else null
 
                 val isProsodyLongSign = (nextNonSpace == 'U' || prevNonSpace == 'U') ||
-                    (prevNonSpace == '(' && nextNonSpace == ')' && input.contains("هجا"))
+                    (prevNonSpace == '(' && nextNonSpace == ')') ||
+                    (prevNonSpace == '[' && nextNonSpace == ']') ||
+                    isDashChar(nextNonSpace ?: ' ') ||
+                    isDashChar(prevNonSpace ?: ' ') ||
+                    isProsodyScansionOrLine(input)
 
                 val isBullet = (i == 0 || prevNonSpace == null) &&
+                    !isProsodyScansionOrLine(input) &&
                     (nextNonSpace != null && isPersianOrArabicLetterOrPunct(nextNonSpace))
 
-                val isMathMinus = !isProsodyLongSign && !isBullet && (
-                    nextNonSpace != null && (nextNonSpace in '0'..'9' || nextNonSpace in '۰'..'۹' || isCoreLtrChar(nextNonSpace))
-                )
+                // Preserve hyphen inside English compound words like Verb-ing, Wh-question, twenty-one
+                val isEnglishHyphenatedWord = c == '-' &&
+                    i > 0 && i + 1 < chars.size &&
+                    (chars[i - 1] in 'a'..'z' || chars[i - 1] in 'A'..'Z') &&
+                    (chars[i + 1] in 'a'..'z' || chars[i + 1] in 'A'..'Z') &&
+                    ((i >= 2 && (chars[i - 2] in 'a'..'z' || chars[i - 2] in 'A'..'Z')) ||
+                        (i + 2 < chars.size && (chars[i + 2] in 'a'..'z' || chars[i + 2] in 'A'..'Z')))
+
+                val isFollowedByLtrBracket = nextNonSpace != null &&
+                    nextNonSpace in "([{" &&
+                    isPureLtrBracketGroup(input, nextNonSpaceIdx) != -1
+
+                val isMathMinus = !isProsodyLongSign && !isBullet && !isEnglishHyphenatedWord && (
+                    nextNonSpace != null && (
+                        nextNonSpace in '0'..'9' ||
+                            nextNonSpace in '۰'..'۹' ||
+                            isCoreLtrChar(nextNonSpace) ||
+                            isFollowedByLtrBracket
+                        )
+                    )
 
                 when {
                     isBullet -> out.append('•')
                     isMathMinus -> out.append(MATH_MINUS)
+                    isProsodyLongSign -> out.append('–')
                     else -> out.append(c)
                 }
             } else if (c in '0'..'9' || c in '۰'..'۹' || c in '٠'..'٩') {
@@ -702,11 +1030,11 @@ object BidiFormatter {
             c in 'A'..'Z' ||
             c in '0'..'9' ||
             c in '۰'..'۹' ||
-            c in "²³⁴⁵⁶⁷⁸⁹⁰ⁿᵐᵏ₀₁₂₃₄₅₆₇₈₉ₘₙ√Δπ"
+            c in "²³⁴⁵⁶⁷⁸⁹⁰ⁿᵐᵏ₀₁₂₃₄₅₆₇₈₉ₘₙ√Δπ~¬∀∃"
     }
 
     private fun isMathOrLtrConnector(c: Char): Boolean {
-        return c in "+−=×÷*/^<>≤≥≠≈≡∪∩⊆⊂∈∉⇔!%"
+        return c in "+−-=×÷*/^<>≤≥≠≈≡∪∩⊆⊂∈∉∨∧⟹⟺⇒⇔→↔!%~¬"
     }
 
     private fun isPunctInMath(c: Char): Boolean {
@@ -838,41 +1166,111 @@ object BidiFormatter {
 
     fun formatLtrFormula(raw: String, persianDigitsMode: Boolean = usePersianDigits): String {
         val withSuperscripts = convertCaretsToSuperscripts(raw)
-        val base = withSuperscripts
-            .replace(LRI, "")
-            .replace(PDI, "")
-            .replace(LRM, "")
+        var base = withSuperscripts
+            .replace(BIDI_CONTROL_REGEX, "")
+            .replace("<===>", " ⟺ ")
+            .replace("<==>", " ⟺ ")
+            .replace("<->", " ⟺ ")
             .replace("===>", " ⟹ ")
+            .replace("==>", " ⟹ ")
             .replace("--->", " ⟹ ")
             .replace("-->", " ⟹ ")
             .replace("->", " ⟹ ")
-            .replace('-', MATH_MINUS)
-            .replace('–', MATH_MINUS)
             .trim()
-        // Check if formula uses Latin variables (x, y, a, b, c, n, P, A, B, S, etc.)
+
+        val hasPersianGloss = base.any { isPersianOrArabicLetterOrPunct(it) }
+        if (!hasPersianGloss) {
+            base = base
+                .replace('-', MATH_MINUS)
+                .replace('–', MATH_MINUS)
+        } else {
+            // Isolate Persian glosses inside RLI...PDI so outer English grammar structure flows strictly Left-to-Right!
+            val sb = StringBuilder(base.length + 16)
+            var idx = 0
+            while (idx < base.length) {
+                if (isPersianOrArabicLetterOrPunct(base[idx])) {
+                    val start = idx
+                    idx++
+                    while (idx < base.length &&
+                        (isPersianOrArabicLetterOrPunct(base[idx]) ||
+                            (base[idx] == ' ' && idx + 1 < base.length && isPersianOrArabicLetterOrPunct(base[idx + 1])))
+                    ) {
+                        idx++
+                    }
+                    sb.append(RLI).append(base, start, idx).append(PDI)
+                } else {
+                    sb.append(base[idx])
+                    idx++
+                }
+            }
+            base = sb.toString()
+        }
+
         val hasLatinVariables = base.any { it in 'a'..'z' || it in 'A'..'Z' }
-        return if (hasLatinVariables || !persianDigitsMode) {
+        val digitNormalized = if (hasLatinVariables || !persianDigitsMode) {
             toEnglishDigits(base)
         } else {
             toPersianDigits(base)
         }
+        return if (hasPersianGloss) {
+            "$LRI$digitNormalized$PDI"
+        } else {
+            digitNormalized
+        }
+    }
+
+    /**
+     * Strips parenthesized `(...)` and bracketed `[...]` groups from a line to inspect its outer structural backbone.
+     */
+    private fun stripBracketedGroups(s: String): String {
+        val sb = StringBuilder(s.length)
+        var parenDepth = 0
+        var bracketDepth = 0
+        for (ch in s) {
+            when (ch) {
+                '(' -> parenDepth++
+                ')' -> if (parenDepth > 0) parenDepth--
+                '[' -> bracketDepth++
+                ']' -> if (bracketDepth > 0) bracketDepth--
+                else -> if (parenDepth == 0 && bracketDepth == 0) sb.append(ch)
+            }
+        }
+        return sb.toString()
     }
 
     fun isPredominantlyLtrFormulaOrEnglish(line: String): Boolean {
         val trimmed = line
-            .replace(LRI, "")
-            .replace(PDI, "")
-            .replace(LRM, "")
+            .replace(BIDI_CONTROL_REGEX, "")
             .trim()
         if (trimmed.isEmpty()) return false
-        if (trimmed.contains("U") && trimmed.contains("–") && !trimmed.contains("=")) return false
+        if (isProsodyScansionOrLine(trimmed)) return false
 
         val persianCount = trimmed.count { isPersianOrArabicLetterOrPunct(it) }
         val latinOrMathCount = trimmed.count {
             it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in '۰'..'۹' ||
-                it in "=+−-–×÷*/^√∪∩⊆⟹⇔()[]{}<>≤≥≠!Δ²³⁴⁵⁶⁷⁸⁹⁰ⁿᵐᵏ₀₁₂₃₄₅₆₇₈₉"
+                it in "=+−-–×÷*/^√∪∩⊆⟹⟺⇔()[]{}<>≤≥≠!Δ~¬∧∨²³⁴⁵⁶⁷⁸⁹⁰ⁿᵐᵏ₀₁₂₃₄₅₆₇₈₉"
         }
-        return persianCount == 0 && latinOrMathCount > 0
+        if (persianCount == 0 && latinOrMathCount > 0) return true
+
+        // Check for English grammar formulas that have Persian glosses inside (...) or [...]
+        // such as:
+        // - as + [ صفت ساده: tall / good / expensive ] + as
+        // - [ صفت + er یا more + صفت ] + than
+        // - the + [ صفت + est یا most + صفت ]
+        // - Subject (فاعل) + was / were + Verb-ing
+        if ((trimmed.contains('+') || trimmed.contains("⟹") || trimmed.contains("->")) &&
+            trimmed.any { it in 'a'..'z' || it in 'A'..'Z' }
+        ) {
+            val outsideBrackets = stripBracketedGroups(trimmed)
+            val outsideHasNoPersian = outsideBrackets.none { isPersianOrArabicLetterOrPunct(it) }
+            val outsideHasLatinOrPlus = outsideBrackets.any { it in 'a'..'z' || it in 'A'..'Z' } &&
+                (outsideBrackets.contains('+') || outsideBrackets.contains("⟹") || outsideBrackets.contains("->"))
+            if (outsideHasNoPersian && outsideHasLatinOrPlus) {
+                return true
+            }
+        }
+
+        return false
     }
 
     fun formatZeroLesson(lesson: ZeroLesson, persianDigitsMode: Boolean = usePersianDigits): ZeroLesson = lesson.copy(
@@ -1465,8 +1863,9 @@ internal fun isRenderableMathEquationLine(rawLine: String): Boolean {
         .replace("\u00A0", " ")
         .trim()
     if (clean.length < 3) return false
-    // Exclude linguistic / Arabic / grammar lines
-    if (clean.any { isArabicDiacriticMark(it) } ||
+    // Exclude linguistic / Arabic / grammar / prosody lines
+    if (BidiFormatter.isProsodyScansionOrLine(clean) ||
+        clean.any { isArabicDiacriticMark(it) } ||
         clean.contains("فاعل") || clean.contains("مفعول") || clean.contains("مبتدا") ||
         clean.contains("مضاف") || clean.contains("مجرور") || clean.contains("ضمه") ||
         clean.contains("فتحه") || clean.contains("کسره") || clean.contains("تنوین") ||
@@ -2616,7 +3015,7 @@ fun EducationalStructuredTable(
 
                                     Box(
                                         modifier = cellModifier,
-                                        contentAlignment = if (isHeaderRow) Alignment.Center else Alignment.CenterStart
+                                        contentAlignment = Alignment.CenterStart
                                     ) {
                                         BiDiText(
                                             text = cellText,
@@ -2631,7 +3030,7 @@ fun EducationalStructuredTable(
                                                 isFirstCol -> accentColor
                                                 else -> MaterialTheme.colorScheme.onSurface
                                             },
-                                            textAlign = if (isHeaderRow) TextAlign.Center else TextAlign.Right,
+                                            textAlign = TextAlign.Right,
                                             maxLines = 8,
                                             modifier = Modifier.fillMaxWidth()
                                         )
@@ -2687,14 +3086,16 @@ fun SmartDiagramAndFormulaBlock(
             .replace("╕", "")
             .replace("╘", "")
             .replace("╛", "")
+        val hasBoxVerticalBorders = rawText.contains("│")
         val cleanedLines = BidiFormatter.convertCaretsToSuperscripts(withoutBoxChars)
+            .replace("──>", " ⟹ ")
             .replace("===>", " ⟹ ")
             .replace("--->", " ⟹ ")
             .replace("-->", " ⟹ ")
             .replace("->", " ⟹ ")
             .lines()
             .map { rawLine ->
-                rawLine.trim()
+                val step1 = rawLine.trim()
                     .removePrefix("│")
                     .removeSuffix("│")
                     .removePrefix("|")
@@ -2704,8 +3105,12 @@ fun SmartDiagramAndFormulaBlock(
                     .replace("───", "")
                     .trim()
                     .removePrefix("•")
-                    .removePrefix("-")
                     .trim()
+                if (!BidiFormatter.isProsodyScansionOrLine(step1)) {
+                    step1.removePrefix("-").trim()
+                } else {
+                    step1
+                }
             }
             .filter { line ->
                 val stripped = line.replace("─", "").replace("_", "").replace("-", "").replace("|", "").trim()
@@ -2724,7 +3129,8 @@ fun SmartDiagramAndFormulaBlock(
 
         for (line in cleanedLines) {
             val isMathLine = isRenderableMathEquationLine(line)
-            val isTableLine = line.contains("|") && !line.contains("|k|") && !line.contains("P(A|B)") && !isMathLine
+            val isProsodyPipeLine = !hasBoxVerticalBorders && BidiFormatter.isProsodyScansionOrLine(line)
+            val isTableLine = line.contains("|") && !line.contains("|k|") && !line.contains("P(A|B)") && !isMathLine && !isProsodyPipeLine
             if (isTableLine) {
                 val cells = line.split("|").map { it.trim() }.filter { it.isNotEmpty() }
                 if (cells.size >= 2) {

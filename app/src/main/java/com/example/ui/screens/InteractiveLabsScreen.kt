@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.BismillahAndMnemonicsCurriculum
 import com.example.data.curriculum.SubjectCatalog
 import com.example.ui.components.ArabicZeroToMasterVisualGuide
+import com.example.ui.components.BiDiText
 import com.example.ui.components.BidiFormatter
 import com.example.ui.components.EnglishZeroToMasterVisualGuide
 import com.example.ui.components.SmartDiagramAndFormulaBlock
@@ -476,7 +477,7 @@ private fun AroozProsodyLabView() {
                         color = if (selected) SubjectAroozColor.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface,
                         tonalElevation = if (selected) 0.dp else 1.dp
                     ) {
-                        Text(
+                        BiDiText(
                             text = verse.title,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
@@ -526,7 +527,7 @@ private fun AroozProsodyLabView() {
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = sign,
+                                        text = BidiFormatter.formatMixedPersianText(sign),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = badgeColor
@@ -552,7 +553,7 @@ private fun AroozProsodyLabView() {
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    Text(
+                    BiDiText(
                         text = currentVerse.samaeiRhythm,
                         style = MaterialTheme.typography.bodyMedium,
                         color = SubjectAroozColor,
@@ -565,13 +566,13 @@ private fun AroozProsodyLabView() {
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
+                            BiDiText(
                                 text = "🎼 وزن عروضی: ${currentVerse.meterName}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(
+                            BiDiText(
                                 text = "🔍 کالبدشکافی قافیه و ردیف: ${currentVerse.ghafiehRule}",
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -614,13 +615,13 @@ private fun AroozProsodyLabView() {
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
+                            BiDiText(
                                 text = "خط عروضی (شنیداری): ${analysis.first}",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(
+                            BiDiText(
                                 text = analysis.second,
                                 style = MaterialTheme.typography.bodyMedium
                             )
@@ -1501,29 +1502,29 @@ private fun ArabicPatternAnalyzerView() {
                             modifier = Modifier.padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
+                            BiDiText(
                                 text = "🅰️ ${activePair.leftRuleName}",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = SubjectArabicColor
                             )
-                            Text(
+                            BiDiText(
                                 text = "• نشانه چشمی: ${activePair.leftVisualSign}\n• مثال: ${activePair.leftExample}",
                                 style = MaterialTheme.typography.bodySmall
                             )
                             HorizontalDivider()
-                            Text(
+                            BiDiText(
                                 text = "🅱️ ${activePair.rightRuleName}",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
-                            Text(
+                            BiDiText(
                                 text = "• نشانه چشمی: ${activePair.rightVisualSign}\n• مثال: ${activePair.rightExample}",
                                 style = MaterialTheme.typography.bodySmall
                             )
                             HorizontalDivider()
-                            Text(
+                            BiDiText(
                                 text = activePair.goldenShortcut,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
@@ -1686,11 +1687,11 @@ private fun EnglishGrammarAntiConfusionLabView() {
                             modifier = Modifier.padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(
+                            BiDiText(
                                 text = "🔍 ۱. قبل از جای خالی چه می‌بینی؟\n${activeRule.beforeBlankClue}",
                                 style = MaterialTheme.typography.bodyMedium
                             )
-                            Text(
+                            BiDiText(
                                 text = "🔍 ۲. بعد از جای خالی چه می‌بینی؟\n${activeRule.afterBlankClue}",
                                 style = MaterialTheme.typography.bodyMedium
                             )
@@ -1710,7 +1711,7 @@ private fun EnglishGrammarAntiConfusionLabView() {
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(
+                                BiDiText(
                                     text = "🔑 رمز ضد قاطی کردن: ${activeRule.persianTrick}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,

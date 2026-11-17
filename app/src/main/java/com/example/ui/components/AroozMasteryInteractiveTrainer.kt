@@ -54,9 +54,9 @@ val AroozRepository = listOf(
     AroozConceptItem(
         title = "۱. قانون هجاهای کوتاه (U) و بلند (—) و کشیده (— U)",
         conceptSimple = "عروض یعنی وزن شعر با گوش دادن به ضرباهنگ کلمات؛ نه حفظ کردن طوطی‌وار فرمول‌ها!",
-        syllableSymbolRule = "• حرف صامت + مصشک کوتاه (ـَـِـُ) = هجای کوتاه [ U ] (مثل: بَ، کِ)\n" +
-                "• حرف صامت + مصوت بلند (آ، او، ای) یا دو حرف = هجای بلند [ — ] (مثل: با، دور، مرد)\n" +
-                "• حرف صامت + مصوت بلند + صامت یا دو صامت = هجای کشیده [ — U ] (مثل: دست، مردْ)",
+        syllableSymbolRule = "• حرف صامت + مصوت کوتاه (ـَـِـُ) = هجای کوتاه [ U ] (مثل: بَ، کِ)\n" +
+                "• حرف صامت + مصوت بلند (آ، او، ای) یا دو حرف = هجای بلند [ – ] (مثل: با، دور، مرد)\n" +
+                "• حرف صامت + مصوت بلند + صامت یا دو صامت = هجای کشیده [ – U ] (مثل: دست، مردْ)",
         fiveSecondTrick = "در کنکور هرگز کل مصراع را تقطیع نکن! فقط **۴ هجای اول** را علامت‌گذاری کن تا بحر شعر پیدا شود.",
         sampleCouplet = "ای ساربان آهسته ران کارام جانم می‌رود",
         analysisSteps = listOf(
@@ -81,7 +81,7 @@ val AroozRepository = listOf(
         )
     ),
     AroozConceptItem(
-        title = "۳. قافیه و ردک (شناخت حروف الحاق و روی)",
+        title = "۳. قافیه و ردیف (شناخت حروف الحاق و روی)",
         conceptSimple = "قافیه یعنی کلمات هم‌پایان در آخر مصراع‌ها که حرف آخر آن‌ها (حرف روی) مشترک است.",
         syllableSymbolRule = "• حروف قافیه باید در صوت و املای آخر کاملاً هماهنگ باشند.\n" +
                 "• ردیف کلمه یا عبارتی است که عیناً بعد از قافیه در همه بیت‌ها تکرار می‌شود (مثل: «می‌رود»، «است»).",
@@ -165,7 +165,7 @@ fun AroozMasteryInteractiveTrainer(
                         color = if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant,
                         shape = RoundedCornerShape(8.dp)
                     ) {
-                        Text(
+                        BiDiText(
                             text = aItem.title,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             style = MaterialTheme.typography.labelSmall,
@@ -201,7 +201,7 @@ fun AroozMasteryInteractiveTrainer(
                             fontWeight = FontWeight.Bold,
                             color = accentColor
                         )
-                        Text(
+                        BiDiText(
                             text = item.syllableSymbolRule,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -224,7 +224,7 @@ fun AroozMasteryInteractiveTrainer(
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFB45309)
                         )
-                        Text(
+                        BiDiText(
                             text = item.fiveSecondTrick,
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFF78350F)
@@ -263,7 +263,7 @@ fun AroozMasteryInteractiveTrainer(
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(
+                                BiDiText(
                                     text = step,
                                     style = MaterialTheme.typography.bodySmall
                                 )

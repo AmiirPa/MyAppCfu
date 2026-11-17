@@ -47,7 +47,7 @@ data class PomodoroState(
  * Tab-independent Pomodoro timer.
  *
  * The timer used to live in `remember { ... }` state inside
- * SmartSoldierTeacherPlannerCard, so switching tabs disposed the composition
+ * SmartStudyPlannerCard, so switching tabs disposed the composition
  * and the countdown (and its running/paused state) was silently lost. This
  * holder lives outside any tab's composition: the state and the ticker survive
  * tab switches, and the card only collects [state]. The [scope] is injectable
