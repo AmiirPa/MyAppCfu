@@ -11,61 +11,85 @@ import com.example.data.curriculum.SubjectMeta
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.data.firebase.CloudLessonProgress
+import java.util.concurrent.ConcurrentHashMap
 
 /*
  * کمک‌کننده‌های فقط-نمایشی روی دادهٔ موجود. هیچ دادهٔ درسی اینجا ساخته یا تغییر داده نمی‌شود؛
- * فقط درس‌های موجود گروه‌بندی و مرتب می‌شوند.
+ * فقط درس‌های موجود در دسته‌بندی‌های شفاف، فصل‌بندی‌شده و قابل انتخاب فهرست‌بندی می‌شوند.
  */
 
-/** گروه‌های صفحهٔ «دروس». */
-enum class SubjectGroup(val title: String) {
-    GENERAL("عمومی"),
-    SPECIALIZED("اختصاصی"),
-    FOUNDATION("پایه و مهارت‌ها")
+/** دسته‌بندی‌های اصلی فهرست دروس برای انتخاب سریع و منظم توسط دانش‌آموز. */
+enum class SubjectGroup(val title: String, val shortLabel: String) {
+    SPECIALIZED("دروس تخصصی کنکور انسانی", "تخصصی انسانی"),
+    GENERAL("دروس عمومی و امتحان نهایی", "عمومی و نهایی"),
+    FARHANGIAN("منابع فرهنگیان و مهارت مطالعه", "فرهنگیان و مهارت"),
+    FOUNDATION("پایه دبستان و متوسطه اول", "دبستان و متوسطه اول")
 }
 
-/** دروس عمومی کنکور انسانی. */
-private val generalIds = listOf("farsi", "dini", "english")
-
-/** دروس اختصاصی کنکور انسانی. */
+/** دروس تخصصی کنکور انسانی. */
 private val specializedIds = listOf(
     "math", "economics", "fonoon", "arabic", "history", "geography",
     "sociology", "philosophy", "psychology"
 )
 
+/** دروس عمومی و امتحانات نهایی متوسطه دوم. */
+private val generalIds = listOf(
+    "farsi", "dini", "english", "negaresh",
+    "social_identity", "general_humanities", "media_environment"
+)
+
+/** منابع اختصاصی دانشگاه فرهنگیان و مهارت‌های یادگیری و تست‌زنی. */
+private val farhangianIds = listOf(
+    "farhangian", "study_methods"
+)
+
 fun subjectGroupOf(subjectId: String): SubjectGroup = when (subjectId) {
-    in generalIds -> SubjectGroup.GENERAL
     in specializedIds -> SubjectGroup.SPECIALIZED
+    in generalIds -> SubjectGroup.GENERAL
+    in farhangianIds -> SubjectGroup.FARHANGIAN
     else -> SubjectGroup.FOUNDATION
 }
 
 private fun groupOrder(subjectId: String): Int {
-    val g = generalIds.indexOf(subjectId)
-    if (g >= 0) return g
     val s = specializedIds.indexOf(subjectId)
     if (s >= 0) return s
+    val g = generalIds.indexOf(subjectId)
+    if (g >= 0) return g
+    val f = farhangianIds.indexOf(subjectId)
+    if (f >= 0) return f
     return 100
 }
 
 /** ترتیب آموزشی واحد: پایه ← فصل ← بخش ← نوع محتوا ← ترتیب اصلی. */
 val lessonTeachingOrder: Comparator<ZeroLesson> =
-    compareBy<ZeroLesson>({ it.grade.number }, { it.chapterNumber }, { it.sectionNumber }, { it.sectionType.ordinal }, { it.orderIndex })
+    compareBy<ZeroLesson>(
+        { it.grade.number },
+        { it.chapterNumber },
+        { it.sectionNumber },
+        { it.sectionType.ordinal },
+        { it.orderIndex }
+    )
 
 data class SubjectSummary(
     val meta: SubjectMeta,
     val group: SubjectGroup,
     val lessons: List<ZeroLesson>,
+    val chapters: List<ChapterGroup>,
     val done: Int
 ) {
     val total: Int get() = lessons.size
+    val chapterCount: Int get() = chapters.size
     val fraction: Float get() = if (total == 0) 0f else done.toFloat() / total
 }
+
+private val cachedChaptersBySubjectId = ConcurrentHashMap<String, List<ChapterGroup>>()
 
 fun buildSubjectSummaries(
     subjects: List<SubjectMeta>,
     allLessons: List<ZeroLesson>,
     progress: Map<String, CloudLessonProgress>
 ): List<SubjectSummary> {
+    if (allLessons.isEmpty()) return emptyList()
     val useGlobalIndex = allLessons === FlashcardAndQuizBank.allLessons
     val bySubject = if (useGlobalIndex) null else allLessons.groupBy { it.normalizedSubjectId() }
     return subjects.mapNotNull { meta ->
@@ -75,11 +99,25 @@ fun buildSubjectSummaries(
             bySubject?.get(meta.id).orEmpty().sortedWith(lessonTeachingOrder)
         }
         if (lessons.isEmpty()) return@mapNotNull null
+        val chapters = if (useGlobalIndex) {
+            cachedChaptersBySubjectId.getOrPut(meta.id) {
+                buildChapters(lessons, alreadySorted = true)
+            }
+        } else {
+            buildChapters(lessons, alreadySorted = true)
+        }
+        var doneCount = 0
+        if (progress.isNotEmpty()) {
+            for (i in lessons.indices) {
+                if (progress[lessons[i].id]?.isCompleted == true) doneCount++
+            }
+        }
         SubjectSummary(
             meta = meta,
             group = subjectGroupOf(meta.id),
             lessons = lessons,
-            done = lessons.count { progress[it.id]?.isCompleted == true }
+            chapters = chapters,
+            done = doneCount
         )
     }.sortedWith(compareBy({ it.group.ordinal }, { groupOrder(it.meta.id) }))
 }
@@ -88,33 +126,86 @@ data class ChapterGroup(
     val key: String,
     val title: String,
     val caption: String,
+    val grade: Grade,
     val lessons: List<ZeroLesson>
 )
 
-private fun gradeCaption(grade: Grade): String =
-    if (grade == Grade.SUB_ZERO) "پایه‌ها، از صفر" else "پایهٔ ${grade.label}"
+fun gradeCaption(grade: Grade): String =
+    if (grade == Grade.SUB_ZERO) "پیش‌نیاز" else "پایهٔ ${grade.label}"
 
-/** فصل‌های یک درس به ترتیب آموزشی. */
+private fun cleanChapterDisplayTitle(raw: String): String {
+    var s = raw.trim()
+    // حذف ایموجی‌ها و کاراکترهای تزئینی ابتدای عنوان فصل
+    while (s.isNotEmpty()) {
+        val cp = s.codePointAt(0)
+        val charCount = Character.charCount(cp)
+        val isEmojiOrSymbol = cp in 0x1F300..0x1FAFF ||
+            cp in 0x2600..0x27BF ||
+            cp == 0xFE0F ||
+            cp == 0x200D ||
+            Character.isWhitespace(cp)
+        if (isEmojiOrSymbol) {
+            s = s.substring(charCount)
+        } else {
+            break
+        }
+    }
+    // اگر عنوان شامل پیشوند تکراری پایه با خط تیره («پایه دهم — ...» یا «از کلاس اول تا دوازدهم – ...») است، بخش اصلی مبحث را نگه دار
+    for (sep in listOf(" — ", " – ", " - ")) {
+        val idx = s.indexOf(sep)
+        if (idx in 1..42) {
+            val prefix = s.substring(0, idx)
+            val rest = s.substring(idx + sep.length).trim()
+            if (rest.length >= 4 && (
+                    prefix.contains("پایه") ||
+                    prefix.contains("کلاس") ||
+                    prefix.contains("ابتدایی") ||
+                    prefix.contains("پیش‌نیاز") ||
+                    prefix.contains("مبانی")
+                )
+            ) {
+                s = rest
+                break
+            }
+        }
+    }
+    return s.ifBlank { raw.trim() }
+}
+
+/** فصل‌های یک درس به ترتیب آموزشی، همراه با تفکیک پایه‌ها و بخش‌های بزرگ برای فهرست‌بندی خوانا. */
 fun buildChapters(subjectLessons: List<ZeroLesson>, alreadySorted: Boolean = false): List<ChapterGroup> {
+    if (subjectLessons.isEmpty()) return emptyList()
     val ordered = if (alreadySorted) subjectLessons else subjectLessons.sortedWith(lessonTeachingOrder)
     val groups = LinkedHashMap<String, MutableList<ZeroLesson>>()
-    ordered.forEach { l ->
+    for (i in ordered.indices) {
+        val l = ordered[i]
         val key = "${l.grade.name}|${l.chapterNumber}|${l.chapterTitle}"
-        groups.getOrPut(key) { mutableListOf() }.add(l)
+        groups.getOrPut(key) { ArrayList() }.add(l)
     }
     return groups.map { (key, lessons) ->
         val first = lessons.first()
-        val title = when {
+        val rawTitle = when {
             first.chapterTitle.isNotBlank() -> first.chapterTitle
-            first.chapterNumber > 0 -> "فصل ${first.chapterNumber}"
+            first.chapterNumber > 0 -> "فصل ${faDigits(first.chapterNumber)}"
             first.bookTitle.isNotBlank() -> first.bookTitle
-            else -> "درس‌های پایه"
+            else -> "درس‌های ${gradeCaption(first.grade)}"
+        }
+        val title = if (first.chapterNumber == 20 && groups.size > 1) {
+            "تمرین‌ها و خودارزیابی (${gradeCaption(first.grade)})"
+        } else {
+            cleanChapterDisplayTitle(rawTitle)
         }
         val caption = buildString {
             append(gradeCaption(first.grade))
-            if (first.chapterNumber > 0 && first.chapterTitle.isNotBlank()) append(" · فصل ${first.chapterNumber}")
+            append(" · ${faDigits(lessons.size)} درس")
         }
-        ChapterGroup(key = key, title = title, caption = caption, lessons = lessons)
+        ChapterGroup(
+            key = key,
+            title = title,
+            caption = caption,
+            grade = first.grade,
+            lessons = lessons
+        )
     }
 }
 
@@ -135,17 +226,16 @@ data class PathState(
     val fraction: Float get() = if (totalLessons == 0) 0f else doneLessons.toFloat() / totalLessons
 }
 
-/**
- * مسیر کامل از صفر: دبستان ← متوسطه اول ← متوسطه دوم/کنکور (از همان داده‌های مسیر موجود)،
- * از نقطهٔ شروعی که کاربر انتخاب کرده. اگر هیچ درس مسیری وجود نداشت، به ترتیب آموزشی
- * همهٔ درس‌ها برمی‌گردد تا کارت «درس بعدی» هرگز خالی نماند.
- */
-fun buildPathState(
+private val cachedPathViewsByStage = ConcurrentHashMap<PathStage, List<PathStepView>>()
+
+private fun resolvePathViews(
     start: PathStage,
-    allLessons: List<ZeroLesson>,
     lessonById: Map<String, ZeroLesson>,
-    progress: Map<String, CloudLessonProgress>
-): PathState {
+    isGlobalCatalog: Boolean
+): List<PathStepView> {
+    if (isGlobalCatalog) {
+        cachedPathViewsByStage[start]?.let { return it }
+    }
     val stages = buildList {
         if (start == PathStage.ELEMENTARY) add("دبستان" to LearningPathElementary1406.steps)
         if (start != PathStage.HIGH) add("متوسطه اول" to LearningPathMiddle1406.steps)
@@ -168,17 +258,43 @@ fun buildPathState(
             }
         }
     }
+    if (isGlobalCatalog && views.isNotEmpty()) {
+        cachedPathViewsByStage[start] = views
+    }
+    return views
+}
+
+/**
+ * مسیر کامل از صفر: دبستان ← متوسطه اول ← متوسطه دوم/کنکور (از همان داده‌های مسیر موجود)،
+ * از نقطهٔ شروعی که کاربر انتخاب کرده. اگر هیچ درس مسیری وجود نداشت، به ترتیب آموزشی
+ * همهٔ درس‌ها برمی‌گردد تا کارت «درس بعدی» هرگز خالی نماند.
+ */
+fun buildPathState(
+    start: PathStage,
+    allLessons: List<ZeroLesson>,
+    lessonById: Map<String, ZeroLesson>,
+    progress: Map<String, CloudLessonProgress>
+): PathState {
+    if (allLessons.isEmpty()) {
+        return PathState(emptyList(), null, null, 0, 0)
+    }
+    val isGlobalCatalog = allLessons === FlashcardAndQuizBank.allLessons
+    val views = resolvePathViews(start, lessonById, isGlobalCatalog)
     if (views.isEmpty()) {
-        val ordered = allLessons.sortedWith(lessonTeachingOrder)
+        val ordered = if (isGlobalCatalog) allLessons else allLessons.sortedWith(lessonTeachingOrder)
         val next = ordered.firstOrNull { progress[it.id]?.isCompleted != true }
-        return PathState(emptyList(), next, null, ordered.count { progress[it.id]?.isCompleted == true }, ordered.size)
+        val doneCount = if (progress.isEmpty()) 0 else ordered.count { progress[it.id]?.isCompleted == true }
+        return PathState(emptyList(), next, null, doneCount, ordered.size)
     }
     var nextLesson: ZeroLesson? = null
     var nextStep: PathStepView? = null
     var done = 0
     var total = 0
-    for (v in views) {
-        for (l in v.lessons) {
+    for (i in views.indices) {
+        val v = views[i]
+        val stepLessons = v.lessons
+        for (j in stepLessons.indices) {
+            val l = stepLessons[j]
             total++
             if (progress[l.id]?.isCompleted == true) {
                 done++

@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -211,7 +212,11 @@ class KonkoorViewModel(
     private val _statusMessage = MutableStateFlow<String?>(null)
     private val _completedRoadmapSteps = MutableStateFlow(localStore?.getCompletedRoadmapSteps() ?: emptySet())
     private val _curriculumDataFlow = MutableStateFlow(
-        Triple(emptyList<ZeroLesson>(), emptyList<FlashcardItem>(), emptyList<QuizQuestionItem>())
+        if (FlashcardAndQuizBank.isLessonsLoaded) {
+            Triple(FlashcardAndQuizBank.allLessons, emptyList<FlashcardItem>(), emptyList<QuizQuestionItem>())
+        } else {
+            Triple(emptyList<ZeroLesson>(), emptyList<FlashcardItem>(), emptyList<QuizQuestionItem>())
+        }
     )
     private val refreshSignals = MutableSharedFlow<Unit>(
         extraBufferCapacity = 1,
@@ -621,12 +626,13 @@ class KonkoorViewModel(
         cloudSession.flatMapLatest { session ->
             if (session != null) {
                 session.repository.observeLessonProgress(session.userId)
+                    .onStart { emit(localStore?.lessonProgress?.value ?: emptyList()) }
                     .catch { e ->
                         Log.w(TAG, "Error observing lesson_progress", e)
                         emit(localStore?.lessonProgress?.value ?: emptyList())
                     }
             } else {
-                localStore?.lessonProgress ?: emptyFlow()
+                localStore?.lessonProgress ?: flowOf(emptyList())
             }
         }
 
@@ -634,12 +640,13 @@ class KonkoorViewModel(
         cloudSession.flatMapLatest { session ->
             if (session != null) {
                 session.repository.observeFlashcardProgress(session.userId)
+                    .onStart { emit(localStore?.flashcardProgress?.value ?: emptyList()) }
                     .catch { e ->
                         Log.w(TAG, "Error observing flashcards", e)
                         emit(localStore?.flashcardProgress?.value ?: emptyList())
                     }
             } else {
-                localStore?.flashcardProgress ?: emptyFlow()
+                localStore?.flashcardProgress ?: flowOf(emptyList())
             }
         }
 
@@ -647,12 +654,13 @@ class KonkoorViewModel(
         cloudSession.flatMapLatest { session ->
             if (session != null) {
                 session.repository.observeStudyTasks(session.userId)
+                    .onStart { emit(localStore?.studyTasks?.value ?: emptyList()) }
                     .catch { e ->
                         Log.w(TAG, "Error observing study_tasks", e)
                         emit(localStore?.studyTasks?.value ?: emptyList())
                     }
             } else {
-                localStore?.studyTasks ?: emptyFlow()
+                localStore?.studyTasks ?: flowOf(emptyList())
             }
         }
 
@@ -660,12 +668,13 @@ class KonkoorViewModel(
         cloudSession.flatMapLatest { session ->
             if (session != null) {
                 session.repository.observeExamResults(session.userId)
+                    .onStart { emit(localStore?.examResults?.value ?: emptyList()) }
                     .catch { e ->
                         Log.w(TAG, "Error observing exam_results", e)
                         emit(localStore?.examResults?.value ?: emptyList())
                     }
             } else {
-                localStore?.examResults ?: emptyFlow()
+                localStore?.examResults ?: flowOf(emptyList())
             }
         }
 
@@ -782,8 +791,10 @@ class KonkoorViewModel(
         )
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000L),
-        initialValue = KonkoorUiState()
+        started = SharingStarted.Eagerly,
+        initialValue = KonkoorUiState(
+            allLessons = _curriculumDataFlow.value.first
+        )
     )
 
     fun toggleRoadmapStep(stepId: String) {

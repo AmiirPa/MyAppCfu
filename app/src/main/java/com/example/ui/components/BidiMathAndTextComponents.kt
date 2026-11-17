@@ -86,6 +86,7 @@ object BidiFormatter {
     private const val LRM = "\u200E" // Left-to-Right Mark
     private const val RLM = "\u200F" // Right-to-Left Mark
     private const val MATH_MINUS = '−' // U+2212 true mathematical minus
+    private val BIDI_CONTROL_REGEX = Regex("[\u2066\u2069\u202D\u202C\u200E\u200F]")
 
     private val persianDigits = charArrayOf('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹')
     private val memoCache: MutableMap<String, String> = Collections.synchronizedMap(
@@ -306,8 +307,9 @@ object BidiFormatter {
         val cacheKey = "${if (persianDigitsMode) 'P' else 'E'}:$raw"
         memoCache[cacheKey]?.let { return it }
 
+        val stripBidiControls = raw.replace(BIDI_CONTROL_REGEX, "")
         val withoutHtmlTags = ensureSacredHonorifics(
-            raw
+            stripBidiControls
                 .replace("<u>", "")
                 .replace("</u>", "")
                 .replace("<U>", "")
@@ -460,7 +462,7 @@ object BidiFormatter {
             }
             if (isCoreLtrChar(ch) || isMathOrLtrConnector(ch) || isPunctInMath(ch) || ch in "ℕ𝕎ℤℚℝσ̄⁺⁻⁼⁽⁾") {
                 end++
-            } else if (ch == ' ') {
+            } else if (ch == ' ' || ch == '\u00A0') {
                 val nextIdx = skipSpaces(line, end)
                 if (nextIdx < n && !isPersianOrArabicLetterOrPunct(line[nextIdx])) {
                     val nextCh = line[nextIdx]
@@ -487,12 +489,43 @@ object BidiFormatter {
         return end
     }
 
+    private fun trimTrailingPunctuationFromLtrIsland(line: String, start: Int, end: Int): Int {
+        var trimmedEnd = end
+        while (trimmedEnd > start) {
+            val last = line[trimmedEnd - 1]
+            when {
+                last in " :.,;?" -> trimmedEnd--
+                last == '!' -> {
+                    val prev = if (trimmedEnd - 2 >= start) line[trimmedEnd - 2] else ' '
+                    val isFactorial = prev in '0'..'9' || prev in '۰'..'۹' || prev in 'a'..'z' || prev in 'A'..'Z' || prev == ')'
+                    if (!isFactorial) trimmedEnd-- else break
+                }
+                else -> break
+            }
+        }
+        return trimmedEnd
+    }
+
+    private fun isRtlListMarkerCloseParen(line: String, closeIdx: Int): Boolean {
+        if (closeIdx <= 0 || line[closeIdx] != ')') return false
+        var start = closeIdx - 1
+        while (start > 0 && line[start - 1] !in " \n\t(") {
+            start--
+        }
+        val token = line.substring(start, closeIdx)
+        if (token in setOf("الف", "ب", "ج", "د", "ه", "و")) return true
+        return token.length in 1..2 && token.all { it in '0'..'9' || it in '۰'..'۹' }
+    }
+
     private fun wrapMathAndSignedIslands(line: String): String {
         if (isProsodyLine(line)) {
             return line
         }
         val hasExplicitMathOrLatinOrParens = line.any {
-            it in "=×÷^√Δπ()" || it in 'a'..'z' || it in 'A'..'Z' || it == MATH_MINUS
+            it in "=×÷^√Δπ()[]{}≤≥≠≈≡∪∩⊆⊂∈∉∧∨%±∞/" ||
+                it in 'a'..'z' ||
+                it in 'A'..'Z' ||
+                it == MATH_MINUS
         }
         if (!hasExplicitMathOrLatinOrParens) {
             return line
@@ -511,17 +544,20 @@ object BidiFormatter {
                 continue
             }
 
+            if (c == ')' && isRtlListMarkerCloseParen(line, i)) {
+                sb.append(RLM).append(c).append(RLM)
+                i++
+                continue
+            }
+
             // Case 1: Signed number or signed math expression (−۵, −2x + 3 = 0)
             if ((c == MATH_MINUS || c == '+') && i + 1 < n &&
                 (line[i + 1] in '۰'..'۹' || line[i + 1] in '0'..'9' || line[i + 1] in 'a'..'z' || line[i + 1] in 'A'..'Z')
             ) {
                 val prev = if (i > 0) line[i - 1] else ' '
-                if (prev == ' ' || prev in "([{،:؛=" || i == 0) {
+                if (prev == ' ' || prev == '\u00A0' || prev in "([{،:؛=" || i == 0) {
                     val end = scanLtrIslandEnd(line, i + 1)
-                    var trimmedEnd = end
-                    while (trimmedEnd > i && (line[trimmedEnd - 1] == ' ' || line[trimmedEnd - 1] == ':' || line[trimmedEnd - 1] == '.')) {
-                        trimmedEnd--
-                    }
+                    val trimmedEnd = trimTrailingPunctuationFromLtrIsland(line, i, end)
                     val island = line.substring(i, trimmedEnd)
                     sb.append(wrapLtrIslandWithStrongOverride(island))
                     if (trimmedEnd < end) sb.append(line, trimmedEnd, end)
@@ -536,10 +572,7 @@ object BidiFormatter {
                 if (closeIdx != -1) {
                     // Pure LTR/Math bracket group like (verb), (Infinitive), (Simple Present), (x - 2), (۱ + ۲)² = ۹
                     val end = scanLtrIslandEnd(line, closeIdx + 1)
-                    var trimmedEnd = end
-                    while (trimmedEnd > i && (line[trimmedEnd - 1] == ' ' || line[trimmedEnd - 1] == ':')) {
-                        trimmedEnd--
-                    }
+                    val trimmedEnd = trimTrailingPunctuationFromLtrIsland(line, i, end)
                     val fullIsland = line.substring(i, trimmedEnd)
                     sb.append(wrapLtrIslandWithStrongOverride(fullIsland))
                     if (trimmedEnd < end) sb.append(line, trimmedEnd, end)
@@ -558,20 +591,24 @@ object BidiFormatter {
                 }
             }
 
-            // Case 1C: Numeric fractions like ۱/۲, 3/4, −۳/۴
-            if ((c in '0'..'9' || c in '۰'..'۹') && (i == 0 || line[i - 1] in " ([\n،؛:")) {
-                var slashIdx = -1
+            // Case 1C: Numeric fractions (۱/۲, 3/4) and numeric dates (۱۴۰۳/۰۸/۰۷)
+            if ((c in '0'..'9' || c in '۰'..'۹') && (i == 0 || line[i - 1] in " \u00A0([\n،؛:")) {
+                var slashCount = 0
+                var prevWasSlash = false
                 var end = i + 1
                 while (end < n && (line[end] in '0'..'9' || line[end] in '۰'..'۹' || line[end] == '/')) {
                     if (line[end] == '/') {
-                        if (slashIdx != -1) break
-                        slashIdx = end
+                        if (prevWasSlash) break
+                        slashCount++
+                        prevWasSlash = true
+                    } else {
+                        prevWasSlash = false
                     }
                     end++
                 }
-                if (slashIdx != -1 && slashIdx > i && slashIdx < end - 1) {
-                    val fraction = line.substring(i, end)
-                    sb.append(wrapLtrIslandWithStrongOverride(fraction))
+                if (slashCount in 1..2 && end > i + 2 && line[end - 1] != '/') {
+                    val fractionOrDate = line.substring(i, end)
+                    sb.append(wrapLtrIslandWithStrongOverride(fractionOrDate))
                     i = end
                     continue
                 }
@@ -581,10 +618,7 @@ object BidiFormatter {
             if (c in 'a'..'z' || c in 'A'..'Z' || c in "ℕ𝕎ℤℚℝ√Δπσx̄" || isStartOfDigitLedMathIsland(line, i)) {
                 val start = i
                 val end = scanLtrIslandEnd(line, i + 1)
-                var trimmedEnd = end
-                while (trimmedEnd > start && (line[trimmedEnd - 1] == ' ' || line[trimmedEnd - 1] == ':' || line[trimmedEnd - 1] == '.')) {
-                    trimmedEnd--
-                }
+                val trimmedEnd = trimTrailingPunctuationFromLtrIsland(line, start, end)
                 val island = line.substring(start, trimmedEnd)
                 if (island.isNotEmpty()) {
                     sb.append(wrapLtrIslandWithStrongOverride(island))
@@ -681,7 +715,7 @@ object BidiFormatter {
 
     private fun skipSpaces(s: String, from: Int): Int {
         var i = from
-        while (i < s.length && s[i] == ' ') i++
+        while (i < s.length && (s[i] == ' ' || s[i] == '\u00A0')) i++
         return i
     }
 

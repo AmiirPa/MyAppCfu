@@ -150,7 +150,7 @@ She is wearing a blue T-shirt. یعنی او یک تی‌شرت آبی پوشی�
 What does he look like؟ یعنی او چه شکلی است؟ → He is tall. یعنی او بلندقد است
 مثال: She is wearing a blue T-shirt. یعنی او یک تی‌شرت آبی پوشیده است.
 نتیجه: رنگ همیشه قبل از اسم می‌آید: blue T-shirt یعنی تی‌شرت آبی؛ a را جا نینداز.""",
-                    memoryTrick = "قلاب حافظه «ظاهر»: سه جمله را حفظ کن: He is tall و She is wearing a blue T-shirt و What does he look like؟؛ رنگ همیشه قبل از اسم می‌آید."
+                    memoryTrick = "قلاب حافظه «ظاهر»: سه جمله را حفظ کن: He is tall و She is wearing a blue T-shirt و What does he look like؟ رنگ همیشه قبل از اسم می‌آید."
                 ),
                 ZeroStep(
                     stepNumber = 3,

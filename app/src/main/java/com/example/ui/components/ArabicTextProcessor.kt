@@ -66,35 +66,42 @@ object ArabicTextProcessor {
         "نامه", "پرداز", "پردازی"
     )
 
-    private data class GuardedRegexRule(val trigger: String, val regex: Regex, val replacement: String)
+    private data class GuardedRegexRule(
+        val trigger: String,
+        val regex: Regex,
+        val replacement: String,
+        val requiresTrailingSpace: Boolean = false,
+        val requiresUnjoinedTrigger: Boolean = false
+    )
 
     // ترکیبات عربی و اصطلاحات قواعدی که باید با فاصله مجازی (ZWNJ) استاندارد شوند تا نه به هم بچسبند و نه بشکنند
     private val compoundZwnjRules: List<GuardedRegexRule> = listOf(
-        GuardedRegexRule("الیه", Regex("""مضاف(?:\s+|)الیه"""), "مضاف\u200Cالیه"),
-        GuardedRegexRule("الیه", Regex("""مسند(?:\s+|)الیه"""), "مسند\u200Cالیه"),
-        GuardedRegexRule("الیه", Regex("""منتهی(?:\s+|)الیه"""), "منتهی\u200Cالیه"),
+        GuardedRegexRule("الیه", Regex("""مضاف(?:\s+|)الیه"""), "مضاف\u200Cالیه", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("الیه", Regex("""مسند(?:\s+|)الیه"""), "مسند\u200Cالیه", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("الیه", Regex("""منتهی(?:\s+|)الیه"""), "منتهی\u200Cالیه", requiresUnjoinedTrigger = true),
         GuardedRegexRule("مشبه", Regex("""مشبه(?:\s+|)به"""), "مشبه\u200Cبه"),
-        GuardedRegexRule("الغیر", Regex("""مع(?:\s+|)الغیر"""), "مع\u200Cالغیر"),
-        GuardedRegexRule("الملل", Regex("""بین(?:\s+|)الملل"""), "بین\u200Cالملل"),
-        GuardedRegexRule("العاده", Regex("""فوق(?:\s+|)العاده"""), "فوق\u200Cالعاده"),
-        GuardedRegexRule("المال", Regex("""بیت(?:\s+|)المال"""), "بیت\u200Cالمال"),
-        GuardedRegexRule("النهار", Regex("""نصف(?:\s+|)النهار"""), "نصف\u200Cالنهار"),
-        GuardedRegexRule("التفاوت", Regex("""مابه(?:\s+|)التفاوت"""), "مابه\u200Cالتفاوت"),
-        GuardedRegexRule("الاشتراک", Regex("""ما\s*به\s*الاشتراک"""), "مابه\u200Cالاشتراک"),
-        GuardedRegexRule("الامتیاز", Regex("""ما\s*به\s*الامتیاز"""), "مابه\u200Cالامتیاز"),
-        GuardedRegexRule("الشعاع", Regex("""تحت(?:\s+|)الشعاع"""), "تحت\u200Cالشعاع"),
-        GuardedRegexRule("التحصیل", Regex("""فارغ(?:\s+|)التحصیل"""), "فارغ\u200Cالتحصیل"),
-        GuardedRegexRule("الامر", Regex("""اولی(?:\s+|)الامر"""), "اولی\u200Cالامر"),
-        GuardedRegexRule("شبه", Regex("""شبه(?:\s+)جمله"""), "شبه\u200Cجمله"),
-        GuardedRegexRule("پیش", Regex("""پیش(?:\s+)نیاز"""), "پیش\u200Cنیاز"),
-        GuardedRegexRule("دانش", Regex("""دانش(?:\s+)آموز"""), "دانش\u200Cآموز"),
-        GuardedRegexRule("جمع", Regex("""جمع(?:\s+)بندی"""), "جمع\u200Cبندی"),
-        GuardedRegexRule("علامت", Regex("""علامت(?:\s+)گذاری"""), "علامت\u200Cگذاری"),
+        GuardedRegexRule("الغیر", Regex("""مع(?:\s+|)الغیر"""), "مع\u200Cالغیر", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("الملل", Regex("""بین(?:\s+|)الملل"""), "بین\u200Cالملل", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("العاده", Regex("""فوق(?:\s+|)العاده"""), "فوق\u200Cالعاده", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("المال", Regex("""بیت(?:\s+|)المال"""), "بیت\u200Cالمال", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("النهار", Regex("""نصف(?:\s+|)النهار"""), "نصف\u200Cالنهار", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("التفاوت", Regex("""مابه(?:\s+|)التفاوت"""), "مابه\u200Cالتفاوت", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("الاشتراک", Regex("""ما\s*به\s*الاشتراک"""), "مابه\u200Cالاشتراک", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("الامتیاز", Regex("""ما\s*به\s*الامتیاز"""), "مابه\u200Cالامتیاز", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("الشعاع", Regex("""تحت(?:\s+|)الشعاع"""), "تحت\u200Cالشعاع", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("التحصیل", Regex("""فارغ(?:\s+|)التحصیل"""), "فارغ\u200Cالتحصیل", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("الامر", Regex("""اولی(?:\s+|)الامر"""), "اولی\u200Cالامر", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("شبه", Regex("""شبه(?:\s+)جمله"""), "شبه\u200Cجمله", requiresTrailingSpace = true),
+        GuardedRegexRule("پیش", Regex("""پیش(?:\s+)نیاز"""), "پیش\u200Cنیاز", requiresTrailingSpace = true),
+        GuardedRegexRule("دانش", Regex("""دانش(?:\s+)آموز"""), "دانش\u200Cآموز", requiresTrailingSpace = true),
+        GuardedRegexRule("جمع", Regex("""جمع(?:\s+)بندی"""), "جمع\u200Cبندی", requiresTrailingSpace = true),
+        GuardedRegexRule("علامت", Regex("""علامت(?:\s+)گذاری"""), "علامت\u200Cگذاری", requiresTrailingSpace = true),
         // پیشوندهای فعلی «می» و «نمی» در توضیحات قواعد عربی که با فاصله عادی نوشته شده‌اند
         GuardedRegexRule(
             "می",
             Regex("""\b(ن?می)\s+(رود|روند|روم|روی|رویم|روید|شود|شوند|شوم|شوی|شویم|شوید|کند|کنند|کنم|کنی|کنیم|کنید|آید|آیند|آیم|آیی|آییم|آیید|گوید|گویند|گویم|گویی|گوییم|گویید|دهد|دهند|دهم|دهی|دهیم|دهید|گیرد|گیرند|گیرم|گیری|گیریم|گیرید|باشد|باشند|باشم|باشی|باشیم|باشید|توان|تواند|توانند|توانم|توانی|توانیم|توانید|خواند|خوانند|خوانم|خوانی|خوانیم|خوانید|نویسد|نویسند|نویسم|نویسی|نویسیم|نویسید|پرسد|پرسند|پرسم|پرسی|پرسیم|پرسید|داند|دانند|دانم|دانی|دانیم|دانید|برند|برد|برم|بری|بریم|برید)\b"""),
-            "$1\u200C$2"
+            "$1\u200C$2",
+            requiresTrailingSpace = true
         )
     )
 
@@ -166,22 +173,37 @@ object ArabicTextProcessor {
         val step1 = normalizeCharactersAndDiacritics(cleanedRaw)
         var result = sanitizeZwnjInArabicAndPersianStructure(step1)
         for (rule in compoundZwnjRules) {
-            if (result.contains(rule.trigger)) {
-                if (rule.trigger == "می" && !hasMiFollowedByWhitespace(result)) continue
-                result = rule.regex.replace(result, rule.replacement)
+            if (rule.requiresTrailingSpace) {
+                if (!hasWordFollowedByWhitespace(result, rule.trigger)) continue
+            } else if (rule.requiresUnjoinedTrigger) {
+                if (!hasTriggerNotPrecededByZwnj(result, rule.trigger)) continue
+            } else if (!result.contains(rule.trigger)) {
+                continue
             }
+            result = rule.regex.replace(result, rule.replacement)
         }
 
         cache[raw] = result
         return result
     }
 
-    private fun hasMiFollowedByWhitespace(s: String): Boolean {
-        var idx = s.indexOf("می")
+    private fun hasWordFollowedByWhitespace(s: String, word: String): Boolean {
+        val len = word.length
+        var idx = s.indexOf(word)
         while (idx >= 0) {
-            val afterIdx = idx + 2
+            val afterIdx = idx + len
             if (afterIdx < s.length && s[afterIdx].isWhitespace()) return true
-            idx = s.indexOf("می", idx + 2)
+            idx = s.indexOf(word, afterIdx)
+        }
+        return false
+    }
+
+    private fun hasTriggerNotPrecededByZwnj(s: String, trigger: String): Boolean {
+        val len = trigger.length
+        var idx = s.indexOf(trigger)
+        while (idx >= 0) {
+            if (idx == 0 || s[idx - 1] != ZWNJ) return true
+            idx = s.indexOf(trigger, idx + len)
         }
         return false
     }
@@ -275,9 +297,9 @@ object ArabicTextProcessor {
      * گام ۳: مدیریت هوشمند فاصله مجازی (ZWNJ) در ساختار کلمات عربی و فارسی:
      * - جلوگیری از تکرار ZWNJ (تبدیل \u200C\u200C+ به یک \u200C)
      * - حذف ZWNJ در ابتدا/انتهای خط یا در مجاورت فاصله و علائم نگارشی
-     * - حذف ZWNJ بعد از حروفی که از چپ نمی‌چسبند (ا، د، ذ، ر، ز، ژ، و، ة) مگر قبل از «ای/ام/ات/اش/اند/ایم/اید»
-     * - حذف ZWNJ مخرب بعد از «ال» تعریف عربی (مانند «ال‌کتاب» ⬅ «الکتاب»)
-     * - حذف ZWNJ مخرب در میان کلمات معرب عربی (کلمات دارای اعراب که پسوند فارسی ندارند)
+     * - حذف ZWNJ مخرب قبل از اعراب (جلوگیری از دایره نقطه‌چین ◌)
+     * - حذف ZWNJ مخرب بعد از «ال» تعریف عربی (مانند «ال‌کتاب» ⬅ «الکتاب») بدون آسیب به ترکیبات فارسی نظیر «ال‌دار»
+     * - حفظ کامل فاصله مجازی (ZWNJ) در تمام واژگان مرکب و نیم‌فاصله‌های فارسی («پله‌به‌پله»، «برنامه‌ریزی»، «دانش‌آموز»، «پیش‌نیاز»، «به‌عنوان»، «می‌شود»، «گفت‌وگو» و ...)
      */
     private fun sanitizeZwnjInArabicAndPersianStructure(input: String): String {
         if (!input.contains(ZWNJ)) return input
@@ -318,52 +340,16 @@ object ArabicTextProcessor {
                 continue
             }
 
-            // ۴. اگر حرف قبلی فقط از راست می‌چسبد (ا، د، ذ، ر، ز، ژ، و، ة)، خودش به صورت طبیعی به حرف بعدی نمی‌چسبد؛
-            // تنها استثناء زمانی است که بعد از «ا / و» پسوند «ای / ام / ات / اش / اند / ایم / اید» بیاید.
-            if (isRightOnlyJoiningLetter(prevBase)) {
-                val rem = input.substring(nextIdx)
-                val needsZwnjAfterVowel = (prevBase == 'ا' || prevBase == 'آ' || prevBase == 'و') &&
-                    (rem.startsWith("ای") || rem.startsWith("ام") || rem.startsWith("ات") ||
-                        rem.startsWith("اش") || rem.startsWith("اند") || rem.startsWith("ایم") || rem.startsWith("اید"))
-                if (!needsZwnjAfterVowel) {
+            // ۴. جلوگیری از شکستگی «ال» تعریف عربی:
+            // اگر قبل از ZWNJ «الـ» تعریف عربی است (مانند «ال‌کتاب» یا «الْمُعَلِّم») و بخش بعد پسوند فارسی نیست (مثل «ال‌دار»)،
+            // فاصله مجازی حذف می‌شود تا «ل» به حرف آغازین کلمه عربی بچسبد.
+            if (prevBase == 'ل' && isPrecededByAlefOfAl(sb)) {
+                val cleanAfter = stripDiacritics(extractWordPrefixNonSpace(input, nextIdx))
+                val isPersianSuffixAfterAl = validPersianZwnjSuffixes.any { cleanAfter == it || cleanAfter.startsWith(it) }
+                if (!isPersianSuffixAfterAl) {
                     i++
                     continue
                 }
-            }
-
-            // ۵. جلوگیری از شکستگی «ال» تعریف عربی:
-            // اگر قبل از ZWNJ حرف «ل» باشد و قبل از آن «ا / أ / إ / آ» (یعنی «الـ» تعریف عربی مانند «ال‌کتاب» یا «الْمُعَلِّم»)،
-            // هرگز نباید بعد از «ل» فاصله مجازی قرار بگیرد، چون «ل» باید به حرف آغازین کلمه عربی بچسبد!
-            if (prevBase == 'ل' && isPrecededByAlefOfAl(sb)) {
-                i++
-                continue
-            }
-
-            // ۶. اگر درون یک کلمه (چه معرب عربی چه فارسی) فاصله مجازی افتاده باشد و بخش دوم
-            // نه «الـ» باشد، نه «الیه/به» باشد، و نه پسوند فارسی (مثل «‌ها / ‌های / ‌ای»)،
-            // آن فاصله مجازی مخرب را حذف کن تا کلمه دچار شکستگی نشود.
-            val currentWordBefore = extractWordSuffixNonSpace(sb)
-            val currentWordAfter = extractWordPrefixNonSpace(input, nextIdx)
-            val cleanBefore = stripDiacritics(currentWordBefore)
-            val cleanAfter = stripDiacritics(currentWordAfter)
-
-            val isLegitimateCompoundOrSuffix =
-                cleanAfter.startsWith("ال") ||
-                    cleanAfter.startsWith("الیه") ||
-                    cleanAfter.startsWith("به") ||
-                    cleanBefore == "می" ||
-                    cleanBefore == "نمی" ||
-                    cleanBefore == "بی" ||
-                    cleanBefore == "هم" ||
-                    validPersianZwnjSuffixes.any { cleanAfter == it || cleanAfter.startsWith(it) }
-
-            // NEW RULE: If both letters are dual-joining and it's not a legitimate compound, remove ZWNJ
-            val bothDualJoining = isDualJoiningLetter(prevBase) && isDualJoiningLetter(nextCh)
-            
-            if (!isLegitimateCompoundOrSuffix || (bothDualJoining && !isLegitimateCompoundOrSuffix)) {
-                // حذف ZWNJ مخرب
-                i++
-                continue
             }
 
             sb.append(ZWNJ)

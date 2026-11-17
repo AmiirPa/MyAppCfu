@@ -218,7 +218,7 @@ object StagedLearningPathRepository {
                         ),
                         goldenTechnique = "هر کلمه‌ای که حرف ساکن دارد یا مصوت بلند (آ، او، ای) دارد، هجای بلند است؛ هجای کشیده همیشه در تقطیع دو هجا (- U) حساب می‌شود.",
                         commonMistakeTrap = "نوشتن حروف ناخوانا مثل «خویش»، «خواهر» و «نون ساکن بعد از مصوت بلند (جان، نان)» که در عروض حذف یا کم می‌شوند.",
-                        targetExamYield = "پیشنیاز قطعی ۶ تست عروض کنکور سراسری",
+                        targetExamYield = "پیش‌نیاز قطعی ۶ تست عروض کنکور سراسری",
                         targetLessonId = "arooz_10_ch1_syllables_and_script"
                     ),
                     LearningStation(

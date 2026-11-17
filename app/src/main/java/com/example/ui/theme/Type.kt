@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
 import com.example.R
 
@@ -461,7 +462,8 @@ fun buildAppTypography(
     scale: Float = 1.0f,
     isBoldText: Boolean = false,
     fontWeightLevel: Int = if (isBoldText) 2 else 0,
-    lineSpacingScale: Float = 1.0f
+    lineSpacingScale: Float = 1.0f,
+    textDirection: TextDirection = TextDirection.Rtl
 ): Typography {
     // CRITICAL: Font weight must NEVER alter fontSize or lineHeight!
     val effectiveScale = scale
@@ -506,7 +508,8 @@ fun buildAppTypography(
             fontSize = (17.5f * effectiveScale).sp,
             lineHeight = (26f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         displayMedium = TextStyle(
             fontFamily = headlineFontFamily,
@@ -515,7 +518,8 @@ fun buildAppTypography(
             fontSize = (16.5f * effectiveScale).sp,
             lineHeight = (24.5f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         displaySmall = TextStyle(
             fontFamily = headlineFontFamily,
@@ -524,7 +528,8 @@ fun buildAppTypography(
             fontSize = (15.5f * effectiveScale).sp,
             lineHeight = (23.5f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         headlineLarge = TextStyle(
             fontFamily = headlineFontFamily,
@@ -533,7 +538,8 @@ fun buildAppTypography(
             fontSize = (15.0f * effectiveScale).sp,
             lineHeight = (23f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         headlineMedium = TextStyle(
             fontFamily = headlineFontFamily,
@@ -542,7 +548,8 @@ fun buildAppTypography(
             fontSize = (14.4f * effectiveScale).sp,
             lineHeight = (22f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         headlineSmall = TextStyle(
             fontFamily = headlineFontFamily,
@@ -551,7 +558,8 @@ fun buildAppTypography(
             fontSize = (13.8f * effectiveScale).sp,
             lineHeight = (21.5f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         titleLarge = TextStyle(
             fontFamily = headlineFontFamily,
@@ -560,7 +568,8 @@ fun buildAppTypography(
             fontSize = (15.2f * effectiveScale).sp,
             lineHeight = (25f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         titleMedium = TextStyle(
             fontFamily = bodyFontFamily,
@@ -569,7 +578,8 @@ fun buildAppTypography(
             fontSize = (14.2f * effectiveScale).sp,
             lineHeight = (23.5f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         titleSmall = TextStyle(
             fontFamily = bodyFontFamily,
@@ -578,7 +588,8 @@ fun buildAppTypography(
             fontSize = (13.4f * effectiveScale).sp,
             lineHeight = (22f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         bodyLarge = TextStyle(
             fontFamily = bodyFontFamily,
@@ -587,7 +598,8 @@ fun buildAppTypography(
             fontSize = (14.2f * effectiveScale).sp,
             lineHeight = (26f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         bodyMedium = TextStyle(
             fontFamily = bodyFontFamily,
@@ -596,7 +608,8 @@ fun buildAppTypography(
             fontSize = (13.2f * effectiveScale).sp,
             lineHeight = (24f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         bodySmall = TextStyle(
             fontFamily = bodyFontFamily,
@@ -605,7 +618,8 @@ fun buildAppTypography(
             fontSize = (12.2f * effectiveScale).sp,
             lineHeight = (21.5f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         labelLarge = TextStyle(
             fontFamily = bodyFontFamily,
@@ -614,7 +628,8 @@ fun buildAppTypography(
             fontSize = (12.0f * effectiveScale).sp,
             lineHeight = (18.5f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         labelMedium = TextStyle(
             fontFamily = bodyFontFamily,
@@ -623,7 +638,8 @@ fun buildAppTypography(
             fontSize = (11.4f * effectiveScale).sp,
             lineHeight = (17.5f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         ),
         labelSmall = TextStyle(
             fontFamily = bodyFontFamily,
@@ -632,7 +648,8 @@ fun buildAppTypography(
             fontSize = (10.8f * effectiveScale).sp,
             lineHeight = (16.5f * lhScale).sp,
             letterSpacing = defaultLetterSpacing,
-            fontFeatureSettings = defaultFeatureSettings
+            fontFeatureSettings = defaultFeatureSettings,
+            textDirection = textDirection
         )
     )
 }

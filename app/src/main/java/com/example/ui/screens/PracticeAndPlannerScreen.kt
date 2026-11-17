@@ -121,6 +121,9 @@ import com.example.data.curriculum.MinusZeroLearningEngine
 import com.example.data.adaptive.ExamAttempt
 import com.example.data.adaptive.QuestionAttempt
 import com.example.data.adaptive.QuestionLevel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.curriculum.FlashcardAndQuizBank
+import com.example.ui.KonkoorViewModel
 import com.example.util.StreakCalculator
 
 private val PlannerBg: Color
@@ -785,22 +788,30 @@ fun StudyPlannerAndFarhangianScreen(
     onToggleTask: (CloudStudyTask) -> Unit,
     onDeleteTask: (String) -> Unit,
     onOpenLesson: (String) -> Unit = {},
-    onSaveLessonState: (com.example.data.curriculum.ZeroLesson, Boolean, Boolean, String, Int) -> Unit = { _, _, _, _, _ -> }
+    onSaveLessonState: (com.example.data.curriculum.ZeroLesson, Boolean, Boolean, String, Int) -> Unit = { _, _, _, _, _ -> },
+    viewModel: KonkoorViewModel? = null,
+    initialTab: Int = 0
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
-    var plannerTab by remember { mutableIntStateOf(0) } // 0: برنامه روزانه, 1: گزارش پیشرفت, 2: تقویم هوشمند
+    var plannerTab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 1)) } // 0: برنامه امروز و کارها, 1: تقویم هوشمند
+    var selectedMinutes by remember { mutableIntStateOf(60) }
+    var replanMessage by remember { mutableStateOf<String?>(null) }
 
-    // لهجهٔ گرم برنامه‌ریز: داینامیک کالر روشن باشد رنگ اصلی سیستم می‌آید، وگرنه tertiary سیستم.
+    val adaptivePlanState = viewModel?.adaptiveDailyPlan?.collectAsStateWithLifecycle()
+    val reviewCardsState = viewModel?.adaptiveReviewCards?.collectAsStateWithLifecycle()
+    val adaptivePlan = adaptivePlanState?.value
+    val reviewCards = reviewCardsState?.value.orEmpty()
+    val reviewCardsByTopic = remember(reviewCards) { reviewCards.associateBy { it.topicId } }
+    val lessonById = remember(uiState.allLessons) {
+        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        else uiState.allLessons.associateBy { it.id }
+    }
+    val today = StreakCalculator.todayEpochDay()
+
     val plannerAccent = resolveDynamicAccent(MaterialTheme.colorScheme.tertiary)
     val plannerHeaderBrush = Brush.linearGradient(
         listOf(
             plannerAccent.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f)
-        )
-    )
-    val plannerBarBrush = Brush.linearGradient(
-        listOf(
             MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
             MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f)
         )
@@ -817,7 +828,7 @@ fun StudyPlannerAndFarhangianScreen(
                     contentColor = PlannerOnPrimary,
                     modifier = Modifier.testTag("add_study_task_fab")
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "افزودن برنامه مطالعاتی")
+                    Icon(Icons.Default.Add, contentDescription = "افزودن کار مطالعاتی")
                 }
             }
         }
@@ -851,9 +862,8 @@ fun StudyPlannerAndFarhangianScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     listOf(
-                        0 to "برنامه روزانه",
-                        1 to "گزارش پیشرفت",
-                        2 to "تقویم هوشمند"
+                        0 to "برنامه امروز و کارها",
+                        1 to "تقویم هوشمند"
                     ).forEach { (idx, title) ->
                         val isSelected = plannerTab == idx
                         Surface(
@@ -880,15 +890,21 @@ fun StudyPlannerAndFarhangianScreen(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                contentPadding = PaddingValues(start = 20.dp, top = 4.dp, end = 20.dp, bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 when (plannerTab) {
                     0 -> {
+                        val smartItems = adaptivePlan?.items.orEmpty()
+                        val smartDoneCount = smartItems.count {
+                            isAdaptivePlanItemDone(it.lessonId, it.kind, uiState, reviewCardsByTopic, today)
+                        }
+                        val manualDoneCount = uiState.studyTasks.count { it.isCompleted }
+                        val combinedDone = smartDoneCount + manualDoneCount
+                        val combinedTotal = smartItems.size + uiState.studyTasks.size
+                        val pct = if (combinedTotal > 0) (combinedDone * 100) / combinedTotal else 0
+
                         item(key = "planner_summary_header") {
-                            val doneCount = uiState.studyTasks.count { it.isCompleted }
-                            val totalCount = uiState.studyTasks.size
-                            val pct = if (totalCount > 0) (doneCount * 100) / totalCount else 0
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -908,13 +924,13 @@ fun StudyPlannerAndFarhangianScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "برنامه مطالعاتی من",
+                                            text = "برنامه امروز من",
                                             fontSize = 17.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = PlannerOnPrimary
                                         )
                                         Text(
-                                            text = BidiFormatter.applyPreferredDigits("$doneCount از $totalCount انجام‌شده"),
+                                            text = BidiFormatter.applyPreferredDigits("$combinedDone از $combinedTotal انجام‌شده"),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = PlannerOnPrimary
@@ -935,23 +951,99 @@ fun StudyPlannerAndFarhangianScreen(
                                                 .background(Color.White)
                                         )
                                     }
-                                    Button(
-                                        onClick = { showAddDialog = true },
-                                        modifier = Modifier.fillMaxWidth(),
+                                }
+                            }
+                        }
+
+                        if (viewModel != null) {
+                            item(key = "adaptive_plan_section_header") {
+                                Text(
+                                    text = "برنامهٔ هوشمند بر اساس وقت امروز",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PlannerText
+                                )
+                            }
+
+                            if (adaptivePlan == null) {
+                                item(key = "adaptive_plan_builder") {
+                                    AdaptiveDailyPlanBuilderCard(
+                                        selectedMinutes = selectedMinutes,
+                                        onSelectMinutes = { selectedMinutes = it },
+                                        onBuildPlan = { viewModel.buildAdaptiveDailyPlan(selectedMinutes) }
+                                    )
+                                }
+                            } else if (smartItems.isEmpty()) {
+                                item(key = "adaptive_plan_empty_done") {
+                                    Surface(
                                         shape = RoundedCornerShape(16.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = PlannerOnPrimary,
-                                            contentColor = PlannerPrimary
-                                        )
+                                        color = PlannerSurface,
+                                        border = BorderStroke(1.dp, PlannerBorder),
+                                        modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            text = "+ افزودن مبحث جدید به برنامه امروز",
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 13.sp
+                                            text = "برای امروز آیتم تازه‌ای در برنامه هوشمند نمانده؛ همه مرورهای سررسیدشده تمام شده‌اند.",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = PlannerMuted,
+                                            modifier = Modifier.padding(14.dp)
                                         )
                                     }
                                 }
+                            } else {
+                                items(smartItems, key = { "smart_${it.lessonId}_${it.kind.name}" }) { item ->
+                                    val lesson = lessonById[item.lessonId]
+                                    val title = lesson?.title
+                                        ?: SubjectCatalog.getSubjectById(item.subjectId).title
+                                    val done = isAdaptivePlanItemDone(item.lessonId, item.kind, uiState, reviewCardsByTopic, today)
+                                    AdaptiveDailyPlanItemCard(
+                                        item = item,
+                                        lessonTitle = title,
+                                        canOpen = lesson != null,
+                                        done = done,
+                                        onOpen = { lesson?.let { onOpenLesson(it.id) } }
+                                    )
+                                }
+
+                                item(key = "adaptive_replan_button") {
+                                    val totalAdaptiveMinutes = smartItems.sumOf { it.minutes }
+                                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        replanMessage?.let { message ->
+                                            Text(
+                                                text = message,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = PlannerPrimary
+                                            )
+                                        }
+                                        OutlinedButton(
+                                            onClick = {
+                                                val replanned = viewModel.replanAdaptiveAfterMissedDays(totalAdaptiveMinutes)
+                                                replanMessage = if (replanned == null) {
+                                                    "موتور تطبیقی وصل نیست."
+                                                } else if (replanned.carriedOver.isEmpty()) {
+                                                    "همه آیتم‌های جاافتاده در برنامه امروز جا شدند."
+                                                } else {
+                                                    BidiFormatter.applyPreferredDigits(
+                                                        "${replanned.carriedOver.size} آیتم در امروز جا نشد و به فردا می‌رود."
+                                                    )
+                                                }
+                                            },
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text("بازسازی جاافتاده‌های روزهای قبل")
+                                        }
+                                    }
+                                }
                             }
+                        }
+
+                        item(key = "manual_tasks_section_header") {
+                            Text(
+                                text = "کارهای شخصی امروز",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = PlannerText,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
                         }
 
                         if (uiState.studyTasks.isEmpty()) {
@@ -959,51 +1051,36 @@ fun StudyPlannerAndFarhangianScreen(
                                 Surface(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .background(
-                                            Brush.linearGradient(
-                                                listOf(
-                                                    MaterialTheme.colorScheme.primaryContainer,
-                                                    MaterialTheme.colorScheme.secondaryContainer
-                                                )
-                                            )
-                                        ),
-                                    shape = RoundedCornerShape(20.dp),
-                                    color = Color.Transparent,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .clickable { showAddDialog = true },
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = PlannerSurface,
+                                    border = BorderStroke(1.dp, PlannerBorder)
                                 ) {
-                                    Column(
-                                        modifier = Modifier.padding(20.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    Row(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        // نشان حالت خالی: دایرهٔ گرادیانی گرم با نماد کتاب.
-                                        Box(
-                                            modifier = Modifier
-                                                .size(56.dp)
-                                                .clip(CircleShape)
-                                                .background(plannerBarBrush),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.AutoStories,
-                                                contentDescription = null,
-                                                tint = PlannerOnPrimary,
-                                                modifier = Modifier.size(28.dp)
+                                        Icon(
+                                            imageVector = Icons.Default.AutoStories,
+                                            contentDescription = null,
+                                            tint = PlannerPrimary,
+                                            modifier = Modifier.size(26.dp)
+                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "هنوز کار شخصی ثبت نشده است",
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = PlannerText
+                                            )
+                                            Text(
+                                                text = "برای افزودن مبحث دلخواه، دکمه + پایین صفحه را بزنید.",
+                                                fontSize = 12.sp,
+                                                color = PlannerMuted
                                             )
                                         }
-                                        Text(
-                                            text = "هنوز برنامه‌ای برای امروز ثبت نشده است",
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = PlannerText
-                                        )
-                                        Text(
-                                            text = "با زدن دکمه بالا، مباحثی که امروز قصد مطالعه دارید را وارد کنید.",
-                                            fontSize = 12.sp,
-                                            color = PlannerMuted,
-                                            textAlign = TextAlign.Center
-                                        )
                                     }
                                 }
                             }
@@ -1059,138 +1136,6 @@ fun StudyPlannerAndFarhangianScreen(
                                                 tint = PlannerMuted
                                             )
                                         }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    1 -> {
-                        item(key = "progress_report_overview") {
-                            val overallPct = (uiState.overallProgressFraction * 100).toInt().coerceIn(0, 100)
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(plannerHeaderBrush),
-                                shape = RoundedCornerShape(20.dp),
-                                color = Color.Transparent,
-                                border = BorderStroke(1.dp, PlannerOnPrimary.copy(alpha = 0.35f))
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(18.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Text(
-                                        text = "گزارش کلی مطالعه",
-                                        fontSize = 17.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = PlannerOnPrimary
-                                    )
-                                    Text(
-                                        text = BidiFormatter.applyPreferredDigits(
-                                            "${uiState.completedLessonsCount} از ${uiState.totalLessonsCount} مبحث تکمیل‌شده (${overallPct}٪) • ${uiState.masteredFlashcardsCount} فلش‌کارت تثبیت‌شده"
-                                        ),
-                                        fontSize = 13.sp,
-                                        color = PlannerOnPrimary.copy(alpha = 0.85f)
-                                    )
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .height(7.dp)
-                                                .clip(CircleShape)
-                                                .background(PlannerOnPrimary.copy(alpha = 0.30f))
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth(overallPct / 100f)
-                                                    .fillMaxSize()
-                                                    .clip(CircleShape)
-                                                    .background(Color.White)
-                                            )
-                                        }
-                                        // حلقهٔ پیشرفت زنده کنار میله.
-                                        Box(
-                                            modifier = Modifier.size(56.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            CircularProgressIndicator(
-                                                progress = { overallPct / 100f },
-                                                modifier = Modifier.fillMaxSize(),
-                                                color = Color.White,
-                                                trackColor = PlannerOnPrimary.copy(alpha = 0.30f),
-                                                strokeWidth = 5.dp,
-                                                strokeCap = StrokeCap.Round
-                                            )
-                                            Text(
-                                                text = BidiFormatter.applyPreferredDigits("$overallPct٪"),
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = PlannerOnPrimary,
-                                                maxLines = 1,
-                                                softWrap = false
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        items(uiState.subjects, key = { "prog_${it.id}" }) { subject ->
-                            val pct = (uiState.subjectProgressFraction(subject.id) * 100).toInt().coerceIn(0, 100)
-                            val cleanTitle = subject.shortTitle.ifBlank { subject.title.substringAfter(". ") }
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(20.dp),
-                                color = PlannerSurface,
-                                border = BorderStroke(1.dp, PlannerBorder)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(15.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = BidiFormatter.applyPreferredDigits(cleanTitle),
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = PlannerText,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        Text(
-                                            text = BidiFormatter.applyPreferredDigits("$pct٪"),
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = PlannerPrimary,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(7.dp)
-                                            .clip(CircleShape)
-                                            .background(PlannerBorder)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth(pct / 100f)
-                                                .fillMaxSize()
-                                                .clip(CircleShape)
-                                                .background(plannerBarBrush)
-                                        )
                                     }
                                 }
                             }

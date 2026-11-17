@@ -239,7 +239,7 @@ val appTokens: AppTokens
 
 object Type {
     @Composable fun display() = MaterialTheme.typography.headlineMedium.copy(
-        fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.6).sp, lineHeight = 40.sp
+        fontWeight = FontWeight.ExtraBold, lineHeight = 40.sp
     )
     @Composable fun title() = MaterialTheme.typography.titleLarge.copy(
         fontWeight = FontWeight.Bold, lineHeight = 30.sp

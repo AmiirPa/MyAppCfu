@@ -126,6 +126,8 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // پیش‌بارگذاری فوری درس‌ها روی ترد پس‌زمینه در لحظهٔ ورود به برنامه
+        com.example.data.curriculum.FlashcardAndQuizBank.warmUpAsync()
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)

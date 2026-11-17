@@ -141,6 +141,13 @@ fun MyApplicationTheme(
         }
     }
 
+    val isEnglishLang = controller.appLanguage == "en"
+    val activeTextDirection = if (isEnglishLang) {
+        androidx.compose.ui.text.style.TextDirection.Ltr
+    } else {
+        androidx.compose.ui.text.style.TextDirection.Rtl
+    }
+
     val activeTypography = remember(
         activeFontFamily,
         controller.selectedFontPreset,
@@ -149,7 +156,8 @@ fun MyApplicationTheme(
         controller.lineSpacingScale,
         isBold,
         weightLevel,
-        revision
+        revision,
+        activeTextDirection
     ) {
         buildAppTypography(
             bodyFontFamily = activeFontFamily,
@@ -157,11 +165,12 @@ fun MyApplicationTheme(
             scale = controller.fontScale,
             isBoldText = isBold,
             fontWeightLevel = weightLevel,
-            lineSpacingScale = controller.lineSpacingScale
+            lineSpacingScale = controller.lineSpacingScale,
+            textDirection = activeTextDirection
         )
     }
 
-    val layoutDir = if (controller.appLanguage == "en") {
+    val layoutDir = if (isEnglishLang) {
         androidx.compose.ui.unit.LayoutDirection.Ltr
     } else {
         androidx.compose.ui.unit.LayoutDirection.Rtl

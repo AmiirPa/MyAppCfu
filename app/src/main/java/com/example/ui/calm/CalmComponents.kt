@@ -51,8 +51,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.LocalAppThemeController
 
-/** فاصلهٔ افقی یکدست همهٔ صفحه‌ها. */
-val ScreenPadding = 20.dp
+/** فاصلهٔ افقی استاندارد و ریسپانسیو موبایل برای همهٔ صفحه‌ها. */
+val ScreenPadding = 16.dp
 
 /** کارت گرد یکدست با انیمیشن ملایم فشردن. */
 @Composable
@@ -60,7 +60,7 @@ fun CalmCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     tonal: Boolean = false,
-    contentPadding: PaddingValues = PaddingValues(18.dp),
+    contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -100,17 +100,32 @@ fun ScreenTitle(title: String, subtitle: String? = null, trailing: (@Composable 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = ScreenPadding, end = ScreenPadding, top = 24.dp, bottom = 8.dp),
+            .padding(start = ScreenPadding, end = ScreenPadding, top = 20.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             if (!subtitle.isNullOrBlank()) {
                 Spacer(Modifier.height(2.dp))
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
-        trailing?.invoke()
+        if (trailing != null) {
+            Spacer(Modifier.width(12.dp))
+            trailing.invoke()
+        }
     }
 }
 
@@ -260,7 +275,13 @@ fun CalmRow(
             }
             if (trailingText != null) {
                 Spacer(Modifier.width(10.dp))
-                Text(trailingText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    trailingText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
             if (showChevron) {
                 Spacer(Modifier.width(6.dp))
@@ -309,7 +330,13 @@ fun PrimaryAction(text: String, modifier: Modifier = Modifier, enabled: Boolean 
         shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(horizontal = 22.dp)
     ) {
-        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -323,6 +350,11 @@ fun SecondaryAction(text: String, modifier: Modifier = Modifier, enabled: Boolea
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         contentPadding = PaddingValues(horizontal = 18.dp)
     ) {
-        Text(text, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
