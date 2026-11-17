@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -75,7 +76,12 @@ private sealed interface LessonSection {
     data object Intro : LessonSection
     data class Step(val index: Int, val total: Int, val step: ZeroStep, val withDiagram: Boolean) : LessonSection
     data class Example(val index: Int, val example: WorkedExample) : LessonSection
-    data class Summary(val points: List<String>, val traps: List<String>) : LessonSection
+    data class Summary(
+        val points: List<String>,
+        val memoryHooks: List<String>,
+        val traps: List<String>,
+        val glossary: List<com.example.data.curriculum.GlossaryItem>
+    ) : LessonSection
     data object Check : LessonSection
 }
 
@@ -83,10 +89,17 @@ private fun buildSections(lesson: ZeroLesson): List<LessonSection> = buildList {
     add(LessonSection.Intro)
     val steps = lesson.steps.filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }
     steps.forEachIndexed { i, s -> add(LessonSection.Step(i, steps.size, s, withDiagram = i == 0)) }
-    lesson.workedExamples.filter { it.question.isNotBlank() }.take(3).forEachIndexed { i, e -> add(LessonSection.Example(i, e)) }
-    val points = (lesson.keyPoints + lesson.goldenFormulas).map { it.trim() }.filter { it.isNotBlank() }.distinct().take(8)
-    val traps = lesson.examTraps.map { it.trim() }.filter { it.isNotBlank() }.distinct().take(4)
-    if (points.isNotEmpty() || traps.isNotEmpty()) add(LessonSection.Summary(points, traps))
+    lesson.workedExamples.filter { it.question.isNotBlank() }.forEachIndexed { i, e -> add(LessonSection.Example(i, e)) }
+    val points = (lesson.keyPoints + lesson.goldenFormulas).map { it.trim() }.filter { it.isNotBlank() }.distinct()
+    val memoryHooks = lesson.steps.map { it.memoryTrick.trim() }.filter { it.isNotBlank() }.distinct()
+    val traps = (lesson.examTraps + lesson.workedExamples.map { it.commonTrapAlert })
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+        .distinct()
+    val glossary = lesson.glossary.filter { it.term.isNotBlank() && it.meaning.isNotBlank() }
+    if (points.isNotEmpty() || memoryHooks.isNotEmpty() || traps.isNotEmpty() || glossary.isNotEmpty()) {
+        add(LessonSection.Summary(points, memoryHooks, traps, glossary))
+    }
     if (lesson.miniCheck.question.isNotBlank() && lesson.miniCheck.options.size >= 2) add(LessonSection.Check)
 }
 
@@ -96,6 +109,14 @@ private fun sectionShortLabel(section: LessonSection): String = when (section) {
     is LessonSection.Example -> "مثال ${faDigits(section.index + 1)}"
     is LessonSection.Summary -> "جمع‌بندی"
     LessonSection.Check -> "سؤال پایانی"
+}
+
+private fun sectionSvgIcon(section: LessonSection) = when (section) {
+    LessonSection.Intro -> CalmSvgIcons.SectionIntroFlag
+    is LessonSection.Step -> CalmSvgIcons.SectionStepLayers
+    is LessonSection.Example -> CalmSvgIcons.SectionExampleBulb
+    is LessonSection.Summary -> CalmSvgIcons.SectionSummaryGem
+    LessonSection.Check -> CalmSvgIcons.SectionCheckTarget
 }
 
 @Composable
@@ -138,7 +159,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     val nextLesson = if (inPath) path.nextLesson?.takeIf { it.id != lesson.id } ?: siblingNext else siblingNext
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // ── سربرگ آرام ──
+        // ── سربرگ آرام با آیکون SVG درس ──
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -146,6 +167,12 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             IconButton(onClick = { nav.pop() }) {
                 Icon(Icons.Outlined.Close, contentDescription = "بستن درس", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            SubjectSvgBadge(
+                subjectId = subject.id,
+                size = 32.dp,
+                iconSize = 18.dp
+            )
+            Spacer(Modifier.size(8.dp))
             Text(
                 subject.shortTitle,
                 modifier = Modifier.weight(1f),
@@ -168,7 +195,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             height = 4.dp
         )
 
-        // ── فهرست سریع گام‌های این درس برای پرش مستقیم به هر بخش ──
+        // ── فهرست سریع گام‌های این درس با آیکون SVG برای پرش مستقیم به هر بخش ──
         if (!finished && sections.size > 1) {
             Row(
                 modifier = Modifier
@@ -187,16 +214,28 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                         border = if (isSelected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
                     ) {
-                        Text(
-                            text = sectionShortLabel(sec),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = sectionSvgIcon(sec),
+                                contentDescription = null,
+                                tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = sectionShortLabel(sec),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     }
                 }
             }
@@ -299,18 +338,50 @@ private fun readingStyle(): androidx.compose.ui.text.TextStyle {
 private const val BoxChars = "│┌┐└┘├┤┬┴┼═║╔╗╚╝─|"
 private val PARAGRAPH_SPLIT_REGEX = Regex("\\n\\s*\\n")
 
-/** متن درس: پاراگراف‌های جدا، فونت بزرگ؛ نمودارهای متنی با همان نمایشگر قبلی. */
+private sealed interface ReadingBlock {
+    data class DiagramOrTable(val rawText: String) : ReadingBlock
+    data class LtrFormulaLine(val line: String) : ReadingBlock
+    data class RtlTextLine(val line: String) : ReadingBlock
+}
+
+/** متن درس: پاراگراف‌ها، گلوله‌ها و گام‌های جدا با فاصله‌گذاری استاندارد؛ فرمول‌های ریاضی و گرامر انگلیسی در کادر چپ‌به‌راست مجزا. */
 @Composable
 fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) {
-    val paragraphs = remember(raw) {
-        raw.trim().split(PARAGRAPH_SPLIT_REGEX).mapNotNull { part ->
+    val controller = LocalAppThemeController.current
+    val persianDigitsMode = controller.usePersianDigits
+    val blocks = remember(raw, persianDigitsMode) {
+        val rawParagraphs = raw.trim().split(PARAGRAPH_SPLIT_REGEX).mapNotNull { part ->
             part.trim().takeIf { it.isNotEmpty() }
+        }
+        buildList {
+            for (p in rawParagraphs) {
+                val isTableOrDiagram = p.any { it in "│┌┐└┘├┤┬┴┼═║╔╗╚╝─" } ||
+                    (p.contains("|") && p.lines().count { it.contains("|") } >= 2 && !BidiFormatter.isProsodyScansionOrLine(p))
+                if (isTableOrDiagram) {
+                    add(ReadingBlock.DiagramOrTable(p))
+                } else {
+                    val formattedPara = runCatching {
+                        BidiFormatter.formatMixedPersianText(
+                            BidiFormatter.convertCaretsToSuperscripts(p),
+                            persianDigitsMode
+                        )
+                    }.getOrDefault(p)
+                    for (rawLine in formattedPara.lines()) {
+                        val line = rawLine.trim()
+                        if (line.isEmpty()) continue
+                        if (BidiFormatter.isPredominantlyLtrFormulaOrEnglish(line)) {
+                            add(ReadingBlock.LtrFormulaLine(line))
+                        } else {
+                            add(ReadingBlock.RtlTextLine(line))
+                        }
+                    }
+                }
+            }
         }
     }
     val style = readingStyle()
     val onSurface = MaterialTheme.colorScheme.onSurface
-    val controller = LocalAppThemeController.current
-    val paragraphSpacing = controller.textVerticalSpacingDp.dp
+    val paragraphSpacing = controller.textVerticalSpacingDp.coerceAtLeast(10f).dp
     val textAlign = when (controller.textAlignmentPreset) {
         com.example.ui.theme.TextAlignmentPreset.RIGHT -> TextAlign.Right
         com.example.ui.theme.TextAlignmentPreset.CENTER -> TextAlign.Center
@@ -322,28 +393,53 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
         controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity)
     } else null
     val underline = controller.isUnderlineKeyPointsEnabled
+
     Column(verticalArrangement = Arrangement.spacedBy(paragraphSpacing)) {
-        paragraphs.forEach { p ->
-            if (p.any { it in BoxChars }) {
-                SmartDiagramAndFormulaBlock(rawText = p, accentColor = accent)
-            } else {
-                val styled = remember(p, accent, highlightBg, underline) {
-                    val formatted = runCatching {
-                        BidiFormatter.formatMixedPersianText(BidiFormatter.convertCaretsToSuperscripts(p))
-                    }.getOrDefault(p)
-                    buildEmphasizedAnnotatedString(formatted, accent, highlightBg, underline)
+        blocks.forEach { block ->
+            when (block) {
+                is ReadingBlock.DiagramOrTable -> {
+                    SmartDiagramAndFormulaBlock(rawText = block.rawText, accentColor = accent)
                 }
-                val isLtrParagraph = remember(p) {
-                    BidiFormatter.isPredominantlyLtrFormulaOrEnglish(p)
+                is ReadingBlock.LtrFormulaLine -> {
+                    val styledFormula = remember(block.line, accent, highlightBg, underline) {
+                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, underline)
+                    }
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+                    ) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = accent.copy(alpha = 0.08f),
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
+                        ) {
+                            Text(
+                                text = styledFormula,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                style = style.copy(
+                                    textDirection = TextDirection.Ltr,
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                color = onSurface,
+                                textAlign = TextAlign.Left
+                            )
+                        }
+                    }
                 }
-                Text(
-                    text = styled,
-                    style = style.copy(
-                        textDirection = if (isLtrParagraph) TextDirection.Ltr else TextDirection.Rtl
-                    ),
-                    color = onSurface,
-                    textAlign = textAlign
-                )
+                is ReadingBlock.RtlTextLine -> {
+                    val styled = remember(block.line, accent, highlightBg, underline) {
+                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, underline)
+                    }
+                    Text(
+                        text = styled,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = style.copy(textDirection = TextDirection.Rtl),
+                        color = onSurface,
+                        textAlign = textAlign
+                    )
+                }
             }
         }
     }
@@ -355,31 +451,86 @@ private fun buildEmphasizedAnnotatedString(
     highlightBg: Color?,
     underline: Boolean
 ): AnnotatedString = buildAnnotatedString {
-    var i = 0
-    while (i < text.length) {
-        when {
-            text.startsWith("**", i) -> {
-                val end = text.indexOf("**", i + 2)
-                if (end > i + 2) {
-                    withStyle(
-                        SpanStyle(
-                            fontWeight = FontWeight.Bold,
-                            background = highlightBg ?: Color.Transparent,
-                            textDecoration = if (underline) TextDecoration.Underline else null
-                        )
-                    ) { append(text.substring(i + 2, end)) }
-                    i = end + 2
-                } else { append("**"); i += 2 }
+    // 1. Strip **bold** markers while recording their clean ranges
+    val boldRanges = mutableListOf<IntRange>()
+    val cleanSb = StringBuilder(text.length)
+    var idx = 0
+    while (idx < text.length) {
+        if (text.startsWith("**", idx)) {
+            val closeIdx = text.indexOf("**", idx + 2)
+            if (closeIdx > idx + 2) {
+                val startInClean = cleanSb.length
+                cleanSb.append(text, idx + 2, closeIdx)
+                val endInClean = cleanSb.length
+                boldRanges.add(startInClean until endInClean)
+                idx = closeIdx + 2
+                continue
             }
-            text[i] == '«' -> {
-                val end = text.indexOf('»', i + 1)
-                if (end > i && end - i < 60) {
-                    withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Medium)) { append(text.substring(i, end + 1)) }
-                    i = end + 1
-                } else { append(text[i]); i++ }
-            }
-            else -> { append(text[i]); i++ }
         }
+        cleanSb.append(text[idx])
+        idx++
+    }
+    val cleanText = cleanSb.toString()
+    append(cleanText)
+
+    fun safeAddSpan(style: SpanStyle, rawStart: Int, rawEnd: Int) {
+        var s = rawStart.coerceIn(0, cleanText.length)
+        var e = rawEnd.coerceIn(0, cleanText.length)
+        while (s > 0 && com.example.ui.components.ArabicTextProcessor.isArabicDiacritic(cleanText[s])) s--
+        while (e < cleanText.length && com.example.ui.components.ArabicTextProcessor.isArabicDiacritic(cleanText[e])) e++
+        if (s < e) {
+            addStyle(style, s, e)
+        }
+    }
+
+    // Apply explicit **...** bold spans
+    for (r in boldRanges) {
+        safeAddSpan(
+            SpanStyle(
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                background = highlightBg ?: Color.Transparent,
+                textDecoration = if (underline) TextDecoration.Underline else null
+            ),
+            r.first,
+            r.last + 1
+        )
+    }
+
+    // Highlight lead-in Persian titles before ':' at the start of the line (e.g. "• تعریف مسند:", "گام ۱ (تشخیص):")
+    val colonIdx = cleanText.indexOf(':')
+    if (colonIdx in 2..58) {
+        val prefix = cleanText.substring(0, colonIdx)
+        if (prefix.any { BidiFormatter.isPersianOrArabicLetterOrPunct(it) } && !prefix.contains("http")) {
+            safeAddSpan(
+                SpanStyle(
+                    fontWeight = FontWeight.Bold,
+                    color = accent
+                ),
+                0,
+                colonIdx + 1
+            )
+        }
+    }
+
+    // Highlight key terms inside Persian guillemets «...»
+    var searchIdx = 0
+    while (searchIdx < cleanText.length) {
+        val openG = cleanText.indexOf('«', searchIdx)
+        if (openG == -1) break
+        val closeG = cleanText.indexOf('»', openG + 1)
+        if (closeG == -1) break
+        if (closeG - openG in 2..64) {
+            safeAddSpan(
+                SpanStyle(
+                    color = accent,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                openG,
+                closeG + 1
+            )
+        }
+        searchIdx = closeG + 1
     }
 }
 
@@ -404,8 +555,23 @@ private fun IntroSection(
     onOpenLesson: (String) -> Unit = {}
 ) {
     val controller = LocalAppThemeController.current
-    SectionKicker("درس تازه")
+    SectionKicker(lesson.levelBadge.ifBlank { "درس تازه" })
     SectionHeading(lesson.title)
+    if (lesson.bookTitle.isNotBlank() || lesson.chapterTitle.isNotBlank()) {
+        val refLine = listOf(lesson.bookTitle, lesson.chapterTitle)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .joinToString(" · ")
+        if (refLine.isNotEmpty()) {
+            Text(
+                text = refLine,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(12.dp))
+        }
+    }
     if (lesson.subtitle.isNotBlank()) ReadingText(lesson.subtitle)
     if (controller.showPrerequisitesBeforeLesson && prerequisiteLinks.isNotEmpty()) {
         Spacer(Modifier.height(22.dp))
@@ -501,17 +667,38 @@ private fun ExampleSection(s: LessonSection.Example, accent: Color) {
 
 @Composable
 private fun SummarySection(s: LessonSection.Summary) {
+    val controller = LocalAppThemeController.current
     SectionKicker("جمع‌بندی")
-    SectionHeading("نکته‌های اصلی این درس")
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        s.points.forEach { p -> QuietBox { ReadingText(p) } }
+    SectionHeading("نکته‌های اصلی و طلایی این درس")
+    if (s.points.isNotEmpty()) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            s.points.forEach { p -> QuietBox { ReadingText(p) } }
+        }
+    }
+    if (controller.showMnemonicsAndMemoryTricks && s.memoryHooks.isNotEmpty()) {
+        Spacer(Modifier.height(22.dp))
+        Text("رمزها و قلاب‌های حافظهٔ این درس", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(10.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            s.memoryHooks.forEach { hook -> QuietBox { ReadingText(hook) } }
+        }
     }
     if (s.traps.isNotEmpty()) {
         Spacer(Modifier.height(22.dp))
-        Text("دام‌های تستی", style = MaterialTheme.typography.titleMedium)
+        Text("دام‌های پرتکرار تستی و امتحانی", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             s.traps.forEach { p -> QuietBox { ReadingText(p) } }
+        }
+    }
+    if (s.glossary.isNotEmpty()) {
+        Spacer(Modifier.height(22.dp))
+        Text("واژه‌نامه و اصطلاحات کلیدی درس", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(10.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            s.glossary.forEach { item ->
+                QuietBox(title = item.term) { ReadingText(item.meaning) }
+            }
         }
     }
 }
@@ -574,10 +761,13 @@ fun OptionCard(text: String, state: OptionState, onClick: () -> Unit) {
     ) {
         Text(
             formatted,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 16.dp),
             style = MaterialTheme.typography.bodyLarge.copy(
                 textDirection = if (isLtrOption) TextDirection.Ltr else TextDirection.Rtl
             ),
+            textAlign = if (isLtrOption) TextAlign.Left else TextAlign.Right,
             color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
         )
     }

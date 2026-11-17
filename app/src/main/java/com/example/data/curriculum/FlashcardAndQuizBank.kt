@@ -950,8 +950,48 @@ object FlashcardAndQuizBank {
             frontQuestion = "منظور از «آب مجازی» در محیط زیست یازدهم، «BMI» در سلامت دوازدهم و «فن شهادت» در سواد رسانه‌ای دهم چیست؟",
             backAnswer = "به زبان خودمونی:\n• آب مجازی: کل آبی که در تمام مراحل تولید یک کالا (مثلاً از کاشت علوفه تا تولید ۱ کیلو گوشت) مصرف شده است.\n• نمایه توده بدنی (BMI): وزن (کیلوگرم) تقسیم بر مجذور قد (متر مربع)؛ عدد ۱۸/۵ تا ۲۵ طبیعی است.\n• فن شهادت: استفاده از افراد مشهور (ورزشکار/بازیگر) برای تبلیغ یک کالا.",
             memoryTrickOrHook = "آب پنهان تولید = آب مجازی | وزن بر قد² = BMI | سلبریتی در تبلیغ = فن شهادت!"
+        ),
+        FlashcardItem(
+            id = "fc_negaresh_1",
+            subjectId = "negaresh",
+            categoryTag = "نگارش ۱، ۲ و ۳ (امتحان نهایی دوازدهم)",
+            frontQuestion = "فرق «مثل‌نویسی»، «حکایت‌نگاری» و «زندگی‌نامه‌نویسی» در امتحان نهایی نگارش ۳ چیست؟",
+            backAnswer = "• مثل‌نویسی: باز کردن مفهوم یک ضرب‌المثل همراه با کاربرد امروزی و نتیجه‌گیری اخلاقی.\n• حکایت‌نگاری: بازآفرینی یک داستان کوتاه قدیمی به زبان معیار امروز با حفظ پیام اصلی.\n• زندگی‌نامه‌نویسی: نوشتن فراز و فرود زندگی یک شخصیت علمی، ادبی یا ملی به ترتیب زمانی یا موضوعی.",
+            memoryTrickOrHook = "ضرب‌المثل = مثل‌نویسی | داستان کوتاه قدیم = حکایت‌نگاری | کارنامهٔ یک چهره = زندگی‌نامه!"
+        ),
+        FlashcardItem(
+            id = "fc_negaresh_2",
+            subjectId = "negaresh",
+            categoryTag = "نگارش ۳ دوازدهم — ارکان مقاله و انشا",
+            frontQuestion = "سه بخش اصلی هر نوشتهٔ استاندارد (مقدمه، بدنه، نتیجه‌گیری) در امتحان نهایی نگارش چه نسبتی از متن را تشکیل می‌دهند؟",
+            backAnswer = "۱. مقدمه (شروع جذاب با پرسش، آیه، بیت یا نقل‌قول): حدود ۱۵ تا ۲۰ درصد متن.\n۲. تنه یا بدنهٔ اصلی (توصیف، استدلال، مثال و مقایسه در ۲ تا ۳ بند): حدود ۶۵ تا ۷۰ درصد متن.\n۳. نتیجه‌گیری (جمع‌بندی پیام و ارائه راهکار پایانی): حدود ۱۵ درصد متن.",
+            memoryTrickOrHook = "فرمول طلایی نمره ۲۰ نگارش: ۲۰٪ مقدمه + ۶۵٪ بدنه (۳ بند) + ۱۵٪ نتیجه‌گیری!"
+        ),
+        FlashcardItem(
+            id = "fc_soc_id_1",
+            subjectId = "social_identity",
+            categoryTag = "هویت اجتماعی دوازدهم (امتحان نهایی)",
+            frontQuestion = "فرق «کنش انسانی» با «رفتار زیستی» و تفاوت «هویت فردی» با «هویت اجتماعی» در کتاب هویت اجتماعی دوازدهم چیست؟",
+            backAnswer = "• کنش انسانی: آگاهانه، ارادی، هدفمند و معنادار است (مثل مطالعه کردن)؛ اما رفتار غیرارادی (مثل پلک زدن طبیعی) کنش نیست.\n• هویت اجتماعی: به ویژگی‌هایی اشاره دارد که از عضویت فرد در گروه‌ها و جامعه شکل می‌گیرد (ملیت، زبان، دین، طبقه).\n• بحران هویت: زمانی رخ می‌دهد که بین بخش‌های مختلف هویت فرد و ارزش‌های جامعه تضاد حل‌نشده ایجاد شود.",
+            memoryTrickOrHook = "آگاهانه + ارادی + هدفدار = کنش | عضویت در گروه و ملت = هویت اجتماعی!"
+        ),
+        FlashcardItem(
+            id = "fc_media_env_1",
+            subjectId = "media_environment",
+            categoryTag = "تفکر و سواد رسانه‌ای و انسان و محیط زیست",
+            frontQuestion = "پنج سؤال کلیدی سواد رسانه‌ای و مفهوم «ردپای محیط زیستی» چیست؟",
+            backAnswer = "• پنج سؤال سواد رسانه‌ای: ۱) چه کسی پیام را ساخته؟ ۲) از چه فنونی برای جذب توجه استفاده شده؟ ۳) چه سبک زندگی و ارزش‌هایی تبلیغ شده؟ ۴) دیگران این پیام را چگونه برداشت می‌کنند؟ ۵) چرا و با چه هدفی این پیام فرستاده شده است؟\n• ردپای محیط زیستی: میزان منابع طبیعی (آب، خاک، انرژی) که هر انسان برای تولید کالاهای مصرفی و جذب پسماندهای خود به کار می‌گیرد.",
+            memoryTrickOrHook = "۵ سؤال سواد رسانه‌ای: فرستنده، فنون، ارزش‌ها، برداشت مخاطبان، هدف پنهان (مالی/سیاسی)!"
+        ),
+        FlashcardItem(
+            id = "fc_study_1",
+            subjectId = "study_methods",
+            categoryTag = "روش مطالعه، تندخوانی و مدیریت جلسه کنکور",
+            frontQuestion = "روش مطالعهٔ «PQ4R» و تکنیک «ضربدر و منها» در جلسه کنکور چگونه اجرا می‌شوند؟",
+            backAnswer = "• روش PQ4R: پیش‌خوانی (Preview)، سؤال‌گذاری (Question)، خواندن فعال (Read)، تفکر و ربط دادن (Reflect)، بازگویی به زبان خود (Recite) و مرور زمان‌بندی‌شده (Review).\n• تکنیک ضربدر و منها: کنار سؤالات وقت‌گیر اما بلد علامت (×) و کنار سؤالات کاملاً شک‌دار یا بلد نبوده علامت (−) بگذار تا در دور اول فقط سؤالات سریع و مطمئن را بزنی.",
+            memoryTrickOrHook = "سؤال وقت‌گیر = ضربدر (دور دوم) | سؤال ناآشنا = منها (رد شو تا نمره منفی نگیری)!"
         )
-    ) + MasteryEncyclopedia1405.flashcards + ZeroToHundredMasterCurriculum1405.flashcards)
+    ) + MasteryEncyclopedia1405.flashcards + ZeroToHundredMasterCurriculum1405.flashcards + buildLessonFlashcards())
         .distinctBy { it.id }
     }
 
@@ -1561,9 +1601,157 @@ object FlashcardAndQuizBank {
             correctOptionIndex = 0,
             zeroLevelSolution = "۱. فرمول BMI = وزن تقسیم بر (قد به توان ۲) ⟹ ۱۰۰ ÷ (۲ × ۲) = ۱۰۰ ÷ ۴ = ۲۵.\n۲. وقتی پیام رسانه‌ای می‌گوید «همه دارند این کار را می‌کنند پس تو هم عقب نمان»، از «فن همنوایی» استفاده کرده است.",
             shortcutTechnique = "BMI = وزن ÷ قد² (۱۰۰ ÷ ۴ = ۲۵) | «همه می‌خرند» = فن همنوایی!"
+        ),
+        QuizQuestionItem(
+            id = "q_negaresh_final_1",
+            subjectId = "negaresh",
+            difficultyTag = "امتحان نهایی دوازدهم — نگارش ۳",
+            questionText = "کدام گزینه دربارهٔ تفاوت «مثل‌نویسی» و «حکایت‌نگاری» در امتحان نهایی نگارش دوازدهم کاملاً درست است؟",
+            options = listOf(
+                "در مثل‌نویسی مفهوم یک ضرب‌المثل با استدلال و مصداق امروزی بسط داده می‌شود، اما در حکایت‌نگاری یک روایت کوتاه قدیمی به نثر معیار امروز بازآفرینی می‌گردد.",
+                "در مثل‌نویسی فقط باید معنای لغوی واژه‌ها را از فرهنگ لغت نوشت.",
+                "حکایت‌نگاری صرفاً به معنای نوشتن زندگی‌نامهٔ شاعران معاصر است.",
+                "در امتحان نهایی نگارش نیازی به مقدمه و نتیجه‌گیری وجود ندارد."
+            ),
+            correctOptionIndex = 0,
+            zeroLevelSolution = "در امتحان نهایی نگارش دوازدهم، «مثل‌نویسی» یعنی توضیح پیام یک ضرب‌المثل همراه با مصداق و نتیجه‌گیری، در حالی که «حکایت‌نگاری» بازنویسی داستانی یک حکایت کهن به زبان روان امروزی با حفظ پیام اخلاقی آن است.",
+            shortcutTechnique = "ضرب‌المثل + مصداق = مثل‌نویسی | بازآفرینی داستان کهن = حکایت‌نگاری!"
+        ),
+        QuizQuestionItem(
+            id = "q_social_identity_final_1",
+            subjectId = "social_identity",
+            difficultyTag = "امتحان نهایی دوازدهم — هویت اجتماعی",
+            questionText = "بر اساس کتاب هویت اجتماعی دوازدهم، کدام ویژگی مرز اصلی میان «کنش اجتماعی» و «رفتار صرفاً زیستی» است؟",
+            options = listOf(
+                "کنش آگاهانه، ارادی، معنادار و معطوف به دیگران است، اما رفتار زیستی غریزی یا غیرارادی است.",
+                "رفتار زیستی فقط در محیط‌های شهری رخ می‌دهد.",
+                "کنش اجتماعی هیچ ارتباطی با فرهنگ و هنجارهای جامعه ندارد.",
+                "هر حرکت بدنی غیرارادی یک کنش اجتماعی محسوب می‌شود."
+            ),
+            correctOptionIndex = 0,
+            zeroLevelSolution = "کنش انسانی چهار ویژگیِ آگاهانه بودن، ارادی بودن، هدفمند بودن و معنادار بودن دارد؛ و هنگامی که با در نظر گرفتن دیگران انجام شود «کنش اجتماعی» نام می‌گیرد.",
+            shortcutTechnique = "آگاهانه + ارادی + معطوف به دیگران = کنش اجتماعی!"
+        ),
+        QuizQuestionItem(
+            id = "q_media_env_final_1",
+            subjectId = "media_environment",
+            difficultyTag = "تفکر و سواد رسانه‌ای و محیط زیست",
+            questionText = "وقتی یک شرکت تجاری در تبلیغ خود از تصویر یک ورزشکار محبوب استفاده می‌کند تا مخاطب کیفیت محصول را بدون بررسی علمی بپذیرد، از کدام فن اقناع استفاده کرده است؟",
+            options = listOf(
+                "فن شهادت (گواهی افراد مشهور یا مرجع)",
+                "فن همنوایی (همرنگ جماعت شدن)",
+                "فن ترساندن و ارعاب",
+                "فن سانسور و دروازه‌بانی خبر"
+            ),
+            correctOptionIndex = 0,
+            zeroLevelSolution = "استفاده از چهره‌های سرشناس (ورزشکار، بازیگر، پزشک) برای تأیید یک کالا یا پیام تبلیغاتی، «فن شهادت» نام دارد.",
+            shortcutTechnique = "سلبریتی و چهره مشهور در تبلیغ = فن شهادت!"
+        ),
+        QuizQuestionItem(
+            id = "q_study_methods_1",
+            subjectId = "study_methods",
+            difficultyTag = "مهارت مطالعه و تکنیک‌های تست‌زنی",
+            questionText = "در اجرای تکنیک «ضربدر و منها» هنگام پاسخ‌گویی به دفترچه کنکور، علامت «ضربدر (×)» کنار چه سؤالاتی گذاشته می‌شود؟",
+            options = listOf(
+                "سؤالاتی که دانش‌آموز راه‌حل آن‌ها را بلد است اما حل آن‌ها زمان‌بر است و باید در وقت اضافه (دور دوم) حل شوند.",
+                "سؤالاتی که دانش‌آموز اصلاً مبحث آن‌ها را نخوانده است.",
+                "سؤالاتی که در همان نگاه اول در کمتر از ۱۰ ثانیه حل شده‌اند.",
+                "سؤالاتی که صورت سؤال آن‌ها چاپ نشده است."
+            ),
+            correctOptionIndex = 0,
+            zeroLevelSolution = "در تکنیک ضربدر و منها، سؤالات وقت‌گیر اما آشنا با علامت ضربدر (×) مشخص می‌شوند تا در دور دوم حل شوند، و سؤالات کاملاً ناآشنا با منها (−) کنار گذاشته می‌شوند تا وقت دور اول تلف نشود.",
+            shortcutTechnique = "بلدم ولی وقت‌گیره = ضربدر (×) | بلد نیستم = منها (−)!"
         )
-    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions)
+    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + buildLessonQuizQuestions())
         .distinctBy { it.id }
+    }
+
+    private fun buildLessonFlashcards(): List<com.example.data.curriculum.FlashcardItem> {
+        val result = ArrayList<com.example.data.curriculum.FlashcardItem>(allLessons.size)
+        for (lesson in allLessons) {
+            val subjectId = lesson.normalizedSubjectId()
+            val catTag = buildString {
+                if (lesson.bookTitle.isNotBlank()) append(lesson.bookTitle) else append(lesson.grade.label)
+                if (lesson.chapterTitle.isNotBlank()) {
+                    append(" · ")
+                    append(lesson.chapterTitle)
+                }
+            }
+            val firstExample = lesson.workedExamples.firstOrNull()
+            val firstStep = lesson.steps.firstOrNull()
+            val firstFormula = lesson.goldenFormulas.firstOrNull()
+            val front = when {
+                firstExample != null && firstExample.question.isNotBlank() ->
+                    "نکته و مثال کلیدی درس «${lesson.title}»:\n${firstExample.question}"
+                lesson.miniCheck.question.isNotBlank() ->
+                    "پرسش کلیدی درس «${lesson.title}»:\n${lesson.miniCheck.question}"
+                firstStep != null && firstStep.title.isNotBlank() ->
+                    "مفهوم اصلی «${lesson.title}» (${firstStep.title}) چیست؟"
+                else -> continue
+            }
+            val back = when {
+                firstExample != null && firstExample.stepByStepSolution.isNotBlank() -> buildString {
+                    append(firstExample.stepByStepSolution)
+                    if (firstExample.commonTrapAlert.isNotBlank()) {
+                        append("\n\nنکته و هشدار دام: ")
+                        append(firstExample.commonTrapAlert)
+                    }
+                }
+                lesson.miniCheck.explanation.isNotBlank() -> lesson.miniCheck.explanation
+                firstFormula != null && firstFormula.isNotBlank() -> firstFormula
+                firstStep != null && firstStep.simpleExplanation.isNotBlank() -> firstStep.simpleExplanation.take(450)
+                else -> continue
+            }
+            val hook = when {
+                firstFormula != null && firstFormula.isNotBlank() -> firstFormula
+                firstStep != null && firstStep.memoryTrick.isNotBlank() -> firstStep.memoryTrick
+                firstExample != null && firstExample.commonTrapAlert.isNotBlank() -> firstExample.commonTrapAlert
+                else -> ""
+            }
+            result.add(
+                com.example.data.curriculum.FlashcardItem(
+                    id = "fc_lesson_${lesson.id}",
+                    subjectId = subjectId,
+                    categoryTag = catTag,
+                    frontQuestion = front,
+                    backAnswer = back,
+                    memoryHook = hook
+                )
+            )
+        }
+        return result
+    }
+
+    private fun buildLessonQuizQuestions(): List<QuizQuestionItem> {
+        val result = ArrayList<QuizQuestionItem>(allLessons.size)
+        for (lesson in allLessons) {
+            val mc = lesson.miniCheck
+            if (mc.question.isBlank() || mc.options.size < 2 || mc.correctIndex !in mc.options.indices) continue
+            val subjectId = lesson.normalizedSubjectId()
+            val diffTag = buildString {
+                append(lesson.grade.label)
+                if (lesson.chapterTitle.isNotBlank()) {
+                    append(" · ")
+                    append(lesson.chapterTitle)
+                }
+            }
+            val shortcut = lesson.goldenFormulas.firstOrNull { it.isNotBlank() }
+                ?: lesson.steps.firstOrNull { it.memoryTrick.isNotBlank() }?.memoryTrick
+                ?: ""
+            result.add(
+                QuizQuestionItem(
+                    id = "q_lesson_${lesson.id}",
+                    subjectId = subjectId,
+                    difficultyTag = diffTag,
+                    questionText = mc.question,
+                    options = mc.options,
+                    correctOptionIndex = mc.correctIndex,
+                    zeroLevelSolution = mc.explanation,
+                    shortcutTechnique = shortcut
+                )
+            )
+        }
+        return result
     }
 
     private val LESSON_TEACHING_COMPARATOR: Comparator<ZeroLesson> =

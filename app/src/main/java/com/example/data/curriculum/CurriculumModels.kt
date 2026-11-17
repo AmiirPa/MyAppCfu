@@ -468,6 +468,8 @@ object SubjectCatalog {
         val mappedId = when (id) {
             "history_geo" -> "history"
             "social_psych_econ" -> "sociology"
+            "arooz" -> "fonoon"
+            "logic" -> "philosophy"
             else -> id
         }
         return subjectsById[mappedId] ?: unknownSubject

@@ -71,7 +71,7 @@ import com.example.ui.sharedPomodoroTimer
 import com.example.util.StreakCalculator
 import java.util.Calendar
 
-data class SoldierRoutineSlot(
+data class StudyRoutineSlot(
     val timeRange: String,
     val title: String,
     val subtitle: String,
@@ -376,7 +376,7 @@ private fun buildZeroBasedInterleavedPool(
  * - دکمه اضطراری «امروز نتوانستم بخوانم» (شیفت خودکار کل برنامه به روز بعد)
  */
 @Composable
-fun SmartSoldierTeacherPlannerCard(
+fun SmartStudyPlannerCard(
     uiState: KonkoorUiState,
     onOpenLesson: (String) -> Unit,
     onToggleLessonCompleted: (ZeroLesson, Boolean) -> Unit,
@@ -617,12 +617,12 @@ fun SmartSoldierTeacherPlannerCard(
         val breakMin = customBreakDuration
         val testMultiplier = when (studyIntensityLevel) { 0 -> 0.75f; 2 -> 1.35f; else -> 1.0f }
 
-        val slots = mutableListOf<SoldierRoutineSlot>()
+        val slots = mutableListOf<StudyRoutineSlot>()
         val startClockFa = "${BidiFormatter.toPersianDigits(String.format(java.util.Locale.US, "%02d", sh))}:${BidiFormatter.toPersianDigits(String.format(java.util.Locale.US, "%02d", sm))}"
 
         if (isWeekendSchedule) {
             slots.add(
-                SoldierRoutineSlot(
+                StudyRoutineSlot(
                     timeRange = "۰۶:۳۰ تا $startClockFa",
                     title = "🌅 بیداری صبحگاهی روز تعطیل + صبحانه مقوی و آمادگی ذهنی",
                     subtitle = activeDayPlan.holidayOccasion ?: "روز تعطیل طلایی برای شروع زودهنگام مطالعه پیش از رقبا!",
@@ -634,11 +634,11 @@ fun SmartSoldierTeacherPlannerCard(
             )
         } else if (sh >= 13) {
             slots.add(
-                SoldierRoutineSlot(
+                StudyRoutineSlot(
                     timeRange = "۰۷:۳۰ تا $startClockFa",
-                    title = "🏫 حضور در مدرسه / دانشگاه + استراحت پیش از مطالعه",
+                    title = "🏫 حضور در مدرسه / کلاس درس + استراحت پیش از مطالعه",
                     subtitle = "تا ساعت شروع دلخواهت ($startClockFa) استراحت کن تا با ذهن شفاف شروع کنی.",
-                    badge = "مدرسه / کار",
+                    badge = "مدرسه / کلاس",
                     requiredTestCount = 0,
                     isStudySlot = false,
                     accentColor = Color(0xFF0D9488)
@@ -648,7 +648,7 @@ fun SmartSoldierTeacherPlannerCard(
 
         var cursorMin = baseStartMin
         slots.add(
-            SoldierRoutineSlot(
+            StudyRoutineSlot(
                 timeRange = makeTimeRange(cursorMin, slotDur1),
                 title = "⚡ باکس اول (تحلیلی: عربی، فنون و ریاضی)",
                 subtitle = l0?.title ?: "درس ۱ پیش‌نیاز",
@@ -662,7 +662,7 @@ fun SmartSoldierTeacherPlannerCard(
         cursorMin += slotDur1 + breakMin
 
         slots.add(
-            SoldierRoutineSlot(
+            StudyRoutineSlot(
                 timeRange = makeTimeRange(cursorMin, slotDur2),
                 title = "🧠 باکس دوم (مفهومی: منطق، جامعه و فلسفه)",
                 subtitle = l1?.title ?: "درس ۱ انسانی",
@@ -676,7 +676,7 @@ fun SmartSoldierTeacherPlannerCard(
         cursorMin += slotDur2 + breakMin
 
         slots.add(
-            SoldierRoutineSlot(
+            StudyRoutineSlot(
                 timeRange = makeTimeRange(cursorMin, slotDur3),
                 title = "🎓 باکس سوم (ویژه فرهنگیان و دین و زندگی)",
                 subtitle = l2?.title ?: "درس ۱ فرهنگیان",
@@ -690,7 +690,7 @@ fun SmartSoldierTeacherPlannerCard(
         cursorMin += slotDur3 + breakMin
 
         slots.add(
-            SoldierRoutineSlot(
+            StudyRoutineSlot(
                 timeRange = makeTimeRange(cursorMin, slotDur4),
                 title = "🌳 باکس چهارم (تاریخ، جغرافیا و فارسی)",
                 subtitle = l3?.title ?: "درس ۱ تاریخ",
@@ -708,7 +708,7 @@ fun SmartSoldierTeacherPlannerCard(
             val firstOverdue = overdueLessons.firstOrNull()
             if (firstOverdue != null) {
                 slots.add(
-                    SoldierRoutineSlot(
+                    StudyRoutineSlot(
                         timeRange = makeTimeRange(cursorMin, 60),
                         title = "🚨 پارت پنجم: جبران هوشمند عقب‌افتادگی (بدون استرس)",
                         subtitle = firstOverdue.title,
@@ -724,7 +724,7 @@ fun SmartSoldierTeacherPlannerCard(
         }
 
         slots.add(
-            SoldierRoutineSlot(
+            StudyRoutineSlot(
                 timeRange = makeTimeRange(cursorMin, 50),
                 title = "🚨 باکس مرور، لایتنر شبانه و رفع اشکال تست‌های غلط",
                 subtitle = "مرور تست‌های «بلد نشدم» و قفل کردن نکات در حافظه بلندمدت.",
@@ -755,7 +755,7 @@ fun SmartSoldierTeacherPlannerCard(
         Card(
             modifier = modifier
                 .fillMaxWidth()
-                .testTag("smart_soldier_teacher_planner_card"),
+                .testTag("smart_study_planner_card"),
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
@@ -1252,7 +1252,7 @@ fun SmartSoldierTeacherPlannerCard(
                         modifier = Modifier.padding(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        // انتخاب سال تحصیلی و کنکور (۱۴۰۴ تا ۱۴۰۷ — ۱۴۰۷ دومین شانس کنکور است)
+                        // انتخاب سال تحصیلی و کنکور (۱۴۰۴ تا ۱۴۰۷)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),

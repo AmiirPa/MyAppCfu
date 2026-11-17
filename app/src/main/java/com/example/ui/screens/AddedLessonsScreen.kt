@@ -51,8 +51,11 @@ import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
+import com.example.ui.calm.CalmSvgIcons
 import com.example.ui.calm.SubjectGroup
+import com.example.ui.calm.SubjectSvgBadge
 import com.example.ui.calm.gradeCaption
+import com.example.ui.calm.isFinalExamSubject
 import com.example.ui.calm.subjectGroupOf
 import com.example.ui.components.BidiFormatter
 import com.example.ui.theme.resolveDynamicAccent
@@ -99,7 +102,12 @@ fun AddedLessonsScreen(
     val grouped: List<Pair<String, List<ZeroLesson>>> = remember(baseGrouped, query, selectedCategory) {
         val q = query.trim()
         baseGrouped.mapNotNull { (subjectId, lessons) ->
-            if (selectedCategory != "ALL" && subjectGroupOf(subjectId).name != selectedCategory) {
+            val matchesCategory = when (selectedCategory) {
+                "ALL" -> true
+                SubjectGroup.FINAL_EXAM.name -> isFinalExamSubject(subjectId)
+                else -> subjectGroupOf(subjectId).name == selectedCategory
+            }
+            if (!matchesCategory) {
                 return@mapNotNull null
             }
             if (q.isEmpty()) {
@@ -184,6 +192,13 @@ fun AddedLessonsScreen(
             FilterChip(
                 selected = selectedCategory == "ALL",
                 onClick = { selectedCategory = "ALL" },
+                leadingIcon = {
+                    Icon(
+                        imageVector = CalmSvgIcons.CategoryAllGrid,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
                 label = { Text(text = "همهٔ دسته‌ها", maxLines = 1, softWrap = false) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -194,6 +209,13 @@ fun AddedLessonsScreen(
                 FilterChip(
                     selected = selectedCategory == group.name,
                     onClick = { selectedCategory = group.name },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = CalmSvgIcons.forCategory(group),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
                     label = { Text(text = group.shortLabel, maxLines = 1, softWrap = false) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -273,6 +295,12 @@ fun AddedLessonsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                SubjectSvgBadge(
+                                    subjectId = subjectId,
+                                    size = 32.dp,
+                                    iconSize = 18.dp
+                                )
+                                Spacer(Modifier.width(10.dp))
                                 Text(
                                     text = BidiFormatter.formatMixedPersianText("$subjectTitle (${lessons.size} درس)"),
                                     fontSize = 14.sp,

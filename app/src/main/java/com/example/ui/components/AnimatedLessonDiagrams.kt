@@ -107,9 +107,18 @@ fun LessonInteractiveVisualCard(
     lesson: ZeroLesson,
     subjectColor: Color
 ) {
+    val resolvedSubjectId = if (
+        lesson.subjectId.equals("arooz", ignoreCase = true) ||
+        lesson.id.contains("arooz", ignoreCase = true) ||
+        lesson.title.contains("عروض") ||
+        lesson.title.contains("قافیه") ||
+        lesson.title.contains("تقطیع") ||
+        lesson.title.contains("وزن شعر") ||
+        lesson.title.contains("ارکان")
+    ) "arooz" else lesson.normalizedSubjectId()
     LessonInteractiveVisualCard(
         lessonId = lesson.id,
-        subjectId = lesson.normalizedSubjectId(),
+        subjectId = resolvedSubjectId,
         accentColor = subjectColor
     )
 }
@@ -121,9 +130,18 @@ fun WorkedExampleVisualDiagram(
     example: com.example.data.curriculum.WorkedExample,
     accentColor: Color
 ) {
+    val resolvedSubjectId = if (
+        lesson.subjectId.equals("arooz", ignoreCase = true) ||
+        lesson.id.contains("arooz", ignoreCase = true) ||
+        lesson.title.contains("عروض") ||
+        lesson.title.contains("قافیه") ||
+        lesson.title.contains("تقطیع") ||
+        lesson.title.contains("وزن شعر") ||
+        lesson.title.contains("ارکان")
+    ) "arooz" else lesson.normalizedSubjectId()
     WorkedExampleVisualDiagram(
         lessonId = lesson.id,
-        subjectId = lesson.normalizedSubjectId(),
+        subjectId = resolvedSubjectId,
         exampleIndex = exampleIndex,
         question = example.question,
         solution = example.stepByStepSolution,
@@ -814,14 +832,14 @@ private fun ScientificSubjectCanvasVisualizer(
                         }
                     }
                     "arooz", "fonoon" -> {
-                        // نمایش ضرب‌آهنگ هجای کوتاه (نیم‌دایره U) و بلند (خط کشیده —)
+                        // نمایش ضرب‌آهنگ هجای کوتاه (نیم‌دایره U) و بلند (خط کشیده –) از راست به چپ (مَفاعیلُن مَفاعیلُن: U – – – | U – – –)
                         val count = 8
                         val stepW = (w - 2 * padX) / count
                         for (i in 0 until count) {
                             val isActive = i <= (activeStep + 1) * 2 - 1
                             val itemColor = if (isActive) accentColor else axisColor.copy(alpha = 0.3f)
-                            val cx = padX + i * stepW + stepW / 2f
-                            if (i % 2 == 0) {
+                            val cx = (w - padX) - i * stepW - stepW / 2f
+                            if (i % 4 == 0) {
                                 // هجای کوتاه (U)
                                 drawArc(
                                     color = itemColor,
@@ -833,7 +851,7 @@ private fun ScientificSubjectCanvasVisualizer(
                                     style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
                                 )
                             } else {
-                                // هجای بلند (—)
+                                // هجای بلند (–)
                                 drawLine(
                                     color = itemColor,
                                     start = Offset(cx - 12.dp.toPx(), h / 2f),
@@ -845,10 +863,10 @@ private fun ScientificSubjectCanvasVisualizer(
                         }
                     }
                     else -> {
-                        // نمودار مرحله‌ای ۴ گره‌ای با منحنی پیوسته و نشانگر متحرک
+                        // نمودار مرحله‌ای ۴ گره‌ای از راست به چپ (مطابق جهت مطالعه فارسی) با منحنی پیوسته و نشانگر متحرک
                         val path = Path()
                         val points = (0..3).map { idx ->
-                            val px = padX + (w - 2 * padX) * (idx / 3f)
+                            val px = (w - padX) - (w - 2 * padX) * (idx / 3f)
                             val py = (h - padY - 8.dp.toPx()) - (h - 2 * padY - 16.dp.toPx()) * (idx / 3f)
                             Offset(px, py)
                         }
@@ -861,7 +879,7 @@ private fun ScientificSubjectCanvasVisualizer(
                             color = axisColor.copy(alpha = 0.3f),
                             style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
                         )
-                        val activeX = padX + (w - 2 * padX) * animatedProgress
+                        val activeX = (w - padX) - (w - 2 * padX) * animatedProgress
                         val activeY = (h - padY - 8.dp.toPx()) - (h - 2 * padY - 16.dp.toPx()) * animatedProgress
                         drawLine(
                             color = accentColor,
@@ -1481,14 +1499,12 @@ private fun InteractiveAroozVisualAnimator(
                                             ),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                                            Text(
-                                                text = if (code.contains("–U")) "– U" else if (isLong) "–" else "U",
-                                                color = Color.White,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                fontSize = 14.sp
-                                            )
-                                        }
+                                        Text(
+                                            text = if (code.contains("–U")) "\u2067\u202E– U\u202C\u2069" else if (isLong) "–" else "U",
+                                            color = Color.White,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = 14.sp
+                                        )
                                     }
                                     Text(
                                         text = word,

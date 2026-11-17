@@ -62,8 +62,10 @@ object ArabicTextProcessor {
         "ها", "های", "هایی", "هایم", "هایت", "هایش", "هایمان", "هایتان", "هایشان",
         "تر", "ترین", "ای", "ام", "ات", "اش", "ایم", "اید", "اند",
         "انه", "گان", "گاه", "گر", "گری", "دار", "دان", "ساز", "سازی", "شناس", "شناسی",
-        "بندی", "گذاری", "گیر", "گیری", "گیرانه", "پذیر", "پذیری", "گرا", "گرایی", "محور", "آمیز", "بخش",
-        "نامه", "پرداز", "پردازی"
+        "بندی", "گذاری", "گیر", "گیری", "گیرانه", "پذیر", "پذیری", "گرا", "گرایی", "محور", "محوری", "آمیز", "بخش",
+        "نامه", "پرداز", "پردازی", "ورز", "ورزی", "کننده", "کنندگان", "طلب", "طلبی", "تراش", "تراشی",
+        "پرس", "پرسی", "انگیز", "آور", "نشین", "شکن", "نما", "گو", "سنج", "سنجی", "یاب", "یابی",
+        "ستیز", "ستیزی", "مدار", "مداری", "گستر", "گستری", "پرور", "پروری", "پژوه", "پژوهی", "دهنده", "زدنی", "کاری", "زاده", "دل"
     )
 
     private data class GuardedRegexRule(
@@ -91,11 +93,38 @@ object ArabicTextProcessor {
         GuardedRegexRule("الشعاع", Regex("""تحت(?:\s+|)الشعاع"""), "تحت\u200Cالشعاع", requiresUnjoinedTrigger = true),
         GuardedRegexRule("التحصیل", Regex("""فارغ(?:\s+|)التحصیل"""), "فارغ\u200Cالتحصیل", requiresUnjoinedTrigger = true),
         GuardedRegexRule("الامر", Regex("""اولی(?:\s+|)الامر"""), "اولی\u200Cالامر", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("النصب", Regex("""واجب(?:\s+|)النصب"""), "واجب\u200Cالنصب", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("الوجود", Regex("""واجب(?:\s+|)الوجود"""), "واجب\u200Cالوجود", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("الوجود", Regex("""ممکن(?:\s+|)الوجود"""), "ممکن\u200Cالوجود", requiresUnjoinedTrigger = true),
+        GuardedRegexRule("الوجود", Regex("""ممتنع(?:\s+|)الوجود"""), "ممتنع\u200Cالوجود", requiresUnjoinedTrigger = true),
         GuardedRegexRule("شبه", Regex("""شبه(?:\s+)جمله"""), "شبه\u200Cجمله", requiresTrailingSpace = true),
         GuardedRegexRule("پیش", Regex("""پیش(?:\s+)نیاز"""), "پیش\u200Cنیاز", requiresTrailingSpace = true),
         GuardedRegexRule("دانش", Regex("""دانش(?:\s+)آموز"""), "دانش\u200Cآموز", requiresTrailingSpace = true),
         GuardedRegexRule("جمع", Regex("""جمع(?:\s+)بندی"""), "جمع\u200Cبندی", requiresTrailingSpace = true),
         GuardedRegexRule("علامت", Regex("""علامت(?:\s+)گذاری"""), "علامت\u200Cگذاری", requiresTrailingSpace = true),
+        GuardedRegexRule("شماره", Regex("""شماره(?:\s+)گذاری"""), "شماره\u200Cگذاری", requiresTrailingSpace = true),
+        GuardedRegexRule("نام", Regex("""نام(?:\s+)گذاری"""), "نام\u200Cگذاری", requiresTrailingSpace = true),
+        GuardedRegexRule("نشان", Regex("""نشان(?:\s+|)دهنده"""), "نشان\u200Cدهنده"),
+        GuardedRegexRule("شگفت", Regex("""شگفت(?:\s+|)انگیز"""), "شگفت\u200Cانگیز"),
+        GuardedRegexRule("امکان", Regex("""امکان(?:\s+|)پذیر"""), "امکان\u200Cپذیر"),
+        GuardedRegexRule("معنی", Regex("""معنی(?:\s+)دار"""), "معنی\u200Cدار", requiresTrailingSpace = true),
+        GuardedRegexRule("واژه", Regex("""واژه(?:\s+)نامه"""), "واژه\u200Cنامه", requiresTrailingSpace = true),
+        GuardedRegexRule("هم", Regex("""هم(?:\s+)آوا"""), "هم\u200Cآوا", requiresTrailingSpace = true),
+        GuardedRegexRule("هم", Regex("""هم(?:\s+)خانواده"""), "هم\u200Cخانواده", requiresTrailingSpace = true),
+        GuardedRegexRule("هم", Regex("""هم(?:\s+)معنی"""), "هم\u200Cمعنی", requiresTrailingSpace = true),
+        GuardedRegexRule("واج", Regex("""واج(?:\s+)آرایی"""), "واج\u200Cآرایی", requiresTrailingSpace = true),
+        GuardedRegexRule("واژه", Regex("""واژه(?:\s+)آرایی"""), "واژه\u200Cآرایی", requiresTrailingSpace = true),
+        GuardedRegexRule("حس", Regex("""حس(?:\s+)آمیزی"""), "حس\u200Cآمیزی", requiresTrailingSpace = true),
+        // اصلاح کلماتی که در اثر حذف قبلی ZWNJ به هم چسبیده‌اند
+        GuardedRegexRule("سوالمحور", Regex("""سوالمحور"""), "سوال\u200Cمحور"),
+        GuardedRegexRule("دنبالکننده", Regex("""دنبالکننده"""), "دنبال\u200Cکننده"),
+        GuardedRegexRule("استدلالورزی", Regex("""استدلالورزی"""), "استدلال\u200Cورزی"),
+        GuardedRegexRule("استقلالطلب", Regex("""استقلالطلب"""), "استقلال\u200Cطلب"),
+        GuardedRegexRule("اشکالتراشی", Regex("""اشکالتراشی"""), "اشکال\u200Cتراشی"),
+        GuardedRegexRule("احوالپرسی", Regex("""احوالپرسی"""), "احوال\u200Cپرسی"),
+        GuardedRegexRule("فعالسازی", Regex("""فعالسازی"""), "فعال\u200Cسازی"),
+        GuardedRegexRule("کمالگرا", Regex("""کمالگرا"""), "کمال\u200Cگرا"),
+        GuardedRegexRule("خیالپردازی", Regex("""خیالپردازی"""), "خیال\u200Cپردازی"),
         // پیشوندهای فعلی «می» و «نمی» در توضیحات قواعد عربی که با فاصله عادی نوشته شده‌اند
         GuardedRegexRule(
             "می",
@@ -155,7 +184,7 @@ object ArabicTextProcessor {
      * ۱. جایگزینی «ي / ى» و «ك» عربی با «ی» و «ک» فارسی
      * ۲. اصلاح ترتیب تشدید و حرکت (Shadda + Haraka) و حذف الف خنجری (U+0670) روی «ی» مقصوره
      * ۳. اصلاح جایگاه کشیده (Tatweel «ـ») در پیشوندهای آموزشی (بـِ ⬅ بِـ)
-     * ۴. مدیریت دقیق فاصله مجازی (ZWNJ) برای جلوگیری از شکستگی یا جدا شدن حروف عربی و فارسی
+     * ۴. مدیریت دقیق فاصله مجازی (ZWNJ) و فاصله‌گذاری استاندارد اطراف پرانتز، گیومه و علائم نگارشی
      */
     fun processArabicText(raw: String): String {
         if (raw.isEmpty()) return raw
@@ -182,9 +211,59 @@ object ArabicTextProcessor {
             }
             result = rule.regex.replace(result, rule.replacement)
         }
+        result = normalizePersianSpacingAndParentheses(result)
 
         cache[raw] = result
         return result
+    }
+
+    /**
+     * استانداردسازی فاصله‌گذاری بین کلمات فارسی، پرانتزها، گیومه‌ها، ویرگول و کلمات انگلیسی
+     * تا هیچ کلمه‌ای به پرانتز یا کلمهٔ بعدی نچسبد و پرانتزهای خالی `()` حذف شوند.
+     */
+    private fun normalizePersianSpacingAndParentheses(input: String): String {
+        if (input.isEmpty()) return input
+        var s = input
+        if (s.contains("()")) {
+            s = s.replace(" ()", "").replace("()", "")
+        }
+        if (s.contains("( )")) {
+            s = s.replace(" ( )", "").replace("( )", "")
+        }
+
+        val n = s.length
+        val sb = StringBuilder(n + 16)
+        var i = 0
+        while (i < n) {
+            val c = s[i]
+            val prev = if (sb.isNotEmpty()) sb[sb.length - 1] else '\u0000'
+
+            // ۱. اگر پرانتز باز '(' یا گیومه باز '«' بلافاصله بعد از حرف فارسی/عربی (بدون فاصله) آمده باشد، یک فاصله قبلش بگذار
+            if ((c == '(' || c == '«') && isArabicOrPersianBaseLetter(prev)) {
+                sb.append(' ')
+            }
+
+            // ۲. اگر حرف فارسی/عربی بلافاصله بعد از پرانتز بسته ')' یا گیومه بسته '»' (بدون فاصله و بدون ZWNJ) آمده باشد
+            if (isArabicOrPersianBaseLetter(c) && (prev == ')' || prev == '»')) {
+                sb.append(' ')
+            }
+
+            // ۳. اگر حرف فارسی/عربی بلافاصله بعد از ویرگول فارسی '،' یا نقطه‌ویرگول '؛' بدون فاصله آمده باشد
+            if ((isArabicOrPersianBaseLetter(c) || c in '0'..'9' || c in '۰'..'۹') && (prev == '،' || prev == '؛')) {
+                sb.append(' ')
+            }
+
+            // ۴. اگر حرف فارسی و حرف انگلیسی بدون فاصله به هم چسبیده باشند (مثلاً فعلVerb یا Subjectفاعل)
+            if ((isArabicOrPersianBaseLetter(c) && (prev in 'a'..'z' || prev in 'A'..'Z')) ||
+                ((c in 'a'..'z' || c in 'A'..'Z') && isArabicOrPersianBaseLetter(prev))
+            ) {
+                sb.append(' ')
+            }
+
+            sb.append(c)
+            i++
+        }
+        return sb.toString()
     }
 
     private fun hasWordFollowedByWhitespace(s: String, word: String): Boolean {
@@ -234,14 +313,11 @@ object ArabicTextProcessor {
         while (i < n) {
             val ch = normalizeArabicYehAndKafChar(input[i])
 
-            // حذفVariation Selector اضافی که در برخی فونت‌ها باعث شکستگی اتصال می‌شود
             if (ch == '\uFE0F' || ch == '\uFE0E') {
                 i++
                 continue
             }
 
-            // اگر الف خنجری (U+0670) بلافاصله بعد از «ی» (که در اصل الف مقصوره «ىٰ» بوده، مانند قَضَىٰ، إِلَىٰ، عَلَىٰ، الْيَتَامَىٰ)
-            // قرار گرفته باشد، در فونت‌های فارسی «ی» دوطرفه جایگزین شده و وجود U+0670 روی «ی» باعث تداخل یا جدایی می‌شود
             if (ch == SUPERSCRIPT_ALEF && sb.isNotEmpty()) {
                 val lastBase = findLastNonDiacriticChar(sb)
                 if (lastBase == PERSIAN_YEH) {
@@ -250,15 +326,11 @@ object ArabicTextProcessor {
                 }
             }
 
-            // اگر فاصله مجازی (ZWNJ) یا ZWJ بلافاصله قبل از علامت اعراب عربی آمده باشد، آن را حذف کن
-            // تا اعراب از حرف پایه جدا نشود (جلوگیری از نمایش دایره نقطه‌چین ◌ و شکستگی حرف)
             if ((ch == ZWNJ || ch == ZWJ) && i + 1 < n && isArabicDiacritic(input[i + 1])) {
                 i++
                 continue
             }
 
-            // اصلاح الگوی «حرف پایه + کشیده (ـ) + اعراب» (مانند «بـِ»، «لـِ»، «کـَ»، «تـُ») به «حرف پایه + اعراب + کشیده (ـ)» («بِـ»، «لِـ»، «کَـ»، «تُـ»)
-            // تا حرکت دقیقاً روی خود حرف قرار گیرد و خط کشیده دنباله حرف را بدون شکستگی امتداد دهد
             if (ch == TATWEEL &&
                 sb.isNotEmpty() &&
                 isDualJoiningLetter(sb[sb.length - 1]) &&
@@ -266,7 +338,6 @@ object ArabicTextProcessor {
                 isArabicDiacritic(input[i + 1]) &&
                 (i + 2 >= n || !isArabicOrPersianBaseLetter(normalizeArabicYehAndKafChar(input[i + 2])))
             ) {
-                // ابتدا تمام اعراب‌های بلافاصله بعدی را روی حرف پایه سوار کن، سپس کشیده (TATWEEL) را بگذار
                 var j = i + 1
                 while (j < n && isArabicDiacritic(input[j])) {
                     sb.append(input[j])
@@ -281,7 +352,6 @@ object ArabicTextProcessor {
             i++
         }
 
-        // استانداردسازی ترتیب «حرکت + تشدید» ⬅ «تشدید + حرکت» برای رندر بی‌نقص HarfBuzz
         val chars = sb.toString().toCharArray()
         for (idx in 0 until chars.size - 1) {
             if (isVowelOrTanween(chars[idx]) && chars[idx + 1] == SHADDA) {
@@ -298,8 +368,7 @@ object ArabicTextProcessor {
      * - جلوگیری از تکرار ZWNJ (تبدیل \u200C\u200C+ به یک \u200C)
      * - حذف ZWNJ در ابتدا/انتهای خط یا در مجاورت فاصله و علائم نگارشی
      * - حذف ZWNJ مخرب قبل از اعراب (جلوگیری از دایره نقطه‌چین ◌)
-     * - حذف ZWNJ مخرب بعد از «ال» تعریف عربی (مانند «ال‌کتاب» ⬅ «الکتاب») بدون آسیب به ترکیبات فارسی نظیر «ال‌دار»
-     * - حفظ کامل فاصله مجازی (ZWNJ) در تمام واژگان مرکب و نیم‌فاصله‌های فارسی («پله‌به‌پله»، «برنامه‌ریزی»، «دانش‌آموز»، «پیش‌نیاز»، «به‌عنوان»، «می‌شود»، «گفت‌وگو» و ...)
+     * - حذف ZWNJ مخرب بعد از «ال» تعریف عربی در ابتدای کلمه (مانند «ال‌کتاب» ⬅ «الکتاب») بدون آسیب به کلمات فارسی مثل «سوال‌محور» یا «دنبال‌کننده»
      */
     private fun sanitizeZwnjInArabicAndPersianStructure(input: String): String {
         if (!input.contains(ZWNJ)) return input
@@ -340,10 +409,8 @@ object ArabicTextProcessor {
                 continue
             }
 
-            // ۴. جلوگیری از شکستگی «ال» تعریف عربی:
-            // اگر قبل از ZWNJ «الـ» تعریف عربی است (مانند «ال‌کتاب» یا «الْمُعَلِّم») و بخش بعد پسوند فارسی نیست (مثل «ال‌دار»)،
-            // فاصله مجازی حذف می‌شود تا «ل» به حرف آغازین کلمه عربی بچسبد.
-            if (prevBase == 'ل' && isPrecededByAlefOfAl(sb)) {
+            // ۴. جلوگیری از شکستگی «ال» تعریف عربی (فقط وقتی «ال» در ابتدای کلمه است و بخش بعد پسوند فارسی نیست)
+            if (prevBase == 'ل' && isPrecededByWordInitialArabicAl(sb)) {
                 val cleanAfter = stripDiacritics(extractWordPrefixNonSpace(input, nextIdx))
                 val isPersianSuffixAfterAl = validPersianZwnjSuffixes.any { cleanAfter == it || cleanAfter.startsWith(it) }
                 if (!isPersianSuffixAfterAl) {
@@ -367,32 +434,47 @@ object ArabicTextProcessor {
         return null
     }
 
-    private fun isPrecededByAlefOfAl(sb: CharSequence): Boolean {
+    /**
+     * تنها زمانی true برمی‌گرداند که «ال» دقیقاً در ابتدای کلمه باشد (یا بعد از پیشوند تک‌حرفی عربیِ دارای اعراب در ابتدای کلمه)،
+     * تا هرگز نیم‌فاصلهٔ کلمات فارسی مانند «سوال‌محور»، «دنبال‌کننده»، «استدلال‌ورزی»، «استقلال‌طلب»، «اشکال‌تراشی»، «فال‌گیر» یا «بال‌دار» حذف نشود.
+     */
+    private fun isPrecededByWordInitialArabicAl(sb: CharSequence): Boolean {
         var idx = sb.length - 1
-        while (idx >= 0 && isArabicDiacritic(sb[idx])) idx--
+        var hasDiacriticOnAl = false
+        while (idx >= 0 && isArabicDiacritic(sb[idx])) {
+            hasDiacriticOnAl = true
+            idx--
+        }
         if (idx <= 0 || sb[idx] != 'ل') return false
         idx--
-        while (idx >= 0 && isArabicDiacritic(sb[idx])) idx--
+        while (idx >= 0 && isArabicDiacritic(sb[idx])) {
+            hasDiacriticOnAl = true
+            idx--
+        }
         if (idx < 0) return false
         val beforeLam = sb[idx]
         if (beforeLam != 'ا' && beforeLam != 'أ' && beforeLam != 'إ' && beforeLam != 'آ') return false
-        // اطمینان از اینکه «ال» در ابتدای کلمه یا بعد از حروف تک‌حرفی عربی (و، ف، ب، ل، ک) است
+
         val prevIdx = idx - 1
         if (prevIdx < 0) return true
         var p = prevIdx
-        while (p >= 0 && isArabicDiacritic(sb[p])) p--
+        while (p >= 0 && isArabicDiacritic(sb[p])) {
+            hasDiacriticOnAl = true
+            p--
+        }
         if (p < 0) return true
         val chBeforeAlef = sb[p]
-        return chBeforeAlef.isWhitespace() || isPunctuationOrBracket(chBeforeAlef) || chBeforeAlef == ZWNJ ||
-            chBeforeAlef in charArrayOf('و', 'ف', 'ب', 'ل', 'ک')
-    }
-
-    private fun extractWordSuffixNonSpace(sb: CharSequence): String {
-        var start = sb.length
-        while (start > 0 && !sb[start - 1].isWhitespace() && !isPunctuationOrBracket(sb[start - 1]) && sb[start - 1] != ZWNJ) {
-            start--
+        if (chBeforeAlef.isWhitespace() || isPunctuationOrBracket(chBeforeAlef) || chBeforeAlef == ZWNJ) {
+            return true
         }
-        return sb.substring(start, sb.length)
+        // اگر قبل از «ال» یکی از حروف پیشوند عربی (و، ف، ب، ک) باشد، فقط زمانی «ال» عربی محسوب می‌شود
+        // که آن حرف خودش در ابتدای کلمه باشد و دارای اعراب عربی نیز باشد (مانند وَالْـ، بِالْـ، فَالْـ).
+        if (hasDiacriticOnAl && chBeforeAlef in charArrayOf('و', 'ف', 'ب', 'ک')) {
+            var beforePrefix = p - 1
+            while (beforePrefix >= 0 && isArabicDiacritic(sb[beforePrefix])) beforePrefix--
+            return beforePrefix < 0 || sb[beforePrefix].isWhitespace() || isPunctuationOrBracket(sb[beforePrefix])
+        }
+        return false
     }
 
     private fun extractWordPrefixNonSpace(s: CharSequence, from: Int): String {
@@ -460,28 +542,100 @@ object ArabicTextProcessor {
         )
     )
 
+    /**
+     * بررسی می‌کند آیا یک متن ساختگی دارای برش ناقص کلمه در انتهای گیومه یا پرانتز است یا خیر.
+     */
+    private fun hasTruncatedSyntheticText(s: String): Boolean {
+        return s.contains("وقتی توی مبحث «") ||
+            s.contains("اول مفهومِ پایه رو تصویرسازی کنی") ||
+            s.contains("اول مفهوم پایه رو تصویرسازی کنی") ||
+            s.contains("چطور مفاهیم گام ۱ و ۲ رو قاطی نکنیم") ||
+            s.contains("چطور سر جلسه دست‌به‌قلم بشیم") ||
+            s.contains("قطب اول (") ||
+            s.contains("در این گام ابتدا کلیدواژهٔ اصلی مبحث") ||
+            (s.contains("ویژگی‌های «") && s.contains("رو به «")) ||
+            s.contains("نشانه و حکم کلیدی عبارت است از:")
+    }
+
     private fun cleanStepExplanationText(raw: String): String {
         var text = raw
             .replace("<u>", "")
             .replace("</u>", "")
             .replace("<U>", "")
             .replace("</U>", "")
+            .replace(" ()", "")
+            .replace("()", "")
+
         val marker = "📖 آموزش کامل و پله‌به‌پله مفاهیم این گام:"
         if (text.contains(marker)) {
-            text = text.substringAfter(marker).trimStart('\n', '\r', ' ')
+            val beforeMarker = text.substringBefore(marker)
+            val afterMarker = text.substringAfter(marker).trimStart('\n', '\r', ' ')
+            // هرگونه مقدمهٔ ماشینی که جملات را در کاراکتر ۸۰ وسط کلمه یا وسط پرانتز بریده است حذف می‌کنیم
+            val isSyntheticIntro = hasTruncatedSyntheticText(beforeMarker)
+            text = if (isSyntheticIntro) {
+                afterMarker
+            } else {
+                val cleanedBefore = beforeMarker
+                    .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):", "")
+                    .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (چطور مفاهیم گام ۱ و ۲ رو قاطی نکنیم؟):", "")
+                    .replace("👨‍🏫 آموزش عملی حل سوال (چطور سر جلسه دست‌به‌قلم بشیم و نمره کامل بگیریم؟):", "")
+                    .trim()
+                if (cleanedBefore.isNotEmpty() && afterMarker.isNotEmpty()) {
+                    "$cleanedBefore\n\n**مرور و نکات کلیدی این گام:**\n$afterMarker"
+                } else {
+                    cleanedBefore.ifEmpty { afterMarker }
+                }
+            }
+        } else {
+            text = text
+                .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):", "")
+                .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (چطور مفاهیم گام ۱ و ۲ رو قاطی نکنیم؟):", "")
+                .replace("👨‍🏫 آموزش عملی حل سوال (چطور سر جلسه دست‌به‌قلم بشیم و نمره کامل بگیریم؟):", "")
         }
+
         val tailMarker = "• تشریح خط‌به‌خط مطابق کتاب درسی وزارت آموزش و پرورش"
         if (text.contains(tailMarker)) {
-            text = text.substringBefore(tailMarker).trimEnd()
+            val beforeTail = text.substringBefore(tailMarker).trimEnd()
+            val tailPart = text.substringAfter(tailMarker)
+            // استخراج قاعدهٔ محوری از بخش ۲ در صورتی که کامل باشد و در متن اصلی تکرار نشده باشد
+            val ruleMarker = "۲) قاعدهٔ محوری این بخش:"
+            val extraRule = if (tailPart.contains(ruleMarker)) {
+                val afterRule = tailPart.substringAfter(ruleMarker)
+                    .substringBefore("۳)")
+                    .trim()
+                    .removeSurrounding("«", "»")
+                    .trim()
+                if (afterRule.length in 15..220 &&
+                    !hasTruncatedSyntheticText(afterRule) &&
+                    !beforeTail.contains(afterRule.take(25))
+                ) {
+                    afterRule
+                } else null
+            } else null
+
+            text = if (extraRule != null && beforeTail.isNotEmpty()) {
+                "$beforeTail\n• **قاعدهٔ محوری این بخش:** $extraRule"
+            } else {
+                beforeTail
+            }
         }
-        return text.trim()
+        return processArabicText(text.trim())
     }
 
-    private fun extractCleanSentences(text: String, maxCount: Int = 3): List<String> {
+    private fun extractCleanSentences(text: String, maxCount: Int = 4): List<String> {
         val rawParts = text
-            .split(SENTENCE_SPLIT_REGEX)
+            .lines()
+            .flatMap { line ->
+                val trimmed = line.trim().trimStart('•', '-', '*', ' ')
+                if (trimmed.length <= 160) listOf(trimmed) else trimmed.split(SENTENCE_SPLIT_REGEX)
+            }
             .map { it.trim().trimStart('•', '-', '*', ' ') }
-            .filter { it.length >= 12 }
+            .filter {
+                it.length >= 14 &&
+                    !it.startsWith("**مرور و نکات") &&
+                    !hasTruncatedSyntheticText(it)
+            }
+            .distinct()
         return if (rawParts.isNotEmpty()) {
             rawParts.take(maxCount)
         } else {
@@ -493,13 +647,14 @@ object ArabicTextProcessor {
         val cleaned = rawDiagram
             .replace("<u>", "")
             .replace("</u>", "")
+            .replace(" ()", "")
+            .replace("()", "")
             .trim()
         if (cleaned.contains("سبک‌های چهارگانه فرزندپروری")) {
             return cleaned
         }
         val isTruncatedSynthetic = cleaned.contains("┌── نقشه مفهومی و درخت یادگیری:") ||
             cleaned.contains("┌── نقشه مفهومی و ساختاری:") ||
-            cleaned.contains("┌── جدول مقایسه‌ای و تفکیک") ||
             cleaned.contains("قطب اول (") ||
             cleaned.contains("├── شاخه ۱:")
         if (!isTruncatedSynthetic) {
@@ -520,10 +675,13 @@ object ArabicTextProcessor {
         val cleaned = rawTrick
             .replace("<u>", "")
             .replace("</u>", "")
+            .replace(" ()", "")
+            .replace("()", "")
             .trim()
         val isTruncatedSynthetic = cleaned.startsWith("رمز طلایی «") ||
             cleaned.startsWith("رمز تفکیک سریع:") ||
-            cleaned.contains("قطب اول")
+            cleaned.contains("قطب اول") ||
+            hasTruncatedSyntheticText(cleaned)
         if (!isTruncatedSynthetic) {
             return cleaned
         }
@@ -531,32 +689,139 @@ object ArabicTextProcessor {
         return "نکته کلیدی ($stepTitle): $firstSentence"
     }
 
+    /**
+     * بازسازی کامل، دقیق و بدون هیچ‌گونه بریدگیِ گام ۳ (جمع‌بندی و مقایسهٔ مفهومی) و گام ۴ (کارگاه حل سوال تشریحی و تستی)
+     * از روی محتوای سالم و کامل گام‌های اصلی درس، فرمول‌های طلایی و مثال‌های حل‌شده.
+     */
+    private fun buildReconstructedComparisonStep(
+        stepNumber: Int,
+        lessonTitle: String,
+        coreSteps: List<ZeroStep>,
+        cleanFormulas: List<String>
+    ): ZeroStep {
+        val s1 = coreSteps.getOrNull(0)
+        val s2 = coreSteps.getOrNull(1)
+        val s1Title = s1?.title ?: lessonTitle
+        val s2Title = s2?.title ?: "کاربرد و نکات تکمیلی $lessonTitle"
+        val s1Bullets = s1?.let { extractCleanSentences(it.simpleExplanation, 2) }.orEmpty()
+        val s2Bullets = s2?.let { extractCleanSentences(it.simpleExplanation, 2) }.orEmpty()
+
+        val explanation = buildString {
+            appendLine("• **هدف این گام:** دسته‌بندی منظم مفاهیم «$lessonTitle» و جلوگیری از جابه‌جا کردن قواعد در جلسهٔ امتحان نهایی و کنکور.")
+            if (s1Bullets.isNotEmpty()) {
+                appendLine("• **مرور محور اول ($s1Title):** ${s1Bullets.joinToString(" — ")}")
+            }
+            if (s2 != null && s2Bullets.isNotEmpty()) {
+                appendLine("• **مرور محور دوم ($s2Title):** ${s2Bullets.joinToString(" — ")}")
+            }
+            cleanFormulas.take(3).forEachIndexed { idx, f ->
+                val faIdx = BidiFormatter.toPersianDigits((idx + 1).toString())
+                appendLine("• **قاعده و رابطهٔ کلیدی $faIdx:** $f")
+            }
+            appendLine("• **نکتهٔ تفکیک سریع:** در برخورد با سوالات «$lessonTitle»، ابتدا نشانه و ساختار مربوط به «$s1Title» را مشخص کنید و سپس حکم یا فرمول «$s2Title» را مرحله‌به‌مرحله بنویسید.")
+        }.trim()
+
+        val diagram = buildString {
+            appendLine("محور مقایسه‌ای | نشانه، قاعده و کاربرد در حل سوال")
+            if (s1Bullets.isNotEmpty()) {
+                appendLine("$s1Title | ${s1Bullets.first()}")
+            }
+            if (s2 != null && s2Bullets.isNotEmpty()) {
+                appendLine("$s2Title | ${s2Bullets.first()}")
+            }
+            cleanFormulas.firstOrNull()?.let { f ->
+                appendLine("فرمول و قاعدهٔ محوری | $f")
+            }
+        }.trim()
+
+        val trick = cleanFormulas.firstOrNull()?.let { "رمز جمع‌بندی ($lessonTitle): $it" }
+            ?: "رمز جمع‌بندی: ابتدا تشخیص «$s1Title»، سپس اعمال قاعدهٔ «$s2Title»."
+
+        return ZeroStep(
+            stepNumber = stepNumber,
+            title = "جمع‌بندی مفهومی و مقایسهٔ قواعد درس",
+            simpleExplanation = processArabicText(explanation),
+            visualDiagramText = processArabicText(diagram),
+            memoryTrick = processArabicText(trick)
+        )
+    }
+
+    private fun buildReconstructedExamWorkshopStep(
+        stepNumber: Int,
+        lesson: ZeroLesson,
+        coreSteps: List<ZeroStep>,
+        cleanFormulas: List<String>,
+        cleanExamples: List<WorkedExample>
+    ): ZeroStep {
+        val s1Title = coreSteps.getOrNull(0)?.title ?: lesson.title
+        val s2Title = coreSteps.getOrNull(1)?.title ?: lesson.title
+        val primaryFormula = cleanFormulas.firstOrNull()
+            ?: extractCleanSentences(coreSteps.firstOrNull()?.simpleExplanation.orEmpty(), 1).firstOrNull()
+            ?: lesson.subtitle
+        val firstEx = cleanExamples.firstOrNull()
+        val trapText = firstEx?.commonTrapAlert?.takeIf { it.isNotBlank() && !hasTruncatedSyntheticText(it) }
+            ?: lesson.examTraps.firstOrNull { it.isNotBlank() && !hasTruncatedSyntheticText(it) }
+            ?: "به قیدهای صورت سوال (همواره، هیچ‌گاه، به جز، کدام نادرست است) و تفاوت «$s1Title» با «$s2Title» دقت ویژه داشته باشید."
+
+        val explanation = buildString {
+            appendLine("• **گام ۱ (کالبدشکافی صورت سوال):** زیر کلیدواژه‌های اصلی صورت سوال خط بکشید و مشخص کنید سوال مربوط به «$s1Title» است یا «$s2Title».")
+            appendLine("• **گام ۲ (نوشتن قاعده برای نمرهٔ کامل امتحان نهایی):** در امتحان نهایی، نوشتن فرمول یا قاعدهٔ اصلی پیش از جواب نهایی الزامی است: $primaryFormula")
+            if (firstEx != null) {
+                appendLine("• **گام ۳ (الگوی استاندارد پاسخ‌گویی):** در سوالاتی مشابه «${firstEx.question}»، مراحل حل را خط‌به‌خط و بدون پرش ذهنی بنویسید.")
+            } else {
+                appendLine("• **گام ۳ (جایگذاری و نتیجه‌گیری مرحله‌به‌مرحله):** داده‌های مسئله را در رابطهٔ اصلی قرار داده و پس از ساده‌سازی، نتیجه را با واحد یا نقش دقیق بنویسید.")
+            }
+            appendLine("• **گام ۴ (تکنیک رد گزینه و پرهیز از دام طراح):** $trapText")
+        }.trim()
+
+        val diagram = buildString {
+            appendLine("مرحلهٔ حل سوال | اقدام استاندارد در امتحان نهایی و کنکور")
+            appendLine("۱. تشخیص کلیدواژه | شناسایی نشانهٔ «$s1Title» یا «$s2Title» در صورت سوال")
+            appendLine("۲. قاعده‌نویسی | $primaryFormula")
+            appendLine("۳. هوشیاری در برابر دام | $trapText")
+        }.trim()
+
+        return ZeroStep(
+            stepNumber = stepNumber,
+            title = "کارگاه حل سوال تشریحی امتحان نهایی و تکنیک تستی",
+            simpleExplanation = processArabicText(explanation),
+            visualDiagramText = processArabicText(diagram),
+            memoryTrick = processArabicText("قانون نمرهٔ کامل در امتحان نهایی: تشخیص نشانه ⟵ نوشتن قاعده ⟵ جایگذاری و نتیجه‌گیری.")
+        )
+    }
+
     fun enrichLessonContent(lesson: ZeroLesson): ZeroLesson {
         val processed = processLesson(lesson)
-        val nonSyntheticSteps = processed.steps.filterNot {
-            it.title.startsWith("کارگاه دست‌به‌قلم") ||
-                it.title.startsWith("کالبدشکافی مفهومی")
-        }
-        val filteredSteps = nonSyntheticSteps.ifEmpty { processed.steps }
 
-        val enrichedSteps = filteredSteps.mapIndexed { idx, step ->
+        val enrichedFormulas = processed.goldenFormulas
+            .map { it.replace("<u>", "").replace("</u>", "").replace(" ()", "").replace("()", "").trim() }
+            .filterNot { it.startsWith("قاعده تفکیک دو بخش اصلی درس:") || hasTruncatedSyntheticText(it) }
+            .ifEmpty {
+                val s1 = processed.steps.firstOrNull()?.title ?: processed.title
+                listOf("نکته کلیدی ${processed.title}: تمرکز بر مفهوم «$s1» و تشخیص کلیدواژه‌های اصلی درس در صورت سوال.")
+            }
+
+        // تفکیک گام‌های اصلی درس از گام‌های ساختگیِ بریده‌شده (گام ۳ و ۴ قدیمی)
+        val rawCoreSteps = processed.steps.filterNot { step ->
+            val exp = step.simpleExplanation
+            step.title.startsWith("کالبدشکافی مفهومی") ||
+                step.title.startsWith("کارگاه دست‌به‌قلم") ||
+                exp.contains("قطب اول (") ||
+                exp.contains("در این گام ابتدا کلیدواژهٔ اصلی مبحث") ||
+                exp.contains("چطور مفاهیم گام ۱ و ۲ رو قاطی نکنیم") ||
+                exp.contains("چطور سر جلسه دست‌به‌قلم بشیم") ||
+                (exp.contains("ویژگی‌های «") && exp.contains("رو به «"))
+        }.ifEmpty { processed.steps.take(2) }
+
+        val cleanedCoreSteps = rawCoreSteps.mapIndexed { idx, step ->
             val cleanedTitle = step.title
                 .replace("<u>", "")
                 .replace("</u>", "")
-                .let { t ->
-                    if (t.startsWith("کالبدشکافی مفهومی")) {
-                        "جمع‌بندی مفهومی و نکات کلیدی فصل"
-                    } else if (t.startsWith("کارگاه دست‌به‌قلم")) {
-                        "روش حل نمونه سوال تشریحی و تستی"
-                    } else {
-                        t
-                    }
-                }
+                .replace(" ()", "")
+                .replace("()", "")
+                .trim()
             val cleanedExp = cleanStepExplanationText(step.simpleExplanation)
             val cleanedDiagram = cleanVisualDiagram(step.visualDiagramText, cleanedTitle, cleanedExp)
-            // نمودار پوششی یکتای گام‌های خیلی کوتاه (LessonDiagramOverlays): فقط وقتی
-            // نمودار فعلی خالی یا خیلی کوتاه (< ۸۰ کاراکتر) است جایگزین می‌شود؛ نمودارهای
-            // غنی موجود هرگز بازنویسی نمی‌شوند. کلید شمارهٔ گام پس از غنی‌سازی (idx + 1) است.
             val overlayDiagram = LessonDiagramOverlays.byLessonId[processed.id]?.get(idx + 1)
             val finalDiagram = if (overlayDiagram != null && cleanedDiagram.trim().length < 80) {
                 processArabicText(overlayDiagram)
@@ -573,35 +838,130 @@ object ArabicTextProcessor {
             )
         }
 
-        val nonSyntheticExamples = processed.workedExamples.filterNot {
-            it.question.startsWith("سوال تشریحی امتحان نهایی و تستی: تفاوت و رابطهٔ اصلی میان")
+        // پاک‌سازی مثال‌های حل‌شده از مثال‌های ساختگیِ ناقص و بازسازی کامل آن‌ها
+        val cleanGenuineExamples = processed.workedExamples.filterNot { ex ->
+            ex.question.contains("تفاوت و رابطهٔ اصلی میان") ||
+                ex.stepByStepSolution.contains("نشانه و حکم کلیدی عبارت است از:") ||
+                hasTruncatedSyntheticText(ex.question) ||
+                hasTruncatedSyntheticText(ex.stepByStepSolution)
+        }.map { ex ->
+            WorkedExample(
+                question = ex.question.replace(" ()", "").replace("()", "").trim(),
+                stepByStepSolution = ex.stepByStepSolution.replace(" ()", "").replace("()", "").trim(),
+                commonTrapAlert = ex.commonTrapAlert.replace(" ()", "").replace("()", "").trim()
+            )
         }
-        val filteredExamples = nonSyntheticExamples.ifEmpty {
-            processed.workedExamples.map { ex ->
-                if (ex.question.startsWith("سوال تشریحی امتحان نهایی و تستی: تفاوت و رابطهٔ اصلی میان")) {
-                    val mainConcept = enrichedSteps.firstOrNull()?.title ?: processed.title
-                    val mainExp = enrichedSteps.firstOrNull()?.simpleExplanation ?: processed.subtitle
+
+        val s1Title = cleanedCoreSteps.getOrNull(0)?.title ?: processed.title
+        val s2Title = cleanedCoreSteps.getOrNull(1)?.title ?: s1Title
+        val s1Summary = extractCleanSentences(cleanedCoreSteps.getOrNull(0)?.simpleExplanation.orEmpty(), 2)
+            .joinToString(" ")
+            .ifBlank { processed.subtitle }
+        val s2Summary = extractCleanSentences(cleanedCoreSteps.getOrNull(1)?.simpleExplanation.orEmpty(), 2)
+            .joinToString(" ")
+            .ifBlank { enrichedFormulas.firstOrNull().orEmpty() }
+
+        val reconstructedSecondExample = WorkedExample(
+            question = processArabicText(
+                if (cleanedCoreSteps.size >= 2 && s1Title != s2Title) {
+                    "سوال تشریحی امتحان نهایی و تستی: در مبحث «${processed.title}»، تفاوت و نحوهٔ تشخیص «$s1Title» و «$s2Title» را با ذکر قاعدهٔ اصلی توضیح دهید."
+                } else {
+                    "سوال تشریحی امتحان نهایی و تستی: مهم‌ترین قاعده و روش تشخیص در مبحث «${processed.title}» چیست؟"
+                }
+            ),
+            stepByStepSolution = processArabicText(
+                buildString {
+                    appendLine("• گام اول (بررسی $s1Title): $s1Summary")
+                    if (cleanedCoreSteps.size >= 2 && s2Summary.isNotBlank() && s2Summary != s1Summary) {
+                        appendLine("• گام دوم (بررسی $s2Title): $s2Summary")
+                    }
+                    enrichedFormulas.firstOrNull()?.let { f ->
+                        appendLine("• گام سوم (قاعده و فرمول کلیدی): $f")
+                    }
+                }.trim()
+            ),
+            commonTrapAlert = processArabicText(
+                "دام پرتکرار طراح: خلط کردن نشانه‌های «$s1Title» با «$s2Title» یا بی‌توجهی به قیدهای منفی و استثناها در صورت سوال."
+            )
+        )
+
+        val finalExamples = buildList {
+            addAll(cleanGenuineExamples)
+            if (size < 2) {
+                add(reconstructedSecondExample)
+            }
+            if (size < 2 && processed.miniCheck.question.isNotBlank() && processed.miniCheck.options.isNotEmpty()) {
+                val correctOpt = processed.miniCheck.options.getOrElse(processed.miniCheck.correctIndex) {
+                    processed.miniCheck.options.first()
+                }
+                add(
                     WorkedExample(
-                        question = "سوال تشریحی و تستی: مهم‌ترین نکته و کاربرد آموزشی در مبحث «${processed.title}» چیست؟",
-                        stepByStepSolution = "گام ۱ (تعریف و مفهوم پایه): $mainConcept\nگام ۲ (تحلیل و کاربرد در حل سوال): $mainExp",
-                        commonTrapAlert = "توجه به قیدهای صورت سوال و تشخیص دقیق تفاوت مفاهیم اصلی این درس."
+                        question = processArabicText("نمونه تست کاربردی: ${processed.miniCheck.question}"),
+                        stepByStepSolution = processArabicText(
+                            "• گزینهٔ صحیح: «$correctOpt»\n• تحلیل و استدلال: ${processed.miniCheck.explanation}"
+                        ),
+                        commonTrapAlert = processArabicText("همیشه پیش از انتخاب گزینه، تمام شروط قاعدهٔ اصلی درس را در صورت سوال بررسی کنید.")
                     )
-                } else ex
+                )
             }
         }
 
-        val enrichedFormulas = processed.goldenFormulas
-            .map { it.replace("<u>", "").replace("</u>", "").trim() }
-            .filterNot { it.startsWith("قاعده تفکیک دو بخش اصلی درس:") }
+        // اگر درس کمتر از ۴ گام دارد (یا گام‌های ۳ و ۴ ساختگیِ قبلی حذف شده‌اند)، گام‌های ۳ و ۴ کامل و استاندارد را اضافه کن
+        val finalSteps = buildList {
+            addAll(cleanedCoreSteps)
+            if (size < 3) {
+                add(
+                    buildReconstructedComparisonStep(
+                        stepNumber = size + 1,
+                        lessonTitle = processed.title,
+                        coreSteps = cleanedCoreSteps,
+                        cleanFormulas = enrichedFormulas
+                    )
+                )
+            }
+            if (size < 4) {
+                add(
+                    buildReconstructedExamWorkshopStep(
+                        stepNumber = size + 1,
+                        lesson = processed,
+                        coreSteps = cleanedCoreSteps,
+                        cleanFormulas = enrichedFormulas,
+                        cleanExamples = finalExamples
+                    )
+                )
+            }
+        }
+
+        val enrichedTraps = (processed.examTraps.map { processArabicText(it.trim()) } +
+            finalExamples.map { it.commonTrapAlert.trim() })
+            .filter { it.isNotBlank() && !hasTruncatedSyntheticText(it) }
+            .distinct()
+
+        val enrichedKeyPoints = (processed.keyPoints.map { processArabicText(it.trim()) } + enrichedFormulas)
+            .filter { it.isNotBlank() && !hasTruncatedSyntheticText(it) }
+            .distinct()
+
+        val enrichedGlossary = processed.glossary
+            .filter { it.term.isNotBlank() && it.meaning.isNotBlank() && !hasTruncatedSyntheticText(it.meaning) }
             .ifEmpty {
-                val s1 = enrichedSteps.firstOrNull()?.title ?: processed.title
-                listOf("نکته کلیدی ${processed.title}: تمرکز بر مفهوم «$s1» و تشخیص کلیدواژه‌های اصلی درس در صورت سوال.")
+                cleanedCoreSteps.mapNotNull { st ->
+                    val firstSent = extractCleanSentences(st.simpleExplanation, 1).firstOrNull()
+                    if (st.title.isNotBlank() && firstSent != null) {
+                        com.example.data.curriculum.GlossaryItem(
+                            term = st.title,
+                            meaning = firstSent
+                        )
+                    } else null
+                }
             }
 
         return processed.copy(
-            steps = enrichedSteps,
+            steps = finalSteps,
             goldenFormulas = enrichedFormulas,
-            workedExamples = filteredExamples
+            workedExamples = finalExamples,
+            keyPoints = enrichedKeyPoints,
+            examTraps = enrichedTraps,
+            glossary = enrichedGlossary
         )
     }
 

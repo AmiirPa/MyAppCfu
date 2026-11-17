@@ -1339,13 +1339,13 @@ private fun TopRankerTransformationFormulaCard(
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "۲. فرمول طلایی شاغلین و سربازمعلم‌ها (مدیریت زمان ۱۶:۰۰ تا ۲۳:۰۰):",
+                        text = "۲. فرمول طلایی بلوک‌بندی زمان و مطالعهٔ پیوسته روزانه:",
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "اگر صبح تا ظهر مدرسه یا سر کاری، اصلاً نگران نباش! از ساعت ۱۶:۰۰ تا ۲۲:۳۰ دقیقاً ۵ ساعت وقت مفید داری (۳ پارت مطالعاتی ۹۰ دقیقه‌ای). پنجشنبه و جمعه‌ها هم روزی ۸ تا ۱۰ ساعت می‌خوانی. با همین روتین رتبه ۲ کنکور انسانی سربازمعلم شد!",
+                        text = "به جای مطالعه‌های پراکنده و طولانی، روز خود را به پارت‌های استاندارد ۹۰ دقیقه‌ای (۶۰ دقیقه آموزش و درسنامه + ۳۰ دقیقه تست آموزشی) تقسیم کن. پیوستگی روزانه و مرور شبانهٔ لایتنر، کلید اصلی تسلط بر تمام دروس انسانی و فرهنگیان است.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )

@@ -51,6 +51,14 @@ import com.example.ui.KonkoorViewModel
 import com.example.ui.screens.buildQuizExamAttempt
 import kotlin.random.Random
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material3.Icon
+
 @Composable
 fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val queue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
@@ -62,37 +70,92 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
     ) {
         ScreenTitle("تمرین", "کوتاه و منظم، هر روز کمی")
         Spacer(Modifier.height(8.dp))
-        CalmRow(
+        PracticeSvgCard(
             title = "مرور امروز",
             subtitle = if (queue.isEmpty()) "امروز مروری نمانده" else "${faDigits(queue.size)} مورد منتظر توست",
-            icon = Icons.Outlined.Autorenew,
+            icon = CalmSvgIcons.StreakFlame,
+            accent = Color(0xFFD97706),
             onClick = { nav.push(Route.Review) }
         )
-        CalmRow(
+        PracticeSvgCard(
             title = "آزمون کوتاه",
             subtitle = "۱۰ سؤال، با توضیح هر جواب",
-            icon = Icons.Outlined.Quiz,
+            icon = CalmSvgIcons.SectionCheckTarget,
+            accent = Color(0xFF2563EB),
             onClick = { nav.push(Route.PickSubject(forQuiz = true)) }
         )
-        CalmRow(
+        PracticeSvgCard(
             title = "فلش‌کارت",
             subtitle = "سؤال ببین، جواب را به یاد بیاور",
-            icon = Icons.Outlined.Style,
+            icon = CalmSvgIcons.SectionStepLayers,
+            accent = Color(0xFF059669),
             onClick = { nav.push(Route.PickSubject(forQuiz = false)) }
         )
         SectionLabel("بیشتر")
-        CalmRow(
+        PracticeSvgCard(
             title = "آزمون‌های کنکور و امتحان نهایی",
             subtitle = "کنکورهای سال‌های قبل و آزمون کامل",
-            icon = Icons.AutoMirrored.Outlined.Assignment,
+            icon = CalmSvgIcons.ExamTrophy,
+            accent = Color(0xFF7C3AED),
             onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) }
         )
-        CalmRow(
+        PracticeSvgCard(
             title = "سنجش سطح",
             subtitle = "ببین از کجا باید شروع کنی",
-            icon = Icons.Outlined.TrackChanges,
+            icon = CalmSvgIcons.PathCompass,
+            accent = Color(0xFF0D9488),
             onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) }
         )
+    }
+}
+
+@Composable
+private fun PracticeSvgCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    CalmCard(
+        modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 5.dp),
+        onClick = onClick
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SvgIconBox(
+                icon = icon,
+                tint = accent,
+                size = 44.dp,
+                iconSize = 23.dp
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 

@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -43,10 +42,9 @@ import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
-import com.example.ui.screens.getSubjectIcon
 
 /**
- * امروز: درس بعدیِ مسیر از صفر، فهرست دسته‌بندی‌شدهٔ دروس برای انتخاب آزاد مطالعه، و مرورهای امروز.
+ * امروز: درس بعدیِ مسیر از صفر، فهرست دسته‌بندی‌شدهٔ دروس (تخصصی، عمومی، نهایی) با آیکون‌های SVG و مرورهای امروز.
  */
 @Composable
 fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
@@ -67,7 +65,11 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
         SubjectGroup.entries.firstOrNull { it.name == selectedCategoryName } ?: SubjectGroup.SPECIALIZED
     }
     val categorySubjects = remember(summaries, selectedCategory) {
-        summaries.filter { it.group == selectedCategory }
+        if (selectedCategory == SubjectGroup.FINAL_EXAM) {
+            summaries.filter { it.group == SubjectGroup.FINAL_EXAM || isFinalExamSubject(it.meta.id) }
+        } else {
+            summaries.filter { it.group == selectedCategory }
+        }
     }
 
     Column(
@@ -92,7 +94,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
         CalmHeroIllustration()
         Spacer(Modifier.height(12.dp))
 
-        // ── کارت بزرگ درس بعدی ──
+        // ── کارت بزرگ درس بعدی با آیکون SVG درس ──
         val next = path.nextLesson
         if (uiState.allLessons.isEmpty()) {
             CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding)) {
@@ -100,35 +102,65 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             }
         } else if (next == null) {
             CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding), tonal = true) {
-                Text(
-                    "آفرین! همهٔ درس‌های این مسیر تمام شد.",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "حالا وقت مرور و تست‌زنی است.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SvgIconBox(
+                        icon = CalmSvgIcons.ExamTrophy,
+                        tint = MaterialTheme.colorScheme.primary,
+                        size = 46.dp,
+                        iconSize = 24.dp
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "آفرین! همهٔ درس‌های این مسیر تمام شد.",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "حالا وقت مرور و تست‌زنی است.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
                 Spacer(Modifier.height(16.dp))
                 PrimaryAction("برو به تمرین") { nav.push(Route.PickSubject(forQuiz = true)) }
             }
         } else {
-            val subject = SubjectCatalog.getSubjectById(next.normalizedSubjectId())
+            val subjectId = next.normalizedSubjectId()
+            val subject = SubjectCatalog.getSubjectById(subjectId)
             val started = path.doneLessons > 0
             CalmCard(
                 modifier = Modifier.padding(horizontal = ScreenPadding),
                 tonal = true,
                 onClick = { nav.openLesson(next.id) },
-                contentPadding = PaddingValues(22.dp)
+                contentPadding = PaddingValues(20.dp)
             ) {
-                Text(
-                    if (started) "ادامهٔ مسیر پیشنهادی" else "از همین‌جا شروع کن",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SubjectSvgBadge(
+                        subjectId = subjectId,
+                        size = 44.dp,
+                        iconSize = 24.dp
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            if (started) "ادامهٔ مسیر پیشنهادی" else "از همین‌جا شروع کن",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        val stepLine = path.nextStep?.let { "${it.stageLabel} · ${it.step.title}" } ?: subject.shortTitle
+                        Text(
+                            stepLine,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
                 Text(
                     next.title,
                     style = MaterialTheme.typography.headlineSmall,
@@ -136,23 +168,21 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(Modifier.height(6.dp))
-                val stepLine = path.nextStep?.let { "${it.stageLabel} · ${it.step.title}" } ?: subject.shortTitle
-                Text(
-                    stepLine,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(18.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PrimaryAction(if (started) "ادامه بده" else "شروع کن") { nav.openLesson(next.id) }
                     Spacer(Modifier.width(14.dp))
+                    Icon(
+                        imageVector = CalmSvgIcons.ClockTimer,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
                     Text(
                         "حدود ${faDigits(next.estimatedMinutes.coerceAtLeast(5))} دقیقه",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
                     )
                 }
             }
@@ -165,11 +195,11 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             )
         }
 
-        // ── فهرست دسته‌بندی‌شدهٔ دروس (انتخاب آزاد درس برای مطالعه) ──
+        // ── فهرست دسته‌بندی‌شدهٔ دروس (تخصصی، عمومی، نهایی) با آیکون‌های SVG ──
         if (summaries.isNotEmpty()) {
-            SectionLabel("انتخاب درس از فهرست دسته‌بندی‌شده")
+            SectionLabel("انتخاب درس بر اساس دسته‌بندی")
             Text(
-                text = "هر درسی را که امروز دوست داری بخوانی از دسته‌بندی زیر انتخاب کن تا فهرست فصل‌ها و مباحث آن باز شود:",
+                text = "دروس تخصصی، دروس عمومی یا دروس نهایی را انتخاب کن تا فهرست فصل‌ها و مباحث آن باز شود:",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = ScreenPadding)
@@ -184,12 +214,23 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 SubjectGroup.entries.forEach { group ->
-                    val count = summaries.count { it.group == group }
+                    val count = if (group == SubjectGroup.FINAL_EXAM) {
+                        summaries.count { it.group == SubjectGroup.FINAL_EXAM || isFinalExamSubject(it.meta.id) }
+                    } else {
+                        summaries.count { it.group == group }
+                    }
                     if (count > 0) {
                         val isSelected = selectedCategory == group
                         FilterChip(
                             selected = isSelected,
                             onClick = { selectedCategoryName = group.name },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = CalmSvgIcons.forCategory(group),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
                             label = {
                                 Text(
                                     text = "${group.shortLabel} (${faDigits(count)})",
@@ -230,11 +271,10 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = getSubjectIcon(s.meta.id),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
+                            SubjectSvgBadge(
+                                subjectId = s.meta.id,
+                                size = 44.dp,
+                                iconSize = 23.dp
                             )
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
@@ -311,10 +351,19 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                 modifier = Modifier.padding(horizontal = ScreenPadding),
                 onClick = { nav.push(Route.Review) }
             ) {
-                Text(
-                    "${faDigits(reviewQueue.size)} مورد برای مرور",
-                    style = MaterialTheme.typography.titleMedium
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SvgIconBox(
+                        icon = CalmSvgIcons.StreakFlame,
+                        tint = MaterialTheme.colorScheme.primary,
+                        size = 40.dp,
+                        iconSize = 20.dp
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        "${faDigits(reviewQueue.size)} مورد برای مرور",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     reviewQueue.take(3).forEach { card ->

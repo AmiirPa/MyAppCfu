@@ -1143,8 +1143,8 @@ fun StudyPlannerAndFarhangianScreen(
                     }
 
                     else -> {
-                        item(key = "smart_soldier_teacher_planner") {
-                            com.example.ui.components.SmartSoldierTeacherPlannerCard(
+                        item(key = "smart_study_planner") {
+                            com.example.ui.components.SmartStudyPlannerCard(
                                 uiState = uiState,
                                 onOpenLesson = onOpenLesson,
                                 onToggleLessonCompleted = { lesson, completed ->
