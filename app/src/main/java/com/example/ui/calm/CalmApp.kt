@@ -81,6 +81,7 @@ sealed interface Route {
 /** ناوبری سادهٔ پشته‌ای. */
 class CalmNavigator {
     val stack = mutableStateListOf<Route>()
+    var onTabSelect: ((CalmTab) -> Unit)? = null
     fun push(route: Route) {
         if (stack.lastOrNull()?.key == route.key) return
         stack.add(route)
@@ -94,6 +95,10 @@ class CalmNavigator {
         return true
     }
     fun clear() = stack.clear()
+    fun selectTab(tab: CalmTab) {
+        clear()
+        onTabSelect?.invoke(tab)
+    }
     fun openLesson(id: String) {
         val top = stack.lastOrNull()
         if (top is Route.Lesson) replaceTop(Route.Lesson(id)) else push(Route.Lesson(id))
@@ -115,6 +120,7 @@ fun CalmAppRoot(
     val nav = remember { CalmNavigator() }
     var tabName by rememberSaveable { mutableStateOf(CalmTab.TODAY.name) }
     val tab = CalmTab.valueOf(tabName)
+    nav.onTabSelect = { t -> tabName = t.name }
 
     // هر جای قدیمی که درسی را با openLesson باز کند، در ناوبری تازه هم باز می‌شود.
     LaunchedEffect(uiState.activeLessonId) {
@@ -168,7 +174,15 @@ fun CalmAppRoot(
                                     tabName = t.name
                                 },
                                 icon = { Icon(t.icon, contentDescription = t.label) },
-                                label = { Text(t.label, style = MaterialTheme.typography.labelMedium) },
+                                label = {
+                                    Text(
+                                        text = t.label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                },
+                                alwaysShowLabel = true,
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = MaterialTheme.colorScheme.primary,
                                     selectedTextColor = MaterialTheme.colorScheme.primary,

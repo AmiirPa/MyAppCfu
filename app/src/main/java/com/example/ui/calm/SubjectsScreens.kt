@@ -1,70 +1,460 @@
 package com.example.ui.calm
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.ChevronLeft
+import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.FlashcardAndQuizBank
+import com.example.data.curriculum.Grade
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
 import com.example.ui.screens.getSubjectIcon
 
-/** فهرست آرام دروس، گروه‌بندی‌شده به عمومی / اختصاصی / پایه. */
+/**
+ * فهرست دسته‌بندی‌شدهٔ دروس:
+ * - دارای نوار جستجوی فوری در نام درس، سرفصل و تک‌تک درس‌ها
+ * - دارای فیلتر دسته‌بندی (همه، تخصصی کنکور انسانی، عمومی و نهایی، فرهنگیان و مهارت، پایه دبستان و متوسطه اول)
+ * - امکان باز کردن فهرست فصل‌های هر درس درجا و انتخاب مستقیم فصل یا درس دلخواه برای مطالعه
+ */
 @Composable
 fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     val summaries = remember(uiState.subjects, uiState.allLessons, uiState.lessonProgressMap) {
         buildSubjectSummaries(uiState.subjects, uiState.allLessons, uiState.lessonProgressMap)
     }
-    val byGroup = remember(summaries) { summaries.groupBy { it.group } }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedGroupFilter by rememberSaveable { mutableStateOf("ALL") }
+    var expandedSubjectIds by rememberSaveable { mutableStateOf(setOf<String>()) }
+
+    val cleanQuery = searchQuery.trim()
+    val filteredSummaries = remember(summaries, selectedGroupFilter, cleanQuery) {
+        summaries.filter { s ->
+            val groupMatch = selectedGroupFilter == "ALL" || s.group.name == selectedGroupFilter
+            if (!groupMatch) return@filter false
+            if (cleanQuery.isEmpty()) return@filter true
+            s.meta.shortTitle.contains(cleanQuery, ignoreCase = true) ||
+                s.meta.title.contains(cleanQuery, ignoreCase = true) ||
+                s.meta.subtitle.contains(cleanQuery, ignoreCase = true) ||
+                s.chapters.any { ch -> ch.title.contains(cleanQuery, ignoreCase = true) } ||
+                s.lessons.any { l -> l.title.contains(cleanQuery, ignoreCase = true) }
+        }
+    }
+
+    val matchingLessons = remember(summaries, cleanQuery, selectedGroupFilter) {
+        if (cleanQuery.length < 2) emptyList()
+        else {
+            summaries
+                .asSequence()
+                .filter { selectedGroupFilter == "ALL" || it.group.name == selectedGroupFilter }
+                .flatMap { s -> s.lessons.asSequence().map { l -> s.meta.shortTitle to l } }
+                .filter { (_, l) -> l.title.contains(cleanQuery, ignoreCase = true) }
+                .take(25)
+                .toList()
+        }
+    }
+
+    val byGroup = remember(filteredSummaries) { filteredSummaries.groupBy { it.group } }
+
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 24.dp)
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("calm_subjects_screen"),
+        contentPadding = PaddingValues(bottom = 28.dp)
     ) {
-        item { ScreenTitle("دروس", "هر درس از پایه شروع می‌شود") }
+        item {
+            ScreenTitle(
+                title = "فهرست دسته‌بندی‌شدهٔ دروس",
+                subtitle = "هر درس، فصل یا مبحثی را که می‌خواهی بخوانی انتخاب کن"
+            )
+        }
+
+        // ── جستجوی سریع در کل دروس، فصل‌ها و مباحث ──
+        item {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = {
+                    Text(
+                        text = "جستجو در نام درس، فصل یا مبحث…",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                leadingIcon = {
+                    Icon(Icons.Filled.Search, contentDescription = null)
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Filled.Close, contentDescription = "پاک کردن جستجو")
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                    .testTag("subjects_search_input")
+            )
+        }
+
+        // ── چیپ‌های دسته‌بندی اصلی دروس ──
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenPadding, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = selectedGroupFilter == "ALL",
+                    onClick = { selectedGroupFilter = "ALL" },
+                    label = {
+                        Text(
+                            text = "همهٔ دروس (${faDigits(summaries.size)})",
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
+                    modifier = Modifier.testTag("subject_group_chip_all")
+                )
+                SubjectGroup.entries.forEach { group ->
+                    val count = summaries.count { it.group == group }
+                    if (count > 0) {
+                        FilterChip(
+                            selected = selectedGroupFilter == group.name,
+                            onClick = { selectedGroupFilter = group.name },
+                            label = {
+                                Text(
+                                    text = "${group.shortLabel} (${faDigits(count)})",
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            modifier = Modifier.testTag("subject_group_chip_${group.name.lowercase()}")
+                        )
+                    }
+                }
+            }
+        }
+
+        // ── نمایش نتایج مستقیم درس‌ها در صورت جستجو ──
+        if (matchingLessons.isNotEmpty()) {
+            item {
+                SectionLabel("درس‌های منطبق با جستجوی «$cleanQuery»")
+            }
+            items(matchingLessons, key = { "search_lesson_${it.second.id}" }) { (subjectTitle, lesson) ->
+                val done = uiState.lessonProgressMap[lesson.id]?.isCompleted == true
+                CalmRow(
+                    title = lesson.title,
+                    subtitle = "$subjectTitle · ${gradeCaption(lesson.grade)} · ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+                    trailingText = if (done) "خوانده‌شده ✓" else "مطالعه",
+                    onClick = { nav.openLesson(lesson.id) }
+                )
+            }
+        }
+
+        // ── فهرست دروس تفکیک‌شده در هر دسته‌بندی ──
         SubjectGroup.entries.forEach { group ->
             val inGroup = byGroup[group].orEmpty()
             if (inGroup.isNotEmpty()) {
-                item(key = "g_${group.name}") { SectionLabel(group.title) }
+                item(key = "g_${group.name}") {
+                    SectionLabel("${group.title} (${faDigits(inGroup.size)} درس)")
+                }
                 items(inGroup, key = { it.meta.id }) { s ->
-                    CalmRow(
-                        title = s.meta.shortTitle,
-                        subtitle = "${faDigits(s.done)} از ${faDigits(s.total)} درس",
-                        icon = getSubjectIcon(s.meta.id),
-                        progress = s.fraction,
-                        onClick = { nav.push(Route.Subject(s.meta.id)) }
+                    val isExpanded = s.meta.id in expandedSubjectIds
+                    SubjectDirectoryCard(
+                        summary = s,
+                        isExpanded = isExpanded,
+                        progressMap = uiState.lessonProgressMap,
+                        onToggleExpand = {
+                            expandedSubjectIds = if (isExpanded) {
+                                expandedSubjectIds - s.meta.id
+                            } else {
+                                expandedSubjectIds + s.meta.id
+                            }
+                        },
+                        onOpenSubject = { nav.push(Route.Subject(s.meta.id)) },
+                        onOpenChapter = { chapterKey -> nav.push(Route.Chapter(s.meta.id, chapterKey)) },
+                        onOpenLesson = { lessonId -> nav.openLesson(lessonId) }
                     )
                 }
             }
         }
+
         if (summaries.isEmpty()) {
             item { QuietNote("در حال آماده کردن درس‌ها…") }
+        } else if (filteredSummaries.isEmpty() && matchingLessons.isEmpty()) {
+            item { QuietNote("درسی یا مبحثی با این عبارت پیدا نشد.") }
         }
     }
 }
 
-/** فصل‌های یک درس. اگر درس فقط یک فصل داشته باشد، مستقیم درس‌ها نشان داده می‌شوند. */
+@Composable
+private fun SubjectDirectoryCard(
+    summary: SubjectSummary,
+    isExpanded: Boolean,
+    progressMap: Map<String, com.example.data.firebase.CloudLessonProgress>,
+    onToggleExpand: () -> Unit,
+    onOpenSubject: () -> Unit,
+    onOpenChapter: (String) -> Unit,
+    onOpenLesson: (String) -> Unit
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ScreenPadding, vertical = 5.dp)
+            .testTag("subject_card_${summary.meta.id}")
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenSubject)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = getSubjectIcon(summary.meta.id),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(26.dp)
+                )
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = summary.meta.shortTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "${faDigits(summary.chapterCount)} فصل · ${faDigits(summary.done)} از ${faDigits(summary.total)} درس",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    ThinProgress(summary.fraction)
+                }
+                Spacer(Modifier.width(8.dp))
+                IconButton(
+                    onClick = onToggleExpand,
+                    modifier = Modifier.testTag("expand_subject_${summary.meta.id}")
+                ) {
+                    Icon(
+                        imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        contentDescription = if (isExpanded) "بستن فهرست فصل‌ها" else "نمایش فهرست فصل‌ها",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            AnimatedVisibility(visible = isExpanded) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "فصل‌های ${summary.meta.shortTitle}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        TextButton(
+                            onClick = onOpenSubject,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = "صفحهٔ کامل درس",
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
+
+                    summary.chapters.forEachIndexed { idx, ch ->
+                        val chDone = ch.lessons.count { progressMap[it.id]?.isCompleted == true }
+                        Surface(
+                            onClick = {
+                                if (summary.chapters.size <= 1) onOpenSubject()
+                                else onOpenChapter(ch.key)
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = faDigits(idx + 1),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                                Spacer(Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = ch.title,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "${ch.caption} (${faDigits(chDone)} خوانده‌شده)",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                Icon(
+                                    imageVector = Icons.Outlined.ChevronLeft,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
+                    val nextUnread = summary.lessons.firstOrNull { progressMap[it.id]?.isCompleted != true }
+                    if (nextUnread != null) {
+                        Spacer(Modifier.height(4.dp))
+                        Surface(
+                            onClick = { onOpenLesson(nextUnread.id) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "شروع سریع: ${nextUnread.title}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    imageVector = Icons.Outlined.ChevronLeft,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * صفحهٔ فهرست‌بندی کامل یک درس:
+ * - دارای فیلتر پایه (همه پایه‌ها، پیش‌نیاز، دهم، یازدهم، دوازدهم و ...)
+ * - دارای جستجوی داخلی در مباحث همان درس
+ * - دارای دو حالت نمایش متوازن و یک‌خطی: «فصل‌به‌فصل» و «همهٔ درس‌ها»
+ */
 @Composable
 fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
@@ -79,13 +469,50 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         lessons.count { uiState.lessonProgressMap[it.id]?.isCompleted == true }
     }
     val fraction = if (lessons.isEmpty()) 0f else done.toFloat() / lessons.size
-    val chapters = remember(lessons) { buildChapters(lessons, alreadySorted = true) }
+    val allChapters = remember(lessons) { buildChapters(lessons, alreadySorted = true) }
 
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    val availableGrades = remember(lessons) {
+        lessons.map { it.grade }.distinct().sortedBy { it.number }
+    }
+    var selectedGradeName by rememberSaveable(subjectId) { mutableStateOf("ALL") }
+    var searchQuery by rememberSaveable(subjectId) { mutableStateOf("") }
+    var showFlatLessonList by rememberSaveable(subjectId) { mutableStateOf(allChapters.size <= 1) }
+    var expandedChapterKeys by rememberSaveable(subjectId) {
+        mutableStateOf(
+            if (allChapters.size <= 3) allChapters.map { it.key }.toSet()
+            else setOfNotNull(allChapters.firstOrNull()?.key)
+        )
+    }
+
+    val cleanQuery = searchQuery.trim()
+    val filteredLessons = remember(lessons, selectedGradeName, cleanQuery) {
+        lessons.filter { l ->
+            val gradeMatch = selectedGradeName == "ALL" || l.grade.name == selectedGradeName
+            val queryMatch = cleanQuery.isEmpty() ||
+                l.title.contains(cleanQuery, ignoreCase = true) ||
+                l.subtitle.contains(cleanQuery, ignoreCase = true) ||
+                l.chapterTitle.contains(cleanQuery, ignoreCase = true)
+            gradeMatch && queryMatch
+        }
+    }
+    val filteredChapters = remember(allChapters, selectedGradeName, cleanQuery) {
+        if (selectedGradeName == "ALL" && cleanQuery.isEmpty()) {
+            allChapters
+        } else {
+            buildChapters(filteredLessons, alreadySorted = true)
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("subject_detail_screen_$subjectId"),
+        contentPadding = PaddingValues(bottom = 28.dp)
+    ) {
         item {
             BackHeader(
                 title = meta.shortTitle,
-                subtitle = if (lessons.isEmpty()) null else "${faDigits(done)} از ${faDigits(lessons.size)} درس تمام شده",
+                subtitle = if (lessons.isEmpty()) null else "${faDigits(done)} از ${faDigits(lessons.size)} درس تمام شده · ${faDigits(allChapters.size)} سرفصل",
                 onBack = { nav.pop() }
             )
         }
@@ -95,23 +522,217 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         if (meta.zeroReassurance.isNotBlank()) {
             item { QuietNote(meta.zeroReassurance, Modifier.padding(top = 4.dp)) }
         }
-        if (chapters.size <= 1) {
-            val singleLessons = chapters.firstOrNull()?.lessons.orEmpty()
-            item { SectionLabel("درس‌ها به ترتیب") }
-            lessonItems(singleLessons, uiState, nav)
+
+        // ── جستجوی سریع داخل مباحث این درس (تک‌خطی و متوازن) ──
+        item {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = {
+                    Text(
+                        text = "جستجو در درس‌ها و فصل‌ها…",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Filled.Close, contentDescription = "پاک کردن")
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                    .testTag("subject_detail_search")
+            )
+        }
+
+        // ── فیلتر پایه‌های تحصیلی موجود در این درس ──
+        if (availableGrades.size > 1) {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = ScreenPadding, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = selectedGradeName == "ALL",
+                        onClick = { selectedGradeName = "ALL" },
+                        label = {
+                            Text(
+                                text = "همهٔ پایه‌ها (${faDigits(lessons.size)})",
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    )
+                    availableGrades.forEach { grade ->
+                        val count = lessons.count { it.grade == grade }
+                        FilterChip(
+                            selected = selectedGradeName == grade.name,
+                            onClick = { selectedGradeName = grade.name },
+                            label = {
+                                Text(
+                                    text = "${gradeCaption(grade)} (${faDigits(count)})",
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        // ── انتخاب حالت نمایش: سوییچ دوقسمتی متوازن و همیشه تک‌خطی ──
+        if (allChapters.size > 1) {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f))
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val byChapterSelected = !showFlatLessonList
+                    Surface(
+                        onClick = { showFlatLessonList = false },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (byChapterSelected) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "فصل‌به‌فصل (${faDigits(filteredChapters.size)})",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (byChapterSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (byChapterSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    val flatSelected = showFlatLessonList
+                    Surface(
+                        onClick = { showFlatLessonList = true },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (flatSelected) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.FormatListNumbered,
+                                contentDescription = null,
+                                tint = if (flatSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = "همهٔ درس‌ها (${faDigits(filteredLessons.size)})",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (flatSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (flatSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (filteredLessons.isEmpty()) {
+            item { QuietNote("درسی با این فیلتر پیدا نشد.") }
+        } else if (showFlatLessonList || filteredChapters.size <= 1) {
+            item {
+                SectionLabel("فهرست درس‌ها به ترتیب (${faDigits(filteredLessons.size)} درس)")
+            }
+            lessonItems(filteredLessons, uiState, nav)
         } else {
-            item { SectionLabel("فصل‌ها به ترتیب") }
-            items(chapters, key = { it.key }) { ch ->
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenPadding, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "فهرست فصل‌ها (${faDigits(filteredChapters.size)} فصل)",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    val allExpanded = expandedChapterKeys.size >= filteredChapters.size
+                    TextButton(
+                        onClick = {
+                            expandedChapterKeys = if (allExpanded) emptySet()
+                            else filteredChapters.map { it.key }.toSet()
+                        },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = if (allExpanded) "بستن همه" else "باز کردن همه",
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+            }
+
+            items(filteredChapters, key = { it.key }) { ch ->
                 val chapterDone = ch.lessons.count { uiState.lessonProgressMap[it.id]?.isCompleted == true }
-                CalmRow(
-                    title = ch.title,
-                    subtitle = ch.caption,
-                    trailingText = "${faDigits(chapterDone)}/${faDigits(ch.lessons.size)}",
-                    progress = chapterDone.toFloat() / ch.lessons.size.coerceAtLeast(1),
-                    onClick = { nav.push(Route.Chapter(subjectId, ch.key)) }
+                val isExpanded = ch.key in expandedChapterKeys || cleanQuery.isNotEmpty()
+                ExpandableChapterCard(
+                    subjectId = subjectId,
+                    chapter = ch,
+                    chapterDone = chapterDone,
+                    isExpanded = isExpanded,
+                    uiState = uiState,
+                    onToggleExpand = {
+                        expandedChapterKeys = if (ch.key in expandedChapterKeys) {
+                            expandedChapterKeys - ch.key
+                        } else {
+                            expandedChapterKeys + ch.key
+                        }
+                    },
+                    onOpenChapterScreen = { nav.push(Route.Chapter(subjectId, ch.key)) },
+                    onOpenLesson = { lessonId -> nav.openLesson(lessonId) }
                 )
             }
         }
+
         item { SectionLabel("ابزار این درس") }
         item {
             CalmRow(
@@ -120,6 +741,140 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                 icon = Icons.Outlined.Translate,
                 onClick = { nav.push(Route.Tool(ToolId.JARGON, subjectId)) }
             )
+        }
+    }
+}
+
+@Composable
+private fun ExpandableChapterCard(
+    subjectId: String,
+    chapter: ChapterGroup,
+    chapterDone: Int,
+    isExpanded: Boolean,
+    uiState: KonkoorUiState,
+    onToggleExpand: () -> Unit,
+    onOpenChapterScreen: () -> Unit,
+    onOpenLesson: (String) -> Unit
+) {
+    val fraction = chapterDone.toFloat() / chapter.lessons.size.coerceAtLeast(1)
+    val nextId = remember(chapter.lessons, uiState.lessonProgressMap) {
+        chapter.lessons.firstOrNull { uiState.lessonProgressMap[it.id]?.isCompleted != true }?.id
+    }
+
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ScreenPadding, vertical = 5.dp)
+            .testTag("chapter_card_${subjectId}_${chapter.key.hashCode()}")
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggleExpand)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = chapter.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = "${chapter.caption} · ${faDigits(chapterDone)} از ${faDigits(chapter.lessons.size)} تمام شده",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    ThinProgress(fraction)
+                }
+                Spacer(Modifier.width(8.dp))
+                IconButton(onClick = onToggleExpand) {
+                    Icon(
+                        imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        contentDescription = if (isExpanded) "بستن فصل" else "باز کردن درس‌های فصل",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            AnimatedVisibility(visible = isExpanded) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f))
+                        .padding(bottom = 8.dp)
+                ) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    chapter.lessons.forEachIndexed { idx, l ->
+                        val isDone = uiState.lessonProgressMap[l.id]?.isCompleted == true
+                        val isNext = l.id == nextId
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onOpenLesson(l.id) }
+                                .padding(horizontal = 16.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            LessonNumber(idx + 1, isDone, isNext)
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = l.title,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = if (isNext) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = if (isNext) "پیشنهاد بعدی در این فصل · ${faDigits(l.estimatedMinutes.coerceAtLeast(5))} دقیقه"
+                                    else "${faDigits(l.estimatedMinutes.coerceAtLeast(5))} دقیقه مطالعه",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isNext) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Outlined.ChevronLeft,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (idx < chapter.lessons.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 2.dp),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = onOpenChapterScreen) {
+                            Text(
+                                text = "نمایش این فصل در صفحهٔ جداگانه",
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -135,9 +890,51 @@ fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState
         }
         buildChapters(lessons, alreadySorted = true).firstOrNull { it.key == chapterKey }
     }
+    var searchQuery by rememberSaveable(subjectId, chapterKey) { mutableStateOf("") }
+    val allChapterLessons = chapter?.lessons.orEmpty()
+    val filteredLessons = remember(allChapterLessons, searchQuery) {
+        val q = searchQuery.trim()
+        if (q.isEmpty()) allChapterLessons
+        else allChapterLessons.filter { it.title.contains(q, ignoreCase = true) || it.subtitle.contains(q, ignoreCase = true) }
+    }
+
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item { BackHeader(title = chapter?.title ?: meta.shortTitle, subtitle = "${meta.shortTitle} · ${chapter?.caption.orEmpty()}", onBack = { nav.pop() }) }
-        lessonItems(chapter?.lessons.orEmpty(), uiState, nav)
+        item {
+            BackHeader(
+                title = chapter?.title ?: meta.shortTitle,
+                subtitle = "${meta.shortTitle} · ${chapter?.caption.orEmpty()}",
+                onBack = { nav.pop() }
+            )
+        }
+        if (allChapterLessons.size > 5) {
+            item {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = {
+                        Text(
+                            text = "جستجو در درس‌های این فصل…",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(Icons.Filled.Close, contentDescription = "پاک کردن")
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                )
+            }
+        }
+        lessonItems(filteredLessons, uiState, nav)
     }
 }
 
@@ -152,7 +949,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.lessonItems(
         val done = uiState.lessonProgressMap[l.id]?.isCompleted == true
         CalmRow(
             title = l.title,
-            subtitle = if (l.id == nextId) "درس بعدی تو" else "${faDigits(l.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+            subtitle = buildString {
+                append(gradeCaption(l.grade))
+                append(" · ")
+                if (l.id == nextId) append("پیشنهاد بعدی · ")
+                append("${faDigits(l.estimatedMinutes.coerceAtLeast(5))} دقیقه")
+            },
             leading = { LessonNumber(i + 1, done, l.id == nextId) },
             onClick = { nav.openLesson(l.id) }
         )

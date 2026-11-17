@@ -2,21 +2,31 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -24,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,51 +46,74 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
+import com.example.ui.calm.SubjectGroup
+import com.example.ui.calm.gradeCaption
+import com.example.ui.calm.subjectGroupOf
 import com.example.ui.components.BidiFormatter
 import com.example.ui.theme.resolveDynamicAccent
 
 /**
- * فهرست همه درس‌های برنامه — برای اینکه کاربر خودش ببیند چه درس‌هایی
- * اضافه شده و با زدن روی هر درس، همان درس باز شود.
- *
- * فهرست از `uiState.allLessons` ساخته می‌شود، یعنی دقیقاً همان درس‌هایی که
- * در برنامه وصل‌اند (نه یک فهرست جدا که بتواند با واقعیت فرق کند). درس‌ها
- * بر اساس درس (موضوع) گروه‌بندی می‌شوند و تعداد هر گروه هم نشان داده می‌شود.
- *
- * مینیمال: در نگاه اول هر ردیف فقط تیتر درس است — بدون چیپ، بدون بج،
- * بدون نوار پیشرفت و بدون توضیح اضافه.
+ * فهرست همه درس‌های برنامه — دسته‌بندی‌شده بر اساس گروه درسی و موضوع،
+ * با بارگذاری فوری از اندیس آماده و قابلیت باز و بسته کردن هر درس.
  */
 @Composable
 fun AddedLessonsScreen(
     uiState: KonkoorUiState,
     onOpenLesson: (String) -> Unit
 ) {
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var selectedCategory by rememberSaveable { mutableStateOf("ALL") }
+    var collapsedSubjectIds by rememberSaveable { mutableStateOf(setOf<String>()) }
 
     val subjectTitleById = remember(uiState.subjects) {
         uiState.subjects.associate { it.id to it.title }
     }
+    val subjectOrderById = remember(uiState.subjects) {
+        uiState.subjects.mapIndexed { idx, s -> s.id to idx }.toMap()
+    }
 
-    // گروه‌بندی درس‌ها بر اساس موضوع (با شناسه نرمال‌شده، مثل بقیه برنامه).
-    val grouped: List<Pair<String, List<ZeroLesson>>> = remember(uiState.allLessons, query) {
-        val q = query.trim()
-        val filtered = if (q.isEmpty()) {
-            uiState.allLessons
+    // استفاده از اندیس ازپیش‌مرتب‌شده برای سرعت فوری
+    val baseGrouped: List<Pair<String, List<ZeroLesson>>> = remember(uiState.allLessons) {
+        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) {
+            FlashcardAndQuizBank.lessonsBySubjectSorted.entries
+                .map { it.key to it.value }
+                .sortedWith(
+                    compareBy<Pair<String, List<ZeroLesson>>> { subjectGroupOf(it.first).ordinal }
+                        .thenBy { subjectOrderById[it.first] ?: 999 }
+                )
         } else {
-            uiState.allLessons.filter { lesson ->
-                lesson.title.contains(q) ||
-                    (subjectTitleById[lesson.normalizedSubjectId()]?.contains(q) == true)
+            uiState.allLessons.groupBy { it.normalizedSubjectId() }
+                .toList()
+                .sortedWith(
+                    compareBy<Pair<String, List<ZeroLesson>>> { subjectGroupOf(it.first).ordinal }
+                        .thenBy { subjectOrderById[it.first] ?: 999 }
+                )
+        }
+    }
+
+    val grouped: List<Pair<String, List<ZeroLesson>>> = remember(baseGrouped, query, selectedCategory) {
+        val q = query.trim()
+        baseGrouped.mapNotNull { (subjectId, lessons) ->
+            if (selectedCategory != "ALL" && subjectGroupOf(subjectId).name != selectedCategory) {
+                return@mapNotNull null
+            }
+            if (q.isEmpty()) {
+                subjectId to lessons
+            } else {
+                val subjectMatches = subjectTitleById[subjectId]?.contains(q, ignoreCase = true) == true
+                val filteredLessons = if (subjectMatches) {
+                    lessons
+                } else {
+                    lessons.filter { it.title.contains(q, ignoreCase = true) }
+                }
+                if (filteredLessons.isEmpty()) null else subjectId to filteredLessons
             }
         }
-        filtered.groupBy { it.normalizedSubjectId() }
-            .toList()
-            .sortedBy { (subjectId, _) ->
-                subjectTitleById[subjectId] ?: subjectId
-            }
     }
 
     val totalCount = uiState.allLessons.size
@@ -94,7 +128,7 @@ fun AddedLessonsScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 12.dp),
+                .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -104,8 +138,6 @@ fun AddedLessonsScreen(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            // کارت شمارش: گرادیان ملایم primary + عدد بزرگ و تمیز — همان
-            // «N درس» قبلی، فقط به‌شکل کارت؛ متن تازه‌ای اضافه نشده است.
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(16.dp))
@@ -141,11 +173,48 @@ fun AddedLessonsScreen(
             }
         }
 
+        // چیپ‌های فیلتر دسته‌بندی دروس
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = selectedCategory == "ALL",
+                onClick = { selectedCategory = "ALL" },
+                label = { Text(text = "همهٔ دسته‌ها", maxLines = 1, softWrap = false) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            )
+            SubjectGroup.entries.forEach { group ->
+                FilterChip(
+                    selected = selectedCategory == group.name,
+                    onClick = { selectedCategory = group.name },
+                    label = { Text(text = group.shortLabel, maxLines = 1, softWrap = false) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                )
+            }
+        }
+
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("جستجو در عنوان درس یا موضوع…") },
+            placeholder = {
+                Text(
+                    text = "جستجو در عنوان درس یا موضوع…",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
             singleLine = true,
+            shape = RoundedCornerShape(14.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 12.dp)
@@ -160,10 +229,6 @@ fun AddedLessonsScreen(
                 modifier = Modifier.padding(top = 16.dp)
             )
         } else {
-            // رنگ هر موضوع یک‌بار در بدنهٔ Composable حساب می‌شود (حلقهٔ for
-            // ساده بافت Composable است) و داخل LazyColumn فقط از روی نقشه
-            // خوانده می‌شود؛ چون resolveDynamicAccent یک Composable است و در
-            // اسکوپ غیر Composable ‏LazyColumn قابل فراخوانی نیست.
             val subjectDotColors = mutableMapOf<String, Color>()
             for ((subjectId) in grouped) {
                 subjectDotColors[subjectId] = resolveDynamicAccent(
@@ -177,13 +242,13 @@ fun AddedLessonsScreen(
                     val subjectTitle = subjectTitleById[subjectId] ?: subjectId
                     val subjectDotColor = subjectDotColors[subjectId]
                         ?: SubjectCatalog.getSubjectById(subjectId).color
+                    val isCollapsed = subjectId in collapsedSubjectIds && query.isBlank()
+
                     item(key = "header-$subjectId") {
-                        // سربرگ گروه: گرادیان ملایم رنگ همان موضوع (نه رنگ تخت) —
-                        // متن و شمارش گروه دقیقاً همان قبلی، تک‌خطی.
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 16.dp, bottom = 4.dp)
+                                .padding(top = 14.dp, bottom = 4.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(
                                     brush = Brush.horizontalGradient(
@@ -195,79 +260,102 @@ fun AddedLessonsScreen(
                                     ),
                                     shape = RoundedCornerShape(12.dp)
                                 )
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
-                        ) {
-                            Text(
-                                text = subjectTitle + " (" +
-                                    BidiFormatter.toPersianDigits(lessons.size.toString()) +
-                                    " درس)",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                    items(lessons, key = { it.id }) { lesson ->
-                        // هاله لمس: فقط وقتی ردیف لمس/فشرده می‌شود، یک گرادیان
-                        // خیلی ملایم از رنگ موضوع پشت ردیف ظاهر می‌شود.
-                        val rowInteractionSource = remember { MutableInteractionSource() }
-                        val isRowPressed by rowInteractionSource.collectIsPressedAsState()
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("added_lesson_${lesson.id}")
+                                .clickable {
+                                    collapsedSubjectIds = if (subjectId in collapsedSubjectIds) {
+                                        collapsedSubjectIds - subjectId
+                                    } else {
+                                        collapsedSubjectIds + subjectId
+                                    }
+                                }
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(
-                                        brush = if (isRowPressed) {
-                                            Brush.horizontalGradient(
-                                                listOf(
-                                                    subjectDotColor.copy(alpha = 0.14f),
-                                                    subjectDotColor.copy(alpha = 0.03f)
-                                                )
-                                            )
-                                        } else {
-                                            Brush.horizontalGradient(
-                                                listOf(Color.Transparent, Color.Transparent)
-                                            )
-                                        },
-                                        shape = RoundedCornerShape(8.dp)
-                                    )
-                                    .clickable(
-                                        interactionSource = rowInteractionSource,
-                                        indication = null,
-                                        onClick = { onOpenLesson(lesson.id) }
-                                    )
-                                    .padding(vertical = 12.dp, horizontal = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                // نقطه رنگی موضوعِ درس — کمی بزرگ‌تر و هم‌تراز
-                                // با پدینگ سربرگ گروه؛ تیتر تک‌خطی می‌ماند.
-                                Box(
-                                    modifier = Modifier
-                                        .size(10.dp)
-                                        .clip(CircleShape)
-                                        .background(subjectDotColor)
-                                )
                                 Text(
-                                    text = lesson.title,
-                                    fontSize = 15.sp,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    text = BidiFormatter.formatMixedPersianText("$subjectTitle (${lessons.size} درس)"),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f)
                                 )
+                                Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    imageVector = if (isCollapsed) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess,
+                                    contentDescription = if (isCollapsed) "باز کردن فهرست" else "بستن فهرست",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
                             }
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                                thickness = 0.5.dp
-                            )
+                        }
+                    }
+
+                    if (!isCollapsed) {
+                        items(lessons, key = { it.id }) { lesson ->
+                            val rowInteractionSource = remember { MutableInteractionSource() }
+                            val isRowPressed by rowInteractionSource.collectIsPressedAsState()
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("added_lesson_${lesson.id}")
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(
+                                            brush = if (isRowPressed) {
+                                                Brush.horizontalGradient(
+                                                    listOf(
+                                                        subjectDotColor.copy(alpha = 0.14f),
+                                                        subjectDotColor.copy(alpha = 0.03f)
+                                                    )
+                                                )
+                                            } else {
+                                                Brush.horizontalGradient(
+                                                    listOf(Color.Transparent, Color.Transparent)
+                                                )
+                                            },
+                                            shape = RoundedCornerShape(8.dp)
+                                        )
+                                        .clickable(
+                                            interactionSource = rowInteractionSource,
+                                            indication = null,
+                                            onClick = { onOpenLesson(lesson.id) }
+                                        )
+                                        .padding(vertical = 12.dp, horizontal = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(10.dp)
+                                            .clip(CircleShape)
+                                            .background(subjectDotColor)
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = lesson.title,
+                                            fontSize = 15.sp,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = gradeCaption(lesson.grade),
+                                            fontSize = 12.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant,
+                                    thickness = 0.5.dp
+                                )
+                            }
                         }
                     }
                 }

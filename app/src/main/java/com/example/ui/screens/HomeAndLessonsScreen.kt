@@ -3440,14 +3440,13 @@ private fun LessonDetailPageContent(
                             )
                         }
                         Column(modifier = Modifier.weight(1f).padding(end = 4.dp)) {
-                            val refText = enrichedLesson.officialTextbookReference().let {
-                                if (it.length > 38) it.take(38) + "…" else it
-                            }
+                            val refText = enrichedLesson.officialTextbookReference()
                             Text(
                                 text = BidiFormatter.formatMixedPersianText(refText),
                                 fontSize = 11.sp,
                                 color = HomeMuted,
                                 maxLines = 1,
+                                softWrap = false,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(

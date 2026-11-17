@@ -5530,8 +5530,41 @@ fun SlowLearnerSuperMethodCard(
                                         fontWeight = FontWeight.ExtraBold,
                                         color = stepCol
                                     )
+                                    val summaryLine = remember(step.memoryTrick, step.simpleExplanation) {
+                                        if (step.memoryTrick.isNotBlank()) {
+                                            "🎯 خلاصه ۱ خطی: ${step.memoryTrick}"
+                                        } else {
+                                            val raw = step.simpleExplanation.trim()
+                                            var depth = 0
+                                            var cutIdx = -1
+                                            for (idx in raw.indices) {
+                                                when (val ch = raw[idx]) {
+                                                    '(', '«' -> depth++
+                                                    ')', '»' -> if (depth > 0) depth--
+                                                    '\n' -> if (depth == 0 && idx > 8) {
+                                                        cutIdx = idx
+                                                        break
+                                                    }
+                                                    '.', '؟', '!' -> if (depth == 0) {
+                                                        val prev = if (idx > 0) raw[idx - 1] else ' '
+                                                        val next = if (idx + 1 < raw.length) raw[idx + 1] else ' '
+                                                        val isDecimal = ch == '.' && (prev in '0'..'9' || prev in '۰'..'۹') && (next in '0'..'9' || next in '۰'..'۹')
+                                                        val isEllipsis = ch == '.' && (prev == '.' || next == '.')
+                                                        val isAbbrev = ch == '.' && idx > 1 && idx + 2 < raw.length && raw[idx - 1] != ' ' && raw[idx + 1] != ' ' && raw[idx + 2] == '.'
+                                                        if (!isDecimal && !isEllipsis && !isAbbrev) {
+                                                            cutIdx = idx + 1
+                                                            break
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            val extracted = (if (cutIdx > 0) raw.substring(0, cutIdx) else raw.lines().firstOrNull().orEmpty()).trim()
+                                            val cleanSentence = if (extracted.endsWith(".") || extracted.endsWith("؟") || extracted.endsWith("!") || extracted.endsWith("…")) extracted else "$extracted."
+                                            "🎯 خلاصه ۱ خطی: $cleanSentence"
+                                        }
+                                    }
                                     BiDiText(
-                                        text = if (step.memoryTrick.isNotBlank()) "🎯 خلاصه ۱ خطی: ${step.memoryTrick}" else "🎯 خلاصه ۱ خطی: ${step.simpleExplanation.substringBefore(".")}.",
+                                        text = summaryLine,
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.Bold
                                     )

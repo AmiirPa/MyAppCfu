@@ -39,7 +39,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.adaptive.DailyPlanItem
 import com.example.data.adaptive.PlanItemKind
+import com.example.data.adaptive.ReviewCardState
+import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.SubjectCatalog
 import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
@@ -47,13 +50,138 @@ import com.example.ui.components.BidiFormatter
 import com.example.ui.theme.resolveDynamicAccent
 import com.example.util.StreakCalculator
 
+internal fun isAdaptivePlanItemDone(
+    lessonId: String,
+    kind: PlanItemKind,
+    uiState: KonkoorUiState,
+    reviewCardsByTopic: Map<String, ReviewCardState>,
+    today: Long
+): Boolean {
+    if (uiState.lessonProgressMap[lessonId]?.isCompleted == true) return true
+    if (kind == PlanItemKind.REVIEW) {
+        val card = reviewCardsByTopic[lessonId]
+        if (card != null && card.lastReviewEpochDay == today) return true
+    }
+    return false
+}
+
+@Composable
+internal fun AdaptiveDailyPlanItemCard(
+    item: DailyPlanItem,
+    lessonTitle: String,
+    canOpen: Boolean,
+    done: Boolean,
+    onOpen: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (done) MaterialTheme.colorScheme.primaryContainer
+            else MaterialTheme.colorScheme.surfaceVariant
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = canOpen, onClick = onOpen)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
+                            )
+                        ),
+                        RoundedCornerShape(2.dp)
+                    )
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = lessonTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = BidiFormatter.applyPreferredDigits("${item.minutes} دقیقه"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text(
+                text = when (item.kind) {
+                    PlanItemKind.REVIEW -> "مرور"
+                    PlanItemKind.LEARN -> "یادگیری تازه"
+                    PlanItemKind.TEST -> "آزمون"
+                } + if (done) " — انجام شد" else "",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = item.reason,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+@Composable
+internal fun AdaptiveDailyPlanBuilderCard(
+    selectedMinutes: Int,
+    onSelectMinutes: (Int) -> Unit,
+    onBuildPlan: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "ساخت برنامهٔ هوشمند امروز",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "بر اساس درس‌ها و مرورهای سررسیدشده، برای وقتی که امروز داری برنامه چیده می‌شود. چند دقیقه وقت داری؟",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(30, 60, 90, 120).forEach { minutes ->
+                    FilterChip(
+                        selected = selectedMinutes == minutes,
+                        onClick = { onSelectMinutes(minutes) },
+                        label = { Text(text = BidiFormatter.applyPreferredDigits("$minutes دقیقه")) }
+                    )
+                }
+            }
+            Button(
+                onClick = onBuildPlan,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = "ساختن برنامه امروز")
+            }
+        }
+    }
+}
+
 /**
  * صفحه برنامه امروز (§۷ الحاقیه — برنامه‌ریزی واقع‌گرایانه).
  *
- * اگر برای امروز برنامه‌ای ساخته نشده باشد، کاربر دقیقه‌های در دسترس را
- * می‌گوید و برنامه ساخته می‌شود (حداکثر ۴۰٪ روز مرور، حداکثر ۲ درس تازه).
- * هر آیتم دلیلش را نشان می‌دهد. دکمه بازسازی، آیتم‌های انجام‌نشده روزهای
- * قبل را — بدون سرزنش — به ابتدای امروز می‌آورد.
+ * اکنون بخش‌های آن در «برنامه‌ریز مطالعه و امروز» ادغام شده‌اند؛ این صفحه برای
+ * سازگاری مسیرهای قدیمی همچنان از کامپوننت‌های مشترک استفاده می‌کند.
  */
 @Composable
 fun DailyPlanScreen(
@@ -63,19 +191,15 @@ fun DailyPlanScreen(
 ) {
     val plan by viewModel.adaptiveDailyPlan.collectAsStateWithLifecycle()
     val reviewCards by viewModel.adaptiveReviewCards.collectAsStateWithLifecycle()
+    val reviewCardsByTopic = remember(reviewCards) { reviewCards.associateBy { it.topicId } }
+    val lessonById = remember(uiState.allLessons) {
+        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        else uiState.allLessons.associateBy { it.id }
+    }
     var selectedMinutes by remember { mutableIntStateOf(60) }
     var replanMessage by remember { mutableStateOf<String?>(null) }
 
     val today = StreakCalculator.todayEpochDay()
-
-    fun isItemDone(lessonId: String, kind: PlanItemKind): Boolean {
-        if (uiState.lessonProgressMap[lessonId]?.isCompleted == true) return true
-        if (kind == PlanItemKind.REVIEW) {
-            val card = reviewCards.firstOrNull { it.topicId == lessonId }
-            if (card != null && card.lastReviewEpochDay == today) return true
-        }
-        return false
-    }
 
     Column(
         modifier = Modifier
@@ -133,62 +257,16 @@ fun DailyPlanScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         if (plan == null) {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    MaterialTheme.colorScheme.primaryContainer,
-                                    MaterialTheme.colorScheme.secondaryContainer
-                                )
-                            ),
-                            RoundedCornerShape(28.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CalendarMonth,
-                        contentDescription = null,
-                        tint = resolveDynamicAccent(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.size(48.dp)
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = "داده کافی نیست",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+            AdaptiveDailyPlanBuilderCard(
+                selectedMinutes = selectedMinutes,
+                onSelectMinutes = { selectedMinutes = it },
+                onBuildPlan = { viewModel.buildAdaptiveDailyPlan(selectedMinutes) }
             )
-            Text(
-                text = "برای امروز هنوز برنامه‌ای ساخته نشده است. چند دقیقه وقت داری؟",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(30, 60, 90, 120).forEach { minutes ->
-                    FilterChip(
-                        selected = selectedMinutes == minutes,
-                        onClick = { selectedMinutes = minutes },
-                        label = { Text(text = BidiFormatter.applyPreferredDigits("$minutes دقیقه")) }
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            Button(
-                onClick = { viewModel.buildAdaptiveDailyPlan(selectedMinutes) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(text = "ساختن برنامه امروز")
-            }
         } else {
             val items = plan?.items ?: emptyList()
-            val doneCount = items.count { isItemDone(it.lessonId, it.kind) }
+            val doneCount = items.count {
+                isAdaptivePlanItemDone(it.lessonId, it.kind, uiState, reviewCardsByTopic, today)
+            }
             val totalMinutes = items.sumOf { it.minutes }
             Text(
                 text = BidiFormatter.applyPreferredDigits(
@@ -210,29 +288,14 @@ fun DailyPlanScreen(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        MaterialTheme.colorScheme.primaryContainer,
-                                        MaterialTheme.colorScheme.secondaryContainer
-                                    )
-                                ),
-                                RoundedCornerShape(20.dp)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(36.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(36.dp)
+                    )
                 }
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "برای امروز آیتمی ساخته نشد؛ شاید همه مرورها انجام شده‌اند یا وقتی برای درس تازه نمانده است.",
                     style = MaterialTheme.typography.bodyMedium
@@ -243,68 +306,17 @@ fun DailyPlanScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(items, key = { it.lessonId + it.kind.name }) { item ->
-                        val lesson = uiState.allLessons.firstOrNull { it.id == item.lessonId }
+                        val lesson = lessonById[item.lessonId]
                         val title = lesson?.title
                             ?: SubjectCatalog.getSubjectById(item.subjectId).title
-                        val done = isItemDone(item.lessonId, item.kind)
-                        Card(
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (done) MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.surfaceVariant
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(enabled = lesson != null) {
-                                    lesson?.let { onOpenLesson(it.id) }
-                                }
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(4.dp)
-                                        .background(
-                                            Brush.linearGradient(
-                                                listOf(
-                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
-                                                )
-                                            ),
-                                            RoundedCornerShape(2.dp)
-                                        )
-                                )
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text(
-                                        text = BidiFormatter.applyPreferredDigits("${item.minutes} دقیقه"),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Text(
-                                    text = when (item.kind) {
-                                        PlanItemKind.REVIEW -> "مرور"
-                                        PlanItemKind.LEARN -> "یادگیری تازه"
-                                        PlanItemKind.TEST -> "آزمون"
-                                    } + if (done) " — انجام شد" else "",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = item.reason,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                            }
-                        }
+                        val done = isAdaptivePlanItemDone(item.lessonId, item.kind, uiState, reviewCardsByTopic, today)
+                        AdaptiveDailyPlanItemCard(
+                            item = item,
+                            lessonTitle = title,
+                            canOpen = lesson != null,
+                            done = done,
+                            onOpen = { lesson?.let { onOpenLesson(it.id) } }
+                        )
                     }
                 }
             }

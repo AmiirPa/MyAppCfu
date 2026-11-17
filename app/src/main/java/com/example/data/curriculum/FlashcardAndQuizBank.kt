@@ -2,24 +2,48 @@ package com.example.data.curriculum
 
 import com.example.ui.components.ArabicTextProcessor
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 object FlashcardAndQuizBank {
     private val enrichedLessonCache = ConcurrentHashMap<String, ZeroLesson>()
     private val LEADING_BADGE_REGEX = Regex("^(پله|درس)\\s*[\\d۰-۹]+\\s*(•|-)?\\s*")
+    private val warmUpStarted = AtomicBoolean(false)
+    private val warmUpScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private fun hasArabicYehOrKaf(text: String): Boolean {
+    @Volatile
+    var isLessonsLoaded: Boolean = false
+        private set
+
+    fun warmUpAsync() {
+        if (isLessonsLoaded || !warmUpStarted.compareAndSet(false, true)) return
+        warmUpScope.launch {
+            runCatching {
+                allLessons
+                lessonsById
+                lessonsBySubjectSorted
+            }
+        }
+    }
+
+    private fun needsFastNormalization(text: String): Boolean {
         for (i in 0 until text.length) {
             val ch = text[i]
             if (ch == '\u064A' || ch == '\u0649' || ch == '\u0643') return true
+            if (ch == '؛' && i > 0 && text[i - 1] == '؟') return true
         }
         return false
     }
 
     private fun fastNormalizeYehKaf(text: String): String {
-        if (!hasArabicYehOrKaf(text)) return text
+        if (!needsFastNormalization(text)) return text
         val sb = StringBuilder(text.length)
         for (i in 0 until text.length) {
             val ch = text[i]
+            if (ch == '؛' && i > 0 && text[i - 1] == '؟') continue
             sb.append(
                 when (ch) {
                     '\u064A', '\u0649' -> '\u06CC'
@@ -371,15 +395,26 @@ object FlashcardAndQuizBank {
                         val normalizedTitle = fastNormalizeYehKaf(
                             normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
                         )
+                        val normalizedSubtitle = fastNormalizeYehKaf(lesson.subtitle)
                         val needsStepNorm = lesson.steps.any {
-                            hasArabicYehOrKaf(it.title) || hasArabicYehOrKaf(it.simpleExplanation)
+                            needsFastNormalization(it.title) ||
+                                needsFastNormalization(it.simpleExplanation) ||
+                                needsFastNormalization(it.visualDiagramText) ||
+                                needsFastNormalization(it.memoryTrick)
                         }
                         val normalizedSteps = if (needsStepNorm) {
                             lesson.steps.map { step ->
-                                if (hasArabicYehOrKaf(step.title) || hasArabicYehOrKaf(step.simpleExplanation)) {
+                                if (
+                                    needsFastNormalization(step.title) ||
+                                    needsFastNormalization(step.simpleExplanation) ||
+                                    needsFastNormalization(step.visualDiagramText) ||
+                                    needsFastNormalization(step.memoryTrick)
+                                ) {
                                     step.copy(
                                         title = fastNormalizeYehKaf(step.title),
-                                        simpleExplanation = fastNormalizeYehKaf(step.simpleExplanation)
+                                        simpleExplanation = fastNormalizeYehKaf(step.simpleExplanation),
+                                        visualDiagramText = fastNormalizeYehKaf(step.visualDiagramText),
+                                        memoryTrick = fastNormalizeYehKaf(step.memoryTrick)
                                     )
                                 } else {
                                     step
@@ -388,28 +423,63 @@ object FlashcardAndQuizBank {
                         } else {
                             lesson.steps
                         }
+                        val normalizedFormulas = if (lesson.goldenFormulas.any { needsFastNormalization(it) }) {
+                            lesson.goldenFormulas.map { fastNormalizeYehKaf(it) }
+                        } else {
+                            lesson.goldenFormulas
+                        }
+                        val needsExampleNorm = lesson.workedExamples.any {
+                            needsFastNormalization(it.question) ||
+                                needsFastNormalization(it.stepByStepSolution) ||
+                                needsFastNormalization(it.commonTrapAlert)
+                        }
+                        val normalizedExamples = if (needsExampleNorm) {
+                            lesson.workedExamples.map { ex ->
+                                if (
+                                    needsFastNormalization(ex.question) ||
+                                    needsFastNormalization(ex.stepByStepSolution) ||
+                                    needsFastNormalization(ex.commonTrapAlert)
+                                ) {
+                                    ex.copy(
+                                        question = fastNormalizeYehKaf(ex.question),
+                                        stepByStepSolution = fastNormalizeYehKaf(ex.stepByStepSolution),
+                                        commonTrapAlert = fastNormalizeYehKaf(ex.commonTrapAlert)
+                                    )
+                                } else {
+                                    ex
+                                }
+                            }
+                        } else {
+                            lesson.workedExamples
+                        }
 
-                        result.add(
-                            lesson.copy(
-                                subjectId = meta.normSubjectId,
-                                grade = meta.grade,
-                                bookTitle = lesson.hierarchyBookTitle(
-                                    meta.normSubjectId,
-                                    meta.folderTitle,
-                                    meta.grade
-                                ),
-                                chapterNumber = folderNum,
-                                chapterTitle = meta.folderTitle,
-                                sectionType = lesson.hierarchySectionType(folderNum),
-                                orderIndex = globalIdx + 1,
-                                sectionNumber = bookLessonNum,
-                                title = normalizedTitle,
-                                levelBadge = "درس $persianStep • $cleanBadge",
-                                steps = normalizedSteps
-                            )
+                        val copied = lesson.copy(
+                            subjectId = meta.normSubjectId,
+                            grade = meta.grade,
+                            bookTitle = lesson.hierarchyBookTitle(
+                                meta.normSubjectId,
+                                meta.folderTitle,
+                                meta.grade
+                            ),
+                            chapterNumber = folderNum,
+                            chapterTitle = meta.folderTitle,
+                            sectionType = lesson.hierarchySectionType(folderNum),
+                            orderIndex = globalIdx + 1,
+                            sectionNumber = bookLessonNum,
+                            title = normalizedTitle,
+                            subtitle = normalizedSubtitle,
+                            levelBadge = "درس $persianStep • $cleanBadge",
+                            steps = normalizedSteps,
+                            goldenFormulas = normalizedFormulas,
+                            workedExamples = normalizedExamples
                         )
+                        copied.cachedNormalizedSubjectId = meta.normSubjectId
+                        copied.cachedSubcategoryFolder = meta.folderNum to meta.folderTitle
+                        copied.cachedPrerequisiteStepOrder = meta.prereqOrder
+                        result.add(copied)
                     }
                 }
+                isLessonsLoaded = true
                 result
             }
     }

@@ -1,5 +1,7 @@
 package com.example.ui.calm
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,16 +11,30 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.ChevronLeft
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,9 +43,10 @@ import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
+import com.example.ui.screens.getSubjectIcon
 
 /**
- * امروز: فقط سه چیز — درس بعدیِ مسیر از صفر، مرورهای امروز، و یک حلقهٔ کوچک پیشرفت.
+ * امروز: درس بعدیِ مسیر از صفر، فهرست دسته‌بندی‌شدهٔ دروس برای انتخاب آزاد مطالعه، و مرورهای امروز.
  */
 @Composable
 fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
@@ -41,6 +58,16 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     }
     val path = remember(prefs.startStage, uiState.allLessons, uiState.lessonProgressMap) {
         buildPathState(prefs.startStage, uiState.allLessons, lessonById, uiState.lessonProgressMap)
+    }
+    val summaries = remember(uiState.subjects, uiState.allLessons, uiState.lessonProgressMap) {
+        buildSubjectSummaries(uiState.subjects, uiState.allLessons, uiState.lessonProgressMap)
+    }
+    var selectedCategoryName by rememberSaveable { mutableStateOf(SubjectGroup.SPECIALIZED.name) }
+    val selectedCategory = remember(selectedCategoryName) {
+        SubjectGroup.entries.firstOrNull { it.name == selectedCategoryName } ?: SubjectGroup.SPECIALIZED
+    }
+    val categorySubjects = remember(summaries, selectedCategory) {
+        summaries.filter { it.group == selectedCategory }
     }
 
     Column(
@@ -73,9 +100,17 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             }
         } else if (next == null) {
             CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding), tonal = true) {
-                Text("آفرین! همهٔ درس‌های این مسیر تمام شد.", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(
+                    "آفرین! همهٔ درس‌های این مسیر تمام شد.",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
                 Spacer(Modifier.height(6.dp))
-                Text("حالا وقت مرور و تست‌زنی است.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(
+                    "حالا وقت مرور و تست‌زنی است.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
                 Spacer(Modifier.height(16.dp))
                 PrimaryAction("برو به تمرین") { nav.push(Route.PickSubject(forQuiz = true)) }
             }
@@ -89,7 +124,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                 contentPadding = PaddingValues(22.dp)
             ) {
                 Text(
-                    if (started) "ادامهٔ مسیر" else "از همین‌جا شروع کن",
+                    if (started) "ادامهٔ مسیر پیشنهادی" else "از همین‌جا شروع کن",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -128,6 +163,143 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+
+        // ── فهرست دسته‌بندی‌شدهٔ دروس (انتخاب آزاد درس برای مطالعه) ──
+        if (summaries.isNotEmpty()) {
+            SectionLabel("انتخاب درس از فهرست دسته‌بندی‌شده")
+            Text(
+                text = "هر درسی را که امروز دوست داری بخوانی از دسته‌بندی زیر انتخاب کن تا فهرست فصل‌ها و مباحث آن باز شود:",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = ScreenPadding)
+            )
+            Spacer(Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenPadding),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SubjectGroup.entries.forEach { group ->
+                    val count = summaries.count { it.group == group }
+                    if (count > 0) {
+                        val isSelected = selectedCategory == group
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { selectedCategoryName = group.name },
+                            label = {
+                                Text(
+                                    text = "${group.shortLabel} (${faDigits(count)})",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            modifier = Modifier.testTag("today_category_chip_${group.name.lowercase()}")
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Column(
+                modifier = Modifier.padding(horizontal = ScreenPadding),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                categorySubjects.forEach { s ->
+                    Surface(
+                        onClick = { nav.push(Route.Subject(s.meta.id)) },
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("today_subject_card_${s.meta.id}")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = getSubjectIcon(s.meta.id),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = s.meta.shortTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = "${faDigits(s.chapterCount)} سرفصل · ${faDigits(s.total)} درس (${faDigits(s.done)} خوانده‌شده)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "فهرست",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                    Spacer(Modifier.width(2.dp))
+                                    Icon(
+                                        imageVector = Icons.Outlined.ChevronLeft,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ScreenPadding)
+            ) {
+                SecondaryAction(
+                    text = "مشاهدهٔ فهرست کامل دروس",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("today_open_all_subjects_btn")
+                ) {
+                    nav.selectTab(CalmTab.SUBJECTS)
+                }
+            }
         }
 
         // ── مرور امروز ──

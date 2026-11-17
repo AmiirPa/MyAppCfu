@@ -21,7 +21,6 @@ import com.example.ui.components.LibraryAndResourcesCatalogView
 import com.example.ui.components.SimpleJargonDictionaryCard
 import com.example.ui.screens.AddedLessonsScreen
 import com.example.ui.screens.CounselingAndMentorshipScreen
-import com.example.ui.screens.DailyPlanScreen
 import com.example.ui.screens.DiagnosticFlowScreen
 import com.example.ui.screens.InteractiveLabsScreen
 import com.example.ui.screens.LearningPathScreen
@@ -64,7 +63,7 @@ fun ToolHost(
         BackHeader(title = toolTitle(route.tool), onBack = { nav.pop() })
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (route.tool) {
-                ToolId.PLANNER -> StudyPlannerAndFarhangianScreen(
+                ToolId.PLANNER, ToolId.DAILY_PLAN -> StudyPlannerAndFarhangianScreen(
                     uiState = uiState,
                     onAddTask = { title, subjectId, tag, duration ->
                         viewModel.addStudyTask(title, subjectId, tag, duration)
@@ -74,9 +73,10 @@ fun ToolHost(
                     onOpenLesson = openLesson,
                     onSaveLessonState = { lesson, isCompleted, isBookmarked, note, mastery ->
                         viewModel.saveLessonState(lesson, isCompleted, isBookmarked, note, mastery)
-                    }
+                    },
+                    viewModel = viewModel,
+                    initialTab = 0
                 )
-                ToolId.DAILY_PLAN -> DailyPlanScreen(viewModel = viewModel, uiState = uiState, onOpenLesson = openLesson)
                 ToolId.ROADMAP -> MasterKonkoorRoadmapScreen(
                     uiState = uiState,
                     onOpenLesson = openLesson,

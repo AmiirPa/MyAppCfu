@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -119,9 +120,16 @@ private fun calmTypography(
     fontFamily: androidx.compose.ui.text.font.FontFamily,
     fontScale: Float,
     lineSpacingScale: Float,
-    fontWeightLevel: Int
+    fontWeightLevel: Int,
+    textDirection: TextDirection = TextDirection.Rtl
 ): Typography {
-    fun s(size: Int, line: Int, w: FontWeight = FontWeight.Normal): TextStyle {
+    // مقیاس کنترل‌های رابط کاربری (دکمه‌ها، چیپ‌ها، تب‌ها و سربرگ‌ها) در بازهٔ استاندارد نگه داشته می‌شود
+    // تا در گوشی‌های کوچک یا فونت‌های بزرگ سیستم، دکمه‌ها و برچسب‌ها هرگز نشکنند یا بیرون نزنند.
+    val uiScale = fontScale.coerceIn(0.90f, 1.06f)
+    val bodyScale = fontScale.coerceIn(0.88f, 1.18f)
+    val lineScale = lineSpacingScale.coerceIn(0.92f, 1.15f)
+    fun s(size: Int, line: Int, w: FontWeight = FontWeight.Normal, isUiChrome: Boolean = false): TextStyle {
+        val scale = if (isUiChrome) uiScale else bodyScale
         val weight = when (fontWeightLevel) {
             1 -> when (w) {
                 FontWeight.Normal -> FontWeight.Medium
@@ -136,27 +144,28 @@ private fun calmTypography(
         }
         return TextStyle(
             fontFamily = fontFamily,
-            fontSize = (size * fontScale).sp,
-            lineHeight = (line * fontScale * lineSpacingScale).sp,
-            fontWeight = weight
+            fontSize = (size * scale).sp,
+            lineHeight = (line * scale * lineScale).sp,
+            fontWeight = weight,
+            textDirection = textDirection
         )
     }
     return Typography(
-        displayLarge = s(44, 56, FontWeight.Bold),
-        displayMedium = s(36, 48, FontWeight.Bold),
-        displaySmall = s(30, 42, FontWeight.Bold),
-        headlineLarge = s(28, 40, FontWeight.Bold),
-        headlineMedium = s(24, 36, FontWeight.Bold),
-        headlineSmall = s(21, 32, FontWeight.Bold),
-        titleLarge = s(19, 30, FontWeight.Bold),
-        titleMedium = s(16, 26, FontWeight.Medium),
-        titleSmall = s(14, 22, FontWeight.Medium),
+        displayLarge = s(40, 52, FontWeight.Bold, isUiChrome = true),
+        displayMedium = s(34, 44, FontWeight.Bold, isUiChrome = true),
+        displaySmall = s(28, 38, FontWeight.Bold, isUiChrome = true),
+        headlineLarge = s(26, 36, FontWeight.Bold, isUiChrome = true),
+        headlineMedium = s(22, 32, FontWeight.Bold, isUiChrome = true),
+        headlineSmall = s(19, 28, FontWeight.Bold, isUiChrome = true),
+        titleLarge = s(18, 26, FontWeight.Bold, isUiChrome = true),
+        titleMedium = s(15, 23, FontWeight.Medium, isUiChrome = true),
+        titleSmall = s(13, 20, FontWeight.Medium, isUiChrome = true),
         bodyLarge = s(16, 28),
-        bodyMedium = s(14, 24),
-        bodySmall = s(12, 20),
-        labelLarge = s(14, 20, FontWeight.Medium),
-        labelMedium = s(12, 18, FontWeight.Medium),
-        labelSmall = s(11, 16, FontWeight.Medium)
+        bodyMedium = s(14, 23),
+        bodySmall = s(12, 19, isUiChrome = true),
+        labelLarge = s(13, 19, FontWeight.Medium, isUiChrome = true),
+        labelMedium = s(12, 17, FontWeight.Medium, isUiChrome = true),
+        labelSmall = s(11, 15, FontWeight.Medium, isUiChrome = true)
     )
 }
 
@@ -202,12 +211,6 @@ val LocalCalmPrefs = staticCompositionLocalOf<CalmPrefs> { error("CalmPrefs not 
 /**
  * تم آرام. باید داخل MyApplicationTheme قرار بگیرد تا LocalAppThemeController
  * (حالت روشن/تیره و تنظیمات قدیمی) در دسترس بماند.
- *
- * همهٔ تنظیمات ظاهری از AppThemeController خوانده می‌شوند تا تغییرشان در صفحهٔ
- * تنظیمات واقعاً اعمال شود (پیش‌تر رنگ و فونت اینجا ثابت بود و تنظیمات بی‌اثر
- * می‌ماند): پالت رنگی و رنگ پویا لهجهٔ برنامه را می‌سازند، فونت و اندازه و
- * فاصلهٔ خطوط و پررنگی تایپوگرافی را می‌سازند، و زبان جهت چیدمان را تعیین می‌کند.
- * پس‌زمینه و سطح‌های خنثی آرام (بدون گرادیان) حفظ شده‌اند.
  */
 @Composable
 fun CalmTheme(content: @Composable () -> Unit) {
@@ -244,24 +247,33 @@ fun CalmTheme(content: @Composable () -> Unit) {
     }
 
     // تایپوگرافی: فونت، اندازه، فاصلهٔ خطوط و پررنگی از تنظیمات می‌آیند.
+    val layoutDirection = if (controller.appLanguage == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
+    val textDirection = if (layoutDirection == LayoutDirection.Ltr) TextDirection.Ltr else TextDirection.Rtl
     val fontFamily = controller.customFontFamily
         ?: controller.selectedFontPreset.toFontFamily()
     val typography = remember(
         fontFamily, controller.fontScale, controller.lineSpacingScale,
-        controller.fontWeightLevel, controller.fontRevision
+        controller.fontWeightLevel, controller.fontRevision, textDirection
     ) {
         calmTypography(
             fontFamily = fontFamily,
             fontScale = controller.fontScale,
             lineSpacingScale = controller.lineSpacingScale,
-            fontWeightLevel = controller.fontWeightLevel
+            fontWeightLevel = controller.fontWeightLevel,
+            textDirection = textDirection
         )
     }
-
-    val layoutDirection = if (controller.appLanguage == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
+    val baseDensity = androidx.compose.ui.platform.LocalDensity.current
+    val responsiveDensity = remember(baseDensity) {
+        androidx.compose.ui.unit.Density(
+            density = baseDensity.density,
+            fontScale = baseDensity.fontScale.coerceIn(0.85f, 1.08f)
+        )
+    }
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
-        LocalCalmPrefs provides prefs
+        LocalCalmPrefs provides prefs,
+        androidx.compose.ui.platform.LocalDensity provides responsiveDensity
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

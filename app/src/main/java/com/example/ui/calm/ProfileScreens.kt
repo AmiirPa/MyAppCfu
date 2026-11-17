@@ -33,7 +33,6 @@ import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -123,9 +122,22 @@ fun ProfileScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Cal
 
 @Composable
 private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    Column(modifier = modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -159,13 +171,15 @@ private fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier,
             .clip(RoundedCornerShape(12.dp))
             .background(bg)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         contentAlignment = if (flat) Alignment.Center else Alignment.CenterStart
     ) {
         Text(
-            text,
+            text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) c.primary else c.onSurfaceVariant
+            color = if (selected) c.primary else c.onSurfaceVariant,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
 }
@@ -173,8 +187,7 @@ private fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier,
 private data class ToolEntry(val id: ToolId, val title: String, val subtitle: String, val icon: ImageVector)
 
 private val toolEntries = listOf(
-    ToolEntry(ToolId.PLANNER, "برنامه‌ریز مطالعه", "کارهای روزانه و تقویم", Icons.Outlined.CalendarMonth),
-    ToolEntry(ToolId.DAILY_PLAN, "برنامهٔ هوشمند امروز", "بر اساس وقتی که داری", Icons.Outlined.Today),
+    ToolEntry(ToolId.PLANNER, "برنامه‌ریز مطالعه و امروز", "برنامهٔ هوشمند، کارهای شخصی و تقویم", Icons.Outlined.CalendarMonth),
     ToolEntry(ToolId.ROADMAP, "نقشهٔ راه کنکور ۱۴۰۶", "مرحله‌به‌مرحله تا کنکور", Icons.Outlined.Map),
     ToolEntry(ToolId.PATH_100, "مسیر کامل ۱ تا ۱۰۰", "همهٔ قدم‌های مسیر یکجا", Icons.Outlined.Route),
     ToolEntry(ToolId.LIBRARY, "کتاب‌های درسی و منابع", "PDF کتاب‌ها", Icons.Outlined.LibraryBooks),
@@ -196,6 +209,7 @@ fun ToolsScreen(nav: CalmNavigator) {
 }
 
 fun toolTitle(id: ToolId): String = toolEntries.firstOrNull { it.id == id }?.title ?: when (id) {
+    ToolId.DAILY_PLAN -> "برنامه‌ریز مطالعه و امروز"
     ToolId.PROGRESS_REPORT -> "گزارش پیشرفت"
     ToolId.DIAGNOSTIC -> "سنجش سطح"
     ToolId.EXAM_ARCHIVE -> "آزمون‌های کنکور و نهایی"

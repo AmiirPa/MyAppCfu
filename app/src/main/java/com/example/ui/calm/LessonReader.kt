@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
@@ -86,6 +88,14 @@ private fun buildSections(lesson: ZeroLesson): List<LessonSection> = buildList {
     val traps = lesson.examTraps.map { it.trim() }.filter { it.isNotBlank() }.distinct().take(4)
     if (points.isNotEmpty() || traps.isNotEmpty()) add(LessonSection.Summary(points, traps))
     if (lesson.miniCheck.question.isNotBlank() && lesson.miniCheck.options.size >= 2) add(LessonSection.Check)
+}
+
+private fun sectionShortLabel(section: LessonSection): String = when (section) {
+    LessonSection.Intro -> "مقدمه"
+    is LessonSection.Step -> "گام ${faDigits(section.index + 1)}"
+    is LessonSection.Example -> "مثال ${faDigits(section.index + 1)}"
+    is LessonSection.Summary -> "جمع‌بندی"
+    LessonSection.Check -> "سؤال پایانی"
 }
 
 @Composable
@@ -157,6 +167,40 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             modifier = Modifier.padding(horizontal = ScreenPadding),
             height = 4.dp
         )
+
+        // ── فهرست سریع گام‌های این درس برای پرش مستقیم به هر بخش ──
+        if (!finished && sections.size > 1) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenPadding, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                sections.forEachIndexed { secIdx, sec ->
+                    val isSelected = secIdx == index
+                    Surface(
+                        onClick = { index = secIdx },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        border = if (isSelected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
+                    ) {
+                        Text(
+                            text = sectionShortLabel(sec),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+        }
 
         // ── متن بخش ──
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -248,8 +292,7 @@ private fun readingStyle(): androidx.compose.ui.text.TextStyle {
     val base = MaterialTheme.typography.bodyLarge
     return base.copy(
         fontSize = (18f * controller.fontScale * scale).sp,
-        lineHeight = (34f * controller.fontScale * scale * controller.lineSpacingScale).sp,
-        textDirection = TextDirection.Content
+        lineHeight = (34f * controller.fontScale * scale * controller.lineSpacingScale).sp
     )
 }
 
@@ -290,9 +333,14 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                     }.getOrDefault(p)
                     buildEmphasizedAnnotatedString(formatted, accent, highlightBg, underline)
                 }
+                val isLtrParagraph = remember(p) {
+                    BidiFormatter.isPredominantlyLtrFormulaOrEnglish(p)
+                }
                 Text(
                     text = styled,
-                    style = style,
+                    style = style.copy(
+                        textDirection = if (isLtrParagraph) TextDirection.Ltr else TextDirection.Rtl
+                    ),
                     color = onSurface,
                     textAlign = textAlign
                 )
@@ -364,8 +412,12 @@ private fun IntroSection(
         QuietBox(title = "پیش‌نیاز این درس") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 prerequisiteLinks.take(4).forEach { link ->
+                    val linkTitle = remember(link.prerequisiteTitle) {
+                        runCatching { BidiFormatter.formatMixedPersianText(link.prerequisiteTitle) }
+                            .getOrDefault(link.prerequisiteTitle)
+                    }
                     Text(
-                        text = "• ${link.prerequisiteTitle}",
+                        text = "• $linkTitle",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
@@ -511,6 +563,7 @@ fun OptionCard(text: String, state: OptionState, onClick: () -> Unit) {
         else -> BorderStroke(1.dp, c.outlineVariant)
     }
     val formatted = remember(text) { runCatching { BidiFormatter.formatMixedPersianText(text) }.getOrDefault(text) }
+    val isLtrOption = remember(text) { BidiFormatter.isPredominantlyLtrFormulaOrEnglish(text) }
     Surface(
         onClick = onClick,
         enabled = state == OptionState.IDLE,
@@ -522,7 +575,9 @@ fun OptionCard(text: String, state: OptionState, onClick: () -> Unit) {
         Text(
             formatted,
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
-            style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+            style = MaterialTheme.typography.bodyLarge.copy(
+                textDirection = if (isLtrOption) TextDirection.Ltr else TextDirection.Rtl
+            ),
             color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
         )
     }
@@ -560,7 +615,10 @@ private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onB
         CalmCard(tonal = true, onClick = { onNext(next) }, contentPadding = PaddingValues(20.dp)) {
             Text("درس بعدی", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(6.dp))
-            Text(next.title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            val nextTitle = remember(next.title) {
+                runCatching { BidiFormatter.formatMixedPersianText(next.title) }.getOrDefault(next.title)
+            }
+            Text(nextTitle, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
             Spacer(Modifier.height(16.dp))
             PrimaryAction("برو به درس بعدی") { onNext(next) }
         }

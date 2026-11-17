@@ -84,11 +84,58 @@ class ExampleUnitTest {
         assertTrue(processed.contains("لِـ"))
         assertTrue(processed.contains("کَـ"))
 
-        // 5. Verify all lessons in FlashcardAndQuizBank have zero raw Arabic Yeh/Kaf/Alef Maksura
+        // 5. Persian compound words and diacritic+ZWNJ combinations must preserve ZWNJ intact
+        val compoundSample = "پله‌به‌پله برنامه‌ریزی پیش‌نیاز دانش‌آموز به‌عنوان گفت‌وگو راه‌حل همه‌چیز سانتی‌متر به‌علاوهٔ نشان‌دهندهٔ ال‌دار"
+        val processedCompounds = com.example.ui.components.ArabicTextProcessor.processArabicText(compoundSample)
+        assertEquals(compoundSample, processedCompounds)
+
+        // 6. Verify all lessons in FlashcardAndQuizBank have zero raw Arabic Yeh/Kaf/Alef Maksura
         FlashcardAndQuizBank.allLessons.forEach { lesson ->
             assertTrue("Lesson ${lesson.id} title contains raw Arabic Yeh/Kaf", !lesson.title.any { it == '\u064A' || it == '\u0643' || it == '\u0649' })
             lesson.steps.forEach { step ->
                 assertTrue("Step in ${lesson.id} contains raw Arabic Yeh/Kaf", !step.simpleExplanation.any { it == '\u064A' || it == '\u0643' || it == '\u0649' })
+            }
+        }
+    }
+
+    @Test
+    fun curriculum_and_quizzes_have_clean_word_spacing_and_zwnj() {
+        val sampleJoinedGlitch = listOf(
+            "پله\u200Cبهپله",
+            "بهعنوان",
+            "برنامهریزی",
+            "پیشنیاز",
+            "جابهجا",
+            "درصورتی‌که",
+            "درخصوص",
+            "می‌توانندباسرمایه",
+            "است.و ",
+            "می‌شود.و ",
+            "بعضی از کالهای"
+        )
+        val emptyParenMarker = Regex("""گزینه\s*\(\s*\)""")
+        val emptyGuillemetMarker = Regex("""«\s+»\s*[1-4۱-۴]""")
+
+        FlashcardAndQuizBank.allLessons.forEach { lesson ->
+            val enriched = FlashcardAndQuizBank.getEnrichedLesson(lesson)
+            val fields = listOf(enriched.title, enriched.subtitle) +
+                enriched.steps.flatMap { listOf(it.title, it.simpleExplanation, it.memoryTrick) }
+            fields.forEach { text ->
+                sampleJoinedGlitch.forEach { bad ->
+                    assertTrue("Lesson ${lesson.id} contains glued token '$bad'", !text.contains(bad))
+                }
+            }
+        }
+
+        FlashcardAndQuizBank.quizQuestions.forEach { q ->
+            val processed = com.example.ui.components.ArabicTextProcessor.processQuizQuestion(q)
+            val fields = listOf(processed.questionText, processed.zeroLevelSolution, processed.shortcutTechnique) + processed.options
+            fields.forEach { text ->
+                sampleJoinedGlitch.forEach { bad ->
+                    assertTrue("Quiz ${q.id} contains glued token '$bad'", !text.contains(bad))
+                }
+                assertTrue("Quiz ${q.id} contains broken option paren marker", !emptyParenMarker.containsMatchIn(text))
+                assertTrue("Quiz ${q.id} contains broken empty guillemet marker", !emptyGuillemetMarker.containsMatchIn(text))
             }
         }
     }
@@ -315,6 +362,111 @@ class ExampleUnitTest {
         assertEquals("arabi", examResult.subjectId)
         assertEquals(61, examResult.scorePercent)
     }
+
+    @Test
+    fun bidi_formatter_preserves_trailing_punctuation_dates_and_is_idempotent() {
+        val samples = listOf(
+            "جمله مجهول (Passive Voice).",
+            "کلمه book, ادامه متن فارسی",
+            "بازه (a, b); توضیحات بعدی",
+            "آیا فعل Passive است؟",
+            "۱) گزینه Passive و Active",
+            "تاریخ ۱۴۰۳/۰۸/۰۷ و کسر ۱/۲ در معادله x^2 = 4!",
+            "مقدار 5! برابر ۱۲۰ است."
+        )
+        samples.forEach { raw ->
+            val once = com.example.ui.components.BidiFormatter.formatMixedPersianText(raw)
+            val twice = com.example.ui.components.BidiFormatter.formatMixedPersianText(once)
+            assertEquals("BiDi formatting must be idempotent for: $raw", once, twice)
+        }
+
+        // Trailing period/comma/semicolon must remain OUTSIDE the LRO...PDF isolate
+        val periodSample = com.example.ui.components.BidiFormatter.formatMixedPersianText("جمله مجهول (Passive Voice).")
+        assertTrue(
+            "Trailing period must stay outside LTR isolate",
+            periodSample.endsWith("\u202C\u2069.") || periodSample.endsWith("\u2069.")
+        )
+
+        val commaSample = com.example.ui.components.BidiFormatter.formatMixedPersianText("کلمه book, ادامه")
+        assertTrue(
+            "Trailing comma after Latin word must stay outside LTR isolate",
+            commaSample.contains("book\u202C\u2069,") || commaSample.contains("book\u2069,")
+        )
+    }
+
+    @Test
+    fun all_lessons_and_quizzes_have_balanced_parens_guillemets_and_clean_punctuation() {
+        val listMarkerSuffixRegex = Regex(
+            """(?:^|[\s:;،.«\-*•\d]|^)(?:[۰-۹\d]{1,3}|[a-zA-Z]|الف|ب|پ|ت|ث|ج|چ|ح|خ|د|ذ|ر|ز|ژ|س|ش|ص|ض|ط|ظ|ع|غ|ف|ق|ک|گ|ل|م|ن|ه|هـ|و|ی|یک|دو|سه|چهار|پنج|شش|هفت|یکم|دوم|سوم|چهارم|پنجم|ششم|هفتم|[۰-۹\d]+-[۰-۹\d]+)\)$"""
+        )
+        val halfOpenIntervalRegex = Regex("""\[[^\]\n]+\)""")
+        val doubleDotRegex = Regex("""(?<!\.)\.\.(?!\.)""")
+        val invertedOptionRegex = Regex("""(?:^|\s)(?:الف|ب|ج|د)\(""")
+
+        fun assertCleanText(label: String, text: String) {
+            assertTrue("$label contains ؟؛", !text.contains("؟؛"))
+            assertTrue("$label contains ،،", !text.contains("،،"))
+            assertTrue("$label contains inverted option", !invertedOptionRegex.containsMatchIn(text))
+            assertTrue("$label contains accidental '..'", !doubleDotRegex.containsMatchIn(text.replace("...", "")))
+
+            val cleaned = halfOpenIntervalRegex.replace(text) { m -> "[" + " ".repeat(m.value.length - 2) + "]" }
+            var parenDepth = 0
+            var guilDepth = 0
+            for (i in cleaned.indices) {
+                when (cleaned[i]) {
+                    '(' -> parenDepth++
+                    ')' -> {
+                        if (parenDepth > 0) {
+                            parenDepth--
+                        } else {
+                            val lineStart = cleaned.lastIndexOf('\n', i).let { if (it < 0) 0 else it + 1 }
+                            val prefix = cleaned.substring(lineStart, i + 1)
+                            assertTrue(
+                                "$label has unmatched ')' near: ${prefix.takeLast(30)}",
+                                listMarkerSuffixRegex.containsMatchIn(prefix)
+                            )
+                        }
+                    }
+                    '«' -> guilDepth++
+                    '»' -> {
+                        assertTrue("$label has unmatched '»' at $i", guilDepth > 0)
+                        guilDepth--
+                    }
+                }
+            }
+            assertEquals("$label has unclosed '('", 0, parenDepth)
+            assertEquals("$label has unclosed '«'", 0, guilDepth)
+        }
+
+        FlashcardAndQuizBank.allLessons.forEach { lesson ->
+            assertCleanText("Lesson ${lesson.id} title", lesson.title)
+            assertCleanText("Lesson ${lesson.id} subtitle", lesson.subtitle)
+            lesson.steps.forEachIndexed { idx, step ->
+                assertCleanText("Lesson ${lesson.id} step $idx title", step.title)
+                assertCleanText("Lesson ${lesson.id} step $idx exp", step.simpleExplanation)
+                assertCleanText("Lesson ${lesson.id} step $idx diagram", step.visualDiagramText)
+                assertCleanText("Lesson ${lesson.id} step $idx trick", step.memoryTrick)
+            }
+            lesson.goldenFormulas.forEachIndexed { idx, f ->
+                assertCleanText("Lesson ${lesson.id} formula $idx", f)
+            }
+            lesson.workedExamples.forEachIndexed { idx, ex ->
+                assertCleanText("Lesson ${lesson.id} example $idx q", ex.question)
+                assertCleanText("Lesson ${lesson.id} example $idx sol", ex.stepByStepSolution)
+                assertCleanText("Lesson ${lesson.id} example $idx trap", ex.commonTrapAlert)
+            }
+        }
+
+        FlashcardAndQuizBank.quizQuestions.forEach { q ->
+            assertCleanText("Quiz ${q.id} q", q.questionText)
+            q.options.forEachIndexed { idx, opt ->
+                assertCleanText("Quiz ${q.id} opt $idx", opt)
+            }
+            assertCleanText("Quiz ${q.id} sol", q.zeroLevelSolution)
+            assertCleanText("Quiz ${q.id} tip", q.shortcutTechnique)
+        }
+    }
 }
+
 
 

@@ -66,7 +66,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.curriculum.ComprehensiveLexiconAndPoetryBank
@@ -493,19 +496,21 @@ fun PoemVerseCardItemView(poem: KonkoorPoemVerseItem) {
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "🎯 موضوع قرابت معنایی: ",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF059669)
-                )
-                Text(
-                    text = poem.semanticAffinityTopic,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(
+                        SpanStyle(
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF059669)
+                        )
+                    ) {
+                        append("🎯 موضوع قرابت معنایی: ")
+                    }
+                    append(poem.semanticAffinityTopic)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
 
             Surface(
                 shape = RoundedCornerShape(10.dp),

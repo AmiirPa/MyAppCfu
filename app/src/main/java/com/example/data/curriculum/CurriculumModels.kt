@@ -107,6 +107,10 @@ data class ZeroLesson(
     val examTraps: List<String> = emptyList(),
     val glossary: List<GlossaryItem> = emptyList()
 ) {
+    @Transient internal var cachedNormalizedSubjectId: String? = null
+    @Transient internal var cachedSubcategoryFolder: Pair<Int, String>? = null
+    @Transient internal var cachedPrerequisiteStepOrder: Int = Int.MIN_VALUE
+
     /**
      * کلید مرتب‌سازی از ساختار: پایه → فصل → بخش → نوع محتوا.
      * ضریب‌ها با بیشینه‌ی واقعی (۱۰۲ درس در یک فصل) سازگارند: sectionNumber تا
@@ -458,17 +462,26 @@ object SubjectCatalog {
         zeroReassurance = "این رشته در برنامه تعریف نشده است؛ لطفاً از فهرست دروس یک رشته معتبر انتخاب کنید."
     )
 
+    private val subjectsById: Map<String, SubjectMeta> = subjects.associateBy { it.id }
+
     fun getSubjectById(id: String): SubjectMeta {
         val mappedId = when (id) {
             "history_geo" -> "history"
             "social_psych_econ" -> "sociology"
             else -> id
         }
-        return subjects.find { it.id == mappedId } ?: unknownSubject
+        return subjectsById[mappedId] ?: unknownSubject
     }
 }
 
-fun ZeroLesson.normalizedSubjectId(): String = when (id) {
+fun ZeroLesson.normalizedSubjectId(): String {
+    cachedNormalizedSubjectId?.let { return it }
+    val resolved = computeNormalizedSubjectId()
+    cachedNormalizedSubjectId = resolved
+    return resolved
+}
+
+private fun ZeroLesson.computeNormalizedSubjectId(): String = when (id) {
     // Logic lessons — now part of "philosophy" (فلسفه و منطق, one exam subject)
     "phil_00_khodemoni_logic_10_complete",
     "phil_01_logic_concepts_five_universals",
@@ -631,7 +644,14 @@ fun ZeroLesson.isAroozLesson(): Boolean =
  * - Grade 11: چاپ ۱۴۰۴ (سال تحصیلی ۱۴۰۴-۱۴۰۵)
  * - Grade 12: چاپ ۱۴۰۵ (سال تحصیلی ۱۴۰۵-۱۴۰۶)
  */
-fun ZeroLesson.subcategoryFolder(): Pair<Int, String> = when (id) {
+fun ZeroLesson.subcategoryFolder(): Pair<Int, String> {
+    cachedSubcategoryFolder?.let { return it }
+    val resolved = computeSubcategoryFolder()
+    cachedSubcategoryFolder = resolved
+    return resolved
+}
+
+private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id) {
     // 1. Math & Statistics (ریاضی و آمار ۱، ۲ و ۳ انسانی + پایه اول تا نهم)
     "math_000_bismillah_mastery",
     "math_00_elementary_school",
@@ -3474,6 +3494,12 @@ fun ZeroLesson.hierarchyGrade(resolvedSubjectId: String, resolvedFolder: Pair<In
 }
 
 private fun bookGradeFromId(id: String): Grade? {
+    if (id.startsWith("elem") && id.length >= 5 && id[4] in '1'..'9') {
+        return grade1to9(id[4] - '0')
+    }
+    if (id.startsWith("mid") && id.length >= 4 && id[3] in '1'..'9') {
+        return grade1to9(id[3] - '0')
+    }
     MATH_BOOK_GRADES[id]?.let { return it }
     ELEM_MID_ID_RE.find(id)?.let { return grade1to9(it.groupValues[2].toInt()) }
     FARSI_GRADE_ID_RE.find(id)?.let { return grade10plus(it.groupValues[2].toInt()) }
@@ -3901,7 +3927,15 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
  * Enforces strict prerequisite step-by-step ordering within every subject so that
  * a student starting at "below zero" (-0) learns Lesson 1 before Lesson 2, Lesson 2 before Lesson 3, etc.
  */
-fun ZeroLesson.prerequisiteStepOrder(): Int = when (id) {
+fun ZeroLesson.prerequisiteStepOrder(): Int {
+    val cached = cachedPrerequisiteStepOrder
+    if (cached != Int.MIN_VALUE) return cached
+    val resolved = computePrerequisiteStepOrder()
+    cachedPrerequisiteStepOrder = resolved
+    return resolved
+}
+
+private fun ZeroLesson.computePrerequisiteStepOrder(): Int = when (id) {
     // 1. ARABIC: Strict step-by-step order from alphabet/diacritics -> pronouns -> 14 sighas -> Grade 10 -> Grade 11 -> Grade 12 -> Konkoor Mastery
     "arabic_step01_alphabet_diacritics_nouns" -> 1
     "arabic_0000_absolute_zero_7th_to_12th_khodemoni" -> 2
@@ -4351,8 +4385,14 @@ fun normalizeSequentialLessonTitle(rawTitle: String, stepNum: Int): String {
         if (singleStepMatch != null) {
             val rest = singleStepMatch.groupValues[1].trim()
             return when {
-                rest.startsWith(":") || rest.startsWith("—") || rest.startsWith("-") ->
-                    "درس $persianStep$rest"
+                rest.startsWith(":") -> {
+                    val after = rest.removePrefix(":").trimStart()
+                    if (after.isEmpty()) "درس $persianStep" else "درس $persianStep: $after"
+                }
+                rest.startsWith("—") || rest.startsWith("-") -> {
+                    val after = rest.drop(1).trimStart()
+                    if (after.isEmpty()) "درس $persianStep" else "درس $persianStep: $after"
+                }
                 rest.startsWith("(") ->
                     "درس $persianStep $rest"
                 else ->
