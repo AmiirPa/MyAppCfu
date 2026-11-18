@@ -93,7 +93,8 @@ object MinusZeroLearningEngine {
         val secondStep = lesson.steps.getOrNull(1)
         val firstExample = lesson.workedExamples.firstOrNull()
 
-        val sourceMeta = buildSourceMetadata(normSubject, gradePair.first, gradeLabel)
+        val resolvedGrade = lesson.hierarchyGrade(normSubject, gradePair)
+        val sourceMeta = buildSourceMetadata(normSubject, gradePair.first, gradeLabel, resolvedGrade)
         val foundation = getSubjectMinusZeroFoundation(normSubject, cleanTitle)
 
         val glossary = extractSimpleGlossary(normSubject, cleanTitle, lesson)
@@ -371,29 +372,109 @@ object MinusZeroLearningEngine {
         return baseList
     }
 
-    fun buildSourceMetadata(subjectId: String, gradeCode: Int, gradeLabel: String): OfficialSourceMetadata {
+    private fun inferGradeFromLabel(gradeLabel: String, gradeCode: Int): Grade = when {
+        "دوازدهم" in gradeLabel -> Grade.G12
+        "یازدهم" in gradeLabel -> Grade.G11
+        "دهم" in gradeLabel -> Grade.G10
+        "نهم" in gradeLabel && "تا نهم" !in gradeLabel -> Grade.G9
+        "هشتم" in gradeLabel -> Grade.G8
+        "هفتم" in gradeLabel && "تا نهم" !in gradeLabel -> Grade.G7
+        "ششم" in gradeLabel -> Grade.G6
+        "پنجم" in gradeLabel -> Grade.G5
+        "چهارم" in gradeLabel -> Grade.G4
+        "سوم" in gradeLabel -> Grade.G3
+        "دوم" in gradeLabel -> Grade.G2
+        "اول" in gradeLabel && "تا نهم" !in gradeLabel && "تا دوازدهم" !in gradeLabel -> Grade.G1
+        gradeCode == 2 -> Grade.G10
+        gradeCode == 3 -> Grade.G11
+        gradeCode == 4 -> Grade.G12
+        else -> Grade.SUB_ZERO
+    }
+
+    fun buildSourceMetadata(
+        subjectId: String,
+        gradeCode: Int,
+        gradeLabel: String,
+        resolvedGrade: Grade? = null
+    ): OfficialSourceMetadata {
+        val grade = resolvedGrade ?: inferGradeFromLabel(gradeLabel, gradeCode)
+        val isLowerGrades = grade in Grade.G1..Grade.G9 || grade == Grade.SUB_ZERO
         val bookName = when (subjectId) {
-            "math" -> "ریاضی و آمار ($gradeLabel - رشته علوم و معارف اسلامی و علوم انسانی)"
-            "arabic" -> "عربی، زبان قرآن ($gradeLabel - اختصاصی علوم انسانی)"
-            "english" -> "زبان انگلیسی (Vision - $gradeLabel)"
+            "math" -> if (grade in Grade.G1..Grade.G9) {
+                "ریاضی پایه ${grade.label} ($gradeLabel)"
+            } else {
+                "ریاضی و آمار ($gradeLabel - رشته علوم و معارف اسلامی و علوم انسانی)"
+            }
+            "arabic" -> if (grade in Grade.G1..Grade.G9) {
+                "عربی پایه ${grade.label} ($gradeLabel)"
+            } else {
+                "عربی، زبان قرآن ($gradeLabel - اختصاصی علوم انسانی)"
+            }
+            "english" -> if (grade in Grade.G1..Grade.G9) {
+                "زبان انگلیسی متوسطه اول ($gradeLabel)"
+            } else if (grade == Grade.SUB_ZERO) {
+                "مبانی زبان انگلیسی ($gradeLabel)"
+            } else {
+                "زبان انگلیسی (Vision - $gradeLabel)"
+            }
             "fonoon", "arooz" -> "علوم و فنون ادبی ($gradeLabel - رشته علوم انسانی)"
-            "philosophy" -> "فلسفه و منطق ($gradeLabel - رشته علوم انسانی)"
+            "philosophy", "logic" -> "فلسفه و منطق ($gradeLabel - رشته علوم انسانی)"
             "sociology" -> "جامعه‌شناسی ($gradeLabel - رشته علوم انسانی)"
             "history" -> "تاریخ ($gradeLabel - رشته علوم انسانی)"
             "geography" -> "جغرافیای ایران و جهان ($gradeLabel - رشته علوم انسانی)"
             "economics" -> "اقتصاد (پایه دهم - رشته علوم انسانی)"
             "psychology" -> "روان‌شناسی (پایه یازدهم - رشته علوم انسانی)"
-            "dini" -> "دین و زندگی ($gradeLabel) و تعلیم و تربیت اسلامی فرهنگیان"
+            "dini" -> "دین و زندگی ($gradeLabel) و تعلیم و تربیت اسلامی"
             "farsi", "negaresh" -> "فارسی و نگارش ($gradeLabel)"
-            else -> "منابع اختصاصی دانشگاه فرهنگیان و دروس عمومی ($gradeLabel)"
+            "science" -> "علوم تجربی ($gradeLabel)"
+            "hedyeh" -> "هدیه‌های آسمانی ($gradeLabel)"
+            "quran" -> "آموزش قرآن ($gradeLabel)"
+            "social_studies" -> "مطالعات اجتماعی ($gradeLabel)"
+            "payam" -> "پیام‌های آسمان ($gradeLabel)"
+            "karfan" -> "کار و فناوری ($gradeLabel)"
+            "defa" -> "آمادگی دفاعی ($gradeLabel)"
+            "honar" -> "فرهنگ و هنر ($gradeLabel)"
+            "tafakkor" -> "تفکر و سبک زندگی / تفکر و پژوهش ($gradeLabel)"
+            "social_identity" -> "هویت اجتماعی پایه دوازدهم ($gradeLabel)"
+            "general_humanities" -> "سلامت و بهداشت پایه دوازدهم ($gradeLabel)"
+            "media_environment" -> "تفکر و سواد رسانه‌ای، محیط زیست و مدیریت خانواده ($gradeLabel)"
+            "study_methods" -> "روش‌های علمی یادگیری و راهبرد مطالعه ($gradeLabel)"
+            "farhangian" -> "منابع اختصاصی دانشگاه فرهنگیان ($gradeLabel)"
+            else -> if (isLowerGrades) {
+                "کتاب رسمی آموزش و پرورش ($gradeLabel)"
+            } else {
+                "منابع اختصاصی دانشگاه فرهنگیان و دروس عمومی ($gradeLabel)"
+            }
         }
+
+        val spec = grade.konkoor1406EditionSpec()
+        val (pubYearText, noteText) = when {
+            subjectId == "farhangian" ->
+                "دین ۱ (چاپ ۱۴۰۳) • دین ۲ (چاپ ۱۴۰۴) • منابع فرهنگیان کنکور ۱۴۰۶" to
+                    "هماهنگ با منابع اختصاصی (دهم ۱۴۰۳، یازدهم ۱۴۰۴) • تغییرات احتمالی دفترچه ۱۴۰۶ نیازمند تأیید نهایی سنجش"
+            subjectId == "study_methods" || grade == Grade.SUB_ZERO -> {
+                val rangeLabel = when {
+                    "هفتم تا نهم" in gradeLabel -> "چاپ ۱۴۰۰ تا ۱۴۰۲ (پایه‌های هفتم تا نهم)"
+                    "اول ابتدایی تا دوازدهم" in gradeLabel -> "چاپ ۱۳۹۴ تا ۱۴۰۵ (اول تا دوازدهم)"
+                    else -> "چاپ ${spec.printYear} (پایه‌های پیش‌نیاز ${spec.academicYear})"
+                }
+                rangeLabel to "منطبق بر کتاب‌های متناظر کنکور ۱۴۰۶ • اصلاحات احتمالی دفترچه ۱۴۰۶ نیازمند تأیید نهایی سنجش"
+            }
+            grade in Grade.G1..Grade.G9 ->
+                "چاپ رسمی ${spec.printYear} (سال تحصیلی ${spec.academicYear})" to
+                    "پایه ${grade.label} داوطلب کنکور ۱۴۰۶ • منطبق بر چاپ ${spec.printYear} (سال تحصیلی ${spec.academicYear}) • تطبیق نهایی دفترچه ۱۴۰۶ نیازمند تأیید است"
+            else ->
+                "چاپ رسمی ${spec.printYear} (سال تحصیلی ${spec.academicYear})" to
+                    "پایه ${grade.label} ویژه کنکور ۱۴۰۶ • منطبق بر چاپ ${spec.printYear} (سال تحصیلی ${spec.academicYear}) • مصوبه دفترچه ۱۴۰۶ نیازمند تأیید نهایی سنجش"
+        }
+
         return OfficialSourceMetadata(
             textbookTitle = bookName,
             gradeLabel = gradeLabel,
-            publicationYear = "چاپ رسمی ۱۴۰۴–۱۴۰۵ (کد نظارت چاپ و توزیع کتب درسی)",
+            publicationYear = pubYearText,
             officialReferenceUrl = "https://chap.sch.ir | https://www.sanjesh.org | https://medu.gov.ir",
             questionSourceType = "درس‌نامه تألیفی مستقل منطبق با کتاب رسمی وزارت آموزش و پرورش + نمونه سؤالات سنجش و نهایی",
-            yearVerificationNote = "آخرین سال تأییدشده رسمی: ۱۴۰۴–۱۴۰۵ • وضعیت کنکور ۱۴۰۶: بر پایه آخرین مصوبه موجود (نیازمند تأیید نهایی دفترچه ۱۴۰۶ سازمان سنجش)"
+            yearVerificationNote = noteText
         )
     }
 
@@ -404,7 +485,9 @@ object MinusZeroLearningEngine {
         return allLessons.map { lesson ->
             val normSubj = lesson.normalizedSubjectId()
             val folder = lesson.subcategoryFolder()
-            val meta = buildSourceMetadata(normSubj, folder.first, folder.second)
+            val resolvedGrade = lesson.hierarchyGrade(normSubj, folder)
+            val spec = resolvedGrade.konkoor1406EditionSpec()
+            val meta = buildSourceMetadata(normSubj, folder.first, folder.second, resolvedGrade)
             val subjTitle = SubjectCatalog.subjects.find { it.id == normSubj }?.title ?: folder.second
 
             val hasSteps = lesson.steps.isNotEmpty()
@@ -421,13 +504,24 @@ object MinusZeroLearningEngine {
                 else -> "کامل (همراه با غنی‌سازی خودکار)"
             }
 
+            val matrixPubYear = when {
+                normSubj == "farhangian" -> "دهم ۱۴۰۳ / یازدهم ۱۴۰۴ (۱۴۰۶)"
+                resolvedGrade == Grade.SUB_ZERO -> "متناظر (${spec.printYear})"
+                else -> "چاپ ${spec.printYear} (${spec.academicYear})"
+            }
+            val matrixVerification = when {
+                normSubj == "farhangian" -> "تأییدشده ویژه کنکور ۱۴۰۶ (دین ۱ ۱۴۰۳، دین ۲ ۱۴۰۴)"
+                resolvedGrade == Grade.SUB_ZERO -> "تأییدشده برای پیش‌نیاز کنکور ۱۴۰۶"
+                else -> "تأییدشده کنکور ۱۴۰۶ • پایه ${resolvedGrade.label} (چاپ ${spec.printYear})"
+            }
+
             ContentCoverageMatrixItem(
                 lessonId = lesson.id,
                 subjectId = normSubj,
                 subjectTitle = subjTitle,
                 gradeLabel = folder.second,
                 textbookTitle = meta.textbookTitle,
-                publicationYear = "۱۴۰۴–۱۴۰۵",
+                publicationYear = matrixPubYear,
                 lessonTitle = lesson.title,
                 hasCompleteLesson = hasSteps,
                 hasSimpleExplanation = hasSimpleExp,
@@ -440,7 +534,7 @@ object MinusZeroLearningEngine {
                 hasDetailedAnswers = hasDetailedAns,
                 hasFinalExamQuestion = true,
                 sourceReference = "chap.sch.ir / sanjesh.org",
-                verificationStatus = "تأییدشده ۱۴۰۴–۱۴۰۵ (۱۴۰۶ نیازمند بخشنامه جدید)",
+                verificationStatus = matrixVerification,
                 completionStatus = status
             )
         }

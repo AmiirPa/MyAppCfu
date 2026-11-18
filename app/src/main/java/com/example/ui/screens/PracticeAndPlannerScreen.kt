@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import com.example.data.adaptive.DailyPlanItem
+import com.example.data.adaptive.PlanItemKind
+import com.example.ui.calm.PrimaryAction
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -4623,7 +4627,7 @@ private fun ContentCoverageMatrixView(uiState: KonkoorUiState) {
                         color = PlannerText
                     )
                     Text(
-                        text = "تطبیق واقعی دروس با منابع رسمی (chap.sch.ir / sanjesh.org / medu.gov.ir) به تفکیک پایه، سال چاپ (۱۴۰۴–۱۴۰۵)، وجود درس‌نامه، پیش‌نیاز، مثال، نمودار، انیمیشن، تست و سؤال نهایی.",
+                        text = "تطبیق واقعی دروس با منابع رسمی (chap.sch.ir / sanjesh.org / medu.gov.ir) به تفکیک پایه و سال چاپ ویژه کنکور ۱۴۰۶ (اول ۱۳۹۴ تا دوازدهم ۱۴۰۵)، وجود درس‌نامه، پیش‌نیاز، مثال، نمودار، انیمیشن، تست و سؤال نهایی.",
                         style = MaterialTheme.typography.bodySmall,
                         color = PlannerMuted
                     )
@@ -4697,4 +4701,141 @@ private fun ContentCoverageMatrixView(uiState: KonkoorUiState) {
         }
     }
 }
+
+private fun isAdaptivePlanItemDone(
+    lessonId: String,
+    kind: PlanItemKind,
+    uiState: com.example.ui.KonkoorUiState,
+    reviewCardsByTopic: Any,
+    today: Long
+): Boolean {
+    return uiState.lessonProgressMap[lessonId]?.isCompleted == true
+}
+
+@Composable
+private fun AdaptiveDailyPlanBuilderCard(
+    selectedMinutes: Int,
+    onSelectMinutes: (Int) -> Unit,
+    onBuildPlan: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = PlannerSurface,
+        border = BorderStroke(1.dp, PlannerBorder),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "چند دقیقه وقت مطالعه برای امروز داری؟",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = PlannerText
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(30, 60, 90, 120, 180).forEach { mins ->
+                    val selected = selectedMinutes == mins
+                    Surface(
+                        onClick = { onSelectMinutes(mins) },
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (selected) PlannerPrimary else PlannerSurface,
+                        border = BorderStroke(1.dp, if (selected) PlannerPrimary else PlannerBorder),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = "${BidiFormatter.toPersianDigits(mins.toString())} د",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (selected) PlannerOnPrimary else PlannerText,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
+                }
+            }
+            PrimaryAction("ساخت برنامه هوشمند امروز", modifier = Modifier.fillMaxWidth()) {
+                onBuildPlan()
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdaptiveDailyPlanItemCard(
+    item: DailyPlanItem,
+    lessonTitle: String,
+    canOpen: Boolean,
+    done: Boolean,
+    onOpen: () -> Unit
+) {
+    Surface(
+        onClick = onOpen,
+        enabled = canOpen,
+        shape = RoundedCornerShape(16.dp),
+        color = PlannerSurface,
+        border = BorderStroke(1.dp, if (done) PlannerGreen.copy(alpha = 0.5f) else PlannerBorder),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(if (done) PlannerGreen.copy(alpha = 0.15f) else PlannerPrimary.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (done) Icons.Default.CheckCircle else Icons.Default.PlayArrow,
+                    contentDescription = null,
+                    tint = if (done) PlannerGreen else PlannerPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = lessonTitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = PlannerText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "${item.reason} • حدود ${BidiFormatter.toPersianDigits(item.minutes.toString())} دقیقه",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = PlannerMuted,
+                    maxLines = 1
+                )
+            }
+            if (done) {
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = PlannerGreen.copy(alpha = 0.15f)
+                ) {
+                    Text(
+                        text = "انجام‌شد ✓",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = PlannerGreen,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+
 

@@ -108,7 +108,7 @@ data class KonkoorUiState(
         get() = allLessons.filter { lessonProgressMap[it.id]?.isBookmarked == true }
 
     val bookmarkedLessonsCount: Int
-        get() = bookmarkedLessons.size
+        get() = lessonProgressMap.values.count { it.isBookmarked }
 
     fun subjectProgressFraction(subjectId: String): Float {
         val lessonsForSub = allLessons.filter {

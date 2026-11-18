@@ -174,18 +174,38 @@ object BidiFormatter {
     )
 
     fun isProsodyScansionOrLine(s: String): Boolean {
-        val clean = s.replace(BIDI_CONTROL_REGEX, "").trim()
+        if (s.isBlank()) return false
+        val clean = if (s.any {
+                it == '\u200E' || it == '\u200F' || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069'
+            }
+        ) {
+            s.replace(BIDI_CONTROL_REGEX, "").trim()
+        } else {
+            s.trim()
+        }
         if (clean.isEmpty()) return false
         if (PROSODY_KEYWORDS.any { clean.contains(it) }) return true
         // Check if the non-space characters of the string are purely prosody symbols (U, –, -, —, |, (), [])
-        val strippedProsody = clean.filterNot {
-            it == ' ' || it == '\u00A0' || it == '|' || it == '/' ||
-                it == '(' || it == ')' || it == '[' || it == ']' || it == '«' || it == '»'
+        var hasProsodySymbol = false
+        var allProsody = true
+        for (ch in clean) {
+            if (ch == ' ' || ch == '\u00A0' || ch == '|' || ch == '/' ||
+                ch == '(' || ch == ')' || ch == '[' || ch == ']' || ch == '«' || ch == '»'
+            ) {
+                continue
+            }
+            if (ch == 'U' || ch == '–' || ch == '-' || ch == '—' || ch == '−') {
+                hasProsodySymbol = true
+            } else {
+                allProsody = false
+                break
+            }
         }
-        if (strippedProsody.isNotEmpty() &&
-            strippedProsody.all { it == 'U' || it == '–' || it == '-' || it == '—' || it == '−' }
-        ) {
+        if (hasProsodySymbol && allProsody) {
             return true
+        }
+        if (!clean.contains('U') && !clean.contains('–') && !clean.contains('-') && !clean.contains('—')) {
+            return false
         }
         return COMPACT_PROSODY_REGEX.containsMatchIn(clean)
     }
@@ -398,24 +418,39 @@ object BidiFormatter {
         val cacheKey = "${if (persianDigitsMode) 'P' else 'E'}:$raw"
         memoCache[cacheKey]?.let { return it }
 
-        val stripBidiControls = raw.replace(BIDI_CONTROL_REGEX, "")
-        val withoutHtmlTags = ensureSacredHonorifics(
+        val stripBidiControls = if (raw.any {
+                it == '\u200E' || it == '\u200F' || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069'
+            }
+        ) {
+            raw.replace(BIDI_CONTROL_REGEX, "")
+        } else {
+            raw
+        }
+        val tagStripped = if (stripBidiControls.contains('<')) {
             stripBidiControls
                 .replace("<u>", "")
                 .replace("</u>", "")
                 .replace("<U>", "")
                 .replace("</U>", "")
-        )
+        } else {
+            stripBidiControls
+        }
+        val withoutHtmlTags = ensureSacredHonorifics(tagStripped)
         val arabicProcessed = ArabicTextProcessor.processArabicText(withoutHtmlTags)
-        val cleaned = normalizeProsodyNotation(convertCaretsToSuperscripts(arabicProcessed))
-            .replace("<===>", " ⟺ ")
-            .replace("<==>", " ⟺ ")
-            .replace("<->", " ⟺ ")
-            .replace("===>", " ⟹ ")
-            .replace("==>", " ⟹ ")
-            .replace("--->", " ⟹ ")
-            .replace("-->", " ⟹ ")
-            .replace("->", " ⟹ ")
+        val prosodyClean = normalizeProsodyNotation(convertCaretsToSuperscripts(arabicProcessed))
+        val cleaned = if (prosodyClean.contains("->") || prosodyClean.contains("==")) {
+            prosodyClean
+                .replace("<===>", " ⟺ ")
+                .replace("<==>", " ⟺ ")
+                .replace("<->", " ⟺ ")
+                .replace("===>", " ⟹ ")
+                .replace("==>", " ⟹ ")
+                .replace("--->", " ⟹ ")
+                .replace("-->", " ⟹ ")
+                .replace("->", " ⟹ ")
+        } else {
+            prosodyClean
+        }
 
         val separated = splitChainedFormulasIntoCleanLines(cleaned)
 
@@ -431,8 +466,7 @@ object BidiFormatter {
         if (isPredominantlyLtrFormulaOrEnglish(line)) {
             return formatLtrFormula(line, persianDigitsMode)
         }
-        val prosodyNormalized = normalizeProsodyNotation(line)
-        val normalized = normalizeDigitsAndMinusInMixedLine(prosodyNormalized, persianDigitsMode)
+        val normalized = normalizeDigitsAndMinusInMixedLine(line, persianDigitsMode)
         val withIslands = wrapMathAndSignedIslands(normalized)
         return convertRtlArrowsOutsideLtrIslands(withIslands)
     }
@@ -944,6 +978,15 @@ object BidiFormatter {
     private fun normalizeDigitsAndMinusInMixedLine(input: String, persianDigitsMode: Boolean): String {
         val chars = input.toCharArray()
         val out = StringBuilder(chars.size)
+        var prosodyContextComputed = false
+        var prosodyContextValue = false
+        fun isLineProsody(): Boolean {
+            if (!prosodyContextComputed) {
+                prosodyContextValue = isProsodyScansionOrLine(input)
+                prosodyContextComputed = true
+            }
+            return prosodyContextValue
+        }
         for (i in chars.indices) {
             val c = chars[i]
             if (isDashChar(c)) {
@@ -952,17 +995,21 @@ object BidiFormatter {
                     nextNonSpaceIdx++
                 }
                 val nextNonSpace = if (nextNonSpaceIdx < chars.size) chars[nextNonSpaceIdx] else null
-                val prevNonSpace = if (i > 0) chars.take(i).lastOrNull { !it.isWhitespace() } else null
+                var prevNonSpaceIdx = i - 1
+                while (prevNonSpaceIdx >= 0 && chars[prevNonSpaceIdx].isWhitespace()) {
+                    prevNonSpaceIdx--
+                }
+                val prevNonSpace = if (prevNonSpaceIdx >= 0) chars[prevNonSpaceIdx] else null
 
                 val isProsodyLongSign = (nextNonSpace == 'U' || prevNonSpace == 'U') ||
                     (prevNonSpace == '(' && nextNonSpace == ')') ||
                     (prevNonSpace == '[' && nextNonSpace == ']') ||
                     isDashChar(nextNonSpace ?: ' ') ||
                     isDashChar(prevNonSpace ?: ' ') ||
-                    isProsodyScansionOrLine(input)
+                    isLineProsody()
 
                 val isBullet = (i == 0 || prevNonSpace == null) &&
-                    !isProsodyScansionOrLine(input) &&
+                    !isLineProsody() &&
                     (nextNonSpace != null && isPersianOrArabicLetterOrPunct(nextNonSpace))
 
                 // Preserve hyphen inside English compound words like Verb-ing, Wh-question, twenty-one

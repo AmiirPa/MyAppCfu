@@ -162,7 +162,7 @@ object TextbookPdfCatalog {
             title = "علوم و فنون ادبی ۲ — پایه یازدهم انسانی",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111217.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111217.pdf",
             officialChapters = listOf(
                 "فصل اول — درس ۱: تاریخ ادبیات قرن هفتم و هشتم (حمله مغول و سبک عراقی)",
                 "فصل اول — درس ۲: زیبایی‌شناسی (تشبیه مفرد و تشبیه مرکب)",
@@ -186,7 +186,7 @@ object TextbookPdfCatalog {
             title = "علوم و فنون ادبی ۳ — پایه دوازدهم انسانی",
             gradeBadge = "پایه دوازدهم",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112217.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112217.pdf",
             officialChapters = listOf(
                 "فصل اول — درس ۱: تاریخ ادبیات قرن دهم و یازدهم (سبک هندی و صفویه)",
                 "فصل اول — درس ۲: زیبایی‌شناسی (مراعات نظیر، تلمیح و تضمین)",
@@ -228,7 +228,7 @@ object TextbookPdfCatalog {
             title = "عروض و قافیه ۲ (درس ۳، ۶، ۹ و ۱۲ علوم و فنون یازدهم)",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111217.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111217.pdf",
             officialChapters = listOf(
                 "درس ۳ فنون یازدهم: اوزان همسان تک‌رکنی (مفاعیلن — بحر هزج، فاعلاتن — بحر رمل)",
                 "درس ۶ فنون یازدهم: ادامه اوزان همسان (مستفعلن — بحر رجز، فعولن — بحر متقارب)",
@@ -244,7 +244,7 @@ object TextbookPdfCatalog {
             title = "عروض و قافیه ۳ (درس ۳، ۶، ۹ و ۱۲ علوم و فنون دوازدهم)",
             gradeBadge = "پایه دوازدهم",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112217.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112217.pdf",
             officialChapters = listOf(
                 "درس ۳ فنون دوازدهم: اوزان دوری و ناهمسان (مفتعلن فاعلن، مفعول فاعلات...)",
                 "درس ۶ فنون دوازدهم: اختیارات شاعری زبانی (حذف همزه، تغییر کمیت مصوت‌ها، تسکین)",
@@ -294,7 +294,7 @@ object TextbookPdfCatalog {
             title = "ریاضی و آمار ۲ — پایه یازدهم انسانی",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111216.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111216.pdf",
             officialChapters = listOf(
                 "فصل اول: آشنایی با منطق و استدلال ریاضی (گزاره، نقیض، عطف، فصل، شرطی، دوشرطی و هم‌ارزی)",
                 "فصل دوم: تابع (توابع ثابت، همانی، چندضابطه‌ای، پلکانی، جزء صحیح و تابع نمایی رشد و زوال)",
@@ -309,7 +309,7 @@ object TextbookPdfCatalog {
             title = "ریاضی و آمار ۳ — پایه دوازدهم انسانی",
             gradeBadge = "پایه دوازدهم",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112216.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112216.pdf",
             officialChapters = listOf(
                 "فصل اول: آمار و احتمال (شمارش، اصل ضرب، فاکتوریل، جایگشت، ترکیب، احتمال شرطی و توزیع نرمال)",
                 "فصل دوم: الگوهای خطی (دنباله حسابی، جمله عمومی، واسطه حسابی و مجموع جملات حسابی)",
@@ -356,7 +356,7 @@ object TextbookPdfCatalog {
             title = "عربی، زبان قرآن ۲ — پایه یازدهم انسانی",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111214.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111214.pdf",
             officialChapters = listOf(
                 "درس ۱ و ۲: اسم تفضیل (أفعَل / فُعلی)، اسم مکان و اسم مبالغه",
                 "درس ۳ و ۴: اسلوب شرط (إنْ، إذا، مَنْ، ما، کلّما) و ترجمه دقیق جملات شرطی",
@@ -371,7 +371,7 @@ object TextbookPdfCatalog {
             title = "عربی، زبان قرآن ۳ — پایه دوازدهم انسانی",
             gradeBadge = "پایه دوازدهم",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112214.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112214.pdf",
             officialChapters = listOf(
                 "درس ۱: حروف مشبهة بالفعل، لای نفی جنس (لا رَیبَ) و مفعول مطلق (تأکیدی و نوعی)",
                 "درس ۲: حال (قید حالت — مفرد و جمله حالیه)",
@@ -420,7 +420,7 @@ object TextbookPdfCatalog {
             title = "زبان انگلیسی ۲ (Vision 2) — پایه یازدهم",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111210.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111210.pdf",
             officialChapters = listOf(
                 "Lesson 1 (Understanding People): اسامی قابل شمارش و غیرقابل شمارش + کمیت‌نماها (many, much, a lot of) و ماضی نقلی (Present Perfect)",
                 "Lesson 2 (A Healthy Lifestyle): اسم مصدر (Gerund: verb + ing) و مصدر با to (Infinitive)",
@@ -435,7 +435,7 @@ object TextbookPdfCatalog {
             title = "زبان انگلیسی ۳ (Vision 3) — پایه دوازدهم",
             gradeBadge = "پایه دوازدهم",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112210.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112210.pdf",
             officialChapters = listOf(
                 "Lesson 1 (Sense of Appreciation): جملات مجهول (Passive Voice) و دنباله‌های سوالی (Tag Questions)",
                 "Lesson 2 (Look it Up!): ضمایر موصولی (who, whom, which, that) و جملات مرکب (and, but, or, so)",
@@ -470,7 +470,7 @@ object TextbookPdfCatalog {
             title = "فلسفه ۱ — پایه یازدهم انسانی",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111220.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111220.pdf",
             officialChapters = listOf(
                 "درس ۱ تا ۳: چیستی فلسفه، ریشه و ویژگی‌های تفکر فلسفی، فیلسوفان طبیعت‌گرا (تالس، هراکلیتوس، پارمنیدس)",
                 "درس ۴ تا ۶: سوفیست‌ها (پروتاگوراس و گرگیاس)، سقراط، افلاطون (عالم مُثُل) و ارسطو",
@@ -486,7 +486,7 @@ object TextbookPdfCatalog {
             title = "فلسفه ۲ — پایه دوازدهم انسانی",
             gradeBadge = "پایه دوازدهم",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112220.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112220.pdf",
             officialChapters = listOf(
                 "درس ۱ تا ۳: هستی و چیستی (وجود و ماهیت)، بداهت وجود، اصالت وجود و مراتب تشکیکی هستی",
                 "درس ۴ تا ۶: اصل علیت، سنخیت، وجوب و امکان، قوه و فعل و حرکت جوهری ملاصدرا",
@@ -519,7 +519,7 @@ object TextbookPdfCatalog {
             title = "جامعه‌شناسی ۲ — پایه یازدهم انسانی",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111219.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111219.pdf",
             officialChapters = listOf(
                 "درس ۱ تا ۵: فرهنگ جهانی، خاستگاه فرهنگ غرب (رنسانس، رفورم دینی، روشنگری)",
                 "درس ۶ تا ۱۰: ویژگی‌های فرهنگ مدرن غرب (اومانیسم، سکولاریسم، علم‌گرایی، سرمایه‌داری و استعمار)",
@@ -534,7 +534,7 @@ object TextbookPdfCatalog {
             title = "جامعه‌شناسی ۳ — پایه دوازدهم انسانی",
             gradeBadge = "پایه دوازدهم",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112219.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112219.pdf",
             officialChapters = listOf(
                 "درس ۱ تا ۵: شکل‌گیری علوم اجتماعی و مقایسه ۳ رویکرد (تبیینی/پوزیتیویستی، تفسیری و انتقادی)",
                 "درس ۶ و ۷: نظم اجتماعی و آسیب‌های اجتماعی از دیدگاه سه رویکرد و دیدگاه اسلامی",
@@ -551,7 +551,7 @@ object TextbookPdfCatalog {
             title = "روان‌شناسی — پایه یازدهم انسانی",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111224.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111224.pdf",
             officialChapters = listOf(
                 "فصل ۱ و ۲: تعریف علمی روان‌شناسی، روش‌های پژوهش و روان‌شناسی رشد (مراحل پیاژه و اریکسون)",
                 "فصل ۳ و ۴: احساس، توجه، ادراک و حافظه (حسی، کوتاه‌مدت، بلندمدت و علل فراموشی)",
@@ -599,7 +599,7 @@ object TextbookPdfCatalog {
             title = "تاریخ ۲ (اسلام و ایران تا صفویه) — پایه یازدهم انسانی",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111218.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111218.pdf",
             officialChapters = listOf(
                 "بخش اول (درس ۱ تا ۷): ظهور اسلام، حکومت نبوی در مدینه، خلفا، امویان و عباسیان",
                 "بخش دوم (درس ۸ تا ۱۶): طاهریان، صفاریان، سامانیان، آل‌بویه، غزنویان، سلجوقیان، ایلخانان و صفویه"
@@ -613,7 +613,7 @@ object TextbookPdfCatalog {
             title = "تاریخ ۳ (ایران و جهان معاصر) — پایه دوازدهم انسانی",
             gradeBadge = "پایه دوازدهم",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112218.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112218.pdf",
             officialChapters = listOf(
                 "بخش اول (درس ۱ تا ۶): افشاریه، زندیه، قاجار، جنگ‌های ایران و روس و انقلاب مشروطه",
                 "بخش دوم (درس ۷ تا ۱۲): جنگ‌های جهانی، عصر پهلوی، ملی شدن نفت، انقلاب اسلامی و دفاع مقدس"
@@ -643,7 +643,7 @@ object TextbookPdfCatalog {
             title = "جغرافیا ۲ (جغرافیای ناحیه‌ای) — پایه یازدهم انسانی",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111223.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111223.pdf",
             officialChapters = listOf(
                 "درس ۱ تا ۶: مفهوم ناحیه، نواحی طبیعی، زیست‌بوم‌های جهان (توندرا، تایگا، ساوان...) و نواحی فرهنگی",
                 "درس ۷ تا ۱۲: نواحی اقتصادی، سیاسی، ژئوپلیتیک، شکل کشورها و حقوق بین‌الملل دریاها"
@@ -657,7 +657,7 @@ object TextbookPdfCatalog {
             title = "جغرافیا ۳ (جغرافیای کاربردی) — پایه دوازدهم انسانی",
             gradeBadge = "پایه دوازدهم",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112223.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112223.pdf",
             officialChapters = listOf(
                 "درس ۱ تا ۳: جغرافیای کاربردی، شهرهای جدید، مخاطرات طبیعی و چرخه مدیریت بحران",
                 "درس ۴ تا ۶: آب‌وهواشناسی کاربردی، آمایش سرزمین، حمل‌ونقل و فناوری‌های نوین (RS, GPS, GIS)"
@@ -687,7 +687,7 @@ object TextbookPdfCatalog {
             title = "دین و زندگی ۲ — پایه یازدهم انسانی",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111215.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111215.pdf",
             officialChapters = listOf(
                 "درس ۱ تا ۷: هدایت الهی، معجزه، قرآن معجزه جاویدان، ختم نبوت و عصمت پیامبران",
                 "درس ۸ تا ۱۴: تداوم هدایت (امامت)، واقعه غدیر، نهضت عاشورا، عصر غیبت و ولایت فقیه"
@@ -701,7 +701,7 @@ object TextbookPdfCatalog {
             title = "دین و زندگی ۳ — پایه دوازدهم انسانی",
             gradeBadge = "پایه دوازدهم",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112215.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112215.pdf",
             officialChapters = listOf(
                 "درس ۱ تا ۵: هستی‌بخش، مراتب توحید (ذاتی، صفاتی، افعالی، عملی) و اخلاص",
                 "درس ۶ تا ۱۰: سنت‌های الهی، قضا و قدر، اختیار انسان، توبه، پایه استوار (خانواده) و تمدن اسلامی"
@@ -732,7 +732,7 @@ object TextbookPdfCatalog {
             title = "فارسی ۲ و نگارش ۲ — پایه یازدهم",
             gradeBadge = "پایه یازدهم",
             editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/111202.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111202.pdf",
             officialChapters = listOf(
                 "قلمرو زبانی فارسی ۲: ساختمان واژه (ساده، مشتق، مرکب، مشتق-مرکب) و نقش‌های تبعی (معطوف، بدل، تکرار)",
                 "قلمرو ادبی و فکری فارسی ۲: واژگان، املا و تاریخ ادبیات دروس ۱ تا ۱۸",
@@ -747,7 +747,7 @@ object TextbookPdfCatalog {
             title = "فارسی ۳ و نگارش ۳ — پایه دوازدهم (ویژه نهایی)",
             gradeBadge = "پایه دوازدهم",
             editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112202.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112202.pdf",
             officialChapters = listOf(
                 "قلمرو زبانی فارسی ۳: شمارش تکواژ و واژه، وابسته‌های وابسته و حذف به قرینه لفظی و معنایی",
                 "قلمرو ادبی و فکری فارسی ۳: لغات، املا، آثار و درک مطلب دروس ۱ تا ۱۸ ویژه امتحان نهایی",
@@ -764,7 +764,7 @@ object TextbookPdfCatalog {
             title = "مهارت‌های معلمی استاد قرائتی + سند تحول بنیادین",
             gradeBadge = "دفترچه فرهنگیان",
             editionYear = "منبع رسمی آزمون اختصاصی فرهنگیان ۱۴۰۶",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112215.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112215.pdf",
             officialChapters = listOf(
                 "فصل ۱: جایگاه و عظمت معلم، انگیزه‌های الهی و اخلاص در تدریس",
                 "فصل ۲: ویژگی‌ها، بایسته‌ها و آفات اخلاقی و علمی معلم",
@@ -780,7 +780,7 @@ object TextbookPdfCatalog {
             title = "تعلیم و تربیت در اسلام — استاد شهید مرتضی مطهری",
             gradeBadge = "منبع رسمی فرهنگیان",
             editionYear = "منبع رسمی مصوب سازمان سنجش برای دانشگاه فرهنگیان",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112216.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112216.pdf",
             officialChapters = listOf(
                 "بخش اول: پرورش عقل و تفکر مستقل در نظام تربیتی اسلام",
                 "بخش دوم: عوامل مؤثر در تربیت (عادت، تقوا، عبادت، کار و معاشرت)",
@@ -842,7 +842,7 @@ object TextbookPdfCatalog {
             title = "سلامت و بهداشت ۱۲، هویت اجتماعی ۱۲، محیط زیست ۱۱ و سواد رسانه‌ای ۱۰",
             gradeBadge = "دروس نهایی",
             editionYear = "چاپ ۱۴۰۳ تا ۱۴۰۵ آموزش و پرورش",
-            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/112226.pdf",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112226.pdf",
             officialChapters = listOf(
                 "کتاب ۱: سلامت و بهداشت دوازدهم (فرمول BMI، بیماری‌های واگیر و غیرواگیر، تغذیه سالم)",
                 "کتاب ۲: هویت اجتماعی دوازدهم و مدیریت خانواده و سبک زندگی دوازدهم",

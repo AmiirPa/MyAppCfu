@@ -817,6 +817,11 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             buildChapters(filteredLessons, alreadySorted = true)
         }
     }
+    val chapterDoneByKey = remember(filteredChapters, uiState.lessonProgressMap) {
+        filteredChapters.associate { ch ->
+            ch.key to ch.lessons.count { uiState.lessonProgressMap[it.id]?.isCompleted == true }
+        }
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -906,8 +911,11 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     )
+                    val gradeCounts = remember(lessons) {
+                        lessons.groupingBy { it.grade }.eachCount()
+                    }
                     availableGrades.forEach { grade ->
-                        val count = lessons.count { it.grade == grade }
+                        val count = gradeCounts[grade] ?: 0
                         FilterChip(
                             selected = selectedGradeName == grade.name,
                             onClick = { selectedGradeName = grade.name },
@@ -1056,7 +1064,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             }
 
             items(filteredChapters, key = { it.key }) { ch ->
-                val chapterDone = ch.lessons.count { uiState.lessonProgressMap[it.id]?.isCompleted == true }
+                val chapterDone = chapterDoneByKey[ch.key] ?: 0
                 val isExpanded = ch.key in expandedChapterKeys || cleanQuery.isNotEmpty()
                 ExpandableChapterCard(
                     subjectId = subjectId,
@@ -1101,8 +1109,12 @@ private fun ExpandableChapterCard(
     onOpenLesson: (String) -> Unit
 ) {
     val fraction = chapterDone.toFloat() / chapter.lessons.size.coerceAtLeast(1)
-    val nextId = remember(chapter.lessons, uiState.lessonProgressMap) {
-        chapter.lessons.firstOrNull { uiState.lessonProgressMap[it.id]?.isCompleted != true }?.id
+    val nextId = remember(chapter.lessons, uiState.lessonProgressMap, isExpanded) {
+        if (isExpanded) {
+            chapter.lessons.firstOrNull { uiState.lessonProgressMap[it.id]?.isCompleted != true }?.id
+        } else {
+            null
+        }
     }
 
     Surface(

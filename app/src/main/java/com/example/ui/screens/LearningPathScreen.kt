@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.LearningPath1406
 import com.example.data.curriculum.LearningPathElementary1406
 import com.example.data.curriculum.LearningPathMiddle1406
@@ -163,12 +164,13 @@ fun LearningPathScreen(
     }
     val progress = uiState.lessonProgressMap
     val lessonById = remember(uiState.allLessons) {
-        uiState.allLessons.associateBy { it.id }
+        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        else uiState.allLessons.associateBy { it.id }
     }
-    val currentStep = remember(progress, selectedSection) {
+    val currentStep = remember(progress, selectedSection, steps) {
         currentLearningPathStep(uiState, steps)
     }
-    val completedSteps = remember(progress, selectedSection) {
+    val completedSteps = remember(progress, selectedSection, steps) {
         countCompletedPathSteps(uiState, steps)
     }
     val nextLessonId = remember(progress, lessonById, currentStep) {

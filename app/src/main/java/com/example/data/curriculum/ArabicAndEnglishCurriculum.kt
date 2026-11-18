@@ -1071,7 +1071,7 @@ object ArabicAndEnglishCurriculum {
             ),
             goldenFormulas = listOf(
                 "کلمات money (پول)، time (زمان)، information (اطلاعات) و advice (نصیحت) در انگلیسی غیرقابل‌شمارش و همیشه مفرد هستند (much money / a little information).",
-                "ترتیب صفات قبل از اسم (OSASCOMP): اول نظر (nice/beautiful)، بعد اندازه (big/small)، بعد سن (old/new)، بعد رنگ (red/black)، بعد ملیت (Iranian) و در آخر جنس (wooden/glass).",
+                "ترتیب شش‌گانهٔ صفات قبل از اسم: اول نظر (nice/beautiful)، بعد اندازه (big/small)، بعد سن (old/new)، بعد رنگ (red/black)، بعد ملیت (Iranian) و در آخر جنس (wooden/glass).",
                 "هرگز more و er را با هم نیاور (عبارت more taller غلط است)!"
             ),
             workedExamples = listOf(

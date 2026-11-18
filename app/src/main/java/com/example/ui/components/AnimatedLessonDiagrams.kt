@@ -4747,10 +4747,10 @@ private fun buildSubjectTreeData(
                 branchBadge = "پایه یازدهم",
                 branchColor = Color(0xFF059669),
                 leaves = listOf(
-                    "Present Perfect: have/has + P.P (با رمز SFJAYELR: since, for, just, yet)",
+                    "Present Perfect: have/has + P.P (با نشانه‌های زمان: since, for, just, yet)",
                     "شرطی نوع ۱: If + حال ساده , will + فعل ساده",
-                    "رمز WDPAHPW (want, decide, plan, hope, promise) ⟹ to + Verb",
-                    "رمز EMFAKSI (enjoy, mind, finish, avoid, keep) + حروف اضافه ⟹ V-ing"
+                    "افعال هدف و تصمیم (want, decide, plan, hope, promise) ⟹ to + Verb",
+                    "افعالِ عادت و پایانی (enjoy, mind, finish, avoid, keep) + حروف اضافه ⟹ V-ing"
                 )
             ),
             VisualTreeBranchData(

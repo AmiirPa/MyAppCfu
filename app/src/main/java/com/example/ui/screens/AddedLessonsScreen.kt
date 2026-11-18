@@ -3,8 +3,6 @@ package com.example.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -267,19 +265,25 @@ fun AddedLessonsScreen(
                     val isCollapsed = subjectId in collapsedSubjectIds && query.isBlank()
 
                     item(key = "header-$subjectId") {
+                        val headerBrush = remember(subjectDotColor) {
+                            Brush.horizontalGradient(
+                                listOf(
+                                    subjectDotColor.copy(alpha = 0.20f),
+                                    subjectDotColor.copy(alpha = 0.05f),
+                                    subjectDotColor.copy(alpha = 0.12f)
+                                )
+                            )
+                        }
+                        val formattedHeaderTitle = remember(subjectTitle, lessons.size) {
+                            BidiFormatter.formatMixedPersianText("$subjectTitle (${lessons.size} درس)")
+                        }
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 14.dp, bottom = 4.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(
-                                    brush = Brush.horizontalGradient(
-                                        listOf(
-                                            subjectDotColor.copy(alpha = 0.20f),
-                                            subjectDotColor.copy(alpha = 0.05f),
-                                            subjectDotColor.copy(alpha = 0.12f)
-                                        )
-                                    ),
+                                    brush = headerBrush,
                                     shape = RoundedCornerShape(12.dp)
                                 )
                                 .clickable {
@@ -302,7 +306,7 @@ fun AddedLessonsScreen(
                                 )
                                 Spacer(Modifier.width(10.dp))
                                 Text(
-                                    text = BidiFormatter.formatMixedPersianText("$subjectTitle (${lessons.size} درس)"),
+                                    text = formattedHeaderTitle,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
@@ -322,8 +326,6 @@ fun AddedLessonsScreen(
 
                     if (!isCollapsed) {
                         items(lessons, key = { it.id }) { lesson ->
-                            val rowInteractionSource = remember { MutableInteractionSource() }
-                            val isRowPressed by rowInteractionSource.collectIsPressedAsState()
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -333,26 +335,7 @@ fun AddedLessonsScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(
-                                            brush = if (isRowPressed) {
-                                                Brush.horizontalGradient(
-                                                    listOf(
-                                                        subjectDotColor.copy(alpha = 0.14f),
-                                                        subjectDotColor.copy(alpha = 0.03f)
-                                                    )
-                                                )
-                                            } else {
-                                                Brush.horizontalGradient(
-                                                    listOf(Color.Transparent, Color.Transparent)
-                                                )
-                                            },
-                                            shape = RoundedCornerShape(8.dp)
-                                        )
-                                        .clickable(
-                                            interactionSource = rowInteractionSource,
-                                            indication = null,
-                                            onClick = { onOpenLesson(lesson.id) }
-                                        )
+                                        .clickable { onOpenLesson(lesson.id) }
                                         .padding(vertical = 12.dp, horizontal = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)

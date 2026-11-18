@@ -168,22 +168,58 @@ private fun cleanChapterDisplayTitle(raw: String): String {
             break
         }
     }
-    // اگر عنوان شامل پیشوند تکراری پایه با خط تیره («پایه دهم — ...» یا «از کلاس اول تا دوازدهم – ...») است، بخش اصلی مبحث را نگه دار
+    // حذف پرانتزهای توضیحات و سال چاپ مثل (چاپ ۱۴۰۵ ...) یا (از زیرِ صفر ...)
+    while (true) {
+        val openIdx = s.indexOf('(')
+        val closeIdx = s.indexOf(')')
+        if (openIdx >= 0 && closeIdx > openIdx) {
+            val content = s.substring(openIdx + 1, closeIdx)
+            val plainContent = content.replace("\u0650", "").replace("\u064E", "")
+            if (
+                plainContent.contains("چاپ") ||
+                plainContent.contains("کنکور") ||
+                plainContent.contains("زیر صفر") ||
+                plainContent.contains("خودمونی") ||
+                plainContent.contains("منفی صفر") ||
+                plainContent.contains("ویژه") ||
+                plainContent.contains("140") ||
+                plainContent.contains("۱۴۰")
+            ) {
+                s = (s.substring(0, openIdx) + s.substring(closeIdx + 1)).trim()
+                continue
+            }
+        }
+        break
+    }
+    // اگر عنوان شامل پیشوند تکراری پایه/کتاب است
     for (sep in listOf(" — ", " – ", " - ")) {
         val idx = s.indexOf(sep)
-        if (idx in 1..42) {
+        if (idx in 1..60) {
             val prefix = s.substring(0, idx)
             val rest = s.substring(idx + sep.length).trim()
-            if (rest.length >= 4 && (
-                    prefix.contains("پایه") ||
-                    prefix.contains("کلاس") ||
-                    prefix.contains("ابتدایی") ||
-                    prefix.contains("پیش‌نیاز") ||
-                    prefix.contains("مبانی")
-                )
+            if (
+                prefix.contains("پایه") ||
+                prefix.contains("کلاس") ||
+                prefix.contains("ابتدایی") ||
+                prefix.contains("پیش‌نیاز") ||
+                prefix.contains("مبانی") ||
+                prefix.contains("کتاب") ||
+                prefix.contains("زیر صفر") ||
+                prefix.contains("زیرِ صفر")
             ) {
                 s = rest
                 break
+            }
+        }
+    }
+    if (s.length > 68) {
+        val dashIdx = s.indexOf(" — ")
+        if (dashIdx > 12) {
+            s = s.substring(0, dashIdx).trim()
+        } else {
+            val spaceIdx = s.lastIndexOf(' ', 66)
+            if (spaceIdx > 20) {
+                s = s.substring(0, spaceIdx).trim()
             }
         }
     }
@@ -224,7 +260,7 @@ fun buildChapters(subjectLessons: List<ZeroLesson>, alreadySorted: Boolean = fal
             grade = first.grade,
             lessons = lessons
         )
-    }
+    }.sortedWith(compareBy({ it.grade.number }, { it.lessons.firstOrNull()?.chapterNumber ?: 0 }))
 }
 
 /** یک قدم از مسیر «صفر تا صد» همراه با درس‌هایی که واقعاً در برنامه هست. */

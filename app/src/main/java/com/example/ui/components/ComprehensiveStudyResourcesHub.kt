@@ -776,7 +776,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             ),
             studyStrategy = "برای هر آیه، ۳ عنصر را استخراج کنید: ۱) مخاطب آیه، ۲) پیام و نتیجه اصلی، ۳) ارتباط معنایی با احادیث و اشعار فارسی.",
             goldenTip = "طراحان به شدت به دنبال ربط دادن آیات «اخلاص» (مثل آیه ما اسئلکم علیه اجرا) با انگیزه خدمت و معلمی هستند.",
-            authorizedEditionYear = "چاپ‌های ۱۴۰۳، ۱۴۰۴ و ۱۴۰۵ آموزش و پرورش"
+            authorizedEditionYear = "دهم چاپ ۱۴۰۳ و یازدهم چاپ ۱۴۰۴ آموزش و پرورش"
         ),
 
         // ==================== بخش ۲: منابع رسمی کنکور سراسری انسانی ====================
@@ -854,7 +854,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             ),
             studyStrategy = "جدول مراحل رشد اریکسون و پیاژه و آزمایش‌های مشهور (مثل آزمایش میلگرام و خطوط اش) را با کاریکاتور و رمز تصویری حفظ کنید.",
             goldenTip = "خطای «دسترس‌پذیری» زمانی است که بر اساس اولین اطلاعات حاضر در ذهن تصمیم می‌گیریم؛ با خطای «تایید خود» اشتباه نشود!",
-            authorizedEditionYear = "چاپ‌های ۱۴۰۳ و ۱۴۰۴ آموزش و پرورش"
+            authorizedEditionYear = "چاپ ۱۴۰۴ آموزش و پرورش"
         ),
 
         ComprehensiveResourceItem(
@@ -911,7 +911,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             ),
             studyStrategy = "مسائل اقتصاد را با روش‌های سریع ۵ ثانیه‌ای برنامه حل کنید. هر شب ۳ مسئله از دهک‌ها، استهلاک و مالیات حل کنید تا محاسباتتان روان شود.",
             goldenTip = "ضریب جینی بین صفر و یک است؛ هرچه به صفر نزدیک‌تر باشد نشان‌دهنده «توزیع عادلانه‌تر درآمد» و هرچه به یک نزدیک‌تر باشد نشان‌دهنده «شکاف عمیق‌تر طبقاتی» است.",
-            authorizedEditionYear = "چاپ‌های ۱۴۰۳ و ۱۴۰۴ آموزش و پرورش"
+            authorizedEditionYear = "چاپ ۱۴۰۳ آموزش و پرورش"
         ),
 
         ComprehensiveResourceItem(
@@ -1068,7 +1068,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             ),
             studyStrategy = "از اواسط فروردین روزی ۱ ساعت به حل نمونه سوالات نهایی خرداد سال‌های ۱۴۰۲، ۱۴۰۳ و ۱۴۰۴ با بارم‌بندی اختصاص دهید.",
             goldenTip = "در سلامت و بهداشت، تعاریف باید کلمه به کلمه شبیه کتاب باشد؛ مصححان نهایی تعاریف دستکاری‌شده را نمی‌پذیرند.",
-            authorizedEditionYear = "چاپ مصوب سال جاری دوازدهم"
+            authorizedEditionYear = "پایه دوازدهم چاپ ۱۴۰۵ • محیط زیست یازدهم چاپ ۱۴۰۴"
         ),
 
         // ==================== بخش ۵: منابع مصاحبه، کانون ارزیابی و گزینش ====================

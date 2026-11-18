@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -1501,13 +1502,14 @@ fun SmartStudyPlannerCard(
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Black,
                                     color = if (isWeekendSchedule) Color(0xFFE11D48) else MaterialTheme.colorScheme.primary,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "ساعت و دقیقه شروع را خودت تنظیم کن تا تمام باکس‌ها خودکار از همان لحظه چیده شوند:",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1
+                                    maxLines = 2
                                 )
                             }
                             Spacer(modifier = Modifier.width(6.dp))
@@ -1531,78 +1533,115 @@ fun SmartStudyPlannerCard(
                         }
 
                         // کنترل دستی ساعت و دقیقه (با دکمه‌های - و + و انتخابگر اسکرولی کامل از ۴ صبح تا ۲۲ شب)
-                        Row(
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             // کنترل ساعت
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 color = MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                                modifier = Modifier.weight(1f)
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Surface(
-                                        onClick = { customStudyStartHour = if (customStudyStartHour > 4) customStudyStartHour - 1 else 22 },
-                                        shape = RoundedCornerShape(6.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh
-                                    ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Timer,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
                                         Text(
-                                            text = "−",
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.Black,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+                                            text = "ساعت شروع:",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                     }
-                                    Text(
-                                        text = "ساعت ${BidiFormatter.toPersianDigits(String.format(java.util.Locale.US, "%02d", customStudyStartHour))}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Black,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1
-                                    )
-                                    Surface(
-                                        onClick = { customStudyStartHour = if (customStudyStartHour < 22) customStudyStartHour + 1 else 4 },
-                                        shape = RoundedCornerShape(6.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
+                                        Surface(
+                                            onClick = { customStudyStartHour = if (customStudyStartHour > 4) customStudyStartHour - 1 else 22 },
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            modifier = Modifier.size(48.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = "−",
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Black,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                )
+                                            }
+                                        }
                                         Text(
-                                            text = "+",
-                                            style = MaterialTheme.typography.titleSmall,
+                                            text = BidiFormatter.toPersianDigits(String.format(java.util.Locale.US, "%02d", customStudyStartHour)),
+                                            style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Black,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+                                            color = MaterialTheme.colorScheme.primary
                                         )
+                                        Surface(
+                                            onClick = { customStudyStartHour = if (customStudyStartHour < 22) customStudyStartHour + 1 else 4 },
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            modifier = Modifier.size(48.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = "+",
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Black,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
 
                             // کنترل دقیقه (۰۰، ۱۵، ۳۰، ۴۵)
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Text(
+                                    text = "دقیقه:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                                 listOf(0, 15, 30, 45).forEach { minVal ->
                                     val isMinSelected = customStudyStartMinute == minVal
                                     Surface(
                                         onClick = { customStudyStartMinute = minVal },
                                         shape = RoundedCornerShape(8.dp),
                                         color = if (isMinSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                                        border = BorderStroke(0.6.dp, if (isMinSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                        border = BorderStroke(0.6.dp, if (isMinSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                        modifier = Modifier.weight(1f)
                                     ) {
-                                        Text(
-                                            text = ":${BidiFormatter.toPersianDigits(String.format(java.util.Locale.US, "%02d", minVal))}",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (isMinSelected) FontWeight.Black else FontWeight.SemiBold,
-                                            color = if (isMinSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 6.dp)
-                                        )
+                                        Box(
+                                            modifier = Modifier.padding(vertical = 8.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = BidiFormatter.toPersianDigits(String.format(java.util.Locale.US, "%02d", minVal)),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = if (isMinSelected) FontWeight.Black else FontWeight.SemiBold,
+                                                color = if (isMinSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -1616,13 +1655,15 @@ fun SmartStudyPlannerCard(
                             color = MaterialTheme.colorScheme.onSurface
                         )
 
-                        val quickTimePresets = listOf(
-                            Triple("🌅 سحرخیز (۰۶:۰۰)", 6, 0),
-                            Triple("☀️ صبحگاهی (۰۸:۰۰)", 8, 0),
-                            Triple("🏫 بعد از مدرسه (۱۵:۳۰)", 15, 30),
-                            Triple("🌆 عصرگاهی (۱۷:۰۰)", 17, 0),
-                            Triple("🌙 شبانه (۱۹:۳۰)", 19, 30)
-                        )
+                        val quickTimePresets = remember {
+                            listOf(
+                                Triple("🌅 سحرخیز (۰۶:۰۰)", 6, 0),
+                                Triple("☀️ صبحگاهی (۰۸:۰۰)", 8, 0),
+                                Triple("🏫 بعد از مدرسه (۱۵:۳۰)", 15, 30),
+                                Triple("🌆 عصرگاهی (۱۷:۰۰)", 17, 0),
+                                Triple("🌙 شبانه (۱۹:۳۰)", 19, 30)
+                            )
+                        }
 
                         Row(
                             modifier = Modifier
@@ -1652,7 +1693,7 @@ fun SmartStudyPlannerCard(
                                         color = if (isSelectedPreset) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         softWrap = false,
-                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
                                     )
                                 }
                             }
@@ -1690,7 +1731,7 @@ fun SmartStudyPlannerCard(
                                         color = if (isHourSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         softWrap = false,
-                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 6.dp)
                                     )
                                 }
                             }
@@ -1722,7 +1763,7 @@ fun SmartStudyPlannerCard(
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = if (isBreakSelected) FontWeight.Black else FontWeight.Normal,
                                             color = if (isBreakSelected) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
                                         )
                                     }
                                 }
@@ -1736,28 +1777,42 @@ fun SmartStudyPlannerCard(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             listOf(
-                                0 to "🌱 سبک و فشرده (۵ ساعت)",
-                                1 to "⚡ استاندارد کنکوری (۷ ساعت)",
-                                2 to "🔥 فوق‌سنگین رتبه‌برتر (۹ ساعت)"
-                            ).forEach { (lvl, lbl) ->
+                                Triple(0, "🌱 سبک", "۵ ساعت"),
+                                Triple(1, "⚡ استاندارد", "۷ ساعت"),
+                                Triple(2, "🔥 رتبه‌برتر", "۹ ساعت")
+                            ).forEach { (lvl, title, hoursLabel) ->
                                 val isLvlSelected = studyIntensityLevel == lvl
                                 Surface(
                                     onClick = { studyIntensityLevel = lvl },
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(10.dp),
                                     color = if (isLvlSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
                                     border = BorderStroke(0.7.dp, if (isLvlSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text(
-                                        text = lbl,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = if (isLvlSelected) FontWeight.Black else FontWeight.SemiBold,
-                                        color = if (isLvlSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        modifier = Modifier.padding(vertical = 5.dp, horizontal = 3.dp)
-                                    )
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 8.dp, horizontal = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = title,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (isLvlSelected) FontWeight.Black else FontWeight.SemiBold,
+                                            color = if (isLvlSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = hoursLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (isLvlSelected) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                 }
                             }
                         }

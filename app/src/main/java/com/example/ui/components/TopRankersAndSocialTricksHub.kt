@@ -68,7 +68,7 @@ data class SubjectTopRankerPlaybook(
     val bookletUnlockerSteps: List<String>,
     val socialMediaTricks: List<Pair<String, String>>, // Pair(Title/SourceTag, TrickExplanation)
     val zeroToHundredTreeSummary: String,
-    val sourceMetadata: String = "سرفصل مصوب کتب درسی و چارچوب سنجش آموزش‌وپرورش • ویرایش ۱۴۰۴–۱۴۰۵"
+    val sourceMetadata: String = "سرفصل مصوب کتب درسی ویژه کنکور ۱۴۰۶ (دهم ۱۴۰۳، یازدهم ۱۴۰۴، دوازدهم ۱۴۰۵)"
 )
 
 object TopRankersPlaybookRepository {
