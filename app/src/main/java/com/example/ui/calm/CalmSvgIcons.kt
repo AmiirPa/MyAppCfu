@@ -586,6 +586,132 @@ object CalmSvgIcons {
         }
     }
 
+    /** قرآن: کتاب آسمانی و آیات نورانی */
+    val SubjectQuran: ImageVector by lazy {
+        svgBuilder("SubjectQuran") {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(18.2f, 3.01f)
+                curveTo(16.75f, 2.57f, 15.04f, 3f, 13.5f, 3.94f)
+                curveTo(11.96f, 3f, 10.25f, 2.57f, 8.8f, 3.01f)
+                curveTo(6.86f, 3.6f, 5.5f, 5.41f, 5.5f, 7.5f)
+                verticalLineTo(20.5f)
+                curveTo(5.5f, 20.78f, 5.72f, 21f, 6f, 21f)
+                curveTo(6.08f, 21f, 6.16f, 20.98f, 6.24f, 20.95f)
+                curveTo(7.94f, 20.43f, 9.85f, 20.75f, 11.45f, 21.68f)
+                curveTo(12.44f, 22.25f, 13.56f, 22.25f, 14.55f, 21.68f)
+                curveTo(16.15f, 20.75f, 18.06f, 20.43f, 19.76f, 20.95f)
+                curveTo(19.84f, 20.98f, 19.92f, 21f, 20f, 21f)
+                curveTo(20.28f, 21f, 20.5f, 20.78f, 20.5f, 20.5f)
+                verticalLineTo(7.5f)
+                curveTo(20.5f, 5.41f, 19.14f, 3.6f, 18.2f, 3.01f)
+                close()
+                moveTo(12f, 5.5f)
+                curveTo(13.38f, 4.6f, 15.12f, 4.25f, 16.5f, 4.7f)
+                verticalLineTo(18.82f)
+                curveTo(15.19f, 18.21f, 13.62f, 18.01f, 12f, 18.45f)
+                verticalLineTo(5.5f)
+                close()
+            }
+        }
+    }
+
+    /** تسبیح و دعا: مهره‌های ذکر و عبادت */
+    val SubjectTasbih: ImageVector by lazy {
+        svgBuilder("SubjectTasbih") {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(12f, 2f)
+                curveTo(6.48f, 2f, 2f, 6.48f, 2f, 12f)
+                curveTo(2f, 17.52f, 6.48f, 22f, 12f, 22f)
+                curveTo(17.52f, 22f, 22f, 17.52f, 22f, 12f)
+                curveTo(22f, 6.48f, 17.52f, 2f, 12f, 2f)
+                close()
+                moveTo(12f, 4f)
+                curveTo(14.21f, 4f, 16.12f, 5.09f, 17.31f, 6.78f)
+                lineTo(15.22f, 8.87f)
+                curveTo(14.47f, 8.32f, 13.56f, 8f, 12.58f, 8f)
+                curveTo(9.58f, 8f, 7.17f, 10.42f, 7.17f, 13.42f)
+                curveTo(7.17f, 14.82f, 7.71f, 16.08f, 8.6f, 17.03f)
+                lineTo(7.03f, 18.6f)
+                curveTo(5.79f, 17.15f, 5f, 15.28f, 5f, 13.22f)
+                curveTo(5f, 9.24f, 8.24f, 6f, 12.22f, 6f)
+                curveTo(12.14f, 6f, 12.07f, 6f, 12f, 6f)
+                curveTo(12f, 5.33f, 12f, 4.67f, 12f, 4f)
+                close()
+            }
+        }
+    }
+
+    /** پیام‌های آسمان: پیام نور و هدایت */
+    val SubjectPayam: ImageVector by lazy {
+        svgBuilder("SubjectPayam") {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(12f, 2f)
+                lineTo(15.09f, 8.26f)
+                lineTo(22f, 9.27f)
+                lineTo(17f, 14.14f)
+                lineTo(18.18f, 21.02f)
+                lineTo(12f, 17.77f)
+                lineTo(5.82f, 21.02f)
+                lineTo(7f, 14.14f)
+                lineTo(2f, 9.27f)
+                lineTo(8.91f, 8.26f)
+                lineTo(12f, 2f)
+                close()
+            }
+        }
+    }
+
+    /** هدیه‌های آسمان: هدیه الهی و معنوی */
+    val SubjectHedyeh: ImageVector by lazy {
+        svgBuilder("SubjectHedyeh") {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(20f, 6f)
+                horizontalLineTo(16.83f)
+                curveTo(17.4f, 4.92f, 17.75f, 3.7f, 17.75f, 2.5f)
+                curveTo(17.75f, 1.12f, 16.63f, 0f, 15.25f, 0f)
+                curveTo(13.91f, 0f, 12.75f, 1.05f, 12.38f, 2.38f)
+                lineTo(12f, 3.84f)
+                lineTo(11.62f, 2.38f)
+                curveTo(11.25f, 1.05f, 10.09f, 0f, 8.75f, 0f)
+                curveTo(7.37f, 0f, 6.25f, 1.12f, 6.25f, 2.5f)
+                curveTo(6.25f, 3.7f, 6.6f, 4.92f, 7.17f, 6f)
+                horizontalLineTo(4f)
+                curveTo(2.9f, 6f, 2f, 6.9f, 2f, 8f)
+                verticalLineTo(10f)
+                curveTo(2f, 10.55f, 2.45f, 11f, 3f, 11f)
+                horizontalLineTo(4f)
+                verticalLineTo(20f)
+                curveTo(4f, 21.1f, 4.9f, 22f, 6f, 22f)
+                horizontalLineTo(18f)
+                curveTo(19.1f, 22f, 20f, 21.1f, 20f, 20f)
+                verticalLineTo(11f)
+                horizontalLineTo(21f)
+                curveTo(21.55f, 11f, 22f, 10.55f, 22f, 10f)
+                verticalLineTo(8f)
+                curveTo(22f, 6.9f, 21.1f, 6f, 20f, 6f)
+                close()
+                moveTo(8.75f, 2f)
+                curveTo(9.16f, 2f, 9.5f, 2.34f, 9.5f, 2.75f)
+                curveTo(9.5f, 3.16f, 9.16f, 3.5f, 8.75f, 3.5f)
+                curveTo(8.34f, 3.5f, 8f, 3.16f, 8f, 2.75f)
+                curveTo(8f, 2.34f, 8.34f, 2f, 8.75f, 2f)
+                close()
+                moveTo(15.25f, 2f)
+                curveTo(15.66f, 2f, 16f, 2.34f, 16f, 2.75f)
+                curveTo(16f, 3.16f, 15.66f, 3.5f, 15.25f, 3.5f)
+                curveTo(14.84f, 3.5f, 14.5f, 3.16f, 14.5f, 2.75f)
+                curveTo(14.5f, 2.34f, 14.84f, 2f, 15.25f, 2f)
+                close()
+                moveTo(18f, 20f)
+                horizontalLineTo(6f)
+                verticalLineTo(11f)
+                horizontalLineTo(18f)
+                verticalLineTo(20f)
+                close()
+            }
+        }
+    }
+
     /** زبان انگلیسی: گفت‌وگوی بین‌المللی و ترجمه */
     val SubjectEnglish: ImageVector by lazy {
         svgBuilder("SubjectEnglish") {
@@ -1214,7 +1340,10 @@ object CalmSvgIcons {
         "philosophy", "logic" -> SubjectPhilosophy
         "psychology", "tafakkor" -> SubjectPsychology
         "farsi" -> SubjectFarsi
-        "dini", "hedyeh", "payam", "quran" -> SubjectDini
+        "dini" -> SubjectTasbih
+        "payam" -> SubjectPayam
+        "hedyeh" -> SubjectHedyeh
+        "quran" -> SubjectQuran
         "english" -> SubjectEnglish
         "negaresh", "honar" -> SubjectNegaresh
         "social_identity", "defa" -> SubjectSocialIdentity

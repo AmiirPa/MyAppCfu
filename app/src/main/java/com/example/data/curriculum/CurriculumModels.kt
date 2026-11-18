@@ -72,6 +72,31 @@ enum class Grade(val label: String) {
     val number: Int get() = ordinal
 }
 
+data class GradeEditionSpec(
+    val printYear: String,
+    val academicYear: String
+)
+
+/**
+ * سال چاپ و سال تحصیلی رسمی کتاب درسی متناظر برای داوطلب کنکور ۱۴۰۶ در هر پایه (اول تا دوازدهم):
+ * دوازدهم ۱۴۰۵، یازدهم ۱۴۰۴، دهم ۱۴۰۳، نهم ۱۴۰۲، هشتم ۱۴۰۱، هفتم ۱۴۰۰، ... اول ۱۳۹۴.
+ */
+fun Grade.konkoor1406EditionSpec(): GradeEditionSpec = when (this) {
+    Grade.G1 -> GradeEditionSpec("۱۳۹۴", "۱۳۹۴–۱۳۹۵")
+    Grade.G2 -> GradeEditionSpec("۱۳۹۵", "۱۳۹۵–۱۳۹۶")
+    Grade.G3 -> GradeEditionSpec("۱۳۹۶", "۱۳۹۶–۱۳۹۷")
+    Grade.G4 -> GradeEditionSpec("۱۳۹۷", "۱۳۹۷–۱۳۹۸")
+    Grade.G5 -> GradeEditionSpec("۱۳۹۸", "۱۳۹۸–۱۳۹۹")
+    Grade.G6 -> GradeEditionSpec("۱۳۹۹", "۱۳۹۹–۱۴۰۰")
+    Grade.G7 -> GradeEditionSpec("۱۴۰۰", "۱۴۰۰–۱۴۰۱")
+    Grade.G8 -> GradeEditionSpec("۱۴۰۱", "۱۴۰۱–۱۴۰۲")
+    Grade.G9 -> GradeEditionSpec("۱۴۰۲", "۱۴۰۲–۱۴۰۳")
+    Grade.G10 -> GradeEditionSpec("۱۴۰۳", "۱۴۰۳–۱۴۰۴")
+    Grade.G11 -> GradeEditionSpec("۱۴۰۴", "۱۴۰۴–۱۴۰۵")
+    Grade.G12 -> GradeEditionSpec("۱۴۰۵", "۱۴۰۵–۱۴۰۶")
+    Grade.SUB_ZERO -> GradeEditionSpec("۱۳۹۴–۱۴۰۲", "اول تا نهم")
+}
+
 /** نوع محتوا داخل یک فصل. (گام ۱ fix-plan) */
 enum class SectionType(val label: String) {
     LESSON("درس‌نامه"),
@@ -1203,7 +1228,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "hist1-13",
     "hist1-14",
     "hist1-15",
-    "hist1-16" -> 2 to "📗 پایه دهم انسانی (چاپ دهم ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب تاریخ ۱ (ایران و جهان باستان)"
+    "hist1-16" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب تاریخ ۱ (ایران و جهان باستان)"
     "hist_11_ch1_islam_prophet_caliphates",
     "hist_11_ch2_iran_islamic_dynasties_tahirid_to_timurid",
     "hist_02_grade11_1404",
@@ -1222,7 +1247,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "hist2-13",
     "hist2-14",
     "hist2-15",
-    "hist2-16" -> 3 to "📙 پایه یازدهم انسانی (چاپ نهم ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب تاریخ ۲ (اسلام و ایران تا صفویه)"
+    "hist2-16" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب تاریخ ۲ (اسلام و ایران تا صفویه)"
     "hist_12_ch1_afshar_zand_qajar_constitution",
     "hist_12_ch2_pahlavi_oil_nationalization_revolution",
     "hist_03_grade12_1405",
@@ -1376,7 +1401,8 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "psych1406-erikson-stages",
     "psych1406-07-negaresh",
     "psych-tip-01",
-    "psych1406-08-sabk-zendegi-salem" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب روان‌شناسی یازدهم (درس ۱ تا ۸ کامل)"
+    "psych1406-08-sabk-zendegi-salem",
+    "site-sub-09" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب روان‌شناسی یازدهم (درس ۱ تا ۸ کامل)"
 
     // 12. Economics 10 (اقتصاد دهم چاپ ۱۴۰۳)
     "econ_02_math_problems_shortcuts_100",
@@ -1419,7 +1445,8 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "eco0-02-pul-bank-markazi",
     "eco0-03-shakhes-tosee-ensani-hdi",
     "eco0-04-narkh-arz-taraz-pardakht",
-    "eco0-05-budje-dolat-kasri-budje" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب اقتصاد دهم (۴ فصل و ۱۴ درس — کد 110221)"
+    "eco0-05-budje-dolat-kasri-budje",
+    "site-sub-07" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب اقتصاد دهم (۴ فصل و ۱۴ درس — کد 110221)"
 
     // 13. Din o Zendegi 1, 2, 3 (دین و زندگی ۱، ۲ و ۳)
     "dini_10_ch1_purpose_creation_theology",
@@ -1438,7 +1465,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "dini1-10-yari-az-do-yar-aziz",
     "dini1-11-fazilat-arastegi",
     "dini1-12-payam-pooshidegi",
-    "dini_01_tawheed_degrees" -> 2 to "📗 پایه دهم انسانی (چاپ دهم ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۱ (درس ۱ تا ۱۲)"
+    "dini_01_tawheed_degrees" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۱ (درس ۱ تا ۱۲)"
     "dini2-01-hedayat-elahi",
     "dini2-02-tadavom-hedayat",
     "dini2-03-akharin-payambar",
@@ -1461,7 +1488,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "dini_11_ch2_imamate_ghadir_velayat",
     "dini_11_ch3_imams_life_ghaybat_velayat",
     "dini_02_grade11_1404_complete",
-    "far_05_dini_farhangian_ensani" -> 3 to "📙 پایه یازدهم انسانی (چاپ نهم ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۲ انسانی (درس ۱ تا ۱۸)"
+    "far_05_dini_farhangian_ensani" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۲ انسانی (درس ۱ تا ۱۸)"
     "dini3-01-hasti-bakhsh",
     "dini3-02-yegane-bi-hamta",
     "dini3-03-towhid-va-sabk-zendegi",
@@ -3404,13 +3431,15 @@ private val DIRECT_FOLDER_SUBJECTS = setOf(
     "karfan", "tafakkor", "honar", "defa"
 )
 
-private val ZERO_TRACK_ID_RE = Regex("^(far0|math0|ar0|ar-zero|arooz0|arozero|aroozm1406|en0|eng-zero|english_step|english_00|psych0|eco0|fon0|fonoon_00|arabic_step|arabic_00|math_00|math_01_signs|math_01b_|math_02b_|study_|methods1406|sm-tip|hum-tip|site-)")
+private val ZERO_TRACK_ID_RE = Regex("^(far0|math0-0[123]|ar0|ar-zero|arooz0|arozero|aroozm1406|en0|eng-zero|english_step0[13]|english_00|psych0|fonoon_00|arabic_step0[13]|arabic_00|math_00|math_01_signs|math_01b_|math_02b_|study_|methods1406|sm-tip|site-(res|goz|kan|tst|top)-)")
 
 /**
- * درس‌های ریاضی و آمار پایه‌ی ۱۰ تا ۱۲ که شناسه‌شان با math_0 شروع می‌شود؛
- * پیش‌تر الگوی «math_0» همه را به مسیر صفر می‌برد. پایه از متن فصل کتاب گرفته شده.
+ * درس‌های ریاضی و آمار پایه‌ی ۱۰ تا ۱۲ که شناسه‌شان با math_0 یا math0 شروع می‌شود؛
+ * پیش‌تر الگوی «math_0» و «math0» همه را به مسیر صفر می‌برد. پایه از متن فصل کتاب گرفته شده.
  */
 private val MATH_BOOK_GRADES = mapOf(
+    "math0-04-inverse-function" to Grade.G10,
+    "math0-05-probability-rules" to Grade.G12,
     "math_02_equations" to Grade.G10,
     "math_03_functions" to Grade.G10,
     "math_03_radicals_powers" to Grade.G10,
@@ -3819,8 +3848,8 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
 
     // History & Geography
     "hist_00_elementary_to_9th_zero" -> "📚 مطابق مطالعات اجتماعی اول ابتدایی تا نهم (تبدیل سال به قرن، گاه‌شماری و سلسله‌ها)"
-    "hist_01_grade10_1403" -> "📚 صفحه ۰ تا آخر کتاب تاریخ ۱ (ایران و جهان باستان) — پایه دهم انسانی (چاپ دهم ۱۴۰۴، کد ۱۱۰۲۱۹)"
-    "hist_02_grade11_1404" -> "📚 صفحه ۰ تا آخر کتاب تاریخ ۲ (تاریخ اسلام و ایران تا پایان صفویه) — پایه یازدهم انسانی (چاپ نهم ۱۴۰۴، کد ۱۱۱۲۱۹)"
+    "hist_01_grade10_1403" -> "📚 صفحه ۰ تا آخر کتاب تاریخ ۱ (ایران و جهان باستان) — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۱۹)"
+    "hist_02_grade11_1404" -> "📚 صفحه ۰ تا آخر کتاب تاریخ ۲ (تاریخ اسلام و ایران تا پایان صفویه) — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۹)"
     "hist_03_grade12_1405" -> "📚 صفحه ۰ تا آخر کتاب تاریخ ۳ (ایران و جهان معاصر) — پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶)"
     "hist_04_treaties_kings_konkoor_tables" -> "📚 جداول جامع عهدنامه‌ها، شاهان و مناصب دیوانی تاریخ ۱ (۱۴۰۳)، ۲ (۱۴۰۴) و ۳ (۱۴۰۵) ویژه کنکور ۱۴۰۶"
     "geo_00_zero_maps_coordinates" -> "📚 آموزش تصویری و بدون فرمول مسائل ساعت، نصف‌النهار و مقیاس نقشه در جغرافیای کنکور"
@@ -3908,7 +3937,7 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
     "geo_11_ch1_regions_biomes_culture" -> "📚 مطابق درس ۱ تا ۸ جغرافیا ۲ (ناحیه‌ای) — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۸: مفهوم ناحیه، زیست‌بوم‌ها و نواحی فرهنگی)"
     "geo_11_ch3_case_studies_sw_asia_europe" -> "📚 مطابق مطالعه‌های موردی جغرافیا ۲ (ناحیه‌ای) — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۸: نپال، ناحیه فرهنگی جهان اسلام، خلیج فارس و اتحادیه اروپا)"
     "geo_12_ch1_applied_geography_hazards" -> "📚 مطابق درس ۱ تا ۴ جغرافیا ۳ (کاربردی) — پایه دوازدهم انسانی (چاپ ۱۴۰۵، کد ۱۱۲۲۱۸: شهر و روستا، مخاطرات طبیعی و مدیریت بحران)"
-    "dini_10_ch1_purpose_creation_theology" -> "📚 مطابق درس ۱ تا ۱۲ دین و زندگی ۱ — پایه دهم انسانی (چاپ دهم ۱۴۰۴، کد ۱۱۰۲۰۵)"
+    "dini_10_ch1_purpose_creation_theology" -> "📚 مطابق درس ۱ تا ۱۲ دین و زندگی ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۰۵)"
     "dini_10_ch3_friendship_ethics_society" -> "📚 مطابق درس ۷ تا ۱۲ دین و زندگی ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۰۱: واقعه بزرگ قیامت، فرشتگان، دوستی و عفاف)"
     "dini_11_ch1_divine_guidance_quran_prophet" -> "📚 مطابق درس ۱ تا ۵ دین و زندگی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۴: هدایت الهی، اعجاز قرآن و ختم نبوت)"
     "dini_11_ch3_imams_life_ghaybat_velayat" -> "📚 مطابق درس ۹ تا ۱۴ دین و زندگی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۴: سیره ائمه ع، عصر غیبت، ولایت فقیه و انتظار)"
@@ -3922,7 +3951,23 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
     "mohit_11_ch2_biodiversity_energy_pollution" -> "📚 مطابق فصل ۴ تا ۷ انسان و محیط زیست — پایه یازدهم (چاپ ۱۴۰۴، کد ۱۱۱۲۱۶: پسماند، تنوع زیستی، انرژی پاک و گردشگری پایدار)"
     "family_12_management_lifestyle_complete" -> "📚 مطابق فصل ۱ تا ۶ مدیریت خانواده و سبک زندگی — پایه دوازدهم (چاپ ۱۴۰۵، کد ۱۱۲۲۰۹: انتخاب همسر، ارتباط همسران و اقتصاد خانواده)"
 
-    else -> "📚 مطابق سرفصل رسمی کتب درسی رشته علوم انسانی (دهم ۱۴۰۳، یازدهم ۱۴۰۴، دوازدهم ۱۴۰۵) ویژه کنکور ۱۴۰۶"
+    else -> {
+        val folder = subcategoryFolder()
+        val normSubject = normalizedSubjectId()
+        val resolvedGrade = hierarchyGrade(normSubject, folder)
+        val subjShort = SUBJECT_SHORT_TITLES_BY_ID[normSubject]?.ifBlank { null }
+            ?: SubjectCatalog.getSubjectById(normSubject).shortTitle
+        val spec = resolvedGrade.konkoor1406EditionSpec()
+        when (resolvedGrade) {
+            Grade.SUB_ZERO ->
+                "📚 مطابق مبانی پیش‌نیاز $subjShort (${spec.academicYear} — چاپ ${spec.printYear} ویژه کنکور ۱۴۰۶)"
+            Grade.G1, Grade.G2, Grade.G3, Grade.G4, Grade.G5, Grade.G6,
+            Grade.G7, Grade.G8, Grade.G9 ->
+                "📚 مطابق کتاب رسمی $subjShort — پایه ${resolvedGrade.label} (چاپ ${spec.printYear}، سال تحصیلی ${spec.academicYear})"
+            Grade.G10, Grade.G11, Grade.G12 ->
+                "📚 مطابق کتاب رسمی $subjShort — پایه ${resolvedGrade.label} (چاپ ${spec.printYear} ویژه کنکور ۱۴۰۶)"
+        }
+    }
 }
 
 /**

@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.sp
 import com.example.ui.AppTab
 import com.example.ui.KonkoorUiState
 import com.example.ui.components.BidiFormatter
+import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.LearningPath1406
 import com.example.data.curriculum.LearningPathStatus
 import com.example.ui.theme.SubjectArabicColor
@@ -175,9 +176,10 @@ fun MasterKonkoorRoadmapScreen(
     val roadSteps = LearningPath1406.steps
     val roadProgress = uiState.lessonProgressMap
     val roadLessonById = remember(uiState.allLessons) {
-        uiState.allLessons.associateBy { it.id }
+        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        else uiState.allLessons.associateBy { it.id }
     }
-    val roadCurrent = remember(roadProgress) {
+    val roadCurrent = remember(roadProgress, roadLessonById) {
         currentLearningPathStep(uiState, roadSteps)
     }
 
@@ -191,27 +193,30 @@ fun MasterKonkoorRoadmapScreen(
         // منوی فهرست‌وار عمودی بخش‌های نقشه راه (مرتب و بازشونده بدون شلوغی بالای صفحه)
         item {
             var isRoadmapMenuExpanded by remember { mutableStateOf(false) }
-            val roadmapNavItems = listOf(
-                Triple(0, "🎯 ۱. جادهٔ روشن — مسیر ۱ تا ۱۰۰", "فهرست دروس به ترتیب، از درس ۱؛ زدن روی هر قدم، درسنامه‌اش را باز می‌کند"),
-                Triple(1, "🌳 ۲. درختواره پیش‌نیازها و روابط دروس", "ارتباط درختی دروس دهم، یازدهم و دوازدهم"),
-                Triple(2, "🧭 ۳. نقشه ترتیبی و گام‌به‌گام کل دروس", "اول چی بخونیم؟ بعدش چی؟ از زیر صفر تا رتبه‌برتری"),
-                Triple(3, "🔍 ۴. رادار عیب‌یاب و درمان ضعف‌ها", "اگر تستی را متوجه نمی‌شوی، کجای پیش‌نیاز لنگ می‌زند؟"),
-                Triple(4, "🏆 ۵. فرمول رتبه‌های برتر کنکور", "عادات و استراتژی‌های تست‌زنی تک‌رقمی‌ها و دورقمی‌ها")
-            )
+            val roadmapNavItems = remember {
+                listOf(
+                    Triple(0, "🎯 ۱. جادهٔ روشن — مسیر ۱ تا ۱۰۰", "فهرست دروس به ترتیب، از درس ۱؛ زدن روی هر قدم، درسنامه‌اش را باز می‌کند"),
+                    Triple(1, "🌳 ۲. درختواره پیش‌نیازها و روابط دروس", "ارتباط درختی دروس دهم، یازدهم و دوازدهم"),
+                    Triple(2, "🧭 ۳. نقشه ترتیبی و گام‌به‌گام کل دروس", "اول چی بخونیم؟ بعدش چی؟ از زیر صفر تا رتبه‌برتری"),
+                    Triple(3, "🔍 ۴. رادار عیب‌یاب و درمان ضعف‌ها", "اگر تستی را متوجه نمی‌شوی، کجای پیش‌نیاز لنگ می‌زند؟"),
+                    Triple(4, "🏆 ۵. فرمول رتبه‌های برتر کنکور", "عادات و استراتژی‌های تست‌زنی تک‌رقمی‌ها و دورقمی‌ها")
+                )
+            }
             val activeNavItem = roadmapNavItems.firstOrNull { it.first == selectedMainTab } ?: roadmapNavItems[0]
+            val secondaryContainerColor = MaterialTheme.colorScheme.secondaryContainer
+            val headerBrush = remember(headerAccent, secondaryContainerColor) {
+                Brush.linearGradient(
+                    listOf(
+                        headerAccent.copy(alpha = 0.16f),
+                        secondaryContainerColor.copy(alpha = 0.28f)
+                    )
+                )
+            }
 
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                headerAccent.copy(alpha = 0.16f),
-                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.28f)
-                            )
-                        ),
-                        RoundedCornerShape(16.dp)
-                    ),
+                    .background(headerBrush, RoundedCornerShape(16.dp)),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))

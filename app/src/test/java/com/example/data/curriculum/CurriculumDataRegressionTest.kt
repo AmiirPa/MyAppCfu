@@ -58,4 +58,59 @@ class CurriculumDataRegressionTest {
         assertTrue(padded.isNotEmpty())
         padded.forEach { assertFalse(it.difficultyTag, it.difficultyTag.startsWith("کنکور ۱۴۰۴")) }
     }
+
+    @Test
+    fun allGrades1To12_haveStrictKonkoor1406PrintAndAcademicYears() {
+        val expected = listOf(
+            Grade.G1 to ("۱۳۹۴" to "۱۳۹۴–۱۳۹۵"),
+            Grade.G2 to ("۱۳۹۵" to "۱۳۹۵–۱۳۹۶"),
+            Grade.G3 to ("۱۳۹۶" to "۱۳۹۶–۱۳۹۷"),
+            Grade.G4 to ("۱۳۹۷" to "۱۳۹۷–۱۳۹۸"),
+            Grade.G5 to ("۱۳۹۸" to "۱۳۹۸–۱۳۹۹"),
+            Grade.G6 to ("۱۳۹۹" to "۱۳۹۹–۱۴۰۰"),
+            Grade.G7 to ("۱۴۰۰" to "۱۴۰۰–۱۴۰۱"),
+            Grade.G8 to ("۱۴۰۱" to "۱۴۰۱–۱۴۰۲"),
+            Grade.G9 to ("۱۴۰۲" to "۱۴۰۲–۱۴۰۳"),
+            Grade.G10 to ("۱۴۰۳" to "۱۴۰۳–۱۴۰۴"),
+            Grade.G11 to ("۱۴۰۴" to "۱۴۰۴–۱۴۰۵"),
+            Grade.G12 to ("۱۴۰۵" to "۱۴۰۵–۱۴۰۶")
+        )
+        expected.forEach { (grade, pair) ->
+            val spec = grade.konkoor1406EditionSpec()
+            assertEquals("printYear for $grade", pair.first, spec.printYear)
+            assertEquals("academicYear for $grade", pair.second, spec.academicYear)
+
+            val sampleLesson = FlashcardAndQuizBank.allLessons.first {
+                it.hierarchyGrade() == grade && it.normalizedSubjectId() != "farhangian"
+            }
+            val guideMeta = MinusZeroLearningEngine.buildGuideForLesson(sampleLesson).sourceMetadata
+            assertTrue(
+                "Expected ${spec.printYear} in ${guideMeta.publicationYear} for ${sampleLesson.id}",
+                spec.printYear in guideMeta.publicationYear
+            )
+            val ref = sampleLesson.officialTextbookReference()
+            assertTrue(
+                "Expected ${spec.printYear} in officialTextbookReference ($ref) for ${sampleLesson.id}",
+                spec.printYear in ref
+            )
+        }
+    }
+
+    @Test
+    fun allLessons_doNotUseVagueEditionLabels() {
+        val vagueTerms = listOf("چاپ جاری", "چاپ کنونی", "چاپ تازه")
+        FlashcardAndQuizBank.allLessons.forEach { lesson ->
+            val ref = lesson.officialTextbookReference()
+            vagueTerms.forEach { term ->
+                assertFalse("${lesson.id} officialTextbookReference contains $term", term in ref)
+                assertFalse("${lesson.id} title contains $term", term in lesson.title)
+                assertFalse("${lesson.id} subtitle contains $term", term in lesson.subtitle)
+                lesson.steps.forEach { step ->
+                    assertFalse("${lesson.id} step ${step.stepNumber} contains $term", term in step.simpleExplanation)
+                    assertFalse("${lesson.id} step ${step.stepNumber} diagram contains $term", term in step.visualDiagramText)
+                }
+            }
+        }
+    }
 }
+
