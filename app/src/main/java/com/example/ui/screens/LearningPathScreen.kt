@@ -16,12 +16,23 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -130,10 +141,33 @@ enum class LearningPathSection {
  * باز کردن درس دقیقا با همان الگوی AddedLessonsScreen است: شناسه درس به
  * onOpenLesson داده می‌شود و MainActivity تب درس‌ها را باز می‌کند.
  */
+private enum class HighSchoolPhase(
+    val id: String,
+    val shortLabel: String,
+    val headerTitle: String,
+    val range: IntRange
+) {
+    ALL("all", "همه (۱–۱۰۰)", "کل مسیر ۱ تا ۱۰۰", 1..100),
+    PHASE_1("p1", "فاز ۱: زیرِ صفر", "فاز ۱: پایه و زیرِ صفر (قدم ۱ تا ۱۵)", 1..15),
+    PHASE_2("p2", "فاز ۲: دهم", "فاز ۲: کتاب‌های پایه دهم (قدم ۱۶ تا ۳۵)", 16..35),
+    PHASE_3("p3", "فاز ۳: یازدهم", "فاز ۳: کتاب‌های پایه یازدهم (قدم ۳۶ تا ۵۵)", 36..55),
+    PHASE_4("p4", "فاز ۴: دوازدهم", "فاز ۴: کتاب‌های پایه دوازدهم (قدم ۵۶ تا ۷۵)", 56..75),
+    PHASE_5("p5", "فاز ۵: فرهنگیان و آزمون", "فاز ۵: فرهنگیان، جمع‌بندی و آزمون واقعی (قدم ۷۶ تا ۱۰۰)", 76..100)
+}
+
+private fun phaseForHighStep(stepNumber: Int): HighSchoolPhase = when (stepNumber) {
+    in 1..15 -> HighSchoolPhase.PHASE_1
+    in 16..35 -> HighSchoolPhase.PHASE_2
+    in 36..55 -> HighSchoolPhase.PHASE_3
+    in 56..75 -> HighSchoolPhase.PHASE_4
+    else -> HighSchoolPhase.PHASE_5
+}
+
 @Composable
 fun LearningPathScreen(
     uiState: KonkoorUiState,
-    onOpenLesson: (String) -> Unit
+    onOpenLesson: (String) -> Unit,
+    onOpenExamArchive: () -> Unit = {}
 ) {
     // بخش ذخیره‌شدهٔ قبلی (پیش‌فرض: مسیر فعلی، متوسطه دوم و فرهنگیان).
     val context = LocalContext.current
@@ -181,33 +215,44 @@ fun LearningPathScreen(
         it.status == LearningPathStatus.READY && it.lessonIds.isNotEmpty()
     }
 
+    var selectedPhase by remember(selectedSection) {
+        mutableStateOf(HighSchoolPhase.ALL)
+    }
+    val visibleSteps = remember(steps, selectedSection, selectedPhase) {
+        if (selectedSection == LearningPathSection.HIGH && selectedPhase != HighSchoolPhase.ALL) {
+            steps.filter { it.stepNumber in selectedPhase.range }
+        } else {
+            steps
+        }
+    }
+
     // قدم فعلی از اول باز است تا کاربر درس‌هایش را ببیند؛ با عوض شدن
     // مسیر، قدم فعلی مسیر تازه باز می‌شود.
     var expandedStep by remember(selectedSection) {
         mutableStateOf<Int?>(currentStep.stepNumber)
     }
-    // وضعیت اسکرول به‌ازای هر مسیر جداست تا با عوض شدن بخش، موقعیت کهنهٔ
-    // مسیر قبلی نماند و کارت اول نیمه‌بریده دیده نشود؛ هر مسیر از قدم فعلی‌اش شروع می‌شود.
-    val listState = remember(selectedSection) {
-        LazyListState(
-            firstVisibleItemIndex = (currentStep.stepNumber - 1).coerceAtLeast(0)
-        )
+    // وضعیت اسکرول به‌ازای هر مسیر و فاز جداست تا با عوض شدن فیلتر از بالا دیده شود.
+    val listState = remember(selectedSection, selectedPhase) {
+        val initialIdx = if (selectedSection == LearningPathSection.HIGH && selectedPhase != HighSchoolPhase.ALL) {
+            0
+        } else {
+            (currentStep.stepNumber - 1).coerceAtLeast(0)
+        }
+        LazyListState(firstVisibleItemIndex = initialIdx)
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
             .testTag("learning_path_root")
     ) {
-        // انتخاب‌گر سه‌تایی مسیر — به همان سبک چیپ‌های سه‌گانهٔ بخش
-        // «بیشتر» (سه دکمه هم‌اندازه، فعال با رنگ primary). برچسب‌ها کوتاه‌اند
-        // تا هر سه چیپ یک‌خطی شوند؛ «متوسطه دوم و فرهنگیان» کاملش در زیرتیتر صفحه است.
+        // انتخاب‌گر خلوت سه‌تایی مقطع
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 10.dp),
-            shape = RoundedCornerShape(16.dp),
+                .padding(bottom = 8.dp),
+            shape = RoundedCornerShape(14.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
@@ -215,25 +260,13 @@ fun LearningPathScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 listOf(
-                    Triple(
-                        LearningPathSection.ELEMENTARY,
-                        "دبستان",
-                        "learning_path_section_elementary"
-                    ),
-                    Triple(
-                        LearningPathSection.MIDDLE,
-                        "متوسطه اول",
-                        "learning_path_section_middle"
-                    ),
-                    Triple(
-                        LearningPathSection.HIGH,
-                        "متوسطه دوم",
-                        "learning_path_section_high"
-                    )
+                    Triple(LearningPathSection.ELEMENTARY, "دبستان", "learning_path_section_elementary"),
+                    Triple(LearningPathSection.MIDDLE, "متوسطه اول", "learning_path_section_middle"),
+                    Triple(LearningPathSection.HIGH, "متوسطه دوم", "learning_path_section_high")
                 ).forEach { (section, label, tag) ->
                     val isSelected = selectedSection == section
                     Surface(
@@ -245,164 +278,61 @@ fun LearningPathScreen(
                                 LearningPathPreference.saveSectionName(context, section.name)
                             }
                             .testTag(tag),
-                        color = if (isSelected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            Color.Transparent
-                        },
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 4.dp, vertical = 9.dp),
+                                .padding(horizontal = 4.dp, vertical = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = label,
                                 fontSize = 12.sp,
-                                fontWeight = if (isSelected) {
-                                    FontWeight.Bold
-                                } else {
-                                    FontWeight.Medium
-                                },
-                                color = if (isSelected) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 softWrap = false,
-                                textAlign = TextAlign.Center,
-                                lineHeight = 15.sp
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
                 }
             }
         }
-        // قهرمان «درس بعدی»: کارت بزرگ گرادیانی (همان گرادیان گرم خانه)
-        // بلافاصله بعد از چیپ‌ها، در اول صفحه — «درس بعدی» بزرگ + شمارهٔ
-        // قدم + تیتر درس + «قدم X از N کامل شد» + نوار پیشرفت. تیتر مسیر
-        // هم داخل همین کارت است تا صفحه خلوت‌تر شود. زدن کارت درس را باز می‌کند.
-        if (nextLesson != null) {
-            // گرادیان کارت از رنگ‌های scheme (همان گرادیان گرم خانه در
-            // حالت داینامیک): لهجهٔ اول با resolveDynamicAccent از رنگ
-            // سیستم می‌آید و دو توقف بعدی secondary و tertiary هستند —
-            // دیگر نارنجی هاردکد ندارد.
-            val heroAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
-            val heroGradientColors = listOf(
-                heroAccent.copy(alpha = 0.85f),
-                MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f),
-                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f)
-            )
-            Surface(
+
+        // فیلتر ۵ فازی خلوت برای مسیر کنکور
+        if (selectedSection == LearningPathSection.HIGH) {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 10.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        Brush.linearGradient(heroGradientColors)
-                    )
-                    .clickable { onOpenLesson(nextLesson.id) }
-                    .testTag("learning_path_next_lesson_btn"),
-                shape = RoundedCornerShape(20.dp),
-                color = Color.Transparent
+                    .horizontalScroll(rememberScrollState())
+                    .padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = pathTitle,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color.White.copy(alpha = 0.85f)
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Text(
-                            text = "درس بعدی",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            modifier = Modifier.padding(start = 6.dp)
-                        )
-                        Text(
-                            text = "قدم " + BidiFormatter.toPersianDigits(
-                                currentStep.stepNumber.toString()
-                            ),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Color.White.copy(alpha = 0.9f),
-                            modifier = Modifier.padding(start = 10.dp)
-                        )
-                    }
-                    Text(
-                        text = nextLesson.title,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = BidiFormatter.toPersianDigits(completedSteps.toString()) +
-                            " قدم از " + BidiFormatter.toPersianDigits(steps.size.toString()) + " کامل شد",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    LinearProgressIndicator(
-                        progress = { completedSteps.toFloat() / steps.size },
-                        color = Color.White,
-                        trackColor = Color.White.copy(alpha = 0.3f),
-                        modifier = Modifier.fillMaxWidth()
+                HighSchoolPhase.entries.forEach { phase ->
+                    val isSelected = selectedPhase == phase
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { selectedPhase = phase },
+                        label = {
+                            Text(
+                                text = phase.shortLabel,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        ),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("learning_path_phase_chip_${phase.id}")
                     )
                 }
-            }
-        } else {
-            Text(
-                text = BidiFormatter.toPersianDigits(completedSteps.toString()) +
-                    " قدم از " + BidiFormatter.toPersianDigits(steps.size.toString()) + " کامل شد",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp, bottom = 6.dp)
-            )
-            LinearProgressIndicator(
-                progress = { completedSteps.toFloat() / steps.size },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 10.dp)
-            )
-            if (allReadyDone) {
-                Text(
-                    text = if (selectedSection == LearningPathSection.HIGH) {
-                        "همه قدم‌های آماده کامل شد؛ قدم‌های ۹۹ و ۱۰۰ هنوز ساخته نشده‌اند."
-                    } else {
-                        "همه قدم‌های این مسیر کامل شد؛ آفرین، برو سراغ مسیر بعدی."
-                    },
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 10.dp)
-                )
-            } else if (currentStep.status == LearningPathStatus.GAP) {
-                Text(
-                    text = "قدم فعلی هنوز ساخته نشده است.",
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 10.dp)
-                )
             }
         }
 
@@ -411,7 +341,110 @@ fun LearningPathScreen(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(steps, key = { it.stepNumber }) { step ->
+            // کارت آرام «درس بعدی» داخل لیست تا هنگام اسکرول صفحه خلوت و باز بماند
+            item(key = "learning_path_hero") {
+                if (nextLesson != null) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 4.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable { onOpenLesson(nextLesson.id) }
+                            .testTag("learning_path_next_lesson_btn"),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "قدم ${BidiFormatter.toPersianDigits(currentStep.stepNumber.toString())} · درس بعدی",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = "${BidiFormatter.toPersianDigits(completedSteps.toString())} از ${BidiFormatter.toPersianDigits(steps.size.toString())}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
+                                )
+                            }
+                            Text(
+                                text = nextLesson.title,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            LinearProgressIndicator(
+                                progress = { completedSteps.toFloat() / steps.size },
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.14f),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                } else {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "$pathTitle · ${BidiFormatter.toPersianDigits(completedSteps.toString())} از ${BidiFormatter.toPersianDigits(steps.size.toString())} کامل شد",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            LinearProgressIndicator(
+                                progress = { completedSteps.toFloat() / steps.size },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            if (allReadyDone) {
+                                Text(
+                                    text = if (selectedSection == LearningPathSection.HIGH) {
+                                        "همهٔ قدم‌های آماده کامل شد."
+                                    } else {
+                                        "همهٔ قدم‌های این مسیر کامل شد."
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            items(visibleSteps, key = { it.stepNumber }) { step ->
+                if (selectedSection == LearningPathSection.HIGH &&
+                    selectedPhase == HighSchoolPhase.ALL &&
+                    step.stepNumber in listOf(1, 16, 36, 56, 76)
+                ) {
+                    val phaseHeader = phaseForHighStep(step.stepNumber).headerTitle
+                    Text(
+                        text = phaseHeader,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp, bottom = 2.dp, start = 4.dp, end = 4.dp)
+                    )
+                }
                 val isCurrent = step.stepNumber == currentStep.stepNumber
                 val isDone = step.status == LearningPathStatus.READY &&
                     step.lessonIds.isNotEmpty() &&
@@ -430,24 +463,20 @@ fun LearningPathScreen(
                         .testTag(stepTagPrefix + step.stepNumber),
                     shape = RoundedCornerShape(16.dp),
                     color = if (isCurrent) {
-                        MaterialTheme.colorScheme.primaryContainer
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
                     } else {
                         MaterialTheme.colorScheme.surface
                     },
                     border = BorderStroke(
                         1.dp,
-                        if (isCurrent) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        }
+                        if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                     )
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -456,41 +485,31 @@ fun LearningPathScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
+                                    .size(34.dp)
                                     .clip(CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (isDone) {
                                     Icon(
                                         imageVector = Icons.Default.CheckCircle,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.tertiary,
-                                        modifier = Modifier.size(40.dp)
+                                        contentDescription = "کامل شد",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(34.dp)
                                     )
                                 } else {
                                     Surface(
                                         shape = CircleShape,
-                                        color = if (isCurrent) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.surfaceVariant
-                                        }
+                                        color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
                                     ) {
                                         Box(
-                                            modifier = Modifier.size(40.dp),
+                                            modifier = Modifier.size(34.dp),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(
-                                                text = BidiFormatter.toPersianDigits(
-                                                    step.stepNumber.toString()
-                                                ),
-                                                fontSize = 15.sp,
+                                                text = BidiFormatter.toPersianDigits(step.stepNumber.toString()),
+                                                fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (isCurrent) {
-                                                    MaterialTheme.colorScheme.onPrimary
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                                }
+                                                color = if (isCurrent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -500,135 +519,123 @@ fun LearningPathScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = step.title,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = step.subtitle,
-                                    fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
+                                    maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = if (isGap) {
-                                        "هنوز ساخته نشده"
+                                        "به‌زودی"
                                     } else {
-                                        BidiFormatter.toPersianDigits(
-                                            step.lessonIds.size.toString()
-                                        ) + " درس • " + when {
+                                        BidiFormatter.toPersianDigits(step.lessonIds.size.toString()) + " درس · " + when {
                                             isDone -> "کامل شد"
                                             isCurrent -> "قدم فعلی"
                                             else -> "خوانده نشده"
                                         }
                                     },
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = when {
-                                        isGap -> MaterialTheme.colorScheme.onSurfaceVariant
-                                        isDone -> MaterialTheme.colorScheme.tertiary
-                                        isCurrent -> MaterialTheme.colorScheme.primary
-                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
 
                             Icon(
-                                imageVector = if (isExpanded) {
-                                    Icons.Default.ExpandLess
-                                } else {
-                                    Icons.Default.ExpandMore
-                                },
-                                contentDescription = null,
+                                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = if (isExpanded) "بستن" else "باز کردن",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(22.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
 
                         if (isExpanded) {
+                            if (step.subtitle.isNotBlank()) {
+                                Text(
+                                    text = step.subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             if (isGap) {
                                 Text(
                                     text = step.gapNote,
-                                    fontSize = 13.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 4.dp)
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             } else {
                                 resolvedLessons.forEach { lesson ->
-                                    val done =
-                                        progress[lesson.id]?.isCompleted == true
+                                    val done = progress[lesson.id]?.isCompleted == true
                                     Surface(
                                         modifier = Modifier
                                             .fillMaxWidth()
+                                            .heightIn(min = 48.dp)
                                             .clickable { onOpenLesson(lesson.id) }
-                                            .testTag(
-                                                "learning_path_lesson_${lesson.id}"
-                                            ),
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(
-                                            alpha = 0.5f
-                                        )
+                                            .testTag("learning_path_lesson_${lesson.id}"),
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                     ) {
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(
-                                                    horizontal = 12.dp,
-                                                    vertical = 9.dp
-                                                ),
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             Icon(
-                                                imageVector = if (done) {
-                                                    Icons.Default.CheckCircle
-                                                } else {
-                                                    Icons.Default.RadioButtonUnchecked
-                                                },
+                                                imageVector = if (done) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
                                                 contentDescription = null,
-                                                tint = if (done) {
-                                                    MaterialTheme.colorScheme.tertiary
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                                },
+                                                tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(18.dp)
                                             )
                                             Text(
                                                 text = lesson.title,
-                                                fontSize = 13.sp,
+                                                style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurface,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier.weight(1f)
                                             )
                                             Text(
-                                                text = BidiFormatter.toPersianDigits(
-                                                    lesson.estimatedMinutes.toString()
-                                                ) + " دقیقه",
-                                                fontSize = 11.sp,
+                                                text = "${BidiFormatter.toPersianDigits(lesson.estimatedMinutes.toString())} د",
+                                                style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
                                 }
+                                if (step.opensExamArchive) {
+                                    Button(
+                                        onClick = onOpenExamArchive,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 48.dp)
+                                            .testTag("learning_path_exam_archive_btn_${step.stepNumber}"),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.Assignment,
+                                            contentDescription = "ورود به بانک آزمون‌های واقعی",
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = "بانک آزمون‌های واقعی",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
                                 if (uiState.allLessons.isEmpty()) {
                                     Text(
                                         text = "در حال بارگذاری درس‌ها…",
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(top = 2.dp)
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 } else if (missingCount > 0) {
                                     Text(
-                                        text = BidiFormatter.toPersianDigits(
-                                            missingCount.toString()
-                                        ) + " درس این قدم هنوز ساخته نشده است.",
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(top = 2.dp)
+                                        text = "${BidiFormatter.toPersianDigits(missingCount.toString())} درس در دست تکمیل است.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }

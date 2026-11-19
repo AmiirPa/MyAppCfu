@@ -1047,12 +1047,12 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
 
     "arooz_04_ghafieh_rules",
     "arooz_02_ghafieh_radif",
-    "arooz_10_ch1_syllables_and_script",
-        "arooz0-khafif",
+    "arooz0-khafif",
     "arooz0-radif",
     "arooz0-ghafieh-letters" -> 1 to "📘 پیش‌نیاز از منفی صفر — آموزش پله‌به‌پله تمام ۲۴ آرایه ادبی و مبانی عروض"
 
-"arooz_10_ch2_ghafieh_tabsareha" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۱ کامل (درس ۱ تا ۱۲)"
+    "arooz_10_ch1_syllables_and_script",
+    "arooz_10_ch2_ghafieh_tabsareha" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۱ کامل (درس ۱ تا ۱۲)"
 
     "arooz_00_bahr_barcode",
     "arooz_03_samaei_rhythms",
@@ -1147,7 +1147,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "found1406-logic-07-syllogism",
     "found1406-logic-08-induction-analogy",
     "found1406-logic-09-fallacies",
-    "found1406-logic-10-workshop" -> 1 to "📘 پایه دهم (از زیرِ صفر) — تفکر، مفهوم و مصداق، تعریف، قضیه، استدلال و مغالطه"
+    "found1406-logic-10-workshop" -> 1 to "📘 از زیرِ صفر — تفکر، مفهوم و مصداق، تعریف، قضیه، استدلال و مغالطه"
     "logic1406-01-definitions-deep",
     "logic1406-02-propositions-square-conversion",
     "logic1406-03-syllogism-reasoning",
@@ -1170,7 +1170,6 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     // 7. Philosophy 1 & 2 (فلسفه ۱ یازدهم ۱۴۰۴ و فلسفه ۲ دوازدهم ۱۴۰۵)
     "phil_11_ch1_what_is_philosophy_greeks",
     "phil_11_ch2_epistemology_knowledge",
-    "phil_11_ch3_islamic_philosophy_ethics",
     "phil_04_grade11_history_epistemology",
     "philo_04_grade11_history_epistemology",
     "phil1-03-falsafe-va-zendegi",
@@ -1179,6 +1178,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "phil1-10-chisti-ensan-2",
     "phil1-11-ensan-mowjud-akhlaqgara" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (درس ۱ تا ۱۱)"
 
+    "phil_11_ch3_islamic_philosophy_ethics",
     "phil_05_grade12_existence_quiddity",
     "phil_06_grade12_causality_motion_schools",
     "phil_07_grade12_mulla_sadra_and_theology",
@@ -1274,11 +1274,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "found1406-soc-01-maps",
     "found1406-soc-02-earth-motions",
     "found1406-soc-03-climate",
-    "found1406-soc-04-population",
-    "geo3-04-transport-management",
-    "geo3-06-crisis-management",
-    "geo3-skills-geo-techniques",
-    "geo2-case2-islamic-world" -> 1 to "📘 از زیرِ صفر به زبان کوچه و بازار — حل چشمی مسائل ساعت، نصف‌النهار و مقیاس نقشه"
+    "found1406-soc-04-population" -> 1 to "📘 از زیرِ صفر به زبان کوچه و بازار — حل چشمی مسائل ساعت، نصف‌النهار و مقیاس نقشه"
     "geo_01_grade10_1403",
     "geo_10_ch1_location_topography_climate_rivers",
     "geo_10_ch2_iran_population_settlements_economy",
@@ -1307,11 +1303,15 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "geo2-08-navahi-eqtesadi-tejarat-va-eqtesad-jahani",
     "geo2-09-mana-va-mafhum-nahiye-siyasi",
     "geo2-10-keshvar-yek-nahiye-siyasi",
-    "geo2-11-geopolitik" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جغرافیا ۲ (ناحیه‌ای جهان)"
+    "geo2-11-geopolitik",
+    "geo2-case2-islamic-world" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جغرافیا ۲ (ناحیه‌ای جهان)"
     "geo_03_grade12_1405",
     "geo_04_iran_climate_rivers_gis",
     "geo_12_ch1_applied_geography_hazards",
     "geo_12_ch2_climate_spatial_planning_gis",
+    "geo3-04-transport-management",
+    "geo3-06-crisis-management",
+    "geo3-skills-geo-techniques",
     "geo1406-01-settlements",
     "geo1406-02-city-rural-management",
     "geo1406-03-transport",
@@ -1402,9 +1402,16 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "psych1406-07-negaresh",
     "psych-tip-01",
     "psych1406-08-sabk-zendegi-salem",
+    "psy1406-01-learning",
+    "psy1406-02-emotion-needs",
+    "psy1406-03-personality",
+    "psy1406-04-mental-health",
+    "psych1406-edu-bloom-taxonomy",
+    "psych1406-edu-vygotsky-zpd",
     "site-sub-09" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب روان‌شناسی یازدهم (درس ۱ تا ۸ کامل)"
 
     // 12. Economics 10 (اقتصاد دهم چاپ ۱۴۰۳)
+    "found1406-soc-11-economy-basics" -> 1 to "📘 پیش‌نیاز از زیرِ صفر — مفاهیم پایه اقتصاد (نیاز، تولید، مصرف و بودجه)"
     "econ_02_math_problems_shortcuts_100",
     "econ_full_math_mastery",
     "economics_speed_shortcuts_master",
@@ -1414,7 +1421,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "eco-quick-03",
     "eco-quick-04",
     "eco-quick-05",
-    "eco-quick-06" -> 1 to "📘 شگردهای ۵ ثانیه‌ای و بدون فرمول برای حل تمام ۱۰ تیپ مسائل ریاضی اقتصاد کنکور"
+    "eco-quick-06",
     "econ_01_grade10_1403_complete",
     "econ_04_market_equilibrium_curves",
     "econ_10_ch2_market_supply_demand",
@@ -1426,7 +1433,6 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "eco1406-02-opportunity-cost-ppf-deciles",
     "eco1406-03-money-functions-types",
     "eco1406-04-banking-inflation-unemployment",
-    "found1406-soc-11-economy-basics",
     "eco-new-01-kasbokar-karafarini",
     "eco-new-02-entekhab-noe-kasbokar",
     "eco-new-03-osul-entekhab-dorost",
@@ -1440,7 +1446,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "eco-new-11-roshd-pishraft",
     "eco-new-12-budjebandi",
     "eco-new-13-tasmimgiri-makharej",
-    "eco-new-14-pasandaz-sarmayegozari" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب اقتصاد دهم (۴ فصل و ۱۴ درس — کد 110221)"
+    "eco-new-14-pasandaz-sarmayegozari",
     "eco0-01-keshesh-taghaza-arze",
     "eco0-02-pul-bank-markazi",
     "eco0-03-shakhes-tosee-ensani-hdi",
@@ -1487,8 +1493,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "dini_11_ch1_divine_guidance_quran_prophet",
     "dini_11_ch2_imamate_ghadir_velayat",
     "dini_11_ch3_imams_life_ghaybat_velayat",
-    "dini_02_grade11_1404_complete",
-    "far_05_dini_farhangian_ensani" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۲ انسانی (درس ۱ تا ۱۸)"
+    "dini_02_grade11_1404_complete" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۲ انسانی (درس ۱ تا ۱۸)"
     "dini3-01-hasti-bakhsh",
     "dini3-02-yegane-bi-hamta",
     "dini3-03-towhid-va-sabk-zendegi",
@@ -1505,9 +1510,9 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "dini_03_grade12_1405_complete",
     "dini_04_divine_laws_sunan_barzakh",
     "site-sub-08",
+    "far_05_dini_farhangian_ensani",
     "far_08_dini_complete_10_11_12_1406" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۳ (درس ۱ تا ۱۳)"
     // 14. Farsi 1, 2, 3 (فارسی ۱، ۲ و ۳)
-    "far_09_farsi_grammar_1_to_12_1406",
     "found1406-farsi-01-alphabet-reading",
     "found1406-farsi-02-sentence-grammar",
     "found1406-farsi-03-reading-signs",
@@ -1518,8 +1523,26 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "found1406-farsi-08-sentence-types",
     "found1406-farsi-09-comprehension-1",
     "found1406-farsi-10-comprehension-2",
-    "found1406-farsi-11-descriptive-essay" -> 1 to "📘 از کلاس اول ابتدایی تا دوازدهم — دستور زبان فارسی، نقش‌ها، گروه اسمی و ساختمان واژه"
-    "farsi_01_syntax_roles_groups",
+    "found1406-farsi-11-descriptive-essay",
+    "far0-01",
+    "far0-02",
+    "far0-03",
+    "far0-04",
+    "far0-05",
+    "far0-06",
+    "far0-07",
+    "far0-08",
+    "far0-09",
+    "far0-10",
+    "far0-11",
+    "far0-12",
+    "far0-13",
+    "far0-14",
+    "far0-15",
+    "far0-16",
+    "far0-17",
+    "far0-18" -> 1 to "📘 پیش‌نیاز از زیرِ صفر (پایه اول تا نهم) — الفبا، املا، نقش‌های پایه و مبانی فارسی"
+
     "farsi_10_ch1_grammar_vocab_realms",
     "farsi_10_ch2_literary_intellectual_realms",
     "far1-01-cheshmeh",
@@ -1537,29 +1560,9 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "far1-14-tooti-baghal",
     "far1-16-khosrow",
     "far1-17-sepideh-dam",
-        "far0-01",
-    "far0-02",
-    "far0-03",
-    "far0-04",
-    "far0-05",
-    "far0-06",
-    "far0-07",
-    "far0-08",
-    "far0-09",
-    "far0-10",
-    "far0-11",
-    "far0-12",
-    "far0-13",
-    "far0-14",
-    "far0-15",
-    "far0-16",
-    "far0-17",
-    "far0-18" -> 1 to "📘 از کلاس اول ابتدایی تا دوازدهم — دستور زبان فارسی، نقش‌ها، گروه اسمی و ساختمان واژه"
-
-"far1-18-azamat-negah" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — فارسی ۱ (قلمرو زبانی، ادبی و فکری)"
+    "far1-18-azamat-negah" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — فارسی ۱ (قلمرو زبانی، ادبی و فکری)"
     "farsi_02_word_morphology",
     "farsi_11_ch1_grammar_vocab_realms",
-    "farsi_02_vocab_spelling_3_realms",
     "far2-01-niki",
     "far2-02-ghazi-bast",
     "far2-03-dar-amvaj-sand",
@@ -1576,6 +1579,9 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "far2-16-ghesseh-eynakam",
     "far2-17-khamooshi-darya",
     "far2-18-khan-adl" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — فارسی ۲ (ساختمان واژه، نقش‌های تبعی، املا و قلمروها)"
+    "farsi_01_syntax_roles_groups",
+    "farsi_02_vocab_spelling_3_realms",
+    "far_09_farsi_grammar_1_to_12_1406",
     "farsi_12_ch1_syntax_noun_phrase_realms",
     "farsi_12_ch2_final_exam_vocab_spelling_authors",
     "farsi_04_advanced_syntax_pronoun_shift",
@@ -1760,8 +1766,8 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
 
     // 15. Negaresh 1, 2, 3 (نگارش ۱، ۲ و ۳)
     "negaresh_01_grade10_objective_subjective",
-    "negaresh_10_ch2_proverb_parable_writing",
-    "negaresh_master_10_11_12_complete",
+    "negaresh_10_ch2_proverb_parable_writing" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — نگارش ۱ (مثل‌نویسی، سنجش و مقایسه و حکایت‌نگاری)"
+    "negaresh_03_grade11_report_dialogue_recreate",
     "neg2-01-hekayat",
     "neg2-02-masal",
     "neg2-03-gozaresh",
@@ -1777,14 +1783,14 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "neg2b-05",
     "neg2b-06",
     "neg2b-07",
-    "neg2b-08",
+    "neg2b-08" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — نگارش ۲ (گزارش‌نویسی، گفتگو و بازآفرینی مثل)"
+    "negaresh_master_10_11_12_complete",
     "neg3-01",
     "neg3-02",
     "neg3-03",
     "neg3-04",
     "neg3-05",
-    "neg3-06" -> 2 to "📗 پایه دهم و یازدهم (چاپ ۱۴۰۳ و ۱۴۰۴) — نگارش ۱ و ۲ (مثل‌نویسی، حکایت‌نگاری، بازآفرینی و گزارش‌نویسی)"
-    "negaresh_03_grade11_report_dialogue_recreate" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴) — نگارش ۲ (گزارش‌نویسی، گفتگو و بازآفرینی مثل)"
+    "neg3-06",
     "negaresh_02_grade12_final_20_templates",
     "farsi_03_negaresh_final_exam_20",
     "neg1406-01-khatereh",
@@ -2675,7 +2681,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "mid9-honar-28-kargardani",
     "mid9-honar-29-bazigar-khanesh",
     "mid9-honar-30-harekat-chideman",
-    "mid9-honar-10-chahar-lengeh" -> 9 to "📗 پایه نهم متوسطه اول — فرهنگ و هنر (۱۰ درس)"
+    "mid9-honar-10-chahar-lengeh" -> 9 to "📗 پایه نهم متوسطه اول — فرهنگ و هنر (۳۰ درس)"
     "mid8-honar-01-design-2d-3d",
     "mid8-honar-02-birds",
     "mid8-honar-03-architecture",
@@ -3431,7 +3437,7 @@ private val DIRECT_FOLDER_SUBJECTS = setOf(
     "karfan", "tafakkor", "honar", "defa"
 )
 
-private val ZERO_TRACK_ID_RE = Regex("^(far0|math0-0[123]|ar0|ar-zero|arooz0|arozero|aroozm1406|en0|eng-zero|english_step0[13]|english_00|psych0|fonoon_00|arabic_step0[13]|arabic_00|math_00|math_01_signs|math_01b_|math_02b_|study_|methods1406|sm-tip|site-(res|goz|kan|tst|top)-)")
+private val ZERO_TRACK_ID_RE = Regex("^(far0|math0-0[123]|ar0|ar-zero|arooz0|arozero|aroozm1406|en0|eng-zero|english_step0[13]|english_00|psych0|psych_00|soc_000|soc_00_|hist_00_|geo_00_|fonoon_00|arabic_step0[13]|arabic_00|math_00|math_01_signs|math_01b_|math_02b_|study_|methods1406|sm-tip|site-(res|goz|kan|tst|top)-)")
 
 /**
  * درس‌های ریاضی و آمار پایه‌ی ۱۰ تا ۱۲ که شناسه‌شان با math_0 یا math0 شروع می‌شود؛
@@ -3545,7 +3551,7 @@ private fun bookGradeFromId(id: String): Grade? {
     NEG_PRAC_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
     FON_GRADE_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
     FON_PRAC_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
-    if (id.startsWith("ar12")) return Grade.G12
+    if (id.startsWith("ar12") || id.startsWith("ar-tip-")) return Grade.G12
     // فلسفه: کتاب ۱ یازدهم و کتاب ۲ دوازدهم است (فلسفه‌ی دهم نداریم؛ منطق دهم است).
     PHIL_GRADE_ID_RE.find(id)?.let {
         return when (it.groupValues[1].toInt()) { 1 -> Grade.G11; else -> Grade.G12 }
@@ -3559,7 +3565,7 @@ private fun bookGradeFromId(id: String): Grade? {
     if (id.startsWith("resaneh") || id.startsWith("res1406")) return Grade.G10
     if (id.startsWith("family")) return Grade.G12
     if (id.startsWith("hoviyat")) return Grade.G12
-    if (id.startsWith("farh") || id.startsWith("farhangian")) return Grade.G12
+    if (id.startsWith("farh") || id.startsWith("farhangian") || id.startsWith("far_")) return Grade.G12
     if (id.startsWith("persian")) return Grade.G12
     return null
 }
@@ -3593,7 +3599,11 @@ private fun gradeFromTitle(title: String): Grade? {
     }
     if (MULTI_GRADE_LIST_RE.containsMatchIn(clean)) return Grade.G12
     BOOK_SUBJECTS_RE.find(clean)?.let {
-        return grade10plus(persianDigitToInt(it.groupValues[2].first()) ?: 3)
+        val digit = persianDigitToInt(it.groupValues[2].first()) ?: 3
+        if (it.groupValues[1] == "فلسفه") {
+            return if (digit == 1) Grade.G11 else Grade.G12
+        }
+        return grade10plus(digit)
     }
     VISION_GRADE_RE.find(clean)?.let {
         return grade10plus(it.groupValues[1].toInt())
@@ -3895,11 +3905,11 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
     "farhangian_04_mnemonics_final20" -> "📚 مطابق رمزهای طلایی دفترچه فرهنگیان ۱۴۰۶ و ۲۰ امتحان نهایی دروس انسانی"
     "arabic_step01_alphabet_diacritics_nouns" -> "📚 پله ۱ عربی از منفی صفر: جدول کامل حرکات، تنوین، تشخیص اسم و فعل و حرف، مثنی و جمع با اعراب رنگی"
     "arabic_step03_complete_14_sigha_tables" -> "📚 پله ۳ عربی: جدول کامل ۱۴ صیغه ماضی، مضارع، امر و نهی و ضمایر متصل و منفصل با اعراب دقیق"
-    "arabic_step06_all_8_abwab_master_table" -> "📚 پله ۶ عربی (پایه دهم): جدول فوق‌منظم ۸ باب ثلاثی مزید و فعل مجهول با اعراب کامل"
-    "arabic_step11_mansoobat_estisna_monada_table" -> "📚 پله ۱۱ عربی (پایه دوازدهم): جدول جامع مفعول مطلق، حال، تمییز، استثناء، منادا و لای نفی جنس"
+    "arabic_step06_all_8_abwab_master_table" -> "📚 پله ۶ عربی (پایه دهم، چاپ ۱۴۰۳): جدول فوق‌منظم ۸ باب ثلاثی مزید و فعل مجهول با اعراب کامل"
+    "arabic_step11_mansoobat_estisna_monada_table" -> "📚 پله ۱۱ عربی (پایه دوازدهم، چاپ ۱۴۰۵): جدول جامع مفعول مطلق، حال، تمییز، استثناء، منادا و لای نفی جنس"
     "english_step01_pronouns_tobe_sentence_table" -> "📚 پله ۱ زبان انگلیسی از منفی صفر: جدول کامل ضمایر، am/is/are/was/were و فرمول جمله‌سازی به فارسی"
     "english_step03_all_tenses_step_by_step_table" -> "📚 پله ۳ زبان انگلیسی: جدول کامل و مقایسه‌ای تمام ۸ زمان انگلیسی از حال ساده تا ماضی بعید"
-    "english_step11_passive_conditionals_relative_tags" -> "📚 پله ۱۱ زبان انگلیسی (Vision 3): جدول جامع جملات مجهول، Tag Question، ضمایر موصولی و شرطی نوع ۱ و ۲"
+    "english_step11_passive_conditionals_relative_tags" -> "📚 پله ۱۱ زبان انگلیسی (Vision 3 — پایه دوازدهم، چاپ ۱۴۰۵): جدول جامع جملات مجهول، Tag Question، ضمایر موصولی و شرطی نوع ۱ و ۲"
     "soc_master_10_11_12_full_encyclopedia" -> "📚 دایرةالمعارف جامع جامعه‌شناسی ۱، ۲ و ۳ با جدول مقایسه‌ای ۳ رویکرد تبیینی، تفسیری و انتقادی"
     "fonoon_00_zero_to_100_all_24_arrayeh_step_by_step" -> "📚 پله ۱ علوم و فنون از منفی صفر: آموزش پله‌به‌پله تمام ۲۴ آرایه ادبی از ساده‌ترین تا پیشرفته‌ترین"
     "far_03a_verbal_logical_math_intelligence_full" -> "📚 دایرةالمعارف جامع هوش و استعداد معلمی فرهنگیان (کلامی، منطقی، تحلیلی، ریاضی و فضایی)"

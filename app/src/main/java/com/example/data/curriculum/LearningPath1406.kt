@@ -19,7 +19,8 @@ data class LearningPathStep(
     val lessonIds: List<String>,
     val checkLessonId: String,
     val status: LearningPathStatus,
-    val gapNote: String
+    val gapNote: String,
+    val opensExamArchive: Boolean = false
 )
 
 object LearningPath1406 {
@@ -248,11 +249,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 16,
             title = "فارسی دهم",
-            subtitle = "دستور و واژه و قلمرو ادبی و فکری فارسی دهم به ترتیب کتاب",
+            subtitle = "دستور، واژه، قلمرو ادبی و فکری و درس‌های اول فارسی دهم به ترتیب کتاب",
             lessonIds = listOf(
                 "farsi_10_ch1_grammar_vocab_realms",
                 "farsi_10_ch2_literary_intellectual_realms",
-                "farsi_01_syntax_roles_groups"
+                "far1-01-cheshmeh",
+                "far1-02-az-amookhtan-nang-madar"
             ),
             checkLessonId = "farsi_10_ch1_grammar_vocab_realms",
             status = LearningPathStatus.READY,
@@ -261,11 +263,10 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 17,
             title = "نگارش دهم",
-            subtitle = "نوشته عینی و ذهنی، خاطره و سفرنامه",
+            subtitle = "نوشته عینی و ذهنی، مثل‌نویسی، سنجش و مقایسه و حکایت‌نگاری",
             lessonIds = listOf(
                 "negaresh_01_grade10_objective_subjective",
-                "neg1406-01-khatereh",
-                "neg1406-02-safarnameh"
+                "negaresh_10_ch2_proverb_parable_writing"
             ),
             checkLessonId = "negaresh_01_grade10_objective_subjective",
             status = LearningPathStatus.READY,
@@ -274,15 +275,14 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 18,
             title = "عربی دهم",
-            subtitle = "انواع کلمه و صیغه، ماضی و مضارع و باب ها و جمله اسمیه و فعلیه",
+            subtitle = "انواع کلمه و صیغه، ماضی و مضارع، باب‌ها و جمله اسمیه و فعلیه",
             lessonIds = listOf(
                 "ar1406-01-word-types-sigha",
                 "ar1406-02-past-present-tenses",
                 "ar1406-03-mujarrad-mazeed-1",
                 "ar1406-04-mazeed-2",
                 "ar1406-05-lesson5-nominal-sentence",
-                "ar1406-06-lesson5-verbal-sentence",
-                "arabic_01_word_types_pronouns"
+                "ar1406-06-lesson5-verbal-sentence"
             ),
             checkLessonId = "ar1406-01-word-types-sigha",
             status = LearningPathStatus.READY,
@@ -291,15 +291,17 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 19,
             title = "ریاضی و آمار دهم",
-            subtitle = "علامت ها و کسر، معادله، تابع و دنباله",
+            subtitle = "معادله، توان و ریشه، تابع و دامنه، آمار و شاخص‌های پراکندگی",
             lessonIds = listOf(
-                "math_01_signs_fractions",
                 "math_02_equations",
+                "math_03_radicals_powers",
                 "math_03_functions",
                 "math_04_functions_domain",
-                "math_05_sequences_arithmetic"
+                "math_06_statistics_dispersion",
+                "math_09_statistics_percentiles",
+                "math_10_ch4_data_display"
             ),
-            checkLessonId = "math_01_signs_fractions",
+            checkLessonId = "math_02_equations",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -334,7 +336,7 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 22,
             title = "دینی دهم بخش سه",
-            subtitle = "اعتماد بر او و یاری از دو یار عزیز و فضیلت آراستگی و پیام پوشیدگی، درس ده تا سیزده",
+            subtitle = "اعتماد بر او و یاری از دو یار عزیز و فضیلت آراستگی و پیام پوشیدگی، درس نه تا دوازده",
             lessonIds = listOf(
                 "dini1-09-etemad-bar-oo",
                 "dini1-10-yari-az-do-yar-aziz",
@@ -555,10 +557,9 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 36,
             title = "فارسی و فنون یازدهم",
-            subtitle = "دستور و واژه یازدهم و تاریخ ادبیات عراقی و تشبیه و استعاره",
+            subtitle = "دستور و ساختمان واژه یازدهم و تاریخ ادبیات عراقی و تشبیه و استعاره",
             lessonIds = listOf(
                 "farsi_11_ch1_grammar_vocab_realms",
-                "farsi_02_vocab_spelling_3_realms",
                 "farsi_02_word_morphology",
                 "fonoon_11_ch1_history_eraqi",
                 "fonoon_11_ch2_tashbih_types",
@@ -801,8 +802,8 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 52,
-            title = "منطق یازدهم",
-            subtitle = "قضیه و قیاس و مغالطه و استقرا و تمثیل",
+            title = "منطق دهم — بخش تکمیلی",
+            subtitle = "قضیه، مربع تقابل، قیاس، استقرا، تمثیل و مغالطه",
             lessonIds = listOf(
                 "logic1406-02-propositions-square-conversion",
                 "logic1406-03-syllogism-reasoning",
@@ -843,13 +844,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 55,
             title = "ریاضی و آمار یازدهم",
-            subtitle = "تابع و توان و دنباله ها و پراکندگی داده ها",
+            subtitle = "منطق و گزاره‌ها، توابع نمایی و خطی، شاخص‌ها و سری زمانی",
             lessonIds = listOf(
                 "math_05c_grade11_functions_indices",
+                "math_08_logic_propositions",
                 "math_11_grade11_functions_exponential",
-                "math_05d_sequences_arithmetic_deep",
-                "math_05e_sequences_geometric_deep",
-                "math_06_statistics_dispersion"
+                "math_07_grade12_regression_time_series"
             ),
             checkLessonId = "math_05c_grade11_functions_indices",
             status = LearningPathStatus.READY,
@@ -858,12 +858,13 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 56,
             title = "فارسی دوازدهم",
-            subtitle = "نحو و گروه اسمی و واژه و املا و نمونه نهایی",
+            subtitle = "نحو، نقش‌های دستوری، گروه اسمی، واژه، املا و نمونه نهایی",
             lessonIds = listOf(
                 "farsi_12_ch1_syntax_noun_phrase_realms",
                 "farsi_12_ch2_final_exam_vocab_spelling_authors",
                 "farsi_04_advanced_syntax_pronoun_shift",
-                "farsi_03_negaresh_final_exam_20"
+                "farsi_01_syntax_roles_groups",
+                "farsi_02_vocab_spelling_3_realms"
             ),
             checkLessonId = "farsi_12_ch1_syntax_noun_phrase_realms",
             status = LearningPathStatus.READY,
@@ -872,7 +873,7 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 57,
             title = "نگارش دوازدهم",
-            subtitle = "شش درس نگارش سه و قالب های نمره بیست نهایی",
+            subtitle = "شش درس نگارش سه، خاطره و سفرنامه و توصیف و قالب‌های نمره بیست نهایی",
             lessonIds = listOf(
                 "neg3-01",
                 "neg3-02",
@@ -881,6 +882,9 @@ object LearningPath1406 {
                 "neg3-05",
                 "neg3-06",
                 "negaresh_02_grade12_final_20_templates",
+                "farsi_03_negaresh_final_exam_20",
+                "neg1406-01-khatereh",
+                "neg1406-02-safarnameh",
                 "neg1406-03-tosif",
                 "neg1406-04-zendeginameh"
             ),
@@ -906,12 +910,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 59,
             title = "دینی دوازدهم بخش یک",
-            subtitle = "هستی بخش و سنت الهی و توبه و دنیای امروز، درس یک تا پنج",
+            subtitle = "هستی‌بخش، یگانه بی‌همتا، توحید و سبک زندگی، فقط برای تو و قدرت پرواز، درس یک تا پنج",
             lessonIds = listOf(
                 "dini3-01-hasti-bakhsh",
-                "dini3-02-sonnat-elahi",
-                "dini3-03-towbe",
-                "dini3-04-donyaye-emruz",
+                "dini3-02-yegane-bi-hamta",
+                "dini3-03-towhid-va-sabk-zendegi",
+                "dini3-04-faghat-baraye-to",
                 "dini3-05-qodrat-parvaz"
             ),
             checkLessonId = "dini3-01-hasti-bakhsh",
@@ -1098,15 +1102,16 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 72,
             title = "ریاضی و آمار دوازدهم",
-            subtitle = "رگرسیون و سری زمانی و نمایش داده ها و احتمال شرطی",
+            subtitle = "دنباله‌های حسابی و هندسی، شمارش و احتمال شرطی و معادلات نمایی",
             lessonIds = listOf(
-                "math_07_grade12_regression_time_series",
-                "math_10_ch4_data_display",
-                "math_09_statistics_percentiles",
+                "math_05_sequences_arithmetic",
+                "math_05d_sequences_arithmetic_deep",
+                "math_05e_sequences_geometric_deep",
                 "math_07_combinatorics_probability",
-                "math_10_conditional_probability"
+                "math_10_conditional_probability",
+                "math-gap-12-exponential-radical-equations"
             ),
-            checkLessonId = "math_07_grade12_regression_time_series",
+            checkLessonId = "math_05_sequences_arithmetic",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -1127,8 +1132,8 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 74,
-            title = "اقتصاد دوازدهم",
-            subtitle = "تولید ناخالص و تورم و بازار و مالیات و توزیع، با روش چشمی",
+            title = "اقتصاد دهم — بخش تکمیلی",
+            subtitle = "تولید ناخالص، تورم، تعادل بازار، مالیات و روش‌های چشمی مسائل",
             lessonIds = listOf(
                 "econ_03_gdp_inflation_unemployment_budget",
                 "econ_04_market_equilibrium_curves",
@@ -1273,199 +1278,215 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 85,
-            title = "آزمون فرهنگیان سال های پیش",
-            subtitle = "سوال های واقعی فرهنگیان ۱۴۰۳ و ۱۴۰۴ و ۱۴۰۵",
+            title = "جمع‌بندی و آزمون فرهنگیان سال‌های پیش",
+            subtitle = "مرور ضرایب و تله‌های فرهنگیان + ورود به آزمون‌های واقعی ۱۴۰۳ تا ۱۴۰۵",
             lessonIds = listOf(
-                "exam_1403_farhangian",
-                "exam_1404_farhangian",
-                "q_1403_far_talim",
-                "q_1405_farhangian_1",
-                "q_1405_farhangian_2",
-                "q_1405_farhangian_3"
+                "farh-1406-01",
+                "farh-1406-02",
+                "farh-src-01-roadmap-exam-1405",
+                "farhangian_04_mnemonics_final20"
             ),
-            checkLessonId = "exam_1403_farhangian",
+            checkLessonId = "farh-1406-01",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 86,
-            title = "کنکور عربی",
-            subtitle = "سوال های کنکور عربی و کلیدهای ترجمه",
+            title = "جمع‌بندی و کنکور عربی",
+            subtitle = "کلیدهای طلایی ترجمه، جدول‌های ۱۰۰٪ و تکنیک‌های سریع تست عربی",
             lessonIds = listOf(
-                "q_1405_arabic_1",
-                "q_1405_arabic_2",
-                "q_1403_arabic_1",
-                "q_1404_arabic_hal",
-                "arabic_05_konkoor_translation_keys"
+                "arabic_05_konkoor_translation_keys",
+                "arabic_06_konkoor_100_tables_and_traps",
+                "arabic_ultra_fast_techniques",
+                "ar-tip-01",
+                "ar-tip-02"
             ),
-            checkLessonId = "q_1405_arabic_1",
+            checkLessonId = "arabic_05_konkoor_translation_keys",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 87,
-            title = "کنکور فارسی و فنون",
-            subtitle = "سوال های کنکور فنون و آرایه ها",
+            title = "جمع‌بندی و کنکور فارسی و فنون",
+            subtitle = "دام‌های آرایه‌های ادبی، کل تاریخ ادبیات ۱۰ تا ۱۲ و تقطیع سریع عروض",
             lessonIds = listOf(
-                "q_1405_fonoon_1",
-                "q_1405_fonoon_2",
-                "q_1405_fonoon_3",
-                "q_1403_fonoon_1",
-                "q_1404_fonoon_araye"
+                "fonoon_06_advanced_konkoor_arrayeh_traps",
+                "fonoon_07_complete_literary_history_10_11_12",
+                "arooz_06_konkoor_100_speed_scansion",
+                "arooz_fonoon_ultra_fast_techniques"
             ),
-            checkLessonId = "q_1405_fonoon_1",
+            checkLessonId = "fonoon_06_advanced_konkoor_arrayeh_traps",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 88,
-            title = "کنکور دینی",
-            subtitle = "سوال های کنکور دینی ۱۴۰۵؛ فقط دو بسته دارد و هنوز کم است",
+            title = "جمع‌بندی و کنکور دینی",
+            subtitle = "سنت‌های الهی و برزخ + جمع‌بندی کامل دین و زندگی ۱۰، ۱۱ و ۱۲",
             lessonIds = listOf(
-                "q_1405_dini_1",
-                "q_1405_dini_2"
+                "dini_04_divine_laws_sunan_barzakh",
+                "far_08_dini_complete_10_11_12_1406",
+                "site-sub-08"
             ),
-            checkLessonId = "q_1405_dini_1",
+            checkLessonId = "dini_04_divine_laws_sunan_barzakh",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 89,
-            title = "کنکور تاریخ و جغرافیا",
-            subtitle = "سوال های کنکور تاریخ و جغرافیا ۱۴۰۵؛ هر کدام یک بسته دارد و هنوز کم است",
+            title = "جمع‌بندی و کنکور تاریخ و جغرافیا",
+            subtitle = "جداول عهدنامه‌ها و پادشاهان، اقلیم و رودها و تجربه رتبه‌های برتر",
             lessonIds = listOf(
-                "q_1405_hist_1",
-                "q_1405_geo_1"
+                "hist_04_treaties_kings_konkoor_tables",
+                "hist_05_safavid_constitutional_oil",
+                "geo_04_iran_climate_rivers_gis",
+                "site-sub-06",
+                "site-sub-10"
             ),
-            checkLessonId = "q_1405_hist_1",
+            checkLessonId = "hist_04_treaties_kings_konkoor_tables",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 90,
-            title = "کنکور جامعه و اقتصاد",
-            subtitle = "سوال های کنکور جامعه شناسی و اقتصاد ۱۴۰۵",
+            title = "جمع‌بندی و کنکور جامعه و اقتصاد",
+            subtitle = "دایرةالمعارف جامعه‌شناسی ۱۰ تا ۱۲ + شگردهای سریع مسائل اقتصاد",
             lessonIds = listOf(
-                "q_1405_soc_1",
-                "q_1405_econ_1",
-                "q_1405_econ_2"
+                "soc_master_10_11_12_full_encyclopedia",
+                "soc-tip-01",
+                "soc-tip-02",
+                "econ_02_math_problems_shortcuts_100",
+                "economics_speed_shortcuts_master"
             ),
-            checkLessonId = "q_1405_soc_1",
+            checkLessonId = "soc_master_10_11_12_full_encyclopedia",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 91,
-            title = "کنکور فلسفه و منطق و روان شناسی",
-            subtitle = "سوال های کنکور فلسفه و روان شناسی ۱۴۰۳ و ۱۴۰۵",
+            title = "جمع‌بندی و کنکور فلسفه، منطق و روان‌شناسی",
+            subtitle = "جداول ۱۰۰٪ فلسفه ۱۱ و ۱۲، تسلط منطق و نکات پرتکرار روان‌شناسی",
             lessonIds = listOf(
-                "q_1405_phil_1",
-                "q_1405_phil_2",
-                "q_1405_psych_1",
-                "q_1403_phil_1",
-                "q_1403_psych_1"
+                "phil_08_konkoor_100_master_tables",
+                "phil_09_khodemoni_philosophy_11_12_complete",
+                "phil-tip-01",
+                "logic_phil_complete_mastery",
+                "psych-tip-01"
             ),
-            checkLessonId = "q_1405_phil_1",
+            checkLessonId = "phil_08_konkoor_100_master_tables",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 92,
-            title = "کنکور ریاضی و آمار",
-            subtitle = "سوال های کنکور ریاضی و آمار و عملیات و تابع",
+            title = "جمع‌بندی و کنکور ریاضی و آمار",
+            subtitle = "میانبرهای ۸۰٪ کنکور ریاضی انسانی، معادلات نمایی و واریانس کاربردی",
             lessonIds = listOf(
-                "q_1405_math_1",
-                "q_1405_math_2",
-                "q_1404_math_amaliyat",
-                "q_1404_math_tabe"
+                "math_12_konkoor_80_percent_shortcuts",
+                "math-gap-12-exponential-radical-equations",
+                "math-gap-12-variance-applied"
             ),
-            checkLessonId = "q_1405_math_1",
+            checkLessonId = "math_12_konkoor_80_percent_shortcuts",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 93,
-            title = "کنکور سراسری واقعی ۱۴۰۳",
-            subtitle = "دفترچه های واقعی اردیبهشت و تیر ۱۴۰۳",
+            title = "آمادگی کنکور سراسری واقعی ۱۴۰۳",
+            subtitle = "تکنیک‌های مدیریت جلسه کنکور + ورود به دفترچه‌های واقعی ۱۴۰۳",
             lessonIds = listOf(
-                "exam_1403_ordibehesht",
-                "exam_1403_tirmaah",
-                "exam_real_1403_tir_b2"
+                "study_03_konkoor_test_strategy_final20",
+                "persian_internet_konkoor_gems"
             ),
-            checkLessonId = "exam_1403_ordibehesht",
+            checkLessonId = "study_03_konkoor_test_strategy_final20",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 94,
-            title = "کنکور سراسری واقعی ۱۴۰۴",
-            subtitle = "دفترچه های واقعی اردیبهشت و تیر ۱۴۰۴",
+            title = "آمادگی کنکور سراسری واقعی ۱۴۰۴",
+            subtitle = "بسته جداول کل انسانی و مرور رمزگردانی‌ها + ورود به دفترچه‌های واقعی ۱۴۰۴",
             lessonIds = listOf(
-                "exam_1404_ordibehesht",
-                "exam_1404_tirmaah"
+                "far_07_konkoor_full_package_humanities_tables",
+                "arabic_04_mnemonics_final20",
+                "fonoon_04_mnemonics_final20"
             ),
-            checkLessonId = "exam_1404_ordibehesht",
+            checkLessonId = "far_07_konkoor_full_package_humanities_tables",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 95,
-            title = "کنکور سراسری واقعی ۱۴۰۵",
-            subtitle = "دفترچه جامع و مرداد ۱۴۰۵؛ آزمون خرداد ۱۴۰۵ هنوز در بانک نیست",
+            title = "آمادگی کنکور سراسری واقعی ۱۴۰۵",
+            subtitle = "مرور رمزگردانی فلسفه، انگلیسی نهایی و کتاب‌های مهارتی + دفترچه ۱۴۰۵",
             lessonIds = listOf(
-                "exam_1405_comprehensive",
-                "exam_real_1405_mordad_b2"
+                "philo_07_mnemonics_final20",
+                "english_full_nahaee_konkoor",
+                "far_10_remaining_humanities_books_10_11_12"
             ),
-            checkLessonId = "exam_1405_comprehensive",
+            checkLessonId = "philo_07_mnemonics_final20",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 96,
-            title = "نهایی فارسی ۱۴۰۵ بخش یک",
-            subtitle = "سوال های واقعی نهایی فارسی ۱۴۰۵، شماره یک تا شش",
+            title = "نهایی فارسی دوازدهم — بخش یک",
+            subtitle = "مرور درس‌های ۱ تا ۷ فارسی ۳ برای امتحان نهایی + بانک سوالات نهایی ۱۴۰۵",
             lessonIds = listOf(
-                "nah_real_1405_farsi_01",
-                "nah_real_1405_farsi_02",
-                "nah_real_1405_farsi_03",
-                "nah_real_1405_farsi_04",
-                "nah_real_1405_farsi_05",
-                "nah_real_1405_farsi_06"
+                "far1406-01-shokr-nemat",
+                "far1406-02-mast-hoshiyar",
+                "far1406-03-azadi",
+                "far1406-05-damavandiyeh",
+                "far1406-06-naynameh",
+                "far1406-07-haghighate-eshgh"
             ),
-            checkLessonId = "nah_real_1405_farsi_01",
+            checkLessonId = "far1406-01-shokr-nemat",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 97,
-            title = "نهایی فارسی ۱۴۰۵ بخش دو",
-            subtitle = "سوال های واقعی نهایی فارسی ۱۴۰۵، شماره هفت تا دوازده",
+            title = "نهایی فارسی دوازدهم — بخش دو",
+            subtitle = "مرور درس‌های ۸ تا ۱۳ فارسی ۳ + واژگان و املای قطعی نهایی",
             lessonIds = listOf(
-                "nah_real_1405_farsi_07",
-                "nah_real_1405_farsi_08",
-                "nah_real_1405_farsi_09",
-                "nah_real_1405_farsi_10",
-                "nah_real_1405_farsi_11",
-                "nah_real_1405_farsi_12"
+                "far3-08-az-pariz-ta-paris",
+                "far3-09-kavir",
+                "far3-10-fasl-shokufayi",
+                "far3-11-an-shab-aziz",
+                "far3-12-gozar-siyavash-az-atash",
+                "far3-13-khan-hashtom"
             ),
-            checkLessonId = "nah_real_1405_farsi_07",
+            checkLessonId = "far3-08-az-pariz-ta-paris",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 98,
-            title = "نهایی سال های پیش",
-            subtitle = "سوال های واقعی نهایی خرداد ۱۴۰۴ برای پنج درس؛ بقیه درس ها هنوز سوال واقعی ندارند",
+            title = "نهایی سال‌های پیش و دروس عمومی دوازدهم",
+            subtitle = "بانک سوالات پرتکرار نهایی هویت، سلامت، فارسی و نگارش + ورود به آرشیو نهایی",
             lessonIds = listOf(
-                "nah_arabic_1404_khordad_1",
-                "nah_dini_1404_khordad_1",
-                "nah_farsi_1404_khordad_1",
-                "nah_math_1404_khordad_1",
-                "nah_econ_1404_khordad_1"
+                "hoviyat_master_grade12_final20",
+                "salamat_master_grade12_final20",
+                "farsi_12_ch2_final_exam_vocab_spelling_authors",
+                "negaresh_02_grade12_final_20_templates"
             ),
-            checkLessonId = "nah_arabic_1404_khordad_1",
+            checkLessonId = "hoviyat_master_grade12_final20",
             status = LearningPathStatus.READY,
-            gapNote = ""
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 99,

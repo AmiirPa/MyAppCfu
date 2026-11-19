@@ -70,25 +70,27 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
     ) {
         ScreenTitle("تمرین", "کوتاه و منظم، هر روز کمی")
         Spacer(Modifier.height(8.dp))
+        val primaryAccent = MaterialTheme.colorScheme.primary
+        val secondaryAccent = MaterialTheme.colorScheme.secondary
         PracticeSvgCard(
             title = "مرور امروز",
             subtitle = if (queue.isEmpty()) "امروز مروری نمانده" else "${faDigits(queue.size)} مورد منتظر توست",
             icon = CalmSvgIcons.StreakFlame,
-            accent = Color(0xFFD97706),
+            accent = primaryAccent,
             onClick = { nav.push(Route.Review) }
         )
         PracticeSvgCard(
             title = "آزمون کوتاه",
             subtitle = "۱۰ سؤال، با توضیح هر جواب",
             icon = CalmSvgIcons.SectionCheckTarget,
-            accent = Color(0xFF2563EB),
+            accent = primaryAccent,
             onClick = { nav.push(Route.PickSubject(forQuiz = true)) }
         )
         PracticeSvgCard(
             title = "فلش‌کارت",
             subtitle = "سؤال ببین، جواب را به یاد بیاور",
             icon = CalmSvgIcons.SectionStepLayers,
-            accent = Color(0xFF059669),
+            accent = primaryAccent,
             onClick = { nav.push(Route.PickSubject(forQuiz = false)) }
         )
         SectionLabel("بیشتر")
@@ -96,14 +98,14 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
             title = "آزمون‌های کنکور و امتحان نهایی",
             subtitle = "کنکورهای سال‌های قبل و آزمون کامل",
             icon = CalmSvgIcons.ExamTrophy,
-            accent = Color(0xFF7C3AED),
+            accent = secondaryAccent,
             onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) }
         )
         PracticeSvgCard(
             title = "سنجش سطح",
             subtitle = "ببین از کجا باید شروع کنی",
             icon = CalmSvgIcons.PathCompass,
-            accent = Color(0xFF0D9488),
+            accent = secondaryAccent,
             onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) }
         )
     }
