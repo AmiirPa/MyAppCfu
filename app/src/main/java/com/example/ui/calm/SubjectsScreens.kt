@@ -132,16 +132,8 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     ) {
         item {
             ScreenTitle(
-                title = "فهرست دسته‌بندی‌شدهٔ دروس",
-                subtitle = "دروس تخصصی، دروس عمومی و دروس امتحان نهایی با دسترسی سریع",
-                trailing = {
-                    SvgIconBox(
-                        icon = CalmSvgIcons.CategorySpecialized,
-                        tint = MaterialTheme.colorScheme.primary,
-                        size = 44.dp,
-                        iconSize = 24.dp
-                    )
-                }
+                title = "دروس",
+                subtitle = "کتاب‌های درسی به تفکیک پایه"
             )
         }
 
@@ -176,81 +168,21 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             )
         }
 
-        // ── ۳ کارت اصلی دسته‌بندی: دروس تخصصی | دروس عمومی | دروس نهایی (با آیکون SVG) ──
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = ScreenPadding, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                PrimaryCategoryHeroTile(
-                    title = "دروس تخصصی",
-                    countLabel = "${faDigits(specializedCount)} درس",
-                    icon = CalmSvgIcons.CategorySpecialized,
-                    accent = CalmSvgIcons.colorForCategory(SubjectGroup.SPECIALIZED),
-                    selected = selectedGroupFilter == SubjectGroup.SPECIALIZED.name,
-                    onClick = {
-                        selectedGroupFilter = if (selectedGroupFilter == SubjectGroup.SPECIALIZED.name) "ALL"
-                        else SubjectGroup.SPECIALIZED.name
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("hero_category_specialized")
-                )
-                PrimaryCategoryHeroTile(
-                    title = "دروس عمومی",
-                    countLabel = "${faDigits(generalCount)} درس",
-                    icon = CalmSvgIcons.CategoryGeneral,
-                    accent = CalmSvgIcons.colorForCategory(SubjectGroup.GENERAL),
-                    selected = selectedGroupFilter == SubjectGroup.GENERAL.name,
-                    onClick = {
-                        selectedGroupFilter = if (selectedGroupFilter == SubjectGroup.GENERAL.name) "ALL"
-                        else SubjectGroup.GENERAL.name
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("hero_category_general")
-                )
-                PrimaryCategoryHeroTile(
-                    title = "دروس نهایی",
-                    countLabel = "${faDigits(finalExamTotalCount)} درس",
-                    icon = CalmSvgIcons.CategoryFinalExam,
-                    accent = CalmSvgIcons.colorForCategory(SubjectGroup.FINAL_EXAM),
-                    selected = selectedGroupFilter == SubjectGroup.FINAL_EXAM.name,
-                    onClick = {
-                        selectedGroupFilter = if (selectedGroupFilter == SubjectGroup.FINAL_EXAM.name) "ALL"
-                        else SubjectGroup.FINAL_EXAM.name
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("hero_category_final_exam")
-                )
-            }
-        }
-
-        // ── چیپ‌های فیلتر همهٔ دسته‌بندی‌ها با آیکون SVG ──
+        // ── یک ردیف خلوت و یکدست برای انتخاب دسته‌بندی ──
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = ScreenPadding, vertical = 4.dp),
+                    .padding(horizontal = ScreenPadding, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
                     selected = selectedGroupFilter == "ALL",
                     onClick = { selectedGroupFilter = "ALL" },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = CalmSvgIcons.CategoryAllGrid,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    },
                     label = {
                         Text(
-                            text = "همهٔ دروس (${faDigits(summaries.size)})",
+                            text = "همه (${faDigits(summaries.size)})",
                             maxLines = 1,
                             softWrap = false
                         )
@@ -271,13 +203,6 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                         FilterChip(
                             selected = selectedGroupFilter == group.name,
                             onClick = { selectedGroupFilter = group.name },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = CalmSvgIcons.forCategory(group),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            },
                             label = {
                                 Text(
                                     text = "${group.shortLabel} (${faDigits(count)})",
@@ -487,38 +412,19 @@ fun CategorySectionHeader(
     accent: Color,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = ScreenPadding, end = ScreenPadding, top = 18.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(start = ScreenPadding, end = ScreenPadding, top = 18.dp, bottom = 6.dp)
     ) {
-        SvgIconBox(
-            icon = icon,
-            tint = accent,
-            size = 36.dp,
-            iconSize = 19.dp
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
-        Spacer(Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (!subtitle.isNullOrBlank()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
     }
 }
 
@@ -541,57 +447,36 @@ private fun SubjectDirectoryCard(
     val groupAccent = CalmSvgIcons.colorForCategory(summary.group)
 
     Surface(
+        onClick = onOpenSubject,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = ScreenPadding, vertical = 5.dp)
+            .padding(horizontal = ScreenPadding, vertical = 4.dp)
             .testTag("subject_card_${summary.meta.id}")
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onOpenSubject)
-                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SubjectSvgBadge(
-                    subjectId = summary.meta.id,
-                    size = 46.dp,
-                    iconSize = 24.dp
+                IconBubble(
+                    icon = CalmSvgIcons.forSubject(summary.meta.id),
+                    size = 42.dp
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = summary.meta.shortTitle,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = groupAccent.copy(alpha = 0.12f)
-                        ) {
-                            Text(
-                                text = badgeText,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = groupAccent,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
+                    Text(
+                        text = summary.meta.shortTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     Spacer(Modifier.height(3.dp))
                     Text(
                         text = "${faDigits(summary.chapterCount)} فصل · ${faDigits(summary.done)} از ${faDigits(summary.total)} درس",
@@ -601,19 +486,15 @@ private fun SubjectDirectoryCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Spacer(Modifier.height(6.dp))
-                    ThinProgress(summary.fraction)
+                    ThinProgress(summary.fraction, height = 4.dp)
                 }
-                Spacer(Modifier.width(6.dp))
-                IconButton(
-                    onClick = onToggleExpand,
-                    modifier = Modifier.testTag("expand_subject_${summary.meta.id}")
-                ) {
-                    Icon(
-                        imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                        contentDescription = if (isExpanded) "بستن فهرست فصل‌ها" else "نمایش فهرست فصل‌ها",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    imageVector = Icons.Outlined.ChevronLeft,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
             }
 
             AnimatedVisibility(visible = isExpanded) {
@@ -892,16 +773,9 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                     FilterChip(
                         selected = selectedGradeName == "ALL",
                         onClick = { selectedGradeName = "ALL" },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = CalmSvgIcons.CategoryAllGrid,
-                                contentDescription = null,
-                                modifier = Modifier.size(15.dp)
-                            )
-                        },
                         label = {
                             Text(
-                                text = "همهٔ پایه‌ها (${faDigits(lessons.size)})",
+                                text = "همه (${faDigits(lessons.size)})",
                                 maxLines = 1,
                                 softWrap = false
                             )
@@ -919,13 +793,6 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                         FilterChip(
                             selected = selectedGradeName == grade.name,
                             onClick = { selectedGradeName = grade.name },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = CalmSvgIcons.SectionStepLayers,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            },
                             label = {
                                 Text(
                                     text = "${gradeCaption(grade)} (${faDigits(count)})",

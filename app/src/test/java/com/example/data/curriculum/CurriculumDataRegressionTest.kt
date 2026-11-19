@@ -112,5 +112,157 @@ class CurriculumDataRegressionTest {
             }
         }
     }
+
+    @Test
+    fun noLessonFallsIntoDefaultFallbackFolder() {
+        val fallbacks = FlashcardAndQuizBank.allLessons.filter {
+            "مباحث تکمیلی کتاب درسی و جمع‌بندی کنکور ۱۴۰۶" in it.chapterTitle
+        }
+        assertEquals(
+            "Fallback folder lessons found: ${fallbacks.map { it.id }}",
+            0,
+            fallbacks.size
+        )
+    }
+
+    @Test
+    fun noFolderGradeMismatchesAcrossAllLessons() {
+        val mismatches = mutableListOf<String>()
+        FlashcardAndQuizBank.allLessons.forEach { l ->
+            val fTitle = l.chapterTitle
+            val g = l.grade
+            val expectedFromTitle = when {
+                "دوازدهم" in fTitle || "پایه ۱۲" in fTitle -> "G12"
+                "یازدهم" in fTitle || "پایه ۱۱" in fTitle -> "G11"
+                "دهم و یازدهم" in fTitle -> "G10_G11"
+                "دهم" in fTitle -> "G10"
+                "نهم" in fTitle && "تا نهم" !in fTitle -> "G9"
+                "هشتم" in fTitle && "تا نهم" !in fTitle -> "G8"
+                "هفتم" in fTitle && "تا نهم" !in fTitle -> "G7"
+                "ششم" in fTitle -> "G6"
+                "پنجم" in fTitle -> "G5"
+                "چهارم" in fTitle -> "G4"
+                "سوم" in fTitle -> "G3"
+                "دوم" in fTitle && "متوسطه دوم" !in fTitle -> "G2"
+                "اول" in fTitle && "ابتدایی" in fTitle && "تا" !in fTitle -> "G1"
+                "از زیرِ صفر" in fTitle || "زیر صفر" in fTitle || "منفی صفر" in fTitle -> "SUB_ZERO"
+                else -> "OTHER"
+            }
+            val mismatch = when (expectedFromTitle) {
+                "G12" -> g != Grade.G12
+                "G11" -> g != Grade.G11
+                "G10_G11" -> g != Grade.G10 && g != Grade.G11
+                "G10" -> g != Grade.G10
+                "G9" -> g != Grade.G9
+                "G8" -> g != Grade.G8
+                "G7" -> g != Grade.G7
+                "G6" -> g != Grade.G6
+                "G5" -> g != Grade.G5
+                "G4" -> g != Grade.G4
+                "G3" -> g != Grade.G3
+                "G2" -> g != Grade.G2
+                "G1" -> g != Grade.G1
+                "SUB_ZERO" -> g != Grade.SUB_ZERO
+                else -> false
+            }
+            if (mismatch) {
+                mismatches.add("${l.id}(actual=$g, expected=$expectedFromTitle, folder=$fTitle)")
+            }
+        }
+        assertEquals(
+            "Folder-grade mismatches found: ${mismatches.take(15)}",
+            0,
+            mismatches.size
+        )
+    }
+
+    @Test
+    fun noCrossSubjectLeaksInCleanedHumanitiesLessons() {
+        fun fullText(id: String): String {
+            val l = lesson(id)
+            return buildString {
+                append(l.title).append('\n').append(l.subtitle).append('\n').append(l.whyStudentsStruggle).append('\n')
+                l.steps.forEach { append(it.title).append('\n').append(it.simpleExplanation).append('\n').append(it.visualDiagramText).append('\n').append(it.memoryTrick).append('\n') }
+                l.goldenFormulas.forEach { append(it).append('\n') }
+                l.workedExamples.forEach { append(it.question).append('\n').append(it.stepByStepSolution).append('\n').append(it.commonTrapAlert).append('\n') }
+                append(l.miniCheck.question).append('\n').append(l.miniCheck.explanation)
+            }
+        }
+
+        val geo8 = fullText("geo1-08-taqsimat-keshvari-iran")
+        listOf("هخامنشیان", "سلوکیان", "ساسانیان", "ساتراپ", "شهربی").forEach { kw ->
+            assertFalse("geo1-08 should not contain history keyword '$kw'", kw in geo8)
+        }
+
+        listOf("hist_00_elementary_to_9th_zero", "hist_01_grade10_1403", "hist_02_grade11_1404", "hist_03_grade12_1405").forEach { id ->
+            val txt = fullText(id)
+            listOf("نصف‌النهار", "توده موسمی", "آمایش سرزمین", "قرهقوم", "قره‌قوم").forEach { kw ->
+                assertFalse("$id should not contain geography keyword '$kw'", kw in txt)
+            }
+        }
+
+        val soc0 = fullText("soc_00_elementary_to_9th_zero")
+        listOf("نیاز و خواسته", "بنگاه تولیدی", "چهار بُعد وجود").forEach { kw ->
+            assertFalse("soc_00 should not contain economics/psych keyword '$kw'", kw in soc0)
+        }
+
+        listOf("farsi_10_ch1_grammar_vocab_realms", "farsi_11_ch1_grammar_vocab_realms").forEach { id ->
+            val l = lesson(id)
+            assertFalse("$id title should not mention نگارش", "نگارش" in l.title)
+            assertFalse("$id subtitle should not mention نگارش", "نگارش" in l.subtitle)
+        }
+        val fcFarsi1 = FlashcardAndQuizBank.flashcards.first { it.id == "fc_farsi_1" }
+        assertFalse("fc_farsi_1 categoryTag should not mention نگارش", "نگارش" in fcFarsi1.categoryTag)
+    }
+
+    @Test
+    fun noScientificAstronomyErrorsTyposOrPdfExcuses() {
+        val forbidden = listOf(
+            "خورشید ثابت است",
+            "خورشید نمی‌چرخد",
+            "قرهقوم",
+            "می‌خارم",
+            "PDF رسمی"
+        )
+        FlashcardAndQuizBank.allLessons.forEach { l ->
+            val full = buildString {
+                append(l.title).append(' ').append(l.subtitle).append(' ').append(l.whyStudentsStruggle).append(' ')
+                l.steps.forEach { append(it.title).append(' ').append(it.simpleExplanation).append(' ').append(it.visualDiagramText).append(' ').append(it.memoryTrick).append(' ') }
+                l.goldenFormulas.forEach { append(it).append(' ') }
+                l.workedExamples.forEach { append(it.question).append(' ').append(it.stepByStepSolution).append(' ').append(it.commonTrapAlert).append(' ') }
+                append(l.miniCheck.question).append(' ').append(l.miniCheck.explanation)
+            }
+            forbidden.forEach { bad ->
+                assertFalse("${l.id} contains forbidden text '$bad'", bad in full)
+            }
+        }
+        FlashcardAndQuizBank.flashcards.forEach { fc ->
+            val txt = "${fc.frontQuestion} ${fc.backAnswer} ${fc.memoryHook}"
+            forbidden.forEach { bad ->
+                assertFalse("Flashcard ${fc.id} contains forbidden text '$bad'", bad in txt)
+            }
+        }
+    }
+
+    @Test
+    fun learningPath1406ReadySteps_resolveAllLessonAndCheckIds() {
+        val lessonById = FlashcardAndQuizBank.lessonsById
+        val readySteps = LearningPath1406.steps.filter { it.status == LearningPathStatus.READY }
+        assertTrue(readySteps.isNotEmpty())
+        val missingLessons = mutableListOf<String>()
+        val missingChecks = mutableListOf<String>()
+        readySteps.forEach { step ->
+            assertTrue("Step ${step.stepNumber} has empty lessonIds", step.lessonIds.isNotEmpty())
+            step.lessonIds.forEach { id ->
+                if (id !in lessonById) missingLessons.add("Step ${step.stepNumber}: $id")
+            }
+            if (step.checkLessonId.isNotBlank() && step.checkLessonId !in lessonById) {
+                missingChecks.add("Step ${step.stepNumber}: ${step.checkLessonId}")
+            }
+        }
+        assertEquals("Missing lessonIds in LearningPath1406: $missingLessons", 0, missingLessons.size)
+        assertEquals("Missing checkLessonId in LearningPath1406: $missingChecks", 0, missingChecks.size)
+    }
 }
+
 

@@ -162,6 +162,8 @@ fun ProfileScreen(
             ThinProgress(overallFraction, height = 6.dp)
             Spacer(Modifier.height(14.dp))
 
+            val statPrimary = MaterialTheme.colorScheme.primary
+            val statSecondary = MaterialTheme.colorScheme.secondary
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -170,28 +172,28 @@ fun ProfileScreen(
                     value = faDigits(uiState.completedLessonsCount),
                     label = "درس تمام‌شده",
                     icon = CalmSvgIcons.CompletedCheckBadge,
-                    tint = Color(0xFF0D9488),
+                    tint = statPrimary,
                     modifier = Modifier.weight(1f)
                 )
                 ProfileStatBox(
                     value = faDigits(streak),
                     label = "روز پیوسته",
                     icon = CalmSvgIcons.StreakFlame,
-                    tint = Color(0xFFEA580C),
+                    tint = statPrimary,
                     modifier = Modifier.weight(1f)
                 )
                 ProfileStatBox(
                     value = faDigits(uiState.examResults.size),
                     label = "آزمون‌ها",
                     icon = CalmSvgIcons.ExamTrophy,
-                    tint = Color(0xFFD97706),
+                    tint = statSecondary,
                     modifier = Modifier.weight(1f)
                 )
                 ProfileStatBox(
                     value = faDigits(uiState.bookmarkedLessonsCount),
                     label = "نشان‌شده",
                     icon = CalmSvgIcons.BookmarkStar,
-                    tint = Color(0xFF7C3AED),
+                    tint = statSecondary,
                     onClick = { showSaved = true },
                     modifier = Modifier.weight(1f)
                 )
@@ -200,6 +202,8 @@ fun ProfileScreen(
 
         // ── ۲. شبکهٔ منظم ۲×۲ دسترسی سریع به بخش‌های کاربردی ──
         SectionLabel("دسترسی سریع")
+        val tilePrimary = MaterialTheme.colorScheme.primary
+        val tileSecondary = MaterialTheme.colorScheme.secondary
         Column(
             modifier = Modifier.padding(horizontal = ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -212,7 +216,7 @@ fun ProfileScreen(
                     title = "نشان‌شده‌ها",
                     subtitle = "${faDigits(uiState.bookmarkedLessonsCount)} درس ذخیره‌شده",
                     icon = CalmSvgIcons.BookmarkStar,
-                    tint = Color(0xFF7C3AED),
+                    tint = tilePrimary,
                     onClick = { showSaved = true },
                     modifier = Modifier
                         .weight(1f)
@@ -222,7 +226,7 @@ fun ProfileScreen(
                     title = "گزارش پیشرفت",
                     subtitle = "آمار و نمودار مطالعه",
                     icon = Icons.Outlined.Insights,
-                    tint = Color(0xFF0D9488),
+                    tint = tilePrimary,
                     onClick = { nav.push(Route.Tool(ToolId.PROGRESS_REPORT)) },
                     modifier = Modifier
                         .weight(1f)
@@ -237,7 +241,7 @@ fun ProfileScreen(
                     title = "برنامه‌ریز روزانه",
                     subtitle = "تقویم و پومودورو",
                     icon = Icons.Outlined.CalendarMonth,
-                    tint = Color(0xFF2563EB),
+                    tint = tileSecondary,
                     onClick = { nav.push(Route.Tool(ToolId.PLANNER)) },
                     modifier = Modifier
                         .weight(1f)
@@ -247,7 +251,7 @@ fun ProfileScreen(
                     title = "ابزارهای کنکور",
                     subtitle = "نقشهٔ راه، کتاب‌ها و…",
                     icon = Icons.Outlined.BuildCircle,
-                    tint = Color(0xFFD97706),
+                    tint = tileSecondary,
                     onClick = { nav.push(Route.Tools) },
                     modifier = Modifier
                         .weight(1f)
