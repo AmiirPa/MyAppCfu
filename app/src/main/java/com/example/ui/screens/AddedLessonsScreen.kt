@@ -281,50 +281,20 @@ fun AddedLessonsScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 14.dp, bottom = 4.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(
-                                    brush = headerBrush,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                                .clickable {
-                                    collapsedSubjectIds = if (subjectId in collapsedSubjectIds) {
-                                        collapsedSubjectIds - subjectId
-                                    } else {
-                                        collapsedSubjectIds + subjectId
-                                    }
-                                }
-                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .padding(horizontal = 4.dp, vertical = 6.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                SubjectSvgBadge(
-                                    subjectId = subjectId,
-                                    size = 32.dp,
-                                    iconSize = 18.dp
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    text = formattedHeaderTitle,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Icon(
-                                    imageVector = if (isCollapsed) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess,
-                                    contentDescription = if (isCollapsed) "باز کردن فهرست" else "بستن فهرست",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                            Text(
+                                text = formattedHeaderTitle,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
 
-                    if (!isCollapsed) {
+                    if (true) {
                         items(lessons, key = { it.id }) { lesson ->
                             Column(
                                 modifier = Modifier

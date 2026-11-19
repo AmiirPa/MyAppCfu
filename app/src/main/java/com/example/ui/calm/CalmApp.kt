@@ -74,6 +74,7 @@ sealed interface Route {
     data class Flashcards(val subjectId: String?) : Route { override val key get() = "flash/$subjectId" }
     data class Quiz(val subjectId: String?) : Route { override val key get() = "quiz/$subjectId" }
     data class PickSubject(val forQuiz: Boolean) : Route { override val key get() = "pick/$forQuiz" }
+    data object Saved : Route { override val key get() = "saved" }
     data object Tools : Route { override val key get() = "tools" }
     data class Tool(val tool: ToolId, val arg: String? = null) : Route { override val key get() = "tool/$tool/$arg" }
 }
@@ -269,6 +270,7 @@ private fun RouteContent(
         is Route.Flashcards -> FlashcardScreen(route.subjectId, viewModel, uiState, nav)
         is Route.Quiz -> QuizScreen(route.subjectId, viewModel, uiState, nav)
         is Route.PickSubject -> PickSubjectScreen(route.forQuiz, uiState, nav)
+        is Route.Saved -> SavedLessonsScreen(viewModel, uiState, nav)
         is Route.Tools -> ToolsScreen(nav)
         is Route.Tool -> ToolHost(route, viewModel, uiState, nav, currentUserId, userDisplayName, onSelectTab, onMessage)
     }

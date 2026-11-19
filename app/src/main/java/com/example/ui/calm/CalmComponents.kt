@@ -88,9 +88,83 @@ fun CalmCard(
         modifier = interactiveModifier,
         shape = MaterialTheme.shapes.large,
         color = if (tonal) colors.primaryContainer else colors.surface,
-        border = if (tonal) null else BorderStroke(1.dp, colors.outlineVariant)
+        border = if (tonal) null else BorderStroke(0.5.dp, colors.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(contentPadding), content = content)
+    }
+}
+
+/** خط جداکنندهٔ بسیار ظریف برای فهرست‌های مینیمال. */
+@Composable
+fun MinimalDivider(modifier: Modifier = Modifier) {
+    androidx.compose.material3.HorizontalDivider(
+        modifier = modifier.padding(horizontal = ScreenPadding),
+        thickness = 0.5.dp,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+    )
+}
+
+/** ردیف کاملاً مینیمال: بدون کادر و آیکون شلوغ، با فضای تنفس کافی و هدف لمس حداقل ۴۸dp. */
+@Composable
+fun MinimalListRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    trailingText: String? = null,
+    showChevron: Boolean = true,
+    progress: Float? = null,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = ScreenPadding, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (progress != null) {
+                Spacer(Modifier.height(8.dp))
+                ThinProgress(progress, height = 2.dp)
+            }
+        }
+        if (!trailingText.isNullOrBlank()) {
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = trailingText,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+        if (showChevron) {
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.size(18.dp)
+            )
+        }
     }
 }
 

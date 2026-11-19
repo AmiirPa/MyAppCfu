@@ -266,18 +266,14 @@ fun ComprehensiveStudyResourcesHubCard(
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { tabNoticeExpanded = !tabNoticeExpanded }
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = tabNotice,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(10.dp),
-                    lineHeight = 18.sp,
-                    maxLines = if (tabNoticeExpanded) Int.MAX_VALUE else 1,
-                    overflow = TextOverflow.Ellipsis
+                    lineHeight = 18.sp
                 )
             }
 
@@ -303,15 +299,14 @@ fun ComprehensiveStudyResourcesHubCard(
                         // key پایدار: با تغییر فیلتر/جستجو، کارت‌ها به‌جای
                         // ترکیب دوبارهٔ همه، فقط جابه‌جا/حذف/اضافه می‌شوند.
                         key(item.id) {
-                            val isExpanded = expandedItemMap[item.id] == true
                             val isOwned = userOwnedResourceMap[item.id] == true
 
                             ResourceItemCard(
                                 item = item,
                                 listIndex = index,
-                                isExpanded = isExpanded,
+                                isExpanded = true,
                                 isOwned = isOwned,
-                                onToggleExpand = { expandedItemMap[item.id] = !isExpanded },
+                                onToggleExpand = {},
                                 onToggleOwned = { userOwnedResourceMap[item.id] = !isOwned },
                                 onOpenLesson = onOpenLesson
                             )
@@ -387,7 +382,6 @@ private fun ResourceItemCard(
                 ),
                 shape = RoundedCornerShape(20.dp)
             )
-            .clickable { onToggleExpand() }
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -440,27 +434,6 @@ private fun ResourceItemCard(
                     )
                 }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    // دکمه باز و بسته کردن (بج ضریب فقط در نمای بازشده دیده می‌شود)
-                    IconButton(
-                        onClick = onToggleExpand,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .background(
-                                color = cardAccent.copy(alpha = 0.08f),
-                                shape = CircleShape
-                            )
-                    ) {
-                        Icon(
-                            imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                            contentDescription = if (isExpanded) "بستن" else "مشاهده جزئیات",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
             }
 
             // جزئیات آکاردئونی باز شده (خلاصه، نویسنده/ناشر و ضریب فقط اینجاست)

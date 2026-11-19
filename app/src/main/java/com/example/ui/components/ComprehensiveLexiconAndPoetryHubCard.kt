@@ -298,16 +298,11 @@ fun ComprehensiveLexiconAndPoetryHubCard(
 
 @Composable
 fun VocabularyCardItemView(item: VocabularyWordItem) {
-    var isExpanded by remember { mutableStateOf(false) }
-
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable { isExpanded = !isExpanded }
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -342,17 +337,6 @@ fun VocabularyCardItemView(item: VocabularyWordItem) {
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-
-                IconButton(
-                    onClick = { isExpanded = !isExpanded },
-                    modifier = Modifier.size(28.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
             }
 
             Text(
@@ -362,15 +346,10 @@ fun VocabularyCardItemView(item: VocabularyWordItem) {
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 6.dp)
             ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(top = 6.dp)
-                ) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                     if (item.synonyms.isNotEmpty()) {
@@ -438,7 +417,6 @@ fun VocabularyCardItemView(item: VocabularyWordItem) {
                         }
                     }
                 }
-            }
         }
     }
 }

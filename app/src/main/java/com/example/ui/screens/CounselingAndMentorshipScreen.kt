@@ -258,13 +258,9 @@ private fun CounselingArticleCard(
     article: CounselingArticle,
     initiallyExpanded: Boolean = false
 ) {
-    var isExpanded by remember(article.id) { mutableStateOf(initiallyExpanded) }
-
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .clickable { isExpanded = !isExpanded }
             .testTag("counseling_card_${article.id}"),
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -305,11 +301,6 @@ private fun CounselingArticleCard(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
-                Icon(
-                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (isExpanded) "بستن" else "مشاهده جزئیات",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             Text(
@@ -325,12 +316,7 @@ private fun CounselingArticleCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // بدون AnimatedVisibility: انیمیشن expandVertically داخل LazyColumn
-            // محتوای بازشده (چند BiDiText بلند با حروف‌چینی فارسی) را در هر فریم
-            // انیمیشن از نو اندازه‌گیری می‌کرد و هم‌زمان با دو fade تودرتوی
-            // تعویض تب، ترکیب اول تب «بیشتر» را قفل می‌کرد؛ همان دلیلی که در
-            // هاب منابع هم AnimatedVisibility حذف شده است. محتوا عیناً همان است.
-            if (isExpanded) {
+            if (true) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {

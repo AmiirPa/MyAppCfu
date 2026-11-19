@@ -2830,33 +2830,6 @@ fun LibraryAndResourcesCatalogView(
                             }
                         }
 
-                        if (isExpanded) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(10.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(
-                                        text = BidiFormatter.applyPreferredDigits("فهرست فصول رسمی (${book.officialChapters.size} بخش):"),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    book.officialChapters.forEach { ch ->
-                                        Text(
-                                            text = BidiFormatter.applyPreferredDigits("• $ch"),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2898,26 +2871,6 @@ fun LibraryAndResourcesCatalogView(
                                 Text(
                                     text = themeController.tr("دانلود PDF", "PDF"),
                                     style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1
-                                )
-                            }
-
-                            OutlinedButton(
-                                onClick = {
-                                    expandedBookId = if (isExpanded) null else book.bookId
-                                },
-                                shape = RoundedCornerShape(10.dp),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-                            ) {
-                                Text(
-                                    text = if (isExpanded) {
-                                        themeController.tr("بستن فصول", "Hide")
-                                    } else {
-                                        BidiFormatter.applyPreferredDigits(
-                                            themeController.tr("${book.officialChapters.size} فصل", "${book.officialChapters.size} Ch")
-                                        )
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1
                                 )
                             }
