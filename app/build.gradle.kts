@@ -16,6 +16,7 @@ android {
   defaultConfig {
     applicationId = "com.aistudio.konkoorensani.fhkzqp"
     minSdk = 24
+    targetSdk = 36
     versionCode = 37
     versionName = "37.0"
     resourceConfigurations += setOf("fa", "en")
@@ -60,7 +61,6 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
-      applicationIdSuffix = ".debug"
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
