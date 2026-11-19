@@ -245,8 +245,6 @@ fun VisualMemoryTreeAndTimelineCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { isExpanded = !isExpanded }
                         .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -299,11 +297,6 @@ fun VisualMemoryTreeAndTimelineCard(
                             )
                         }
                     }
-                    Icon(
-                        imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = null,
-                        tint = accentColor
-                    )
                 }
 
                 Box(
@@ -322,7 +315,7 @@ fun VisualMemoryTreeAndTimelineCard(
                 )
 
                 AnimatedVisibility(
-                    visible = isExpanded,
+                    visible = true,
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically()
                 ) {

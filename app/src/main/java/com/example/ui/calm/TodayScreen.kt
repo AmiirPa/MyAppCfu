@@ -1,7 +1,7 @@
 package com.example.ui.calm
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,24 +11,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.Route
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,9 +35,9 @@ import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
 
 /**
- * صفحهٔ آرام «امروز»:
- * بدون شلوغی و لیست‌های تکراری؛ فقط یک کار اصلی (درس بعدی)، موقعیت فعلی در ۵ مرحله،
- * مرور امروز و دو میان‌بر تمیز به فهرست کتاب‌ها و برنامه‌ریز.
+ * صفحهٔ کاملاً مینیمال «امروز»:
+ * یک کارت اصلی برای درس بعدی، نوار سادهٔ ۵ مرحله بدون کادر اضافه،
+ * و سه ردیف تخت با خط جداکنندهٔ ظریف.
  */
 @Composable
 fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
@@ -76,66 +63,63 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             else -> 4
         }
     }
-    val phaseLabels = remember {
-        listOf("پایه", "دهم", "یازدهم", "دوازدهم", "آزمون")
-    }
-    val currentPhaseCaption = "مرحلهٔ ${faDigits(activePhaseIndex + 1)} از ۵ · ${phaseLabels[activePhaseIndex]}"
+    val phaseLabels = remember { listOf("پایه", "دهم", "یازدهم", "دوازدهم", "آزمون") }
+    val percentText = "${faDigits((path.fraction * 100).toInt())}٪"
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .testTag("calm_today_screen"),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = PaddingValues(bottom = 36.dp)
     ) {
-        // ── ۱. سربرگ خلوت و واضح ──
+        // ── سربرگ مینیمال ──
         item(key = "today_header") {
-            ScreenTitle(
-                title = "امروز",
-                subtitle = currentPhaseCaption,
-                trailing = {
-                    ProgressRing(
-                        fraction = path.fraction,
-                        size = 50.dp,
-                        stroke = 5.dp,
-                        label = faDigits((path.fraction * 100).toInt()) + "٪"
-                    )
-                }
-            )
-            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = ScreenPadding, end = ScreenPadding, top = 28.dp, bottom = 20.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
+            ) {
+                Text(
+                    text = "امروز",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = percentText,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
-        // ── ۲. تنها کار مهم الان: کارت درس بعدی ──
+        // ── تنها کارت صفحه: درس بعدی ──
         item(key = "today_next_lesson") {
             val next = path.nextLesson
             if (uiState.allLessons.isEmpty()) {
-                CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding)) {
-                    Text("در حال آماده کردن درس‌ها…", style = MaterialTheme.typography.titleMedium)
-                }
+                QuietNote("در حال آماده کردن درس‌ها…")
             } else if (next == null) {
                 CalmCard(
                     modifier = Modifier.padding(horizontal = ScreenPadding),
                     tonal = true,
-                    contentPadding = PaddingValues(22.dp)
+                    contentPadding = PaddingValues(24.dp)
                 ) {
                     Text(
-                        "همهٔ درس‌های این مسیر تمام شد",
+                        text = "مسیر تمام شد",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "وقت مرور و آزمون‌زدن است.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                    )
-                    Spacer(Modifier.height(18.dp))
-                    PrimaryAction("شروع تمرین") { nav.push(Route.PickSubject(forQuiz = true)) }
+                    Spacer(Modifier.height(16.dp))
+                    PrimaryAction("تمرین", modifier = Modifier.fillMaxWidth()) {
+                        nav.push(Route.PickSubject(forQuiz = true))
+                    }
                 }
             } else {
                 val subjectId = next.normalizedSubjectId()
                 val subject = SubjectCatalog.getSubjectById(subjectId)
                 val started = path.doneLessons > 0
-                val stepLine = path.nextStep?.step?.title ?: subject.shortTitle
+                val stepTitle = path.nextStep?.step?.title ?: subject.shortTitle
 
                 CalmCard(
                     modifier = Modifier
@@ -143,14 +127,16 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                         .testTag("today_next_lesson_card"),
                     tonal = true,
                     onClick = { nav.openLesson(next.id) },
-                    contentPadding = PaddingValues(22.dp)
+                    contentPadding = PaddingValues(24.dp)
                 ) {
                     Text(
-                        text = if (started) "الان این درس را بخوان" else "از همین‌جا شروع کن",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
+                        text = "$stepTitle · ${faDigits(next.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(
                         text = next.title,
                         style = MaterialTheme.typography.headlineSmall,
@@ -158,17 +144,9 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "$stepLine · ${faDigits(next.estimatedMinutes.coerceAtLeast(5))} دقیقه",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(22.dp))
                     PrimaryAction(
-                        text = if (started) "ادامه مطالعه" else "شروع مطالعه",
+                        text = if (started) "ادامه" else "شروع",
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("today_start_lesson_btn")
@@ -177,266 +155,89 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             }
         }
 
-        // ── ۳. نوار ساده و خلوت ترتیب ۵ مرحله‌ای مطالعه ──
-        item(key = "today_phase_stepper") {
-            Spacer(Modifier.height(16.dp))
-            CompactPhaseStepperCard(
-                phases = phaseLabels,
-                activePhaseIndex = activePhaseIndex,
-                doneLessons = path.doneLessons,
-                totalLessons = path.totalLessons,
-                onOpenPath100 = { nav.push(Route.Tool(ToolId.PATH_100)) }
-            )
-        }
-
-        // ── ۴. مرور امروز (یک ردیف آرام) ──
-        item(key = "today_review_row") {
-            Spacer(Modifier.height(16.dp))
-            if (reviewQueue.isEmpty()) {
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = ScreenPadding)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "مرور امروز",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = "امروز مروری نمانده؛ بعد از هر درس خودکار اینجا می‌آید.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-            } else {
-                CalmRow(
-                    title = "مرور امروز",
-                    subtitle = "${faDigits(reviewQueue.size)} مورد آمادهٔ یادآوری",
-                    icon = CalmSvgIcons.StreakFlame,
-                    trailingText = "شروع",
-                    onClick = { nav.push(Route.Review) }
-                )
-            }
-        }
-
-        // ── ۵. دو میان‌بر خلوت و مرتب (به جای لیست طولانی دروس) ──
-        item(key = "today_shortcuts") {
-            Spacer(Modifier.height(16.dp))
-            Row(
+        // ── نوار تایپوگرافی ۵ مرحله (بدون کادر و شلوغی) ──
+        item(key = "today_phase_line") {
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = ScreenPadding),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(horizontal = ScreenPadding, vertical = 22.dp)
+                    .testTag("today_study_order_guide_card")
             ) {
-                QuietShortcutCard(
-                    title = "کتاب‌ها و دروس",
-                    subtitle = "انتخاب دلخواه",
-                    icon = Icons.AutoMirrored.Outlined.MenuBook,
-                    onClick = { nav.selectTab(CalmTab.SUBJECTS) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("today_open_all_subjects_btn")
-                )
-                QuietShortcutCard(
-                    title = "برنامهٔ روزانه",
-                    subtitle = "تقویم و تمرکز",
-                    icon = Icons.Outlined.CalendarMonth,
-                    onClick = { nav.push(Route.Tool(ToolId.PLANNER)) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("today_open_planner_btn")
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CompactPhaseStepperCard(
-    phases: List<String>,
-    activePhaseIndex: Int,
-    doneLessons: Int,
-    totalLessons: Int,
-    onOpenPath100: () -> Unit
-) {
-    CalmCard(
-        modifier = Modifier
-            .padding(horizontal = ScreenPadding)
-            .testTag("today_study_order_guide_card"),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Route,
-                    contentDescription = "ترتیب ۵ مرحله‌ای مطالعه",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = "ترتیب مسیر",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            TextButton(
-                onClick = onOpenPath100,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag("today_open_path_100_btn")
-            ) {
-                Text(
-                    text = "مسیر ۱ تا ۱۰۰",
-                    style = MaterialTheme.typography.labelLarge
-                )
-                Icon(
-                    imageVector = Icons.Outlined.ChevronLeft,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        }
-
-        Spacer(Modifier.height(6.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            phases.forEachIndexed { idx, label ->
-                val isCurrent = idx == activePhaseIndex
-                val isPast = idx < activePhaseIndex
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(26.dp)
-                            .clip(CircleShape)
-                            .background(
-                                when {
-                                    isCurrent -> MaterialTheme.colorScheme.primary
-                                    isPast -> MaterialTheme.colorScheme.primaryContainer
-                                    else -> MaterialTheme.colorScheme.surfaceVariant
-                                }
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (isPast) {
-                            Icon(
-                                imageVector = Icons.Outlined.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        } else {
+                    phaseLabels.forEachIndexed { idx, label ->
+                        val isCurrent = idx == activePhaseIndex
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { nav.push(Route.Tool(ToolId.PATH_100)) }
+                                .padding(horizontal = 6.dp, vertical = 6.dp)
+                        ) {
                             Text(
-                                text = faDigits(idx + 1),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
+                                text = label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                                 color = if (isCurrent) {
-                                    MaterialTheme.colorScheme.onPrimary
+                                    MaterialTheme.colorScheme.primary
                                 } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                        alpha = if (idx < activePhaseIndex) 0.85f else 0.55f
+                                    )
+                                },
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Box(
+                                modifier = Modifier
+                                    .width(16.dp)
+                                    .height(2.dp)
+                                    .background(
+                                        if (isCurrent) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.surface.copy(alpha = 0f),
+                                        RoundedCornerShape(1.dp)
+                                    )
                             )
                         }
                     }
-                    Spacer(Modifier.height(5.dp))
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isCurrent) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        maxLines = 1,
-                        softWrap = false,
-                        textAlign = TextAlign.Center
-                    )
                 }
+                Spacer(Modifier.height(10.dp))
+                ThinProgress(path.fraction, height = 3.dp)
             }
         }
 
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = "${faDigits(doneLessons)} از ${faDigits(totalLessons)} درس مسیر کامل شده",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun QuietShortcutCard(
-    title: String,
-    subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier.heightIn(min = 76.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconBubble(icon = icon, size = 36.dp)
-            Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        // ── ردیف‌های تخت و مینیمال ──
+        item(key = "today_minimal_links") {
+            MinimalDivider()
+            MinimalListRow(
+                title = "مرور امروز",
+                trailingText = if (reviewQueue.isEmpty()) "خالی" else "${faDigits(reviewQueue.size)} مورد",
+                onClick = { nav.push(Route.Review) },
+                modifier = Modifier.testTag("today_review_row")
+            )
+            MinimalDivider()
+            MinimalListRow(
+                title = "مسیر ۱ تا ۱۰۰",
+                trailingText = "${faDigits(path.doneLessons)} از ${faDigits(path.totalLessons)}",
+                onClick = { nav.push(Route.Tool(ToolId.PATH_100)) },
+                modifier = Modifier.testTag("today_open_path_100_btn")
+            )
+            MinimalDivider()
+            MinimalListRow(
+                title = "کتاب‌ها و دروس",
+                onClick = { nav.selectTab(CalmTab.SUBJECTS) },
+                modifier = Modifier.testTag("today_open_all_subjects_btn")
+            )
+            MinimalDivider()
+            MinimalListRow(
+                title = "برنامهٔ روزانه",
+                onClick = { nav.push(Route.Tool(ToolId.PLANNER)) },
+                modifier = Modifier.testTag("today_open_planner_btn")
+            )
         }
     }
 }

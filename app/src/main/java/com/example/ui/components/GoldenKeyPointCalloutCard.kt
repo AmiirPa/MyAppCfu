@@ -423,42 +423,14 @@ fun GoldenKeyPointCalloutCard(
                         }
                     }
 
-                    // ۵. توضیحات تشریحی و نکته‌سنجی تکمیلی (قابل باز و بسته شدن)
+                    // ۵. توضیحات تشریحی و نکته‌سنجی تکمیلی
                     if (!explanation.isNullOrBlank()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(6.dp))
-                                .clickable { isExpanded = !isExpanded }
-                                .padding(vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+                            border = BorderStroke(0.5.dp, accentColor.copy(alpha = 0.25f)),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
-                                text = if (isExpanded) "بستن تحلیل و جزئیات تکمیلی" else "مشاهده تحلیل و روش حل سریع در کنکور",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = accentColor,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Icon(
-                                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                contentDescription = null,
-                                tint = accentColor,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-
-                        AnimatedVisibility(
-                            visible = isExpanded,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically()
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
-                                border = BorderStroke(0.5.dp, accentColor.copy(alpha = 0.25f)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
                                 Column(
                                     modifier = Modifier.padding(9.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -474,7 +446,6 @@ fun GoldenKeyPointCalloutCard(
                                     )
                                 }
                             }
-                        }
                     }
                 }
             }

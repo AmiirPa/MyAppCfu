@@ -59,6 +59,16 @@ fun ToolHost(
         }
     }
 
+    if (route.tool == ToolId.ADVANCED_SETTINGS) {
+        SettingsScreen(
+            currentUserId = currentUserId,
+            userDisplayName = userDisplayName,
+            onBack = { nav.pop() },
+            onShowMessage = onMessage
+        )
+        return
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader(title = toolTitle(route.tool), onBack = { nav.pop() })
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -106,11 +116,7 @@ fun ToolHost(
                     },
                     onSubmitExamAttempt = { attempt -> viewModel.submitExamAttempt(attempt) }
                 )
-                ToolId.ADVANCED_SETTINGS -> SettingsScreen(
-                    currentUserId = currentUserId,
-                    userDisplayName = userDisplayName,
-                    onShowMessage = onMessage
-                )
+                ToolId.ADVANCED_SETTINGS -> Unit
                 ToolId.LEXICON, ToolId.HISTORY_VAULT, ToolId.JARGON -> ScrollingToolColumn {
                     when (route.tool) {
                         ToolId.LEXICON -> ComprehensiveLexiconAndPoetryHubCard()

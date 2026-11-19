@@ -1790,99 +1790,30 @@ private fun KonkoorPastExamsArchiveView(
                 }
             }
 
-            // Official Booklet Subject Vertical Menu (فهرست عمودی به ترتیب دروس دفترچه سنجش)
+            // Official Booklet Subject Horizontal Chips (بدون منوی بازشو)
             item {
-                var isSubjectListExpanded by remember { mutableStateOf(false) }
-                val activeSubjectLabel = bookletSubjectTabs.find { it.first == selectedBookletSubject }?.second ?: bookletSubjectTabs.first().second
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { isSubjectListExpanded = !isSubjectListExpanded }
-                                .padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("📑 فهرست عمودی دروس دفترچه: $activeSubjectLabel"),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Black,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = if (isSubjectListExpanded) "بستن فهرست ▲" else "انتخاب درس ▼",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                        if (isSubjectListExpanded) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                bookletSubjectTabs.forEach { (subjKey, subjLabel) ->
-                                    val isSelected = selectedBookletSubject == subjKey
-                                    Surface(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .clickable {
-                                                selectedBookletSubject = subjKey
-                                                currentQuestionIdx = 0
-                                                isSubjectListExpanded = false
-                                            },
-                                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                                        shape = RoundedCornerShape(8.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = BidiFormatter.formatMixedPersianText(subjLabel),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = if (isSelected) FontWeight.Black else FontWeight.SemiBold,
-                                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.weight(1f)
-                                            )
-                                            if (isSelected) {
-                                                Text(
-                                                    text = "فعال ✓",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontWeight = FontWeight.Black,
-                                                    color = MaterialTheme.colorScheme.onPrimary,
-                                                    maxLines = 1,
-                                                    softWrap = false
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
+                    bookletSubjectTabs.forEach { (subjKey, subjLabel) ->
+                        val isSelected = selectedBookletSubject == subjKey
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = {
+                                selectedBookletSubject = subjKey
+                                currentQuestionIdx = 0
+                            },
+                            label = {
+                                Text(
+                                    text = BidiFormatter.formatMixedPersianText(subjLabel),
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
-                        }
+                        )
                     }
                 }
             }
@@ -2710,8 +2641,7 @@ private fun KonkoorPastExamsArchiveView(
 
             // Exam Cards List (مدل گرافیکی ویژه و متمایز برای دفترچه اختصاصی فرهنگیان + مدل استاندارد Pixel UI برای کنکور سراسری)
             itemsIndexed(filteredPapers, key = { _, p -> p.id }) { paperIndex, paper ->
-                // فهرست کتاب: ردیف بسته فقط تیتر تک‌خطی؛ جزئیات پشت ضربه روی ⌄
-                val isPaperExpanded = expandedPaperMap[paper.id] == true
+                val isPaperExpanded = false
                 val paperNumber = BidiFormatter.toPersianDigits((paperIndex + 1).toString())
                 if (paper.isFarhangianSpecial) {
                     // طراحی کاملاً جدید، گرافیکی و متمایز ویژه دفترچه اختصاصی دانشگاه فرهنگیان
@@ -2835,16 +2765,6 @@ private fun KonkoorPastExamsArchiveView(
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                            )
-                                        }
-                                        IconButton(
-                                            onClick = { expandedPaperMap[paper.id] = !isPaperExpanded },
-                                            modifier = Modifier.size(28.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = if (isPaperExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                                contentDescription = if (isPaperExpanded) "بستن جزئیات" else "مشاهده جزئیات",
-                                                tint = Color.White
                                             )
                                         }
                                     }
@@ -3012,7 +2932,13 @@ private fun KonkoorPastExamsArchiveView(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { expandedPaperMap[paper.id] = !isPaperExpanded },
+                            .clickable {
+                                activePaper = paper
+                                currentQuestionIdx = 0
+                                selectedOptionIdx = -1
+                                correctAnswersCount = 0
+                                isExamFinished = false
+                            },
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = androidx.compose.foundation.BorderStroke(
@@ -3067,16 +2993,6 @@ private fun KonkoorPastExamsArchiveView(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    IconButton(
-                                        onClick = { expandedPaperMap[paper.id] = !isPaperExpanded },
-                                        modifier = Modifier.size(28.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = if (isPaperExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                            contentDescription = if (isPaperExpanded) "بستن جزئیات" else "مشاهده جزئیات",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
                                     Button(
                                         onClick = {
                                             activePaper = paper
@@ -3390,14 +3306,12 @@ private fun NahaeeExamsAndTarmimView() {
                 }
 
                 itemsIndexed(matchingBooklets, key = { _, b -> "full_booklet_${b.id}" }) { bookletIndex, booklet ->
-                    val isBookletExpanded = expandedBookletMap[booklet.id] == true
+                    val isBookletExpanded = true
                     Card(
                         shape = RoundedCornerShape(26.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { expandedBookletMap[booklet.id] = !isBookletExpanded }
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -3444,16 +3358,6 @@ private fun NahaeeExamsAndTarmimView() {
                                         maxLines = 1,
                                         softWrap = false,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                    )
-                                }
-                                IconButton(
-                                    onClick = { expandedBookletMap[booklet.id] = !isBookletExpanded },
-                                    modifier = Modifier.size(28.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = if (isBookletExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                        contentDescription = if (isBookletExpanded) "بستن جزئیات" else "مشاهده جزئیات",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -3751,8 +3655,7 @@ private fun NahaeeExamsAndTarmimView() {
                 }
 
                 itemsIndexed(filteredQuestions, key = { _, qq -> "nah_q_${qq.id}" }) { questionIndex, q ->
-                    // فهرست کتاب: ردیف بسته فقط تیتر تک‌خطی است.
-                    val isQuestionExpanded = expandedNahaeeQuestionMap[q.id] == true
+                    val isQuestionExpanded = true
                     val isAnswerVisible = !examSelfGradingMode || (revealedQuestionIds[q.id] == true)
                     val currentSelfGrade = selfGradeMap[q.id]
 
@@ -3760,9 +3663,7 @@ private fun NahaeeExamsAndTarmimView() {
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { expandedNahaeeQuestionMap[q.id] = !isQuestionExpanded }
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -3809,16 +3710,6 @@ private fun NahaeeExamsAndTarmimView() {
                                         maxLines = 1,
                                         softWrap = false,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                    )
-                                }
-                                IconButton(
-                                    onClick = { expandedNahaeeQuestionMap[q.id] = !isQuestionExpanded },
-                                    modifier = Modifier.size(28.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = if (isQuestionExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                        contentDescription = if (isQuestionExpanded) "بستن جزئیات" else "مشاهده جزئیات",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }

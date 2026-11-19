@@ -740,9 +740,7 @@ fun SimpleJargonDictionaryCard(
         ) {
             // Header Row
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { isExpanded = !isExpanded },
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -767,47 +765,23 @@ fun SimpleJargonDictionaryCard(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(
-                            text = BidiFormatter.formatMixedPersianText("🗣️ مترجم کلمات قلمبه‌سلمبه به زبان کوچه و بازار"),
+                            text = BidiFormatter.formatMixedPersianText("مترجم اصطلاحات کتاب به زبان ساده"),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = accentColor
                         )
                         Text(
                             text = BidiFormatter.formatMixedPersianText(
-                                "ترجمهٔ فوری تمام اصطلاحات سخت کتاب به معنی ۳ کلمه‌ای خودمونی + رمز کنکور (${filteredEntries.size} اصطلاح)"
+                                "${filteredEntries.size} اصطلاح"
                             ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
-
-                Surface(
-                    color = accentColor.copy(alpha = 0.16f),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = if (isExpanded) "بستن" else "مشاهده",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = accentColor
-                        )
-                        Icon(
-                            imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                            contentDescription = null,
-                            tint = accentColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
             }
 
-            AnimatedVisibility(visible = isExpanded) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     // Scope toggle: Current Subject vs All 9 Subjects
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -916,7 +890,6 @@ fun SimpleJargonDictionaryCard(
                         }
                     }
                 }
-            }
         }
     }
 }

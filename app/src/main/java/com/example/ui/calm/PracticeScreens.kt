@@ -66,48 +66,42 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(bottom = 24.dp)
+            .padding(bottom = 32.dp)
     ) {
-        ScreenTitle("تمرین", "کوتاه و منظم، هر روز کمی")
-        Spacer(Modifier.height(8.dp))
-        val primaryAccent = MaterialTheme.colorScheme.primary
-        val secondaryAccent = MaterialTheme.colorScheme.secondary
-        PracticeSvgCard(
+        ScreenTitle("تمرین")
+        Spacer(Modifier.height(12.dp))
+        MinimalDivider()
+        MinimalListRow(
             title = "مرور امروز",
-            subtitle = if (queue.isEmpty()) "امروز مروری نمانده" else "${faDigits(queue.size)} مورد منتظر توست",
-            icon = CalmSvgIcons.StreakFlame,
-            accent = primaryAccent,
+            subtitle = "یادآوری فاصله‌دار",
+            trailingText = if (queue.isEmpty()) "خالی" else "${faDigits(queue.size)} مورد",
             onClick = { nav.push(Route.Review) }
         )
-        PracticeSvgCard(
+        MinimalDivider()
+        MinimalListRow(
             title = "آزمون کوتاه",
-            subtitle = "۱۰ سؤال، با توضیح هر جواب",
-            icon = CalmSvgIcons.SectionCheckTarget,
-            accent = primaryAccent,
+            subtitle = "۱۰ سؤال با توضیح",
             onClick = { nav.push(Route.PickSubject(forQuiz = true)) }
         )
-        PracticeSvgCard(
+        MinimalDivider()
+        MinimalListRow(
             title = "فلش‌کارت",
-            subtitle = "سؤال ببین، جواب را به یاد بیاور",
-            icon = CalmSvgIcons.SectionStepLayers,
-            accent = primaryAccent,
+            subtitle = "مرور سریع نکات",
             onClick = { nav.push(Route.PickSubject(forQuiz = false)) }
         )
-        SectionLabel("بیشتر")
-        PracticeSvgCard(
-            title = "آزمون‌های کنکور و امتحان نهایی",
-            subtitle = "کنکورهای سال‌های قبل و آزمون کامل",
-            icon = CalmSvgIcons.ExamTrophy,
-            accent = secondaryAccent,
+        MinimalDivider()
+        MinimalListRow(
+            title = "آزمون‌های کنکور و نهایی",
+            subtitle = "دفترچهٔ سال‌های قبل",
             onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) }
         )
-        PracticeSvgCard(
+        MinimalDivider()
+        MinimalListRow(
             title = "سنجش سطح",
-            subtitle = "ببین از کجا باید شروع کنی",
-            icon = CalmSvgIcons.PathCompass,
-            accent = secondaryAccent,
+            subtitle = "تعیین نقطهٔ شروع",
             onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) }
         )
+        MinimalDivider()
     }
 }
 
