@@ -574,21 +574,47 @@ private fun IntroSection(
     if (controller.showPrerequisitesBeforeLesson && prerequisiteLinks.isNotEmpty()) {
         Spacer(Modifier.height(22.dp))
         QuietBox(title = "پیش‌نیاز این درس") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 prerequisiteLinks.take(4).forEach { link ->
                     val linkTitle = remember(link.prerequisiteTitle) {
                         runCatching { BidiFormatter.formatMixedPersianText(link.prerequisiteTitle) }
                             .getOrDefault(link.prerequisiteTitle)
                     }
-                    Text(
-                        text = "• $linkTitle",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onOpenLesson(link.prerequisiteLessonId) }
-                            .padding(vertical = 2.dp)
-                    )
+                            .padding(vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "• $linkTitle",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (link.prerequisiteBadge.isNotBlank()) {
+                                StatusPill(
+                                    text = link.prerequisiteBadge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                        if (link.note.isNotBlank()) {
+                            Text(
+                                text = link.note,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 10.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
