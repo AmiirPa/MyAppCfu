@@ -116,20 +116,20 @@ private val presetVerses = listOf(
             "کا" to "–", "را" to "–", "مِ" to "U", "جا" to "–",
             "نَم" to "–", "می" to "–", "رَ" to "U", "وَد" to "–"
         ),
-        meterName = "مُستَفعِلُن مُستَفعِلُن // مُستَفعِلُن مُستَفعِلُن (– – U – چهار بار - دارای مکث دوری وسط مصراع)",
+        meterName = "مُستَفعِلُن مُستَفعِلُن مُستَفعِلُن مُستَفعِلُن (– – U – چهار بار - وزن همسان)",
         samaeiRhythm = "تَن تَن تَ تَن | تَن تَن تَ تَن (بحر رجز مثمن سالم)",
-        ghafiehRule = "ردیف: «می‌رود» | قافیه: «جانم / ساربانم» -> «آن» (مصوت بلند آ + صامت ن) = قاعده ۲ قافیه"
+        ghafiehRule = "ردیف: «می‌رود» | قافیه: «جانم / دلستانم» -> «آن» (مصوت بلند آ + صامت ن + ضمیر الحاقی «ـَم») = قاعده ۲ قافیه"
     ),
     SampleProsodyVerse(
         title = "بیت ۴: یاد باد آنکه نهانت نظری با ما بود (حافظ)",
         writtenText = "یاد باد آنکه نهانت نظری با ما بود",
         phoneticSyllables = listOf(
-            "یا" to "–", "دِ" to "U", "با" to "–", "دان" to "–",
+            "یا" to "–", "دْ (دنباله کشیده یاد)" to "U", "با" to "–", "دان" to "–",
             "کِ" to "U", "نَ" to "U", "ها" to "–", "نَت" to "–",
             "نَ" to "U", "ظَ" to "U", "ری" to "–", "با" to "–",
             "ما" to "–", "بود" to "–"
         ),
-        meterName = "فاعِلاتُن فَعِلاتُن فَعِلاتُن فَعَلُن (– U – – | U U – – | U U – – | – –)",
+        meterName = "فاعِلاتُن فَعِلاتُن فَعِلاتُن فَعْلُن (– U – – | U U – – | U U – – | – –)",
         samaeiRhythm = "تَن تَ تَن تَن | تَ تَ تَن تَن (بحر رمل مثمن مخبون محذوف)",
         ghafiehRule = "ردیف: «بود» | قافیه: «ما / سیما» -> ختم به مصوت بلند «آ» = قاعده ۱ قافیه"
     )
@@ -927,31 +927,51 @@ private fun MathStepByStepSolverView() {
                     val b = coefB.toDoubleOrNull() ?: 0.0
                     val c = coefC.toDoubleOrNull() ?: 0.0
 
+                    fun fmtNum(v: Double): String {
+                        val clean = if (kotlin.math.abs(v) < 1e-9) 0.0 else v
+                        return if (kotlin.math.abs(clean - clean.toLong()) < 1e-9) {
+                            clean.toLong().toString()
+                        } else {
+                            "%.2f".format(clean)
+                        }
+                    }
+
                     val explanation = buildString {
                         if (a == 0.0) {
-                            append("x = −c / b\nچون a = 0 است، معادله درجه اول است.")
+                            if (b == 0.0) {
+                                if (c == 0.0) {
+                                    append("0 = 0\n• معادله بی‌شمار جواب حقیقی دارد.")
+                                } else {
+                                    append("${fmtNum(c)} = 0\n• معادله جواب ندارد (ناممکن است).")
+                                }
+                            } else {
+                                val xLin = -c / b
+                                append("(${fmtNum(b)})x + (${fmtNum(c)}) = 0\n")
+                                append("چون a = 0 است، معادله درجه اول است:\n")
+                                append("x = −c / b = ${fmtNum(-c)} / ${fmtNum(b)} = ${fmtNum(xLin)}")
+                            }
                         } else {
-                            append("(${a.toInt()})x² + (${b.toInt()})x + (${c.toInt()}) = 0\n")
-                            if (a + b + c == 0.0) {
+                            append("(${fmtNum(a)})x² + (${fmtNum(b)})x + (${fmtNum(c)}) = 0\n")
+                            if (kotlin.math.abs(a + b + c) < 1e-9) {
                                 append("• شگرد طلایی ۱ برقرار است! جمع ضرایب صفر شد (a + b + c = 0):\n")
-                                append("x₁ = 1 , x₂ = c / a = ${c.toInt()} / ${a.toInt()}\n")
-                            } else if (a - b + c == 0.0) {
+                                append("x₁ = 1 , x₂ = c / a = ${fmtNum(c)} / ${fmtNum(a)} = ${fmtNum(c / a)}\n")
+                            } else if (kotlin.math.abs(a - b + c) < 1e-9) {
                                 append("• شگرد طلایی ۲ برقرار است! (a − b + c = 0):\n")
-                                append("x₁ = −1 , x₂ = −c / a = ${(-c).toInt()} / ${a.toInt()}\n")
+                                append("x₁ = −1 , x₂ = −c / a = ${fmtNum(-c)} / ${fmtNum(a)} = ${fmtNum(-c / a)}\n")
                             }
                             val delta = b * b - 4 * a * c
-                            append("Δ = b² − 4ac = (${b.toInt()})² − 4(${a.toInt()})(${c.toInt()}) = ${delta.toInt()}\n")
-                            if (delta > 0) {
+                            append("Δ = b² − 4ac = (${fmtNum(b)})² − 4(${fmtNum(a)})(${fmtNum(c)}) = ${fmtNum(delta)}\n")
+                            if (delta > 1e-9) {
                                 val r1 = (-b + sqrt(delta)) / (2 * a)
                                 val r2 = (-b - sqrt(delta)) / (2 * a)
-                                append("x₁ = ${"%.2f".format(r1)} , x₂ = ${"%.2f".format(r2)}\n")
-                            } else if (delta == 0.0) {
+                                append("x₁ = ${fmtNum(r1)} , x₂ = ${fmtNum(r2)}\n")
+                            } else if (kotlin.math.abs(delta) <= 1e-9) {
                                 val r = -b / (2 * a)
-                                append("x = ${"%.2f".format(r)}\n• دلتا صفر است (یک ریشه مضاعف).\n")
+                                append("x = ${fmtNum(r)}\n• دلتا صفر است (یک ریشه مضاعف).\n")
                             } else {
                                 append("• چون دلتا منفی است، معادله ریشه حقیقی ندارد!\n")
                             }
-                            append("S = −b / a = ${(-b).toInt()} / ${a.toInt()} , P = c / a = ${c.toInt()} / ${a.toInt()}")
+                            append("S = −b / a = ${fmtNum(-b)} / ${fmtNum(a)} = ${fmtNum(-b / a)} , P = c / a = ${fmtNum(c)} / ${fmtNum(a)} = ${fmtNum(c / a)}")
                         }
                     }
 
@@ -1023,6 +1043,15 @@ private fun MathStepByStepSolverView() {
                     val an = seqTerm2Value.toDoubleOrNull() ?: 0.0
                     val k = seqTargetIndex.toIntOrNull() ?: 10
 
+                    fun fmtSeq(v: Double): String {
+                        val clean = if (kotlin.math.abs(v) < 1e-9) 0.0 else v
+                        return if (kotlin.math.abs(clean - clean.toLong()) < 1e-9) {
+                            clean.toLong().toString()
+                        } else {
+                            "%.2f".format(clean)
+                        }
+                    }
+
                     val seqText = if (m == n) {
                         "شماره دو جمله باید متفاوت باشد."
                     } else {
@@ -1030,11 +1059,11 @@ private fun MathStepByStepSolverView() {
                         val diff = an - am
                         val d = diff / steps
                         val ak = am + (k - m) * d
-                        "d = (${an.toInt()} − ${am.toInt()}) / ($n − $m) = ${diff.toInt()} / $steps = ${"%.2f".format(d)}\n" +
+                        "d = (${fmtSeq(an)} − ${fmtSeq(am)}) / ($n − $m) = ${fmtSeq(diff)} / $steps = ${fmtSeq(d)}\n" +
                                 "• گام ۱: فاصله از جمله $m تا جمله $n برابر با $steps قدم است.\n" +
-                                "• گام ۲: اندازه هر قدم (قدر نسبت d) برابر با ${"%.2f".format(d)} است.\n" +
+                                "• گام ۲: اندازه هر قدم (قدر نسبت d) برابر با ${fmtSeq(d)} است.\n" +
                                 "• گام ۳: حالا از جمله $m تا جمله $k به تعداد (${k - m}) قدم حرکت می‌کنیم:\n" +
-                                "a_$k = ${am.toInt()} + (${k - m}) × (${"%.2f".format(d)}) = ${"%.2f".format(ak)}"
+                                "a_$k = ${fmtSeq(am)} + (${k - m}) × (${fmtSeq(d)}) = ${fmtSeq(ak)}"
                     }
 
                     SmartDiagramAndFormulaBlock(
@@ -1170,7 +1199,7 @@ private fun ArabicPatternAnalyzerView() {
             presentVerb = "تَذهَبُ",
             presentCode = "سرش «تـ» دارد (تِ تو!) + آخرش تنهاست",
             presentMeaning = "تو می‌روی",
-            commandAndPassive = "امر حاضر: إِذهَبْ (برو!) | نهی: لا تَذهَبْ (نرو!)"
+            commandAndPassive = "امر حاضر: اِذْهَبْ (برو!) | نهی: لا تَذهَبْ (نرو!)"
         ),
         SighaRoomEntry(
             roomIndex = 1,
@@ -1182,7 +1211,7 @@ private fun ArabicPatternAnalyzerView() {
             presentVerb = "تَذهَبانِ",
             presentCode = "سرش «تـ» (شما) + دمش «ـانِ» (دو نفر)",
             presentMeaning = "شما دو نفر می‌روید",
-            commandAndPassive = "امر حاضر: إِذهَبا (بروید - دو نفر) | نهی: لا تَذهَبا"
+            commandAndPassive = "امر حاضر: اِذْهَبا (بروید - دو نفر) | نهی: لا تَذهَبا"
         ),
         SighaRoomEntry(
             roomIndex = 1,
@@ -1194,7 +1223,7 @@ private fun ArabicPatternAnalyzerView() {
             presentVerb = "تَذهَبونَ",
             presentCode = "سرش «تـ» (شما) + دمش «ـونَ» (جمع)",
             presentMeaning = "شما می‌روید",
-            commandAndPassive = "امر حاضر: إِذهَبوا (بروید!) | نهی: لا تَذهَبوا (نروید!)"
+            commandAndPassive = "امر حاضر: اِذْهَبوا (بروید!) | نهی: لا تَذهَبوا (نروید!)"
         ),
         SighaRoomEntry(
             roomIndex = 1,
@@ -1206,7 +1235,7 @@ private fun ArabicPatternAnalyzerView() {
             presentVerb = "تَذهَبینَ",
             presentCode = "سرش «تـ» + دمش «ـینَ» (یاء مخاطبه برای ۱ زن)",
             presentMeaning = "تو (زن) می‌روی",
-            commandAndPassive = "امر حاضر: إِذهَبی (برو - ۱ خانم!) | نهی: لا تَذهَبی (نون حذف شده)"
+            commandAndPassive = "امر حاضر: اِذْهَبی (برو - ۱ خانم!) | نهی: لا تَذهَبی (نون حذف شده)"
         ),
         SighaRoomEntry(
             roomIndex = 1,
@@ -1218,7 +1247,7 @@ private fun ArabicPatternAnalyzerView() {
             presentVerb = "تَذهَبانِ",
             presentCode = "سرش «تـ» + دمش «ـانِ»",
             presentMeaning = "شما دو زن می‌روید",
-            commandAndPassive = "امر حاضر: إِذهَبا | نهی: لا تَذهَبا"
+            commandAndPassive = "امر حاضر: اِذْهَبا | نهی: لا تَذهَبا"
         ),
         SighaRoomEntry(
             roomIndex = 1,
@@ -1230,7 +1259,7 @@ private fun ArabicPatternAnalyzerView() {
             presentVerb = "تَذهَبْنَ",
             presentCode = "سرش «تـ» (شما) + دمش «ـْنَ» (نون زنان)",
             presentMeaning = "شما (زنان) می‌روید",
-            commandAndPassive = "امر حاضر: إِذهَبْنَ | نهی: لا تَذهَبْنَ (نون نسوه حذف نمی‌شود!)"
+            commandAndPassive = "امر حاضر: اِذْهَبْنَ | نهی: لا تَذهَبْنَ (نون نسوه حذف نمی‌شود!)"
         ),
 
         // Room 2: متکلم (۲ صیغه)
@@ -1244,7 +1273,7 @@ private fun ArabicPatternAnalyzerView() {
             presentVerb = "أَذهَبُ",
             presentCode = "سرش «أَ» دارد (همزه أَنا = من!)",
             presentMeaning = "من می‌روم",
-            commandAndPassive = "مجهول مضارع: أُکتَبُ / أُحسَبُ (شناخته می‌شوم)"
+            commandAndPassive = "مجهول مضارع: أُعْرَفُ (شناخته می‌شوم) / أُکْتَبُ (نوشته می‌شوم)"
         ),
         SighaRoomEntry(
             roomIndex = 2,
@@ -1275,7 +1304,7 @@ private fun ArabicPatternAnalyzerView() {
             title = "۲. ضد قاطی کردن: «جمله وصفیه» در برابر «حال و جمله حالیه» (یازدهم و دوازدهم)",
             leftRuleName = "جمله وصفیه (صفت بعد از اسم نکره - یازدهم)",
             leftVisualSign = "کلمه قبلش «نکره» است (الـ ندارد و تنوین دارد: طالِباً، شَجَرَةٌ) + در ترجمه فارسی حتماً حرف «که» می‌گیرد!",
-            leftExample = "رَأَیتُ طالِباً یَقرَأُ = دانش‌آموزی را دیدم «که» می‌خواند (ماضیِ مضارع بعد از کانَ)",
+            leftExample = "رَأَیتُ طالِباً یَقرَأُ = دانش‌آموزی را دیدم «که» می‌خواند (مضارع پس از فعل ماضی در جمله وصفیه = ماضی استمراری)",
             rightRuleName = "حال و جمله حالیه (بعد از اسم معرفه - دوازدهم)",
             rightVisualSign = "صاحبِ حال «معرفه» است (الـ دارد یا اسم خاص است: الطِّفلُ، المُعَلِّمَ) + چگونگی هنگام انجام کار را می‌گوید («در حالی که»).",
             rightExample = "جاءَ الطِّفلُ باکِیاً (کودک گریان آمد) | رَأَیتُ المُعَلِّمَ وَ هُوَ یَبتَسِمُ (در حالی که لبخند می‌زد)",
@@ -1285,7 +1314,7 @@ private fun ArabicPatternAnalyzerView() {
             title = "۳. ضد قاطی کردن ۳ منصوب دوازدهم: «مفعول مطلق» vs «تمییز» vs «حال»",
             leftRuleName = "مفعول مطلق (هم‌ریشه با فعل جمله)",
             leftVisualSign = "حروف اصلیِ اسمِ منصوب (ـً) دقیقاً تکرارِ حروفِ فعلِ همان جمله است! (تأکیدی = تنها، نوعی = با صفت/مضاف‌الیه).",
-            leftExample = "إِصبِرْ صَبراً جَمیلاً (صبر کن صبرِ زیبایی = مفعول مطلق نوعی) | نَجَحَ نَجاحاً (قطعاً موفق شد = تأکیدی)",
+            leftExample = "اِصْبِرْ صَبراً جَمیلاً (صبر کن صبرِ زیبایی = مفعول مطلق نوعی) | نَجَحَ نَجاحاً (قطعاً موفق شد = تأکیدی)",
             rightRuleName = "تمییز (بعد از عدد یا وزن أَفعَل و کَمْ)",
             rightVisualSign = "هم‌ریشه با فعل نیست! بلافاصله بعد از عدد (۱۱ تا ۹۹) یا بعد از أَفعَل (أَکثَر، أَحسَن، أَشَدّ) یا کَمْ می‌آید و ابهام نسبت را رفع می‌کند.",
             rightExample = "أَحسَنُ النّاسِ خُلُقاً (خوش‌اخلاق‌ترین مردم) | عِندی عِشرونَ کِتاباً (۲۰ کتاب دارم)",

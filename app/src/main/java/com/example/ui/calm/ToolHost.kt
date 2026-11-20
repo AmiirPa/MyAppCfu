@@ -68,6 +68,15 @@ fun ToolHost(
         )
         return
     }
+    if (route.tool == ToolId.PATH_100) {
+        LearningPathScreen(
+            uiState = uiState,
+            onOpenLesson = openLesson,
+            onOpenExamArchive = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) },
+            onBack = { nav.pop() }
+        )
+        return
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader(title = toolTitle(route.tool), onBack = { nav.pop() })
@@ -94,11 +103,7 @@ fun ToolHost(
                     onNavigateTab = navigateOldTab,
                     onToggleStep = { stepId -> viewModel.toggleRoadmapStep(stepId) }
                 )
-                ToolId.PATH_100 -> LearningPathScreen(
-                    uiState = uiState,
-                    onOpenLesson = openLesson,
-                    onOpenExamArchive = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) }
-                )
+                ToolId.PATH_100 -> Unit
                 ToolId.LIBRARY -> LibraryAndResourcesCatalogView(
                     allLessons = uiState.allLessons,
                     onOpenLesson = openLesson

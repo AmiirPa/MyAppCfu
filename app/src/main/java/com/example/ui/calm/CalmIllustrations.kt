@@ -36,20 +36,23 @@ fun CalmHeroIllustration(modifier: Modifier = Modifier) {
     val tertiary = MaterialTheme.colorScheme.tertiary
     val surface = MaterialTheme.colorScheme.surfaceVariant
     val reduceMotion = com.example.ui.theme.LocalAppThemeController.current.reduceMotionEnabled
-    val t = rememberInfiniteTransition(label = "hero")
-    val phase by t.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(6000, easing = LinearEasing), RepeatMode.Restart),
-        label = "phase"
-    )
-    val draw by t.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(4200), RepeatMode.Reverse),
-        label = "draw"
-    )
-    // کاهش حرکت روشن باشد: قاب ثابت وسط انیمیشن، بدون حرکت مداوم.
-    val staticPhase = if (reduceMotion) 0.5f else phase
-    val staticDraw = if (reduceMotion) 1f else draw
+    val (staticPhase, staticDraw) = if (reduceMotion) {
+        // کاهش حرکت روشن باشد: انیمیشن بی‌پایان اجرا نمی‌شود و قاب ثابت نمایش داده می‌شود.
+        0.5f to 1f
+    } else {
+        val t = rememberInfiniteTransition(label = "hero")
+        val phase by t.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(6000, easing = LinearEasing), RepeatMode.Restart),
+            label = "phase"
+        )
+        val draw by t.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(4200), RepeatMode.Reverse),
+            label = "draw"
+        )
+        phase to draw
+    }
 
     Canvas(
         modifier = modifier
@@ -101,12 +104,12 @@ fun CalmHeroIllustration(modifier: Modifier = Modifier) {
         // کتاب باز با صفحهٔ ورق‌خورنده
         val bx = w * 0.18f; val by = h * 0.42f; val bw = w * 0.13f; val bh = h * 0.28f
         val left = Path().apply {
-            moveTo(bx, by); quadraticBezierTo(bx - bw * 0.5f, by - bh * 0.1f, bx - bw, by)
-            lineTo(bx - bw, by + bh); quadraticBezierTo(bx - bw * 0.5f, by + bh * 0.9f, bx, by + bh); close()
+            moveTo(bx, by); quadraticTo(bx - bw * 0.5f, by - bh * 0.1f, bx - bw, by)
+            lineTo(bx - bw, by + bh); quadraticTo(bx - bw * 0.5f, by + bh * 0.9f, bx, by + bh); close()
         }
         val right = Path().apply {
-            moveTo(bx, by); quadraticBezierTo(bx + bw * 0.5f, by - bh * 0.1f, bx + bw, by)
-            lineTo(bx + bw, by + bh); quadraticBezierTo(bx + bw * 0.5f, by + bh * 0.9f, bx, by + bh); close()
+            moveTo(bx, by); quadraticTo(bx + bw * 0.5f, by - bh * 0.1f, bx + bw, by)
+            lineTo(bx + bw, by + bh); quadraticTo(bx + bw * 0.5f, by + bh * 0.9f, bx, by + bh); close()
         }
         drawPath(left, Color.White.copy(alpha = 0.92f))
         drawPath(right, Color.White.copy(alpha = 0.85f))

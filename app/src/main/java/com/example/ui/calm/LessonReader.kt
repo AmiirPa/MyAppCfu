@@ -88,7 +88,8 @@ private sealed interface LessonSection {
 private fun buildSections(lesson: ZeroLesson): List<LessonSection> = buildList {
     add(LessonSection.Intro)
     val steps = lesson.steps.filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }
-    steps.forEachIndexed { i, s -> add(LessonSection.Step(i, steps.size, s, withDiagram = i == 0)) }
+    val showDiagram = com.example.ui.components.hasMatchingInteractiveDiagram(lesson)
+    steps.forEachIndexed { i, s -> add(LessonSection.Step(i, steps.size, s, withDiagram = showDiagram && i == 0)) }
     lesson.workedExamples.filter { it.question.isNotBlank() }.forEachIndexed { i, e -> add(LessonSection.Example(i, e)) }
     val points = (lesson.keyPoints + lesson.goldenFormulas).map { it.trim() }.filter { it.isNotBlank() }.distinct()
     val memoryHooks = lesson.steps.map { it.memoryTrick.trim() }.filter { it.isNotBlank() }.distinct()
@@ -555,7 +556,7 @@ private fun IntroSection(
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .distinct()
-            .joinToString(" · ")
+            .joinToString(" — ")
         if (refLine.isNotEmpty()) {
             Text(
                 text = refLine,
@@ -594,7 +595,7 @@ private fun IntroSection(
     }
     Spacer(Modifier.height(22.dp))
     Text(
-        "${faDigits(sectionCount)} بخش کوتاه · حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+        "${faDigits(sectionCount)} بخش کوتاه، حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

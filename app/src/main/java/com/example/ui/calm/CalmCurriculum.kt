@@ -251,7 +251,7 @@ fun buildChapters(subjectLessons: List<ZeroLesson>, alreadySorted: Boolean = fal
         }
         val caption = buildString {
             append(gradeCaption(first.grade))
-            append(" · ${faDigits(lessons.size)} درس")
+            append(" — ${faDigits(lessons.size)} درس")
         }
         ChapterGroup(
             key = key,

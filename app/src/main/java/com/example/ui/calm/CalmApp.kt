@@ -120,7 +120,7 @@ fun CalmAppRoot(
     val snackbar = remember { SnackbarHostState() }
     val nav = remember { CalmNavigator() }
     var tabName by rememberSaveable { mutableStateOf(CalmTab.TODAY.name) }
-    val tab = CalmTab.valueOf(tabName)
+    val tab = runCatching { CalmTab.valueOf(tabName) }.getOrDefault(CalmTab.TODAY)
     nav.onTabSelect = { t -> tabName = t.name }
 
     // هر جای قدیمی که درسی را با openLesson باز کند، در ناوبری تازه هم باز می‌شود.

@@ -543,18 +543,26 @@ object ArabicTextProcessor {
     )
 
     /**
-     * بررسی می‌کند آیا یک متن ساختگی دارای برش ناقص کلمه در انتهای گیومه یا پرانتز است یا خیر.
+     * بررسی می‌کند آیا یک متن ساختگیِ قدیمی دارای برش ناقص کلمه در انتهای گیومه یا پرانتز است یا خیر.
+     * توجه: سرصفحه‌های سالم درس‌های دست‌نویس (مثل «چطور سر جلسه دست‌به‌قلم بشیم» یا «چطور مفاهیم گام ۱ و ۲ رو قاطی نکنیم»)
+     * هرگز نباید به‌عنوان متن ساختگی حذف شوند.
      */
     private fun hasTruncatedSyntheticText(s: String): Boolean {
         return s.contains("وقتی توی مبحث «") ||
             s.contains("اول مفهومِ پایه رو تصویرسازی کنی") ||
             s.contains("اول مفهوم پایه رو تصویرسازی کنی") ||
-            s.contains("چطور مفاهیم گام ۱ و ۲ رو قاطی نکنیم") ||
-            s.contains("چطور سر جلسه دست‌به‌قلم بشیم") ||
             s.contains("قطب اول (") ||
             s.contains("در این گام ابتدا کلیدواژهٔ اصلی مبحث") ||
             (s.contains("ویژگی‌های «") && s.contains("رو به «")) ||
             s.contains("نشانه و حکم کلیدی عبارت است از:")
+    }
+
+    private fun stripInformalHeaderPrefixes(input: String): String {
+        return input
+            .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):", "")
+            .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (چطور مفاهیم گام ۱ و ۲ رو قاطی نکنیم؟):", "")
+            .replace("👨‍🏫 آموزش عملی حل سوال (چطور سر جلسه دست‌به‌قلم بشیم و نمره کامل بگیریم؟):", "")
+            .trim()
     }
 
     private fun cleanStepExplanationText(raw: String): String {
@@ -570,16 +578,12 @@ object ArabicTextProcessor {
         if (text.contains(marker)) {
             val beforeMarker = text.substringBefore(marker)
             val afterMarker = text.substringAfter(marker).trimStart('\n', '\r', ' ')
-            // هرگونه مقدمهٔ ماشینی که جملات را در کاراکتر ۸۰ وسط کلمه یا وسط پرانتز بریده است حذف می‌کنیم
+            // فقط مقدمه‌های ماشینیِ واقعاً بریده‌شده حذف می‌شوند؛ متن‌های آموزشی دست‌نویس کامل حفظ می‌شوند
             val isSyntheticIntro = hasTruncatedSyntheticText(beforeMarker)
             text = if (isSyntheticIntro) {
                 afterMarker
             } else {
-                val cleanedBefore = beforeMarker
-                    .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):", "")
-                    .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (چطور مفاهیم گام ۱ و ۲ رو قاطی نکنیم؟):", "")
-                    .replace("👨‍🏫 آموزش عملی حل سوال (چطور سر جلسه دست‌به‌قلم بشیم و نمره کامل بگیریم؟):", "")
-                    .trim()
+                val cleanedBefore = stripInformalHeaderPrefixes(beforeMarker)
                 if (cleanedBefore.isNotEmpty() && afterMarker.isNotEmpty()) {
                     "$cleanedBefore\n\n**مرور و نکات کلیدی این گام:**\n$afterMarker"
                 } else {
@@ -587,10 +591,7 @@ object ArabicTextProcessor {
                 }
             }
         } else {
-            text = text
-                .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (بفهمیم یعنی چی، نه اینکه فقط حفظ کنیم!):", "")
-                .replace("👨‍🏫 توضیح و یاد دادن به زبان خودمانی (چطور مفاهیم گام ۱ و ۲ رو قاطی نکنیم؟):", "")
-                .replace("👨‍🏫 آموزش عملی حل سوال (چطور سر جلسه دست‌به‌قلم بشیم و نمره کامل بگیریم؟):", "")
+            text = stripInformalHeaderPrefixes(text)
         }
 
         val tailMarker = "• تشریح خط‌به‌خط مطابق کتاب درسی وزارت آموزش و پرورش"
@@ -689,129 +690,25 @@ object ArabicTextProcessor {
         return "نکته کلیدی ($stepTitle): $firstSentence"
     }
 
-    /**
-     * بازسازی کامل، دقیق و بدون هیچ‌گونه بریدگیِ گام ۳ (جمع‌بندی و مقایسهٔ مفهومی) و گام ۴ (کارگاه حل سوال تشریحی و تستی)
-     * از روی محتوای سالم و کامل گام‌های اصلی درس، فرمول‌های طلایی و مثال‌های حل‌شده.
-     */
-    private fun buildReconstructedComparisonStep(
-        stepNumber: Int,
-        lessonTitle: String,
-        coreSteps: List<ZeroStep>,
-        cleanFormulas: List<String>
-    ): ZeroStep {
-        val s1 = coreSteps.getOrNull(0)
-        val s2 = coreSteps.getOrNull(1)
-        val s1Title = s1?.title ?: lessonTitle
-        val s2Title = s2?.title ?: "کاربرد و نکات تکمیلی $lessonTitle"
-        val s1Bullets = s1?.let { extractCleanSentences(it.simpleExplanation, 2) }.orEmpty()
-        val s2Bullets = s2?.let { extractCleanSentences(it.simpleExplanation, 2) }.orEmpty()
-
-        val explanation = buildString {
-            appendLine("• **هدف این گام:** دسته‌بندی منظم مفاهیم «$lessonTitle» و جلوگیری از جابه‌جا کردن قواعد در جلسهٔ امتحان نهایی و کنکور.")
-            if (s1Bullets.isNotEmpty()) {
-                appendLine("• **مرور محور اول ($s1Title):** ${s1Bullets.joinToString(" — ")}")
-            }
-            if (s2 != null && s2Bullets.isNotEmpty()) {
-                appendLine("• **مرور محور دوم ($s2Title):** ${s2Bullets.joinToString(" — ")}")
-            }
-            cleanFormulas.take(3).forEachIndexed { idx, f ->
-                val faIdx = BidiFormatter.toPersianDigits((idx + 1).toString())
-                appendLine("• **قاعده و رابطهٔ کلیدی $faIdx:** $f")
-            }
-            appendLine("• **نکتهٔ تفکیک سریع:** در برخورد با سوالات «$lessonTitle»، ابتدا نشانه و ساختار مربوط به «$s1Title» را مشخص کنید و سپس حکم یا فرمول «$s2Title» را مرحله‌به‌مرحله بنویسید.")
-        }.trim()
-
-        val diagram = buildString {
-            appendLine("محور مقایسه‌ای | نشانه، قاعده و کاربرد در حل سوال")
-            if (s1Bullets.isNotEmpty()) {
-                appendLine("$s1Title | ${s1Bullets.first()}")
-            }
-            if (s2 != null && s2Bullets.isNotEmpty()) {
-                appendLine("$s2Title | ${s2Bullets.first()}")
-            }
-            cleanFormulas.firstOrNull()?.let { f ->
-                appendLine("فرمول و قاعدهٔ محوری | $f")
-            }
-        }.trim()
-
-        val trick = cleanFormulas.firstOrNull()?.let { "رمز جمع‌بندی ($lessonTitle): $it" }
-            ?: "رمز جمع‌بندی: ابتدا تشخیص «$s1Title»، سپس اعمال قاعدهٔ «$s2Title»."
-
-        return ZeroStep(
-            stepNumber = stepNumber,
-            title = "جمع‌بندی مفهومی و مقایسهٔ قواعد درس",
-            simpleExplanation = processArabicText(explanation),
-            visualDiagramText = processArabicText(diagram),
-            memoryTrick = processArabicText(trick)
-        )
-    }
-
-    private fun buildReconstructedExamWorkshopStep(
-        stepNumber: Int,
-        lesson: ZeroLesson,
-        coreSteps: List<ZeroStep>,
-        cleanFormulas: List<String>,
-        cleanExamples: List<WorkedExample>
-    ): ZeroStep {
-        val s1Title = coreSteps.getOrNull(0)?.title ?: lesson.title
-        val s2Title = coreSteps.getOrNull(1)?.title ?: lesson.title
-        val primaryFormula = cleanFormulas.firstOrNull()
-            ?: extractCleanSentences(coreSteps.firstOrNull()?.simpleExplanation.orEmpty(), 1).firstOrNull()
-            ?: lesson.subtitle
-        val firstEx = cleanExamples.firstOrNull()
-        val trapText = firstEx?.commonTrapAlert?.takeIf { it.isNotBlank() && !hasTruncatedSyntheticText(it) }
-            ?: lesson.examTraps.firstOrNull { it.isNotBlank() && !hasTruncatedSyntheticText(it) }
-            ?: "به قیدهای صورت سوال (همواره، هیچ‌گاه، به جز، کدام نادرست است) و تفاوت «$s1Title» با «$s2Title» دقت ویژه داشته باشید."
-
-        val explanation = buildString {
-            appendLine("• **گام ۱ (کالبدشکافی صورت سوال):** زیر کلیدواژه‌های اصلی صورت سوال خط بکشید و مشخص کنید سوال مربوط به «$s1Title» است یا «$s2Title».")
-            appendLine("• **گام ۲ (نوشتن قاعده برای نمرهٔ کامل امتحان نهایی):** در امتحان نهایی، نوشتن فرمول یا قاعدهٔ اصلی پیش از جواب نهایی الزامی است: $primaryFormula")
-            if (firstEx != null) {
-                appendLine("• **گام ۳ (الگوی استاندارد پاسخ‌گویی):** در سوالاتی مشابه «${firstEx.question}»، مراحل حل را خط‌به‌خط و بدون پرش ذهنی بنویسید.")
-            } else {
-                appendLine("• **گام ۳ (جایگذاری و نتیجه‌گیری مرحله‌به‌مرحله):** داده‌های مسئله را در رابطهٔ اصلی قرار داده و پس از ساده‌سازی، نتیجه را با واحد یا نقش دقیق بنویسید.")
-            }
-            appendLine("• **گام ۴ (تکنیک رد گزینه و پرهیز از دام طراح):** $trapText")
-        }.trim()
-
-        val diagram = buildString {
-            appendLine("مرحلهٔ حل سوال | اقدام استاندارد در امتحان نهایی و کنکور")
-            appendLine("۱. تشخیص کلیدواژه | شناسایی نشانهٔ «$s1Title» یا «$s2Title» در صورت سوال")
-            appendLine("۲. قاعده‌نویسی | $primaryFormula")
-            appendLine("۳. هوشیاری در برابر دام | $trapText")
-        }.trim()
-
-        return ZeroStep(
-            stepNumber = stepNumber,
-            title = "کارگاه حل سوال تشریحی امتحان نهایی و تکنیک تستی",
-            simpleExplanation = processArabicText(explanation),
-            visualDiagramText = processArabicText(diagram),
-            memoryTrick = processArabicText("قانون نمرهٔ کامل در امتحان نهایی: تشخیص نشانه ⟵ نوشتن قاعده ⟵ جایگذاری و نتیجه‌گیری.")
-        )
-    }
-
     fun enrichLessonContent(lesson: ZeroLesson): ZeroLesson {
         val processed = processLesson(lesson)
 
         val enrichedFormulas = processed.goldenFormulas
             .map { it.replace("<u>", "").replace("</u>", "").replace(" ()", "").replace("()", "").trim() }
+            .filter { it.isNotBlank() }
             .filterNot { it.startsWith("قاعده تفکیک دو بخش اصلی درس:") || hasTruncatedSyntheticText(it) }
-            .ifEmpty {
-                val s1 = processed.steps.firstOrNull()?.title ?: processed.title
-                listOf("نکته کلیدی ${processed.title}: تمرکز بر مفهوم «$s1» و تشخیص کلیدواژه‌های اصلی درس در صورت سوال.")
-            }
 
-        // تفکیک گام‌های اصلی درس از گام‌های ساختگیِ بریده‌شده (گام ۳ و ۴ قدیمی)
+        // فقط گام‌های ساختگی و بریده‌شدهٔ قدیمی حذف می‌شوند؛ گام‌های ۳ و ۴ دست‌نویس و سالم کاملاً حفظ می‌شوند
         val rawCoreSteps = processed.steps.filterNot { step ->
             val exp = step.simpleExplanation
-            step.title.startsWith("کالبدشکافی مفهومی") ||
-                step.title.startsWith("کارگاه دست‌به‌قلم") ||
+            val hasBrokenSyntheticBoilerplate =
                 exp.contains("قطب اول (") ||
-                exp.contains("در این گام ابتدا کلیدواژهٔ اصلی مبحث") ||
-                exp.contains("چطور مفاهیم گام ۱ و ۲ رو قاطی نکنیم") ||
-                exp.contains("چطور سر جلسه دست‌به‌قلم بشیم") ||
-                (exp.contains("ویژگی‌های «") && exp.contains("رو به «"))
-        }.ifEmpty { processed.steps.take(2) }
+                    exp.contains("در این گام ابتدا کلیدواژهٔ اصلی مبحث") ||
+                    (exp.contains("ویژگی‌های «") && exp.contains("رو به «")) ||
+                    step.title.contains("کالبدشکافی مفهومی و ارتباط") ||
+                    step.title.contains("کارگاه دست‌به‌قلم و تثبیت")
+            hasBrokenSyntheticBoilerplate
+        }.ifEmpty { processed.steps }
 
         val cleanedCoreSteps = rawCoreSteps.mapIndexed { idx, step ->
             val cleanedTitle = step.title
@@ -838,7 +735,7 @@ object ArabicTextProcessor {
             )
         }
 
-        // پاک‌سازی مثال‌های حل‌شده از مثال‌های ساختگیِ ناقص و بازسازی کامل آن‌ها
+        // پاک‌سازی مثال‌های حل‌شده از مثال‌های ساختگیِ ناقص بدون تزریق مثال ماشینی یا لو دادن سؤال پایانی
         val cleanGenuineExamples = processed.workedExamples.filterNot { ex ->
             ex.question.contains("تفاوت و رابطهٔ اصلی میان") ||
                 ex.stepByStepSolution.contains("نشانه و حکم کلیدی عبارت است از:") ||
@@ -852,88 +749,8 @@ object ArabicTextProcessor {
             )
         }
 
-        val s1Title = cleanedCoreSteps.getOrNull(0)?.title ?: processed.title
-        val s2Title = cleanedCoreSteps.getOrNull(1)?.title ?: s1Title
-        val s1Summary = extractCleanSentences(cleanedCoreSteps.getOrNull(0)?.simpleExplanation.orEmpty(), 2)
-            .joinToString(" ")
-            .ifBlank { processed.subtitle }
-        val s2Summary = extractCleanSentences(cleanedCoreSteps.getOrNull(1)?.simpleExplanation.orEmpty(), 2)
-            .joinToString(" ")
-            .ifBlank { enrichedFormulas.firstOrNull().orEmpty() }
-
-        val reconstructedSecondExample = WorkedExample(
-            question = processArabicText(
-                if (cleanedCoreSteps.size >= 2 && s1Title != s2Title) {
-                    "سوال تشریحی امتحان نهایی و تستی: در مبحث «${processed.title}»، تفاوت و نحوهٔ تشخیص «$s1Title» و «$s2Title» را با ذکر قاعدهٔ اصلی توضیح دهید."
-                } else {
-                    "سوال تشریحی امتحان نهایی و تستی: مهم‌ترین قاعده و روش تشخیص در مبحث «${processed.title}» چیست؟"
-                }
-            ),
-            stepByStepSolution = processArabicText(
-                buildString {
-                    appendLine("• گام اول (بررسی $s1Title): $s1Summary")
-                    if (cleanedCoreSteps.size >= 2 && s2Summary.isNotBlank() && s2Summary != s1Summary) {
-                        appendLine("• گام دوم (بررسی $s2Title): $s2Summary")
-                    }
-                    enrichedFormulas.firstOrNull()?.let { f ->
-                        appendLine("• گام سوم (قاعده و فرمول کلیدی): $f")
-                    }
-                }.trim()
-            ),
-            commonTrapAlert = processArabicText(
-                "دام پرتکرار طراح: خلط کردن نشانه‌های «$s1Title» با «$s2Title» یا بی‌توجهی به قیدهای منفی و استثناها در صورت سوال."
-            )
-        )
-
-        val finalExamples = buildList {
-            addAll(cleanGenuineExamples)
-            if (size < 2) {
-                add(reconstructedSecondExample)
-            }
-            if (size < 2 && processed.miniCheck.question.isNotBlank() && processed.miniCheck.options.isNotEmpty()) {
-                val correctOpt = processed.miniCheck.options.getOrElse(processed.miniCheck.correctIndex) {
-                    processed.miniCheck.options.first()
-                }
-                add(
-                    WorkedExample(
-                        question = processArabicText("نمونه تست کاربردی: ${processed.miniCheck.question}"),
-                        stepByStepSolution = processArabicText(
-                            "• گزینهٔ صحیح: «$correctOpt»\n• تحلیل و استدلال: ${processed.miniCheck.explanation}"
-                        ),
-                        commonTrapAlert = processArabicText("همیشه پیش از انتخاب گزینه، تمام شروط قاعدهٔ اصلی درس را در صورت سوال بررسی کنید.")
-                    )
-                )
-            }
-        }
-
-        // اگر درس کمتر از ۴ گام دارد (یا گام‌های ۳ و ۴ ساختگیِ قبلی حذف شده‌اند)، گام‌های ۳ و ۴ کامل و استاندارد را اضافه کن
-        val finalSteps = buildList {
-            addAll(cleanedCoreSteps)
-            if (size < 3) {
-                add(
-                    buildReconstructedComparisonStep(
-                        stepNumber = size + 1,
-                        lessonTitle = processed.title,
-                        coreSteps = cleanedCoreSteps,
-                        cleanFormulas = enrichedFormulas
-                    )
-                )
-            }
-            if (size < 4) {
-                add(
-                    buildReconstructedExamWorkshopStep(
-                        stepNumber = size + 1,
-                        lesson = processed,
-                        coreSteps = cleanedCoreSteps,
-                        cleanFormulas = enrichedFormulas,
-                        cleanExamples = finalExamples
-                    )
-                )
-            }
-        }
-
         val enrichedTraps = (processed.examTraps.map { processArabicText(it.trim()) } +
-            finalExamples.map { it.commonTrapAlert.trim() })
+            cleanGenuineExamples.map { it.commonTrapAlert.trim() })
             .filter { it.isNotBlank() && !hasTruncatedSyntheticText(it) }
             .distinct()
 
@@ -943,22 +760,11 @@ object ArabicTextProcessor {
 
         val enrichedGlossary = processed.glossary
             .filter { it.term.isNotBlank() && it.meaning.isNotBlank() && !hasTruncatedSyntheticText(it.meaning) }
-            .ifEmpty {
-                cleanedCoreSteps.mapNotNull { st ->
-                    val firstSent = extractCleanSentences(st.simpleExplanation, 1).firstOrNull()
-                    if (st.title.isNotBlank() && firstSent != null) {
-                        com.example.data.curriculum.GlossaryItem(
-                            term = st.title,
-                            meaning = firstSent
-                        )
-                    } else null
-                }
-            }
 
         return processed.copy(
-            steps = finalSteps,
+            steps = cleanedCoreSteps,
             goldenFormulas = enrichedFormulas,
-            workedExamples = finalExamples,
+            workedExamples = cleanGenuineExamples,
             keyPoints = enrichedKeyPoints,
             examTraps = enrichedTraps,
             glossary = enrichedGlossary

@@ -202,7 +202,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 val done = uiState.lessonProgressMap[lesson.id]?.isCompleted == true
                 MinimalListRow(
                     title = lesson.title,
-                    subtitle = "$subjectTitle · ${gradeCaption(lesson.grade)} · ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+                    subtitle = "$subjectTitle — ${gradeCaption(lesson.grade)} — ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
                     trailingText = if (done) "✓" else null,
                     onClick = { nav.openLesson(lesson.id) }
                 )
@@ -581,7 +581,7 @@ fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState
         item {
             BackHeader(
                 title = chapter?.title ?: meta.shortTitle,
-                subtitle = "${meta.shortTitle} · ${chapter?.caption.orEmpty()}",
+                subtitle = "${meta.shortTitle} — ${chapter?.caption.orEmpty()}",
                 onBack = { nav.pop() }
             )
         }
@@ -628,7 +628,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.lessonItems(
         val done = uiState.lessonProgressMap[l.id]?.isCompleted == true
         MinimalListRow(
             title = l.title,
-            subtitle = "${gradeCaption(l.grade)} · ${faDigits(l.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+            subtitle = "${gradeCaption(l.grade)} — ${faDigits(l.estimatedMinutes.coerceAtLeast(5))} دقیقه",
             trailingText = when {
                 done -> "✓"
                 l.id == nextId -> "بعدی"

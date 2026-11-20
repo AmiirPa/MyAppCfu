@@ -166,18 +166,14 @@ private fun phaseForHighStep(stepNumber: Int): HighSchoolPhase = when (stepNumbe
 fun LearningPathScreen(
     uiState: KonkoorUiState,
     onOpenLesson: (String) -> Unit,
-    onOpenExamArchive: () -> Unit = {}
+    onOpenExamArchive: () -> Unit = {},
+    onBack: (() -> Unit)? = null
 ) {
-    // بخش ذخیره‌شدهٔ قبلی (پیش‌فرض: مسیر فعلی، متوسطه دوم و فرهنگیان).
-    val context = LocalContext.current
-    var selectedSection by remember {
-        mutableStateOf(
-            runCatching {
-                LearningPathSection.valueOf(
-                    LearningPathPreference.loadSectionName(context)
-                )
-            }.getOrDefault(LearningPathSection.HIGH)
-        )
+    val calmPrefs = com.example.ui.calm.LocalCalmPrefs.current
+    val selectedSection = when (calmPrefs.startStage) {
+        com.example.ui.calm.PathStage.ELEMENTARY -> LearningPathSection.ELEMENTARY
+        com.example.ui.calm.PathStage.MIDDLE -> LearningPathSection.MIDDLE
+        com.example.ui.calm.PathStage.HIGH -> LearningPathSection.HIGH
     }
     val steps = when (selectedSection) {
         LearningPathSection.ELEMENTARY -> LearningPathElementary1406.steps
@@ -187,7 +183,7 @@ fun LearningPathScreen(
     val pathTitle = when (selectedSection) {
         LearningPathSection.ELEMENTARY -> "مسیر دبستان"
         LearningPathSection.MIDDLE -> "مسیر متوسطه اول"
-        LearningPathSection.HIGH -> "مسیر یادگیری ۱ تا ۱۰۰"
+        LearningPathSection.HIGH -> "مسیر ۱ تا ۱۰۰"
     }
     // پیشوند یکتای testTag قدم‌ها برای هر مسیر.
     val stepTagPrefix = when (selectedSection) {
@@ -356,10 +352,22 @@ fun LearningPathScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
             .testTag("learning_path_root")
     ) {
-        // انتخاب‌گر مینیمال سه‌تایی مقطع
+        if (onBack != null) {
+            BackHeader(
+                title = pathTitle,
+                subtitle = "${BidiFormatter.toPersianDigits(completedSteps.toString())} از ${BidiFormatter.toPersianDigits(steps.size.toString())} قدم",
+                onBack = onBack
+            )
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+        ) {
+        // انتخاب‌گر مینیمال سه‌تایی مقطع (همگام با صفحهٔ امروز)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -371,9 +379,9 @@ fun LearningPathScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             listOf(
-                Triple(LearningPathSection.ELEMENTARY, "دبستان", "learning_path_section_elementary"),
+                Triple(LearningPathSection.HIGH, "متوسطه دوم", "learning_path_section_high"),
                 Triple(LearningPathSection.MIDDLE, "متوسطه اول", "learning_path_section_middle"),
-                Triple(LearningPathSection.HIGH, "متوسطه دوم", "learning_path_section_high")
+                Triple(LearningPathSection.ELEMENTARY, "دبستان", "learning_path_section_elementary")
             ).forEach { (section, label, tag) ->
                 val isSelected = selectedSection == section
                 Box(
@@ -382,8 +390,12 @@ fun LearningPathScreen(
                         .clip(RoundedCornerShape(9.dp))
                         .background(if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent)
                         .clickable {
-                            selectedSection = section
-                            LearningPathPreference.saveSectionName(context, section.name)
+                            val stage = when (section) {
+                                LearningPathSection.ELEMENTARY -> com.example.ui.calm.PathStage.ELEMENTARY
+                                LearningPathSection.MIDDLE -> com.example.ui.calm.PathStage.MIDDLE
+                                LearningPathSection.HIGH -> com.example.ui.calm.PathStage.HIGH
+                            }
+                            calmPrefs.updateStartStage(stage)
                         }
                         .padding(horizontal = 4.dp, vertical = 10.dp)
                         .testTag(tag),
@@ -443,77 +455,6 @@ fun LearningPathScreen(
             state = listState,
             modifier = Modifier.fillMaxSize()
         ) {
-            // کارت آرام «درس بعدی» داخل لیست
-            item(key = "learning_path_hero") {
-                if (nextLesson != null) {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 14.dp)
-                            .clip(RoundedCornerShape(18.dp))
-                            .clickable { onOpenLesson(nextLesson.id) }
-                            .testTag("learning_path_next_lesson_btn"),
-                        shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "قدم ${BidiFormatter.toPersianDigits(currentStep.stepNumber.toString())}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = "${BidiFormatter.toPersianDigits(completedSteps.toString())} از ${BidiFormatter.toPersianDigits(steps.size.toString())}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                                )
-                            }
-                            Text(
-                                text = nextLesson.title,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            LinearProgressIndicator(
-                                progress = { completedSteps.toFloat() / steps.size },
-                                color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.14f),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = "$pathTitle · ${BidiFormatter.toPersianDigits(completedSteps.toString())} از ${BidiFormatter.toPersianDigits(steps.size.toString())}",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        LinearProgressIndicator(
-                            progress = { completedSteps.toFloat() / steps.size },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-            }
 
             items(visibleSteps, key = { it.stepNumber }) { step ->
                 if (selectedSection == LearningPathSection.HIGH &&
@@ -582,8 +523,8 @@ fun LearningPathScreen(
                                 "به‌زودی"
                             } else {
                                 BidiFormatter.toPersianDigits(step.lessonIds.size.toString()) + " درس" + when {
-                                    isDone -> " · کامل"
-                                    isCurrent -> " · فعلی"
+                                    isDone -> " — کامل"
+                                    isCurrent -> " — فعلی"
                                     else -> ""
                                 }
                             },
@@ -604,6 +545,7 @@ fun LearningPathScreen(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
                 )
             }
+        }
         }
     }
 }
