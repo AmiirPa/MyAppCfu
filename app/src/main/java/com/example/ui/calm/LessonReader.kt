@@ -25,10 +25,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.HorizontalDivider
@@ -196,39 +199,40 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             height = 4.dp
         )
 
-        // ── نوار آرام و مینیمال پرش بین بخش‌های درس ──
+        // ── نوار مدرن پرش بین بخش‌های درس ──
         if (!finished && sections.size > 1) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = ScreenPadding, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    .padding(horizontal = ScreenPadding, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 sections.forEachIndexed { secIdx, sec ->
                     val isSelected = secIdx == index
+                    val isPassed = secIdx < index
                     Surface(
                         onClick = { index = secIdx },
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (isSelected) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            Color.Transparent
+                        shape = RoundedCornerShape(12.dp),
+                        color = when {
+                            isSelected -> MaterialTheme.colorScheme.primary
+                            isPassed -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
                         }
                     ) {
                         Text(
                             text = sectionShortLabel(sec),
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = when {
+                                isSelected -> MaterialTheme.colorScheme.onPrimary
+                                isPassed -> MaterialTheme.colorScheme.primary
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
                             },
                             maxLines = 1,
                             softWrap = false,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
                         )
                     }
                 }
@@ -530,8 +534,8 @@ private fun buildEmphasizedAnnotatedString(
 
 @Composable
 private fun SectionKicker(text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-    Spacer(Modifier.height(8.dp))
+    StatusPill(text = text, color = MaterialTheme.colorScheme.primary)
+    Spacer(Modifier.height(10.dp))
 }
 
 @Composable
@@ -707,6 +711,7 @@ private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Uni
         q.options.forEachIndexed { i, opt ->
             OptionCard(
                 text = opt,
+                optionNumber = i + 1,
                 state = when {
                     chosen == -1 -> OptionState.IDLE
                     i == q.correctIndex -> OptionState.CORRECT
@@ -723,7 +728,8 @@ private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Uni
             Text(
                 if (chosen == q.correctIndex) "درست است." else "اشکالی ندارد؛ جواب درست مشخص شد.",
                 style = MaterialTheme.typography.titleMedium,
-                color = if (chosen == q.correctIndex) CalmSuccess else MaterialTheme.colorScheme.onSurface
+                fontWeight = FontWeight.Bold,
+                color = if (chosen == q.correctIndex) CalmSuccess else MaterialTheme.colorScheme.error
             )
             if (q.explanation.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))
@@ -736,12 +742,22 @@ private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Uni
 enum class OptionState { IDLE, CORRECT, WRONG, DIM }
 
 @Composable
-fun OptionCard(text: String, state: OptionState, onClick: () -> Unit) {
+fun OptionCard(
+    text: String,
+    state: OptionState,
+    optionNumber: Int? = null,
+    onClick: () -> Unit
+) {
     val c = MaterialTheme.colorScheme
     val border = when (state) {
         OptionState.CORRECT -> BorderStroke(2.dp, CalmSuccess)
         OptionState.WRONG -> BorderStroke(2.dp, c.error)
         else -> BorderStroke(1.dp, c.outlineVariant)
+    }
+    val containerColor = when (state) {
+        OptionState.CORRECT -> CalmSuccess.copy(alpha = 0.11f)
+        OptionState.WRONG -> c.error.copy(alpha = 0.10f)
+        else -> c.surface
     }
     val formatted = remember(text) { runCatching { BidiFormatter.formatMixedPersianText(text) }.getOrDefault(text) }
     val isLtrOption = remember(text) { BidiFormatter.isPredominantlyLtrFormulaOrEnglish(text) }
@@ -749,34 +765,81 @@ fun OptionCard(text: String, state: OptionState, onClick: () -> Unit) {
         onClick = onClick,
         enabled = state == OptionState.IDLE,
         shape = MaterialTheme.shapes.medium,
-        color = c.surface,
+        color = containerColor,
         border = border,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
-            formatted,
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 16.dp),
-            style = MaterialTheme.typography.bodyLarge.copy(
-                textDirection = if (isLtrOption) TextDirection.Ltr else TextDirection.Rtl
-            ),
-            textAlign = if (isLtrOption) TextAlign.Left else TextAlign.Right,
-            color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
-        )
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (optionNumber != null || state == OptionState.CORRECT || state == OptionState.WRONG) {
+                Surface(
+                    shape = CircleShape,
+                    color = when (state) {
+                        OptionState.CORRECT -> CalmSuccess
+                        OptionState.WRONG -> c.error
+                        else -> c.surfaceVariant
+                    },
+                    modifier = Modifier.size(30.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        when (state) {
+                            OptionState.CORRECT -> Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = "درست",
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            OptionState.WRONG -> Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = "نادرست",
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            else -> Text(
+                                text = faDigits(optionNumber ?: 1),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = c.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+            Text(
+                formatted,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    textDirection = if (isLtrOption) TextDirection.Ltr else TextDirection.Rtl
+                ),
+                textAlign = if (isLtrOption) TextAlign.Left else TextAlign.Right,
+                color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
+            )
+        }
     }
 }
 
 @Composable
 fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
+    val c = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+        color = c.surfaceVariant.copy(alpha = 0.55f),
+        border = BorderStroke(1.dp, c.outlineVariant.copy(alpha = 0.7f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             if (title != null) {
-                Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    title,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = c.primary
+                )
                 Spacer(Modifier.height(8.dp))
             }
             content()

@@ -7,8 +7,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import com.example.ui.theme.LocalAppThemeController
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,18 +19,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Autorenew
-import androidx.compose.material.icons.automirrored.outlined.Assignment
-import androidx.compose.material.icons.outlined.Quiz
-import androidx.compose.material.icons.outlined.Style
-import androidx.compose.material.icons.outlined.TrackChanges
+import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.Style
+import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +49,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,109 +64,222 @@ import com.example.data.curriculum.SubjectCatalog
 import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
 import com.example.ui.screens.buildQuizExamAttempt
+import com.example.ui.theme.LocalAppThemeController
 import kotlin.random.Random
-
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material3.Icon
 
 @Composable
 fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val queue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
+    val colors = MaterialTheme.colorScheme
+    val isDark = colors.background.red < 0.5f
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(bottom = 32.dp)
+            .padding(bottom = 36.dp)
     ) {
-        ScreenTitle("تمرین")
-        Spacer(Modifier.height(12.dp))
-        MinimalDivider()
-        MinimalListRow(
-            title = "مرور امروز",
-            subtitle = "یادآوری فاصله‌دار",
-            trailingText = if (queue.isEmpty()) "خالی" else "${faDigits(queue.size)} مورد",
-            onClick = { nav.push(Route.Review) }
+        ScreenTitle(
+            title = "تمرین و آزمون",
+            subtitle = "تثبیت درس‌ها با مرور هوشمند، تست و فلش‌کارت"
         )
-        MinimalDivider()
-        MinimalListRow(
-            title = "آزمون کوتاه",
-            subtitle = "۱۰ سؤال با توضیح",
-            onClick = { nav.push(Route.PickSubject(forQuiz = true)) }
-        )
-        MinimalDivider()
-        MinimalListRow(
-            title = "فلش‌کارت",
-            subtitle = "مرور سریع نکات",
-            onClick = { nav.push(Route.PickSubject(forQuiz = false)) }
-        )
-        MinimalDivider()
-        MinimalListRow(
-            title = "آزمون‌های کنکور و نهایی",
-            subtitle = "دفترچهٔ سال‌های قبل",
-            onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) }
-        )
-        MinimalDivider()
-        MinimalListRow(
-            title = "سنجش سطح",
-            subtitle = "تعیین نقطهٔ شروع",
-            onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) }
-        )
-        MinimalDivider()
+        Spacer(Modifier.height(6.dp))
+
+        // ── کارت ویژهٔ مرور امروز ──
+        val reviewStart = if (isDark) Color(0xFF1E3A5F) else Color(0xFF0F766E)
+        val reviewEnd = if (isDark) Color(0xFF111D35) else Color(0xFF134E4A)
+        Surface(
+            onClick = { nav.push(Route.Review) },
+            shape = RoundedCornerShape(24.dp),
+            color = Color.Transparent,
+            shadowElevation = if (isDark) 0.dp else 6.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = ScreenPadding)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Brush.linearGradient(listOf(reviewStart, reviewEnd)))
+                    .drawBehind {
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.08f),
+                            radius = size.maxDimension * 0.35f,
+                            center = Offset(size.width * 0.1f, size.height * 0.15f)
+                        )
+                    }
+                    .padding(20.dp)
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color.White.copy(alpha = 0.16f),
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Autorenew,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = "مرور هوشمند امروز",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color.White
+                                )
+                                Text(
+                                    text = "یادآوری فاصله‌دار (جعبه لایتنر)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White.copy(alpha = 0.82f)
+                                )
+                            }
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = Color.White.copy(alpha = 0.18f)
+                        ) {
+                            Text(
+                                text = if (queue.isEmpty()) "خالی" else "${faDigits(queue.size)} مورد",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Button(
+                        onClick = { nav.push(Route.Review) },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.White,
+                            contentColor = reviewEnd
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(46.dp)
+                    ) {
+                        Text(
+                            text = if (queue.isEmpty()) "مشاهدهٔ وضعیت مرور" else "شروع مرور امروز",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+            }
+        }
+
+        SectionLabel("انواع تمرین")
+
+        // ── شبکهٔ ۲×۲ حالت‌های تمرین ──
+        Column(
+            modifier = Modifier.padding(horizontal = ScreenPadding),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                PracticeGridCard(
+                    title = "آزمون کوتاه",
+                    subtitle = "۱۰ سؤال تستی با پاسخ تشریحی",
+                    icon = Icons.Filled.Quiz,
+                    accent = Color(0xFF2563EB),
+                    modifier = Modifier.weight(1f),
+                    onClick = { nav.push(Route.PickSubject(forQuiz = true)) }
+                )
+                PracticeGridCard(
+                    title = "فلش‌کارت",
+                    subtitle = "مرور سریع نکات و رمزها",
+                    icon = Icons.Filled.Style,
+                    accent = Color(0xFF7C3AED),
+                    modifier = Modifier.weight(1f),
+                    onClick = { nav.push(Route.PickSubject(forQuiz = false)) }
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                PracticeGridCard(
+                    title = "کنکور و نهایی",
+                    subtitle = "آرشیو دفترچه سال‌های قبل",
+                    icon = Icons.AutoMirrored.Filled.Assignment,
+                    accent = Color(0xFFD97706),
+                    modifier = Modifier.weight(1f),
+                    onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) }
+                )
+                PracticeGridCard(
+                    title = "سنجش سطح",
+                    subtitle = "تشخیص نقطهٔ شروع دقیق",
+                    icon = Icons.Filled.TrackChanges,
+                    accent = Color(0xFF059669),
+                    modifier = Modifier.weight(1f),
+                    onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) }
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun PracticeSvgCard(
+private fun PracticeGridCard(
     title: String,
     subtitle: String,
     icon: ImageVector,
     accent: Color,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val colors = MaterialTheme.colorScheme
     CalmCard(
-        modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 5.dp),
-        onClick = onClick
+        modifier = modifier,
+        onClick = onClick,
+        accentBorder = accent,
+        contentPadding = PaddingValues(15.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SvgIconBox(
-                icon = icon,
-                tint = accent,
-                size = 44.dp,
-                iconSize = 23.dp
-            )
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Spacer(Modifier.width(8.dp))
+            SvgIconBox(icon = icon, tint = accent, size = 44.dp, iconSize = 23.dp)
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = colors.onSurfaceVariant.copy(alpha = 0.65f),
+                modifier = Modifier.size(18.dp)
             )
         }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -162,22 +290,31 @@ fun ReviewScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Calm
         if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
         else uiState.allLessons.associateBy { it.id }
     }
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
         item { BackHeader("مرور امروز", subtitle = if (queue.isEmpty()) null else "${faDigits(queue.size)} مورد", onBack = { nav.pop() }) }
         if (queue.isEmpty()) {
             item { QuietNote("برای امروز مروری نمانده. فردا دوباره سر بزن.") }
         }
         items(queue, key = { it.itemId }) { card ->
             val lesson = lessonById[card.topicId]
-            val title = lesson?.title ?: SubjectCatalog.getSubjectById(card.subjectId).shortTitle
-            CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "یادت هست این درس دربارهٔ چه بود؟",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            val subject = SubjectCatalog.getSubjectById(card.subjectId)
+            val title = lesson?.title ?: subject.shortTitle
+            CalmCard(
+                modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
+                accentBorder = subject.color
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SubjectSvgBadge(subjectId = subject.id, size = 40.dp, iconSize = 20.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            "یادت هست این درس دربارهٔ چه بود؟",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PrimaryAction("یادم بود", modifier = Modifier.weight(1f)) { viewModel.recordReviewAttempt(card, true) }
@@ -198,7 +335,6 @@ private fun matchesSubject(raw: String, target: String?): Boolean =
 
 @Composable
 fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
-    // کارت‌هایی که هنوز در جعبهٔ آخر نیستند، کم‌جعبه‌ترها اول. فهرست یک بار ساخته می‌شود.
     val deck = remember(subjectId, uiState.allFlashcards) {
         val pool = if (subjectId != null && uiState.allFlashcards === FlashcardAndQuizBank.flashcards) {
             FlashcardAndQuizBank.flashcardsBySubject[subjectId].orEmpty()
@@ -215,6 +351,7 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
     var index by remember(subjectId) { mutableIntStateOf(0) }
     var flipped by remember(subjectId) { mutableStateOf(false) }
     val title = subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle } ?: "همهٔ دروس"
+    val accent = subjectId?.let { SubjectCatalog.getSubjectById(it).color } ?: MaterialTheme.colorScheme.primary
 
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader("فلش‌کارت", subtitle = title, onBack = { nav.pop() })
@@ -223,14 +360,22 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
             return@Column
         }
         if (index >= deck.size) {
-            Column(Modifier.padding(ScreenPadding)) {
-                Text("این دسته تمام شد.", style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(16.dp))
-                PrimaryAction("برگرد") { nav.pop() }
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(ScreenPadding),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(Modifier.height(28.dp))
+                ProgressRing(1f, size = 104.dp, stroke = 9.dp, label = "۱۰۰٪", barColor = CalmSuccess)
+                Spacer(Modifier.height(18.dp))
+                Text("این دسته تمام شد!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(18.dp))
+                PrimaryAction("بازگشت", modifier = Modifier.fillMaxWidth()) { nav.pop() }
             }
             return@Column
         }
-        ThinProgress((index + 1f) / deck.size, modifier = Modifier.padding(horizontal = ScreenPadding), height = 4.dp)
+        ThinProgress((index + 1f) / deck.size, modifier = Modifier.padding(horizontal = ScreenPadding), height = 5.dp, barColor = accent)
         val card = deck[index]
         Column(
             modifier = Modifier
@@ -238,14 +383,28 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
                 .verticalScroll(rememberScrollState())
                 .padding(ScreenPadding)
         ) {
-            Text(
-                "${faDigits(index + 1)} از ${faDigits(deck.size)}",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                StatusPill(
+                    text = "کارت ${faDigits(index + 1)} از ${faDigits(deck.size)}",
+                    color = accent
+                )
+                StatusPill(
+                    text = if (flipped) "پاسخ" else "سؤال",
+                    color = if (flipped) CalmSuccess else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.height(14.dp))
             val themeController = LocalAppThemeController.current
-            CalmCard(onClick = { flipped = !flipped }, contentPadding = PaddingValues(24.dp), modifier = Modifier.heightIn(min = 220.dp)) {
+            CalmCard(
+                onClick = { flipped = !flipped },
+                accentBorder = if (flipped) CalmSuccess else accent,
+                contentPadding = PaddingValues(24.dp),
+                modifier = Modifier.heightIn(min = 240.dp)
+            ) {
                 AnimatedContent(
                     targetState = flipped,
                     transitionSpec = {
@@ -258,19 +417,13 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
                     label = "flip"
                 ) { f ->
                     Column {
-                        Text(
-                            if (f) "جواب" else "سؤال",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        ReadingText(if (f) card.backAnswer else card.frontQuestion)
+                        ReadingText(if (f) card.backAnswer else card.frontQuestion, accent = if (f) CalmSuccess else accent)
                         if (f && themeController.showMnemonicsAndMemoryTricks && card.memoryHook.isNotBlank()) {
                             Spacer(Modifier.height(16.dp))
-                            QuietBox(title = "برای یادآوری") { ReadingText(card.memoryHook) }
+                            QuietBox(title = "قلاب حافظه") { ReadingText(card.memoryHook, accent = accent) }
                         }
                         if (!f) {
-                            Spacer(Modifier.height(16.dp))
+                            Spacer(Modifier.height(20.dp))
                             Text(
                                 "اول در ذهنت جواب بده، بعد روی کارت بزن.",
                                 style = MaterialTheme.typography.bodySmall,
@@ -287,7 +440,7 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (!flipped) {
-                PrimaryAction("نشانم بده", modifier = Modifier.fillMaxWidth()) { flipped = true }
+                PrimaryAction("نمایش پاسخ", modifier = Modifier.fillMaxWidth()) { flipped = true }
             } else {
                 SecondaryAction("بلد نبودم", modifier = Modifier.weight(1f)) {
                     viewModel.answerFlashcard(card, false); flipped = false; index++
@@ -328,6 +481,7 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
     val answers = remember(subjectId) { mutableStateMapOf<String, Int>() }
     var submitted by remember(subjectId) { mutableStateOf(false) }
     val title = subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle } ?: "همهٔ دروس"
+    val accent = subjectId?.let { SubjectCatalog.getSubjectById(it).color } ?: MaterialTheme.colorScheme.primary
 
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader("آزمون کوتاه", subtitle = title, onBack = { nav.pop() })
@@ -349,21 +503,40 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                 }
             }
             val correct = questions.count { answers[it.id] == it.correctOptionIndex }
-            Column(Modifier.padding(ScreenPadding), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(ScreenPadding),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Spacer(Modifier.height(24.dp))
-                ProgressRing(correct.toFloat() / questions.size, size = 120.dp, stroke = 10.dp, label = "${faDigits(correct)} از ${faDigits(questions.size)}")
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    if (correct * 2 >= questions.size) "خوب بود! همین‌طور ادامه بده." else "اشکالی ندارد؛ با مرور درس‌ها بهتر می‌شود.",
-                    style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(24.dp))
-                PrimaryAction("تمام", modifier = Modifier.fillMaxWidth()) { nav.pop() }
+                CalmCard(contentPadding = PaddingValues(24.dp)) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        ProgressRing(
+                            fraction = correct.toFloat() / questions.size,
+                            size = 124.dp,
+                            stroke = 10.dp,
+                            label = "${faDigits(correct)} از ${faDigits(questions.size)}",
+                            barColor = if (correct * 2 >= questions.size) CalmSuccess else accent
+                        )
+                        Spacer(Modifier.height(20.dp))
+                        Text(
+                            if (correct * 2 >= questions.size) "عالی بود! همین‌طور ادامه بده." else "اشکالی ندارد؛ با مرور درس‌ها بهتر می‌شود.",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.height(22.dp))
+                        PrimaryAction("بازگشت", modifier = Modifier.fillMaxWidth()) { nav.pop() }
+                    }
+                }
             }
             return@Column
         }
-        ThinProgress((index + 1f) / questions.size, modifier = Modifier.padding(horizontal = ScreenPadding), height = 4.dp)
+        ThinProgress((index + 1f) / questions.size, modifier = Modifier.padding(horizontal = ScreenPadding), height = 5.dp, barColor = accent)
         val q = questions[index]
         val chosen = answers[q.id] ?: -1
         Column(
@@ -372,18 +545,18 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                 .verticalScroll(rememberScrollState())
                 .padding(ScreenPadding)
         ) {
-            Text(
-                "سؤال ${faDigits(index + 1)} از ${faDigits(questions.size)}",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+            StatusPill(
+                text = "سؤال ${faDigits(index + 1)} از ${faDigits(questions.size)}",
+                color = accent
             )
-            Spacer(Modifier.height(12.dp))
-            ReadingText(q.questionText)
+            Spacer(Modifier.height(14.dp))
+            ReadingText(q.questionText, accent = accent)
             Spacer(Modifier.height(18.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 q.options.forEachIndexed { i, opt ->
                     OptionCard(
                         text = opt,
+                        optionNumber = i + 1,
                         state = when {
                             chosen == -1 -> OptionState.IDLE
                             i == q.correctOptionIndex -> OptionState.CORRECT
@@ -396,10 +569,10 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
             }
             if (chosen != -1 && q.zeroLevelSolution.isNotBlank()) {
                 Spacer(Modifier.height(18.dp))
-                QuietBox(title = "توضیح ساده") { ReadingText(q.zeroLevelSolution) }
+                QuietBox(title = "توضیح ساده") { ReadingText(q.zeroLevelSolution, accent = accent) }
                 if (q.shortcutTechnique.isNotBlank()) {
                     Spacer(Modifier.height(12.dp))
-                    QuietBox(title = "راه میان‌بر") { ReadingText(q.shortcutTechnique) }
+                    QuietBox(title = "راه میان‌بر") { ReadingText(q.shortcutTechnique, accent = accent) }
                 }
             }
         }

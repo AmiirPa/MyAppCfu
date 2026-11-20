@@ -21,10 +21,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,11 +56,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.KonkoorViewModel
 
 /** چهار تب اصلی — نه بیشتر. */
-enum class CalmTab(val label: String, val icon: ImageVector) {
-    TODAY("امروز", Icons.Outlined.WbSunny),
-    SUBJECTS("دروس", Icons.AutoMirrored.Outlined.MenuBook),
-    PRACTICE("تمرین", Icons.Outlined.EditNote),
-    ME("من", Icons.Outlined.Person)
+enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
+    TODAY("امروز", Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
+    SUBJECTS("دروس", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
+    PRACTICE("تمرین", Icons.Outlined.EditNote, Icons.Filled.EditNote),
+    ME("من", Icons.Outlined.Person, Icons.Filled.Person)
 }
 
 /** ابزارهایی که از صفحهٔ اصلی بیرون آمده‌اند و فقط از «ابزارها» در دسترس‌اند. */
@@ -174,11 +179,17 @@ fun CalmAppRoot(
                                     nav.clear()
                                     tabName = t.name
                                 },
-                                icon = { Icon(t.icon, contentDescription = t.label) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) t.selectedIcon else t.icon,
+                                        contentDescription = t.label
+                                    )
+                                },
                                 label = {
                                     Text(
                                         text = t.label,
                                         style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                         maxLines = 1,
                                         softWrap = false
                                     )
@@ -187,7 +198,7 @@ fun CalmAppRoot(
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = MaterialTheme.colorScheme.primary,
                                     selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 ),
