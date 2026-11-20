@@ -1106,7 +1106,19 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "fonoon_11_ch2_tashbih_types",
     "fonoon_11_ch3_estearah_majaz_kenayeh",
     "fonoon_01_four_pillars",
-    "fonoon_01_bayani_figures" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۲ کامل (درس ۱ تا ۱۲)"
+    "fonoon_01_bayani_figures",
+    "fon2-01-tarikh-qarn-7-8-9",
+    "fon2-02-payehaye-avayi",
+    "fon2-03-tashbih-anvae",
+    "fon2-04-sabkshenasi-eraqi",
+    "fon2-05-payehaye-hamsan-1",
+    "fon2-06-majaz-alaghe",
+    "fon2-07-tarikh-qarn-10-11",
+    "fon2-08-payehaye-hamsan-2",
+    "fon2-09-estearah-mosarrahah-makniyeh",
+    "fon2-10-sabkshenasi-hendi",
+    "fon2-11-payehaye-dolakhti",
+    "fon2-12-kenayeh" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۲ کامل (درس ۱ تا ۱۲)"
     "fon0-tashkhis" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۲ کامل (درس ۱ تا ۱۲)"
 
     "fonoon_12_ch1_history_hindi_bazgasht",
@@ -1134,6 +1146,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "fon3-11-nimai-meter",
     "fon3-03-moraat-tazmin",
     "fon3-06-tazad-motanaghez",
+    "fon3-09-eghraq-iham",
     "fon3-12-hesamizi" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — علوم و فنون ۳ + کل تاریخ ادبیات و سبک‌شناسی دهم تا دوازدهم"
     "fon0-tamsil" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — علوم و فنون ۳ + کل تاریخ ادبیات و سبک‌شناسی دهم تا دوازدهم"
 
@@ -1172,11 +1185,18 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "phil_11_ch2_epistemology_knowledge",
     "phil_04_grade11_history_epistemology",
     "philo_04_grade11_history_epistemology",
+    "phil1-01-ashnayi-ba-falsafeh",
+    "phil1-02-rishehaye-falsafeh",
     "phil1-03-falsafe-va-zendegi",
+    "phil1-04-abzarhaye-shenakht",
     "phil1-05-zendegi-bar-asas-andishe",
+    "phil1-06-jahan-va-saraghaz",
+    "phil1-07-zibayi-va-honar",
+    "phil1-08-javedanegi-rooh",
     "phil1-09-chisti-ensan-1",
     "phil1-10-chisti-ensan-2",
-    "phil1-11-ensan-mowjud-akhlaqgara" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (درس ۱ تا ۱۱)"
+    "phil1-11-ensan-mowjud-akhlaqgara",
+    "phil1-12-azadi-ekhtiyar-saadat" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (درس ۱ تا ۱۲)"
 
     "phil_11_ch3_islamic_philosophy_ethics",
     "phil_05_grade12_existence_quiddity",
@@ -1309,7 +1329,11 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "geo_04_iran_climate_rivers_gis",
     "geo_12_ch1_applied_geography_hazards",
     "geo_12_ch2_climate_spatial_planning_gis",
+    "geo3-01-joghrafia-karbordi",
+    "geo3-02-makanyabi-shahri-roostayi",
+    "geo3-03-modiriyat-ab-khak-gardeshgari",
     "geo3-04-transport-management",
+    "geo3-05-shenakht-mokhaterat-tabiyi",
     "geo3-06-crisis-management",
     "geo3-skills-geo-techniques",
     "geo1406-01-settlements",
@@ -3426,6 +3450,109 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "mid9-practice-30-honar-10-chahar-lengeh" -> 20 to "📝 تمرین‌های کتاب درسی (خودکفایی)"
 
 
+    // تکمیل کتاب‌های دبیرستان، قرآن متوسطه اول و قدم‌های ۹۹ و ۱۰۰ کنکور ۱۴۰۶
+    "neg1-01-tosif-moshahdeh",
+    "neg1-02-masal-nevisi",
+    "neg1-03-fehrest-nevisi",
+    "neg1-04-sanjesh-moghayeseh",
+    "neg1-05-hekayat-negari",
+    "neg1-06-khatereh-bazgardani" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — نگارش ۱ (مثل‌نویسی، سنجش و مقایسه و حکایت‌نگاری)"
+
+    "arabi2-01-tafzil-makan",
+    "arabi2-02-adad-madood",
+    "arabi2-03-osloob-shart",
+    "arabi2-04-afaal-naqeseh",
+    "arabi2-05-mozare-mansoob-majzoom",
+    "arabi2-06-moqarebeh-vasfiyeh",
+    "arabi2-07-jomleh-vasfiyeh",
+    "arabi2-08-horoof-moshabaha" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲"
+
+    "math1-10-ch1-quadratic-master" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۱"
+    "math2-11-ch1-logic-propositions",
+    "math2-11-ch2-step-abs-functions",
+    "math2-11-ch3-indices-interpolation" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۲"
+    "math3-12-ch1-independent-events" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۳"
+
+    "eng10-vision1-lesson4-travel" -> 2 to "📗 پایه دهم (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب Vision 1 کامل"
+    "eng11-vision2-lesson1-quantifiers",
+    "eng11-vision2-lesson3-conditionals1" -> 3 to "📙 پایه یازدهم (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب Vision 2 کامل"
+    "eng12-vision3-lesson1-2-3-final" -> 4 to "📕 پایه دوازدهم (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب Vision 3 + بانک کامل لغات هفتم تا دوازدهم"
+
+    "phil1-11-ch1-socrates-plato-aristotle",
+    "phil1-11-ch2-farabi-ibnsina-suhrawardi" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (درس ۱ تا ۱۲)"
+
+    "mohit11-01-water-soil-air",
+    "mohit11-02-biodiversity-waste-tourism",
+    "mohit11-ch01-water",
+    "mohit11-ch02-soil",
+    "mohit11-ch03-air",
+    "mohit11-ch04-biodiversity",
+    "mohit11-ch05-energy",
+    "mohit11-ch06-waste",
+    "mohit11-ch07-tourism" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴) — انسان و محیط زیست یازدهم (فصل ۱ تا ۷ کامل)"
+
+    "mid7-quran-01-tajvid-vaqf",
+    "mid7-quran-02-horoof-moqattaeh",
+    "mid7-quran-03-laam-tarif",
+    "mid7-quran-04-silent-letters",
+    "mid7-quran-05-hamzah-vasl",
+    "mid7-quran-06-mad-basics",
+    "mid7-quran-07-eshba-ha",
+    "mid7-quran-08-vaqf-rules",
+    "mid7-quran-09-tashdid-connection",
+    "mid7-quran-10-alef-maqsooreh",
+    "mid7-quran-11-vaqf-signs",
+    "mid7-quran-12-jam-bandi" -> 7 to "📗 پایه هفتم متوسطه اول — قرآن (۱۲ درس)"
+
+    "mid8-quran-01-qalqalah-mad",
+    "mid8-quran-02-makharej-halqi",
+    "mid8-quran-03-estela-tafkhim",
+    "mid8-quran-04-ra-rules",
+    "mid8-quran-05-qalqalah-deep",
+    "mid8-quran-06-lam-jalaleh",
+    "mid8-quran-07-similar-makharej",
+    "mid8-quran-08-mad-mottasel-monfasel",
+    "mid8-quran-09-mad-arez-lazem",
+    "mid8-quran-10-noon-qotni",
+    "mid8-quran-11-anam-araf",
+    "mid8-quran-12-jam-bandi" -> 8 to "📗 پایه هشتم متوسطه اول — قرآن (۱۲ درس)"
+
+    "mid9-quran-01-noon-saken-rules",
+    "mid9-quran-02-ezhar-halqi",
+    "mid9-quran-03-edgham-yarmaloon",
+    "mid9-quran-04-eqlab",
+    "mid9-quran-05-ekhfa-haqiqi",
+    "mid9-quran-06-meem-saken",
+    "mid9-quran-07-edgham-types",
+    "mid9-quran-08-yusuf-ibrahim",
+    "mid9-quran-09-isra-kahf",
+    "mid9-quran-10-lahn-jali-khafi",
+    "mid9-quran-11-maryam-taha",
+    "mid9-quran-12-jam-bandi" -> 9 to "📗 پایه نهم متوسطه اول — قرآن (۱۲ درس)"
+
+    "salamat12-ch01-lifestyle-dimensions",
+    "salamat12-ch02-nutrition-bmi-pyramid",
+    "salamat12-ch03-personal-hygiene-sleep",
+    "salamat12-ch04-noncommunicable-diseases",
+    "salamat12-ch05-communicable-diseases",
+    "salamat12-ch06-mental-health-stress",
+    "salamat12-ch07-accidents-first-aid",
+    "salamat12-ch08-ergonomics-environment" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه نهایی) — صفحه ۰ تا آخر کتاب سلامت و بهداشت دوازدهم"
+
+    "hoviyat12-l01-02-identity-types",
+    "hoviyat12-l03-04-mobility-reproduction",
+    "hoviyat12-l05-06-iranian-islamic-layers",
+    "hoviyat12-l07-08-islamic-revolution-revival",
+    "hoviyat12-l09-10-globalization-media",
+    "hoviyat12-final20-comparative-bank" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه نهایی) — صفحه ۰ تا آخر کتاب هویت اجتماعی دوازدهم"
+
+    "final1405-01-arabic-dini-nahaee" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۳ (درس ۱ تا ۱۳)"
+    "final1405-02-math-fonoon-english-nahaee" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — علوم و فنون ۳ + کل تاریخ ادبیات و سبک‌شناسی دهم تا دوازدهم"
+    "final1405-03-phil-soc-hist-geo-nahaee" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۲ کامل به زبان خودمونی (درس ۱ تا ۱۲)"
+
+    "konkoor1406-sim-01-booklet1-strategy",
+    "konkoor1406-sim-02-booklet2-farhangian" -> 4 to "📕 هوش و استعداد معلمی + سوالات کانون ارزیابی و مصاحبه حضوری فرهنگیان ۱۴۰۶"
+
     else -> 4 to "📕 مباحث تکمیلی کتاب درسی و جمع‌بندی کنکور ۱۴۰۶"
 }
 
@@ -3566,6 +3693,7 @@ private fun bookGradeFromId(id: String): Grade? {
     if (id.startsWith("family")) return Grade.G12
     if (id.startsWith("hoviyat")) return Grade.G12
     if (id.startsWith("farh") || id.startsWith("farhangian") || id.startsWith("far_")) return Grade.G12
+    if (id.startsWith("final1405-") || id.startsWith("konkoor1406-")) return Grade.G12
     if (id.startsWith("persian")) return Grade.G12
     return null
 }

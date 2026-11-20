@@ -4007,7 +4007,7 @@ object LearningPathElementary1406 {
         ),
         LearningPathStep(
             stepNumber = 364,
-            title = "هدیه چهارم ۱۱: دو دوست (ابوذر و پیامبر) — عنوان توصیفی، نیازمند منبع",
+            title = "هدیه چهارم ۱۱: دو دوست — ابوذر و پیامبر (ص)",
             subtitle = "پایه چهارم دبستان — هدیه‌های آسمانی",
             lessonIds = listOf(
                 "elem4-hedyeh-11-lesson-11"

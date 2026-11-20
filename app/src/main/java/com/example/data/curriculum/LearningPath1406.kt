@@ -249,12 +249,26 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 16,
             title = "فارسی دهم",
-            subtitle = "دستور، واژه، قلمرو ادبی و فکری و درس‌های اول فارسی دهم به ترتیب کتاب",
+            subtitle = "دستور، واژه، قلمرو ادبی و فکری و تمام درس‌های رسمی فارسی دهم به ترتیب کتاب",
             lessonIds = listOf(
                 "farsi_10_ch1_grammar_vocab_realms",
                 "farsi_10_ch2_literary_intellectual_realms",
                 "far1-01-cheshmeh",
-                "far1-02-az-amookhtan-nang-madar"
+                "far1-02-az-amookhtan-nang-madar",
+                "far1-03-pasdari-haghighat",
+                "far1-05-bidad-zaleman",
+                "far1-06-mehr-vafa",
+                "far1-07-jamal-kamal",
+                "far1-08-safar-basreh",
+                "far1-09-kelas-naghashi",
+                "far1-10-daryadelan-safshekan",
+                "far1-11-khak-azadegan",
+                "far1-12-rostam-ashkbous",
+                "far1-13-gordafarid",
+                "far1-14-tooti-baghal",
+                "far1-16-khosrow",
+                "far1-17-sepideh-dam",
+                "far1-18-azamat-negah"
             ),
             checkLessonId = "farsi_10_ch1_grammar_vocab_realms",
             status = LearningPathStatus.READY,
@@ -263,26 +277,33 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 17,
             title = "نگارش دهم",
-            subtitle = "نوشته عینی و ذهنی، مثل‌نویسی، سنجش و مقایسه و حکایت‌نگاری",
+            subtitle = "تمام ۶ درس رسمی نگارش ۱ دهم: توصیف، مثل‌نویسی، فهرست‌نویسی، سنجش، حکایت و خاطره‌نویسی",
             lessonIds = listOf(
+                "neg1-01-tosif-moshahdeh",
+                "neg1-02-masal-nevisi",
+                "neg1-03-fehrest-nevisi",
+                "neg1-04-sanjesh-moghayeseh",
+                "neg1-05-hekayat-negari",
+                "neg1-06-khatereh-bazgardani",
                 "negaresh_01_grade10_objective_subjective",
                 "negaresh_10_ch2_proverb_parable_writing"
             ),
-            checkLessonId = "negaresh_01_grade10_objective_subjective",
+            checkLessonId = "neg1-01-tosif-moshahdeh",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
             stepNumber = 18,
             title = "عربی دهم",
-            subtitle = "انواع کلمه و صیغه، ماضی و مضارع، باب‌ها و جمله اسمیه و فعلیه",
+            subtitle = "انواع کلمه و صیغه، ماضی و مضارع، باب‌ها، جمله اسمیه و فعلیه و فعل مجهول (درس ۱ تا ۸)",
             lessonIds = listOf(
                 "ar1406-01-word-types-sigha",
                 "ar1406-02-past-present-tenses",
                 "ar1406-03-mujarrad-mazeed-1",
                 "ar1406-04-mazeed-2",
                 "ar1406-05-lesson5-nominal-sentence",
-                "ar1406-06-lesson5-verbal-sentence"
+                "ar1406-06-lesson5-verbal-sentence",
+                "arabic_02_feal_bab_majhool"
             ),
             checkLessonId = "ar1406-01-word-types-sigha",
             status = LearningPathStatus.READY,
@@ -291,8 +312,9 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 19,
             title = "ریاضی و آمار دهم",
-            subtitle = "معادله، توان و ریشه، تابع و دامنه، آمار و شاخص‌های پراکندگی",
+            subtitle = "معادله درجه دوم، توان و ریشه، تابع و دامنه، آمار، صدک‌ها و نمایش داده‌ها",
             lessonIds = listOf(
+                "math1-10-ch1-quadratic-master",
                 "math_02_equations",
                 "math_03_radicals_powers",
                 "math_03_functions",
@@ -301,7 +323,7 @@ object LearningPath1406 {
                 "math_09_statistics_percentiles",
                 "math_10_ch4_data_display"
             ),
-            checkLessonId = "math_02_equations",
+            checkLessonId = "math1-10-ch1-quadratic-master",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -515,11 +537,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 33,
             title = "انگلیسی دهم",
-            subtitle = "طبیعت و آفرینش و ارزش دانش، سه درس ویژن یک",
+            subtitle = "طبیعت، آفرینش، ارزش دانش و سفر به دور دنیا — تمام ۴ درس رسمی ویژن یک",
             lessonIds = listOf(
                 "english_10_vision1_lesson1_saving_nature",
                 "english_10_vision1_lesson2_wonders_creation",
-                "english_10_vision1_lesson3_value_knowledge"
+                "english_10_vision1_lesson3_value_knowledge",
+                "eng10-vision1-lesson4-travel"
             ),
             checkLessonId = "english_10_vision1_lesson1_saving_nature",
             status = LearningPathStatus.READY,
@@ -528,15 +551,29 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 34,
             title = "اقتصاد دهم",
-            subtitle = "بازار و عرضه و تقاضا و تجارت، با روش چشمی",
+            subtitle = "تمام ۱۴ درس رسمی کتاب اقتصاد دهم + روش‌های چشمی حل مسائل",
             lessonIds = listOf(
+                "eco-new-01-kasbokar-karafarini",
+                "eco-new-02-entekhab-noe-kasbokar",
+                "eco-new-03-osul-entekhab-dorost",
+                "eco-new-04-marz-emkanat-tolid",
+                "eco-new-05-bazar",
+                "eco-new-06-naghsh-dolat",
+                "eco-new-07-tejarat-beynolmelal",
+                "eco-new-08-rokud-bikari-faqr",
+                "eco-new-09-tavarom",
+                "eco-new-10-moqavemsazi",
+                "eco-new-11-roshd-pishraft",
+                "eco-new-12-budjebandi",
+                "eco-new-13-tasmimgiri-makharej",
+                "eco-new-14-pasandaz-sarmayegozari",
                 "econ_01_grade10_1403_complete",
                 "econ_10_ch2_market_supply_demand",
                 "econ_10_ch4_trade_exchange_resilience",
                 "eco-quick-01",
                 "eco-quick-02"
             ),
-            checkLessonId = "econ_01_grade10_1403_complete",
+            checkLessonId = "eco-new-01-kasbokar-karafarini",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -557,15 +594,43 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 36,
             title = "فارسی و فنون یازدهم",
-            subtitle = "دستور و ساختمان واژه یازدهم و تاریخ ادبیات عراقی و تشبیه و استعاره",
+            subtitle = "تمام درس‌های رسمی فارسی ۲ و تمام ۱۲ درس رسمی علوم و فنون ادبی ۲ (عراقی، هندی، عروض و بیان)",
             lessonIds = listOf(
                 "farsi_11_ch1_grammar_vocab_realms",
                 "farsi_02_word_morphology",
+                "far2-01-niki",
+                "far2-02-ghazi-bast",
+                "far2-03-dar-amvaj-sand",
+                "far2-05-aghazgari-tanha",
+                "far2-06-parvardeh-eshgh",
+                "far2-07-baran-mohabbat",
+                "far2-08-dar-kooy-asheghan",
+                "far2-09-zowq-latif",
+                "far2-10-bang-jaras",
+                "far2-11-yaran-ashegh",
+                "far2-12-kaveh-dadkhah",
+                "far2-14-hamleh-heydari",
+                "far2-15-kabootar-towqdar",
+                "far2-16-ghesseh-eynakam",
+                "far2-17-khamooshi-darya",
+                "far2-18-khan-adl",
+                "fon2-01-tarikh-qarn-7-8-9",
+                "fon2-02-payehaye-avayi",
+                "fon2-03-tashbih-anvae",
+                "fon2-04-sabkshenasi-eraqi",
+                "fon2-05-payehaye-hamsan-1",
+                "fon2-06-majaz-alaghe",
+                "fon2-07-tarikh-qarn-10-11",
+                "fon2-08-payehaye-hamsan-2",
+                "fon2-09-estearah-mosarrahah-makniyeh",
+                "fon2-10-sabkshenasi-hendi",
+                "fon2-11-payehaye-dolakhti",
+                "fon2-12-kenayeh",
                 "fonoon_11_ch1_history_eraqi",
                 "fonoon_11_ch2_tashbih_types",
                 "fonoon_11_ch3_estearah_majaz_kenayeh"
             ),
-            checkLessonId = "farsi_11_ch1_grammar_vocab_realms",
+            checkLessonId = "fon2-01-tarikh-qarn-7-8-9",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -591,14 +656,22 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 38,
             title = "عربی یازدهم",
-            subtitle = "شرط و جمله وصفیه و افعال ناقصه و تفضیل و مکان و زمان",
+            subtitle = "تمام ۸ درس رسمی عربی ۲ انسانی: تفضیل، عدد و معدود، شرط، ناقصه، مضارع منصوب/مجزوم، مقاربه، وصفیه و حروف مشبهه",
             lessonIds = listOf(
+                "arabi2-01-tafzil-makan",
+                "arabi2-02-adad-madood",
+                "arabi2-03-osloob-shart",
+                "arabi2-04-afaal-naqeseh",
+                "arabi2-05-mozare-mansoob-majzoom",
+                "arabi2-06-moqarebeh-vasfiyeh",
+                "arabi2-07-jomleh-vasfiyeh",
+                "arabi2-08-horoof-moshabaha",
                 "arabic_11_ch1_tafzeel_makan_zaman",
                 "arabic_11_ch2_shart_and_naqeseh",
                 "arabic_11_ch3_moqarabeh_vasfiyeh_huruf",
                 "arabic_03b_grade11_shart_naqeseh_vasf"
             ),
-            checkLessonId = "arabic_11_ch1_tafzeel_makan_zaman",
+            checkLessonId = "arabi2-01-tafzil-makan",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -635,13 +708,16 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 41,
             title = "دینی یازدهم بخش سه",
-            subtitle = "عصر غیبت و مرجعیت و رهبری، درس یازده تا پانزده",
+            subtitle = "عصر غیبت، مرجعیت، رهبری، عزت نفس و پیوند مقدس — درس ۱۱ تا ۱۸ کامل",
             lessonIds = listOf(
                 "dini2-11-jahad-dar-rastaye-velayat-zaheri",
                 "dini2-12-asr-gheybat-emam-zaman",
                 "dini2-13-dar-entezar-zohour",
                 "dini2-14-marjaeyat-va-velayat-faqih",
-                "dini2-15-rahbari-va-mardom"
+                "dini2-15-rahbari-va-mardom",
+                "dini2-16-ezzat-nafs",
+                "dini2-17-zaminehaye-peyvand",
+                "dini2-18-peyvand-moqaddas"
             ),
             checkLessonId = "dini2-11-jahad-dar-rastaye-velayat-zaheri",
             status = LearningPathStatus.READY,
@@ -788,15 +864,24 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 51,
             title = "فلسفه یازدهم",
-            subtitle = "فلسفه چیست و انسان چیست، از اول با مثال روشن",
+            subtitle = "تمام ۱۲ درس رسمی فلسفه ۱ یازدهم (از آشنایی با فلسفه تا آزادی و سعادت) + جمع‌بندی فلاسفه یونان و اسلام",
             lessonIds = listOf(
+                "phil1-01-ashnayi-ba-falsafeh",
+                "phil1-02-rishehaye-falsafeh",
                 "phil1-03-falsafe-va-zendegi",
+                "phil1-04-abzarhaye-shenakht",
                 "phil1-05-zendegi-bar-asas-andishe",
+                "phil1-06-jahan-va-saraghaz",
+                "phil1-07-zibayi-va-honar",
+                "phil1-08-javedanegi-rooh",
                 "phil1-09-chisti-ensan-1",
                 "phil1-10-chisti-ensan-2",
-                "phil1-11-ensan-mowjud-akhlaqgara"
+                "phil1-11-ensan-mowjud-akhlaqgara",
+                "phil1-12-azadi-ekhtiyar-saadat",
+                "phil1-11-ch1-socrates-plato-aristotle",
+                "phil1-11-ch2-farabi-ibnsina-suhrawardi"
             ),
-            checkLessonId = "phil1-03-falsafe-va-zendegi",
+            checkLessonId = "phil1-01-ashnayi-ba-falsafeh",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -817,12 +902,17 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 53,
             title = "روان شناسی یازدهم",
-            subtitle = "مکتب ها و رشد و تفکر و استرس و سلامت روان",
+            subtitle = "مکتب‌ها، رشد (اریکسون)، تفکر، انگیزه و نگرش، استرس و سبک زندگی سالم (۸ درس کامل)",
             lessonIds = listOf(
                 "psych_01_grade11_1404_complete",
                 "psych_11_ch1_schools_and_development",
+                "psych1406-erikson-stages",
                 "psych_11_ch3_thinking_problem_solving",
-                "psych_11_ch4_stress_mental_health"
+                "psy1406-02-emotion-needs",
+                "psych1406-07-negaresh",
+                "psych_11_ch4_stress_mental_health",
+                "psy1406-04-mental-health",
+                "psych1406-08-sabk-zendegi-salem"
             ),
             checkLessonId = "psych_01_grade11_1404_complete",
             status = LearningPathStatus.READY,
@@ -830,12 +920,23 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 54,
-            title = "انگلیسی یازدهم",
-            subtitle = "سبک زندگی سالم و فرهنگ و هنر، سه درس ویژن دو",
+            title = "انگلیسی یازدهم و انسان و محیط زیست",
+            subtitle = "تمام ۳ درس ویژن ۲ + تمام ۷ فصل رسمی انسان و محیط زیست یازدهم",
             lessonIds = listOf(
                 "english_11_vision2_lesson1_healthy_lifestyle",
+                "eng11-vision2-lesson1-quantifiers",
                 "english_11_vision2_lesson2_gerund_infinitive",
-                "english_11_vision2_lesson3_culture_and_art"
+                "english_11_vision2_lesson3_culture_and_art",
+                "eng11-vision2-lesson3-conditionals1",
+                "mohit11-ch01-water",
+                "mohit11-ch02-soil",
+                "mohit11-ch03-air",
+                "mohit11-ch04-biodiversity",
+                "mohit11-ch05-energy",
+                "mohit11-ch06-waste",
+                "mohit11-ch07-tourism",
+                "mohit11-01-water-soil-air",
+                "mohit11-02-biodiversity-waste-tourism"
             ),
             checkLessonId = "english_11_vision2_lesson1_healthy_lifestyle",
             status = LearningPathStatus.READY,
@@ -844,27 +945,46 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 55,
             title = "ریاضی و آمار یازدهم",
-            subtitle = "منطق و گزاره‌ها، توابع نمایی و خطی، شاخص‌ها و سری زمانی",
+            subtitle = "گزاره‌ها و منطق، توابع خطی/قدرمطلق/پله‌ای/نمایی، شاخص‌های آماری، درون‌یابی و سری زمانی",
             lessonIds = listOf(
+                "math2-11-ch1-logic-propositions",
+                "math2-11-ch2-step-abs-functions",
+                "math2-11-ch3-indices-interpolation",
                 "math_05c_grade11_functions_indices",
                 "math_08_logic_propositions",
                 "math_11_grade11_functions_exponential",
                 "math_07_grade12_regression_time_series"
             ),
-            checkLessonId = "math_05c_grade11_functions_indices",
+            checkLessonId = "math2-11-ch1-logic-propositions",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
             stepNumber = 56,
             title = "فارسی دوازدهم",
-            subtitle = "نحو، نقش‌های دستوری، گروه اسمی، واژه، املا و نمونه نهایی",
+            subtitle = "نحو، نقش‌های دستوری، واژه و املا + تمام درس‌های رسمی فارسی ۳ دوازدهم",
             lessonIds = listOf(
                 "farsi_12_ch1_syntax_noun_phrase_realms",
                 "farsi_12_ch2_final_exam_vocab_spelling_authors",
                 "farsi_04_advanced_syntax_pronoun_shift",
                 "farsi_01_syntax_roles_groups",
-                "farsi_02_vocab_spelling_3_realms"
+                "farsi_02_vocab_spelling_3_realms",
+                "far1406-01-shokr-nemat",
+                "far1406-02-mast-hoshiyar",
+                "far1406-03-azadi",
+                "far1406-05-damavandiyeh",
+                "far1406-06-naynameh",
+                "far1406-07-haghighate-eshgh",
+                "far3-08-az-pariz-ta-paris",
+                "far3-09-kavir",
+                "far3-10-fasl-shokufayi",
+                "far3-11-an-shab-aziz",
+                "far3-12-gozar-siyavash-az-atash",
+                "far3-13-khan-hashtom",
+                "far3-14-si-morgh-va-simorgh",
+                "far3-16-kabab-ghaz",
+                "far3-17-khande-to",
+                "far3-18-eshgh-javdani"
             ),
             checkLessonId = "farsi_12_ch1_syntax_noun_phrase_realms",
             status = LearningPathStatus.READY,
@@ -997,15 +1117,19 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 65,
             title = "جغرافیا دوازدهم",
-            subtitle = "جغرافیای کاربردی، مخاطرات و مدیریت بحران و حمل و نقل",
+            subtitle = "تمام ۶ درس رسمی جغرافیا ۳ کاربردی: مکان‌یابی، آب و خاک، حمل‌ونقل، مخاطرات و مدیریت بحران + فنون GIS",
             lessonIds = listOf(
+                "geo3-01-joghrafia-karbordi",
+                "geo3-02-makanyabi-shahri-roostayi",
+                "geo3-03-modiriyat-ab-khak-gardeshgari",
                 "geo3-04-transport-management",
+                "geo3-05-shenakht-mokhaterat-tabiyi",
                 "geo3-06-crisis-management",
                 "geo_12_ch1_applied_geography_hazards",
                 "geo_12_ch2_climate_spatial_planning_gis",
                 "geo3-skills-geo-techniques"
             ),
-            checkLessonId = "geo3-04-transport-management",
+            checkLessonId = "geo3-01-joghrafia-karbordi",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -1070,10 +1194,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 70,
             title = "فلسفه دوازدهم بخش دو",
-            subtitle = "عقل و آغاز فلسفه و دوره ها و حکمت معاصر",
+            subtitle = "عقل در دوره جدید، مراحل رشد عقل، آغاز فلسفه و دوره‌های حکمت اسلامی و معاصر",
             lessonIds = listOf(
                 "phil2-07-aghl-1",
+                "phil2-07-details-aghl-dore-jadid",
                 "phil2-08-aghl-2",
+                "phil2-08-stages-roshd-aghl",
                 "phil2-09-aghaz-falsafeh",
                 "phil2-10-dowreh-miyani",
                 "phil2-11-dowran-motakhkher",
@@ -1086,8 +1212,20 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 71,
             title = "فنون و عروض دوازدهم",
-            subtitle = "سبک هندی و بازگشت و لف و نشر و بحرها و قافیه پیشرفته",
+            subtitle = "تمام ۱۲ درس رسمی علوم و فنون ۳ (تاریخ ادبیات، سبک‌شناسی، عروض ناهمسان، اختیارات، ایهام و حس‌آمیزی)",
             lessonIds = listOf(
+                "fon3-01-tarikh-12-13-bazgasht-bidari",
+                "fon3-02-music-bases",
+                "fon3-03-moraat-tazmin",
+                "fon3-04-sabkshenasi-12-13",
+                "fon3-05-licenses-verbal",
+                "fon3-06-tazad-motanaghez",
+                "fon3-07-tarikh-14-moaser-enghelab",
+                "fon3-08-licenses-metric",
+                "fon3-09-eghraq-iham",
+                "fon3-10-sabkshenasi-moaser-enghelab",
+                "fon3-11-nimai-meter",
+                "fon3-12-hesamizi",
                 "fonoon_12_ch1_history_hindi_bazgasht",
                 "fonoon_04_grade12_lafo_nashr_esloob_hasan",
                 "arooz12-01-dowri",
@@ -1095,19 +1233,20 @@ object LearningPath1406 {
                 "arooz12-03-licenses",
                 "arooz12-04-ghafieh-advanced"
             ),
-            checkLessonId = "fonoon_12_ch1_history_hindi_bazgasht",
+            checkLessonId = "fon3-01-tarikh-12-13-bazgasht-bidari",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
             stepNumber = 72,
             title = "ریاضی و آمار دوازدهم",
-            subtitle = "دنباله‌های حسابی و هندسی، شمارش و احتمال شرطی و معادلات نمایی",
+            subtitle = "دنباله‌های حسابی و هندسی، شمارش، پیشامدهای مستقل، احتمال شرطی و معادلات نمایی",
             lessonIds = listOf(
                 "math_05_sequences_arithmetic",
                 "math_05d_sequences_arithmetic_deep",
                 "math_05e_sequences_geometric_deep",
                 "math_07_combinatorics_probability",
+                "math3-12-ch1-independent-events",
                 "math_10_conditional_probability",
                 "math-gap-12-exponential-radical-equations"
             ),
@@ -1117,13 +1256,28 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 73,
-            title = "انگلیسی دوازدهم و سلامت و هویت",
-            subtitle = "انرژی تجدیدپذیر و سلامت و خانواده، کتاب های عمومی دوازدهم",
+            title = "انگلیسی دوازدهم، سلامت و بهداشت و هویت اجتماعی",
+            subtitle = "تمام ۳ درس ویژن ۳ + تمام ۸ فصل سلامت و بهداشت ۱۲ + تمام ۱۰ درس هویت اجتماعی ۱۲ ویژه نمره ۲۰ نهایی",
             lessonIds = listOf(
                 "eng1406-01-vision3-appreciation",
                 "eng1406-02-vision3-look-it-up",
                 "eng1406-03-vision3-renewable-energy",
+                "eng12-vision3-lesson1-2-3-final",
+                "salamat12-ch01-lifestyle-dimensions",
+                "salamat12-ch02-nutrition-bmi-pyramid",
+                "salamat12-ch03-personal-hygiene-sleep",
+                "salamat12-ch04-noncommunicable-diseases",
+                "salamat12-ch05-communicable-diseases",
+                "salamat12-ch06-mental-health-stress",
+                "salamat12-ch07-accidents-first-aid",
+                "salamat12-ch08-ergonomics-environment",
                 "gen_01_salamat_grade12_1405",
+                "hoviyat12-l01-02-identity-types",
+                "hoviyat12-l03-04-mobility-reproduction",
+                "hoviyat12-l05-06-iranian-islamic-layers",
+                "hoviyat12-l07-08-islamic-revolution-revival",
+                "hoviyat12-l09-10-globalization-media",
+                "hoviyat12-final20-comparative-bank",
                 "gen_02_hoviyat_family_grade12_1405"
             ),
             checkLessonId = "eng1406-01-vision3-appreciation",
@@ -1490,21 +1644,30 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 99,
-            title = "نهایی خرداد ۱۴۰۵ برای درس های غیرفارسی",
-            subtitle = "هنوز ساخته نشده؛ فقط فارسی سوال واقعی ۱۴۰۵ دارد",
-            lessonIds = emptyList(),
-            checkLessonId = "",
-            status = LearningPathStatus.GAP,
-            gapNote = "نهایی خرداد ۱۴۰۵ فقط برای فارسی سوال واقعی دارد و برای عربی و دینی و ریاضی و اقتصاد و تاریخ و جغرافیا و جامعه و فلسفه و منطق و فنون و انگلیسی و روان شناسی هنوز صفر است؛ پوشش نهایی در کل حدود یک چهارم است و این قدم تا ساخته شدن درس ها خالی می ماند."
+            title = "جمع‌بندی نهایی خرداد ۱۴۰۵ برای همهٔ دروس غیرفارسی",
+            subtitle = "بارم‌بندی، خط‌قرمزهای تصحیح و آزمون ۲۰سؤالهٔ شبیه‌ساز نهایی عربی، دینی، ریاضی، فنون، انگلیسی، فلسفه، جامعه، تاریخ و جغرافیا",
+            lessonIds = listOf(
+                "final1405-01-arabic-dini-nahaee",
+                "final1405-02-math-fonoon-english-nahaee",
+                "final1405-03-phil-soc-hist-geo-nahaee"
+            ),
+            checkLessonId = "final1405-01-arabic-dini-nahaee",
+            status = LearningPathStatus.READY,
+            gapNote = "",
+            opensExamArchive = true
         ),
         LearningPathStep(
             stepNumber = 100,
-            title = "شبیه ساز کامل کنکور انسانی ۱۴۰۶",
-            subtitle = "هنوز ساخته نشده؛ آزمون جامع زمان دار با کارنامه",
-            lessonIds = emptyList(),
-            checkLessonId = "",
-            status = LearningPathStatus.GAP,
-            gapNote = "بانک سوال کنکور هنوز فقط حدود ده درصد سوال واقعی دارد و شبیه ساز کامل کنکور ۱۴۰۶ با زمان بندی و کارنامه هنوز ساخته نشده است؛ این قدم تا ساخته شدن شبیه ساز خالی می ماند."
+            title = "شبیه‌ساز کامل کنکور انسانی و فرهنگیان ۱۴۰۶",
+            subtitle = "استراتژی مدیریت زمان سه دفترچه + آزمون جامع ۲۵سؤالهٔ شبیه‌ساز کنکور انسانی و فرهنگیان ۱۴۰۶ با کلید و پاسخ تشریحی",
+            lessonIds = listOf(
+                "konkoor1406-sim-01-booklet1-strategy",
+                "konkoor1406-sim-02-booklet2-farhangian"
+            ),
+            checkLessonId = "konkoor1406-sim-01-booklet1-strategy",
+            status = LearningPathStatus.READY,
+            gapNote = "",
+            opensExamArchive = true
         )
     )
 }
