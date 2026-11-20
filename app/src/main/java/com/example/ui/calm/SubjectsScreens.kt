@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -14,19 +15,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,7 +57,7 @@ import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
 
 /**
- * فهرست دسته‌بندی‌شدهٔ دروس — کاملاً تخت و بدون پنجرهٔ بازشو.
+ * فهرست دسته‌بندی‌شده و مدرن دروس با آیکون و رنگ اختصاصی هر درس — بدون پنجرهٔ بازشو.
  */
 @Composable
 fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
@@ -106,37 +113,21 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         modifier = Modifier
             .fillMaxSize()
             .testTag("calm_subjects_screen"),
-        contentPadding = PaddingValues(bottom = 28.dp)
+        contentPadding = PaddingValues(bottom = 32.dp)
     ) {
         item {
-            ScreenTitle(title = "دروس")
+            ScreenTitle(
+                title = "دروس",
+                subtitle = "${faDigits(summaries.size)} درس دسته‌بندی‌شده از پایه تا کنکور"
+            )
         }
 
         item {
-            OutlinedTextField(
+            ModernSearchField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = {
-                    Text(
-                        text = "جستجو در نام درس، فصل یا مبحث…",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                leadingIcon = {
-                    Icon(Icons.Filled.Search, contentDescription = null)
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Filled.Close, contentDescription = "پاک کردن جستجو")
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                placeholder = "جستجو در نام درس، فصل یا مبحث…",
                 modifier = Modifier
-                    .fillMaxWidth()
                     .padding(horizontal = ScreenPadding, vertical = 6.dp)
                     .testTag("subjects_search_input")
             )
@@ -153,16 +144,18 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 FilterChip(
                     selected = selectedGroupFilter == "ALL",
                     onClick = { selectedGroupFilter = "ALL" },
+                    shape = RoundedCornerShape(14.dp),
                     label = {
                         Text(
                             text = "همه (${faDigits(summaries.size)})",
+                            fontWeight = if (selectedGroupFilter == "ALL") FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
                             softWrap = false
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     modifier = Modifier.testTag("subject_group_chip_all")
                 )
@@ -173,19 +166,23 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                         summaries.count { it.group == group }
                     }
                     if (count > 0) {
+                        val chipColor = CalmSvgIcons.colorForCategory(group)
+                        val isSelected = selectedGroupFilter == group.name
                         FilterChip(
-                            selected = selectedGroupFilter == group.name,
+                            selected = isSelected,
                             onClick = { selectedGroupFilter = group.name },
+                            shape = RoundedCornerShape(14.dp),
                             label = {
                                 Text(
                                     text = "${group.shortLabel} (${faDigits(count)})",
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     maxLines = 1,
                                     softWrap = false
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                selectedContainerColor = chipColor,
+                                selectedLabelColor = Color.White
                             ),
                             modifier = Modifier.testTag("subject_group_chip_${group.name.lowercase()}")
                         )
@@ -196,17 +193,42 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
 
         if (matchingLessons.isNotEmpty()) {
             item {
-                SectionLabel("نتایج جستجو")
+                SectionLabel("نتایج جستجو (${faDigits(matchingLessons.size)})")
             }
             items(matchingLessons, key = { "search_lesson_${it.second.id}" }) { (subjectTitle, lesson) ->
                 val done = uiState.lessonProgressMap[lesson.id]?.isCompleted == true
-                MinimalListRow(
-                    title = lesson.title,
-                    subtitle = "$subjectTitle — ${gradeCaption(lesson.grade)} — ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
-                    trailingText = if (done) "✓" else null,
-                    onClick = { nav.openLesson(lesson.id) }
-                )
-                MinimalDivider()
+                val subId = remember(lesson.id) { lesson.normalizedSubjectId() }
+                CalmCard(
+                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp),
+                    onClick = { nav.openLesson(lesson.id) },
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SubjectSvgBadge(subjectId = subId, size = 40.dp, iconSize = 20.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = lesson.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = "$subjectTitle • ${gradeCaption(lesson.grade)} • ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        if (done) {
+                            Spacer(Modifier.width(8.dp))
+                            StatusPill(text = "خوانده شد ✓", color = CalmSuccess)
+                        }
+                    }
+                }
             }
         }
 
@@ -282,19 +304,38 @@ fun CategorySectionHeader(
     accent: Color,
     modifier: Modifier = Modifier
 ) {
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = ScreenPadding, end = ScreenPadding, top = 18.dp, bottom = 6.dp)
+            .padding(start = ScreenPadding, end = ScreenPadding, top = 20.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+        SvgIconBox(
+            icon = icon,
+            tint = accent,
+            size = 32.dp,
+            iconSize = 17.dp
         )
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
     }
 }
 
@@ -303,22 +344,59 @@ private fun SubjectDirectoryRow(
     summary: SubjectSummary,
     onOpenSubject: () -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        MinimalListRow(
-            title = summary.meta.shortTitle,
-            subtitle = "${faDigits(summary.chapterCount)} فصل",
-            trailingText = "${faDigits(summary.done)} از ${faDigits(summary.total)}",
-            progress = if (summary.done > 0) summary.fraction else null,
-            onClick = onOpenSubject,
-            modifier = Modifier.testTag("subject_card_${summary.meta.id}")
-        )
-        MinimalDivider()
+    val accent = summary.meta.color
+    val colors = MaterialTheme.colorScheme
+    CalmCard(
+        modifier = Modifier
+            .padding(horizontal = ScreenPadding, vertical = 5.dp)
+            .testTag("subject_card_${summary.meta.id}"),
+        onClick = onOpenSubject,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 13.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SubjectSvgBadge(subjectId = summary.meta.id, size = 46.dp, iconSize = 23.dp)
+            Spacer(Modifier.width(13.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = summary.meta.shortTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = "${faDigits(summary.chapterCount)} فصل • ${faDigits(summary.total)} درس",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (summary.done > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    ThinProgress(summary.fraction, height = 5.dp, barColor = accent)
+                }
+            }
+            Spacer(Modifier.width(10.dp))
+            StatusPill(
+                text = if (summary.done > 0) "${faDigits((summary.fraction * 100).toInt())}٪" else "${faDigits(summary.total)} درس",
+                color = if (summary.done > 0) accent else colors.onSurfaceVariant,
+                containerColor = if (summary.done > 0) accent.copy(alpha = 0.13f) else colors.surfaceVariant
+            )
+            Spacer(Modifier.width(4.dp))
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = null,
+                tint = colors.onSurfaceVariant.copy(alpha = 0.65f),
+                modifier = Modifier.size(18.dp)
+            )
+        }
     }
 }
 
 /**
- * صفحهٔ یک درس: فهرست تخت فصل‌ها یا درس‌ها.
- * با لمس هر فصل مستقیماً صفحهٔ اختصاصی آن فصل باز می‌شود (بدون پنجرهٔ بازشو).
+ * صفحهٔ یک درس با کارت خلاصهٔ بصری، فیلتر پایه و فهرست فصل‌ها یا درس‌ها (بدون پنجرهٔ بازشو).
  */
 @Composable
 fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNavigator) {
@@ -366,51 +444,69 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             ch.key to ch.lessons.count { uiState.lessonProgressMap[it.id]?.isCompleted == true }
         }
     }
+    val accent = meta.color
+    val colors = MaterialTheme.colorScheme
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .testTag("subject_detail_screen_$subjectId"),
-        contentPadding = PaddingValues(bottom = 28.dp)
+        contentPadding = PaddingValues(bottom = 32.dp)
     ) {
         item {
             BackHeader(
                 title = meta.shortTitle,
-                subtitle = if (lessons.isEmpty()) null else "${faDigits(done)} از ${faDigits(lessons.size)} درس",
+                subtitle = if (lessons.isEmpty()) null else "${faDigits(allChapters.size)} فصل • ${faDigits(lessons.size)} درس",
                 onBack = { nav.pop() }
             )
         }
+
+        // ── کارت خلاصهٔ وضعیت پیشرفت این درس ──
         item {
-            ThinProgress(
-                fraction,
-                modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
-                height = 2.dp
-            )
+            CalmCard(
+                modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp),
+                accentBorder = accent,
+                contentPadding = PaddingValues(16.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SubjectSvgBadge(subjectId = meta.id, size = 50.dp, iconSize = 26.dp)
+                    Spacer(Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = meta.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = "${faDigits(done)} از ${faDigits(lessons.size)} درس تکمیل شده",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        ThinProgress(fraction, height = 6.dp, barColor = accent)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    ProgressRing(
+                        fraction = fraction,
+                        size = 48.dp,
+                        stroke = 5.dp,
+                        label = "${faDigits((fraction * 100).toInt())}٪",
+                        barColor = accent
+                    )
+                }
+            }
         }
 
         item {
-            OutlinedTextField(
+            ModernSearchField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = {
-                    Text(
-                        text = "جستجو در درس‌ها و فصل‌ها…",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Filled.Close, contentDescription = "پاک کردن")
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                placeholder = "جستجو در درس‌ها و فصل‌ها…",
                 modifier = Modifier
-                    .fillMaxWidth()
                     .padding(horizontal = ScreenPadding, vertical = 6.dp)
                     .testTag("subject_detail_search")
             )
@@ -428,16 +524,18 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                     FilterChip(
                         selected = selectedGradeName == "ALL",
                         onClick = { selectedGradeName = "ALL" },
+                        shape = RoundedCornerShape(14.dp),
                         label = {
                             Text(
                                 text = "همه (${faDigits(lessons.size)})",
+                                fontWeight = if (selectedGradeName == "ALL") FontWeight.Bold else FontWeight.Medium,
                                 maxLines = 1,
                                 softWrap = false
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            selectedContainerColor = accent,
+                            selectedLabelColor = Color.White
                         )
                     )
                     val gradeCounts = remember(lessons) {
@@ -445,19 +543,22 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                     }
                     availableGrades.forEach { grade ->
                         val count = gradeCounts[grade] ?: 0
+                        val isSel = selectedGradeName == grade.name
                         FilterChip(
-                            selected = selectedGradeName == grade.name,
+                            selected = isSel,
                             onClick = { selectedGradeName = grade.name },
+                            shape = RoundedCornerShape(14.dp),
                             label = {
                                 Text(
                                     text = "${gradeCaption(grade)} (${faDigits(count)})",
+                                    fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
                                     maxLines = 1,
                                     softWrap = false
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                selectedContainerColor = accent,
+                                selectedLabelColor = Color.White
                             )
                         )
                     }
@@ -467,27 +568,32 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
 
         if (allChapters.size > 1) {
             item {
-                Row(
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = colors.surfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = ScreenPadding, vertical = 8.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                        .padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    SubjectViewModePill(
-                        label = "فصل‌به‌فصل (${faDigits(filteredChapters.size)})",
-                        selected = !showFlatLessonList,
-                        onClick = { showFlatLessonList = false },
-                        modifier = Modifier.weight(1f)
-                    )
-                    SubjectViewModePill(
-                        label = "همهٔ درس‌ها (${faDigits(filteredLessons.size)})",
-                        selected = showFlatLessonList,
-                        onClick = { showFlatLessonList = true },
-                        modifier = Modifier.weight(1f)
-                    )
+                    Row(
+                        modifier = Modifier.padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        SubjectViewModePill(
+                            label = "فصل‌به‌فصل (${faDigits(filteredChapters.size)})",
+                            selected = !showFlatLessonList,
+                            accent = accent,
+                            onClick = { showFlatLessonList = false },
+                            modifier = Modifier.weight(1f)
+                        )
+                        SubjectViewModePill(
+                            label = "همهٔ درس‌ها (${faDigits(filteredLessons.size)})",
+                            selected = showFlatLessonList,
+                            accent = accent,
+                            onClick = { showFlatLessonList = true },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
         }
@@ -498,7 +604,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             item {
                 SectionLabel("درس‌ها (${faDigits(filteredLessons.size)})")
             }
-            lessonItems(filteredLessons, uiState, nav)
+            lessonItems(filteredLessons, uiState, nav, accent)
         } else {
             item {
                 SectionLabel("فصل‌ها (${faDigits(filteredChapters.size)})")
@@ -506,25 +612,61 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             items(filteredChapters, key = { it.key }) { ch ->
                 val chapterDone = chapterDoneByKey[ch.key] ?: 0
                 val chapterFraction = chapterDone.toFloat() / ch.lessons.size.coerceAtLeast(1)
-                MinimalListRow(
-                    title = ch.title,
-                    subtitle = "${faDigits(chapterDone)} از ${faDigits(ch.lessons.size)} درس",
-                    progress = if (chapterDone > 0) chapterFraction else null,
+                CalmCard(
+                    modifier = Modifier
+                        .padding(horizontal = ScreenPadding, vertical = 5.dp)
+                        .testTag("chapter_card_${subjectId}_${ch.key.hashCode()}"),
                     onClick = { nav.push(Route.Chapter(subjectId, ch.key)) },
-                    modifier = Modifier.testTag("chapter_card_${subjectId}_${ch.key.hashCode()}")
-                )
-                MinimalDivider()
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SvgIconBox(
+                            icon = CalmSvgIcons.ChapterFolder,
+                            tint = accent,
+                            size = 42.dp,
+                            iconSize = 21.dp
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = ch.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                text = "${faDigits(chapterDone)} از ${faDigits(ch.lessons.size)} درس تکمیل شده",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant
+                            )
+                            if (chapterDone > 0) {
+                                Spacer(Modifier.height(8.dp))
+                                ThinProgress(chapterFraction, height = 5.dp, barColor = accent)
+                            }
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = null,
+                            tint = colors.onSurfaceVariant.copy(alpha = 0.7f),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
             }
         }
 
-        item { Spacer(Modifier.height(8.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
         item {
-            MinimalListRow(
-                title = "واژه‌نامهٔ ساده",
-                subtitle = "معنی اصطلاح‌های این درس به زبان ساده",
+            CalmRow(
+                title = "واژه‌نامهٔ سادهٔ ${meta.shortTitle}",
+                subtitle = "معنی اصطلاح‌های کلیدی این درس به زبان ساده",
+                leading = { SvgIconBox(icon = Icons.AutoMirrored.Outlined.MenuBook, tint = accent, size = 40.dp, iconSize = 20.dp) },
                 onClick = { nav.push(Route.Tool(ToolId.JARGON, subjectId)) }
             )
-            MinimalDivider()
         }
     }
 }
@@ -533,28 +675,32 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
 private fun SubjectViewModePill(
     label: String,
     selected: Boolean,
+    accent: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    Box(
-        modifier = modifier
-            .heightIn(min = 42.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .background(if (selected) colors.surface else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) colors.surface else Color.Transparent,
+        shadowElevation = if (selected) 2.dp else 0.dp,
+        modifier = modifier.heightIn(min = 42.dp)
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (selected) colors.onSurface else colors.onSurfaceVariant,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis
-        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) accent else colors.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -577,66 +723,129 @@ fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState
         else allChapterLessons.filter { it.title.contains(q, ignoreCase = true) || it.subtitle.contains(q, ignoreCase = true) }
     }
 
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             BackHeader(
                 title = chapter?.title ?: meta.shortTitle,
-                subtitle = "${meta.shortTitle} — ${chapter?.caption.orEmpty()}",
+                subtitle = "${meta.shortTitle} • ${chapter?.caption.orEmpty()}",
                 onBack = { nav.pop() }
             )
         }
         if (allChapterLessons.size > 5) {
             item {
-                OutlinedTextField(
+                ModernSearchField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = {
-                        Text(
-                            text = "جستجو در درس‌های این فصل…",
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Filled.Close, contentDescription = "پاک کردن")
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = ScreenPadding, vertical = 6.dp)
+                    placeholder = "جستجو در درس‌های این فصل…",
+                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
                 )
             }
         }
-        lessonItems(filteredLessons, uiState, nav)
+        lessonItems(filteredLessons, uiState, nav, meta.color)
     }
 }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.lessonItems(
     lessons: List<ZeroLesson>,
     uiState: KonkoorUiState,
-    nav: CalmNavigator
+    nav: CalmNavigator,
+    accent: Color
 ) {
     val nextId = lessons.firstOrNull { uiState.lessonProgressMap[it.id]?.isCompleted != true }?.id
     items(lessons.size, key = { lessons[it].id }) { i ->
         val l = lessons[i]
         val done = uiState.lessonProgressMap[l.id]?.isCompleted == true
-        MinimalListRow(
-            title = l.title,
-            subtitle = "${gradeCaption(l.grade)} — ${faDigits(l.estimatedMinutes.coerceAtLeast(5))} دقیقه",
-            trailingText = when {
-                done -> "✓"
-                l.id == nextId -> "بعدی"
-                else -> faDigits(i + 1)
-            },
-            onClick = { nav.openLesson(l.id) }
-        )
-        MinimalDivider()
+        val isNext = !done && l.id == nextId
+        val colors = MaterialTheme.colorScheme
+        CalmCard(
+            modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp),
+            onClick = { nav.openLesson(l.id) },
+            accentBorder = if (isNext) accent else null,
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 13.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = CircleShape,
+                    color = when {
+                        done -> CalmSuccess.copy(alpha = 0.16f)
+                        isNext -> accent
+                        else -> colors.surfaceVariant
+                    },
+                    border = if (done) BorderStroke(1.dp, CalmSuccess.copy(alpha = 0.4f)) else null,
+                    modifier = Modifier.size(38.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        when {
+                            done -> Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = "تکمیل شده",
+                                tint = CalmSuccess,
+                                modifier = Modifier.size(19.dp)
+                            )
+                            isNext -> Icon(
+                                imageVector = Icons.Filled.PlayArrow,
+                                contentDescription = "درس بعدی",
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            else -> Text(
+                                text = faDigits(i + 1),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = l.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = if (isNext) FontWeight.Bold else FontWeight.SemiBold,
+                        color = colors.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = gradeCaption(l.grade),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Outlined.Schedule,
+                                contentDescription = null,
+                                tint = colors.onSurfaceVariant,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Spacer(Modifier.width(3.dp))
+                            Text(
+                                text = "${faDigits(l.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+                if (isNext) {
+                    Spacer(Modifier.width(8.dp))
+                    StatusPill(text = "بعدی", color = accent)
+                }
+                Spacer(Modifier.width(4.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = null,
+                    tint = colors.onSurfaceVariant.copy(alpha = 0.65f),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
     }
 }
 
@@ -670,11 +879,12 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
         }
     }
     val byGroup = remember(filtered) { filtered.groupBy { it.group } }
+    val accent = MaterialTheme.colorScheme.primary
 
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             BackHeader(
-                title = if (forQuiz) "آزمون کوتاه" else "فلش‌کارت",
+                title = if (forQuiz) "انتخاب درس برای آزمون" else "انتخاب درس برای فلش‌کارت",
                 onBack = { nav.pop() }
             )
         }
@@ -689,25 +899,35 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
                 FilterChip(
                     selected = selectedCategory == "ALL",
                     onClick = { selectedCategory = "ALL" },
-                    label = { Text("همه", maxLines = 1, softWrap = false) }
+                    shape = RoundedCornerShape(14.dp),
+                    label = { Text("همه", maxLines = 1, softWrap = false) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = accent,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 )
                 SubjectGroup.entries.forEach { group ->
+                    val gColor = CalmSvgIcons.colorForCategory(group)
                     FilterChip(
                         selected = selectedCategory == group.name,
                         onClick = { selectedCategory = group.name },
-                        label = { Text(group.shortLabel, maxLines = 1, softWrap = false) }
+                        shape = RoundedCornerShape(14.dp),
+                        label = { Text(group.shortLabel, maxLines = 1, softWrap = false) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = gColor,
+                            selectedLabelColor = Color.White
+                        )
                     )
                 }
             }
         }
         item {
-            MinimalDivider()
-            MinimalListRow(
-                title = "همهٔ دروس با هم",
-                subtitle = "ترکیبی",
+            CalmRow(
+                title = "همهٔ دروس با هم (ترکیبی)",
+                subtitle = if (forQuiz) "۱۰ سؤال تصادفی از کل دروس" else "۲۰ کارت ترکیبی از کل دروس",
+                leading = { SvgIconBox(icon = Icons.Filled.MenuBook, tint = accent, size = 44.dp, iconSize = 22.dp) },
                 onClick = { nav.push(if (forQuiz) Route.Quiz(null) else Route.Flashcards(null)) }
             )
-            MinimalDivider()
         }
         SubjectGroup.entries.forEach { group ->
             val list = if (selectedCategory == SubjectGroup.FINAL_EXAM.name) {
@@ -724,11 +944,12 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
                     )
                 }
                 items(list, key = { "pick_${group.name}_${it.meta.id}" }) { s ->
-                    MinimalListRow(
+                    CalmRow(
                         title = s.meta.shortTitle,
+                        subtitle = s.meta.subtitle,
+                        leading = { SubjectSvgBadge(subjectId = s.meta.id, size = 42.dp, iconSize = 21.dp) },
                         onClick = { nav.push(if (forQuiz) Route.Quiz(s.meta.id) else Route.Flashcards(s.meta.id)) }
                     )
-                    MinimalDivider()
                 }
             }
         }

@@ -31,82 +31,82 @@ import androidx.compose.ui.unit.sp
 import com.example.ui.theme.LocalAppThemeController
 
 /*
- * طراحی آرام (Calm UI)
- * ---------------------
- * یک تم واحد برای کل برنامه: پس‌زمینهٔ خنثی و نرم، فقط یک رنگ لهجه (سبزآبیِ آرام)،
- * کارت‌های گرد یکدست، بدون گرادیان. حالت روشن و تیره هر دو تعریف شده‌اند.
+ * طراحی مدرن و خوانا (Modern Editorial Academic UI)
+ * ------------------------------------------------
+ * پس‌زمینهٔ روشنِ تمیز و سطح‌های سفید برجسته در حالت روز، و سرمه‌ایِ زغالیِ چشم‌نواز
+ * با کارت‌های لایه‌دار در حالت شب؛ همراه با کنتراست خوانا و گوشه‌های گرد هماهنگ.
  */
 
-private val Accent = Color(0xFF2F7A72)
-private val AccentDark = Color(0xFF7CC8BE)
+private val Accent = Color(0xFF0F766E)
+private val AccentDark = Color(0xFF2DD4BF)
 
 private val CalmLight: ColorScheme = lightColorScheme(
     primary = Accent,
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFDCEEEA),
-    onPrimaryContainer = Color(0xFF0E3B36),
-    secondary = Color(0xFF5B6B69),
+    primaryContainer = Color(0xFFCCFBF1),
+    onPrimaryContainer = Color(0xFF042F2E),
+    secondary = Color(0xFF4F46E5),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE6ECEA),
-    onSecondaryContainer = Color(0xFF1B2826),
-    tertiary = Color(0xFF6B6F76),
+    secondaryContainer = Color(0xFFE0E7FF),
+    onSecondaryContainer = Color(0xFF1E1B4B),
+    tertiary = Color(0xFFD97706),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFECEAE6),
-    onTertiaryContainer = Color(0xFF26282C),
-    background = Color(0xFFF6F5F2),
-    onBackground = Color(0xFF1E2124),
+    tertiaryContainer = Color(0xFFFEF3C7),
+    onTertiaryContainer = Color(0xFF451A03),
+    background = Color(0xFFF4F6FB),
+    onBackground = Color(0xFF0F172A),
     surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1E2124),
-    surfaceVariant = Color(0xFFEFEDE9),
-    onSurfaceVariant = Color(0xFF686C72),
+    onSurface = Color(0xFF0F172A),
+    surfaceVariant = Color(0xFFEAF0F7),
+    onSurfaceVariant = Color(0xFF526075),
     surfaceTint = Color.Transparent,
-    outline = Color(0xFFD9D6CF),
-    outlineVariant = Color(0xFFE8E5DF),
-    error = Color(0xFFB3261E),
+    outline = Color(0xFFCBD5E1),
+    outlineVariant = Color(0xFFE2E8F0),
+    error = Color(0xFFDC2626),
     onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFF9DEDC),
-    onErrorContainer = Color(0xFF410E0B),
-    inverseSurface = Color(0xFF2E3134),
-    inverseOnSurface = Color(0xFFF1F0EC),
+    errorContainer = Color(0xFFFEE2E2),
+    onErrorContainer = Color(0xFF7F1D1D),
+    inverseSurface = Color(0xFF1E293B),
+    inverseOnSurface = Color(0xFFF8FAFC),
     inversePrimary = AccentDark,
     scrim = Color(0xFF000000)
 )
 
 private val CalmDark: ColorScheme = darkColorScheme(
     primary = AccentDark,
-    onPrimary = Color(0xFF00332E),
-    primaryContainer = Color(0xFF1E3D39),
-    onPrimaryContainer = Color(0xFFCBEAE4),
-    secondary = Color(0xFFB4C2BF),
-    onSecondary = Color(0xFF1F2A28),
-    secondaryContainer = Color(0xFF2A3230),
-    onSecondaryContainer = Color(0xFFD8E2DF),
-    tertiary = Color(0xFFA6A9AE),
-    onTertiary = Color(0xFF26282C),
-    tertiaryContainer = Color(0xFF2C2E31),
-    onTertiaryContainer = Color(0xFFE2E1DE),
-    background = Color(0xFF131416),
-    onBackground = Color(0xFFE7E6E3),
-    surface = Color(0xFF1B1C1F),
-    onSurface = Color(0xFFE7E6E3),
-    surfaceVariant = Color(0xFF25272A),
-    onSurfaceVariant = Color(0xFFA4A7AC),
+    onPrimary = Color(0xFF042F2E),
+    primaryContainer = Color(0xFF115E59),
+    onPrimaryContainer = Color(0xFFCCFBF1),
+    secondary = Color(0xFFA5B4FC),
+    onSecondary = Color(0xFF1E1B4B),
+    secondaryContainer = Color(0xFF273058),
+    onSecondaryContainer = Color(0xFFE0E7FF),
+    tertiary = Color(0xFFFBBF24),
+    onTertiary = Color(0xFF451A03),
+    tertiaryContainer = Color(0xFF4B3210),
+    onTertiaryContainer = Color(0xFFFEF3C7),
+    background = Color(0xFF0B1120),
+    onBackground = Color(0xFFF1F5F9),
+    surface = Color(0xFF131C31),
+    onSurface = Color(0xFFF1F5F9),
+    surfaceVariant = Color(0xFF1C2842),
+    onSurfaceVariant = Color(0xFF94A3B8),
     surfaceTint = Color.Transparent,
-    outline = Color(0xFF3A3D41),
-    outlineVariant = Color(0xFF2D3033),
-    error = Color(0xFFF2B8B5),
-    onError = Color(0xFF601410),
-    errorContainer = Color(0xFF8C1D18),
-    onErrorContainer = Color(0xFFF9DEDC),
-    inverseSurface = Color(0xFFE7E6E3),
-    inverseOnSurface = Color(0xFF2E3134),
+    outline = Color(0xFF334155),
+    outlineVariant = Color(0xFF23304A),
+    error = Color(0xFFF87171),
+    onError = Color(0xFF450A0A),
+    errorContainer = Color(0xFF7F1D1D),
+    onErrorContainer = Color(0xFFFEE2E2),
+    inverseSurface = Color(0xFFF1F5F9),
+    inverseOnSurface = Color(0xFF0F172A),
     inversePrimary = Accent,
     scrim = Color(0xFF000000)
 )
 
-/** رنگ «درست» آرام برای بازخورد سؤال‌ها (فقط در لحظهٔ پاسخ). */
+/** رنگ «درست» واضح برای بازخورد سؤال‌ها و تکمیل درس‌ها. */
 val CalmSuccess: Color @Composable get() =
-    if (MaterialTheme.colorScheme.background.red < 0.5f) Color(0xFF8FD3A6) else Color(0xFF2E7D4F)
+    if (MaterialTheme.colorScheme.background.red < 0.5f) Color(0xFF34D399) else Color(0xFF059669)
 
 val CalmShapes = Shapes(
     extraSmall = RoundedCornerShape(10.dp),

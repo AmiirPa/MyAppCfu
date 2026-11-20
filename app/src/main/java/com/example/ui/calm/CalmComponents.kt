@@ -27,9 +27,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,23 +59,28 @@ import com.example.ui.theme.LocalAppThemeController
 /** فاصلهٔ افقی استاندارد و ریسپانسیو موبایل برای همهٔ صفحه‌ها. */
 val ScreenPadding = 16.dp
 
-/** کارت گرد یکدست با انیمیشن ملایم فشردن. */
+/** کارت گرد مدرن با عمق، کادر ظریف و بازخورد لمسی فنری. */
 @Composable
 fun CalmCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     tonal: Boolean = false,
+    accentBorder: Color? = null,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    val isDark = colors.background.red < 0.5f
     val interactiveModifier = if (onClick != null) {
         val interaction = remember { MutableInteractionSource() }
         val pressed by interaction.collectIsPressedAsState()
         val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
         val scale by animateFloatAsState(
-            targetValue = if (pressed && !reduceMotion) 0.98f else 1f,
-            animationSpec = if (reduceMotion) tween(0) else spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+            targetValue = if (pressed && !reduceMotion) 0.975f else 1f,
+            animationSpec = if (reduceMotion) tween(0) else spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMedium
+            ),
             label = "cardPress"
         )
         val indication = androidx.compose.foundation.LocalIndication.current
@@ -88,23 +98,105 @@ fun CalmCard(
         modifier = interactiveModifier,
         shape = MaterialTheme.shapes.large,
         color = if (tonal) colors.primaryContainer else colors.surface,
-        border = if (tonal) null else BorderStroke(0.5.dp, colors.outlineVariant)
+        shadowElevation = if (isDark || tonal) 0.dp else 2.dp,
+        border = when {
+            accentBorder != null -> BorderStroke(1.dp, accentBorder.copy(alpha = if (isDark) 0.38f else 0.25f))
+            tonal -> BorderStroke(1.dp, colors.primary.copy(alpha = 0.22f))
+            else -> BorderStroke(1.dp, colors.outlineVariant.copy(alpha = if (isDark) 0.85f else 0.7f))
+        }
     ) {
         Column(modifier = Modifier.padding(contentPadding), content = content)
     }
 }
 
-/** خط جداکنندهٔ بسیار ظریف برای فهرست‌های مینیمال. */
+/** نشانک کپسولی کوچک با پس‌زمینهٔ رنگی ملایم. */
+@Composable
+fun StatusPill(
+    text: String,
+    color: Color = MaterialTheme.colorScheme.primary,
+    containerColor: Color = color.copy(alpha = 0.13f),
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = containerColor,
+        modifier = modifier
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = color,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+        )
+    }
+}
+
+/** کادر جستجوی مدرن و نرم با گوشه‌های گرد. */
+@Composable
+fun ModernSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = {
+            Text(
+                text = placeholder,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Filled.Search,
+                contentDescription = null,
+                tint = colors.primary
+            )
+        },
+        trailingIcon = {
+            if (value.isNotEmpty()) {
+                IconButton(onClick = { onValueChange("") }) {
+                    Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = "پاک کردن جستجو",
+                        tint = colors.onSurfaceVariant
+                    )
+                }
+            }
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(18.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = colors.surface,
+            unfocusedContainerColor = colors.surface,
+            focusedBorderColor = colors.primary,
+            unfocusedBorderColor = colors.outlineVariant
+        ),
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
+/** خط جداکنندهٔ ظریف برای ردیف‌های درون کارت. */
 @Composable
 fun MinimalDivider(modifier: Modifier = Modifier) {
     androidx.compose.material3.HorizontalDivider(
         modifier = modifier.padding(horizontal = ScreenPadding),
-        thickness = 0.5.dp,
+        thickness = 0.6.dp,
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
     )
 }
 
-/** ردیف کاملاً مینیمال: بدون کادر و آیکون شلوغ، با فضای تنفس کافی و هدف لمس حداقل ۴۸dp. */
+/** ردیف خوانا با هدف لمس استاندارد. */
 @Composable
 fun MinimalListRow(
     title: String,
@@ -113,22 +205,27 @@ fun MinimalListRow(
     trailingText: String? = null,
     showChevron: Boolean = true,
     progress: Float? = null,
+    leading: (@Composable () -> Unit)? = null,
     onClick: () -> Unit
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = ScreenPadding, vertical = 16.dp),
+            .padding(horizontal = ScreenPadding, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (leading != null) {
+            leading()
+            Spacer(Modifier.width(12.dp))
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             if (!subtitle.isNullOrBlank()) {
@@ -143,17 +240,15 @@ fun MinimalListRow(
             }
             if (progress != null) {
                 Spacer(Modifier.height(8.dp))
-                ThinProgress(progress, height = 2.dp)
+                ThinProgress(progress, height = 4.dp)
             }
         }
         if (!trailingText.isNullOrBlank()) {
-            Spacer(Modifier.width(12.dp))
-            Text(
+            Spacer(Modifier.width(10.dp))
+            StatusPill(
                 text = trailingText,
-                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
             )
         }
         if (showChevron) {
@@ -161,32 +256,33 @@ fun MinimalListRow(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                modifier = Modifier.size(18.dp)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier.size(20.dp)
             )
         }
     }
 }
 
-/** سربرگ ساده صفحه: عنوان بزرگ و یک خط توضیح آرام. */
+/** سربرگ مدرن صفحه: عنوان درشت و توضیح کوتاه با چیدمان متعادل. */
 @Composable
 fun ScreenTitle(title: String, subtitle: String? = null, trailing: (@Composable () -> Unit)? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = ScreenPadding, end = ScreenPadding, top = 20.dp, bottom = 8.dp),
+            .padding(start = ScreenPadding, end = ScreenPadding, top = 22.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             if (!subtitle.isNullOrBlank()) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(3.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
@@ -203,31 +299,47 @@ fun ScreenTitle(title: String, subtitle: String? = null, trailing: (@Composable 
     }
 }
 
-/** سربرگ صفحه‌های داخلی با دکمهٔ بازگشت (فلش در RTL خودکار برعکس می‌شود). */
+/** سربرگ صفحه‌های داخلی با دکمهٔ بازگشت شیک (فلش در RTL خودکار برعکس می‌شود). */
 @Composable
 fun BackHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+    val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(start = 10.dp, end = 12.dp, top = 10.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت", tint = MaterialTheme.colorScheme.onBackground)
+            Surface(
+                shape = CircleShape,
+                color = colors.surface,
+                border = BorderStroke(1.dp, colors.outlineVariant),
+                modifier = Modifier.size(38.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "بازگشت",
+                        tint = colors.onSurface,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
         }
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 6.dp)) {
             Text(
-                title,
+                text = title,
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Bold,
+                color = colors.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             if (!subtitle.isNullOrBlank()) {
                 Text(
-                    subtitle,
+                    text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -240,16 +352,22 @@ fun BackHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trai
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
-        text,
-        modifier = modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 20.dp, bottom = 8.dp),
+        text = text,
+        modifier = modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 18.dp, bottom = 8.dp),
         style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 
-/** نوار پیشرفت باریک با انیمیشن. */
+/** نوار پیشرفت گرد و نرم با قابلیت رنگ اختصاصی هر درس. */
 @Composable
-fun ThinProgress(fraction: Float, modifier: Modifier = Modifier, height: Dp = 6.dp) {
+fun ThinProgress(
+    fraction: Float,
+    modifier: Modifier = Modifier,
+    height: Dp = 6.dp,
+    barColor: Color = MaterialTheme.colorScheme.primary
+) {
     val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
@@ -257,7 +375,6 @@ fun ThinProgress(fraction: Float, modifier: Modifier = Modifier, height: Dp = 6.
         label = "thinProgress"
     )
     val track = MaterialTheme.colorScheme.surfaceVariant
-    val bar = MaterialTheme.colorScheme.primary
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -268,17 +385,26 @@ fun ThinProgress(fraction: Float, modifier: Modifier = Modifier, height: Dp = 6.
         drawRoundRect(color = track, cornerRadius = radius)
         if (animated > 0f) {
             drawRoundRect(
-                color = bar,
-                size = Size(width = (size.width * animated).coerceAtLeast(size.height).coerceAtMost(size.width), height = size.height),
+                color = barColor,
+                size = Size(
+                    width = (size.width * animated).coerceAtLeast(size.height).coerceAtMost(size.width),
+                    height = size.height
+                ),
                 cornerRadius = radius
             )
         }
     }
 }
 
-/** حلقهٔ کوچک پیشرفت. */
+/** حلقهٔ پیشرفت مدرن با رنگ قابل سفارشی‌سازی. */
 @Composable
-fun ProgressRing(fraction: Float, size: Dp = 56.dp, stroke: Dp = 6.dp, label: String? = null) {
+fun ProgressRing(
+    fraction: Float,
+    size: Dp = 56.dp,
+    stroke: Dp = 6.dp,
+    label: String? = null,
+    barColor: Color = MaterialTheme.colorScheme.primary
+) {
     val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
@@ -286,7 +412,6 @@ fun ProgressRing(fraction: Float, size: Dp = 56.dp, stroke: Dp = 6.dp, label: St
         label = "ring"
     )
     val track = MaterialTheme.colorScheme.surfaceVariant
-    val bar = MaterialTheme.colorScheme.primary
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(size)) {
         Canvas(modifier = Modifier.size(size)) {
             val w = stroke.toPx()
@@ -294,16 +419,21 @@ fun ProgressRing(fraction: Float, size: Dp = 56.dp, stroke: Dp = 6.dp, label: St
             val tl = Offset(w / 2, w / 2)
             drawArc(track, 0f, 360f, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
             if (animated > 0f) {
-                drawArc(bar, -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
+                drawArc(barColor, -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
             }
         }
         if (label != null) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }
 
-/** ردیف سادهٔ فهرست: آیکون آرام، عنوان، توضیح کوتاه، فلش. */
+/** ردیف کارتی مدرن: آیکون رنگی، عنوان، توضیح کوتاه، پیشرفت و فلش. */
 @Composable
 fun CalmRow(
     title: String,
@@ -318,22 +448,24 @@ fun CalmRow(
     CalmCard(
         modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 5.dp),
         onClick = onClick,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+        contentPadding = PaddingValues(horizontal = 15.dp, vertical = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             when {
-                leading != null -> { leading(); Spacer(Modifier.width(14.dp)) }
-                icon != null -> { IconBubble(icon); Spacer(Modifier.width(14.dp)) }
+                leading != null -> { leading(); Spacer(Modifier.width(12.dp)) }
+                icon != null -> { IconBubble(icon); Spacer(Modifier.width(12.dp)) }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 if (!subtitle.isNullOrBlank()) {
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         subtitle,
                         style = MaterialTheme.typography.bodySmall,
@@ -344,17 +476,15 @@ fun CalmRow(
                 }
                 if (progress != null) {
                     Spacer(Modifier.height(8.dp))
-                    ThinProgress(progress, height = 4.dp)
+                    ThinProgress(progress, height = 5.dp)
                 }
             }
             if (trailingText != null) {
                 Spacer(Modifier.width(10.dp))
-                Text(
-                    trailingText,
-                    style = MaterialTheme.typography.labelMedium,
+                StatusPill(
+                    text = trailingText,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    softWrap = false
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
                 )
             }
             if (showChevron) {
@@ -362,7 +492,7 @@ fun CalmRow(
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -371,39 +501,58 @@ fun CalmRow(
 }
 
 @Composable
-fun IconBubble(icon: ImageVector, size: Dp = 40.dp, tint: Color = MaterialTheme.colorScheme.primary) {
+fun IconBubble(icon: ImageVector, size: Dp = 42.dp, tint: Color = MaterialTheme.colorScheme.primary) {
     Box(
         modifier = Modifier
             .size(size)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
+            .clip(RoundedCornerShape(14.dp))
+            .background(tint.copy(alpha = 0.14f)),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.5f))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.52f))
     }
 }
 
-/** پیام آرام برای حالت خالی. */
+/** پیام مرتب برای حالت خالی. */
 @Composable
 fun QuietNote(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        modifier = modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = ScreenPadding, vertical = 10.dp)
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
-/** دکمهٔ اصلی بزرگ و گرد. */
+/** دکمهٔ اصلی بزرگ و خوانا با گوشه‌های گرد. */
 @Composable
-fun PrimaryAction(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+fun PrimaryAction(
+    text: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    icon: ImageVector? = null,
+    onClick: () -> Unit
+) {
     androidx.compose.material3.Button(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.height(52.dp),
         shape = RoundedCornerShape(16.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp),
         contentPadding = PaddingValues(horizontal = 22.dp)
     ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+        }
         Text(
             text = text,
             style = MaterialTheme.typography.titleMedium,
@@ -415,18 +564,29 @@ fun PrimaryAction(text: String, modifier: Modifier = Modifier, enabled: Boolean 
 }
 
 @Composable
-fun SecondaryAction(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+fun SecondaryAction(
+    text: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    icon: ImageVector? = null,
+    onClick: () -> Unit
+) {
     androidx.compose.material3.OutlinedButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.height(52.dp),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outline),
         contentPadding = PaddingValues(horizontal = 18.dp)
     ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+        }
         Text(
             text = text,
             style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
