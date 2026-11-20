@@ -351,7 +351,12 @@ object FlashcardAndQuizBank {
             addAll(GapResanehPart2Completion1406.lessons)
             addAll(GapResanehPart3Completion1406.lessons)
             addAll(GapArabicLesson8Completion1406.lessons)
-    addAll(GapFamilyGirlsCompletion1406.lessons)
+            addAll(GapFamilyGirlsCompletion1406.lessons)
+            addAll(HighSchoolCoreCompletion1406.lessons)
+            addAll(HighSchoolFinalAndMiddleQuranCompletion1406.lessons)
+            addAll(MiddleSchoolQuranFull1406.lessons)
+            addAll(Grade12HealthAndIdentityFull1406.lessons)
+            addAll(HighSchoolMissingChaptersComplete1406.lessons)
         }
             .let { rawList ->
                 val seenIds = HashSet<String>(rawList.size)
