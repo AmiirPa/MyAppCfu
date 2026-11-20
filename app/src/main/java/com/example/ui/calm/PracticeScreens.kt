@@ -310,7 +310,7 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
         } else {
             uiState.allQuizQuestions.filter { matchesSubject(it.subjectId, subjectId) }
         }
-        val valid = pool.filter { it.options.size >= 2 }
+        val valid = pool.filter { it.options.size >= 2 && it.correctOptionIndex in it.options.indices }
         if (valid.size <= 10) {
             valid.shuffled()
         } else {

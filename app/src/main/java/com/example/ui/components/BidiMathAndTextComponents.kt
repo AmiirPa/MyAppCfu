@@ -1159,7 +1159,7 @@ object BidiFormatter {
                         }
                         if (mapped.none { it == null } && inside.isNotBlank()) {
                             for (ch in inside) {
-                                if (ch != ' ') sb.append(toSuperscriptChar(ch)!!)
+                                if (ch != ' ') toSuperscriptChar(ch)?.let { sb.append(it) }
                             }
                             i = closeIdx + 1
                             continue

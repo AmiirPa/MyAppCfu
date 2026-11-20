@@ -2010,12 +2010,14 @@ fun InAppTextbookPdfViewerDialog(
                                                 }
                                             }
 
-                                            // ۳. شکل و اینفوگرافیک تعاملی اختصاصی این درس در داخل صفحه PDF
-                                            item {
-                                                LessonInteractiveVisualCard(
-                                                    lesson = lesson,
-                                                    subjectColor = accentColor
-                                                )
+                                            // ۳. شکل و اینفوگرافیک تعاملی اختصاصی این درس (فقط در صورت تطابق موضوعی)
+                                            if (hasMatchingInteractiveDiagram(lesson)) {
+                                                item {
+                                                    LessonInteractiveVisualCard(
+                                                        lesson = lesson,
+                                                        subjectColor = accentColor
+                                                    )
+                                                }
                                             }
 
                                             // ۴. گام‌های کادربندی‌شده درس با نمودار و فرمول استاندارد

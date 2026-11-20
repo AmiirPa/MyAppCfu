@@ -119,8 +119,37 @@ fun LessonInteractiveVisualCard(
     LessonInteractiveVisualCard(
         lessonId = lesson.id,
         subjectId = resolvedSubjectId,
-        accentColor = subjectColor
+        accentColor = subjectColor,
+        lessonTitle = lesson.title
     )
+}
+
+fun hasMatchingInteractiveDiagram(lesson: ZeroLesson): Boolean {
+    val id = lesson.id.lowercase()
+    if (id.startsWith("elem") || id.startsWith("mid") || id.startsWith("study_") || id.startsWith("methods1406") || id.startsWith("sm-tip")) {
+        return false
+    }
+    val title = lesson.title
+    if (title.contains("عروض") || title.contains("تقطیع") || title.contains("وزن شعر") || title.contains("بحر") || title.contains("هجا")) {
+        return true
+    }
+    return when (lesson.normalizedSubjectId()) {
+        "math" -> id.contains("math_00") || id.contains("math_01") ||
+            title.contains("سهمی") || title.contains("درجه ۲") || title.contains("درجه دوم") ||
+            title.contains("دنباله") || title.contains("الگو") ||
+            title.contains("مجموعه") || title.contains("اعداد") ||
+            title.contains("آمار") || title.contains("احتمال") || title.contains("واریانس") || title.contains("شمارش")
+        "arooz" -> true
+        "arabic" -> title.contains("صیغه") || title.contains("فعل") || title.contains("ماضی") || title.contains("مضارع")
+        "english" -> title.contains("جمله") || title.contains("زمان") || title.contains("گرامر") || title.contains("ساختار") || title.contains("مجهول") || title.contains("شرطی")
+        "logic" -> title.contains("مربع تقابل") || title.contains("تقابل") || title.contains("قیاس") || title.contains("قضیه")
+        "philosophy" -> title.contains("وجود") || title.contains("ماهیت") || id.contains("phil_05") || id.contains("phil_06")
+        "economics" -> title.contains("سود") || title.contains("تعادل") || title.contains("عرضه") || title.contains("تقاضا") || title.contains("تولید ناخالص")
+        "geography" -> title.contains("ساعت") || title.contains("نصف‌النهار") || title.contains("مختصات")
+        "history" -> title.contains("قرن") || title.contains("گاه‌شماری") || title.contains("گاهشماری")
+        "psychology" -> title.contains("پیاژه") || title.contains("حافظه") || title.contains("شرطی‌سازی") || title.contains("رشد")
+        else -> false
+    }
 }
 
 @Composable
@@ -155,7 +184,8 @@ fun WorkedExampleVisualDiagram(
 fun LessonInteractiveVisualCard(
     lessonId: String,
     subjectId: String,
-    accentColor: Color
+    accentColor: Color,
+    lessonTitle: String = ""
 ) {
     // 0 = Interactive Animated Diagram, 1 = Graphical Table (جدولی), 2 = Tree Diagram (درختی)
     var visualModeTab by remember(lessonId) { mutableIntStateOf(0) }
@@ -171,7 +201,7 @@ fun LessonInteractiveVisualCard(
         else -> 2200L
     }
 
-    LaunchedEffect(isPlaying, speedMode, stepIndex, skipAnimationToText) {
+    LaunchedEffect(isPlaying, speedMode, stepIndex, skipAnimationToText, visualModeTab) {
         if (isPlaying && !skipAnimationToText && visualModeTab == 0) {
             delay(stepDurationMs)
             stepIndex = (stepIndex + 1) % 4
@@ -577,17 +607,21 @@ fun LessonInteractiveVisualCard(
                                     }
                                 }
 
-                                // نمودار برداری علمی متناسب با درس (Canvas/SVG Vector Diagram)
-                                ScientificSubjectCanvasVisualizer(
-                                    subjectId = subjectId,
-                                    activeStep = stepIndex % 4,
-                                    animatedProgress = animatedProgress,
-                                    accentColor = accentColor
+                                // نوار پیشرفت مرحله‌ای بدون تکرار نمودارهای تزیینی
+                                LinearProgressIndicator(
+                                    progress = { animatedProgress },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(6.dp)
+                                        .clip(RoundedCornerShape(3.dp)),
+                                    color = accentColor,
+                                    trackColor = accentColor.copy(alpha = 0.14f)
                                 )
 
                                 when (subjectId) {
                                     "math" -> InteractiveMathVisualAnimator(
                                         lessonId = lessonId,
+                                        lessonTitle = lessonTitle,
                                         accentColor = accentColor,
                                         activeStep = stepIndex % 4,
                                         pulseScale = pulseScale,
@@ -595,6 +629,7 @@ fun LessonInteractiveVisualCard(
                                     )
                                     "arooz" -> InteractiveAroozVisualAnimator(
                                         lessonId = lessonId,
+                                        lessonTitle = lessonTitle,
                                         accentColor = accentColor,
                                         activeStep = stepIndex % 4,
                                         pulseScale = pulseScale,
@@ -607,12 +642,14 @@ fun LessonInteractiveVisualCard(
                                         onSelectStep = { stepIndex = it }
                                     )
                                     "arabic" -> InteractiveArabicVisualAnimator(
+                                        lessonId = lessonId,
                                         accentColor = accentColor,
                                         activeStep = stepIndex % 4,
                                         pulseScale = pulseScale,
                                         onSelectStep = { stepIndex = it }
                                     )
                                     "english" -> InteractiveEnglishVisualAnimator(
+                                        lessonId = lessonId,
                                         accentColor = accentColor,
                                         activeStep = stepIndex % 4,
                                         pulseScale = pulseScale,
@@ -749,174 +786,34 @@ private fun getSynchronizedStepExplanation(subjectId: String, step: Int): String
     }
 }
 
-@Composable
-private fun ScientificSubjectCanvasVisualizer(
-    subjectId: String,
-    activeStep: Int,
-    animatedProgress: Float,
-    accentColor: Color
-) {
-    val axisColor = MaterialTheme.colorScheme.outline
-    val secondaryColor = MaterialTheme.colorScheme.tertiary
-    val surfaceColor = MaterialTheme.colorScheme.surface
-
-    Surface(
-        color = surfaceColor,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            val diagramCaption = when (subjectId) {
-                "math" -> "نمودار برداری ریاضی: محور مختصات، خط اعداد و تغییرات گام‌به‌گام تابع"
-                "economics" -> "نمودار برداری اقتصاد: منحنی تقاضا (D)، منحنی عرضه (S) و نقطه تعادل بازار (E)"
-                "arooz", "fonoon" -> "نوار ریتم و تقطیع عروضی: الگوی دیداری هجاهای کوتاه (U) و بلند (—)"
-                "philosophy", "logic" -> "نمودار ساختار استدلال منطقی و نسبت بین مفاهیم (مقدمه ۱ + مقدمه ۲ ⬅ نتیجه)"
-                "history", "geography", "history_geo" -> "خط زمان تصویری (Timeline) و مقطع علت و معلولی"
-                else -> "نقشه پیشرفت مرحله‌ای مفهوم از پیش‌نیاز تا تسلط کامل"
-            }
-            Text(
-                text = diagramCaption,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(92.dp)
-            ) {
-                val w = size.width
-                val h = size.height
-                val padX = 24.dp.toPx()
-                val padY = 14.dp.toPx()
-
-                // خط پایه افقی
-                drawLine(
-                    color = axisColor.copy(alpha = 0.45f),
-                    start = Offset(padX, h - padY),
-                    end = Offset(w - padX, h - padY),
-                    strokeWidth = 2.dp.toPx(),
-                    cap = StrokeCap.Round
-                )
-
-                when (subjectId) {
-                    "economics" -> {
-                        // منحنی تقاضا (نزولی) و منحنی عرضه (صعودی) و نقطه تعادل
-                        val startX = padX
-                        val endX = padX + (w - 2 * padX) * animatedProgress
-                        drawLine(
-                            color = accentColor,
-                            start = Offset(startX, padY),
-                            end = Offset(endX, padY + (h - 2 * padY) * animatedProgress),
-                            strokeWidth = 3.dp.toPx(),
-                            cap = StrokeCap.Round
-                        )
-                        drawLine(
-                            color = secondaryColor,
-                            start = Offset(startX, h - padY),
-                            end = Offset(endX, (h - padY) - (h - 2 * padY) * animatedProgress),
-                            strokeWidth = 3.dp.toPx(),
-                            cap = StrokeCap.Round
-                        )
-                        if (activeStep >= 2) {
-                            drawCircle(
-                                color = accentColor,
-                                radius = 6.dp.toPx(),
-                                center = Offset(w / 2f, h / 2f)
-                            )
-                        }
-                    }
-                    "arooz", "fonoon" -> {
-                        // نمایش ضرب‌آهنگ هجای کوتاه (نیم‌دایره U) و بلند (خط کشیده –) از راست به چپ (مَفاعیلُن مَفاعیلُن: U – – – | U – – –)
-                        val count = 8
-                        val stepW = (w - 2 * padX) / count
-                        for (i in 0 until count) {
-                            val isActive = i <= (activeStep + 1) * 2 - 1
-                            val itemColor = if (isActive) accentColor else axisColor.copy(alpha = 0.3f)
-                            val cx = (w - padX) - i * stepW - stepW / 2f
-                            if (i % 4 == 0) {
-                                // هجای کوتاه (U)
-                                drawArc(
-                                    color = itemColor,
-                                    startAngle = 0f,
-                                    sweepAngle = 180f,
-                                    useCenter = false,
-                                    topLeft = Offset(cx - 10.dp.toPx(), h / 2f - 8.dp.toPx()),
-                                    size = Size(20.dp.toPx(), 16.dp.toPx()),
-                                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
-                                )
-                            } else {
-                                // هجای بلند (–)
-                                drawLine(
-                                    color = itemColor,
-                                    start = Offset(cx - 12.dp.toPx(), h / 2f),
-                                    end = Offset(cx + 12.dp.toPx(), h / 2f),
-                                    strokeWidth = 3.5.dp.toPx(),
-                                    cap = StrokeCap.Round
-                                )
-                            }
-                        }
-                    }
-                    else -> {
-                        // نمودار مرحله‌ای ۴ گره‌ای از راست به چپ (مطابق جهت مطالعه فارسی) با منحنی پیوسته و نشانگر متحرک
-                        val path = Path()
-                        val points = (0..3).map { idx ->
-                            val px = (w - padX) - (w - 2 * padX) * (idx / 3f)
-                            val py = (h - padY - 8.dp.toPx()) - (h - 2 * padY - 16.dp.toPx()) * (idx / 3f)
-                            Offset(px, py)
-                        }
-                        path.moveTo(points.first().x, points.first().y)
-                        points.drop(1).forEach { pt ->
-                            path.lineTo(pt.x, pt.y)
-                        }
-                        drawPath(
-                            path = path,
-                            color = axisColor.copy(alpha = 0.3f),
-                            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-                        )
-                        val activeX = (w - padX) - (w - 2 * padX) * animatedProgress
-                        val activeY = (h - padY - 8.dp.toPx()) - (h - 2 * padY - 16.dp.toPx()) * animatedProgress
-                        drawLine(
-                            color = accentColor,
-                            start = points.first(),
-                            end = Offset(activeX, activeY),
-                            strokeWidth = 3.5.dp.toPx(),
-                            cap = StrokeCap.Round
-                        )
-                        points.forEachIndexed { idx, pt ->
-                            val reached = idx <= activeStep
-                            drawCircle(
-                                color = if (reached) accentColor else axisColor.copy(alpha = 0.4f),
-                                radius = if (idx == activeStep) 7.dp.toPx() else 4.5.dp.toPx(),
-                                center = pt
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-
 /**
  * 1. MATH INTERACTIVE VISUAL ANIMATOR
- * Renders crisp nested set cards, animated number-line elevator, or clean parabola with labeled roots.
+ * Renders crisp nested set cards, animated sequence staircase, stats/probability bars, or parabola with labeled roots.
  */
 @Composable
 private fun InteractiveMathVisualAnimator(
     lessonId: String,
+    lessonTitle: String = "",
     accentColor: Color,
     activeStep: Int,
     pulseScale: Float,
     onSelectStep: (Int) -> Unit = {}
 ) {
-    if (lessonId.contains("math_00") || lessonId.contains("math_01")) {
+    val isSetsLesson = lessonId.contains("math_00") || lessonId.contains("math_01") ||
+        lessonTitle.contains("مجموعه") || lessonTitle.contains("اعداد")
+    val isSequenceLesson = !isSetsLesson && (
+        lessonId.contains("math_05") || lessonId.contains("math_12") ||
+            lessonTitle.contains("دنباله") || lessonTitle.contains("الگو")
+        )
+    val isStatsLesson = !isSetsLesson && !isSequenceLesson && (
+        lessonId.contains("math_06") || lessonId.contains("math_07") ||
+            lessonId.contains("math_09") || lessonId.contains("math_10") ||
+            lessonId.contains("math_11") ||
+            lessonTitle.contains("آمار") || lessonTitle.contains("احتمال") ||
+            lessonTitle.contains("واریانس") || lessonTitle.contains("شمارش") ||
+            lessonTitle.contains("داد") || lessonTitle.contains("شاخص")
+        )
+    if (isSetsLesson) {
         val setsList = listOf(
             Triple("۱. اعداد طبیعی (ℕ)", "{ ۱، ۲، ۳، ۴، ... } — شمارش با انگشتان دست از عدد ۱ به بالا", Color(0xFF2563EB)),
             Triple("۲. اعداد حسابی (𝕎)", "{ ۰، ۱، ۲، ۳، ... } — اعداد طبیعی به اضافهٔ عدد صفر (۰)", Color(0xFF0891B2)),
@@ -1029,7 +926,7 @@ private fun InteractiveMathVisualAnimator(
                 )
             }
         }
-    } else if (lessonId.contains("math_05") || lessonId.contains("math_12")) {
+    } else if (isSequenceLesson) {
         // Visual Arithmetic & Geometric Sequence Staircase (دنباله حسابی +d و هندسی ×q)
         val seqSteps = listOf(
             Triple("جمله اول (a₁)", "شروع پلکان: مثلاً a₁ = ۳", Color(0xFF2563EB)),
@@ -1117,7 +1014,7 @@ private fun InteractiveMathVisualAnimator(
                 )
             }
         }
-    } else if (lessonId.contains("math_06") || lessonId.contains("math_07") || lessonId.contains("math_09") || lessonId.contains("math_10") || lessonId.contains("math_11")) {
+    } else if (isStatsLesson) {
         // Visual Probability & Statistics Interactive Chart (آمار، واریانس، شمارش و احتمال)
         val statSteps = listOf(
             Triple("گام ۱: میانگین (ترازوی تعادل داده‌ها)", "جمع کل داده‌ها تقسیم بر تعداد؛ اگر همه +c شوند میانگین هم +c می‌شود.", Color(0xFF2563EB)),
@@ -1261,10 +1158,11 @@ private fun InteractiveMathVisualAnimator(
                         drawLine(axisColor, Offset(w * 0.08f, originY), Offset(w * 0.92f, originY), strokeWidth = 3f)
                         drawLine(axisColor, Offset(originX, h * 0.08f), Offset(originX, h * 0.94f), strokeWidth = 3f)
 
-                        // Smooth Parabola curve
+                        // Smooth full Parabola curve (visible from step 0 so opening direction is clear)
                         val path = Path()
                         val span = w * 0.34f
-                        val maxStep = (-30 + (60 * animProgress).toInt()).coerceAtLeast(-25)
+                        val curveProgress = if (activeStep == 0) (0.75f + 0.25f * animProgress) else 1f
+                        val maxStep = (-30 + (60 * curveProgress).toInt()).coerceIn(20, 30)
                         var first = true
                         for (i in -30..maxStep) {
                             val norm = i / 30f
@@ -1279,19 +1177,30 @@ private fun InteractiveMathVisualAnimator(
                         }
                         drawPath(path = path, color = accentColor, style = Stroke(width = 6f, cap = StrokeCap.Round))
 
-                        // Roots x1, x2 and Vertex S
+                        // Step 1 (Δ > 0): highlight span along X-axis showing 2 intersections
                         val rootOffset = span * 0.78f
                         if (activeStep >= 1) {
+                            drawLine(
+                                color = Color(0xFFD97706).copy(alpha = 0.7f),
+                                start = Offset(originX - rootOffset, originY),
+                                end = Offset(originX + rootOffset, originY),
+                                strokeWidth = 5f,
+                                cap = StrokeCap.Round
+                            )
+                        }
+                        // Step 2: Red roots x1, x2
+                        if (activeStep >= 2) {
                             drawCircle(Color(0xFFE11D48), radius = 10f * pulseScale, center = Offset(originX - rootOffset, originY))
                             drawCircle(Color(0xFFE11D48), radius = 10f * pulseScale, center = Offset(originX + rootOffset, originY))
                         }
-                        if (activeStep >= 2) {
+                        // Step 3: Green vertex S
+                        if (activeStep >= 3) {
                             drawCircle(Color(0xFF059669), radius = 11f * pulseScale, center = Offset(originX, originY - h * 0.58f))
                         }
                     }
 
-                    // Coordinate Labels Overlay so points are clearly identified
-                    if (activeStep >= 2) {
+                    // Coordinate Labels Overlay matched strictly to step descriptions
+                    if (activeStep >= 3) {
                         Surface(
                             color = Color(0xFF059669),
                             shape = RoundedCornerShape(50),
@@ -1308,7 +1217,7 @@ private fun InteractiveMathVisualAnimator(
                             )
                         }
                     }
-                    if (activeStep >= 1) {
+                    if (activeStep >= 2) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1369,45 +1278,121 @@ private fun InteractiveMathVisualAnimator(
 @Composable
 private fun InteractiveAroozVisualAnimator(
     lessonId: String,
+    lessonTitle: String = "",
     accentColor: Color,
     activeStep: Int,
     pulseScale: Float,
     onSelectStep: (Int) -> Unit = {}
 ) {
-    val isClappingLesson = lessonId.contains("arooz_00")
-    val syllables = if (isClappingLesson) {
-        listOf(
-            Triple("آب", "– (بلند)", true),
+    val aroozMode = when {
+        lessonId.contains("arooz_00") || lessonTitle.contains("هجا") || lessonTitle.contains("خط عروضی") -> "clapping"
+        lessonTitle.contains("رمل") || lessonTitle.contains("فاعلاتن") -> "ramal"
+        lessonTitle.contains("رجز") || lessonTitle.contains("مستفعلن") -> "rajaz"
+        lessonTitle.contains("متقارب") || lessonTitle.contains("فعولن") -> "motaqareb"
+        else -> "hazaj"
+    }
+    val syllables = when (aroozMode) {
+        "clapping" -> listOf(
+            Triple("ما", "– (بلند)", true),
             Triple("با", "– (بلند)", true),
             Triple("مَـ", "U (کوتاه)", false),
             Triple("دَر", "– (بلند)", true),
             Triple("سَـ", "U (کوتاه)", false),
             Triple("تُـ", "U (کوتاه)", false),
             Triple("بَند", "–U (کشیده)", true),
-            Triple("یار", "–U (کشیده)", true)
+            Triple("آب", "–U (کشیده)", true)
         )
-    } else {
-        listOf(
+        "ramal" -> listOf(
+            Triple("بِش (فا)", "– (بلند)", true),
+            Triple("نَـ (عِـ)", "U (کوتاه)", false),
+            Triple("وُز (لا)", "– (بلند)", true),
+            Triple("نِی (تُن)", "– (بلند)", true),
+            Triple("چون (فا)", "– (بلند)", true),
+            Triple("حِـ (عِـ)", "U (کوتاه)", false),
+            Triple("کا (لا)", "– (بلند)", true),
+            Triple("یَت (تُن)", "– (بلند)", true)
+        )
+        "rajaz" -> listOf(
+            Triple("ای (مُس)", "– (بلند)", true),
+            Triple("سا (تَف)", "– (بلند)", true),
+            Triple("رِ (عِـ)", "U (کوتاه)", false),
+            Triple("بان (لُن)", "– (بلند)", true),
+            Triple("آ (مُس)", "– (بلند)", true),
+            Triple("هِس (تَف)", "– (بلند)", true),
+            Triple("تِـ (عِـ)", "U (کوتاه)", false),
+            Triple("ران (لُن)", "– (بلند)", true)
+        )
+        "motaqareb" -> listOf(
+            Triple("بَـ (فَـ)", "U (کوتاه)", false),
+            Triple("نی (عو)", "– (بلند)", true),
+            Triple("آ (لُن)", "– (بلند)", true),
+            Triple("دَ (فَـ)", "U (کوتاه)", false),
+            Triple("مَع (عو)", "– (بلند)", true),
+            Triple("ضا (لُن)", "– (بلند)", true),
+            Triple("یِ (فَـ)", "U (کوتاه)", false),
+            Triple("یِک (عو)", "– (بلند)", true)
+        )
+        else -> listOf(
             Triple("کِ (مَـ)", "U (کوتاه)", false),
             Triple("عِش (فا)", "– (بلند)", true),
             Triple("قا (عی)", "– (بلند)", true),
             Triple("سان (لُن)", "– (بلند)", true),
-            Triple("نَـ (مَـ)", "U (کوتاه)", false),
+            Triple("نُـ (مَـ)", "U (کوتاه)", false),
             Triple("مو (فا)", "– (بلند)", true),
             Triple("دَو (عی)", "– (بلند)", true),
             Triple("وَل (لُن)", "– (بلند)", true)
         )
     }
 
-    val stepExplanations = if (isClappingLesson) {
-        listOf(
-            "گام ۱ (کلاس اول دبستان): هر بار که دهانت باز و بسته شود = ۱ بخش (هجا). مثل «آب» (۱ بخش) و «بابا» (۲ بخش).",
-            "گام ۲ (هجای کوتاه U): اگر بخش فقط ۲ حرف داشت و صدایش کوتاه بود (ـَ ـِ ـُ مثل نَـ ، بَـ ، تُـ)  می‌شود U (یک بشکن تند!).",
-            "گام ۳ (هجای بلند –): اگر بخش صدای کشیده داشت (آ، او، ای مثل با، بو) یا ۳ حرفی بود (مثل دَر، شَب)  می‌شود خط صاف (–).",
-            "گام ۴ (هجای کشیده –U): اگر بخش ۴ حرفی بود (مثل کار، دوست، بَند)  در عروض به اندازهٔ ۱ بلند + ۱ کوتاه (–U) حساب می‌شود!"
+    val rowHeaders = when (aroozMode) {
+        "clapping" -> Pair(
+            "🎵 ردیف ۱: تمرین بخش‌های کوتاه (U) و بلند (–)",
+            "🎵 ردیف ۲: تمرین بخش‌های کوتاه (U) و کشیده (–U)"
         )
-    } else {
-        listOf(
+        "ramal" -> Pair(
+            "🎵 رکن اول: بِش نَ وُز نِی = فاعِلاتُن (– U – –)",
+            "🎵 رکن دوم: چون حِ کا یَت = فاعِلاتُن (– U – –)"
+        )
+        "rajaz" -> Pair(
+            "🎵 رکن اول: ای سا رِ بان = مُستَفعِلُن (– – U –)",
+            "🎵 رکن دوم: آ هِس تِ ران = مُستَفعِلُن (– – U –)"
+        )
+        "motaqareb" -> Pair(
+            "🎵 بخش ۱: بَ نی آ (فَعولُن) + دَ...",
+            "🎵 بخش ۲: ...مَع ضا (فَعولُن) + یِ یِک..."
+        )
+        else -> Pair(
+            "🎵 رکن اول مصراع: کِ عِش قا سان = مَفاعیلُن (U – – –)",
+            "🎵 رکن دوم مصراع: نُ مو دَو وَل = مَفاعیلُن (U – – –)"
+        )
+    }
+
+    val stepExplanations = when (aroozMode) {
+        "clapping" -> listOf(
+            "گام ۱ (پایه هجاخوانی): هر بار که دهانت باز و بسته شود = ۱ بخش (هجا). مثل «ما» و «دَر» (۱ بخش) و «با-با» (۲ بخش).",
+            "گام ۲ (هجای کوتاه U): اگر بخش فقط ۲ واج داشت (صامت + مصوت کوتاه ـَ ـِ ـُ مثل مَـ، سَـ، تُـ) می‌شود U.",
+            "گام ۳ (هجای بلند –): اگر بخش مصوت بلند داشت (ما، با) یا ۳ واجی بود (دَر، شَب) می‌شود خط صاف (–).",
+            "گام ۴ (هجای کشیده –U): اگر بخش مصوت بلند + صامت پایانی (آب، یار) یا ۴ واجی (بَند، دوست) بود، برابر با یک بلند + یک کوتاه (–U) حساب می‌شود!"
+        )
+        "ramal" -> listOf(
+            "گام ۱: ۴ هجای اول «بشنو از نی چون حکایت می‌کند» را تقطیع می‌کنیم: بِش (–) / نَ (U) / وُز (–) / نِی (–).",
+            "گام ۲: الگوی ۴ هجای اول درآمد: – U – – (هجای دوم کوتاه و بقیه بلند).",
+            "گام ۳: طبق رمز «کوتاه در خانه ۲ = رَمَل»، رکن اصلی «فاعِلاتُن (تَن تَ تَن تَن)» است.",
+            "گام ۴: وزن کامل مثنوی معنوی: فاعِلاتُن فاعِلاتُن فاعِلُن (بحر رمل مسدس محذوف)."
+        )
+        "rajaz" -> listOf(
+            "گام ۱: ۴ هجای اول «ای ساربان آهسته ران» را می‌شماریم: ای (–) / سا (–) / رِ (U) / بان (–).",
+            "گام ۲: الگوی ۴ هجای اول درآمد: – – U – (هجای سوم کوتاه است).",
+            "گام ۳: طبق رمز «کوتاه در خانه ۳ = رَجَز»، رکن اصلی «مُستَفعِلُن (تَن تَن تَ تَن)» است.",
+            "گام ۴: تکرار ۴ باره رکن در مصراع: بحر رجز مثمن سالم (وزن همسان)."
+        )
+        "motaqareb" -> listOf(
+            "گام ۱: هجاهای «بنی آدم اعضای یکدیگرند» را ۳تا۳تا می‌شماریم: بَ (U) / نی (–) / آ (–).",
+            "گام ۲: الگوی ۳ هجایی تکرارشونده: U – – (کوتاه، بلند، بلند).",
+            "گام ۳: رکن «فَعولُن (تَ تَن تَن)» همان وزن حماسی شاهنامه و بوستان سعدی است.",
+            "گام ۴: وزن کامل: فَعولُن فَعولُن فَعولُن فَعَل (بحر متقارب مثمن محذوف)."
+        )
+        else -> listOf(
             "گام ۱: ابتدا ۴ هجای اول شعر را بخش‌بخش می‌خوانیم: «کِ (U) / عِش (–) / قا (–) / سان (–)»",
             "گام ۲: بارکد ۴ هجای اول درآمد: U – – – (یعنی هجای ۱ کوتاه و بقیه بلند هستند).",
             "گام ۳: طبق رمز «کوتاه در خانه ۱ = هَزَج»، وزن این شعر رکن «مَفاعیلُن (تَ تَن تَن تَن)» است!",
@@ -1431,11 +1416,7 @@ private fun InteractiveAroozVisualAnimator(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = BidiFormatter.formatMixedPersianText(
-                                if (isClappingLesson) {
-                                    if (rowIdx == 0) "🎵 ردیف ۱: تمرین بخش‌های کوتاه (U) و بلند (–)" else "🎵 ردیف ۲: تمرین بخش‌های کشیده (–U)"
-                                } else {
-                                    if (rowIdx == 0) "🎵 رکن اول مصراع: کِ عِش قا سان = مَفاعیلُن (U – – –)" else "🎵 رکن دوم مصراع: نَـ مو دَو وَل = مَفاعیلُن (U – – –)"
-                                }
+                                if (rowIdx == 0) rowHeaders.first else rowHeaders.second
                             ),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
@@ -1675,14 +1656,22 @@ private fun InteractiveFonoonVisualAnimator(
  */
 @Composable
 private fun InteractiveArabicVisualAnimator(
+    lessonId: String,
     accentColor: Color,
     activeStep: Int,
     pulseScale: Float,
     onSelectStep: (Int) -> Unit = {}
 ) {
-    var subVisualMode by remember { mutableIntStateOf(0) }
-    var selectedRoom by remember { mutableIntStateOf(0) }
-    var selectedFinger by remember { mutableIntStateOf(0) }
+    var subVisualMode by remember(lessonId) { mutableIntStateOf(0) }
+    var selectedRoom by remember(lessonId) { mutableIntStateOf(0) }
+    var selectedFinger by remember(lessonId) { mutableIntStateOf(0) }
+
+    LaunchedEffect(activeStep, subVisualMode) {
+        when (subVisualMode) {
+            0 -> selectedRoom = activeStep % 3
+            1 -> selectedFinger = activeStep.coerceIn(0, 4)
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -1910,17 +1899,28 @@ private fun InteractiveArabicVisualAnimator(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "✋ ${fingerNames[selectedFinger]}: ۳ بند انگشت با ۳ صیغه",
+                                text = if (selectedFinger == 4) {
+                                    "✋ ${fingerNames[selectedFinger]}: ۲ بند انگشت با ۲ صیغه"
+                                } else {
+                                    "✋ ${fingerNames[selectedFinger]}: ۳ بند انگشت با ۳ صیغه"
+                                },
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Black,
                                 color = accentColor
                             )
 
-                            val phalanxes = listOf(
-                                "بند ۳ (بالا: جمع)" to curDetails.third,
-                                "بند ۲ (وسط: مثنی)" to curDetails.second,
-                                "بند ۱ (پایین: مفرد)" to curDetails.first
-                            )
+                            val phalanxes = if (selectedFinger == 4) {
+                                listOf(
+                                    "بند ۲ (بالا: متکلم مع‌الغیر)" to curDetails.second,
+                                    "بند ۱ (پایین: متکلم وحده)" to curDetails.first
+                                )
+                            } else {
+                                listOf(
+                                    "بند ۳ (بالا: جمع)" to curDetails.third,
+                                    "بند ۲ (وسط: مثنی)" to curDetails.second,
+                                    "بند ۱ (پایین: مفرد)" to curDetails.first
+                                )
+                            }
                             phalanxes.forEach { (pTitle, pText) ->
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
@@ -2137,13 +2137,18 @@ private data class Tuple6<A, B, C, D, E, F>(
  */
 @Composable
 private fun InteractiveEnglishVisualAnimator(
+    lessonId: String,
     accentColor: Color,
     activeStep: Int,
     pulseScale: Float,
     onSelectStep: (Int) -> Unit = {}
 ) {
-    var subVisualMode by remember { mutableIntStateOf(0) }
-    var selectedTenseIndex by remember { mutableIntStateOf(activeStep.coerceIn(0, 5)) }
+    var subVisualMode by remember(lessonId) { mutableIntStateOf(0) }
+    var selectedTenseIndex by remember(lessonId) { mutableIntStateOf(activeStep.coerceIn(0, 5)) }
+
+    LaunchedEffect(activeStep) {
+        selectedTenseIndex = activeStep.coerceIn(0, 5)
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -2431,15 +2436,27 @@ private fun InteractiveEnglishVisualAnimator(
                     ),
                     TrainSentenceModel(
                         title = "جمله شرطی نوع ۲ (Unreal Condition)",
-                        w1 = "If he",
-                        w1Role = "شرط (If + فاعل)",
-                        w2 = "studied",
-                        w2Role = "گذشته ساده (V2)",
+                        w1 = "If he studied,",
+                        w1Role = "جمله شرط (گذشته ساده)",
+                        w2 = "he",
+                        w2Role = "فاعل جواب شرط",
                         w3 = "would pass",
-                        w3Role = "would + ساده",
+                        w3Role = "would + فعل ساده",
                         w4 = "the exam",
-                        w4Role = "مفعول و متمم",
+                        w4Role = "مفعول (Object)",
                         translation = "اگر درس می‌خواند، در امتحان قبول می‌شد."
+                    ),
+                    TrainSentenceModel(
+                        title = "جمله با ضمیر موصولی (Relative Clause)",
+                        w1 = "The teacher",
+                        w1Role = "مرجع (انسان)",
+                        w2 = "who",
+                        w2Role = "ضمیر موصولی فاعلی",
+                        w3 = "teaches us",
+                        w3Role = "فعل + مفعول",
+                        w4 = "is kind",
+                        w4Role = "فعل ربطی + صفت",
+                        translation = "معلمی که به ما درس می‌دهد مهربان است."
                     )
                 )
 
@@ -2475,7 +2492,7 @@ private fun InteractiveEnglishVisualAnimator(
                                     modifier = Modifier
                                         .weight(1f)
                                         .clip(RoundedCornerShape(10.dp))
-                                        .clickable { onSelectStep((activeStep + 1) % 3) }
+                                        .clickable { onSelectStep((activeStep + 1) % sentenceSamples.size) }
                                 ) {
                                     Column(
                                         modifier = Modifier.padding(vertical = 7.dp, horizontal = 3.dp),
@@ -3349,7 +3366,7 @@ private fun InteractiveHistoryGeoVisualAnimator(
                             color = accentColor
                         )
                         BiDiText(
-                            text = "• هر ۱۵ درجه اختلاف طول جغرافیایی = ۱ ساعت اختلاف زمان!\n• شهر شرقی (راست نقشه) ساعتش جلوتر (+) و شهر غربی عقب‌تر (−) است.\n• مثال: تهران (۴۵ درجه شرقی) با گرینویچ (۰ درجه): ۴۵ ÷ ۱۵ = ۳ ساعت جلوتر!",
+                            text = "• هر ۱۵ درجه اختلاف طول جغرافیایی = ۱ ساعت اختلاف زمان (هر ۱ درجه = ۴ دقیقه)!\n• شهر شرقی (راست نقشه) ساعتش جلوتر (+) و شهر غربی عقب‌تر (−) است.\n• مثال: نصف‌النهار رسمی ایران (۵۲/۵ درجه شرقی) نسبت به گرینویچ (۰ درجه): ۵۲/۵ ÷ ۱۵ = ۳ ساعت و ۳۰ دقیقه جلوتر!",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -3618,8 +3635,8 @@ private fun InteractiveFarsiVisualAnimator(
                             val sentenceParts = listOf(
                                 Triple("دانش‌آموز", "نهاد (چه کسی؟)", Color(0xFF2563EB)),
                                 Triple("کتاب را", "مفعول (+ را)", Color(0xFF059669)),
-                                Triple("با دقت", "متمم (با/از/در/به)", Color(0xFFD97706)),
-                                Triple("خواند", "فعل اصلی", Color(0xFF7C3AED))
+                                Triple("به دوستش", "متمم (بعد از به/از/در)", Color(0xFFD97706)),
+                                Triple("داد", "فعل اصلی", Color(0xFF7C3AED))
                             )
                             sentenceParts.forEach { (word, role, col) ->
                                 Surface(
@@ -4029,12 +4046,21 @@ fun SubjectGraphicalMasterTable(
 @Composable
 fun Arabic14SighaGraphicalTable(accentColor: Color) {
     var selectedRootIdx by remember { mutableIntStateOf(0) }
-    val roots = listOf(
-        Triple("ذَهَبَ (رفتن)", "ذَهَب", "ذهَب"),
-        Triple("کَتَبَ (نوشتن)", "کَتَب", "کتُب"),
-        Triple("عَلِمَ (دانستن)", "عَلِم", "علَم")
+    data class ArabicRootSpec(
+        val label: String,
+        val maziStem: String,
+        val mozareStem: String,
+        val amrPrefix: String
     )
-    val (_, maziStem, mozareStem) = roots[selectedRootIdx]
+    val roots = listOf(
+        ArabicRootSpec("ذَهَبَ (رفتن)", "ذَهَب", "ذْهَب", "اِ"),
+        ArabicRootSpec("کَتَبَ (نوشتن)", "کَتَب", "کْتُب", "اُ"),
+        ArabicRootSpec("عَلِمَ (دانستن)", "عَلِم", "عْلَم", "اِ")
+    )
+    val selectedRoot = roots[selectedRootIdx]
+    val maziStem = selectedRoot.maziStem
+    val mozareStem = selectedRoot.mozareStem
+    val amrPrefix = selectedRoot.amrPrefix
 
     data class SighaRow(
         val num: String,
@@ -4053,22 +4079,22 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
 
     val sighaRows = remember(selectedRootIdx) {
         listOf(
-            SighaRow("۱", "غایب مذکر (۱ نفر)", "هُوَ (او مرد)", "${maziStem}َ", "یَـ${mozareStem}ُ", "—", "ماضی بدون پسوند | مضارع: یـ ... ُ", ghayebColor),
-            SighaRow("۲", "غایب مذکر (۲ نفر)", "هُما (آن دو مرد)", "${maziStem}ا", "یَـ${mozareStem}انِ", "—", "پسوند ۲ نفر: ا / انِ", ghayebColor),
-            SighaRow("۳", "غایب مذکر (جمع)", "هُمْ (آن مردان)", "${maziStem}وا", "یَـ${mozareStem}ونَ", "—", "پسوند جمع مردان: وا / ونَ", ghayebColor),
-            SighaRow("۴", "غایب مؤنث (۱ نفر)", "هِیَ (او زن)", "${maziStem}َتْ", "تَـ${mozareStem}ُ", "—", "ماضی: تْ ساکن | مضارع: تـ ... ُ", ghayebColor),
-            SighaRow("۵", "غایب مؤنث (۲ نفر)", "هُما (آن دو زن)", "${maziStem}َتا", "تَـ${mozareStem}انِ", "—", "ماضی: تا | مضارع: تـ ... انِ", ghayebColor),
-            SighaRow("۶", "غایب مؤنث (جمع)", "هُنَّ (آن زنان)", "${maziStem}ْنَ", "یَـ${mozareStem}ْنَ", "—", "نون نسوه (نَ) در آخر!", ghayebColor),
+            SighaRow("۱", "غایب مذکر (۱ نفر)", "هُوَ (او مرد)", "${maziStem}َ", "یَ${mozareStem}ُ", "—", "ماضی بدون پسوند | مضارع: یـ ... ُ", ghayebColor),
+            SighaRow("۲", "غایب مذکر (۲ نفر)", "هُما (آن دو مرد)", "${maziStem}ا", "یَ${mozareStem}انِ", "—", "پسوند ۲ نفر: ا / انِ", ghayebColor),
+            SighaRow("۳", "غایب مذکر (جمع)", "هُمْ (آن مردان)", "${maziStem}وا", "یَ${mozareStem}ونَ", "—", "پسوند جمع مردان: وا / ونَ", ghayebColor),
+            SighaRow("۴", "غایب مؤنث (۱ نفر)", "هِیَ (او زن)", "${maziStem}َتْ", "تَ${mozareStem}ُ", "—", "ماضی: تْ ساکن | مضارع: تـ ... ُ", ghayebColor),
+            SighaRow("۵", "غایب مؤنث (۲ نفر)", "هُما (آن دو زن)", "${maziStem}َتا", "تَ${mozareStem}انِ", "—", "ماضی: تا | مضارع: تـ ... انِ", ghayebColor),
+            SighaRow("۶", "غایب مؤنث (جمع)", "هُنَّ (آن زنان)", "${maziStem}ْنَ", "یَ${mozareStem}ْنَ", "—", "نون نسوه (نَ) در آخر!", ghayebColor),
 
-            SighaRow("۷", "مخاطب مذکر (۱ نفر)", "أَنتَ (تو مرد)", "${maziStem}ْتَ", "تَـ${mozareStem}ُ", "اِ${mozareStem}ْ", "ماضی: تَ | مضارع: تـ | امر بدون پسوند", mokhatabColor),
-            SighaRow("۸", "مخاطب مذکر (۲ نفر)", "أَنتُما (شما دو نفر)", "${maziStem}ْتُما", "تَـ${mozareStem}انِ", "اِ${mozareStem}ا", "ماضی: تُما | مضارع: تـ ... انِ", mokhatabColor),
-            SighaRow("۹", "مخاطب مذکر (جمع)", "أَنتُمْ (شما مردان)", "${maziStem}ْتُمْ", "تَـ${mozareStem}ونَ", "اِ${mozareStem}وا", "ماضی: تُم | مضارع: تـ ... ونَ | امر: وا", mokhatabColor),
-            SighaRow("۱۰", "مخاطب مؤنث (۱ نفر)", "أَنتِ (تو زن)", "${maziStem}ْتِ", "تَـ${mozareStem}ینَ", "اِ${mozareStem}ی", "ماضی: تِ | مضارع: تـ ... ینَ | امر: ی", mokhatabColor),
-            SighaRow("۱۱", "مخاطب مؤنث (۲ نفر)", "أَنتُما (شما دو زن)", "${maziStem}ْتُما", "تَـ${mozareStem}انِ", "اِ${mozareStem}ا", "مشترک با مثنای مذکر (تُما / انِ)", mokhatabColor),
-            SighaRow("۱۲", "مخاطب مؤنث (جمع)", "أَنتُنَّ (شما زنان)", "${maziStem}ْتُنَّ", "تَـ${mozareStem}ْنَ", "اِ${mozareStem}ْنَ", "ماضی: تُنَّ | مضارع: تـ ... نَ", mokhatabColor),
+            SighaRow("۷", "مخاطب مذکر (۱ نفر)", "أَنتَ (تو مرد)", "${maziStem}ْتَ", "تَ${mozareStem}ُ", "${amrPrefix}${mozareStem}ْ", "ماضی: تَ | مضارع: تـ | امر بدون پسوند", mokhatabColor),
+            SighaRow("۸", "مخاطب مذکر (۲ نفر)", "أَنتُما (شما دو نفر)", "${maziStem}ْتُما", "تَ${mozareStem}انِ", "${amrPrefix}${mozareStem}ا", "ماضی: تُما | مضارع: تـ ... انِ", mokhatabColor),
+            SighaRow("۹", "مخاطب مذکر (جمع)", "أَنتُمْ (شما مردان)", "${maziStem}ْتُمْ", "تَ${mozareStem}ونَ", "${amrPrefix}${mozareStem}وا", "ماضی: تُم | مضارع: تـ ... ونَ | امر: وا", mokhatabColor),
+            SighaRow("۱۰", "مخاطب مؤنث (۱ نفر)", "أَنتِ (تو زن)", "${maziStem}ْتِ", "تَ${mozareStem}ینَ", "${amrPrefix}${mozareStem}ی", "ماضی: تِ | مضارع: تـ ... ینَ | امر: ی", mokhatabColor),
+            SighaRow("۱۱", "مخاطب مؤنث (۲ نفر)", "أَنتُما (شما دو زن)", "${maziStem}ْتُما", "تَ${mozareStem}انِ", "${amrPrefix}${mozareStem}ا", "مشترک با مثنای مذکر (تُما / انِ)", mokhatabColor),
+            SighaRow("۱۲", "مخاطب مؤنث (جمع)", "أَنتُنَّ (شما زنان)", "${maziStem}ْتُنَّ", "تَ${mozareStem}ْنَ", "${amrPrefix}${mozareStem}ْنَ", "ماضی: تُنَّ | مضارع: تـ ... نَ", mokhatabColor),
 
             SighaRow("۱۳", "متکلم وحده (من)", "أَنا (من)", "${maziStem}ْتُ", "أَ${mozareStem}ُ", "—", "ماضی: تُ (من) | مضارع: أ اول کلمه!", motakallemColor),
-            SighaRow("۱۴", "متکلم مع‌الغیر (ما)", "نَحنُ (ما)", "${maziStem}ْنا", "نَـ${mozareStem}ُ", "—", "ماضی: نا (ما) | مضارع: نـ اول کلمه!", motakallemColor)
+            SighaRow("۱۴", "متکلم مع‌الغیر (ما)", "نَحنُ (ما)", "${maziStem}ْنا", "نَ${mozareStem}ُ", "—", "ماضی: نا (ما) | مضارع: نـ اول کلمه!", motakallemColor)
         )
     }
 
@@ -4401,7 +4427,7 @@ private fun buildSubjectTableData(
         listOf(
             VisualTableRowData("یونان باستان (۱۱)", "طالس (آب)، هراکلیتوس (تغییر)، پارمنیدس", "رودخانه تغییر vs صخره ثابت", "افلاطون = عالم مُثُل | ارسطو = ۴ علت", Color(0xFF7C3AED)),
             VisualTableRowData("اصالت وجود (۱۲)", "وجود = نور واقعی | ماهیت = قاب شیشه‌ای", "خورشید و شیشه‌های رنگی", "ملاصدرا = اصالت و تشکیک وجود | سهروردی = ماهیت", Color(0xFFD97706)),
-            VisualTableRowData("علیت (۱۲)", "سنخیت، ضرورت علّی و وابستگی وجودی معلول", "تشنگان و آب (رابطه حقیقی)", "ابراهیم = علیت الهی | هیوم = عادت ذهنی و تداعی", Color(0xFF059669)),
+            VisualTableRowData("علیت (۱۲)", "سنخیت، ضرورت علّی و وابستگی وجودی معلول", "تشنگان و آب (رابطه حقیقی)", "فلسفه اسلامی (ابن‌سینا/صدرا) = علیت حقیقی | هیوم = عادت ذهنی و تداعی", Color(0xFF059669)),
             VisualTableRowData("۴ مکتب اسلامی", "مشاء، اشراق، عرفان، حکمت متعالیه", "رمز مَفا / سَشَن / صَقَبَع", "صدرا = وحدت قرآن (وحی) + برهان + عرفان", accentColor)
         )
     )
@@ -4436,12 +4462,12 @@ private fun buildSubjectTableData(
         listOf("کد ۴ هجای اول", "نام رکن عروضی", "نام بحر و ریتم سماعی", "مثال مشهور کتاب درسی"),
         listOf(
             VisualTableRowData("U – – – (۱ کوتاه)", "مَفاعیلُن (تَ تَن تَن تَن)", "بحر هَزَج مثمن سالم", "که عشق آسان نمود اول ولی افتاد مشکل‌ها", Color(0xFFDB2777)),
-            VisualTableRowData("– U – – (۲ کوتاه)", "فاعِلاتُن (تَن تَ تَن تَن)", "بحر رَمَل مثمن سالم/محذوف", "ایها الساقی ادر کاسا و ناولها", Color(0xFF7C3AED)),
+            VisualTableRowData("– U – – (۲ کوتاه)", "فاعِلاتُن (تَن تَ تَن تَن)", "بحر رَمَل مسدس محذوف / مثمن سالم", "بشنو از نی چون حکایت می‌کند", Color(0xFF7C3AED)),
             VisualTableRowData("– – U – (۳ کوتاه)", "مُستَفعِلُن (تَن تَن تَ تَن)", "بحر رَجَز مثمن سالم", "ای ساربان آهسته ران کارام جانم می‌رود", Color(0xFF2563EB)),
             VisualTableRowData("U – – (۳ هجایی)", "فَعولُن فَعولُن فَعولُن فَعَل", "بحر مُتَقارِب (وزن حماسی شاهنامه)", "بنی آدم اعضای یکدیگرند / توانا بود هر که دانا بود", Color(0xFF059669)),
-            VisualTableRowData("U U – – (۱ و ۲ کوتاه)", "فَعِلاتُن فَعِلاتُن فَعِلاتُن فَعَلُن", "بحر رمل مثمن مخبون", "یاد باد آنکه نهانت نظری با ما بود", Color(0xFFD97706)),
-            VisualTableRowData("– U U – (۲ و ۳ کوتاه)", "مُفتَعِلُن فاعِلاتُ مُفتَعِلُن فَع", "وزن دوری (مکث در میانه مصراع)", "مرده بدم زنده شدم گریه بدم خنده شدم", Color(0xFF0891B2)),
-            VisualTableRowData("– – U U (۳ و ۴ کوتاه)", "مَفعولُ مَفاعیلُ مَفاعیلُ فَعولُن", "وزن دوری هزج اخرب مکفوف", "ای پادشه خوبان داد از غم تنهایی", accentColor)
+            VisualTableRowData("U U – – (۱ و ۲ کوتاه)", "فَعِلاتُن فَعِلاتُن فَعِلاتُن فَعِلاتُن", "بحر رمل مثمن مخبون", "ملکا ذکر تو گویم که تو پاکی و خدایی", Color(0xFFD97706)),
+            VisualTableRowData("– U U – (۲ و ۳ کوتاه)", "مُفتَعِلُن مُفتَعِلُن مُفتَعِلُن مُفتَعِلُن", "بحر رجز مثمن مطوی (وزن همسان)", "مرده بدم زنده شدم گریه بدم خنده شدم", Color(0xFF0891B2)),
+            VisualTableRowData("– – U U (۳ و ۴ کوتاه)", "مَفعولُ مَفاعیلُ مَفاعیلُ فَعولُن", "بحر هزج مثمن اخرب مکفوف محذوف (ناهمسان)", "ای پادشه خوبان داد از غم تنهایی", accentColor)
         )
     )
 
@@ -4583,10 +4609,10 @@ private fun buildSubjectTreeData(
                 branchBadge = "دهم انسانی",
                 branchColor = Color(0xFF0891B2),
                 leaves = listOf(
-                    "معادله درجه ۱ (معلوم و مجهول)",
-                    "معادله درجه ۲ (روش جمع و ضرب، جمع ضرایب صفر)",
-                    "مجموعه‌ها و نمودار ون (A ∪ B و A ∩ B)",
-                    "الگوهای خطی و غیرخطی"
+                    "فصل ۱: عبارت‌های جبری و معادله درجه دوم",
+                    "فصل ۲: مفهوم تابع، تابع خطی، ثابت و درجه ۲",
+                    "فصل ۳: مبانی آمار، جامعه، نمونه و متغیرها",
+                    "فصل ۴: نمایش داده‌ها، شاخص‌های گرایش به مرکز و پراکندگی"
                 )
             ),
             VisualTreeBranchData(
@@ -4594,9 +4620,9 @@ private fun buildSubjectTreeData(
                 branchBadge = "یازدهم انسانی",
                 branchColor = Color(0xFF059669),
                 leaves = listOf(
-                    "گزاره‌ها و ترکیب‌های منطقی (∧ ، ∨ ، ⟹)",
-                    "تابع (زوج مرتب، دامنه و برد، تابع خطی و درجه ۲)",
-                    "شاخص‌های آماری (خط فقر، تورم، شاخص بهای کالا)"
+                    "فصل ۱: آشنایی با منطق و استدلال ریاضی (∧ ، ∨ ، ⟹)",
+                    "فصل ۲: تابع (تابع پله‌ای، قدرمطلق، وارون و اعمال روی توابع)",
+                    "فصل ۳: آمار (شاخص‌های آماری، خط فقر، تورم و درون‌یابی)"
                 )
             ),
             VisualTreeBranchData(
@@ -4604,9 +4630,9 @@ private fun buildSubjectTreeData(
                 branchBadge = "دوازدهم و ۲۰ نهایی",
                 branchColor = Color(0xFFD97706),
                 leaves = listOf(
-                    "فصل ۱: شمارش، فاکتوریل (!n)، جایگشت و ترکیب",
-                    "فصل ۲: احتمال و امید ریاضی (۷ نمره نهایی)",
-                    "فصل ۳: دنباله حسابی (+d) و دنباله هندسی (×q)"
+                    "فصل ۱: آمار و احتمال (شمارش، جایگشت، ترکیب و احتمال)",
+                    "فصل ۲: الگوهای خطی (دنباله حسابی +d و مدل‌سازی خطی)",
+                    "فصل ۳: الگوهای غیرخطی (دنباله هندسی ×q، مدل نمایی و ریشه‌گیری)"
                 )
             )
         )
@@ -4777,7 +4803,8 @@ private fun buildSubjectTreeData(
                 branchColor = Color(0xFFDB2777),
                 leaves = listOf(
                     "هجای کوتاه (U): ۱ صامت + ۱ مصوت کوتاه (بَ، دِ، تُ)",
-                    "هجای بلند (–): صامت + مصوت بلند (با، بو، بی) یا ۳ حرفی (بَند، دِل)",
+                    "هجای بلند (–): صامت + مصوت بلند (با، بو، بی) یا ۳ واجی (شَب، دِل)",
+                    "هجای کشیده (–U): مصوت بلند + صامت پایانی (آب، یار) یا ۴ واجی (بَند، دوست)",
                     "حذف همزه (وصل صامت آخر به مصوت آغاز کلمه بعد: مَن اَز ⟹ مَ نَز)"
                 )
             ),

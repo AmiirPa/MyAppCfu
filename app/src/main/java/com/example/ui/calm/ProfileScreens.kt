@@ -211,7 +211,7 @@ fun SavedLessonsScreen(
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = "$subjectTitle · ${gradeCaption(lesson.grade)}",
+                            text = "$subjectTitle — ${gradeCaption(lesson.grade)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

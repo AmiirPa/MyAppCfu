@@ -172,15 +172,19 @@ private fun calmTypography(
 /** تنظیمات خود طراحی تازه (جدا از تنظیمات قدیمی؛ هیچ دادهٔ دیگری را تغییر نمی‌دهد). */
 @Stable
 class CalmPrefs(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("calm_ui_prefs", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences("calm_ui_prefs", Context.MODE_PRIVATE)
 
     /** ضریب اندازهٔ متن درس: ۰٫۹ کوچک، ۱ معمولی، ۱٫۱۵ بزرگ. */
     var readingScale by mutableFloatStateOf(prefs.getFloat(KEY_READING_SCALE, 1f))
         private set
 
-    /** نقطهٔ شروع مسیر: از دبستان (پیش‌فرض، برای شروع واقعاً از صفر)، متوسطه اول یا متوسطه دوم. */
+    /** نقطهٔ شروع مسیر: پیش‌فرض متوسطه دوم و کنکور (مسیر ۱ تا ۱۰۰ که خودش از پایه و صفر شروع می‌شود). */
     var startStage by mutableStateOf(
-        PathStage.entries.firstOrNull { it.name == prefs.getString(KEY_START_STAGE, null) } ?: PathStage.ELEMENTARY
+        PathStage.entries.firstOrNull {
+            it.name == (prefs.getString(KEY_START_STAGE, null)
+                ?: com.example.data.local.LearningPathPreference.loadSectionName(appContext))
+        } ?: PathStage.HIGH
     )
         private set
 
@@ -192,6 +196,7 @@ class CalmPrefs(context: Context) {
     fun updateStartStage(stage: PathStage) {
         startStage = stage
         prefs.edit().putString(KEY_START_STAGE, stage.name).apply()
+        com.example.data.local.LearningPathPreference.saveSectionName(appContext, stage.name)
     }
 
     private companion object {

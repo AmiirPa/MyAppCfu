@@ -177,21 +177,22 @@ fun VisualMemoryTreeAndTimelineCard(
         }
     }
     var selectedMainTab by remember(lesson?.id, normalizedSub) { mutableIntStateOf(defaultTab) }
-    var isExpanded by remember { mutableStateOf(true) }
-
-    // گیت کاهش حرکت: وقتی reduceMotion روشن است، به‌جای پالس بی‌پایان، فریم اول (۰f) ثابت نشان داده می‌شود
+    // گیت کاهش حرکت: وقتی reduceMotion روشن است، اصلاً انیمیشن بی‌پایان اجرا نمی‌شود
     val reduceMotionEnabled = LocalAppThemeController.current.reduceMotionEnabled
-    val infiniteTransition = rememberInfiniteTransition(label = "visual_tree_pulse")
-    val animatedPulseFraction by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulse_fraction"
-    )
-    val pulseFraction = if (reduceMotionEnabled) 0f else animatedPulseFraction
+    val pulseFraction = if (reduceMotionEnabled) {
+        0f
+    } else {
+        val infiniteTransition = rememberInfiniteTransition(label = "visual_tree_pulse")
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 2000, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "pulse_fraction"
+        ).value
+    }
 
     val subjectSpecificTrees = remember(normalizedSub) {
         when (normalizedSub) {
@@ -314,12 +315,7 @@ fun VisualMemoryTreeAndTimelineCard(
                         )
                 )
 
-                AnimatedVisibility(
-                    visible = true,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically()
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (isLockedToSingleSubject) {
                             if (subjectSpecificScenarios.isNotEmpty()) {
                                 Row(
@@ -427,7 +423,6 @@ fun VisualMemoryTreeAndTimelineCard(
             }
         }
     }
-}
 
 /**
  * بوم تعاملی نمودارهای درختی با قابلیت Zoom (بزرگ‌نمایی/کوچک‌نمایی)، Pan (جابه‌جایی ۲ بعدی با لمس یا دکمه)
@@ -438,7 +433,7 @@ private fun InteractiveZoomPanTreeExplorer(
     trees: List<ZoomPanTreeModel>,
     pulseFraction: Float
 ) {
-    var selectedTreeIdx by remember { mutableIntStateOf(0) }
+    var selectedTreeIdx by remember(trees) { mutableIntStateOf(0) }
     val activeTree = trees[selectedTreeIdx.coerceIn(0, trees.lastIndex)]
     var selectedBranchIdx by remember(activeTree.id) { mutableIntStateOf(0) }
 
@@ -1493,7 +1488,11 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 badge = "Be + P.P. و آینه",
                 color = Color(0xFFE11D48),
                 detailRule = "• جملات مجهول (Passive): وقتی شیء بی‌جان اول جمله بیاید یا کلمه «by» بعد از جای خالی باشد ⬅ فرمول قطعی: am/is/are/was/were/been + P.P. (قسمت سوم فعل).\n• دنباله سؤالی (Tag Question): قانون آینه! جمله مثبت ⬅ تگ منفی؛ جمله منفی (یا دارای never, hardly, seldom, little, few) ⬅ تگ مثبت!",
-                memoryTrickOrCode = "🔑 کد رمزی: «دیدن by = گزینه دارای to be + P.P. • دیدن never/hardly = تگ مثبت!»"
+                memoryCode = "🔑 کد رمزی: «دیدن by = گزینه دارای to be + P.P. • دیدن never/hardly = تگ مثبت!»",
+                leaves = listOf(
+                    "مجهول (Passive)" to "Be + P.P. (تبدیل مفعول به اول جمله)",
+                    "Tag Question" to "مثبت ➔ منفی • منفی ➔ مثبت"
+                )
             ),
             ZoomPanTreeBranch(
                 id = "eng_conditionals_relatives",
@@ -1646,25 +1645,6 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
     )
 )
 
-private fun ZoomPanTreeBranch(
-    id: String,
-    title: String,
-    badge: String,
-    color: Color,
-    detailRule: String,
-    memoryTrickOrCode: String
-) = ZoomPanTreeBranch(
-    id = id,
-    title = title,
-    badge = badge,
-    color = color,
-    detailRule = detailRule,
-    memoryCode = memoryTrickOrCode,
-    leaves = listOf(
-        "مجهول (Passive)" to "Be + P.P. (تبدیل مفعول به اول جمله)",
-        "Tag Question" to "مثبت ➔ منفی • منفی ➔ مثبت"
-    )
-)
 
 private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> = listOf(
     StepByStepGrammarScenario(
@@ -1827,7 +1807,7 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 tokens = listOf(
                     AnimatedGrammarToken("ذَهَبْتُ / أَذْهَبُ", "من (رفتم / می‌روم)", Color(0xFF047857), true),
                     AnimatedGrammarToken("ذَهَبْنا / نَذْهَبُ", "ما (رفتیم / می‌رویم)", Color(0xFF2563EB), true),
-                    AnimatedGrammarToken("إِذْهَبْ / لا تَذْهَبْ", "امر (برو!) و نهی (نرو!)", Color(0xFFE11D48), true)
+                    AnimatedGrammarToken("اِذْهَبْ / لا تَذْهَبْ", "امر (برو!) و نهی (نرو!)", Color(0xFFE11D48), true)
                 ),
                 explanation = "برای «من»: در ماضی «ـتُ» (ذَهَبْتُ = رفتم) و در مضارع «أَ» (أَذْهَبُ = می‌روم). برای «ما»: در ماضی «ـنا» (ذَهَبْنا = رفتیم) و در مضارع «نَـ» (نَذْهَبُ = می‌رویم)!",
                 memoryTrick = "کد طلایی کنکور: «تُ با ضمه = من رفتم • أَ اول مضارع = من می‌روم • نا و نـ = ما!»"
