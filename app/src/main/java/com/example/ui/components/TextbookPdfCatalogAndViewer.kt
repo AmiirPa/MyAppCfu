@@ -1,5 +1,9 @@
 package com.example.ui.components
 
+import com.example.data.curriculum.Grade
+import com.example.data.curriculum.isAroozLesson
+import com.example.data.curriculum.isLogicLesson
+import com.example.data.curriculum.normalizedSubjectId
 import com.example.data.curriculum.subcategoryFolder
 import android.app.DownloadManager
 import android.content.Context
@@ -38,11 +42,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -83,6 +90,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -849,8 +857,138 @@ object TextbookPdfCatalog {
                 "کتاب ۳: انسان و محیط زیست یازدهم (آب مجازی، ردپای محیط‌زیستی، انرژی‌های پاک)",
                 "کتاب ۴: تفکر و سواد رسانه‌ای دهم (فنون اقناع، کلیشه‌سازی و رژیم مصرف رسانه‌ای)"
             )
+        ),
+        OfficialTextbookPdf(
+            bookId = "pdf_defa_10",
+            subjectId = "defa",
+            gradeLevel = 2,
+            ministryCode = "110214",
+            title = "آمادگی دفاعی — پایه دهم انسانی",
+            gradeBadge = "پایه دهم",
+            editionYear = "چاپ ۱۴۰۳ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/110214.pdf",
+            officialChapters = listOf(
+                "درس ۱ تا ۳: امنیت و تهدیدها، دفاع و بازدارندگی، انقلاب اسلامی و دشمنان آن",
+                "درس ۴ تا ۶: دفاع مقدس (۱ و ۲) و اقتدار دفاعی و خودکفایی علمی",
+                "درس ۷ تا ۹: پدافند غیرعامل، جنگ نرم و سواد رسانه‌ای، بسیج و سازندگی",
+                "درس ۱۰ تا ۱۲: حفاظت اطلاعات و امنیت سایبری، مدیریت بحران و کمک‌های اولیه"
+            )
+        ),
+        OfficialTextbookPdf(
+            bookId = "pdf_social_identity_12",
+            subjectId = "social_identity",
+            gradeLevel = 4,
+            ministryCode = "112224",
+            title = "هویت اجتماعی — پایه دوازدهم (ویژه امتحان نهایی)",
+            gradeBadge = "پایه دوازدهم",
+            editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112224.pdf",
+            officialChapters = listOf(
+                "درس ۱ تا ۴: هویت فردی و اجتماعی، ابعاد انتسابی و اکتسابی، تحرک و بازتولید هویت",
+                "درس ۵ تا ۶: لایه‌های هویت ایرانی و پیوند هویت ایرانی-اسلامی",
+                "درس ۷ تا ۸: مواجهه با استعمار، بحران هویت، بیداری اسلامی و انقلاب اسلامی",
+                "درس ۹ تا ۱۰: جهانی‌شدن، جهانی‌سازی، رسانه‌ها و راهبردهای حفظ هویت"
+            )
+        ),
+        OfficialTextbookPdf(
+            bookId = "pdf_negaresh_10",
+            subjectId = "negaresh",
+            gradeLevel = 2,
+            ministryCode = "110202",
+            title = "نگارش ۱ — پایه دهم",
+            gradeBadge = "پایه دهم",
+            editionYear = "چاپ ۱۴۰۳ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/110202.pdf",
+            officialChapters = listOf(
+                "درس ۱ تا ۴: توصیف و مشاهده، مثل‌نویسی، فهرست‌نویسی و سنجش و مقایسه",
+                "درس ۵ تا ۸: حکایت‌نگاری، خاطره‌نویسی، گزارش و نامه‌نگاری، ویرایش و مناظره"
+            )
+        ),
+        OfficialTextbookPdf(
+            bookId = "pdf_negaresh_11",
+            subjectId = "negaresh",
+            gradeLevel = 3,
+            ministryCode = "111202",
+            title = "نگارش ۲ — پایه یازدهم",
+            gradeBadge = "پایه یازدهم",
+            editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111202.pdf",
+            officialChapters = listOf(
+                "درس ۱ تا ۴: حکایت‌نگاری، مثل‌نویسی، گزارش‌نویسی و نوشته‌های داستان‌گونه",
+                "درس ۵ تا ۸: جانشین‌سازی، سنجش و مقایسه، ناسازی معنایی و خلاصه‌نویسی"
+            )
+        ),
+        OfficialTextbookPdf(
+            bookId = "pdf_negaresh_12",
+            subjectId = "negaresh",
+            gradeLevel = 4,
+            ministryCode = "112202",
+            title = "نگارش ۳ — پایه دوازدهم (ویژه امتحان نهایی)",
+            gradeBadge = "پایه دوازدهم",
+            editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112202.pdf",
+            officialChapters = listOf(
+                "درس ۱ تا ۳: خاطره‌نگاری، نثر ادبی و قطعهٔ ادبی",
+                "درس ۴ تا ۶: نامه‌نگاری رسمی و دوستانه، مقاله‌نویسی (۱) و مقاله‌نویسی (۲)"
+            )
+        ),
+        OfficialTextbookPdf(
+            bookId = "pdf_media_10",
+            subjectId = "media_environment",
+            gradeLevel = 2,
+            ministryCode = "110220",
+            title = "تفکر و سواد رسانه‌ای — پایه دهم",
+            gradeBadge = "پایه دهم",
+            editionYear = "چاپ ۱۴۰۳ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/110220.pdf",
+            officialChapters = listOf(
+                "فصل ۱ تا ۳: پیام رسانه‌ای، زبان و قواعد رسانه، بازنمایی و کلیشه‌سازی",
+                "فصل ۴ تا ۵: فنون اقناع، تبلیغات، رژیم مصرف رسانه‌ای و تفکر انتقادی"
+            )
+        ),
+        OfficialTextbookPdf(
+            bookId = "pdf_karafarini_10",
+            subjectId = "media_environment",
+            gradeLevel = 2,
+            ministryCode = "110212",
+            title = "کارگاه کارآفرینی و تولید — پایه دهم",
+            gradeBadge = "پایه دهم",
+            editionYear = "چاپ ۱۴۰۳ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1403-1404/110212.pdf",
+            officialChapters = listOf(
+                "فصل ۱ تا ۳: فرصت‌شناسی، خلاقیت و ایده‌پردازی، تیم‌سازی و شناخت بازار",
+                "فصل ۴ تا ۶: مدل کسب‌وکار، بودجه‌بندی، بازاریابی و مدیریت کسب‌وکار نوپا"
+            )
+        ),
+        OfficialTextbookPdf(
+            bookId = "pdf_mohit_11",
+            subjectId = "media_environment",
+            gradeLevel = 3,
+            ministryCode = "111221",
+            title = "انسان و محیط زیست — پایه یازدهم",
+            gradeBadge = "پایه یازدهم",
+            editionYear = "چاپ ۱۴۰۴ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1404-1405/111221.pdf",
+            officialChapters = listOf(
+                "درس ۱ تا ۳: آب مایهٔ حیات (آب مجازی)، خاک بستر حیات و هوا نفس زمین",
+                "درس ۴ تا ۷: تنوع زیستی، پسماند و بازیافت، انرژی‌های پاک و گردشگری پایدار"
+            )
+        ),
+        OfficialTextbookPdf(
+            bookId = "pdf_family_12",
+            subjectId = "media_environment",
+            gradeLevel = 4,
+            ministryCode = "112225",
+            title = "مدیریت خانواده و سبک زندگی — پایه دوازدهم",
+            gradeBadge = "پایه دوازدهم",
+            editionYear = "چاپ ۱۴۰۵ آموزش و پرورش",
+            officialChapPdfUrl = "http://chap.sch.ir/sites/default/files/lbooks/1405-1406/112225.pdf",
+            officialChapters = listOf(
+                "بخش ۱: هدف‌مندی زندگی، عقل و آزادی، ارتباط مؤثر و مهارت‌های حل تعارض",
+                "بخش ۲: اقتصاد خانواده، انتخاب همسر، تربیت فرزند و سبک زندگی متعادل"
+            )
         )
-    )
+    ) + ElementaryMiddlePdfCatalog1406.books
 
     fun getBookForSubjectAndGrade(subjectId: String, gradeLevel: Int): OfficialTextbookPdf {
         return allBooks.firstOrNull { it.subjectId == subjectId && it.gradeLevel == gradeLevel }
@@ -1446,13 +1584,13 @@ fun InAppTextbookPdfViewerDialog(
     )
 
     // حالت نمایش: false = نمای کتاب گرافیکی کادربندی‌شده با فونت وزیرمتن و شکل‌ها (پیش‌فرض) | true = پیش‌نمایش چاپی PDF
-    var isPrintBitmapMode by remember { mutableStateOf(false) }
+    var isPrintBitmapMode by rememberSaveable(book.bookId) { mutableStateOf(false) }
     var pdfFile by remember(book.bookId) { mutableStateOf<File?>(null) }
     var pdfPageCount by remember(book.bookId) { mutableIntStateOf(1) }
-    var currentPdfBitmapPage by remember(book.bookId) { mutableIntStateOf(0) }
+    var currentPdfBitmapPage by rememberSaveable(book.bookId) { mutableIntStateOf(0) }
     var renderedBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var isGeneratingPdf by remember(book.bookId) { mutableStateOf(false) }
-    var zoomScale by remember { mutableFloatStateOf(1f) }
+    var zoomScale by rememberSaveable(book.bookId) { mutableFloatStateOf(1f) }
 
     val savePdfLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/pdf")
@@ -1519,7 +1657,13 @@ fun InAppTextbookPdfViewerDialog(
                                 val canvas = Canvas(bmp)
                                 canvas.drawColor(AndroidColor.WHITE)
                                 page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                                renderedBitmap = bmp
+                                withContext(Dispatchers.Main) {
+                                    val previous = renderedBitmap
+                                    renderedBitmap = bmp
+                                    if (previous != null && previous !== bmp && !previous.isRecycled) {
+                                        previous.recycle()
+                                    }
+                                }
                             }
                         }
                     }
@@ -1532,13 +1676,20 @@ fun InAppTextbookPdfViewerDialog(
 
     DisposableEffect(Unit) {
         onDispose {
+            val old = renderedBitmap
             renderedBitmap = null
+            if (old != null && !old.isRecycled) {
+                old.recycle()
+            }
         }
     }
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
     ) {
         Surface(
             modifier = Modifier
@@ -1557,6 +1708,8 @@ fun InAppTextbookPdfViewerDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .statusBarsPadding()
+                            .displayCutoutPadding()
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -2222,6 +2375,7 @@ fun InAppTextbookPdfViewerDialog(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .navigationBarsPadding()
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
@@ -2382,6 +2536,7 @@ fun InAppTextbookPdfViewerDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .navigationBarsPadding()
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -2570,12 +2725,39 @@ fun LibraryAndResourcesCatalogView(
 
     activeBookForViewer?.let { book ->
         val bookLessons = remember(book.bookId, allLessons) {
-            allLessons.filter {
-                it.subjectId == book.subjectId &&
-                    (it.subcategoryFolder().first == book.gradeLevel || book.subjectId == "farhangian")
-            }.ifEmpty {
-                allLessons.filter { it.subjectId == book.subjectId }
+            val targetGrade: Grade? = when (book.gradeLevel) {
+                101 -> Grade.G1
+                102 -> Grade.G2
+                103 -> Grade.G3
+                104 -> Grade.G4
+                105 -> Grade.G5
+                106 -> Grade.G6
+                107 -> Grade.G7
+                108 -> Grade.G8
+                109 -> Grade.G9
+                2 -> Grade.G10
+                3 -> Grade.G11
+                4 -> Grade.G12
+                else -> null
             }
+            val normalizedBookSubject = when (book.subjectId) {
+                "logic" -> "philosophy"
+                "arooz" -> "fonoon"
+                else -> book.subjectId
+            }
+            val subjectMatches = allLessons.filter { lesson ->
+                when (book.subjectId) {
+                    "logic" -> lesson.isLogicLesson()
+                    "arooz" -> lesson.isAroozLesson()
+                    else -> lesson.normalizedSubjectId() == normalizedBookSubject || lesson.subjectId == book.subjectId
+                }
+            }
+            val gradeFiltered = when {
+                book.subjectId == "farhangian" -> subjectMatches
+                targetGrade != null -> subjectMatches.filter { it.grade == targetGrade }
+                else -> subjectMatches.filter { it.subcategoryFolder().first == book.gradeLevel }
+            }
+            gradeFiltered.ifEmpty { subjectMatches }
         }
         InAppTextbookPdfViewerDialog(
             book = book,
@@ -2597,6 +2779,8 @@ fun LibraryAndResourcesCatalogView(
                 3 -> book.gradeLevel == 3 && book.subjectId != "farhangian"
                 4 -> book.gradeLevel == 4 && book.subjectId != "farhangian"
                 5 -> book.subjectId == "farhangian"
+                6 -> book.gradeLevel in 101..106
+                7 -> book.gradeLevel in 107..109
                 else -> true
             }
             val q = searchQuery.trim()
@@ -2699,6 +2883,8 @@ fun LibraryAndResourcesCatalogView(
                             3 to themeController.tr("پایه یازدهم", "Grade 11"),
                             4 to themeController.tr("پایه دوازدهم", "Grade 12"),
                             5 to themeController.tr("اختصاصی فرهنگیان", "Farhangian"),
+                            6 to themeController.tr("دبستان (۱ تا ۶)", "Elementary 1–6"),
+                            7 to themeController.tr("متوسطه اول (۷ تا ۹)", "Middle 7–9"),
                             1 to themeController.tr("پیش‌نیاز پایه", "Prerequisites")
                         )
                         filters.forEach { (code, label) ->

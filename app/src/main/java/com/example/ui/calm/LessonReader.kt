@@ -46,6 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -143,9 +144,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     val progress = uiState.lessonProgressMap[lesson.id]
     val accent = MaterialTheme.colorScheme.primary
 
-    var index by remember(lesson.id) { mutableIntStateOf(0) }
-    var finished by remember(lesson.id) { mutableStateOf(false) }
-    var chosenOption by remember(lesson.id) { mutableIntStateOf(-1) }
+    var index by rememberSaveable(lesson.id) { mutableIntStateOf(0) }
+    var finished by rememberSaveable(lesson.id) { mutableStateOf(false) }
+    var chosenOption by rememberSaveable(lesson.id) { mutableIntStateOf(-1) }
 
     val prefs = LocalCalmPrefs.current
     val prerequisiteLinks = remember(lesson.id, uiState.allLessons) {

@@ -22,6 +22,12 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+enum class WindowWidthClass {
+    COMPACT,
+    MEDIUM,
+    EXPANDED
+}
+
 val ExpressiveShapes = Shapes(
     extraSmall = RoundedCornerShape(12.dp),
     small = RoundedCornerShape(16.dp),
@@ -34,6 +40,7 @@ val ExpressiveShapes = Shapes(
 data class ResponsiveDimens(
     val screenWidthDp: Int = 392,
     val screenHeightDp: Int = 800,
+    val widthClass: WindowWidthClass = WindowWidthClass.COMPACT,
     val isCompactPhone: Boolean = false,
     val isExpandedScreen: Boolean = false,
     val horizontalScreenPadding: Dp = 14.dp,
@@ -45,6 +52,7 @@ data class ResponsiveDimens(
     val horizontalPadding: Dp get() = horizontalScreenPadding
     val verticalSpacing: Dp get() = itemVerticalSpacing
     val gridColumns: Int get() = subjectGridColumns
+    val useNavigationRail: Boolean get() = widthClass != WindowWidthClass.COMPACT
 }
 
 val LocalResponsiveDimens = staticCompositionLocalOf { ResponsiveDimens() }
@@ -99,15 +107,33 @@ fun MyApplicationTheme(
         controller.customFontFamily ?: controller.selectedFontPreset.toFontFamily(forceBold = false)
     }
 
+    // Android 16 / 17: prefer WindowManager.currentWindowMetrics (API 30+) for exact
+    // multi-window, foldable, and desktop windowing bounds, keyed on Configuration changes.
+    val density = LocalDensity.current
     val configuration = LocalConfiguration.current
-    val screenWidth = configuration.screenWidthDp
-    val screenHeight = configuration.screenHeightDp
+    val (screenWidth, screenHeight) = remember(configuration, density, context) {
+        val bounds = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching {
+                context.getSystemService(android.view.WindowManager::class.java)?.currentWindowMetrics?.bounds
+            }.getOrNull()
+        } else {
+            null
+        }
+        if (bounds != null && bounds.width() > 0 && bounds.height() > 0) {
+            with(density) {
+                bounds.width().toDp().value.toInt() to bounds.height().toDp().value.toInt()
+            }
+        } else {
+            configuration.screenWidthDp to configuration.screenHeightDp
+        }
+    }
 
     val responsiveDimens = remember(screenWidth, screenHeight) {
         when {
             screenWidth < 360 -> ResponsiveDimens(
                 screenWidthDp = screenWidth,
                 screenHeightDp = screenHeight,
+                widthClass = WindowWidthClass.COMPACT,
                 isCompactPhone = true,
                 isExpandedScreen = false,
                 horizontalScreenPadding = 12.dp,
@@ -116,9 +142,22 @@ fun MyApplicationTheme(
                 itemVerticalSpacing = 8.dp,
                 subjectGridColumns = 2
             )
+            screenWidth >= 840 -> ResponsiveDimens(
+                screenWidthDp = screenWidth,
+                screenHeightDp = screenHeight,
+                widthClass = WindowWidthClass.EXPANDED,
+                isCompactPhone = false,
+                isExpandedScreen = true,
+                horizontalScreenPadding = 24.dp,
+                cardInnerPadding = 18.dp,
+                cardCornerRadius = 24.dp,
+                itemVerticalSpacing = 12.dp,
+                subjectGridColumns = 4
+            )
             screenWidth >= 600 -> ResponsiveDimens(
                 screenWidthDp = screenWidth,
                 screenHeightDp = screenHeight,
+                widthClass = WindowWidthClass.MEDIUM,
                 isCompactPhone = false,
                 isExpandedScreen = true,
                 horizontalScreenPadding = 20.dp,
@@ -130,6 +169,7 @@ fun MyApplicationTheme(
             else -> ResponsiveDimens(
                 screenWidthDp = screenWidth,
                 screenHeightDp = screenHeight,
+                widthClass = WindowWidthClass.COMPACT,
                 isCompactPhone = false,
                 isExpandedScreen = false,
                 horizontalScreenPadding = 14.dp,

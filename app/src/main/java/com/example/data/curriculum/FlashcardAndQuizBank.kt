@@ -357,6 +357,12 @@ object FlashcardAndQuizBank {
             addAll(MiddleSchoolQuranFull1406.lessons)
             addAll(Grade12HealthAndIdentityFull1406.lessons)
             addAll(HighSchoolMissingChaptersComplete1406.lessons)
+            addAll(Grade10DefaFull1406.lessons)
+            addAll(HighSchoolMissingPracticesPart1_1406.lessons)
+            addAll(HighSchoolMissingPracticesPart2_1406.lessons)
+            addAll(ElementaryMiddleMissingPractices1406.lessons)
+            addAll(HighSchoolFinalStandalone100Percent1406.lessons)
+            addAll(FarsiFreeLessonsAndPracticalActivities1406.lessons)
         }
             .let { rawList ->
                 val seenIds = HashSet<String>(rawList.size)
@@ -996,7 +1002,7 @@ object FlashcardAndQuizBank {
             backAnswer = "• روش PQ4R: پیش‌خوانی (Preview)، سؤال‌گذاری (Question)، خواندن فعال (Read)، تفکر و ربط دادن (Reflect)، بازگویی به زبان خود (Recite) و مرور زمان‌بندی‌شده (Review).\n• تکنیک ضربدر و منها: کنار سؤالات وقت‌گیر اما بلد علامت (×) و کنار سؤالات کاملاً شک‌دار یا بلد نبوده علامت (−) بگذار تا در دور اول فقط سؤالات سریع و مطمئن را بزنی.",
             memoryTrickOrHook = "سؤال وقت‌گیر = ضربدر (دور دوم) | سؤال ناآشنا = منها (رد شو تا نمره منفی نگیری)!"
         )
-    ) + MasteryEncyclopedia1405.flashcards + ZeroToHundredMasterCurriculum1405.flashcards + buildLessonFlashcards())
+    ) + MasteryEncyclopedia1405.flashcards + ZeroToHundredMasterCurriculum1405.flashcards + Konkoor1406MasterFlashcards.flashcards + buildLessonFlashcards())
         .distinctBy { it.id }
     }
 
@@ -1667,7 +1673,7 @@ object FlashcardAndQuizBank {
             zeroLevelSolution = "در تکنیک ضربدر و منها، سؤالات وقت‌گیر اما آشنا با علامت ضربدر (×) مشخص می‌شوند تا در دور دوم حل شوند، و سؤالات کاملاً ناآشنا با منها (−) کنار گذاشته می‌شوند تا وقت دور اول تلف نشود.",
             shortcutTechnique = "بلدم ولی وقت‌گیره = ضربدر (×) | بلد نیستم = منها (−)!"
         )
-    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + buildLessonQuizQuestions())
+    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + buildLessonQuizQuestions())
         .distinctBy { it.id }
     }
 

@@ -272,7 +272,8 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val responsiveDensity = remember(baseDensity) {
         androidx.compose.ui.unit.Density(
             density = baseDensity.density,
-            fontScale = baseDensity.fontScale.coerceIn(0.85f, 1.08f)
+            // احترام به مقیاس فونت دسترس‌پذیری اندروید ۱۶ و ۱۷ تا ۱۳۵٪ بدون شکستن کنترل‌ها
+            fontScale = baseDensity.fontScale.coerceIn(0.85f, 1.35f)
         )
     }
     CompositionLocalProvider(
