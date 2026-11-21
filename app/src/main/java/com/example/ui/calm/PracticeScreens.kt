@@ -46,6 +46,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -348,8 +350,8 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
             .sortedBy { uiState.flashcardProgressMap[it.id]?.leitnerBox ?: 1 }
             .take(20)
     }
-    var index by remember(subjectId) { mutableIntStateOf(0) }
-    var flipped by remember(subjectId) { mutableStateOf(false) }
+    var index by rememberSaveable(subjectId) { mutableIntStateOf(0) }
+    var flipped by rememberSaveable(subjectId) { mutableStateOf(false) }
     val title = subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle } ?: "همهٔ دروس"
     val accent = subjectId?.let { SubjectCatalog.getSubjectById(it).color } ?: MaterialTheme.colorScheme.primary
 
@@ -455,7 +457,8 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
 
 @Composable
 fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
-    val questions = remember(subjectId, uiState.allQuizQuestions) {
+    val quizSeed = rememberSaveable(subjectId) { Random.nextInt() }
+    val questions = remember(subjectId, quizSeed, uiState.allQuizQuestions) {
         val pool = if (subjectId != null && uiState.allQuizQuestions === FlashcardAndQuizBank.quizQuestions) {
             FlashcardAndQuizBank.quizQuestionsBySubject[subjectId].orEmpty()
         } else if (subjectId == null) {
@@ -464,12 +467,13 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
             uiState.allQuizQuestions.filter { matchesSubject(it.subjectId, subjectId) }
         }
         val valid = pool.filter { it.options.size >= 2 && it.correctOptionIndex in it.options.indices }
+        val rng = Random(quizSeed)
         if (valid.size <= 10) {
-            valid.shuffled()
+            valid.shuffled(rng)
         } else {
             val mutable = valid.toMutableList()
             for (i in 0 until 10) {
-                val j = Random.nextInt(i, mutable.size)
+                val j = rng.nextInt(i, mutable.size)
                 val tmp = mutable[i]
                 mutable[i] = mutable[j]
                 mutable[j] = tmp
@@ -477,9 +481,27 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
             mutable.subList(0, 10).toList()
         }
     }
-    var index by remember(subjectId) { mutableIntStateOf(0) }
-    val answers = remember(subjectId) { mutableStateMapOf<String, Int>() }
-    var submitted by remember(subjectId) { mutableStateOf(false) }
+    var index by rememberSaveable(subjectId, quizSeed) { mutableIntStateOf(0) }
+    val answers = rememberSaveable(
+        subjectId,
+        quizSeed,
+        saver = listSaver(
+            save = { map -> map.entries.map { "${it.key}\u001F${it.value}" } },
+            restore = { entries ->
+                mutableStateMapOf<String, Int>().apply {
+                    entries.forEach { raw ->
+                        val sep = raw.lastIndexOf('\u001F')
+                        if (sep > 0) {
+                            val k = raw.substring(0, sep)
+                            val v = raw.substring(sep + 1).toIntOrNull()
+                            if (v != null) put(k, v)
+                        }
+                    }
+                }
+            }
+        )
+    ) { mutableStateMapOf<String, Int>() }
+    var submitted by rememberSaveable(subjectId, quizSeed) { mutableStateOf(false) }
     val title = subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle } ?: "همهٔ دروس"
     val accent = subjectId?.let { SubjectCatalog.getSubjectById(it).color } ?: MaterialTheme.colorScheme.primary
 

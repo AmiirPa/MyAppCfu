@@ -1616,7 +1616,8 @@ object NahaeeExamsAndTarmimArchive {
         NahaeeKhordad1405C1406.booklets +
         NahaeeKhordad1404ELP1406.booklets +
         NahaeeKhordad1403B1406.booklets +
-        NahaeeKhordad1402A1406.booklets
+        NahaeeKhordad1402A1406.booklets +
+        NahaeeMissingFinalBooklets1406.booklets
 
     fun getAllNahaeeQuestions(): List<NahaeeDescriptiveQuestion> = descriptiveNahaeeQuestions
 }

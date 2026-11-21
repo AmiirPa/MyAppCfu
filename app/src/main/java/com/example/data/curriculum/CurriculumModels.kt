@@ -439,12 +439,12 @@ object SubjectCatalog {
         SubjectMeta(
                     id = "defa",
                     shortTitle = "آمادگی دفاعی",
-                    title = "آمادگی دفاعی متوسطه اول",
-                    subtitle = "آموزش آمادگی دفاعی: امنیت، پدافند غیرعامل، جنگ پنهان و امداد و نجات",
-                    konkoorCoefficient = "درس مهارتی متوسطه اول",
-                    targetForZeroStudent = "هدف قطعی: تسلط بر مفاهیم آمادگی دفاعی",
+                    title = "آمادگی دفاعی (پایه نهم و پایه دهم)",
+                    subtitle = "آموزش کامل آمادگی دفاعی نهم و دهم: امنیت، دفاع مقدس، پدافند غیرعامل، جنگ نرم، سایبری و امداد",
+                    konkoorCoefficient = "درس رسمی پایه نهم و دهم",
+                    targetForZeroStudent = "هدف قطعی: تسلط کامل و نمره ۲۰ آمادگی دفاعی",
                     color = Color(0xFFDC2626),
-                    zeroReassurance = "آمادگی دفاعی را با مثال‌های واقعی، از صفر یاد می‌گیری!"
+                    zeroReassurance = "آمادگی دفاعی نهم و دهم را با مثال‌های واقعی، از صفر یاد می‌گیری!"
                 ),
         SubjectMeta(
                     id = "honar",
@@ -867,6 +867,8 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "ar-gap-majhul-madi",
     "ar-gap-majhul-mudare",
     "ar-gap-naeb-fael",
+    "ar10-06-lesson6-majhool-naeb-fael",
+    "ar10-07-lesson7-moshtaghat",
     "gap-ar-01" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۱"
 
     "arabic_02b_derived_nouns_qaleb",
@@ -899,6 +901,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "ar-tip-06",
     "ar12-04-lesson4-5-monada-mafoul-ialal",
     "ar12-05-lesson5-monada",
+    "ar12-06-lesson6-ialal-tahlil-sarfi",
     "gap2-ar-tamyiz",
     "gap2-ar-la-nafy-jins",
     "site-sub-02" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳ و جمع‌بندی ۱۰۰٪"
@@ -1430,6 +1433,10 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "psy1406-02-emotion-needs",
     "psy1406-03-personality",
     "psy1406-04-mental-health",
+    "psych11-ch01-definition-methods",
+    "psych11-ch02-developmental",
+    "psych11-ch05-thinking-problem-solving",
+    "psych11-ch06-decision-cognitive-biases",
     "psych1406-edu-bloom-taxonomy",
     "psych1406-edu-vygotsky-zpd",
     "site-sub-09" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب روان‌شناسی یازدهم (درس ۱ تا ۸ کامل)"
@@ -1572,6 +1579,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "far1-01-cheshmeh",
     "far1-02-az-amookhtan-nang-madar",
     "far1-03-pasdari-haghighat",
+    "far1-04-dars-azad-1",
     "far1-05-bidad-zaleman",
     "far1-06-mehr-vafa",
     "far1-07-jamal-kamal",
@@ -1582,6 +1590,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "far1-12-rostam-ashkbous",
     "far1-13-gordafarid",
     "far1-14-tooti-baghal",
+    "far1-15-dars-azad-2",
     "far1-16-khosrow",
     "far1-17-sepideh-dam",
     "far1-18-azamat-negah" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — فارسی ۱ (قلمرو زبانی، ادبی و فکری)"
@@ -1590,6 +1599,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "far2-01-niki",
     "far2-02-ghazi-bast",
     "far2-03-dar-amvaj-sand",
+    "far2-04-dars-azad-1",
     "far2-05-aghazgari-tanha",
     "far2-06-parvardeh-eshgh",
     "far2-07-baran-mohabbat",
@@ -1598,6 +1608,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "far2-10-bang-jaras",
     "far2-11-yaran-ashegh",
     "far2-12-kaveh-dadkhah",
+    "far2-13-dars-azad-2",
     "far2-14-hamleh-heydari",
     "far2-15-kabootar-towqdar",
     "far2-16-ghesseh-eynakam",
@@ -1612,6 +1623,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "far1406-01-shokr-nemat",
     "far1406-02-mast-hoshiyar",
     "far1406-03-azadi",
+    "far3-04-dars-azad-1",
     "far1406-05-damavandiyeh",
     "far1406-06-naynameh",
     "far1406-07-haghighate-eshgh",
@@ -1622,6 +1634,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "far3-12-gozar-siyavash-az-atash",
     "far3-13-khan-hashtom",
     "far3-14-si-morgh-va-simorgh",
+    "far3-15-dars-azad-2",
     "far3-16-kabab-ghaz",
     "far3-17-khande-to",
     "far3-18-eshgh-javdani",
@@ -2676,6 +2689,18 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "mid9-defa-07-padafand",
     "mid9-defa-08-jang-penhan",
     "mid9-defa-09-emdad" -> 9 to "📗 پایه نهم متوسطه اول — آمادگی دفاعی (۹ درس)"
+    "defa10-l01-amniyat-va-tahdid",
+    "defa10-l02-defa-va-arzeshha",
+    "defa10-l03-enghelab-va-doshmanan",
+    "defa10-l04-defa-moghaddas-1",
+    "defa10-l05-defa-moghaddas-2",
+    "defa10-l06-eghtedar-defaee",
+    "defa10-l07-padafand-gheire-amel",
+    "defa10-l08-jang-narm",
+    "defa10-l09-basij-va-javanan",
+    "defa10-l10-hefazat-sayberi",
+    "defa10-l11-modiriyat-bohran",
+    "defa10-l12-komak-avaliye-aslahe" -> 10 to "📗 پایه دهم انسانی — آمادگی دفاعی (۱۲ درس)"
     "mid9-honar-01-tarahi-karbord",
     "mid9-honar-02-tarahi-ashya",
     "mid9-honar-03-tarkibbandi",
@@ -2997,7 +3022,42 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "phil-logic-practice-03-phil1-dars4-aghaz-tarikhi",
     "phil-logic-practice-04-phil1-dars6-emkan-shenakht",
     "phil-logic-practice-05-phil1-dars7-abzar-shenakht",
-    "phil-logic-practice-06-phil1-dars8-tarikhche-marefat" -> 20 to "📝 تمرین‌های کتاب درسی (خودکفایی)"
+    "phil-logic-practice-06-phil1-dars8-tarikhche-marefat",
+    // تمرین‌های کتاب درسی — تکمیل ۱۰۰٪ پوشه ۲۰ (متوسطه دوم، پایه سوم و قرآن متوسطه اول)
+    "defa10-practice-01-l01-06",
+    "defa10-practice-02-l07-12",
+    "soc-practice-01-soc1",
+    "soc-practice-02-soc2",
+    "soc-practice-03-soc3",
+    "psych-practice-01-ch1-4",
+    "psych-practice-02-ch5-8",
+    "hoviyat-practice-01-l01-05",
+    "hoviyat-practice-02-l06-10",
+    "math-practice-01-math10",
+    "math-practice-02-math11",
+    "math-practice-03-math12",
+    "ar-practice-05-arabi3-l1-2",
+    "ar-practice-06-arabi3-l3-4",
+    "gen-practice-06-vision3-l1-2",
+    "gen-practice-07-vision3-l3",
+    "dini-practice-06-dini2-l1-9",
+    "dini-practice-07-dini2-l10-18",
+    "geo-practice-10-geo2-l1-6",
+    "geo-practice-11-geo2-l7-11",
+    "phil-logic-practice-10-phil2-l1-6",
+    "phil-logic-practice-11-phil2-l7-12",
+    "econ-practice-02-ch1-2",
+    "econ-practice-03-ch3-4",
+    "media-practice-04-resaneh10",
+    "media-practice-05-karafarini10",
+    "media-practice-06-family12",
+    "elem3-practice-40-negaresh-full",
+    "elem3-practice-41-hedyeh-full",
+    "elem3-practice-42-social-full",
+    "elem3-practice-43-quran-full",
+    "mid7-practice-24-quran7-full",
+    "mid8-practice-24-quran8-full",
+    "mid9-practice-31-quran9-full" -> 20 to "📝 تمرین‌های کتاب درسی (خودکفایی)"
     // تمرین‌های کتاب درسی — پایه اول دبستان (خودکفایی فاز ۲)
     "elem1-practice-01-farsi-negareh1",
     "elem1-practice-02-farsi-negareh2",
@@ -3447,7 +3507,21 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "mid9-practice-27-defa-09-emdad",
     "mid9-practice-28-honar-02-tarahi-ashya",
     "mid9-practice-29-honar-04-negashtar",
-    "mid9-practice-30-honar-10-chahar-lengeh" -> 20 to "📝 تمرین‌های کتاب درسی (خودکفایی)"
+    "mid9-practice-30-honar-10-chahar-lengeh",
+    "elem1-practice-42-amali-farsi-science",
+    "elem2-practice-25-amali-oloom-negaresh",
+    "elem3-practice-44-hedyeh-social-amali",
+    "elem3-practice-45-negaresh-quran-amali",
+    "elem4-practice-109-amali-pazhohesh",
+    "elem5-practice-105-amali-azmayesh",
+    "elem6-practice-42-tafakkor-amali-kargah",
+    "mid7-practice-25-honar-karfan-amali",
+    "mid7-practice-26-tafakkor-quran-amali",
+    "mid8-practice-25-honar-karfan-amali",
+    "mid8-practice-26-tafakkor-negaresh-amali",
+    "mid8-practice-27-quran-amali",
+    "mid9-practice-32-quran-amali",
+    "mid9-practice-33-honar-karfan-amali" -> 20 to "📝 تمرین‌های کتاب درسی (خودکفایی)"
 
 
     // تکمیل کتاب‌های دبیرستان، قرآن متوسطه اول و قدم‌های ۹۹ و ۱۰۰ کنکور ۱۴۰۶
@@ -3456,7 +3530,9 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "neg1-03-fehrest-nevisi",
     "neg1-04-sanjesh-moghayeseh",
     "neg1-05-hekayat-negari",
-    "neg1-06-khatereh-bazgardani" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — نگارش ۱ (مثل‌نویسی، سنجش و مقایسه و حکایت‌نگاری)"
+    "neg1-06-khatereh-bazgardani",
+    "neg1-07-gozaresh-va-nameh",
+    "neg1-08-vireshe-va-monazereh" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — نگارش ۱ (مثل‌نویسی، سنجش و مقایسه و حکایت‌نگاری)"
 
     "arabi2-01-tafzil-makan",
     "arabi2-02-adad-madood",
@@ -3539,11 +3615,16 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "salamat12-ch07-accidents-first-aid",
     "salamat12-ch08-ergonomics-environment" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه نهایی) — صفحه ۰ تا آخر کتاب سلامت و بهداشت دوازدهم"
 
-    "hoviyat12-l01-02-identity-types",
-    "hoviyat12-l03-04-mobility-reproduction",
-    "hoviyat12-l05-06-iranian-islamic-layers",
-    "hoviyat12-l07-08-islamic-revolution-revival",
-    "hoviyat12-l09-10-globalization-media",
+    "hoviyat12-l01-what-is-identity",
+    "hoviyat12-l02-ascribed-achieved-dimensions",
+    "hoviyat12-l03-social-mobility",
+    "hoviyat12-l04-identity-reproduction",
+    "hoviyat12-l05-iranian-identity-layers",
+    "hoviyat12-l06-islamic-iranian-synthesis",
+    "hoviyat12-l07-colonialism-identity-crisis",
+    "hoviyat12-l08-islamic-awakening-revolution",
+    "hoviyat12-l09-globalization-vs-globalism",
+    "hoviyat12-l10-media-and-protecting-identity",
     "hoviyat12-final20-comparative-bank" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه نهایی) — صفحه ۰ تا آخر کتاب هویت اجتماعی دوازدهم"
 
     "final1405-01-arabic-dini-nahaee" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۳ (درس ۱ تا ۱۳)"
@@ -3678,12 +3759,28 @@ private fun bookGradeFromId(id: String): Grade? {
     NEG_PRAC_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
     FON_GRADE_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
     FON_PRAC_ID_RE.find(id)?.let { return grade10plus(it.groupValues[1].toInt()) }
+    if (id.startsWith("ar10-")) return Grade.G10
     if (id.startsWith("ar12") || id.startsWith("ar-tip-")) return Grade.G12
     // فلسفه: کتاب ۱ یازدهم و کتاب ۲ دوازدهم است (فلسفه‌ی دهم نداریم؛ منطق دهم است).
     PHIL_GRADE_ID_RE.find(id)?.let {
         return when (it.groupValues[1].toInt()) { 1 -> Grade.G11; else -> Grade.G12 }
     }
     if (id.startsWith("arooz12") || id.startsWith("fon12")) return Grade.G12
+    if (id.startsWith("defa10")) return Grade.G10
+    if (id.startsWith("psych-econ-practice-")) return Grade.G10
+    if (id.startsWith("soc-practice-01")) return Grade.G10
+    if (id.startsWith("soc-practice-02")) return Grade.G11
+    if (id.startsWith("soc-practice-03")) return Grade.G12
+    if (id.startsWith("math-practice-01")) return Grade.G10
+    if (id.startsWith("math-practice-02")) return Grade.G11
+    if (id.startsWith("math-practice-03")) return Grade.G12
+    if (id.startsWith("ar-practice-05") || id.startsWith("ar-practice-06")) return Grade.G12
+    if (id.startsWith("gen-practice-06") || id.startsWith("gen-practice-07")) return Grade.G12
+    if (id.startsWith("dini-practice-06") || id.startsWith("dini-practice-07")) return Grade.G11
+    if (id.startsWith("geo-practice-10") || id.startsWith("geo-practice-11")) return Grade.G11
+    if (id.startsWith("phil-logic-practice-10") || id.startsWith("phil-logic-practice-11")) return Grade.G12
+    if (id.startsWith("media-practice-04") || id.startsWith("media-practice-05")) return Grade.G10
+    if (id.startsWith("media-practice-06")) return Grade.G12
     if (id.startsWith("eco") || id.startsWith("econ") || id.startsWith("economics") || id.startsWith("gdp1406")) return Grade.G10
     if (id.startsWith("psych") || id.startsWith("psy1406")) return Grade.G11
     if (id.startsWith("logic")) return Grade.G10

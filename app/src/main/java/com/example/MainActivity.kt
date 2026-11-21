@@ -1,7 +1,12 @@
 package com.example
 
+import android.content.Context
+import android.graphics.Color as AndroidColor
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -9,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -16,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.adaptive.AdaptiveEngine
 import com.example.data.firebase.KonkoorCloudRepository
@@ -32,7 +40,50 @@ import com.example.util.CrashReporter
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 
+/**
+ * Factory owned by [MainActivity]'s [androidx.lifecycle.ViewModelStore] so
+ * [KonkoorViewModel] survives every Android 16 / 17 configuration change
+ * (rotation, foldable fold/unfold, split-screen, desktop windowing resize,
+ * dark mode toggle, and font-scale change) without losing UI state or leaking
+ * Firestore listeners.
+ */
+private class KonkoorViewModelFactory(
+    private val appContext: Context
+) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (!modelClass.isAssignableFrom(KonkoorViewModel::class.java)) {
+            throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+        }
+        val store = try {
+            LocalKonkoorStore(appContext)
+        } catch (_: Exception) { null }
+        val user = try { Firebase.auth.currentUser } catch (_: Exception) { null }
+        val repo = if (user != null) {
+            try { KonkoorCloudRepository(appContext) } catch (_: Exception) { null }
+        } else null
+        val adaptiveEngine = try {
+            AdaptiveEngine.create(appContext)
+        } catch (_: Exception) { null }
+        val focusStore = try {
+            FocusSessionStore(appContext)
+        } catch (_: Exception) { null }
+        if (focusStore != null) {
+            sharedPomodoroTimer.sessionRecorder = focusStore
+        }
+        return KonkoorViewModel(repo, user?.uid, store, adaptiveEngine, focusStore) as T
+    }
+}
+
 class MainActivity : ComponentActivity() {
+
+    private val viewModel: KonkoorViewModel by lazy(LazyThreadSafetyMode.NONE) {
+        ViewModelProvider(
+            this,
+            KonkoorViewModelFactory(applicationContext)
+        )[KonkoorViewModel::class.java]
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // پیش‌بارگذاری فوری درس‌ها روی ترد پس‌زمینه در لحظهٔ ورود به برنامه
@@ -40,10 +91,23 @@ class MainActivity : ComponentActivity() {
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
+
+        // Android 15 / 16 / 17 Edge-to-Edge: transparent system bars with system-managed contrast
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+
+        val activityViewModel = viewModel
+
         setContent {
             val context = LocalContext.current
             val themeController = remember { AppThemeController(context) }
+            val uiState by activityViewModel.uiState.collectAsStateWithLifecycle()
+
+            // Android 16 / 17 ProfilingManager & ART cold-start readiness signal
+            ReportDrawnWhen { uiState.allLessons.isNotEmpty() }
+
             val authFlow = remember {
                 try { Firebase.auth.authStateFlow() } catch (_: Exception) { null }
             }
@@ -54,62 +118,36 @@ class MainActivity : ComponentActivity() {
                 s
             } else null
 
-            // The ViewModel is intentionally created once: its cloud session is NOT
-            // frozen from this first snapshot. Every later auth emission below calls
-            // onAuthChanged, which (re)starts or cleanly stops cloud sync. Recreating
-            // the ViewModel per user would wipe UI state (tab, open lesson) instead.
-            val viewModel = remember {
-                // فروشگاه محلی: اگر ساخته نشد، ViewModel بدون آن کار می‌کند
-                // (برنامه خراب نمی‌شود؛ فقط پیشرفت محلی ذخیره نمی‌شود).
-                val store = try {
-                    LocalKonkoorStore(context.applicationContext)
-                } catch (_: Exception) { null }
-                val user = try { Firebase.auth.currentUser } catch (_: Exception) { null }
-                val repo = if (user != null) {
-                    try { KonkoorCloudRepository(context.applicationContext) } catch (_: Exception) { null }
-                } else null
-                // موتور تطبیقی: اگر ساخته نشد، ViewModel با engine=null کار می‌کند
-                // و صفحه‌های تطبیقی «داده کافی نیست» نشان می‌دهند (اپ خراب نمی‌شود).
-                val adaptiveEngine = try {
-                    AdaptiveEngine.create(context.applicationContext)
-                } catch (_: Exception) { null }
-                // جلسه‌های تمرکز (§۸): اگر ساخته نشد، تایمر بدون ثبت کار می‌کند.
-                val focusStore = try {
-                    FocusSessionStore(context.applicationContext)
-                } catch (_: Exception) { null }
-                // قلاب ثبت پومودورو: فقط ثانیه‌های واقعی تمرکز ثبت می‌شوند؛
-                // استراحت و مکث هرگز ثبت نمی‌شوند.
-                if (focusStore != null) {
-                    sharedPomodoroTimer.sessionRecorder = focusStore
-                }
-                KonkoorViewModel(repo, user?.uid, store, adaptiveEngine, focusStore)
-            }
-
-            // authFlow is the Firebase AuthStateListener (see authStateFlow() in
-            // GoogleAuthHelper.kt). It used to feed only the header UI; it now also
-            // drives the ViewModel's cloud session, so signing in after launch starts
-            // sync and signing out stops the Firestore listeners and falls back to
-            // the local store. The first emission matches the snapshot above and is
-            // a no-op inside onAuthChanged.
             val appContext = context.applicationContext
             LaunchedEffect(currentUser?.uid) {
                 val user = currentUser
                 val repo = if (user != null) {
                     try { KonkoorCloudRepository(appContext) } catch (_: Exception) { null }
                 } else null
-                viewModel.onAuthChanged(user?.uid, repo)
+                activityViewModel.onAuthChanged(user?.uid, repo)
             }
 
             val systemDark = isSystemInDarkTheme()
             val isDark = themeController.resolveIsDarkTheme(systemDark)
-            androidx.compose.runtime.SideEffect {
-                val window = (context as? android.app.Activity)?.window
-                if (window != null) {
-                    androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)?.let { controller ->
-                        controller.isAppearanceLightStatusBars = !isDark
-                        controller.isAppearanceLightNavigationBars = !isDark
-                    }
+            DisposableEffect(isDark) {
+                val statusBarStyle = if (isDark) {
+                    SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
                 }
+                val navigationBarStyle = if (isDark) {
+                    SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                }
+                enableEdgeToEdge(
+                    statusBarStyle = statusBarStyle,
+                    navigationBarStyle = navigationBarStyle
+                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    window.isNavigationBarContrastEnforced = false
+                }
+                onDispose {}
             }
 
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -121,7 +159,7 @@ class MainActivity : ComponentActivity() {
                             color = MaterialTheme.colorScheme.background
                         ) {
                             CalmAppRoot(
-                                viewModel = viewModel,
+                                viewModel = activityViewModel,
                                 currentUserId = currentUser?.uid,
                                 userDisplayName = "دانش‌آموز عزیز"
                             )
@@ -132,6 +170,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-
-
