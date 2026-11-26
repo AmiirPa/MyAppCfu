@@ -1087,3 +1087,10 @@ fun SecondaryAction(
         )
     }
 }
+
+/** رنگ درس در حالت تیره کمی روشن می‌شود تا روی سطح تیره خوانا بماند (یکدستی روشن/تیره/AMOLED). */
+@Composable
+fun readableAccent(color: Color): Color {
+    val dark = MaterialTheme.colorScheme.background.red < 0.5f
+    return if (dark) androidx.compose.ui.graphics.lerp(color, Color.White, 0.42f) else color
+}

@@ -58,12 +58,12 @@ import com.example.ui.components.BidiFormatter
 
 private const val MAX_KEY_POINTS = 8
 
-/** شمارش سبک بخش‌های حفظیِ یک درس بدون پردازش متن (برای فهرست‌ها). */
-fun ZeroLesson.memoItemCount(): Int =
-    goldenFormulas.count { it.isNotBlank() } +
-        glossary.size +
-        keyPoints.count { it.isNotBlank() }.coerceAtMost(MAX_KEY_POINTS) +
-        steps.count { it.memoryTrick.isNotBlank() }
+private val memoCountCache = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+/** تعداد موارد حفظیِ یکتای یک درس (همان چیزی که صفحهٔ درس نشان می‌دهد، بدون رمز سرعتی). */
+fun ZeroLesson.memoItemCount(): Int = memoCountCache.getOrPut(id) {
+    buildLessonMemoGroups(this, enrich = false).sumOf { it.items.size }
+}
 
 private fun splitHeadline(text: String): MemoItem {
     val t = text.trim()
@@ -103,8 +103,16 @@ fun buildLessonMemoGroups(raw: ZeroLesson, enrich: Boolean = true): List<MemoGro
             }
         }
     }
-    return groups
+    // یک مورد فقط یک بار نشان داده می‌شود (برخی درس‌ها فرمول طلایی و نکتهٔ کلیدی یکسان دارند).
+    val seen = HashSet<String>()
+    return groups.mapNotNull { g ->
+        val unique = g.items.filter { seen.add(normalizeMemoKey(it)) }
+        if (unique.isEmpty()) null else g.copy(items = unique)
+    }
 }
+
+private fun normalizeMemoKey(item: MemoItem): String =
+    (item.title + "|" + item.detail).replace(Regex("[\\s:：،.؛]+"), "")
 
 /** رمزهای طلایی موجود برای یک درس (عروض زیر علوم و فنون، منطق زیر فلسفه). */
 private fun goldenCodesFor(subjectId: String) = BismillahAndMnemonicsCurriculum.allMnemonicCodes
@@ -318,7 +326,7 @@ fun LessonMemorizeScreen(lessonId: String, uiState: KonkoorUiState, nav: CalmNav
         item { BackHeader("حفظی‌های این درس", subtitle = meta.shortTitle, onBack = { nav.pop() }) }
         item {
             CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp), contentPadding = PaddingValues(18.dp)) {
-                Text("پیش از مطالعه", style = MaterialTheme.typography.labelLarge, color = meta.color, fontWeight = FontWeight.Bold)
+                Text("پیش از مطالعه", style = MaterialTheme.typography.labelLarge, color = readableAccent(meta.color), fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     raw.title,
@@ -364,8 +372,9 @@ fun LessonMemorizeScreen(lessonId: String, uiState: KonkoorUiState, nav: CalmNav
 
 /** کارت یک گروه حفظی: عنوان + نشان نوع + فهرست شماره‌دار موارد. */
 @Composable
-fun MemoGroupCard(group: MemoGroup, accent: Color, modifier: Modifier = Modifier, maxItems: Int = Int.MAX_VALUE) {
+fun MemoGroupCard(group: MemoGroup, accentRaw: Color, modifier: Modifier = Modifier, maxItems: Int = Int.MAX_VALUE) {
     val c = MaterialTheme.colorScheme
+    val accent = readableAccent(accentRaw)
     CalmCard(modifier = modifier, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -458,7 +467,7 @@ fun MemorizeBeforeCard(next: ZeroLesson, nav: CalmNavigator, modifier: Modifier 
             Spacer(Modifier.height(10.dp))
             items.forEach { item ->
                 Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
-                    Box(Modifier.padding(top = 8.dp).size(5.dp).clip(CircleShape).background(meta.color))
+                    Box(Modifier.padding(top = 8.dp).size(5.dp).clip(CircleShape).background(readableAccent(meta.color)))
                     Spacer(Modifier.width(10.dp))
                     Text(
                         BidiFormatter.formatMixedPersianText(
