@@ -1,17 +1,27 @@
 name: Emulator screenshots
 
+# Visual QA only: runs on redesign branches and on demand, never on main.
 on:
   push:
     branches: [ "redesign/**" ]
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   JAVA_TOOL_OPTIONS: "-Djava.awt.headless=true"
 
 jobs:
   screenshots:
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 60
+    # Screenshot QA must never mark a commit red or send "Run failed" e-mails/notifications.
+    continue-on-error: true
     steps:
       - name: Checkout project
         uses: actions/checkout@v5
@@ -52,7 +62,7 @@ jobs:
       - name: Build debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=1024m -Djava.awt.headless=true"
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -62,6 +72,8 @@ jobs:
           retention-days: 14
 
       - name: Run emulator and capture screenshots
+        continue-on-error: true
+        timeout-minutes: 30
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
