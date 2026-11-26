@@ -461,7 +461,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
             for (p0 in rawParagraphs) {
                 val linkIds = LESSON_ID_REF_REGEX.findAll(p0).map { it.groupValues[1] }
                     .filter { linker?.titles?.containsKey(it) == true }.distinct().toList()
-                val p = LESSON_ID_REF_REGEX.replace(p0, "")
+                val p = if (linkIds.isEmpty()) p0 else LESSON_ID_REF_REGEX.replace(p0) { m -> if (m.groupValues[1] in linkIds) "" else m.value }
                 val isTableOrDiagram = p.any { it in "│┌┐└┘├┤┬┴┼═║╔╗╚╝─" } ||
                     (p.contains("|") && p.lines().count { it.contains("|") } >= 2 && !BidiFormatter.isProsodyScansionOrLine(p))
                 if (isTableOrDiagram) {
