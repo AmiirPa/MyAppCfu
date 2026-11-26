@@ -112,6 +112,8 @@ sealed interface Route {
 
     data class Subject(val subjectId: String) : Route { override val key get() = "subject/$subjectId" }
     data class Chapter(val subjectId: String, val chapterKey: String) : Route { override val key get() = "chapter/$subjectId/$chapterKey" }
+    /** کتاب/پایهٔ یک درس (سطح میانی سلسله‌مراتب). */
+    data class Book(val subjectId: String, val bookKey: String) : Route { override val key get() = "book/$subjectId/$bookKey" }
     data class Lesson(val lessonId: String) : Route { override val key get() = "lesson/$lessonId" }
     data object Review : Route { override val key get() = "review" }
     data class Flashcards(val subjectId: String?) : Route { override val key get() = "flash/$subjectId" }
@@ -143,6 +145,7 @@ sealed interface Route {
         fun encode(route: Route): String = when (route) {
             is Subject -> listOf("subject", route.subjectId).joinToString(SEP)
             is Chapter -> listOf("chapter", route.subjectId, route.chapterKey).joinToString(SEP)
+            is Book -> listOf("book", route.subjectId, route.bookKey).joinToString(SEP)
             is Lesson -> listOf("lesson", route.lessonId).joinToString(SEP)
             Review -> "review"
             is Flashcards -> listOf("flash", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
@@ -166,6 +169,11 @@ sealed interface Route {
                     val sub = parts.getOrNull(1) ?: return null
                     val ch = parts.getOrNull(2) ?: return null
                     Chapter(sub, ch)
+                }
+                "book" -> {
+                    val sub = parts.getOrNull(1) ?: return null
+                    val bk = parts.getOrNull(2) ?: return null
+                    Book(sub, bk)
                 }
                 "lesson" -> parts.getOrNull(1)?.let { Lesson(it) }
                 "review" -> Review
@@ -260,7 +268,7 @@ fun CalmAppRoot(
             pagerState.requestScrollToPage(t.ordinal)
         } else if (pagerState.currentPage != t.ordinal) {
             scope.launch {
-                pagerState.animateScrollToPage(t.ordinal, animationSpec = tween(380, easing = FastOutSlowInEasing))
+                pagerState.animateScrollToPage(t.ordinal, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
             }
         }
     }
@@ -325,7 +333,13 @@ fun CalmAppRoot(
             .background(MaterialTheme.colorScheme.background)
     ) {
         val useNavigationRail = maxWidth >= 600.dp
-        val maxReadableWidth: Dp = if (allowFullWidth || !useNavigationRail) Dp.Unspecified else 920.dp
+        // اندازهٔ پنجره (گوشی کوچک/بزرگ، تاشو، تبلت، افقی): نوار پایین در Compact، ریل کناری از ۶۰۰dp،
+        // و ستون محتوای حداکثر ۸۴۰dp وسط‌چین روی صفحه‌های پهن تا خطوط خیلی بلند نشوند.
+        val widthClass = com.example.ui.theme.WindowWidthClass.fromWidth(maxWidth.value.toInt())
+        val maxReadableWidth: Dp = when {
+            allowFullWidth || widthClass == com.example.ui.theme.WindowWidthClass.COMPACT -> Dp.Unspecified
+            else -> 840.dp
+        }
 
         if (!immersive) {
             com.example.ui.calm.art.AppBackdrop(uiPrefs.backgroundStyle)
@@ -520,6 +534,7 @@ private fun RouteContent(
     when (route) {
         is Route.Subject -> SubjectDetailScreen(route.subjectId, uiState, nav)
         is Route.Chapter -> ChapterScreen(route.subjectId, route.chapterKey, uiState, nav)
+        is Route.Book -> BookScreen(route.subjectId, route.bookKey, uiState, nav)
         is Route.Lesson -> {
             val linkTitles = androidx.compose.runtime.remember(uiState.allLessons) { uiState.allLessons.associate { it.id to it.title } }
             val linker = androidx.compose.runtime.remember(linkTitles, nav) { LessonLinker(linkTitles) { id -> nav.push(Route.Lesson(id)) } }

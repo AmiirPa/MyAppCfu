@@ -86,6 +86,7 @@ import com.example.ui.calm.GroupDivider
 import com.example.ui.calm.GroupRow
 import com.example.ui.calm.LocalCalmPrefs
 import com.example.ui.calm.PathStage
+import com.example.ui.calm.Tone
 import com.example.ui.calm.MinimalDivider
 import com.example.ui.calm.MinimalListRow
 import com.example.ui.calm.ScreenPadding
@@ -339,7 +340,7 @@ private fun SettingsMainPage(currentUserId: String?, onOpen: (SettingsPage) -> U
                     title = SettingsPage.APPEARANCE.title,
                     subtitle = "$modeLabel • $paletteLabel",
                     icon = Icons.Filled.Palette,
-                    tint = Color(0xFF7C3AED),
+                    tint = Tone.secondary,
                     onClick = { onOpen(SettingsPage.APPEARANCE) },
                     modifier = Modifier.testTag("settings_group_appearance")
                 )
@@ -348,7 +349,7 @@ private fun SettingsMainPage(currentUserId: String?, onOpen: (SettingsPage) -> U
                     title = SettingsPage.READING.title,
                     subtitle = "${themeController.customFontName ?: themeController.selectedFontPreset.persianTitle} • ${BidiFormatter.applyPreferredDigits("${(themeController.fontScale * 100).toInt()}٪")}",
                     icon = Icons.Filled.TextFields,
-                    tint = Color(0xFF2563EB),
+                    tint = Tone.primary,
                     onClick = { onOpen(SettingsPage.READING) },
                     modifier = Modifier.testTag("settings_group_reading")
                 )
@@ -357,7 +358,7 @@ private fun SettingsMainPage(currentUserId: String?, onOpen: (SettingsPage) -> U
                     title = SettingsPage.STUDY.title,
                     subtitle = "شروع ${prefs.startStage.label.removePrefix("از ")} • هدف ${BidiFormatter.applyPreferredDigits(themeController.dailyStudyGoalMinutes.toString())} دقیقه",
                     icon = Icons.Filled.School,
-                    tint = Color(0xFF059669),
+                    tint = Tone.secondary,
                     onClick = { onOpen(SettingsPage.STUDY) },
                     modifier = Modifier.testTag("settings_group_study")
                 )
@@ -366,7 +367,7 @@ private fun SettingsMainPage(currentUserId: String?, onOpen: (SettingsPage) -> U
                     title = SettingsPage.HOME_NAV.title,
                     subtitle = "چیدمان بخش‌ها، برچسب و شکل نوار",
                     icon = Icons.Filled.Dashboard,
-                    tint = Color(0xFF0D9488),
+                    tint = Tone.primary,
                     onClick = { onOpen(SettingsPage.HOME_NAV) },
                     modifier = Modifier.testTag("settings_group_home")
                 )
@@ -375,7 +376,7 @@ private fun SettingsMainPage(currentUserId: String?, onOpen: (SettingsPage) -> U
                     title = SettingsPage.MOTION.title,
                     subtitle = "انیمیشن: ${ui.animationLevel.label} • لرزش ${if (ui.hapticsEnabled) "روشن" else "خاموش"}",
                     icon = Icons.Filled.Animation,
-                    tint = Color(0xFFD97706),
+                    tint = Tone.tertiary,
                     onClick = { onOpen(SettingsPage.MOTION) },
                     modifier = Modifier.testTag("settings_group_motion")
                 )
@@ -388,7 +389,7 @@ private fun SettingsMainPage(currentUserId: String?, onOpen: (SettingsPage) -> U
                     title = SettingsPage.ACCOUNT.title,
                     subtitle = if (currentUserId != null) "متصل و همگام" else "ذخیره روی دستگاه • اتصال اختیاری به گوگل",
                     icon = Icons.Filled.CloudSync,
-                    tint = Color(0xFF0284C7),
+                    tint = Tone.tertiary,
                     onClick = { onOpen(SettingsPage.ACCOUNT) },
                     modifier = Modifier.testTag("settings_group_account")
                 )
@@ -397,7 +398,7 @@ private fun SettingsMainPage(currentUserId: String?, onOpen: (SettingsPage) -> U
                     title = SettingsPage.DATA.title,
                     subtitle = "حافظهٔ موقت، فایل نصبی، گزارش خطا و بازنشانی",
                     icon = Icons.Filled.Storage,
-                    tint = Color(0xFF64748B),
+                    tint = Tone.neutral,
                     onClick = { onOpen(SettingsPage.DATA) },
                     modifier = Modifier.testTag("settings_group_data")
                 )
@@ -1515,9 +1516,9 @@ private fun SettingsSwitchRow(
                 checkedTrackColor = colors.primary,
                 checkedBorderColor = colors.primary,
                 checkedIconColor = colors.primary,
-                uncheckedThumbColor = if (isDark) Color(0xFFCBD5E1) else Color(0xFFFFFFFF),
-                uncheckedTrackColor = if (isDark) Color(0xFF1E293B) else Color(0xFFCBD5E1),
-                uncheckedBorderColor = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                uncheckedThumbColor = colors.outline,
+                uncheckedTrackColor = colors.surfaceContainerHighest,
+                uncheckedBorderColor = colors.outline
             ),
             modifier = Modifier.testTag(switchTag)
         )
@@ -1565,7 +1566,7 @@ private fun SettingsSliderRow(
             colors = SliderDefaults.colors(
                 thumbColor = colors.primary,
                 activeTrackColor = colors.primary,
-                inactiveTrackColor = if (isDark) Color(0xFF243352) else Color(0xFFDCE4F0),
+                inactiveTrackColor = colors.surfaceContainerHighest,
                 activeTickColor = Color.Transparent,
                 inactiveTickColor = Color.Transparent
             ),

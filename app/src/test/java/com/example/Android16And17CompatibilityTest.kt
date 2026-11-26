@@ -40,6 +40,7 @@ class Android16And17CompatibilityTest {
             Route.Tool(ToolId.LABS, "3"),
             Route.Tool(ToolId.ADVANCED_SETTINGS, "home"),
             Route.Practice,
+            Route.Book("math", "G10"),
             Route.Resources,
             Route.SubjectTools("arabic"),
             Route.Memorize(null),

@@ -263,7 +263,10 @@ fun CalmTheme(content: @Composable () -> Unit) {
             if (dark) palette.toDarkColorScheme() else palette.toLightColorScheme()
         }
         val preserveWarmPaper = !dynamicEnabled && palette == com.example.ui.theme.AppColorPalette.KETABRAH_FIDIBO_PAPER
-        val resolved = if (preserveWarmPaper) {
+        val resolved = if (dynamicEnabled) {
+            // Material You واقعی: همهٔ نقش‌های رنگ (از جمله سطح‌ها و پس‌زمینه) از تصویر زمینه می‌آیند.
+            baseScheme.copy(surfaceTint = Color.Transparent)
+        } else if (preserveWarmPaper) {
             baseScheme.copy(surfaceTint = Color.Transparent)
         } else {
             val calmNeutrals = if (dark) CalmDark else CalmLight

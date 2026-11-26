@@ -79,6 +79,14 @@ android {
     buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+  packaging {
+    resources {
+      excludes += setOf(
+        "META-INF/*.kotlin_module", "META-INF/*.version", "META-INF/LICENSE*", "META-INF/NOTICE*",
+        "META-INF/AL2.0", "META-INF/LGPL2.1", "DebugProbesKt.bin", "kotlin/**/*.kotlin_builtins"
+      )
+    }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
@@ -118,6 +126,8 @@ tasks.matching { it.name == "kspDebugUnitTestKotlin" }.configureEach { mustRunAf
 
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
+  // Baseline Profile: AOT-compiles hot startup/navigation paths on install (smoother first launch & scrolling)
+  implementation("androidx.profileinstaller:profileinstaller:1.4.1")
   implementation(platform(libs.firebase.bom))
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.compose.material.icons.core)

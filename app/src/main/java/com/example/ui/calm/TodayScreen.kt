@@ -221,8 +221,8 @@ private fun TodayHero(path: PathState, streak: Int, nav: CalmNavigator) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatusPill(
                 text = if (streak > 0) "${faDigits(streak)} روز پیوسته" else "پیوستگی را امروز شروع کن",
-                color = if (streak > 0) Color(0xFFD97706) else colors.onSurfaceVariant,
-                containerColor = if (streak > 0) Color(0xFFD97706).copy(alpha = 0.12f) else colors.surfaceVariant.copy(alpha = 0.6f)
+                color = if (streak > 0) Tone.tertiary else colors.onSurfaceVariant,
+                containerColor = if (streak > 0) Tone.tertiary.copy(alpha = 0.12f) else colors.surfaceVariant.copy(alpha = 0.6f)
             )
             StatusPill(
                 text = "${faDigits(path.doneLessons)} از ${faDigits(path.totalLessons)} درس",
@@ -492,7 +492,7 @@ private fun QuickPair(path: PathState, nav: CalmNavigator) {
             title = "تمرین و آزمون",
             subtitle = "تست، فلش‌کارت و آزمون واقعی",
             icon = Icons.Filled.EditNote,
-            tint = Color(0xFF7C3AED),
+            tint = Tone.secondary,
             modifier = Modifier.weight(1f).fillMaxHeight().testTag("today_open_practice_btn"),
             onClick = { nav.push(Route.Practice) }
         )
@@ -528,7 +528,7 @@ private fun UpcomingSection(upcomingLessons: List<ZeroLesson>, nav: CalmNavigato
                 SubjectSvgBadge(subjectId = subId, size = 40.dp, iconSize = 20.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(lesson.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(lesson.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(2.dp))
                     Text(
                         "$subjectTitle • ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",

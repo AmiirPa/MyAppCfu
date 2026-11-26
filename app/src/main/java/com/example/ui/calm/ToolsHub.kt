@@ -75,13 +75,13 @@ private data class HubEntry(
     val tag: String
 )
 
-private val ToolBlue = Color(0xFF2563EB)
-private val ToolViolet = Color(0xFF7C3AED)
-private val ToolAmber = Color(0xFFD97706)
-private val ToolGreen = Color(0xFF059669)
-private val ToolTeal = Color(0xFF0D9488)
-private val ToolRose = Color(0xFFE11D48)
-private val ToolSky = Color(0xFF0284C7)
+private val ToolBlue: Color @Composable get() = Tone.primary
+private val ToolViolet: Color @Composable get() = Tone.secondary
+private val ToolAmber: Color @Composable get() = Tone.tertiary
+private val ToolGreen: Color @Composable get() = Tone.secondary
+private val ToolTeal: Color @Composable get() = Tone.primary
+private val ToolRose: Color @Composable get() = Tone.error
+private val ToolSky: Color @Composable get() = Tone.tertiary
 
 @Composable
 fun ToolsHubScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boolean) {
@@ -230,6 +230,7 @@ internal fun libraryKeyword(subjectId: String): String? = when (subjectId) {
 }
 
 /** ابزارهای اختصاصی هر درس که از «ابزارها» به داخل «دروس» منتقل شده‌اند. */
+@Composable
 private fun subjectSpecificTools(subjectId: String): List<HubEntry> = buildList {
     when (subjectId) {
         "fonoon" -> {
