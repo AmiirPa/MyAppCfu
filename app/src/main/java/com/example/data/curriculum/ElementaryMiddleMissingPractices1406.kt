@@ -152,8 +152,8 @@ object ElementaryMiddleMissingPractices1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "اگر دست راست خود را به سمت طلوع خورشید (مشرق) بگیریم، روبه‌روی ما کدام جهت است؟",
-                options = listOf("جنوب", "شمال", "مغرب", "مشرق"),
-                correctIndex = 1,
+                options = listOf("شمال", "جنوب", "مغرب", "مشرق"),
+                correctIndex = 0,
                 explanation = "وقتی دست راست به سوی مشرق باشد، روبه‌رو شمال، پشت سر جنوب و دست چپ مغرب است."
             )
         ),
@@ -302,8 +302,8 @@ object ElementaryMiddleMissingPractices1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "در عبارت «بِما أُنْزِلَ» کدام نوع مدّ وجود دارد؟",
-                options = listOf("مد متصل", "مد منفصل", "اشباع هاء ضمیر", "وقف بر تاء گرد"),
-                correctIndex = 1,
+                options = listOf("مد متصل", "وقف بر تاء گرد", "اشباع هاء ضمیر", "مد منفصل"),
+                correctIndex = 3,
                 explanation = "الف مدی در پایان «بِما» و همزه در ابتدای «أُنْزِلَ» در دو کلمه جداگانه قرار دارند؛ پس مد منفصل است."
             )
         ),

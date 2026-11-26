@@ -245,10 +245,10 @@ object ElementaryGrade1PracticeCompletion1406 {
                 options = listOf(
                     "ب که دست نمی‌دهد",
                     "آ که اول می‌آید",
-                    "بـ که دست می‌دهد",
-                    "ا که آخر می‌آید"
+                    "ا که آخر می‌آید",
+                    "بـ که دست می‌دهد"
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "«بابا» با «بـ» شروع می‌شود؛ «بـ» اول کلمه می‌آید و به حرف بعد دست می‌دهد."
             )
         ),
@@ -937,10 +937,10 @@ object ElementaryGrade1PracticeCompletion1406 {
                 options = listOf(
                     "هفت تا",
                     "نه تا",
-                    "پنج تا",
-                    "دو تا"
+                    "دو تا",
+                    "پنج تا"
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "خوردن یعنی کم شدن، پس تفریق می‌کنیم؛ هفت منهای دو می‌شود پنج تا."
             )
         ),
@@ -1633,12 +1633,12 @@ object ElementaryGrade1PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "پنجاه به‌علاوه سی می‌شود چند تا؟",
                 options = listOf(
-                    "شصت",
-                    "نود",
                     "هشتاد",
+                    "نود",
+                    "شصت",
                     "هفتاد"
                 ),
-                correctIndex = 2,
+                correctIndex = 0,
                 explanation = "پنج دسته به‌علاوه سه دسته می‌شود هشت دسته، یعنی هشتاد."
             )
         ),
@@ -2533,11 +2533,11 @@ object ElementaryGrade1PracticeCompletion1406 {
         question = "کدام سنگ صاف است؟",
         options = listOf(
             "سنگی که دست روی آن گیر می‌کند",
-            "سنگی که دست روی آن راحت می‌لغزد",
+            "سنگی که خیلی کوچک است",
             "سنگی که خیلی بزرگ است",
-            "سنگی که خیلی کوچک است"
+            "سنگی که دست روی آن راحت می‌لغزد"
         ),
-        correctIndex = 1,
+        correctIndex = 3,
         explanation = "سنگ صاف یعنی دست راحت روی آن می‌لغزد؛ سنگ زبر یعنی دست گیر می‌کند."
     )
 ),
@@ -4031,12 +4031,12 @@ object ElementaryGrade1PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "سوره حمد چند آیه دارد؟",
         options = listOf(
-            "شش آیه",
             "هفت آیه",
+            "شش آیه",
             "سه آیه",
             "چهار آیه"
         ),
-        correctIndex = 1,
+        correctIndex = 0,
         explanation = "سوره حمد هفت آیه دارد و در هر نماز خوانده می‌شود؛ سوره توحید چهار آیه و سوره ناس شش آیه دارد."
     )
 ),

@@ -825,8 +825,8 @@ object ElementaryE29Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "در عدد ۳٫۴۷ رقم ۴ در چه مرتبه‌ای است؟",
-                options = listOf("یکان", "صدم", "دهم", "هزارگان"),
-                correctIndex = 2,
+                options = listOf("یکان", "صدم", "هزارگان", "دهم"),
+                correctIndex = 3,
                 explanation = "رقم اول بعد از ممیز دهم است؛ در عدد ۳٫۴۷ رقم ۳ یکان، رقم ۴ دهم و رقم ۷ صدم است."
             )
         ),

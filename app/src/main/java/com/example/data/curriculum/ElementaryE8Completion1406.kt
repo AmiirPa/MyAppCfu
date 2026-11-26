@@ -211,8 +211,8 @@ object ElementaryE8Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "بلندترین کوه ایران کدام است؟",
-                options = listOf("سبلان", "دماوند", "زاگرس", "البرز"),
-                correctIndex = 1,
+                options = listOf("دماوند", "سبلان", "زاگرس", "البرز"),
+                correctIndex = 0,
                 explanation = "«دماوند» درست است؛ دماوند بلندترین کوه ایران است و قله‌اش همیشه برف دارد. سبلان هم کوه بلندی است ولی از دماوند کوتاه‌تر است؛ البرز و زاگرس نام رشته‌کوه‌اند، نه یک کوه."
             )
         ),

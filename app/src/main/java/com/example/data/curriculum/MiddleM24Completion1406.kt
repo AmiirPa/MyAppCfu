@@ -93,8 +93,8 @@ object MiddleM24Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام جمله درست است؟",
-                options = listOf("He play football in Thursday.", "I plays football on Thursday.", "He plays football on Thursday.", "What does he does on Thursday?"),
-                correctIndex = 2,
+                options = listOf("He play football in Thursday.", "I plays football on Thursday.", "What does he does on Thursday?", "He plays football on Thursday."),
+                correctIndex = 3,
                 explanation = "جمله درست He plays football on Thursday یعنی او پنجشنبه فوتبال بازی می‌کند است؛ چون فاعل he است و فعل plays با s آمده و قبل از روز هفته on آمده است. بقیه جمله‌ها یا s را جا انداخته‌اند یا in را به جای on گذاشته‌اند یا بعد از does فعل را با s نوشته‌اند."
             )
         ),
@@ -219,8 +219,8 @@ object MiddleM24Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام جمله درست است؟",
-                options = listOf("I have headache.", "You should to rest.", "I have a headache.", "You shoulds rest."),
-                correctIndex = 2,
+                options = listOf("I have headache.", "You should to rest.", "You shoulds rest.", "I have a headache."),
+                correctIndex = 3,
                 explanation = "جمله درست I have a headache یعنی سردرد دارم است؛ چون قبل از درد a آمده است. بقیه جمله‌ها غلط‌اند: یکی a را جا انداخته، یکی بعد از should کلمه to گذاشته و یکی به should حرف s اضافه کرده است."
             )
         ),
@@ -345,8 +345,8 @@ object MiddleM24Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام جمله درست است؟",
-                options = listOf("There is many trees in our village.", "There are a river near our village.", "There are many sheep in the field.", "There is five cows on the farm."),
-                correctIndex = 2,
+                options = listOf("There are many sheep in the field.", "There are a river near our village.", "There is many trees in our village.", "There is five cows on the farm."),
+                correctIndex = 0,
                 explanation = "جمله درست There are many sheep in the field یعنی در زمین کشاورزی گوسفندهای زیادی هست است؛ چون many با are می‌آید و sheep برای چندتا هم همان sheep است. بقیه جمله‌ها یا is را با many آورده‌اند یا are را با a آورده‌اند یا is را با five آورده‌اند."
             )
         ),
@@ -408,8 +408,8 @@ object MiddleM24Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام جمله درست است؟",
-                options = listOf("I like swim.", "My hobby is reading.", "I like to swimming.", "My hobby is read."),
-                correctIndex = 1,
+                options = listOf("I like swim.", "My hobby is read.", "I like to swimming.", "My hobby is reading."),
+                correctIndex = 3,
                 explanation = "جمله درست My hobby is reading یعنی سرگرمی من کتاب خواندن است است؛ چون فعل reading با ing آمده است. بقیه جمله‌ها غلط‌اند: بعد از like فعل ساده نمی‌آید، بعد از like کلمه to نمی‌آید و سرگرمی را با فعل ساده نمی‌گوییم."
             )
         ),
@@ -534,8 +534,8 @@ object MiddleM24Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام‌یک تعریف درست انفاق است؟",
-                options = listOf("فقط پول دادن به فقیر", "بخشش مال و علم و توانایی و وقت به نیازمندان", "فقط ساختن مدرسه", "فقط عضویت در سازمان خیریه"),
-                correctIndex = 1,
+                options = listOf("بخشش مال و علم و توانایی و وقت به نیازمندان", "فقط پول دادن به فقیر", "فقط ساختن مدرسه", "فقط عضویت در سازمان خیریه"),
+                correctIndex = 0,
                 explanation = "انفاق یعنی بخشش مال و علم و توانایی و وقت به کسانی که نیازمند هستند؛ فقط پول دادن نیست. ساختن مدرسه می‌تواند وقف باشد و عضویت در خیریه یک شکل از تعاون گروهی است."
             )
         ),

@@ -1463,12 +1463,12 @@ object MiddleGrade9PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "فعل امر «یَذْهَبُ» چیست؟",
                 options = listOf(
-                    "ذَهَبَ",
-                    "یَذْهَبُ",
                     "اِذْهَبْ",
+                    "یَذْهَبُ",
+                    "ذَهَبَ",
                     "ذاهِب"
                 ),
-                correctIndex = 2,
+                correctIndex = 0,
                 explanation = "فعل امر از مضارع ساخته می‌شود: حرف اول را برمی‌داریم، همزه می‌گذاریم و آخر را ساکن می‌کنیم؛ می‌شود اِذْهَبْ یعنی برو."
             )
         ),
@@ -1669,10 +1669,10 @@ object MiddleGrade9PracticeCompletion1406 {
         options = listOf(
             "I likes football. (من فوتبال را دوست دارم.)",
             "He like football. (او فوتبال را دوست دارد.)",
-            "He likes football. (او فوتبال را دوست دارد.)",
             "They likes football. (آن‌ها فوتبال را دوست دارند.)",
+            "He likes football. (او فوتبال را دوست دارد.)",
         ),
-        correctIndex = 2,
+        correctIndex = 3,
         explanation = "برای «او» (He) در زمان حال ساده، به آخر فعل s اضافه می‌شود؛ پس He likes football درست است."
     )
 ),
@@ -1735,12 +1735,12 @@ object MiddleGrade9PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "«سرم درد می‌کند» به انگلیسی چیست؟",
         options = listOf(
-            "I have a toothache. (دنداندرد دارم.)",
             "I have a headache. (سرم درد می‌کند.)",
+            "I have a toothache. (دنداندرد دارم.)",
             "I have a cold. (سرما خورده‌ام.)",
             "I have a fever. (تب دارم.)"
         ),
-        correctIndex = 1,
+        correctIndex = 0,
         explanation = "headache یعنی سردرد؛ پس I have a headache یعنی سرم درد می‌کند."
     )
 ),
@@ -1805,10 +1805,10 @@ object MiddleGrade9PracticeCompletion1406 {
         options = listOf(
             "حرکت ماه دور زمین",
             "گردش زمین دور خورشید",
-            "چرخش زمین دور خودش",
             "کجی محور زمین",
+            "چرخش زمین دور خودش",
         ),
-        correctIndex = 2,
+        correctIndex = 3,
         explanation = "چرخش زمین دور خودش، شب و روز می‌سازد؛ گردش زمین دور خورشید، فصل‌ها را می‌سازد."
     )
 ),
@@ -1872,11 +1872,11 @@ object MiddleGrade9PracticeCompletion1406 {
         question = "«مدرسه‌های اصفهان در عصر صفوی زیاد شدند» مال کدام بخش است؟",
         options = listOf(
             "اقتصادی",
-            "علمی",
+            "کشاورزی",
             "نظامی",
-            "کشاورزی"
+            "علمی"
         ),
-        correctIndex = 1,
+        correctIndex = 3,
         explanation = "مدرسه و دانش، مال بخش علمی است؛ مدرسه‌ها جای درس خواندن و علم بودند."
     )
 ),
@@ -2279,12 +2279,12 @@ object MiddleGrade9PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "پدافند غیرعامل یعنی چه؟",
         options = listOf(
-            "با سلاح دفاع کردن",
             "بدون سلاح، آسیب را کم کردن",
+            "با سلاح دفاع کردن",
             "جنگیدن با دشمن",
             "فرار کردن از شهر"
         ),
-        correctIndex = 1,
+        correctIndex = 0,
         explanation = "پدافند غیرعامل یعنی بدون سلاح و بدون جنگیدن، آسیب را کم کنی؛ مثل پنهان کردن و محکم ساختن."
     )
 ),

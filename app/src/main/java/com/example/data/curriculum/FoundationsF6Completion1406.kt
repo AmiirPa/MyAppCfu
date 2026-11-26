@@ -372,8 +372,8 @@ She has a bag. یعنی او یک کیف دارد → She doesn't have a bag. ی
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام جمله درست است؟",
-                options = listOf("She have a pen.", "He has a book.", "I has a car.", "They has a house."),
-                correctIndex = 1,
+                options = listOf("He has a book.", "She have a pen.", "I has a car.", "They has a house."),
+                correctIndex = 0,
                 explanation = "جمله درست «He has a book.» یعنی او یک کتاب دارد؛ چون He با has می‌آید. She هم با has می‌آید («She has a pen»)، I با have می‌آید («I have a car») و They با have می‌آید («They have a house»)."
             )
         ),
@@ -460,8 +460,8 @@ What do you do on Friday؟ یعنی جمعه چه کار می‌کنی؟ → I p
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام جمله درست است؟",
-                options = listOf("I am Iran.", "I am Iranian.", "I live Friday.", "Today is friday."),
-                correctIndex = 1,
+                options = listOf("I am Iranian.", "I am Iran.", "I live Friday.", "Today is friday."),
+                correctIndex = 0,
                 explanation = "جمله درست «I am Iranian.» یعنی من ایرانی هستم؛ چون Iranian یعنی ایرانی (ملیت) و با حرف بزرگ شروع می‌شود. «I am Iran» غلط است چون Iran یعنی کشور، نه ملیت؛ «I live Friday» غلط است چون قبل از روز هفته on می‌آید؛ «Today is friday» غلط است چون روزهای هفته با حرف بزرگ شروع می‌شوند."
             )
         ),
@@ -722,8 +722,8 @@ What do you do every day؟ یعنی هر روز چه کار می‌کنی؟ → 
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام جمله درست است؟",
-                options = listOf("She read a book every day.", "He doesn't reads a book.", "I play football every day.", "They plays football."),
-                correctIndex = 2,
+                options = listOf("She read a book every day.", "He doesn't reads a book.", "They plays football.", "I play football every day."),
+                correctIndex = 3,
                 explanation = "جمله درست «I play football every day.» یعنی من هر روز فوتبال بازی می‌کنم؛ چون با I فعل ساده می‌آید. «She read» غلط است چون با She باید reads بگویی؛ «He doesn't reads» غلط است چون بعد از doesn't فعل ساده می‌آید؛ «They plays» غلط است چون با They فعل ساده می‌آید."
             )
         ),
@@ -808,8 +808,8 @@ travel یعنی سفر کردن → trip یعنی سفر → ticket یعنی ب�
             ),
             miniCheck = MiniCheckQuestion(
                 question = "«He is kind» یعنی چه؟",
-                options = listOf("او شجاع است", "او مهربان است", "او خجالتی است", "او تنبل است"),
-                correctIndex = 1,
+                options = listOf("او مهربان است", "او شجاع است", "او خجالتی است", "او تنبل است"),
+                correctIndex = 0,
                 explanation = "کلمه He یعنی او (مرد)، is یعنی است، kind یعنی مهربان؛ پس جمله یعنی او مهربان است. brave یعنی شجاع، shy یعنی خجالتی و lazy یعنی تنبل است."
             )
         ),

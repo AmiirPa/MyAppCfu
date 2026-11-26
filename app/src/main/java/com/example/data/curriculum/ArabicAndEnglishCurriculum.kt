@@ -683,10 +683,10 @@ object ArabicAndEnglishCurriculum {
                 options = listOf(
                     "Subject یعنی مفعول و Verb یعنی صفت",
                     "Subject یعنی قید زمان و Verb یعنی اسم",
-                    "Subject یعنی فاعل (انجام‌دهنده کار در اول جمله) و Verb یعنی فعل (کار و حرکت)",
-                    "Subject یعنی فعل کمکی و Verb یعنی حرف اضافه"
+                    "Subject یعنی فعل کمکی و Verb یعنی حرف اضافه",
+                    "Subject یعنی فاعل (انجام‌دهنده کار در اول جمله) و Verb یعنی فعل (کار و حرکت)"
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "در گرامر انگلیسی، Subject به معنای فاعل (کننده کار در ابتدای جمله) و Verb به معنای فعل (کار انجام‌شده) است."
             )
         ),
@@ -818,11 +818,11 @@ object ArabicAndEnglishCurriculum {
                 question = "بعد از کلمه «should» در جمله «Students should _____ hard for the exam»، کدام شکل فعل درست است؟",
                 options = listOf(
                     "studies",
-                    "study (شکل ساده)",
+                    "to study",
                     "studying",
-                    "to study"
+                    "study (شکل ساده)"
                 ),
-                correctIndex = 1,
+                correctIndex = 3,
                 explanation = "بعد از افعال کمکی ناقص (can, should, must, will) فعل همیشه به صورت ساده (بدون to، بدون s و بدون ing) می‌آید."
             )
         ),
@@ -1366,12 +1366,12 @@ object ArabicAndEnglishCurriculum {
             miniCheck = MiniCheckQuestion(
                 question = "در جمله «All the tickets _____ before we got to the cinema yesterday»، کدام گزینه جای خالی را به درستی پر می‌کند؟",
                 options = listOf(
-                    "have sold",
                     "had been sold (مجهول گذشته کامل / ماضی بعید)",
+                    "have sold",
                     "were selling",
                     "will be sold"
                 ),
-                correctIndex = 1,
+                correctIndex = 0,
                 explanation = "اولاً «All the tickets (بلیت‌ها)» شیء هستند و فروخته شده‌اند (مجهول)؛ ثانیاً چون قبل از رسیدن ما در گذشته (before we got) رخ داده، زمان ماضی بعید مجهول (had been + P.P) است."
             )
         ),
@@ -1436,10 +1436,10 @@ object ArabicAndEnglishCurriculum {
                 options = listOf(
                     "مصرف برق — فرهنگ لغت دوزبانه — حیوانات اهلی",
                     "آلوده کردن هوا — مدخل واژه — صنایع‌دستی",
-                    "تولید برق — فرهنگ لغت تک‌زبانه — حیوانات در خطر انقراض",
-                    "جذب گرما — زبان مادری — سوخت‌های فسیلی"
+                    "جذب گرما — زبان مادری — سوخت‌های فسیلی",
+                    "تولید برق — فرهنگ لغت تک‌زبانه — حیوانات در خطر انقراض"
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "generate electricity یعنی تولید برق (درس ۳ دوازدهم)، monolingual یعنی تک‌زبانه (درس ۲ دوازدهم) و endangered animals یعنی حیوانات در خطر انقراض (درس ۱ دهم)."
             )
         )
