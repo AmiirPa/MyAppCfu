@@ -16,7 +16,7 @@ import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.FactCheck
+import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.HistoryEdu
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Quiz
@@ -63,7 +63,7 @@ private val hubGroups: List<HubGroup> = listOf(
     HubGroup(
         "سنجش و گزارش",
         listOf(
-            HubTool("سنجش سطح", "تشخیص نقطهٔ شروع", Icons.Filled.FactCheck, Route.Tool(ToolId.DIAGNOSTIC), "hub_diagnostic"),
+            HubTool("سنجش سطح", "تشخیص نقطهٔ شروع", Icons.Filled.TaskAlt, Route.Tool(ToolId.DIAGNOSTIC), "hub_diagnostic"),
             HubTool("آزمون‌های کنکور و نهایی", "بانک آزمون و لایتنر", Icons.Filled.Quiz, Route.Tool(ToolId.EXAM_ARCHIVE), "hub_exams"),
             HubTool("گزارش پیشرفت", "نمودار مطالعه و نقاط ضعف", Icons.Filled.Assessment, Route.Tool(ToolId.PROGRESS_REPORT), "hub_progress")
         )
