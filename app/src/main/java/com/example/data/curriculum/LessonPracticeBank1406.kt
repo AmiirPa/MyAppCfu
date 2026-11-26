@@ -27,7 +27,8 @@ object LessonPracticeBank1406 {
 
     val entries: List<LessonPracticeQuestion> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         listOf(
-            LessonPracticeBank1406Math.entries
+            LessonPracticeBank1406Math.entries,
+            LessonPracticeBank1406Economics.entries
         ).flatten()
     }
 
