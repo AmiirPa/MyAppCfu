@@ -6,7 +6,12 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -41,12 +46,8 @@ import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.EventNote
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
@@ -83,11 +84,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
 /** پنج تب اصلی ناوبری (استاندارد M3). */
+/** پنج تب اصلی ناوبری: امروز / دروس / تمرین / ابزارها / من. */
 enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     TODAY("امروز", Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
-    PLAN("برنامه", Icons.Outlined.EventNote, Icons.Filled.EventNote),
     SUBJECTS("دروس", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
     PRACTICE("تمرین", Icons.Outlined.EditNote, Icons.Filled.EditNote),
+    TOOLS("ابزارها", Icons.Outlined.EventNote, Icons.Filled.EventNote),
     ME("من", Icons.Outlined.Person, Icons.Filled.Person)
 }
 
@@ -229,7 +231,8 @@ fun CalmAppRoot(
         }
     }
 
-    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
+    val uiPrefs = com.example.ui.theme.rememberUiPrefs()
+    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled || !uiPrefs.transitionMotion
     var backProgress by remember { mutableFloatStateOf(0f) }
     var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
 
@@ -257,12 +260,21 @@ fun CalmAppRoot(
     )
 
     // Android 16 / 17 mandatory large-screen adaptability (sw >= 600dp: tablets, foldables, desktop windowing)
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         val useNavigationRail = maxWidth >= 600.dp
         val maxReadableWidth: Dp = if (allowFullWidth || !useNavigationRail) Dp.Unspecified else 920.dp
 
+        // پس‌زمینهٔ تزئینی برداری (در صفحه‌های مطالعهٔ تمام‌صفحه برای تمرکز خاموش است).
+        if (!immersive) {
+            com.example.ui.calm.art.AppBackdrop(uiPrefs.backgroundStyle)
+        }
+
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             // WindowInsets.safeDrawing covers status bar, nav bar, desktop caption bar, and display cutouts
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbar) },
@@ -273,48 +285,9 @@ fun CalmAppRoot(
                         enter = if (reduceMotion) EnterTransition.None else slideInVertically(tween(220)) { it } + fadeIn(tween(220)),
                         exit = if (reduceMotion) ExitTransition.None else slideOutVertically(tween(180)) { it } + fadeOut(tween(180))
                     ) {
-                        Column {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            NavigationBar(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                tonalElevation = 0.dp,
-                                modifier = Modifier.testTag("app_bottom_nav_bar")
-                            ) {
-                                CalmTab.entries.forEach { t ->
-                                    val selected = t == tab
-                                    NavigationBarItem(
-                                        selected = selected,
-                                        onClick = {
-                                            nav.clear()
-                                            tabName = t.name
-                                        },
-                                        icon = {
-                                            Icon(
-                                                imageVector = if (selected) t.selectedIcon else t.icon,
-                                                contentDescription = t.label
-                                            )
-                                        },
-                                        label = {
-                                            Text(
-                                                text = t.label,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                                maxLines = 1,
-                                                softWrap = false
-                                            )
-                                        },
-                                        alwaysShowLabel = true,
-                                        colors = NavigationBarItemDefaults.colors(
-                                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                                            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                        ),
-                                        modifier = Modifier.testTag("nav_tab_${t.name.lowercase()}")
-                                    )
-                                }
-                            }
+                        CalmBottomBar(selected = tab) { t ->
+                            nav.clear()
+                            tabName = t.name
                         }
                     }
                 }
@@ -350,9 +323,12 @@ fun CalmAppRoot(
                                         tabName = t.name
                                     },
                                     icon = {
-                                        Icon(
-                                            imageVector = if (selected) t.selectedIcon else t.icon,
-                                            contentDescription = t.label
+                                        com.example.ui.calm.art.NavGlyphIcon(
+                                            glyph = t.glyph(),
+                                            progress = if (selected) 1f else 0f,
+                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            accent = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
+                                            modifier = Modifier.size(24.dp)
                                         )
                                     },
                                     label = {
@@ -377,7 +353,7 @@ fun CalmAppRoot(
                             }
                         }
                     }
-                    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 }
 
                 val activeBackProgress = if (reduceMotion) 0f else backProgress
@@ -418,14 +394,32 @@ fun CalmAppRoot(
                                 if (reduceMotion) {
                                     EnterTransition.None togetherWith ExitTransition.None
                                 } else {
+                                    val enterSpec = tween<Float>(320, easing = FastOutSlowInEasing)
+                                    val exitSpec = tween<Float>(200)
+                                    val targetImmersive = targetState.route.let { it is Route.Lesson || it is Route.Quiz || it is Route.Flashcards }
+                                    val initialImmersive = initialState.route.let { it is Route.Lesson || it is Route.Quiz || it is Route.Flashcards }
                                     when {
-                                        // جلو رفتن در RTL: صفحهٔ تازه از سمت چپ می‌آید.
+                                        // ورود به درس/آزمون: صفحه از پایین بالا می‌آید و بزرگ می‌شود (حس برگهٔ تمام‌صفحه).
+                                        targetState.depth > initialState.depth && targetImmersive ->
+                                            (slideInVertically(tween(360, easing = FastOutSlowInEasing)) { it / 8 } + scaleIn(enterSpec, initialScale = 0.96f) + fadeIn(enterSpec)) togetherWith
+                                                (fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 0.98f))
+                                        targetState.depth < initialState.depth && initialImmersive ->
+                                            (fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.98f)) togetherWith
+                                                (slideOutVertically(tween(260)) { it / 8 } + fadeOut(exitSpec))
+                                        // جلو رفتن در RTL: محور مشترک افقی؛ صفحهٔ تازه از سمت چپ می‌آید.
                                         targetState.depth > initialState.depth ->
-                                            (slideInHorizontally(tween(260)) { -it / 6 } + fadeIn(tween(260))) togetherWith
-                                                (slideOutHorizontally(tween(220)) { it / 10 } + fadeOut(tween(180)))
+                                            (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { -it / 5 } + fadeIn(enterSpec)) togetherWith
+                                                (slideOutHorizontally(tween(260)) { it / 12 } + fadeOut(exitSpec))
                                         targetState.depth < initialState.depth ->
-                                            (slideInHorizontally(tween(260)) { it / 6 } + fadeIn(tween(260))) togetherWith
-                                                (slideOutHorizontally(tween(220)) { -it / 10 } + fadeOut(tween(180)))
+                                            (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { it / 5 } + fadeIn(enterSpec)) togetherWith
+                                                (slideOutHorizontally(tween(260)) { -it / 12 } + fadeOut(exitSpec))
+                                        // تعویض تب: جهت لغزش بر اساس ترتیب تب‌ها (راست‌به‌چپ) + بزرگ‌نمایی ملایم.
+                                        targetState.tab != initialState.tab -> {
+                                            val forward = targetState.tab.ordinal > initialState.tab.ordinal
+                                            val dir = if (forward) -1 else 1
+                                            (slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { dir * it / 10 } + fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.985f)) togetherWith
+                                                (slideOutHorizontally(tween(220)) { -dir * it / 14 } + fadeOut(tween(160)))
+                                        }
                                         else -> fadeIn(tween(220)) togetherWith fadeOut(tween(160))
                                     }
                                 }
@@ -436,7 +430,7 @@ fun CalmAppRoot(
                             if (route == null) {
                                 when (s.tab) {
                                     CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
-                                    CalmTab.PLAN -> SmartPlannerAndRoadmapScreen(viewModel, uiState, nav)
+                                    CalmTab.TOOLS -> ToolsHubScreen(nav, asTab = true)
                                     CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
                                     CalmTab.PRACTICE -> PracticeScreen(viewModel, uiState, nav)
                                     CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
@@ -481,7 +475,7 @@ private fun RouteContent(
         is Route.Quiz -> QuizScreen(route.subjectId, viewModel, uiState, nav)
         is Route.PickSubject -> PickSubjectScreen(route.forQuiz, uiState, nav)
         is Route.Saved -> SavedLessonsScreen(viewModel, uiState, nav)
-        is Route.Tools -> ToolsScreen(nav)
+        is Route.Tools -> ToolsHubScreen(nav, asTab = false)
         is Route.Tool -> ToolHost(route, viewModel, uiState, nav, currentUserId, userDisplayName, onSelectTab, onMessage)
     }
 }

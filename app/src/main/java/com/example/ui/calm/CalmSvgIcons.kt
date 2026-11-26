@@ -1368,20 +1368,24 @@ fun SubjectSvgBadge(
 ) {
     val meta = SubjectCatalog.getSubjectById(subjectId)
     val accent = meta.color
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = accent.copy(alpha = 0.14f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.32f)),
-        modifier = modifier.size(size)
+    // کاشی نرم بدون کادر با گرادیان بسیار ملایم هم‌رنگ درس (کاهش شلوغی بصری)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(size * 0.32f))
+            .background(
+                androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(accent.copy(alpha = 0.20f), accent.copy(alpha = 0.08f))
+                )
+            ),
+        contentAlignment = Alignment.Center
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = CalmSvgIcons.forSubject(subjectId),
-                contentDescription = meta.shortTitle,
-                tint = accent,
-                modifier = Modifier.size(iconSize)
-            )
-        }
+        Icon(
+            imageVector = CalmSvgIcons.forSubject(subjectId),
+            contentDescription = meta.shortTitle,
+            tint = accent,
+            modifier = Modifier.size(iconSize)
+        )
     }
 }
 
@@ -1397,12 +1401,12 @@ fun SvgIconBox(
     circular: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val shape = if (circular) CircleShape else RoundedCornerShape(12.dp)
+    val shape = if (circular) CircleShape else RoundedCornerShape(size * 0.3f)
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(tint.copy(alpha = 0.14f)),
+            .background(tint.copy(alpha = 0.11f)),
         contentAlignment = Alignment.Center
     ) {
         Icon(
