@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CloudDone
@@ -77,7 +78,6 @@ fun ProfileScreen(
     currentUserId: String?
 ) {
     val themeController = LocalAppThemeController.current
-    val prefs = LocalCalmPrefs.current
     val colors = MaterialTheme.colorScheme
 
     val streak = remember(uiState.completedStudyDays) {
@@ -92,21 +92,20 @@ fun ProfileScreen(
             .testTag("calm_profile_screen")
     ) {
         ScreenTitle(
-            title = "پروفایل من",
-            subtitle = "پیشرفت، نشان‌ها، ذخیره‌ها و تنظیمات",
-            art = { m -> com.example.ui.calm.art.AchievementBadge(m) }
+            title = "من",
+            subtitle = "پیشرفت، ذخیره‌ها و تنظیمات"
         )
 
         // ── کارت پروفایل و آمار ۴تایی ──
         CalmCard(
-            modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
             contentPadding = PaddingValues(18.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                com.example.ui.calm.art.AvatarOrbitArt(initial = "ف", modifier = Modifier.size(64.dp))
+                com.example.ui.calm.art.AvatarOrbitArt(initial = "ف", modifier = Modifier.size(56.dp))
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -168,14 +167,9 @@ fun ProfileScreen(
             }
         }
 
-        SectionLabel("امکانات و مدیریت مطالعه")
-
-        // ── کارت گروهی منوها با آیکون‌های رنگی ──
-        CalmCard(
-            modifier = Modifier.padding(horizontal = ScreenPadding),
-            contentPadding = PaddingValues(0.dp)
-        ) {
-            GroupedProfileRow(
+        SectionHeader("پیشرفت و ذخیره‌ها")
+        GroupCard {
+            GroupRow(
                 title = "نشان‌شده‌ها",
                 subtitle = "درس‌هایی که ذخیره کرده‌ای",
                 icon = Icons.Filled.Bookmark,
@@ -184,8 +178,8 @@ fun ProfileScreen(
                 onClick = { nav.push(Route.Saved) },
                 modifier = Modifier.testTag("profile_saved_tile")
             )
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = colors.outlineVariant.copy(alpha = 0.65f))
-            GroupedProfileRow(
+            GroupDivider()
+            GroupRow(
                 title = "گزارش پیشرفت",
                 subtitle = "نمودار مطالعه و نقاط ضعف",
                 icon = Icons.Filled.Assessment,
@@ -193,89 +187,26 @@ fun ProfileScreen(
                 onClick = { nav.push(Route.Tool(ToolId.PROGRESS_REPORT)) },
                 modifier = Modifier.testTag("profile_progress_tile")
             )
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = colors.outlineVariant.copy(alpha = 0.65f))
-            GroupedProfileRow(
-                title = "برنامه‌ریز روزانه",
-                subtitle = "تقویم و کارهای امروز",
-                icon = Icons.Filled.CalendarMonth,
-                tint = Color(0xFF2563EB),
-                onClick = { nav.push(Route.Tool(ToolId.PLANNER)) },
-                modifier = Modifier.testTag("profile_planner_tile")
-            )
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = colors.outlineVariant.copy(alpha = 0.65f))
-            GroupedProfileRow(
-                title = "ابزارهای آموزشی",
-                subtitle = "کتابخانه، واژگان، تاریخ، آزمایشگاه و مشاوره",
-                icon = Icons.Filled.Build,
-                tint = Color(0xFFD97706),
-                onClick = { nav.push(Route.Tools) },
-                modifier = Modifier.testTag("profile_tools_tile")
-            )
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = colors.outlineVariant.copy(alpha = 0.65f))
-            GroupedProfileRow(
-                title = "تنظیمات پیشرفته",
-                subtitle = "فونت، رنگ، اعراب‌گذاری و پشتیبان‌گیری",
-                icon = Icons.Filled.Settings,
-                tint = colors.onSurfaceVariant,
-                onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) }
-            )
         }
 
-        SectionLabel("شخصی‌سازی سریع")
-
-        CalmCard(
-            modifier = Modifier.padding(horizontal = ScreenPadding),
-            contentPadding = PaddingValues(16.dp)
-        ) {
-            Text("ظاهر برنامه", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = colors.onSurface)
-            Spacer(Modifier.height(8.dp))
-            Choice(
-                options = listOf("خودکار", "روشن", "تیره"),
-                selected = when (themeController.themeMode) {
-                    AppThemeMode.LIGHT -> 1
-                    AppThemeMode.DARK -> 2
-                    else -> 0
-                },
-                onSelect = {
-                    themeController.updateThemeMode(
-                        when (it) {
-                            1 -> AppThemeMode.LIGHT
-                            2 -> AppThemeMode.DARK
-                            else -> AppThemeMode.SYSTEM
-                        }
-                    )
-                }
+        SectionHeader("برنامه")
+        GroupCard {
+            GroupRow(
+                title = "تنظیمات",
+                subtitle = "ظاهر، متن، مطالعه، صفحهٔ امروز و حساب",
+                icon = Icons.Filled.Settings,
+                tint = colors.onSurfaceVariant,
+                onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) },
+                modifier = Modifier.testTag("profile_settings_tile")
             )
-
-            Spacer(Modifier.height(16.dp))
-            Text("اندازهٔ متن درس", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = colors.onSurface)
-            Spacer(Modifier.height(8.dp))
-            val scales = listOf(0.9f, 1f, 1.15f)
-            Choice(
-                options = listOf("کوچک", "معمولی", "بزرگ"),
-                selected = scales.indexOfFirst { kotlin.math.abs(it - prefs.readingScale) < 0.01f }.let { if (it < 0) 1 else it },
-                onSelect = { prefs.updateReadingScale(scales[it]) }
-            )
-
-            Spacer(Modifier.height(16.dp))
-            Text("نقطهٔ شروع مسیر یادگیری", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = colors.onSurface)
-            Spacer(Modifier.height(8.dp))
-            Choice(
-                options = listOf("دبستان", "متوسطه ۱", "متوسطه ۲"),
-                selected = when (prefs.startStage) {
-                    PathStage.ELEMENTARY -> 0
-                    PathStage.MIDDLE -> 1
-                    PathStage.HIGH -> 2
-                },
-                onSelect = {
-                    prefs.updateStartStage(
-                        when (it) {
-                            0 -> PathStage.ELEMENTARY
-                            1 -> PathStage.MIDDLE
-                            else -> PathStage.HIGH
-                        }
-                    )
-                }
+            GroupDivider()
+            GroupRow(
+                title = "حالت نمایش",
+                subtitle = "روشن، تیره یا مشکی خالص",
+                icon = Icons.Filled.DarkMode,
+                tint = Color(0xFF2563EB),
+                trailingText = themeController.themeMode.shortTitle,
+                onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS, "appearance")) }
             )
         }
     }

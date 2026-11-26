@@ -26,6 +26,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Lock
@@ -119,8 +122,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         item {
             ScreenTitle(
                 title = "دروس",
-                subtitle = "${faDigits(summaries.size)} درس دسته‌بندی‌شده از پایه تا کنکور",
-                art = { m -> com.example.ui.calm.art.PageFlipBookArt(m) }
+                subtitle = "${faDigits(summaries.size)} درس، از پایه تا کنکور و نهایی"
             )
         }
 
@@ -133,6 +135,35 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                     .padding(horizontal = ScreenPadding, vertical = 6.dp)
                     .testTag("subjects_search_input")
             )
+        }
+
+        // ── میان‌برهای «حفظی» و «منابع» (ابزارهای درسی حالا زیر دروس‌اند) ──
+        if (cleanQuery.isEmpty()) {
+            item(key = "subjects_shortcuts") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenPadding, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Gap.m)
+                ) {
+                    ShortcutTile(
+                        title = "قسمت‌های حفظی",
+                        subtitle = "پیش از مطالعه حفظ کن",
+                        icon = Icons.Filled.Lightbulb,
+                        tint = Color(0xFFD97706),
+                        modifier = Modifier.weight(1f).testTag("subjects_memorize_tile"),
+                        onClick = { nav.push(Route.Memorize(null)) }
+                    )
+                    ShortcutTile(
+                        title = "منابع درسی",
+                        subtitle = "کتاب، آزمایشگاه، واژگان",
+                        icon = Icons.AutoMirrored.Filled.LibraryBooks,
+                        tint = Color(0xFF0284C7),
+                        modifier = Modifier.weight(1f).testTag("subjects_resources_tile"),
+                        onClick = { nav.push(Route.Resources) }
+                    )
+                }
+            }
         }
 
         item {
@@ -201,7 +232,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 val done = uiState.lessonProgressMap[lesson.id]?.isCompleted == true
                 val subId = remember(lesson.id) { lesson.normalizedSubjectId() }
                 CalmCard(
-                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
                     onClick = { nav.openLesson(lesson.id) },
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
                 ) {
@@ -350,7 +381,7 @@ private fun SubjectDirectoryRow(
     val colors = MaterialTheme.colorScheme
     CalmCard(
         modifier = Modifier
-            .padding(horizontal = ScreenPadding, vertical = 5.dp)
+            .padding(horizontal = ScreenPadding, vertical = 6.dp)
             .testTag("subject_card_${summary.meta.id}"),
         onClick = onOpenSubject,
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 13.dp)
@@ -462,15 +493,11 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         // ── کارت خلاصهٔ وضعیت پیشرفت این درس ──
         item {
             CalmCard(
-                modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
                 contentPadding = PaddingValues(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (com.example.ui.theme.rememberUiPrefs().showIllustrations) {
-                        com.example.ui.calm.art.SubjectIllustration(meta.id, Modifier.size(84.dp), accent)
-                    } else {
-                        SubjectSvgBadge(subjectId = meta.id, size = 50.dp, iconSize = 26.dp)
-                    }
+                    SubjectSvgBadge(subjectId = meta.id, size = 50.dp, iconSize = 26.dp)
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -500,6 +527,31 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                     )
                 }
             }
+        }
+
+        // ── حفظی‌ها و ابزارهای این درس (ابزارهای درسی از تب «ابزارها» به اینجا آمده‌اند) ──
+        item(key = "subject_tools_group") {
+            Spacer(Modifier.height(6.dp))
+            GroupCard {
+                GroupRow(
+                    title = "قسمت‌های حفظی این درس",
+                    subtitle = "فرمول، تعریف، فهرست و رمزهای پیش از مطالعه",
+                    icon = Icons.Filled.Lightbulb,
+                    tint = Color(0xFFD97706),
+                    onClick = { nav.push(Route.Memorize(subjectId)) },
+                    modifier = Modifier.testTag("subject_memorize_row")
+                )
+                GroupDivider()
+                GroupRow(
+                    title = "ابزارها و منابع این درس",
+                    subtitle = "کتاب درسی، کارگاه، واژه‌نامه، فلش‌کارت و آزمون",
+                    icon = Icons.Filled.Build,
+                    tint = accent,
+                    onClick = { nav.push(Route.SubjectTools(subjectId)) },
+                    modifier = Modifier.testTag("subject_tools_row")
+                )
+            }
+            Spacer(Modifier.height(6.dp))
         }
 
         item {
@@ -615,7 +667,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                 val chapterFraction = chapterDone.toFloat() / ch.lessons.size.coerceAtLeast(1)
                 CalmCard(
                     modifier = Modifier
-                        .padding(horizontal = ScreenPadding, vertical = 5.dp)
+                        .padding(horizontal = ScreenPadding, vertical = 6.dp)
                         .testTag("chapter_card_${subjectId}_${ch.key.hashCode()}"),
                     onClick = { nav.push(Route.Chapter(subjectId, ch.key)) },
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
@@ -660,15 +712,6 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             }
         }
 
-        item { Spacer(Modifier.height(10.dp)) }
-        item {
-            CalmRow(
-                title = "واژه‌نامهٔ سادهٔ ${meta.shortTitle}",
-                subtitle = "معنی اصطلاح‌های کلیدی این درس به زبان ساده",
-                leading = { SvgIconBox(icon = Icons.AutoMirrored.Outlined.MenuBook, tint = accent, size = 40.dp, iconSize = 20.dp) },
-                onClick = { nav.push(Route.Tool(ToolId.JARGON, subjectId)) }
-            )
-        }
     }
 }
 
@@ -755,7 +798,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.lessonItems(
         val isNext = !done && l.id == nextId
         val colors = MaterialTheme.colorScheme
         CalmCard(
-            modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
             onClick = { nav.openLesson(l.id) },
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 13.dp)
         ) {

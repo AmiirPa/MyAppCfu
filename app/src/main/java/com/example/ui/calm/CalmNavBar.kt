@@ -52,7 +52,6 @@ import com.example.ui.theme.rememberUiPrefs
 fun CalmTab.glyph(): NavGlyph = when (this) {
     CalmTab.TODAY -> NavGlyph.TODAY
     CalmTab.SUBJECTS -> NavGlyph.SUBJECTS
-    CalmTab.PRACTICE -> NavGlyph.PRACTICE
     CalmTab.TOOLS -> NavGlyph.TOOLS
     CalmTab.ME -> NavGlyph.ME
 }
@@ -70,17 +69,18 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     Surface(
         shape = if (floating) RoundedCornerShape(28.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
         color = if (dark) c.surfaceContainerHigh else c.surface,
-        shadowElevation = if (floating) 8.dp else 3.dp,
+        shadowElevation = if (floating) 6.dp else 0.dp,
+        border = androidx.compose.foundation.BorderStroke(0.6.dp, c.outlineVariant.copy(alpha = if (dark) 0.35f else 0.5f)),
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .then(if (floating) Modifier.padding(horizontal = 14.dp, vertical = 8.dp) else Modifier)
+            .then(if (floating) Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp) else Modifier)
             .testTag("app_bottom_nav_bar")
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 60.dp else 68.dp)
+                .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 58.dp else 66.dp)
                 .padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

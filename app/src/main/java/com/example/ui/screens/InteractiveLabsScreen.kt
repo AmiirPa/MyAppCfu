@@ -137,9 +137,9 @@ private val presetVerses = listOf(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun InteractiveLabsScreen() {
-    var selectedLabIndex by remember { mutableIntStateOf(-1) }
-    var topSectionMode by remember { mutableIntStateOf(0) } // 0 = 8 Labs, 1 = Trees & Animations, 2 = Top Rankers & Social Tricks
+fun InteractiveLabsScreen(initialLab: Int = -1, initialMode: Int = 0) {
+    var selectedLabIndex by remember { mutableIntStateOf(initialLab) }
+    var topSectionMode by remember { mutableIntStateOf(initialMode) } // 0 = 8 Labs, 1 = Trees & Animations, 2 = Top Rankers & Social Tricks
     val primaryColor = MaterialTheme.colorScheme.primary
     val labTabs = listOf(
         Triple("۱. جمع‌بندی نکات حفظی کنکور و نهایی", "رمزگردانی، کلمات کلیدی و نکات پرتکرار دروس انسانی", primaryColor),

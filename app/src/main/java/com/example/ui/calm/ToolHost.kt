@@ -50,7 +50,7 @@ fun ToolHost(
         when (t) {
             AppTab.HOME -> onSelectTab(CalmTab.TODAY)
             AppTab.LESSONS -> onSelectTab(CalmTab.SUBJECTS)
-            AppTab.PRACTICE -> onSelectTab(CalmTab.PRACTICE)
+            AppTab.PRACTICE -> nav.push(Route.Practice)
             AppTab.PLANNER -> nav.push(Route.Tool(ToolId.PLANNER))
             AppTab.SETTINGS -> nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS))
             AppTab.ROADMAP -> nav.push(Route.Tool(ToolId.ROADMAP))
@@ -64,7 +64,8 @@ fun ToolHost(
             currentUserId = currentUserId,
             userDisplayName = userDisplayName,
             onBack = { nav.pop() },
-            onShowMessage = onMessage
+            onShowMessage = onMessage,
+            initialPage = route.arg
         )
         return
     }
@@ -79,7 +80,7 @@ fun ToolHost(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        BackHeader(title = toolTitle(route.tool), onBack = { nav.pop() })
+        BackHeader(title = toolTitle(route.tool), subtitle = toolSubtitle(route), onBack = { nav.pop() })
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (route.tool) {
                 ToolId.PLANNER -> SmartPlannerAndRoadmapScreen(
@@ -116,9 +117,13 @@ fun ToolHost(
                 ToolId.PATH_100 -> Unit
                 ToolId.LIBRARY -> LibraryAndResourcesCatalogView(
                     allLessons = uiState.allLessons,
-                    onOpenLesson = openLesson
+                    onOpenLesson = openLesson,
+                    initialQuery = route.arg.orEmpty()
                 )
-                ToolId.LABS -> InteractiveLabsScreen()
+                ToolId.LABS -> InteractiveLabsScreen(
+                    initialLab = route.arg?.toIntOrNull() ?: -1,
+                    initialMode = if (route.arg == "lexicon") 3 else 0
+                )
                 ToolId.COUNSELING -> CounselingAndMentorshipScreen(uiState = uiState, onNavigateTab = navigateOldTab)
                 ToolId.ALL_LESSONS -> AddedLessonsScreen(uiState = uiState, onOpenLesson = openLesson)
                 ToolId.PROGRESS_REPORT -> ProgressDashboardScreen(viewModel = viewModel)
@@ -158,4 +163,11 @@ private fun ScrollingToolColumn(content: @Composable () -> Unit) {
     ) {
         content()
     }
+}
+
+/** زیرعنوان سربرگ ابزار وقتی از داخل یک درس باز شده باشد. */
+private fun toolSubtitle(route: Route.Tool): String? = when (route.tool) {
+    ToolId.JARGON -> route.arg?.takeIf { it != "all" }?.let { com.example.data.curriculum.SubjectCatalog.getSubjectById(it).shortTitle }
+    ToolId.LIBRARY -> route.arg?.takeIf { it.isNotBlank() }?.let { "کتاب‌های $it" }
+    else -> null
 }

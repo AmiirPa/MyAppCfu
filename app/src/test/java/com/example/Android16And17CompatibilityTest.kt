@@ -36,7 +36,15 @@ class Android16And17CompatibilityTest {
             Route.Tools,
             Route.Tool(ToolId.LIBRARY, null),
             Route.Tool(ToolId.JARGON, "sociology"),
-            Route.Tool(ToolId.EXAM_ARCHIVE, "1405")
+            Route.Tool(ToolId.EXAM_ARCHIVE, "1405"),
+            Route.Tool(ToolId.LABS, "3"),
+            Route.Tool(ToolId.ADVANCED_SETTINGS, "home"),
+            Route.Practice,
+            Route.Resources,
+            Route.SubjectTools("arabic"),
+            Route.Memorize(null),
+            Route.Memorize("fonoon"),
+            Route.LessonMemorize("far3-01-intro")
         ) + ToolId.entries.map { Route.Tool(it, null) }
 
         for (route in sampleRoutes) {
