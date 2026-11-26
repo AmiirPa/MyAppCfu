@@ -800,6 +800,7 @@ private fun IntroSection(
         Spacer(Modifier.height(22.dp))
         QuietBox(title = "چرا این درس برای خیلی‌ها سخت است؟") { ReadingText(lesson.whyStudentsStruggle) }
     }
+    LessonKonkoorQuestionsEntry(lesson.id)
     Spacer(Modifier.height(22.dp))
     Text(
         "${faDigits(sectionCount)} بخش کوتاه، حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
