@@ -452,12 +452,12 @@ x² با x هم‌جنس نیست
             miniCheck = MiniCheckQuestion(
                 question = "حاصل عبارت 12 − 3 × 2² کدام است؟",
                 options = listOf(
+                    "−12",
                     "0",
                     "36",
-                    "6",
-                    "−12"
+                    "6"
                 ),
-                correctIndex = 0,
+                correctIndex = 1,
                 explanation = "طبق رمز «پـ تـ ضـ ج»، اول توان: 2² = 4. بعد ضرب: 3 × 4 = 12. در آخر تفریق: 12 − 12 = 0!"
             )
         ),
@@ -526,12 +526,12 @@ x² با x هم‌جنس نیست
             miniCheck = MiniCheckQuestion(
                 question = "تفاوت دو کلمه «المُؤمِنَینِ» (با فتحه روی ن) و «المُؤمِنینَ» (با کسره زیر ن) چیست؟",
                 options = listOf(
-                    "المُؤمِنَینِ مثنی (۲ مؤمن) است و المُؤمِنینَ جمع (مؤمنان) است.",
                     "هر دو جمع هستند.",
                     "المُؤمِنَینِ فعل است و المُؤمِنینَ اسم است.",
-                    "هر دو مفرد هستند."
+                    "هر دو مفرد هستند.",
+                    "المُؤمِنَینِ مثنی (۲ مؤمن) است و المُؤمِنینَ جمع (مؤمنان) است."
                 ),
-                correctIndex = 0,
+                correctIndex = 3,
                 explanation = "طبق رمز طلایی: «ـَینِ» با فتحه همیشه یعنی ۲ نفر (مثنی) و «ـِینَ» با کسره یعنی جمع مذکر سالم!"
             )
         ),
@@ -673,12 +673,12 @@ Concluding Sentence → In short, we should all do our best to support [Topic]
             miniCheck = MiniCheckQuestion(
                 question = "در جمله «Ali avoided _____ late by taking a taxi»، کدام گزینه در جای خالی قرار می‌گیرد؟",
                 options = listOf(
-                    "being",
-                    "to be",
                     "be",
-                    "been"
+                    "been",
+                    "being",
+                    "to be"
                 ),
-                correctIndex = 0,
+                correctIndex = 2,
                 explanation = "فعل «avoid» (پرهیز کردن) از افعالی است که بعد از آن همیشه فعل به صورت «V-ing» (یعنی being) می‌آید!"
             )
         ),
@@ -745,12 +745,12 @@ Concluding Sentence → In short, we should all do our best to support [Topic]
             miniCheck = MiniCheckQuestion(
                 question = "اگر ۴ هجای اول بیتی به صورت «– U – –» تقطیع شود، رکن و بحر آن کدام است؟",
                 options = listOf(
-                    "فاعلاتن — بحر رمل",
                     "مفاعیلن — بحر هزج",
                     "مستفعلن — بحر رجز",
-                    "مفتعلن — بحر سریع"
+                    "مفتعلن — بحر سریع",
+                    "فاعلاتن — بحر رمل"
                 ),
-                correctIndex = 0,
+                correctIndex = 3,
                 explanation = "وقتی تنها هجای کوتاه (U) در خانه دوم قرار دارد (– U – –)، رکن «فاعلاتن» و بحر «رمل» است!"
             )
         ),
@@ -818,12 +818,12 @@ Concluding Sentence → In short, we should all do our best to support [Topic]
             miniCheck = MiniCheckQuestion(
                 question = "کدام گروه از شاعران زیر همگی به «سبک هندی» (رمز صَکَبَع) تعلق دارند؟",
                 options = listOf(
+                    "قاآنی، فروغی بسطامی، سروش اصفهانی",
                     "صائب تبریزی، کلیم کاشانی، بیدل دهلوی، عرفی شیرازی",
                     "رودکی، فردوسی، فرخی سیستانی، منوچهری",
-                    "سعدی، حافظ، مولوی، عطار",
-                    "قاآنی، فروغی بسطامی، سروش اصفهانی"
+                    "سعدی، حافظ، مولوی، عطار"
                 ),
-                correctIndex = 0,
+                correctIndex = 1,
                 explanation = "طبق رمز «صَکَبَع»، صائب تبریزی، کلیم کاشانی، بیدل دهلوی و عرفی شیرازی ۴ شاعر بزرگ سبک هندی هستند!"
             )
         ),
@@ -892,12 +892,12 @@ Concluding Sentence → In short, we should all do our best to support [Topic]
             miniCheck = MiniCheckQuestion(
                 question = "کدام مکتب فلسفه اسلامی بر هماهنگی و وحدت سه ضلع «قرآن (وحی)، برهان (عقل) و عرفان (شهود)» استوار است؟",
                 options = listOf(
-                    "حکمت متعالیه (ملاصدرا)",
-                    "فلسفه مشاء (ابن‌سینا و فارابی)",
                     "حکمت اشراق (سهروردی)",
-                    "عرفان نظری (ابن‌عربی)"
+                    "عرفان نظری (ابن‌عربی)",
+                    "حکمت متعالیه (ملاصدرا)",
+                    "فلسفه مشاء (ابن‌سینا و فارابی)"
                 ),
-                correctIndex = 0,
+                correctIndex = 2,
                 explanation = "طبق رمز «صَقَبَع»، حکمت متعالیه ملاصدرا بر وحدتِ قرآن، برهان و عرفان بنا شده است!"
             )
         )

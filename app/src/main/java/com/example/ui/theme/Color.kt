@@ -856,7 +856,14 @@ enum class AppColorPalette(
             surface = Color(0xFF23201B),
             onSurface = Color(0xFFE8DAC2),
             surfaceVariant = Color(0xFF2F2922),
-            onSurfaceVariant = Color(0xFFD4C3AA)
+            onSurfaceVariant = Color(0xFFD4C3AA),
+            outline = Color(0xFF8C7A63),
+            outlineVariant = Color(0xFF42392E),
+            surfaceContainerLowest = Color(0xFF14110E),
+            surfaceContainerLow = Color(0xFF1F1C17),
+            surfaceContainer = Color(0xFF23201B),
+            surfaceContainerHigh = Color(0xFF2C2721),
+            surfaceContainerHighest = Color(0xFF38312A)
         )
     }
 }

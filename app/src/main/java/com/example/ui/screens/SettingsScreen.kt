@@ -42,7 +42,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -993,28 +995,36 @@ private fun SettingsSegmentedControl(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val isDark = colors.background.red < 0.5f
     val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
+    val containerColor = if (isDark) colors.surface else colors.surfaceVariant.copy(alpha = 0.75f)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = ScreenPadding)
-            .clip(RoundedCornerShape(12.dp))
-            .background(colors.surfaceVariant.copy(alpha = 0.6f))
-            .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(containerColor)
+            .border(1.dp, colors.outlineVariant.copy(alpha = 0.9f), RoundedCornerShape(14.dp))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         options.forEachIndexed { index, label ->
             val selected = index == selectedIndex
             val bg by animateColorAsState(
-                targetValue = if (selected) colors.surface else Color.Transparent,
+                targetValue = if (selected) colors.primary else Color.Transparent,
                 animationSpec = if (reduceMotion) tween(0) else tween(180),
                 label = "segBg"
+            )
+            val contentColor by animateColorAsState(
+                targetValue = if (selected) colors.onPrimary else colors.onSurfaceVariant,
+                animationSpec = if (reduceMotion) tween(0) else tween(180),
+                label = "segFg"
             )
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 42.dp)
-                    .clip(RoundedCornerShape(9.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(bg)
                     .clickable { onSelect(index) }
                     .testTag(tags.getOrElse(index) { "seg_$index" })
@@ -1024,8 +1034,8 @@ private fun SettingsSegmentedControl(
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    color = contentColor,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis
@@ -1073,6 +1083,8 @@ private fun SettingsSwitchRow(
     switchTag: String,
     subtitle: String? = null
 ) {
+    val colors = MaterialTheme.colorScheme
+    val isDark = colors.background.red < 0.5f
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1086,7 +1098,7 @@ private fun SettingsSwitchRow(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1095,7 +1107,7 @@ private fun SettingsSwitchRow(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1105,6 +1117,26 @@ private fun SettingsSwitchRow(
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
+            thumbContent = if (checked) {
+                {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(SwitchDefaults.IconSize)
+                    )
+                }
+            } else {
+                null
+            },
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = colors.onPrimary,
+                checkedTrackColor = colors.primary,
+                checkedBorderColor = colors.primary,
+                checkedIconColor = colors.primary,
+                uncheckedThumbColor = if (isDark) Color(0xFFCBD5E1) else Color(0xFFFFFFFF),
+                uncheckedTrackColor = if (isDark) Color(0xFF1E293B) else Color(0xFFCBD5E1),
+                uncheckedBorderColor = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+            ),
             modifier = Modifier.testTag(switchTag)
         )
     }
@@ -1119,6 +1151,8 @@ private fun SettingsSliderRow(
     onValueChange: (Float) -> Unit,
     sliderTag: String
 ) {
+    val colors = MaterialTheme.colorScheme
+    val isDark = colors.background.red < 0.5f
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1133,18 +1167,26 @@ private fun SettingsSliderRow(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = colors.onSurface
             )
             Text(
                 text = valueText,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                fontWeight = FontWeight.SemiBold,
+                color = colors.primary
             )
         }
         Slider(
             value = value,
             onValueChange = onValueChange,
             valueRange = valueRange,
+            colors = SliderDefaults.colors(
+                thumbColor = colors.primary,
+                activeTrackColor = colors.primary,
+                inactiveTrackColor = if (isDark) Color(0xFF243352) else Color(0xFFDCE4F0),
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(sliderTag)

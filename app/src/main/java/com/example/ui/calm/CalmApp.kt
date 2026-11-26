@@ -34,9 +34,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.EventNote
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.HorizontalDivider
@@ -80,9 +82,10 @@ import com.example.ui.theme.LocalAppThemeController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
-/** چهار تب اصلی — نه بیشتر. */
+/** پنج تب اصلی ناوبری (استاندارد M3). */
 enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     TODAY("امروز", Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
+    PLAN("برنامه", Icons.Outlined.EventNote, Icons.Filled.EventNote),
     SUBJECTS("دروس", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
     PRACTICE("تمرین", Icons.Outlined.EditNote, Icons.Filled.EditNote),
     ME("من", Icons.Outlined.Person, Icons.Filled.Person)
@@ -433,6 +436,7 @@ fun CalmAppRoot(
                             if (route == null) {
                                 when (s.tab) {
                                     CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
+                                    CalmTab.PLAN -> SmartPlannerAndRoadmapScreen(viewModel, uiState, nav)
                                     CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
                                     CalmTab.PRACTICE -> PracticeScreen(viewModel, uiState, nav)
                                     CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)

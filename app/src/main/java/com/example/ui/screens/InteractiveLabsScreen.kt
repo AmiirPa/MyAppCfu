@@ -797,7 +797,14 @@ private fun MathStepByStepSolverView() {
                                 Slider(
                                     value = num1Abs.toFloat(),
                                     onValueChange = { num1Abs = it.toInt().coerceIn(1, 15) },
-                                    valueRange = 1f..15f
+                                    valueRange = 1f..15f,
+                                    colors = androidx.compose.material3.SliderDefaults.colors(
+                                        thumbColor = MaterialTheme.colorScheme.primary,
+                                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        activeTickColor = Color.Transparent,
+                                        inactiveTickColor = Color.Transparent
+                                    )
                                 )
                             }
                         }
@@ -831,7 +838,14 @@ private fun MathStepByStepSolverView() {
                                 Slider(
                                     value = num2Abs.toFloat(),
                                     onValueChange = { num2Abs = it.toInt().coerceIn(1, 15) },
-                                    valueRange = 1f..15f
+                                    valueRange = 1f..15f,
+                                    colors = androidx.compose.material3.SliderDefaults.colors(
+                                        thumbColor = MaterialTheme.colorScheme.primary,
+                                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        activeTickColor = Color.Transparent,
+                                        inactiveTickColor = Color.Transparent
+                                    )
                                 )
                             }
                         }
@@ -1888,7 +1902,14 @@ private fun SliderRow(
         Slider(
             value = value,
             onValueChange = onValueChange,
-            valueRange = valueRange
+            valueRange = valueRange,
+            colors = androidx.compose.material3.SliderDefaults.colors(
+                thumbColor = MaterialTheme.colorScheme.primary,
+                activeTrackColor = MaterialTheme.colorScheme.primary,
+                inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent
+            )
         )
     }
 }

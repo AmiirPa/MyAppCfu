@@ -66,12 +66,12 @@ object MathAndStatsCurriculum {
             miniCheck = MiniCheckQuestion(
                 question = "حاصل عبارت ۵ + ۳ × ۴ کدام است؟",
                 options = listOf(
-                    "۱۷",
-                    "۳۲",
                     "۲۰",
-                    "۱۲"
+                    "۱۲",
+                    "۱۷",
+                    "۳۲"
                 ),
-                correctIndex = 0,
+                correctIndex = 2,
                 explanation = "ابتدا ضرب انجام می‌شود: ۳ × ۴ = ۱۲. سپس جمع: ۵ + ۱۲ = ۱۷."
             )
         ),
@@ -212,12 +212,12 @@ x مساوی ۱۲ تقسیم بر ۳ می‌شود ۴
             miniCheck = MiniCheckQuestion(
                 question = "در معادله x² - ۹ = 0، جواب‌های x کدامند؟",
                 options = listOf(
-                    "+۳ و −۳",
                     "فقط ۳",
                     "۹ و −۹",
-                    "ریشه ندارد"
+                    "ریشه ندارد",
+                    "+۳ و −۳"
                 ),
-                correctIndex = 0,
+                correctIndex = 3,
                 explanation = "x² = 9 که یعنی x برابر است با +۳ یا −۳."
             )
         ),
@@ -284,12 +284,12 @@ x مساوی ۱۲ تقسیم بر ۳ می‌شود ۴
             miniCheck = MiniCheckQuestion(
                 question = "حاصل (۳ + x)² کدام است؟",
                 options = listOf(
+                    "2x + 6",
                     "x² + 6x + 9",
                     "x² + 9",
-                    "x² + 3x + 9",
-                    "2x + 6"
+                    "x² + 3x + 9"
                 ),
-                correctIndex = 0,
+                correctIndex = 1,
                 explanation = "طبق اتحاد مربع دو جمله: اولی به توان دو + دو برابر اولی در دومی + دومی به توان دو."
             )
         ),
@@ -357,12 +357,12 @@ x منهای ۵ بزرگ‌تر مساوی صفر
             miniCheck = MiniCheckQuestion(
                 question = "دامنه تابع f(x) = √(x - 3) کدام است؟",
                 options = listOf(
+                    "همه اعداد حقیقی",
                     "x ≥ 3",
                     "x > 3",
-                    "x ≤ 3",
-                    "همه اعداد حقیقی"
+                    "x ≤ 3"
                 ),
-                correctIndex = 0,
+                correctIndex = 1,
                 explanation = "عبارت زیر رادیکال باید بزرگتر یا مساوی صفر باشد: x - 3 >= 0 که یعنی x >= 3."
             )
         ),
@@ -433,12 +433,12 @@ x منهای ۵ بزرگ‌تر مساوی صفر
             miniCheck = MiniCheckQuestion(
                 question = "قدر نسبت دنباله حسابی ۲، ۵، ۸، ۱۱ کدام است؟",
                 options = listOf(
-                    "۳",
                     "۲",
                     "۵",
-                    "۱۰"
+                    "۱۰",
+                    "۳"
                 ),
-                correctIndex = 0,
+                correctIndex = 3,
                 explanation = "اختلاف هر جمله با جمله قبلی برابر ۳ است."
             )
         ),
@@ -577,12 +577,12 @@ P(۵٬۳) مساوی ۵ ضربدر ۴ ضربدر ۳ می‌شود ۶۰ حالت
             miniCheck = MiniCheckQuestion(
                 question = "احتمال اینکه یک تاس معمولی عدد اول (۲، ۳، ۵) نشان دهد چقدر است؟",
                 options = listOf(
-                    "۱/۲",
-                    "۱/۳",
                     "۱/۶",
-                    "۲/۳"
+                    "۲/۳",
+                    "۱/۲",
+                    "۱/۳"
                 ),
-                correctIndex = 0,
+                correctIndex = 2,
                 explanation = "تعداد اعداد اول ۳ تا است (۲، ۳، ۵) و کل حالت‌ها ۶ تاست. ۳/۶ برابر ۱/۲ است."
             )
         ),
@@ -648,12 +648,12 @@ p ⟺ q: هم‌ارزش باشند (T,T یا F,F) ← درست | متفاوت �
             miniCheck = MiniCheckQuestion(
                 question = "گزاره شرطی T ⟹ F چه ارزش منطقی دارد؟",
                 options = listOf(
-                    "نادرست (F)",
                     "درست (T)",
                     "نامشخص",
-                    "تناقض"
+                    "تناقض",
+                    "نادرست (F)"
                 ),
-                correctIndex = 0,
+                correctIndex = 3,
                 explanation = "شرطی فقط در صورت درست بودن مقدم و نادرست بودن تالی، نادرست (F) می‌شود."
             )
         ),
@@ -719,12 +719,12 @@ Q1 = صدک ۲۵ | Q2 = صدک ۵۰ (میانه) | Q3 = صدک ۷۵
             miniCheck = MiniCheckQuestion(
                 question = "چارک دوم در داده‌های آماری دقیقاً برابر کدام شاخص است؟",
                 options = listOf(
+                    "انحراف معیار",
                     "میانه",
                     "میانگین",
-                    "مد",
-                    "انحراف معیار"
+                    "مد"
                 ),
-                correctIndex = 0,
+                correctIndex = 1,
                 explanation = "چارک دوم (Q2) نقطه‌ای است که ۵۰ درصد داده‌ها پایین‌تر و ۵۰ درصد بالاتر از آنند، یعنی همان میانه."
             )
         ),
@@ -793,12 +793,12 @@ P(A ∩ B) = ۰٫۶ × ۰٫۵ = ۰٫۳۰
             miniCheck = MiniCheckQuestion(
                 question = "اگر P(A) = 0.6 و P(B) = 0.5 و دو پیشامد مستقل باشند، P(A ∩ B) کدام است؟",
                 options = listOf(
-                    "0.30",
-                    "1.10",
                     "0.10",
-                    "0.60"
+                    "0.60",
+                    "0.30",
+                    "1.10"
                 ),
-                correctIndex = 0,
+                correctIndex = 2,
                 explanation = "چون مستقل‌اند، اشتراک از ضرب مستقیم به دست می‌آید: 0.6 × 0.5 = 0.30."
             )
         ),
@@ -1020,12 +1020,12 @@ f(۲) = ۳ و f(منفی ۲) = منفی ۳؛ اول شرط را چک کن، بع
             miniCheck = MiniCheckQuestion(
                 question = "اگر f(x) = 3x - 2 و g(x) = x² + 1 باشد، مقدار (f o g)(2) چقدر است؟",
                 options = listOf(
-                    "۱۳ (چون اول g(2) = 5 و سپس f(5) = 13 می‌شود)",
-                    "۱۷",
                     "۱۰",
-                    "۵"
+                    "۵",
+                    "۱۳ (چون اول g(2) = 5 و سپس f(5) = 13 می‌شود)",
+                    "۱۷"
                 ),
-                correctIndex = 0,
+                correctIndex = 2,
                 explanation = "در (f o g)(2) از راست به چپ عمل می‌کنیم: ابتدا g(2) = 2² + 1 = 5 و سپس عدد ۵ را در تابع f قرار می‌دهیم: f(5) = 3(5) - 2 = 13."
             )
         )

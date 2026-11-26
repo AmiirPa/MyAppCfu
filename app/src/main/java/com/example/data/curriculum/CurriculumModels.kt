@@ -3523,7 +3523,10 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "mid9-practice-32-quran-amali",
     "mid9-practice-33-honar-karfan-amali" -> 20 to "📝 تمرین‌های کتاب درسی (خودکفایی)"
 
+    else -> computeSubcategoryFolderExtended(id)
+}
 
+private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = when (id) {
     // تکمیل کتاب‌های دبیرستان، قرآن متوسطه اول و قدم‌های ۹۹ و ۱۰۰ کنکور ۱۴۰۶
     "neg1-01-tosif-moshahdeh",
     "neg1-02-masal-nevisi",
@@ -3632,7 +3635,45 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "final1405-03-phil-soc-hist-geo-nahaee" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۲ کامل به زبان خودمونی (درس ۱ تا ۱۲)"
 
     "konkoor1406-sim-01-booklet1-strategy",
-    "konkoor1406-sim-02-booklet2-farhangian" -> 4 to "📕 هوش و استعداد معلمی + سوالات کانون ارزیابی و مصاحبه حضوری فرهنگیان ۱۴۰۶"
+    "konkoor1406-sim-02-booklet2-farhangian",
+    "farh-src-09-spatial-abstract-iq",
+    "farh-src-10-classroom-situational-judgment",
+    "farh-src-11-interview-quran-ahkam-panel" -> 4 to "📕 هوش و استعداد معلمی + سوالات کانون ارزیابی و مصاحبه حضوری فرهنگیان ۱۴۰۶"
+
+    // تکمیل پوشش ۱۰۰٪: کار و فناوری ششم (۶ پودمان، چاپ ۱۳۹۹)
+    "elem6-karfan-01-computer-typing",
+    "elem6-karfan-02-algorithm-scratch",
+    "elem6-karfan-03-tools-safety-craft",
+    "elem6-karfan-04-plants-nutrition",
+    "elem6-karfan-05-sewing-home-skills",
+    "elem6-karfan-06-project-budget" -> 6 to "📗 پایه ششم دبستان — کار و فناوری (۶ پودمان)"
+
+    // تکمیل پوشش ۱۰۰٪: نگارش پایه اول دبستان (۶ بخش، چاپ ۱۳۹۴)
+    "elem1-negaresh-01-loh-dastvarzi",
+    "elem1-negaresh-02-neshaneh-1",
+    "elem1-negaresh-03-neshaneh-2",
+    "elem1-negaresh-04-neshaneh-3",
+    "elem1-negaresh-05-sentence-copy",
+    "elem1-negaresh-06-dictation-review" -> 5 to "📘 پایه اول دبستان — نگارش (۶ بخش)"
+
+    // تکمیل پوشش ۱۰۰٪: درس‌های مجزای منطق دهم انسانی (چاپ ۱۴۰۳)
+    "logic10-01-manatigh-meaning",
+    "logic10-02-lafz-delalat",
+    "logic10-03-mafhoom-mesdagh",
+    "logic10-06-ghaziyeh-hamli",
+    "logic10-07-taghabol-aks",
+    "logic10-08-ghiyas-eghterani",
+    "logic10-09-ghiyas-estesnayi" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب منطق کامل به زبان خودمونی (درس ۱ تا ۱۰)"
+
+    // تکمیل پوشش ۱۰۰٪: زیرفصل‌های مجزای ریاضی و آمار ۱، ۲ و ۳ انسانی
+    "math10-ch2-quadratic-function" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۱"
+    "math11-ch2-function-operations",
+    "math11-ch3-interpolation" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۲"
+    "math12-ch2-linear-regression",
+    "math12-ch3-nth-root-rational-power" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۳"
+
+    // تکمیل پوشش ۱۰۰٪: درس ۴ مجزای عربی ۳ دوازدهم انسانی (چاپ ۱۴۰۵)
+    "ar12-04-lesson4-standalone-mansoobat" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳ و جمع‌بندی ۱۰۰٪"
 
     else -> 4 to "📕 مباحث تکمیلی کتاب درسی و جمع‌بندی کنکور ۱۴۰۶"
 }
@@ -3771,9 +3812,9 @@ private fun bookGradeFromId(id: String): Grade? {
     if (id.startsWith("soc-practice-01")) return Grade.G10
     if (id.startsWith("soc-practice-02")) return Grade.G11
     if (id.startsWith("soc-practice-03")) return Grade.G12
-    if (id.startsWith("math-practice-01")) return Grade.G10
-    if (id.startsWith("math-practice-02")) return Grade.G11
-    if (id.startsWith("math-practice-03")) return Grade.G12
+    if (id.startsWith("math-practice-01") || id.startsWith("math10-")) return Grade.G10
+    if (id.startsWith("math-practice-02") || id.startsWith("math11-")) return Grade.G11
+    if (id.startsWith("math-practice-03") || id.startsWith("math12-")) return Grade.G12
     if (id.startsWith("ar-practice-05") || id.startsWith("ar-practice-06")) return Grade.G12
     if (id.startsWith("gen-practice-06") || id.startsWith("gen-practice-07")) return Grade.G12
     if (id.startsWith("dini-practice-06") || id.startsWith("dini-practice-07")) return Grade.G11

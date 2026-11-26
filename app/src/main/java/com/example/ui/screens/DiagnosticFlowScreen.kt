@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -74,6 +75,7 @@ fun DiagnosticFlowScreen(
     var selectedOption by remember { mutableStateOf<Int?>(null) }
     var result by remember { mutableStateOf<DiagnosticEngine.DiagnosticResult?>(null) }
     var noQuestions by remember { mutableStateOf(false) }
+    var questionShownAtMillis by remember { mutableStateOf(SystemClock.elapsedRealtime()) }
 
     fun resetToPicker() {
         selectedLesson = null
@@ -100,12 +102,15 @@ fun DiagnosticFlowScreen(
         noQuestions = false
         bank = lessonBank
         currentQuestion = viewModel.adaptiveNextDiagnosticQuestion(lessonBank, emptyList())
+        questionShownAtMillis = SystemClock.elapsedRealtime()
     }
 
     fun confirmAnswer() {
         val lesson = selectedLesson ?: return
         val question = currentQuestion ?: return
         val chosen = selectedOption ?: return
+        val elapsedSec = ((SystemClock.elapsedRealtime() - questionShownAtMillis) / 1000L)
+            .toInt().coerceIn(1, 600)
         val attempt = QuestionAttempt(
             questionId = question.id,
             topicId = lesson.id,
@@ -113,7 +118,7 @@ fun DiagnosticFlowScreen(
             level = question.level,
             isCorrect = chosen == question.correctIndex,
             wasSkipped = false,
-            timeSpentSeconds = 0,
+            timeSpentSeconds = elapsedSec,
             answeredAtEpochDay = StreakCalculator.todayEpochDay()
         )
         viewModel.recordDiagnosticAnswer(attempt)
@@ -121,6 +126,9 @@ fun DiagnosticFlowScreen(
         answers = updatedAnswers
         selectedOption = null
         val next = viewModel.adaptiveNextDiagnosticQuestion(bank, updatedAnswers)
+        if (next != null) {
+            questionShownAtMillis = SystemClock.elapsedRealtime()
+        }
         if (next == null) {
             val concluded = viewModel.adaptiveConcludeDiagnostic(
                 topicId = lesson.id,

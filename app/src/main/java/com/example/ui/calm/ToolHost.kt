@@ -82,7 +82,17 @@ fun ToolHost(
         BackHeader(title = toolTitle(route.tool), onBack = { nav.pop() })
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (route.tool) {
-                ToolId.PLANNER, ToolId.DAILY_PLAN -> StudyPlannerAndFarhangianScreen(
+                ToolId.PLANNER -> SmartPlannerAndRoadmapScreen(
+                    viewModel = viewModel,
+                    uiState = uiState,
+                    nav = nav,
+                    initialSection = when (route.arg) {
+                        "roadmap" -> 1
+                        "weekly" -> 2
+                        else -> 0
+                    }
+                )
+                ToolId.DAILY_PLAN -> StudyPlannerAndFarhangianScreen(
                     uiState = uiState,
                     onAddTask = { title, subjectId, tag, duration ->
                         viewModel.addStudyTask(title, subjectId, tag, duration)
@@ -94,7 +104,7 @@ fun ToolHost(
                         viewModel.saveLessonState(lesson, isCompleted, isBookmarked, note, mastery)
                     },
                     viewModel = viewModel,
-                    initialTab = 0
+                    initialTab = 1
                 )
                 ToolId.ROADMAP -> MasterKonkoorRoadmapScreen(
                     uiState = uiState,
