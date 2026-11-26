@@ -55,6 +55,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -219,6 +220,41 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             height = 4.dp
         )
 
+        // ── «مشکل دارم / پیش‌نیازها» و بازگشت به درسی که از آن آمده‌ای ──
+        var showStuck by remember(lesson.id) { mutableStateOf(false) }
+        val previousLessonId = nav.stack.getOrNull(nav.stack.lastIndex - 1)?.let { it as? Route.Lesson }?.lessonId
+        val previousTitle = remember(previousLessonId) { previousLessonId?.let { lessonById[it]?.title } }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = ScreenPadding, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (previousTitle != null) {
+                TextButton(onClick = { nav.pop() }, modifier = Modifier.weight(1f).testTag("back_to_previous_lesson")) {
+                    Text(
+                        "بازگشت به «$previousTitle»",
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
+            }
+            StuckButton(modifier = if (previousTitle == null) Modifier.fillMaxWidth() else Modifier) { showStuck = true }
+        }
+        if (showStuck) {
+            StuckOnTopicSheet(
+                lesson = lesson,
+                uiState = uiState,
+                onOpenLesson = { id ->
+                    showStuck = false
+                    if (id != lesson.id) nav.push(Route.Lesson(id))
+                },
+                onDismiss = { showStuck = false }
+            )
+        }
+
         // ── پیمایش بخش‌ها: عنوان بخش فعلی + فهرست کامل بخش‌ها در برگهٔ پایینی ──
         if (!finished && sections.size > 1) {
             var showOutline by remember { mutableStateOf(false) }
@@ -334,7 +370,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                                 lesson,
                                 sections.size,
                                 prerequisiteLinks = prerequisiteLinks,
-                                onOpenLesson = { id -> nav.openLesson(id) }
+                                onOpenLesson = { id -> if (id != lesson.id) nav.push(Route.Lesson(id)) }
                             )
                             is LessonSection.Step -> StepSection(lesson, s, accent)
                             is LessonSection.Example -> ExampleSection(s, accent)

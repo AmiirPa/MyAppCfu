@@ -588,6 +588,20 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
             )
             Spacer(Modifier.height(14.dp))
             ReadingText(q.questionText, accent = accent)
+            Spacer(Modifier.height(10.dp))
+            var stuckLesson by remember(q.id) { mutableStateOf<com.example.data.curriculum.ZeroLesson?>(null) }
+            StuckButton(modifier = Modifier.fillMaxWidth()) {
+                stuckLesson = StuckResolver.lessonForQuestion(q, uiState.allLessons)
+                if (stuckLesson == null) viewModel.showMessage("برای این سؤال درس مرتبطی پیدا نشد.")
+            }
+            stuckLesson?.let { related ->
+                StuckOnTopicSheet(
+                    lesson = related,
+                    uiState = uiState,
+                    onOpenLesson = { id -> stuckLesson = null; nav.push(Route.Lesson(id)) },
+                    onDismiss = { stuckLesson = null }
+                )
+            }
             Spacer(Modifier.height(18.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 q.options.forEachIndexed { i, opt ->

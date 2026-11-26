@@ -157,3 +157,8 @@ dependencies {
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)
 }
+
+// گزارش خروجی تست‌ها در لاگ CI (برای گزارش پوشش پیش‌نیازها).
+tasks.withType<Test>().configureEach {
+  testLogging { showStandardStreams = true }
+}
