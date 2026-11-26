@@ -84,7 +84,8 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
     ) {
         ScreenTitle(
             title = "تمرین و آزمون",
-            subtitle = "تثبیت درس‌ها با مرور هوشمند، تست و فلش‌کارت"
+            subtitle = "تثبیت درس‌ها با مرور هوشمند، تست و فلش‌کارت",
+            art = { m -> com.example.ui.calm.art.PracticeTargetArt(m) }
         )
         Spacer(Modifier.height(6.dp))
 
@@ -296,7 +297,7 @@ fun ReviewScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Calm
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
         item { BackHeader("مرور امروز", subtitle = if (queue.isEmpty()) null else "${faDigits(queue.size)} مورد", onBack = { nav.pop() }) }
         if (queue.isEmpty()) {
-            item { QuietNote("برای امروز مروری نمانده. فردا دوباره سر بزن.") }
+            item { EmptyStateView("برای امروز مروری نمانده. فردا دوباره سر بزن.", art = { m -> com.example.ui.calm.art.TrophyArt(m) }) }
         }
         items(queue, key = { it.itemId }) { card ->
             val lesson = lessonById[card.topicId]

@@ -374,12 +374,7 @@ fun buildPathState(
 
 /** ترتیب درس‌های یک درس (برای قبلی/بعدی داخل صفحهٔ درس). */
 fun orderedSiblings(lesson: ZeroLesson, allLessons: List<ZeroLesson>): List<ZeroLesson> {
-    val sid = lesson.normalizedSubjectId()
-    return if (allLessons === FlashcardAndQuizBank.allLessons) {
-        FlashcardAndQuizBank.lessonsBySubjectSorted[sid].orEmpty()
-    } else {
-        allLessons.filter { it.normalizedSubjectId() == sid }.sortedWith(lessonTeachingOrder)
-    }
+    return subjectLessonsInOrder(lesson.normalizedSubjectId(), allLessons)
 }
 
 fun faDigits(n: Int): String = faDigits(n.toString())

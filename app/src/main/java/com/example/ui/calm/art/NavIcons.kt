@@ -21,7 +21,7 @@ import kotlin.math.sin
  * متحرک می‌شود؛ هر آیکون هنگام فعال شدن حرکت مخصوص خودش را دارد
  * (چرخش پرتوهای خورشید، تیک تقویم، باز شدن کتاب، چرخش مداد، بزرگ شدن سر).
  */
-enum class NavGlyph { TODAY, PLAN, SUBJECTS, PRACTICE, ME }
+enum class NavGlyph { TODAY, PLAN, SUBJECTS, PRACTICE, TOOLS, ME }
 
 @Composable
 fun NavGlyphIcon(glyph: NavGlyph, progress: Float, color: Color, accent: Color, modifier: Modifier = Modifier) {
@@ -34,6 +34,7 @@ fun NavGlyphIcon(glyph: NavGlyph, progress: Float, color: Color, accent: Color, 
             NavGlyph.PLAN -> drawPlan(s, progress, color, accent, stroke)
             NavGlyph.SUBJECTS -> drawBook(s, progress, color, accent, stroke)
             NavGlyph.PRACTICE -> drawPencil(s, progress, color, accent, stroke)
+            NavGlyph.TOOLS -> drawGrid(s, progress, color, accent, stroke)
             NavGlyph.ME -> drawPerson(s, progress, color, accent, stroke)
         }
     }
@@ -120,4 +121,20 @@ private fun DrawScope.drawPerson(s: Float, p: Float, c: Color, a: Color, st: Str
         drawPath(fill, a.copy(alpha = p))
     }
     drawPath(body, c, style = st)
+}
+
+/** شبکهٔ چهارخانه (ابزارها)؛ هنگام انتخاب، خانه‌ها کمی می‌چرخند و پر می‌شوند. */
+private fun DrawScope.drawGrid(s: Float, p: Float, c: Color, a: Color, st: Stroke) {
+    val cell = s * 0.30f
+    val gap = s * 0.10f
+    val start = (s - cell * 2 - gap) / 2f
+    for (r in 0 until 2) for (col in 0 until 2) {
+        val tl = Offset(start + col * (cell + gap), start + r * (cell + gap))
+        val center = Offset(tl.x + cell / 2, tl.y + cell / 2)
+        val angle = if (r == col) 45f * p else 0f
+        rotate(angle, center) {
+            if (p > 0f) drawRoundRect(a.copy(alpha = p), tl, Size(cell, cell), CornerRadius(cell * 0.3f))
+            drawRoundRect(c, tl, Size(cell, cell), CornerRadius(cell * 0.3f), style = st)
+        }
+    }
 }
