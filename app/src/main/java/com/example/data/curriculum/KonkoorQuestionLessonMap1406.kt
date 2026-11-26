@@ -1462,6 +1462,23 @@ q_real_1403_philosophy_13|phil2-09-aghaz-falsafeh|2|9|2
 q_real_1403_economics_01|eco-new-02-entekhab-noe-kasbokar|1|2|2
 q_real_1403_economics_02|eco-quick-05|1|6|2
 q_real_1403_economics_03|eco-new-03-osul-entekhab-dorost|1|3|2
+""",
+        """
+q_real_1403_ord_psychology_66|psych11-ch01-definition-methods|2|1|2
+q_real_1403_ord_psychology_67|psych11-ch02-developmental|2|2|2
+q_real_1403_ord_psychology_68|psych11-ch02-developmental|2|2|2
+q_real_1403_ord_psychology_69|psych_03_perception_attention_gestalt|2|3|2
+q_real_1403_ord_psychology_70|psych_03_perception_attention_gestalt|2|3|2
+q_real_1403_ord_psychology_71|psych_04_memory_forgetting_strategies|2|4|2
+q_real_1403_ord_psychology_72|psych_04_memory_forgetting_strategies|2|4|2
+q_real_1403_ord_psychology_73|psych11-ch05-thinking-problem-solving|2|5|2
+q_real_1403_ord_psychology_74|psych11-ch05-thinking-problem-solving|2|5|2
+q_real_1403_ord_psychology_75|psych11-ch06-decision-cognitive-biases|2|6|2
+q_real_1403_ord_psychology_76|psych11-ch06-decision-cognitive-biases|2|6|2
+q_real_1403_ord_psychology_77|psych1406-08-sabk-zendegi-salem|2|8|2
+q_real_1403_ord_psychology_78|psy1406-02-emotion-needs|2|7|2
+q_real_1403_ord_psychology_79|psych1406-08-sabk-zendegi-salem|2|8|2
+q_real_1403_ord_psychology_80|psy1406-04-mental-health|2|8|2
 """
     )
 
@@ -1482,7 +1499,8 @@ q_real_1403_economics_03|eco-new-03-osul-entekhab-dorost|1|3|2
     val realPapers: List<PastKonkoorExamPaper> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         KonkoorRealQuestions1406.papers + KonkoorReal1404Tir1406.papers + KonkoorReal1404Ordibehesht1406.papers +
             KonkoorReal1405Sessions1406.papers + KonkoorReal1402Sessions1406.papers + KonkoorReal1397to1400_1406.papers +
-            KonkoorRealFarhangian1406.papers + KonkoorReal1403Logic1406.papers
+            KonkoorRealFarhangian1406.papers + KonkoorReal1403Logic1406.papers +
+            KonkoorReal1403Ordibehesht1406.papers
     }
 
     data class LinkedQuestion(val paper: PastKonkoorExamPaper, val question: QuizQuestionItem, val link: KonkoorQuestionLink)
