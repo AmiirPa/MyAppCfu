@@ -247,21 +247,28 @@ class CurriculumDataRegressionTest {
     @Test
     fun learningPath1406ReadySteps_resolveAllLessonAndCheckIds() {
         val lessonById = FlashcardAndQuizBank.lessonsById
-        val readySteps = LearningPath1406.steps.filter { it.status == LearningPathStatus.READY }
-        assertTrue(readySteps.isNotEmpty())
-        val missingLessons = mutableListOf<String>()
-        val missingChecks = mutableListOf<String>()
-        readySteps.forEach { step ->
-            assertTrue("Step ${step.stepNumber} has empty lessonIds", step.lessonIds.isNotEmpty())
-            step.lessonIds.forEach { id ->
-                if (id !in lessonById) missingLessons.add("Step ${step.stepNumber}: $id")
+        val allPaths = listOf(
+            "LearningPathElementary1406" to LearningPathElementary1406.steps,
+            "LearningPathMiddle1406" to LearningPathMiddle1406.steps,
+            "LearningPath1406" to LearningPath1406.steps
+        )
+        allPaths.forEach { (pathName, steps) ->
+            val readySteps = steps.filter { it.status == LearningPathStatus.READY }
+            assertTrue("$pathName has no READY steps", readySteps.isNotEmpty())
+            val missingLessons = mutableListOf<String>()
+            val missingChecks = mutableListOf<String>()
+            readySteps.forEach { step ->
+                assertTrue("$pathName Step ${step.stepNumber} has empty lessonIds", step.lessonIds.isNotEmpty())
+                step.lessonIds.forEach { id ->
+                    if (id !in lessonById) missingLessons.add("Step ${step.stepNumber}: $id")
+                }
+                if (step.checkLessonId.isNotBlank() && step.checkLessonId !in lessonById) {
+                    missingChecks.add("Step ${step.stepNumber}: ${step.checkLessonId}")
+                }
             }
-            if (step.checkLessonId.isNotBlank() && step.checkLessonId !in lessonById) {
-                missingChecks.add("Step ${step.stepNumber}: ${step.checkLessonId}")
-            }
+            assertEquals("Missing lessonIds in $pathName: $missingLessons", 0, missingLessons.size)
+            assertEquals("Missing checkLessonId in $pathName: $missingChecks", 0, missingChecks.size)
         }
-        assertEquals("Missing lessonIds in LearningPath1406: $missingLessons", 0, missingLessons.size)
-        assertEquals("Missing checkLessonId in LearningPath1406: $missingChecks", 0, missingChecks.size)
     }
 
     @Test
@@ -328,6 +335,226 @@ class CurriculumDataRegressionTest {
             bankMax <= 0.40
         )
     }
+
+    @Test
+    fun onlyAllowedOfficialAndFoundationSubjectsExistAndNonExamSubjectsAreRemoved() {
+        val expectedSubjects = listOf(
+            // ۱۵ درس رسمی کنکور انسانی، امتحان نهایی و فرهنگیان
+            "fonoon", "math", "arabic", "philosophy", "sociology",
+            "history", "geography", "psychology", "economics",
+            "farsi", "dini", "english",
+            "social_identity", "general_humanities",
+            "farhangian",
+            // ۶ درس پایه دبستان تا نهم (پایه‌های ۱ تا ۹)
+            "social_studies", "hedyeh", "payam", "quran", "science", "tafakkor"
+        )
+        assertEquals(expectedSubjects, SubjectCatalog.subjects.map { it.id })
+
+        val allowed = expectedSubjects.toSet()
+        val officialExamIds = SubjectCatalog.officialExamSubjectIds
+        val removed = setOf(
+            "defa", "negaresh", "media_environment", "karfan", "honar", "study_methods"
+        )
+
+        val presentGrades = FlashcardAndQuizBank.allLessons.map { it.grade }.toSet()
+        Grade.entries.forEach { g ->
+            assertTrue("Expected grade $g to be present in curriculum", g in presentGrades)
+        }
+
+        FlashcardAndQuizBank.allLessons.forEach { l ->
+            val sid = l.normalizedSubjectId()
+            assertTrue("Lesson ${l.id} has disallowed subject $sid", sid in allowed)
+            assertFalse("Lesson ${l.id} has removed non-exam subject $sid", sid in removed)
+            if (l.grade.number >= Grade.G10.number) {
+                assertTrue(
+                    "High school lesson ${l.id} (${l.grade}) must belong to official exam subjects, not $sid",
+                    sid in officialExamIds
+                )
+            }
+        }
+        FlashcardAndQuizBank.flashcards.forEach { fc ->
+            val sid = SubjectCatalog.getSubjectById(fc.subjectId).id
+            assertTrue("Flashcard ${fc.id} has disallowed subject ${fc.subjectId}", sid in allowed)
+            assertFalse("Flashcard ${fc.id} has removed subject ${fc.subjectId}", sid in removed)
+        }
+        FlashcardAndQuizBank.quizQuestions.forEach { q ->
+            val sid = SubjectCatalog.getSubjectById(q.subjectId).id
+            assertTrue("Quiz ${q.id} has disallowed subject ${q.subjectId}", sid in allowed)
+            assertFalse("Quiz ${q.id} has removed subject ${q.subjectId}", sid in removed)
+        }
+        NahaeeExamsAndTarmimArchive.fullExamBooklets.forEach { b ->
+            val sid = SubjectCatalog.getSubjectById(b.subjectId).id
+            assertTrue("Nahaee booklet ${b.id} has non-official subject ${b.subjectId}", sid in officialExamIds)
+        }
+        NahaeeExamsAndTarmimArchive.getAllNahaeeQuestions().forEach { q ->
+            val sid = SubjectCatalog.getSubjectById(q.subjectId).id
+            assertTrue("Nahaee question ${q.id} has non-official subject ${q.subjectId}", sid in officialExamIds)
+        }
+        com.example.ui.components.TextbookPdfCatalog.allBooks.forEach { book ->
+            val sid = SubjectCatalog.getSubjectById(book.subjectId).id
+            assertTrue("Textbook PDF ${book.bookId} has disallowed subject ${book.subjectId}", sid in allowed)
+            assertFalse("Textbook PDF ${book.bookId} has removed subject ${book.subjectId}", sid in removed)
+        }
+    }
+
+    @Test
+    fun lessonsWithinEachSubjectAreStrictlyOrderedByGradeChapterAndSection() {
+        FlashcardAndQuizBank.lessonsBySubjectSorted.forEach { (sid, list) ->
+            for (i in 1 until list.size) {
+                val prev = list[i - 1]
+                val curr = list[i]
+                assertTrue(
+                    "[$sid] Grade regressed: ${prev.id}(${prev.grade}) before ${curr.id}(${curr.grade})",
+                    prev.grade.number <= curr.grade.number
+                )
+                if (prev.grade == curr.grade) {
+                    assertTrue(
+                        "[$sid] Chapter regressed in ${curr.grade}: ${prev.id}(ch=${prev.chapterNumber}) before ${curr.id}(ch=${curr.chapterNumber})",
+                        prev.chapterNumber <= curr.chapterNumber
+                    )
+                    if (prev.chapterNumber == curr.chapterNumber) {
+                        assertTrue(
+                            "[$sid] Section regressed in ${curr.grade}/ch${curr.chapterNumber}: ${prev.id}(sec=${prev.sectionNumber}) before ${curr.id}(sec=${curr.sectionNumber})",
+                            prev.sectionNumber <= curr.sectionNumber
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun allNewSystemYears1398To1405_andAllThreeNahaeeGradesAreCovered() {
+        val konkoorSpecialized9 = setOf(
+            "math", "fonoon", "sociology", "psychology",
+            "arabic", "history", "geography", "philosophy", "economics"
+        )
+        val allKonkoor = KonkoorPastExamsArchive.getAllExamPapers()
+        (1398..1405).forEach { yr ->
+            val papersForYear = allKonkoor.filter { it.year == yr && !it.isFarhangianSpecial }
+            assertTrue("Missing Konkoor papers for New System year $yr", papersForYear.isNotEmpty())
+            val coveredSubjects = papersForYear
+                .flatMap { it.questions }
+                .map { SubjectCatalog.getSubjectById(it.subjectId).id }
+                .toSet()
+            val missing = konkoorSpecialized9 - coveredSubjects
+            assertTrue("Konkoor year $yr missing specialized subjects: $missing", missing.isEmpty())
+        }
+        val farhangianYears = allKonkoor
+            .filter { it.isFarhangianSpecial }
+            .map { it.year }
+            .toSet()
+        listOf(1403, 1404, 1405).forEach { yr ->
+            assertTrue("Missing Farhangian Konkoor paper for year $yr", yr in farhangianYears)
+        }
+
+        val g12Subjects12 = setOf(
+            "farsi", "dini", "fonoon", "english", "arabic", "math",
+            "philosophy", "sociology", "history", "geography", "social_identity", "general_humanities"
+        )
+        val g11Subjects11 = setOf(
+            "farsi", "dini", "fonoon", "english", "arabic", "math",
+            "philosophy", "sociology", "history", "geography", "psychology"
+        )
+        val g10Subjects11 = setOf(
+            "farsi", "dini", "fonoon", "english", "arabic", "math",
+            "philosophy", "sociology", "history", "geography", "economics"
+        )
+
+        val isGrade10: (String) -> Boolean = { "دهم" in it && "یازدهم" !in it && "دوازدهم" !in it }
+        val isGrade11: (String) -> Boolean = { "یازدهم" in it }
+        val isGrade12: (String) -> Boolean = { "دوازدهم" in it || (!isGrade11(it) && !isGrade10(it)) }
+
+        val booklets = NahaeeExamsAndTarmimArchive.fullExamBooklets
+        fun metaOf(b: NahaeeExamsAndTarmimArchive.NahaeeFullExamBooklet) =
+            "${b.subjectTitle} ${b.sessionTitle} ${b.coefficientBadge} ${b.id}"
+
+        // ۱) پایه دوازدهم: پوشش ۱۰۰٪ (۱۲ از ۱۲ درس) برای تمام ادوار نظام جدید ۱۳۹۸ تا ۱۴۰۵
+        listOf("۱۳۹۸", "۱۳۹۹", "۱۴۰۰", "۱۴۰۱", "۱۴۰۲", "۱۴۰۳", "۱۴۰۴", "۱۴۰۵").forEach { yr ->
+            val subjects = booklets
+                .filter { b -> val m = metaOf(b); isGrade12(m) && yr in m }
+                .map { SubjectCatalog.getSubjectById(it.subjectId).id }
+                .toSet()
+            val missing = g12Subjects12 - subjects
+            assertTrue("Grade 12 Nahaee year $yr missing subjects: $missing", missing.isEmpty())
+        }
+        // ۲) پایه دوازدهم ترمیم معدل: پوشش ۱۰۰٪ (۱۲ از ۱۲) در هر دو نوبت شهریور و دی
+        val shahrivarG12 = booklets
+            .filter { b -> val m = metaOf(b); isGrade12(m) && "شهریور" in m }
+            .map { SubjectCatalog.getSubjectById(it.subjectId).id }
+            .toSet()
+        assertTrue("Grade 12 Shahrivar missing subjects: ${g12Subjects12 - shahrivarG12}", (g12Subjects12 - shahrivarG12).isEmpty())
+
+        val deyG12 = booklets
+            .filter { b -> val m = metaOf(b); isGrade12(m) && "دی" in m }
+            .map { SubjectCatalog.getSubjectById(it.subjectId).id }
+            .toSet()
+        assertTrue("Grade 12 Dey missing subjects: ${g12Subjects12 - deyG12}", (g12Subjects12 - deyG12).isEmpty())
+
+        // ۳) پایه یازدهم: پوشش ۱۰۰٪ (۱۱ از ۱۱ درس) برای ۱۴۰۳، ۱۴۰۴ و ۱۴۰۵ + ۶ درس رسمی سوابق در شهریور
+        listOf("۱۴۰۳", "۱۴۰۴", "۱۴۰۵").forEach { yr ->
+            val subjects = booklets
+                .filter { b -> val m = metaOf(b); isGrade11(m) && yr in m && "خرداد" in m }
+                .map { SubjectCatalog.getSubjectById(it.subjectId).id }
+                .toSet()
+            val missing = g11Subjects11 - subjects
+            assertTrue("Grade 11 Nahaee Khordad $yr missing subjects: $missing", missing.isEmpty())
+        }
+        val g11ShahrivarOfficial6 = setOf("farsi", "dini", "arabic", "english", "history", "sociology")
+        val g11ShahrivarCovered = booklets
+            .filter { b -> val m = metaOf(b); isGrade11(m) && "شهریور" in m }
+            .map { SubjectCatalog.getSubjectById(it.subjectId).id }
+            .toSet()
+        assertTrue("Grade 11 Shahrivar missing official subjects: ${g11ShahrivarOfficial6 - g11ShahrivarCovered}", (g11ShahrivarOfficial6 - g11ShahrivarCovered).isEmpty())
+
+        // ۴) پایه دهم: پوشش ۱۰۰٪ (۱۱ از ۱۱ درس) برای ۱۴۰۳، ۱۴۰۴ و ۱۴۰۵
+        listOf("۱۴۰۳", "۱۴۰۴", "۱۴۰۵").forEach { yr ->
+            val subjects = booklets
+                .filter { b -> val m = metaOf(b); isGrade10(m) && yr in m }
+                .map { SubjectCatalog.getSubjectById(it.subjectId).id }
+                .toSet()
+            val missing = g10Subjects11 - subjects
+            assertTrue("Grade 10 Nahaee year $yr missing subjects: $missing", missing.isEmpty())
+        }
+
+        // ۵) بانک سؤالات تشریحی: پوشش ۱۰۰٪ تمام ۳۴ درس رسمی سه پایه + هر ۸ سال ۱۳۹۸ تا ۱۴۰۵ + هر سه نوبت خرداد، شهریور و دی
+        val allDesc = NahaeeExamsAndTarmimArchive.getAllNahaeeQuestions()
+        val descG10 = allDesc.filter { isGrade10("${it.gradeLevel} ${it.subjectTitle}") }.map { SubjectCatalog.getSubjectById(it.subjectId).id }.toSet()
+        val descG11 = allDesc.filter { isGrade11("${it.gradeLevel} ${it.subjectTitle}") }.map { SubjectCatalog.getSubjectById(it.subjectId).id }.toSet()
+        val descG12 = allDesc.filter { isGrade12("${it.gradeLevel} ${it.subjectTitle}") }.map { SubjectCatalog.getSubjectById(it.subjectId).id }.toSet()
+        assertTrue("Descriptive G10 missing subjects: ${g10Subjects11 - descG10}", (g10Subjects11 - descG10).isEmpty())
+        assertTrue("Descriptive G11 missing subjects: ${g11Subjects11 - descG11}", (g11Subjects11 - descG11).isEmpty())
+        assertTrue("Descriptive G12 missing subjects: ${g12Subjects12 - descG12}", (g12Subjects12 - descG12).isEmpty())
+        listOf("۱۳۹۸", "۱۳۹۹", "۱۴۰۰", "۱۴۰۱", "۱۴۰۲", "۱۴۰۳", "۱۴۰۴", "۱۴۰۵").forEach { yr ->
+            assertTrue("Descriptive questions missing New System year $yr", allDesc.any { yr in it.sessionYear })
+        }
+        listOf("خرداد", "شهریور", "دی").forEach { session ->
+            assertTrue("Descriptive questions missing session $session", allDesc.any { it.examType == session })
+        }
+
+        // ۶) بسته شب امتحان: ۳۴ از ۳۴ درس رسمی سه پایه
+        val nights = NahaeeExamsAndTarmimArchive.nightBeforeSummaries
+        assertEquals(34, nights.size)
+        assertEquals(11, nights.count { isGrade10("${it.subjectTitle} ${it.coefficientBadge}") })
+        assertEquals(11, nights.count { isGrade11("${it.subjectTitle} ${it.coefficientBadge}") })
+        assertEquals(12, nights.count { isGrade12("${it.subjectTitle} ${it.coefficientBadge}") })
+
+        // ۷) بارم‌بندی رسمی ۲۰ نمره‌ای: ۳۴ از ۳۴ درس رسمی سه پایه
+        val baremList = NahaeeExamsAndTarmimArchive.baremBandiList
+        assertEquals(11, baremList.count { isGrade10(it.gradeLevel) })
+        assertEquals(11, baremList.count { "یازدهم" in it.gradeLevel })
+        assertEquals(12, baremList.count { "دوازدهم" in it.gradeLevel })
+        assertEquals(34, baremList.size)
+        baremList.forEach { item ->
+            val sid = SubjectCatalog.getSubjectById(item.subjectId).id
+            assertTrue("Barem item ${item.subjectTitle} has non-official subject ${item.subjectId}", sid in SubjectCatalog.officialExamSubjectIds)
+            assertFalse("Barem item should not include media_environment", item.subjectId == "media_environment")
+        }
+        booklets.forEach { b ->
+            assertFalse("Non-exam booklet slipped in: ${b.id}", "مدیریت خانواده" in b.subjectTitle)
+        }
+    }
 }
+
 
 

@@ -36,9 +36,57 @@ object PrerequisiteGraphResolver {
         { it.orderIndex }
     )
 
+    /** شناسهٔ پیش‌نیازهای صریح هر درس برای اعمال در مرتب‌سازی توپولوژیک کاتالوگ. */
+    internal fun explicitPrerequisiteIdsFor(lessonId: String): List<String> =
+        EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty()
+
     /** نقشهٔ دقیق پیش‌نیازهای مفهومی برای درس‌های مشخص متوسطه دوم و کنکور. */
     private val EXPLICIT_PREREQUISITES: Map<String, List<ExplicitRule>> = mapOf(
+        // ── پیش‌نیازهای ریاضی (زیر صفر) ──
+        "found1406-math-02-multiplication-fractions" to listOf(
+            ExplicitRule("found1406-math-01-add-subtract", "ضرب جمع تکراری است؛ ابتدا جمع و تفریق را مسلط شو.")
+        ),
+        "found1406-math-03-division" to listOf(
+            ExplicitRule("found1406-math-02-multiplication-fractions", "تقسیم عمل معکوس ضرب است؛ ابتدا جدول و مفهوم ضرب را بلد باش.")
+        ),
+        "found1406-math-05-fractions-1" to listOf(
+            ExplicitRule("found1406-math-03-division", "کسر بر پایهٔ تقسیم یک واحد به بخش‌های مساوی تعریف می‌شود.")
+        ),
+        "found1406-math-06-fractions-2" to listOf(
+            ExplicitRule("found1406-math-05-fractions-1", "ادامهٔ مستقیم عملیات روی کسرها پس از شناخت مفهوم پایهٔ کسر است.")
+        ),
+        "found1406-math-07-fractions-3" to listOf(
+            ExplicitRule("found1406-math-06-fractions-2", "ادامهٔ مستقیم ضرب و تقسیم کسرها بر پایهٔ بخش‌های ۱ و ۲ کسر است.")
+        ),
+        "found1406-math-08-decimals-1" to listOf(
+            ExplicitRule("found1406-math-05-fractions-1", "اعداد اعشاری شکل دیگری از کسرهای با مخرج ۱۰ و ۱۰۰ هستند.")
+        ),
+        "found1406-math-09-decimals-2" to listOf(
+            ExplicitRule("found1406-math-08-decimals-1", "عملیات اعشار ادامهٔ مستقیم مفهوم پایهٔ عدد اعشاری است.")
+        ),
+        "found1406-math-11-percent-1" to listOf(
+            ExplicitRule("found1406-math-10-ratio-proportion", "درصد نوع خاصی از نسبت با مخرج ۱۰۰ است.")
+        ),
+        "found1406-math-12-percent-2" to listOf(
+            ExplicitRule("found1406-math-11-percent-1", "مسائل پیشرفتهٔ درصد بر پایهٔ مفهوم پایهٔ درصد است.")
+        ),
+        "found1406-math-14-algebra-1" to listOf(
+            ExplicitRule("found1406-math-04-negative-numbers", "ساده‌سازی عبارت‌های جبری نیازمند تسلط بر اعداد علامت‌دار است.")
+        ),
+        "found1406-math-15-equations-1" to listOf(
+            ExplicitRule("found1406-math-14-algebra-1", "برای حل معادله باید ابتدا عبارت‌های جبری را بشناسی.")
+        ),
+
         // ── ریاضی و آمار ──
+        "math1-10-ch1-quadratic-master" to listOf(
+            ExplicitRule("math_01b_powers_radicals_identities", "برای حل معادلهٔ درجه دوم با تجزیه و اتحاد، شناخت اتحادها ضروری است.")
+        ),
+        "math2-11-ch2-step-abs-functions" to listOf(
+            ExplicitRule("math_03_functions", "توابع خطی، قدرمطلق و پله‌ای یازدهم ادامهٔ مستقیم مفهوم تابع دهم هستند.")
+        ),
+        "math2-11-ch3-indices-interpolation" to listOf(
+            ExplicitRule("math_06_statistics_dispersion", "شاخص‌های آماری و درون‌یابی بر پایهٔ آمار توصیفی دهم هستند.")
+        ),
         "math_01b_powers_radicals_identities" to listOf(
             ExplicitRule("math_01_signs_fractions", "برای توان، رادیکال و اتحادها تسلط بر اعداد علامت‌دار و کسرها ضروری است.")
         ),
@@ -82,6 +130,18 @@ object PrerequisiteGraphResolver {
         ),
 
         // ── عربی ──
+        "ar1406-02-past-present-tenses" to listOf(
+            ExplicitRule("ar1406-01-word-types-sigha", "برای صرف ماضی و مضارع باید انواع کلمه و ۱۴ صیغه را بشناسی.")
+        ),
+        "ar1406-03-mujarrad-mazeed-1" to listOf(
+            ExplicitRule("ar1406-02-past-present-tenses", "شناخت باب‌های ثلاثی مزید بر پایهٔ تسلط بر ماضی و مضارع ثلاثی مجرد است.")
+        ),
+        "ar1406-04-mazeed-2" to listOf(
+            ExplicitRule("ar1406-03-mujarrad-mazeed-1", "این درس ادامهٔ مستقیم باب‌های ثلاثی مزید است.")
+        ),
+        "ar1406-06-lesson5-verbal-sentence" to listOf(
+            ExplicitRule("ar1406-05-lesson5-nominal-sentence", "مقایسهٔ جملهٔ فعلیه با اسمیه پس از شناخت ارکان جملهٔ اسمیه کامل می‌شود.")
+        ),
         "arabic_step03_complete_14_sigha_tables" to listOf(
             ExplicitRule("arabic_01_word_types_pronouns", "صرف ۱۴ صیغه بر پایهٔ شناخت ضمایر و انواع کلمه است.")
         ),
@@ -147,6 +207,12 @@ object PrerequisiteGraphResolver {
         ),
 
         // ── علوم و فنون ادبی و عروض ──
+        "arozero-02-taghtee" to listOf(
+            ExplicitRule("arozero-01-heja-clap", "تقطیع هجایی بر پایهٔ شناخت هجای کوتاه، بلند و کشیده است.")
+        ),
+        "arozero-03-rokn-rhythm" to listOf(
+            ExplicitRule("arozero-02-taghtee", "تشخیص ارکان عروضی و ریتم بر پایهٔ تقطیع دقیق هجاهاست.")
+        ),
         "arooz_02_cutting_u_dash" to listOf(
             ExplicitRule("arooz_01_syllables_zero", "تبدیل شعر به علامت‌های U و - نیازمند شناخت هجای کوتاه، بلند و کشیده است.")
         ),
@@ -379,57 +445,6 @@ object PrerequisiteGraphResolver {
                 maxGradeSpanBack = 2
             )
         ),
-        "science" to listOf(
-            ConceptRule(
-                targetKeywords = listOf("تغییر", "ماده تغییر", "مخلوط", "محلول", "جداسازی"),
-                prereqKeywords = listOf("حالت‌های ماده", "ماده"),
-                note = "برای شناخت تغییرات فیزیکی و شیمیایی و مخلوط‌ها باید حالت‌های ماده را بشناسی.",
-                minGrade = Grade.G4,
-                maxGradeSpanBack = 2
-            ),
-            ConceptRule(
-                targetKeywords = listOf("اتم", "جدول تناوبی", "پیوند", "واکنش شیمیایی", "اسید", "باز"),
-                prereqKeywords = listOf("ماده", "عنصر", "مولکول", "تغییر"),
-                note = "شناخت ساختار اتم و واکنش‌ها بر پایهٔ آشنایی با ماده، عنصر و تغییرات شیمیایی است.",
-                minGrade = Grade.G7,
-                maxGradeSpanBack = 2
-            ),
-            ConceptRule(
-                targetKeywords = listOf("انرژی الکتریکی", "مدار", "الکتریسیته", "جریان الکتریکی"),
-                prereqKeywords = listOf("انرژی"),
-                note = "درک مدار و جریان الکتریکی ادامهٔ شناخت مفهوم انرژی است.",
-                minGrade = Grade.G4,
-                maxGradeSpanBack = 1
-            ),
-            ConceptRule(
-                targetKeywords = listOf("کارها آسان", "اهرم", "ماشین", "فشار", "حرکت و نیرو", "شتاب"),
-                prereqKeywords = listOf("نیرو", "انرژی", "حرکت"),
-                note = "برای فهم ماشین‌های ساده، فشار و کار، شناخت مفهوم نیرو لازم است.",
-                minGrade = Grade.G5,
-                maxGradeSpanBack = 2
-            ),
-            ConceptRule(
-                targetKeywords = listOf("گوارش", "سفر غذا", "گردش مواد", "گردش خون", "تنفس", "تبادل با محیط", "دستگاه عصبی", "تنظیم هورمونی"),
-                prereqKeywords = listOf("یاخته", "سلول"),
-                note = "دستگاه‌های بدن از بافت‌ها و یاخته‌ها ساخته شده‌اند؛ اول ساختار یاخته را بشناس.",
-                minGrade = Grade.G7,
-                maxGradeSpanBack = 2
-            ),
-            ConceptRule(
-                targetKeywords = listOf("حرکت بدن"),
-                prereqKeywords = listOf("بدن ما", "استخوان", "ماهیچه"),
-                note = "حرکت بدن بر پایهٔ آشنایی با استخوان‌ها و ماهیچه‌هاست.",
-                minGrade = Grade.G5,
-                maxGradeSpanBack = 1
-            ),
-            ConceptRule(
-                targetKeywords = listOf("زمین پویا", "زمین‌ساخت", "زلزله", "آتشفشان"),
-                prereqKeywords = listOf("اعماق زمین", "لایه‌های زمین", "سنگ‌ها"),
-                note = "علت زلزله، آتشفشان و حرکت ورقه‌ها به ساختار لایه‌های درونی زمین وابسته است.",
-                minGrade = Grade.G6,
-                maxGradeSpanBack = 2
-            )
-        ),
         "arabic" to listOf(
             ConceptRule(
                 targetKeywords = listOf("مضارع", "امر", "نهی", "مستقبل"),
@@ -478,13 +493,12 @@ object PrerequisiteGraphResolver {
         ),
         "fonoon" to listOf(
             ConceptRule(
-                targetKeywords = listOf("اختیارات", "بحر", "بحور", "ناهمسان", "همسان", "سماعی", "وزن عروضی", "تقطیع"),
-                excludeTargetKeywords = listOf("هجا و خط", "پایه تقطیع"),
-                prereqKeywords = listOf("تقطیع", "هجا", "وزن شعر"),
+                targetKeywords = listOf("اختیارات", "بحر", "بحور", "ناهمسان", "همسان", "سماعی", "وزن عروضی", "تقطیع", "تندخوانی", "بارکد"),
+                excludeTargetKeywords = listOf("هجا و خط", "پایه تقطیع", "هجا با دست"),
+                prereqKeywords = listOf("تقطیع", "هجا", "U و", "وزن شعر"),
                 note = "برای یادگیری اوزان، اختیارات و بحور، اول تقطیع هجایی را مسلط شو.",
-                minGrade = Grade.G10,
-                maxGradeSpanBack = 2,
-                crossSubjectIds = listOf("arooz")
+                minGrade = Grade.SUB_ZERO,
+                maxGradeSpanBack = 12
             ),
             ConceptRule(
                 targetKeywords = listOf("استعاره", "مجاز", "کنایه"),
@@ -508,15 +522,6 @@ object PrerequisiteGraphResolver {
                 maxGradeSpanBack = 2
             )
         ),
-        "arooz" to listOf(
-            ConceptRule(
-                targetKeywords = listOf("اختیارات", "بحر", "بحور", "ناهمسان", "سماعی", "تندخوانی", "بارکد"),
-                prereqKeywords = listOf("تقطیع", "U و", "هجا"),
-                note = "تقطیع هجایی دقیق (کوتاه، بلند، کشیده) پیش‌نیاز همهٔ مباحث وزن و بحر است.",
-                minGrade = Grade.SUB_ZERO,
-                maxGradeSpanBack = 12
-            )
-        ),
         "farsi" to listOf(
             // فقط دروس صریح دستور زبان؛ داستان‌ها و شعرها هیچ پیش‌نیاز مصنوعی نمی‌گیرند
             ConceptRule(
@@ -534,6 +539,43 @@ object PrerequisiteGraphResolver {
                 note = "تحلیل اقلیم، مخاطرات و GIS بر پایهٔ شناخت نقشه و مختصات جغرافیایی است.",
                 minGrade = Grade.G10,
                 maxGradeSpanBack = 2
+            )
+        ),
+        "science" to listOf(
+            ConceptRule(
+                targetKeywords = listOf("نیرو", "حرکت", "فشار", "کار و انرژی", "ماشین", "اهرم"),
+                prereqKeywords = listOf("نیرو", "حرکت", "انرژی", "اندازه‌گیری", "جرم"),
+                note = "برای درک مبحث نیرو و حرکت، شناخت پایهٔ انرژی و نیرو ضروری است.",
+                minGrade = Grade.G4,
+                maxGradeSpanBack = 3
+            ),
+            ConceptRule(
+                targetKeywords = listOf("الکتریسیته", "مغناطیس", "مدار", "آهنربا"),
+                prereqKeywords = listOf("الکتریسیته", "برق", "آهنربا", "مغناطیس", "انرژی"),
+                note = "مفاهیم مدار الکتریکی و مغناطیس بر پایهٔ شناخت اولیهٔ برق و آهنربا بنا می‌شود.",
+                minGrade = Grade.G5,
+                maxGradeSpanBack = 3
+            ),
+            ConceptRule(
+                targetKeywords = listOf("اتم", "مولکول", "عنصر", "ترکیب", "واکنش شیمیایی", "تغییرات شیمیایی"),
+                prereqKeywords = listOf("ماده", "تغییرات", "مخلوط", "حالت‌های ماده", "اتم"),
+                note = "شناخت ساختار اتم و تغییرات شیمیایی بر پایهٔ شناخت حالات و مخلوط‌های ماده است.",
+                minGrade = Grade.G5,
+                maxGradeSpanBack = 3
+            ),
+            ConceptRule(
+                targetKeywords = listOf("سلول", "یاخته", "دستگاه گوارش", "گردش خون", "تنفس", "عصبی"),
+                prereqKeywords = listOf("بدن", "سلول", "یاخته", "جانداران", "گوارش"),
+                note = "فهم دستگاه‌های بدن انسان بر شناخت یاخته و ساختار پایهٔ بدن استوار است.",
+                minGrade = Grade.G5,
+                maxGradeSpanBack = 3
+            ),
+            ConceptRule(
+                targetKeywords = listOf("نور", "بازتاب", "شکست", "عدسی", "آینه"),
+                prereqKeywords = listOf("نور", "سایه", "آینه", "بینایی"),
+                note = "قوانین آینه‌ها و عدسی‌ها ادامهٔ مباحث پایهٔ نور و بازتاب است.",
+                minGrade = Grade.G5,
+                maxGradeSpanBack = 3
             )
         )
     )

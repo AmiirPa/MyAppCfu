@@ -12,15 +12,15 @@
         android:height="68dp"
         android:gravity="center">
         <shape android:shape="oval">
-            <solid android:color="#0E1318" />
+            <solid android:color="@color/icon_bg_start" />
             <stroke
                 android:width="1.5dp"
-                android:color="#2F7A72" />
+                android:color="@color/icon_ring_stroke" />
         </shape>
     </item>
     <item
         android:width="56dp"
         android:height="56dp"
-        android:drawable="@drawable/ic_launcher_emblem"
+        android:drawable="@drawable/ic_launcher_emblem_light"
         android:gravity="center" />
 </layer-list>

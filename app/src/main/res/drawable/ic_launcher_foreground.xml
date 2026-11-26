@@ -8,16 +8,8 @@
         </shape>
     </item>
     <item
-        android:width="66dp"
-        android:height="66dp"
-        android:gravity="center">
-        <shape android:shape="oval">
-            <solid android:color="#0B0D12" />
-        </shape>
-    </item>
-    <item
-        android:width="56dp"
-        android:height="56dp"
-        android:drawable="@drawable/ic_launcher_emblem"
+        android:width="86dp"
+        android:height="86dp"
+        android:drawable="@drawable/ic_launcher_emblem_light"
         android:gravity="center" />
 </layer-list>

@@ -1,6 +1,7 @@
 package com.example.data.curriculum
 
 import com.example.ui.components.ArabicTextProcessor
+import java.util.PriorityQueue
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
@@ -11,6 +12,20 @@ import kotlinx.coroutines.launch
 object FlashcardAndQuizBank {
     private val enrichedLessonCache = ConcurrentHashMap<String, ZeroLesson>()
     private val LEADING_BADGE_REGEX = Regex("^(پله|درس)\\s*[\\d۰-۹]+\\s*(•|-)?\\s*")
+    private val PER_LESSON_BOOK_ID_RE = Regex(
+        """^(?:(?:far|dini|hist|soc|geo|fon)[123]|(?:phil|arabi)[12]|far1406|psych1406|ar1406|ar10|ar12|eco-new|arozero|arooz12|sal1406|hoviyat|salamat|found1406-[a-z]+)-(\d{1,2})(?:-|$)"""
+    )
+    private val GENERIC_LESSON_CH_ID_RE = Regex("""(?:lesson|ch|step|p|part)[_-]?(\d{1,2})(?:[_-]|$)""", RegexOption.IGNORE_CASE)
+    private val PRACTICE_ID_NUM_RE = Regex("""practice[_-](\d{1,2})(?:[_-]|$)""", RegexOption.IGNORE_CASE)
+    private val TITLE_RANGE_RE = Regex("""(?:درس|فصل|بخش)\s+[۰-۹\d]+\s*(?:تا|الی)\s*[۰-۹\d]+""")
+    private val TITLE_SINGLE_NUM_RE = Regex("""(?:درس|فصل|گام|پله|بخش)\s+([۰-۹\d]+)""")
+    private val TITLE_PART_RE = Regex("""(?:\(([۱۲۳123])\)|بخش\s+(یکم|اول|دوم|سوم|[۱۲۳123])|قسمت\s+(اول|دوم|سوم|[۱۲۳123]))""")
+    private val SUMMARY_ID_MARKERS = listOf(
+        "-tip-", "site-sub-", "ultra_fast", "shortcuts", "mnemonics",
+        "master_tables", "full_encyclopedia", "konkoor_100", "final1405-",
+        "konkoor1406-sim-", "_complete", "_comprehensive", "full_nahaee",
+        "full_persian_mastery", "full_vocab", "full_package", "micro_notes"
+    )
     private val warmUpStarted = AtomicBoolean(false)
     private val warmUpScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -61,8 +76,187 @@ object FlashcardAndQuizBank {
         val folderNum: Int,
         val folderTitle: String,
         val grade: Grade,
-        val prereqOrder: Int
+        val prereqOrder: Int,
+        val contentTier: Int,
+        val sourceTrack: Int,
+        val bookLessonNum: Int,
+        val partNum: Int
     )
+
+    private fun parseDigitsToInt(raw: String): Int? {
+        if (raw.isEmpty()) return null
+        var acc = 0
+        for (ch in raw) {
+            val d = when (ch) {
+                in '0'..'9' -> ch - '0'
+                in '۰'..'۹' -> ch - '۰'
+                else -> return null
+            }
+            acc = acc * 10 + d
+        }
+        return acc
+    }
+
+    private fun extractPartNumber(title: String, id: String): Int {
+        if ("-details-" in id || "-stages-" in id || "، تکمیل" in title || "(تکمیل" in title) {
+            return 9
+        }
+        val m = TITLE_PART_RE.find(title) ?: return 0
+        val token = m.groupValues.drop(1).firstOrNull { it.isNotEmpty() } ?: return 0
+        return when (token) {
+            "۱", "1", "یکم", "اول" -> 1
+            "۲", "2", "دوم" -> 2
+            "۳", "3", "سوم" -> 3
+            else -> 0
+        }
+    }
+
+    private fun extractOrdinalFromTitle(title: String): Int? = when {
+        Regex("""(?:درس|فصل|بخش)\s+(?:اول|یکم)""").containsMatchIn(title) -> 1
+        Regex("""(?:درس|فصل|بخش)\s+دوم""").containsMatchIn(title) -> 2
+        Regex("""(?:درس|فصل|بخش)\s+سوم""").containsMatchIn(title) -> 3
+        Regex("""(?:درس|فصل|بخش)\s+چهارم""").containsMatchIn(title) -> 4
+        Regex("""(?:درس|فصل|بخش)\s+پنجم""").containsMatchIn(title) -> 5
+        Regex("""(?:درس|فصل|بخش)\s+ششم""").containsMatchIn(title) -> 6
+        Regex("""(?:درس|فصل|بخش)\s+هفتم""").containsMatchIn(title) -> 7
+        Regex("""(?:درس|فصل|بخش)\s+هشتم""").containsMatchIn(title) -> 8
+        Regex("""(?:درس|فصل|بخش)\s+نهم""").containsMatchIn(title) -> 9
+        Regex("""(?:درس|فصل|بخش)\s+دهم""").containsMatchIn(title) -> 10
+        else -> null
+    }
+
+    private fun classifyLessonSortFields(
+        lesson: ZeroLesson,
+        folderNum: Int,
+        prereqOrder: Int
+    ): Triple<Int, Int, Int> {
+        val id = lesson.id
+        val title = lesson.title
+        val secType = lesson.hierarchySectionType(folderNum)
+        val isPractice = folderNum == 20 ||
+            secType == SectionType.TEST ||
+            "-practice-" in id ||
+            title.startsWith("تمرین") ||
+            title.startsWith("خودارزیابی") ||
+            title.startsWith("آزمون")
+        val isSummaryOrTip = !isPractice && (
+            secType == SectionType.NOTES ||
+                secType == SectionType.REVIEW ||
+                secType == SectionType.METHOD ||
+                SUMMARY_ID_MARKERS.any { it in id }
+            )
+        val contentTier = when {
+            isPractice -> 2
+            isSummaryOrTip -> 1
+            else -> 0
+        }
+
+        val perLessonMatch = PER_LESSON_BOOK_ID_RE.find(id)
+        if (perLessonMatch != null) {
+            val num = perLessonMatch.groupValues[1].toIntOrNull() ?: 999
+            return Triple(contentTier, 0, num)
+        }
+
+        val practiceMatch = PRACTICE_ID_NUM_RE.find(id)
+        if (practiceMatch != null) {
+            val num = practiceMatch.groupValues[1].toIntOrNull() ?: 999
+            return Triple(2, 0, num)
+        }
+
+        val isRangeTitle = TITLE_RANGE_RE.containsMatchIn(title)
+        val genericIdMatch = GENERIC_LESSON_CH_ID_RE.find(id)
+        val titleSingleMatch = if (!isRangeTitle) TITLE_SINGLE_NUM_RE.find(title) else null
+
+        val extractedNum = when {
+            genericIdMatch != null -> genericIdMatch.groupValues[1].toIntOrNull()
+            titleSingleMatch != null -> parseDigitsToInt(titleSingleMatch.groupValues[1])
+            !isRangeTitle -> extractOrdinalFromTitle(title)
+            else -> null
+        }
+
+        val hasCuratedPrereqOrder = prereqOrder < 50
+        val sourceTrack = when {
+            !isRangeTitle && extractedNum != null && !isSummaryOrTip -> 1
+            hasCuratedPrereqOrder -> 1
+            else -> 2
+        }
+        val bookNum = when {
+            hasCuratedPrereqOrder && extractedNum == null -> prereqOrder
+            extractedNum != null -> extractedNum
+            hasCuratedPrereqOrder -> prereqOrder
+            else -> 500 + lesson.orderIndex.coerceAtLeast(0)
+        }
+        return Triple(contentTier, sourceTrack, bookNum)
+    }
+
+    /**
+     * مرتب‌سازی توپولوژیک پایدار (الگوریتم کان با صف اولویت روی رتبهٔ دقیق کتاب درسی):
+     * تضمین می‌کند هر پیش‌نیاز هم‌پایه و هم‌پوشه دقیقاً پیش از درس وابسته قرار گیرد
+     * بدون آن‌که ترتیب رسمی درس‌های مستقل کتاب درسی برهم بخورد.
+     */
+    private fun enforceTopologicalPrerequisiteOrder(sorted: ArrayList<PreparedLessonMeta>): List<PreparedLessonMeta> {
+        val n = sorted.size
+        if (n <= 1) return sorted
+        val indexById = HashMap<String, Int>(n * 2)
+        for (i in 0 until n) {
+            indexById[sorted[i].lesson.id] = i
+        }
+
+        val adj = Array(n) { ArrayList<Int>(2) }
+        val inDegree = IntArray(n)
+
+        for (targetIdx in 0 until n) {
+            val target = sorted[targetIdx]
+            val prereqIds = PrerequisiteGraphResolver.explicitPrerequisiteIdsFor(target.lesson.id)
+            for (prereqId in prereqIds) {
+                val prereqIdx = indexById[prereqId] ?: continue
+                if (prereqIdx == targetIdx) continue
+                val prereq = sorted[prereqIdx]
+                // تنها یال‌های هم‌پایه و هم‌پوشه را در جابه‌جایی درون‌پوشه‌ای لحاظ کن
+                // (پیش‌نیازهای پایهٔ پایین‌تر ذاتاً پیش‌تر قرار گرفته‌اند).
+                if (prereq.grade == target.grade && prereq.folderNum == target.folderNum) {
+                    if (!adj[prereqIdx].contains(targetIdx)) {
+                        adj[prereqIdx].add(targetIdx)
+                        inDegree[targetIdx]++
+                    }
+                }
+            }
+        }
+
+        // اگر هیچ یالی نقض نشده بود، بدون هزینهٔ اضافی همان لیست را برگردان
+        var hasEdge = false
+        for (deg in inDegree) {
+            if (deg > 0) {
+                hasEdge = true
+                break
+            }
+        }
+        if (!hasEdge) return sorted
+
+        val ready = PriorityQueue<Int>()
+        for (i in 0 until n) {
+            if (inDegree[i] == 0) ready.add(i)
+        }
+
+        val ordered = ArrayList<PreparedLessonMeta>(n)
+        val emitted = BooleanArray(n)
+        while (ready.isNotEmpty()) {
+            val u = ready.poll()!!
+            ordered.add(sorted[u])
+            emitted[u] = true
+            for (v in adj[u]) {
+                inDegree[v]--
+                if (inDegree[v] == 0) ready.add(v)
+            }
+        }
+        // محافظ چرخه: اگر به هر دلیلی گره‌ای باقی ماند، به ترتیب رتبهٔ اولیه اضافه کن
+        if (ordered.size < n) {
+            for (i in 0 until n) {
+                if (!emitted[i]) ordered.add(sorted[i])
+            }
+        }
+        return ordered
+    }
 
     fun getEnrichedLesson(lesson: ZeroLesson): ZeroLesson {
         return enrichedLessonCache.getOrPut(lesson.id) {
@@ -130,16 +324,7 @@ object FlashcardAndQuizBank {
             addAll(ArabicGapsCompletion1406.lessons)
             addAll(EnglishCompletion1406.lessons)
             addAll(EnglishZeroFinalCompletion1406.lessons)
-            addAll(StudyMethodsCompletion1406.lessons)
-            addAll(StudyMethodsPlanningCompletion1406.lessons)
-            addAll(SocialStudyTipsCompletion1406.lessons)
             addAll(AroozAndLogicMethods1406.lessons)
-            addAll(NegareshCompletion1406.lessons)
-            addAll(Negaresh12Part1Completion1406.lessons)
-            addAll(Negaresh12Part2Completion1406.lessons)
-            addAll(NegareshBaseSkillsPart1Completion1406.lessons)
-            addAll(NegareshBaseSkillsPart2Completion1406.lessons)
-            addAll(Negaresh3Completion1406.lessons)
             addAll(Sociology1Part1Completion1406.lessons)
             addAll(Sociology1Part2Completion1406.lessons)
             addAll(Sociology1Part3Completion1406.lessons)
@@ -197,7 +382,36 @@ object FlashcardAndQuizBank {
             addAll(FoundationsF2Completion1406.lessons)
             addAll(FoundationsF9Completion1406.lessons)
             addAll(GeographyGapsCompletion1406.lessons)
-            // Elementary Grade 2 (E7–E15)
+            addAll(ArabicPracticeCompletion1406.lessons)
+            addAll(DiniPracticeCompletion1406.lessons)
+            addAll(EnglishGeneralPracticeCompletion1406.lessons)
+            addAll(FarsiPracticeCompletion1406.lessons)
+            addAll(FonoonPracticeCompletion1406.lessons)
+            addAll(GeographyPracticeCompletion1406.lessons)
+            addAll(HealthEnvironmentPracticeCompletion1406.lessons)
+            addAll(HistoryPracticeCompletion1406.lessons)
+            addAll(PhilosophyLogicPracticeCompletion1406.lessons)
+            addAll(PsychologyEconomicsPracticeCompletion1406.lessons)
+            addAll(SocialHumanitiesTipsCompletion1406.lessons)
+            addAll(SiteSubjectMethods1Completion1406.lessons)
+            addAll(SiteSubjectMethods2Completion1406.lessons)
+            addAll(GapArabicLesson8Completion1406.lessons)
+            addAll(HighSchoolCoreCompletion1406.lessons)
+            addAll(HighSchoolFinalAndMiddleQuranCompletion1406.lessons)
+            addAll(Grade12HealthAndIdentityFull1406.lessons)
+            addAll(HighSchoolMissingChaptersComplete1406.lessons)
+            addAll(HighSchoolMissingPracticesPart1_1406.lessons)
+            addAll(HighSchoolMissingPracticesPart2_1406.lessons)
+            addAll(HighSchoolFinalStandalone100Percent1406.lessons)
+            addAll(FarsiFreeLessonsAndPracticalActivities1406.lessons)
+            addAll(Full100PercentCoverage1406.lessons)
+            // دروس پایه اول تا ششم ابتدایی (فقط دروس مجاز؛ نگارش و سایر دروس غیرمرتبط به‌صورت خودکار حذف می‌شوند)
+            addAll(ElementaryE1Completion1406.lessons)
+            addAll(ElementaryE2Completion1406.lessons)
+            addAll(ElementaryE3Completion1406.lessons)
+            addAll(ElementaryE4Completion1406.lessons)
+            addAll(ElementaryE5Completion1406.lessons)
+            addAll(ElementaryE6Completion1406.lessons)
             addAll(ElementaryE7Completion1406.lessons)
             addAll(ElementaryE8Completion1406.lessons)
             addAll(ElementaryE9Completion1406.lessons)
@@ -207,7 +421,6 @@ object FlashcardAndQuizBank {
             addAll(ElementaryE13Completion1406.lessons)
             addAll(ElementaryE14Completion1406.lessons)
             addAll(ElementaryE15Completion1406.lessons)
-            // Elementary Grade 3 (E16–E25)
             addAll(ElementaryE16Completion1406.lessons)
             addAll(ElementaryE17Completion1406.lessons)
             addAll(ElementaryE18Completion1406.lessons)
@@ -218,14 +431,6 @@ object FlashcardAndQuizBank {
             addAll(ElementaryE23Completion1406.lessons)
             addAll(ElementaryE24Completion1406.lessons)
             addAll(ElementaryE25Completion1406.lessons)
-            // Elementary Grade 1 (E1–E6)
-            addAll(ElementaryE1Completion1406.lessons)
-            addAll(ElementaryE2Completion1406.lessons)
-            addAll(ElementaryE3Completion1406.lessons)
-            addAll(ElementaryE4Completion1406.lessons)
-            addAll(ElementaryE5Completion1406.lessons)
-            addAll(ElementaryE6Completion1406.lessons)
-            // Elementary Grade 4 (E26–E36)
             addAll(ElementaryE26Completion1406.lessons)
             addAll(ElementaryE27Completion1406.lessons)
             addAll(ElementaryE28Completion1406.lessons)
@@ -237,7 +442,6 @@ object FlashcardAndQuizBank {
             addAll(ElementaryE34Completion1406.lessons)
             addAll(ElementaryE35Completion1406.lessons)
             addAll(ElementaryE36Completion1406.lessons)
-            // Elementary Grade 5 (E37–E47)
             addAll(ElementaryE37Completion1406.lessons)
             addAll(ElementaryE38Completion1406.lessons)
             addAll(ElementaryE39Completion1406.lessons)
@@ -249,60 +453,24 @@ object FlashcardAndQuizBank {
             addAll(ElementaryE45Completion1406.lessons)
             addAll(ElementaryE46Completion1406.lessons)
             addAll(ElementaryE47Completion1406.lessons)
-            // Middle Grade 9 (M34–M46)
-            addAll(MiddleM34Completion1406.lessons)
-            addAll(MiddleM35Completion1406.lessons)
-            addAll(MiddleM36Completion1406.lessons)
-            addAll(MiddleM37Completion1406.lessons)
-            addAll(MiddleM38Completion1406.lessons)
-            addAll(MiddleM39Completion1406.lessons)
-            addAll(MiddleM40Completion1406.lessons)
-            addAll(MiddleM41Completion1406.lessons)
-            addAll(MiddleM42Completion1406.lessons)
-            addAll(MiddleM43Completion1406.lessons)
-            addAll(MiddleM44Completion1406.lessons)
-            addAll(MiddleM45Completion1406.lessons)
-            addAll(MiddleM46Completion1406.lessons)
-            addAll(MiddleM46Part2Completion1406.lessons)
-            addAll(MiddleM33Part2Completion1406.lessons)
-            addAll(ArabicPracticeCompletion1406.lessons)
-            addAll(DiniPracticeCompletion1406.lessons)
-            addAll(EnglishGeneralPracticeCompletion1406.lessons)
-            addAll(FarsiPracticeCompletion1406.lessons)
-            addAll(FonoonPracticeCompletion1406.lessons)
-            addAll(GeographyPracticeCompletion1406.lessons)
-            addAll(HealthEnvironmentPracticeCompletion1406.lessons)
-            addAll(HistoryPracticeCompletion1406.lessons)
-            addAll(NegareshPracticeCompletion1406.lessons)
-            addAll(PhilosophyLogicPracticeCompletion1406.lessons)
-            addAll(PsychologyEconomicsPracticeCompletion1406.lessons)
+            addAll(ElementaryE48Completion1406.lessons)
+            addAll(ElementaryE49Completion1406.lessons)
+            addAll(ElementaryE50Completion1406.lessons)
+            addAll(ElementaryE51Completion1406.lessons)
+            addAll(ElementaryE52Completion1406.lessons)
+            addAll(ElementaryE53Completion1406.lessons)
+            addAll(ElementaryE54Completion1406.lessons)
+            addAll(ElementaryE55Completion1406.lessons)
+            addAll(ElementaryE56Completion1406.lessons)
+            addAll(ElementaryE57Completion1406.lessons)
+            addAll(ElementaryE58Completion1406.lessons)
             addAll(ElementaryGrade1PracticeCompletion1406.lessons)
             addAll(ElementaryGrade2PracticeCompletion1406.lessons)
             addAll(ElementaryGrade3PracticeCompletion1406.lessons)
             addAll(ElementaryGrade4PracticeCompletion1406.lessons)
             addAll(ElementaryGrade5PracticeCompletion1406.lessons)
             addAll(ElementaryGrade6PracticeCompletion1406.lessons)
-            addAll(MiddleGrade7PracticeCompletion1406.lessons)
-            addAll(MiddleGrade8PracticeCompletion1406.lessons)
-            addAll(MiddleGrade9PracticeCompletion1406.lessons)
-            // Middle Grade 8 (M18–M33)
-            addAll(MiddleM18Completion1406.lessons)
-            addAll(MiddleM19Completion1406.lessons)
-            addAll(MiddleM20Completion1406.lessons)
-            addAll(MiddleM21Completion1406.lessons)
-            addAll(MiddleM22Completion1406.lessons)
-            addAll(MiddleM23Completion1406.lessons)
-            addAll(MiddleM24Completion1406.lessons)
-            addAll(MiddleM25Completion1406.lessons)
-            addAll(MiddleM26Completion1406.lessons)
-            addAll(MiddleM27Completion1406.lessons)
-            addAll(MiddleM28Completion1406.lessons)
-            addAll(MiddleM29Completion1406.lessons)
-            addAll(MiddleM30Completion1406.lessons)
-            addAll(MiddleM31Completion1406.lessons)
-            addAll(MiddleM32Completion1406.lessons)
-            addAll(MiddleM33Completion1406.lessons)
-            // Middle Grade 7 (M1–M17)
+            // دروس متوسطه اول (پایه‌های هفتم تا نهم؛ آمادگی دفاعی، کاروفناوری، فرهنگ‌وهنر و نگارش حذف می‌شوند)
             addAll(MiddleM1Completion1406.lessons)
             addAll(MiddleM2Completion1406.lessons)
             addAll(MiddleM3Completion1406.lessons)
@@ -320,66 +488,70 @@ object FlashcardAndQuizBank {
             addAll(MiddleM15Completion1406.lessons)
             addAll(MiddleM16Completion1406.lessons)
             addAll(MiddleM17Completion1406.lessons)
-            // Elementary Grade 6 (E48–E58)
-            addAll(ElementaryE48Completion1406.lessons)
-            addAll(ElementaryE49Completion1406.lessons)
-            addAll(ElementaryE50Completion1406.lessons)
-            addAll(ElementaryE51Completion1406.lessons)
-            addAll(ElementaryE52Completion1406.lessons)
-            addAll(ElementaryE53Completion1406.lessons)
-            addAll(ElementaryE54Completion1406.lessons)
-            addAll(ElementaryE55Completion1406.lessons)
-            addAll(ElementaryE56Completion1406.lessons)
-            addAll(ElementaryE57Completion1406.lessons)
-            addAll(ElementaryE58Completion1406.lessons)
-            addAll(SocialHumanitiesTipsCompletion1406.lessons)
-    addAll(SiteFreeResourcesCompletion1406.lessons)
-    addAll(SiteGozinehMethodsCompletion1406.lessons)
-    addAll(SiteKanoonMethodsCompletion1406.lessons)
-    addAll(SiteKanoonPathCompletion1406.lessons)
-    addAll(SiteSubjectMethods1Completion1406.lessons)
-    addAll(SiteSubjectMethods2Completion1406.lessons)
-    addAll(SiteTopperExperienceCompletion1406.lessons)
-            addAll(GapKarafariniPart1Completion1406.lessons)
-            addAll(GapKarafariniPart2Completion1406.lessons)
-            addAll(GapKarafariniPart3Completion1406.lessons)
-            addAll(GapKarafariniPart4Completion1406.lessons)
-            addAll(GapFamilyBoysPart1Completion1406.lessons)
-            addAll(GapFamilyBoysPart2Completion1406.lessons)
-            addAll(GapFamilyBoysPart3Completion1406.lessons)
-            addAll(GapResanehPart1Completion1406.lessons)
-            addAll(GapResanehPart2Completion1406.lessons)
-            addAll(GapResanehPart3Completion1406.lessons)
-            addAll(GapArabicLesson8Completion1406.lessons)
-            addAll(GapFamilyGirlsCompletion1406.lessons)
-            addAll(HighSchoolCoreCompletion1406.lessons)
-            addAll(HighSchoolFinalAndMiddleQuranCompletion1406.lessons)
+            addAll(MiddleM18Completion1406.lessons)
+            addAll(MiddleM19Completion1406.lessons)
+            addAll(MiddleM20Completion1406.lessons)
+            addAll(MiddleM21Completion1406.lessons)
+            addAll(MiddleM22Completion1406.lessons)
+            addAll(MiddleM23Completion1406.lessons)
+            addAll(MiddleM24Completion1406.lessons)
+            addAll(MiddleM25Completion1406.lessons)
+            addAll(MiddleM26Completion1406.lessons)
+            addAll(MiddleM27Completion1406.lessons)
+            addAll(MiddleM28Completion1406.lessons)
+            addAll(MiddleM29Completion1406.lessons)
+            addAll(MiddleM30Completion1406.lessons)
+            addAll(MiddleM31Completion1406.lessons)
+            addAll(MiddleM32Completion1406.lessons)
+            addAll(MiddleM33Completion1406.lessons)
+            addAll(MiddleM33Part2Completion1406.lessons)
+            addAll(MiddleM34Completion1406.lessons)
+            addAll(MiddleM35Completion1406.lessons)
+            addAll(MiddleM36Completion1406.lessons)
+            addAll(MiddleM37Completion1406.lessons)
+            addAll(MiddleM38Completion1406.lessons)
+            addAll(MiddleM39Completion1406.lessons)
+            addAll(MiddleM40Completion1406.lessons)
+            addAll(MiddleM41Completion1406.lessons)
+            addAll(MiddleM42Completion1406.lessons)
+            addAll(MiddleM43Completion1406.lessons)
+            addAll(MiddleM44Completion1406.lessons)
+            addAll(MiddleM45Completion1406.lessons)
+            addAll(MiddleM46Completion1406.lessons)
+            addAll(MiddleM46Part2Completion1406.lessons)
+            addAll(MiddleGrade7PracticeCompletion1406.lessons)
+            addAll(MiddleGrade8PracticeCompletion1406.lessons)
+            addAll(MiddleGrade9PracticeCompletion1406.lessons)
             addAll(MiddleSchoolQuranFull1406.lessons)
-            addAll(Grade12HealthAndIdentityFull1406.lessons)
-            addAll(HighSchoolMissingChaptersComplete1406.lessons)
-            addAll(Grade10DefaFull1406.lessons)
-            addAll(HighSchoolMissingPracticesPart1_1406.lessons)
-            addAll(HighSchoolMissingPracticesPart2_1406.lessons)
             addAll(ElementaryMiddleMissingPractices1406.lessons)
-            addAll(HighSchoolFinalStandalone100Percent1406.lessons)
-            addAll(FarsiFreeLessonsAndPracticalActivities1406.lessons)
-            addAll(Full100PercentCoverage1406.lessons)
         }
             .let { rawList ->
+                val allowedSubjects = SubjectCatalog.allowedCatalogSubjectIds
                 val seenIds = HashSet<String>(rawList.size)
                 val bySubject = LinkedHashMap<String, ArrayList<PreparedLessonMeta>>(24)
                 for (lesson in rawList) {
                     if (!seenIds.add(lesson.id)) continue
                     val normSubjectId = lesson.normalizedSubjectId()
+                    if (normSubjectId !in allowedSubjects) continue
                     val folder = lesson.subcategoryFolder()
                     val grade = lesson.hierarchyGrade(normSubjectId, folder)
+                    val prereqOrder = lesson.prerequisiteStepOrder()
+                    val (contentTier, sourceTrack, bookLessonNum) = classifyLessonSortFields(
+                        lesson = lesson,
+                        folderNum = folder.first,
+                        prereqOrder = prereqOrder
+                    )
                     val meta = PreparedLessonMeta(
                         lesson = lesson,
                         normSubjectId = normSubjectId,
                         folderNum = folder.first,
                         folderTitle = folder.second,
                         grade = grade,
-                        prereqOrder = lesson.prerequisiteStepOrder()
+                        prereqOrder = prereqOrder,
+                        contentTier = contentTier,
+                        sourceTrack = sourceTrack,
+                        bookLessonNum = bookLessonNum,
+                        partNum = extractPartNumber(lesson.title, lesson.id)
                     )
                     bySubject.getOrPut(normSubjectId) { ArrayList() }.add(meta)
                 }
@@ -387,16 +559,25 @@ object FlashcardAndQuizBank {
                 val metaComparator = compareBy<PreparedLessonMeta>(
                     { it.grade.number },
                     { it.folderNum },
+                    { it.contentTier },
+                    { it.sourceTrack },
+                    { it.bookLessonNum },
+                    { it.partNum },
                     { it.prereqOrder },
-                    { it.lesson.orderIndex }
+                    { it.lesson.orderIndex },
+                    { it.lesson.id }
                 )
 
                 val result = ArrayList<ZeroLesson>(seenIds.size)
-                for (subjectGroup in bySubject.values) {
+                // چینش نهایی بر اساس ترتیب رسمی ۱۵ درس کنکور و نهایی در SubjectCatalog
+                val orderedSubjectIds = SubjectCatalog.subjects.map { it.id }
+                for (subjectId in orderedSubjectIds) {
+                    val subjectGroup = bySubject[subjectId] ?: continue
                     subjectGroup.sortWith(metaComparator)
+                    val topoOrdered = enforceTopologicalPrerequisiteOrder(subjectGroup)
                     val perFolderCounter = HashMap<Int, Int>()
-                    for (globalIdx in 0 until subjectGroup.size) {
-                        val meta = subjectGroup[globalIdx]
+                    for (globalIdx in topoOrdered.indices) {
+                        val meta = topoOrdered[globalIdx]
                         val lesson = meta.lesson
                         val folderNum = meta.folderNum
                         val bookLessonNum = (perFolderCounter[folderNum] ?: 0) + 1
@@ -958,26 +1139,10 @@ object FlashcardAndQuizBank {
         FlashcardItem(
             id = "fc_gen_1",
             subjectId = "general_humanities",
-            categoryTag = "سلامت ۱۲، محیط زیست ۱۱ و سواد رسانه‌ای ۱۰",
-            frontQuestion = "منظور از «آب مجازی» در محیط زیست یازدهم، «BMI» در سلامت دوازدهم و «فن شهادت» در سواد رسانه‌ای دهم چیست؟",
-            backAnswer = "به زبان خودمونی:\n• آب مجازی: کل آبی که در تمام مراحل تولید یک کالا (مثلاً از کاشت علوفه تا تولید ۱ کیلو گوشت) مصرف شده است.\n• نمایه توده بدنی (BMI): وزن (کیلوگرم) تقسیم بر مجذور قد (متر مربع)؛ عدد ۱۸/۵ تا ۲۵ طبیعی است.\n• فن شهادت: استفاده از افراد مشهور (ورزشکار/بازیگر) برای تبلیغ یک کالا.",
-            memoryTrickOrHook = "آب پنهان تولید = آب مجازی | وزن بر قد² = BMI | سلبریتی در تبلیغ = فن شهادت!"
-        ),
-        FlashcardItem(
-            id = "fc_negaresh_1",
-            subjectId = "negaresh",
-            categoryTag = "نگارش ۱، ۲ و ۳ (امتحان نهایی دوازدهم)",
-            frontQuestion = "فرق «مثل‌نویسی»، «حکایت‌نگاری» و «زندگی‌نامه‌نویسی» در امتحان نهایی نگارش ۳ چیست؟",
-            backAnswer = "• مثل‌نویسی: باز کردن مفهوم یک ضرب‌المثل همراه با کاربرد امروزی و نتیجه‌گیری اخلاقی.\n• حکایت‌نگاری: بازآفرینی یک داستان کوتاه قدیمی به زبان معیار امروز با حفظ پیام اصلی.\n• زندگی‌نامه‌نویسی: نوشتن فراز و فرود زندگی یک شخصیت علمی، ادبی یا ملی به ترتیب زمانی یا موضوعی.",
-            memoryTrickOrHook = "ضرب‌المثل = مثل‌نویسی | داستان کوتاه قدیم = حکایت‌نگاری | کارنامهٔ یک چهره = زندگی‌نامه!"
-        ),
-        FlashcardItem(
-            id = "fc_negaresh_2",
-            subjectId = "negaresh",
-            categoryTag = "نگارش ۳ دوازدهم — ارکان مقاله و انشا",
-            frontQuestion = "سه بخش اصلی هر نوشتهٔ استاندارد (مقدمه، بدنه، نتیجه‌گیری) در امتحان نهایی نگارش چه نسبتی از متن را تشکیل می‌دهند؟",
-            backAnswer = "۱. مقدمه (شروع جذاب با پرسش، آیه، بیت یا نقل‌قول): حدود ۱۵ تا ۲۰ درصد متن.\n۲. تنه یا بدنهٔ اصلی (توصیف، استدلال، مثال و مقایسه در ۲ تا ۳ بند): حدود ۶۵ تا ۷۰ درصد متن.\n۳. نتیجه‌گیری (جمع‌بندی پیام و ارائه راهکار پایانی): حدود ۱۵ درصد متن.",
-            memoryTrickOrHook = "فرمول طلایی نمره ۲۰ نگارش: ۲۰٪ مقدمه + ۶۵٪ بدنه (۳ بند) + ۱۵٪ نتیجه‌گیری!"
+            categoryTag = "سلامت و بهداشت دوازدهم (امتحان نهایی)",
+            frontQuestion = "فرمول «نمایه توده بدنی (BMI)» و چهار بُعد اصلی سلامت در کتاب سلامت و بهداشت دوازدهم کدام‌اند؟",
+            backAnswer = "به زبان ساده:\n• چهار بُعد سلامت: جسمی، روانی، اجتماعی و معنوی (سلامت معنوی جهت‌دهندهٔ سایر ابعاد است).\n• نمایه توده بدنی (BMI): وزن (کیلوگرم) تقسیم بر مجذور قد (متر مربع)؛ بازهٔ ۱۸/۵ تا ۲۴/۹ وزن طبیعی محسوب می‌شود.",
+            memoryTrickOrHook = "وزن بر قد² = BMI (نرمال ۱۸/۵ تا ۲۴/۹) | چهار بُعد سلامت: جسمی، روانی، اجتماعی، معنوی!"
         ),
         FlashcardItem(
             id = "fc_soc_id_1",
@@ -986,24 +1151,9 @@ object FlashcardAndQuizBank {
             frontQuestion = "فرق «کنش انسانی» با «رفتار زیستی» و تفاوت «هویت فردی» با «هویت اجتماعی» در کتاب هویت اجتماعی دوازدهم چیست؟",
             backAnswer = "• کنش انسانی: آگاهانه، ارادی، هدفمند و معنادار است (مثل مطالعه کردن)؛ اما رفتار غیرارادی (مثل پلک زدن طبیعی) کنش نیست.\n• هویت اجتماعی: به ویژگی‌هایی اشاره دارد که از عضویت فرد در گروه‌ها و جامعه شکل می‌گیرد (ملیت، زبان، دین، طبقه).\n• بحران هویت: زمانی رخ می‌دهد که بین بخش‌های مختلف هویت فرد و ارزش‌های جامعه تضاد حل‌نشده ایجاد شود.",
             memoryTrickOrHook = "آگاهانه + ارادی + هدفدار = کنش | عضویت در گروه و ملت = هویت اجتماعی!"
-        ),
-        FlashcardItem(
-            id = "fc_media_env_1",
-            subjectId = "media_environment",
-            categoryTag = "تفکر و سواد رسانه‌ای و انسان و محیط زیست",
-            frontQuestion = "پنج سؤال کلیدی سواد رسانه‌ای و مفهوم «ردپای محیط زیستی» چیست؟",
-            backAnswer = "• پنج سؤال سواد رسانه‌ای: ۱) چه کسی پیام را ساخته؟ ۲) از چه فنونی برای جذب توجه استفاده شده؟ ۳) چه سبک زندگی و ارزش‌هایی تبلیغ شده؟ ۴) دیگران این پیام را چگونه برداشت می‌کنند؟ ۵) چرا و با چه هدفی این پیام فرستاده شده است؟\n• ردپای محیط زیستی: میزان منابع طبیعی (آب، خاک، انرژی) که هر انسان برای تولید کالاهای مصرفی و جذب پسماندهای خود به کار می‌گیرد.",
-            memoryTrickOrHook = "۵ سؤال سواد رسانه‌ای: فرستنده، فنون، ارزش‌ها، برداشت مخاطبان، هدف پنهان (مالی/سیاسی)!"
-        ),
-        FlashcardItem(
-            id = "fc_study_1",
-            subjectId = "study_methods",
-            categoryTag = "روش مطالعه، تندخوانی و مدیریت جلسه کنکور",
-            frontQuestion = "روش مطالعهٔ «PQ4R» و تکنیک «ضربدر و منها» در جلسه کنکور چگونه اجرا می‌شوند؟",
-            backAnswer = "• روش PQ4R: پیش‌خوانی (Preview)، سؤال‌گذاری (Question)، خواندن فعال (Read)، تفکر و ربط دادن (Reflect)، بازگویی به زبان خود (Recite) و مرور زمان‌بندی‌شده (Review).\n• تکنیک ضربدر و منها: کنار سؤالات وقت‌گیر اما بلد علامت (×) و کنار سؤالات کاملاً شک‌دار یا بلد نبوده علامت (−) بگذار تا در دور اول فقط سؤالات سریع و مطمئن را بزنی.",
-            memoryTrickOrHook = "سؤال وقت‌گیر = ضربدر (دور دوم) | سؤال ناآشنا = منها (رد شو تا نمره منفی نگیری)!"
         )
     ) + MasteryEncyclopedia1405.flashcards + ZeroToHundredMasterCurriculum1405.flashcards + Konkoor1406MasterFlashcards.flashcards + buildLessonFlashcards())
+        .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
         .distinctBy { it.id }
     }
 
@@ -1643,38 +1793,9 @@ object FlashcardAndQuizBank {
             correctOptionIndex = 2,
             zeroLevelSolution = "کنش انسانی چهار ویژگیِ آگاهانه بودن، ارادی بودن، هدفمند بودن و معنادار بودن دارد؛ و هنگامی که با در نظر گرفتن دیگران انجام شود «کنش اجتماعی» نام می‌گیرد.",
             shortcutTechnique = "آگاهانه + ارادی + معطوف به دیگران = کنش اجتماعی!"
-        ),
-        QuizQuestionItem(
-            id = "q_media_env_final_1",
-            subjectId = "media_environment",
-            difficultyTag = "تفکر و سواد رسانه‌ای و محیط زیست",
-            questionText = "وقتی یک شرکت تجاری در تبلیغ خود از تصویر یک ورزشکار محبوب استفاده می‌کند تا مخاطب کیفیت محصول را بدون بررسی علمی بپذیرد، از کدام فن اقناع استفاده کرده است؟",
-            options = listOf(
-                "فن شهادت (گواهی افراد مشهور یا مرجع)",
-                "فن همنوایی (همرنگ جماعت شدن)",
-                "فن ترساندن و ارعاب",
-                "فن سانسور و دروازه‌بانی خبر"
-            ),
-            correctOptionIndex = 0,
-            zeroLevelSolution = "استفاده از چهره‌های سرشناس (ورزشکار، بازیگر، پزشک) برای تأیید یک کالا یا پیام تبلیغاتی، «فن شهادت» نام دارد.",
-            shortcutTechnique = "سلبریتی و چهره مشهور در تبلیغ = فن شهادت!"
-        ),
-        QuizQuestionItem(
-            id = "q_study_methods_1",
-            subjectId = "study_methods",
-            difficultyTag = "مهارت مطالعه و تکنیک‌های تست‌زنی",
-            questionText = "در اجرای تکنیک «ضربدر و منها» هنگام پاسخ‌گویی به دفترچه کنکور، علامت «ضربدر (×)» کنار چه سؤالاتی گذاشته می‌شود؟",
-            options = listOf(
-                "سؤالاتی که دانش‌آموز اصلاً مبحث آن‌ها را نخوانده است.",
-                "سؤالاتی که در همان نگاه اول در کمتر از ۱۰ ثانیه حل شده‌اند.",
-                "سؤالاتی که صورت سؤال آن‌ها چاپ نشده است.",
-                "سؤالاتی که دانش‌آموز راه‌حل آن‌ها را بلد است اما حل آن‌ها زمان‌بر است و باید در وقت اضافه (دور دوم) حل شوند."
-            ),
-            correctOptionIndex = 3,
-            zeroLevelSolution = "در تکنیک ضربدر و منها، سؤالات وقت‌گیر اما آشنا با علامت ضربدر (×) مشخص می‌شوند تا در دور دوم حل شوند، و سؤالات کاملاً ناآشنا با منها (−) کنار گذاشته می‌شوند تا وقت دور اول تلف نشود.",
-            shortcutTechnique = "بلدم ولی وقت‌گیره = ضربدر (×) | بلد نیستم = منها (−)!"
         )
     ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + buildLessonQuizQuestions())
+        .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
         .distinctBy { it.id }
     }
 

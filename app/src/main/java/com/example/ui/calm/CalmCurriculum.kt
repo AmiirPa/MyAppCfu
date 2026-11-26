@@ -18,41 +18,46 @@ import java.util.concurrent.ConcurrentHashMap
  * فقط درس‌های موجود در دسته‌بندی‌های شفاف، فصل‌بندی‌شده و قابل انتخاب فهرست‌بندی می‌شوند.
  */
 
-/** دسته‌بندی‌های اصلی فهرست دروس برای انتخاب سریع و منظم توسط دانش‌آموز. */
+/** دسته‌بندی‌های اصلی فهرست دروس رسمی کنکور انسانی، امتحان نهایی، فرهنگیان و پایه (دبستان تا نهم). */
 enum class SubjectGroup(val title: String, val shortLabel: String) {
     SPECIALIZED("دروس تخصصی", "دروس تخصصی"),
     GENERAL("دروس عمومی", "دروس عمومی"),
     FINAL_EXAM("دروس نهایی", "دروس نهایی"),
-    FARHANGIAN("منابع فرهنگیان و مهارت", "فرهنگیان و مهارت"),
-    FOUNDATION("پایه دبستان و متوسطه اول", "پایه و پیش‌نیاز")
+    FARHANGIAN("منابع فرهنگیان", "فرهنگیان"),
+    FOUNDATION("دروس پایه (دبستان تا نهم)", "پایه و پیش‌نیاز")
 }
 
-/** دروس تخصصی کنکور انسانی. */
+/** دروس تخصصی کنکور انسانی (مرتب‌شده بر اساس ضریب رسمی کنکور انسانی ۱۴۰۶). */
 private val specializedIds = listOf(
-    "math", "economics", "fonoon", "arabic", "history", "geography",
-    "sociology", "philosophy", "psychology"
+    "fonoon", "math", "arabic", "philosophy", "sociology",
+    "history", "geography", "psychology", "economics"
 )
 
-/** دروس عمومی مشترک کنکور و مدرسه. */
+/** دروس عمومی مشترک کنکور و امتحان نهایی. */
 private val generalIds = listOf(
     "farsi", "dini", "english"
 )
 
-/** دروس ویژهٔ امتحانات نهایی و سوابق تحصیلی (۶۰٪ تراز). */
+/** دروس ویژهٔ امتحانات نهایی پایه دوازدهم (سوابق تحصیلی ۶۰٪). */
 private val finalExamOnlyIds = listOf(
-    "negaresh", "social_identity", "general_humanities", "media_environment"
+    "social_identity", "general_humanities"
 )
 
-/** تمام دروسی که در امتحانات نهایی پایه دوازدهم (سوابق تحصیلی ۶۰٪) حضور دارند. */
+/** تمام دروسی که در امتحانات نهایی پایه‌های یازدهم و دوازدهم حضور دارند. */
 private val allFinalExamIds = setOf(
-    "negaresh", "social_identity", "general_humanities", "media_environment",
     "farsi", "dini", "english",
-    "arabic", "fonoon", "math", "history", "geography", "sociology", "philosophy"
+    "fonoon", "math", "arabic", "philosophy", "sociology", "history", "geography", "psychology",
+    "social_identity", "general_humanities"
 )
 
-/** منابع اختصاصی دانشگاه فرهنگیان و مهارت‌های یادگیری و تست‌زنی. */
+/** منابع اختصاصی دانشگاه فرهنگیان. */
 private val farhangianIds = listOf(
-    "farhangian", "study_methods"
+    "farhangian"
+)
+
+/** دروس پایه و پیش‌نیاز (اول ابتدایی تا نهم). */
+private val foundationIds = listOf(
+    "social_studies", "hedyeh", "payam", "quran", "science", "tafakkor"
 )
 
 fun subjectGroupOf(subjectId: String): SubjectGroup = when (subjectId) {
@@ -75,6 +80,8 @@ private fun groupOrder(subjectId: String): Int {
     if (fe >= 0) return fe
     val f = farhangianIds.indexOf(subjectId)
     if (f >= 0) return f
+    val fd = foundationIds.indexOf(subjectId)
+    if (fd >= 0) return fd
     return 100
 }
 
@@ -291,9 +298,13 @@ private fun resolvePathViews(
         cachedPathViewsByStage[start]?.let { return it }
     }
     val stages = buildList {
-        if (start == PathStage.ELEMENTARY) add("دبستان" to LearningPathElementary1406.steps)
-        if (start != PathStage.HIGH) add("متوسطه اول" to LearningPathMiddle1406.steps)
-        add("متوسطه دوم و کنکور" to LearningPath1406.steps)
+        if (start == PathStage.ELEMENTARY) {
+            add("دبستان (اول تا ششم)" to LearningPathElementary1406.steps)
+        }
+        if (start != PathStage.HIGH) {
+            add("متوسطه اول (هفتم تا نهم)" to LearningPathMiddle1406.steps)
+        }
+        add("متوسطه دوم، کنکور و فرهنگیان" to LearningPath1406.steps)
     }
     val seen = HashSet<String>(512)
     val views = ArrayList<PathStepView>()

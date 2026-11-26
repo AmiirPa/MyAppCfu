@@ -191,18 +191,12 @@ class ExampleUnitTest {
     }
 
     @Test
-    fun parenting_styles_four_column_table_and_bidi_formula_are_valid() {
+    fun non_exam_family_lesson_is_removed_and_bidi_formula_is_valid() {
         val lessons = FlashcardAndQuizBank.allLessons
-        val parentingLesson = lessons.find { lesson ->
-            lesson.steps.any { it.visualDiagramText.contains("سبک‌های چهارگانه فرزندپروری") }
-        }
-        assertTrue("Parenting styles 4-column table must exist in curriculum", parentingLesson != null)
-        val diagram = parentingLesson!!.steps.first { it.visualDiagramText.contains("سبک‌های چهارگانه فرزندپروری") }.visualDiagramText
-        assertTrue(diagram.contains("مقتدرانه"))
-        assertTrue(diagram.contains("مستبدانه"))
-        assertTrue(diagram.contains("سهل‌گیرانه"))
-        assertTrue(diagram.contains("طردکننده"))
-
+        assertTrue(
+            "Non-Konkoor/Nahaee family management lesson must be excluded",
+            lessons.none { it.id == "family_12_management_lifestyle_complete" }
+        )
         val formattedBidi = com.example.ui.components.BidiFormatter.formatMixedPersianText("فرمول x^2 + 3x - 4 = 0 در گام 1")
         assertTrue(formattedBidi.isNotBlank())
     }
