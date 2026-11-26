@@ -53,15 +53,15 @@ private val CalmLight: ColorScheme = lightColorScheme(
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFFFEF3C7),
     onTertiaryContainer = Color(0xFF451A03),
-    background = Color(0xFFF4F6FB),
+    background = Color(0xFFF6F7FB),
     onBackground = Color(0xFF0F172A),
     surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0xFFEAF0F7),
-    onSurfaceVariant = Color(0xFF526075),
+    surfaceVariant = Color(0xFFEDF0F6),
+    onSurfaceVariant = Color(0xFF5B6478),
     surfaceTint = Color.Transparent,
     outline = Color(0xFF94A3B8),
-    outlineVariant = Color(0xFFE2E8F0),
+    outlineVariant = Color(0xFFE6E9F0),
     error = Color(0xFFDC2626),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFEE2E2),
@@ -71,10 +71,10 @@ private val CalmLight: ColorScheme = lightColorScheme(
     inversePrimary = AccentDark,
     scrim = Color(0xFF000000),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF8FAFD),
-    surfaceContainer = Color(0xFFF1F5FA),
-    surfaceContainerHigh = Color(0xFFE9EFF6),
-    surfaceContainerHighest = Color(0xFFE1E8F2)
+    surfaceContainerLow = Color(0xFFF9FAFD),
+    surfaceContainer = Color(0xFFF2F4F9),
+    surfaceContainerHigh = Color(0xFFEBEEF5),
+    surfaceContainerHighest = Color(0xFFE3E7F0)
 )
 
 private val CalmDark: ColorScheme = darkColorScheme(
@@ -90,15 +90,15 @@ private val CalmDark: ColorScheme = darkColorScheme(
     onTertiary = Color(0xFF451A03),
     tertiaryContainer = Color(0xFF4B3210),
     onTertiaryContainer = Color(0xFFFEF3C7),
-    background = Color(0xFF0B1120),
+    background = Color(0xFF0E1220),
     onBackground = Color(0xFFF1F5F9),
-    surface = Color(0xFF131C31),
+    surface = Color(0xFF161B2C),
     onSurface = Color(0xFFF1F5F9),
-    surfaceVariant = Color(0xFF1C2842),
+    surfaceVariant = Color(0xFF1E2438),
     onSurfaceVariant = Color(0xFF94A3B8),
     surfaceTint = Color.Transparent,
     outline = Color(0xFF64748B),
-    outlineVariant = Color(0xFF263554),
+    outlineVariant = Color(0xFF262D44),
     error = Color(0xFFF87171),
     onError = Color(0xFF450A0A),
     errorContainer = Color(0xFF7F1D1D),
@@ -108,22 +108,38 @@ private val CalmDark: ColorScheme = darkColorScheme(
     inversePrimary = Accent,
     scrim = Color(0xFF000000),
     surfaceContainerLowest = Color(0xFF070C17),
-    surfaceContainerLow = Color(0xFF0F172A),
-    surfaceContainer = Color(0xFF131C31),
-    surfaceContainerHigh = Color(0xFF1B2741),
-    surfaceContainerHighest = Color(0xFF243352)
+    surfaceContainerLow = Color(0xFF121726),
+    surfaceContainer = Color(0xFF161B2C),
+    surfaceContainerHigh = Color(0xFF1C2236),
+    surfaceContainerHighest = Color(0xFF242B42)
 )
 
 /** رنگ «درست» واضح برای بازخورد سؤال‌ها و تکمیل درس‌ها. */
 val CalmSuccess: Color @Composable get() =
     if (MaterialTheme.colorScheme.background.red < 0.5f) Color(0xFF34D399) else Color(0xFF059669)
 
-val CalmShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+val CalmShapes = calmShapes(1f)
+
+/** شکل‌های گوشه‌گرد با ضریب سبک گوشه (تیز/نرم/گرد) از تنظیمات شخصی‌سازی. */
+fun calmShapes(factor: Float): Shapes = Shapes(
+    extraSmall = RoundedCornerShape((10 * factor).dp),
+    small = RoundedCornerShape((14 * factor).dp),
+    medium = RoundedCornerShape((18 * factor).dp),
+    large = RoundedCornerShape((24 * factor).dp),
+    extraLarge = RoundedCornerShape((30 * factor).dp)
+)
+
+/** نسخهٔ مشکی خالص (AMOLED) سطح‌های تیره برای صفحه‌های OLED. */
+private fun ColorScheme.amoled(): ColorScheme = copy(
+    background = Color(0xFF000000),
+    surface = Color(0xFF0B0B0F),
+    surfaceVariant = Color(0xFF15151C),
+    surfaceContainerLowest = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF07070A),
+    surfaceContainer = Color(0xFF0D0D12),
+    surfaceContainerHigh = Color(0xFF141419),
+    surfaceContainerHighest = Color(0xFF1B1B22),
+    outlineVariant = Color(0xFF22222B)
 )
 
 private fun calmTypography(
@@ -237,7 +253,9 @@ fun CalmTheme(content: @Composable () -> Unit) {
     // رنگ: پایه از پالت انتخابی یا رنگ پویای سیستم می‌آید؛ سطح‌های خنثی آرام ثابت‌اند.
     val dynamicEnabled = controller.useDynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
     val palette = controller.selectedColorPalette
-    val colorScheme = remember(dark, dynamicEnabled, palette, context) {
+    val ui = com.example.ui.theme.rememberUiPrefs()
+    val amoled = dark && ui.amoledBlack
+    val colorScheme = remember(dark, dynamicEnabled, palette, context, amoled) {
         val baseScheme = if (dynamicEnabled) {
             if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
             else androidx.compose.material3.dynamicLightColorScheme(context)
@@ -245,7 +263,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
             if (dark) palette.toDarkColorScheme() else palette.toLightColorScheme()
         }
         val preserveWarmPaper = !dynamicEnabled && palette == com.example.ui.theme.AppColorPalette.KETABRAH_FIDIBO_PAPER
-        if (preserveWarmPaper) {
+        val resolved = if (preserveWarmPaper) {
             baseScheme.copy(surfaceTint = Color.Transparent)
         } else {
             val calmNeutrals = if (dark) CalmDark else CalmLight
@@ -269,6 +287,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
                 surfaceContainerHighest = calmNeutrals.surfaceContainerHighest
             )
         }
+        if (amoled) resolved.amoled() else resolved
     }
 
     // تایپوگرافی: فونت، اندازه، فاصلهٔ خطوط و پررنگی از تنظیمات می‌آیند.
@@ -304,7 +323,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
-            shapes = CalmShapes
+            shapes = remember(ui.cornerStyle) { calmShapes(ui.cornerStyle.factor) }
         ) {
             ProvideTextStyle(typography.bodyMedium) { content() }
         }
