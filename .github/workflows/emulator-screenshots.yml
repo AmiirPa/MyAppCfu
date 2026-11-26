@@ -51,24 +51,47 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" || true
 
-      - name: Prepare debug keystore
+      # Same signing key as "Build Android APK": release secret if present, else the cached fallback debug key.
+      - name: Restore cached fallback signing key
+        uses: actions/cache@v4
+        with:
+          path: debug.keystore
+          key: fallback-debug-keystore-v1
+
+      - name: Prepare keystore
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
         run: |
-          if [ ! -f debug.keystore ]; then
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+            echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+          elif [ -f my-upload-key.jks.base64 ]; then
+            base64 -d my-upload-key.jks.base64 > my-upload-key.jks
+          fi
+          if [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
             keytool -genkeypair -v -keystore debug.keystore \
             -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Build debug APK
+      # Install the MINIFIED RELEASE APK (R8 + resource shrinking) so the screenshots also prove R8 doesn't crash.
+      - name: Build minified release APK
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          for i in 1 2 3; do ./gradlew help --no-daemon -q && break; sleep 20; done
+          ./gradlew assembleRelease --no-daemon
+          ls -l app/build/outputs/apk/release/
 
-      - name: Upload debug APK
+      - name: Upload release APK used on the emulator
         uses: actions/upload-artifact@v4
         with:
-          name: debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: emulator-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
           retention-days: 14
 
       - name: Run emulator and capture screenshots

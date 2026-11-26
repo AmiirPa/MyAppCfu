@@ -732,7 +732,7 @@ fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.lessonItems(
+internal fun androidx.compose.foundation.lazy.LazyListScope.lessonItems(
     lessons: List<ZeroLesson>,
     uiState: KonkoorUiState,
     nav: CalmNavigator,
