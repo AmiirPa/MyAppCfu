@@ -1033,7 +1033,14 @@ fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
 
 @Composable
 private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
-    Spacer(Modifier.height(32.dp))
+    if (com.example.ui.theme.rememberUiPrefs().showIllustrations) {
+        Box(Modifier.fillMaxWidth().height(140.dp), contentAlignment = Alignment.Center) {
+            com.example.ui.calm.art.ConfettiArt(Modifier.fillMaxSize())
+            com.example.ui.calm.art.TrophyArt(Modifier.size(110.dp))
+        }
+    } else {
+        Spacer(Modifier.height(32.dp))
+    }
     Text("آفرین!", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
     Spacer(Modifier.height(8.dp))
     Text(

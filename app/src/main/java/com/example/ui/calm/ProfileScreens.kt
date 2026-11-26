@@ -106,21 +106,7 @@ fun ProfileScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = colors.primary.copy(alpha = 0.14f),
-                    border = BorderStroke(1.5.dp, colors.primary.copy(alpha = 0.35f)),
-                    modifier = Modifier.size(54.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = CalmSvgIcons.StudentBadge,
-                            contentDescription = null,
-                            tint = colors.primary,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                }
+                com.example.ui.calm.art.AvatarOrbitArt(initial = "ف", modifier = Modifier.size(64.dp))
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
