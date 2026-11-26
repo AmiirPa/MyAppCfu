@@ -468,8 +468,12 @@ private fun WeekStreakCard(days: Set<Long>, streak: Int) {
                             }
                             drawPath(p, Color.White, style = Stroke(s * 0.09f, cap = StrokeCap.Round))
                         } else {
-                            drawCircle(track)
-                            if (isToday) drawCircle(fill, style = Stroke(size.minDimension * 0.07f))
+                            if (isToday) {
+                                drawCircle(fill.copy(alpha = 0.22f))
+                                drawCircle(fill, style = Stroke(size.minDimension * 0.08f))
+                            } else {
+                                drawCircle(track, style = Stroke(size.minDimension * 0.08f))
+                            }
                         }
                     }
                 }

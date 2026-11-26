@@ -57,11 +57,11 @@ private val CalmLight: ColorScheme = lightColorScheme(
     onBackground = Color(0xFF0F172A),
     surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0xFFEDF0F6),
+    surfaceVariant = Color(0xFFE3E8F2),
     onSurfaceVariant = Color(0xFF5B6478),
     surfaceTint = Color.Transparent,
     outline = Color(0xFF94A3B8),
-    outlineVariant = Color(0xFFE6E9F0),
+    outlineVariant = Color(0xFFD8DEEA),
     error = Color(0xFFDC2626),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFEE2E2),
@@ -90,15 +90,15 @@ private val CalmDark: ColorScheme = darkColorScheme(
     onTertiary = Color(0xFF451A03),
     tertiaryContainer = Color(0xFF4B3210),
     onTertiaryContainer = Color(0xFFFEF3C7),
-    background = Color(0xFF0E1220),
+    background = Color(0xFF0A0E1A),
     onBackground = Color(0xFFF1F5F9),
-    surface = Color(0xFF161B2C),
+    surface = Color(0xFF1A2135),
     onSurface = Color(0xFFF1F5F9),
-    surfaceVariant = Color(0xFF1E2438),
+    surfaceVariant = Color(0xFF2E3854),
     onSurfaceVariant = Color(0xFF94A3B8),
     surfaceTint = Color.Transparent,
     outline = Color(0xFF64748B),
-    outlineVariant = Color(0xFF262D44),
+    outlineVariant = Color(0xFF3A4566),
     error = Color(0xFFF87171),
     onError = Color(0xFF450A0A),
     errorContainer = Color(0xFF7F1D1D),
@@ -108,10 +108,10 @@ private val CalmDark: ColorScheme = darkColorScheme(
     inversePrimary = Accent,
     scrim = Color(0xFF000000),
     surfaceContainerLowest = Color(0xFF070C17),
-    surfaceContainerLow = Color(0xFF121726),
-    surfaceContainer = Color(0xFF161B2C),
-    surfaceContainerHigh = Color(0xFF1C2236),
-    surfaceContainerHighest = Color(0xFF242B42)
+    surfaceContainerLow = Color(0xFF141A2B),
+    surfaceContainer = Color(0xFF1A2135),
+    surfaceContainerHigh = Color(0xFF222B42),
+    surfaceContainerHighest = Color(0xFF2E3854)
 )
 
 /** رنگ «درست» واضح برای بازخورد سؤال‌ها و تکمیل درس‌ها. */
@@ -133,13 +133,13 @@ fun calmShapes(factor: Float): Shapes = Shapes(
 private fun ColorScheme.amoled(): ColorScheme = copy(
     background = Color(0xFF000000),
     surface = Color(0xFF0B0B0F),
-    surfaceVariant = Color(0xFF15151C),
+    surfaceVariant = Color(0xFF262631),
     surfaceContainerLowest = Color(0xFF000000),
     surfaceContainerLow = Color(0xFF07070A),
     surfaceContainer = Color(0xFF0D0D12),
-    surfaceContainerHigh = Color(0xFF141419),
-    surfaceContainerHighest = Color(0xFF1B1B22),
-    outlineVariant = Color(0xFF22222B)
+    surfaceContainerHigh = Color(0xFF1A1A22),
+    surfaceContainerHighest = Color(0xFF26262F),
+    outlineVariant = Color(0xFF34343F)
 )
 
 private fun calmTypography(
