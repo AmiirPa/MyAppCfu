@@ -613,10 +613,10 @@ object HighSchoolCoreCompletion1406 {
                 options = listOf(
                     "این خبر را نمی‌شنویم.",
                     "هرگز این خبر را نخواهیم شنید.",
-                    "این خبر را نشنیدیم.",
-                    "این خبر را نشنوید."
+                    "این خبر را نشنوید.",
+                    "این خبر را نشنیدیم."
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "حرف «لَمْ» بر سر فعل مضارع، معنای آن را به ماضی ساده یا نقلی منفی («نشنیدیم / نشنیده‌ایم») تبدیل می‌کند."
             )
         ),
@@ -722,12 +722,12 @@ object HighSchoolCoreCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "در کدام گزینه «لا» از نوع «نفی جنس» است؟",
                 options = listOf(
-                    "لا تَکْذِبْ أَبَداً",
-                    "المُؤْمِنُ لا یَکْذِبُ",
                     "لا إِلٰهَ إِلّا اللهُ",
+                    "المُؤْمِنُ لا یَکْذِبُ",
+                    "لا تَکْذِبْ أَبَداً",
                     "ما ذَهَبَ وَ لا جَلَسَ"
                 ),
-                correctIndex = 2,
+                correctIndex = 0,
                 explanation = "در «لا إِلٰهَ إِلّا اللهُ»، «لا» بر سر اسم نکرهٔ بدون تنوین و مفتوح «إِلٰهَ» آمده و معنای «هیچ معبودی نیست» می‌دهد."
             )
         ),
@@ -1196,8 +1196,8 @@ object HighSchoolCoreCompletion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام گزینه جملهٔ `If I ___ enough time, I would learn another language.` را کامل می‌کند؟",
-                options = listOf("have", "had", "will have", "has"),
-                correctIndex = 1,
+                options = listOf("had", "have", "will have", "has"),
+                correctIndex = 0,
                 explanation = "چون در جواب شرط `would + verb` آمده، جمله شرطی نوع دوم است و بعد از `if` باید گذشتهٔ ساده (`had`) بیاید."
             )
         )

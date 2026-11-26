@@ -304,8 +304,8 @@ object ElementaryE6Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام‌یک نعمت خداست؟",
-                options = listOf("فقط پول و طلا", "نان، آب، چشم و سلامتی", "فقط خانه بزرگ", "فقط لباس نو"),
-                correctIndex = 1,
+                options = listOf("نان، آب، چشم و سلامتی", "فقط پول و طلا", "فقط خانه بزرگ", "فقط لباس نو"),
+                correctIndex = 0,
                 explanation = "نان، آب، چشم و سلامتی همه نعمت‌های خدایند. پول و طلا فقط یک جور نعمت‌اند و خانه بزرگ و لباس نو هم همه نعمت نیستند."
             )
         ),
@@ -563,8 +563,8 @@ object ElementaryE6Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "سوره حمد در کجا خوانده می‌شود؟",
-                options = listOf("فقط در عید", "فقط در ماه رمضان", "در هر نماز", "فقط در مدرسه"),
-                correctIndex = 2,
+                options = listOf("فقط در عید", "فقط در ماه رمضان", "فقط در مدرسه", "در هر نماز"),
+                correctIndex = 3,
                 explanation = "سوره حمد در هر نماز خوانده می‌شود؛ به همین دلیل به آن «ام‌الکتاب» یعنی مادر کتاب می‌گویند؛ چون مهم‌ترین سوره قرآن است."
             )
         ),

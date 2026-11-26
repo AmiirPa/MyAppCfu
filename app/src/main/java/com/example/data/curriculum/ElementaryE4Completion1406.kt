@@ -142,8 +142,8 @@ object ElementaryE4Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام شکل هیچ گوشه‌ای ندارد؟",
-                options = listOf("مربع", "مثلث", "دایره", "مستطیل"),
-                correctIndex = 2,
+                options = listOf("دایره", "مثلث", "مربع", "مستطیل"),
+                correctIndex = 0,
                 explanation = "دایره گرد است و دورش یک خط خمیده است؛ هیچ نوک تیزی ندارد، پس هیچ گوشه‌ای ندارد. مربع و مستطیل هر کدام ۴ گوشه دارند و مثلث ۳ گوشه دارد."
             )
         ),
@@ -880,8 +880,8 @@ object ElementaryE4Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "صدای پرنده را با کدام حس می‌شنویم؟",
-                options = listOf("بینایی", "شنوایی", "بویایی", "چشایی"),
-                correctIndex = 1,
+                options = listOf("بینایی", "چشایی", "بویایی", "شنوایی"),
+                correctIndex = 3,
                 explanation = "صدا را با گوش و حس شنوایی می‌شنویم. بینایی برای دیدن است، بویایی برای بو کردن است و چشایی برای چشیدن مزه است."
             )
         ),

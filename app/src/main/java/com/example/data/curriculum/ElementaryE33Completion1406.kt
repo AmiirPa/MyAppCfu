@@ -331,8 +331,8 @@ object ElementaryE33Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام ماه ۳۱ روز دارد؟",
-                options = listOf("بهمن", "اسفند", "مرداد", "مهر"),
-                correctIndex = 2,
+                options = listOf("بهمن", "اسفند", "مهر", "مرداد"),
+                correctIndex = 3,
                 explanation = "مرداد از شش ماه اول سال است و ۳۱ روز دارد. بهمن و مهر هر کدام ۳۰ روز دارند و اسفند ۲۹ روز دارد."
             )
         ),
@@ -520,8 +520,8 @@ object ElementaryE33Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "به آب انداختن حضرت موسی نشانه چه بود؟",
-                options = listOf("ترس مادر از آب", "امید مادر به لطف خدا", "دستور فرعون", "بازی کودک با آب"),
-                correctIndex = 1,
+                options = listOf("ترس مادر از آب", "بازی کودک با آب", "دستور فرعون", "امید مادر به لطف خدا"),
+                correctIndex = 3,
                 explanation = "به آب انداختن موسی نشانه امید مادرش به لطف خدا بود؛ مادر به خدا اعتماد داشت که کودک را نگه می‌دارد. این کار دستور فرعون نبود و بازی هم نبود."
             )
         ),

@@ -598,8 +598,8 @@ object FoundationsF9Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "در نقشه ذهنی، موضوع اصلی کجا نوشته می‌شود؟",
-                options = listOf("گوشه صفحه", "وسط صفحه", "پایین صفحه", "پشت صفحه"),
-                correctIndex = 1,
+                options = listOf("گوشه صفحه", "پشت صفحه", "پایین صفحه", "وسط صفحه"),
+                correctIndex = 3,
                 explanation = "موضوع اصلی وسط صفحه می‌آید و شاخه‌ها دورش کشیده می‌شوند؛ مثل تنه درخت که وسط است و شاخه‌ها دورش."
             )
         ),
