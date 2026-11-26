@@ -75,6 +75,13 @@ jobs:
             echo "::warning::Generated a new fallback signing key (cached for next runs). Add SIGNING_KEYSTORE_BASE64 secret for a permanent key."
           fi
 
+      # Robolectric downloads android-all jars from Maven Central at test time; a 429 there failed run 45906421758.
+      - name: Cache Robolectric android-all jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-v1
+
       - name: Set build number and version
         run: |
           echo "BUILD_NUMBER=${{ github.run_number }}" >> $GITHUB_ENV

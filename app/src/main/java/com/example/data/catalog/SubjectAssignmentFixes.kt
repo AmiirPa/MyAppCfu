@@ -7,9 +7,8 @@ package com.example.data.catalog
  * فهرست بر اساس گزارش بازبینی خودکار (MemorizationCoverageReportTest) ساخته شده است.
  */
 object SubjectAssignmentFixes {
-    val overrides: Map<String, String> = mapOf(
-        // بانک نکات کنکور انسانی (منطق، فلسفه، جامعه‌شناسی، روان‌شناسی…) زیر «فرهنگیان» بود؛
-        // بیشترِ آن منطق و فلسفه است، پس به‌عنوان «مرور جامع» زیر فلسفه و منطق می‌آید.
-        "persian_internet_konkoor_gems" to "philosophy"
-    )
+    // بازبینی ۱۴۰۶: ۷ مورد مشکوک گزارش (مثل «اقتصاد و معیشت» در تاریخ ۱) همه درست دسته‌بندی شده‌اند.
+    // persian_internet_konkoor_gems عمداً زیر «فرهنگیان» می‌ماند: پوشهٔ کتاب آن (۴) به شناسهٔ درس خام وابسته است
+    // و جابه‌جایی‌اش پوشهٔ تکراری می‌سازد (ExampleUnitTest)؛ به‌جایش در گروه «مرور جامع» نمایش داده می‌شود.
+    val overrides: Map<String, String> = mapOf()
 }

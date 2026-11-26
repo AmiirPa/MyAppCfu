@@ -285,7 +285,10 @@ private val OVERVIEW_WORDS = Regex("جامع(?!ه)|کل کتاب|صفحه\\s*[0�
 private fun faToInt(s: String): Int = s.map { c -> if (c in '۰'..'۹') ('0' + (c - '۰')) else c }.joinToString("").toIntOrNull() ?: 0
 
 /** درسی که چند درس یا کل یک کتاب را یک‌جا پوشش می‌دهد (جامع / صفحه ۰ تا آخر / درس ۱ تا ۶ …). */
+private val OVERVIEW_IDS = setOf("persian_internet_konkoor_gems")
+
 fun isOverviewLesson(l: ZeroLesson): Boolean {
+    if (l.id in OVERVIEW_IDS) return true
     val t = l.title
     if (OVERVIEW_WORDS.containsMatchIn(t)) return true
     val m = OVERVIEW_RANGE.find(t) ?: return false
