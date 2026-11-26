@@ -469,7 +469,13 @@ private fun RouteContent(
     when (route) {
         is Route.Subject -> SubjectDetailScreen(route.subjectId, uiState, nav)
         is Route.Chapter -> ChapterScreen(route.subjectId, route.chapterKey, uiState, nav)
-        is Route.Lesson -> LessonReaderScreen(route.lessonId, viewModel, uiState, nav)
+        is Route.Lesson -> {
+            val linkTitles = androidx.compose.runtime.remember(uiState.allLessons) { uiState.allLessons.associate { it.id to it.title } }
+            val linker = androidx.compose.runtime.remember(linkTitles, nav) { LessonLinker(linkTitles) { id -> nav.push(Route.Lesson(id)) } }
+            androidx.compose.runtime.CompositionLocalProvider(LocalLessonLinker provides linker) {
+                LessonReaderScreen(route.lessonId, viewModel, uiState, nav)
+            }
+        }
         is Route.Review -> ReviewScreen(viewModel, uiState, nav)
         is Route.Flashcards -> FlashcardScreen(route.subjectId, viewModel, uiState, nav)
         is Route.Quiz -> QuizScreen(route.subjectId, viewModel, uiState, nav)

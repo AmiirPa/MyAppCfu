@@ -265,7 +265,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "بخش ${faDigits(index + 1)} از ${faDigits(sections.size)} · ${sectionShortLabel(sections[index])}",
+                    text = "بخش ${faDigits(index + 1)} از ${faDigits(sections.size)}، ${sectionShortLabel(sections[index])}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -437,19 +437,31 @@ private sealed interface ReadingBlock {
     data class DiagramOrTable(val rawText: String) : ReadingBlock
     data class LtrFormulaLine(val line: String) : ReadingBlock
     data class RtlTextLine(val line: String) : ReadingBlock
+    data class LessonLinks(val ids: List<String>) : ReadingBlock
 }
+
+/** شناسهٔ درس‌ها داخل متن، مثل (arozero-03-rokn-rhythm) — به‌جای نمایش انگلیسی، به دکمهٔ رفتن به همان درس تبدیل می‌شود. */
+private val LESSON_ID_REF_REGEX = Regex("\\s*[(（]\\s*([a-z0-9]+(?:[-_][a-z0-9]+)+)\\s*[)）]")
+
+/** پیوند درس‌ها برای متن درس: عنوان هر درس و تابع باز کردن آن. */
+class LessonLinker(val titles: Map<String, String>, val open: (String) -> Unit)
+val LocalLessonLinker = androidx.compose.runtime.staticCompositionLocalOf<LessonLinker?> { null }
 
 /** متن درس: پاراگراف‌ها، گلوله‌ها و گام‌های جدا با فاصله‌گذاری استاندارد؛ فرمول‌های ریاضی و گرامر انگلیسی در کادر چپ‌به‌راست مجزا. */
 @Composable
 fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) {
     val controller = LocalAppThemeController.current
     val persianDigitsMode = controller.usePersianDigits
-    val blocks = remember(raw, persianDigitsMode) {
+    val linker = LocalLessonLinker.current
+    val blocks = remember(raw, persianDigitsMode, linker) {
         val rawParagraphs = raw.trim().split(PARAGRAPH_SPLIT_REGEX).mapNotNull { part ->
             part.trim().takeIf { it.isNotEmpty() }
         }
         buildList {
-            for (p in rawParagraphs) {
+            for (p0 in rawParagraphs) {
+                val linkIds = LESSON_ID_REF_REGEX.findAll(p0).map { it.groupValues[1] }
+                    .filter { linker?.titles?.containsKey(it) == true }.distinct().toList()
+                val p = LESSON_ID_REF_REGEX.replace(p0, "")
                 val isTableOrDiagram = p.any { it in "│┌┐└┘├┤┬┴┼═║╔╗╚╝─" } ||
                     (p.contains("|") && p.lines().count { it.contains("|") } >= 2 && !BidiFormatter.isProsodyScansionOrLine(p))
                 if (isTableOrDiagram) {
@@ -471,6 +483,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                         }
                     }
                 }
+                if (linkIds.isNotEmpty()) add(ReadingBlock.LessonLinks(linkIds))
             }
         }
     }
@@ -520,6 +533,26 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                                 color = onSurface,
                                 textAlign = TextAlign.Left
                             )
+                        }
+                    }
+                }
+                is ReadingBlock.LessonLinks -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        block.ids.forEach { id ->
+                            val title = linker?.titles?.get(id).orEmpty()
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().clickable { linker?.open?.invoke(id) },
+                                shape = RoundedCornerShape(14.dp),
+                                color = accent.copy(alpha = 0.10f)
+                            ) {
+                                Text(
+                                    text = "پیش‌نیاز: رفتن به درس «$title»  ←",
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                                    style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Rtl),
+                                    color = accent,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
                     }
                 }
