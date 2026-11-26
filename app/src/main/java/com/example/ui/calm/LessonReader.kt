@@ -11,6 +11,11 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +55,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -124,6 +130,7 @@ private fun sectionSvgIcon(section: LessonSection) = when (section) {
     LessonSection.Check -> CalmSvgIcons.SectionCheckTarget
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val lessonById = remember(uiState.allLessons) {
@@ -177,14 +184,27 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 size = 32.dp,
                 iconSize = 18.dp
             )
-            Spacer(Modifier.size(8.dp))
-            Text(
-                subject.shortTitle,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
-            )
+            Spacer(Modifier.size(10.dp))
+            // مسیر راهنما (breadcrumb): درس ‹ فصل
+            Column(Modifier.weight(1f)) {
+                Text(
+                    subject.shortTitle,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1
+                )
+                val crumb = lesson.chapterTitle.trim().ifBlank { lesson.bookTitle.trim() }
+                if (crumb.isNotEmpty()) {
+                    Text(
+                        crumb,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
+            }
             val bookmarked = progress?.isBookmarked == true
             IconButton(onClick = { viewModel.toggleBookmark(lesson) }) {
                 Icon(
@@ -200,41 +220,117 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             height = 4.dp
         )
 
-        // ── نوار مدرن پرش بین بخش‌های درس ──
+        // ── «مشکل دارم / پیش‌نیازها» و بازگشت به درسی که از آن آمده‌ای ──
+        var showStuck by remember(lesson.id) { mutableStateOf(false) }
+        val previousLessonId = nav.stack.getOrNull(nav.stack.lastIndex - 1)?.let { it as? Route.Lesson }?.lessonId
+        val previousTitle = remember(previousLessonId) { previousLessonId?.let { lessonById[it]?.title } }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = ScreenPadding, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (previousTitle != null) {
+                TextButton(onClick = { nav.pop() }, modifier = Modifier.weight(1f).testTag("back_to_previous_lesson")) {
+                    Text(
+                        "بازگشت به «$previousTitle»",
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
+            }
+            StuckButton(modifier = if (previousTitle == null) Modifier.fillMaxWidth() else Modifier) { showStuck = true }
+        }
+        if (showStuck) {
+            StuckOnTopicSheet(
+                lesson = lesson,
+                uiState = uiState,
+                onOpenLesson = { id ->
+                    showStuck = false
+                    if (id != lesson.id) nav.push(Route.Lesson(id))
+                },
+                onDismiss = { showStuck = false }
+            )
+        }
+
+        // ── پیمایش بخش‌ها: عنوان بخش فعلی + فهرست کامل بخش‌ها در برگهٔ پایینی ──
         if (!finished && sections.size > 1) {
+            var showOutline by remember { mutableStateOf(false) }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = ScreenPadding, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(start = ScreenPadding, end = 8.dp, top = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                sections.forEachIndexed { secIdx, sec ->
-                    val isSelected = secIdx == index
-                    val isPassed = secIdx < index
-                    Surface(
-                        onClick = { index = secIdx },
-                        shape = RoundedCornerShape(12.dp),
-                        color = when {
-                            isSelected -> MaterialTheme.colorScheme.primary
-                            isPassed -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
-                        }
+                Text(
+                    text = "بخش ${faDigits(index + 1)} از ${faDigits(sections.size)} · ${sectionShortLabel(sections[index])}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { showOutline = true }) {
+                    Text("فهرست بخش‌ها", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            if (showOutline) {
+                androidx.compose.material3.ModalBottomSheet(onDismissRequest = { showOutline = false }) {
+                    Text(
+                        "بخش‌های این درس",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                    )
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .padding(bottom = 24.dp)
                     ) {
-                        Text(
-                            text = sectionShortLabel(sec),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = when {
-                                isSelected -> MaterialTheme.colorScheme.onPrimary
-                                isPassed -> MaterialTheme.colorScheme.primary
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-                        )
+                        sections.forEachIndexed { secIdx, sec ->
+                            val isSelected = secIdx == index
+                            val isPassed = secIdx < index
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { index = secIdx; showOutline = false }
+                                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    Modifier
+                                        .size(28.dp)
+                                        .background(
+                                            when {
+                                                isSelected -> MaterialTheme.colorScheme.primary
+                                                isPassed -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                                                else -> MaterialTheme.colorScheme.surfaceVariant
+                                            },
+                                            CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (isPassed) {
+                                        Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                                    } else {
+                                        Text(
+                                            faDigits(secIdx + 1),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.width(14.dp))
+                                Text(
+                                    sectionShortLabel(sec),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -263,8 +359,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .widthIn(max = 720.dp)
-                        .padding(horizontal = 24.dp, vertical = 20.dp)
+                        .widthIn(max = 680.dp)
+                        .padding(horizontal = 22.dp, vertical = 20.dp)
                 ) {
                     if (i == -1) {
                         FinishedSection(nextLesson, onNext = { n -> nav.openLesson(n.id) }, onBack = { nav.pop() })
@@ -274,7 +370,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                                 lesson,
                                 sections.size,
                                 prerequisiteLinks = prerequisiteLinks,
-                                onOpenLesson = { id -> nav.openLesson(id) }
+                                onOpenLesson = { id -> if (id != lesson.id) nav.push(Route.Lesson(id)) }
                             )
                             is LessonSection.Step -> StepSection(lesson, s, accent)
                             is LessonSection.Example -> ExampleSection(s, accent)
@@ -293,7 +389,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
 
         // ── قبلی / متوجه شدم ──
         if (!finished) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -535,15 +631,29 @@ private fun buildEmphasizedAnnotatedString(
 
 @Composable
 private fun SectionKicker(text: String) {
-    StatusPill(text = text, color = MaterialTheme.colorScheme.primary)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(6.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
     Spacer(Modifier.height(10.dp))
 }
 
 @Composable
 private fun SectionHeading(text: String) {
     val formatted = remember(text) { runCatching { BidiFormatter.formatMixedPersianText(text) }.getOrDefault(text) }
-    Text(formatted, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
-    Spacer(Modifier.height(18.dp))
+    Text(
+        formatted,
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.ExtraBold,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+    Spacer(Modifier.height(16.dp))
 }
 
 @Composable
@@ -616,6 +726,39 @@ private fun IntroSection(
                             )
                         }
                     }
+                }
+            }
+        }
+    }
+    val chain = remember(lesson.id) { runCatching { prerequisiteChain(lesson) }.getOrDefault(emptyList()) }
+    if (controller.showPrerequisitesBeforeLesson && chain.size > 1) {
+        Spacer(Modifier.height(18.dp))
+        ExpandableSection(
+            title = "مسیر پیش‌نیاز تا این درس",
+            subtitle = "${faDigits(chain.size - 1)} درس پیش از این، به ترتیب",
+            horizontalPadding = 0.dp
+        ) {
+            chain.forEachIndexed { i, step ->
+                val isSelf = step.id == lesson.id
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !isSelf) { onOpenLesson(step.id) }
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        faDigits(i + 1),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.width(24.dp)
+                    )
+                    Text(
+                        step.title,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (isSelf) FontWeight.Bold else FontWeight.Normal,
+                        color = if (isSelf) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }
@@ -853,30 +996,51 @@ fun OptionCard(
 @Composable
 fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
     val c = MaterialTheme.colorScheme
+    // نوع کادر از عنوان استنباط می‌شود تا همهٔ درس‌ها یک زبان بصری یکسان داشته باشند.
+    val tone = when {
+        title == null -> c.onSurfaceVariant
+        title.contains("حواست") || title.contains("دام") || title.contains("سخت") -> c.error
+        title.contains("یادت") || title.contains("رمز") || title.contains("قلاب") -> c.tertiary
+        else -> c.primary
+    }
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = c.surfaceVariant.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, c.outlineVariant.copy(alpha = 0.7f)),
+        color = tone.copy(alpha = 0.06f).compositeOver(c.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            if (title != null) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = c.primary
-                )
-                Spacer(Modifier.height(8.dp))
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            Box(
+                Modifier
+                    .width(4.dp)
+                    .fillMaxHeight()
+                    .background(tone.copy(alpha = if (title == null) 0.25f else 0.7f))
+            )
+            Column(modifier = Modifier.padding(start = 14.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
+                if (title != null) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = tone
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
+                content()
             }
-            content()
         }
     }
 }
 
 @Composable
 private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
-    Spacer(Modifier.height(32.dp))
+    if (com.example.ui.theme.rememberUiPrefs().showIllustrations) {
+        Box(Modifier.fillMaxWidth().height(140.dp), contentAlignment = Alignment.Center) {
+            com.example.ui.calm.art.ConfettiArt(Modifier.fillMaxSize())
+            com.example.ui.calm.art.TrophyArt(Modifier.size(110.dp))
+        }
+    } else {
+        Spacer(Modifier.height(32.dp))
+    }
     Text("آفرین!", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
     Spacer(Modifier.height(8.dp))
     Text(

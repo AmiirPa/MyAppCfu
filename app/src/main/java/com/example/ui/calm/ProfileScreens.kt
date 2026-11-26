@@ -91,7 +91,11 @@ fun ProfileScreen(
             .padding(bottom = 36.dp)
             .testTag("calm_profile_screen")
     ) {
-        ScreenTitle(title = "پروفایل من")
+        ScreenTitle(
+            title = "پروفایل من",
+            subtitle = "پیشرفت، نشان‌ها، ذخیره‌ها و تنظیمات",
+            art = { m -> com.example.ui.calm.art.AchievementBadge(m) }
+        )
 
         // ── کارت پروفایل و آمار ۴تایی ──
         CalmCard(
@@ -102,21 +106,7 @@ fun ProfileScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = colors.primary.copy(alpha = 0.14f),
-                    border = BorderStroke(1.5.dp, colors.primary.copy(alpha = 0.35f)),
-                    modifier = Modifier.size(54.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = CalmSvgIcons.StudentBadge,
-                            contentDescription = null,
-                            tint = colors.primary,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                }
+                com.example.ui.calm.art.AvatarOrbitArt(initial = "ف", modifier = Modifier.size(64.dp))
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -386,7 +376,7 @@ fun SavedLessonsScreen(
         }
         if (saved.isEmpty()) {
             item {
-                QuietNote("هنوز درسی را نشان نکرده‌ای. از بالای هر درس می‌توانی آن را ذخیره کنی.")
+                EmptyStateView("هنوز درسی را نشان نکرده‌ای. از بالای هر درس می‌توانی آن را ذخیره کنی.", art = { m -> com.example.ui.calm.art.BookmarkHeartArt(m) })
             }
         } else {
             items(saved, key = { it.id }) { lesson ->
@@ -512,57 +502,6 @@ private val toolEntries = listOf(
     ToolEntry(ToolId.COUNSELING, "مشاوره و روش مطالعه", "راهنمای مطالعه و مدیریت آزمون", Icons.Filled.Psychology, Color(0xFFE11D48)),
     ToolEntry(ToolId.ALL_LESSONS, "همهٔ درس‌ها", "جستجوی کامل در آرشیو درس‌ها", Icons.AutoMirrored.Filled.MenuBook, Color(0xFF0D9488))
 )
-
-@Composable
-fun ToolsScreen(nav: CalmNavigator) {
-    val rows = remember { toolEntries.chunked(2) }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item { BackHeader("ابزارهای آموزشی", subtitle = "جعبه ابزار کامل کنکور انسانی و فرهنگیان", onBack = { nav.pop() }) }
-        items(rows, key = { row -> row.joinToString("_") { it.id.name } }) { pair ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = ScreenPadding),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                pair.forEach { t ->
-                    CalmCard(
-                        modifier = Modifier.weight(1f),
-                        onClick = { nav.push(Route.Tool(t.id)) },
-                        accentBorder = t.accent,
-                        contentPadding = PaddingValues(15.dp)
-                    ) {
-                        SvgIconBox(icon = t.icon, tint = t.accent, size = 42.dp, iconSize = 22.dp)
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            text = t.title,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(Modifier.height(3.dp))
-                        Text(
-                            text = t.subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                if (pair.size == 1) {
-                    Spacer(Modifier.weight(1f))
-                }
-            }
-        }
-    }
-}
 
 fun toolTitle(id: ToolId): String = toolEntries.firstOrNull { it.id == id }?.title ?: when (id) {
     ToolId.DAILY_PLAN -> "برنامه‌ریز روزانه"

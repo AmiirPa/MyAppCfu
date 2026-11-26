@@ -17,8 +17,8 @@ android {
     applicationId = "com.aistudio.konkoorensani.fhkzqp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 41
-    versionName = "41.0"
+    versionCode = 50
+    versionName = "5.0"
     resourceConfigurations += setOf("fa", "en")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -156,4 +156,9 @@ dependencies {
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)
+}
+
+// گزارش خروجی تست‌ها در لاگ CI (برای گزارش پوشش پیش‌نیازها).
+tasks.withType<Test>().configureEach {
+  testLogging { showStandardStreams = true }
 }

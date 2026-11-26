@@ -55,13 +55,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew testDebugUnitTest assembleRelease --no-daemon -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=1024m -Djava.awt.headless=true"
-          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Sefr_Ta_Farhangian_v41.0.apk
+          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Sefr_Ta_Farhangian_v5.0.apk
 
       - name: Upload Official Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sefr_Ta_Farhangian_v41.0
-          path: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v41.0.apk
+          name: Sefr_Ta_Farhangian_v5.0
+          path: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v5.0.apk
           if-no-files-found: error
           retention-days: 90
 
@@ -70,16 +70,21 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v41.0-b${{ github.run_number }}
-          name: "نسخه رسمی ۴۱.۰ صفر تا فرهنگیان (بیلد ${{ github.run_number }})"
+          tag_name: v5.0-b50
+          name: "نسخه ۵.۰ — بازطراحی کامل"
           body: |
-            فایل نصب رسمی و نهایی اپلیکیشن صفر تا فرهنگیان و کنکور انسانی ۱۴۰۶.
+            ## نسخه ۵.۰ — بازطراحی کامل رابط کاربری صفر تا فرهنگیان
 
-            - خروجی APK نسخه رسمی (Release)
-            - نام فایل: Sefr_Ta_Farhangian_v41.0.apk
-            - پوشش ۱۰۰٪ دروس پایه تا دوازدهم، کنکور سراسری و امتحانات نهایی نظام جدید (۱۳۹۸ تا ۱۴۰۵)
-            - بازطراحی صفحهٔ امروز و ساخته‌شده پس از اجرای موفق تست‌های واحد
-          files: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v41.0.apk
+            فایل نصب: Sefr_Ta_Farhangian_v5.0.apk (بیلد ۵۰)
+
+            - طراحی تازه، آرام و کم‌شلوغ بر پایهٔ Material 3 (روشن، تیره و مشکی خالص AMOLED)
+            - نوار ناوبری شناور با آیکون‌های برداری متحرک اختصاصی
+            - کتابخانهٔ بیش از ۲۵ تصویر برداری متحرک (هر درس تصویر و حرکت مخصوص خودش)
+            - صفحهٔ «امروز» بازطراحی‌شده با صحنهٔ روز/شب، هدف روزانه و پیوستگی هفته
+            - صفحهٔ درس یکدست با سلسله‌مراتب خوانا و پیمایش بخش‌ها
+            - ده‌ها گزینهٔ شخصی‌سازی تازه در تنظیمات (سطح انیمیشن، گوشه‌ها، تراکم، پس‌زمینه، چیدمان صفحهٔ امروز و…)
+            - هیچ محتوای درسی تغییر نکرده یا حذف نشده است
+          files: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v5.0.apk
           prerelease: false
           make_latest: true
         env:

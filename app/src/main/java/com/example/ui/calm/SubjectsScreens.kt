@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -118,7 +119,8 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         item {
             ScreenTitle(
                 title = "دروس",
-                subtitle = "${faDigits(summaries.size)} درس دسته‌بندی‌شده از پایه تا کنکور"
+                subtitle = "${faDigits(summaries.size)} درس دسته‌بندی‌شده از پایه تا کنکور",
+                art = { m -> com.example.ui.calm.art.PageFlipBookArt(m) }
             )
         }
 
@@ -291,7 +293,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         if (summaries.isEmpty()) {
             item { QuietNote("در حال آماده کردن درس‌ها…") }
         } else if (filteredSummaries.isEmpty() && matchingLessons.isEmpty()) {
-            item { QuietNote("درسی یا مبحثی با این عبارت پیدا نشد.") }
+            item { EmptyStateView("درسی یا مبحثی با این عبارت پیدا نشد.", art = { m -> com.example.ui.calm.art.EmptySearchArt(m) }) }
         }
     }
 }
@@ -402,11 +404,7 @@ private fun SubjectDirectoryRow(
 fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val lessons = remember(subjectId, uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) {
-            FlashcardAndQuizBank.lessonsBySubjectSorted[subjectId].orEmpty()
-        } else {
-            uiState.allLessons.filter { it.normalizedSubjectId() == subjectId }.sortedWith(lessonTeachingOrder)
-        }
+        subjectLessonsInOrder(subjectId, uiState.allLessons)
     }
     val done = remember(lessons, uiState.lessonProgressMap) {
         lessons.count { uiState.lessonProgressMap[it.id]?.isCompleted == true }
@@ -465,11 +463,14 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         item {
             CalmCard(
                 modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp),
-                accentBorder = accent,
                 contentPadding = PaddingValues(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SubjectSvgBadge(subjectId = meta.id, size = 50.dp, iconSize = 26.dp)
+                    if (com.example.ui.theme.rememberUiPrefs().showIllustrations) {
+                        com.example.ui.calm.art.SubjectIllustration(meta.id, Modifier.size(84.dp), accent)
+                    } else {
+                        SubjectSvgBadge(subjectId = meta.id, size = 50.dp, iconSize = 26.dp)
+                    }
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -599,7 +600,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         }
 
         if (filteredLessons.isEmpty()) {
-            item { QuietNote("درسی با این فیلتر پیدا نشد.") }
+            item { EmptyStateView("درسی با این فیلتر پیدا نشد.", art = { m -> com.example.ui.calm.art.EmptySearchArt(m) }) }
         } else if (showFlatLessonList || filteredChapters.size <= 1 || cleanQuery.isNotEmpty()) {
             item {
                 SectionLabel("درس‌ها (${faDigits(filteredLessons.size)})")
@@ -708,11 +709,7 @@ private fun SubjectViewModePill(
 fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val chapter = remember(subjectId, chapterKey, uiState.allLessons) {
-        val lessons = if (uiState.allLessons === FlashcardAndQuizBank.allLessons) {
-            FlashcardAndQuizBank.lessonsBySubjectSorted[subjectId].orEmpty()
-        } else {
-            uiState.allLessons.filter { it.normalizedSubjectId() == subjectId }.sortedWith(lessonTeachingOrder)
-        }
+        val lessons = subjectLessonsInOrder(subjectId, uiState.allLessons)
         buildChapters(lessons, alreadySorted = true).firstOrNull { it.key == chapterKey }
     }
     var searchQuery by rememberSaveable(subjectId, chapterKey) { mutableStateOf("") }
@@ -760,7 +757,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.lessonItems(
         CalmCard(
             modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp),
             onClick = { nav.openLesson(l.id) },
-            accentBorder = if (isNext) accent else null,
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 13.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -771,7 +767,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.lessonItems(
                         isNext -> accent
                         else -> colors.surfaceVariant
                     },
-                    border = if (done) BorderStroke(1.dp, CalmSuccess.copy(alpha = 0.4f)) else null,
                     modifier = Modifier.size(38.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -832,10 +827,30 @@ private fun androidx.compose.foundation.lazy.LazyListScope.lessonItems(
                             )
                         }
                     }
-                }
-                if (isNext) {
-                    Spacer(Modifier.width(8.dp))
-                    StatusPill(text = "بعدی", color = accent)
+                    if (!done) {
+                        val pending = remember(l.id, uiState.lessonProgressMap) {
+                            pendingPrerequisites(l) { id -> uiState.lessonProgressMap[id]?.isCompleted == true }
+                        }
+                        if (pending.isNotEmpty()) {
+                            Spacer(Modifier.height(6.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Lock,
+                                    contentDescription = null,
+                                    tint = colors.onSurfaceVariant,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = "پیشنهاد: اول «${pending.first().title}» را بخوان",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
                 }
                 Spacer(Modifier.width(4.dp))
                 Icon(
