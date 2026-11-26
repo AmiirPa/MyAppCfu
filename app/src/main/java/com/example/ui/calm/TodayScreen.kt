@@ -22,6 +22,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.EventNote
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Route
@@ -366,9 +368,103 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             }
         }
 
+        // ── کارت دسترسی مستقیم به برنامه‌ریز مو به مو و نقشه راه ۵ فازی ۱۴۰۶ ──
+        item(key = "today_smart_planner_shortcut") {
+            Spacer(Modifier.height(14.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ScreenPadding),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                val plannerAccent = Color(0xFF0D9488)
+                val roadmapAccent = Color(0xFF2563EB)
+
+                CalmCard(
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("today_open_smart_planner_btn"),
+                    onClick = { nav.selectTab(CalmTab.PLAN) },
+                    accentBorder = plannerAccent,
+                    contentPadding = PaddingValues(14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SvgIconBox(icon = Icons.Filled.EventNote, tint = plannerAccent, size = 38.dp, iconSize = 20.dp)
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = null,
+                            tint = colors.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = "برنامهٔ مو به مو",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = colors.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "ساعت‌به‌ساعت و هوشمند",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                CalmCard(
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("today_open_roadmap_btn"),
+                    onClick = { nav.push(Route.Tool(ToolId.PLANNER, "roadmap")) },
+                    accentBorder = roadmapAccent,
+                    contentPadding = PaddingValues(14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SvgIconBox(icon = Icons.Filled.Explore, tint = roadmapAccent, size = 38.dp, iconSize = 20.dp)
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = null,
+                            tint = colors.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = "نقشهٔ راه ۱۴۰۶",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = colors.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "۵ فاز تا قبولی قطعی",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+
         // ── دو کارت دسترسی سریع کنار هم (بنتو مینیمال، بدون تکرار) ──
         item(key = "today_bento_shortcuts") {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

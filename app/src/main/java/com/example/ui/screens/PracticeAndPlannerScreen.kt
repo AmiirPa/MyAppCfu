@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -1435,27 +1436,32 @@ internal fun buildQuizExamAttempt(
     subjectId: String,
     title: String,
     totalSeconds: Int = 0,
-    todayEpochDay: Long = StreakCalculator.todayEpochDay()
-): ExamAttempt = ExamAttempt(
-    id = "quiz-$subjectId-$todayEpochDay-${System.currentTimeMillis()}",
-    subjectId = subjectId,
-    title = title,
-    startedAtEpochDay = todayEpochDay,
-    totalSeconds = totalSeconds,
-    questions = questions.map { q ->
-        val chosen = answeredOptions[q.id]
-        QuestionAttempt(
-            questionId = q.id,
-            topicId = q.subjectId,
-            subjectId = q.subjectId,
-            level = QuestionLevel.CONCEPT,
-            isCorrect = chosen != null && chosen == q.correctOptionIndex,
-            wasSkipped = chosen == null,
-            timeSpentSeconds = 0,
-            answeredAtEpochDay = todayEpochDay
-        )
-    }
-)
+    todayEpochDay: Long = StreakCalculator.todayEpochDay(),
+    questionTimesSeconds: Map<String, Int> = emptyMap()
+): ExamAttempt {
+    val computedTotalSeconds = if (totalSeconds > 0) totalSeconds else questionTimesSeconds.values.sum().coerceAtLeast(0)
+    return ExamAttempt(
+        id = "quiz-$subjectId-$todayEpochDay-${System.currentTimeMillis()}",
+        subjectId = subjectId,
+        title = title,
+        startedAtEpochDay = todayEpochDay,
+        totalSeconds = computedTotalSeconds,
+        questions = questions.map { q ->
+            val chosen = answeredOptions[q.id]
+            val spent = (questionTimesSeconds[q.id] ?: 0).coerceAtLeast(0)
+            QuestionAttempt(
+                questionId = q.id,
+                topicId = q.subjectId,
+                subjectId = q.subjectId,
+                level = QuestionLevel.CONCEPT,
+                isCorrect = chosen != null && chosen == q.correctOptionIndex,
+                wasSkipped = chosen == null,
+                timeSpentSeconds = spent,
+                answeredAtEpochDay = todayEpochDay
+            )
+        }
+    )
+}
 
 internal fun countArchiveExamCorrect(
     questions: List<QuizQuestionItem>,
@@ -1542,6 +1548,7 @@ private fun KonkoorPastExamsArchiveView(
         when (selectedYearFilter) {
             0 -> papers
             -1 -> papers.filter { it.isFarhangianSpecial }
+            1406 -> papers.filter { it.year == 1406 }
             else -> papers.filter { it.year == selectedYearFilter && !it.isFarhangianSpecial }
         }
     }
@@ -2541,7 +2548,7 @@ private fun KonkoorPastExamsArchiveView(
                                 shape = RoundedCornerShape(50)
                             ) {
                                 Text(
-                                    text = "۱۳۹۸ تا ۱۴۰۵",
+                                    text = "۱۳۹۷ تا ۱۴۰۶",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -2606,6 +2613,7 @@ private fun KonkoorPastExamsArchiveView(
             item {
                 val yearChips = listOf(
                     0 to "همه سال‌ها",
+                    1406 to "شبیه‌ساز ۱۴۰۶",
                     1405 to "کنکور ۱۴۰۵",
                     1404 to "کنکور ۱۴۰۴",
                     1403 to "کنکور ۱۴۰۳",
@@ -2614,6 +2622,7 @@ private fun KonkoorPastExamsArchiveView(
                     1400 to "کنکور ۱۴۰۰",
                     1399 to "کنکور ۱۳۹۹",
                     1398 to "کنکور ۱۳۹۸",
+                    1397 to "کنکور ۱۳۹۷",
                     -1 to "ویژه فرهنگیان"
                 )
                 LazyRow(
@@ -3110,6 +3119,8 @@ private fun NahaeeExamsAndTarmimView() {
     var subTab by remember { mutableIntStateOf(2) }
     var selectedSubjectFilter by remember { mutableStateOf("all") }
     var selectedSessionFilter by remember { mutableStateOf("all") } // "all", "خرداد", "شهریور", "دی"
+    var selectedBookletGradeSession by remember { mutableStateOf("all") } // "all", "g12", "g11", "g10", "1405", "1404", "1403", "1402", "tarmim"
+    var selectedBaremGradeFilter by remember { mutableStateOf("all") } // "all", "دوازدهم", "یازدهم", "دهم"
     var examSelfGradingMode by remember { mutableStateOf(false) } // حالت شبیه‌ساز برگه امتحانی (مخفی کردن کلید مصحح تا کلیک کاربر)
     val revealedQuestionIds = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
     // فهرست کتاب: دفترچه‌ها و سوال‌ها در فهرست فقط تیتر تک‌خطی‌اند؛ جزئیات پشت ضربه روی ردیف باز می‌شود.
@@ -3241,9 +3252,23 @@ private fun NahaeeExamsAndTarmimView() {
         // 3. Sub-Tab Content
         when (subTab) {
             6 -> {
-                // ==================== ۱۲ دفترچه کامل ۲۰ نمره‌ای امتحانات نهایی (از سوال ۱ تا آخر + کلید مصحح) ====================
-                val matchingBooklets = NahaeeExamsAndTarmimArchive.fullExamBooklets.filter {
-                    selectedSubjectFilter == "all" || it.subjectId == selectedSubjectFilter
+                // ==================== دفترچه‌های کامل ۲۰ نمره‌ای امتحانات نهایی (پایه دهم، یازدهم و دوازدهم • خرداد، شهریور و دی) ====================
+                val matchingBooklets = NahaeeExamsAndTarmimArchive.fullExamBooklets.filter { b ->
+                    val subjectOk = selectedSubjectFilter == "all" || b.subjectId == selectedSubjectFilter
+                    val meta = "${b.subjectTitle} ${b.sessionTitle} ${b.coefficientBadge} ${b.id}"
+                    val gradeSessionOk = when (selectedBookletGradeSession) {
+                        "all" -> true
+                        "g12" -> meta.contains("دوازدهم") || (!meta.contains("یازدهم") && !meta.contains("دهم"))
+                        "g11" -> meta.contains("یازدهم")
+                        "g10" -> meta.contains("دهم")
+                        "1405" -> meta.contains("۱۴۰۵") || meta.contains("1405")
+                        "1404" -> meta.contains("۱۴۰۴") || meta.contains("1404")
+                        "1403" -> meta.contains("۱۴۰۳") || meta.contains("1403")
+                        "1402" -> meta.contains("۱۴۰۲") || meta.contains("1402")
+                        "tarmim" -> meta.contains("شهریور") || meta.contains("دی") || meta.contains("ترمیم")
+                        else -> true
+                    }
+                    subjectOk && gradeSessionOk
                 }
                 item(key = "nahaee_full_booklets_subject_bar") {
                     Surface(
@@ -3257,7 +3282,7 @@ private fun NahaeeExamsAndTarmimView() {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "📄 دفترچه‌های کامل ۲۰ نمره‌ای امتحانات نهایی (از سوال ۱ تا آخر برگه رسمی):",
+                                text = "📄 دفترچه‌های کامل ۲۰ نمره‌ای امتحانات نهایی (${BidiFormatter.toPersianDigits(matchingBooklets.size.toString())} دفترچه):",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Black,
                                 color = MaterialTheme.colorScheme.primary
@@ -3269,25 +3294,65 @@ private fun NahaeeExamsAndTarmimView() {
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 listOf(
-                                    "all" to "📚 همه ۱۲ دفترچه کامل",
-                                    "farsi" to "فارسی ۳",
-                                    "dini" to "دینی ۳",
-                                    "fonoon" to "علوم و فنون ۳",
-                                    "english" to "زبان انگلیسی ۳",
-                                    "arabic" to "عربی ۳",
-                                    "math" to "ریاضی و آمار ۳",
-                                    "philosophy" to "فلسفه ۲",
-                                    "sociology" to "جامعه‌شناسی ۳",
-                                    "history" to "تاریخ ۳",
-                                    "geography" to "جغرافیا ۳",
+                                    "all" to "همه پایه‌ها و نوبت‌ها",
+                                    "g12" to "پایه دوازدهم",
+                                    "g11" to "پایه یازدهم",
+                                    "g10" to "پایه دهم",
+                                    "1405" to "خرداد ۱۴۰۵",
+                                    "1404" to "خرداد ۱۴۰۴",
+                                    "tarmim" to "شهریور و دی (ترمیم)",
+                                    "1403" to "خرداد ۱۴۰۳",
+                                    "1402" to "خرداد ۱۴۰۲"
+                                ).forEach { (key, label) ->
+                                    val isSel = selectedBookletGradeSession == key
+                                    Surface(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .clickable { selectedBookletGradeSession = key }
+                                            .testTag("nahaee_booklet_grade_$key"),
+                                        shape = RoundedCornerShape(50),
+                                        color = if (isSel) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surfaceContainerHigh
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
+                                            color = if (isSel) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                listOf(
+                                    "all" to "📚 همه دروس (${BidiFormatter.toPersianDigits(matchingBooklets.size.toString())})",
+                                    "farsi" to "فارسی",
+                                    "dini" to "دین و زندگی",
+                                    "fonoon" to "علوم و فنون",
+                                    "english" to "زبان انگلیسی",
+                                    "arabic" to "عربی",
+                                    "math" to "ریاضی و آمار",
+                                    "philosophy" to "فلسفه و منطق",
+                                    "sociology" to "جامعه‌شناسی",
+                                    "history" to "تاریخ",
+                                    "geography" to "جغرافیا",
+                                    "economics" to "اقتصاد",
+                                    "psychology" to "روان‌شناسی",
                                     "social_identity" to "هویت اجتماعی",
-                                    "general_humanities" to "سلامت و بهداشت"
+                                    "general_humanities" to "سلامت و بهداشت",
+                                    "media_environment" to "انسان و محیط زیست"
                                 ).forEach { (key, label) ->
                                     val isSel = selectedSubjectFilter == key
                                     Surface(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(50))
-                                            .clickable { selectedSubjectFilter = key },
+                                            .clickable { selectedSubjectFilter = key }
+                                            .testTag("nahaee_booklet_subj_$key"),
                                         shape = RoundedCornerShape(50),
                                         color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
                                     ) {
@@ -3306,20 +3371,31 @@ private fun NahaeeExamsAndTarmimView() {
                 }
 
                 itemsIndexed(matchingBooklets, key = { _, b -> "full_booklet_${b.id}" }) { bookletIndex, booklet ->
-                    val isBookletExpanded = true
+                    val isBookletExpanded = expandedBookletMap[booklet.id] ?: (matchingBooklets.size <= 2)
                     Card(
                         shape = RoundedCornerShape(26.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                        border = BorderStroke(
+                            if (isBookletExpanded) 1.2.dp else 0.8.dp,
+                            if (isBookletExpanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+                            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            // ردیف بسته: فقط شماره + تیتر تک‌خطی؛ ضریب و سوال‌ها فقط در نمای بازشده
+                            // ردیف هدر قابل باز و بسته شدن با حداقل ارتفاع ۴۸dp برای دسترسی‌پذیری
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        expandedBookletMap[booklet.id] = !isBookletExpanded
+                                    }
+                                    .testTag("nahaee_booklet_toggle_${booklet.id}"),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -3337,27 +3413,35 @@ private fun NahaeeExamsAndTarmimView() {
                                         )
                                     }
                                 }
-                                Text(
-                                    text = booklet.subjectTitle,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Black,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Surface(
-                                    shape = RoundedCornerShape(50),
-                                    color = MaterialTheme.colorScheme.primaryContainer
-                                ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = booklet.subjectTitle,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Black,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                     Text(
                                         text = "📄 ${booklet.sessionTitle}",
                                         style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = if (isBookletExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Text(
+                                        text = if (isBookletExpanded) "بستن ▴" else "باز کردن ▾",
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Black,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        color = if (isBookletExpanded) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
                                         maxLines = 1,
                                         softWrap = false,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
                             }
@@ -4141,8 +4225,44 @@ private fun NahaeeExamsAndTarmimView() {
             }
 
             1 -> {
-                // ==================== جدول رسمی بارم‌بندی مصوب ۲۰ نمره آموزش و پرورش ====================
-                items(NahaeeExamsAndTarmimArchive.baremBandiList, key = { "barem_${it.subjectId}" }) { barem ->
+                // ==================== جدول رسمی بارم‌بندی مصوب ۲۰ نمره آموزش و پرورش (دهم، یازدهم و دوازدهم) ====================
+                val matchingBarems = NahaeeExamsAndTarmimArchive.baremBandiList.filter { b ->
+                    selectedBaremGradeFilter == "all" || b.gradeLevel.contains(selectedBaremGradeFilter)
+                }
+                item(key = "nahaee_barem_grade_filter_bar") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            "all" to "همه پایه‌ها (${BidiFormatter.toPersianDigits(NahaeeExamsAndTarmimArchive.baremBandiList.size.toString())} درس)",
+                            "دوازدهم" to "پایه دوازدهم",
+                            "یازدهم" to "پایه یازدهم",
+                            "دهم" to "پایه دهم"
+                        ).forEach { (gradeKey, label) ->
+                            val isSel = selectedBaremGradeFilter == gradeKey
+                            Surface(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable { selectedBaremGradeFilter = gradeKey }
+                                    .testTag("nahaee_barem_grade_$gradeKey"),
+                                shape = RoundedCornerShape(50),
+                                color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
+                                    color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                items(matchingBarems, key = { "barem_${it.gradeLevel}_${it.subjectTitle}" }) { barem ->
                     Card(
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -4158,13 +4278,19 @@ private fun NahaeeExamsAndTarmimView() {
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = barem.subjectTitle,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Black,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.weight(1f)
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = barem.subjectTitle,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Black,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = barem.gradeLevel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Surface(
                                     shape = RoundedCornerShape(50),

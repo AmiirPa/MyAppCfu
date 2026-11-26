@@ -1307,7 +1307,8 @@ object KonkoorPastExamsArchive {
     }
 
     private val completeOrderedExamPapers: List<PastKonkoorExamPaper> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        Konkoor1406FullSimulatorPaper.papers +
+        KonkoorComplete1406Archive.papers +
+            Konkoor1406FullSimulatorPaper.papers +
             examPapers.mapIndexed { index, paper ->
                 buildCompleteOrderedBookletPaper(paper, index)
             } + realExamPapers

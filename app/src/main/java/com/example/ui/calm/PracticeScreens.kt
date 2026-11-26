@@ -66,6 +66,7 @@ import com.example.data.curriculum.SubjectCatalog
 import com.example.ui.KonkoorUiState
 import com.example.ui.KonkoorViewModel
 import com.example.ui.screens.buildQuizExamAttempt
+import android.os.SystemClock
 import com.example.ui.theme.LocalAppThemeController
 import kotlin.random.Random
 
@@ -501,6 +502,10 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
             }
         )
     ) { mutableStateMapOf<String, Int>() }
+    val questionTimes = remember(subjectId, quizSeed) { mutableStateMapOf<String, Int>() }
+    var questionStartMillis by remember(index, subjectId, quizSeed) {
+        mutableStateOf(SystemClock.elapsedRealtime())
+    }
     var submitted by rememberSaveable(subjectId, quizSeed) { mutableStateOf(false) }
     val title = subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle } ?: "همهٔ دروس"
     val accent = subjectId?.let { SubjectCatalog.getSubjectById(it).color } ?: MaterialTheme.colorScheme.primary
@@ -519,12 +524,14 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                         questions = questions,
                         answeredOptions = answers.toMap(),
                         subjectId = subjectId ?: "mixed",
-                        title = "آزمون کوتاه $title"
+                        title = "آزمون کوتاه $title",
+                        questionTimesSeconds = questionTimes.toMap()
                     )
                     viewModel.submitExamAttempt(attempt)
                 }
             }
             val correct = questions.count { answers[it.id] == it.correctOptionIndex }
+            val avgSeconds = if (questionTimes.isNotEmpty()) questionTimes.values.average().toInt().coerceAtLeast(1) else 0
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -551,6 +558,13 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )
+                        if (avgSeconds > 0) {
+                            Spacer(Modifier.height(8.dp))
+                            StatusPill(
+                                text = "میانگین سرعت پاسخ: ${faDigits(avgSeconds)} ثانیه به ازای هر سؤال",
+                                color = accent
+                            )
+                        }
                         Spacer(Modifier.height(22.dp))
                         PrimaryAction("بازگشت", modifier = Modifier.fillMaxWidth()) { nav.pop() }
                     }
@@ -585,7 +599,14 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                             i == chosen -> OptionState.WRONG
                             else -> OptionState.DIM
                         },
-                        onClick = { if (chosen == -1) answers[q.id] = i }
+                        onClick = {
+                            if (chosen == -1) {
+                                val elapsedSec = ((SystemClock.elapsedRealtime() - questionStartMillis) / 1000L)
+                                    .toInt().coerceIn(1, 600)
+                                questionTimes[q.id] = elapsedSec
+                                answers[q.id] = i
+                            }
+                        }
                     )
                 }
             }

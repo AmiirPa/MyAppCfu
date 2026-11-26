@@ -403,11 +403,13 @@ class ExampleUnitTest {
         val doubleDotRegex = Regex("""(?<!\.)\.\.(?!\.)""")
         val invertedOptionRegex = Regex("""(?:^|\s)(?:الف|ب|ج|د)\(""")
 
+        val errors = mutableListOf<String>()
+
         fun assertCleanText(label: String, text: String) {
-            assertTrue("$label contains ؟؛", !text.contains("؟؛"))
-            assertTrue("$label contains ،،", !text.contains("،،"))
-            assertTrue("$label contains inverted option", !invertedOptionRegex.containsMatchIn(text))
-            assertTrue("$label contains accidental '..'", !doubleDotRegex.containsMatchIn(text.replace("...", "")))
+            if (text.contains("؟؛")) errors.add("$label contains ؟؛")
+            if (text.contains("،،")) errors.add("$label contains ،،")
+            if (invertedOptionRegex.containsMatchIn(text)) errors.add("$label contains inverted option")
+            if (doubleDotRegex.containsMatchIn(text.replace("...", ""))) errors.add("$label contains accidental '..'")
 
             val cleaned = halfOpenIntervalRegex.replace(text) { m -> "[" + " ".repeat(m.value.length - 2) + "]" }
             var parenDepth = 0
@@ -421,21 +423,23 @@ class ExampleUnitTest {
                         } else {
                             val lineStart = cleaned.lastIndexOf('\n', i).let { if (it < 0) 0 else it + 1 }
                             val prefix = cleaned.substring(lineStart, i + 1)
-                            assertTrue(
-                                "$label has unmatched ')' near: ${prefix.takeLast(30)}",
-                                listMarkerSuffixRegex.containsMatchIn(prefix)
-                            )
+                            if (!listMarkerSuffixRegex.containsMatchIn(prefix)) {
+                                errors.add("$label has unmatched ')' near: ${prefix.takeLast(30)}")
+                            }
                         }
                     }
                     '«' -> guilDepth++
                     '»' -> {
-                        assertTrue("$label has unmatched '»' at $i", guilDepth > 0)
-                        guilDepth--
+                        if (guilDepth <= 0) {
+                            errors.add("$label has unmatched '»' at $i")
+                        } else {
+                            guilDepth--
+                        }
                     }
                 }
             }
-            assertEquals("$label has unclosed '('", 0, parenDepth)
-            assertEquals("$label has unclosed '«'", 0, guilDepth)
+            if (parenDepth != 0) errors.add("$label has unclosed '(' ($parenDepth)")
+            if (guilDepth != 0) errors.add("$label has unclosed '«' ($guilDepth)")
         }
 
         FlashcardAndQuizBank.allLessons.forEach { lesson ->
@@ -465,6 +469,11 @@ class ExampleUnitTest {
             assertCleanText("Quiz ${q.id} sol", q.zeroLevelSolution)
             assertCleanText("Quiz ${q.id} tip", q.shortcutTechnique)
         }
+
+        assertTrue(
+            "Found ${errors.size} punctuation/balance errors:\n" + errors.take(50).joinToString("\n"),
+            errors.isEmpty()
+        )
     }
 }
 

@@ -263,6 +263,71 @@ class CurriculumDataRegressionTest {
         assertEquals("Missing lessonIds in LearningPath1406: $missingLessons", 0, missingLessons.size)
         assertEquals("Missing checkLessonId in LearningPath1406: $missingChecks", 0, missingChecks.size)
     }
+
+    @Test
+    fun noDraftLeaksOrKnownProsodyErrorsAcrossExamsAndNahaee() {
+        val forbidden = listOf(
+            "مثال استاندارد متناقض‌نما",
+            "حزانت",
+            "خزانت/متانت",
+            "طوّازن",
+            "خوش‌رفتار: مرکب",
+            "فعل دعایی به معنی بادا",
+            "اصلاح‌شده:",
+            "تطبیق پیشین",
+            "هدف اصلی این سؤال‌های رمزی سنجش کدام مهارت است",
+            "مان (کشیده: - U)",
+            "قان (-U، کشیده است"
+        )
+        NahaeeExamsAndTarmimArchive.fullExamBooklets.forEach { booklet ->
+            booklet.sheetRows.forEach { row ->
+                val text = "${row.sectionTitle} ${row.questionPrompt} ${row.officialAnswerKey}"
+                forbidden.forEach { bad ->
+                    assertFalse("Nahaee booklet ${booklet.id} row ${row.rowNumber} contains '$bad'", bad in text)
+                }
+            }
+        }
+        NahaeeExamsAndTarmimArchive.getAllNahaeeQuestions().forEach { q ->
+            val text = "${q.questionText} ${q.officialCorrectionKey} ${q.commonStudentTraps}"
+            forbidden.forEach { bad ->
+                assertFalse("Nahaee descriptive ${q.id} contains '$bad'", bad in text)
+            }
+        }
+        KonkoorPastExamsArchive.getAllExamPapers().forEach { paper ->
+            paper.questions.forEach { q ->
+                val text = "${q.questionText} ${q.options.joinToString(" ")} ${q.zeroLevelSolution} ${q.shortcutTechnique}"
+                forbidden.forEach { bad ->
+                    assertFalse("Exam ${paper.id} question ${q.id} contains '$bad'", bad in text)
+                }
+            }
+        }
+        FlashcardAndQuizBank.quizQuestions.forEach { q ->
+            val text = "${q.questionText} ${q.options.joinToString(" ")} ${q.zeroLevelSolution} ${q.shortcutTechnique}"
+            forbidden.forEach { bad ->
+                assertFalse("QuizBank ${q.id} contains '$bad'", bad in text)
+            }
+        }
+    }
+
+    @Test
+    fun examPapersAndQuizBank_haveBalancedAnswerKeys() {
+        KonkoorPastExamsArchive.getAllExamPapers()
+            .filter { it.questions.size >= 8 }
+            .forEach { paper ->
+                val counts = paper.questions.groupingBy { it.correctOptionIndex }.eachCount()
+                val maxRatio = (counts.values.maxOrNull() ?: 0).toDouble() / paper.questions.size
+                assertTrue(
+                    "Exam ${paper.id} has severely skewed answer key distribution: $counts",
+                    maxRatio <= 0.55
+                )
+            }
+        val bankCounts = FlashcardAndQuizBank.quizQuestions.groupingBy { it.correctOptionIndex }.eachCount()
+        val bankMax = (bankCounts.values.maxOrNull() ?: 0).toDouble() / FlashcardAndQuizBank.quizQuestions.size
+        assertTrue(
+            "FlashcardAndQuizBank.quizQuestions has skewed distribution: $bankCounts",
+            bankMax <= 0.40
+        )
+    }
 }
 
 

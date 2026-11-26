@@ -60,7 +60,7 @@ private val CalmLight: ColorScheme = lightColorScheme(
     surfaceVariant = Color(0xFFEAF0F7),
     onSurfaceVariant = Color(0xFF526075),
     surfaceTint = Color.Transparent,
-    outline = Color(0xFFCBD5E1),
+    outline = Color(0xFF94A3B8),
     outlineVariant = Color(0xFFE2E8F0),
     error = Color(0xFFDC2626),
     onError = Color(0xFFFFFFFF),
@@ -69,7 +69,12 @@ private val CalmLight: ColorScheme = lightColorScheme(
     inverseSurface = Color(0xFF1E293B),
     inverseOnSurface = Color(0xFFF8FAFC),
     inversePrimary = AccentDark,
-    scrim = Color(0xFF000000)
+    scrim = Color(0xFF000000),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF8FAFD),
+    surfaceContainer = Color(0xFFF1F5FA),
+    surfaceContainerHigh = Color(0xFFE9EFF6),
+    surfaceContainerHighest = Color(0xFFE1E8F2)
 )
 
 private val CalmDark: ColorScheme = darkColorScheme(
@@ -92,8 +97,8 @@ private val CalmDark: ColorScheme = darkColorScheme(
     surfaceVariant = Color(0xFF1C2842),
     onSurfaceVariant = Color(0xFF94A3B8),
     surfaceTint = Color.Transparent,
-    outline = Color(0xFF334155),
-    outlineVariant = Color(0xFF23304A),
+    outline = Color(0xFF64748B),
+    outlineVariant = Color(0xFF263554),
     error = Color(0xFFF87171),
     onError = Color(0xFF450A0A),
     errorContainer = Color(0xFF7F1D1D),
@@ -101,7 +106,12 @@ private val CalmDark: ColorScheme = darkColorScheme(
     inverseSurface = Color(0xFFF1F5F9),
     inverseOnSurface = Color(0xFF0F172A),
     inversePrimary = Accent,
-    scrim = Color(0xFF000000)
+    scrim = Color(0xFF000000),
+    surfaceContainerLowest = Color(0xFF070C17),
+    surfaceContainerLow = Color(0xFF0F172A),
+    surfaceContainer = Color(0xFF131C31),
+    surfaceContainerHigh = Color(0xFF1B2741),
+    surfaceContainerHighest = Color(0xFF243352)
 )
 
 /** رنگ «درست» واضح برای بازخورد سؤال‌ها و تکمیل درس‌ها. */
@@ -234,21 +244,31 @@ fun CalmTheme(content: @Composable () -> Unit) {
         } else {
             if (dark) palette.toDarkColorScheme() else palette.toLightColorScheme()
         }
-        val calmNeutrals = if (dark) CalmDark else CalmLight
-        baseScheme.copy(
-            background = calmNeutrals.background,
-            onBackground = calmNeutrals.onBackground,
-            surface = calmNeutrals.surface,
-            onSurface = calmNeutrals.onSurface,
-            surfaceVariant = calmNeutrals.surfaceVariant,
-            onSurfaceVariant = calmNeutrals.onSurfaceVariant,
-            surfaceTint = Color.Transparent,
-            outline = calmNeutrals.outline,
-            outlineVariant = calmNeutrals.outlineVariant,
-            inverseSurface = calmNeutrals.inverseSurface,
-            inverseOnSurface = calmNeutrals.inverseOnSurface,
-            scrim = calmNeutrals.scrim
-        )
+        val preserveWarmPaper = !dynamicEnabled && palette == com.example.ui.theme.AppColorPalette.KETABRAH_FIDIBO_PAPER
+        if (preserveWarmPaper) {
+            baseScheme.copy(surfaceTint = Color.Transparent)
+        } else {
+            val calmNeutrals = if (dark) CalmDark else CalmLight
+            baseScheme.copy(
+                background = calmNeutrals.background,
+                onBackground = calmNeutrals.onBackground,
+                surface = calmNeutrals.surface,
+                onSurface = calmNeutrals.onSurface,
+                surfaceVariant = calmNeutrals.surfaceVariant,
+                onSurfaceVariant = calmNeutrals.onSurfaceVariant,
+                surfaceTint = Color.Transparent,
+                outline = calmNeutrals.outline,
+                outlineVariant = calmNeutrals.outlineVariant,
+                inverseSurface = calmNeutrals.inverseSurface,
+                inverseOnSurface = calmNeutrals.inverseOnSurface,
+                scrim = calmNeutrals.scrim,
+                surfaceContainerLowest = calmNeutrals.surfaceContainerLowest,
+                surfaceContainerLow = calmNeutrals.surfaceContainerLow,
+                surfaceContainer = calmNeutrals.surfaceContainer,
+                surfaceContainerHigh = calmNeutrals.surfaceContainerHigh,
+                surfaceContainerHighest = calmNeutrals.surfaceContainerHighest
+            )
+        }
     }
 
     // تایپوگرافی: فونت، اندازه، فاصلهٔ خطوط و پررنگی از تنظیمات می‌آیند.

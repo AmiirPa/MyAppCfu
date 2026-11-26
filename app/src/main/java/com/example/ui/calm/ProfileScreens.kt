@@ -423,16 +423,23 @@ fun SavedLessonsScreen(
 
 @Composable
 private fun Choice(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    val c = MaterialTheme.colorScheme
+    val isDark = c.background.red < 0.5f
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = if (isDark) c.background else c.surfaceVariant.copy(alpha = 0.7f),
+        border = BorderStroke(1.dp, c.outlineVariant.copy(alpha = 0.85f)),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        options.forEachIndexed { i, o ->
-            Pill(text = o, selected = i == selected, modifier = Modifier.weight(1f)) { onSelect(i) }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            options.forEachIndexed { i, o ->
+                Pill(text = o, selected = i == selected, modifier = Modifier.weight(1f)) { onSelect(i) }
+            }
         }
     }
 }
@@ -442,15 +449,20 @@ private fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier,
     val c = MaterialTheme.colorScheme
     val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
     val bg by animateColorAsState(
-        if (selected) c.surface else Color.Transparent,
+        if (selected) c.primary else Color.Transparent,
         if (reduceMotion) tween(0) else tween(180),
         label = "pill"
+    )
+    val fg by animateColorAsState(
+        if (selected) c.onPrimary else c.onSurfaceVariant,
+        if (reduceMotion) tween(0) else tween(180),
+        label = "pillFg"
     )
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(10.dp),
         color = bg,
-        shadowElevation = if (selected) 1.dp else 0.dp,
+        shadowElevation = 0.dp,
         modifier = modifier
     ) {
         Box(
@@ -461,7 +473,7 @@ private fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier,
                 text = text,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) c.primary else c.onSurfaceVariant,
+                color = fg,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
