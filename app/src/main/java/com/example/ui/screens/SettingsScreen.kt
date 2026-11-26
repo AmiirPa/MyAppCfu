@@ -16,6 +16,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,6 +30,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +40,13 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Animation
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -70,6 +80,12 @@ import com.example.BuildConfig
 import com.example.data.firebase.onGoogleSignInClicked
 import com.example.data.firebase.signOut
 import com.example.ui.calm.BackHeader
+import com.example.ui.calm.CalmCard
+import com.example.ui.calm.GroupCard
+import com.example.ui.calm.GroupDivider
+import com.example.ui.calm.GroupRow
+import com.example.ui.calm.LocalCalmPrefs
+import com.example.ui.calm.PathStage
 import com.example.ui.calm.MinimalDivider
 import com.example.ui.calm.MinimalListRow
 import com.example.ui.calm.ScreenPadding
@@ -86,34 +102,67 @@ import com.example.ui.theme.UnderlineColorPalette
 import java.io.File
 import java.io.FileInputStream
 
-private enum class SettingsPage { MAIN, PALETTE, FONT, ADVANCED, DIAGNOSTICS, PERSONALIZE }
+/*
+ * تنظیمات نسخهٔ ۶
+ * --------------
+ * یک صفحهٔ اصلی کوتاه با هفت دستهٔ روشن؛ هر دسته زیرصفحهٔ خودش را دارد.
+ * گزینه‌های تکراری ادغام شده‌اند (اندازهٔ متن، پالت، مشکی خالص، کاهش حرکت/سطح انیمیشن)
+ * و هیچ گزینه‌ای حذف نشده است. فهرست کامل جابه‌جایی‌ها در redesign-notes.md آمده است.
+ */
+private enum class SettingsPage(val title: String) {
+    MAIN("تنظیمات"),
+    APPEARANCE("ظاهر و نمایش"),
+    READING("متن و خواندن"),
+    STUDY("درس و مطالعه"),
+    HOME_NAV("صفحهٔ امروز و نوار پایین"),
+    MOTION("حرکت و لمس"),
+    ACCOUNT("حساب و همگام‌سازی"),
+    DATA("داده، پشتیبان و عیب‌یابی"),
+    PALETTE("همهٔ پالت‌های رنگی"),
+    FONT("انتخاب فونت"),
+    DIAGNOSTICS("ثبت خطا و عیب‌یاب")
+}
+
+private fun SettingsPage.parent(): SettingsPage = when (this) {
+    SettingsPage.MAIN -> SettingsPage.MAIN
+    SettingsPage.PALETTE -> SettingsPage.APPEARANCE
+    SettingsPage.FONT -> SettingsPage.READING
+    SettingsPage.DIAGNOSTICS -> SettingsPage.DATA
+    else -> SettingsPage.MAIN
+}
 
 @Composable
 fun SettingsScreen(
     currentUserId: String? = null,
     userDisplayName: String? = null,
     onBack: () -> Unit = {},
-    onShowMessage: (String) -> Unit
+    onShowMessage: (String) -> Unit,
+    initialPage: String? = null
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
     val themeController = LocalAppThemeController.current
 
-    var isSigningIn by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
-    var currentPageName by rememberSaveable { mutableStateOf(SettingsPage.MAIN.name) }
-    val currentPage = SettingsPage.valueOf(currentPageName)
-
-    val navigateBack: () -> Unit = {
-        when (currentPage) {
-            SettingsPage.MAIN -> onBack()
-            SettingsPage.DIAGNOSTICS -> currentPageName = SettingsPage.ADVANCED.name
-            else -> currentPageName = SettingsPage.MAIN.name
+    val startPage = remember(initialPage) {
+        when (initialPage) {
+            "home" -> SettingsPage.HOME_NAV
+            null -> SettingsPage.MAIN
+            else -> SettingsPage.entries.firstOrNull { it.name.equals(initialPage, ignoreCase = true) } ?: SettingsPage.MAIN
         }
     }
+    var currentPageName by rememberSaveable { mutableStateOf(startPage.name) }
+    val currentPage = SettingsPage.valueOf(currentPageName)
+    // اگر صفحه مستقیماً روی یک دسته باز شده باشد، «بازگشت» از همان دسته خارج می‌شود.
+    val openedDirectly = startPage != SettingsPage.MAIN
 
-    BackHandler(enabled = currentPage != SettingsPage.MAIN) {
+    val navigateBack: () -> Unit = {
+        when {
+            currentPage == SettingsPage.MAIN -> onBack()
+            openedDirectly && currentPage == startPage -> onBack()
+            else -> currentPageName = currentPage.parent().name
+        }
+    }
+    BackHandler(enabled = currentPage != SettingsPage.MAIN && !(openedDirectly && currentPage == startPage)) {
         navigateBack()
     }
 
@@ -123,7 +172,7 @@ fun SettingsScreen(
         if (uri != null) {
             themeController.importCustomFontFromUri(uri)
                 .onSuccess { fileName ->
-                    currentPageName = SettingsPage.MAIN.name
+                    currentPageName = SettingsPage.READING.name
                     onShowMessage("فونت «$fileName» فعال شد.")
                 }
                 .onFailure {
@@ -155,412 +204,362 @@ fun SettingsScreen(
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
-            title = {
-                Text(
-                    text = "بازنشانی تنظیمات",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-            },
+            title = { Text("بازنشانی تنظیمات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) },
             text = {
                 Text(
-                    text = "همهٔ تنظیمات ظاهر، فونت و مطالعه به حالت پیش‌فرض برگردند؟",
+                    "همهٔ تنظیمات ظاهر، فونت و مطالعه به حالت پیش‌فرض برگردند؟",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        showResetDialog = false
-                        themeController.resetAllAppearanceToStandard()
-                        onShowMessage("تنظیمات به حالت پیش‌فرض برگشت.")
-                    }
-                ) {
-                    Text("بازنشانی", color = MaterialTheme.colorScheme.error)
-                }
+                TextButton(onClick = {
+                    showResetDialog = false
+                    themeController.resetAllAppearanceToStandard()
+                    onShowMessage("تنظیمات به حالت پیش‌فرض برگشت.")
+                }) { Text("بازنشانی", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) {
-                    Text("انصراف")
-                }
-            }
+            dismissButton = { TextButton(onClick = { showResetDialog = false }) { Text("انصراف") } }
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        BackHeader(
-            title = when (currentPage) {
-                SettingsPage.MAIN -> "تنظیمات"
-                SettingsPage.PALETTE -> "پالت رنگی"
-                SettingsPage.FONT -> "انتخاب فونت"
-                SettingsPage.ADVANCED -> "تنظیمات پیشرفته"
-                SettingsPage.DIAGNOSTICS -> "ثبت خطا و عیب‌یاب"
-                SettingsPage.PERSONALIZE -> "شخصی‌سازی ظاهر"
-            },
-            onBack = navigateBack
-        )
-
+    Column(modifier = Modifier.fillMaxSize()) {
+        BackHeader(title = currentPage.title, onBack = navigateBack)
         Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             contentAlignment = Alignment.TopCenter
         ) {
-            when (currentPage) {
-                SettingsPage.PALETTE -> PalettePickerPage(
-                    selectedPalette = themeController.selectedColorPalette,
-                    useDynamicColor = themeController.useDynamicColor,
-                    onSelect = { palette ->
-                        themeController.selectColorPalette(palette)
-                        currentPageName = SettingsPage.MAIN.name
+            androidx.compose.animation.AnimatedContent(
+                targetState = currentPage,
+                transitionSpec = {
+                    val forward = targetState.ordinal > initialState.ordinal && targetState != SettingsPage.MAIN
+                    val d = if (forward) -1 else 1
+                    (androidx.compose.animation.slideInHorizontally(tween(280)) { d * it / 8 } + androidx.compose.animation.fadeIn(tween(280))) togetherWith
+                        androidx.compose.animation.fadeOut(tween(160))
+                },
+                label = "settingsPages"
+            ) { page ->
+                when (page) {
+                    SettingsPage.MAIN -> SettingsMainPage(
+                        currentUserId = currentUserId,
+                        onOpen = { currentPageName = it.name }
+                    )
+                    SettingsPage.APPEARANCE -> AppearancePage(onOpenPalette = { currentPageName = SettingsPage.PALETTE.name })
+                    SettingsPage.READING -> ReadingPage(onOpenFont = { currentPageName = SettingsPage.FONT.name })
+                    SettingsPage.STUDY -> StudyPage()
+                    SettingsPage.HOME_NAV -> HomeAndNavPage(onShowMessage = onShowMessage)
+                    SettingsPage.MOTION -> MotionPage()
+                    SettingsPage.ACCOUNT -> AccountPage(currentUserId, userDisplayName, onShowMessage)
+                    SettingsPage.DATA -> DataPage(
+                        onExportApk = { apkExportLauncher.launch(apkFileName) },
+                        onOpenDiagnostics = { currentPageName = SettingsPage.DIAGNOSTICS.name },
+                        onResetAll = { showResetDialog = true },
+                        onShowMessage = onShowMessage
+                    )
+                    SettingsPage.PALETTE -> PalettePickerPage(
+                        selectedPalette = themeController.selectedColorPalette,
+                        useDynamicColor = themeController.useDynamicColor,
+                        onSelect = { palette ->
+                            themeController.selectColorPalette(palette)
+                            currentPageName = SettingsPage.APPEARANCE.name
+                        }
+                    )
+                    SettingsPage.FONT -> FontPickerPage(
+                        selectedPreset = themeController.selectedFontPreset,
+                        customFontName = themeController.customFontName,
+                        forceBold = themeController.isBoldTextEnabled,
+                        onSelectPreset = { preset ->
+                            themeController.selectBuiltInFontPreset(preset)
+                            currentPageName = SettingsPage.READING.name
+                            onShowMessage("فونت «${preset.persianTitle}» فعال شد.")
+                        },
+                        onImportCustomFont = {
+                            fontPickerLauncher.launch(arrayOf("font/*", "application/x-font-ttf", "application/x-font-otf", "*/*"))
+                        },
+                        onResetCustomFont = {
+                            themeController.resetToDefaultFont()
+                            currentPageName = SettingsPage.READING.name
+                            onShowMessage("فونت پیش‌فرض فعال شد.")
+                        }
+                    )
+                    SettingsPage.DIAGNOSTICS -> DiagnosticsPage(onShowMessage = onShowMessage)
+                }
+            }
+        }
+    }
+}
+
+/* ───────── قطعات مشترک ───────── */
+
+/** کارت گروه تنظیمات: پس‌زمینهٔ سطح با کادر ظریف؛ ردیف‌ها بدون جداکنندهٔ اضافه کنار هم. */
+@Composable
+private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
+    CalmCard(
+        modifier = Modifier.padding(horizontal = ScreenPadding),
+        contentPadding = PaddingValues(vertical = 4.dp),
+        content = content
+    )
+}
+
+@Composable
+private fun SettingsPageColumn(tag: String, content: LazyListScope.() -> Unit) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .widthIn(max = 640.dp)
+            .testTag(tag),
+        contentPadding = PaddingValues(top = 0.dp, bottom = 48.dp),
+        content = content
+    )
+}
+
+@Composable
+private fun InCardDivider() {
+    androidx.compose.material3.HorizontalDivider(
+        modifier = Modifier.padding(horizontal = ScreenPadding),
+        thickness = 0.5.dp,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    )
+}
+
+/* ───────── صفحهٔ اصلی ───────── */
+
+@Composable
+private fun SettingsMainPage(currentUserId: String?, onOpen: (SettingsPage) -> Unit) {
+    val themeController = LocalAppThemeController.current
+    val ui = com.example.ui.theme.rememberUiPrefs()
+    val prefs = LocalCalmPrefs.current
+    val modeLabel = if (themeController.themeMode == AppThemeMode.DARK && ui.amoledBlack) "مشکی خالص" else themeController.themeMode.shortTitle
+    val paletteLabel = if (themeController.useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "رنگ پویا" else themeController.selectedColorPalette.persianTitle
+    SettingsPageColumn("settings_screen") {
+        item { SectionLabel("شخصی‌سازی") }
+        item {
+            GroupCard {
+                GroupRow(
+                    title = SettingsPage.APPEARANCE.title,
+                    subtitle = "$modeLabel • $paletteLabel",
+                    icon = Icons.Filled.Palette,
+                    tint = Color(0xFF7C3AED),
+                    onClick = { onOpen(SettingsPage.APPEARANCE) },
+                    modifier = Modifier.testTag("settings_group_appearance")
+                )
+                GroupDivider()
+                GroupRow(
+                    title = SettingsPage.READING.title,
+                    subtitle = "${themeController.customFontName ?: themeController.selectedFontPreset.persianTitle} • ${BidiFormatter.applyPreferredDigits("${(themeController.fontScale * 100).toInt()}٪")}",
+                    icon = Icons.Filled.TextFields,
+                    tint = Color(0xFF2563EB),
+                    onClick = { onOpen(SettingsPage.READING) },
+                    modifier = Modifier.testTag("settings_group_reading")
+                )
+                GroupDivider()
+                GroupRow(
+                    title = SettingsPage.STUDY.title,
+                    subtitle = "شروع ${prefs.startStage.label.removePrefix("از ")} • هدف ${BidiFormatter.applyPreferredDigits(themeController.dailyStudyGoalMinutes.toString())} دقیقه",
+                    icon = Icons.Filled.School,
+                    tint = Color(0xFF059669),
+                    onClick = { onOpen(SettingsPage.STUDY) },
+                    modifier = Modifier.testTag("settings_group_study")
+                )
+                GroupDivider()
+                GroupRow(
+                    title = SettingsPage.HOME_NAV.title,
+                    subtitle = "چیدمان بخش‌ها، برچسب و شکل نوار",
+                    icon = Icons.Filled.Dashboard,
+                    tint = Color(0xFF0D9488),
+                    onClick = { onOpen(SettingsPage.HOME_NAV) },
+                    modifier = Modifier.testTag("settings_group_home")
+                )
+                GroupDivider()
+                GroupRow(
+                    title = SettingsPage.MOTION.title,
+                    subtitle = "انیمیشن: ${ui.animationLevel.label} • لرزش ${if (ui.hapticsEnabled) "روشن" else "خاموش"}",
+                    icon = Icons.Filled.Animation,
+                    tint = Color(0xFFD97706),
+                    onClick = { onOpen(SettingsPage.MOTION) },
+                    modifier = Modifier.testTag("settings_group_motion")
+                )
+            }
+        }
+        item { SectionLabel("حساب و سیستم") }
+        item {
+            GroupCard {
+                GroupRow(
+                    title = SettingsPage.ACCOUNT.title,
+                    subtitle = if (currentUserId != null) "متصل و همگام" else "ذخیره روی دستگاه • اتصال اختیاری به گوگل",
+                    icon = Icons.Filled.CloudSync,
+                    tint = Color(0xFF0284C7),
+                    onClick = { onOpen(SettingsPage.ACCOUNT) },
+                    modifier = Modifier.testTag("settings_group_account")
+                )
+                GroupDivider()
+                GroupRow(
+                    title = SettingsPage.DATA.title,
+                    subtitle = "حافظهٔ موقت، فایل نصبی، گزارش خطا و بازنشانی",
+                    icon = Icons.Filled.Storage,
+                    tint = Color(0xFF64748B),
+                    onClick = { onOpen(SettingsPage.DATA) },
+                    modifier = Modifier.testTag("settings_group_data")
+                )
+            }
+        }
+        item {
+            Text(
+                text = BidiFormatter.formatMixedPersianText("صفر تا فرهنگیان • نسخهٔ ${BuildConfig.VERSION_NAME}"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(top = 28.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
+    }
+}
+
+/* ───────── ظاهر و نمایش ───────── */
+
+@Composable
+private fun AppearancePage(onOpenPalette: () -> Unit) {
+    val themeController = LocalAppThemeController.current
+    val ui = com.example.ui.theme.rememberUiPrefs()
+    val colors = MaterialTheme.colorScheme
+    SettingsPageColumn("settings_appearance") {
+        item { SectionLabel("حالت نمایش") }
+        item {
+            SettingsCard {
+                // خودکار / روز / شب / مشکی خالص (AMOLED) — جایگزین کلید جداگانهٔ «مشکی خالص»
+                val modes = AppThemeMode.entries
+                val selected = if (themeController.themeMode == AppThemeMode.DARK && ui.amoledBlack) modes.size
+                else modes.indexOf(themeController.themeMode).coerceAtLeast(0)
+                Spacer(Modifier.height(10.dp))
+                SettingsSegmentedControl(
+                    options = modes.map { it.shortTitle } + "مشکی",
+                    tags = modes.map { "theme_mode_${it.name.lowercase()}" } + "theme_mode_amoled",
+                    selectedIndex = selected,
+                    onSelect = { i ->
+                        if (i == modes.size) {
+                            themeController.updateThemeMode(AppThemeMode.DARK)
+                            ui.updateAmoled(true)
+                        } else {
+                            themeController.updateThemeMode(modes[i])
+                            ui.updateAmoled(false)
+                        }
                     }
                 )
-
-                SettingsPage.FONT -> FontPickerPage(
-                    selectedPreset = themeController.selectedFontPreset,
-                    customFontName = themeController.customFontName,
-                    forceBold = themeController.isBoldTextEnabled,
-                    onSelectPreset = { preset ->
-                        themeController.selectBuiltInFontPreset(preset)
-                        currentPageName = SettingsPage.MAIN.name
-                        onShowMessage("فونت «${preset.persianTitle}» فعال شد.")
-                    },
-                    onImportCustomFont = {
-                        fontPickerLauncher.launch(
-                            arrayOf("font/*", "application/x-font-ttf", "application/x-font-otf", "*/*")
-                        )
-                    },
-                    onResetCustomFont = {
-                        themeController.resetToDefaultFont()
-                        currentPageName = SettingsPage.MAIN.name
-                        onShowMessage("فونت پیش‌فرض فعال شد.")
-                    }
+                Text(
+                    "«مشکی» برای صفحه‌های OLED و صرفه‌جویی باتری است.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 10.dp)
                 )
-
-                SettingsPage.DIAGNOSTICS -> DiagnosticsPage(
-                    onShowMessage = onShowMessage
-                )
-
-                SettingsPage.PERSONALIZE -> PersonalizePage(
-                    onOpenPalette = { currentPageName = SettingsPage.PALETTE.name },
-                    onOpenFont = { currentPageName = SettingsPage.FONT.name },
-                    onShowMessage = onShowMessage
-                )
-
-                SettingsPage.ADVANCED -> AdvancedSettingsPage(
-                    onExportApk = { apkExportLauncher.launch(apkFileName) },
-                    onOpenDiagnostics = { currentPageName = SettingsPage.DIAGNOSTICS.name },
-                    onShowMessage = onShowMessage
-                )
-
-                SettingsPage.MAIN -> LazyColumn(
+            }
+        }
+        item { SectionLabel("رنگ") }
+        item {
+            SettingsCard {
+                Row(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .widthIn(max = 640.dp)
-                        .testTag("settings_screen"),
-                    contentPadding = PaddingValues(top = 4.dp, bottom = 48.dp)
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = ScreenPadding, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // ── ۱. ظاهر ──
-                    item { SectionLabel("ظاهر") }
-
-                    item {
-                        // حالت نمایش: خودکار / روز / شب / مشکی خالص (AMOLED)
-                        val ui = com.example.ui.theme.rememberUiPrefs()
-                        val modes = AppThemeMode.entries
-                        val selected = if (themeController.themeMode == AppThemeMode.DARK && ui.amoledBlack) modes.size
-                        else modes.indexOf(themeController.themeMode).coerceAtLeast(0)
-                        SettingsSegmentedControl(
-                            options = modes.map { it.shortTitle } + "مشکی",
-                            tags = modes.map { "theme_mode_${it.name.lowercase()}" } + "theme_mode_amoled",
-                            selectedIndex = selected,
-                            onSelect = { i ->
-                                if (i == modes.size) {
-                                    themeController.updateThemeMode(AppThemeMode.DARK)
-                                    ui.updateAmoled(true)
-                                } else {
-                                    themeController.updateThemeMode(modes[i])
-                                    if (modes[i] == AppThemeMode.DARK) ui.updateAmoled(false)
-                                }
-                            }
-                        )
-                        Spacer(Modifier.height(8.dp))
-                    }
-
-                    item {
-                        MinimalListRow(
-                            title = "شخصی‌سازی ظاهر",
-                            subtitle = "انیمیشن، گوشه‌ها، تراکم، پس‌زمینه، نوار پایین و صفحهٔ امروز",
-                            onClick = { currentPageName = SettingsPage.PERSONALIZE.name },
-                            modifier = Modifier.testTag("open_personalize_btn")
-                        )
-                        MinimalDivider()
-                    }
-
-                    item {
-                        val paletteLabel = if (themeController.useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            "پویا"
-                        } else {
-                            themeController.selectedColorPalette.persianTitle
-                        }
-                        SettingsPaletteRow(
-                            title = "پالت رنگی",
-                            value = paletteLabel,
-                            swatch = if (themeController.useDynamicColor) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                themeController.selectedColorPalette.previewPrimary
-                            },
-                            onClick = { currentPageName = SettingsPage.PALETTE.name }
-                        )
-                        MinimalDivider()
-                    }
-
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        item {
-                            SettingsSwitchRow(
-                                title = "رنگ پویا",
-                                subtitle = "هماهنگ با تصویر زمینه",
-                                checked = themeController.useDynamicColor,
-                                onCheckedChange = { themeController.updateDynamicColor(it) },
-                                switchTag = "dynamic_color_switch"
-                            )
-                            MinimalDivider()
-                        }
-                    }
-
-                    item {
-                        SettingsInlineSegmentRow(
-                            title = themeController.tr("زبان", "Language"),
-                            options = listOf("فارسی", "English"),
-                            tags = listOf("lang_mode_fa", "lang_mode_en"),
-                            selectedIndex = if (themeController.appLanguage == "en") 1 else 0,
-                            onSelect = { idx -> themeController.updateAppLanguage(if (idx == 1) "en" else "fa") }
-                        )
-                    }
-
-                    // ── ۲. نوشته و خواندن ──
-                    item { SectionLabel("نوشته و خواندن") }
-
-                    item {
-                        MinimalListRow(
-                            title = "فونت",
-                            trailingText = themeController.customFontName ?: themeController.selectedFontPreset.persianTitle,
-                            onClick = { currentPageName = SettingsPage.FONT.name },
-                            modifier = Modifier.testTag("open_font_popup_btn")
-                        )
-                        MinimalDivider()
-                    }
-
-                    item {
-                        SettingsSliderRow(
-                            title = "اندازهٔ متن",
-                            valueText = BidiFormatter.applyPreferredDigits("${(themeController.fontScale * 100).toInt()}٪"),
-                            value = themeController.fontScale,
-                            valueRange = 0.80f..1.35f,
-                            onValueChange = { themeController.updateFontScale(it) },
-                            sliderTag = "font_scale_slider"
-                        )
-                        MinimalDivider()
-                    }
-
-                    item {
-                        SettingsInlineSegmentRow(
-                            title = "ضخامت نوشته",
-                            options = listOf("معمولی", "متوسط", "پررنگ"),
-                            tags = listOf("font_weight_regular", "font_weight_medium", "font_weight_bold"),
-                            selectedIndex = themeController.fontWeightLevel.coerceIn(0, 2),
-                            onSelect = { themeController.updateFontWeightLevel(it) }
-                        )
-                        MinimalDivider()
-                    }
-
-                    item {
-                        SettingsInlineSegmentRow(
-                            title = "اعداد",
-                            options = listOf("فارسی ۱۲۳", "انگلیسی 123"),
-                            tags = listOf("digits_mode_persian", "digits_mode_english"),
-                            selectedIndex = if (themeController.usePersianDigits) 0 else 1,
-                            onSelect = { themeController.updatePersianDigits(it == 0) }
-                        )
-                    }
-
-                    // ── ۳. مطالعه ──
-                    item { SectionLabel("مطالعه") }
-
-                    item {
-                        val tableModes = listOf("AUTO", "TABLE_SCROLL", "CARDS")
-                        SettingsInlineSegmentRow(
-                            title = "نمایش جدول‌ها",
-                            options = listOf("خودکار", "جدول", "کارت"),
-                            tags = listOf("table_mode_auto", "table_mode_scroll", "table_mode_cards"),
-                            selectedIndex = tableModes.indexOf(themeController.tableDisplayPreference).coerceAtLeast(0),
-                            onSelect = { themeController.updateTableDisplayPreference(tableModes[it]) }
-                        )
-                        MinimalDivider()
-                    }
-
-                    item {
-                        SettingsSwitchRow(
-                            title = "نمایش پیش‌نیازهای درس",
-                            checked = themeController.showPrerequisitesBeforeLesson,
-                            onCheckedChange = { themeController.updateShowPrerequisitesBeforeLesson(it) },
-                            switchTag = "show_prerequisites_switch"
-                        )
-                        MinimalDivider()
-                    }
-
-                    item {
-                        SettingsSwitchRow(
-                            title = "نکات حفظی و رمزگذاری",
-                            checked = themeController.showMnemonicsAndMemoryTricks,
-                            onCheckedChange = { themeController.updateShowMnemonicsAndMemoryTricks(it) },
-                            switchTag = "show_mnemonics_switch"
-                        )
-                        MinimalDivider()
-                    }
-
-                    item {
-                        SettingsSwitchRow(
-                            title = "کاهش حرکت و انیمیشن",
-                            checked = themeController.reduceMotionEnabled,
-                            onCheckedChange = { themeController.updateReduceMotion(it) },
-                            switchTag = "reduce_motion_switch"
-                        )
-                    }
-
-                    // ── ۴. حساب کاربری ──
-                    item { SectionLabel("حساب کاربری") }
-
-                    item {
-                        if (currentUserId == null) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 56.dp)
-                                    .clickable(enabled = !isSigningIn) {
-                                        isSigningIn = true
-                                        onGoogleSignInClicked(
-                                            context = context,
-                                            credentialManager = credentialManager,
-                                            onAuthSuccess = {
-                                                isSigningIn = false
-                                                onShowMessage("حساب گوگل متصل شد.")
-                                            },
-                                            onAuthError = { errMsg ->
-                                                isSigningIn = false
-                                                onShowMessage(errMsg)
-                                            },
-                                            scope = scope,
-                                            onAuthCancelled = { isSigningIn = false }
-                                        )
-                                    }
-                                    .padding(horizontal = ScreenPadding, vertical = 14.dp)
-                                    .testTag("optional_google_sign_in_button"),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "اتصال به حساب گوگل",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    Text(
-                                        text = "پشتیبان‌گیری ابری پیشرفت",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                if (isSigningIn) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(18.dp),
-                                        strokeWidth = 2.dp
-                                    )
-                                } else {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                        } else {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 56.dp)
-                                    .padding(horizontal = ScreenPadding, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = userDisplayName ?: "حساب گوگل",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = "متصل و همگام",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                TextButton(
-                                    onClick = {
-                                        signOut(
-                                            context = context,
-                                            credentialManager = credentialManager,
-                                            onSignOutComplete = { onShowMessage("از حساب خارج شدید.") },
-                                            scope = scope
-                                        )
-                                    },
-                                    modifier = Modifier.testTag("optional_sign_out_button")
-                                ) {
-                                    Text("خروج")
-                                }
-                            }
-                        }
-                        MinimalDivider()
-                    }
-
-                    // ── ۵. تنظیمات پیشرفته (صفحهٔ مجزا) ──
-                    item {
-                        MinimalListRow(
-                            title = "تنظیمات پیشرفته",
-                            subtitle = "فاصلهٔ خطوط، هایلایت، اعراب و فایل نصبی",
-                            onClick = { currentPageName = SettingsPage.ADVANCED.name },
-                            modifier = Modifier.testTag("toggle_advanced_settings_btn")
-                        )
-                        MinimalDivider()
-                    }
-
-                    // ── بازنشانی ──
-                    item {
-                        Spacer(Modifier.height(12.dp))
-                        Row(
+                    AppColorPalette.entries.forEach { palette ->
+                        val sel = !themeController.useDynamicColor && themeController.selectedColorPalette == palette
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 52.dp)
-                                .clickable { showResetDialog = true }
-                                .padding(horizontal = ScreenPadding, vertical = 16.dp)
-                                .testTag("reset_all_settings_top_btn"),
-                            verticalAlignment = Alignment.CenterVertically
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(palette.previewPrimary)
+                                .then(if (sel) Modifier.border(3.dp, colors.onBackground.copy(alpha = 0.75f), CircleShape) else Modifier)
+                                .clickable { themeController.selectColorPalette(palette) }
+                                .testTag("accent_${palette.name.lowercase()}"),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = "بازنشانی به تنظیمات پیش‌فرض",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.error
-                            )
+                            if (sel) Icon(Icons.Filled.Check, contentDescription = palette.persianTitle, tint = Color.White, modifier = Modifier.size(18.dp))
                         }
+                    }
+                }
+                InCardDivider()
+                SettingsPaletteRow(
+                    title = "همهٔ پالت‌ها با توضیح",
+                    value = if (themeController.useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "پویا" else themeController.selectedColorPalette.persianTitle,
+                    swatch = if (themeController.useDynamicColor) colors.primary else themeController.selectedColorPalette.previewPrimary,
+                    onClick = onOpenPalette
+                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    InCardDivider()
+                    SettingsSwitchRow(
+                        title = "رنگ پویا",
+                        subtitle = "هماهنگ با تصویر زمینهٔ گوشی",
+                        checked = themeController.useDynamicColor,
+                        onCheckedChange = { themeController.updateDynamicColor(it) },
+                        switchTag = "dynamic_color_switch"
+                    )
+                }
+                InCardDivider()
+                SettingsSwitchRow(
+                    title = "گرادیان‌های ملایم",
+                    subtitle = "در دکمهٔ اصلی و نوارهای پیشرفت",
+                    checked = ui.gradientAccents,
+                    onCheckedChange = { ui.updateGradientAccents(it) },
+                    switchTag = "gradient_switch"
+                )
+            }
+        }
+        item { SectionLabel("شکل و چیدمان") }
+        item {
+            SettingsCard {
+                val styles = com.example.ui.theme.CardCornerStyle.entries
+                SettingsInlineSegmentRow(
+                    title = "گوشهٔ کارت‌ها",
+                    options = styles.map { it.label },
+                    tags = styles.map { "corner_${it.name.lowercase()}" },
+                    selectedIndex = styles.indexOf(ui.cornerStyle),
+                    onSelect = { ui.updateCornerStyle(styles[it]) }
+                )
+                InCardDivider()
+                val ds = com.example.ui.theme.UiDensity.entries
+                SettingsInlineSegmentRow(
+                    title = "تراکم فهرست‌ها",
+                    options = ds.map { it.label },
+                    tags = ds.map { "density_${it.name.lowercase()}" },
+                    selectedIndex = ds.indexOf(ui.density),
+                    onSelect = { ui.updateDensity(ds[it]) }
+                )
+            }
+        }
+        item { SectionLabel("تصاویر و پس‌زمینه") }
+        item {
+            SettingsCard {
+                SettingsSwitchRow(
+                    title = "تصاویر برداری",
+                    subtitle = "تصویر متحرک هر درس",
+                    checked = ui.showIllustrations,
+                    onCheckedChange = { ui.updateShowIllustrations(it) },
+                    switchTag = "illustrations_switch"
+                )
+                InCardDivider()
+                Text(
+                    text = "پس‌زمینه",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = colors.onSurface,
+                    modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 14.dp)
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = ScreenPadding, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    com.example.ui.theme.BackgroundStyle.entries.forEach { bg ->
+                        androidx.compose.material3.FilterChip(
+                            selected = ui.backgroundStyle == bg,
+                            onClick = { ui.updateBackgroundStyle(bg) },
+                            label = { Text(bg.label) },
+                            modifier = Modifier.testTag("bg_${bg.name.lowercase()}")
+                        )
                     }
                 }
             }
@@ -568,171 +567,523 @@ fun SettingsScreen(
     }
 }
 
+/* ───────── متن و خواندن ───────── */
+
 @Composable
-private fun AdvancedSettingsPage(
+private fun ReadingPage(onOpenFont: () -> Unit) {
+    val themeController = LocalAppThemeController.current
+    val prefs = LocalCalmPrefs.current
+    SettingsPageColumn("settings_reading") {
+        item { SectionLabel("فونت و اندازه") }
+        item {
+            SettingsCard {
+                MinimalListRow(
+                    title = "فونت",
+                    trailingText = themeController.customFontName ?: themeController.selectedFontPreset.persianTitle,
+                    onClick = onOpenFont,
+                    modifier = Modifier.testTag("open_font_popup_btn")
+                )
+                InCardDivider()
+                SettingsSliderRow(
+                    title = "اندازهٔ متن برنامه",
+                    valueText = BidiFormatter.applyPreferredDigits("${(themeController.fontScale * 100).toInt()}٪"),
+                    value = themeController.fontScale,
+                    valueRange = 0.80f..1.35f,
+                    onValueChange = { themeController.updateFontScale(it) },
+                    sliderTag = "font_scale_slider"
+                )
+                InCardDivider()
+                val scales = listOf(0.9f, 1f, 1.15f)
+                SettingsInlineSegmentRow(
+                    title = "اندازهٔ متن درس",
+                    options = listOf("کوچک", "معمولی", "بزرگ"),
+                    tags = listOf("reading_scale_small", "reading_scale_normal", "reading_scale_large"),
+                    selectedIndex = scales.indexOfFirst { kotlin.math.abs(it - prefs.readingScale) < 0.01f }.let { if (it < 0) 1 else it },
+                    onSelect = { prefs.updateReadingScale(scales[it]) }
+                )
+                InCardDivider()
+                SettingsInlineSegmentRow(
+                    title = "ضخامت نوشته",
+                    options = listOf("معمولی", "متوسط", "پررنگ"),
+                    tags = listOf("font_weight_regular", "font_weight_medium", "font_weight_bold"),
+                    selectedIndex = themeController.fontWeightLevel.coerceIn(0, 2),
+                    onSelect = { themeController.updateFontWeightLevel(it) }
+                )
+                InCardDivider()
+                SettingsSwitchRow(
+                    title = "پررنگ کردن کل متون",
+                    checked = themeController.isBoldTextEnabled,
+                    onCheckedChange = { themeController.updateBoldText(it) },
+                    switchTag = "bold_text_switch"
+                )
+            }
+        }
+        item { SectionLabel("فاصله و تراز") }
+        item {
+            SettingsCard {
+                SettingsSliderRow(
+                    title = "فاصلهٔ بین خطوط",
+                    valueText = BidiFormatter.applyPreferredDigits("${(themeController.lineSpacingScale * 100).toInt()}٪"),
+                    value = themeController.lineSpacingScale,
+                    valueRange = 0.85f..1.50f,
+                    onValueChange = { themeController.updateLineSpacingScale(it) },
+                    sliderTag = "line_spacing_slider"
+                )
+                InCardDivider()
+                SettingsSliderRow(
+                    title = "فاصلهٔ پاراگراف‌ها",
+                    valueText = BidiFormatter.applyPreferredDigits("${themeController.textVerticalSpacingDp.toInt()}"),
+                    value = themeController.textVerticalSpacingDp,
+                    valueRange = 0f..14f,
+                    onValueChange = { themeController.updateTextVerticalSpacing(it) },
+                    sliderTag = "vertical_spacing_slider"
+                )
+                InCardDivider()
+                val alignments = TextAlignmentPreset.entries
+                SettingsInlineSegmentRow(
+                    title = "تراز متن",
+                    options = alignments.map { it.title },
+                    tags = alignments.map { "text_align_${it.id}" },
+                    selectedIndex = alignments.indexOf(themeController.textAlignmentPreset).coerceAtLeast(0),
+                    onSelect = { themeController.selectTextAlignmentPreset(alignments[it]) }
+                )
+                InCardDivider()
+                val tableModes = listOf("AUTO", "TABLE_SCROLL", "CARDS")
+                SettingsInlineSegmentRow(
+                    title = "نمایش جدول‌ها",
+                    options = listOf("خودکار", "جدول", "کارت"),
+                    tags = listOf("table_mode_auto", "table_mode_scroll", "table_mode_cards"),
+                    selectedIndex = tableModes.indexOf(themeController.tableDisplayPreference).coerceAtLeast(0),
+                    onSelect = { themeController.updateTableDisplayPreference(tableModes[it]) }
+                )
+            }
+        }
+        item { SectionLabel("زبان و اعداد") }
+        item {
+            SettingsCard {
+                SettingsInlineSegmentRow(
+                    title = themeController.tr("زبان", "Language"),
+                    options = listOf("فارسی", "English"),
+                    tags = listOf("lang_mode_fa", "lang_mode_en"),
+                    selectedIndex = if (themeController.appLanguage == "en") 1 else 0,
+                    onSelect = { idx -> themeController.updateAppLanguage(if (idx == 1) "en" else "fa") }
+                )
+                InCardDivider()
+                SettingsInlineSegmentRow(
+                    title = "اعداد",
+                    options = listOf("فارسی ۱۲۳", "انگلیسی 123"),
+                    tags = listOf("digits_mode_persian", "digits_mode_english"),
+                    selectedIndex = if (themeController.usePersianDigits) 0 else 1,
+                    onSelect = { themeController.updatePersianDigits(it == 0) }
+                )
+            }
+        }
+    }
+}
+
+/* ───────── درس و مطالعه ───────── */
+
+@Composable
+private fun StudyPage() {
+    val themeController = LocalAppThemeController.current
+    val prefs = LocalCalmPrefs.current
+    SettingsPageColumn("settings_study") {
+        item { SectionLabel("مسیر و هدف") }
+        item {
+            SettingsCard {
+                SettingsInlineSegmentRow(
+                    title = "نقطهٔ شروع مسیر یادگیری",
+                    options = listOf("دبستان", "متوسطه ۱", "متوسطه ۲"),
+                    tags = listOf("start_stage_elementary", "start_stage_middle", "start_stage_high"),
+                    selectedIndex = when (prefs.startStage) {
+                        PathStage.ELEMENTARY -> 0
+                        PathStage.MIDDLE -> 1
+                        PathStage.HIGH -> 2
+                    },
+                    onSelect = {
+                        prefs.updateStartStage(
+                            when (it) {
+                                0 -> PathStage.ELEMENTARY
+                                1 -> PathStage.MIDDLE
+                                else -> PathStage.HIGH
+                            }
+                        )
+                    }
+                )
+                InCardDivider()
+                SettingsSliderRow(
+                    title = "هدف مطالعهٔ روزانه",
+                    valueText = BidiFormatter.applyPreferredDigits("${themeController.dailyStudyGoalMinutes} دقیقه"),
+                    value = themeController.dailyStudyGoalMinutes.toFloat(),
+                    valueRange = 15f..480f,
+                    onValueChange = { v -> themeController.updateDailyStudyGoalMinutes(((v / 15f).toInt() * 15).coerceIn(15, 480)) },
+                    sliderTag = "daily_goal_slider"
+                )
+            }
+        }
+        item { SectionLabel("داخل درس") }
+        item {
+            SettingsCard {
+                SettingsSwitchRow(
+                    title = "نمایش پیش‌نیازهای درس",
+                    checked = themeController.showPrerequisitesBeforeLesson,
+                    onCheckedChange = { themeController.updateShowPrerequisitesBeforeLesson(it) },
+                    switchTag = "show_prerequisites_switch"
+                )
+                InCardDivider()
+                SettingsSwitchRow(
+                    title = "نکات حفظی و رمزگذاری",
+                    subtitle = "رمزهای حفظ داخل متن درس",
+                    checked = themeController.showMnemonicsAndMemoryTricks,
+                    onCheckedChange = { themeController.updateShowMnemonicsAndMemoryTricks(it) },
+                    switchTag = "show_mnemonics_switch"
+                )
+            }
+        }
+        item { SectionLabel("نشانه‌گذاری متن") }
+        item {
+            SettingsCard {
+                val currentHlLevel = if (themeController.isHighlighterEnabled) themeController.highlightIntensity.coerceIn(0, 2) else 0
+                SettingsInlineSegmentRow(
+                    title = "هایلایت نکات",
+                    options = listOf("خاموش", "ملایم", "متوسط"),
+                    tags = listOf("highlight_intensity_0", "highlight_intensity_1", "highlight_intensity_2"),
+                    selectedIndex = currentHlLevel,
+                    onSelect = { themeController.updateHighlightIntensity(it) }
+                )
+                if (currentHlLevel > 0) {
+                    SwatchStrip(
+                        items = HighlighterColorPalette.entries.map {
+                            SwatchOption(
+                                id = "highlighter_color_${it.id}",
+                                label = it.title,
+                                color = it.previewSwatch,
+                                selected = themeController.selectedHighlighterPalette == it,
+                                onClick = { themeController.selectHighlighterPalette(it) }
+                            )
+                        }
+                    )
+                }
+                InCardDivider()
+                SettingsSwitchRow(
+                    title = "خط زیر نکات مهم",
+                    checked = themeController.isUnderlineKeyPointsEnabled,
+                    onCheckedChange = { themeController.updateUnderlineKeyPoints(it) },
+                    switchTag = "underline_keypoints_switch"
+                )
+                if (themeController.isUnderlineKeyPointsEnabled) {
+                    SwatchStrip(
+                        items = UnderlineColorPalette.entries.map {
+                            SwatchOption(
+                                id = "underline_color_${it.id}",
+                                label = it.title,
+                                color = it.lightColor,
+                                selected = themeController.selectedUnderlinePalette == it,
+                                onClick = { themeController.selectUnderlinePalette(it) }
+                            )
+                        }
+                    )
+                }
+                InCardDivider()
+                SettingsSwitchRow(
+                    title = "اعراب رنگی عربی",
+                    subtitle = "تفکیک فتحه، کسره و ضمه",
+                    checked = themeController.isColoredDiacriticsEnabled,
+                    onCheckedChange = { themeController.updateColoredDiacritics(it) },
+                    switchTag = "colored_diacritics_switch"
+                )
+                if (themeController.isColoredDiacriticsEnabled) {
+                    SwatchStrip(
+                        items = DiacriticsColorPalette.entries.map {
+                            SwatchOption(
+                                id = "diacritic_palette_${it.id}",
+                                label = it.title,
+                                color = it.previewColor,
+                                selected = themeController.selectedDiacriticsPalette == it,
+                                onClick = { themeController.selectDiacriticsPalette(it) }
+                            )
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/* ───────── صفحهٔ امروز و نوار پایین ───────── */
+
+@Composable
+private fun HomeAndNavPage(onShowMessage: (String) -> Unit) {
+    val ui = com.example.ui.theme.rememberUiPrefs()
+    val colors = MaterialTheme.colorScheme
+    SettingsPageColumn("settings_home_nav") {
+        item { SectionLabel("بخش‌های صفحهٔ امروز") }
+        item {
+            SettingsCard {
+                ui.homeOrder.forEachIndexed { idx, section ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .padding(start = ScreenPadding, end = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = section.label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (section in ui.hiddenSections) colors.onSurfaceVariant else colors.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        androidx.compose.material3.IconButton(onClick = { ui.moveSection(section, -1) }, enabled = idx > 0) {
+                            Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "بالاتر")
+                        }
+                        androidx.compose.material3.IconButton(onClick = { ui.moveSection(section, 1) }, enabled = idx < ui.homeOrder.lastIndex) {
+                            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "پایین‌تر")
+                        }
+                        Switch(
+                            checked = section !in ui.hiddenSections,
+                            onCheckedChange = { ui.setSectionVisible(section, it) },
+                            modifier = Modifier.testTag("home_section_${section.name.lowercase()}")
+                        )
+                    }
+                    if (idx < ui.homeOrder.lastIndex) InCardDivider()
+                }
+            }
+        }
+        item {
+            TextButton(
+                onClick = { ui.resetHomeLayout(); onShowMessage("چیدمان صفحهٔ امروز بازنشانی شد.") },
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+            ) { Text("بازنشانی چیدمان امروز") }
+        }
+        item { SectionLabel("نوار پایین") }
+        item {
+            SettingsCard {
+                val modes = com.example.ui.theme.NavLabelMode.entries
+                SettingsInlineSegmentRow(
+                    title = "برچسب تب‌ها",
+                    options = modes.map { it.label },
+                    tags = modes.map { "nav_label_${it.name.lowercase()}" },
+                    selectedIndex = modes.indexOf(ui.navLabelMode),
+                    onSelect = { ui.updateNavLabelMode(modes[it]) }
+                )
+                InCardDivider()
+                SettingsSwitchRow(
+                    title = "نوار پایین شناور",
+                    subtitle = "کپسول گرد جدا از لبهٔ صفحه",
+                    checked = ui.floatingNavBar,
+                    onCheckedChange = { ui.updateFloatingNavBar(it) },
+                    switchTag = "floating_nav_switch"
+                )
+            }
+        }
+    }
+}
+
+/* ───────── حرکت و لمس ───────── */
+
+@Composable
+private fun MotionPage() {
+    val themeController = LocalAppThemeController.current
+    val ui = com.example.ui.theme.rememberUiPrefs()
+    SettingsPageColumn("settings_motion") {
+        item { SectionLabel("انیمیشن") }
+        item {
+            SettingsCard {
+                // «کاهش حرکت» و «سطح انیمیشن» یکی شده‌اند: «خاموش» = کاهش حرکت.
+                val levels = com.example.ui.theme.AnimationLevel.entries
+                val current = if (themeController.reduceMotionEnabled) com.example.ui.theme.AnimationLevel.OFF else ui.animationLevel
+                SettingsInlineSegmentRow(
+                    title = "سطح انیمیشن",
+                    options = levels.map { it.label },
+                    tags = levels.map { "anim_${it.name.lowercase()}" },
+                    selectedIndex = levels.indexOf(current),
+                    onSelect = { i ->
+                        ui.updateAnimationLevel(levels[i])
+                        themeController.updateReduceMotion(levels[i] == com.example.ui.theme.AnimationLevel.OFF)
+                    }
+                )
+                Text(
+                    "«خاموش» همان کاهش حرکت است: جابه‌جایی صفحه‌ها بی‌درنگ انجام می‌شود.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, bottom = 12.dp)
+                )
+            }
+        }
+        item { SectionLabel("لمس") }
+        item {
+            SettingsCard {
+                SettingsSwitchRow(
+                    title = "لرزش لمسی",
+                    subtitle = "بازخورد کوتاه هنگام لمس دکمه‌ها و تب‌ها",
+                    checked = ui.hapticsEnabled,
+                    onCheckedChange = { ui.updateHaptics(it) },
+                    switchTag = "haptics_switch"
+                )
+            }
+        }
+    }
+}
+
+/* ───────── حساب ───────── */
+
+@Composable
+private fun AccountPage(currentUserId: String?, userDisplayName: String?, onShowMessage: (String) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val credentialManager = remember(context) { CredentialManager.create(context) }
+    var isSigningIn by remember { mutableStateOf(false) }
+    SettingsPageColumn("settings_account") {
+        item { SectionLabel("حساب گوگل") }
+        item {
+            SettingsCard {
+                if (currentUserId == null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clickable(enabled = !isSigningIn) {
+                                isSigningIn = true
+                                onGoogleSignInClicked(
+                                    context = context,
+                                    credentialManager = credentialManager,
+                                    onAuthSuccess = {
+                                        isSigningIn = false
+                                        onShowMessage("حساب گوگل متصل شد.")
+                                    },
+                                    onAuthError = { errMsg ->
+                                        isSigningIn = false
+                                        onShowMessage(errMsg)
+                                    },
+                                    scope = scope,
+                                    onAuthCancelled = { isSigningIn = false }
+                                )
+                            }
+                            .padding(horizontal = ScreenPadding, vertical = 14.dp)
+                            .testTag("optional_google_sign_in_button"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("اتصال به حساب گوگل", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
+                            Text("پشتیبان‌گیری ابری پیشرفت (اختیاری)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (isSigningIn) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .padding(horizontal = ScreenPadding, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(userDisplayName ?: "حساب گوگل", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("متصل و همگام", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextButton(
+                            onClick = {
+                                signOut(
+                                    context = context,
+                                    credentialManager = credentialManager,
+                                    onSignOutComplete = { onShowMessage("از حساب خارج شدید.") },
+                                    scope = scope
+                                )
+                            },
+                            modifier = Modifier.testTag("optional_sign_out_button")
+                        ) { Text("خروج") }
+                    }
+                }
+            }
+        }
+        item {
+            Text(
+                "بدون اتصال هم همهٔ پیشرفت‌ها امن روی همین دستگاه ذخیره می‌شوند.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = ScreenPadding + 4.dp, vertical = 12.dp)
+            )
+        }
+    }
+}
+
+/* ───────── داده و عیب‌یابی ───────── */
+
+@Composable
+private fun DataPage(
     onExportApk: () -> Unit,
     onOpenDiagnostics: () -> Unit,
+    onResetAll: () -> Unit,
     onShowMessage: (String) -> Unit
 ) {
     val themeController = LocalAppThemeController.current
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .widthIn(max = 640.dp),
-        contentPadding = PaddingValues(top = 4.dp, bottom = 48.dp)
-    ) {
+    val ui = com.example.ui.theme.rememberUiPrefs()
+    SettingsPageColumn("settings_data") {
+        item { SectionLabel("نگهداری") }
         item {
-            SettingsSliderRow(
-                title = "فاصلهٔ پاراگراف‌ها",
-                valueText = BidiFormatter.applyPreferredDigits("${themeController.textVerticalSpacingDp.toInt()}"),
-                value = themeController.textVerticalSpacingDp,
-                valueRange = 0f..14f,
-                onValueChange = { themeController.updateTextVerticalSpacing(it) },
-                sliderTag = "vertical_spacing_slider"
-            )
-            MinimalDivider()
-        }
-
-        item {
-            SettingsSliderRow(
-                title = "فاصلهٔ بین خطوط",
-                valueText = BidiFormatter.applyPreferredDigits("${(themeController.lineSpacingScale * 100).toInt()}٪"),
-                value = themeController.lineSpacingScale,
-                valueRange = 0.85f..1.50f,
-                onValueChange = { themeController.updateLineSpacingScale(it) },
-                sliderTag = "line_spacing_slider"
-            )
-            MinimalDivider()
-        }
-
-        item {
-            SettingsSwitchRow(
-                title = "پررنگ کردن کل متون",
-                checked = themeController.isBoldTextEnabled,
-                onCheckedChange = { themeController.updateBoldText(it) },
-                switchTag = "bold_text_switch"
-            )
-            MinimalDivider()
-        }
-
-        item {
-            val alignments = TextAlignmentPreset.entries
-            SettingsInlineSegmentRow(
-                title = "تراز متن",
-                options = alignments.map { it.title },
-                tags = alignments.map { "text_align_${it.id}" },
-                selectedIndex = alignments.indexOf(themeController.textAlignmentPreset).coerceAtLeast(0),
-                onSelect = { themeController.selectTextAlignmentPreset(alignments[it]) }
-            )
-            MinimalDivider()
-        }
-
-        item {
-            val currentHlLevel = if (themeController.isHighlighterEnabled) {
-                themeController.highlightIntensity.coerceIn(0, 2)
-            } else {
-                0
-            }
-            SettingsInlineSegmentRow(
-                title = "هایلایت نکات",
-                options = listOf("خاموش", "ملایم", "متوسط"),
-                tags = listOf("highlight_intensity_0", "highlight_intensity_1", "highlight_intensity_2"),
-                selectedIndex = currentHlLevel,
-                onSelect = { themeController.updateHighlightIntensity(it) }
-            )
-            if (currentHlLevel > 0) {
-                SwatchStrip(
-                    items = HighlighterColorPalette.entries.map {
-                        SwatchOption(
-                            id = "highlighter_color_${it.id}",
-                            label = it.title,
-                            color = it.previewSwatch,
-                            selected = themeController.selectedHighlighterPalette == it,
-                            onClick = { themeController.selectHighlighterPalette(it) }
-                        )
-                    }
+            SettingsCard {
+                MinimalListRow(
+                    title = "پاک‌سازی حافظهٔ موقت",
+                    onClick = { onShowMessage(themeController.clearTemporaryCache()) },
+                    modifier = Modifier.testTag("clear_cache_btn")
+                )
+                InCardDivider()
+                MinimalListRow(
+                    title = "ذخیرهٔ فایل نصبی (APK)",
+                    subtitle = "برای نصب روی گوشی دیگر",
+                    onClick = onExportApk,
+                    modifier = Modifier.testTag("export_clean_apk_btn")
+                )
+                InCardDivider()
+                MinimalListRow(
+                    title = "ثبت خطا و عیب‌یاب",
+                    trailingText = if (themeController.bugLogs.isNotEmpty()) BidiFormatter.applyPreferredDigits(themeController.bugLogs.size.toString()) else null,
+                    onClick = onOpenDiagnostics,
+                    modifier = Modifier.testTag("compact_bug_logger_card")
                 )
             }
-            MinimalDivider()
         }
-
+        item { SectionLabel("بازنشانی") }
         item {
-            SettingsSwitchRow(
-                title = "خط زیر نکات مهم",
-                checked = themeController.isUnderlineKeyPointsEnabled,
-                onCheckedChange = { themeController.updateUnderlineKeyPoints(it) },
-                switchTag = "underline_keypoints_switch"
-            )
-            if (themeController.isUnderlineKeyPointsEnabled) {
-                SwatchStrip(
-                    items = UnderlineColorPalette.entries.map {
-                        SwatchOption(
-                            id = "underline_color_${it.id}",
-                            label = it.title,
-                            color = it.lightColor,
-                            selected = themeController.selectedUnderlinePalette == it,
-                            onClick = { themeController.selectUnderlinePalette(it) }
-                        )
+            SettingsCard {
+                MinimalListRow(
+                    title = "بازنشانی شخصی‌سازی ظاهر",
+                    subtitle = "انیمیشن، گوشه‌ها، تراکم، پس‌زمینه، نوار پایین و چیدمان امروز",
+                    showChevron = false,
+                    onClick = {
+                        ui.resetAll()
+                        themeController.updateReduceMotion(false)
+                        onShowMessage("شخصی‌سازی ظاهر به حالت پیش‌فرض برگشت.")
                     }
                 )
+                InCardDivider()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .clickable { onResetAll() }
+                        .padding(horizontal = ScreenPadding, vertical = 16.dp)
+                        .testTag("reset_all_settings_top_btn"),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "بازنشانی همهٔ تنظیمات به پیش‌فرض",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
-            MinimalDivider()
-        }
-
-        item {
-            SettingsSwitchRow(
-                title = "اعراب رنگی عربی",
-                subtitle = "تفکیک فتحه، کسره و ضمه",
-                checked = themeController.isColoredDiacriticsEnabled,
-                onCheckedChange = { themeController.updateColoredDiacritics(it) },
-                switchTag = "colored_diacritics_switch"
-            )
-            if (themeController.isColoredDiacriticsEnabled) {
-                SwatchStrip(
-                    items = DiacriticsColorPalette.entries.map {
-                        SwatchOption(
-                            id = "diacritic_palette_${it.id}",
-                            label = it.title,
-                            color = it.previewColor,
-                            selected = themeController.selectedDiacriticsPalette == it,
-                            onClick = { themeController.selectDiacriticsPalette(it) }
-                        )
-                    }
-                )
-            }
-            MinimalDivider()
-        }
-
-        item {
-            MinimalListRow(
-                title = "پاک‌سازی حافظهٔ موقت",
-                onClick = { onShowMessage(themeController.clearTemporaryCache()) },
-                modifier = Modifier.testTag("clear_cache_btn")
-            )
-            MinimalDivider()
-        }
-
-        item {
-            MinimalListRow(
-                title = "ذخیرهٔ فایل نصبی (APK)",
-                onClick = onExportApk,
-                modifier = Modifier.testTag("export_clean_apk_btn")
-            )
-            MinimalDivider()
-        }
-
-        item {
-            MinimalListRow(
-                title = "ثبت خطا و عیب‌یاب",
-                trailingText = if (themeController.bugLogs.isNotEmpty()) {
-                    BidiFormatter.applyPreferredDigits(themeController.bugLogs.size.toString())
-                } else {
-                    null
-                },
-                onClick = onOpenDiagnostics,
-                modifier = Modifier.testTag("compact_bug_logger_card")
-            )
-            MinimalDivider()
         }
     }
 }
@@ -1324,267 +1675,6 @@ private fun SwatchStrip(items: List<SwatchOption>) {
                     color = colors.onSurface,
                     maxLines = 1
                 )
-            }
-        }
-    }
-}
-
-
-/* ───────────────────────── صفحهٔ شخصی‌سازی ظاهر (نسخهٔ ۵) ───────────────────────── */
-
-@Composable
-private fun PersonalizePage(
-    onOpenPalette: () -> Unit,
-    onOpenFont: () -> Unit,
-    onShowMessage: (String) -> Unit
-) {
-    val themeController = LocalAppThemeController.current
-    val ui = com.example.ui.theme.rememberUiPrefs()
-    val colors = MaterialTheme.colorScheme
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .widthIn(max = 640.dp)
-            .testTag("personalize_screen"),
-        contentPadding = PaddingValues(top = 4.dp, bottom = 48.dp)
-    ) {
-        // ── رنگ ──
-        item { SectionLabel("رنگ تأکیدی") }
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = ScreenPadding, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                AppColorPalette.entries.forEach { palette ->
-                    val selected = !themeController.useDynamicColor && themeController.selectedColorPalette == palette
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(palette.previewPrimary)
-                            .then(
-                                if (selected) Modifier.border(3.dp, colors.onBackground.copy(alpha = 0.8f), CircleShape)
-                                else Modifier
-                            )
-                            .clickable { themeController.selectColorPalette(palette) }
-                            .testTag("accent_${palette.name.lowercase()}"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            Modifier
-                                .size(16.dp)
-                                .clip(CircleShape)
-                                .background(palette.previewTertiary)
-                        )
-                        if (selected) {
-                            Icon(Icons.Filled.Check, contentDescription = palette.persianTitle, tint = Color.White, modifier = Modifier.size(18.dp))
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            MinimalListRow(title = "همهٔ پالت‌ها با توضیح", onClick = onOpenPalette)
-            MinimalDivider()
-        }
-        item {
-            SettingsSwitchRow(
-                title = "مشکی خالص در حالت شب",
-                subtitle = "مناسب صفحه‌های OLED و صرفه‌جویی باتری",
-                checked = ui.amoledBlack,
-                onCheckedChange = { ui.updateAmoled(it) },
-                switchTag = "amoled_switch"
-            )
-            MinimalDivider()
-        }
-        item {
-            SettingsSwitchRow(
-                title = "گرادیان‌های ملایم",
-                subtitle = "در دکمهٔ اصلی و نوارهای پیشرفت",
-                checked = ui.gradientAccents,
-                onCheckedChange = { ui.updateGradientAccents(it) },
-                switchTag = "gradient_switch"
-            )
-        }
-
-        // ── شکل و چیدمان ──
-        item { SectionLabel("شکل و چیدمان") }
-        item {
-            val styles = com.example.ui.theme.CardCornerStyle.entries
-            SettingsInlineSegmentRow(
-                title = "گوشهٔ کارت‌ها",
-                options = styles.map { it.label },
-                tags = styles.map { "corner_${it.name.lowercase()}" },
-                selectedIndex = styles.indexOf(ui.cornerStyle),
-                onSelect = { ui.updateCornerStyle(styles[it]) }
-            )
-        }
-        item {
-            val ds = com.example.ui.theme.UiDensity.entries
-            SettingsInlineSegmentRow(
-                title = "تراکم فهرست‌ها",
-                options = ds.map { it.label },
-                tags = ds.map { "density_${it.name.lowercase()}" },
-                selectedIndex = ds.indexOf(ui.density),
-                onSelect = { ui.updateDensity(ds[it]) }
-            )
-        }
-        item {
-            val modes = com.example.ui.theme.NavLabelMode.entries
-            SettingsInlineSegmentRow(
-                title = "برچسب نوار پایین",
-                options = modes.map { it.label },
-                tags = modes.map { "nav_label_${it.name.lowercase()}" },
-                selectedIndex = modes.indexOf(ui.navLabelMode),
-                onSelect = { ui.updateNavLabelMode(modes[it]) }
-            )
-        }
-        item {
-            SettingsSwitchRow(
-                title = "نوار پایین شناور",
-                subtitle = "کپسول گرد جدا از لبهٔ صفحه",
-                checked = ui.floatingNavBar,
-                onCheckedChange = { ui.updateFloatingNavBar(it) },
-                switchTag = "floating_nav_switch"
-            )
-            MinimalDivider()
-        }
-        item {
-            MinimalListRow(
-                title = "فونت و اندازهٔ متن",
-                trailingText = themeController.customFontName ?: themeController.selectedFontPreset.persianTitle,
-                onClick = onOpenFont
-            )
-        }
-        item {
-            SettingsSliderRow(
-                title = "اندازهٔ متن",
-                valueText = BidiFormatter.applyPreferredDigits("${(themeController.fontScale * 100).toInt()}٪"),
-                value = themeController.fontScale,
-                valueRange = 0.80f..1.35f,
-                onValueChange = { themeController.updateFontScale(it) },
-                sliderTag = "personalize_font_scale_slider"
-            )
-        }
-
-        // ── حرکت و تصاویر ──
-        item { SectionLabel("حرکت و تصاویر") }
-        item {
-            val levels = com.example.ui.theme.AnimationLevel.entries
-            SettingsInlineSegmentRow(
-                title = "سطح انیمیشن",
-                options = levels.map { it.label },
-                tags = levels.map { "anim_${it.name.lowercase()}" },
-                selectedIndex = levels.indexOf(ui.animationLevel),
-                onSelect = { i ->
-                    ui.updateAnimationLevel(levels[i])
-                    themeController.updateReduceMotion(levels[i] == com.example.ui.theme.AnimationLevel.OFF)
-                }
-            )
-        }
-        item {
-            SettingsSwitchRow(
-                title = "تصاویر برداری",
-                subtitle = "تصویر متحرک هر درس و صحنه‌های صفحهٔ امروز",
-                checked = ui.showIllustrations,
-                onCheckedChange = { ui.updateShowIllustrations(it) },
-                switchTag = "illustrations_switch"
-            )
-            MinimalDivider()
-        }
-        item {
-            Text(
-                text = "پس‌زمینه",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                color = colors.onSurface,
-                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp)
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = ScreenPadding, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                com.example.ui.theme.BackgroundStyle.entries.forEach { bg ->
-                    androidx.compose.material3.FilterChip(
-                        selected = ui.backgroundStyle == bg,
-                        onClick = { ui.updateBackgroundStyle(bg) },
-                        label = { Text(bg.label) },
-                        modifier = Modifier.testTag("bg_${bg.name.lowercase()}")
-                    )
-                }
-            }
-            MinimalDivider()
-        }
-        item {
-            SettingsSwitchRow(
-                title = "لرزش لمسی",
-                subtitle = "بازخورد کوتاه هنگام لمس دکمه‌ها و تب‌ها",
-                checked = ui.hapticsEnabled,
-                onCheckedChange = { ui.updateHaptics(it) },
-                switchTag = "haptics_switch"
-            )
-        }
-
-        // ── صفحهٔ امروز ──
-        item { SectionLabel("صفحهٔ امروز") }
-        item {
-            SettingsSliderRow(
-                title = "هدف مطالعهٔ روزانه",
-                valueText = BidiFormatter.applyPreferredDigits("${themeController.dailyStudyGoalMinutes} دقیقه"),
-                value = themeController.dailyStudyGoalMinutes.toFloat(),
-                valueRange = 15f..480f,
-                onValueChange = { v -> themeController.updateDailyStudyGoalMinutes(((v / 15f).toInt() * 15).coerceIn(15, 480)) },
-                sliderTag = "daily_goal_slider"
-            )
-        }
-        items(ui.homeOrder, key = { "home_sec_${it.name}" }) { section ->
-            val idx = ui.homeOrder.indexOf(section)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = ScreenPadding, end = 8.dp, top = 2.dp, bottom = 2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = section.label,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (section in ui.hiddenSections) colors.onSurfaceVariant else colors.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-                androidx.compose.material3.IconButton(onClick = { ui.moveSection(section, -1) }, enabled = idx > 0) {
-                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "بالاتر")
-                }
-                androidx.compose.material3.IconButton(onClick = { ui.moveSection(section, 1) }, enabled = idx < ui.homeOrder.lastIndex) {
-                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "پایین‌تر")
-                }
-                Switch(
-                    checked = section !in ui.hiddenSections,
-                    onCheckedChange = { ui.setSectionVisible(section, it) },
-                    modifier = Modifier.testTag("home_section_${section.name.lowercase()}")
-                )
-            }
-        }
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                TextButton(onClick = { ui.resetHomeLayout(); onShowMessage("چیدمان صفحهٔ امروز بازنشانی شد.") }) {
-                    Text("بازنشانی چیدمان امروز")
-                }
-                TextButton(onClick = {
-                    ui.resetAll()
-                    themeController.updateReduceMotion(false)
-                    onShowMessage("شخصی‌سازی ظاهر به حالت پیش‌فرض برگشت.")
-                }) {
-                    Text("بازنشانی همهٔ شخصی‌سازی‌ها", color = colors.error)
-                }
             }
         }
     }

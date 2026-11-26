@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.EventNote
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -120,7 +121,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
         modifier = Modifier
             .fillMaxSize()
             .testTag("calm_today_screen"),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = PaddingValues(bottom = 36.dp)
     ) {
         sections.forEachIndexed { index, section ->
             when (section) {
@@ -130,18 +131,30 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                 HomeSection.NEXT_LESSON -> staggerItem(key = "today_next_lesson", index = index) {
                     NextLessonSection(path = path, uiState = uiState, nav = nav)
                 }
+                HomeSection.MEMORIZE -> {
+                    val next = path.nextLesson
+                    if (next != null) {
+                        staggerItem(key = "today_memorize", index = index) {
+                            Column {
+                                SectionHeader("پیش از شروع", action = "همهٔ حفظی‌ها", onAction = { nav.push(Route.Memorize(null)) })
+                                MemorizeBeforeCard(next = next, nav = nav, modifier = Modifier.padding(horizontal = ScreenPadding))
+                            }
+                        }
+                    }
+                }
                 HomeSection.DAILY_GOAL -> staggerItem(key = "today_daily_goal", index = index) {
-                    DailyGoalCard(
+                    TodayStatsRow(
                         minutes = focusMinutes,
                         goal = controller.dailyStudyGoalMinutes,
-                        onClick = { nav.push(Route.Tool(ToolId.DAILY_PLAN)) }
+                        reviewCount = reviewQueue.size,
+                        nav = nav
                     )
                 }
                 HomeSection.WEEK -> staggerItem(key = "today_week", index = index) {
                     WeekStreakCard(uiState.completedStudyDays, streak)
                 }
                 HomeSection.QUICK -> staggerItem(key = "today_quick_pair", index = index) {
-                    QuickPair(path = path, reviewCount = reviewQueue.size, nav = nav)
+                    QuickPair(path = path, nav = nav)
                 }
                 HomeSection.UPCOMING -> if (upcomingLessons.isNotEmpty()) {
                     staggerItem(key = "today_upcoming_card", index = index) {
@@ -151,11 +164,11 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             }
         }
         item(key = "today_customize") {
-            Box(Modifier.fillMaxWidth().padding(top = 18.dp), contentAlignment = Alignment.Center) {
-                TextButton(onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) }) {
+            Box(Modifier.fillMaxWidth().padding(top = 20.dp), contentAlignment = Alignment.Center) {
+                TextButton(onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS, "home")) }) {
                     Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("شخصی‌سازی این صفحه", style = MaterialTheme.typography.labelLarge)
+                    Text("چیدمان این صفحه", style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -169,102 +182,53 @@ private fun greetingFor(hour: Int): String = when (hour) {
     else -> "شب بخیر"
 }
 
-/** ── سلام و پیشرفت کلی: صحنهٔ متحرک روز/شب، شعلهٔ پیوستگی و حلقهٔ پیشرفت ── */
+/** ── سربرگ امروز: سلام، عنوان، پیشرفت کلی و پیوستگی (تخت و مینیمال) ── */
 @Composable
 private fun TodayHero(path: PathState, streak: Int, nav: CalmNavigator) {
     val colors = MaterialTheme.colorScheme
-    val isDark = colors.background.red < 0.5f
-    val ui = rememberUiPrefs()
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
-    val night = hour >= 19 || hour < 5
     val percentText = "${faDigits((path.fraction * 100).toInt())}٪"
-    val skyBrush = remember(colors.primary, colors.tertiary, night, isDark) {
-        if (night) Brush.verticalGradient(listOf(Color(0xFF1E2A4A), Color(0xFF3B3F7A)))
-        else Brush.verticalGradient(
-            listOf(
-                colors.primary.copy(alpha = if (isDark) 0.35f else 0.16f),
-                colors.tertiary.copy(alpha = if (isDark) 0.18f else 0.10f)
-            )
-        )
-    }
-    val onSky = if (night) Color.White else colors.onSurface
-    val onSkyMuted = if (night) Color.White.copy(alpha = 0.75f) else colors.onSurfaceVariant
-
-    Column(Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 18.dp, bottom = 10.dp)) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            color = Color.Transparent,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Box(Modifier.fillMaxWidth().background(skyBrush)) {
-                if (night && ui.showIllustrations) {
-                    TwinkleStars(Modifier.matchParentSize(), Color.White, count = 12)
-                }
-                Column(Modifier.fillMaxWidth().padding(20.dp)) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = greetingFor(hour),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = onSkyMuted
-                            )
-                            Text(
-                                text = "امروز",
-                                style = MaterialTheme.typography.displaySmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = onSky
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = "مسیر فرهنگیان ۱۴۰۶",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = onSkyMuted,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Surface(
-                            onClick = { nav.push(Route.Tool(ToolId.PATH_100)) },
-                            shape = CircleShape,
-                            color = (if (night) Color.White.copy(alpha = 0.12f) else colors.surface.copy(alpha = 0.85f)),
-                            modifier = Modifier
-                                .size(64.dp)
-                                .semantics { contentDescription = "پیشرفت کلی $percentText، مشاهده مسیر ۱ تا ۱۰۰" }
-                                .testTag("today_header_progress_ring")
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                ProgressRing(fraction = path.fraction, size = 52.dp, stroke = 5.dp, label = percentText)
-                            }
-                        }
-                    }
-                    if (ui.showIllustrations) {
-                        StudyDeskScene(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(120.dp),
-                            night = night
-                        )
-                    } else {
-                        Spacer(Modifier.height(14.dp))
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        StreakFlame(Modifier.size(26.dp), lit = streak > 0)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = if (streak > 0) "${faDigits(streak)} روز پیوسته" else "امروز پیوستگی را شروع کن",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = onSky
-                        )
-                        Spacer(Modifier.weight(1f))
-                        Text(
-                            text = "${faDigits(path.doneLessons)} از ${faDigits(path.totalLessons)} درس",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = onSkyMuted
-                        )
-                    }
+    Column(Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 20.dp, bottom = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = greetingFor(hour),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.onSurfaceVariant
+                )
+                Text(
+                    text = "امروز",
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = colors.onBackground
+                )
+            }
+            Surface(
+                onClick = { nav.push(Route.Tool(ToolId.PATH_100)) },
+                shape = CircleShape,
+                color = Color.Transparent,
+                modifier = Modifier
+                    .size(56.dp)
+                    .semantics { contentDescription = "پیشرفت کلی $percentText، مشاهده مسیر ۱ تا ۱۰۰" }
+                    .testTag("today_header_progress_ring")
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    ProgressRing(fraction = path.fraction, size = 52.dp, stroke = 5.dp, label = percentText)
                 }
             }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatusPill(
+                text = if (streak > 0) "${faDigits(streak)} روز پیوسته" else "پیوستگی را امروز شروع کن",
+                color = if (streak > 0) Color(0xFFD97706) else colors.onSurfaceVariant,
+                containerColor = if (streak > 0) Color(0xFFD97706).copy(alpha = 0.12f) else colors.surfaceVariant.copy(alpha = 0.6f)
+            )
+            StatusPill(
+                text = "${faDigits(path.doneLessons)} از ${faDigits(path.totalLessons)} درس",
+                color = colors.onSurfaceVariant,
+                containerColor = colors.surfaceVariant.copy(alpha = 0.6f)
+            )
         }
     }
 }
@@ -318,7 +282,7 @@ private fun NextLessonSection(path: PathState, uiState: KonkoorUiState, nav: Cal
             append(cleanChapter ?: gradeText)
         }
     }
-    SectionLabel(if (started) "ادامهٔ مسیر امروز" else "پیشنهاد مطالعهٔ امروز")
+    SectionHeader(if (started) "ادامهٔ مسیر" else "پیشنهاد امروز")
     CalmCard(
         modifier = Modifier
             .padding(horizontal = ScreenPadding)
@@ -348,7 +312,7 @@ private fun NextLessonSection(path: PathState, uiState: KonkoorUiState, nav: Cal
                 Text(
                     text = next.title,
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = colors.onSurface,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
@@ -360,11 +324,10 @@ private fun NextLessonSection(path: PathState, uiState: KonkoorUiState, nav: Cal
                     color = colors.onSurfaceVariant
                 )
             }
+            Spacer(Modifier.width(12.dp))
             if (ui.showIllustrations) {
-                Spacer(Modifier.width(12.dp))
-                SubjectIllustration(subjectId, Modifier.size(96.dp))
+                SubjectIllustration(subjectId, Modifier.size(72.dp))
             } else {
-                Spacer(Modifier.width(12.dp))
                 SubjectSvgBadge(subjectId = subjectId, size = 48.dp, iconSize = 24.dp)
             }
         }
@@ -398,37 +361,56 @@ private fun NextLessonSection(path: PathState, uiState: KonkoorUiState, nav: Cal
     }
 }
 
-/** ── هدف مطالعهٔ امروز (دقیقه‌های تمرکز در برابر هدف تنظیم‌شده) ── */
+/** ── هدف امروز + مرور امروز در دو کاشی هم‌اندازه ── */
 @Composable
-private fun DailyGoalCard(minutes: Int, goal: Int, onClick: () -> Unit) {
+private fun TodayStatsRow(minutes: Int, goal: Int, reviewCount: Int, nav: CalmNavigator) {
     val colors = MaterialTheme.colorScheme
     val safeGoal = goal.coerceAtLeast(1)
     val fraction = (minutes.toFloat() / safeGoal).coerceIn(0f, 1f)
-    val done = minutes >= safeGoal
-    SectionLabel("هدف امروز")
-    CalmCard(
+    SectionHeader("امروز در یک نگاه")
+    Row(
         modifier = Modifier
-            .padding(horizontal = ScreenPadding)
-            .testTag("today_daily_goal_card"),
-        onClick = onClick
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .padding(horizontal = ScreenPadding),
+        horizontalArrangement = Arrangement.spacedBy(Gap.m)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ProgressRing(fraction = fraction, size = 64.dp, stroke = 7.dp, label = "${faDigits((fraction * 100).toInt())}٪")
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = if (done) "هدف امروز کامل شد" else "${faDigits(minutes)} از ${faDigits(safeGoal)} دقیقه",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = if (done) "عالی بود؛ با یک مرور کوتاه تثبیتش کن." else "${faDigits(safeGoal - minutes)} دقیقهٔ دیگر مطالعهٔ متمرکز تا هدف",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant
-                )
+        CalmCard(
+            modifier = Modifier.weight(1f).fillMaxHeight().testTag("today_daily_goal_card"),
+            onClick = { nav.push(Route.Tool(ToolId.DAILY_PLAN)) },
+            contentPadding = PaddingValues(14.dp)
+        ) {
+            ProgressRing(fraction = fraction, size = 44.dp, stroke = 5.dp, label = "${faDigits((fraction * 100).toInt())}٪")
+            Spacer(Modifier.height(Gap.m))
+            Text("هدف امروز", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.onSurface)
+            Spacer(Modifier.height(2.dp))
+            Text(
+                if (minutes >= safeGoal) "کامل شد" else "${faDigits(minutes)} از ${faDigits(safeGoal)} دقیقه",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+                maxLines = 1
+            )
+        }
+        CalmCard(
+            modifier = Modifier.weight(1f).fillMaxHeight().testTag("today_review_row"),
+            onClick = { nav.push(Route.Review) },
+            contentPadding = PaddingValues(14.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(44.dp).clip(CircleShape).background(colors.primary.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Filled.Autorenew, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
             }
+            Spacer(Modifier.height(Gap.m))
+            Text("مرور امروز", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.onSurface)
+            Spacer(Modifier.height(2.dp))
+            Text(
+                if (reviewCount == 0) "به‌روز هستی" else "${faDigits(reviewCount)} مورد آماده",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+                maxLines = 1
+            )
         }
     }
 }
@@ -441,7 +423,7 @@ private fun WeekStreakCard(days: Set<Long>, streak: Int) {
     val colors = MaterialTheme.colorScheme
     val today = remember { StreakCalculator.todayEpochDay() }
     val week = remember(days, today) { (6 downTo 0).map { today - it } }
-    SectionLabel("هفتهٔ من")
+    SectionHeader("هفتهٔ من")
     CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding).testTag("today_week_card")) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             week.forEach { d ->
@@ -488,52 +470,32 @@ private fun WeekStreakCard(days: Set<Long>, streak: Int) {
     }
 }
 
-/** ── دسترسی سریع: «برنامه و نقشهٔ راه» + «مرور امروز» ── */
+/** ── دسترسی سریع: برنامه‌ریز و تمرین ── */
 @Composable
-private fun QuickPair(path: PathState, reviewCount: Int, nav: CalmNavigator) {
-    val colors = MaterialTheme.colorScheme
-    Spacer(Modifier.height(14.dp))
+private fun QuickPair(path: PathState, nav: CalmNavigator) {
+    SectionHeader("دسترسی سریع")
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
             .padding(horizontal = ScreenPadding),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(Gap.m)
     ) {
-        CalmCard(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .testTag("today_open_smart_planner_btn"),
+        ShortcutTile(
+            title = "برنامه و نقشهٔ راه",
+            subtitle = "${faDigits(path.doneLessons)} از ${faDigits(path.totalLessons)} درس مسیر",
+            icon = Icons.AutoMirrored.Filled.EventNote,
+            modifier = Modifier.weight(1f).fillMaxHeight().testTag("today_open_smart_planner_btn"),
             onClick = { nav.push(Route.Tool(ToolId.PLANNER)) }
-        ) {
-            SvgIconBox(icon = Icons.AutoMirrored.Filled.EventNote, tint = colors.primary, size = 40.dp, iconSize = 20.dp)
-            Spacer(Modifier.height(14.dp))
-            Text("برنامه و نقشهٔ راه", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(3.dp))
-            Text("${faDigits(path.doneLessons)} از ${faDigits(path.totalLessons)} درس", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1)
-            Spacer(Modifier.weight(1f))
-            Spacer(Modifier.height(12.dp))
-            ThinProgress(path.fraction, height = 5.dp)
-        }
-        CalmCard(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .testTag("today_review_row"),
-            onClick = { nav.push(Route.Review) }
-        ) {
-            SvgIconBox(icon = Icons.Filled.Autorenew, tint = colors.primary, size = 40.dp, iconSize = 20.dp)
-            Spacer(Modifier.height(14.dp))
-            Text("مرور امروز", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.onSurface, maxLines = 1)
-            Spacer(Modifier.height(3.dp))
-            Text(
-                if (reviewCount == 0) "مرور هوشمند به‌روز است" else "${faDigits(reviewCount)} مورد آمادهٔ مرور",
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-                maxLines = 2
-            )
-        }
+        )
+        ShortcutTile(
+            title = "تمرین و آزمون",
+            subtitle = "تست، فلش‌کارت و آزمون واقعی",
+            icon = Icons.Filled.EditNote,
+            tint = Color(0xFF7C3AED),
+            modifier = Modifier.weight(1f).fillMaxHeight().testTag("today_open_practice_btn"),
+            onClick = { nav.push(Route.Practice) }
+        )
     }
 }
 
@@ -541,34 +503,12 @@ private fun QuickPair(path: PathState, reviewCount: Int, nav: CalmNavigator) {
 @Composable
 private fun UpcomingSection(upcomingLessons: List<ZeroLesson>, nav: CalmNavigator) {
     val colors = MaterialTheme.colorScheme
-    Spacer(Modifier.height(10.dp))
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = ScreenPadding, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = "در ادامهٔ مسیر",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = colors.onBackground,
-            modifier = Modifier.weight(1f)
-        )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .clip(RoundedCornerShape(10.dp))
-                .clickable(role = Role.Button) { nav.push(Route.Tool(ToolId.PATH_100)) }
-                .padding(horizontal = 8.dp, vertical = 6.dp)
-                .testTag("today_open_path_100_btn")
-        ) {
-            Text("مسیر ۱ تا ۱۰۰", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = colors.primary)
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
-        }
-    }
-    Spacer(Modifier.height(4.dp))
+    SectionHeader(
+        "در ادامهٔ مسیر",
+        action = "مسیر ۱ تا ۱۰۰",
+        onAction = { nav.push(Route.Tool(ToolId.PATH_100)) },
+        modifier = Modifier.testTag("today_open_path_100_btn")
+    )
     CalmCard(
         modifier = Modifier.padding(horizontal = ScreenPadding),
         contentPadding = PaddingValues(vertical = 4.dp)

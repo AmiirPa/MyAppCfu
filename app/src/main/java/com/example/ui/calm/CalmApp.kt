@@ -10,7 +10,14 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.size
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -83,12 +90,13 @@ import com.example.ui.theme.LocalAppThemeController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
-/** پنج تب اصلی ناوبری (استاندارد M3). */
-/** پنج تب اصلی ناوبری: امروز / دروس / تمرین / ابزارها / من. */
+/**
+ * چهار تب اصلی ناوبری نسخهٔ ۶: امروز / دروس / ابزارها / من.
+ * «تمرین» حالا زیربخش «ابزارها» است (Route.Practice) و ابزارهای درسی زیر «دروس» آمده‌اند.
+ */
 enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     TODAY("امروز", Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
     SUBJECTS("دروس", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
-    PRACTICE("تمرین", Icons.Outlined.EditNote, Icons.Filled.EditNote),
     TOOLS("ابزارها", Icons.Outlined.EventNote, Icons.Filled.EventNote),
     ME("من", Icons.Outlined.Person, Icons.Filled.Person)
 }
@@ -112,6 +120,16 @@ sealed interface Route {
     data object Saved : Route { override val key get() = "saved" }
     data object Tools : Route { override val key get() = "tools" }
     data class Tool(val tool: ToolId, val arg: String? = null) : Route { override val key get() = "tool/$tool/$arg" }
+    /** صفحهٔ کامل تمرین و آزمون (قبلاً تب «تمرین»؛ حالا زیر «ابزارها»). */
+    data object Practice : Route { override val key get() = "practice" }
+    /** منابع و ابزارهای درسی (کتاب‌ها، آزمایشگاه‌ها، واژگان، تاریخ…) زیر «دروس». */
+    data object Resources : Route { override val key get() = "resources" }
+    /** ابزارها و منابع اختصاصی یک درس. */
+    data class SubjectTools(val subjectId: String) : Route { override val key get() = "subjtools/$subjectId" }
+    /** قسمت‌های حفظی: null = فهرست همهٔ دروس، در غیر این صورت یک درس. */
+    data class Memorize(val subjectId: String?) : Route { override val key get() = "memo/$subjectId" }
+    /** قسمت‌های حفظی یک درسِ مشخص (پیش از مطالعه). */
+    data class LessonMemorize(val lessonId: String) : Route { override val key get() = "lmemo/$lessonId" }
 
     companion object {
         private const val SEP = "\u001F"
@@ -133,6 +151,11 @@ sealed interface Route {
             Saved -> "saved"
             Tools -> "tools"
             is Tool -> listOf("tool", route.tool.name, route.arg ?: NULL_TOKEN).joinToString(SEP)
+            Practice -> "practice"
+            Resources -> "resources"
+            is SubjectTools -> listOf("subjtools", route.subjectId).joinToString(SEP)
+            is Memorize -> listOf("memo", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
+            is LessonMemorize -> listOf("lmemo", route.lessonId).joinToString(SEP)
         }
 
         fun decode(raw: String): Route? {
@@ -157,6 +180,11 @@ sealed interface Route {
                     val arg = parts.getOrNull(2)?.takeUnless { it == NULL_TOKEN }
                     Tool(toolId, arg)
                 }
+                "practice" -> Practice
+                "resources" -> Resources
+                "subjtools" -> parts.getOrNull(1)?.let { SubjectTools(it) }
+                "memo" -> Memorize(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
+                "lmemo" -> parts.getOrNull(1)?.let { LessonMemorize(it) }
                 else -> null
             }
         }
@@ -181,8 +209,8 @@ class CalmNavigator(initialRoutes: List<Route> = emptyList()) {
     }
     fun clear() = stack.clear()
     fun selectTab(tab: CalmTab) {
-        clear()
-        onTabSelect?.invoke(tab)
+        val handler = onTabSelect
+        if (handler != null) handler(tab) else clear()
     }
     fun openLesson(id: String) {
         val top = stack.lastOrNull()
@@ -197,10 +225,14 @@ class CalmNavigator(initialRoutes: List<Route> = emptyList()) {
     }
 }
 
-private data class ScreenKey(val tab: CalmTab, val route: Route?, val depth: Int) {
-    val key: String get() = route?.key ?: "tab/${tab.name}"
+/** کلید صفحه: همهٔ تب‌ها یک صفحه‌اند («tabs») و جابه‌جایی بینشان را HorizontalPager انجام می‌دهد. */
+private data class ScreenKey(val route: Route?, val depth: Int) {
+    val key: String get() = route?.key ?: "tabs"
 }
 
+private fun Route?.isImmersive(): Boolean = this is Route.Lesson || this is Route.Quiz || this is Route.Flashcards
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CalmAppRoot(
     viewModel: KonkoorViewModel,
@@ -212,7 +244,35 @@ fun CalmAppRoot(
     val nav = rememberSaveable(saver = CalmNavigator.Saver) { CalmNavigator() }
     var tabName by rememberSaveable { mutableStateOf(CalmTab.TODAY.name) }
     val tab = runCatching { CalmTab.valueOf(tabName) }.getOrDefault(CalmTab.TODAY)
-    nav.onTabSelect = { t -> tabName = t.name }
+    val pagerState = rememberPagerState(initialPage = tab.ordinal) { CalmTab.entries.size }
+    val scope = rememberCoroutineScope()
+    val saveableHolder = rememberSaveableStateHolder()
+
+    val uiPrefs = com.example.ui.theme.rememberUiPrefs()
+    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled || !uiPrefs.transitionMotion
+
+    // انتخاب تب از هر جا (نوار پایین، ریل کناری، ابزارهای قدیمی): پشته خالی و صفحه‌گردان همگام می‌شود.
+    val selectTab: (CalmTab) -> Unit = { t ->
+        val hadStack = nav.stack.isNotEmpty()
+        nav.clear()
+        tabName = t.name
+        if (hadStack || reduceMotion) {
+            pagerState.requestScrollToPage(t.ordinal)
+        } else if (pagerState.currentPage != t.ordinal) {
+            scope.launch {
+                pagerState.animateScrollToPage(t.ordinal, animationSpec = tween(380, easing = FastOutSlowInEasing))
+            }
+        }
+    }
+    nav.onTabSelect = { t -> selectTab(t) }
+
+    // کشیدن افقی ← تب فعال نوار پایین (در RTL تب بعدی از سمت چپ می‌آید).
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }.collect { page ->
+            val t = CalmTab.entries.getOrNull(page) ?: return@collect
+            if (t.name != tabName && nav.stack.isEmpty()) tabName = t.name
+        }
+    }
 
     // هر جای قدیمی که درسی را با openLesson باز کند، در ناوبری تازه هم باز می‌شود.
     LaunchedEffect(uiState.activeLessonId) {
@@ -231,12 +291,10 @@ fun CalmAppRoot(
         }
     }
 
-    val uiPrefs = com.example.ui.theme.rememberUiPrefs()
-    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled || !uiPrefs.transitionMotion
     var backProgress by remember { mutableFloatStateOf(0f) }
     var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
 
-    // Android 14 / 15 / 16 / 17 native Predictive Back gesture handling with live preview
+    // بازگشت پیش‌بینانه (Predictive Back) با پیش‌نمایش زنده
     PredictiveBackHandler(enabled = nav.stack.isNotEmpty() || tab != CalmTab.TODAY) { progress: Flow<BackEventCompat> ->
         try {
             progress.collect { event ->
@@ -244,7 +302,7 @@ fun CalmAppRoot(
                 backSwipeEdge = event.swipeEdge
             }
             backProgress = 0f
-            if (!nav.pop()) tabName = CalmTab.TODAY.name
+            if (!nav.pop()) selectTab(CalmTab.TODAY)
         } catch (e: CancellationException) {
             backProgress = 0f
             throw e
@@ -252,14 +310,15 @@ fun CalmAppRoot(
     }
 
     val top = nav.stack.lastOrNull()
-    val immersive = top is Route.Lesson || top is Route.Quiz || top is Route.Flashcards
-    val screen = ScreenKey(tab, top, nav.stack.size)
-    // صفحه‌های با جدول، نقشه یا کتابخانه از تمام عرض تبلت و دسکتاپ بهره می‌برند.
+    val immersive = top.isImmersive()
+    val screen = ScreenKey(top, nav.stack.size)
     val allowFullWidth = top is Route.Tool && top.tool in setOf(
         ToolId.LIBRARY, ToolId.LABS, ToolId.ROADMAP, ToolId.PATH_100, ToolId.EXAM_ARCHIVE
     )
+    val selectedTab = if (nav.stack.isEmpty()) {
+        CalmTab.entries.getOrElse(pagerState.targetPage) { tab }
+    } else tab
 
-    // Android 16 / 17 mandatory large-screen adaptability (sw >= 600dp: tablets, foldables, desktop windowing)
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -268,27 +327,22 @@ fun CalmAppRoot(
         val useNavigationRail = maxWidth >= 600.dp
         val maxReadableWidth: Dp = if (allowFullWidth || !useNavigationRail) Dp.Unspecified else 920.dp
 
-        // پس‌زمینهٔ تزئینی برداری (در صفحه‌های مطالعهٔ تمام‌صفحه برای تمرکز خاموش است).
         if (!immersive) {
             com.example.ui.calm.art.AppBackdrop(uiPrefs.backgroundStyle)
         }
 
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            // WindowInsets.safeDrawing covers status bar, nav bar, desktop caption bar, and display cutouts
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
                 if (!useNavigationRail) {
                     AnimatedVisibility(
                         visible = !immersive,
-                        enter = if (reduceMotion) EnterTransition.None else slideInVertically(tween(220)) { it } + fadeIn(tween(220)),
-                        exit = if (reduceMotion) ExitTransition.None else slideOutVertically(tween(180)) { it } + fadeOut(tween(180))
+                        enter = if (reduceMotion) EnterTransition.None else slideInVertically(tween(240, easing = FastOutSlowInEasing)) { it } + fadeIn(tween(240)),
+                        exit = if (reduceMotion) ExitTransition.None else slideOutVertically(tween(200)) { it } + fadeOut(tween(160))
                     ) {
-                        CalmBottomBar(selected = tab) { t ->
-                            nav.clear()
-                            tabName = t.name
-                        }
+                        CalmBottomBar(selected = selectedTab) { t -> selectTab(t) }
                     }
                 }
             }
@@ -315,13 +369,10 @@ fun CalmAppRoot(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             CalmTab.entries.forEach { t ->
-                                val selected = t == tab
+                                val selected = t == selectedTab
                                 NavigationRailItem(
                                     selected = selected,
-                                    onClick = {
-                                        nav.clear()
-                                        tabName = t.name
-                                    },
+                                    onClick = { selectTab(t) },
                                     icon = {
                                         com.example.ui.calm.art.NavGlyphIcon(
                                             glyph = t.glyph(),
@@ -379,11 +430,7 @@ fun CalmAppRoot(
                         modifier = Modifier
                             .fillMaxHeight()
                             .then(
-                                if (maxReadableWidth != Dp.Unspecified) {
-                                    Modifier.widthIn(max = maxReadableWidth)
-                                } else {
-                                    Modifier
-                                }
+                                if (maxReadableWidth != Dp.Unspecified) Modifier.widthIn(max = maxReadableWidth) else Modifier
                             )
                             .fillMaxSize()
                     ) {
@@ -396,30 +443,22 @@ fun CalmAppRoot(
                                 } else {
                                     val enterSpec = tween<Float>(320, easing = FastOutSlowInEasing)
                                     val exitSpec = tween<Float>(200)
-                                    val targetImmersive = targetState.route.let { it is Route.Lesson || it is Route.Quiz || it is Route.Flashcards }
-                                    val initialImmersive = initialState.route.let { it is Route.Lesson || it is Route.Quiz || it is Route.Flashcards }
+                                    val targetImmersive = targetState.route.isImmersive()
+                                    val initialImmersive = initialState.route.isImmersive()
                                     when {
-                                        // ورود به درس/آزمون: صفحه از پایین بالا می‌آید و بزرگ می‌شود (حس برگهٔ تمام‌صفحه).
                                         targetState.depth > initialState.depth && targetImmersive ->
-                                            (slideInVertically(tween(360, easing = FastOutSlowInEasing)) { it / 8 } + scaleIn(enterSpec, initialScale = 0.96f) + fadeIn(enterSpec)) togetherWith
-                                                (fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 0.98f))
+                                            (slideInVertically(tween(360, easing = FastOutSlowInEasing)) { it / 10 } + scaleIn(enterSpec, initialScale = 0.97f) + fadeIn(enterSpec)) togetherWith
+                                                (fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 0.985f))
                                         targetState.depth < initialState.depth && initialImmersive ->
-                                            (fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.98f)) togetherWith
-                                                (slideOutVertically(tween(260)) { it / 8 } + fadeOut(exitSpec))
-                                        // جلو رفتن در RTL: محور مشترک افقی؛ صفحهٔ تازه از سمت چپ می‌آید.
+                                            (fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.985f)) togetherWith
+                                                (slideOutVertically(tween(260)) { it / 10 } + fadeOut(exitSpec))
+                                        // جلو رفتن در RTL: صفحهٔ تازه از سمت چپ می‌آید.
                                         targetState.depth > initialState.depth ->
-                                            (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { -it / 5 } + fadeIn(enterSpec)) togetherWith
-                                                (slideOutHorizontally(tween(260)) { it / 12 } + fadeOut(exitSpec))
+                                            (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { -it / 6 } + fadeIn(enterSpec)) togetherWith
+                                                (slideOutHorizontally(tween(260)) { it / 14 } + fadeOut(exitSpec))
                                         targetState.depth < initialState.depth ->
-                                            (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { it / 5 } + fadeIn(enterSpec)) togetherWith
-                                                (slideOutHorizontally(tween(260)) { -it / 12 } + fadeOut(exitSpec))
-                                        // تعویض تب: جهت لغزش بر اساس ترتیب تب‌ها (راست‌به‌چپ) + بزرگ‌نمایی ملایم.
-                                        targetState.tab != initialState.tab -> {
-                                            val forward = targetState.tab.ordinal > initialState.tab.ordinal
-                                            val dir = if (forward) -1 else 1
-                                            (slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { dir * it / 10 } + fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.985f)) togetherWith
-                                                (slideOutHorizontally(tween(220)) { -dir * it / 14 } + fadeOut(tween(160)))
-                                        }
+                                            (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { it / 6 } + fadeIn(enterSpec)) togetherWith
+                                                (slideOutHorizontally(tween(260)) { -it / 14 } + fadeOut(exitSpec))
                                         else -> fadeIn(tween(220)) togetherWith fadeOut(tween(160))
                                     }
                                 }
@@ -428,24 +467,36 @@ fun CalmAppRoot(
                         ) { s ->
                             val route = s.route
                             if (route == null) {
-                                when (s.tab) {
-                                    CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
-                                    CalmTab.TOOLS -> ToolsHubScreen(nav, asTab = true)
-                                    CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
-                                    CalmTab.PRACTICE -> PracticeScreen(viewModel, uiState, nav)
-                                    CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
+                                saveableHolder.SaveableStateProvider("tabs") {
+                                    HorizontalPager(
+                                        state = pagerState,
+                                        key = { CalmTab.entries[it].name },
+                                        beyondViewportPageCount = 1,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .testTag("main_tabs_pager")
+                                    ) { page ->
+                                        when (CalmTab.entries[page]) {
+                                            CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
+                                            CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
+                                            CalmTab.TOOLS -> ToolsHubScreen(viewModel, nav, asTab = true)
+                                            CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
+                                        }
+                                    }
                                 }
                             } else {
-                                RouteContent(
-                                    route = route,
-                                    viewModel = viewModel,
-                                    uiState = uiState,
-                                    nav = nav,
-                                    currentUserId = currentUserId,
-                                    userDisplayName = userDisplayName,
-                                    onSelectTab = { t -> nav.clear(); tabName = t.name },
-                                    onMessage = { viewModel.showMessage(it) }
-                                )
+                                saveableHolder.SaveableStateProvider(route.key + "#" + s.depth) {
+                                    RouteContent(
+                                        route = route,
+                                        viewModel = viewModel,
+                                        uiState = uiState,
+                                        nav = nav,
+                                        currentUserId = currentUserId,
+                                        userDisplayName = userDisplayName,
+                                        onSelectTab = selectTab,
+                                        onMessage = { viewModel.showMessage(it) }
+                                    )
+                                }
                             }
                         }
                     }
@@ -481,7 +532,12 @@ private fun RouteContent(
         is Route.Quiz -> QuizScreen(route.subjectId, viewModel, uiState, nav)
         is Route.PickSubject -> PickSubjectScreen(route.forQuiz, uiState, nav)
         is Route.Saved -> SavedLessonsScreen(viewModel, uiState, nav)
-        is Route.Tools -> ToolsHubScreen(nav, asTab = false)
+        is Route.Tools -> ToolsHubScreen(viewModel, nav, asTab = false)
         is Route.Tool -> ToolHost(route, viewModel, uiState, nav, currentUserId, userDisplayName, onSelectTab, onMessage)
+        is Route.Practice -> PracticeScreen(viewModel, uiState, nav, asPage = true)
+        is Route.Resources -> StudyResourcesScreen(nav)
+        is Route.SubjectTools -> SubjectToolsScreen(route.subjectId, nav)
+        is Route.Memorize -> if (route.subjectId == null) MemorizeHubScreen(uiState, nav) else SubjectMemorizeScreen(route.subjectId, uiState, nav)
+        is Route.LessonMemorize -> LessonMemorizeScreen(route.lessonId, uiState, nav)
     }
 }

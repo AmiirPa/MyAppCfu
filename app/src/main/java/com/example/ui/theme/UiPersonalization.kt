@@ -50,7 +50,8 @@ enum class NavLabelMode(val label: String) {
 enum class HomeSection(val label: String) {
     HERO("سلام و پیشرفت کلی"),
     NEXT_LESSON("درس بعدی مسیر"),
-    DAILY_GOAL("هدف مطالعهٔ امروز"),
+    MEMORIZE("قسمت‌های حفظی پیش از درس"),
+    DAILY_GOAL("هدف امروز و مرور"),
     WEEK("هفتهٔ من (پیوستگی)"),
     QUICK("دسترسی سریع"),
     UPCOMING("درس‌های پیش رو")
@@ -65,7 +66,7 @@ class UiPersonalization private constructor(context: Context) {
     var animationLevel by mutableStateOf(enumOr(K_ANIM, AnimationLevel.FULL)); private set
     var cornerStyle by mutableStateOf(enumOr(K_CORNER, CardCornerStyle.SOFT)); private set
     var density by mutableStateOf(enumOr(K_DENSITY, UiDensity.COMFORTABLE)); private set
-    var backgroundStyle by mutableStateOf(enumOr(K_BG, BackgroundStyle.AURORA)); private set
+    var backgroundStyle by mutableStateOf(enumOr(K_BG, BackgroundStyle.NONE)); private set
     var navLabelMode by mutableStateOf(enumOr(K_NAV_LABEL, NavLabelMode.ALWAYS)); private set
     var hapticsEnabled by mutableStateOf(prefs.getBoolean(K_HAPTICS, true)); private set
     var showIllustrations by mutableStateOf(prefs.getBoolean(K_ART, true)); private set
@@ -82,7 +83,14 @@ class UiPersonalization private constructor(context: Context) {
     private fun loadOrder(): List<HomeSection> {
         val raw = prefs.getString(K_ORDER, null).orEmpty()
         val parsed = raw.split(',').mapNotNull { n -> HomeSection.entries.firstOrNull { it.name == n } }.distinct()
-        return parsed + HomeSection.entries.filter { it !in parsed }
+        if (parsed.isEmpty()) return HomeSection.entries.toList()
+        val result = parsed.toMutableList()
+        // بخش تازهٔ «حفظی‌ها» درست بعد از «درس بعدی» قرار می‌گیرد، نه ته صفحه.
+        if (HomeSection.MEMORIZE !in result) {
+            val at = result.indexOf(HomeSection.NEXT_LESSON).let { if (it < 0) 0 else it + 1 }
+            result.add(at, HomeSection.MEMORIZE)
+        }
+        return result + HomeSection.entries.filter { it !in result }
     }
 
     private fun loadHidden(): Set<HomeSection> {
@@ -135,7 +143,7 @@ class UiPersonalization private constructor(context: Context) {
         animationLevel = AnimationLevel.FULL
         cornerStyle = CardCornerStyle.SOFT
         density = UiDensity.COMFORTABLE
-        backgroundStyle = BackgroundStyle.AURORA
+        backgroundStyle = BackgroundStyle.NONE
         navLabelMode = NavLabelMode.ALWAYS
         hapticsEnabled = true
         showIllustrations = true

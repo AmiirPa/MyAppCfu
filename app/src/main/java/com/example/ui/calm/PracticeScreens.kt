@@ -71,7 +71,7 @@ import com.example.ui.theme.LocalAppThemeController
 import kotlin.random.Random
 
 @Composable
-fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
+fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator, asPage: Boolean = false) {
     val queue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
     val colors = MaterialTheme.colorScheme
     val isDark = colors.background.red < 0.5f
@@ -82,21 +82,28 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
             .verticalScroll(rememberScrollState())
             .padding(bottom = 36.dp)
     ) {
-        ScreenTitle(
-            title = "تمرین و آزمون",
-            subtitle = "تثبیت درس‌ها با مرور هوشمند، تست و فلش‌کارت",
-            art = { m -> com.example.ui.calm.art.PracticeTargetArt(m) }
-        )
-        Spacer(Modifier.height(6.dp))
+        if (asPage) {
+            BackHeader(
+                title = "تمرین و آزمون",
+                subtitle = "مرور هوشمند، تست، فلش‌کارت و آزمون‌های واقعی",
+                onBack = { nav.pop() }
+            )
+        } else {
+            ScreenTitle(
+                title = "تمرین و آزمون",
+                subtitle = "تثبیت درس‌ها با مرور هوشمند، تست و فلش‌کارت"
+            )
+        }
+        Spacer(Modifier.height(8.dp))
 
         // ── کارت ویژهٔ مرور امروز ──
         val reviewStart = if (isDark) Color(0xFF1E3A5F) else Color(0xFF0F766E)
         val reviewEnd = if (isDark) Color(0xFF111D35) else Color(0xFF134E4A)
         Surface(
             onClick = { nav.push(Route.Review) },
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.large,
             color = Color.Transparent,
-            shadowElevation = if (isDark) 0.dp else 6.dp,
+            shadowElevation = 0.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = ScreenPadding)

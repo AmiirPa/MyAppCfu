@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -204,6 +205,17 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
+            }
+            // قسمت‌های حفظی همین درس (پیش از مطالعه)
+            IconButton(
+                onClick = { nav.push(Route.LessonMemorize(lesson.id)) },
+                modifier = Modifier.testTag("lesson_memorize_btn")
+            ) {
+                Icon(
+                    androidx.compose.material.icons.Icons.Outlined.Lightbulb,
+                    contentDescription = "قسمت‌های حفظی این درس",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             val bookmarked = progress?.isBookmarked == true
             IconButton(onClick = { viewModel.toggleBookmark(lesson) }) {
