@@ -97,8 +97,8 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
         Spacer(Modifier.height(8.dp))
 
         // ── کارت ویژهٔ مرور امروز ──
-        val reviewStart = if (isDark) Color(0xFF1E3A5F) else Color(0xFF0F766E)
-        val reviewEnd = if (isDark) Color(0xFF111D35) else Color(0xFF134E4A)
+        val reviewStart = if (isDark) Color(0xFF1E3A5F) else colors.primary
+        val reviewEnd = if (isDark) Color(0xFF111D35) else androidx.compose.ui.graphics.lerp(colors.primary, Color.Black, 0.25f)
         Surface(
             onClick = { nav.push(Route.Review) },
             shape = MaterialTheme.shapes.large,
@@ -192,7 +192,7 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
             }
         }
 
-        SectionLabel("انواع تمرین")
+        SectionHeader("انواع تمرین")
 
         // ── شبکهٔ ۲×۲ حالت‌های تمرین ──
         Column(
@@ -258,8 +258,7 @@ private fun PracticeGridCard(
     CalmCard(
         modifier = modifier,
         onClick = onClick,
-        accentBorder = accent,
-        contentPadding = PaddingValues(15.dp)
+        contentPadding = PaddingValues(16.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

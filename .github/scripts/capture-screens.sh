@@ -53,7 +53,6 @@ $TAP "دروس"; shot 02_subjects 2
 scroll_down; shot 02b_subjects_scrolled 2
 $TAP "ابزارها"; shot 03_tools 2
 scroll_down; shot 03b_tools_scrolled 2
-$TAP "تمرین"; shot 03x_practice_tab_old 2
 $TAP "من"; shot 04_me 2
 scroll_down; shot 04b_me_scrolled 2
 
@@ -61,7 +60,6 @@ scroll_down; shot 04b_me_scrolled 2
 launch
 $TAP "من"; sleep 1
 $TAP "تنظیمات"; shot 06_settings 2
-$TAP "تنظیمات پیشرفته"; shot 06x_settings_advanced_old 2
 $TAP "ظاهر و نمایش"; shot 06b_settings_appearance 2
 back
 $TAP "متن و خواندن"; shot 06c_settings_reading 2
@@ -79,17 +77,22 @@ scroll_down; shot 07c_memorize_subject_scrolled 2
 launch
 $TAP "دروس"; sleep 1
 $TAP "علوم و فنون ادبی"; shot 08_subject_detail 2
-scroll_down; shot 08b_subject_detail_scrolled 2
 $TAP "ابزارها و منابع این درس" ; shot 08c_subject_tools 2
+back
+scroll_down; shot 08b_subject_detail_scrolled 2
 
 launch
 $TAP "شروع مطالعه"; $TAP "ادامهٔ مطالعه"; shot 09_lesson 3
-scroll_down; shot 09b_lesson_scrolled 2
+$TAP "قسمت‌های حفظی این درس"; shot 09c_lesson_memorize 2
+back
+$TAP "متوجه شدم"; shot 09b_lesson_next_section 2
 
 # Practice now lives under ابزارها
 launch
 $TAP "ابزارها"; sleep 1
 $TAP "تمرین و آزمون"; shot 10_practice 2
+back
+$TAP "منابع و ابزارهای درسی"; shot 10b_resources 2
 
 # Dark theme
 adb shell cmd uimode night yes
@@ -97,6 +100,8 @@ launch
 shot 11_today_dark 2
 $TAP "دروس"; shot 11b_subjects_dark 2
 $TAP "ابزارها"; shot 11c_tools_dark 2
+$TAP "من"; shot 11d_me_dark 2
+$TAP "تنظیمات"; shot 11e_settings_dark 2
 adb shell cmd uimode night no
 
 adb logcat -d -t 3000 > "$OUT/logcat.txt" || true

@@ -1367,7 +1367,7 @@ fun SubjectSvgBadge(
     modifier: Modifier = Modifier
 ) {
     val meta = SubjectCatalog.getSubjectById(subjectId)
-    val accent = meta.color
+    val accent = readableAccent(meta.color)
     // کاشی نرم بدون کادر با گرادیان بسیار ملایم هم‌رنگ درس (کاهش شلوغی بصری)
     Box(
         modifier = modifier

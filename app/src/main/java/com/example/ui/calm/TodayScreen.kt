@@ -296,7 +296,7 @@ private fun NextLessonSection(path: PathState, uiState: KonkoorUiState, nav: Cal
                     text = subject.shortTitle,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = subject.color,
+                    color = readableAccent(subject.color),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
