@@ -5837,5 +5837,9 @@ object LearningPathMiddle1406 {
         LearningPathStep(560, "قرآن نهم ۱۰: آداب تلاوت و لحن جلی در برابر لحن خفی", "پایه نهم متوسطه اول — قرآن", listOf("mid9-quran-10-lahn-jali-khafi"), "mid9-quran-10-lahn-jali-khafi", LearningPathStatus.READY, ""),
         LearningPathStep(561, "قرآن نهم ۱۱: تلاوت و پیام‌های سورهٔ مریم و طه", "پایه نهم متوسطه اول — قرآن", listOf("mid9-quran-11-maryam-taha"), "mid9-quran-11-maryam-taha", LearningPathStatus.READY, ""),
         LearningPathStep(562, "قرآن نهم ۱۲: جمع‌بندی طلایی تجوید نهم", "پایه نهم متوسطه اول — قرآن", listOf("mid9-quran-12-jam-bandi"), "mid9-quran-12-jam-bandi", LearningPathStatus.READY, ""),
-    )
+    ).filter { step ->
+        step.lessonIds.none { id -> "-negaresh-" in id || "-defa-" in id || "-karfan-" in id || "-honar-" in id }
+    }.mapIndexed { idx, step ->
+        step.copy(stepNumber = idx + 1)
+    }
 }

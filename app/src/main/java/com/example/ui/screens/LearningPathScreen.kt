@@ -169,11 +169,15 @@ fun LearningPathScreen(
     onOpenExamArchive: () -> Unit = {},
     onBack: (() -> Unit)? = null
 ) {
-    val calmPrefs = com.example.ui.calm.LocalCalmPrefs.current
-    val selectedSection = when (calmPrefs.startStage) {
-        com.example.ui.calm.PathStage.ELEMENTARY -> LearningPathSection.ELEMENTARY
-        com.example.ui.calm.PathStage.MIDDLE -> LearningPathSection.MIDDLE
-        com.example.ui.calm.PathStage.HIGH -> LearningPathSection.HIGH
+    val context = LocalContext.current
+    var selectedSection by remember {
+        mutableStateOf(
+            when (LearningPathPreference.loadSectionName(context)) {
+                LearningPathPreference.SECTION_ELEMENTARY -> LearningPathSection.ELEMENTARY
+                LearningPathPreference.SECTION_MIDDLE -> LearningPathSection.MIDDLE
+                else -> LearningPathSection.HIGH
+            }
+        )
     }
     val steps = when (selectedSection) {
         LearningPathSection.ELEMENTARY -> LearningPathElementary1406.steps
@@ -181,14 +185,13 @@ fun LearningPathScreen(
         LearningPathSection.HIGH -> LearningPath1406.steps
     }
     val pathTitle = when (selectedSection) {
-        LearningPathSection.ELEMENTARY -> "مسیر دبستان"
-        LearningPathSection.MIDDLE -> "مسیر متوسطه اول"
-        LearningPathSection.HIGH -> "مسیر ۱ تا ۱۰۰"
+        LearningPathSection.ELEMENTARY -> "مسیر دبستان (اول تا ششم)"
+        LearningPathSection.MIDDLE -> "مسیر متوسطه اول (هفتم تا نهم)"
+        LearningPathSection.HIGH -> "مسیر ۱ تا ۱۰۰ کنکور و نهایی"
     }
-    // پیشوند یکتای testTag قدم‌ها برای هر مسیر.
     val stepTagPrefix = when (selectedSection) {
-        LearningPathSection.ELEMENTARY -> "learning_path_step_elem_"
-        LearningPathSection.MIDDLE -> "learning_path_step_mid_"
+        LearningPathSection.ELEMENTARY -> "learning_path_elem_step_"
+        LearningPathSection.MIDDLE -> "learning_path_middle_step_"
         LearningPathSection.HIGH -> "learning_path_step_"
     }
     val progress = uiState.lessonProgressMap
@@ -367,53 +370,48 @@ fun LearningPathScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 6.dp)
         ) {
-        // انتخاب‌گر مینیمال سه‌تایی مقطع (همگام با صفحهٔ امروز)
+        // انتخاب مقطع مسیر یادگیری: دبستان / متوسطه اول / متوسطه دوم و کنکور
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                .padding(3.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             listOf(
-                Triple(LearningPathSection.HIGH, "متوسطه دوم", "learning_path_section_high"),
-                Triple(LearningPathSection.MIDDLE, "متوسطه اول", "learning_path_section_middle"),
-                Triple(LearningPathSection.ELEMENTARY, "دبستان", "learning_path_section_elementary")
-            ).forEach { (section, label, tag) ->
+                LearningPathSection.ELEMENTARY to "دبستان (۱ تا ۶)",
+                LearningPathSection.MIDDLE to "متوسطه اول (۷ تا ۹)",
+                LearningPathSection.HIGH to "متوسطه دوم و کنکور"
+            ).forEach { (section, label) ->
                 val isSelected = selectedSection == section
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent)
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            if (isSelected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                        )
                         .clickable {
-                            val stage = when (section) {
-                                LearningPathSection.ELEMENTARY -> com.example.ui.calm.PathStage.ELEMENTARY
-                                LearningPathSection.MIDDLE -> com.example.ui.calm.PathStage.MIDDLE
-                                LearningPathSection.HIGH -> com.example.ui.calm.PathStage.HIGH
-                            }
-                            calmPrefs.updateStartStage(stage)
+                            selectedSection = section
+                            LearningPathPreference.saveSectionName(context, section.name)
                         }
-                        .padding(horizontal = 4.dp, vertical = 10.dp)
-                        .testTag(tag),
+                        .padding(horizontal = 6.dp, vertical = 8.dp)
+                        .testTag("learning_path_section_${section.name.lowercase()}"),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
                         maxLines = 1,
-                        softWrap = false,
-                        textAlign = TextAlign.Center
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
-
         // فیلتر ۵ فازی مینیمال بدون حاشیه
         if (selectedSection == LearningPathSection.HIGH) {
             Row(

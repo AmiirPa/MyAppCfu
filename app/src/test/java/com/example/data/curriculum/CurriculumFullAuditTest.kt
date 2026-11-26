@@ -92,8 +92,7 @@ class CurriculumFullAuditTest {
             "arabic" to listOf("هخامنشیان", "ساسانیان", "شرطی‌سازی", "اریکسون", "عرض جغرافیایی"),
             "philosophy" to listOf("هخامنشیان", "ساسانیان", "صفویه", "عرض جغرافیایی", "نصف‌النهار", "منحنی تقاضا"),
             "general_humanities" to listOf("هخامنشیان", "ساسانیان", "صفویه", "مشتق", "تقطیع هجایی"),
-            "social_identity" to listOf("هخامنشیان", "ساسانیان", "عرض جغرافیایی", "بیتی عروضی"),
-            "media_environment" to listOf("هخامنشیان", "ساسانیان", "قیاس اقترانی", "اصالت وجود")
+            "social_identity" to listOf("هخامنشیان", "ساسانیان", "عرض جغرافیایی", "بیتی عروضی")
         )
         crossChecks.forEach { (subj, kws) ->
             lessons.filter { it.normalizedSubjectId() == subj }.forEach { l ->

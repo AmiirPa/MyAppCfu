@@ -268,13 +268,24 @@ fun ProfileScreen(
             )
 
             Spacer(Modifier.height(16.dp))
-            Text("نقطهٔ شروع مسیر", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = colors.onSurface)
+            Text("نقطهٔ شروع مسیر یادگیری", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = colors.onSurface)
             Spacer(Modifier.height(8.dp))
-            val stages = PathStage.entries
             Choice(
                 options = listOf("دبستان", "متوسطه ۱", "متوسطه ۲"),
-                selected = stages.indexOf(prefs.startStage).coerceAtLeast(0),
-                onSelect = { prefs.updateStartStage(stages[it]) }
+                selected = when (prefs.startStage) {
+                    PathStage.ELEMENTARY -> 0
+                    PathStage.MIDDLE -> 1
+                    PathStage.HIGH -> 2
+                },
+                onSelect = {
+                    prefs.updateStartStage(
+                        when (it) {
+                            0 -> PathStage.ELEMENTARY
+                            1 -> PathStage.MIDDLE
+                            else -> PathStage.HIGH
+                        }
+                    )
+                }
             )
         }
     }

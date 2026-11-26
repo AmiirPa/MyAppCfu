@@ -6920,5 +6920,9 @@ object LearningPathElementary1406 {
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
-    )
+    ).filter { step ->
+        step.lessonIds.none { id -> "-negaresh-" in id || "-defa-" in id || "-karfan-" in id || "-honar-" in id }
+    }.mapIndexed { idx, step ->
+        step.copy(stepNumber = idx + 1)
+    }
 }

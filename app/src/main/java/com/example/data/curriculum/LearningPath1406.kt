@@ -27,29 +27,16 @@ object LearningPath1406 {
     val steps: List<LearningPathStep> = listOf(
         LearningPathStep(
             stepNumber = 1,
-            title = "روش مطالعه از صفر",
-            subtitle = "اول یاد بگیر چطور بخوانی، بعد برو سراغ درس ها",
+            title = "پیش‌نیاز ریاضی از صفرِ صفر",
+            subtitle = "آشتی با ریاضی، عددهای علامت‌دار، کسر، توان و مجموعه‌ها پیش از شروع دهم",
             lessonIds = listOf(
-                // قدم‌به‌قدم، از درس ۱: همهٔ ۱۶ درس پوشهٔ ۱ روش‌های مطالعه،
-                // دقیقاً به همان ترتیبی که برنامه شماره‌گذاری می‌کند (درس ۱ تا ۱۶)، بدون پرش.
-                "study_01_feynman_active_recall_leitner",
-                "study_04_feynman_technique_deep_mastery",
-                "methods1406-01-sq3r",
-                "study_05_daily_weekly_planning",
-                "methods1406-02-memory-palace",
-                "study_06_sleep_focus_phone",
-                "methods1406-03-interleaving",
-                "methods1406-04-arabic-study",
-                "methods1406-05-active-study",
-                "sm-tip-02",
-                "sm-tip-03",
-                "sm-tip-04",
-                "methods1406-08-pomodoro",
-                "sm-tip-05",
-                "methods1406-09-summary-mindmap",
-                "methods1406-10-sleep-energy"
+                "math_000_bismillah_mastery",
+                "math_00_elementary_school",
+                "math_01_signs_fractions",
+                "math_01b_powers_radicals_identities",
+                "math_02b_sets_venn_intervals"
             ),
-            checkLessonId = "study_01_feynman_active_recall_leitner",
+            checkLessonId = "math_000_bismillah_mastery",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -276,19 +263,20 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 17,
-            title = "نگارش دهم",
-            subtitle = "تمام ۶ درس رسمی نگارش ۱ دهم: توصیف، مثل‌نویسی، فهرست‌نویسی، سنجش، حکایت و خاطره‌نویسی",
+            title = "عروض و قافیه دهم از زیرِ صفر",
+            subtitle = "دست‌زدن، هجا، خط عروضی، تقطیع (U و –) و قواعد قافیه از صفرِ صفر",
             lessonIds = listOf(
-                "neg1-01-tosif-moshahdeh",
-                "neg1-02-masal-nevisi",
-                "neg1-03-fehrest-nevisi",
-                "neg1-04-sanjesh-moghayeseh",
-                "neg1-05-hekayat-negari",
-                "neg1-06-khatereh-bazgardani",
-                "negaresh_01_grade10_objective_subjective",
-                "negaresh_10_ch2_proverb_parable_writing"
+                "arozero-01-heja-clap",
+                "arozero-02-taghtee",
+                "arozero-03-rokn-rhythm",
+                "arooz_00_clapping_zero",
+                "arooz_01_syllables_zero",
+                "arooz_02_cutting_u_dash",
+                "arooz_10_ch1_syllables_and_script",
+                "arooz_10_ch2_ghafieh_tabsareha",
+                "arooz_04_ghafieh_rules"
             ),
-            checkLessonId = "neg1-01-tosif-moshahdeh",
+            checkLessonId = "arozero-01-heja-clap",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -636,20 +624,19 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 37,
-            title = "نگارش یازدهم",
-            subtitle = "گزارش و حکایت و مثل و داستان و جانشین و خلاصه",
+            title = "عروض یازدهم: اوزان سماعی و بحرها",
+            subtitle = "تسلط کامل بر هزج، رجز، رمل، مضارع، مجتث، متقارب و اوزان همسان و ناهمسان",
             lessonIds = listOf(
-                "negaresh_03_grade11_report_dialogue_recreate",
-                "neg2-01-hekayat",
-                "neg2-02-masal",
-                "neg2-03-gozaresh",
-                "neg2-04-dastan",
-                "neg2-05-janeshin",
-                "neg2-06-sanjesh",
-                "neg2-07-nasazi",
-                "neg2-08-kholaseh"
+                "arozero-04-hazaj",
+                "arozero-05-rajaz",
+                "arozero-06-ramal",
+                "arozero-07-mozare",
+                "arozero-08-mojtass",
+                "arozero-09-motaqareb",
+                "arooz_03_samaei_rhythms",
+                "arooz_11_ch2_nahamsan_meters"
             ),
-            checkLessonId = "negaresh_03_grade11_report_dialogue_recreate",
+            checkLessonId = "arozero-04-hazaj",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -920,23 +907,14 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 54,
-            title = "انگلیسی یازدهم و انسان و محیط زیست",
-            subtitle = "تمام ۳ درس ویژن ۲ + تمام ۷ فصل رسمی انسان و محیط زیست یازدهم",
+            title = "انگلیسی یازدهم (ویژن ۲)",
+            subtitle = "تمام ۳ درس رسمی انگلیسی یازدهم (ویژن ۲): واژگان، گرامر کمیت‌ها، مصدر و شرطی نوع اول",
             lessonIds = listOf(
                 "english_11_vision2_lesson1_healthy_lifestyle",
                 "eng11-vision2-lesson1-quantifiers",
                 "english_11_vision2_lesson2_gerund_infinitive",
                 "english_11_vision2_lesson3_culture_and_art",
-                "eng11-vision2-lesson3-conditionals1",
-                "mohit11-ch01-water",
-                "mohit11-ch02-soil",
-                "mohit11-ch03-air",
-                "mohit11-ch04-biodiversity",
-                "mohit11-ch05-energy",
-                "mohit11-ch06-waste",
-                "mohit11-ch07-tourism",
-                "mohit11-01-water-soil-air",
-                "mohit11-02-biodiversity-waste-tourism"
+                "eng11-vision2-lesson3-conditionals1"
             ),
             checkLessonId = "english_11_vision2_lesson1_healthy_lifestyle",
             status = LearningPathStatus.READY,
@@ -992,23 +970,19 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 57,
-            title = "نگارش دوازدهم",
-            subtitle = "شش درس نگارش سه، خاطره و سفرنامه و توصیف و قالب‌های نمره بیست نهایی",
+            title = "عروض دوازدهم: اختیارات شاعری و ۱۶ وزن کنکور",
+            subtitle = "اوزان دوری، کامل و منسرح، اختیارات زبانی و وزنی، عیوب قافیه و جمع‌بندی ۱۶ وزن کنکور",
             lessonIds = listOf(
-                "neg3-01",
-                "neg3-02",
-                "neg3-03",
-                "neg3-04",
-                "neg3-05",
-                "neg3-06",
-                "negaresh_02_grade12_final_20_templates",
-                "farsi_03_negaresh_final_exam_20",
-                "neg1406-01-khatereh",
-                "neg1406-02-safarnameh",
-                "neg1406-03-tosif",
-                "neg1406-04-zendeginameh"
+                "arozero-10-kamel",
+                "arozero-11-monsareh",
+                "arozero-12-dowri",
+                "arozero-13-licenses",
+                "arozero-14-ghafieh",
+                "arozero-15-ghafieh-defects",
+                "arooz_03b_poetic_licenses",
+                "arooz_05_all_16_konkoor_meters"
             ),
-            checkLessonId = "neg3-01",
+            checkLessonId = "arozero-10-kamel",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -1424,11 +1398,10 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 84,
             title = "جدول ها و مرور فرهنگیان",
-            subtitle = "جدول های جمع بندی انسانی و دستور فارسی هر سه پایه",
+            subtitle = "جدول های جمع بندی انسانی، دستور فارسی هر سه پایه و رمزگردانی فرهنگیان",
             lessonIds = listOf(
                 "far_07_konkoor_full_package_humanities_tables",
                 "far_09_farsi_grammar_1_to_12_1406",
-                "far_10_remaining_humanities_books_10_11_12",
                 "farhangian_04_mnemonics_final20"
             ),
             checkLessonId = "far_07_konkoor_full_package_humanities_tables",
@@ -1503,8 +1476,7 @@ object LearningPath1406 {
                 "hist_04_treaties_kings_konkoor_tables",
                 "hist_05_safavid_constitutional_oil",
                 "geo_04_iran_climate_rivers_gis",
-                "site-sub-06",
-                "site-sub-10"
+                "site-sub-06"
             ),
             checkLessonId = "hist_04_treaties_kings_konkoor_tables",
             status = LearningPathStatus.READY,
@@ -1536,7 +1508,7 @@ object LearningPath1406 {
                 "phil_09_khodemoni_philosophy_11_12_complete",
                 "phil-tip-01",
                 "logic_phil_complete_mastery",
-                "psych-tip-01"
+                "psych_02_sensation_memory_forgetting"
             ),
             checkLessonId = "phil_08_konkoor_100_master_tables",
             status = LearningPathStatus.READY,
@@ -1560,12 +1532,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 93,
             title = "آمادگی کنکور سراسری واقعی ۱۴۰۳",
-            subtitle = "تکنیک‌های مدیریت جلسه کنکور + ورود به دفترچه‌های واقعی ۱۴۰۳",
+            subtitle = "نکات طلایی ادبیات و بارکد سریع بحرها + ورود به دفترچه‌های واقعی ۱۴۰۳",
             lessonIds = listOf(
-                "study_03_konkoor_test_strategy_final20",
-                "persian_internet_konkoor_gems"
+                "persian_internet_konkoor_gems",
+                "arooz_00_bahr_barcode"
             ),
-            checkLessonId = "study_03_konkoor_test_strategy_final20",
+            checkLessonId = "persian_internet_konkoor_gems",
             status = LearningPathStatus.READY,
             gapNote = "",
             opensExamArchive = true
@@ -1587,11 +1559,10 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 95,
             title = "آمادگی کنکور سراسری واقعی ۱۴۰۵",
-            subtitle = "مرور رمزگردانی فلسفه، انگلیسی نهایی و کتاب‌های مهارتی + دفترچه ۱۴۰۵",
+            subtitle = "مرور رمزگردانی فلسفه و جمع‌بندی نهایی انگلیسی + دفترچه ۱۴۰۵",
             lessonIds = listOf(
                 "philo_07_mnemonics_final20",
-                "english_full_nahaee_konkoor",
-                "far_10_remaining_humanities_books_10_11_12"
+                "english_full_nahaee_konkoor"
             ),
             checkLessonId = "philo_07_mnemonics_final20",
             status = LearningPathStatus.READY,
@@ -1635,12 +1606,11 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 98,
             title = "نهایی سال‌های پیش و دروس عمومی دوازدهم",
-            subtitle = "بانک سوالات پرتکرار نهایی هویت، سلامت، فارسی و نگارش + ورود به آرشیو نهایی",
+            subtitle = "بانک سوالات پرتکرار نهایی هویت، سلامت و فارسی + ورود به آرشیو نهایی",
             lessonIds = listOf(
                 "hoviyat_master_grade12_final20",
                 "salamat_master_grade12_final20",
-                "farsi_12_ch2_final_exam_vocab_spelling_authors",
-                "negaresh_02_grade12_final_20_templates"
+                "farsi_12_ch2_final_exam_vocab_spelling_authors"
             ),
             checkLessonId = "hoviyat_master_grade12_final20",
             status = LearningPathStatus.READY,

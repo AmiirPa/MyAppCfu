@@ -136,7 +136,7 @@ data class OfficialTextbookPdf(
 
 object TextbookPdfCatalog {
 
-    val allBooks: List<OfficialTextbookPdf> = listOf(
+    val allBooks: List<OfficialTextbookPdf> = (listOf(
         // ======================== ۱. علوم و فنون ادبی ۱، ۲ و ۳ ========================
         OfficialTextbookPdf(
             bookId = "pdf_fonoon_10",
@@ -988,7 +988,10 @@ object TextbookPdfCatalog {
                 "بخش ۲: اقتصاد خانواده، انتخاب همسر، تربیت فرزند و سبک زندگی متعادل"
             )
         )
-    ) + ElementaryMiddlePdfCatalog1406.books
+    ) + ElementaryMiddlePdfCatalog1406.books).filter {
+        com.example.data.curriculum.SubjectCatalog.getSubjectById(it.subjectId).id in
+            com.example.data.curriculum.SubjectCatalog.allowedCatalogSubjectIds
+    }
 
     fun getBookForSubjectAndGrade(subjectId: String, gradeLevel: Int): OfficialTextbookPdf {
         return allBooks.firstOrNull { it.subjectId == subjectId && it.gradeLevel == gradeLevel }

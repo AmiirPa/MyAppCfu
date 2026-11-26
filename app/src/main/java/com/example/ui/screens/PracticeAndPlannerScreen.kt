@@ -2548,7 +2548,7 @@ private fun KonkoorPastExamsArchiveView(
                                 shape = RoundedCornerShape(50)
                             ) {
                                 Text(
-                                    text = "۱۳۹۷ تا ۱۴۰۶",
+                                    text = "۱۳۹۷ تا ۱۴۰۵ (نظام جدید)",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -3119,8 +3119,12 @@ private fun NahaeeExamsAndTarmimView() {
     var subTab by remember { mutableIntStateOf(2) }
     var selectedSubjectFilter by remember { mutableStateOf("all") }
     var selectedSessionFilter by remember { mutableStateOf("all") } // "all", "خرداد", "شهریور", "دی"
-    var selectedBookletGradeSession by remember { mutableStateOf("all") } // "all", "g12", "g11", "g10", "1405", "1404", "1403", "1402", "tarmim"
+    var selectedDescriptiveGradeFilter by remember { mutableStateOf("all") } // "all", "دوازدهم", "یازدهم", "دهم"
+    var selectedDescriptiveYearFilter by remember { mutableStateOf("all") } // "all", "۱۴۰۵".."۱۳۹۸"
+    var selectedBookletGradeFilter by remember { mutableStateOf("all") } // "all", "g12", "g11", "g10"
+    var selectedBookletGradeSession by remember { mutableStateOf("all") } // "all", "1405".."1398", "shahrivar", "dey"
     var selectedBaremGradeFilter by remember { mutableStateOf("all") } // "all", "دوازدهم", "یازدهم", "دهم"
+    var selectedNightBeforeGradeFilter by remember { mutableStateOf("all") } // "all", "دوازدهم", "یازدهم", "دهم"
     var examSelfGradingMode by remember { mutableStateOf(false) } // حالت شبیه‌ساز برگه امتحانی (مخفی کردن کلید مصحح تا کلیک کاربر)
     val revealedQuestionIds = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
     // فهرست کتاب: دفترچه‌ها و سوال‌ها در فهرست فقط تیتر تک‌خطی‌اند؛ جزئیات پشت ضربه روی ردیف باز می‌شود.
@@ -3139,10 +3143,29 @@ private fun NahaeeExamsAndTarmimView() {
     }
 
     val allQuestions = remember { NahaeeExamsAndTarmimArchive.getAllNahaeeQuestions() }
-    val filteredQuestions = remember(selectedSubjectFilter, selectedSessionFilter) {
+    val filteredQuestions = remember(
+        selectedSubjectFilter,
+        selectedSessionFilter,
+        selectedDescriptiveGradeFilter,
+        selectedDescriptiveYearFilter
+    ) {
         allQuestions.filter { q ->
-            (selectedSubjectFilter == "all" || q.subjectId == selectedSubjectFilter) &&
-            (selectedSessionFilter == "all" || q.examType == selectedSessionFilter)
+            val gradeMeta = "${q.gradeLevel} ${q.subjectTitle}"
+            val gradeOk = when (selectedDescriptiveGradeFilter) {
+                "all" -> true
+                "دوازدهم" -> gradeMeta.contains("دوازدهم") || (!gradeMeta.contains("یازدهم") && !gradeMeta.contains("دهم"))
+                "یازدهم" -> gradeMeta.contains("یازدهم")
+                "دهم" -> gradeMeta.contains("دهم") && !gradeMeta.contains("یازدهم") && !gradeMeta.contains("دوازدهم")
+                else -> true
+            }
+            val normalizedQSubj = com.example.data.curriculum.SubjectCatalog.getSubjectById(q.subjectId).id
+            val normalizedFilterSubj = if (selectedSubjectFilter == "all") "all" else com.example.data.curriculum.SubjectCatalog.getSubjectById(selectedSubjectFilter).id
+            val subjectOk = selectedSubjectFilter == "all" || q.subjectId == selectedSubjectFilter || normalizedQSubj == normalizedFilterSubj
+            val yearOk = selectedDescriptiveYearFilter == "all" || q.sessionYear.contains(selectedDescriptiveYearFilter)
+            subjectOk &&
+                (selectedSessionFilter == "all" || q.examType == selectedSessionFilter) &&
+                gradeOk &&
+                yearOk
         }
     }
 
@@ -3254,21 +3277,35 @@ private fun NahaeeExamsAndTarmimView() {
             6 -> {
                 // ==================== دفترچه‌های کامل ۲۰ نمره‌ای امتحانات نهایی (پایه دهم، یازدهم و دوازدهم • خرداد، شهریور و دی) ====================
                 val matchingBooklets = NahaeeExamsAndTarmimArchive.fullExamBooklets.filter { b ->
-                    val subjectOk = selectedSubjectFilter == "all" || b.subjectId == selectedSubjectFilter
+                    val subjectOk = selectedSubjectFilter == "all" ||
+                        b.subjectId == selectedSubjectFilter ||
+                        com.example.data.curriculum.SubjectCatalog.getSubjectById(b.subjectId).id == selectedSubjectFilter
                     val meta = "${b.subjectTitle} ${b.sessionTitle} ${b.coefficientBadge} ${b.id}"
-                    val gradeSessionOk = when (selectedBookletGradeSession) {
+                    val isG11 = meta.contains("یازدهم")
+                    val isG10 = meta.contains("دهم") && !meta.contains("یازدهم") && !meta.contains("دوازدهم")
+                    val isG12 = meta.contains("دوازدهم") || (!isG11 && !isG10)
+                    val gradeOk = when (selectedBookletGradeFilter) {
                         "all" -> true
-                        "g12" -> meta.contains("دوازدهم") || (!meta.contains("یازدهم") && !meta.contains("دهم"))
-                        "g11" -> meta.contains("یازدهم")
-                        "g10" -> meta.contains("دهم")
-                        "1405" -> meta.contains("۱۴۰۵") || meta.contains("1405")
-                        "1404" -> meta.contains("۱۴۰۴") || meta.contains("1404")
-                        "1403" -> meta.contains("۱۴۰۳") || meta.contains("1403")
-                        "1402" -> meta.contains("۱۴۰۲") || meta.contains("1402")
-                        "tarmim" -> meta.contains("شهریور") || meta.contains("دی") || meta.contains("ترمیم")
+                        "g12" -> isG12
+                        "g11" -> isG11
+                        "g10" -> isG10
                         else -> true
                     }
-                    subjectOk && gradeSessionOk
+                    val sessionOk = when (selectedBookletGradeSession) {
+                        "all" -> true
+                        "1405" -> (meta.contains("۱۴۰۵") || meta.contains("1405")) && meta.contains("خرداد")
+                        "1404" -> (meta.contains("۱۴۰۴") || meta.contains("1404")) && meta.contains("خرداد")
+                        "1403" -> meta.contains("۱۴۰۳") || meta.contains("1403")
+                        "1402" -> meta.contains("۱۴۰۲") || meta.contains("1402")
+                        "1401" -> meta.contains("۱۴۰۱") || meta.contains("1401")
+                        "1400" -> meta.contains("۱۴۰۰") || meta.contains("1400")
+                        "1399" -> meta.contains("۱۳۹۹") || meta.contains("1399")
+                        "1398" -> meta.contains("۱۳۹۸") || meta.contains("1398")
+                        "shahrivar" -> meta.contains("شهریور")
+                        "dey" -> meta.contains("دی")
+                        else -> true
+                    }
+                    subjectOk && gradeOk && sessionOk
                 }
                 item(key = "nahaee_full_booklets_subject_bar") {
                     Surface(
@@ -3287,6 +3324,7 @@ private fun NahaeeExamsAndTarmimView() {
                                 fontWeight = FontWeight.Black,
                                 color = MaterialTheme.colorScheme.primary
                             )
+                            // ردیف ۱: انتخاب پایه (مستقل از سال و نوبت)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -3294,22 +3332,56 @@ private fun NahaeeExamsAndTarmimView() {
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 listOf(
-                                    "all" to "همه پایه‌ها و نوبت‌ها",
+                                    "all" to "همه پایه‌ها",
                                     "g12" to "پایه دوازدهم",
                                     "g11" to "پایه یازدهم",
-                                    "g10" to "پایه دهم",
+                                    "g10" to "پایه دهم"
+                                ).forEach { (gKey, gLabel) ->
+                                    val isSel = selectedBookletGradeFilter == gKey
+                                    Surface(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .clickable { selectedBookletGradeFilter = gKey }
+                                            .testTag("nahaee_booklet_grade_$gKey"),
+                                        shape = RoundedCornerShape(50),
+                                        color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
+                                    ) {
+                                        Text(
+                                            text = gLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
+                                            color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            // ردیف ۲: انتخاب سال و نوبت (تمام ادوار نظام جدید ۱۳۹۸ تا ۱۴۰۵ + شهریور و دی ترمیم)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                listOf(
+                                    "all" to "همه ادوار (۱۳۹۸ تا ۱۴۰۵)",
                                     "1405" to "خرداد ۱۴۰۵",
                                     "1404" to "خرداد ۱۴۰۴",
-                                    "tarmim" to "شهریور و دی (ترمیم)",
+                                    "shahrivar" to "شهریور (ترمیم)",
+                                    "dey" to "دی (ترمیم)",
                                     "1403" to "خرداد ۱۴۰۳",
-                                    "1402" to "خرداد ۱۴۰۲"
+                                    "1402" to "خرداد ۱۴۰۲",
+                                    "1401" to "خرداد ۱۴۰۱",
+                                    "1400" to "خرداد ۱۴۰۰",
+                                    "1399" to "خرداد ۱۳۹۹",
+                                    "1398" to "خرداد ۱۳۹۸"
                                 ).forEach { (key, label) ->
                                     val isSel = selectedBookletGradeSession == key
                                     Surface(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(50))
                                             .clickable { selectedBookletGradeSession = key }
-                                            .testTag("nahaee_booklet_grade_$key"),
+                                            .testTag("nahaee_booklet_session_$key"),
                                         shape = RoundedCornerShape(50),
                                         color = if (isSel) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surfaceContainerHigh
                                     ) {
@@ -3344,8 +3416,7 @@ private fun NahaeeExamsAndTarmimView() {
                                     "economics" to "اقتصاد",
                                     "psychology" to "روان‌شناسی",
                                     "social_identity" to "هویت اجتماعی",
-                                    "general_humanities" to "سلامت و بهداشت",
-                                    "media_environment" to "انسان و محیط زیست"
+                                    "general_humanities" to "سلامت و بهداشت"
                                 ).forEach { (key, label) ->
                                     val isSel = selectedSubjectFilter == key
                                     Surface(
@@ -3602,24 +3673,98 @@ private fun NahaeeExamsAndTarmimView() {
                                 }
                             }
 
-                            // ردیف ۲: فیلتر کپسولی افقی هر ۱۵ درس نهایی (Google Pixel Pill Bar)
+                            // ردیف ۱.۵: فیلتر پایه تحصیلی (دوازدهم / یازدهم / دهم)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                listOf(
+                                    "all" to "همه پایه‌ها",
+                                    "دوازدهم" to "پایه دوازدهم",
+                                    "یازدهم" to "پایه یازدهم",
+                                    "دهم" to "پایه دهم"
+                                ).forEach { (gKey, gLabel) ->
+                                    val isSel = selectedDescriptiveGradeFilter == gKey
+                                    Surface(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .clickable { selectedDescriptiveGradeFilter = gKey }
+                                            .testTag("nahaee_desc_grade_$gKey"),
+                                        shape = RoundedCornerShape(50),
+                                        color = if (isSel) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surfaceContainerHigh
+                                    ) {
+                                        Text(
+                                            text = gLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
+                                            color = if (isSel) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            // ردیف ۱.۷۵: فیلتر سال برگزاری (تمام ادوار نظام جدید ۱۳۹۸ تا ۱۴۰۵)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                listOf(
+                                    "all" to "همه سال‌ها (۱۳۹۸ تا ۱۴۰۵)",
+                                    "۱۴۰۵" to "۱۴۰۵",
+                                    "۱۴۰۴" to "۱۴۰۴",
+                                    "۱۴۰۳" to "۱۴۰۳",
+                                    "۱۴۰۲" to "۱۴۰۲",
+                                    "۱۴۰۱" to "۱۴۰۱",
+                                    "۱۴۰۰" to "۱۴۰۰",
+                                    "۱۳۹۹" to "۱۳۹۹",
+                                    "۱۳۹۸" to "۱۳۹۸"
+                                ).forEach { (yKey, yLabel) ->
+                                    val isSel = selectedDescriptiveYearFilter == yKey
+                                    Surface(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .clickable { selectedDescriptiveYearFilter = yKey }
+                                            .testTag("nahaee_desc_year_$yKey"),
+                                        shape = RoundedCornerShape(50),
+                                        color = if (isSel) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceContainerHigh
+                                    ) {
+                                        Text(
+                                            text = yLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
+                                            color = if (isSel) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            // ردیف ۲: فیلتر کپسولی افقی دروس نهایی (دهم، یازدهم و دوازدهم)
                             val subjectFilters = listOf(
-                                Pair("all", "📚 همه دروس (${BidiFormatter.toPersianDigits(allQuestions.size.toString())})"),
-                                Pair("farsi", "فارسی ۳ (ضریب ۱۸.۶۴)"),
-                                Pair("dini", "دین و زندگی ۳ (ضریب ۱۴.۲۳)"),
-                                Pair("fonoon", "علوم و فنون ۳ (ضریب ۱۰.۴۳)"),
-                                Pair("english", "زبان انگلیسی ۳ (ضریب ۱۰.۱۷)"),
-                                Pair("arabic", "عربی ۳ تخصصی (ضریب ۷.۸۰)"),
-                                Pair("philosophy", "فلسفه ۲ (ضریب ۵.۶۲)"),
-                                Pair("sociology", "جامعه‌شناسی ۳ (ضریب ۵.۵۲)"),
-                                Pair("history", "تاریخ ۳ (ضریب ۵.۴۰)"),
-                                Pair("math", "ریاضی و آمار ۳ (ضریب ۵.۱۶)"),
-                                Pair("geography", "جغرافیا ۳ (ضریب ۴.۸۵)"),
-                                Pair("social_identity", "هویت اجتماعی (ضریب ۳.۶۴)"),
-                                Pair("general_humanities", "سلامت و بهداشت (ضریب ۳.۶۴)"),
-                                Pair("psychology", "روان‌شناسی یازدهم"),
-                                Pair("economics", "اقتصاد دهم"),
-                                Pair("logic", "منطق دهم")
+                                Pair("all", "📚 همه دروس (${BidiFormatter.toPersianDigits(filteredQuestions.size.toString())})"),
+                                Pair("farsi", "فارسی"),
+                                Pair("dini", "دین و زندگی"),
+                                Pair("fonoon", "علوم و فنون ادبی"),
+                                Pair("english", "زبان انگلیسی"),
+                                Pair("arabic", "عربی تخصصی"),
+                                Pair("philosophy", "فلسفه و منطق"),
+                                Pair("sociology", "جامعه‌شناسی"),
+                                Pair("history", "تاریخ"),
+                                Pair("math", "ریاضی و آمار"),
+                                Pair("geography", "جغرافیا"),
+                                Pair("social_identity", "هویت اجتماعی ۱۲"),
+                                Pair("general_humanities", "سلامت و بهداشت ۱۲"),
+                                Pair("psychology", "روان‌شناسی ۱۱"),
+                                Pair("economics", "اقتصاد ۱۰")
                             )
 
                             Row(
@@ -4149,10 +4294,55 @@ private fun NahaeeExamsAndTarmimView() {
             }
 
             5 -> {
-                // ==================== بسته طلایی ۲۰ قطعی شب امتحان (سوالات ۱۰۰٪ قطعی فردا صبح) ====================
+                // ==================== بسته طلایی ۲۰ قطعی شب امتحان (هر سه پایه دهم، یازدهم و دوازدهم — ۳۴ درس رسمی) ====================
+                val matchingNightSummaries = NahaeeExamsAndTarmimArchive.nightBeforeSummaries.filter { s ->
+                    val meta = "${s.subjectTitle} ${s.coefficientBadge}"
+                    val isG11 = meta.contains("یازدهم")
+                    val isG10 = meta.contains("دهم") && !meta.contains("یازدهم") && !meta.contains("دوازدهم")
+                    when (selectedNightBeforeGradeFilter) {
+                        "all" -> true
+                        "دوازدهم" -> meta.contains("دوازدهم") || (!isG11 && !isG10)
+                        "یازدهم" -> isG11
+                        "دهم" -> isG10
+                        else -> true
+                    }
+                }
+                item(key = "nahaee_night_before_grade_bar") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            "all" to "همه پایه‌ها (${BidiFormatter.toPersianDigits(NahaeeExamsAndTarmimArchive.nightBeforeSummaries.size.toString())} درس)",
+                            "دوازدهم" to "پایه دوازدهم (۱۲ درس)",
+                            "یازدهم" to "پایه یازدهم (۱۱ درس)",
+                            "دهم" to "پایه دهم (۱۱ درس)"
+                        ).forEach { (gKey, gLabel) ->
+                            val isSel = selectedNightBeforeGradeFilter == gKey
+                            Surface(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable { selectedNightBeforeGradeFilter = gKey }
+                                    .testTag("nahaee_night_grade_$gKey"),
+                                shape = RoundedCornerShape(50),
+                                color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
+                            ) {
+                                Text(
+                                    text = gLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
+                                    color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
+                            }
+                        }
+                    }
+                }
                 items(
-                    NahaeeExamsAndTarmimArchive.nightBeforeSummaries,
-                    key = { "night_summary_${it.subjectId}" }
+                    matchingNightSummaries,
+                    key = { "night_summary_${it.subjectId}_${it.subjectTitle}" }
                 ) { summary ->
                     Card(
                         shape = RoundedCornerShape(24.dp),
@@ -4227,7 +4417,11 @@ private fun NahaeeExamsAndTarmimView() {
             1 -> {
                 // ==================== جدول رسمی بارم‌بندی مصوب ۲۰ نمره آموزش و پرورش (دهم، یازدهم و دوازدهم) ====================
                 val matchingBarems = NahaeeExamsAndTarmimArchive.baremBandiList.filter { b ->
-                    selectedBaremGradeFilter == "all" || b.gradeLevel.contains(selectedBaremGradeFilter)
+                    when (selectedBaremGradeFilter) {
+                        "all" -> true
+                        "دهم" -> b.gradeLevel.contains("دهم") && !b.gradeLevel.contains("یازدهم") && !b.gradeLevel.contains("دوازدهم")
+                        else -> b.gradeLevel.contains(selectedBaremGradeFilter)
+                    }
                 }
                 item(key = "nahaee_barem_grade_filter_bar") {
                     Row(

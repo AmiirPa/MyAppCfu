@@ -54,7 +54,7 @@ data class TarmimMoadelGuideRule(
  */
 object NahaeeExamsAndTarmimArchive {
 
-    val baremBandiList = listOf(
+    val baremBandiList = (listOf(
         NahaeeBaremBandiItem(
             subjectId = "farsi",
             subjectTitle = "فارسی ۳ دوازدهم",
@@ -246,6 +246,7 @@ object NahaeeExamsAndTarmimArchive {
         )
     ) + NahaeeGrade11Complete1406.baremBandiList +
         NahaeeCompleteArchive1406.grade10BaremBandiList
+    ).filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.officialExamSubjectIds }
 
     val tarmimMoadelGuideRules = listOf(
         TarmimMoadelGuideRule(
@@ -276,7 +277,7 @@ object NahaeeExamsAndTarmimArchive {
         )
     )
 
-    val descriptiveNahaeeQuestions = listOf(
+    val descriptiveNahaeeQuestions = (listOf(
         // ==================== ۱. فارسی ۳ دوازدهم ====================
         NahaeeDescriptiveQuestion(
             id = "nah_farsi_1404_khordad_1",
@@ -940,7 +941,11 @@ object NahaeeExamsAndTarmimArchive {
             commonStudentTraps = "نوشتن عموم و خصوص من‌وجه به جای مطلق ۰.۵ نمره کسر دارد."
         )
     ) + NahaeeRealQuestions1406.questions +
-        NahaeeCompleteArchive1406.extraDescriptiveQuestions
+        NahaeeCompleteArchive1406.extraDescriptiveQuestions +
+        NahaeeNewSystem1398to1401Archive1406.descriptiveQuestions +
+        NahaeeGrade10And11AllSessions1406.descriptiveQuestions +
+        NahaeeDescriptiveAndNightBeforeG10G11Complete1406.extraDescriptiveQuestions
+    ).filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.officialExamSubjectIds }
 
     /**
      * مشخصات ضریب و پیش‌فرض نمره هر درس برای ماشین‌حساب هوشمند تراز ۶۰٪ قطعی امتحانات نهایی و اولویت‌بندی ترمیم معدل
@@ -1136,7 +1141,7 @@ object NahaeeExamsAndTarmimArchive {
             goldenFormulaOrKeywords = "فرمول قطعی امتحان: BMI = وزن (کیلوگرم) ÷ مجذور قد (متر مربع). بازه طبیعی BMI بین ۱۸.۵ تا ۲۴.۹ است.",
             nightBeforeChecklist = "✅ فرمول BMI و چهار عامل خطر بیماری‌های غیرواگیر (تغذیه ناسالم، کم‌تحرکی، دخانیات، استرس) را مرور کنید."
         )
-    )
+    ) + NahaeeDescriptiveAndNightBeforeG10G11Complete1406.grade10And11NightBeforeSummaries
 
     /**
      * مدل دفترچه کامل ۲۰ نمره‌ای امتحان نهایی رسمی (شامل تمام ردیف‌های سوال از سوال ۱ تا آخر جمعاً ۲۰ نمره کامل)
@@ -1160,7 +1165,7 @@ object NahaeeExamsAndTarmimArchive {
         val sheetRows: List<NahaeeSheetRowItem>
     )
 
-    val fullExamBooklets = listOf(
+    val fullExamBooklets = (listOf(
         // ۱. دفترچه کامل ۲۰ نمره‌ای فارسی ۳ دوازدهم
         NahaeeFullExamBooklet(
             id = "full_nah_farsi_1404_khordad",
@@ -1621,7 +1626,16 @@ object NahaeeExamsAndTarmimArchive {
         NahaeeKhordad1402A1406.booklets +
         NahaeeMissingFinalBooklets1406.booklets +
         NahaeeGrade11Complete1406.booklets +
-        NahaeeCompleteArchive1406.booklets
+        NahaeeCompleteArchive1406.booklets +
+        NahaeeNewSystem1398to1401Archive1406.booklets +
+        NahaeeGrade10And11AllSessions1406.booklets +
+        Nahaee1398And1399Complete1406.booklets +
+        Nahaee1400And1401AndG11Complete1406.booklets +
+        NahaeeTarmimAndG10_1404Complete1406.booklets
+    ).filter {
+        SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.officialExamSubjectIds &&
+            "مدیریت خانواده" !in it.subjectTitle
+    }
 
     fun getAllNahaeeQuestions(): List<NahaeeDescriptiveQuestion> = descriptiveNahaeeQuestions
 }

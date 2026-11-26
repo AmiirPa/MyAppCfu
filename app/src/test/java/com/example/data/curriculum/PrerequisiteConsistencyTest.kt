@@ -103,7 +103,7 @@ class PrerequisiteConsistencyTest {
             )
         }
 
-        // ۳) درس‌های مفهومی انباشتی واقعی (مثل احتمال شرطی دوازدهم یا مجهول انگلیسی دوازدهم یا فلسفه یازدهم) پیش‌نیاز دقیق دارند
+        // ۳) درس‌های مفهومی انباشتی واقعی (مثل احتمال شرطی دوازدهم یا عروض یا فلسفه یازدهم/دوازدهم) پیش‌نیاز دقیق دارند
         val condProb = byId["math_10_conditional_probability"]
         if (condProb != null) {
             val links = condProb.getPrerequisiteLinks(allLessons)
@@ -120,5 +120,43 @@ class PrerequisiteConsistencyTest {
                 links.any { byId[it.prerequisiteLessonId]?.isLogicLesson() == true }
             )
         }
+        val mathDomain = byId["math_04_functions_domain"]
+        if (mathDomain != null) {
+            val links = mathDomain.getPrerequisiteLinks(allLessons)
+            assertTrue(
+                "math_04_functions_domain must require math_03_functions, got: $links",
+                links.any { it.prerequisiteLessonId == "math_03_functions" }
+            )
+        }
+        val aroozCut = byId["arooz_02_cutting_u_dash"]
+        if (aroozCut != null) {
+            val links = aroozCut.getPrerequisiteLinks(allLessons)
+            assertTrue(
+                "arooz_02_cutting_u_dash must require arooz_01_syllables_zero, got: $links",
+                links.any { it.prerequisiteLessonId == "arooz_01_syllables_zero" }
+            )
+        }
+
+        // ۴) هر پیش‌نیاز صریحِ هم‌درس باید در لیست مرتب‌شدهٔ lessonsBySubjectSorted دقیقاً قبل از درسِ وابسته بیاید
+        val indexBySubjectAndId = FlashcardAndQuizBank.lessonsBySubjectSorted.mapValues { (_, list) ->
+            list.withIndex().associate { (idx, l) -> l.id to idx }
+        }
+        val explicitViolations = mutableListOf<String>()
+        for (lesson in allLessons) {
+            val sid = lesson.normalizedSubjectId()
+            val pos = indexBySubjectAndId[sid]?.get(lesson.id) ?: continue
+            for (prereqId in PrerequisiteGraphResolver.explicitPrerequisiteIdsFor(lesson.id)) {
+                val prereq = byId[prereqId] ?: continue
+                if (prereq.normalizedSubjectId() != sid) continue
+                val prereqPos = indexBySubjectAndId[sid]?.get(prereqId) ?: continue
+                if (prereqPos >= pos) {
+                    explicitViolations.add("[$sid] ${lesson.id}(pos=$pos) requires $prereqId(pos=$prereqPos)")
+                }
+            }
+        }
+        assertTrue(
+            "Explicit prerequisite order violations:\n" + explicitViolations.joinToString("\n"),
+            explicitViolations.isEmpty()
+        )
     }
 }

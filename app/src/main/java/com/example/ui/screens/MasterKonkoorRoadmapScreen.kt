@@ -1600,7 +1600,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         phaseBadgeColor = Color(0xFF8B5CF6),
         stepIndex = 17,
         stepTitle = "استراتژی زمان‌های نقصانی و تکنیک ضربدر-منها در دفترچه ۱ و ۲",
-        subjectId = "study_methods",
+        subjectId = "farhangian",
         subjectName = "مهندسی تست‌زنی کنکور",
         whyFirst = "حتی اگر ۱۰۰٪ کتاب‌ها را بلد باشی، بدون مدیریت زمان دفترچه را سفید می‌گذاری! این تکنیک ۱۵ تا ۲۰ دقیقه زمان ذخیره ایجاد می‌کند.",
         whatToMaster = "• دور اول: فقط حل تست‌های فوری و بدون شک (زیر ۳۰ ثانیه)\n• تست‌های وقت‌گیر: علامت ضربدر (برگشت در دور دوم)\n• تست‌های سخت یا مبهم: علامت منها (رد شدن قطعی بدون عذاب وجدان)",
@@ -1616,7 +1616,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         phaseBadgeColor = Color(0xFF8B5CF6),
         stepIndex = 18,
         stepTitle = "تحلیل آزمون به سبک رتبه ۱: ساخت دفترچه یادداشت اشتباهات و تله‌ها",
-        subjectId = "study_methods",
+        subjectId = "farhangian",
         subjectName = "تحلیل آزمون رتبه‌ساز",
         whyFirst = "هر سوال غلط در آزمون آزمایشی گنج توست! اگر همان روز ریشه غلطت را در نیاوری، در کنکور دقیقاً همان تله را تکرار می‌کنی.",
         whatToMaster = "• جدول ۳ ستونه: ۱) سوال چه بود؟ ۲) من چی فکر کردم؟ ۳) تله طراح کجا بود؟\n• مرور دفترچه اشتباهات در شب قبل از هر آزمون آزمایشی",
@@ -1632,7 +1632,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         phaseBadgeColor = Color(0xFF8B5CF6),
         stepIndex = 19,
         stepTitle = "تورق سریع با درختواره‌های مفهومی و انیمیشن‌های قواعد در ۲۴ ساعت پایانی",
-        subjectId = "study_methods",
+        subjectId = "farhangian",
         subjectName = "تورق سریع رتبه‌ساز",
         whyFirst = "در روزهای پایانی نباید کتاب قطور خواند؛ مرور یک درختواره درختی در ۵ دقیقه تمام نکات یک فصل را در مغز بازیابی می‌کند.",
         whatToMaster = "• مرور چشمی ۲۴ درختواره مفهومی تاریخ، فنون، فلسفه، عربی و جامعه‌شناسی\n• مرور جدول ۱۴ صیغه و فرمول‌های سریع ریاضی و اقتصاد",
@@ -1648,7 +1648,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         phaseBadgeColor = Color(0xFF8B5CF6),
         stepIndex = 20,
         stepTitle = "شبیه‌سازی کامل کنکورهای سراسری ۱۴۰۲ تا ۱۴۰۴ با کارنامه درصدی و شبیه‌ساز تراز",
-        subjectId = "study_methods",
+        subjectId = "farhangian",
         subjectName = "شبیه‌سازی کنکور سراسری",
         whyFirst = "آخرین گام برای از بین بردن استرس جلسه کنکور؛ پوشیدن لباس کنکور، نشستن روی صندلی غیرراحت و زدن آزمون راس ساعت ۸:۰۰ صبح.",
         whatToMaster = "• پاسخگویی به دفترچه ۱ و دفترچه ۲ در زمان استاندارد سازمان سنجش\n• پر کردن پاسخبرگ تستی با مداد نرم مشکی بدون اشتباه در جابه‌جایی گزینه‌ها\n• محاسبه درصد با احتساب نمره منفی (۳ غلط = ۱ درست می‌سوزد)",
@@ -1842,18 +1842,6 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         targetLessonId = null,
         targetLabTab = false,
         badgeColor = Color(0xFF0891B2)
-    ),
-    DiagnosticTroubleItem(
-        id = "diag_study_exam_anxiety",
-        subjectId = "study_methods",
-        subjectTitle = "مهندسی کنکور",
-        symptomProblem = "۱۶. سر جلسه آزمون دستپاچه می‌شوی و وقت کم می‌آوری و سوالات آسان را ندیده رها می‌کنی؟",
-        rootCause = "روی سوالات سخت کلنجار می‌روی و احساس می‌کنی باید به ترتیب شماره دفترچه پاسخ بدهی!",
-        missingPrerequisite = "تکنیک ضربدر-منها و استراتژی زمان‌های نقصانی در دفترچه",
-        quickFiveMinuteCure = "قانون ۲ دقیقه‌ای: اگر بعد از خواندن سوال راه حل به ذهنت نرسید، فوراً ضربدر بزن و رد شو! هیچ سوالی بیش از ۱ نمره ندارد؛ سوال آسان و سخت هم‌نمره هستند!",
-        targetLessonId = null,
-        targetLabTab = false,
-        badgeColor = Color(0xFF8B5CF6)
     )
 )
 
