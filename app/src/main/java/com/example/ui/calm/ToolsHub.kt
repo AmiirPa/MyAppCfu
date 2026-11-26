@@ -192,7 +192,8 @@ fun StudyResourcesScreen(nav: CalmNavigator) {
     )
     val books = listOf(
         HubEntry("کتاب‌های درسی (PDF)", "منابع رسمی آموزش‌وپرورش", Icons.AutoMirrored.Filled.LibraryBooks, ToolGreen, Route.Tool(ToolId.LIBRARY), "res_library"),
-        HubEntry("آرشیو همهٔ درس‌ها", "جستجوی کامل در همهٔ درس‌ها", Icons.AutoMirrored.Filled.MenuBook, ToolTeal, Route.Tool(ToolId.ALL_LESSONS), "res_all_lessons")
+        HubEntry("آرشیو همهٔ درس‌ها", "جستجوی کامل در همهٔ درس‌ها", Icons.AutoMirrored.Filled.MenuBook, ToolTeal, Route.Tool(ToolId.ALL_LESSONS), "res_all_lessons"),
+        HubEntry("کتابخانهٔ تکمیلی", "نگارش، هنر، کار و فناوری، رسانه و خانواده، روش مطالعه و نسخه‌های قبلی", Icons.AutoMirrored.Filled.LibraryBooks, ToolAmber, Route.Shelf(null), "res_supplementary")
     )
     val labs = listOf(
         HubEntry("آزمایشگاه یادگیری", "۸ کارگاه تعاملی، نمودارها و نکات رتبه‌ها", Icons.Filled.Science, ToolSky, Route.Tool(ToolId.LABS), "res_labs"),

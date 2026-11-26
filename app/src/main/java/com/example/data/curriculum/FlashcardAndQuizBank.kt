@@ -264,7 +264,8 @@ object FlashcardAndQuizBank {
         }
     }
 
-    val allLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    /** همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود). */
+    val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         buildList {
             addAll(ZeroToHundredMasterCurriculum1405.lessons)
             addAll(BismillahAndMnemonicsCurriculum.lessons)
@@ -525,6 +526,10 @@ object FlashcardAndQuizBank {
             addAll(MiddleSchoolQuranFull1406.lessons)
             addAll(ElementaryMiddleMissingPractices1406.lessons)
         }
+    }
+
+    val allLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        rawWiredLessons
             .let { rawList ->
                 val allowedSubjects = SubjectCatalog.allowedCatalogSubjectIds
                 val seenIds = HashSet<String>(rawList.size)

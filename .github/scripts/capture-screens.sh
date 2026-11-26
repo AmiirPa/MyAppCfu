@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Installs the debug APK on the running emulator and captures the main screens.
+# Installs the MINIFIED RELEASE APK on the running emulator and captures the main screens
+# on phone (portrait + landscape) and tablet (1600x2560 @ 320dpi), light / dark / AMOLED / dynamic color.
 set -x
 OUT=screens
 mkdir -p "$OUT"
 PKG=com.aistudio.konkoorensani.fhkzqp
-APK=app/build/outputs/apk/debug/app-debug.apk
+APK=app/build/outputs/apk/release/app-release.apk
 TAP="python3 .github/scripts/tap.py"
 
 adb wait-for-device
@@ -12,9 +13,12 @@ adb shell settings put system screen_off_timeout 1800000
 adb shell svc power stayon true
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard || true
-adb install -r -g "$APK"
+adb install -r -g "$APK" || adb install -r "$APK"
+adb shell pm list packages | grep -q "$PKG" && echo "INSTALLED_RELEASE_OK" | tee "$OUT/install.txt"
 adb logcat -c
+adb logcat -b crash -c || true
 
+W=1080; H=2400
 shot() {
   sleep "${2:-2}"
   adb exec-out screencap -p > "$OUT/$1.png"
@@ -22,13 +26,14 @@ shot() {
   adb exec-out cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null
 }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1.5; }
-scroll_down() { adb shell input swipe 540 1700 540 700 400; }
+scroll_down() { adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*3/10)) 400; }
 launch() {
   adb shell am force-stop $PKG
   adb shell am start -W -n $PKG/com.example.MainActivity
-  sleep 10
+  sleep 9
 }
 
+# ---------------- Phone, portrait, light ----------------
 adb shell cmd uimode night no
 launch
 shot 01_today 2
@@ -42,21 +47,53 @@ sleep 0.8
 adb exec-out screencap -p > "$OUT/05a_swipe_midway.png"
 wait
 shot 05b_swipe_to_subjects 2
-adb shell input swipe 150 1200 950 1200 300
-shot 05c_swipe_to_tools 2
-adb shell input swipe 950 1200 150 1200 300
-shot 05d_swipe_back_to_subjects 2
 
-# Bottom tabs by tapping
+# Lessons: subject -> book -> chapter -> lesson (breadcrumbs)
 launch
 $TAP "دروس"; shot 02_subjects 2
 scroll_down; shot 02b_subjects_scrolled 2
+launch
+$TAP "دروس"; sleep 1
+$TAP "علوم و فنون ادبی"; shot 08_subject_detail 2
+scroll_down; shot 08b_subject_books 2
+$TAP "علوم و فنون ادبی ۱" --contains; shot 08d_book 2
+$TAP "فصل" --contains --index 1; shot 08e_chapter 2
+$TAP "درس" --contains --index 3; shot 08f_lesson_from_chapter 3
+back; back; back
+$TAP "ابزارها و منابع این درس"; shot 08c_subject_tools 2
+
+# Search in lessons
+launch
+$TAP "دروس"; sleep 1
+$TAP "جستجو در نام درس" --contains; sleep 1
+adb shell input text "Vision"; sleep 2
+adb shell input keyevent KEYCODE_BACK; shot 02c_subjects_search 2
+
+# Continue / lesson + lesson memorization
+launch
+$TAP "ادامهٔ مطالعه" --contains; $TAP "شروع مطالعه" --contains; shot 09_lesson 3
+$TAP "قسمت‌های حفظی این درس"; shot 09c_lesson_memorize 2
+back
+$TAP "متوجه شدم"; shot 09b_lesson_next_section 2
+
+# Tools (Practice inside)
+launch
 $TAP "ابزارها"; shot 03_tools 2
 scroll_down; shot 03b_tools_scrolled 2
+launch
+$TAP "ابزارها"; sleep 1
+$TAP "تمرین و آزمون"; shot 10_practice 2
+back
+launch
+$TAP "دروس"; sleep 1
+$TAP "منابع درسی" --contains; shot 10b_resources 2
+$TAP "کتابخانهٔ تکمیلی"; shot 10c_supplementary 2
+$TAP "نگارش"; shot 10d_supplementary_shelf 2
+
+# Me + Settings groups
+launch
 $TAP "من"; shot 04_me 2
 scroll_down; shot 04b_me_scrolled 2
-
-# Settings (from "من")
 launch
 $TAP "من"; sleep 1
 $TAP "تنظیمات"; shot 06_settings 2
@@ -64,46 +101,89 @@ $TAP "ظاهر و نمایش"; shot 06b_settings_appearance 2
 back
 $TAP "متن و خواندن"; shot 06c_settings_reading 2
 back
+$TAP "درس و مطالعه"; shot 06e_settings_study 2
+back
 scroll_down; shot 06d_settings_scrolled 2
 
-# Memorization (from دروس)
+# Memorization hub + subject + search
 launch
 $TAP "دروس"; sleep 1
 $TAP "قسمت‌های حفظی"; shot 07_memorize_hub 2
+$TAP "جستجو در همهٔ حفظی‌ها" --contains; sleep 1
+adb shell input text "Vision"; sleep 2
+adb shell input keyevent KEYCODE_BACK; shot 07d_memorize_search 2
+launch
+$TAP "دروس"; sleep 1
+$TAP "قسمت‌های حفظی"; sleep 1
 $TAP "عربی" --contains; shot 07b_memorize_subject 2
 scroll_down; shot 07c_memorize_subject_scrolled 2
 
-# Subject detail + lesson
-launch
-$TAP "دروس"; sleep 1
-$TAP "علوم و فنون ادبی"; shot 08_subject_detail 2
-$TAP "ابزارها و منابع این درس" ; shot 08c_subject_tools 2
-back
-scroll_down; shot 08b_subject_detail_scrolled 2
-
-launch
-$TAP "شروع مطالعه"; $TAP "ادامهٔ مطالعه"; shot 09_lesson 3
-$TAP "قسمت‌های حفظی این درس"; shot 09c_lesson_memorize 2
-back
-$TAP "متوجه شدم"; shot 09b_lesson_next_section 2
-
-# Practice now lives under ابزارها
-launch
-$TAP "ابزارها"; sleep 1
-$TAP "تمرین و آزمون"; shot 10_practice 2
-back
-$TAP "منابع و ابزارهای درسی"; shot 10b_resources 2
-
-# Dark theme
+# ---------------- Dark ----------------
 adb shell cmd uimode night yes
 launch
 shot 11_today_dark 2
 $TAP "دروس"; shot 11b_subjects_dark 2
 $TAP "ابزارها"; shot 11c_tools_dark 2
 $TAP "من"; shot 11d_me_dark 2
-$TAP "تنظیمات"; shot 11e_settings_dark 2
-adb shell cmd uimode night no
 
-adb logcat -d -t 3000 > "$OUT/logcat.txt" || true
+# AMOLED (theme mode «مشکی» in Settings › ظاهر و نمایش)
+launch
+$TAP "من"; sleep 1
+$TAP "تنظیمات"; sleep 1
+$TAP "ظاهر و نمایش"; sleep 1
+$TAP "مشکی"; shot 12a_settings_amoled 2
+launch
+shot 12_today_amoled 2
+$TAP "دروس"; shot 12b_subjects_amoled 2
+
+# Dynamic color (Material You) on
+launch
+$TAP "من"; sleep 1
+$TAP "تنظیمات"; sleep 1
+$TAP "ظاهر و نمایش"; sleep 1
+$TAP "خودکار"; sleep 1
+$TAP "رنگ پویا"; shot 13a_settings_dynamic 2
+adb shell cmd uimode night no
+launch
+shot 13_today_dynamic 2
+$TAP "ابزارها"; shot 13b_tools_dynamic 2
+
+# ---------------- Landscape phone ----------------
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+W=2400; H=1080
+launch
+shot 14_landscape_today 3
+$TAP "دروس"; shot 14b_landscape_subjects 2
+$TAP "علوم و فنون ادبی"; shot 14c_landscape_subject 2
+launch
+$TAP "ادامهٔ مطالعه" --contains; $TAP "شروع مطالعه" --contains; shot 14d_landscape_lesson 3
+adb shell settings put system user_rotation 0
+
+# ---------------- Tablet (1600x2560 @ 320dpi) ----------------
+adb shell wm size 1600x2560
+adb shell wm density 320
+W=1600; H=2560
+launch
+shot 15_tablet_today 3
+$TAP "دروس"; shot 15b_tablet_subjects 2
+$TAP "علوم و فنون ادبی"; shot 15c_tablet_subject 2
+launch
+$TAP "ابزارها"; shot 15d_tablet_tools 2
+launch
+$TAP "ادامهٔ مطالعه" --contains; $TAP "شروع مطالعه" --contains; shot 15e_tablet_lesson 3
+# tablet landscape
+adb shell settings put system user_rotation 1
+W=2560; H=1600
+launch
+shot 16_tablet_landscape_today 3
+$TAP "دروس"; shot 16b_tablet_landscape_subjects 2
+adb shell settings put system user_rotation 0
+adb shell wm size reset
+adb shell wm density reset
+
+adb logcat -d -t 4000 > "$OUT/logcat.txt" || true
 adb logcat -d -b crash > "$OUT/crash.txt" || true
+grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $PKG" "$OUT/logcat.txt" > "$OUT/fatal.txt" || true
+echo "crash.txt bytes: $(wc -c < "$OUT/crash.txt")  fatal lines: $(wc -l < "$OUT/fatal.txt")"
 ls -la "$OUT"

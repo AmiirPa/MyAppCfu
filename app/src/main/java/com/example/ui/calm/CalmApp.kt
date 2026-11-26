@@ -132,6 +132,8 @@ sealed interface Route {
     data class Memorize(val subjectId: String?) : Route { override val key get() = "memo/$subjectId" }
     /** قسمت‌های حفظی یک درسِ مشخص (پیش از مطالعه). */
     data class LessonMemorize(val lessonId: String) : Route { override val key get() = "lmemo/$lessonId" }
+    /** کتابخانهٔ تکمیلی (درس‌های خارج از فهرست کنکور/نهایی): null = قفسه‌ها، در غیر این صورت یک قفسه. */
+    data class Shelf(val shelfId: String?) : Route { override val key get() = "shelf/$shelfId" }
 
     companion object {
         private const val SEP = "\u001F"
@@ -159,6 +161,7 @@ sealed interface Route {
             is SubjectTools -> listOf("subjtools", route.subjectId).joinToString(SEP)
             is Memorize -> listOf("memo", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is LessonMemorize -> listOf("lmemo", route.lessonId).joinToString(SEP)
+            is Shelf -> listOf("shelf", route.shelfId ?: NULL_TOKEN).joinToString(SEP)
         }
 
         fun decode(raw: String): Route? {
@@ -193,6 +196,7 @@ sealed interface Route {
                 "subjtools" -> parts.getOrNull(1)?.let { SubjectTools(it) }
                 "memo" -> Memorize(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "lmemo" -> parts.getOrNull(1)?.let { LessonMemorize(it) }
+                "shelf" -> Shelf(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 else -> null
             }
         }
@@ -554,5 +558,6 @@ private fun RouteContent(
         is Route.SubjectTools -> SubjectToolsScreen(route.subjectId, nav)
         is Route.Memorize -> if (route.subjectId == null) MemorizeHubScreen(uiState, nav) else SubjectMemorizeScreen(route.subjectId, uiState, nav)
         is Route.LessonMemorize -> LessonMemorizeScreen(route.lessonId, uiState, nav)
+        is Route.Shelf -> if (route.shelfId == null) SupplementaryHubScreen(nav) else SupplementaryShelfScreen(route.shelfId, uiState, nav)
     }
 }

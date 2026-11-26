@@ -238,9 +238,14 @@ fun buildChapters(subjectLessons: List<ZeroLesson>, alreadySorted: Boolean = fal
     if (subjectLessons.isEmpty()) return emptyList()
     val ordered = if (alreadySorted) subjectLessons else subjectLessons.sortedWith(lessonTeachingOrder)
     val groups = LinkedHashMap<String, MutableList<ZeroLesson>>()
+    // درس‌های «جامع»/چنددرسی یک کتاب، کنار هم و بالای کتاب به‌عنوان «مرور جامع» می‌آیند
+    // (فقط وقتی کتاب درس‌های تک‌فصلی هم دارد؛ ترتیب و متن درس‌ها دست نمی‌خورد).
+    // per book (grade), so subject-level and book-level calls produce the same chapter keys
+    val overviewGrades = ordered.groupBy { it.grade }
+        .filterValues { ls -> ls.count { isOverviewLesson(it) } in 1 until ls.size }.keys
     for (i in ordered.indices) {
         val l = ordered[i]
-        val key = "${l.grade.name}|${l.chapterNumber}|${l.chapterTitle}"
+        val key = if (l.grade in overviewGrades && isOverviewLesson(l)) "${l.grade.name}|$OVERVIEW_KEY" else "${l.grade.name}|${l.chapterNumber}|${l.chapterTitle}"
         groups.getOrPut(key) { ArrayList() }.add(l)
     }
     return groups.map { (key, lessons) ->
@@ -251,7 +256,10 @@ fun buildChapters(subjectLessons: List<ZeroLesson>, alreadySorted: Boolean = fal
             first.bookTitle.isNotBlank() -> first.bookTitle
             else -> "درس‌های ${gradeCaption(first.grade)}"
         }
-        val title = if (first.chapterNumber == 20 && groups.size > 1) {
+        val isOverview = key.endsWith("|$OVERVIEW_KEY")
+        val title = if (isOverview) {
+            "مرور جامع و جمع‌بندی کتاب"
+        } else if (first.chapterNumber == 20 && groups.size > 1) {
             "تمرین‌ها و خودارزیابی (${gradeCaption(first.grade)})"
         } else {
             cleanChapterDisplayTitle(rawTitle)
@@ -267,7 +275,21 @@ fun buildChapters(subjectLessons: List<ZeroLesson>, alreadySorted: Boolean = fal
             grade = first.grade,
             lessons = lessons
         )
-    }.sortedWith(compareBy({ it.grade.number }, { it.lessons.firstOrNull()?.chapterNumber ?: 0 }))
+    }.sortedWith(compareBy({ it.grade.number }, { if (it.key.endsWith("|$OVERVIEW_KEY")) -1 else it.lessons.firstOrNull()?.chapterNumber ?: 0 }))
+}
+
+private const val OVERVIEW_KEY = "overview"
+private val OVERVIEW_RANGE = Regex("(?:درس|فصل)(?:‌ها| ها)?\\s*([0-9۰-۹]+)\\s*تا\\s*([0-9۰-۹]+)")
+private val OVERVIEW_WORDS = Regex("جامع(?!ه)|کل کتاب|صفحه\\s*[0۰]\\s*تا")
+
+private fun faToInt(s: String): Int = s.map { c -> if (c in '۰'..'۹') ('0' + (c - '۰')) else c }.joinToString("").toIntOrNull() ?: 0
+
+/** درسی که چند درس یا کل یک کتاب را یک‌جا پوشش می‌دهد (جامع / صفحه ۰ تا آخر / درس ۱ تا ۶ …). */
+fun isOverviewLesson(l: ZeroLesson): Boolean {
+    val t = l.title
+    if (OVERVIEW_WORDS.containsMatchIn(t)) return true
+    val m = OVERVIEW_RANGE.find(t) ?: return false
+    return faToInt(m.groupValues[2]) - faToInt(m.groupValues[1]) >= 3
 }
 
 /** یک قدم از مسیر «صفر تا صد» همراه با درس‌هایی که واقعاً در برنامه هست. */
