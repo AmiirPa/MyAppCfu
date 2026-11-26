@@ -51,9 +51,9 @@ import com.example.ui.theme.rememberUiPrefs
 
 fun CalmTab.glyph(): NavGlyph = when (this) {
     CalmTab.TODAY -> NavGlyph.TODAY
-    CalmTab.PLAN -> NavGlyph.PLAN
     CalmTab.SUBJECTS -> NavGlyph.SUBJECTS
     CalmTab.PRACTICE -> NavGlyph.PRACTICE
+    CalmTab.TOOLS -> NavGlyph.TOOLS
     CalmTab.ME -> NavGlyph.ME
 }
 

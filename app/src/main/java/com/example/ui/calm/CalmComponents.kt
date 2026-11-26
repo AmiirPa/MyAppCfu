@@ -515,11 +515,12 @@ fun ExpandableSection(
     subtitle: String? = null,
     initiallyExpanded: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
+    horizontalPadding: Dp = ScreenPadding,
     content: @Composable ColumnScope.() -> Unit
 ) {
     var expanded by rememberSaveable(title) { mutableStateOf(initiallyExpanded) }
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, tween(250), label = "expandArrow")
-    CalmCard(modifier = modifier.padding(horizontal = ScreenPadding, vertical = 5.dp), contentPadding = PaddingValues(0.dp)) {
+    CalmCard(modifier = modifier.padding(horizontal = horizontalPadding, vertical = 5.dp), contentPadding = PaddingValues(0.dp)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

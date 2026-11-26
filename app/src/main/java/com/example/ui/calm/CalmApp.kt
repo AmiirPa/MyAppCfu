@@ -84,11 +84,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
 /** پنج تب اصلی ناوبری (استاندارد M3). */
+/** پنج تب اصلی ناوبری: امروز / دروس / تمرین / ابزارها / من. */
 enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     TODAY("امروز", Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
-    PLAN("برنامه", Icons.Outlined.EventNote, Icons.Filled.EventNote),
     SUBJECTS("دروس", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
     PRACTICE("تمرین", Icons.Outlined.EditNote, Icons.Filled.EditNote),
+    TOOLS("ابزارها", Icons.Outlined.EventNote, Icons.Filled.EventNote),
     ME("من", Icons.Outlined.Person, Icons.Filled.Person)
 }
 
@@ -429,7 +430,7 @@ fun CalmAppRoot(
                             if (route == null) {
                                 when (s.tab) {
                                     CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
-                                    CalmTab.PLAN -> SmartPlannerAndRoadmapScreen(viewModel, uiState, nav)
+                                    CalmTab.TOOLS -> ToolsHubScreen(nav, asTab = true)
                                     CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
                                     CalmTab.PRACTICE -> PracticeScreen(viewModel, uiState, nav)
                                     CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
@@ -474,7 +475,7 @@ private fun RouteContent(
         is Route.Quiz -> QuizScreen(route.subjectId, viewModel, uiState, nav)
         is Route.PickSubject -> PickSubjectScreen(route.forQuiz, uiState, nav)
         is Route.Saved -> SavedLessonsScreen(viewModel, uiState, nav)
-        is Route.Tools -> ToolsScreen(nav)
+        is Route.Tools -> ToolsHubScreen(nav, asTab = false)
         is Route.Tool -> ToolHost(route, viewModel, uiState, nav, currentUserId, userDisplayName, onSelectTab, onMessage)
     }
 }
