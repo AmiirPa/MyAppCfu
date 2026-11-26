@@ -1478,7 +1478,22 @@ q_real_1403_ord_psychology_76|psych11-ch06-decision-cognitive-biases|2|6|2
 q_real_1403_ord_psychology_77|psych1406-08-sabk-zendegi-salem|2|8|2
 q_real_1403_ord_psychology_78|psy1406-02-emotion-needs|2|7|2
 q_real_1403_ord_psychology_79|psych1406-08-sabk-zendegi-salem|2|8|2
-q_real_1403_ord_psychology_80|psy1406-04-mental-health|2|8|2
+q_real_1403_ord_psychology_80|ps
+q_real_1403_ord_sociology_51|soc1-09|1|1|1
+q_real_1403_ord_sociology_52|soc-gap-soc1-11-cultural-transformation-chain|1|2|1
+q_real_1403_ord_sociology_53|soc-gap-soc1-15-aristotle-six-systems|1|1|1
+q_real_1403_ord_sociology_54|soc2-02|2|2|1
+q_real_1403_ord_sociology_55|soc2-12|2|2|1
+q_real_1403_ord_sociology_56|soc_12_ch1_three_approaches_social_sciences|3|0|1
+q_real_1403_ord_sociology_57|soc3-06|3|6|1
+q_real_1403_ord_sociology_58|soc_12_ch1_three_approaches_social_sciences|3|0|1
+q_real_1403_ord_sociology_59|soc3-09|3|9|1
+q_real_1403_ord_sociology_60|soc3-10|3|10|1
+q_real_1403_ord_sociology_61|soc3-01|3|1|1
+q_real_1403_ord_sociology_62|soc3-08|3|8|1
+q_real_1403_ord_sociology_63|soc_12_ch1_three_approaches_social_sciences|3|0|1
+q_real_1403_ord_sociology_64|soc2-01|2|0|1
+q_real_1403_ord_sociology_65|soc-gap-soc3-06-personality-persuasive-power|1|6|1y1406-04-mental-health|2|8|2
 """
     )
 
