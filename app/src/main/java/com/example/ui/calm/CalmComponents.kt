@@ -1094,3 +1094,15 @@ fun readableAccent(color: Color): Color {
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
     return if (dark) androidx.compose.ui.graphics.lerp(color, Color.White, 0.42f) else color
 }
+
+/**
+ * رنگ‌های تأکیدی معنایی نسخهٔ ۶؛ همه از MaterialTheme.colorScheme خوانده می‌شوند تا
+ * Material You (رنگ پویا از تصویر زمینه) و پالت‌های جایگزین در همه‌جا اعمال شوند.
+ */
+object Tone {
+    val primary: Color @Composable get() = MaterialTheme.colorScheme.primary
+    val secondary: Color @Composable get() = MaterialTheme.colorScheme.secondary
+    val tertiary: Color @Composable get() = MaterialTheme.colorScheme.tertiary
+    val error: Color @Composable get() = MaterialTheme.colorScheme.error
+    val neutral: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+}

@@ -76,12 +76,12 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
     val colors = MaterialTheme.colorScheme
     val isDark = colors.background.red < 0.5f
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 36.dp)
+    androidx.compose.foundation.lazy.LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 36.dp)
     ) {
+        item(key = "practice_content") {
+            Column(Modifier.fillMaxWidth()) {
         if (asPage) {
             BackHeader(
                 title = "تمرین و آزمون",
@@ -97,8 +97,8 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
         Spacer(Modifier.height(8.dp))
 
         // ── کارت ویژهٔ مرور امروز ──
-        val reviewStart = if (isDark) Color(0xFF1E3A5F) else colors.primary
-        val reviewEnd = if (isDark) Color(0xFF111D35) else androidx.compose.ui.graphics.lerp(colors.primary, Color.Black, 0.25f)
+        val reviewStart = if (isDark) androidx.compose.ui.graphics.lerp(colors.primary, Color.Black, 0.55f) else colors.primary
+        val reviewEnd = androidx.compose.ui.graphics.lerp(reviewStart, Color.Black, 0.25f)
         Surface(
             onClick = { nav.push(Route.Review) },
             shape = MaterialTheme.shapes.large,
@@ -207,7 +207,7 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                     title = "آزمون کوتاه",
                     subtitle = "۱۰ سؤال تستی با پاسخ تشریحی",
                     icon = Icons.Filled.Quiz,
-                    accent = Color(0xFF2563EB),
+                    accent = Tone.primary,
                     modifier = Modifier.weight(1f),
                     onClick = { nav.push(Route.PickSubject(forQuiz = true)) }
                 )
@@ -215,7 +215,7 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                     title = "فلش‌کارت",
                     subtitle = "مرور سریع نکات و رمزها",
                     icon = Icons.Filled.Style,
-                    accent = Color(0xFF7C3AED),
+                    accent = Tone.secondary,
                     modifier = Modifier.weight(1f),
                     onClick = { nav.push(Route.PickSubject(forQuiz = false)) }
                 )
@@ -228,7 +228,7 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                     title = "کنکور و نهایی",
                     subtitle = "آرشیو دفترچه سال‌های قبل",
                     icon = Icons.AutoMirrored.Filled.Assignment,
-                    accent = Color(0xFFD97706),
+                    accent = Tone.tertiary,
                     modifier = Modifier.weight(1f),
                     onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) }
                 )
@@ -236,11 +236,13 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                     title = "سنجش سطح",
                     subtitle = "تشخیص نقطهٔ شروع دقیق",
                     icon = Icons.Filled.TrackChanges,
-                    accent = Color(0xFF059669),
+                    accent = Tone.secondary,
                     modifier = Modifier.weight(1f),
                     onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) }
                 )
             }
+        }
+    }
         }
     }
 }

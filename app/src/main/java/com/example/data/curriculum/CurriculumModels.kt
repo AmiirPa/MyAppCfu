@@ -464,7 +464,7 @@ object SubjectCatalog {
 
 fun ZeroLesson.normalizedSubjectId(): String {
     cachedNormalizedSubjectId?.let { return it }
-    val resolved = computeNormalizedSubjectId()
+    val resolved = com.example.data.catalog.SubjectAssignmentFixes.overrides[id] ?: computeNormalizedSubjectId()
     cachedNormalizedSubjectId = resolved
     return resolved
 }

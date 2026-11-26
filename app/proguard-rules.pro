@@ -1,5 +1,8 @@
 # ProGuard rules for Jetpack Compose, Firebase, Room, and Coroutines
--dontobfuscate
+# v6: obfuscation is ON (smaller dex). Everything reached by reflection is kept explicitly below:
+# Firestore DTOs (data.firebase), Room entities/DAOs (data.local), and all members of com.example.data.**.
+-repackageclasses ''
+-allowaccessmodification
 -keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
 
 # Keep data models, Firestore DTOs, and Room entities for reflection & serialization
@@ -27,3 +30,13 @@
 }
 
 -dontwarn **
+
+# ViewModel created through a factory with KonkoorViewModel::class.java
+-keep class com.example.ui.KonkoorViewModel { <init>(...); }
+# Room generated implementations are looked up by name (<Db>_Impl)
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class **_Impl { *; }
+# Firestore needs no-arg constructors + property names of DTOs
+-keepclassmembers class com.example.data.firebase.** { <init>(); *; }
+# Enum names are persisted in SharedPreferences and backstack strings (valueOf/entries)
+-keepclassmembers enum com.example.** { public static **[] values(); public static ** valueOf(java.lang.String); **[] $VALUES; public *; }

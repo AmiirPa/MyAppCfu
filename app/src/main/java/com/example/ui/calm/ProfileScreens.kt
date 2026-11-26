@@ -84,13 +84,12 @@ fun ProfileScreen(
         StreakCalculator.currentStreak(uiState.completedStudyDays)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 36.dp)
-            .testTag("calm_profile_screen")
+    androidx.compose.foundation.lazy.LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("calm_profile_screen"),
+        contentPadding = PaddingValues(bottom = 36.dp)
     ) {
+        item(key = "profile_content") {
+            Column(Modifier.fillMaxWidth()) {
         ScreenTitle(
             title = "من",
             subtitle = "پیشرفت، ذخیره‌ها و تنظیمات"
@@ -144,25 +143,25 @@ fun ProfileScreen(
                     value = faDigits(uiState.completedLessonsCount),
                     label = "درس",
                     icon = Icons.Filled.School,
-                    tint = Color(0xFF0F766E)
+                    tint = Tone.primary
                 )
                 StatChipItem(
                     value = faDigits(streak),
                     label = "روز پیوسته",
                     icon = Icons.Filled.LocalFireDepartment,
-                    tint = Color(0xFFD97706)
+                    tint = Tone.tertiary
                 )
                 StatChipItem(
                     value = faDigits(uiState.examResults.size),
                     label = "آزمون",
                     icon = Icons.Filled.Quiz,
-                    tint = Color(0xFF2563EB)
+                    tint = Tone.primary
                 )
                 StatChipItem(
                     value = faDigits(uiState.bookmarkedLessonsCount),
                     label = "نشان‌شده",
                     icon = Icons.Filled.Bookmark,
-                    tint = Color(0xFF7C3AED)
+                    tint = Tone.secondary
                 )
             }
         }
@@ -173,7 +172,7 @@ fun ProfileScreen(
                 title = "نشان‌شده‌ها",
                 subtitle = "درس‌هایی که ذخیره کرده‌ای",
                 icon = Icons.Filled.Bookmark,
-                tint = Color(0xFF7C3AED),
+                tint = Tone.secondary,
                 trailingText = faDigits(uiState.bookmarkedLessonsCount),
                 onClick = { nav.push(Route.Saved) },
                 modifier = Modifier.testTag("profile_saved_tile")
@@ -183,7 +182,7 @@ fun ProfileScreen(
                 title = "گزارش پیشرفت",
                 subtitle = "نمودار مطالعه و نقاط ضعف",
                 icon = Icons.Filled.Assessment,
-                tint = Color(0xFF059669),
+                tint = Tone.secondary,
                 onClick = { nav.push(Route.Tool(ToolId.PROGRESS_REPORT)) },
                 modifier = Modifier.testTag("profile_progress_tile")
             )
@@ -204,10 +203,12 @@ fun ProfileScreen(
                 title = "حالت نمایش",
                 subtitle = "روشن، تیره یا مشکی خالص",
                 icon = Icons.Filled.DarkMode,
-                tint = Color(0xFF2563EB),
+                tint = Tone.primary,
                 trailingText = themeController.themeMode.shortTitle,
                 onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS, "appearance")) }
             )
+        }
+    }
         }
     }
 }
@@ -227,60 +228,6 @@ private fun StatChipItem(value: String, label: String, icon: ImageVector, tint: 
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun GroupedProfileRow(
-    title: String,
-    subtitle: String? = null,
-    icon: ImageVector,
-    tint: Color,
-    trailingText: String? = null,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 15.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        SvgIconBox(icon = icon, tint = tint, size = 40.dp, iconSize = 20.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (!subtitle.isNullOrBlank()) {
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        if (!trailingText.isNullOrBlank()) {
-            Spacer(Modifier.width(8.dp))
-            StatusPill(text = trailingText, color = tint)
-        }
-        Spacer(Modifier.width(4.dp))
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-            contentDescription = null,
-            tint = colors.onSurfaceVariant.copy(alpha = 0.65f),
-            modifier = Modifier.size(18.dp)
         )
     }
 }
@@ -349,67 +296,6 @@ fun SavedLessonsScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun Choice(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val isDark = c.background.red < 0.5f
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = if (isDark) c.background else c.surfaceVariant.copy(alpha = 0.7f),
-        border = BorderStroke(1.dp, c.outlineVariant.copy(alpha = 0.85f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            options.forEachIndexed { i, o ->
-                Pill(text = o, selected = i == selected, modifier = Modifier.weight(1f)) { onSelect(i) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
-    val bg by animateColorAsState(
-        if (selected) c.primary else Color.Transparent,
-        if (reduceMotion) tween(0) else tween(180),
-        label = "pill"
-    )
-    val fg by animateColorAsState(
-        if (selected) c.onPrimary else c.onSurfaceVariant,
-        if (reduceMotion) tween(0) else tween(180),
-        label = "pillFg"
-    )
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
-        color = bg,
-        shadowElevation = 0.dp,
-        modifier = modifier
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)
-        ) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = fg,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }

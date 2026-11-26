@@ -1,6 +1,9 @@
 package com.example.ui.calm
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,134 +22,150 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Style
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.data.curriculum.AdvancedMnemonicEngine
-import com.example.data.curriculum.BismillahAndMnemonicsCurriculum
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
+import com.example.data.memorization.LessonMemo
 import com.example.data.memorization.MemoGroup
 import com.example.data.memorization.MemoItem
-import com.example.data.memorization.MemoKind
 import com.example.data.memorization.MemorizationCatalog
+import com.example.data.memorization.MemorizedStore
 import com.example.ui.KonkoorUiState
 import com.example.ui.components.BidiFormatter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /*
- * بخش تازهٔ «قسمت‌های حفظی» (نسخهٔ ۶)
- * ----------------------------------
- * - فهرست همهٔ دروس ← هر درس: پیش‌نیازهای حفظی پایه + رمزهای طلایی + حفظی‌های هر درس (فصل‌به‌فصل)
- * - صفحهٔ هر درس: فرمول‌های طلایی، واژه‌ها و تعریف‌ها، نکته‌های کلیدی و رمزهای حفظ همان درس
- * دسترسی: دروس ← قسمت‌های حفظی، صفحهٔ هر درس، صفحهٔ «امروز» (پیش از درس بعدی) و سربرگ درس.
+ * «قسمت‌های حفظی» نسخهٔ ۶ — کامل، برای همهٔ دروس و همهٔ درس‌ها:
+ *   فهرست دروس (با جستجو در همهٔ موارد) ← هر درس: پایه‌ای‌ها، رمزهای طلایی، فلش‌کارت‌ها و حفظی‌های هر درس
+ *   ← هر درس: همهٔ فرمول‌ها، واژه‌ها/تعریف‌ها، نکته‌های کلیدی و رمزهای حفظ.
+ * هر مورد با یک لمس «حفظ شد» علامت می‌خورد و روی دستگاه ذخیره می‌شود.
  */
 
-private const val MAX_KEY_POINTS = 8
+private const val SCOPE_ESS = "ess:"
+private const val SCOPE_FLASH = "flash:"
 
-private val memoCountCache = java.util.concurrent.ConcurrentHashMap<String, Int>()
-
-/** تعداد موارد حفظیِ یکتای یک درس (همان چیزی که صفحهٔ درس نشان می‌دهد، بدون رمز سرعتی). */
-fun ZeroLesson.memoItemCount(): Int = memoCountCache.getOrPut(id) {
-    buildLessonMemoGroups(this, enrich = false).sumOf { it.items.size }
+@Composable
+private fun rememberMemorizedStore(): MemorizedStore {
+    val ctx = LocalContext.current
+    return remember { MemorizedStore.get(ctx) }
 }
 
-private fun splitHeadline(text: String): MemoItem {
-    val t = text.trim()
-    val separators = listOf(":", "：", " = ", " ← ", " — ")
-    for (sep in separators) {
-        val i = t.indexOf(sep)
-        if (i in 2..46 && i < t.length - sep.length - 1) {
-            return MemoItem(t.substring(0, i).trim(), t.substring(i + sep.length).trim())
-        }
-    }
-    return MemoItem(t, "")
-}
+/** شمارش سبک (یکتا) برای فهرست‌ها؛ نتیجه کش می‌شود. */
+fun ZeroLesson.memoItemCount(): Int = LessonMemo.countFor(this)
 
-/** گروه‌های حفظیِ یک درس، ساخته‌شده از دادهٔ خودِ درس (هیچ محتوایی تغییر نمی‌کند). */
-fun buildLessonMemoGroups(raw: ZeroLesson, enrich: Boolean = true): List<MemoGroup> {
-    val lesson = if (enrich) runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw) else raw
-    val groups = ArrayList<MemoGroup>(5)
-    val formulas = lesson.goldenFormulas.filter { it.isNotBlank() }
-    if (formulas.isNotEmpty()) {
-        groups += MemoGroup("فرمول‌ها و قاعده‌های طلایی", MemoKind.FORMULA, formulas.map(::splitHeadline))
-    }
-    if (lesson.glossary.isNotEmpty()) {
-        groups += MemoGroup("واژه‌ها و تعریف‌ها", MemoKind.WORDS, lesson.glossary.map { MemoItem(it.term, it.meaning) })
-    }
-    val keys = lesson.keyPoints.filter { it.isNotBlank() }.take(MAX_KEY_POINTS)
-    if (keys.isNotEmpty()) {
-        groups += MemoGroup("نکته‌های کلیدی برای حفظ", MemoKind.RULE, keys.map(::splitHeadline))
-    }
-    val tricks = lesson.steps.filter { it.memoryTrick.isNotBlank() }
-    if (tricks.isNotEmpty()) {
-        groups += MemoGroup("رمزهای حفظ", MemoKind.LIST, tricks.map { MemoItem(it.title, it.memoryTrick) })
-    }
-    if (enrich) {
-        runCatching { AdvancedMnemonicEngine.getMethodForLesson(lesson) }.getOrNull()?.let { m ->
-            if (m.mnemonicCode.isNotBlank()) {
-                groups += MemoGroup("رمز سرعتی تست", MemoKind.RULE, listOf(MemoItem(m.methodTitle, m.mnemonicCode)))
+private data class SearchHit(val subjectId: String, val scope: String, val source: String, val item: MemoItem)
+
+private data class SubjectMemoRow(val subjectId: String, val total: Int, val lessonsWithMemo: Int)
+
+/** نمایهٔ جستجوی همهٔ موارد حفظی (یک بار در پس‌زمینه ساخته می‌شود). */
+private object MemoSearchIndex {
+    @Volatile private var cached: List<SearchHit>? = null
+    fun get(lessons: List<ZeroLesson>): List<SearchHit> = cached ?: synchronized(this) {
+        cached ?: buildList {
+            SubjectCatalog.subjects.forEach { meta ->
+                MemorizationCatalog.subjectEssentials(meta.id).forEach { g ->
+                    g.items.forEach { add(SearchHit(meta.id, SCOPE_ESS + meta.id, "${meta.shortTitle} • ${g.title}", it)) }
+                }
+                LessonMemo.goldenCodes(meta.id)?.items?.forEach { add(SearchHit(meta.id, SCOPE_ESS + meta.id, "${meta.shortTitle} • رمزهای طلایی", it)) }
+                LessonMemo.flashcardItems(meta.id).forEach { add(SearchHit(meta.id, SCOPE_FLASH + meta.id, "${meta.shortTitle} • فلش‌کارت", it)) }
             }
-        }
-    }
-    // یک مورد فقط یک بار نشان داده می‌شود (برخی درس‌ها فرمول طلایی و نکتهٔ کلیدی یکسان دارند).
-    val seen = HashSet<String>()
-    return groups.mapNotNull { g ->
-        val unique = g.items.filter { seen.add(normalizeMemoKey(it)) }
-        if (unique.isEmpty()) null else g.copy(items = unique)
+            lessons.forEach { l ->
+                val sid = l.normalizedSubjectId()
+                LessonMemo.groupsFor(l, enrich = false).forEach { g -> g.items.forEach { add(SearchHit(sid, l.id, l.title, it)) } }
+            }
+        }.also { cached = it }
     }
 }
 
-private fun normalizeMemoKey(item: MemoItem): String =
-    (item.title + "|" + item.detail).replace(Regex("[\\s:：،.؛]+"), "")
-
-/** رمزهای طلایی موجود برای یک درس (عروض زیر علوم و فنون، منطق زیر فلسفه). */
-private fun goldenCodesFor(subjectId: String) = BismillahAndMnemonicsCurriculum.allMnemonicCodes
-    .filter { SubjectCatalog.getSubjectById(it.subjectId).id == subjectId }
-
-/* ───────────── فهرست همهٔ دروس ───────────── */
+/* ───────────── فهرست همهٔ دروس + جستجو ───────────── */
 
 @Composable
 fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     val prefs = LocalCalmPrefs.current
-    val summaries = remember(uiState.subjects, uiState.allLessons) {
-        buildSubjectSummaries(uiState.subjects, uiState.allLessons, emptyMap())
-    }
+    val store = rememberMemorizedStore()
+    val summaries = remember(uiState.subjects, uiState.allLessons) { buildSubjectSummaries(uiState.subjects, uiState.allLessons, emptyMap()) }
     val lessonById = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
-        else uiState.allLessons.associateBy { it.id }
+        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else uiState.allLessons.associateBy { it.id }
     }
     val next = remember(prefs.startStage, uiState.allLessons, uiState.lessonProgressMap) {
         buildPathState(prefs.startStage, uiState.allLessons, lessonById, uiState.lessonProgressMap).nextLesson
     }
-    val rows = remember(summaries) {
-        summaries.map { s ->
-            val essentials = MemorizationCatalog.subjectEssentialCount(s.meta.id) + goldenCodesFor(s.meta.id).size
-            val lessonsWithMemo = s.lessons.count { it.memoItemCount() > 0 }
-            Triple(s, essentials, lessonsWithMemo)
-        }.filter { it.second > 0 || it.third > 0 }
+    // شمارش‌ها و نمایهٔ جستجو در پس‌زمینه (بدون قفل شدن صفحه)
+    val rows by produceState<List<SubjectMemoRow>?>(null, summaries) {
+        value = withContext(Dispatchers.Default) {
+            summaries.map { s ->
+                val lessonCounts = s.lessons.map { LessonMemo.countFor(it) }
+                SubjectMemoRow(
+                    s.meta.id,
+                    MemorizationCatalog.subjectEssentialCount(s.meta.id) + (LessonMemo.goldenCodes(s.meta.id)?.items?.size ?: 0) +
+                        LessonMemo.flashcards(s.meta.id).size + lessonCounts.sum(),
+                    lessonCounts.count { it > 0 }
+                )
+            }.filter { it.total > 0 }
+        }
     }
-    val byGroup = remember(rows) { rows.groupBy { it.first.group } }
+    var query by rememberSaveable { mutableStateOf("") }
+    val q = query.trim()
+    val hits by produceState<List<SearchHit>>(emptyList(), q, uiState.allLessons) {
+        value = if (q.length < 2) emptyList() else withContext(Dispatchers.Default) {
+            MemoSearchIndex.get(uiState.allLessons).asSequence()
+                .filter { it.item.title.contains(q, ignoreCase = true) || it.item.detail.contains(q, ignoreCase = true) }
+                .take(60).toList()
+        }
+    }
+    val summaryById = remember(summaries) { summaries.associateBy { it.meta.id } }
 
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("memorize_hub_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item { BackHeader("قسمت‌های حفظی", subtitle = "اول این‌ها را حفظ کن، بعد درس را بخوان", onBack = { nav.pop() }) }
-        item { MemorizeHowTo(Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)) }
+        item(key = "hdr") { BackHeader("قسمت‌های حفظی", subtitle = "اول این‌ها را حفظ کن، بعد درس را بخوان", onBack = { nav.pop() }) }
+        item(key = "search") {
+            ModernSearchField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = "جستجو در همهٔ حفظی‌ها (فرمول، واژه، تاریخ…)",
+                modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("memo_search")
+            )
+        }
+        if (q.length >= 2) {
+            item(key = "hits_h") { SectionHeader(if (hits.isEmpty()) "نتیجه‌ای پیدا نشد" else "نتیجه‌ها (${faDigits(hits.size)})") }
+            items(hits, key = { "hit_${it.scope}_${it.item.title.hashCode()}_${it.item.detail.hashCode()}" }) { h ->
+                val color = SubjectCatalog.getSubjectById(h.subjectId).color
+                MemoStandaloneCard(h.source, h.item, h.scope, color, store, Modifier.padding(horizontal = ScreenPadding, vertical = 5.dp)) {
+                    when {
+                        h.scope.startsWith(SCOPE_ESS) -> nav.push(Route.Memorize(h.subjectId))
+                        h.scope.startsWith(SCOPE_FLASH) -> nav.push(Route.LessonMemorize(h.scope))
+                        else -> nav.push(Route.LessonMemorize(h.scope))
+                    }
+                }
+            }
+            return@LazyColumn
+        }
+        item(key = "howto") { MemorizeHowTo(Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)) }
         if (next != null) {
-            item {
+            item(key = "next") {
                 SectionHeader("پیش از درس بعدی‌ات")
                 val subj = remember(next.id) { SubjectCatalog.getSubjectById(next.normalizedSubjectId()) }
                 GroupCard {
@@ -159,25 +178,32 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 }
             }
         }
-        SubjectGroup.entries.forEach { group ->
-            val list = byGroup[group].orEmpty()
-            if (list.isNotEmpty()) {
-                item(key = "memo_g_${group.name}") {
-                    SectionHeader(group.title)
-                    GroupCard {
-                        list.forEachIndexed { i, (s, essentials, lessonsWithMemo) ->
-                            GroupRow(
-                                title = s.meta.shortTitle,
-                                subtitle = buildString {
-                                    if (essentials > 0) append("${faDigits(essentials)} مورد پایه")
-                                    if (essentials > 0 && lessonsWithMemo > 0) append(" • ")
-                                    if (lessonsWithMemo > 0) append("${faDigits(lessonsWithMemo)} درس با بخش حفظی")
-                                },
-                                leading = { SubjectSvgBadge(subjectId = s.meta.id, size = 36.dp, iconSize = 19.dp) },
-                                onClick = { nav.push(Route.Memorize(s.meta.id)) },
-                                modifier = Modifier.testTag("memo_subject_${s.meta.id}")
-                            )
-                            if (i < list.lastIndex) GroupDivider()
+        val list = rows
+        if (list == null) {
+            item(key = "loading") {
+                Column(Modifier.padding(ScreenPadding), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SkeletonBlock(height = 60.dp); SkeletonBlock(height = 60.dp); SkeletonBlock(height = 60.dp)
+                }
+            }
+        } else {
+            val byGroup = list.groupBy { summaryById[it.subjectId]?.group }
+            SubjectGroup.entries.forEach { group ->
+                val inGroup = byGroup[group].orEmpty()
+                if (inGroup.isNotEmpty()) {
+                    item(key = "memo_g_${group.name}") {
+                        SectionHeader(group.title)
+                        GroupCard {
+                            inGroup.forEachIndexed { i, r ->
+                                val meta = SubjectCatalog.getSubjectById(r.subjectId)
+                                GroupRow(
+                                    title = meta.shortTitle,
+                                    subtitle = "${faDigits(r.total)} مورد حفظی • ${faDigits(r.lessonsWithMemo)} درس",
+                                    leading = { SubjectSvgBadge(subjectId = meta.id, size = 36.dp, iconSize = 19.dp) },
+                                    onClick = { nav.push(Route.Memorize(meta.id)) },
+                                    modifier = Modifier.testTag("memo_subject_${meta.id}")
+                                )
+                                if (i < inGroup.lastIndex) GroupDivider()
+                            }
                         }
                     }
                 }
@@ -197,9 +223,9 @@ private fun MemorizeHowTo(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(10.dp))
         listOf(
-            "فهرست پایهٔ درس را یک بار با دقت بخوان و بلند تکرار کن.",
+            "پایه‌ای‌های هر درس را یک بار با دقت بخوان و بلند تکرار کن.",
             "پیش از هر درس، حفظی‌های همان درس را مرور کن.",
-            "فردا با فلش‌کارت و مرور هوشمند تثبیتش کن."
+            "هر مورد را که حفظ شدی لمس کن تا تیک بخورد؛ پیشرفتت ذخیره می‌شود."
         ).forEachIndexed { i, line ->
             Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
                 Text("${faDigits(i + 1)}.", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = c.primary)
@@ -215,19 +241,24 @@ private fun MemorizeHowTo(modifier: Modifier = Modifier) {
 @Composable
 fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
+    val store = rememberMemorizedStore()
     val essentials = remember(subjectId) { MemorizationCatalog.subjectEssentials(subjectId) }
-    val codes = remember(subjectId) { goldenCodesFor(subjectId) }
-    val flashCount = remember(subjectId) { FlashcardAndQuizBank.flashcardsBySubject[subjectId].orEmpty().size }
-    val chapters = remember(subjectId, uiState.allLessons) {
-        val lessons = subjectLessonsInOrder(subjectId, uiState.allLessons)
-        buildChapters(lessons, alreadySorted = true)
-            .map { ch -> ch to ch.lessons.filter { it.memoItemCount() > 0 } }
-            .filter { it.second.isNotEmpty() }
+    val golden = remember(subjectId) { LessonMemo.goldenCodes(subjectId) }
+    val flashCount = remember(subjectId) { LessonMemo.flashcards(subjectId).size }
+    val books by produceState<List<Pair<BookGroup, List<Pair<ChapterGroup, List<Pair<ZeroLesson, Int>>>>>>?>(null, subjectId, uiState.allLessons) {
+        value = withContext(Dispatchers.Default) {
+            val lessons = subjectLessonsInOrder(subjectId, uiState.allLessons)
+            buildBooks(subjectId, lessons, cacheable = uiState.allLessons === FlashcardAndQuizBank.allLessons).map { b ->
+                b to b.chapters.map { ch -> ch to ch.lessons.map { it to LessonMemo.countFor(it) }.filter { it.second > 0 } }.filter { it.second.isNotEmpty() }
+            }.filter { it.second.isNotEmpty() }
+        }
     }
-    val accent = meta.color
+    val essScope = SCOPE_ESS + subjectId
+    val essTotal = essentials.sumOf { it.items.size } + (golden?.items?.size ?: 0)
+    val essDone = store.countIn(essScope)
 
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("memorize_subject_$subjectId"), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item {
+        item(key = "hdr") {
             BackHeader(
                 "حفظی‌های ${meta.shortTitle}",
                 subtitle = "پیش از مطالعهٔ مفهومی",
@@ -235,77 +266,88 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
                 trailing = { SubjectSvgBadge(subjectId = subjectId, size = 36.dp, iconSize = 19.dp, modifier = Modifier.padding(end = 4.dp)) }
             )
         }
-        if (essentials.isNotEmpty()) {
-            item { SectionHeader("پایه‌ای‌ها: اول این‌ها") }
+        if (essTotal > 0) {
+            item(key = "ess_h") { SectionHeader("پایه‌ای‌ها: اول این‌ها  •  ${faDigits(essDone)} از ${faDigits(essTotal)} حفظ شد") }
             items(essentials, key = { "ess_${it.title}" }) { g ->
-                MemoGroupCard(g, accent, Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
+                MemoGroupCard(g, meta.color, essScope, store, Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
             }
-        }
-        if (codes.isNotEmpty()) {
-            item {
-                MemoGroupCard(
-                    MemoGroup(
-                        "رمزهای طلایی",
-                        MemoKind.RULE,
-                        codes.map { MemoItem("${it.acronymCode} — ${it.topicTitle}", it.decodedMeaning) }
-                    ),
-                    accent,
-                    Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
-                )
+            if (golden != null) {
+                item(key = "golden") { MemoGroupCard(golden, meta.color, essScope, store, Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)) }
             }
         }
         if (flashCount > 0) {
-            item {
-                Spacer(Modifier.height(6.dp))
+            item(key = "flash") {
+                SectionHeader("کارت‌های حفظی")
                 GroupCard {
                     GroupRow(
-                        title = "مرور با فلش‌کارت",
-                        subtitle = "${faDigits(flashCount)} کارت حفظی ${meta.shortTitle}",
+                        title = "همهٔ فلش‌کارت‌های ${meta.shortTitle}",
+                        subtitle = "${faDigits(flashCount)} کارت • ${faDigits(store.countIn(SCOPE_FLASH + subjectId))} حفظ شد",
                         icon = Icons.Filled.Style,
-                        tint = accent,
+                        tint = readableAccent(meta.color),
+                        onClick = { nav.push(Route.LessonMemorize(SCOPE_FLASH + subjectId)) },
+                        modifier = Modifier.testTag("memo_flash_list")
+                    )
+                    GroupDivider()
+                    GroupRow(
+                        title = "مرور کارتی (لایتنر)",
+                        subtitle = "کارت‌ها را یکی‌یکی برگردان",
+                        icon = Icons.Filled.Lightbulb,
+                        tint = Tone.tertiary,
                         onClick = { nav.push(Route.Flashcards(subjectId)) }
                     )
                 }
             }
         }
-        if (chapters.isNotEmpty()) {
-            item { SectionHeader("حفظی‌های هر درس") }
-            items(chapters, key = { "mch_${it.first.key}" }) { (ch, lessons) ->
-                Column(Modifier.padding(bottom = 10.dp)) {
-                    Text(
-                        text = "${ch.title} • ${ch.caption}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(start = ScreenPadding + 4.dp, end = ScreenPadding, bottom = 6.dp)
-                    )
-                    GroupCard {
-                        lessons.forEachIndexed { i, l ->
-                            GroupRow(
-                                title = l.title,
-                                trailingText = "${faDigits(l.memoItemCount())} مورد",
-                                onClick = { nav.push(Route.LessonMemorize(l.id)) }
+        val list = books
+        if (list == null) {
+            item(key = "loading") { Column(Modifier.padding(ScreenPadding)) { SkeletonBlock(height = 120.dp) } }
+        } else {
+            list.forEach { (book, chapters) ->
+                item(key = "bk_${book.key}") { SectionHeader("حفظی‌های ${book.title}") }
+                chapters.forEach { (ch, lessons) ->
+                    item(key = "mch_${ch.key}") {
+                        Column(Modifier.padding(bottom = 10.dp)) {
+                            Text(
+                                text = ch.title,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(start = ScreenPadding + 4.dp, end = ScreenPadding, bottom = 6.dp)
                             )
-                            if (i < lessons.lastIndex) GroupDivider(inset = 14.dp)
+                            GroupCard {
+                                lessons.forEachIndexed { i, (l, n) ->
+                                    val doneN = store.countIn(l.id)
+                                    GroupRow(
+                                        title = l.title,
+                                        trailingText = if (doneN > 0) "${faDigits(doneN)}/${faDigits(n)}" else "${faDigits(n)} مورد",
+                                        onClick = { nav.push(Route.LessonMemorize(l.id)) }
+                                    )
+                                    if (i < lessons.lastIndex) GroupDivider(inset = 14.dp)
+                                }
+                            }
                         }
                     }
                 }
             }
-        }
-        if (essentials.isEmpty() && codes.isEmpty() && chapters.isEmpty()) {
-            item { EmptyStateView("برای این درس هنوز فهرست حفظی ثبت نشده است.") }
+            if (essTotal == 0 && flashCount == 0 && list.isEmpty()) {
+                item { EmptyStateView("برای این درس هنوز فهرست حفظی ثبت نشده است.") }
+            }
         }
     }
 }
 
-/* ───────────── یک درسِ مشخص ───────────── */
+/* ───────────── یک درسِ مشخص (یا همهٔ فلش‌کارت‌های یک درس) ───────────── */
 
 @Composable
 fun LessonMemorizeScreen(lessonId: String, uiState: KonkoorUiState, nav: CalmNavigator) {
+    if (lessonId.startsWith(SCOPE_FLASH)) {
+        FlashcardMemoList(lessonId.removePrefix(SCOPE_FLASH), nav)
+        return
+    }
+    val store = rememberMemorizedStore()
     val lessonById = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
-        else uiState.allLessons.associateBy { it.id }
+        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else uiState.allLessons.associateBy { it.id }
     }
     val raw = lessonById[lessonId]
     if (raw == null) {
@@ -317,52 +359,62 @@ fun LessonMemorizeScreen(lessonId: String, uiState: KonkoorUiState, nav: CalmNav
     }
     val subjectId = remember(raw.id) { raw.normalizedSubjectId() }
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val groups = remember(raw.id) { buildLessonMemoGroups(raw) }
+    val groups by produceState<List<MemoGroup>?>(null, raw.id) { value = withContext(Dispatchers.Default) { LessonMemo.groupsFor(raw) } }
     val essentials = remember(subjectId) { MemorizationCatalog.subjectEssentials(subjectId) }
     val cameFromLesson = nav.stack.getOrNull(nav.stack.lastIndex - 1).let { it is Route.Lesson && it.lessonId == lessonId }
     val c = MaterialTheme.colorScheme
+    val total = groups?.sumOf { it.items.size } ?: 0
+    val doneN = store.countIn(lessonId)
 
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("memorize_lesson_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item { BackHeader("حفظی‌های این درس", subtitle = meta.shortTitle, onBack = { nav.pop() }) }
-        item {
+        item(key = "hdr") { BackHeader("حفظی‌های این درس", subtitle = lessonBreadcrumb(raw, subjectId), onBack = { nav.pop() }) }
+        item(key = "top") {
             CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp), contentPadding = PaddingValues(18.dp)) {
                 Text("پیش از مطالعه", style = MaterialTheme.typography.labelLarge, color = readableAccent(meta.color), fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
-                Text(
-                    raw.title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = c.onSurface
-                )
+                Text(raw.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.onSurface)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    if (groups.isEmpty()) "این درس بخش حفظی جداگانه ندارد؛ پایه‌ای‌های ${meta.shortTitle} را مرور کن."
-                    else "${faDigits(groups.sumOf { it.items.size })} مورد را حفظ کن، بعد درس را بخوان.",
+                    when {
+                        groups == null -> "در حال آماده‌سازی…"
+                        total == 0 -> "این درس بخش حفظی جداگانه ندارد؛ پایه‌ای‌های ${meta.shortTitle} را مرور کن."
+                        else -> "${faDigits(doneN)} از ${faDigits(total)} مورد حفظ شده • هر مورد را که حفظ شدی لمس کن."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = c.onSurfaceVariant
                 )
+                if (total > 0) {
+                    Spacer(Modifier.height(10.dp))
+                    ThinProgress(doneN.toFloat() / total, height = 5.dp, barColor = readableAccent(meta.color))
+                }
                 Spacer(Modifier.height(14.dp))
                 PrimaryAction(
                     text = if (cameFromLesson) "بازگشت به درس" else "شروع مطالعهٔ درس",
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    if (cameFromLesson) nav.pop() else nav.push(Route.Lesson(lessonId))
+                    modifier = Modifier.fillMaxWidth().testTag("memo_start_lesson")
+                ) { if (cameFromLesson) nav.pop() else nav.openLesson(lessonId) }
+            }
+        }
+        val shown = groups
+        if (shown != null) {
+            if (shown.isEmpty()) {
+                items(essentials.take(2), key = { "lm_e_${it.title}" }) { g ->
+                    MemoGroupCard(g, meta.color, SCOPE_ESS + subjectId, store, Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
+                }
+            } else {
+                items(shown, key = { "lm_${it.title}" }) { g ->
+                    MemoGroupCard(g, meta.color, lessonId, store, Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
                 }
             }
         }
-        val shown = groups.ifEmpty { essentials.take(2) }
-        items(shown, key = { "lm_${it.title}" }) { g ->
-            MemoGroupCard(g, meta.color, Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
-        }
-        item {
+        item(key = "all") {
             Spacer(Modifier.height(6.dp))
             GroupCard {
                 GroupRow(
                     title = "همهٔ حفظی‌های ${meta.shortTitle}",
-                    subtitle = "پایه‌ای‌ها، رمزهای طلایی و همهٔ درس‌ها",
+                    subtitle = "پایه‌ای‌ها، رمزهای طلایی، فلش‌کارت‌ها و همهٔ درس‌ها",
                     icon = Icons.Filled.Lightbulb,
-                    tint = meta.color,
+                    tint = readableAccent(meta.color),
                     onClick = { nav.push(Route.Memorize(subjectId)) }
                 )
             }
@@ -370,61 +422,115 @@ fun LessonMemorizeScreen(lessonId: String, uiState: KonkoorUiState, nav: CalmNav
     }
 }
 
-/** کارت یک گروه حفظی: عنوان + نشان نوع + فهرست شماره‌دار موارد. */
 @Composable
-fun MemoGroupCard(group: MemoGroup, accentRaw: Color, modifier: Modifier = Modifier, maxItems: Int = Int.MAX_VALUE) {
+private fun FlashcardMemoList(subjectId: String, nav: CalmNavigator) {
+    val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
+    val store = rememberMemorizedStore()
+    val items = remember(subjectId) { LessonMemo.flashcardItems(subjectId) }
+    var query by rememberSaveable(subjectId) { mutableStateOf("") }
+    val filtered = remember(items, query) {
+        val q = query.trim()
+        if (q.isEmpty()) items else items.filter { it.title.contains(q, true) || it.detail.contains(q, true) }
+    }
+    val scope = SCOPE_FLASH + subjectId
+    LazyColumn(modifier = Modifier.fillMaxSize().testTag("memo_flash_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
+        item(key = "hdr") {
+            BackHeader("فلش‌کارت‌های ${meta.shortTitle}", subtitle = "${faDigits(store.countIn(scope))} از ${faDigits(items.size)} حفظ شد", onBack = { nav.pop() })
+        }
+        item(key = "search") {
+            ModernSearchField(query, { query = it }, "جستجو در کارت‌ها…", Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
+        }
+        items(filtered, key = { "fc_${it.title.hashCode()}_${it.detail.hashCode()}" }) { item ->
+            MemoStandaloneCard(null, item, scope, meta.color, store, Modifier.padding(horizontal = ScreenPadding, vertical = 5.dp), onOpen = null)
+        }
+    }
+}
+
+/* ───────────── کارت‌ها ───────────── */
+
+/** کارت یک گروه حفظی؛ هر ردیف با لمس «حفظ شد» علامت می‌خورد. */
+@Composable
+fun MemoGroupCard(
+    group: MemoGroup,
+    accentRaw: Color,
+    scope: String,
+    store: MemorizedStore,
+    modifier: Modifier = Modifier
+) {
     val c = MaterialTheme.colorScheme
     val accent = readableAccent(accentRaw)
-    CalmCard(modifier = modifier, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                group.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = c.onSurface,
-                modifier = Modifier.weight(1f)
-            )
+    CalmCard(modifier = modifier, contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 14.dp, bottom = 6.dp)) {
+        Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(group.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface, modifier = Modifier.weight(1f))
             StatusPill(text = group.kind.label, color = accent)
         }
-        Spacer(Modifier.height(6.dp))
-        val items = group.items.take(maxItems)
-        items.forEachIndexed { i, item ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.Top) {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 2.dp)
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.13f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(faDigits(i + 1), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = accent)
-                }
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        BidiFormatter.formatMixedPersianText(item.title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = c.onSurface
-                    )
-                    if (item.detail.isNotBlank()) {
-                        Text(
-                            BidiFormatter.formatMixedPersianText(item.detail),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = c.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-            if (i < items.lastIndex) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 32.dp),
-                    thickness = 0.5.dp,
-                    color = c.outlineVariant.copy(alpha = 0.5f)
-                )
+        Spacer(Modifier.height(4.dp))
+        group.items.forEachIndexed { i, item ->
+            MemoItemRow(item, i, scope, accent, store)
+        }
+    }
+}
+
+@Composable
+private fun MemoItemRow(item: MemoItem, index: Int, scope: String, accent: Color, store: MemorizedStore) {
+    val c = MaterialTheme.colorScheme
+    val key = remember(scope, item) { LessonMemo.itemKey(scope, item) }
+    val done = store.isMemorized(key)
+    val badgeBg by animateColorAsState(if (done) accent else accent.copy(alpha = 0.13f), spring(), label = "memoBadge")
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { store.toggle(key) }
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier.padding(top = 2.dp).size(24.dp).clip(CircleShape).background(badgeBg),
+            contentAlignment = Alignment.Center
+        ) {
+            if (done) Icon(Icons.Filled.Check, contentDescription = "حفظ شد", tint = c.surface, modifier = Modifier.size(15.dp))
+            else Text(faDigits(index + 1), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = accent)
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                BidiFormatter.formatMixedPersianText(item.title),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = if (done) c.onSurfaceVariant else c.onSurface
+            )
+            if (item.detail.isNotBlank()) {
+                Text(BidiFormatter.formatMixedPersianText(item.detail), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
             }
         }
+    }
+}
+
+/** کارت تکی (نتیجهٔ جستجو یا فلش‌کارت) با تیک «حفظ شد». */
+@Composable
+private fun MemoStandaloneCard(
+    source: String?,
+    item: MemoItem,
+    scope: String,
+    rawColor: Color,
+    store: MemorizedStore,
+    modifier: Modifier = Modifier,
+    onOpen: (() -> Unit)?
+) {
+    val accent = readableAccent(rawColor)
+    CalmCard(modifier = modifier, onClick = onOpen, contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 4.dp)) {
+        if (source != null) {
+            Text(
+                source,
+                style = MaterialTheme.typography.labelMedium,
+                color = accent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 10.dp)
+            )
+        }
+        MemoItemRow(item, 0, scope, accent, store)
     }
 }
 
@@ -434,10 +540,10 @@ fun MemorizeBeforeCard(next: ZeroLesson, nav: CalmNavigator, modifier: Modifier 
     val subjectId = remember(next.id) { next.normalizedSubjectId() }
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val preview: MemoGroup? = remember(next.id) {
-        buildLessonMemoGroups(next, enrich = false).firstOrNull()
-            ?: MemorizationCatalog.subjectEssentials(subjectId).firstOrNull()
+        LessonMemo.groupsFor(next, enrich = false).firstOrNull() ?: MemorizationCatalog.subjectEssentials(subjectId).firstOrNull()
     }
     val c = MaterialTheme.colorScheme
+    val warm = Tone.tertiary
     CalmCard(
         modifier = modifier.testTag("today_memorize_card"),
         onClick = { nav.push(Route.LessonMemorize(next.id)) },
@@ -445,21 +551,15 @@ fun MemorizeBeforeCard(next: ZeroLesson, nav: CalmNavigator, modifier: Modifier 
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFFD97706).copy(alpha = 0.13f)),
+                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(warm.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = Color(0xFFD97706), modifier = Modifier.size(19.dp))
+                Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = warm, modifier = Modifier.size(19.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text("اول این‌ها را حفظ کن", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface)
-                Text(
-                    preview?.title ?: "حفظی‌های ${meta.shortTitle}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Text(preview?.title ?: "حفظی‌های ${meta.shortTitle}", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         val items = preview?.items.orEmpty().take(3)
@@ -470,9 +570,7 @@ fun MemorizeBeforeCard(next: ZeroLesson, nav: CalmNavigator, modifier: Modifier 
                     Box(Modifier.padding(top = 8.dp).size(5.dp).clip(CircleShape).background(readableAccent(meta.color)))
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        BidiFormatter.formatMixedPersianText(
-                            if (item.detail.isBlank()) item.title else "${item.title}: ${item.detail}"
-                        ),
+                        BidiFormatter.formatMixedPersianText(if (item.detail.isBlank()) item.title else "${item.title}: ${item.detail}"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.onSurface,
                         maxLines = 2,

@@ -123,14 +123,6 @@ private fun sectionShortLabel(section: LessonSection): String = when (section) {
     LessonSection.Check -> "سؤال پایانی"
 }
 
-private fun sectionSvgIcon(section: LessonSection) = when (section) {
-    LessonSection.Intro -> CalmSvgIcons.SectionIntroFlag
-    is LessonSection.Step -> CalmSvgIcons.SectionStepLayers
-    is LessonSection.Example -> CalmSvgIcons.SectionExampleBulb
-    is LessonSection.Summary -> CalmSvgIcons.SectionSummaryGem
-    LessonSection.Check -> CalmSvgIcons.SectionCheckTarget
-}
-
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
@@ -189,11 +181,12 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             // مسیر راهنما (breadcrumb): درس ‹ فصل
             Column(Modifier.weight(1f)) {
                 Text(
-                    subject.shortTitle,
+                    remember(lesson.id) { lessonBreadcrumb(lesson, subject.id) },
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 val crumb = lesson.chapterTitle.trim().ifBlank { lesson.bookTitle.trim() }
                 if (crumb.isNotEmpty()) {
