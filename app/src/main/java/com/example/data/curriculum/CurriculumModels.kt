@@ -3490,6 +3490,12 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
 }
 
 private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = when (id) {
+    // فرهنگیان — درس‌های تألیفی هوش تصویری و مهارت تدریس (FarhangianAuthoredLessons1406)
+    "farh-auth-visual-iq",
+    "farh-auth-teach-01-classroom",
+    "farh-auth-teach-02-design",
+    "farh-auth-teach-03-assessment" -> 4 to "📕 هوش تصویری و مهارت‌های تدریس فرهنگیان ۱۴۰۶ (تألیفی)"
+
     // روان‌شناسی یازدهم — ۸ درس کتاب رسمی ۱۱۱۲۲۴ (PsychologyBook111224Lessons1406)
     "psych11-book-01",
     "psych11-book-02",
