@@ -290,6 +290,7 @@ object FlashcardAndQuizBank {
             addAll(PsychologyCompletion1406.lessons)
             addAll(PsychologyGapsCompletion1406.lessons)
             addAll(EduPsychGapCompletion1406.lessons)
+            addAll(PsychologyBook111224Lessons1406.lessons)
             addAll(FarsiCompletion1406.lessons)
             addAll(Farsi3Part1Completion1406.lessons)
             addAll(Farsi3Part2Completion1406.lessons)
@@ -306,6 +307,7 @@ object FlashcardAndQuizBank {
             addAll(Farsi2Part5Completion1406.lessons)
             addAll(FarhangianCompletion1406.lessons)
             addAll(FarhangianSourcesCompletion1406.lessons)
+            addAll(FarhangianAuthoredLessons1406.lessons)
             addAll(Farhangian1406GuideCompletion1406.lessons)
             addAll(Farhangian1406OtherGroupsCompletion1406.lessons)
             addAll(EconomicsRebuildPart1Completion1406.lessons)
@@ -1799,7 +1801,7 @@ object FlashcardAndQuizBank {
             zeroLevelSolution = "کنش انسانی چهار ویژگیِ آگاهانه بودن، ارادی بودن، هدفمند بودن و معنادار بودن دارد؛ و هنگامی که با در نظر گرفتن دیگران انجام شود «کنش اجتماعی» نام می‌گیرد.",
             shortcutTechnique = "آگاهانه + ارادی + معطوف به دیگران = کنش اجتماعی!"
         )
-    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + buildLessonQuizQuestions())
+    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + buildLessonQuizQuestions() + FarhangianAuthoredPracticePack1406.quizQuestions)
         .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
         .distinctBy { it.id }
     }

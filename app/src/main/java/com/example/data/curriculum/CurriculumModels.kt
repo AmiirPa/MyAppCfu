@@ -1151,6 +1151,8 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "philo_04_grade11_history_epistemology",
     "phil1-01-ashnayi-ba-falsafeh",
     "phil1-02-rishehaye-falsafeh",
+    "phil1-02-rishe-va-shakheha",
+    "phil1-08-tarikhche-marefat",
     "phil1-03-falsafe-va-zendegi",
     "phil1-04-abzarhaye-shenakht",
     "phil1-05-zendegi-bar-asas-andishe",
@@ -1160,7 +1162,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "phil1-09-chisti-ensan-1",
     "phil1-10-chisti-ensan-2",
     "phil1-11-ensan-mowjud-akhlaqgara",
-    "phil1-12-azadi-ekhtiyar-saadat" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (درس ۱ تا ۱۲)"
+    "phil1-12-azadi-ekhtiyar-saadat" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (۱۱ درس رسمی + مطالعهٔ تکمیلی)"
 
     "phil_11_ch3_islamic_philosophy_ethics",
     "phil_05_grade12_existence_quiddity",
@@ -3488,6 +3490,22 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
 }
 
 private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = when (id) {
+    // فرهنگیان — درس‌های تألیفی هوش تصویری و مهارت تدریس (FarhangianAuthoredLessons1406)
+    "farh-auth-visual-iq",
+    "farh-auth-teach-01-classroom",
+    "farh-auth-teach-02-design",
+    "farh-auth-teach-03-assessment" -> 4 to "📕 هوش تصویری و مهارت‌های تدریس فرهنگیان ۱۴۰۶ (تألیفی)"
+
+    // روان‌شناسی یازدهم — ۸ درس کتاب رسمی ۱۱۱۲۲۴ (PsychologyBook111224Lessons1406)
+    "psych11-book-01",
+    "psych11-book-02",
+    "psych11-book-03",
+    "psych11-book-04",
+    "psych11-book-05",
+    "psych11-book-06",
+    "psych11-book-07",
+    "psych11-book-08" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — روان‌شناسی یازدهم: ۸ درس کتاب رسمی (کد ۱۱۱۲۲۴)"
+
     // تکمیل کتاب‌های دبیرستان، قرآن متوسطه اول و قدم‌های ۹۹ و ۱۰۰ کنکور ۱۴۰۶
     "neg1-01-tosif-moshahdeh",
     "neg1-02-masal-nevisi",
@@ -3504,8 +3522,7 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
     "arabi2-04-afaal-naqeseh",
     "arabi2-05-mozare-mansoob-majzoom",
     "arabi2-06-moqarebeh-vasfiyeh",
-    "arabi2-07-jomleh-vasfiyeh",
-    "arabi2-08-horoof-moshabaha" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲"
+    "arabi2-07-jomleh-vasfiyeh" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲"
 
     "math1-10-ch1-quadratic-master" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۱"
     "math2-11-ch1-logic-propositions",
@@ -3519,7 +3536,7 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
     "eng12-vision3-lesson1-2-3-final" -> 4 to "📕 پایه دوازدهم (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب Vision 3 + بانک کامل لغات هفتم تا دوازدهم"
 
     "phil1-11-ch1-socrates-plato-aristotle",
-    "phil1-11-ch2-farabi-ibnsina-suhrawardi" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (درس ۱ تا ۱۲)"
+    "phil1-11-ch2-farabi-ibnsina-suhrawardi" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (۱۱ درس رسمی + مطالعهٔ تکمیلی)"
 
     "mohit11-01-water-soil-air",
     "mohit11-02-biodiversity-waste-tourism",
@@ -3635,6 +3652,8 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
 
     // تکمیل پوشش ۱۰۰٪: درس ۴ مجزای عربی ۳ دوازدهم انسانی (چاپ ۱۴۰۵)
     "ar12-04-lesson4-standalone-mansoobat" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳ و جمع‌بندی ۱۰۰٪"
+    // حروف مشبهة بالفعل و لای نفی جنس: درس ۱ عربی ۳ (دوازدهم)، نه عربی ۲
+    "arabi2-08-horoof-moshabaha" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳ و جمع‌بندی ۱۰۰٪"
 
     else -> 4 to "📕 مباحث تکمیلی کتاب درسی و جمع‌بندی کنکور ۱۴۰۶"
 }
@@ -4149,7 +4168,7 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
     "arabic_02_feal_bab_majhool" -> "📚 مطابق درس ۳ تا ۸ عربی، زبان قرآن ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۱۱: ۸ باب مزید و فعل مجهول)"
     "arabic_11_ch1_tafzeel_makan_zaman" -> "📚 مطابق درس ۱ و ۲ عربی، زبان قرآن ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: اسم تفضیل، مکان، زمان و خطاهای ترجمه)"
     "arabic_11_ch2_shart_and_naqeseh" -> "📚 مطابق درس ۳ و ۴ عربی، زبان قرآن ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: اسلوب شرط و افعال ناقصه)"
-    "arabic_11_ch3_moqarabeh_vasfiyeh_huruf" -> "📚 مطابق درس ۵، ۶ و ۷ عربی، زبان قرآن ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: افعال مقاربه، جمله وصفیه و معانی حروف)"
+    "arabic_11_ch3_moqarabeh_vasfiyeh_huruf" -> "📚 مطابق درس ۴، ۵ و ۶ عربی، زبان قرآن ۲ انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: مضارع منصوب، الجملة بعد النکرة، حروف جازمه) + پیش‌خوانی حروف مشبهه (عربی ۳ درس ۱) و افعال مقاربه (تکمیلی)"
     "english_10_vision1_lesson1_saving_nature" -> "📚 مطابق درس ۱ و ۲ کتاب Vision 1 — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۱۲: Saving Nature, Future Will / Be going to)"
     "english_10_vision1_lesson2_wonders_creation" -> "📚 مطابق درس ۲ و ۳ کتاب Vision 1 — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۱۲: Wonders of Creation, Comparatives & Superlatives)"
     "english_10_vision1_lesson3_value_knowledge" -> "📚 مطابق درس ۳ و ۴ کتاب Vision 1 — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۱۲: Value of Knowledge, Past Progressive, Reflexive & Modals)"
@@ -4158,7 +4177,7 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
     "english_11_vision2_lesson3_culture_and_art" -> "📚 مطابق درس ۳ کتاب Vision 2 — پایه یازدهم (چاپ ۱۴۰۴، کد ۱۱۱۲۱۲: Art & Culture, Conditional Type 1 & Phrasal Verbs)"
     "arooz_00_bahr_barcode" -> "📚 مطابق علوم و فنون ادبی ۲ و ۳ (چاپ ۱۴۰۴ و ۱۴۰۵) — جدول بارکد ۴ رقمی بحرها و تشخیص فوری اوزان"
     "arooz_10_ch2_ghafieh_tabsareha" -> "📚 مطابق درس ۹ و ۱۲ علوم و فنون ادبی ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۱۸: قواعد، حروف و تبصره‌های قافیه)"
-    "arooz_11_ch2_nahamsan_meters" -> "📚 مطابق درس ۶، ۹ و ۱۲ علوم و فنون ادبی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۰۳: اوزان ناهمسان و دولختی)"
+    "arooz_11_ch2_nahamsan_meters" -> "📚 مطالعهٔ تکمیلی: اوزان ناهمسان در کتاب علوم و فنون ادبی ۳ (دوازدهم) آموزش داده می‌شود؛ اوزان همسان و دولختی فنون ۲ در درس‌های ۵، ۸ و ۱۱ (کد ۱۱۱۲۰۳) است"
     "fonoon_01_bayani_figures" -> "📚 مطابق درس ۲، ۵، ۸ و ۱۱ علوم و فنون ادبی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۰۳: تشبیه، استعاره، مجاز و کنایه)"
     "philo_03_logic_syllogism_conditional" -> "📚 مطابق درس ۸، ۹ و ۱۰ منطق — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۲۰: قیاس اقترانی، قیاس استثنایی و مغالطات)"
     "logic_10_lesson1_2_concepts_terms" -> "📚 مطابق درس ۱ و ۲ منطق — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۲۰: تفکر، تصور و تصدیق، دلالت و اقسام الفاظ)"
@@ -4175,7 +4194,7 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
     "geo_11_ch3_case_studies_sw_asia_europe" -> "📚 مطابق مطالعه‌های موردی جغرافیا ۲ (ناحیه‌ای) — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۸: نپال، ناحیه فرهنگی جهان اسلام، خلیج فارس و اتحادیه اروپا)"
     "geo_12_ch1_applied_geography_hazards" -> "📚 مطابق درس ۱ تا ۴ جغرافیا ۳ (کاربردی) — پایه دوازدهم انسانی (چاپ ۱۴۰۵، کد ۱۱۲۲۱۸: شهر و روستا، مخاطرات طبیعی و مدیریت بحران)"
     "dini_10_ch1_purpose_creation_theology" -> "📚 مطابق درس ۱ تا ۱۲ دین و زندگی ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۰۵)"
-    "dini_10_ch3_friendship_ethics_society" -> "📚 مطابق درس ۷ تا ۱۲ دین و زندگی ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۰۱: واقعه بزرگ قیامت، فرشتگان، دوستی و عفاف)"
+    "dini_10_ch3_friendship_ethics_society" -> "📚 مطابق درس ۸ تا ۱۳ دین و زندگی ۱ — پایه دهم انسانی (چاپ ۱۴۰۵، کد ۱۱۰۲۰۵: فرجام کار، آهنگ سفر، اعتماد بر او، نماز و روزه، آراستگی و پوشیدگی)"
     "dini_11_ch1_divine_guidance_quran_prophet" -> "📚 مطابق درس ۱ تا ۵ دین و زندگی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۴: هدایت الهی، اعجاز قرآن و ختم نبوت)"
     "dini_11_ch3_imams_life_ghaybat_velayat" -> "📚 مطابق درس ۹ تا ۱۴ دین و زندگی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۴: سیره ائمه ع، عصر غیبت، ولایت فقیه و انتظار)"
     "farsi_10_ch2_literary_intellectual_realms" -> "📚 مطابق درس ۱ تا ۱۸ فارسی ۱ — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۰۱: قلمرو ادبی، فکری، املا و تاریخ ادبیات)"
