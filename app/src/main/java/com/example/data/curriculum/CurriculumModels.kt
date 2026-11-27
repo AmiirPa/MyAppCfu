@@ -3490,6 +3490,16 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
 }
 
 private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = when (id) {
+    // روان‌شناسی یازدهم — ۸ درس کتاب رسمی ۱۱۱۲۲۴ (PsychologyBook111224Lessons1406)
+    "psych11-book-01",
+    "psych11-book-02",
+    "psych11-book-03",
+    "psych11-book-04",
+    "psych11-book-05",
+    "psych11-book-06",
+    "psych11-book-07",
+    "psych11-book-08" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — روان‌شناسی یازدهم: ۸ درس کتاب رسمی (کد ۱۱۱۲۲۴)"
+
     // تکمیل کتاب‌های دبیرستان، قرآن متوسطه اول و قدم‌های ۹۹ و ۱۰۰ کنکور ۱۴۰۶
     "neg1-01-tosif-moshahdeh",
     "neg1-02-masal-nevisi",
