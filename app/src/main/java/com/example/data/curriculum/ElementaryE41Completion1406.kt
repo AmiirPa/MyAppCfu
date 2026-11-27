@@ -912,8 +912,8 @@ object ElementaryE41Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام‌یک گوه است؟",
-                options = listOf("چرخ دوچرخه", "تبر", "درِ شیشه مربا", "قرقره پرچم"),
-                correctIndex = 1,
+                options = listOf("چرخ دوچرخه", "قرقره پرچم", "درِ شیشه مربا", "تبر"),
+                correctIndex = 3,
                 explanation = "تبر یک گوه است؛ لبه تیز تبر چوب را می‌شکافد. قرقره پرچم یک قرقره است، چرخ دوچرخه یک چرخ و محور است و درِ شیشه مربا مثل پیچ کار می‌کند."
             )
         ),

@@ -52,8 +52,8 @@ object HighSchoolMissingPracticesPart2_1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "در جمله «یُحْتَرَمُ العالِمُ»، نقش دستوری «العالِمُ» کدام است؟",
-                options = listOf("فاعل", "مفعول", "نایب فاعل", "حال"),
-                correctIndex = 2,
+                options = listOf("نایب فاعل", "مفعول", "فاعل", "حال"),
+                correctIndex = 0,
                 explanation = "فعل «یُحْتَرَمُ» مضارع مجهول است (حرف اول ضمه و ماقبل آخر فتحه)؛ پس اسم مرفوع بعد از آن نایب فاعل است."
             )
         ),
@@ -502,8 +502,8 @@ object HighSchoolMissingPracticesPart2_1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "درک این گزاره که «عدالت نیکو و ستم ناپسند است» کار کدام قوه عقلانی است؟",
-                options = listOf("عقل نظری", "عقل عملی", "حس ظاهری", "تخیل محض"),
-                correctIndex = 1,
+                options = listOf("عقل عملی", "عقل نظری", "حس ظاهری", "تخیل محض"),
+                correctIndex = 0,
                 explanation = "تشخیص خوب و بد و بایدها و نبایدهای اخلاقی بر عهده عقل عملی است."
             )
         ),
@@ -552,8 +552,8 @@ object HighSchoolMissingPracticesPart2_1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "اگر قیمت یک کالا کمتر از قیمت تعادلی تعیین شود، در بازار چه اتفاقی می‌افتد؟",
-                options = listOf("مازاد عرضه ایجاد می‌شود", "مازاد تقاضا (کمبود) ایجاد می‌شود", "عرضه و تقاضا برابر می‌مانند", "منحنی عرضه حذف می‌شود"),
-                correctIndex = 1,
+                options = listOf("مازاد عرضه ایجاد می‌شود", "منحنی عرضه حذف می‌شود", "عرضه و تقاضا برابر می‌مانند", "مازاد تقاضا (کمبود) ایجاد می‌شود"),
+                correctIndex = 3,
                 explanation = "در قیمت پایین‌تر از تعادل، خریداران بیشتری متقاضی‌اند و فروشندگان کمتر عرضه می‌کنند؛ پس کمبود (مازاد تقاضا) رخ می‌دهد."
             )
         ),

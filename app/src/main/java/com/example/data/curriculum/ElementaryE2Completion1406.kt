@@ -217,8 +217,8 @@ object ElementaryE2Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام کلمه با نشانه «گـ گ» شروع می‌شود؟",
-                options = listOf("پدر", "گل", "کتاب", "پروانه"),
-                correctIndex = 1,
+                options = listOf("پدر", "پروانه", "کتاب", "گل"),
+                correctIndex = 3,
                 explanation = "«گل» با «گـ» شروع می‌شود؛ «پدر» و «پروانه» با «پـ» شروع می‌شوند و «کتاب» با «کـ» شروع می‌شود."
             )
         ),

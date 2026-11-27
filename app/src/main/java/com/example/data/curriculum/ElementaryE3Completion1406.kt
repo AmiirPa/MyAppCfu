@@ -80,8 +80,8 @@ object ElementaryE3Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام کلمه با نشانه «ح» شروع می‌شود؟",
-                options = listOf("سیب", "مدرسه", "حلزون", "کتاب"),
-                correctIndex = 2,
+                options = listOf("حلزون", "مدرسه", "سیب", "کتاب"),
+                correctIndex = 0,
                 explanation = "«حلزون» با «حـ» شروع می‌شود. «سیب» با «س»، «مدرسه» با «م» و «کتاب» با «ک» شروع می‌شوند و نشانه «ح» ندارند."
             )
         ),
@@ -206,8 +206,8 @@ object ElementaryE3Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام کلمه نشانه «غ» دارد؟",
-                options = listOf("سیب", "کلاغ", "مدرسه", "کتاب"),
-                correctIndex = 1,
+                options = listOf("سیب", "کتاب", "مدرسه", "کلاغ"),
+                correctIndex = 3,
                 explanation = "«کلاغ» با «ـغ» تمام می‌شود و نشانه «غ» دارد. «سیب»، «مدرسه» و «کتاب» نشانه «غ» ندارند."
             )
         ),
@@ -269,8 +269,8 @@ object ElementaryE3Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام کلمه نشانه «ظ» دارد؟",
-                options = listOf("حضرت", "ظلم", "مریض", "بعضی"),
-                correctIndex = 1,
+                options = listOf("حضرت", "بعضی", "مریض", "ظلم"),
+                correctIndex = 3,
                 explanation = "«ظلم» با «ظ» نوشته می‌شود. «حضرت»، «مریض» و «بعضی» با «ض» نوشته می‌شوند و نشانه «ظ» ندارند."
             )
         ),
@@ -332,8 +332,8 @@ object ElementaryE3Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "وقتی در متن نقطه می‌بینیم، چه کار باید بکنیم؟",
-                options = listOf("تندتر بخوانیم", "بایستیم و نفس بکشیم", "صدایمان را بالا ببریم", "با هیجان بخوانیم"),
-                correctIndex = 1,
+                options = listOf("تندتر بخوانیم", "با هیجان بخوانیم", "صدایمان را بالا ببریم", "بایستیم و نفس بکشیم"),
+                correctIndex = 3,
                 explanation = "نقطه یعنی جمله تمام شده است؛ باید بایستیم و نفس بکشیم و بعد جمله بعدی را شروع کنیم. تند خواندن، بالا بردن صدا و هیجان مال نشانه‌های دیگر است."
             )
         ),
@@ -420,8 +420,8 @@ object ElementaryE3Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام عدد بیشتر است؟",
-                options = listOf("سه", "پنج", "دو", "یک"),
-                correctIndex = 1,
+                options = listOf("سه", "یک", "دو", "پنج"),
+                correctIndex = 3,
                 explanation = "پنج بیشتر از سه، دو و یک است؛ چون وقتی می‌شماری، پنج بعد از سه و دو و یک می‌آید. پنج یعنی به اندازه انگشت‌های یک دست."
             )
         ),
