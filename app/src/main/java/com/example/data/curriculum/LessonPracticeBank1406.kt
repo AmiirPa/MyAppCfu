@@ -29,7 +29,8 @@ object LessonPracticeBank1406 {
         listOf(
             LessonPracticeBank1406Math.entries,
             LessonPracticeBank1406Economics.entries,
-            LessonPracticeBank1406Arabic.entries
+            LessonPracticeBank1406Arabic.entries,
+            LessonPracticeBank1406Psychology.entries
         ).flatten()
     }
 
