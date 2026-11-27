@@ -3506,8 +3506,7 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
     "arabi2-04-afaal-naqeseh",
     "arabi2-05-mozare-mansoob-majzoom",
     "arabi2-06-moqarebeh-vasfiyeh",
-    "arabi2-07-jomleh-vasfiyeh",
-    "arabi2-08-horoof-moshabaha" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲"
+    "arabi2-07-jomleh-vasfiyeh" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲"
 
     "math1-10-ch1-quadratic-master" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۱"
     "math2-11-ch1-logic-propositions",
@@ -3637,6 +3636,8 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
 
     // تکمیل پوشش ۱۰۰٪: درس ۴ مجزای عربی ۳ دوازدهم انسانی (چاپ ۱۴۰۵)
     "ar12-04-lesson4-standalone-mansoobat" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳ و جمع‌بندی ۱۰۰٪"
+    // حروف مشبهة بالفعل و لای نفی جنس: درس ۱ عربی ۳ (دوازدهم)، نه عربی ۲
+    "arabi2-08-horoof-moshabaha" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳ و جمع‌بندی ۱۰۰٪"
 
     else -> 4 to "📕 مباحث تکمیلی کتاب درسی و جمع‌بندی کنکور ۱۴۰۶"
 }
@@ -4151,7 +4152,7 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
     "arabic_02_feal_bab_majhool" -> "📚 مطابق درس ۳ تا ۸ عربی، زبان قرآن ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۱۱: ۸ باب مزید و فعل مجهول)"
     "arabic_11_ch1_tafzeel_makan_zaman" -> "📚 مطابق درس ۱ و ۲ عربی، زبان قرآن ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: اسم تفضیل، مکان، زمان و خطاهای ترجمه)"
     "arabic_11_ch2_shart_and_naqeseh" -> "📚 مطابق درس ۳ و ۴ عربی، زبان قرآن ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: اسلوب شرط و افعال ناقصه)"
-    "arabic_11_ch3_moqarabeh_vasfiyeh_huruf" -> "📚 مطابق درس ۵، ۶ و ۷ عربی، زبان قرآن ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: افعال مقاربه، جمله وصفیه و معانی حروف)"
+    "arabic_11_ch3_moqarabeh_vasfiyeh_huruf" -> "📚 مطابق درس ۴، ۵ و ۶ عربی، زبان قرآن ۲ انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: مضارع منصوب، الجملة بعد النکرة، حروف جازمه) + پیش‌خوانی حروف مشبهه (عربی ۳ درس ۱) و افعال مقاربه (تکمیلی)"
     "english_10_vision1_lesson1_saving_nature" -> "📚 مطابق درس ۱ و ۲ کتاب Vision 1 — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۱۲: Saving Nature, Future Will / Be going to)"
     "english_10_vision1_lesson2_wonders_creation" -> "📚 مطابق درس ۲ و ۳ کتاب Vision 1 — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۱۲: Wonders of Creation, Comparatives & Superlatives)"
     "english_10_vision1_lesson3_value_knowledge" -> "📚 مطابق درس ۳ و ۴ کتاب Vision 1 — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۱۲: Value of Knowledge, Past Progressive, Reflexive & Modals)"
