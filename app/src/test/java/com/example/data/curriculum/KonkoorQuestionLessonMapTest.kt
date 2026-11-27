@@ -30,6 +30,12 @@ class KonkoorQuestionLessonMapTest {
     }
 
     @Test
+    fun everyRawLineIsWellFormed() {
+        val bad = KonkoorQuestionLessonMap1406.malformedLines()
+        assertTrue("malformed: ${bad.take(5)}", bad.isEmpty())
+    }
+
+    @Test
     fun questionsForLessonReturnsLinkedQuestions() {
         val anyLesson = KonkoorQuestionLessonMap1406.links.values.first().lessonId
         assertTrue(KonkoorQuestionLessonMap1406.questionsForLesson(anyLesson).isNotEmpty())
