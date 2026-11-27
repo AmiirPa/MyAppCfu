@@ -1151,6 +1151,8 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "philo_04_grade11_history_epistemology",
     "phil1-01-ashnayi-ba-falsafeh",
     "phil1-02-rishehaye-falsafeh",
+    "phil1-02-rishe-va-shakheha",
+    "phil1-08-tarikhche-marefat",
     "phil1-03-falsafe-va-zendegi",
     "phil1-04-abzarhaye-shenakht",
     "phil1-05-zendegi-bar-asas-andishe",
@@ -1160,7 +1162,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "phil1-09-chisti-ensan-1",
     "phil1-10-chisti-ensan-2",
     "phil1-11-ensan-mowjud-akhlaqgara",
-    "phil1-12-azadi-ekhtiyar-saadat" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (درس ۱ تا ۱۲)"
+    "phil1-12-azadi-ekhtiyar-saadat" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (۱۱ درس رسمی + مطالعهٔ تکمیلی)"
 
     "phil_11_ch3_islamic_philosophy_ethics",
     "phil_05_grade12_existence_quiddity",
@@ -3519,7 +3521,7 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
     "eng12-vision3-lesson1-2-3-final" -> 4 to "📕 پایه دوازدهم (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب Vision 3 + بانک کامل لغات هفتم تا دوازدهم"
 
     "phil1-11-ch1-socrates-plato-aristotle",
-    "phil1-11-ch2-farabi-ibnsina-suhrawardi" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (درس ۱ تا ۱۲)"
+    "phil1-11-ch2-farabi-ibnsina-suhrawardi" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (۱۱ درس رسمی + مطالعهٔ تکمیلی)"
 
     "mohit11-01-water-soil-air",
     "mohit11-02-biodiversity-waste-tourism",
