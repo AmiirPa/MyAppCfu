@@ -1617,6 +1617,22 @@ q_real_1403_ord_economics_157|gdp1406-02-gdp-calculation-nominal-real|0|0|2
 q_real_1403_ord_economics_158|eco-new-12-budjebandi|1|12|2
 q_real_1403_ord_economics_159|eco-new-14-pasandaz-sarmayegozari|1|14|2
 q_real_1403_ord_economics_160|eco-new-14-pasandaz-sarmayegozari|1|14|2
+q_real_1403_ord_arabic_81|arabic_05_konkoor_translation_keys|0|0|1
+q_real_1403_ord_arabic_82|arabic_05_konkoor_translation_keys|0|0|1
+q_real_1403_ord_arabic_83|arabic_05_konkoor_translation_keys|0|0|1
+q_real_1403_ord_arabic_84|arabic_05_konkoor_translation_keys|0|0|1
+q_real_1403_ord_arabic_85|arabic_05_konkoor_translation_keys|0|0|1
+q_real_1403_ord_arabic_86|arabic_05_konkoor_translation_keys|0|0|1
+q_real_1403_ord_arabic_87|arabic_05_konkoor_translation_keys|0|0|1
+q_real_1403_ord_arabic_88|arabic_05_konkoor_translation_keys|0|0|1
+q_real_1403_ord_arabic_93|ar12-06-lesson6-ialal-tahlil-sarfi|3|6|2
+q_real_1403_ord_arabic_94|ar12-06-lesson6-ialal-tahlil-sarfi|3|6|2
+q_real_1403_ord_arabic_95|arabic_step01_alphabet_diacritics_nouns|0|0|1
+q_real_1403_ord_arabic_96|arabic_02b_derived_nouns_qaleb|1|0|2
+q_real_1403_ord_arabic_97|gap-ar-01|1|8|1
+q_real_1403_ord_arabic_98|ar10-06-lesson6-majhool-naeb-fael|1|6|2
+q_real_1403_ord_arabic_99|ar12-05-lesson5-monada|3|5|2
+q_real_1403_ord_arabic_100|ar12-03-lesson3-istithna-tamyiz|3|3|2
 """
     )
 
