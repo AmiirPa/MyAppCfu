@@ -1312,7 +1312,9 @@ object KonkoorPastExamsArchive {
             Konkoor1406FullSimulatorPaper.papers +
             examPapers.mapIndexed { index, paper ->
                 buildCompleteOrderedBookletPaper(paper, index)
-            } + realExamPapers
+            } + realExamPapers +
+            // تمرین تألیفی فرهنگیان (غیررسمی؛ جدا از دفترچه‌های واقعی)
+            FarhangianAuthoredPracticePack1406.papers
     }
 
     /** همه دفترچه‌های واقعی (سؤال‌های رسمی سازمان سنجش با کلید رسمی)؛ بدون گزیده/شبیه‌ساز و بدون پرکننده. */
