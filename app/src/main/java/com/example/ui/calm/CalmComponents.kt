@@ -63,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
@@ -92,8 +93,8 @@ import com.example.ui.theme.rememberUiPrefs
  * - افشای تدریجی با بخش‌های تاشو (ExpandableSection).
  */
 
-/** فاصلهٔ افقی استاندارد و ریسپانسیو موبایل برای همهٔ صفحه‌ها. */
-val ScreenPadding = 16.dp
+/** فاصلهٔ افقی استاندارد همهٔ صفحه‌ها (حاشیهٔ جادار و یکدست نسخهٔ ۶). */
+val ScreenPadding = 20.dp
 
 /** ضریب تراکم فعلی (فشرده/راحت/جادار). */
 @Composable
@@ -217,6 +218,7 @@ fun CalmCard(
         val indication = androidx.compose.foundation.LocalIndication.current
         modifier
             .fillMaxWidth()
+            .softShadow(isDark, tonal)
             .pressScale(interaction, 0.985f)
             .clip(MaterialTheme.shapes.large)
             .clickable(interactionSource = interaction, indication = indication) {
@@ -226,10 +228,11 @@ fun CalmCard(
     } else {
         modifier
             .fillMaxWidth()
+            .softShadow(isDark, tonal)
             .clip(MaterialTheme.shapes.large)
     }
-    val borderColor = accentBorder?.copy(alpha = if (isDark) 0.32f else 0.24f)
-        ?: colors.outlineVariant.copy(alpha = if (isDark) 0.38f else 0.55f)
+    val borderColor = accentBorder?.copy(alpha = if (isDark) 0.30f else 0.20f)
+        ?: colors.outlineVariant.copy(alpha = if (isDark) 0.34f else 0.38f)
     Surface(
         modifier = interactiveModifier,
         shape = MaterialTheme.shapes.large,
@@ -243,6 +246,23 @@ fun CalmCard(
     ) {
         Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
     }
+}
+
+/**
+ * سایهٔ بسیار نرم و پخش (فقط حالت روز): کارت‌ها به‌جای کادر تیره با یک هالهٔ ملایم از زمینه جدا می‌شوند.
+ * در حالت شب/مشکی سایه دیده نمی‌شود و جدایی با رنگ سطح انجام می‌شود.
+ */
+@Composable
+fun Modifier.softShadow(isDark: Boolean, tonal: Boolean = false): Modifier {
+    if (isDark || tonal) return this
+    val shape = MaterialTheme.shapes.large
+    return this.shadow(
+        elevation = 10.dp,
+        shape = shape,
+        clip = false,
+        ambientColor = Color(0xFF1E293B).copy(alpha = 0.05f),
+        spotColor = Color(0xFF1E293B).copy(alpha = 0.07f)
+    )
 }
 
 /** فاصله‌گذاری یکدست نسخهٔ ۶ (همهٔ صفحه‌ها از همین مقادیر استفاده می‌کنند). */

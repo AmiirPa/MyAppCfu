@@ -262,11 +262,10 @@ class AppThemeController(context: Context) {
     var selectedColorPalette by mutableStateOf(loadColorPalette())
         private set
 
-    // پیش‌فرض: در اندروید ۱۲ به بالا رنگ پویا (Material You) روشن است تا رنگ
-    // برنامه با تصویر زمینه دستگاه هماهنگ شود؛ کاربر هر وقت بخواهد از
-    // تنظیمات می‌تواند آن را خاموش کند و پالت انتخابی برگردد.
+    // پیش‌فرض نسخهٔ ۶: پالت گرم و زندهٔ خود برنامه (زمردی) تا ظاهر روی هر تصویر زمینه‌ای
+    // دلگیر و خاکستری نشود؛ رنگ پویا (Material You) در «ظاهر و نمایش» با یک کلید روشن می‌شود.
     var useDynamicColor by mutableStateOf(
-        prefs.getBoolean(KEY_DYNAMIC_COLOR, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        prefs.getBoolean(KEY_DYNAMIC_COLOR, false)
     )
         private set
 
@@ -709,7 +708,7 @@ class AppThemeController(context: Context) {
     fun resetAllAppearanceToStandard() {
         themeMode = AppThemeMode.SYSTEM
         selectedColorPalette = AppColorPalette.EMERALD_PERSIAN_ROYAL
-        useDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        useDynamicColor = false
         appLanguage = "fa"
         selectedFontPreset = BuiltInFontPreset.IRANSANSX
         customFontFamily = null
@@ -742,7 +741,7 @@ class AppThemeController(context: Context) {
         prefs.edit()
             .putString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
             .putString(KEY_COLOR_PALETTE, AppColorPalette.EMERALD_PERSIAN_ROYAL.name)
-            .putBoolean(KEY_DYNAMIC_COLOR, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+            .putBoolean(KEY_DYNAMIC_COLOR, false)
             .putString(KEY_APP_LANGUAGE, "fa")
             .putString(KEY_FONT_PRESET, BuiltInFontPreset.IRANSANSX.name)
             .remove(KEY_CUSTOM_FONT_PATH)

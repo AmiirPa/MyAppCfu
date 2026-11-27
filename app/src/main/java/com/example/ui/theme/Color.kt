@@ -61,14 +61,15 @@ val OnSurfaceDark = Color(0xFFE4E8F0)
 val SurfaceVariantDark = Color(0xFF242D3F)
 val OnSurfaceVariantDark = Color(0xFFA9B4C4)
 
-// Subject Accent Colors for Visual Differentiation (Harmonized with Minimalist Academic Theme)
-val SubjectMathColor = Color(0xFF243B63)       // Deep Academic Navy
-val SubjectFonoonColor = Color(0xFF4A5568)     // Slate Grey-Blue
-val SubjectAroozColor = Color(0xFF38836B)      // Academic Sage Green
-val SubjectArabicColor = Color(0xFF2B6CB0)     // Classic Blue
-val SubjectEnglishColor = Color(0xFF58769C)    // Muted Steel Blue
-val SubjectPhilosophyColor = Color(0xFF2C5282) // Royal Navy
-val SubjectFarhangianColor = Color(0xFF2F855A) // Deep Emerald
+// Subject Accent Colors — v6: warm, lively and clearly distinct per subject (never slate/grey),
+// still readable as text on white; dark/AMOLED lighten them via readableAccent().
+val SubjectMathColor = Color(0xFF2F6FDB)       // Bright Azure
+val SubjectFonoonColor = Color(0xFFD9485F)     // Warm Coral Rose
+val SubjectAroozColor = Color(0xFF1F9D74)      // Fresh Jade
+val SubjectArabicColor = Color(0xFF0B9A8C)     // Persian Turquoise
+val SubjectEnglishColor = Color(0xFF6D5BD0)    // Soft Violet
+val SubjectPhilosophyColor = Color(0xFFB0529E) // Orchid
+val SubjectFarhangianColor = Color(0xFF16A06A) // Lively Emerald
 
 /**
  * Material 3 Color Palettes selectable by the user.
