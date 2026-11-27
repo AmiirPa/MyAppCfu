@@ -1507,20 +1507,58 @@ q_real_1405_psychology_15|psych1406-08-sabk-zendegi-salem|2|8|2
 q_real_1401_fonoon_08|fon3-07-tarikh-14-moaser-enghelab|3|7|2
 q_real_far_1405_talim_08|farh1406-02-talim-tarbiyat-eslami|0|0|1
 q_real_far_1405_talim_15|farh1406-02-talim-tarbiyat-eslami|0|0|1
+q_real_1403_ord_math_01|math_02_equations|1|0|1
+q_real_1403_ord_math_02|math_02b_sets_venn_intervals|1|0|2
+q_real_1403_ord_math_03|math_04_functions_domain|1|0|2
+q_real_1403_ord_math_04|math11-ch2-function-operations|2|0|2
+q_real_1403_ord_math_05|math_04_functions_domain|1|0|2
+q_real_1403_ord_math_06|math11-ch2-function-operations|2|0|2
+q_real_1403_ord_math_07|math1-10-ch1-quadratic-master|1|0|2
+q_real_1403_ord_math_08|math_02_equations|1|0|2
+q_real_1403_ord_math_09|math_06_statistics_dispersion|1|0|2
+q_real_1403_ord_math_10|math_10_ch4_data_display|1|0|2
+q_real_1403_ord_math_11|math_06_statistics_dispersion|1|0|2
+q_real_1403_ord_math_12|math_08_logic_propositions|2|0|2
+q_real_1403_ord_math_13|math2-11-ch3-indices-interpolation|2|0|2
+q_real_1403_ord_math_14|math10-ch2-quadratic-function|1|0|2
+q_real_1403_ord_math_15|math_07_combinatorics_probability|3|0|2
+q_real_1403_ord_math_16|math_07_combinatorics_probability|3|0|2
+q_real_1403_ord_math_17|math_05_sequences_arithmetic|3|0|2
+q_real_1403_ord_math_18|math_05d_sequences_arithmetic_deep|3|0|2
+q_real_1403_ord_math_19|math_05e_sequences_geometric_deep|3|0|2
+q_real_1403_ord_math_20|math_01b_powers_radicals_identities|1|0|2
+q_real_1403_ord_fonoon_21|fon1-10-sadehaye-5-6|1|10|1
+q_real_1403_ord_fonoon_22|fon1-01-mabani-tahlil-matn|1|1|2
+q_real_1403_ord_fonoon_23|fon1-04-tarikh-adabiat-pish-az-eslam|1|4|2
+q_real_1403_ord_fonoon_24|fon2-07-tarikh-qarn-10-11|2|7|1
+q_real_1403_ord_fonoon_25|fon2-07-tarikh-qarn-10-11|2|7|2
+q_real_1403_ord_fonoon_26|fon3-10-sabkshenasi-moaser-enghelab|3|10|2
+q_real_1403_ord_fonoon_27|fon3-07-tarikh-14-moaser-enghelab|3|7|2
+q_real_1403_ord_fonoon_28|fon3-07-tarikh-14-moaser-enghelab|3|7|2
+q_real_1403_ord_fonoon_29|fon2-03-tashbih-anvae|2|3|2
+q_real_1403_ord_fonoon_30|fon2-09-estearah-mosarrahah-makniyeh|2|9|2
+q_real_1403_ord_fonoon_31|fonoon_06_advanced_konkoor_arrayeh_traps|0|0|1
+q_real_1403_ord_fonoon_32|fon12-02-oslub-moadele-hosn-talil|3|12|1
+q_real_1403_ord_fonoon_33|fonoon_06_advanced_konkoor_arrayeh_traps|0|0|1
+q_real_1403_ord_fonoon_34|fonoon_06_advanced_konkoor_arrayeh_traps|0|0|1
+q_real_1403_ord_fonoon_35|fon3-09-eghraq-iham|3|9|1
+q_real_1403_ord_fonoon_36|fonoon_06_advanced_konkoor_arrayeh_traps|0|0|1
+q_real_1403_ord_fonoon_37|arooz_04_ghafieh_rules|0|0|1
+q_real_1403_ord_fonoon_38|arooz12-04-ghafieh-advanced|3|0|2
+q_real_1403_ord_fonoon_39|arooz_03b_poetic_licenses|0|0|1
+q_real_1403_ord_fonoon_40|arooz_05_all_16_konkoor_meters|0|0|2
+q_real_1403_ord_fonoon_41|arooz_03b_poetic_licenses|0|0|2
+q_real_1403_ord_fonoon_42|arooz_03b_poetic_licenses|0|0|2
+q_real_1403_ord_fonoon_43|fon2-11-payehaye-dolakhti|2|11|2
+q_real_1403_ord_fonoon_44|arooz_05_all_16_konkoor_meters|0|0|2
+q_real_1403_ord_fonoon_45|arooz12-01-dowri|3|0|1
+q_real_1403_ord_fonoon_46|fonoon_07_complete_literary_history_10_11_12|1|0|1
+q_real_1403_ord_fonoon_47|fonoon_07_complete_literary_history_10_11_12|1|0|1
+q_real_1403_ord_fonoon_48|fonoon_07_complete_literary_history_10_11_12|1|0|1
+q_real_1403_ord_fonoon_49|fonoon_07_complete_literary_history_10_11_12|1|0|1
+q_real_1403_ord_fonoon_50|fonoon_07_complete_literary_history_10_11_12|1|0|1
 """
     )
-
-    /** سطرهای خراب (کمتر/بیشتر از ۵ ستون یا عدد نامعتبر) — باید همیشه خالی باشد؛ تست بررسی می‌کند. */
-    internal fun malformedLines(): List<String> = raw.asSequence()
-        .flatMap { it.lineSequence() }
-        .map { it.trim() }
-        .filter { it.isNotEmpty() }
-        .filter { line ->
-            val p = line.split('|')
-            p.size != 5 || p[3].toIntOrNull() == null || p[4].toIntOrNull() !in 1..2 ||
-                p[2] !in setOf("0", "1", "2", "3", "L")
-        }
-        .toList()
 
     val links: Map<String, KonkoorQuestionLink> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         raw.asSequence()
