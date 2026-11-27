@@ -174,8 +174,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             }
             SubjectSvgBadge(
                 subjectId = subject.id,
-                size = 32.dp,
-                iconSize = 18.dp
+                size = 28.dp,
+                iconSize = 16.dp
             )
             Spacer(Modifier.size(10.dp))
             // مسیر راهنما (breadcrumb): درس ‹ فصل
@@ -183,21 +183,12 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 Text(
                     remember(lesson.id) { lessonBreadcrumb(lesson, subject.id) },
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
-                val crumb = lesson.chapterTitle.trim().ifBlank { lesson.bookTitle.trim() }
-                if (crumb.isNotEmpty()) {
-                    Text(
-                        crumb,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                    )
-                }
+                // سطر دوم (فصل/کتاب) حذف شد: همین اطلاعات زیر عنوان درس آمده و سربرگ شلوغ می‌شد.
             }
             // قسمت‌های حفظی همین درس (پیش از مطالعه)
             IconButton(
@@ -232,9 +223,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = ScreenPadding, vertical = 6.dp),
+                .padding(horizontal = ScreenPadding - 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             if (previousTitle != null) {
                 TextButton(onClick = { nav.pop() }, modifier = Modifier.weight(1f).testTag("back_to_previous_lesson")) {
@@ -246,7 +237,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                     )
                 }
             }
-            StuckButton(modifier = if (previousTitle == null) Modifier.fillMaxWidth() else Modifier) { showStuck = true }
+            StuckButton { showStuck = true }
         }
         if (showStuck) {
             StuckOnTopicSheet(

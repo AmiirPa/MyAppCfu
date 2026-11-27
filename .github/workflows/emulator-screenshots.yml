@@ -96,7 +96,7 @@ jobs:
 
       - name: Run emulator and capture screenshots
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
