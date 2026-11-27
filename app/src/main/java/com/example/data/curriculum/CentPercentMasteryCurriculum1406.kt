@@ -364,10 +364,10 @@ object CentPercentMasteryCurriculum1406 {
                 options = listOf(
                     "واو معیت",
                     "واو مباینت",
-                    "واو عطف",
-                    "واو ربط"
+                    "واو ربط",
+                    "واو عطف"
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "«بیهوده‌کاری» معطوف به «نادانی» است و واو میان دو واژه هم‌نقش قرار گرفته، پس واو عطف است."
             )
         ),

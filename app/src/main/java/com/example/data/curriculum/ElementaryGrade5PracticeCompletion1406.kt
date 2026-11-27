@@ -1951,10 +1951,10 @@ object ElementaryGrade5PracticeCompletion1406 {
         options = listOf(
             "قرقره پرچم",
             "چرخ دوچرخه",
-            "تبر",
-            "پیچ درِ شیشه"
+            "پیچ درِ شیشه",
+            "تبر"
         ),
-        correctIndex = 2,
+        correctIndex = 3,
         explanation = "تبر گوه است، چون با لبه تیزش چوب را می‌شکافد. قرقره پرچم قرقره است، چرخ دوچرخه چرخ و محور است و پیچ درِ شیشه پیچ است."
     )
 ),
@@ -2630,11 +2630,11 @@ object ElementaryGrade5PracticeCompletion1406 {
         question = "اولین قدم خواندن متن آزاد چیست؟",
         options = listOf(
             "خلاصه کردن",
-            "انتخاب متن",
+            "حفظ کردن",
             "پیام را گفتن",
-            "حفظ کردن"
+            "انتخاب متن"
         ),
-        correctIndex = 1,
+        correctIndex = 3,
         explanation = "اولین قدم انتخاب است: یک متن کوتاه از فرهنگ محل خودت انتخاب کن؛ بعد پیش‌خوانی، خواندن، پیام و خلاصه می‌آیند."
     )
 ),
@@ -2901,12 +2901,12 @@ object ElementaryGrade5PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "به نظر خواجه نصیرالدین طوسی، کدام‌یک از همه کارسازتر است؟",
         options = listOf(
-            "شمشیر",
             "قلم",
+            "شمشیر",
             "دینار",
             "تشت"
         ),
-        correctIndex = 1,
+        correctIndex = 0,
         explanation = "خواجه گفت جامعه به هر سه نیاز دارد؛ ولی قلم از همه کارسازتر است، چون با قلم می‌توان رصدخانه و مدرسه ساخت و کتاب نوشت."
     )
 ),
@@ -2969,12 +2969,12 @@ object ElementaryGrade5PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "خلاصه یک متن آزاد چند جمله است؟",
         options = listOf(
-            "یک جمله",
-            "دو جمله",
             "سه جمله",
+            "دو جمله",
+            "یک جمله",
             "ده جمله"
         ),
-        correctIndex = 2,
+        correctIndex = 0,
         explanation = "خلاصه سه جمله است: اول چه شد، بعد چه شد، آخر چه شد. خلاصه باید کوتاه باشد، نه مثل متن بلند."
     )
 ),
@@ -3377,12 +3377,12 @@ object ElementaryGrade5PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "ارتباط خوب دو بخش دارد؛ آن دو بخش کدام‌اند؟",
         options = listOf(
-            "حرف زدن و فریاد زدن",
             "حرف زدن درست و گوش دادن درست",
+            "حرف زدن و فریاد زدن",
             "نگاه کردن و ساکت بودن",
             "نوشتن و خواندن"
         ),
-        correctIndex = 1,
+        correctIndex = 0,
         explanation = "ارتباط خوب دو بخش دارد: حرف زدن درست و گوش دادن درست؛ کسی که فقط حرف بزند و گوش ندهد، ارتباط خوبی ندارد."
     )
 ),
@@ -3717,12 +3717,12 @@ object ElementaryGrade5PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "کدام‌یک بیشترین آب را مصرف می‌کند؟",
         options = listOf(
-            "خوردن",
             "کشاورزی",
+            "خوردن",
             "شستن",
             "برق"
         ),
-        correctIndex = 1,
+        correctIndex = 0,
         explanation = "کشاورزی بیشترین آب را مصرف می‌کند، چون زمین‌های کشاورزی بزرگ‌اند و آب زیادی می‌خواهند."
     )
 ),
@@ -4000,12 +4000,12 @@ object ElementaryGrade5PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "کالا اول کجا ساخته می‌شود؟",
                 options = listOf(
-                    "در مغازه",
                     "در کارخانه",
+                    "در مغازه",
                     "در انبار",
                     "در خانه"
                 ),
-                correctIndex = 1,
+                correctIndex = 0,
                 explanation = "کالا اول در کارخانه ساخته می‌شود؛ بعد به انبار و مغازه می‌رود و آخر به دست ما می‌رسد."
             )
         ),
@@ -4352,12 +4352,12 @@ object ElementaryGrade5PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "حرکت وضعی زمین چه چیزی را می‌سازد؟",
                 options = listOf(
-                    "فصل‌ها را",
-                    "سال را",
                     "شب و روز را",
+                    "سال را",
+                    "فصل‌ها را",
                     "ماه را"
                 ),
-                correctIndex = 2,
+                correctIndex = 0,
                 explanation = "حرکت وضعی یعنی چرخیدن دور خودش؛ شب و روز را می‌سازد و ۲۴ ساعت طول می‌کشد. حرکت انتقالی فصل‌ها را می‌سازد."
             )
         ),
@@ -4488,12 +4488,12 @@ object ElementaryGrade5PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "زائران در مکه چه کار می‌کنند؟",
                 options = listOf(
-                    "خرید می‌کنند",
                     "دور کعبه می‌چرخند و دعا می‌کنند",
+                    "خرید می‌کنند",
                     "بازی می‌کنند",
                     "شنا می‌کنند"
                 ),
-                correctIndex = 1,
+                correctIndex = 0,
                 explanation = "زائران در مکه دور کعبه می‌چرخند، دعا می‌کنند و نماز می‌خوانند؛ حج یک عبادت است."
             )
         ),
@@ -4556,12 +4556,12 @@ object ElementaryGrade5PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "قبر پیامبر کجاست؟",
                 options = listOf(
-                    "در مکه",
                     "در مسجد النبی در مدینه",
+                    "در مکه",
                     "در کربلا",
                     "در نجف"
                 ),
-                correctIndex = 1,
+                correctIndex = 0,
                 explanation = "قبر پیامبر در مسجد النبی در مدینه است؛ پیامبر در مدینه زندگی کرد و در مدینه از دنیا رفت."
             )
         ),
@@ -4760,12 +4760,12 @@ object ElementaryGrade5PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "کدام حکومت علم و ادب را گسترش داد؟",
                 options = listOf(
-                    "طاهریان",
-                    "صفاریان",
                     "سامانیان",
+                    "صفاریان",
+                    "طاهریان",
                     "آل بویه"
                 ),
-                correctIndex = 2,
+                correctIndex = 0,
                 explanation = "سامانیان علم و ادب را گسترش دادند؛ در بخارا حکومت کردند و شاعران و دانشمندان را حمایت کردند."
             )
         ),
@@ -5101,11 +5101,11 @@ object ElementaryGrade5PracticeCompletion1406 {
                 question = "توحید یعنی چی؟",
                 options = listOf(
                     "برای خدا شریک قائل شویم",
-                    "خدا را یکی بدانیم",
+                    "خدا فرزند دارد",
                     "بت را بپرستیم",
-                    "خدا فرزند دارد"
+                    "خدا را یکی بدانیم"
                 ),
-                correctIndex = 1,
+                correctIndex = 3,
                 explanation = "توحید یعنی خدا را یکی بدانیم؛ خدا یکی است و شریکی ندارد."
             )
         ),
@@ -5780,12 +5780,12 @@ object ElementaryGrade5PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "امام زمان (عج) چندمین امام است؟",
                 options = listOf(
-                    "یازدهمین امام",
                     "دوازدهمین امام",
+                    "یازدهمین امام",
                     "دهمین امام",
                     "نهمین امام"
                 ),
-                correctIndex = 1,
+                correctIndex = 0,
                 explanation = "امام زمان (عج) دوازدهمین امام است؛ او فرزند امام حسن عسکری (ع) است و مثل خورشید پشت ابر، زنده است ولی دیده نمی‌شود."
             )
         ),
@@ -5850,10 +5850,10 @@ object ElementaryGrade5PracticeCompletion1406 {
                 options = listOf(
                     "هر چه داریم خرج کنیم",
                     "کمتر از نیاز مصرف کنیم",
-                    "به‌جا و به‌اندازه مصرف کنیم",
-                    "اصلاً مصرف نکنیم"
+                    "اصلاً مصرف نکنیم",
+                    "به‌جا و به‌اندازه مصرف کنیم"
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "درست مصرف کردن یعنی به‌جا و به‌اندازه مصرف کردن؛ اسراف نکردن یعنی درست مصرف کردن."
             )
         ),
@@ -6528,12 +6528,12 @@ object ElementaryGrade5PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "حضرت یوسف (ع) چه خوابی دید؟",
                 options = listOf(
-                    "در چاه افتاد",
                     "خورشید و ماه و یازده ستاره به او سجده می‌کنند",
+                    "در چاه افتاد",
                     "به مصر رفت",
                     "عزیز مصر شد"
                 ),
-                correctIndex = 1,
+                correctIndex = 0,
                 explanation = "حضرت یوسف (ع) خواب دید خورشید و ماه و یازده ستاره به او سجده می‌کنند؛ خورشید و ماه یعنی پدر و مادرش و یازده ستاره یعنی یازده برادرش."
             )
         ),
@@ -6598,10 +6598,10 @@ object ElementaryGrade5PracticeCompletion1406 {
                 options = listOf(
                     "ده سال",
                     "پنجاه سال",
-                    "صد سال",
-                    "هزار سال"
+                    "هزار سال",
+                    "صد سال"
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "خداوند عزیر (ع) را صد سال میراند و زنده کرد تا بفهمد خدا مردگان را زنده می‌کند."
             )
         ),
@@ -7073,11 +7073,11 @@ object ElementaryGrade5PracticeCompletion1406 {
                 question = "شکرگزاری یعنی چی؟",
                 options = listOf(
                     "نعمت‌ها را هدر دادن",
-                    "تشکر کردن از خدا",
+                    "از خدا چیزی نخواستن",
                     "نعمت‌ها را ندیدن",
-                    "از خدا چیزی نخواستن"
+                    "تشکر کردن از خدا"
                 ),
-                correctIndex = 1,
+                correctIndex = 3,
                 explanation = "شکرگزاری یعنی تشکر کردن از خدا و درست استفاده کردن از نعمت‌ها؛ وقتی خدا به ما نعمت می‌دهد، باید بگوییم خدا را شکر."
             )
         ),
@@ -7686,10 +7686,10 @@ object ElementaryGrade5PracticeCompletion1406 {
         options = listOf(
             "کسی که عجله می‌کند",
             "کسی که پولدار است",
-            "کسی که عقل دارد و درست تصمیم می‌گیرد",
-            "کسی که بزرگ است"
+            "کسی که بزرگ است",
+            "کسی که عقل دارد و درست تصمیم می‌گیرد"
         ),
-        correctIndex = 2,
+        correctIndex = 3,
         explanation = "خردمند یعنی کسی که عقل دارد و درست تصمیم می‌گیرد؛ خردمند اول فکر می‌کند، بعد تصمیم می‌گیرد."
     )
 ),

@@ -565,11 +565,11 @@ object ElementaryGrade4PracticeCompletion1406 {
         question = "منظور حکیم از «سرمایه» چیست؟",
         options = listOf(
             "پول و طلا",
-            "دانش و آگاهی",
+            "خانه و باغ",
             "کشتی و بادبان",
-            "خانه و باغ"
+            "دانش و آگاهی"
         ),
-        correctIndex = 1,
+        correctIndex = 3,
         explanation = "حکیم به امیر گفت سرمایه او دانش و آگاهی‌اش است؛ طوفان همه دارایی‌اش را برد، ولی دانشش را نتوانست ببرد."
     )
 ),
@@ -1172,12 +1172,12 @@ object ElementaryGrade4PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "منظور شاعر از «کشتی بی‌ناخدا» چیست؟",
                 options = listOf(
-                    "کشتی بزرگی که در دریا گم شد",
-                    "قایق ماهیگیران",
                     "گهواره موسی که خدا آن را روی آب می‌برد",
+                    "قایق ماهیگیران",
+                    "کشتی بزرگی که در دریا گم شد",
                     "کشتی حکیم در طوفان"
                 ),
-                correctIndex = 2,
+                correctIndex = 0,
                 explanation = "شاعر گهواره موسی را کشتی بی‌ناخدا می‌نامد؛ چون روی آب می‌رفت و ناخدایی نداشت و خدا خودش آن را می‌برد."
             )
         ),
@@ -2067,12 +2067,12 @@ object ElementaryGrade4PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "متن علمی چه متنی است؟",
         options = listOf(
-            "متنی که احساس و زیبایی می‌گوید",
             "متنی که واقعیت و خبر را با زبان ساده می‌گوید",
+            "متنی که احساس و زیبایی می‌گوید",
             "متنی که شعر است",
             "متنی که فقط قصه می‌گوید"
         ),
-        correctIndex = 1,
+        correctIndex = 0,
         explanation = "متن علمی، واقعیت و خبر را با زبان ساده و دقیق می‌گوید؛ متن ادبی احساس و زیبایی دارد."
     )
 ),
@@ -2764,12 +2764,12 @@ object ElementaryGrade4PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "«اما» و «ولی» چه کار می‌کنند؟",
         options = listOf(
-            "جمله را سؤالی می‌کنند",
             "دو جمله با معنی مخالف را به هم وصل می‌کنند",
+            "جمله را سؤالی می‌کنند",
             "جمله را تمام می‌کنند",
             "دلیل جمله را می‌گویند"
         ),
-        correctIndex = 1,
+        correctIndex = 0,
         explanation = "«اما» و «ولی» دو جمله با معنی مخالف را به هم وصل می‌کنند؛ مثل «گشتند، ولی پیدا نکردند»."
     )
 ),
@@ -3104,12 +3104,12 @@ object ElementaryGrade4PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "«اما» در جمله چه کار می‌کند؟",
         options = listOf(
-            "دلیل می‌گوید",
-            "زمان را می‌گوید",
             "دو جمله با معنی مخالف را به هم وصل می‌کند",
+            "زمان را می‌گوید",
+            "دلیل می‌گوید",
             "جمله را تمام می‌کند"
         ),
-        correctIndex = 2,
+        correctIndex = 0,
         explanation = "«اما» دو جمله با معنی مخالف را به هم وصل می‌کند؛ مثل «گشتند، اما پیدا نکردند»."
     )
 ),
@@ -5077,11 +5077,11 @@ object ElementaryGrade4PracticeCompletion1406 {
         question = "نقشه چیست؟",
         options = listOf(
             "عکس یک نفر",
-            "تصویری از یک مکان از بالا",
+            "یک فیلم",
             "یک کتاب داستان",
-            "یک فیلم"
+            "تصویری از یک مکان از بالا"
         ),
-        correctIndex = 1,
+        correctIndex = 3,
         explanation = "نقشه، تصویری از یک مکان از بالاست؛ مثل تصویری که یک پرنده از خیابان می‌بیند."
     )
 ),
@@ -5484,12 +5484,12 @@ object ElementaryGrade4PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "باستان‌شناسان چه چیزهایی را بررسی می‌کنند؟",
         options = listOf(
-            "فقط کتاب‌های تازه",
-            "فقط عکس‌های تازه",
             "بناها، اشیا و وسایل قدیمی",
+            "فقط عکس‌های تازه",
+            "فقط کتاب‌های تازه",
             "فقط فیلم‌ها"
         ),
-        correctIndex = 2,
+        correctIndex = 0,
         explanation = "باستان‌شناسان بناها، اشیا و وسایلی را که از گذشته مانده است، بررسی می‌کنند."
     )
 ),
@@ -5620,12 +5620,12 @@ object ElementaryGrade4PracticeCompletion1406 {
     miniCheck = MiniCheckQuestion(
         question = "داریوش چه چیزی ساخت که داد و ستد را راحت‌تر کرد؟",
         options = listOf(
-            "کشتی",
-            "جاده",
             "سکه طلا",
+            "جاده",
+            "کشتی",
             "قلعه"
         ),
-        correctIndex = 2,
+        correctIndex = 0,
         explanation = "داریوش سکه طلا ساخت و با سکه، داد و ستد راحت‌تر شد."
     )
 ),
@@ -6029,11 +6029,11 @@ object ElementaryGrade4PracticeCompletion1406 {
                 question = "در ناحیه گرم و خشک، دوره گرما چگونه است؟",
                 options = listOf(
                     "کوتاه است",
-                    "طولانی است",
+                    "فقط یک روز است",
                     "وجود ندارد",
-                    "فقط یک روز است"
+                    "طولانی است"
                 ),
-                correctIndex = 1,
+                correctIndex = 3,
                 explanation = "در ناحیه گرم و خشک، دوره گرما طولانی است و باران کم می‌بارد."
             )
         ),
@@ -6368,12 +6368,12 @@ object ElementaryGrade4PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "دانه برای رشد به چه چیزهایی نیاز دارد؟",
                 options = listOf(
-                    "فقط آب",
-                    "فقط خاک",
                     "نور، گرما، آب و هوا",
+                    "فقط خاک",
+                    "فقط آب",
                     "فقط نور"
                 ),
-                correctIndex = 2,
+                correctIndex = 0,
                 explanation = "دانه برای رشد به نور، گرما، آب و هوا نیاز دارد."
             )
         ),
@@ -6572,12 +6572,12 @@ object ElementaryGrade4PracticeCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "نماز آیات چند رکعت است؟",
                 options = listOf(
-                    "یک رکعت",
-                    "سه رکعت",
                     "دو رکعت",
+                    "سه رکعت",
+                    "یک رکعت",
                     "چهار رکعت"
                 ),
-                correctIndex = 2,
+                correctIndex = 0,
                 explanation = "نماز آیات دو رکعت است و در هر رکعت آن، پنج رکوع دارد."
             )
         ),
@@ -7117,11 +7117,11 @@ object ElementaryGrade4PracticeCompletion1406 {
                 question = "وقتی امام زمان ظهور کند، چه می‌شود؟",
                 options = listOf(
                     "بدی‌ها زیاد می‌شوند",
-                    "بدی‌ها از بین می‌روند و دنیا زیبا می‌شود",
+                    "مردم ناراحت می‌شوند",
                     "هیچ چیز تغییر نمی‌کند",
-                    "مردم ناراحت می‌شوند"
+                    "بدی‌ها از بین می‌روند و دنیا زیبا می‌شود"
                 ),
-                correctIndex = 1,
+                correctIndex = 3,
                 explanation = "وقتی امام زمان ظهور کند، بدی‌ها از بین می‌روند و دنیا زیبا می‌شود."
             )
         ),

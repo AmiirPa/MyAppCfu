@@ -394,8 +394,8 @@ object ElementaryE43Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "پایتخت آذربایجان کجاست؟",
-                options = listOf("کابل", "باکو", "عشق‌آباد", "ایروان"),
-                correctIndex = 1,
+                options = listOf("کابل", "ایروان", "عشق‌آباد", "باکو"),
+                correctIndex = 3,
                 explanation = "پایتخت آذربایجان باکو است. ایروان پایتخت ارمنستان، کابل پایتخت افغانستان و عشق‌آباد پایتخت ترکمنستان است."
             )
         ),
@@ -932,8 +932,8 @@ object ElementaryE43Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کربلا در کدام کشور است؟",
-                options = listOf("ترکیه", "عراق", "عربستان", "ایران"),
-                correctIndex = 1,
+                options = listOf("عراق", "ترکیه", "عربستان", "ایران"),
+                correctIndex = 0,
                 explanation = "کربلا در عراق است؛ عراق همسایه غربی ایران است و نجف و کربلا دو شهر مقدس آن هستند. مکه و مدینه در عربستان‌اند و ترکیه کشور دیگری است."
             )
         )

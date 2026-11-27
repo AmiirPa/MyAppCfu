@@ -136,12 +136,12 @@ is و are یعنی حال → was و were یعنی گذشته
             miniCheck = MiniCheckQuestion(
                 question = "کدام جمله مجهول است؟",
                 options = listOf(
-                    "Ali wrote a book. (علی کتابی نوشت.)",
                     "A book was written by Ali. (کتابی توسط علی نوشته شد.)",
+                    "Ali wrote a book. (علی کتابی نوشت.)",
                     "Ali is writing a book. (علی دارد کتابی می‌نویسد.)",
                     "Ali writes books. (علی کتاب می‌نویسد.)"
                 ),
-                correctIndex = 1,
+                correctIndex = 0,
                 explanation = "A book was written by Ali. مجهول است چون was + قسمت سوم فعل written آمده است. بقیه جمله‌ها معلوم‌اند؛ چون فاعل (Ali) کار را انجام می‌دهد."
             )
         ),
@@ -445,10 +445,10 @@ should یعنی باید و بهتر است → must یعنی حتما باید
                 options = listOf(
                     "You must to study. (تو حتماً باید درس بخوانی.)",
                     "You must studies. (تو حتماً باید درس بخوانی.)",
-                    "You must study. (تو حتماً باید درس بخوانی.)",
-                    "You must studied. (تو حتماً باید درس بخوانی.)"
+                    "You must studied. (تو حتماً باید درس بخوانی.)",
+                    "You must study. (تو حتماً باید درس بخوانی.)"
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "You must study. درست است چون بعد از فعل کمکی must همیشه فعل ساده می‌آید. گزینه‌های دیگر غلط‌اند چون بعد از must کلمه to یا s یا ed آمده است."
             )
         )

@@ -44,3 +44,5 @@ public/assets/
 # AI Studio workspace internals
 .aistudio/
 /.aistudio/
+__pycache__/
+*.pyc

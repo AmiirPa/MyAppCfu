@@ -153,8 +153,8 @@ object FoundationsF7Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "پیام اصلی متن «دیروز من» چیست؟",
-                options = listOf("یک دانش‌آموز دیروز به سفر رفت.", "یک روز کامل یک دانش‌آموز از صبح تا شب.", "یک دانش‌آموز دیروز بیمار شد.", "یک دانش‌آموز دیروز به مدرسه نرفت."),
-                correctIndex = 1,
+                options = listOf("یک دانش‌آموز دیروز به سفر رفت.", "یک دانش‌آموز دیروز به مدرسه نرفت.", "یک دانش‌آموز دیروز بیمار شد.", "یک روز کامل یک دانش‌آموز از صبح تا شب."),
+                correctIndex = 3,
                 explanation = "پیام اصلی متن «یک روز کامل یک دانش‌آموز از صبح تا شب» است؛ او صبح به مدرسه رفت، بعدازظهر فوتبال بازی کرد و شب تلویزیون تماشا کرد. گزینه‌های دیگر غلط‌اند چون در متن نه سفر آمده، نه بیماری و نه نرفتن به مدرسه."
             )
         ),
@@ -216,8 +216,8 @@ object FoundationsF7Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام جمله آهنگ بالا دارد؟",
-                options = listOf("I played football yesterday.", "Where do you live?", "Did you play football?", "What did you do yesterday?"),
-                correctIndex = 2,
+                options = listOf("I played football yesterday.", "Where do you live?", "What did you do yesterday?", "Did you play football?"),
+                correctIndex = 3,
                 explanation = "جمله «Did you play football؟» آهنگ بالا دارد چون سؤال بله و خیر است و جوابش بله یا خیر است. جمله خبری و سؤال‌های با کلمه پرسشی Where و What آهنگ پایین دارند."
             )
         ),
@@ -303,8 +303,8 @@ object FoundationsF7Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "در نمودار دایره‌ای، همه تکه‌ها روی هم چند درصد می‌شوند؟",
-                options = listOf("۵۰ درصد", "۱۰۰ درصد", "۲۰۰ درصد", "بستگی به تعداد تکه‌ها دارد"),
-                correctIndex = 1,
+                options = listOf("۵۰ درصد", "بستگی به تعداد تکه‌ها دارد", "۲۰۰ درصد", "۱۰۰ درصد"),
+                correctIndex = 3,
                 explanation = "در نمودار دایره‌ای همه تکه‌ها روی هم ۱۰۰ درصد می‌شوند؛ چون دایره کامل یعنی کل چیزها. در مثال کلاس، ۴۰ به‌علاوه ۳۰ به‌علاوه ۲۰ به‌علاوه ۱۰ می‌شود ۱۰۰."
             )
         ),
@@ -598,8 +598,8 @@ object FoundationsF7Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام جمله درست است؟",
-                options = listOf("Ali is more taller than Reza.", "Ali is tallest than Reza.", "Ali is taller than Reza.", "Ali is more tall than Reza."),
-                correctIndex = 2,
+                options = listOf("Ali is taller than Reza.", "Ali is tallest than Reza.", "Ali is more taller than Reza.", "Ali is more tall than Reza."),
+                correctIndex = 0,
                 explanation = "جمله درست «Ali is taller than Reza» است؛ چون tall صفت کوتاه است و er می‌گیرد. more taller غلط است چون er و more با هم نمی‌آیند؛ tallest صفت عالی است و با than نمی‌آید؛ more tall هم غلط است چون صفت کوتاه more نمی‌گیرد."
             )
         )

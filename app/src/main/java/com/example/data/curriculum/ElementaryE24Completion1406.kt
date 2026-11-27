@@ -413,8 +413,8 @@ object ElementaryE24Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "عاشورا روز چندم ماه محرم است؟",
-                options = listOf("روز اول", "روز نهم", "روز دهم", "روز پانزدهم"),
-                correctIndex = 2,
+                options = listOf("روز دهم", "روز نهم", "روز اول", "روز پانزدهم"),
+                correctIndex = 0,
                 explanation = "عاشورا روز دهم ماه محرم است؛ روزی که امام حسین و یارانش در کربلا شهید شدند. روز نهم محرم را تاسوعا می‌نامند."
             )
         ),
