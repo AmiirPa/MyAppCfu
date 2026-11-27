@@ -1321,7 +1321,8 @@ object KonkoorPastExamsArchive {
     private val realExamPapers: List<PastKonkoorExamPaper> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         KonkoorRealQuestions1406.papers + KonkoorReal1404Tir1406.papers + KonkoorReal1404Ordibehesht1406.papers +
             KonkoorReal1405Sessions1406.papers + KonkoorReal1402Sessions1406.papers + KonkoorReal1397to1400_1406.papers +
-            KonkoorRealFarhangian1406.papers + KonkoorReal1403Logic1406.papers
+            KonkoorRealFarhangian1406.papers + KonkoorReal1403Logic1406.papers +
+            KonkoorReal1403Ordibehesht1406.papers
     }
 
     /**
