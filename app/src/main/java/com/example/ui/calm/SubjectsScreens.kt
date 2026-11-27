@@ -544,7 +544,7 @@ private fun SubjectHeroCard(subjectId: String, title: String, done: Int, total: 
     val colors = MaterialTheme.colorScheme
     val accent = readableAccent(rawColor)
     val brush = remember(rawColor, colors.surface) {
-        androidx.compose.ui.graphics.Brush.linearGradient(listOf(rawColor.copy(alpha = 0.16f), rawColor.copy(alpha = 0.03f)))
+        androidx.compose.ui.graphics.Brush.linearGradient(listOf(rawColor.copy(alpha = 0.20f), rawColor.copy(alpha = 0.05f)))
     }
     CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp), contentPadding = PaddingValues(0.dp)) {
         Box(Modifier.fillMaxWidth().background(brush).padding(16.dp)) {

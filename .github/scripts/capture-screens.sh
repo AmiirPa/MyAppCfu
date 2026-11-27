@@ -17,10 +17,18 @@ adb install -r -g "$APK" || adb install -r "$APK"
 adb shell pm list packages | grep -q "$PKG" && echo "INSTALLED_RELEASE_OK" | tee "$OUT/install.txt"
 adb logcat -c
 adb logcat -b crash -c || true
+# The emulator's Pixel Launcher sometimes raises an ANR dialog over the app; hide/dismiss it so it never covers a shot.
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put global anr_show_background 0 || true
+dismiss_dialogs() {
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+  $TAP "Wait" > /dev/null 2>&1 || true
+}
 
 W=1080; H=2400
 shot() {
   sleep "${2:-2}"
+  dismiss_dialogs
   adb exec-out screencap -p > "$OUT/$1.png"
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb exec-out cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null
@@ -31,6 +39,7 @@ launch() {
   adb shell am force-stop $PKG
   adb shell am start -W -n $PKG/com.example.MainActivity
   sleep 9
+  dismiss_dialogs
 }
 
 # ---------------- Phone, portrait, light ----------------
@@ -42,11 +51,14 @@ scroll_down; shot 01c_today_bottom 2
 
 # Horizontal swipe between main tabs. RTL: next tab lives to the LEFT, so the finger moves left -> right.
 launch
-adb shell input swipe 150 1200 750 1200 1600 &
+adb shell input swipe 150 1500 750 1500 1600 &
 sleep 0.8
 adb exec-out screencap -p > "$OUT/05a_swipe_midway.png"
 wait
 shot 05b_swipe_to_subjects 2
+adb shell input swipe 150 1500 900 1500 500; shot 05c_swipe_to_tools 2
+adb shell input swipe 150 1500 900 1500 500; shot 05d_swipe_to_me 2
+adb shell input swipe 900 1500 150 1500 500; shot 05e_swipe_back_to_tools 2
 
 # Lessons: subject -> book -> chapter -> lesson (breadcrumbs)
 launch
@@ -56,10 +68,12 @@ launch
 $TAP "دروس"; sleep 1
 $TAP "علوم و فنون ادبی"; shot 08_subject_detail 2
 scroll_down; shot 08b_subject_books 2
-$TAP "علوم و فنون ادبی ۱" --contains; shot 08d_book 2
-$TAP "فصل" --contains --index 1; shot 08e_chapter 2
-$TAP "درس" --contains --index 3; shot 08f_lesson_from_chapter 3
-back; back; back
+$TAP "علوم و فنون ادبی ۱"; shot 08d_book 2
+$TAP "کامل" --contains; shot 08e_chapter 2
+$TAP "مبانی تحلیل متن" --contains; shot 08f_lesson_from_chapter 3
+back; shot 08g_back_to_chapter 1
+back; shot 08h_back_to_book 1
+back; shot 08i_back_to_subject 1
 $TAP "ابزارها و منابع این درس"; shot 08c_subject_tools 2
 
 # Search in lessons
@@ -89,6 +103,8 @@ $TAP "دروس"; sleep 1
 $TAP "منابع درسی" --contains; shot 10b_resources 2
 $TAP "کتابخانهٔ تکمیلی"; shot 10c_supplementary 2
 $TAP "نگارش"; shot 10d_supplementary_shelf 2
+$TAP "بخش ۱" --contains; shot 10e_supplementary_lesson 3
+$TAP "قسمت‌های حفظی این درس"; shot 10f_supplementary_lesson_memorize 2
 
 # Me + Settings groups
 launch
@@ -147,6 +163,12 @@ adb shell cmd uimode night no
 launch
 shot 13_today_dynamic 2
 $TAP "ابزارها"; shot 13b_tools_dynamic 2
+# back to the default (warm built-in palette) for the remaining shots
+launch
+$TAP "من"; sleep 1
+$TAP "تنظیمات"; sleep 1
+$TAP "ظاهر و نمایش"; sleep 1
+$TAP "رنگ پویا"; sleep 1
 
 # ---------------- Landscape phone ----------------
 adb shell settings put system accelerometer_rotation 0
@@ -155,6 +177,7 @@ W=2400; H=1080
 launch
 shot 14_landscape_today 3
 $TAP "دروس"; shot 14b_landscape_subjects 2
+scroll_down; sleep 1
 $TAP "علوم و فنون ادبی"; shot 14c_landscape_subject 2
 launch
 $TAP "ادامهٔ مطالعه" --contains; $TAP "شروع مطالعه" --contains; shot 14d_landscape_lesson 3

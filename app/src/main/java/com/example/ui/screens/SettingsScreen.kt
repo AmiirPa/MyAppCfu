@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.example.ui.screens
 
 import android.content.ClipData
@@ -457,12 +459,13 @@ private fun AppearancePage(onOpenPalette: () -> Unit) {
         item { SectionLabel("رنگ") }
         item {
             SettingsCard {
-                Row(
+                // همهٔ رنگ‌ها با حاشیهٔ یکدست و بدون بریدگی لبهٔ کارت، در چند ردیف (به‌جای نوار افقیِ بریده).
+                androidx.compose.foundation.layout.FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = ScreenPadding, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(horizontal = 20.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     AppColorPalette.entries.forEach { palette ->
                         val sel = !themeController.useDynamicColor && themeController.selectedColorPalette == palette
@@ -547,12 +550,12 @@ private fun AppearancePage(onOpenPalette: () -> Unit) {
                     color = colors.onSurface,
                     modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 14.dp)
                 )
-                Row(
+                androidx.compose.foundation.layout.FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = ScreenPadding, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     com.example.ui.theme.BackgroundStyle.entries.forEach { bg ->
                         androidx.compose.material3.FilterChip(
@@ -1634,12 +1637,13 @@ private data class SwatchOption(
 @Composable
 private fun SwatchStrip(items: List<SwatchOption>) {
     val colors = MaterialTheme.colorScheme
-    Row(
+    // چیپ‌های رنگ در چند ردیف می‌شکنند تا هیچ‌کدام از لبهٔ کارت بیرون نزند یا بریده نشود.
+    androidx.compose.foundation.layout.FlowRow(
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(start = ScreenPadding, end = ScreenPadding, bottom = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items.forEach { item ->
             Row(

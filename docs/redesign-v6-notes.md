@@ -79,7 +79,7 @@ Bottom nav (4, HorizontalPager, RTL-correct swipe, bar synced): **امروز / �
 | Quiz (all / subject) | ابزارها → آزمون کوتاه; درس → ابزارها → آزمون درس | ✓ |
 | PickSubject quiz/flash | ابزارها → آزمون کوتاه / فلش‌کارت | ✓ |
 | Saved | من → نشان‌شده‌ها | ✓ |
-| Route.Tools (hub as page) | still routable (ToolsHubScreen asTab=false) | ✓ |
+| Route.Tools (hub as page) | removed as a dead route (nothing pushed it); the same hub is the ابزارها tab | ✓ |
 | PLANNER (+weekly, +roadmap sections) | ابزارها → برنامه‌ریز هوشمند (section tabs inside); امروز → برنامه و نقشهٔ راه | ✓ |
 | DAILY_PLAN | ابزارها → کارهای روزانه و تقویم; امروز → هدف امروز | ✓ |
 | ROADMAP | ابزارها → نقشهٔ راه ۱۴۰۶ | ✓ |
@@ -99,9 +99,9 @@ Bottom nav (4, HorizontalPager, RTL-correct swipe, bar synced): **امروز / �
 | من quick: theme / reading size / start stage | Settings → ظاهر / متن و خواندن / درس و مطالعه | ✓ |
 | Lesson hierarchy | دروس → درس → کتاب/پایه (Route.Book) → فصل → درس، با breadcrumb «درس › کتاب» در سرصفحه‌ها | ✓ |
 | «جامع» lessons of one book | grouped under that book as the first chapter «مرور جامع و جمع‌بندی کتاب» (isOverviewLesson; per book) | ✓ |
-| 174 never-wired lessons (29 files: Negaresh*, Gap*, Site*, StudyMethods*, Dini3Completion, EconomicsCompletion, Grade10Defa) | دروس → منابع درسی → کتابخانهٔ تکمیلی → قفسه → پایه → درس (Route.Shelf) | ✓ |
+| 174 never-wired lessons (548 unique lessons in total with the row below after de-duplicating by id; 29 files: Negaresh*, Gap*, Site*, StudyMethods*, Dini3Completion, EconomicsCompletion, Grade10Defa) | دروس → منابع درسی → کتابخانهٔ تکمیلی → قفسه → پایه → درس (Route.Shelf) | ✓ |
 | 407 subject-filtered lessons (نگارش، هنر، کار و فناوری، رسانه/محیط زیست/خانواده، آمادگی دفاعی، روش مطالعه) | same: کتابخانهٔ تکمیلی (kept out of the exam subject list on purpose; regression test still enforces it) | ✓ |
-| persian_internet_konkoor_gems | moved farhangian → philosophy via SubjectAssignmentFixes (mostly logic/philosophy summary tables) | ✓ |
+| persian_internet_konkoor_gems | **stays under فرهنگیان** (not moved): its book folder depends on the raw subject id, so it is shown as an overview item in that book's first chapter «مرور جامع و جمع‌بندی کتاب» (OVERVIEW_IDS in CalmCurriculum.kt; SubjectAssignmentFixes leaves it alone) | ✓ |
 | Memorization (all subjects) | دروس → قسمت‌های حفظی (hub, subject, lesson, search, «حفظ شد» persisted); entry points listed in §2 | ✓ |
 | Lesson content (curriculum .kt) | untouched; `git diff main -- app/src/main/java/com/example/data/curriculum` is empty | ✓ |
 
@@ -110,4 +110,4 @@ Bottom nav (4, HorizontalPager, RTL-correct swipe, bar synced): **امروز / �
 
 - 83f7a94: on-disk v6 work committed; Build Android APK green (run 45904688062), APK 25,255,050 bytes (24.09 MiB) vs 25.30 MB before.
 - memo coverage: 18,097 memorization items across 21 subjects; keyword audit 7 suspects, all false positives (0 moved by keyword).
-- 2c09aae: supplementary library, overview grouping, gems → philosophy, emulator workflow now installs the minified release APK (same key) + tablet/landscape/AMOLED/dynamic.
+- 2c09aae: supplementary library, overview grouping, (gems were briefly moved to philosophy here; reverted in 842d5c9 — they stay under فرهنگیان in «مرور جامع»), emulator workflow now installs the minified release APK (same key) + tablet/landscape/AMOLED/dynamic.

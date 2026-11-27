@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -117,6 +119,35 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     }
     val sections = ui.homeOrder.filter { it !in ui.hiddenSections }
 
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    // صفحهٔ پهن (گوشی افقی، تبلت افقی): دو ستون تا کارت اصلی کل ارتفاع را نگیرد و فضای خالی بزرگ نماند.
+    if (maxWidth >= 760.dp) {
+        val primary = setOf(HomeSection.NEXT_LESSON, HomeSection.MEMORIZE, HomeSection.UPCOMING)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .testTag("calm_today_screen")
+                .padding(bottom = 36.dp)
+        ) {
+            if (HomeSection.HERO in sections) TodayHero(path = path, streak = streak, nav = nav)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1.15f)) {
+                    sections.filter { it in primary }.forEach { section ->
+                        TodaySectionContent(section, path, uiState, nav, focusMinutes, controller.dailyStudyGoalMinutes, reviewQueue.size, streak, upcomingLessons)
+                    }
+                }
+                Column(Modifier.weight(1f)) {
+                    sections.filter { it !in primary && it != HomeSection.HERO }.forEach { section ->
+                        TodaySectionContent(section, path, uiState, nav, focusMinutes, controller.dailyStudyGoalMinutes, reviewQueue.size, streak, upcomingLessons)
+                    }
+                }
+            }
+            TodayCustomizeButton(nav)
+        }
+        return@BoxWithConstraints
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -163,15 +194,48 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                 }
             }
         }
-        item(key = "today_customize") {
-            Box(Modifier.fillMaxWidth().padding(top = 20.dp), contentAlignment = Alignment.Center) {
-                TextButton(onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS, "home")) }) {
-                    Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("چیدمان این صفحه", style = MaterialTheme.typography.labelLarge)
-                }
+        item(key = "today_customize") { TodayCustomizeButton(nav) }
+    }
+    }
+}
+
+@Composable
+private fun TodayCustomizeButton(nav: CalmNavigator) {
+    Box(Modifier.fillMaxWidth().padding(top = 20.dp), contentAlignment = Alignment.Center) {
+        TextButton(onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS, "home")) }) {
+            Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("چیدمان این صفحه", style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** یک بخش صفحهٔ امروز (برای چیدمان دوستونهٔ صفحه‌های پهن). */
+@Composable
+private fun TodaySectionContent(
+    section: HomeSection,
+    path: PathState,
+    uiState: KonkoorUiState,
+    nav: CalmNavigator,
+    focusMinutes: Int,
+    goal: Int,
+    reviewCount: Int,
+    streak: Int,
+    upcomingLessons: List<ZeroLesson>
+) {
+    when (section) {
+        HomeSection.HERO -> TodayHero(path = path, streak = streak, nav = nav)
+        HomeSection.NEXT_LESSON -> NextLessonSection(path = path, uiState = uiState, nav = nav)
+        HomeSection.MEMORIZE -> path.nextLesson?.let { next ->
+            Column {
+                SectionHeader("پیش از شروع", action = "همهٔ حفظی‌ها", onAction = { nav.push(Route.Memorize(null)) })
+                MemorizeBeforeCard(next = next, nav = nav, modifier = Modifier.padding(horizontal = ScreenPadding))
             }
         }
+        HomeSection.DAILY_GOAL -> TodayStatsRow(minutes = focusMinutes, goal = goal, reviewCount = reviewCount, nav = nav)
+        HomeSection.WEEK -> WeekStreakCard(uiState.completedStudyDays, streak)
+        HomeSection.QUICK -> QuickPair(path = path, nav = nav)
+        HomeSection.UPCOMING -> if (upcomingLessons.isNotEmpty()) UpcomingSection(upcomingLessons, nav)
     }
 }
 
@@ -288,8 +352,14 @@ private fun NextLessonSection(path: PathState, uiState: KonkoorUiState, nav: Cal
             .padding(horizontal = ScreenPadding)
             .testTag("today_next_lesson_card"),
         onClick = { nav.openLesson(next.id) },
-        contentPadding = PaddingValues(20.dp)
+        accentBorder = subject.color,
+        contentPadding = PaddingValues(0.dp)
     ) {
+        // هالهٔ بسیار ملایم رنگ همان درس: کارت اصلی امروز گرم و زنده، ولی آرام.
+        val heroBrush = remember(subject.color) {
+            Brush.linearGradient(listOf(subject.color.copy(alpha = 0.13f), subject.color.copy(alpha = 0.02f)))
+        }
+        Column(Modifier.fillMaxWidth().background(heroBrush).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -348,7 +418,7 @@ private fun NextLessonSection(path: PathState, uiState: KonkoorUiState, nav: Cal
                 )
             }
             Spacer(Modifier.height(6.dp))
-            ThinProgress(fraction = stepDone.toFloat() / stepTotal.toFloat(), height = 5.dp)
+            ThinProgress(fraction = stepDone.toFloat() / stepTotal.toFloat(), height = 5.dp, barColor = readableAccent(subject.color))
         }
         Spacer(Modifier.height(18.dp))
         PrimaryAction(
@@ -358,6 +428,7 @@ private fun NextLessonSection(path: PathState, uiState: KonkoorUiState, nav: Cal
                 .fillMaxWidth()
                 .testTag("today_start_lesson_btn")
         ) { nav.openLesson(next.id) }
+        }
     }
 }
 

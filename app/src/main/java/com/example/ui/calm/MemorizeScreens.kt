@@ -349,7 +349,8 @@ fun LessonMemorizeScreen(lessonId: String, uiState: KonkoorUiState, nav: CalmNav
     val lessonById = remember(uiState.allLessons) {
         if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else uiState.allLessons.associateBy { it.id }
     }
-    val raw = lessonById[lessonId]
+    // درس‌های کتابخانهٔ تکمیلی هم دکمهٔ «حفظی‌های این درس» دارند؛ آن‌ها را هم پیدا کن.
+    val raw = lessonById[lessonId] ?: com.example.data.catalog.SupplementaryLibrary.lessonsById[lessonId]
     if (raw == null) {
         Column(Modifier.fillMaxSize()) {
             BackHeader("قسمت‌های حفظی", onBack = { nav.pop() })
@@ -472,7 +473,7 @@ fun MemoGroupCard(
 }
 
 @Composable
-private fun MemoItemRow(item: MemoItem, index: Int, scope: String, accent: Color, store: MemorizedStore) {
+private fun MemoItemRow(item: MemoItem, index: Int, scope: String, accent: Color, store: MemorizedStore, compact: Boolean = false) {
     val c = MaterialTheme.colorScheme
     val key = remember(scope, item) { LessonMemo.itemKey(scope, item) }
     val done = store.isMemorized(key)
@@ -498,10 +499,19 @@ private fun MemoItemRow(item: MemoItem, index: Int, scope: String, accent: Color
                 BidiFormatter.formatMixedPersianText(item.title),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = if (done) c.onSurfaceVariant else c.onSurface
+                color = if (done) c.onSurfaceVariant else c.onSurface,
+                maxLines = if (compact) 3 else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis
             )
             if (item.detail.isNotBlank()) {
-                Text(BidiFormatter.formatMixedPersianText(item.detail), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                // در نتیجه‌های جستجو فقط چکیده (۳ خط) دیده می‌شود؛ متن کامل با لمس کارت در صفحهٔ همان درس باز است.
+                Text(
+                    BidiFormatter.formatMixedPersianText(item.detail),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.onSurfaceVariant,
+                    maxLines = if (compact) 3 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -530,7 +540,7 @@ private fun MemoStandaloneCard(
                 modifier = Modifier.padding(horizontal = 10.dp)
             )
         }
-        MemoItemRow(item, 0, scope, accent, store)
+        MemoItemRow(item, 0, scope, accent, store, compact = onOpen != null)
     }
 }
 

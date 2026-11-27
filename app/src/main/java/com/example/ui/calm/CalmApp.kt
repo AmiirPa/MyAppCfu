@@ -120,7 +120,6 @@ sealed interface Route {
     data class Quiz(val subjectId: String?) : Route { override val key get() = "quiz/$subjectId" }
     data class PickSubject(val forQuiz: Boolean) : Route { override val key get() = "pick/$forQuiz" }
     data object Saved : Route { override val key get() = "saved" }
-    data object Tools : Route { override val key get() = "tools" }
     data class Tool(val tool: ToolId, val arg: String? = null) : Route { override val key get() = "tool/$tool/$arg" }
     /** صفحهٔ کامل تمرین و آزمون (قبلاً تب «تمرین»؛ حالا زیر «ابزارها»). */
     data object Practice : Route { override val key get() = "practice" }
@@ -154,7 +153,6 @@ sealed interface Route {
             is Quiz -> listOf("quiz", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is PickSubject -> listOf("pick", route.forQuiz.toString()).joinToString(SEP)
             Saved -> "saved"
-            Tools -> "tools"
             is Tool -> listOf("tool", route.tool.name, route.arg ?: NULL_TOKEN).joinToString(SEP)
             Practice -> "practice"
             Resources -> "resources"
@@ -184,7 +182,6 @@ sealed interface Route {
                 "quiz" -> Quiz(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "pick" -> PickSubject(parts.getOrNull(1)?.toBooleanStrictOrNull() ?: true)
                 "saved" -> Saved
-                "tools" -> Tools
                 "tool" -> {
                     val toolId = parts.getOrNull(1)?.let { name -> runCatching { ToolId.valueOf(name) }.getOrNull() }
                         ?: return null
@@ -551,7 +548,6 @@ private fun RouteContent(
         is Route.Quiz -> QuizScreen(route.subjectId, viewModel, uiState, nav)
         is Route.PickSubject -> PickSubjectScreen(route.forQuiz, uiState, nav)
         is Route.Saved -> SavedLessonsScreen(viewModel, uiState, nav)
-        is Route.Tools -> ToolsHubScreen(viewModel, nav, asTab = false)
         is Route.Tool -> ToolHost(route, viewModel, uiState, nav, currentUserId, userDisplayName, onSelectTab, onMessage)
         is Route.Practice -> PracticeScreen(viewModel, uiState, nav, asPage = true)
         is Route.Resources -> StudyResourcesScreen(nav)
