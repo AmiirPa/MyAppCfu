@@ -32,7 +32,8 @@ object LessonPracticeBank1406 {
             LessonPracticeBank1406Arabic.entries,
             LessonPracticeBank1406Psychology.entries,
             LessonPracticeBank1406Logic.entries,
-            LessonPracticeBank1406Philosophy.entries
+            LessonPracticeBank1406Philosophy.entries,
+            LessonPracticeBank1406English.entries
         ).flatten()
     }
 
