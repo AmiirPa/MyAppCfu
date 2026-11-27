@@ -711,6 +711,7 @@ private fun IntroSection(
         }
     }
     if (lesson.subtitle.isNotBlank()) ReadingText(lesson.subtitle)
+    LessonFiguresAt(lesson.id, 0)
     if (controller.showPrerequisitesBeforeLesson && prerequisiteLinks.isNotEmpty()) {
         Spacer(Modifier.height(22.dp))
         QuietBox(title = "پیش‌نیاز این درس") {
@@ -811,6 +812,16 @@ private fun IntroSection(
     )
 }
 
+/** شکل‌های SVG/متحرک ثبت‌شده برای این درس در این جایگاه (docs/v7-figures.md). */
+@Composable
+private fun LessonFiguresAt(lessonId: String, afterStep: Int) {
+    val figs = remember(lessonId, afterStep) { com.example.data.figures.LessonFigureRegistry.forStep(lessonId, afterStep) }
+    figs.forEach { f ->
+        Spacer(Modifier.height(18.dp))
+        com.example.ui.components.LessonFigureCard(f)
+    }
+}
+
 @Composable
 private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color) {
     val controller = LocalAppThemeController.current
@@ -821,6 +832,7 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         Spacer(Modifier.height(18.dp))
         SmartDiagramAndFormulaBlock(rawText = s.step.visualDiagramText, accentColor = accent)
     }
+    LessonFiguresAt(lesson.id, s.index + 1)
     if (controller.showMnemonicsAndMemoryTricks && s.step.memoryTrick.isNotBlank()) {
         Spacer(Modifier.height(18.dp))
         QuietBox(title = "برای اینکه یادت بماند") { ReadingText(s.step.memoryTrick, accent) }
