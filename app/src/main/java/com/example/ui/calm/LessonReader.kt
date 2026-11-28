@@ -611,14 +611,22 @@ private fun buildEmphasizedAnnotatedString(
         }
     }
 
+    // خط زیر فقط برای مطالب مهم: خط‌هایی که نشانهٔ اهمیت دارند (نکته، مهم، کنکور، دام تستی…)
+    val importantLine = underline && IMPORTANT_MARKERS.containsMatchIn(cleanText)
+
     // Apply explicit **...** bold spans
     for (r in boldRanges) {
+        val spanText = cleanText.substring(r.first.coerceIn(0, cleanText.length), (r.last + 1).coerceIn(0, cleanText.length))
+        val nextChar = cleanText.getOrNull(r.last + 1)
+        val isLabel = spanText.trimEnd().endsWith(":") || nextChar == ':' || spanText.trim().length < 4
+        val spanImportant = IMPORTANT_MARKERS.containsMatchIn(spanText)
+        val doUnderline = underline && !isLabel && (importantLine || spanImportant)
         safeAddSpan(
             SpanStyle(
                 fontWeight = FontWeight.Bold,
                 color = accent,
                 background = highlightBg ?: Color.Transparent,
-                textDecoration = if (underline) TextDecoration.Underline else null
+                textDecoration = if (doUnderline) TextDecoration.Underline else null
             ),
             r.first,
             r.last + 1
@@ -638,6 +646,14 @@ private fun buildEmphasizedAnnotatedString(
                 0,
                 colonIdx + 1
             )
+            // «نکتهٔ مهم: …» → خودِ جملهٔ مهم بعد از دونقطه خط می‌خورد
+            if (underline && IMPORTANT_MARKERS.containsMatchIn(prefix)) {
+                var st = colonIdx + 1
+                while (st < cleanText.length && cleanText[st].isWhitespace()) st++
+                if (cleanText.length - st >= 4) {
+                    safeAddSpan(SpanStyle(textDecoration = TextDecoration.Underline), st, cleanText.length)
+                }
+            }
         }
     }
 
@@ -1097,3 +1113,9 @@ private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onB
     }
     TextButton(onClick = onBack) { Text("فعلاً کافی است، برگرد") }
 }
+
+
+/** نشانه‌های «مطلب مهم» در متن درس؛ فقط این‌ها خط زیر می‌گیرند. */
+private val IMPORTANT_MARKERS = Regex(
+    "نکته|مهم|توجه|دقت|حتماً|حتما|کنکور|تست|دام|قاعده|قانون|فرمول|تعریف|یادت باشد|به خاطر بسپار|اصل|کلید|طلایی|⭐|🔑|❗|⚠|‼"
+)
