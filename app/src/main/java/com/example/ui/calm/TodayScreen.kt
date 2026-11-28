@@ -23,8 +23,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.EventNote
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.HorizontalDivider
@@ -120,7 +121,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
         modifier = Modifier
             .fillMaxSize()
             .testTag("calm_today_screen"),
-        contentPadding = PaddingValues(bottom = 120.dp),
+        contentPadding = PaddingValues(bottom = 48.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)
     ) {
         sections.forEachIndexed { index, section ->
@@ -387,7 +388,7 @@ private fun NextLessonSection(path: PathState, uiState: KonkoorUiState, nav: Cal
         Spacer(Modifier.height(18.dp))
         PrimaryAction(
             text = if (started) "ادامهٔ مطالعه" else "شروع مطالعه",
-            icon = Icons.AutoMirrored.Filled.ArrowBack,
+            icon = Icons.AutoMirrored.Filled.ArrowForward,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("today_start_lesson_btn")
@@ -569,7 +570,7 @@ private fun UpcomingSection(upcomingLessons: List<ZeroLesson>, nav: CalmNavigato
                 .testTag("today_open_path_100_btn")
         ) {
             Text("مسیر ۱ تا ۱۰۰", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = colors.primary)
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
         }
     }
     Spacer(Modifier.height(4.dp))
@@ -602,7 +603,7 @@ private fun UpcomingSection(upcomingLessons: List<ZeroLesson>, nav: CalmNavigato
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = colors.onSurfaceVariant.copy(alpha = 0.5f), modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant.copy(alpha = 0.5f), modifier = Modifier.size(18.dp))
             }
             if (idx < upcomingLessons.lastIndex) {
                 HorizontalDivider(

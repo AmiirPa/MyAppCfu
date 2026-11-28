@@ -33,6 +33,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
@@ -763,7 +765,7 @@ private fun IntroSection(
         Spacer(Modifier.height(22.dp))
         QuietBox(title = "پیش‌نیاز این درس") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                prerequisiteLinks.take(4).forEach { link ->
+                prerequisiteLinks.take(8).forEach { link ->
                     val linkTitle = remember(link.prerequisiteTitle) {
                         runCatching { BidiFormatter.formatMixedPersianText(link.prerequisiteTitle) }
                             .getOrDefault(link.prerequisiteTitle)
@@ -771,8 +773,10 @@ private fun IntroSection(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
                             .clickable { onOpenLesson(link.prerequisiteLessonId) }
-                            .padding(vertical = 4.dp),
+                            .heightIn(min = 48.dp)
+                            .padding(vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Row(

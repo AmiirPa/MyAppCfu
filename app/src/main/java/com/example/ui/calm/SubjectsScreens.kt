@@ -23,7 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MenuBook
@@ -114,7 +114,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         modifier = Modifier
             .fillMaxSize()
             .testTag("calm_subjects_screen"),
-        contentPadding = PaddingValues(bottom = 120.dp),
+        contentPadding = PaddingValues(bottom = 48.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)
     ) {
         item {
@@ -214,7 +214,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                                 text = lesson.title,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Spacer(Modifier.height(2.dp))
@@ -401,7 +401,7 @@ private fun SubjectDirectoryRow(
             )
             Spacer(Modifier.width(4.dp))
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = colors.onSurfaceVariant.copy(alpha = 0.65f),
                 modifier = Modifier.size(18.dp)
@@ -462,7 +462,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         modifier = Modifier
             .fillMaxSize()
             .testTag("subject_detail_screen_$subjectId"),
-        contentPadding = PaddingValues(bottom = 120.dp),
+        contentPadding = PaddingValues(bottom = 48.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)
     ) {
         item {
@@ -664,7 +664,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                         }
                         Spacer(Modifier.width(8.dp))
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
                             tint = colors.onSurfaceVariant.copy(alpha = 0.7f),
                             modifier = Modifier.size(20.dp)
@@ -868,7 +868,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.lessonItems(
                 }
                 Spacer(Modifier.width(4.dp))
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
                     tint = colors.onSurfaceVariant.copy(alpha = 0.65f),
                     modifier = Modifier.size(18.dp)
