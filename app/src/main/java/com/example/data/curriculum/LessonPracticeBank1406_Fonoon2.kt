@@ -60,10 +60,10 @@ internal object LessonPracticeBank1406Fonoon2 {
             subjectId = "fonoon",
             number = 6,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۱ تاریخ ادبیات قرن‌های هفتم، هشتم و نهم",
-            question = "«بهارستان» و «هفت اورنگ» از کدام شاعر قرن نهم است؟",
-            options = listOf("حافظ", "مولوی", "صائب", "جامی"),
+            question = "«بهارستان» و «نفحات‌الانس» از کدام شاعر قرن نهم است؟",
+            options = listOf("خواجو", "دولتشاه سمرقندی", "شاه نعمت‌الله ولی", "جامی"),
             correctIndex = 3,
-            explanation = "عبدالرحمان جامی را «خاتم‌الشعرا» نامیده‌اند."
+            explanation = "کتاب (ص ۱۸): جامی بهارستان را به تقلید گلستان و نفحات‌الانس را به شیوهٔ تذکرة‌الاولیا نوشت."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-01-tarikh-qarn-7-8-9",
@@ -100,50 +100,50 @@ internal object LessonPracticeBank1406Fonoon2 {
             subjectId = "fonoon",
             number = 2,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۲ پایه‌های آوایی",
-            question = "نشانه‌های هجایی «مَفاعیلُن» کدام است؟",
-            options = listOf("– U – –", "U – – –", "– – U –", "U – –"),
+            question = "کتاب نظم شعر را با کدام نمونه از زندگی روزمره مقایسه می‌کند؟",
+            options = listOf("رنگ‌های رنگین‌کمان", "صدای حرکت قطار و پی‌هم آمدن واگن‌ها", "شکل برگ درختان", "نقشهٔ شهر"),
             correctIndex = 1,
-            explanation = "مَ (کوتاه) فا (بلند) عی (بلند) لُن (بلند)."
+            explanation = "درس ۲ کتاب با صدای قطار، گردش فصل‌ها و پای دوچرخه‌سوار آغاز می‌شود."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-02-payehaye-avayi",
             subjectId = "fonoon",
             number = 3,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۲ پایه‌های آوایی",
-            question = "نشانه‌های هجایی «فاعِلاتُن» کدام است؟",
-            options = listOf("U – – –", "– – U –", "– U – –", "– U –"),
+            question = "مرز پایه‌های آوایی را با چه چیزی درمی‌یابیم؟",
+            options = listOf("تعداد واژه‌های مصراع", "جای قافیه", "درنگ منظمی که بعد از هر دسته از هجاها در خوانش درست حس می‌شود", "نقطه‌گذاری متن"),
             correctIndex = 2,
-            explanation = "فا (بلند) عِ (کوتاه) لا (بلند) تُن (بلند)."
+            explanation = "کتاب (ص ۲۲): درنگ‌های پایان هر پایه مرز پایه‌ها را نشان می‌دهند."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-02-payehaye-avayi",
             subjectId = "fonoon",
             number = 4,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۲ پایه‌های آوایی",
-            question = "نشانه‌های هجایی «مُستَفعِلُن» کدام است؟",
-            options = listOf("– – U –", "– U – –", "U – U –", "U – – –"),
+            question = "کتاب پایه‌های آوایی را به چه تشبیه کرده است؟",
+            options = listOf("آجرهایی که بنای شعر با آن‌ها ساخته می‌شود", "ستون‌های خانه", "حلقه‌های زنجیر", "پله‌های نردبان"),
             correctIndex = 0,
-            explanation = "مُس (بلند) تَف (بلند) عِ (کوتاه) لُن (بلند)."
+            explanation = "کتاب (ص ۲۱)."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-02-payehaye-avayi",
             subjectId = "fonoon",
             number = 5,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۲ پایه‌های آوایی",
-            question = "نشانه‌های هجایی «فَعولُن» کدام است؟",
-            options = listOf("U – –", "– U –", "– – U", "U U –"),
+            question = "در «خدایا تو دانی که بر ما چه آمد» (مولوی) هر پایه چند هجا دارد؟",
+            options = listOf("سه هجا", "دو هجا", "چهار هجا", "پنج هجا"),
             correctIndex = 0,
-            explanation = "فَ (کوتاه) عو (بلند) لُن (بلند)."
+            explanation = "تقطیع کتاب: خُ دا یا | تُ دا نی | کِ بر ما | چِ آ مد."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-02-payehaye-avayi",
             subjectId = "fonoon",
             number = 6,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۲ پایه‌های آوایی",
-            question = "نشانه‌های «فاعِلُن» کدام است؟",
-            options = listOf("U – –", "– – U", "– U –", "U – U"),
+            question = "پایه‌های «یار مرا غار مرا عشق جگرخوار مرا» چگونه جدا می‌شوند؟",
+            options = listOf("یار م | را غا | ر م را", "یا ر | م را غا ر | م را", "یا ر م را | غا ر م را | عش ق ج گر | خا ر م را", "یار مرا غار | مرا عشق"),
             correctIndex = 2,
-            explanation = "فا (بلند) عِ (کوتاه) لُن (بلند)."
+            explanation = "تقطیع کتاب، ص ۲۲."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-02-payehaye-avayi",
@@ -320,10 +320,10 @@ internal object LessonPracticeBank1406Fonoon2 {
             subjectId = "fonoon",
             number = 8,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۴ سبک عراقی",
-            question = "نثر فنی و مصنوع در سبک عراقی چه وضعی داشت؟",
-            options = listOf("به‌کلی از میان رفت", "فقط نثر ساده نوشته شد", "نثر فارسی جای خود را به عربی داد", "رواج یافت (مانند تاریخ وصاف) هرچند نثرهای ساده‌تر هم نوشته شد"),
+            question = "نثر فنی در قرن‌های هفتم و هشتم چه وضعی پیدا کرد؟",
+            options = listOf("به اوج رسید و نثر ساده از میان رفت", "هیچ تغییری نکرد", "فقط در شعر به کار رفت", "در قرن هفتم ضعیف شد و در قرن هشتم با سیطرهٔ تیموریان از میان رفت و نثر ساده جای آن را گرفت"),
             correctIndex = 3,
-            explanation = "نثر این دوره گرایش به تکلف و آرایش داشت."
+            explanation = "کتاب (ص ۳۸)؛ کاشفی حتی کلیله را ساده بازنویسی کرد (انوار سهیلی)."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-05-payehaye-hamsan-1",
@@ -340,10 +340,10 @@ internal object LessonPracticeBank1406Fonoon2 {
             subjectId = "fonoon",
             number = 2,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۵ پایه‌های آوایی همسان (۱)",
-            question = "وزن «به نام خداوند جان و خرد» کدام است؟",
-            options = listOf("فعولن فعولن فعولن فعل", "فاعلاتن فاعلاتن فاعلن", "مفاعیلن مفاعیلن مفاعیلن مفاعیلن", "مستفعلن مستفعلن مستفعلن مستفعلن"),
+            question = "وزن «خداوندا شبم را روز گردان» (نظامی) کدام است؟",
+            options = listOf("مفاعیلن مفاعیلن فعولن", "مفاعیلن مفاعیلن مفاعیلن مفاعیلن", "فاعلاتن فاعلاتن فاعلن", "فعولن فعولن فعولن فعل"),
             correctIndex = 0,
-            explanation = "U – – / U – – / U – – / U –؛ وزن شاهنامه."
+            explanation = "کتاب (ص ۴۴): سه پایه و یک هجا از پایان کم شده است."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-05-payehaye-hamsan-1",
@@ -380,10 +380,10 @@ internal object LessonPracticeBank1406Fonoon2 {
             subjectId = "fonoon",
             number = 6,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۵ پایه‌های آوایی همسان (۱)",
-            question = "شاهنامه و بوستان در کدام وزن سروده شده‌اند؟",
-            options = listOf("فاعلاتن فاعلاتن فاعلن", "مفاعیلن مفاعیلن فعولن", "مستفعلن مستفعلن", "فعولن فعولن فعولن فعل"),
+            question = "وزن «روزگار است این که گه عزت دهد گه خوار دارد» (قائم‌مقام) کدام است؟",
+            options = listOf("مفاعیلن ×۴", "مستفعلن ×۴", "فاعلاتن فاعلاتن فاعلن", "فاعلاتن فاعلاتن فاعلاتن فاعلاتن"),
             correctIndex = 3,
-            explanation = "این وزن به «متقارب» مشهور است."
+            explanation = "کتاب (ص ۴۵)."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-05-payehaye-hamsan-1",
@@ -530,10 +530,10 @@ internal object LessonPracticeBank1406Fonoon2 {
             subjectId = "fonoon",
             number = 5,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۷ تاریخ ادبیات قرن‌های دهم و یازدهم",
-            question = "«عالم‌آرای عباسی» اثر کیست؟",
-            options = listOf("عطاملک جوینی", "اسکندربیک منشی", "بیهقی", "قائم‌مقام فراهانی"),
+            question = "لقب «خلّاق‌المعانی ثانی» از آنِ کیست؟",
+            options = listOf("صائب تبریزی", "کلیم کاشانی", "بیدل دهلوی", "محتشم کاشانی"),
             correctIndex = 1,
-            explanation = "این کتاب تاریخ روزگار شاه عباس است."
+            explanation = "کتاب (ص ۶۱)."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-07-tarikh-qarn-10-11",
@@ -600,10 +600,10 @@ internal object LessonPracticeBank1406Fonoon2 {
             subjectId = "fonoon",
             number = 4,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۸ پایه‌های آوایی همسان (۲)",
-            question = "نشانه‌های «فاعِلاتُ» کدام است؟",
-            options = listOf("– U – U", "– U – –", "U – – U", "– – U U"),
+            question = "نشانه‌های «فعلاتن» کدام است؟",
+            options = listOf("U U – –", "– U – –", "– U U –", "U – – –"),
             correctIndex = 0,
-            explanation = "فا (بلند) عِ (کوتاه) لا (بلند) تُ (کوتاه)."
+            explanation = "کتاب (ص ۶۶): فعلاتن (ت ت تن تن)، نمونه: تو حکیمی تو عظیمی."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-08-payehaye-hamsan-2",
@@ -730,10 +730,10 @@ internal object LessonPracticeBank1406Fonoon2 {
             subjectId = "fonoon",
             number = 1,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۱۰ سبک هندی (اصفهانی)",
-            question = "سبک هندی مربوط به کدام قرن‌هاست؟",
-            options = listOf("چهارم تا ششم", "هفتم تا نهم", "چهاردهم", "دهم و یازدهم (و ادامه در دوازدهم)"),
+            question = "طبق کتاب، سبک هندی در چه بازه‌ای رواج داشت؟",
+            options = listOf("قرن هفتم تا نهم", "قرن چهارم تا ششم", "فقط قرن سیزدهم", "از اوایل قرن یازدهم تا اواسط قرن دوازدهم (۱۵۰ سال)"),
             correctIndex = 3,
-            explanation = "این سبک در عصر صفوی و گورکانیان هند رواج داشت."
+            explanation = "کتاب (ص ۸۰)."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-10-sabkshenasi-hendi",
@@ -760,10 +760,10 @@ internal object LessonPracticeBank1406Fonoon2 {
             subjectId = "fonoon",
             number = 4,
             sourceTag = "علوم و فنون ادبی ۲ · درس ۱۰ سبک هندی (اصفهانی)",
-            question = "نام دیگر سبک هندی چیست؟",
-            options = listOf("سبک اصفهانی", "سبک خراسانی", "سبک عراقی", "سبک بازگشت"),
+            question = "چرا در غزل سبک هندی کم و زیاد کردن بیت‌ها آسیبی نمی‌زند؟",
+            options = listOf("چون شاعر تک‌بیت‌گوست و بیت‌های مستقل را با قافیه و ردیف به هم گره می‌زند", "چون غزل‌ها ردیف ندارند", "چون همهٔ بیت‌ها یک معنا دارند", "چون غزل‌ها کوتاه‌اند"),
             correctIndex = 0,
-            explanation = "به دلیل رواجش در اصفهانِ پایتخت صفوی."
+            explanation = "کتاب (ص ۸۲)."
         ),
         LessonPracticeQuestion(
             lessonId = "fon2-10-sabkshenasi-hendi",

@@ -139,16 +139,16 @@ object PrerequisiteGraphResolver {
             ExplicitRule("fon1-07-sabk-khorasani", "سبک عراقی در مقایسه با ویژگی‌های سبک خراسانی شناخته می‌شود.")
         ),
         "fonoon_12_ch1_history_hindi_bazgasht" to listOf(
-            ExplicitRule("fonoon_11_ch1_history_eraqi", "سبک هندی و دورهٔ بازگشت در ادامه و واکنش به سبک عراقی شکل گرفتند.")
+            ExplicitRule("fon2-04-sabkshenasi-eraqi", "سبک هندی و دورهٔ بازگشت در ادامه و واکنش به سبک عراقی شکل گرفتند.")
         ),
         "fonoon_02_iham_paradox_badie" to listOf(
-            ExplicitRule("fonoon_11_ch3_estearah_majaz_kenayeh", "تشخیص آرایه‌های معنوی پیشرفته به شناخت دقیق مجاز، استعاره و کنایه وابسته است.")
+            ExplicitRule("fon2-09-estearah-mosarrahah-makniyeh", "تشخیص آرایه‌های معنوی پیشرفته به شناخت دقیق مجاز، استعاره و کنایه وابسته است.")
         ),
         "fonoon_04_grade12_lafo_nashr_esloob_hasan" to listOf(
-            ExplicitRule("fonoon_11_ch3_estearah_majaz_kenayeh", "اسلوب معادله و حسن تعلیل اغلب در کنار تشبیه و استعاره می‌آیند.")
+            ExplicitRule("fon2-09-estearah-mosarrahah-makniyeh", "اسلوب معادله و حسن تعلیل اغلب در کنار تشبیه و استعاره می‌آیند.")
         ),
         "fonoon_06_advanced_konkoor_arrayeh_traps" to listOf(
-            ExplicitRule("fonoon_11_ch3_estearah_majaz_kenayeh", "دام‌های آرایه در کنکور عمدتاً در مرز تشبیه، استعاره، مجاز و کنایه است.")
+            ExplicitRule("fon2-09-estearah-mosarrahah-makniyeh", "دام‌های آرایه در کنکور عمدتاً در مرز تشبیه، استعاره، مجاز و کنایه است.")
         ),
 
         // ── منطق و فلسفه ──
