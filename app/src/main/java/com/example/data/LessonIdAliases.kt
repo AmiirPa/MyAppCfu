@@ -2,6 +2,7 @@ package com.example.data
 
 import com.example.data.curriculum.PhiloMathBookIndex1406
 import com.example.data.curriculum.PersianBookIndex1406
+import com.example.data.curriculum.SocialBookIndex1406
 import com.example.data.firebase.CloudLessonProgress
 
 /**
@@ -37,6 +38,7 @@ object LessonIdAliases {
         listOf(
             PhiloMathBookIndex1406.aliases, // منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (tools/v7books/retired.py)
             PersianBookIndex1406.aliases, // فارسی و علوم و فنون ادبی (tools/persian_ketab1406)
+            SocialBookIndex1406.aliases, // تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406/retired.py)
             STRUCTURE, // هرس ساختاری v7 (docs/v7-pruned.md)
         )
     }
