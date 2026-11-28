@@ -89,37 +89,37 @@ internal object LessonPracticeBank1406Logic {
             lessonId = "logic10-02-lafz-delalat",
             subjectId = "philosophy",
             number = 1,
-            sourceTag = "منطق · درس ۲ لفظ و معنا (دلالت)",
-            question = "پی بردن از «دود» به «آتش» کدام نوع دلالت است؟",
-            options = listOf("دلالت وضعی", "دلالت طبعی", "دلالت تضمنی", "دلالت عقلی"),
+            sourceTag = "منطق · درس ۲ لفظ و معنا",
+            question = "«روزی راننده‌ای به پیچی رسید؛ خم شد و آن را برداشت!» کدام مغالطه است؟",
+            options = listOf("توسل به معنای ظاهری", "ابهام در مرجع ضمیر", "نگارشی کلمات", "اشتراک لفظ"),
             correctIndex = 3,
-            explanation = "دلالت عقلی بر رابطهٔ علت و معلول استوار است."
+            explanation = "«پیچ» دو معنای جدا دارد (پیچ جاده و پیچ فلزی) و جمله از یکی به دیگری لغزیده است."
         ),
         LessonPracticeQuestion(
             lessonId = "logic10-02-lafz-delalat",
             subjectId = "philosophy",
             number = 2,
-            sourceTag = "منطق · درس ۲ لفظ و معنا (دلالت)",
-            question = "پی بردن از «سرخ شدن چهره» به «شرمندگی» کدام دلالت است؟",
-            options = listOf("دلالت عقلی", "دلالت طبعی", "دلالت وضعی", "دلالت مطابقی"),
+            sourceTag = "منطق · درس ۲ لفظ و معنا",
+            question = "«عفو لازم نیست، اعدامش کنید» و «عفو، لازم نیست اعدامش کنید» نمونهٔ کدام مغالطه‌اند؟",
+            options = listOf("اشتراک لفظ", "نگارشی کلمات", "توسل به معنای ظاهری", "ایهام انعکاس"),
             correctIndex = 1,
-            explanation = "دلالت طبعی بر پایهٔ طبیعت و سرشت انسان است."
+            explanation = "جای ویرگول (علائم نگارشی) معنای جمله را برعکس می‌کند؛ این مغالطهٔ نگارشی کلمات است."
         ),
         LessonPracticeQuestion(
             lessonId = "logic10-02-lafz-delalat",
             subjectId = "philosophy",
             number = 3,
-            sourceTag = "منطق · درس ۲ لفظ و معنا (دلالت)",
-            question = "دلالت واژه‌ها و تابلوهای راهنمایی بر معنایشان چه نوع دلالتی است؟",
-            options = listOf("دلالت عقلی", "دلالت طبعی", "دلالت وضعی (قراردادی)", "هیچ دلالتی ندارد"),
+            sourceTag = "منطق · درس ۲ لفظ و معنا",
+            question = "«پلنگ دنبال آهو بود که شکارچی به طرف آن شلیک کرد.» این جمله چه مشکلی دارد؟",
+            options = listOf("اشتراک لفظ", "تعریف دوری", "ابهام در مرجع ضمیر", "تعمیم شتاب‌زده"),
             correctIndex = 2,
-            explanation = "معنای واژه‌ها و نشانه‌ها با قرارداد تعیین شده است."
+            explanation = "روشن نیست ضمیر «آن» به پلنگ برمی‌گردد یا به آهو؛ پس جمله مغالطه‌خیز است."
         ),
         LessonPracticeQuestion(
             lessonId = "logic10-02-lafz-delalat",
             subjectId = "philosophy",
             number = 4,
-            sourceTag = "منطق · درس ۲ لفظ و معنا (دلالت)",
+            sourceTag = "منطق · درس ۲ لفظ و معنا",
             question = "دلالت لفظ «خانه» بر «کل خانه» چه نام دارد؟",
             options = listOf("مطابقی", "تضمنی", "التزامی", "عقلی"),
             correctIndex = 0,
@@ -129,7 +129,7 @@ internal object LessonPracticeBank1406Logic {
             lessonId = "logic10-02-lafz-delalat",
             subjectId = "philosophy",
             number = 5,
-            sourceTag = "منطق · درس ۲ لفظ و معنا (دلالت)",
+            sourceTag = "منطق · درس ۲ لفظ و معنا",
             question = "دلالت لفظ «خانه» بر «اتاق خانه» چیست؟",
             options = listOf("تضمنی", "مطابقی", "التزامی", "طبعی"),
             correctIndex = 0,
@@ -139,7 +139,7 @@ internal object LessonPracticeBank1406Logic {
             lessonId = "logic10-02-lafz-delalat",
             subjectId = "philosophy",
             number = 6,
-            sourceTag = "منطق · درس ۲ لفظ و معنا (دلالت)",
+            sourceTag = "منطق · درس ۲ لفظ و معنا",
             question = "وقتی از «خورشید» نور و گرما به ذهن می‌آید، کدام دلالت است؟",
             options = listOf("تضمنی", "مطابقی", "التزامی", "وضعی غیرلفظی"),
             correctIndex = 2,
@@ -149,7 +149,7 @@ internal object LessonPracticeBank1406Logic {
             lessonId = "logic10-02-lafz-delalat",
             subjectId = "philosophy",
             number = 7,
-            sourceTag = "منطق · درس ۲ لفظ و معنا (دلالت)",
+            sourceTag = "منطق · درس ۲ لفظ و معنا",
             question = "لفظ «شیر» که بر حیوان، شیرِ خوراکی و شیرِ آب دلالت دارد، چه نوع لفظی است؟",
             options = listOf("مترادف", "مشترک لفظی", "مختص", "متباین"),
             correctIndex = 1,
@@ -159,7 +159,7 @@ internal object LessonPracticeBank1406Logic {
             lessonId = "logic10-02-lafz-delalat",
             subjectId = "philosophy",
             number = 8,
-            sourceTag = "منطق · درس ۲ لفظ و معنا (دلالت)",
+            sourceTag = "منطق · درس ۲ لفظ و معنا",
             question = "دو واژهٔ «خانه» و «منزل» نسبت به هم چه حکمی دارند؟",
             options = listOf("مشترک لفظی‌اند", "متناقض‌اند", "هیچ معنای مشترکی ندارند", "مترادف‌اند"),
             correctIndex = 3,
@@ -246,107 +246,107 @@ internal object LessonPracticeBank1406Logic {
             explanation = "ذهن به‌خودیِ خود صدق آن را بر بیش از یکی محال نمی‌داند؛ یگانگی مصداق با برهان ثابت می‌شود."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-01-definitions-deep",
+            lessonId = "logic10-04-tarif",
             subjectId = "philosophy",
             number = 1,
-            sourceTag = "منطق · درس ۴ تعریف",
+            sourceTag = "منطق · درس ۴ اقسام و شرایط تعریف",
             question = "هدف از «تعریف» چیست؟",
             options = listOf("اثبات درستی یک حکم", "ابطال یک استدلال", "ساختن قضیهٔ شرطی", "معلوم کردن یک مفهوم (تصور) مجهول"),
             correctIndex = 3,
             explanation = "تعریف برای تصورات و استدلال برای تصدیقات است."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-01-definitions-deep",
+            lessonId = "logic10-04-tarif",
             subjectId = "philosophy",
             number = 2,
-            sourceTag = "منطق · درس ۴ تعریف",
+            sourceTag = "منطق · درس ۴ اقسام و شرایط تعریف",
             question = "تعریف «انسان» به «حیوان ناطق» از چه نوعی است؟",
             options = listOf("رسم تام", "حد تام (جنس قریب + فصل قریب)", "رسم ناقص", "تعریف به مثال"),
             correctIndex = 1,
             explanation = "حیوان جنس قریب و ناطق فصل قریب انسان است."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-01-definitions-deep",
+            lessonId = "logic10-04-tarif",
             subjectId = "philosophy",
             number = 3,
-            sourceTag = "منطق · درس ۴ تعریف",
+            sourceTag = "منطق · درس ۴ اقسام و شرایط تعریف",
             question = "تعریف «انسان» به «حیوان خندان» از چه نوعی است؟",
             options = listOf("حد تام", "حد ناقص", "رسم تام (جنس قریب + عرض خاص)", "تعریف دوری"),
             correctIndex = 2,
             explanation = "«خندان» ویژگی خاص انسان است ولی ذاتی او نیست؛ پس عرض خاص است."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-01-definitions-deep",
+            lessonId = "logic10-04-tarif",
             subjectId = "philosophy",
             number = 4,
-            sourceTag = "منطق · درس ۴ تعریف",
+            sourceTag = "منطق · درس ۴ اقسام و شرایط تعریف",
             question = "تعریف «مثلث» به «شکلی که سه ضلع دارد» باید چه شرطی داشته باشد تا درست باشد؟",
             options = listOf("جامع و مانع باشد", "از معرَّف مبهم‌تر باشد", "خود واژهٔ مثلث در آن بیاید", "فقط یک مثال بیاورد"),
             correctIndex = 0,
             explanation = "تعریف باید همهٔ مصداق‌ها را دربر بگیرد (جامع) و غیر آن‌ها را راه ندهد (مانع)."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-01-definitions-deep",
+            lessonId = "logic10-04-tarif",
             subjectId = "philosophy",
             number = 5,
-            sourceTag = "منطق · درس ۴ تعریف",
+            sourceTag = "منطق · درس ۴ اقسام و شرایط تعریف",
             question = "تعریف «پرنده» به «حیوانی که پرواز می‌کند» چه اشکالی دارد؟",
             options = listOf("مانع نیست (خفاش و حشرات را هم دربر می‌گیرد) و جامع هم نیست (شترمرغ را نمی‌گیرد)", "هیچ اشکالی ندارد", "دوری است", "از معرَّف واضح‌تر است"),
             correctIndex = 0,
             explanation = "تعریف خوب باید هم جامع و هم مانع باشد."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-01-definitions-deep",
+            lessonId = "logic10-04-tarif",
             subjectId = "philosophy",
             number = 6,
-            sourceTag = "منطق · درس ۴ تعریف",
+            sourceTag = "منطق · درس ۴ اقسام و شرایط تعریف",
             question = "تعریف «علت» به «چیزی که معلول دارد» چه خطایی دارد؟",
             options = listOf("جامع نیست", "رسم تام است", "تعریف دوری است", "از واژهٔ مبهم استفاده نکرده است"),
             correctIndex = 2,
             explanation = "فهم «معلول» خود به فهم «علت» وابسته است؛ پس تعریف به خودش برمی‌گردد."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-01-definitions-deep",
+            lessonId = "logic10-04-tarif",
             subjectId = "philosophy",
             number = 7,
-            sourceTag = "منطق · درس ۴ تعریف",
+            sourceTag = "منطق · درس ۴ اقسام و شرایط تعریف",
             question = "کدام مورد از «کلیات خمس» است؟",
             options = listOf("مصداق", "جنس", "قضیه", "حد وسط"),
             correctIndex = 1,
             explanation = "کلیات خمس: نوع، جنس، فصل، عرض خاص و عرض عام."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-01-definitions-deep",
+            lessonId = "logic10-04-tarif",
             subjectId = "philosophy",
             number = 8,
-            sourceTag = "منطق · درس ۴ تعریف",
+            sourceTag = "منطق · درس ۴ اقسام و شرایط تعریف",
             question = "«راه رفتن» برای «انسان» کدام کلی است؟",
             options = listOf("فصل", "نوع", "عرض خاص", "عرض عام"),
             correctIndex = 3,
             explanation = "راه رفتن ذاتی انسان نیست و به انسان اختصاص هم ندارد؛ پس عرض عام است."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-05-esteghra-tamsil",
+            lessonId = "logic10-05-estedlal-esteghrayi",
             subjectId = "philosophy",
             number = 1,
             sourceTag = "منطق · درس ۵ اقسام استدلال استقرایی",
-            question = "در استدلال استقرایی ذهن معمولاً از چه به چه می‌رسد؟",
-            options = listOf("از حکم کلی به موارد جزئی", "از کلی به کلی", "از موارد جزئی به حکم کلی", "از مقدمهٔ شرطی به نتیجهٔ شرطی"),
+            question = "فرق اصلی استدلال استقرایی با قیاسی در کتاب چیست؟",
+            options = listOf("استقرا همیشه از کلی به جزئی می‌رود", "نتیجهٔ استقرا همیشه یقینی است", "مقدمات استقرا فقط حمایت نسبی (احتمالی) از نتیجه می‌کنند", "استقرا به معتبر و نامعتبر تقسیم می‌شود"),
             correctIndex = 2,
-            explanation = "استقرا با بررسی نمونه‌ها به تعمیم می‌رسد."
+            explanation = "در قیاس مقدمات ضرورتاً نتیجه را در پی دارند (معتبر/نامعتبر)؛ در استقرا حمایت نسبی است (قوی/ضعیف)."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-05-esteghra-tamsil",
+            lessonId = "logic10-05-estedlal-esteghrayi",
             subjectId = "philosophy",
             number = 2,
             sourceTag = "منطق · درس ۵ اقسام استدلال استقرایی",
             question = "معلمی برگهٔ همهٔ ۳۰ دانش‌آموز کلاس را دیده و می‌گوید «همهٔ دانش‌آموزان این کلاس قبول شده‌اند». این چه استدلالی است؟",
             options = listOf("استقرای تام", "استقرای ناقص", "تمثیل", "قیاس استثنایی"),
             correctIndex = 0,
-            explanation = "همهٔ مصداق‌ها بررسی شده‌اند؛ پس نتیجه یقینی است."
+            explanation = "همهٔ مصداق‌ها بررسی شده‌اند؛ پس نتیجه قطعی است و منطق‌دانان مسلمان آن را نوعی قیاس شمرده‌اند."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-05-esteghra-tamsil",
+            lessonId = "logic10-05-estedlal-esteghrayi",
             subjectId = "philosophy",
             number = 3,
             sourceTag = "منطق · درس ۵ اقسام استدلال استقرایی",
@@ -356,17 +356,17 @@ internal object LessonPracticeBank1406Logic {
             explanation = "فقط برخی موارد بررسی شده؛ نتیجه احتمالی (ظنی) است."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-05-esteghra-tamsil",
+            lessonId = "logic10-05-estedlal-esteghrayi",
             subjectId = "philosophy",
             number = 4,
             sourceTag = "منطق · درس ۵ اقسام استدلال استقرایی",
-            question = "«علی و حسن هر دو اهل یک شهرند و علی باهوش است؛ پس حسن هم باهوش است.» این چه استدلالی است؟",
-            options = listOf("استقرای تام", "تمثیل", "استقرای ناقص", "قیاس اقترانی"),
+            question = "«علی و حسن هر دو اهل یک شهرند و علی باهوش است؛ پس حسن هم باهوش است.» این چه استدلالی است و چه خطایی دارد؟",
+            options = listOf("استقرای تعمیمی قوی", "استقرای تمثیلی با مغالطهٔ تمثیل ناروا", "استنتاج بهترین تبیین", "قیاس اقترانی معتبر"),
             correctIndex = 1,
-            explanation = "تمثیل از شباهت یک مورد جزئی به مورد جزئی دیگر حکم می‌گیرد و کم‌اعتبارترین است."
+            explanation = "حکم یکی به دیگری به خاطر شباهتی سرایت داده شده که ربطی به هوش ندارد؛ وجه شباهت کم و نامربوط ← تمثیل ناروا."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-05-esteghra-tamsil",
+            lessonId = "logic10-05-estedlal-esteghrayi",
             subjectId = "philosophy",
             number = 5,
             sourceTag = "منطق · درس ۵ اقسام استدلال استقرایی",
@@ -376,7 +376,7 @@ internal object LessonPracticeBank1406Logic {
             explanation = "نمونه‌های بیشتر و متنوع‌تر احتمال درستی تعمیم را بالا می‌برند."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-05-esteghra-tamsil",
+            lessonId = "logic10-05-estedlal-esteghrayi",
             subjectId = "philosophy",
             number = 6,
             sourceTag = "منطق · درس ۵ اقسام استدلال استقرایی",
@@ -386,7 +386,7 @@ internal object LessonPracticeBank1406Logic {
             explanation = "تعمیم بر پایهٔ نمونه‌های اندک و نامعرّف، تعمیم شتاب‌زده است."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-05-esteghra-tamsil",
+            lessonId = "logic10-05-estedlal-esteghrayi",
             subjectId = "philosophy",
             number = 7,
             sourceTag = "منطق · درس ۵ اقسام استدلال استقرایی",
@@ -396,14 +396,14 @@ internal object LessonPracticeBank1406Logic {
             explanation = "چون همهٔ موارد بررسی نشده، ممکن است موردی نقض‌کننده وجود داشته باشد."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-05-esteghra-tamsil",
+            lessonId = "logic10-05-estedlal-esteghrayi",
             subjectId = "philosophy",
             number = 8,
             sourceTag = "منطق · درس ۵ اقسام استدلال استقرایی",
-            question = "کدام نوع استدلال برای بیشتر علوم تجربی پایهٔ کشف قوانین است؟",
-            options = listOf("تمثیل", "استقرای تام", "استقرای ناقص (تعمیمی)", "تعریف"),
+            question = "پزشک از میان علت‌های ممکن تب بیمار، با بررسی نشانه‌ها محتمل‌ترین را برمی‌گزیند. این کدام استدلال است؟",
+            options = listOf("استقرای تمثیلی", "استقرای تام", "استنتاج بهترین تبیین", "قیاس استثنایی"),
             correctIndex = 2,
-            explanation = "دانشمندان از مشاهدهٔ نمونه‌ها به قانون کلی می‌رسند."
+            explanation = "از میان تبیین‌های ممکن، بهترین را انتخاب می‌کنیم؛ چون باز هم یقینی نیست، استقرایی است."
         ),
         LessonPracticeQuestion(
             lessonId = "logic10-06-ghaziyeh-hamli",
@@ -460,10 +460,10 @@ internal object LessonPracticeBank1406Logic {
             subjectId = "philosophy",
             number = 6,
             sourceTag = "منطق · درس ۶ قضیهٔ حملی",
-            question = "قضیهٔ «انسان جایزالخطاست» که سور ندارد و موضوعش کلی است، چه نام دارد؟",
-            options = listOf("شخصیه", "موجبهٔ کلیه با سور آشکار", "مهمله", "شرطی منفصل"),
+            question = "قضیهٔ «فلز در اثر حرارت منبسط می‌شود» که سور ندارد، چه حکمی دارد؟",
+            options = listOf("چون سور ندارد شخصیه است", "همیشه جزئیه است", "چون بیان یک قانون است، کلیه به شمار می‌آید", "قضیه نیست"),
             correctIndex = 2,
-            explanation = "قضیه‌ای که موضوعش کلی است ولی کمیتش (سور) بیان نشده، مهمله است."
+            explanation = "به نیامدن سور «اهمال سور» می‌گویند؛ قضیهٔ بی‌سوری که قانون علمی را بیان می‌کند کلیه است و در غیر آن دست‌کم جزئیه."
         ),
         LessonPracticeQuestion(
             lessonId = "logic10-06-ghaziyeh-hamli",
@@ -530,7 +530,7 @@ internal object LessonPracticeBank1406Logic {
             subjectId = "philosophy",
             number = 5,
             sourceTag = "منطق · درس ۷ احکام قضایا (تقابل و عکس)",
-            question = "حکم دو قضیهٔ «داخل تحت تضاد» (دو جزئیه با کیف مخالف) کدام است؟",
+            question = "حکم دو قضیهٔ «تداخل تحت تضاد» (دو جزئیه با کیفیت مخالف) کدام است؟",
             options = listOf("هر دو با هم صادق نمی‌شوند", "هر دو با هم کاذب نمی‌شوند، ولی ممکن است هر دو صادق باشند", "همیشه هر دو کاذب‌اند", "نقیض یکدیگرند"),
             correctIndex = 1,
             explanation = "«بعضی انسان‌ها نویسنده‌اند» و «بعضی انسان‌ها نویسنده نیستند» هر دو صادق‌اند."
@@ -610,30 +610,30 @@ internal object LessonPracticeBank1406Logic {
             subjectId = "philosophy",
             number = 5,
             sourceTag = "منطق · درس ۸ قیاس اقترانی",
-            question = "از دو مقدمهٔ جزئیه چه به دست می‌آید؟",
-            options = listOf("نتیجهٔ معتبری به دست نمی‌آید", "نتیجهٔ کلیه", "نتیجهٔ جزئیه", "نتیجهٔ شرطی"),
+            question = "در «بعضی دانش‌آموزان ورزشکارند؛ بعضی ورزشکاران قهرمان‌اند» چرا نتیجه‌ای معتبر به دست نمی‌آید؟",
+            options = listOf("حد وسط (ورزشکار) در هیچ مقدمه‌ای علامت مثبت ندارد", "چون هر دو مقدمه موجبه‌اند", "چون حد وسط تکرار نشده", "چون نتیجه باید سالبه باشد"),
             correctIndex = 0,
-            explanation = "قیاسی که هر دو مقدمه‌اش جزئی باشد، عقیم است."
+            explanation = "شرط چهارم کتاب: حد وسط دست‌کم در یکی از مقدمات علامت مثبت داشته باشد؛ محمول موجبه و موضوع جزئیه هر دو منفی‌اند."
         ),
         LessonPracticeQuestion(
             lessonId = "logic10-08-ghiyas-eghterani",
             subjectId = "philosophy",
             number = 6,
             sourceTag = "منطق · درس ۸ قیاس اقترانی",
-            question = "اگر یکی از مقدمات قیاس سالبه باشد، نتیجه چگونه است؟",
-            options = listOf("موجبه", "شرطی", "سالبه", "همیشه کلیه"),
+            question = "«شیر از نظر غذایی مفید است؛ هر چیز مفیدی را باید خورد؛ پس شیرِ آب را باید خورد!» کدام مغالطه است؟",
+            options = listOf("رفع مقدم", "تعمیم شتاب‌زده", "عدم تکرار حد وسط", "بار ارزشی کلمات"),
             correctIndex = 2,
-            explanation = "نتیجه تابع ضعیف‌ترین (اخسّ) مقدمه است."
+            explanation = "شرط اول قیاس اقترانی: حد وسط در هر دو مقدمه به یک معنا تکرار شود؛ این‌جا «شیر» در دو معنا آمده است."
         ),
         LessonPracticeQuestion(
             lessonId = "logic10-08-ghiyas-eghterani",
             subjectId = "philosophy",
             number = 7,
             sourceTag = "منطق · درس ۸ قیاس اقترانی",
-            question = "شرط اعتبار شکل اول کدام است؟",
-            options = listOf("صغری سالبه و کبری جزئیه باشد", "صغری موجبه و کبری کلیه باشد", "هر دو مقدمه جزئیه باشند", "کبری سالبهٔ جزئیه باشد"),
+            question = "طبق شرط پنجم قیاس اقترانی، اگر حدی در نتیجه علامت مثبت دارد چه باید باشد؟",
+            options = listOf("در مقدمه علامت منفی داشته باشد", "در مقدمه نیز علامت مثبت داشته باشد", "در هیچ مقدمه‌ای نیامده باشد", "حد وسط باشد"),
             correctIndex = 1,
-            explanation = "اگر صغری سالبه یا کبری جزئیه باشد، شکل اول نتیجهٔ معتبر نمی‌دهد."
+            explanation = "هر کدام از موضوع یا محمول که در نتیجه مثبت است، باید در مقدمات هم مثبت باشد؛ وگرنه نتیجه از مقدمات فراتر رفته است."
         ),
         LessonPracticeQuestion(
             lessonId = "logic10-08-ghiyas-eghterani",
@@ -701,7 +701,7 @@ internal object LessonPracticeBank1406Logic {
             number = 6,
             sourceTag = "منطق · درس ۹ قضیهٔ شرطی و قیاس استثنایی",
             question = "«عدد یا زوج است یا فرد» چه نوع منفصله‌ای است؟",
-            options = listOf("مانعة‌الجمع", "مانعة‌الخلو", "متصله", "حقیقی (نه با هم جمع می‌شوند و نه با هم رفع)"),
+            options = listOf("مانعة‌الجمع", "مانعة‌الرفع", "متصل", "حقیقی (نه با هم جمع می‌شوند و نه با هم رفع)"),
             correctIndex = 3,
             explanation = "هیچ عددی نه هم زوج و هم فرد است و نه هیچ‌کدام."
         ),
@@ -711,7 +711,7 @@ internal object LessonPracticeBank1406Logic {
             number = 7,
             sourceTag = "منطق · درس ۹ قضیهٔ شرطی و قیاس استثنایی",
             question = "«این شیء یا درخت است یا سنگ» چه نوع منفصله‌ای است؟",
-            options = listOf("مانعة‌الجمع", "حقیقی", "مانعة‌الخلو", "متصله"),
+            options = listOf("مانعة‌الجمع", "حقیقی", "مانعة‌الرفع", "متصل"),
             correctIndex = 0,
             explanation = "هر دو با هم جمع نمی‌شوند، ولی ممکن است هیچ‌کدام نباشد (مثلاً آب باشد)."
         ),
@@ -720,90 +720,90 @@ internal object LessonPracticeBank1406Logic {
             subjectId = "philosophy",
             number = 8,
             sourceTag = "منطق · درس ۹ قضیهٔ شرطی و قیاس استثنایی",
-            question = "«یا در آب هستی یا غرق نمی‌شوی» چه نوع منفصله‌ای است؟",
-            options = listOf("مانعة‌الجمع", "حقیقی", "مانعة‌الخلو", "حملی"),
+            question = "«برای دیدن کارنامه یا شمارهٔ ملی را وارد می‌کنید یا شمارهٔ پرونده را» چه نوع منفصله‌ای است؟",
+            options = listOf("مانعة‌الجمع", "حقیقی", "مانعة‌الرفع (مانعة‌الخلو)", "متصل"),
             correctIndex = 2,
-            explanation = "هر دو جزء نمی‌توانند هم‌زمان کاذب باشند، ولی می‌توانند با هم صادق باشند (در آب باشی و غرق نشوی)."
+            explanation = "هر دو بخش با هم کاذب نمی‌شوند (باید یکی را وارد کنی) ولی می‌توانند با هم صادق باشند."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-04-fallacies-deep",
+            lessonId = "logic10-10-sanjeshgari",
             subjectId = "philosophy",
             number = 1,
-            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر (مغالطه)",
-            question = "«مغالطه» یعنی چه؟",
-            options = listOf("هر استدلال درست", "هر جملهٔ پرسشی", "تعریفی که جامع و مانع است", "استدلالی نادرست که درست به نظر می‌رسد"),
+            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر",
+            question = "«مغالطه» در کتاب منطق دهم به چه معناست؟",
+            options = listOf("فقط فریب عمدی دیگران", "هر جملهٔ غلط از نظر دستوری", "هر استدلال استقرایی", "هر نتیجه‌گیری خطا در اندیشه، چه عمدی چه غیرعمدی"),
             correctIndex = 3,
-            explanation = "مغالطه خطایی است که ظاهری فریبنده دارد."
+            explanation = "مغالطه (سفسطه) هر خطای ذهنی در نتیجه‌گیری است؛ هر عبارت غلطی مغالطه نیست، مگر به نتیجه‌گیری اشتباه بینجامد."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-04-fallacies-deep",
+            lessonId = "logic10-10-sanjeshgari",
             subjectId = "philosophy",
             number = 2,
-            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر (مغالطه)",
-            question = "کسی دیدگاه مخالفش را ضعیف و تحریف‌شده بیان می‌کند و سپس همان نسخهٔ ضعیف را رد می‌کند. این کدام مغالطه است؟",
-            options = listOf("تعمیم شتاب‌زده", "پهلوان‌پنبه", "وضع تالی", "اشتراک لفظ"),
+            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر",
+            question = "«هر انسانی به جز افراد خشن و بی‌ذوق می‌فهمد که خواندن رمان ضروری است.» کدام مغالطه است؟",
+            options = listOf("تله‌گذاری", "مسموم کردن چاه", "توسل به احساسات", "بزرگ‌نمایی و کوچک‌نمایی"),
             correctIndex = 1,
-            explanation = "در مغالطهٔ پهلوان‌پنبه، به‌جای دیدگاه واقعی، نسخهٔ ساختگی و ضعیف آن رد می‌شود."
+            explanation = "به مخالفان صفت بد نسبت داده شده تا کسی جرئت مخالفت نکند."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-04-fallacies-deep",
+            lessonId = "logic10-10-sanjeshgari",
             subjectId = "philosophy",
             number = 3,
-            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر (مغالطه)",
-            question = "«سخن او دربارهٔ آلودگی هوا درست نیست، چون خودش ماشین دارد.» این استدلال چه اشکالی دارد؟",
-            options = listOf("استقرای تام است و اشکالی ندارد", "وضع مقدم است و معتبر است", "به‌جای بررسی ادعا، به شخص گوینده حمله شده است", "تعریف دوری است"),
+            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر",
+            question = "«با عقل و درایتی که از تو سراغ دارم، حتماً ضرورت این کار را می‌پذیری.» کدام مغالطه است؟",
+            options = listOf("مسموم کردن چاه", "تعمیم شتاب‌زده", "تله‌گذاری", "اشتراک لفظ"),
             correctIndex = 2,
-            explanation = "درستی یک ادعا به رفتار یا ویژگی گوینده وابسته نیست."
+            explanation = "به جای دلیل، پذیرفتن نظر به صفت خوبِ مخاطب گره خورده است."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-04-fallacies-deep",
+            lessonId = "logic10-10-sanjeshgari",
             subjectId = "philosophy",
             number = 4,
-            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر (مغالطه)",
-            question = "«این دارو را مصرف کنید؛ اگر نکنید، دل خانواده‌تان را می‌شکنید!» به‌جای دلیل از چه استفاده شده است؟",
-            options = listOf("توسل به احساسات", "استقرای تام", "قیاس اقترانی", "تعریف به حد تام"),
+            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر",
+            question = "«اگر می‌خواهی ترفیع بگیری، باید دستورهای غیرقانونی را هم اجرا کنی.» به جای دلیل از چه استفاده شده است؟",
+            options = listOf("توسل به احساسات (ترس و طمع)", "استنتاج بهترین تبیین", "قیاس اقترانی معتبر", "تعریف مفهومی"),
             correctIndex = 0,
-            explanation = "برانگیختن احساس جای دلیل نمی‌نشیند."
+            explanation = "برانگیختن ترس یا طمع جای دلیل نمی‌نشیند."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-04-fallacies-deep",
+            lessonId = "logic10-10-sanjeshgari",
             subjectId = "philosophy",
             number = 5,
-            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر (مغالطه)",
-            question = "«بعد از اینکه این گردنبند را خریدم، نمره‌هایم بهتر شد؛ پس گردنبند خوش‌شانسی است.» کدام خطاست؟",
-            options = listOf("علت پنداشتن چیزی که فقط پیش از رویداد آمده است", "تعمیم شتاب‌زده بر پایهٔ نمونه‌های فراوان", "رفع تالی", "تعریف جامع و مانع"),
+            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر",
+            question = "تابلوی «حراج از ۵٪ تا ۵۰٪» با برجسته کردن عدد ۵۰ کدام مغالطه را به کار می‌برد؟",
+            options = listOf("بزرگ‌نمایی و کوچک‌نمایی", "تله‌گذاری", "رفع مقدم", "ابهام در مرجع ضمیر"),
             correctIndex = 0,
-            explanation = "تقدم زمانی دلیل رابطهٔ علّی نیست."
+            explanation = "بیشتر کالاها تخفیف کم دارند ولی عدد بزرگ برجسته شده است."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-04-fallacies-deep",
+            lessonId = "logic10-10-sanjeshgari",
             subjectId = "philosophy",
             number = 6,
-            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر (مغالطه)",
-            question = "کدام نگرش نشانهٔ «سنجشگری» (تفکر نقادانه) است؟",
-            options = listOf("پذیرفتن سخن هر فرد مشهور", "رد کردن هر سخن تازه", "پذیرفتن یا رد کردن ادعاها بر پایهٔ دلیل و شواهد", "تصمیم‌گیری فقط بر پایهٔ احساس"),
+            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر",
+            question = "به کار بردن «خسیس» به جای «صرفه‌جو» برای همان رفتار، کدام مغالطه را می‌سازد؟",
+            options = listOf("اشتراک لفظ", "نگارشی کلمات", "بار ارزشی کلمات", "تعریف دوری"),
             correctIndex = 2,
-            explanation = "سنجشگر دلیل‌ها را می‌سنجد و تحت تأثیر شهرت یا احساس داوری نمی‌کند."
+            explanation = "واژه با پیام ضمنی منفی، بدون دلیل داوری مخاطب را جهت می‌دهد."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-04-fallacies-deep",
+            lessonId = "logic10-10-sanjeshgari",
             subjectId = "philosophy",
             number = 7,
-            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر (مغالطه)",
-            question = "«همه این گوشی را می‌خرند، پس بهترین گوشی است.» کدام خطاست؟",
-            options = listOf("وضع مقدم", "استناد به پیروی اکثریت به‌جای دلیل", "استقرای تام", "عکس مستوی"),
+            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر",
+            question = "کدام ویژگی از ویژگی‌های تفکر نقادانه (سنجشگرانه) است؟",
+            options = listOf("پذیرفتن سخن هر فرد مشهور", "شهامت عقلی و پرهیز از پیش‌داوری", "رد کردن هر سخن تازه", "داوری فقط بر پایهٔ احساس"),
             correctIndex = 1,
-            explanation = "رایج بودن یک باور یا کار، درستی آن را ثابت نمی‌کند."
+            explanation = "سنجشگر با دقت منطقی، انصاف و شهامت عقلی دلیل‌ها را می‌سنجد."
         ),
         LessonPracticeQuestion(
-            lessonId = "logic1406-04-fallacies-deep",
+            lessonId = "logic10-10-sanjeshgari",
             subjectId = "philosophy",
             number = 8,
-            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر (مغالطه)",
-            question = "چرا آشنایی با مغالطه‌ها مهم است؟",
-            options = listOf("تا بتوانیم دیگران را فریب دهیم", "چون جای علوم تجربی را می‌گیرد", "چون همهٔ استدلال‌ها مغالطه‌اند", "تا هم خودمان کمتر خطا کنیم و هم فریب استدلال‌های نادرست را نخوریم"),
+            sourceTag = "منطق · درس ۱۰ سنجشگری در تفکر",
+            question = "در صناعات خمس، استدلالی که برای «اقناع دیگران» بیان می‌شود و امروزه فعالیت‌های رسانه‌ای را هم دربر می‌گیرد چه نام دارد؟",
+            options = listOf("برهان", "جدل", "شعر", "خطابه"),
             correctIndex = 3,
-            explanation = "هدف منطق پرهیز از خطای اندیشه است."
+            explanation = "برهان برای حقیقت، جدل برای غلبه، خطابه برای اقناع؛ مغالطه به نتیجهٔ غلط می‌انجامد."
         )
     )
 }

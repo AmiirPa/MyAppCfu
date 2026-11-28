@@ -38,7 +38,8 @@ object PrerequisiteGraphResolver {
 
     /** شناسهٔ پیش‌نیازهای صریح هر درس برای اعمال در مرتب‌سازی توپولوژیک کاتالوگ. */
     internal fun explicitPrerequisiteIdsFor(lessonId: String): List<String> =
-        EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty()
+        PhiloMathBookIndex1406.prerequisites[lessonId]?.map { it.first }
+            ?: EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty()
 
     /** نقشهٔ دقیق پیش‌نیازهای مفهومی برای درس‌های مشخص متوسطه دوم و کنکور. */
     private val EXPLICIT_PREREQUISITES: Map<String, List<ExplicitRule>> = mapOf(
@@ -744,6 +745,14 @@ object PrerequisiteGraphResolver {
                     note = note
                 )
             )
+        }
+
+        // ۰) درس‌های کتاب‌محور v7: فقط پیش‌نیازهای صریحی که از روی کتاب تعیین شده‌اند
+        if (PhiloMathBookIndex1406.owns(lesson.id)) {
+            PhiloMathBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
+                addIfValid(candidate = byId[pid], note = note)
+            }
+            return results
         }
 
         // ۱) ارتباط تمرین/خودارزیابی با درس‌نامهٔ اصلی همان فصل
