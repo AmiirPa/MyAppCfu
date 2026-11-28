@@ -131,7 +131,8 @@ sealed interface Route {
     data class Memorize(val subjectId: String?) : Route { override val key get() = "memo/$subjectId" }
     /** قسمت‌های حفظی یک درسِ مشخص (پیش از مطالعه). */
     data class LessonMemorize(val lessonId: String) : Route { override val key get() = "lmemo/$lessonId" }
-    /** کتابخانهٔ تکمیلی (درس‌های خارج از فهرست کنکور/نهایی): null = قفسه‌ها، در غیر این صورت یک قفسه. */
+    /** «پایه‌های لازم»: درس‌های دهمِ پیش‌نیاز یازدهم و دوازدهم (فقط از تب دروس). */
+    data object Foundations : Route { override val key get() = "foundations" }
 
     companion object {
         private const val SEP = "\u001F"
@@ -148,6 +149,7 @@ sealed interface Route {
             is Book -> listOf("book", route.subjectId, route.bookKey).joinToString(SEP)
             is Lesson -> listOf("lesson", route.lessonId).joinToString(SEP)
             Review -> "review"
+            Foundations -> "foundations"
             is Flashcards -> listOf("flash", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is Quiz -> listOf("quiz", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is PickSubject -> listOf("pick", route.forQuiz.toString()).joinToString(SEP)
@@ -176,6 +178,7 @@ sealed interface Route {
                 }
                 "lesson" -> parts.getOrNull(1)?.let { Lesson(it) }
                 "review" -> Review
+                "foundations" -> Foundations
                 "flash" -> Flashcards(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "quiz" -> Quiz(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "pick" -> PickSubject(parts.getOrNull(1)?.toBooleanStrictOrNull() ?: true)
@@ -217,6 +220,20 @@ class CalmNavigator(initialRoutes: List<Route> = emptyList()) {
     fun selectTab(tab: CalmTab) {
         val handler = onTabSelect
         if (handler != null) handler(tab) else clear()
+    }
+    /** برای breadcrumb: اگر [route] در پشته هست تا آن برمی‌گردد، وگرنه آن را باز می‌کند. */
+    fun goTo(route: Route) {
+        val idx = stack.indexOfLast { it.key == route.key }
+        if (idx >= 0) {
+            while (stack.lastIndex > idx) stack.removeAt(stack.lastIndex)
+        } else {
+            push(route)
+        }
+    }
+    /** ریشهٔ «دروس»: پشته خالی و تب دروس. */
+    fun goToSubjectsRoot() {
+        clear()
+        onTabSelect?.invoke(CalmTab.SUBJECTS)
     }
     fun openLesson(id: String) {
         val top = stack.lastOrNull()
@@ -551,5 +568,6 @@ private fun RouteContent(
         is Route.SubjectTools -> SubjectToolsScreen(route.subjectId, nav)
         is Route.Memorize -> if (route.subjectId == null) MemorizeHubScreen(uiState, nav) else SubjectMemorizeScreen(route.subjectId, uiState, nav)
         is Route.LessonMemorize -> LessonMemorizeScreen(route.lessonId, uiState, nav)
+        is Route.Foundations -> FoundationsScreen(uiState, nav)
     }
 }

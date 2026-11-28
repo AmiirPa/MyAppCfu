@@ -70,54 +70,6 @@ val VazirmatnBoldFontFamily: FontFamily = createDualFontFamily(
     forceBold = true
 )
 
-val HarmattanFontFamily: FontFamily = createDualFontFamily(
-    regularRes = R.font.harmattan,
-    boldRes = R.font.harmattan_bold,
-    forceBold = false
-)
-val HarmattanBoldFontFamily: FontFamily = createDualFontFamily(
-    regularRes = R.font.harmattan_bold,
-    boldRes = R.font.harmattan_bold,
-    forceBold = true
-)
-
-val ArefRuqaaFontFamily: FontFamily = createDualFontFamily(R.font.aref_ruqaa)
-val ArefRuqaaBoldFontFamily: FontFamily = createDualFontFamily(R.font.aref_ruqaa, forceBold = true)
-
-val ScheherazadeFontFamily: FontFamily = createDualFontFamily(
-    regularRes = R.font.scheherazade,
-    boldRes = R.font.scheherazade_bold,
-    forceBold = false
-)
-val ScheherazadeBoldFontFamily: FontFamily = createDualFontFamily(
-    regularRes = R.font.scheherazade_bold,
-    boldRes = R.font.scheherazade_bold,
-    forceBold = true
-)
-
-val LateefFontFamily: FontFamily = createDualFontFamily(R.font.lateef)
-val LateefBoldFontFamily: FontFamily = createDualFontFamily(R.font.lateef, forceBold = true)
-
-val AmiriFontFamily: FontFamily = createDualFontFamily(
-    regularRes = R.font.amiri,
-    boldRes = R.font.amiri_bold,
-    forceBold = false
-)
-val AmiriBoldFontFamily: FontFamily = createDualFontFamily(
-    regularRes = R.font.amiri_bold,
-    boldRes = R.font.amiri_bold,
-    forceBold = true
-)
-
-val IbmPlexSansArabicFontFamily: FontFamily = createDualFontFamily(R.font.ibm_plex_sans_arabic)
-val IbmPlexSansArabicBoldFontFamily: FontFamily = createDualFontFamily(R.font.ibm_plex_sans_arabic, forceBold = true)
-
-val AlmaraiFontFamily: FontFamily = createDualFontFamily(R.font.almarai)
-val AlmaraiBoldFontFamily: FontFamily = createDualFontFamily(R.font.almarai, forceBold = true)
-
-val CairoModernFontFamily: FontFamily = createDualFontFamily(R.font.cairo)
-val CairoModernBoldFontFamily: FontFamily = createDualFontFamily(R.font.cairo, forceBold = true)
-
 val LalezarFontFamily: FontFamily = createDualFontFamily(R.font.lalezar)
 val LalezarBoldFontFamily: FontFamily = createDualFontFamily(R.font.lalezar, forceBold = true)
 
@@ -226,13 +178,7 @@ enum class BuiltInFontPreset(
         boldRes = R.font.nahid
     ),
 
-    // === ۲. فونت‌های مطبوعاتی، عربی و کتب درسی ===
-    ADOBE_ARABIC(
-        persianTitle = "ادوبی عربیک اصلی (Adobe Arabic)",
-        persianSubtitle = "فونت اصیل و رسمی شرکت ادوبی برای متون عربی و فارسی با اعراب کامل",
-        regularRes = R.font.adobe_arabic,
-        boldRes = R.font.adobe_arabic_bold
-    ),
+    // === ۲. فونت‌های مطبوعاتی و کتب درسی ===
     YEKAN(
         persianTitle = "یکان کلاسیک (Yekan)",
         persianSubtitle = "محبوب‌ترین فونت وب و نرم‌افزارهای فارسی",
@@ -256,42 +202,6 @@ enum class BuiltInFontPreset(
         persianSubtitle = "فونت نرم و خوانای کتاب‌های درسی و آموزشی",
         regularRes = R.font.roya,
         boldRes = R.font.roya
-    ),
-    DROID_NASKH(
-        persianTitle = "دروید نسخ (Droid Naskh)",
-        persianSubtitle = "فونت نسخ استاندارد با وضوح عالی در موبایل",
-        regularRes = R.font.droid_naskh,
-        boldRes = R.font.droid_naskh
-    ),
-    NOTO_KUFI_ARABIC(
-        persianTitle = "کوفی عربی (Noto Kufi)",
-        persianSubtitle = "فونت هندسی و مدرن عربی با طراحی شکیل کوفی",
-        regularRes = R.font.noto_kufi_arabic,
-        boldRes = R.font.noto_kufi_arabic
-    ),
-    CAIRO_ARABIC(
-        persianTitle = "قاهره عربی (Cairo)",
-        persianSubtitle = "فونت مدرن و برجسته عربی برای تیترها و مباحث",
-        regularRes = R.font.cairo,
-        boldRes = R.font.cairo
-    ),
-    ALMARAI_ARABIC(
-        persianTitle = "المراعی (Almarai)",
-        persianSubtitle = "فونت استاندارد خبری و رسانه‌ای عربی",
-        regularRes = R.font.almarai,
-        boldRes = R.font.almarai
-    ),
-    TAJAWAL_ARABIC(
-        persianTitle = "تجاول (Tajawal)",
-        persianSubtitle = "فونت فشرده و روان عربی با خوانایی عالی",
-        regularRes = R.font.tajawal,
-        boldRes = R.font.tajawal
-    ),
-    EL_MESSIRI_ARABIC(
-        persianTitle = "المسیری (El Messiri)",
-        persianSubtitle = "فونت هنری و خاص عربی با انحناهای چشم‌نواز",
-        regularRes = R.font.el_messiri,
-        boldRes = R.font.el_messiri
     ),
 
     // === ۳. فونت‌های آزاد ایرانی و ویژه ===
@@ -349,74 +259,8 @@ enum class BuiltInFontPreset(
         regularRes = R.font.iran_nastaliq,
         boldRes = R.font.iran_nastaliq
     ),
-    NOON_QURANIC(
-        persianTitle = "نون قرآنی (Noon)",
-        persianSubtitle = "فونت مخصوص آیات قرآن، دین و زندگی و عربی تخصصی",
-        regularRes = R.font.noon,
-        boldRes = R.font.noon
-    ),
 
-    // === ۴. فونت‌های کلاسیک و کتب درسی با اعراب کامل ===
-    SCHEHERAZADE(
-        persianTitle = "شهرزاد کتب درسی (Scheherazade)",
-        persianSubtitle = "فونت رسمی کتب درسی با اعراب‌گذاری کامل",
-        regularRes = R.font.scheherazade,
-        boldRes = R.font.scheherazade_bold
-    ),
-    SCHEHERAZADE_NEW(
-        persianTitle = "شهرزاد جدید (Scheherazade New)",
-        persianSubtitle = "نسخه به‌روز شده شهرزاد برای عربی و علوم اسلامی",
-        regularRes = R.font.scheherazade_new,
-        boldRes = R.font.scheherazade_bold
-    ),
-    AMIRI(
-        persianTitle = "امیری اصیل (Amiri)",
-        persianSubtitle = "فونت کلاسیک قرآنی و ادبی ویژه عربی و دین و زندگی",
-        regularRes = R.font.amiri,
-        boldRes = R.font.amiri_bold
-    ),
-    HARMATTAN(
-        persianTitle = "هارماتان (Harmattan)",
-        persianSubtitle = "فونت نسخ روان با وضوح عالی برای مطالعه طولانی",
-        regularRes = R.font.harmattan,
-        boldRes = R.font.harmattan_bold
-    ),
-    LATEEF_ARABIC(
-        persianTitle = "لطیف قرآنی و عربی (Lateef)",
-        persianSubtitle = "خط نسخ لطیف و روان با فاصله‌گذاری استاندارد حرکات و اعراب",
-        regularRes = R.font.lateef,
-        boldRes = R.font.lateef
-    ),
-    AREF_RUQAA_ARABIC(
-        persianTitle = "عارف رقعه عربی (Aref Ruqaa)",
-        persianSubtitle = "خط رقعه خوشنویسی عربی با جلوه اصیل و هنری",
-        regularRes = R.font.aref_ruqaa,
-        boldRes = R.font.aref_ruqaa
-    ),
-    REEM_KUFI_ARABIC(
-        persianTitle = "ریم کوفی مدرن (Reem Kufi)",
-        persianSubtitle = "خط کوفی مدرن و شکیل عربی با خوانایی بالا",
-        regularRes = R.font.reem_kufi,
-        boldRes = R.font.reem_kufi
-    ),
-    MARKAZI_TEXT_ARABIC(
-        persianTitle = "مرکزی نسخ مجله‌ای (Markazi Text)",
-        persianSubtitle = "فونت نسخ مدرن ویژه مطالعه متون طولانی عربی و فارسی",
-        regularRes = R.font.markazi_text,
-        boldRes = R.font.markazi_text
-    ),
-    IBM_PLEX_ARABIC(
-        persianTitle = "آی‌بی‌ام پلکس عربی (IBM Plex Arabic)",
-        persianSubtitle = "فونت مهندسی‌شده و فوق‌شفاف برای متون آموزشی عربی",
-        regularRes = R.font.ibm_plex_sans_arabic,
-        boldRes = R.font.ibm_plex_sans_arabic
-    ),
-    READEX_PRO_ARABIC(
-        persianTitle = "ریدکس پرو عربی (Readex Pro)",
-        persianSubtitle = "طراحی مدرن ویژه افزایش سرعت قرائت و درک مطلب عربی",
-        regularRes = R.font.readex_pro,
-        boldRes = R.font.readex_pro
-    ),
+    // === ۴. تیتر ضخیم ===
     LALEZAR_HEAVY(
         persianTitle = "لاله‌زار ضخیم (Lalezar)",
         persianSubtitle = "فونت فوق‌ضخیم و توپر برای دید حداکثری تیترها و نکات طلایی",

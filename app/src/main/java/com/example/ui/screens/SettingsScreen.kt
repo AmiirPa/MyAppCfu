@@ -748,6 +748,13 @@ private fun StudyPage() {
                     )
                 }
                 InCardDivider()
+                Text(
+                    "نکته‌های من: روی هر بند درس انگشت را نگه دارید تا هایلایت و زیرخط شود (ذخیره می‌شود؛ دوباره نگه دارید تا برداشته شود).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+                InCardDivider()
                 SettingsSwitchRow(
                     title = "خط زیر نکات مهم",
                     checked = themeController.isUnderlineKeyPointsEnabled,
@@ -768,12 +775,12 @@ private fun StudyPage() {
                     )
                 }
                 InCardDivider()
-                SettingsSwitchRow(
-                    title = "اعراب رنگی عربی",
-                    subtitle = "تفکیک فتحه، کسره و ضمه",
-                    checked = themeController.isColoredDiacriticsEnabled,
-                    onCheckedChange = { themeController.updateColoredDiacritics(it) },
-                    switchTag = "colored_diacritics_switch"
+                SettingsInlineSegmentRow(
+                    title = "حرکات عربی (فتحه، کسره، ضمه…)",
+                    options = listOf("معمولی", "رنگی"),
+                    tags = listOf("harakat_normal", "harakat_colored"),
+                    selectedIndex = if (themeController.isColoredDiacriticsEnabled) 1 else 0,
+                    onSelect = { themeController.updateColoredDiacritics(it == 1) }
                 )
                 if (themeController.isColoredDiacriticsEnabled) {
                     SwatchStrip(

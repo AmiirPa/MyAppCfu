@@ -64,6 +64,14 @@ fun officialBookTitle(subjectId: String, grade: Grade): String? {
     }
 }
 
+/** پایه و چاپ کتابی که امیر خوانده (و کنکور ۱۴۰۶ از آن سؤال می‌دهد): «دوازدهم · چاپ ۱۴۰۵». */
+fun bookEditionLabel(grade: Grade): String? = when (grade) {
+    Grade.G10 -> "دهم · چاپ ۱۴۰۳"
+    Grade.G11 -> "یازدهم · چاپ ۱۴۰۴"
+    Grade.G12 -> "دوازدهم · چاپ ۱۴۰۵"
+    else -> null
+}
+
 fun bookTitleFor(subjectId: String, grade: Grade): String {
     officialBookTitle(subjectId, grade)?.let { return it }
     val subject = SubjectCatalog.getSubjectById(subjectId).shortTitle.substringBefore(" (")
@@ -82,7 +90,10 @@ fun buildBooks(subjectId: String, orderedLessons: List<ZeroLesson>, cacheable: B
                 BookGroup(
                     key = grade.name,
                     title = bookTitleFor(subjectId, grade),
-                    caption = "${faDigits(chapters.size)} فصل • ${faDigits(lessons.size)} درس",
+                    caption = listOfNotNull(
+                        bookEditionLabel(grade),
+                        "${faDigits(chapters.size)} فصل • ${faDigits(lessons.size)} درس"
+                    ).joinToString(" • "),
                     grade = grade,
                     chapters = chapters,
                     lessons = lessons
@@ -96,5 +107,6 @@ fun buildBooks(subjectId: String, orderedLessons: List<ZeroLesson>, cacheable: B
 fun lessonBreadcrumb(lesson: ZeroLesson, subjectId: String): String {
     val subject = SubjectCatalog.getSubjectById(subjectId).shortTitle
     val book = bookTitleFor(subjectId, lesson.grade)
-    return "$subject › $book"
+    val edition = bookEditionLabel(lesson.grade)
+    return if (edition != null) "$subject › $book ($edition)" else "$subject › $book"
 }

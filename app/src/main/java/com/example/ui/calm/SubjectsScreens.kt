@@ -65,9 +65,12 @@ import com.example.ui.KonkoorUiState
  */
 @Composable
 fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
-    val summaries = remember(uiState.subjects, uiState.allLessons, uiState.lessonProgressMap) {
+    val allSummaries = remember(uiState.subjects, uiState.allLessons, uiState.lessonProgressMap) {
         buildSubjectSummaries(uiState.subjects, uiState.allLessons, uiState.lessonProgressMap)
     }
+    // فرهنگیان فقط یک جا دارد: کارت برجستهٔ بالای همین صفحه (نه در فهرست گروه‌ها).
+    val farhangianSummary = remember(allSummaries) { allSummaries.firstOrNull { it.meta.id == "farhangian" } }
+    val summaries = remember(allSummaries) { allSummaries.filter { it.meta.id != "farhangian" } }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedGroupFilter by rememberSaveable { mutableStateOf("ALL") }
 
@@ -122,7 +125,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         item {
             ScreenTitle(
                 title = "دروس",
-                subtitle = "${faDigits(summaries.size)} درس، از پایه تا کنکور و نهایی"
+                subtitle = "${faDigits(summaries.size)} درس • دهم تا دوازدهم انسانی، کنکور ۱۴۰۶ و نهایی"
             )
         }
 
@@ -137,32 +140,15 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             )
         }
 
-        // ── میان‌برهای «حفظی» و «منابع» (ابزارهای درسی حالا زیر دروس‌اند) ──
+        // ── فرهنگیان (جایگاه اصلی و برجسته) + «پایه‌های لازم» ──
         if (cleanQuery.isEmpty()) {
-            item(key = "subjects_shortcuts") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = ScreenPadding, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(Gap.m)
-                ) {
-                    ShortcutTile(
-                        title = "قسمت‌های حفظی",
-                        subtitle = "پیش از مطالعه حفظ کن",
-                        icon = Icons.Filled.Lightbulb,
-                        tint = Tone.tertiary,
-                        modifier = Modifier.weight(1f).testTag("subjects_memorize_tile"),
-                        onClick = { nav.push(Route.Memorize(null)) }
-                    )
-                    ShortcutTile(
-                        title = "منابع درسی",
-                        subtitle = "کتاب، آزمایشگاه، واژگان",
-                        icon = Icons.AutoMirrored.Filled.LibraryBooks,
-                        tint = Tone.tertiary,
-                        modifier = Modifier.weight(1f).testTag("subjects_resources_tile"),
-                        onClick = { nav.push(Route.Resources) }
-                    )
+            farhangianSummary?.let { fs ->
+                item(key = "farhangian_hero") {
+                    FarhangianHeroCard(fs, onClick = { nav.push(Route.Subject(fs.meta.id)) })
                 }
+            }
+            item(key = "foundations_entry") {
+                FoundationsEntryCard(uiState, onClick = { nav.push(Route.Foundations) })
             }
         }
 
@@ -463,6 +449,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                 subtitle = if (lessons.isEmpty()) null else "${faDigits(books.size)} کتاب • ${faDigits(lessons.size)} درس",
                 onBack = { nav.pop() }
             )
+            Breadcrumbs(listOf(Crumb("دروس") { nav.goToSubjectsRoot() }, Crumb(meta.shortTitle, null)))
         }
         item(key = "summary") {
             SubjectHeroCard(meta.id, meta.title, done, lessons.size, fraction, meta.color)
@@ -594,9 +581,10 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
         item(key = "hdr") {
             BackHeader(
                 title = book?.title ?: meta.shortTitle,
-                subtitle = "${meta.shortTitle} › ${book?.caption.orEmpty()}",
+                subtitle = book?.caption,
                 onBack = { nav.pop() }
             )
+            Breadcrumbs(subjectCrumbs(nav, subjectId, meta.shortTitle) + Crumb(book?.title ?: "کتاب", null))
         }
         if (book == null) {
             item { QuietNote("این کتاب پیدا نشد.") }
@@ -714,8 +702,15 @@ fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState
         item {
             BackHeader(
                 title = chapter?.title ?: meta.shortTitle,
-                subtitle = chapter?.let { "${meta.shortTitle} › ${bookTitleFor(subjectId, it.grade)}" } ?: meta.shortTitle,
+                subtitle = chapter?.let { bookEditionLabel(it.grade) },
                 onBack = { nav.pop() }
+            )
+            Breadcrumbs(
+                subjectCrumbs(nav, subjectId, meta.shortTitle) +
+                    listOfNotNull(
+                        chapter?.let { ch -> Crumb(bookTitleFor(subjectId, ch.grade)) { nav.goTo(Route.Book(subjectId, ch.grade.name)) } },
+                        Crumb(chapter?.title ?: "فصل", null)
+                    )
             )
         }
         if (allChapterLessons.size > 5) {
