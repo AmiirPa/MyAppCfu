@@ -74,10 +74,16 @@ object Vivid {
             "science" -> listOf(Color(0xFF00B0FF), Color(0xFF64DD17))
             else -> null
         }
-        return fixed ?: listOf(saturate(base), hueShift(saturate(base), 34f))
+        return fixed ?: gradientFrom(base)
     }
 
-    fun gradientFrom(base: Color): List<Color> = listOf(saturate(base), hueShift(saturate(base), 34f))
+    fun gradientFrom(base: Color): List<Color> {
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(base.toArgb(), hsv)
+        // رنگ خاکستری/خنثی ← گرادیان بنفش شاد (به‌جای قرمز تصادفی)
+        if (hsv[1] < 0.15f) return gradients[0]
+        return listOf(saturate(base), hueShift(saturate(base), 34f))
+    }
 
     fun saturate(c: Color, minSat: Float = 0.72f, minVal: Float = 0.86f): Color {
         val hsv = FloatArray(3)
