@@ -39,6 +39,7 @@ object LessonFigureRegistry {
         listOf(
             SampleFigures1406,
             // ── کارگرهای محتوا: خط مجموعهٔ خودتان را زیر همین خط اضافه کنید ──
+            PhiloMathFigures1406,
         )
     }
 

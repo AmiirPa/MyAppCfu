@@ -151,6 +151,8 @@ object FlashcardAndQuizBank {
             else -> 0
         }
 
+        PhiloMathBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
+
         val perLessonMatch = PER_LESSON_BOOK_ID_RE.find(id)
         if (perLessonMatch != null) {
             val num = perLessonMatch.groupValues[1].toIntOrNull() ?: 999
@@ -267,6 +269,7 @@ object FlashcardAndQuizBank {
     /** همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود). */
     val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         buildList {
+            addAll(PhiloMathBookIndex1406.lessons) // v7 کتاب‌محور: منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(ZeroToHundredMasterCurriculum1405.lessons)
             addAll(BismillahAndMnemonicsCurriculum.lessons)
             addAll(MathAndStatsCurriculum.lessons)
@@ -538,6 +541,7 @@ object FlashcardAndQuizBank {
                 val bySubject = LinkedHashMap<String, ArrayList<PreparedLessonMeta>>(24)
                 for (lesson in rawList) {
                     if (!seenIds.add(lesson.id)) continue
+                    if (PhiloMathBookIndex1406.isRetired(lesson.id)) continue
                     val normSubjectId = lesson.normalizedSubjectId()
                     if (normSubjectId !in allowedSubjects) continue
                     val folder = lesson.subcategoryFolder()
@@ -592,7 +596,8 @@ object FlashcardAndQuizBank {
 
                         val persianStep = intToPersianDigits(bookLessonNum)
                         val cleanBadge = LEADING_BADGE_REGEX.replace(lesson.levelBadge, "").trim()
-                        val normalizedTitle = fastNormalizeYehKaf(
+                        val v7Book = PhiloMathBookIndex1406.owns(lesson.id)
+                        val normalizedTitle = if (v7Book) lesson.title else fastNormalizeYehKaf(
                             normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
                         )
                         val normalizedSubtitle = fastNormalizeYehKaf(lesson.subtitle)
@@ -665,10 +670,10 @@ object FlashcardAndQuizBank {
                             chapterTitle = meta.folderTitle,
                             sectionType = lesson.hierarchySectionType(folderNum),
                             orderIndex = globalIdx + 1,
-                            sectionNumber = bookLessonNum,
+                            sectionNumber = if (v7Book) lesson.sectionNumber else bookLessonNum,
                             title = normalizedTitle,
                             subtitle = normalizedSubtitle,
-                            levelBadge = "درس $persianStep • $cleanBadge",
+                            levelBadge = if (v7Book) lesson.levelBadge else "درس $persianStep • $cleanBadge",
                             steps = normalizedSteps,
                             goldenFormulas = normalizedFormulas,
                             workedExamples = normalizedExamples

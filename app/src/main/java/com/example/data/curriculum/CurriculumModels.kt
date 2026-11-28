@@ -634,7 +634,7 @@ fun ZeroLesson.isAroozLesson(): Boolean =
  */
 fun ZeroLesson.subcategoryFolder(): Pair<Int, String> {
     cachedSubcategoryFolder?.let { return it }
-    val resolved = computeSubcategoryFolder()
+    val resolved = PhiloMathBookIndex1406.folder(id) ?: computeSubcategoryFolder()
     cachedSubcategoryFolder = resolved
     return resolved
 }
@@ -3752,6 +3752,7 @@ fun ZeroLesson.hierarchyGrade(): Grade =
     hierarchyGrade(normalizedSubjectId(), subcategoryFolder())
 
 fun ZeroLesson.hierarchyGrade(resolvedSubjectId: String, resolvedFolder: Pair<Int, String>): Grade {
+    PhiloMathBookIndex1406.grade(id)?.let { return it }
     if (ZERO_TRACK_ID_RE.containsMatchIn(id)) return Grade.SUB_ZERO
     if (id.startsWith("found1406")) return Grade.SUB_ZERO
     bookGradeFromId(id)?.let { return it }
