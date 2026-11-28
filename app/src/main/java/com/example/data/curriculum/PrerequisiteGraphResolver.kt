@@ -237,16 +237,16 @@ object PrerequisiteGraphResolver {
             ExplicitRule("arooz_02_cutting_u_dash", "تقطیع سریع کنکوری بر پایهٔ مهارت در تقطیع هجایی است.")
         ),
         "fonoon_11_ch1_history_eraqi" to listOf(
-            ExplicitRule("fonoon_10_ch1_history_khorasani", "سبک عراقی در مقایسه با ویژگی‌های سبک خراسانی شناخته می‌شود.")
+            ExplicitRule("fon1-07-sabk-khorasani", "سبک عراقی در مقایسه با ویژگی‌های سبک خراسانی شناخته می‌شود.")
         ),
         "fonoon_12_ch1_history_hindi_bazgasht" to listOf(
             ExplicitRule("fonoon_11_ch1_history_eraqi", "سبک هندی و دورهٔ بازگشت در ادامه و واکنش به سبک عراقی شکل گرفتند.")
         ),
         "fonoon_11_ch2_tashbih_types" to listOf(
-            ExplicitRule("fonoon_10_ch3_tashbih_majaz_10", "انواع تشبیه یازدهم ادامهٔ ارکان پایهٔ تشبیه در دهم است.")
+            ExplicitRule("fonoon_00_zero_to_100_all_24_arrayeh_step_by_step", "انواع تشبیه یازدهم ادامهٔ ارکان پایهٔ تشبیه در دهم است.")
         ),
         "fonoon_11_ch3_estearah_majaz_kenayeh" to listOf(
-            ExplicitRule("fonoon_10_ch3_tashbih_majaz_10", "استعاره در اصل تشبیهی است که یکی از طرفین آن حذف شده است.")
+            ExplicitRule("fonoon_00_zero_to_100_all_24_arrayeh_step_by_step", "استعاره در اصل تشبیهی است که یکی از طرفین آن حذف شده است.")
         ),
         "fonoon_02_iham_paradox_badie" to listOf(
             ExplicitRule("fonoon_11_ch3_estearah_majaz_kenayeh", "تشخیص آرایه‌های معنوی پیشرفته به شناخت دقیق مجاز، استعاره و کنایه وابسته است.")

@@ -272,8 +272,8 @@ object LearningPath1406 {
                 "arooz_00_clapping_zero",
                 "arooz_01_syllables_zero",
                 "arooz_02_cutting_u_dash",
-                "arooz_10_ch1_syllables_and_script",
-                "arooz_10_ch2_ghafieh_tabsareha",
+                "fon1-08-vazn-sher-farsi",
+                "fon1-11-ghafieh",
                 "arooz_04_ghafieh_rules"
             ),
             checkLessonId = "arozero-01-heja-clap",
@@ -421,11 +421,7 @@ object LearningPath1406 {
                 "fon1-09-movazene-tarsi",
                 "fon1-10-sadehaye-5-6",
                 "fon1-11-ghafieh",
-                "fon1-12-jenas-anvae",
-                "fonoon_10_ch1_history_khorasani",
-                "fonoon_10_ch2_badi_tarsee_movazeneh",
-                "fonoon_10_ch3_tashbih_majaz_10",
-                "fonoon_10_lesson10_sade5_6"
+                "fon1-12-jenas-anvae"
             ),
             checkLessonId = "fon1-12-jenas-anvae",
             status = LearningPathStatus.READY,

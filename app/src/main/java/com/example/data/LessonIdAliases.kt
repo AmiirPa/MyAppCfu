@@ -1,6 +1,7 @@
 package com.example.data
 
 import com.example.data.curriculum.PhiloMathBookIndex1406
+import com.example.data.curriculum.PersianBookIndex1406
 
 /**
  * شناسهٔ قدیمی درس → شناسهٔ درس کتاب‌محور v7.
@@ -12,6 +13,7 @@ object LessonIdAliases {
     private val sources: List<Map<String, String>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         listOf(
             PhiloMathBookIndex1406.aliases, // منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (tools/v7books/retired.py)
+            PersianBookIndex1406.aliases, // فارسی و علوم و فنون ادبی (tools/persian_ketab1406)
         )
     }
 

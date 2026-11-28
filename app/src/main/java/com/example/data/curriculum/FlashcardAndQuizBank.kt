@@ -371,10 +371,7 @@ object FlashcardAndQuizBank {
             addAll(Fonoon3HistoryCompletion1406.lessons)
             addAll(Fonoon3MusicCompletion1406.lessons)
             addAll(Fonoon3FiguresCompletion1406.lessons)
-            addAll(Fonoon1Lesson10Completion1406.lessons)
-            addAll(Fonoon1PerLessonPart1Completion1406.lessons)
-            addAll(Fonoon1PerLessonPart2Completion1406.lessons)
-            addAll(Fonoon1PerLessonPart3Completion1406.lessons)
+            addAll(Fonoon1Ketab1406.lessons) // v7 کتاب‌محور: علوم و فنون ادبی ۱، درس ۱ تا ۱۲
             addAll(FoundationsMathPersian1406.lessons)
             addAll(FoundationsArabicEnglish1406.lessons)
             addAll(ArabicZeroTrackCompletion1406.lessons)
@@ -542,6 +539,7 @@ object FlashcardAndQuizBank {
                 for (lesson in rawList) {
                     if (!seenIds.add(lesson.id)) continue
                     if (PhiloMathBookIndex1406.isRetired(lesson.id)) continue
+                    if (PersianBookIndex1406.isRetired(lesson.id)) continue
                     val normSubjectId = lesson.normalizedSubjectId()
                     if (normSubjectId !in allowedSubjects) continue
                     val folder = lesson.subcategoryFolder()

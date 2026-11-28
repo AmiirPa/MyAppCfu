@@ -1052,7 +1052,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "fonoon_01b_verbal_figures_saj" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۱ کامل (درس ۱ تا ۱۲)"
     "fon0-jinas" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۱ کامل (درس ۱ تا ۱۲)"
 
-    // علوم و فنون ادبی ۱ درس‌به‌درس با شمارهٔ رسمی کتاب (Fonoon1PerLessonPart1..3Completion1406)
+    // علوم و فنون ادبی ۱ درس‌به‌درس با شمارهٔ رسمی کتاب (Fonoon1Ketab1406)
     "fon1-01-mabani-tahlil-matn",
     "fon1-02-sazeha-avamel-sher",
     "fon1-03-vajarayi-vazhearayi",
