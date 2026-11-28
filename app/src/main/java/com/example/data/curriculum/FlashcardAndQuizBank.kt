@@ -153,6 +153,7 @@ object FlashcardAndQuizBank {
 
         PhiloMathBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
         SocialBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
+        FarhangianBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
 
         val perLessonMatch = PER_LESSON_BOOK_ID_RE.find(id)
         if (perLessonMatch != null) {
@@ -270,6 +271,7 @@ object FlashcardAndQuizBank {
     /** همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود). */
     val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         buildList {
+            addAll(FarhangianBookIndex1406.lessons) // v7 فرهنگیان: مجموعهٔ مرتب (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(PhiloMathBookIndex1406.lessons) // v7 کتاب‌محور: منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(ZeroToHundredMasterCurriculum1405.lessons)
             addAll(BismillahAndMnemonicsCurriculum.lessons)
@@ -408,6 +410,7 @@ object FlashcardAndQuizBank {
                     if (PhiloMathBookIndex1406.isRetired(lesson.id)) continue
                     if (PersianBookIndex1406.isRetired(lesson.id)) continue
                     if (SocialBookIndex1406.isRetired(lesson.id)) continue
+                    if (FarhangianBookIndex1406.isRetired(lesson.id)) continue
                     val normSubjectId = lesson.normalizedSubjectId()
                     if (normSubjectId !in allowedSubjects) continue
                     val folder = lesson.subcategoryFolder()

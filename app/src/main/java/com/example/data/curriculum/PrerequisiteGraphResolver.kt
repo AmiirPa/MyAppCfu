@@ -637,6 +637,14 @@ object PrerequisiteGraphResolver {
             )
         }
 
+        // ۰-الف) فرهنگیان v7: فقط پیش‌نیازهای صریح مجموعهٔ مرتب
+        if (FarhangianBookIndex1406.owns(lesson.id)) {
+            FarhangianBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
+                addIfValid(candidate = byId[pid], note = note)
+            }
+            return results
+        }
+
         // ۰) درس‌های کتاب‌محور v7: فقط پیش‌نیازهای صریحی که از روی کتاب تعیین شده‌اند
         if (PhiloMathBookIndex1406.owns(lesson.id)) {
             PhiloMathBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->

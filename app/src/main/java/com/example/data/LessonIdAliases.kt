@@ -4,6 +4,7 @@ import com.example.data.curriculum.PhiloMathBookIndex1406
 import com.example.data.curriculum.PersianBookIndex1406
 import com.example.data.curriculum.SocialBookIndex1406
 import com.example.data.firebase.CloudLessonProgress
+import com.example.data.curriculum.FarhangianBookIndex1406
 
 /**
  * شناسهٔ قدیمی درس → شناسهٔ درس کتاب‌محور v7.
@@ -40,6 +41,7 @@ object LessonIdAliases {
             PersianBookIndex1406.aliases, // فارسی و علوم و فنون ادبی (tools/persian_ketab1406)
             SocialBookIndex1406.aliases, // تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406/retired.py)
             STRUCTURE, // هرس ساختاری v7 (docs/v7-pruned.md)
+            FarhangianBookIndex1406.aliases, // فرهنگیان (tools/farhangian_v7)
         )
     }
 
