@@ -33,8 +33,6 @@ class Android16And17CompatibilityTest {
             Route.PickSubject(forQuiz = true),
             Route.PickSubject(forQuiz = false),
             Route.Saved,
-            Route.Shelf(null),
-            Route.Shelf("negaresh"),
             Route.Tool(ToolId.LIBRARY, null),
             Route.Tool(ToolId.JARGON, "sociology"),
             Route.Tool(ToolId.EXAM_ARCHIVE, "1405"),
@@ -63,7 +61,7 @@ class Android16And17CompatibilityTest {
         val nav = CalmNavigator()
         nav.push(Route.Subject("fonoon"))
         nav.push(Route.Chapter("fonoon", "arooz-12"))
-        nav.push(Route.Lesson("arozero-10-kamel"))
+        nav.push(Route.Lesson("arooz12-01-dowri"))
 
         val encodedStack = nav.stack.map { Route.encode(it) }
         val restored = CalmNavigator(encodedStack.mapNotNull { Route.decode(it) })
@@ -71,7 +69,7 @@ class Android16And17CompatibilityTest {
         assertEquals(3, restored.stack.size)
         assertEquals(Route.Subject("fonoon"), restored.stack[0])
         assertEquals(Route.Chapter("fonoon", "arooz-12"), restored.stack[1])
-        assertEquals(Route.Lesson("arozero-10-kamel"), restored.stack[2])
+        assertEquals(Route.Lesson("arooz12-01-dowri"), restored.stack[2])
         assertTrue(restored.pop())
         assertEquals(Route.Chapter("fonoon", "arooz-12"), restored.stack.last())
     }

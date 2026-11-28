@@ -231,10 +231,12 @@ class CalmPrefs(context: Context) {
     }
 }
 
+/**
+ * v7: فقط یک مسیر — متوسطه دوم (دهم تا دوازدهم انسانی)، کنکور ۱۴۰۶ و فرهنگیان.
+ * مقدارهای قدیمی ذخیره‌شده (ELEMENTARY/MIDDLE) هنگام خواندن به HIGH برمی‌گردند.
+ */
 enum class PathStage(val label: String) {
-    ELEMENTARY("از دبستان (از صفرِ صفر)"),
-    MIDDLE("از متوسطه اول"),
-    HIGH("از متوسطه دوم و کنکور")
+    HIGH("از دهم تا دوازدهم و کنکور")
 }
 
 val LocalCalmPrefs = staticCompositionLocalOf<CalmPrefs> { error("CalmPrefs not provided") }

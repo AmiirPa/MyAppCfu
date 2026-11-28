@@ -66,9 +66,6 @@ class MemorizationCoverageReportTest {
         }
         sb.appendLine("suspicious=$suspicious of ${lessons.size}")
         sb.appendLine()
-        sb.appendLine("# supplementary library (reachable via دروس › منابع درسی › کتابخانهٔ تکمیلی)")
-        com.example.data.catalog.SupplementaryLibrary.shelves.forEach { sh -> sb.appendLine("SHELF\t${sh.id}\t${sh.title}\t${sh.lessons.size}") }
-        sb.appendLine("supplementary_total=${com.example.data.catalog.SupplementaryLibrary.totalCount}")
         sb.appendLine("overview_lessons_in_main=${lessons.count { com.example.ui.calm.isOverviewLesson(it) }}")
         val out = File("build/reports/memo-coverage.txt")
         out.parentFile?.mkdirs()

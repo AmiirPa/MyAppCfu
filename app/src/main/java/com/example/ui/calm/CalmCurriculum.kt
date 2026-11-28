@@ -3,8 +3,6 @@ package com.example.ui.calm
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.Grade
 import com.example.data.curriculum.LearningPath1406
-import com.example.data.curriculum.LearningPathElementary1406
-import com.example.data.curriculum.LearningPathMiddle1406
 import com.example.data.curriculum.LearningPathStatus
 import com.example.data.curriculum.LearningPathStep
 import com.example.data.curriculum.SubjectMeta
@@ -18,13 +16,12 @@ import java.util.concurrent.ConcurrentHashMap
  * فقط درس‌های موجود در دسته‌بندی‌های شفاف، فصل‌بندی‌شده و قابل انتخاب فهرست‌بندی می‌شوند.
  */
 
-/** دسته‌بندی‌های اصلی فهرست دروس رسمی کنکور انسانی، امتحان نهایی، فرهنگیان و پایه (دبستان تا نهم). */
+/** دسته‌بندی‌های اصلی فهرست دروس رسمی کنکور انسانی ۱۴۰۶، امتحان نهایی و فرهنگیان (فقط دهم تا دوازدهم). */
 enum class SubjectGroup(val title: String, val shortLabel: String) {
     SPECIALIZED("دروس تخصصی", "دروس تخصصی"),
     GENERAL("دروس عمومی", "دروس عمومی"),
     FINAL_EXAM("دروس نهایی", "دروس نهایی"),
-    FARHANGIAN("منابع فرهنگیان", "فرهنگیان"),
-    FOUNDATION("دروس پایه (دبستان تا نهم)", "پایه و پیش‌نیاز")
+    FARHANGIAN("منابع فرهنگیان", "فرهنگیان")
 }
 
 /** دروس تخصصی کنکور انسانی (مرتب‌شده بر اساس ضریب رسمی کنکور انسانی ۱۴۰۶). */
@@ -55,17 +52,12 @@ private val farhangianIds = listOf(
     "farhangian"
 )
 
-/** دروس پایه و پیش‌نیاز (اول ابتدایی تا نهم). */
-private val foundationIds = listOf(
-    "social_studies", "hedyeh", "payam", "quran", "science", "tafakkor"
-)
-
 fun subjectGroupOf(subjectId: String): SubjectGroup = when (subjectId) {
     in specializedIds -> SubjectGroup.SPECIALIZED
     in generalIds -> SubjectGroup.GENERAL
     in finalExamOnlyIds -> SubjectGroup.FINAL_EXAM
     in farhangianIds -> SubjectGroup.FARHANGIAN
-    else -> SubjectGroup.FOUNDATION
+    else -> SubjectGroup.FINAL_EXAM
 }
 
 /** آیا این درس جزو دروس دارای امتحان نهایی رسمی است؟ */
@@ -80,8 +72,6 @@ private fun groupOrder(subjectId: String): Int {
     if (fe >= 0) return fe
     val f = farhangianIds.indexOf(subjectId)
     if (f >= 0) return f
-    val fd = foundationIds.indexOf(subjectId)
-    if (fd >= 0) return fd
     return 100
 }
 
@@ -322,15 +312,7 @@ private fun resolvePathViews(
     if (isGlobalCatalog) {
         cachedPathViewsByStage[start]?.let { return it }
     }
-    val stages = buildList {
-        if (start == PathStage.ELEMENTARY) {
-            add("دبستان (اول تا ششم)" to LearningPathElementary1406.steps)
-        }
-        if (start != PathStage.HIGH) {
-            add("متوسطه اول (هفتم تا نهم)" to LearningPathMiddle1406.steps)
-        }
-        add("متوسطه دوم، کنکور و فرهنگیان" to LearningPath1406.steps)
-    }
+    val stages = listOf("دهم تا دوازدهم، کنکور و فرهنگیان" to LearningPath1406.steps)
     val seen = HashSet<String>(512)
     val views = ArrayList<PathStepView>()
     for ((label, steps) in stages) {

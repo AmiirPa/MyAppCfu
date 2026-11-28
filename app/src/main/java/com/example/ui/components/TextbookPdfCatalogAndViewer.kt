@@ -988,7 +988,7 @@ object TextbookPdfCatalog {
                 "بخش ۲: اقتصاد خانواده، انتخاب همسر، تربیت فرزند و سبک زندگی متعادل"
             )
         )
-    ) + ElementaryMiddlePdfCatalog1406.books).filter {
+    )).filter {
         com.example.data.curriculum.SubjectCatalog.getSubjectById(it.subjectId).id in
             com.example.data.curriculum.SubjectCatalog.allowedCatalogSubjectIds
     }

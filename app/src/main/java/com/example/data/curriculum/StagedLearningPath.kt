@@ -232,7 +232,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "خواندن شعر با ریتم «تَن تَن تَنَن تَن» — در ۲ ثانیه ریتم پایه‌ای و مرز ارکان مشخص می‌شود.",
                         commonMistakeTrap = "شتاب‌زدگی در خواندن شعر و جاانداختن تشدیدها و همزه‌های میانی.",
                         targetExamYield = "صرفه‌جویی ۱۰ دقیقه‌ای در زمان دفترچه ۱ کنکور",
-                        targetLessonId = "aroozm1406-01-rhythm-clap"
+                        targetLessonId = "arooz_03_samaei_rhythms"
                     ),
                     LearningStation(
                         id = "lit_p1_s3",
@@ -476,7 +476,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "حروف مضارعه «أتین» در اول فعل می‌آیند؛ اگر اول فعل یـ/تـ/أ/نـ نداشت ۱۰۰٪ ماضی یا امر است.",
                         commonMistakeTrap = "اشتباه گرفتن «تَفعَلُ» (مفرد مذکر مخاطب: تو می‌کنی) با «تَفعَلُ» (مفرد مؤنث غایب: او می‌کند).",
                         targetExamYield = "پایه‌گذار پاسخ به تمام تست‌های ترجمه و قواعد",
-                        targetLessonId = "arabic_step03_complete_14_sigha_tables"
+                        targetLessonId = "ar1406-01-word-types-sigha"
                     ),
                     LearningStation(
                         id = "arab_p1_s2",
@@ -489,7 +489,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "فرمول طلایی: اسم + ضمیر = مضاف‌الیه | فعل + ضمیر (ـه، ها، کم، نا) = مفعول‌به!",
                         commonMistakeTrap = "فاعل گرفتن ضمیر «ـه» در کلماتی مانند «خَلَقَهُ اللّهُ» (خدا او را آفرید؛ الله فاعل است و ـه مفعول).",
                         targetExamYield = "حل کلیدی حداقل ۳ تست ترجمه و تحلیل صرفی",
-                        targetLessonId = "found1406-ar-03-pronouns"
+                        targetLessonId = "arabic_01_word_types_pronouns"
                     ),
                     LearningStation(
                         id = "arab_p1_s3",

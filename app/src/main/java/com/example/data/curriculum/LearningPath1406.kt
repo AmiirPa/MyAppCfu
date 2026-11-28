@@ -27,214 +27,6 @@ object LearningPath1406 {
     val steps: List<LearningPathStep> = listOf(
         LearningPathStep(
             stepNumber = 1,
-            title = "پیش‌نیاز ریاضی از صفرِ صفر",
-            subtitle = "آشتی با ریاضی، عددهای علامت‌دار، کسر، توان و مجموعه‌ها پیش از شروع دهم",
-            lessonIds = listOf(
-                "math_000_bismillah_mastery",
-                "math_00_elementary_school",
-                "math_01_signs_fractions",
-                "math_01b_powers_radicals_identities",
-                "math_02b_sets_venn_intervals"
-            ),
-            checkLessonId = "math_000_bismillah_mastery",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 2,
-            title = "حساب پایه: جمع و تفریق و ضرب",
-            subtitle = "چهار عمل اصلی از اول، آرام و قدم به قدم",
-            lessonIds = listOf(
-                "found1406-math-01-add-subtract",
-                "found1406-math-02-multiplication-fractions"
-            ),
-            checkLessonId = "found1406-math-01-add-subtract",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 3,
-            title = "تقسیم و عددهای منفی",
-            subtitle = "تقسیم با باقی مانده و منفی ها روی خط عددها",
-            lessonIds = listOf(
-                "found1406-math-03-division",
-                "found1406-math-04-negative-numbers"
-            ),
-            checkLessonId = "found1406-math-03-division",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 4,
-            title = "کسر و اعشار",
-            subtitle = "کسر یعنی تکه ای از یک چیز کامل؛ اعشار همان کسر با شکل دیگر است",
-            lessonIds = listOf(
-                "found1406-math-05-fractions-1",
-                "found1406-math-06-fractions-2",
-                "found1406-math-07-fractions-3",
-                "found1406-math-08-decimals-1",
-                "found1406-math-09-decimals-2"
-            ),
-            checkLessonId = "found1406-math-05-fractions-1",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 5,
-            title = "نسبت و درصد",
-            subtitle = "نسبت یعنی مقایسه دو چیز؛ درصد یعنی از هر صد تا چند تا",
-            lessonIds = listOf(
-                "found1406-math-10-ratio-proportion",
-                "found1406-math-11-percent-1",
-                "found1406-math-12-percent-2"
-            ),
-            checkLessonId = "found1406-math-10-ratio-proportion",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 6,
-            title = "توان و جبر",
-            subtitle = "توان یعنی ضرب تکراری؛ جبر یعنی حرف به جای عدد",
-            lessonIds = listOf(
-                "found1406-math-13-powers-roots",
-                "found1406-math-14-algebra-1",
-                "found1406-math-15-equations-1"
-            ),
-            checkLessonId = "found1406-math-13-powers-roots",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 7,
-            title = "هندسه پایه",
-            subtitle = "زاویه و شکل و محیط و مساحت و حجم با چشم و دست",
-            lessonIds = listOf(
-                "found1406-math-16-geometry-1",
-                "found1406-math-17-geometry-2",
-                "found1406-math-18-geometry-3",
-                "found1406-math-19-coordinates"
-            ),
-            checkLessonId = "found1406-math-16-geometry-1",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 8,
-            title = "آمار و احتمال پایه",
-            subtitle = "جدول و نمودار خواندن، میانگین گرفتن و شانس حساب کردن",
-            lessonIds = listOf(
-                "found1406-math-21-statistics-1",
-                "found1406-math-22-statistics-2",
-                "found1406-math-23-probability-1",
-                "found1406-math-24-sets"
-            ),
-            checkLessonId = "found1406-math-21-statistics-1",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 9,
-            title = "خواندن فارسی",
-            subtitle = "روان خواندن، نشانه ها و پیام اصلی متن",
-            lessonIds = listOf(
-                "found1406-farsi-01-alphabet-reading",
-                "found1406-farsi-03-reading-signs",
-                "found1406-farsi-09-comprehension-1"
-            ),
-            checkLessonId = "found1406-farsi-01-alphabet-reading",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 10,
-            title = "املا و دستور فارسی",
-            subtitle = "حروف هم صدا، تشدید و تنوین، اسم و فعل و صفت",
-            lessonIds = listOf(
-                "found1406-farsi-04-spelling-1",
-                "found1406-farsi-05-spelling-2",
-                "found1406-farsi-02-sentence-grammar",
-                "found1406-farsi-06-adjective-ezafe"
-            ),
-            checkLessonId = "found1406-farsi-04-spelling-1",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 11,
-            title = "جمله و درک مطلب فارسی",
-            subtitle = "جمله ساده و مرکب، خلاصه کردن متن و نوشتن توصیفی کوتاه",
-            lessonIds = listOf(
-                "found1406-farsi-07-pronoun-adverb",
-                "found1406-farsi-08-sentence-types",
-                "found1406-farsi-10-comprehension-2",
-                "found1406-farsi-11-descriptive-essay"
-            ),
-            checkLessonId = "found1406-farsi-07-pronoun-adverb",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 12,
-            title = "الفبای عربی و صیغه چیست",
-            subtitle = "حروف و حرکات عربی؛ صیغه یعنی شکل فعل برای هر شخص",
-            lessonIds = listOf(
-                "found1406-ar-01-alphabet-reading",
-                "found1406-ar-02-sigha-what-is",
-                "found1406-ar-03-pronouns"
-            ),
-            checkLessonId = "found1406-ar-01-alphabet-reading",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 13,
-            title = "فعل های عربی",
-            subtitle = "ماضی و مضارع، اشاره و عدد و جنس اسم",
-            lessonIds = listOf(
-                "found1406-ar-04-demonstratives",
-                "found1406-ar-05-gender-number",
-                "found1406-ar-06-numbers",
-                "found1406-ar-07-past-tense",
-                "found1406-ar-08-present-tense"
-            ),
-            checkLessonId = "found1406-ar-04-demonstratives",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 14,
-            title = "جمله و ترجمه عربی",
-            subtitle = "جمله اسمیه و فعلیه و ترجمه متن کوتاه کلمه به کلمه",
-            lessonIds = listOf(
-                "found1406-ar-09-imperative",
-                "found1406-ar-10-nominal-sentence",
-                "found1406-ar-11-verbal-sentence",
-                "found1406-ar-12-translation",
-                "found1406-ar-13-reading-text"
-            ),
-            checkLessonId = "found1406-ar-09-imperative",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 15,
-            title = "انگلیسی از صفر",
-            subtitle = "الفبا و صداها، اولین واژه ها و فعل بودن",
-            lessonIds = listOf(
-                "found1406-en-01-alphabet-sounds",
-                "found1406-en-02-first-words",
-                "found1406-en-03-vocab-1",
-                "found1406-en-04-vocab-2",
-                "found1406-en-05-tobe",
-                "found1406-en-06-have"
-            ),
-            checkLessonId = "found1406-en-01-alphabet-sounds",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 16,
             title = "فارسی دهم",
             subtitle = "دستور، واژه، قلمرو ادبی و فکری و تمام درس‌های رسمی فارسی دهم به ترتیب کتاب",
             lessonIds = listOf(
@@ -262,13 +54,10 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 17,
+            stepNumber = 2,
             title = "عروض و قافیه دهم از زیرِ صفر",
             subtitle = "دست‌زدن، هجا، خط عروضی، تقطیع (U و –) و قواعد قافیه از صفرِ صفر",
             lessonIds = listOf(
-                "arozero-01-heja-clap",
-                "arozero-02-taghtee",
-                "arozero-03-rokn-rhythm",
                 "arooz_00_clapping_zero",
                 "arooz_01_syllables_zero",
                 "arooz_02_cutting_u_dash",
@@ -276,12 +65,12 @@ object LearningPath1406 {
                 "fon1-11-ghafieh",
                 "arooz_04_ghafieh_rules"
             ),
-            checkLessonId = "arozero-01-heja-clap",
+            checkLessonId = "arooz_00_clapping_zero",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 18,
+            stepNumber = 3,
             title = "عربی دهم",
             subtitle = "انواع کلمه و صیغه، ماضی و مضارع، باب‌ها، جمله اسمیه و فعلیه و فعل مجهول (درس ۱ تا ۸)",
             lessonIds = listOf(
@@ -298,7 +87,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 19,
+            stepNumber = 4,
             title = "ریاضی و آمار دهم",
             subtitle = "معادله درجه دوم، توان و ریشه، تابع و دامنه، آمار، صدک‌ها و نمایش داده‌ها",
             lessonIds = listOf(
@@ -316,7 +105,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 20,
+            stepNumber = 5,
             title = "دینی دهم بخش یک",
             subtitle = "هدف زندگی و قدرت پرواز و به‌سوی جاودانگی و آینده روشن، درس یک تا چهار",
             lessonIds = listOf(
@@ -330,7 +119,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 21,
+            stepNumber = 6,
             title = "دینی دهم بخش دو",
             subtitle = "منزلگاه بعد و واقعه بزرگ و فرجام کار و آهنگ سفر",
             lessonIds = listOf(
@@ -344,7 +133,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 22,
+            stepNumber = 7,
             title = "دینی دهم بخش سه",
             subtitle = "اعتماد بر او و یاری از دو یار عزیز و فضیلت آراستگی و پیام پوشیدگی، درس نه تا دوازده",
             lessonIds = listOf(
@@ -358,7 +147,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 23,
+            stepNumber = 8,
             title = "تاریخ دهم بخش یک",
             subtitle = "تاریخ چیست و دنیای باستان، درس یک تا پنج",
             lessonIds = listOf(
@@ -374,7 +163,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 24,
+            stepNumber = 9,
             title = "تاریخ دهم بخش دو",
             subtitle = "ایران باستان از ماد تا ساسانی، درس شش تا ده",
             lessonIds = listOf(
@@ -390,7 +179,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 25,
+            stepNumber = 10,
             title = "تاریخ دهم بخش سه",
             subtitle = "پایان ایران باستان و جمع بندی، درس یازده تا شانزده",
             lessonIds = listOf(
@@ -406,7 +195,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 26,
+            stepNumber = 11,
             title = "فنون دهم",
             subtitle = "۱۲ درس علوم و فنون ادبی ۱ به ترتیب کتاب، بعد درسنامه‌های ترکیبی قدیمی",
             lessonIds = listOf(
@@ -428,7 +217,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 27,
+            stepNumber = 12,
             title = "جغرافیا دهم بخش یک",
             subtitle = "جغرافیا برای زندگی بهتر و موقعیت ایران، درس یک تا چهار",
             lessonIds = listOf(
@@ -443,7 +232,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 28,
+            stepNumber = 13,
             title = "جغرافیا دهم بخش دو",
             subtitle = "آب و هوای ایران و منابع آب و جمعیت، درس پنج تا هشت",
             lessonIds = listOf(
@@ -458,7 +247,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 29,
+            stepNumber = 14,
             title = "جغرافیا دهم بخش سه",
             subtitle = "سکونتگاه ها و توان های اقتصادی و حمل و نقل، درس نه و ده",
             lessonIds = listOf(
@@ -471,7 +260,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 30,
+            stepNumber = 15,
             title = "جامعه شناسی دهم بخش یک",
             subtitle = "کنش انسانی و فرهنگ، درس یک تا پنج",
             lessonIds = listOf(
@@ -487,7 +276,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 31,
+            stepNumber = 16,
             title = "جامعه شناسی دهم بخش دو",
             subtitle = "لایه های فرهنگ و ارزش ها، درس شش تا ده",
             lessonIds = listOf(
@@ -503,7 +292,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 32,
+            stepNumber = 17,
             title = "جامعه شناسی دهم بخش سه",
             subtitle = "پایان کتاب دهم و جمع بندی، درس یازده تا شانزده",
             lessonIds = listOf(
@@ -519,7 +308,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 33,
+            stepNumber = 18,
             title = "انگلیسی دهم",
             subtitle = "طبیعت، آفرینش، ارزش دانش و سفر به دور دنیا — تمام ۴ درس رسمی ویژن یک",
             lessonIds = listOf(
@@ -533,7 +322,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 34,
+            stepNumber = 19,
             title = "اقتصاد دهم",
             subtitle = "تمام ۱۴ درس رسمی کتاب اقتصاد دهم + روش‌های چشمی حل مسائل",
             lessonIds = listOf(
@@ -562,7 +351,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 35,
+            stepNumber = 20,
             title = "منطق دهم",
             subtitle = "مفهوم و مصداق و تعریف، درس یک تا پنج منطق",
             lessonIds = listOf(
@@ -576,7 +365,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 36,
+            stepNumber = 21,
             title = "فارسی و فنون یازدهم",
             subtitle = "تمام درس‌های رسمی فارسی ۲ و تمام ۱۲ درس رسمی علوم و فنون ادبی ۲ (عراقی، هندی، عروض و بیان)",
             lessonIds = listOf(
@@ -619,25 +408,19 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 37,
+            stepNumber = 22,
             title = "عروض یازدهم: اوزان سماعی و بحرها",
             subtitle = "تسلط کامل بر هزج، رجز، رمل، مضارع، مجتث، متقارب و اوزان همسان و ناهمسان",
             lessonIds = listOf(
-                "arozero-04-hazaj",
-                "arozero-05-rajaz",
-                "arozero-06-ramal",
-                "arozero-07-mozare",
-                "arozero-08-mojtass",
-                "arozero-09-motaqareb",
                 "arooz_03_samaei_rhythms",
                 "arooz_11_ch2_nahamsan_meters"
             ),
-            checkLessonId = "arozero-04-hazaj",
+            checkLessonId = "arooz_03_samaei_rhythms",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 38,
+            stepNumber = 23,
             title = "عربی یازدهم",
             subtitle = "تمام ۸ درس رسمی عربی ۲ انسانی: تفضیل، عدد و معدود، شرط، ناقصه، مضارع منصوب/مجزوم، مقاربه، وصفیه و حروف مشبهه",
             lessonIds = listOf(
@@ -659,7 +442,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 39,
+            stepNumber = 24,
             title = "دینی یازدهم بخش یک",
             subtitle = "هدایت الهی و پیامبر و معجزه جاویدان، درس یک تا پنج",
             lessonIds = listOf(
@@ -674,7 +457,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 40,
+            stepNumber = 25,
             title = "دینی یازدهم بخش دو",
             subtitle = "امامت و جانشینی پیامبر، درس شش تا ده",
             lessonIds = listOf(
@@ -689,7 +472,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 41,
+            stepNumber = 26,
             title = "دینی یازدهم بخش سه",
             subtitle = "عصر غیبت، مرجعیت، رهبری، عزت نفس و پیوند مقدس — درس ۱۱ تا ۱۸ کامل",
             lessonIds = listOf(
@@ -707,7 +490,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 42,
+            stepNumber = 27,
             title = "تاریخ یازدهم بخش یک",
             subtitle = "اسلام و پیامبر و خلافت ها، درس یک تا پنج",
             lessonIds = listOf(
@@ -723,7 +506,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 43,
+            stepNumber = 28,
             title = "تاریخ یازدهم بخش دو",
             subtitle = "سلسله های ایرانی از طاهری تا تیموری، درس شش تا ده",
             lessonIds = listOf(
@@ -739,7 +522,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 44,
+            stepNumber = 29,
             title = "تاریخ یازدهم بخش سه",
             subtitle = "پایان کتاب یازدهم و جمع بندی، درس یازده تا شانزده",
             lessonIds = listOf(
@@ -755,7 +538,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 45,
+            stepNumber = 30,
             title = "جغرافیا یازدهم بخش یک",
             subtitle = "ناحیه یعنی چه و انسان و ناحیه، درس یک تا چهار",
             lessonIds = listOf(
@@ -770,7 +553,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 46,
+            stepNumber = 31,
             title = "جغرافیا یازدهم بخش دو",
             subtitle = "ناحیه های زیستی و فرهنگی و اقتصادی، درس پنج تا هشت",
             lessonIds = listOf(
@@ -785,7 +568,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 47,
+            stepNumber = 32,
             title = "جغرافیا یازدهم بخش سه",
             subtitle = "ناحیه سیاسی و ژئوپلیتیک و مطالعه موردی، درس نه تا یازده",
             lessonIds = listOf(
@@ -799,7 +582,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 48,
+            stepNumber = 33,
             title = "جامعه شناسی یازدهم بخش یک",
             subtitle = "جهان فرهنگی و جهانی شدن، درس یک تا پنج",
             lessonIds = listOf(
@@ -815,7 +598,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 49,
+            stepNumber = 34,
             title = "جامعه شناسی یازدهم بخش دو",
             subtitle = "ادامه کتاب یازدهم، درس شش تا ده",
             lessonIds = listOf(
@@ -830,7 +613,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 50,
+            stepNumber = 35,
             title = "جامعه شناسی یازدهم بخش سه",
             subtitle = "پایان کتاب یازدهم و جمع بندی، درس یازده تا پانزده",
             lessonIds = listOf(
@@ -845,7 +628,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 51,
+            stepNumber = 36,
             title = "فلسفه یازدهم",
             subtitle = "تمام ۱۲ درس رسمی فلسفه ۱ یازدهم (از آشنایی با فلسفه تا آزادی و سعادت) + جمع‌بندی فلاسفه یونان و اسلام",
             lessonIds = listOf(
@@ -869,7 +652,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 52,
+            stepNumber = 37,
             title = "منطق دهم — بخش تکمیلی",
             subtitle = "قضیه، مربع تقابل، قیاس، استقرا، تمثیل و مغالطه",
             lessonIds = listOf(
@@ -883,7 +666,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 53,
+            stepNumber = 38,
             title = "روان شناسی یازدهم",
             subtitle = "مکتب‌ها، رشد (اریکسون)، تفکر، انگیزه و نگرش، استرس و سبک زندگی سالم (۸ درس کامل)",
             lessonIds = listOf(
@@ -902,7 +685,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 54,
+            stepNumber = 39,
             title = "انگلیسی یازدهم (ویژن ۲)",
             subtitle = "تمام ۳ درس رسمی انگلیسی یازدهم (ویژن ۲): واژگان، گرامر کمیت‌ها، مصدر و شرطی نوع اول",
             lessonIds = listOf(
@@ -917,7 +700,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 55,
+            stepNumber = 40,
             title = "ریاضی و آمار یازدهم",
             subtitle = "گزاره‌ها و منطق، توابع خطی/قدرمطلق/پله‌ای/نمایی، شاخص‌های آماری، درون‌یابی و سری زمانی",
             lessonIds = listOf(
@@ -934,7 +717,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 56,
+            stepNumber = 41,
             title = "فارسی دوازدهم",
             subtitle = "نحو، نقش‌های دستوری، واژه و املا + تمام درس‌های رسمی فارسی ۳ دوازدهم",
             lessonIds = listOf(
@@ -965,25 +748,19 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 57,
+            stepNumber = 42,
             title = "عروض دوازدهم: اختیارات شاعری و ۱۶ وزن کنکور",
             subtitle = "اوزان دوری، کامل و منسرح، اختیارات زبانی و وزنی، عیوب قافیه و جمع‌بندی ۱۶ وزن کنکور",
             lessonIds = listOf(
-                "arozero-10-kamel",
-                "arozero-11-monsareh",
-                "arozero-12-dowri",
-                "arozero-13-licenses",
-                "arozero-14-ghafieh",
-                "arozero-15-ghafieh-defects",
                 "arooz_03b_poetic_licenses",
                 "arooz_05_all_16_konkoor_meters"
             ),
-            checkLessonId = "arozero-10-kamel",
+            checkLessonId = "arooz_03b_poetic_licenses",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 58,
+            stepNumber = 43,
             title = "عربی دوازدهم",
             subtitle = "لای نفی جنس و حال و استثنا و تمییز و منادا و مفعول مطلق",
             lessonIds = listOf(
@@ -998,7 +775,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 59,
+            stepNumber = 44,
             title = "دینی دوازدهم بخش یک",
             subtitle = "هستی‌بخش، یگانه بی‌همتا، توحید و سبک زندگی، فقط برای تو و قدرت پرواز، درس یک تا پنج",
             lessonIds = listOf(
@@ -1013,7 +790,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 60,
+            stepNumber = 45,
             title = "دینی دوازدهم بخش دو",
             subtitle = "سنت های خدا در زندگی و بازگشت و پایه های استوار، درس شش تا ده",
             lessonIds = listOf(
@@ -1028,7 +805,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 61,
+            stepNumber = 46,
             title = "دینی دوازدهم بخش سه",
             subtitle = "عصر شکوفایی و تمدن جدید و مسئولیت بزرگ ما، درس یازده تا سیزده",
             lessonIds = listOf(
@@ -1041,7 +818,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 62,
+            stepNumber = 47,
             title = "تاریخ دوازدهم بخش یک",
             subtitle = "افشار و زند و قاجار و مشروطه، درس یک تا چهار",
             lessonIds = listOf(
@@ -1056,7 +833,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 63,
+            stepNumber = 48,
             title = "تاریخ دوازدهم بخش دو",
             subtitle = "پهلوی و نفت و ملی شدن و انقلاب، درس پنج تا هشت",
             lessonIds = listOf(
@@ -1071,7 +848,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 64,
+            stepNumber = 49,
             title = "تاریخ دوازدهم بخش سه",
             subtitle = "پایان کتاب دوازدهم و جمع بندی، درس نه تا دوازده",
             lessonIds = listOf(
@@ -1085,7 +862,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 65,
+            stepNumber = 50,
             title = "جغرافیا دوازدهم",
             subtitle = "تمام ۶ درس رسمی جغرافیا ۳ کاربردی: مکان‌یابی، آب و خاک، حمل‌ونقل، مخاطرات و مدیریت بحران + فنون GIS",
             lessonIds = listOf(
@@ -1104,7 +881,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 66,
+            stepNumber = 51,
             title = "جامعه شناسی دوازدهم بخش یک",
             subtitle = "سه رویکرد به علوم اجتماعی، درس یک تا چهار",
             lessonIds = listOf(
@@ -1119,7 +896,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 67,
+            stepNumber = 52,
             title = "جامعه شناسی دوازدهم بخش دو",
             subtitle = "نظم اجتماعی و خانواده و سیاست، درس پنج تا هفت",
             lessonIds = listOf(
@@ -1133,7 +910,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 68,
+            stepNumber = 53,
             title = "جامعه شناسی دوازدهم بخش سه",
             subtitle = "پایان کتاب دوازدهم و جمع بندی، درس هشت تا ده",
             lessonIds = listOf(
@@ -1146,7 +923,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 69,
+            stepNumber = 54,
             title = "فلسفه دوازدهم بخش یک",
             subtitle = "هستی و چیستی و جهان ممکنات و علت و معلول و خدا",
             lessonIds = listOf(
@@ -1162,7 +939,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 70,
+            stepNumber = 55,
             title = "فلسفه دوازدهم بخش دو",
             subtitle = "عقل در دوره جدید، مراحل رشد عقل، آغاز فلسفه و دوره‌های حکمت اسلامی و معاصر",
             lessonIds = listOf(
@@ -1180,7 +957,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 71,
+            stepNumber = 56,
             title = "فنون و عروض دوازدهم",
             subtitle = "تمام ۱۲ درس رسمی علوم و فنون ۳ (تاریخ ادبیات، سبک‌شناسی، عروض ناهمسان، اختیارات، ایهام و حس‌آمیزی)",
             lessonIds = listOf(
@@ -1208,7 +985,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 72,
+            stepNumber = 57,
             title = "ریاضی و آمار دوازدهم",
             subtitle = "دنباله‌های حسابی و هندسی، شمارش، پیشامدهای مستقل، احتمال شرطی و معادلات نمایی",
             lessonIds = listOf(
@@ -1225,7 +1002,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 73,
+            stepNumber = 58,
             title = "انگلیسی دوازدهم، سلامت و بهداشت و هویت اجتماعی",
             subtitle = "تمام ۳ درس ویژن ۳ + تمام ۸ فصل سلامت و بهداشت ۱۲ + تمام ۱۰ درس هویت اجتماعی ۱۲ ویژه نمره ۲۰ نهایی",
             lessonIds = listOf(
@@ -1241,26 +1018,14 @@ object LearningPath1406 {
                 "salamat12-ch06-mental-health-stress",
                 "salamat12-ch07-accidents-first-aid",
                 "salamat12-ch08-ergonomics-environment",
-                "gen_01_salamat_grade12_1405",
-                "hoviyat12-l01-what-is-identity",
-                "hoviyat12-l02-ascribed-achieved-dimensions",
-                "hoviyat12-l03-social-mobility",
-                "hoviyat12-l04-identity-reproduction",
-                "hoviyat12-l05-iranian-identity-layers",
-                "hoviyat12-l06-islamic-iranian-synthesis",
-                "hoviyat12-l07-colonialism-identity-crisis",
-                "hoviyat12-l08-islamic-awakening-revolution",
-                "hoviyat12-l09-globalization-vs-globalism",
-                "hoviyat12-l10-media-and-protecting-identity",
-                "hoviyat12-final20-comparative-bank",
-                "gen_02_hoviyat_family_grade12_1405"
+                "gen_01_salamat_grade12_1405"
             ),
             checkLessonId = "eng1406-01-vision3-appreciation",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 74,
+            stepNumber = 59,
             title = "اقتصاد دهم — بخش تکمیلی",
             subtitle = "تولید ناخالص، تورم، تعادل بازار، مالیات و روش‌های چشمی مسائل",
             lessonIds = listOf(
@@ -1278,7 +1043,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 75,
+            stepNumber = 60,
             title = "جمع بندی دوازدهم",
             subtitle = "مرور کامل کتاب های دوازدهم در یک نگاه",
             lessonIds = listOf(
@@ -1292,7 +1057,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 76,
+            stepNumber = 61,
             title = "نقشه راه فرهنگیان",
             subtitle = "آزمون فرهنگیان چیست و سند تحول چه می گوید",
             lessonIds = listOf(
@@ -1305,7 +1070,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 77,
+            stepNumber = 62,
             title = "مهارت معلمی قرائتی بخش یک",
             subtitle = "ارزش و ویژگی ها و وظیفه های معلم، فصل یک تا سه",
             lessonIds = listOf(
@@ -1318,7 +1083,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 78,
+            stepNumber = 63,
             title = "مهارت معلمی قرائتی بخش دو",
             subtitle = "روش های معلمی قرائتی به زبان ساده و کامل",
             lessonIds = listOf(
@@ -1330,7 +1095,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 79,
+            stepNumber = 64,
             title = "تعلیم و تربیت اسلامی",
             subtitle = "تربیت اسلامی و دین و زندگی ویژه فرهنگیان",
             lessonIds = listOf(
@@ -1342,7 +1107,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 80,
+            stepNumber = 65,
             title = "دین و زندگی ویژه فرهنگیان",
             subtitle = "محدوده درست دین دو و جمع بندی دین هر سه پایه",
             lessonIds = listOf(
@@ -1354,7 +1119,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 81,
+            stepNumber = 66,
             title = "هوش و استعداد معلمی بخش یک",
             subtitle = "هوش معلمی یعنی چه و سوال های کمی و طبقه بندی",
             lessonIds = listOf(
@@ -1367,7 +1132,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 82,
+            stepNumber = 67,
             title = "هوش و استعداد معلمی بخش دو",
             subtitle = "هوش کلامی و منطقی و ریاضی و استدلال معلمی",
             lessonIds = listOf(
@@ -1379,7 +1144,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 83,
+            stepNumber = 68,
             title = "مصاحبه فرهنگیان",
             subtitle = "سناریوهای مصاحبه انسانی و نوشتن کانون",
             lessonIds = listOf(
@@ -1392,7 +1157,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 84,
+            stepNumber = 69,
             title = "جدول ها و مرور فرهنگیان",
             subtitle = "جدول های جمع بندی انسانی، دستور فارسی هر سه پایه و رمزگردانی فرهنگیان",
             lessonIds = listOf(
@@ -1405,7 +1170,7 @@ object LearningPath1406 {
             gapNote = ""
         ),
         LearningPathStep(
-            stepNumber = 85,
+            stepNumber = 70,
             title = "جمع‌بندی و آزمون فرهنگیان سال‌های پیش",
             subtitle = "مرور ضرایب و تله‌های فرهنگیان + ورود به آزمون‌های واقعی ۱۴۰۳ تا ۱۴۰۵",
             lessonIds = listOf(
@@ -1420,7 +1185,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 86,
+            stepNumber = 71,
             title = "جمع‌بندی و کنکور عربی",
             subtitle = "کلیدهای طلایی ترجمه، جدول‌های ۱۰۰٪ و تکنیک‌های سریع تست عربی",
             lessonIds = listOf(
@@ -1436,7 +1201,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 87,
+            stepNumber = 72,
             title = "جمع‌بندی و کنکور فارسی و فنون",
             subtitle = "دام‌های آرایه‌های ادبی، کل تاریخ ادبیات ۱۰ تا ۱۲ و تقطیع سریع عروض",
             lessonIds = listOf(
@@ -1451,7 +1216,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 88,
+            stepNumber = 73,
             title = "جمع‌بندی و کنکور دینی",
             subtitle = "سنت‌های الهی و برزخ + جمع‌بندی کامل دین و زندگی ۱۰، ۱۱ و ۱۲",
             lessonIds = listOf(
@@ -1465,7 +1230,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 89,
+            stepNumber = 74,
             title = "جمع‌بندی و کنکور تاریخ و جغرافیا",
             subtitle = "جداول عهدنامه‌ها و پادشاهان، اقلیم و رودها و تجربه رتبه‌های برتر",
             lessonIds = listOf(
@@ -1480,7 +1245,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 90,
+            stepNumber = 75,
             title = "جمع‌بندی و کنکور جامعه و اقتصاد",
             subtitle = "دایرةالمعارف جامعه‌شناسی ۱۰ تا ۱۲ + شگردهای سریع مسائل اقتصاد",
             lessonIds = listOf(
@@ -1496,7 +1261,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 91,
+            stepNumber = 76,
             title = "جمع‌بندی و کنکور فلسفه، منطق و روان‌شناسی",
             subtitle = "جداول ۱۰۰٪ فلسفه ۱۱ و ۱۲، تسلط منطق و نکات پرتکرار روان‌شناسی",
             lessonIds = listOf(
@@ -1512,7 +1277,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 92,
+            stepNumber = 77,
             title = "جمع‌بندی و کنکور ریاضی و آمار",
             subtitle = "میانبرهای ۸۰٪ کنکور ریاضی انسانی، معادلات نمایی و واریانس کاربردی",
             lessonIds = listOf(
@@ -1526,7 +1291,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 93,
+            stepNumber = 78,
             title = "آمادگی کنکور سراسری واقعی ۱۴۰۳",
             subtitle = "نکات طلایی ادبیات و بارکد سریع بحرها + ورود به دفترچه‌های واقعی ۱۴۰۳",
             lessonIds = listOf(
@@ -1539,7 +1304,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 94,
+            stepNumber = 79,
             title = "آمادگی کنکور سراسری واقعی ۱۴۰۴",
             subtitle = "بسته جداول کل انسانی و مرور رمزگردانی‌ها + ورود به دفترچه‌های واقعی ۱۴۰۴",
             lessonIds = listOf(
@@ -1553,7 +1318,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 95,
+            stepNumber = 80,
             title = "آمادگی کنکور سراسری واقعی ۱۴۰۵",
             subtitle = "مرور رمزگردانی فلسفه و جمع‌بندی نهایی انگلیسی + دفترچه ۱۴۰۵",
             lessonIds = listOf(
@@ -1566,7 +1331,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 96,
+            stepNumber = 81,
             title = "نهایی فارسی دوازدهم — بخش یک",
             subtitle = "مرور درس‌های ۱ تا ۷ فارسی ۳ برای امتحان نهایی + بانک سوالات نهایی ۱۴۰۵",
             lessonIds = listOf(
@@ -1583,7 +1348,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 97,
+            stepNumber = 82,
             title = "نهایی فارسی دوازدهم — بخش دو",
             subtitle = "مرور درس‌های ۸ تا ۱۳ فارسی ۳ + واژگان و املای قطعی نهایی",
             lessonIds = listOf(
@@ -1600,21 +1365,20 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 98,
+            stepNumber = 83,
             title = "نهایی سال‌های پیش و دروس عمومی دوازدهم",
             subtitle = "بانک سوالات پرتکرار نهایی هویت، سلامت و فارسی + ورود به آرشیو نهایی",
             lessonIds = listOf(
-                "hoviyat_master_grade12_final20",
                 "salamat_master_grade12_final20",
                 "farsi_12_ch2_final_exam_vocab_spelling_authors"
             ),
-            checkLessonId = "hoviyat_master_grade12_final20",
+            checkLessonId = "salamat_master_grade12_final20",
             status = LearningPathStatus.READY,
             gapNote = "",
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 99,
+            stepNumber = 84,
             title = "جمع‌بندی نهایی خرداد ۱۴۰۵ برای همهٔ دروس غیرفارسی",
             subtitle = "بارم‌بندی، خط‌قرمزهای تصحیح و آزمون ۲۰سؤالهٔ شبیه‌ساز نهایی عربی، دینی، ریاضی، فنون، انگلیسی، فلسفه، جامعه، تاریخ و جغرافیا",
             lessonIds = listOf(
@@ -1628,7 +1392,7 @@ object LearningPath1406 {
             opensExamArchive = true
         ),
         LearningPathStep(
-            stepNumber = 100,
+            stepNumber = 85,
             title = "شبیه‌ساز کامل کنکور انسانی و فرهنگیان ۱۴۰۶",
             subtitle = "استراتژی مدیریت زمان سه دفترچه + آزمون جامع ۲۵سؤالهٔ شبیه‌ساز کنکور انسانی و فرهنگیان ۱۴۰۶ با کلید و پاسخ تشریحی",
             lessonIds = listOf(

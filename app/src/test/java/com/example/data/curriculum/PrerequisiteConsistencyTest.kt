@@ -78,20 +78,6 @@ class PrerequisiteConsistencyTest {
         val byId = FlashcardAndQuizBank.lessonsById
 
         // ۱) درس‌های مستقل (مثل داستان فارسی یا هدیه‌های آسمانی غیرمرتبط) نباید پیش‌نیاز مصنوعی داشته باشند
-        val independentHediyeh = byId["elem5-hedyeh-12-khorshid-posht-abr"]
-        if (independentHediyeh != null) {
-            assertTrue(
-                "Independent Hediyeh lesson should have NO fake sequential prerequisite, got: ${independentHediyeh.getPrerequisiteLinks(allLessons)}",
-                independentHediyeh.getPrerequisiteLinks(allLessons).isEmpty()
-            )
-        }
-        val independentFarsiStory = byId["mid7-farsi-07-elm-zendegani"]
-        if (independentFarsiStory != null) {
-            assertTrue(
-                "Independent Farsi story should have NO fake sequential prerequisite, got: ${independentFarsiStory.getPrerequisiteLinks(allLessons)}",
-                independentFarsiStory.getPrerequisiteLinks(allLessons).isEmpty()
-            )
-        }
 
         // ۲) درس‌های ادامه‌دار واقعی مثل «چه خبر؟ (۲)» باید دقیقاً به «چه خبر؟ (۱)» وصل شوند
         val partTwoScience = allLessons.firstOrNull { "چه خبر" in it.title && "(۲)" in it.title }

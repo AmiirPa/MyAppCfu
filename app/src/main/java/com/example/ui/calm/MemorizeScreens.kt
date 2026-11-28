@@ -350,7 +350,7 @@ fun LessonMemorizeScreen(lessonId: String, uiState: KonkoorUiState, nav: CalmNav
         if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else uiState.allLessons.associateBy { it.id }
     }
     // درس‌های کتابخانهٔ تکمیلی هم دکمهٔ «حفظی‌های این درس» دارند؛ آن‌ها را هم پیدا کن.
-    val raw = lessonById[lessonId] ?: com.example.data.catalog.SupplementaryLibrary.lessonsById[lessonId]
+    val raw = lessonById[com.example.data.LessonIdAliases.resolve(lessonId)]
     if (raw == null) {
         Column(Modifier.fillMaxSize()) {
             BackHeader("قسمت‌های حفظی", onBack = { nav.pop() })

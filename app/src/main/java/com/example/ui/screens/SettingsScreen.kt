@@ -87,7 +87,6 @@ import com.example.ui.calm.GroupCard
 import com.example.ui.calm.GroupDivider
 import com.example.ui.calm.GroupRow
 import com.example.ui.calm.LocalCalmPrefs
-import com.example.ui.calm.PathStage
 import com.example.ui.calm.Tone
 import com.example.ui.calm.MinimalDivider
 import com.example.ui.calm.MinimalListRow
@@ -695,26 +694,6 @@ private fun StudyPage() {
         item { SectionLabel("مسیر و هدف") }
         item {
             SettingsCard {
-                SettingsInlineSegmentRow(
-                    title = "نقطهٔ شروع مسیر یادگیری",
-                    options = listOf("دبستان", "متوسطه ۱", "متوسطه ۲"),
-                    tags = listOf("start_stage_elementary", "start_stage_middle", "start_stage_high"),
-                    selectedIndex = when (prefs.startStage) {
-                        PathStage.ELEMENTARY -> 0
-                        PathStage.MIDDLE -> 1
-                        PathStage.HIGH -> 2
-                    },
-                    onSelect = {
-                        prefs.updateStartStage(
-                            when (it) {
-                                0 -> PathStage.ELEMENTARY
-                                1 -> PathStage.MIDDLE
-                                else -> PathStage.HIGH
-                            }
-                        )
-                    }
-                )
-                InCardDivider()
                 SettingsSliderRow(
                     title = "هدف مطالعهٔ روزانه",
                     valueText = BidiFormatter.applyPreferredDigits("${themeController.dailyStudyGoalMinutes} دقیقه"),
