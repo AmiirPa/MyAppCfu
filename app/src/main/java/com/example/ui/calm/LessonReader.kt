@@ -1,6 +1,7 @@
 package com.example.ui.calm
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -336,25 +337,10 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             }
         }
 
-        // ── متن بخش ──
+        // ── متن بخش: با کشیدن انگشت به چپ/راست (RTL) هم بین بخش‌ها جابه‌جا می‌شوی ──
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
-            AnimatedContent(
-                targetState = if (finished) -1 else index,
-                transitionSpec = {
-                    if (reduceMotion) {
-                        fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                    } else {
-                        val forward = targetState == -1 || targetState > initialState
-                        if (forward) {
-                            (slideInHorizontally(tween(240)) { -it / 8 } + fadeIn(tween(240))) togetherWith fadeOut(tween(150))
-                        } else {
-                            (slideInHorizontally(tween(240)) { it / 8 } + fadeIn(tween(240))) togetherWith fadeOut(tween(150))
-                        }
-                    }
-                },
-                label = "lessonSection"
-            ) { i ->
+            if (finished) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -362,19 +348,46 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                         .widthIn(max = 680.dp)
                         .padding(horizontal = 22.dp, vertical = 20.dp)
                 ) {
-                    if (i == -1) {
-                        FinishedSection(nextLesson, onNext = { n -> nav.openLesson(n.id) }, onBack = { nav.pop() })
-                    } else {
-                        when (val s = sections[i]) {
+                    FinishedSection(nextLesson, onNext = { n -> nav.openLesson(n.id) }, onBack = { nav.pop() })
+                }
+            } else {
+                val pagerState = androidx.compose.foundation.pager.rememberPagerState(
+                    initialPage = index.coerceIn(0, (sections.size - 1).coerceAtLeast(0))
+                ) { sections.size }
+                // دکمه‌ها ← صفحه
+                LaunchedEffect(index) {
+                    if (index in sections.indices && pagerState.currentPage != index) {
+                        if (reduceMotion) pagerState.scrollToPage(index) else pagerState.animateScrollToPage(index)
+                    }
+                }
+                // کشیدن انگشت ← شمارهٔ بخش
+                LaunchedEffect(pagerState) {
+                    androidx.compose.runtime.snapshotFlow { pagerState.settledPage }.collect { p ->
+                        if (p != index) index = p
+                    }
+                }
+                androidx.compose.foundation.pager.HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize().testTag("lesson_section_pager"),
+                    key = { it }
+                ) { i ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .widthIn(max = 680.dp)
+                            .padding(horizontal = 22.dp, vertical = 20.dp)
+                    ) {
+                        when (val sec = sections[i]) {
                             LessonSection.Intro -> IntroSection(
                                 lesson,
                                 sections.size,
                                 prerequisiteLinks = prerequisiteLinks,
                                 onOpenLesson = { id -> if (id != lesson.id) nav.push(Route.Lesson(id)) }
                             )
-                            is LessonSection.Step -> StepSection(lesson, s, accent)
-                            is LessonSection.Example -> ExampleSection(s, accent)
-                            is LessonSection.Summary -> SummarySection(s)
+                            is LessonSection.Step -> StepSection(lesson, sec, accent)
+                            is LessonSection.Example -> ExampleSection(sec, accent)
+                            is LessonSection.Summary -> SummarySection(sec)
                             LessonSection.Check -> CheckSection(lesson, chosenOption) { opt ->
                                 if (chosenOption == -1) {
                                     chosenOption = opt
@@ -382,6 +395,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                                 }
                             }
                         }
+                        Spacer(Modifier.height(24.dp))
                     }
                 }
             }
