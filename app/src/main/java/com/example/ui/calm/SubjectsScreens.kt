@@ -114,7 +114,8 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         modifier = Modifier
             .fillMaxSize()
             .testTag("calm_subjects_screen"),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = PaddingValues(bottom = 120.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)
     ) {
         item {
             ScreenTitle(
@@ -449,7 +450,8 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         modifier = Modifier
             .fillMaxSize()
             .testTag("subject_detail_screen_$subjectId"),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = PaddingValues(bottom = 120.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)
     ) {
         item {
             BackHeader(

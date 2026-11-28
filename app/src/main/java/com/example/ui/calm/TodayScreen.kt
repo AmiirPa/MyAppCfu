@@ -120,7 +120,8 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
         modifier = Modifier
             .fillMaxSize()
             .testTag("calm_today_screen"),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        contentPadding = PaddingValues(bottom = 120.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)
     ) {
         sections.forEachIndexed { index, section ->
             when (section) {
