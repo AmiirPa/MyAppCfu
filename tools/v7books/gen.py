@@ -111,7 +111,7 @@ def main():
             assert L.get("prereq") or L["n"] <= 1 or L.get("recap"), ("missing prereq", L["id"])
             for q, sol, trap in L["ex"]:
                 assert q.strip() and sol.strip(), L["id"]
-            assert "گزینه" not in L["mini"][3], ("mini explanation must not cite option numbers", L["id"])
+            assert not re.search(r"گزینه\S*\s*(اول|دوم|سوم|چهارم|[۱۲۳۴1234])", L["mini"][3]), ("mini explanation must not cite option numbers", L["id"])
             out.append(lesson_fun(i, L, B)); out.append("")
             index.append((L["id"], B["grade"], B["folder"], B["folder_title"], L["n"]))
             for pid, note in L.get("prereq", []):
