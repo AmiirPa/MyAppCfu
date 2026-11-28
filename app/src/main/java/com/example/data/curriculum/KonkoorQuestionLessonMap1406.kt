@@ -1644,7 +1644,8 @@ q_real_1403_ord_arabic_100|ar12-03-lesson3-istithna-tamyiz|3|3|2
             .mapNotNull { line ->
                 val p = line.split('|')
                 if (p.size < 5) null
-                else KonkoorQuestionLink(p[0], p[1], p[2], p[3].toIntOrNull() ?: 0, p[4].toIntOrNull() ?: 1)
+                // شناسهٔ درسِ حذف‌شده/ادغام‌شده به درس کتاب‌محور جانشین نگاشت می‌شود (LessonIdAliases)
+                else KonkoorQuestionLink(p[0], com.example.data.LessonIdAliases.resolve(p[1]), p[2], p[3].toIntOrNull() ?: 0, p[4].toIntOrNull() ?: 1)
             }
             .associateBy { it.questionId }
     }
@@ -1672,4 +1673,16 @@ q_real_1403_ord_arabic_100|ar12-03-lesson3-istithna-tamyiz|3|3|2
     fun questionsForLesson(lessonId: String): List<LinkedQuestion> = byLesson[lessonId].orEmpty()
 
     fun lessonFor(questionId: String): KonkoorQuestionLink? = links[questionId]
+
+    /** سطرهای خام بدقالب (کمتر از ۵ بخش، شناسهٔ خالی یا عدد نامعتبر) برای تست. */
+    fun malformedLines(): List<String> =
+        raw.asSequence()
+            .flatMap { it.lineSequence() }
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .filter { line ->
+                val p = line.split('|')
+                p.size != 5 || p[0].isBlank() || p[1].isBlank() || p[3].toIntOrNull() == null || p[4].toIntOrNull() !in setOf(1, 2)
+            }
+            .toList()
 }
