@@ -466,8 +466,13 @@ object BidiFormatter {
         if (isPredominantlyLtrFormulaOrEnglish(line)) {
             return formatLtrFormula(line, persianDigitsMode)
         }
-        val normalized = normalizeDigitsAndMinusInMixedLine(line, persianDigitsMode)
-        val withIslands = wrapMathAndSignedIslands(normalized)
+        val normalized = normalizeDigitsAndMinusInMixedLine(line, persianDigitsMode).replace("`", "")
+        // فرمول‌ها و عبارت‌های لاتین در جزیرهٔ LRI…PDI؛ تقطیع عروضی (U و –) با قاعدهٔ قدیمی خودش.
+        val withIslands = if (isProsodyScansionOrLine(normalized)) {
+            wrapMathAndSignedIslands(normalized)
+        } else {
+            MathRunIsolator.isolate(normalized)
+        }
         return convertRtlArrowsOutsideLtrIslands(withIslands)
     }
 
@@ -815,7 +820,7 @@ object BidiFormatter {
             start--
         }
         val token = line.substring(start, closeIdx)
-        if (token in setOf("الف", "ب", "ج", "د", "ه", "و")) return true
+        if (token == "الف" || (token.length == 1 && isPersianOrArabicLetterOrPunct(token[0]) && token[0] !in "،؛؟«»")) return true
         return token.length in 1..2 && token.all { it in '0'..'9' || it in '۰'..'۹' }
     }
 
