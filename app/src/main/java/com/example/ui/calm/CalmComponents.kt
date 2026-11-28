@@ -711,15 +711,15 @@ fun CalmRow(
 
 @Composable
 fun IconBubble(icon: ImageVector, size: Dp = 42.dp, tint: Color = MaterialTheme.colorScheme.primary) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * 0.32f))
-            .background(tint.copy(alpha = 0.11f)),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.5f))
-    }
+    val grad = remember(tint) { com.example.ui.calm.art.Vivid.gradientFrom(tint) }
+    com.example.ui.calm.art.AnimatedIconTile(
+        icon = icon,
+        colors = grad,
+        size = size,
+        iconSize = size * 0.5f,
+        motion = com.example.ui.calm.art.IconMotion.PULSE,
+        seed = icon.name.hashCode()
+    )
 }
 
 /** پیام مرتب برای حالت خالی یا در حال آماده‌سازی. */
@@ -779,28 +779,26 @@ fun HeroBanner(
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     val showArt = art != null && rememberUiPrefs().showIllustrations
-    val brush = remember(c.primary, c.tertiary, dark) {
-        Brush.linearGradient(
-            listOf(
-                c.primary.copy(alpha = if (dark) 0.30f else 0.14f),
-                c.tertiary.copy(alpha = if (dark) 0.16f else 0.08f)
-            )
-        )
+    val brush = remember(c.primary, c.secondary, c.tertiary) {
+        Brush.linearGradient(listOf(c.primary, androidx.compose.ui.graphics.lerp(c.primary, c.secondary, 0.65f), c.tertiary))
     }
     CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(0.dp)) {
         Box(Modifier.fillMaxWidth().background(brush)) {
+            if (showArt) com.example.ui.calm.art.TwinkleStars(Modifier.matchParentSize(), Color.White, count = 8)
             Column(Modifier.fillMaxWidth().padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.onSurface)
+                        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
                         if (!subtitle.isNullOrBlank()) {
                             Spacer(Modifier.height(4.dp))
-                            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
                         }
                     }
                     if (showArt) {
                         Spacer(Modifier.width(12.dp))
-                        art?.invoke(Modifier.size(88.dp))
+                        Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.92f), modifier = Modifier.size(92.dp)) {
+                            Box(contentAlignment = Alignment.Center) { art?.invoke(Modifier.size(80.dp)) }
+                        }
                     }
                 }
                 if (footer != null) {

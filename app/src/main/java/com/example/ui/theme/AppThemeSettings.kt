@@ -266,7 +266,7 @@ class AppThemeController(context: Context) {
     // برنامه با تصویر زمینه دستگاه هماهنگ شود؛ کاربر هر وقت بخواهد از
     // تنظیمات می‌تواند آن را خاموش کند و پالت انتخابی برگردد.
     var useDynamicColor by mutableStateOf(
-        prefs.getBoolean(KEY_DYNAMIC_COLOR, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        prefs.getBoolean(KEY_DYNAMIC_COLOR, false)
     )
         private set
 
@@ -377,6 +377,17 @@ class AppThemeController(context: Context) {
 
     init {
         BidiFormatter.setDigitMode(usePersianDigits)
+        // یک‌بار برای همه: ظاهر شاد و روشن نسخهٔ ۶ (روشن + پالت رنگی برنامه به‌جای رنگ‌های خاکستری‌آبی والپیپر).
+        // بعد از این، هر انتخابی که کاربر در تنظیمات بکند حفظ می‌شود.
+        if (!prefs.getBoolean(KEY_VIVID_V6_APPLIED, false)) {
+            themeMode = AppThemeMode.LIGHT
+            useDynamicColor = false
+            prefs.edit()
+                .putString(KEY_THEME_MODE, AppThemeMode.LIGHT.name)
+                .putBoolean(KEY_DYNAMIC_COLOR, false)
+                .putBoolean(KEY_VIVID_V6_APPLIED, true)
+                .apply()
+        }
     }
 
     private fun loadHighlighterPalette(): HighlighterColorPalette {
@@ -429,8 +440,8 @@ class AppThemeController(context: Context) {
     }
 
     private fun loadThemeMode(): AppThemeMode {
-        val saved = prefs.getString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
-        return AppThemeMode.entries.find { it.name == saved } ?: AppThemeMode.SYSTEM
+        val saved = prefs.getString(KEY_THEME_MODE, AppThemeMode.LIGHT.name)
+        return AppThemeMode.entries.find { it.name == saved } ?: AppThemeMode.LIGHT
     }
 
     private fun loadColorPalette(): AppColorPalette {
@@ -707,9 +718,9 @@ class AppThemeController(context: Context) {
     }
 
     fun resetAllAppearanceToStandard() {
-        themeMode = AppThemeMode.SYSTEM
+        themeMode = AppThemeMode.LIGHT
         selectedColorPalette = AppColorPalette.EMERALD_PERSIAN_ROYAL
-        useDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        useDynamicColor = false
         appLanguage = "fa"
         selectedFontPreset = BuiltInFontPreset.IRANSANSX
         customFontFamily = null
@@ -740,9 +751,9 @@ class AppThemeController(context: Context) {
         bugLogs = emptyList()
         fontRevision++
         prefs.edit()
-            .putString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
+            .putString(KEY_THEME_MODE, AppThemeMode.LIGHT.name)
             .putString(KEY_COLOR_PALETTE, AppColorPalette.EMERALD_PERSIAN_ROYAL.name)
-            .putBoolean(KEY_DYNAMIC_COLOR, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+            .putBoolean(KEY_DYNAMIC_COLOR, false)
             .putString(KEY_APP_LANGUAGE, "fa")
             .putString(KEY_FONT_PRESET, BuiltInFontPreset.IRANSANSX.name)
             .remove(KEY_CUSTOM_FONT_PATH)
@@ -883,6 +894,7 @@ class AppThemeController(context: Context) {
         private const val KEY_THEME_MODE = "theme_mode_auto_system_v3"
         private const val KEY_COLOR_PALETTE = "color_palette"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
+        private const val KEY_VIVID_V6_APPLIED = "vivid_v6_applied"
         private const val KEY_USE_PERSIAN_DIGITS = "use_persian_digits"
         private const val KEY_FONT_PRESET = "font_preset_v35"
         private const val KEY_CUSTOM_FONT_PATH = "custom_font_path"

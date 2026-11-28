@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ui.calm.art.GearsArt
+import com.example.ui.calm.art.IconMotion as M
 import com.example.ui.calm.art.PlannerCalendarArt
 
 /*
@@ -44,7 +45,17 @@ import com.example.ui.calm.art.PlannerCalendarArt
  * هر ابزار حداکثر با دو لمس از نوار پایین در دسترس است.
  */
 
-private data class HubTool(val title: String, val subtitle: String, val icon: ImageVector, val route: Route, val tag: String)
+private data class HubTool(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val route: Route,
+    val tag: String,
+    val colors: List<androidx.compose.ui.graphics.Color> = com.example.ui.calm.art.Vivid.pick(tag),
+    val motion: com.example.ui.calm.art.IconMotion = com.example.ui.calm.art.IconMotion.PULSE
+)
+
+private val V = com.example.ui.calm.art.Vivid.gradients
 
 private data class HubGroup(val title: String, val tools: List<HubTool>)
 
@@ -52,38 +63,37 @@ private val hubGroups: List<HubGroup> = listOf(
     HubGroup(
         "برنامه‌ریزی و مسیر",
         listOf(
-            HubTool("برنامه‌ریز هوشمند", "برنامهٔ امروز و تراز", Icons.Filled.CalendarMonth, Route.Tool(ToolId.PLANNER), "hub_planner"),
-            HubTool("برنامهٔ هفتگی", "تقسیم دروس در هفته", Icons.Filled.ViewWeek, Route.Tool(ToolId.PLANNER, "weekly"), "hub_weekly"),
-            HubTool("کارهای روزانه", "فهرست کارها و تقویم", Icons.Filled.Today, Route.Tool(ToolId.DAILY_PLAN), "hub_daily"),
-            HubTool("نقشهٔ راه ۱۴۰۶", "مرحله‌به‌مرحله تا کنکور", Icons.Filled.Explore, Route.Tool(ToolId.ROADMAP), "hub_roadmap"),
-            HubTool("مسیر ۱ تا ۱۰۰", "همهٔ قدم‌ها یکجا", Icons.Filled.Route, Route.Tool(ToolId.PATH_100), "hub_path100"),
-            HubTool("نقشهٔ راه هوشمند", "مراحل پیشنهادی برنامه‌ریز", Icons.Filled.DateRange, Route.Tool(ToolId.PLANNER, "roadmap"), "hub_smart_roadmap")
+            HubTool("برنامه‌ریز هوشمند", "برنامهٔ امروز، تراز و نقشهٔ راه پیشنهادی", Icons.Filled.CalendarMonth, Route.Tool(ToolId.PLANNER), "hub_planner", V[0], M.BOUNCE),
+            HubTool("برنامهٔ هفتگی", "تقسیم دروس در روزهای هفته", Icons.Filled.ViewWeek, Route.Tool(ToolId.PLANNER, "weekly"), "hub_weekly", V[7], M.PULSE),
+            HubTool("کارهای روزانه", "فهرست کارها و تقویم", Icons.Filled.Today, Route.Tool(ToolId.DAILY_PLAN), "hub_daily", V[4], M.WIGGLE),
+            HubTool("نقشهٔ راه کنکور ۱۴۰۶", "مرحله‌به‌مرحله تا روز کنکور", Icons.Filled.Explore, Route.Tool(ToolId.ROADMAP), "hub_roadmap", V[3], M.ROTATE),
+            HubTool("مسیر ۱ تا ۱۰۰", "همهٔ قدم‌های یادگیری از پایه، یکجا", Icons.Filled.Route, Route.Tool(ToolId.PATH_100), "hub_path100", V[2], M.BOUNCE)
         )
     ),
     HubGroup(
         "سنجش و گزارش",
         listOf(
-            HubTool("سنجش سطح", "تشخیص نقطهٔ شروع", Icons.Filled.TaskAlt, Route.Tool(ToolId.DIAGNOSTIC), "hub_diagnostic"),
-            HubTool("آزمون‌های کنکور و نهایی", "بانک آزمون و لایتنر", Icons.Filled.Quiz, Route.Tool(ToolId.EXAM_ARCHIVE), "hub_exams"),
-            HubTool("گزارش پیشرفت", "نمودار مطالعه و نقاط ضعف", Icons.Filled.Assessment, Route.Tool(ToolId.PROGRESS_REPORT), "hub_progress")
+            HubTool("سنجش سطح", "تشخیص نقطهٔ شروع", Icons.Filled.TaskAlt, Route.Tool(ToolId.DIAGNOSTIC), "hub_diagnostic", V[8], M.PULSE),
+            HubTool("آزمون‌های کنکور و نهایی", "بانک آزمون و لایتنر", Icons.Filled.Quiz, Route.Tool(ToolId.EXAM_ARCHIVE), "hub_exams", V[1], M.WIGGLE),
+            HubTool("گزارش پیشرفت", "نمودار مطالعه و نقاط ضعف", Icons.Filled.Assessment, Route.Tool(ToolId.PROGRESS_REPORT), "hub_progress", V[9], M.BOUNCE)
         )
     ),
     HubGroup(
         "منابع و واژگان",
         listOf(
-            HubTool("کتاب‌های درسی", "منابع رسمی آموزش‌وپرورش", Icons.AutoMirrored.Filled.LibraryBooks, Route.Tool(ToolId.LIBRARY), "hub_library"),
-            HubTool("همهٔ درس‌ها", "جستجوی کامل در آرشیو درس‌ها", Icons.AutoMirrored.Filled.MenuBook, Route.Tool(ToolId.ALL_LESSONS), "hub_all_lessons"),
-            HubTool("واژگان و شعر", "لغت، شعر و آرایه", Icons.Filled.Translate, Route.Tool(ToolId.LEXICON), "hub_lexicon"),
-            HubTool("واژه‌نامهٔ ساده", "اصطلاحات دشوار به زبان ساده", Icons.Filled.Spellcheck, Route.Tool(ToolId.JARGON), "hub_jargon"),
-            HubTool("سلسله‌های تاریخ", "دوره‌های تاریخی ایران و جهان", Icons.Filled.HistoryEdu, Route.Tool(ToolId.HISTORY_VAULT), "hub_history")
+            HubTool("کتاب‌های درسی", "منابع رسمی آموزش‌وپرورش", Icons.AutoMirrored.Filled.LibraryBooks, Route.Tool(ToolId.LIBRARY), "hub_library", V[3], M.SHIMMER),
+            HubTool("همهٔ درس‌ها", "جستجوی کامل در آرشیو درس‌ها", Icons.AutoMirrored.Filled.MenuBook, Route.Tool(ToolId.ALL_LESSONS), "hub_all_lessons", V[2], M.BOUNCE),
+            HubTool("واژگان و شعر", "لغت، شعر و آرایه", Icons.Filled.Translate, Route.Tool(ToolId.LEXICON), "hub_lexicon", V[5], M.WIGGLE),
+            HubTool("واژه‌نامهٔ ساده", "اصطلاحات دشوار به زبان ساده", Icons.Filled.Spellcheck, Route.Tool(ToolId.JARGON), "hub_jargon", V[1], M.PULSE),
+            HubTool("سلسله‌های تاریخ", "دوره‌های تاریخی ایران و جهان", Icons.Filled.HistoryEdu, Route.Tool(ToolId.HISTORY_VAULT), "hub_history", V[6], M.SHIMMER)
         )
     ),
     HubGroup(
         "یادگیری و راهنما",
         listOf(
-            HubTool("آزمایشگاه یادگیری", "تمرین تعاملی عروض، عربی و ریاضی", Icons.Filled.Science, Route.Tool(ToolId.LABS), "hub_labs"),
-            HubTool("مشاوره و روش مطالعه", "راهنمای مطالعه و مدیریت آزمون", Icons.Filled.Psychology, Route.Tool(ToolId.COUNSELING), "hub_counseling"),
-            HubTool("تنظیمات و شخصی‌سازی", "ظاهر، فونت، انیمیشن و پشتیبان", Icons.Filled.Settings, Route.Tool(ToolId.ADVANCED_SETTINGS), "hub_settings")
+            HubTool("آزمایشگاه یادگیری", "تمرین تعاملی عروض، عربی و ریاضی", Icons.Filled.Science, Route.Tool(ToolId.LABS), "hub_labs", V[2], M.WIGGLE),
+            HubTool("مشاوره و روش مطالعه", "راهنمای مطالعه و مدیریت آزمون", Icons.Filled.Psychology, Route.Tool(ToolId.COUNSELING), "hub_counseling", V[9], M.PULSE),
+            HubTool("تنظیمات و شخصی‌سازی", "ظاهر، فونت، انیمیشن و پشتیبان", Icons.Filled.Settings, Route.Tool(ToolId.ADVANCED_SETTINGS), "hub_settings", V[0], M.ROTATE)
         )
     )
 )
@@ -111,7 +121,7 @@ fun ToolsHubScreen(nav: CalmNavigator, asTab: Boolean) {
         staggerItem(key = "hub_hero", index = 0) {
             HeroBanner(
                 title = "برنامهٔ امروزت آماده است",
-                subtitle = "برنامه‌ریز هوشمند، تراز و نقشهٔ راه",
+                subtitle = "برنامه‌ریز هوشمند: برنامهٔ امروز، تراز و نقشهٔ راه",
                 modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
                 art = { m -> PlannerCalendarArt(m) },
                 onClick = { nav.push(Route.Tool(ToolId.PLANNER)) }
@@ -128,11 +138,16 @@ fun ToolsHubScreen(nav: CalmNavigator, asTab: Boolean) {
                         MinimalListRow(
                             title = t.title,
                             subtitle = t.subtitle,
-                            leading = { SvgIconBox(icon = t.icon, tint = c.primary, size = 40.dp, iconSize = 20.dp) },
+                            leading = {
+                                com.example.ui.calm.art.AnimatedIconTile(
+                                    icon = t.icon, colors = t.colors, size = 44.dp, iconSize = 22.dp,
+                                    motion = t.motion, seed = t.tag.hashCode()
+                                )
+                            },
                             onClick = { nav.push(t.route) },
                             modifier = Modifier.testTag(t.tag)
                         )
-                        if (ti < group.tools.lastIndex) MinimalDivider(Modifier.padding(start = 56.dp))
+                        if (ti < group.tools.lastIndex) MinimalDivider(Modifier.padding(start = 60.dp))
                     }
                 }
             }

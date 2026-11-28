@@ -1357,40 +1357,35 @@ object CalmSvgIcons {
 }
 
 /**
- * قاب آیکون SVG رنگی برای هر درس با پس‌زمینهٔ ملایم و کادر ظریف هم‌رنگ درس.
+ * کاشی آیکون رنگی هر درس: گرادیان اشباع‌شدهٔ اختصاصی درس، آیکون سفید با حرکت حلقه‌ای ملایم.
  */
 @Composable
 fun SubjectSvgBadge(
     subjectId: String,
     size: Dp = 44.dp,
     iconSize: Dp = 24.dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    motion: com.example.ui.calm.art.IconMotion = com.example.ui.calm.art.IconMotion.BOUNCE
 ) {
     val meta = SubjectCatalog.getSubjectById(subjectId)
-    val accent = meta.color
-    // کاشی نرم بدون کادر با گرادیان بسیار ملایم هم‌رنگ درس (کاهش شلوغی بصری)
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * 0.32f))
-            .background(
-                androidx.compose.ui.graphics.Brush.linearGradient(
-                    listOf(accent.copy(alpha = 0.20f), accent.copy(alpha = 0.08f))
-                )
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = CalmSvgIcons.forSubject(subjectId),
-            contentDescription = meta.shortTitle,
-            tint = accent,
-            modifier = Modifier.size(iconSize)
-        )
+    val colors = androidx.compose.runtime.remember(subjectId, meta.color) {
+        com.example.ui.calm.art.Vivid.subject(subjectId, meta.color)
     }
+    com.example.ui.calm.art.AnimatedIconTile(
+        icon = CalmSvgIcons.forSubject(subjectId),
+        colors = colors,
+        modifier = modifier,
+        size = size,
+        iconSize = iconSize,
+        motion = motion,
+        seed = subjectId.hashCode(),
+        contentDescription = meta.shortTitle
+    )
 }
 
 /**
- * قاب آیکون SVG عمومی با رنگ دلخواه برای دسته‌بندی‌ها، کارت‌های پروفایل و ابزارها.
+ * کاشی آیکون عمومی رنگی (ابزارها، پروفایل، کارت‌های سریع): گرادیان از رنگ داده‌شده و آیکون سفید متحرک.
+ * اگر [colors] داده شود همان گرادیان استفاده می‌شود.
  */
 @Composable
 fun SvgIconBox(
@@ -1399,21 +1394,20 @@ fun SvgIconBox(
     size: Dp = 42.dp,
     iconSize: Dp = 22.dp,
     circular: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    colors: List<Color>? = null,
+    motion: com.example.ui.calm.art.IconMotion = com.example.ui.calm.art.IconMotion.PULSE
 ) {
     val shape = if (circular) CircleShape else RoundedCornerShape(size * 0.3f)
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(tint.copy(alpha = 0.11f)),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(iconSize)
-        )
-    }
+    val grad = androidx.compose.runtime.remember(tint, colors) { colors ?: com.example.ui.calm.art.Vivid.gradientFrom(tint) }
+    com.example.ui.calm.art.AnimatedIconTile(
+        icon = icon,
+        colors = grad,
+        modifier = modifier,
+        size = size,
+        iconSize = iconSize,
+        motion = motion,
+        shape = shape,
+        seed = icon.name.hashCode()
+    )
 }

@@ -1111,14 +1111,16 @@ fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
 @Composable
 private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
     if (com.example.ui.theme.rememberUiPrefs().showIllustrations) {
-        Box(Modifier.fillMaxWidth().height(140.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
             com.example.ui.calm.art.ConfettiArt(Modifier.fillMaxSize())
-            com.example.ui.calm.art.TrophyArt(Modifier.size(110.dp))
+            com.example.ui.calm.art.TrophyArt(Modifier.size(120.dp))
+            // جشن تمام شدن درس: بارش کاغذرنگی یک‌باره (با انیمیشن خاموش رسم نمی‌شود)
+            com.example.ui.calm.art.ConfettiBurst(Modifier.fillMaxSize(), key = next?.id ?: "done")
         }
     } else {
         Spacer(Modifier.height(32.dp))
     }
-    Text("آفرین!", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+    Text("آفرین! 🎉", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
     Spacer(Modifier.height(8.dp))
     Text(
         "این درس تمام شد و ذخیره شد. مرورش به‌موقع در «امروز» می‌آید.",
