@@ -369,6 +369,7 @@ object FlashcardAndQuizBank {
             addAll(Fonoon3MusicCompletion1406.lessons)
             addAll(Fonoon3FiguresCompletion1406.lessons)
             addAll(Fonoon1Ketab1406.lessons) // v7 کتاب‌محور: علوم و فنون ادبی ۱، درس ۱ تا ۱۲
+            addAll(Fonoon2Ketab1406.lessons) // v7 کتاب‌محور: علوم و فنون ادبی ۲، درس ۱ تا ۱۲ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(GeographyGapsCompletion1406.lessons)
             addAll(ArabicPracticeCompletion1406.lessons)
             addAll(DiniPracticeCompletion1406.lessons)

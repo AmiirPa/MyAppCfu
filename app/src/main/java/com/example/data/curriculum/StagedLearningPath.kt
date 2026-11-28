@@ -245,7 +245,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "رمزگشایی با مصراع‌های الگو: «بشنو از نی» = فاعلاتن | «دل می‌رود» = مفعول فاعلاتن (دوری با مکث میانی).",
                         commonMistakeTrap = "اشتباه گرفتن فاعلاتن (- U - -) با فعلاتن (U U - -) در ابتدای مصراع.",
                         targetExamYield = "حل مستقیم ۴ تست قطعی عروض در کنکور ۱۴۰۶",
-                        targetLessonId = "arooz_11_lesson6_hamsan_meters"
+                        targetLessonId = "fon2-05-payehaye-hamsan-1"
                     ),
                     LearningStation(
                         id = "lit_p1_s4",
@@ -280,7 +280,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "فرمول طلایی: بین مضاف و مضاف‌الیه کلمه «مانند» بگذار؛ اگر معنی داد = اضافه تشبیهی (مثلاً لبِ لعل = لب مانند لعل است).",
                         commonMistakeTrap = "اشتباه گرفتن اضافه تشبیهی با اضافه استعاری (مثلاً «دستِ روزگار» اضافه استعاری است چون روزگار مانند دست نیست!).",
                         targetExamYield = "۱ الی ۲ سوال در ترکیب آرایه‌ها",
-                        targetLessonId = "fonoon_11_ch2_tashbih_types"
+                        targetLessonId = "fon2-03-tashbih-anvae"
                     ),
                     LearningStation(
                         id = "lit_p2_s2",
@@ -293,7 +293,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "هر جا شاعر غیرانسان را صدا زد (ای باد، ای دل، ای شب) = بلافاصله تشخیص + منادا + استعاره مکنیه!",
                         commonMistakeTrap = "تصور این‌که هر استعاره مکنیه‌ای تشخیص است (مثلاً «تخم وفا کاشتن» استعاره مکنیه است اما تشخیص نیست).",
                         targetExamYield = "حداقل ۲ سوال اختصاصی در تست‌های ترکیبی فنون",
-                        targetLessonId = "fonoon_11_ch3_estearah_majaz_kenayeh"
+                        targetLessonId = "fon2-09-estearah-mosarrahah-makniyeh"
                     ),
                     LearningStation(
                         id = "lit_p2_s3",
@@ -367,7 +367,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "محور عشق، معشوق آسمانی، فراق، می و مستی عرفانی و واژگان عربی زیاد = سبک عراقی.",
                         commonMistakeTrap = "غفلت از تفاوت غزل عاشقانه سعدی با غزل رندانه و دوپهلوی حافظ.",
                         targetExamYield = "۲ تست پرتکرار کنکور سراسری",
-                        targetLessonId = "fonoon_11_ch1_history_eraqi"
+                        targetLessonId = "fon2-04-sabkshenasi-eraqi"
                     ),
                     LearningStation(
                         id = "lit_p3_s3",

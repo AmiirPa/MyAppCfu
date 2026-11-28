@@ -398,10 +398,7 @@ object LearningPath1406 {
                 "fon2-09-estearah-mosarrahah-makniyeh",
                 "fon2-10-sabkshenasi-hendi",
                 "fon2-11-payehaye-dolakhti",
-                "fon2-12-kenayeh",
-                "fonoon_11_ch1_history_eraqi",
-                "fonoon_11_ch2_tashbih_types",
-                "fonoon_11_ch3_estearah_majaz_kenayeh"
+                "fon2-12-kenayeh"
             ),
             checkLessonId = "fon2-01-tarikh-qarn-7-8-9",
             status = LearningPathStatus.READY,

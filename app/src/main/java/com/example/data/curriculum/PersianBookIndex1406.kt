@@ -17,6 +17,13 @@ object PersianBookIndex1406 {
         "arooz_10_ch2_ghafieh_tabsareha" to "fon1-11-ghafieh",
         // برچسب «فنون ۱» داشت ولی محتوایش تشبیه و مجازِ فنون ۲ است
         "fonoon_10_ch3_tashbih_majaz_10" to "fon2-03-tashbih-anvae",
+        // علوم و فنون ادبی ۲ (یازدهم، چاپ ۱۴۰۴)
+        "fonoon_11_ch1_history_eraqi" to "fon2-01-tarikh-qarn-7-8-9",
+        "fonoon_11_ch2_tashbih_types" to "fon2-03-tashbih-anvae",
+        "fonoon_11_ch3_estearah_majaz_kenayeh" to "fon2-09-estearah-mosarrahah-makniyeh",
+        "arooz_11_lesson3_vocal_bases" to "fon2-02-payehaye-avayi",
+        "arooz_11_lesson6_hamsan_meters" to "fon2-05-payehaye-hamsan-1",
+        "fonoon_01_bayani_figures" to "fon2-03-tashbih-anvae",
     )
 
     fun isRetired(id: String): Boolean = id in aliases
