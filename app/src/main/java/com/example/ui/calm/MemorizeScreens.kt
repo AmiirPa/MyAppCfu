@@ -287,14 +287,6 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
                         onClick = { nav.push(Route.LessonMemorize(SCOPE_FLASH + subjectId)) },
                         modifier = Modifier.testTag("memo_flash_list")
                     )
-                    GroupDivider()
-                    GroupRow(
-                        title = "مرور کارتی (لایتنر)",
-                        subtitle = "کارت‌ها را یکی‌یکی برگردان",
-                        icon = Icons.Filled.Lightbulb,
-                        tint = Tone.tertiary,
-                        onClick = { nav.push(Route.Flashcards(subjectId)) }
-                    )
                 }
             }
         }
@@ -406,18 +398,6 @@ fun LessonMemorizeScreen(lessonId: String, uiState: KonkoorUiState, nav: CalmNav
                 items(shown, key = { "lm_${it.title}" }) { g ->
                     MemoGroupCard(g, meta.color, lessonId, store, Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
                 }
-            }
-        }
-        item(key = "all") {
-            Spacer(Modifier.height(6.dp))
-            GroupCard {
-                GroupRow(
-                    title = "همهٔ حفظی‌های ${meta.shortTitle}",
-                    subtitle = "پایه‌ای‌ها، رمزهای طلایی، فلش‌کارت‌ها و همهٔ درس‌ها",
-                    icon = Icons.Filled.Lightbulb,
-                    tint = readableAccent(meta.color),
-                    onClick = { nav.push(Route.Memorize(subjectId)) }
-                )
             }
         }
     }

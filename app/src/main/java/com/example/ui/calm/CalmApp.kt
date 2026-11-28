@@ -565,7 +565,7 @@ private fun RouteContent(
         is Route.Tool -> ToolHost(route, viewModel, uiState, nav, currentUserId, userDisplayName, onSelectTab, onMessage)
         is Route.Practice -> PracticeScreen(viewModel, uiState, nav, asPage = true)
         is Route.Resources -> StudyResourcesScreen(nav)
-        is Route.SubjectTools -> SubjectToolsScreen(route.subjectId, nav)
+        is Route.SubjectTools -> StudyResourcesScreen(nav) // مسیر قدیمی؛ ورودی جدا ندارد
         is Route.Memorize -> if (route.subjectId == null) MemorizeHubScreen(uiState, nav) else SubjectMemorizeScreen(route.subjectId, uiState, nav)
         is Route.LessonMemorize -> LessonMemorizeScreen(route.lessonId, uiState, nav)
         is Route.Foundations -> FoundationsScreen(uiState, nav)

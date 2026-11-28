@@ -454,28 +454,6 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         item(key = "summary") {
             SubjectHeroCard(meta.id, meta.title, done, lessons.size, fraction, meta.color)
         }
-        item(key = "subject_tools_group") {
-            Spacer(Modifier.height(Gap.m))
-            GroupCard {
-                GroupRow(
-                    title = "قسمت‌های حفظی این درس",
-                    subtitle = "فرمول، تعریف، فهرست و رمزهای پیش از مطالعه",
-                    icon = Icons.Filled.Lightbulb,
-                    tint = Tone.tertiary,
-                    onClick = { nav.push(Route.Memorize(subjectId)) },
-                    modifier = Modifier.testTag("subject_memorize_row")
-                )
-                GroupDivider()
-                GroupRow(
-                    title = "ابزارها و منابع این درس",
-                    subtitle = "کتاب درسی، کارگاه، واژه‌نامه، فلش‌کارت و آزمون",
-                    icon = Icons.Filled.Build,
-                    tint = accent,
-                    onClick = { nav.push(Route.SubjectTools(subjectId)) },
-                    modifier = Modifier.testTag("subject_tools_row")
-                )
-            }
-        }
         item(key = "search") {
             ModernSearchField(
                 value = searchQuery,
