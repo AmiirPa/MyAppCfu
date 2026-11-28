@@ -140,12 +140,6 @@ object PrerequisiteGraphResolver {
         "fonoon_12_ch1_history_hindi_bazgasht" to listOf(
             ExplicitRule("fonoon_11_ch1_history_eraqi", "سبک هندی و دورهٔ بازگشت در ادامه و واکنش به سبک عراقی شکل گرفتند.")
         ),
-        "fonoon_11_ch2_tashbih_types" to listOf(
-            ExplicitRule("fonoon_00_zero_to_100_all_24_arrayeh_step_by_step", "انواع تشبیه یازدهم ادامهٔ ارکان پایهٔ تشبیه در دهم است.")
-        ),
-        "fonoon_11_ch3_estearah_majaz_kenayeh" to listOf(
-            ExplicitRule("fonoon_00_zero_to_100_all_24_arrayeh_step_by_step", "استعاره در اصل تشبیهی است که یکی از طرفین آن حذف شده است.")
-        ),
         "fonoon_02_iham_paradox_badie" to listOf(
             ExplicitRule("fonoon_11_ch3_estearah_majaz_kenayeh", "تشخیص آرایه‌های معنوی پیشرفته به شناخت دقیق مجاز، استعاره و کنایه وابسته است.")
         ),
