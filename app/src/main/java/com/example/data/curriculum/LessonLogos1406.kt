@@ -77,12 +77,6 @@ object LessonLogos1406 {
             "ar-tip-04" -> return Icons.Default.Translate
             "ar-tip-05" -> return Icons.Default.Translate
             "ar-tip-06" -> return Icons.Default.Translate
-            "ar-zero-01" -> return Icons.Default.Book
-            "ar-zero-02" -> return Icons.Default.Book
-            "ar-zero-03" -> return Icons.Default.Book
-            "ar-zero-04" -> return Icons.Default.Book
-            "ar-zero-05" -> return Icons.Default.Book
-            "ar-zero-06" -> return Icons.Default.Book
             "ar12-01-lesson1-la-nafy-jins" -> return Icons.Default.Translate
             "ar12-02-lesson2-hal" -> return Icons.Default.Translate
             "ar12-03-lesson3-istithna-tamyiz" -> return Icons.Default.Translate
@@ -93,9 +87,6 @@ object LessonLogos1406 {
             "ar1406-04-mazeed-2" -> return Icons.Default.Translate
             "ar1406-05-lesson5-nominal-sentence" -> return Icons.Default.Translate
             "ar1406-06-lesson5-verbal-sentence" -> return Icons.Default.Translate
-            "arabic_0000_absolute_zero_7th_to_12th_khodemoni" -> return Icons.Default.Book
-            "arabic_000_bismillah_mastery" -> return Icons.Default.Book
-            "arabic_00_sigha_hand_code" -> return Icons.Default.Translate
             "arabic_01_word_types_pronouns" -> return Icons.Default.Translate
             "arabic_01b_numbers_time_nouns" -> return Icons.Default.Timer
             "arabic_02_feal_bab_majhool" -> return Icons.Default.Translate
@@ -110,63 +101,11 @@ object LessonLogos1406 {
             "arabic_11_ch1_tafzeel_makan_zaman" -> return Icons.Default.Translate
             "arabic_11_ch2_shart_and_naqeseh" -> return Icons.Default.Translate
             "arabic_11_ch3_moqarabeh_vasfiyeh_huruf" -> return Icons.Default.Translate
-            "arabic_step01_alphabet_diacritics_nouns" -> return Icons.Default.Translate
-            "arabic_step03_complete_14_sigha_tables" -> return Icons.Default.Translate
             "arabic_step06_all_8_abwab_master_table" -> return Icons.Default.Translate
             "arabic_step11_mansoobat_estisna_monada_table" -> return Icons.Default.Translate
             "arabic_ultra_fast_techniques" -> return Icons.Default.Bolt
             "arabic_visual_persian_mastery" -> return Icons.Default.Translate
-            "found1406-ar-01-alphabet-reading" -> return Icons.Default.Translate
-            "found1406-ar-02-sigha-what-is" -> return Icons.Default.Translate
-            "found1406-ar-03-pronouns" -> return Icons.Default.Translate
-            "found1406-ar-04-demonstratives" -> return Icons.Default.Translate
-            "found1406-ar-05-gender-number" -> return Icons.Default.Timer
-            "found1406-ar-06-numbers" -> return Icons.Default.Timer
-            "found1406-ar-07-past-tense" -> return Icons.Default.Translate
-            "found1406-ar-08-present-tense" -> return Icons.Default.Translate
-            "found1406-ar-09-imperative" -> return Icons.Default.Translate
-            "found1406-ar-10-nominal-sentence" -> return Icons.Default.Translate
-            "found1406-ar-11-verbal-sentence" -> return Icons.Default.Translate
-            "found1406-ar-12-translation" -> return Icons.Default.Translate
-            "found1406-ar-13-reading-text" -> return Icons.Default.Translate
             "gap-ar-01" -> return Icons.Default.Translate
-            "mid7-arabic-01-alphabet" -> return Icons.Default.Translate
-            "mid7-arabic-02-greetings" -> return Icons.Default.Translate
-            "mid7-arabic-03-language" -> return Icons.Default.Translate
-            "mid7-arabic-04-gender" -> return Icons.Default.Translate
-            "mid7-arabic-05-dual" -> return Icons.Default.Translate
-            "mid7-arabic-06-plural-demonstrative" -> return Icons.Default.Translate
-            "mid7-arabic-07-hal-hamza" -> return Icons.Default.Translate
-            "mid7-arabic-08-man" -> return Icons.Default.Translate
-            "mid7-arabic-09-ma" -> return Icons.Default.Translate
-            "mid7-arabic-10-ayna" -> return Icons.Default.Translate
-            "mid7-arabic-11-kam-numbers" -> return Icons.Default.Timer
-            "mid7-arabic-12-daily-conversation" -> return Icons.Default.Translate
-            "mid7-arabic-13-past-first-second-singular" -> return Icons.Default.Translate
-            "mid7-arabic-14-mother-son-third-singular" -> return Icons.Default.Translate
-            "mid7-arabic-15-first-person-plural-phone" -> return Icons.Default.Translate
-            "mid7-arabic-16-second-person-plural-village" -> return Icons.Default.Translate
-            "mid7-arabic-17-arbaeen-story-third-plural" -> return Icons.Default.Translate
-            "mid8-arabic-01-review-7" -> return Icons.Default.Translate
-            "mid8-arabic-02-importance-arabic" -> return Icons.Default.Translate
-            "mid8-arabic-03-future-job" -> return Icons.Default.Timer
-            "mid8-arabic-04-new-experience" -> return Icons.Default.Translate
-            "mid8-arabic-05-friendship" -> return Icons.Default.Translate
-            "mid8-arabic-06-travel" -> return Icons.Default.Translate
-            "mid8-arabic-07-earth-wide" -> return Icons.Default.Translate
-            "mid8-arabic-08-self-reliance" -> return Icons.Default.Translate
-            "mid8-arabic-09-science-trip" -> return Icons.Default.Translate
-            "mid8-arabic-10-wisdoms" -> return Icons.Default.Translate
-            "mid9-arabic-01-review" -> return Icons.Default.Translate
-            "mid9-arabic-02-safe-crossing" -> return Icons.Default.Translate
-            "mid9-arabic-03-friendship-bridge" -> return Icons.Default.Translate
-            "mid9-arabic-04-patience-key" -> return Icons.Default.Translate
-            "mid9-arabic-05-hope" -> return Icons.Default.Translate
-            "mid9-arabic-06-life-change" -> return Icons.Default.Translate
-            "mid9-arabic-07-fruit-of-effort" -> return Icons.Default.Translate
-            "mid9-arabic-08-taxi-dialogue" -> return Icons.Default.Translate
-            "mid9-arabic-09-health-texts" -> return Icons.Default.Translate
-            "mid9-arabic-10-soleimani-letter" -> return Icons.Default.Translate
             "site-sub-02" -> return Icons.Default.Translate
             // عروض
             "arooz-quick-01" -> return Icons.Default.MusicNote
@@ -196,24 +135,6 @@ object LessonLogos1406 {
             "arooz_11_lesson6_hamsan_meters" -> return Icons.Default.MusicNote
             "arooz_fonoon_ultra_fast_techniques" -> return Icons.Default.Bolt
             "arooz_master_complete_100" -> return Icons.Default.MusicNote
-            "aroozm1406-01-rhythm-clap" -> return Icons.Default.MusicNote
-            "aroozm1406-02-taghtee" -> return Icons.Default.MusicNote
-            "aroozm1406-03-poetry-hook" -> return Icons.Default.MusicNote
-            "arozero-01-heja-clap" -> return Icons.Default.MusicNote
-            "arozero-02-taghtee" -> return Icons.Default.MusicNote
-            "arozero-03-rokn-rhythm" -> return Icons.Default.MusicNote
-            "arozero-04-hazaj" -> return Icons.Default.MusicNote
-            "arozero-05-rajaz" -> return Icons.Default.MusicNote
-            "arozero-06-ramal" -> return Icons.Default.MusicNote
-            "arozero-07-mozare" -> return Icons.Default.MusicNote
-            "arozero-08-mojtass" -> return Icons.Default.MusicNote
-            "arozero-09-motaqareb" -> return Icons.Default.MusicNote
-            "arozero-10-kamel" -> return Icons.Default.MusicNote
-            "arozero-11-monsareh" -> return Icons.Default.MusicNote
-            "arozero-12-dowri" -> return Icons.Default.MusicNote
-            "arozero-13-licenses" -> return Icons.Default.MusicNote
-            "arozero-14-ghafieh" -> return Icons.Default.MusicNote
-            "arozero-15-ghafieh-defects" -> return Icons.Default.MusicNote
             // دین و زندگی
             "dini1-01-hadaf-zendegi" -> return Icons.Default.Spa
             "dini1-02-qodrat-parvaz" -> return Icons.Default.Spa
@@ -308,24 +229,14 @@ object LessonLogos1406 {
             "econ_10_ch4_trade_exchange_resilience" -> return Icons.Default.AccountBalance
             "econ_full_math_mastery" -> return Icons.Default.TrendingUp
             "economics_speed_shortcuts_master" -> return Icons.Default.AccountBalance
-            "found1406-soc-11-economy-basics" -> return Icons.Default.TrendingUp
             "gdp1406-01-what-is-gdp" -> return Icons.Default.TrendingUp
             "gdp1406-02-gdp-calculation-nominal-real" -> return Icons.Default.TrendingUp
             "site-sub-07" -> return Icons.Default.AccountBalance
             // زبان انگلیسی
-            "eng-zero-01" -> return Icons.Default.Book
-            "eng-zero-02" -> return Icons.Default.Book
-            "eng-zero-03" -> return Icons.Default.Book
-            "eng-zero-04" -> return Icons.Default.Book
-            "eng-zero-05" -> return Icons.Default.Book
-            "eng-zero-06" -> return Icons.Default.Book
             "eng1406-01-vision3-appreciation" -> return Icons.Default.Language
             "eng1406-02-vision3-look-it-up" -> return Icons.Default.Spellcheck
             "eng1406-03-vision3-renewable-energy" -> return Icons.Default.Language
             "eng1406-04-vision1-traveling" -> return Icons.Default.Language
-            "english_000_bismillah_mastery" -> return Icons.Default.Book
-            "english_000_zero_dictionary_grammar_words" -> return Icons.Default.Book
-            "english_00_seventh_grade_train" -> return Icons.Default.Language
             "english_01_sentence_zero" -> return Icons.Default.Book
             "english_01b_nouns_comparatives_adjectives" -> return Icons.Default.Language
             "english_01c_gerund_infinitive_conjunctions" -> return Icons.Default.Language
@@ -342,47 +253,7 @@ object LessonLogos1406 {
             "english_11_vision2_lesson3_culture_and_art" -> return Icons.Default.Language
             "english_full_nahaee_konkoor" -> return Icons.Default.EditNote
             "english_full_persian_mastery" -> return Icons.Default.Language
-            "english_step01_pronouns_tobe_sentence_table" -> return Icons.Default.Language
-            "english_step03_all_tenses_step_by_step_table" -> return Icons.Default.EditNote
             "english_step11_passive_conditionals_relative_tags" -> return Icons.Default.Language
-            "found1406-en-01-alphabet-sounds" -> return Icons.Default.Language
-            "found1406-en-02-first-words" -> return Icons.Default.Language
-            "found1406-en-03-vocab-1" -> return Icons.Default.Spellcheck
-            "found1406-en-04-vocab-2" -> return Icons.Default.Spellcheck
-            "found1406-en-05-tobe" -> return Icons.Default.Language
-            "found1406-en-06-have" -> return Icons.Default.Language
-            "found1406-en-07-vocab-3" -> return Icons.Default.Spellcheck
-            "found1406-en-08-vocab-4" -> return Icons.Default.Spellcheck
-            "found1406-en-09-vocab-5" -> return Icons.Default.Spellcheck
-            "found1406-en-10-present-simple" -> return Icons.Default.Language
-            "found1406-en-11-vocab-6" -> return Icons.Default.Spellcheck
-            "found1406-en-12-vocab-7" -> return Icons.Default.Spellcheck
-            "found1406-en-13-past-simple" -> return Icons.Default.Language
-            "found1406-en-14-reading" -> return Icons.Default.MenuBook
-            "found1406-en-15-intonation" -> return Icons.Default.Language
-            "found1406-en-16-vocab-8" -> return Icons.Default.Spellcheck
-            "found1406-en-17-future-compare" -> return Icons.Default.Language
-            "mid7-english-01-my-name" -> return Icons.Default.Language
-            "mid7-english-02-my-classmates" -> return Icons.Default.Language
-            "mid7-english-03-my-age" -> return Icons.Default.Language
-            "mid7-english-04-my-family" -> return Icons.Default.Language
-            "mid7-english-05-appearance" -> return Icons.Default.Language
-            "mid7-english-06-house" -> return Icons.Default.Language
-            "mid7-english-07-address" -> return Icons.Default.Language
-            "mid7-english-08-favorite-food" -> return Icons.Default.Language
-            "mid8-english-01-nationality" -> return Icons.Default.Language
-            "mid8-english-02-my-week" -> return Icons.Default.Language
-            "mid8-english-03-my-abilities" -> return Icons.Default.Language
-            "mid8-english-04-my-health" -> return Icons.Default.Language
-            "mid8-english-05-my-city" -> return Icons.Default.Language
-            "mid8-english-06-my-village" -> return Icons.Default.Language
-            "mid8-english-07-my-hobbies" -> return Icons.Default.Language
-            "mid9-english-01-personality" -> return Icons.Default.Language
-            "mid9-english-02-travel" -> return Icons.Default.Language
-            "mid9-english-03-festivals" -> return Icons.Default.Language
-            "mid9-english-04-services" -> return Icons.Default.Language
-            "mid9-english-05-media" -> return Icons.Default.Language
-            "mid9-english-06-health" -> return Icons.Default.Language
             // فرهنگیان
             "far_01_roadmap_1406" -> return Icons.Default.School
             "far_02_gharaati_talim" -> return Icons.Default.AutoStories
@@ -395,8 +266,8 @@ object LessonLogos1406 {
             "far_08_dini_complete_10_11_12_1406" -> return Icons.Default.School
             "far_08_qaraati_teacher_methods_complete" -> return Icons.Default.AutoStories
             "far_09_farsi_grammar_1_to_12_1406" -> return Icons.Default.School
-            "far_09_teacher_aptitude_reasoning" -> return Icons.Default.AutoStories
             "far_10_remaining_humanities_books_10_11_12" -> return Icons.Default.School
+            "far_09_teacher_aptitude_reasoning" -> return Icons.Default.AutoStories
             "farh-src-01-roadmap-exam-1405" -> return Icons.Default.School
             "farh-src-02-qaraati-ch1-value" -> return Icons.Default.AutoStories
             "farh-src-03-qaraati-ch2-attributes" -> return Icons.Default.AutoStories
@@ -467,68 +338,6 @@ object LessonLogos1406 {
             "farsi_11_ch1_grammar_vocab_realms" -> return Icons.Default.FormatQuote
             "farsi_12_ch1_syntax_noun_phrase_realms" -> return Icons.Default.FormatQuote
             "farsi_12_ch2_final_exam_vocab_spelling_authors" -> return Icons.Default.Spellcheck
-            "found1406-farsi-01-alphabet-reading" -> return Icons.Default.MenuBook
-            "found1406-farsi-02-sentence-grammar" -> return Icons.Default.MenuBook
-            "found1406-farsi-03-reading-signs" -> return Icons.Default.MenuBook
-            "found1406-farsi-04-spelling-1" -> return Icons.Default.Spellcheck
-            "found1406-farsi-05-spelling-2" -> return Icons.Default.Spellcheck
-            "found1406-farsi-06-adjective-ezafe" -> return Icons.Default.MenuBook
-            "found1406-farsi-07-pronoun-adverb" -> return Icons.Default.MenuBook
-            "found1406-farsi-08-sentence-types" -> return Icons.Default.MenuBook
-            "found1406-farsi-09-comprehension-1" -> return Icons.Default.MenuBook
-            "found1406-farsi-10-comprehension-2" -> return Icons.Default.MenuBook
-            "found1406-farsi-11-descriptive-essay" -> return Icons.Default.MenuBook
-            "mid7-farsi-01-zang-afarinesh" -> return Icons.Default.MenuBook
-            "mid7-farsi-02-cheshme-marefat" -> return Icons.Default.MenuBook
-            "mid7-farsi-03-nasl-ayande-saz" -> return Icons.Default.MenuBook
-            "mid7-farsi-04-bahar-mi-resad" -> return Icons.Default.MenuBook
-            "mid7-farsi-05-dars-azad" -> return Icons.Default.MenuBook
-            "mid7-farsi-06-ghalb-kochak" -> return Icons.Default.MenuBook
-            "mid7-farsi-07-elm-zendegani" -> return Icons.Default.MenuBook
-            "mid7-farsi-08-zendegi-lahzeha" -> return Icons.Default.MenuBook
-            "mid7-farsi-09-nasihat-emam" -> return Icons.Default.MenuBook
-            "mid7-farsi-10-kelas-adabiyat" -> return Icons.Default.MenuBook
-            "mid7-farsi-11-ahd-peyman" -> return Icons.Default.MenuBook
-            "mid7-farsi-12-khadamat-moteghabel" -> return Icons.Default.MenuBook
-            "mid7-farsi-13-osveh-nikou" -> return Icons.Default.MenuBook
-            "mid7-farsi-14-imam-khomeini" -> return Icons.Default.MenuBook
-            "mid7-farsi-15-dars-azad" -> return Icons.Default.MenuBook
-            "mid7-farsi-16-adam-ahani-shaparak" -> return Icons.Default.MenuBook
-            "mid7-farsi-17-ma-mitavanim" -> return Icons.Default.MenuBook
-            "mid8-farsi-01-pish-az-inha" -> return Icons.Default.MenuBook
-            "mid8-farsi-02-khub-jahan-ra-bebin" -> return Icons.Default.MenuBook
-            "mid8-farsi-03-armaghan-iran" -> return Icons.Default.MenuBook
-            "mid8-farsi-04-safar-shekoftan" -> return Icons.Default.MenuBook
-            "mid8-farsi-05-dars-azad" -> return Icons.Default.MenuBook
-            "mid8-farsi-06-rah-nikbakhti" -> return Icons.Default.MenuBook
-            "mid8-farsi-07-adab-nikan" -> return Icons.Default.MenuBook
-            "mid8-farsi-08-azadegi" -> return Icons.Default.MenuBook
-            "mid8-farsi-09-nojavan-bahush" -> return Icons.Default.MenuBook
-            "mid8-farsi-10-qalam-sehramiz" -> return Icons.Default.MenuBook
-            "mid8-farsi-11-parchamdaran" -> return Icons.Default.MenuBook
-            "mid8-farsi-12-shir-hagh" -> return Icons.Default.MenuBook
-            "mid8-farsi-13-adabiat-enghelab" -> return Icons.Default.MenuBook
-            "mid8-farsi-14-yad-hossein" -> return Icons.Default.MenuBook
-            "mid8-farsi-15-dars-azad" -> return Icons.Default.MenuBook
-            "mid8-farsi-16-parande-azadi" -> return Icons.Default.MenuBook
-            "mid8-farsi-17-rah-khoshbakhti" -> return Icons.Default.MenuBook
-            "mid9-farsi-01-afarinesh" -> return Icons.Default.MenuBook
-            "mid9-farsi-02-ajayeb" -> return Icons.Default.MenuBook
-            "mid9-farsi-03-ayeneh" -> return Icons.Default.MenuBook
-            "mid9-farsi-04-hamneshin" -> return Icons.Default.MenuBook
-            "mid9-farsi-05-dars-azad" -> return Icons.Default.MenuBook
-            "mid9-farsi-06-adab" -> return Icons.Default.MenuBook
-            "mid9-farsi-07-partow-omid" -> return Icons.Default.MenuBook
-            "mid9-farsi-08-mam-mihan" -> return Icons.Default.MenuBook
-            "mid9-farsi-09-raz-movaffaghiat" -> return Icons.Default.MenuBook
-            "mid9-farsi-10-arash" -> return Icons.Default.MenuBook
-            "mid9-farsi-11-zan-parsa" -> return Icons.Default.MenuBook
-            "mid9-farsi-12-payamavar-rahmat" -> return Icons.Default.MenuBook
-            "mid9-farsi-13-ashna-ghariban-milad-gol" -> return Icons.Default.MenuBook
-            "mid9-farsi-14-peyda-penhan" -> return Icons.Default.MenuBook
-            "mid9-farsi-15-dars-azad-adabiyat-bumi-2" -> return Icons.Default.MenuBook
-            "mid9-farsi-16-arezoo" -> return Icons.Default.MenuBook
-            "mid9-farsi-17-shazde-koochooloo" -> return Icons.Default.MenuBook
             "site-sub-04" -> return Icons.Default.AutoStories
             // علوم و فنون
             "fon12-01-laf-nashr" -> return Icons.Default.AutoStories
@@ -546,7 +355,6 @@ object LessonLogos1406 {
             "fon3-10-sabkshenasi-moaser-enghelab" -> return Icons.Default.HistoryEdu
             "fon3-11-nimai-meter" -> return Icons.Default.AutoStories
             "fon3-12-hesamizi" -> return Icons.Default.AutoStories
-            "fonoon_00_zero_to_100_all_24_arrayeh_step_by_step" -> return Icons.Default.AutoStories
             "fonoon_01_bayani_figures" -> return Icons.Default.AutoStories
             "fonoon_01_four_pillars" -> return Icons.Default.AutoStories
             "fonoon_01b_verbal_figures_saj" -> return Icons.Default.AutoStories
@@ -580,10 +388,6 @@ object LessonLogos1406 {
             "fonoon_12_ch1_history_hindi_bazgasht" -> return Icons.Default.HistoryEdu
             "fonoon_master_arrayeh_micro_notes" -> return Icons.Default.AutoStories
             // جغرافیا
-            "found1406-soc-01-maps" -> return Icons.Default.Explore
-            "found1406-soc-02-earth-motions" -> return Icons.Default.Public
-            "found1406-soc-03-climate" -> return Icons.Default.Science
-            "found1406-soc-04-population" -> return Icons.Default.Public
             "geo1-01-joghrafia-elmi-baraye-zendegi-behtar" -> return Icons.Default.Public
             "geo1-02-ravesh-motalee-va-pazhuhesh" -> return Icons.Default.Public
             "geo1-03-mogheiyat-joghrafiayi-iran" -> return Icons.Default.Public
@@ -613,7 +417,6 @@ object LessonLogos1406 {
             "geo3-04-transport-management" -> return Icons.Default.TrendingUp
             "geo3-06-crisis-management" -> return Icons.Default.Public
             "geo3-skills-geo-techniques" -> return Icons.Default.Explore
-            "geo_00_zero_maps_coordinates" -> return Icons.Default.Explore
             "geo_01_grade10_1403" -> return Icons.Default.Public
             "geo_02_grade11_1404" -> return Icons.Default.Public
             "geo_03_grade12_1405" -> return Icons.Default.Public
@@ -628,10 +431,6 @@ object LessonLogos1406 {
             "geo_12_ch2_climate_spatial_planning_gis" -> return Icons.Default.Science
             "site-sub-10" -> return Icons.Default.Explore
             // تاریخ
-            "found1406-soc-05-timeline" -> return Icons.Default.HistoryEdu
-            "found1406-soc-06-ancient-iran" -> return Icons.Default.HistoryEdu
-            "found1406-soc-07-islam-iran" -> return Icons.Default.HistoryEdu
-            "found1406-soc-08-modern-iran" -> return Icons.Default.HistoryEdu
             "hist1-01" -> return Icons.Default.HistoryEdu
             "hist1-02" -> return Icons.Default.HistoryEdu
             "hist1-03" -> return Icons.Default.HistoryEdu
@@ -676,7 +475,6 @@ object LessonLogos1406 {
             "hist3-10" -> return Icons.Default.HistoryEdu
             "hist3-11" -> return Icons.Default.HistoryEdu
             "hist3-12" -> return Icons.Default.HistoryEdu
-            "hist_00_elementary_to_9th_zero" -> return Icons.Default.HistoryEdu
             "hist_01_grade10_1403" -> return Icons.Default.HistoryEdu
             "hist_02_grade11_1404" -> return Icons.Default.HistoryEdu
             "hist_03_grade12_1405" -> return Icons.Default.HistoryEdu
@@ -690,16 +488,6 @@ object LessonLogos1406 {
             "hist_12_ch2_pahlavi_oil_nationalization_revolution" -> return Icons.Default.HistoryEdu
             "site-sub-06" -> return Icons.Default.HistoryEdu
             // منطق
-            "found1406-logic-01-think" -> return Icons.Default.AltRoute
-            "found1406-logic-02-word-meaning" -> return Icons.Default.AltRoute
-            "found1406-logic-03-concept" -> return Icons.Default.AltRoute
-            "found1406-logic-04-definition" -> return Icons.Default.MenuBook
-            "found1406-logic-05-proposition" -> return Icons.Default.AltRoute
-            "found1406-logic-06-reasoning" -> return Icons.Default.AltRoute
-            "found1406-logic-07-syllogism" -> return Icons.Default.AltRoute
-            "found1406-logic-08-induction-analogy" -> return Icons.Default.AltRoute
-            "found1406-logic-09-fallacies" -> return Icons.Default.WarningAmber
-            "found1406-logic-10-workshop" -> return Icons.Default.AltRoute
             "logic-tip-01" -> return Icons.Default.AltRoute
             "logic1406-01-definitions-deep" -> return Icons.Default.MenuBook
             "logic1406-02-propositions-square-conversion" -> return Icons.Default.AltRoute
@@ -717,36 +505,7 @@ object LessonLogos1406 {
             "phil_03_logic_syllogisms_fallacies" -> return Icons.Default.WarningAmber
             "philo_03_logic_syllogism_conditional" -> return Icons.Default.AltRoute
             // ریاضی و آمار
-            "found1406-math-01-add-subtract" -> return Icons.Default.Calculate
-            "found1406-math-02-multiplication-fractions" -> return Icons.Default.Calculate
-            "found1406-math-03-division" -> return Icons.Default.Calculate
-            "found1406-math-04-negative-numbers" -> return Icons.Default.Calculate
-            "found1406-math-05-fractions-1" -> return Icons.Default.Calculate
-            "found1406-math-06-fractions-2" -> return Icons.Default.Calculate
-            "found1406-math-07-fractions-3" -> return Icons.Default.Calculate
-            "found1406-math-08-decimals-1" -> return Icons.Default.Calculate
-            "found1406-math-09-decimals-2" -> return Icons.Default.Calculate
-            "found1406-math-10-ratio-proportion" -> return Icons.Default.Calculate
-            "found1406-math-11-percent-1" -> return Icons.Default.Calculate
-            "found1406-math-12-percent-2" -> return Icons.Default.Calculate
-            "found1406-math-13-powers-roots" -> return Icons.Default.GraphicEq
-            "found1406-math-14-algebra-1" -> return Icons.Default.Calculate
-            "found1406-math-15-equations-1" -> return Icons.Default.GraphicEq
-            "found1406-math-16-geometry-1" -> return Icons.Default.Calculate
-            "found1406-math-17-geometry-2" -> return Icons.Default.Calculate
-            "found1406-math-18-geometry-3" -> return Icons.Default.Calculate
-            "found1406-math-19-coordinates" -> return Icons.Default.Calculate
-            "found1406-math-20-rational-irrational" -> return Icons.Default.Calculate
-            "found1406-math-21-statistics-1" -> return Icons.Default.BarChart
-            "found1406-math-22-statistics-2" -> return Icons.Default.BarChart
-            "found1406-math-23-probability-1" -> return Icons.Default.QueryStats
-            "found1406-math-24-sets" -> return Icons.Default.QueryStats
-            "math_000_bismillah_mastery" -> return Icons.Default.Calculate
-            "math_00_elementary_school" -> return Icons.Default.Calculate
-            "math_01_signs_fractions" -> return Icons.Default.Calculate
-            "math_01b_powers_radicals_identities" -> return Icons.Default.GraphicEq
             "math_02_equations" -> return Icons.Default.GraphicEq
-            "math_02b_sets_venn_intervals" -> return Icons.Default.TableChart
             "math_03_functions" -> return Icons.Default.BarChart
             "math_03_radicals_powers" -> return Icons.Default.GraphicEq
             "math_04_functions_domain" -> return Icons.Default.Functions
@@ -764,32 +523,6 @@ object LessonLogos1406 {
             "math_11_grade11_functions_exponential" -> return Icons.Default.Functions
             "math_12_konkoor_80_percent_shortcuts" -> return Icons.Default.Bolt
             "math_ultra_fast_techniques" -> return Icons.Default.Bolt
-            "mid7-math-01-problem-strategies" -> return Icons.Default.Calculate
-            "mid7-math-02-integers" -> return Icons.Default.Calculate
-            "mid7-math-03-algebra-equation" -> return Icons.Default.GraphicEq
-            "mid7-math-04-geometry-reasoning" -> return Icons.Default.Calculate
-            "mid7-math-05-divisors-primes" -> return Icons.Default.Calculate
-            "mid7-math-06-surface-volume" -> return Icons.Default.Calculate
-            "mid7-math-07-power-root" -> return Icons.Default.GraphicEq
-            "mid7-math-08-vector-coordinate" -> return Icons.Default.Calculate
-            "mid7-math-09-stats-probability" -> return Icons.Default.BarChart
-            "mid8-math-01-integers-rationals" -> return Icons.Default.Calculate
-            "mid8-math-02-prime-numbers" -> return Icons.Default.Calculate
-            "mid8-math-03-polygons" -> return Icons.Default.Calculate
-            "mid8-math-04-algebra-equation" -> return Icons.Default.GraphicEq
-            "mid8-math-05-vector-coordinate" -> return Icons.Default.Calculate
-            "mid8-math-06-triangle" -> return Icons.Default.Calculate
-            "mid8-math-07-power-root" -> return Icons.Default.GraphicEq
-            "mid8-math-08-stats-probability" -> return Icons.Default.BarChart
-            "mid8-math-09-circle" -> return Icons.Default.Calculate
-            "mid9-math-01-sets" -> return Icons.Default.TableChart
-            "mid9-math-02-real-numbers" -> return Icons.Default.Calculate
-            "mid9-math-03-reasoning-proof-geometry" -> return Icons.Default.Calculate
-            "mid9-math-04-powers-roots" -> return Icons.Default.GraphicEq
-            "mid9-math-05-algebraic-expressions" -> return Icons.Default.Calculate
-            "mid9-math-06-linear-equations" -> return Icons.Default.GraphicEq
-            "mid9-math-07-rational-expressions" -> return Icons.Default.Calculate
-            "mid9-math-08-volume-area" -> return Icons.Default.Calculate
             "site-sub-01" -> return Icons.Default.Calculate
             // فلسفه
             "phil-tip-01" -> return Icons.Default.Psychology
@@ -833,7 +566,6 @@ object LessonLogos1406 {
             "psych1406-07-negaresh" -> return Icons.Default.Psychology
             "psych1406-08-sabk-zendegi-salem" -> return Icons.Default.Psychology
             "psych1406-erikson-stages" -> return Icons.Default.Psychology
-            "psych_00_zero_khodemoni" -> return Icons.Default.Psychology
             "psych_01_grade11_1404_complete" -> return Icons.Default.Lightbulb
             "psych_02_sensation_memory_forgetting" -> return Icons.Default.Lightbulb
             "psych_03_perception_attention_gestalt" -> return Icons.Default.EmojiObjects
@@ -843,8 +575,6 @@ object LessonLogos1406 {
             "psych_11_ch4_stress_mental_health" -> return Icons.Default.Psychology
             "site-sub-09" -> return Icons.Default.Psychology
             // جامعه‌شناسی
-            "found1406-soc-09-rights-law" -> return Icons.Default.Groups
-            "found1406-soc-10-culture-identity" -> return Icons.Default.Public
             "site-sub-05" -> return Icons.Default.Groups
             "soc-gap-soc1-06-weber-iron-cage" -> return Icons.Default.Groups
             "soc-gap-soc1-11-cultural-transformation-chain" -> return Icons.Default.Public
@@ -899,8 +629,6 @@ object LessonLogos1406 {
             "soc3-08" -> return Icons.Default.Badge
             "soc3-09" -> return Icons.Default.Groups
             "soc3-10" -> return Icons.Default.Groups
-            "soc_000_khodemoni_zero_to_100" -> return Icons.Default.Groups
-            "soc_00_elementary_to_9th_zero" -> return Icons.Default.Groups
             "soc_01_grade10_1403_complete" -> return Icons.Default.Public
             "soc_01b_grade10_identity_mobility_control" -> return Icons.Default.Badge
             "soc_02_grade11_1404_complete" -> return Icons.Default.Public

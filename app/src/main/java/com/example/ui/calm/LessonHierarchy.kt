@@ -11,19 +11,13 @@ import java.util.concurrent.ConcurrentHashMap
  * (مثل «ریاضی و آمار ۱»، «عربی، زبان قرآن ۲»، «منطق»). هیچ متنی از درس‌ها تغییر نمی‌کند.
  */
 
+/** v7: برنامه فقط متوسطهٔ دوم انسانی (دهم تا دوازدهم)، کنکور ۱۴۰۶ و فرهنگیان را پوشش می‌دهد. */
 enum class SchoolStage(val title: String) {
-    FOUNDATION("پیش‌نیاز و از صفر"),
-    ELEMENTARY("ابتدایی (اول تا ششم)"),
-    MIDDLE("متوسطهٔ اول (هفتم تا نهم)"),
     HIGH("متوسطهٔ دوم (دهم تا دوازدهم)")
 }
 
-fun Grade.stage(): SchoolStage = when {
-    this == Grade.SUB_ZERO -> SchoolStage.FOUNDATION
-    number <= Grade.G6.number -> SchoolStage.ELEMENTARY
-    number <= Grade.G9.number -> SchoolStage.MIDDLE
-    else -> SchoolStage.HIGH
-}
+@Suppress("UnusedReceiverParameter")
+fun Grade.stage(): SchoolStage = SchoolStage.HIGH
 
 data class BookGroup(
     val key: String,

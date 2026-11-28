@@ -130,7 +130,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
         else uiState.allLessons.associateBy { it.id }
     }
-    val raw = remember(lessonId, lessonById) { lessonById[lessonId] ?: com.example.data.catalog.SupplementaryLibrary.lessonsById[lessonId] }
+    val raw = remember(lessonId, lessonById) { lessonById[com.example.data.LessonIdAliases.resolve(lessonId)] }
     if (raw == null) {
         Column(Modifier.fillMaxSize()) {
             BackHeader("درس", onBack = { nav.pop() })

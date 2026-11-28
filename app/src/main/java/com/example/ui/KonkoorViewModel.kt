@@ -729,7 +729,7 @@ class KonkoorViewModel(
                 .map { StreakCalculator.epochDayFromMillis(it.seconds * 1000L) }
                 .toSet()
             ProcessedUserData(
-                lessonProgressMap = state.lessons.associateBy { it.lessonId },
+                lessonProgressMap = com.example.data.LessonIdAliases.remapProgress(state.lessons),
                 completedStudyDays = state.completedDays + studyDaysFromProgress,
                 flashcardProgressMap = state.cards.associateBy { it.cardId },
                 studyTasks = sortedTasks,

@@ -27,17 +27,6 @@ class CurriculumDataRegressionTest {
     }
 
     @Test
-    fun genuineMathZeroTrackLessons_stayInZeroTrack() {
-        listOf(
-            "math_000_bismillah_mastery",
-            "math_00_elementary_school",
-            "math_01_signs_fractions",
-            "math_01b_powers_radicals_identities",
-            "math_02b_sets_venn_intervals",
-        ).forEach { id -> assertEquals(id, Grade.SUB_ZERO, lesson(id).hierarchyGrade()) }
-    }
-
-    @Test
     fun yearlyAllSubjectsView_usesOnlyRealQuestions() {
         val yearly = KonkoorPastExamsArchive.standaloneYearlyAllSubjectsPapers
         assertTrue(yearly.isNotEmpty())
@@ -194,17 +183,13 @@ class CurriculumDataRegressionTest {
             assertFalse("geo1-08 should not contain history keyword '$kw'", kw in geo8)
         }
 
-        listOf("hist_00_elementary_to_9th_zero", "hist_01_grade10_1403", "hist_02_grade11_1404", "hist_03_grade12_1405").forEach { id ->
+        listOf("hist_01_grade10_1403", "hist_02_grade11_1404", "hist_03_grade12_1405").forEach { id ->
             val txt = fullText(id)
             listOf("نصف‌النهار", "توده موسمی", "آمایش سرزمین", "قرهقوم", "قره‌قوم").forEach { kw ->
                 assertFalse("$id should not contain geography keyword '$kw'", kw in txt)
             }
         }
 
-        val soc0 = fullText("soc_00_elementary_to_9th_zero")
-        listOf("نیاز و خواسته", "بنگاه تولیدی", "چهار بُعد وجود").forEach { kw ->
-            assertFalse("soc_00 should not contain economics/psych keyword '$kw'", kw in soc0)
-        }
 
         listOf("farsi_10_ch1_grammar_vocab_realms", "farsi_11_ch1_grammar_vocab_realms").forEach { id ->
             val l = lesson(id)
@@ -248,8 +233,6 @@ class CurriculumDataRegressionTest {
     fun learningPath1406ReadySteps_resolveAllLessonAndCheckIds() {
         val lessonById = FlashcardAndQuizBank.lessonsById
         val allPaths = listOf(
-            "LearningPathElementary1406" to LearningPathElementary1406.steps,
-            "LearningPathMiddle1406" to LearningPathMiddle1406.steps,
             "LearningPath1406" to LearningPath1406.steps
         )
         allPaths.forEach { (pathName, steps) ->

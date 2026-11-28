@@ -1342,7 +1342,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "عربی جامع انسانی",
         whyFirst = "تا زمانی که نتوانی فرق اسم و فعل و ضمیر (هُو، هِیَ، ـهُ، ـها) را تشخیص دهی، خواندن کل قواعد دهم تا دوازدهم وقت تلف کردن است!",
         whatToMaster = "• ۶ علامت (ـَ ـِ ـُ ـْ ـً ـٍ ـٌ) و صدای هر کدام\n• تشخیص اسم با «الـ»، «ة» و تنوین\n• فاعل (علامت ضمه ـُ) و مفعول (علامت فتحه ـَ)\n• ضمایر جدا و چسبیده در کل کتاب‌ها",
-        targetLessonId = "arabic_0000_absolute_zero_7th_to_12th_khodemoni",
+        targetLessonId = "ar1406-01-word-types-sigha",
         hasLab = true,
         durationRecommendation = "زمان پیشنهادی: ۴ روز (روزی ۱ ساعت)",
         trapAlert = "حفظ کردن صیغه‌ها بدون دانستن ضمایر باعث می‌شود سر جلسه ماضی و مضارع را قاطی کنی!"
@@ -1358,7 +1358,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "زبان انگلیسی جامع",
         whyFirst = "گرامر کنکور ترجمه نمی‌خواهد! اگر بدانی فاعل اول جمله است و فعل کجاست، با نگاه کردن به قید زمان آخر جمله تست را در ۲ ثانیه می‌زنی.",
         whatToMaster = "• جایگاه Subject (فاعل) و Verb (فعل) و Object (مفعول)\n• ۴ زمان اصلی: حال ساده، استمراری، گذشته و آینده\n• افعال کمکی مدال (can, will, should) و فعل ساده بعد از آن‌ها",
-        targetLessonId = "english_00_seventh_grade_train",
+        targetLessonId = "english_10_vision1_lesson1_saving_nature",
         hasLab = true,
         durationRecommendation = "زمان پیشنهادی: ۳ روز (روزی ۴۵ دقیقه)",
         trapAlert = "تلاش برای معنی کردن کل جمله انگلیسی وقتت را می‌گیرد؛ فقط به کلمه قبل و بعد از جای خالی نگاه کن!"
@@ -1390,7 +1390,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "ریاضی و آمار انسانی",
         whyFirst = "ریاضی انسانی بسیار ساده است؛ داوطلبان فقط به خاطر اشتباه در علامت منفی (- در - می‌شود +) و جمع کسرها صفر می‌زنند!",
         whatToMaster = "• ضرب علامت‌ها و اولویت پرانتز و توان\n• جمع و تفریق کسرها با مخرج مشترک سریع\n• حل معادله درجه ۱ (معلوم‌ها یک طرف، مجهول‌ها طرف دیگر)",
-        targetLessonId = "math_00_elementary_school",
+        targetLessonId = "math1-10-ch1-quadratic-master",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۴ روز (روزی ۱ ساعت)",
         trapAlert = "فرار از ریاضی بزرگ‌ترین اشتباه است؛ با زدن فقط ۴ تست ریاضی ترازت ۲۵۰۰ تا بالا می‌پرد!"
@@ -1422,7 +1422,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "تاریخ جامع انسانی",
         whyFirst = "تاریخ حفظ کردن سال‌ها نیست! اگر توالی سلسله‌ها (ماد -> هخامنشی -> سلوکی -> اشکانی -> ساسانی -> طاهریان تا قاجار) را بدانی، سوالات توالی رو هوا حل می‌شوند.",
         whatToMaster = "• ترتیب زمانی ظهور و سقوط سلسله‌های ایران باستان و بعد از اسلام\n• مهم‌ترین پادشاه و پایتخت هر دوره با رمزهای داستان‌وار",
-        targetLessonId = "hist_00_elementary_to_9th_zero",
+        targetLessonId = "hist_10_ch1_ancient_world_mesopotamia_egypt",
         hasLab = false,
         durationRecommendation = "زمان پیشنهادی: ۳ روز (روزی ۱ ساعت)",
         trapAlert = "حفظ کردن تک‌تک تاریخ‌ها به جای دیدن نقشه زنجیره‌ای و خط زمان."
@@ -1671,7 +1671,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "سعی می‌کنی کلمات متن را دانه به دانه معنی کنی؛ در کنکور طراح روی «فعل (زمان و صیغه)»، «ضمیر» و «معرفه و نکره» دام می‌گذارد!",
         missingPrerequisite = "درس زیرِ صفر عربی: شناخت ۶ علامت ریز، فاعل و مفعول، و جدول ضمایر متصل و منفصل",
         quickFiveMinuteCure = "در هر ۴ گزینه اول زیر «فعل» خط بکش: ماضی (رفت)، مضارع (می‌رود)، منفی (نمی‌رود) یا مستقبل (خواهد رفت) است؟ ۳ گزینه در ۳ ثانیه خط می‌خورند!",
-        targetLessonId = "arabic_0000_absolute_zero_7th_to_12th_khodemoni",
+        targetLessonId = "ar1406-01-word-types-sigha",
         targetLabTab = true,
         badgeColor = SubjectArabicColor
     ),
@@ -1707,7 +1707,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "به قید زمان در انتهای جمله دقت نمی‌کنی و روی معنی تک‌تک لغات متوقف می‌شوی.",
         missingPrerequisite = "درس ۰ زبان انگلیسی: قطار ۳ واگنه و رادار قیدهای زمان",
         quickFiveMinuteCure = "کلمه آخر جمله را بخوان: yesterday یا ago ⬅️ فعل گذشته (V-ed) | now یا at the moment ⬅️ am/is/are + V-ing | since یا for ⬅️ have/has + p.p | tomorrow ⬅️ will + فعل ساده!",
-        targetLessonId = "english_00_seventh_grade_train",
+        targetLessonId = "english_10_vision1_lesson1_saving_nature",
         targetLabTab = true,
         badgeColor = SubjectEnglishColor
     ),
@@ -1743,7 +1743,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "از دوره راهنمایی مفهوم ضرب علامت‌ها و پرانتز را تجسم نکرده‌ای.",
         missingPrerequisite = "درس ۰ و ۱ ریاضی انسانی: جدول ضرب مکمل ۱۰، تقسیم پیتزایی و جمع کسرها",
         quickFiveMinuteCure = "قاعده دوستانه: دوستِ دوستم = دوستم (+ در + = +) | دشمنِ دشمنم = دوستم (- در - = +) | دشمنِ دوستم = دشمنم (- در + = -). پرانتز همیشه اولویت اول است!",
-        targetLessonId = "math_00_elementary_school",
+        targetLessonId = "math1-10-ch1-quadratic-master",
         targetLabTab = false,
         badgeColor = SubjectMathColor
     ),
@@ -1803,7 +1803,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "مطالب را جدا از هم حفظ می‌کنی به جای اینکه زنجیره خط زمان را به عنوان یک قصه دنبال کنی.",
         missingPrerequisite = "درس تاریخ جامع: خط زمان مصور پادشاهان و سلسله‌های ایران",
         quickFiveMinuteCure = "رمز ۵ سلسله باستان: «مهشس» (ماد ⬅️ هخامنشی ⬅️ سلوکی ⬅️ اشکانی ⬅️ ساسانی). با همین ۱ رمز ۳ تست توالی کنکور را در ۳ ثانیه می‌زنی!",
-        targetLessonId = "hist_00_elementary_to_9th_zero",
+        targetLessonId = "hist_10_ch1_ancient_world_mesopotamia_egypt",
         targetLabTab = false,
         badgeColor = Color(0xFFD97706)
     ),
@@ -2172,7 +2172,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         subjectTitle = "عربی",
         badgeColor = SubjectArabicColor,
         conceptSummary = "اگر از کلاس هفتم تا دوازدهم قواعد و ترجمه عربی را قاطی می‌کنی، تمام شاخه‌های زیر به صورت پیش‌نیاز ریشه‌ای متصل شده‌اند:",
-        targetLessonId = "arabic_0000_absolute_zero_7th_to_12th_khodemoni",
+        targetLessonId = "ar1406-01-word-types-sigha",
         hasLab = true,
         children = listOf(
             RoadmapPrerequisiteNode(
@@ -2183,7 +2183,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
                 subjectTitle = "عربی",
                 badgeColor = SubjectArabicColor,
                 conceptSummary = "سر و دم افعال ماضی و مضارع با کد ۱ ثانیه‌ای انگشتان دست (ـوا، ـتَ، ـتِ، یـ...ونَ، تـ...ینَ)",
-                targetLessonId = "arabic_0000_absolute_zero_7th_to_12th_khodemoni",
+                targetLessonId = "ar1406-01-word-types-sigha",
                 hasLab = true
             ),
             RoadmapPrerequisiteNode(
@@ -2233,7 +2233,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         subjectTitle = "زبان انگلیسی",
         badgeColor = SubjectEnglishColor,
         conceptSummary = "قطار ۳ واگنه Subject + Verb + Object و رادار زمان‌ها بدون نیاز به ترجمه جملات",
-        targetLessonId = "english_00_seventh_grade_train",
+        targetLessonId = "english_10_vision1_lesson1_saving_nature",
         hasLab = true,
         children = listOf(
             RoadmapPrerequisiteNode(
@@ -2296,7 +2296,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         subjectTitle = "ریاضی انسانی",
         badgeColor = SubjectMathColor,
         conceptSummary = "جدول ضرب مکمل ۱۰، تقسیم پیتزایی، ضرب علامت‌های منفی و اولویت پرانتزها",
-        targetLessonId = "math_00_elementary_school",
+        targetLessonId = "math1-10-ch1-quadratic-master",
         hasLab = false,
         children = listOf(
             RoadmapPrerequisiteNode(
@@ -2359,7 +2359,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         subjectTitle = "تاریخ و جغرافیا",
         badgeColor = Color(0xFFD97706),
         conceptSummary = "خط زمان مصور سلسله‌های ایران باستان (رمز «مهشس») و تاریخ اسلام و معاصر",
-        targetLessonId = "hist_00_elementary_to_9th_zero",
+        targetLessonId = "hist_10_ch1_ancient_world_mesopotamia_egypt",
         hasLab = false
     ),
 
