@@ -840,7 +840,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "دیدن کلمه «عبثاً / باطلاً / لاعبین» در آیه = برهان حکمت | دیدن مقایسه مؤمن و مفسد = برهان عدالت!",
                         commonMistakeTrap = "اشتباه گرفتن آیات پاسخ به استبعاد منکران معاد (خلقت نخستین و زنده شدن زمین) با براهین ضرورت معاد.",
                         targetExamYield = "۲ تست مفهومی برهان‌ها و برزخ",
-                        targetLessonId = "dini_10_ch2_death_barzakh_hereafter"
+                        targetLessonId = "dini1-05"
                     ),
                     LearningStation(
                         id = "dini_p2_s4",

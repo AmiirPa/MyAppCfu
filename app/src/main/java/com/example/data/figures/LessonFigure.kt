@@ -38,6 +38,7 @@ object LessonFigureRegistry {
     private val sets: List<LessonFigureSet> by lazy {
         listOf(
             SampleFigures1406,
+            Dini1Figures1403,
             // ── کارگرهای محتوا: خط مجموعهٔ خودتان را زیر همین خط اضافه کنید ──
             PhiloMathFigures1406,
             com.example.data.curriculum.Fonoon1Ketab1406Figures,

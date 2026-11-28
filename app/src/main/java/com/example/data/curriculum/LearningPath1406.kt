@@ -107,42 +107,44 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 5,
             title = "دینی دهم بخش یک",
-            subtitle = "هدف زندگی و قدرت پرواز و به‌سوی جاودانگی و آینده روشن، درس یک تا چهار",
+            subtitle = "هدف زندگی، پر پرواز، خود حقیقی، پنجره‌ای به روشنایی و آیندهٔ روشن — درس یک تا پنج",
             lessonIds = listOf(
-                "dini1-01-hadaf-zendegi",
-                "dini1-02-qodrat-parvaz",
-                "dini1-03-be-sooye-javedanegi",
-                "dini1-04-ayandeye-rowshan"
+                "dini1-01",
+                "dini1-02",
+                "dini1-03",
+                "dini1-04",
+                "dini1-05"
             ),
-            checkLessonId = "dini1-01-hadaf-zendegi",
+            checkLessonId = "dini1-01",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
             stepNumber = 6,
             title = "دینی دهم بخش دو",
-            subtitle = "منزلگاه بعد و واقعه بزرگ و فرجام کار و آهنگ سفر",
+            subtitle = "منزلگاه بعد، واقعهٔ بزرگ، فرجام کار و آهنگ سفر — درس شش تا نه",
             lessonIds = listOf(
-                "dini1-05-manzelgahe-baad",
-                "dini1-06-vagheye-bozorg",
-                "dini1-07-farjam-kar",
-                "dini1-08-ahang-safar"
+                "dini1-06",
+                "dini1-07",
+                "dini1-08",
+                "dini1-09"
             ),
-            checkLessonId = "dini1-05-manzelgahe-baad",
+            checkLessonId = "dini1-06",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
             stepNumber = 7,
             title = "دینی دهم بخش سه",
-            subtitle = "اعتماد بر او و یاری از دو یار عزیز و فضیلت آراستگی و پیام پوشیدگی، درس نه تا دوازده",
+            subtitle = "اعتماد بر او، دوستی با خدا، یاری از نماز و روزه، فضیلت آراستگی و زیبایی پوشیدگی — درس ده تا چهارده",
             lessonIds = listOf(
-                "dini1-09-etemad-bar-oo",
-                "dini1-10-yari-az-do-yar-aziz",
-                "dini1-11-fazilat-arastegi",
-                "dini1-12-payam-pooshidegi"
+                "dini1-10",
+                "dini1-11",
+                "dini1-12",
+                "dini1-13",
+                "dini1-14"
             ),
-            checkLessonId = "dini1-09-etemad-bar-oo",
+            checkLessonId = "dini1-10",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),

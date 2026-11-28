@@ -154,6 +154,7 @@ object FlashcardAndQuizBank {
         PhiloMathBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
         SocialBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
         FarhangianBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
+        DiniEnglishBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
 
         val perLessonMatch = PER_LESSON_BOOK_ID_RE.find(id)
         if (perLessonMatch != null) {
@@ -347,9 +348,7 @@ object FlashcardAndQuizBank {
             addAll(History2Part2Completion1406.lessons)
             addAll(History2Part3Completion1406.lessons)
             addAll(SocialBookIndex1406.lessons) // v7 کتاب‌محور: تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406)
-            addAll(Dini1Part1Completion1406.lessons)
-            addAll(Dini1Part2Completion1406.lessons)
-            addAll(Dini1Part3Completion1406.lessons)
+            addAll(Dini1Book1403.lessons) // v7 دین ۱ کتاب‌محور، چاپ ۱۴۰۳ (۱۴ درس، tools/v7dini)
             addAll(Dini2Part1Completion1406.lessons)
             addAll(Dini2Part2Completion1406.lessons)
             addAll(Dini2Part3Completion1406.lessons)
@@ -411,6 +410,7 @@ object FlashcardAndQuizBank {
                     if (PersianBookIndex1406.isRetired(lesson.id)) continue
                     if (SocialBookIndex1406.isRetired(lesson.id)) continue
                     if (FarhangianBookIndex1406.isRetired(lesson.id)) continue
+                    if (DiniEnglishBookIndex1406.isRetired(lesson.id)) continue
                     val normSubjectId = lesson.normalizedSubjectId()
                     if (normSubjectId !in allowedSubjects) continue
                     val folder = lesson.subcategoryFolder()
@@ -465,7 +465,7 @@ object FlashcardAndQuizBank {
 
                         val persianStep = intToPersianDigits(bookLessonNum)
                         val cleanBadge = LEADING_BADGE_REGEX.replace(lesson.levelBadge, "").trim()
-                        val v7Book = PhiloMathBookIndex1406.owns(lesson.id) || SocialBookIndex1406.owns(lesson.id)
+                        val v7Book = PhiloMathBookIndex1406.owns(lesson.id) || SocialBookIndex1406.owns(lesson.id) || DiniEnglishBookIndex1406.owns(lesson.id)
                         val normalizedTitle = if (v7Book) lesson.title else fastNormalizeYehKaf(
                             normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
                         )
