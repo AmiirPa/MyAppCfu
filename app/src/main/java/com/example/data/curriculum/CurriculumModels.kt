@@ -542,6 +542,7 @@ fun ZeroLesson.isAroozLesson(): Boolean =
  */
 fun ZeroLesson.subcategoryFolder(): Pair<Int, String> {
     cachedSubcategoryFolder?.let { return it }
+    FarhangianBookIndex1406.folder(id)?.let { cachedSubcategoryFolder = it; return it }
     val resolved = PhiloMathBookIndex1406.folder(id) ?: computeSubcategoryFolder()
     cachedSubcategoryFolder = resolved
     return resolved
