@@ -515,24 +515,38 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                     androidx.compose.runtime.CompositionLocalProvider(
                         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
                     ) {
+                        // فرمول تنها: کادر چپ‌به‌راست، وسط‌چین؛ اگر بلند بود افقی اسکرول می‌شود (نمی‌شکند).
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
                             color = accent.copy(alpha = 0.08f),
                             border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
                         ) {
-                            Text(
-                                text = styledFormula,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                                style = style.copy(
-                                    textDirection = TextDirection.Ltr,
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                color = onSurface,
-                                textAlign = TextAlign.Left
-                            )
+                            androidx.compose.foundation.layout.BoxWithConstraints(
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                val minW = maxWidth
+                                Box(
+                                    modifier = Modifier
+                                        .horizontalScroll(rememberScrollState())
+                                        .padding(vertical = 10.dp)
+                                ) {
+                                    Text(
+                                        text = styledFormula,
+                                        modifier = Modifier
+                                            .widthIn(min = minW)
+                                            .padding(horizontal = 14.dp),
+                                        style = style.copy(
+                                            textDirection = TextDirection.Ltr,
+                                            fontWeight = FontWeight.SemiBold,
+                                            letterSpacing = 0.3.sp
+                                        ),
+                                        color = onSurface,
+                                        textAlign = TextAlign.Center,
+                                        softWrap = false
+                                    )
+                                }
+                            }
                         }
                     }
                 }
