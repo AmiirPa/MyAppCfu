@@ -37,7 +37,7 @@
               "goldenTechnique": "هر کلمه‌ای که حرف ساکن دارد یا مصوت بلند (آ، او، ای) دارد، هجای بلند است؛ هجای کشیده همیشه در تقطیع دو هجا (- U) حساب می‌شود.",
               "commonMistakeTrap": "نوشتن حروف ناخوانا مثل «خویش»، «خواهر» و «نون ساکن بعد از مصوت بلند (جان، نان)» که در عروض حذف یا کم می‌شوند.",
               "targetExamYield": "پیشنیاز قطعی ۶ تست عروض کنکور سراسری",
-              "targetLessonId": "arooz_10_ch1_syllables_and_script"
+              "targetLessonId": "fon1-08-vazn-sher-farsi"
             },
             {
               "id": "lit_p1_s2",
@@ -191,7 +191,7 @@
               "goldenTechnique": "جناس تام: املا و تلفظ کاملاً یکسان + معنی کاملاً متفاوت (مثلاً روان = روح / روان = جاری).",
               "commonMistakeTrap": "شمارش کلمات تکراری با معنی یکسان به عنوان جناس (این تکرار است نه جناس!).",
               "targetExamYield": "۱ سوال لفظی قطعی در دفترچه ۱",
-              "targetLessonId": "fonoon_10_ch2_badi_tarsee_movazeneh"
+              "targetLessonId": "fon1-09-movazene-tarsi"
             }
           ]
         },
@@ -217,7 +217,7 @@
               "goldenTechnique": "دیدن لغاتی مثل «ایدون، همی، مر، ابا، اندر» بلافاصله گواه سبک خراسانی است.",
               "commonMistakeTrap": "اشتباه گرفتن شعر ناصرخسرو و سنایی با سبک عراقی محض.",
               "targetExamYield": "۱ الی ۲ تست قطعی سبک‌شناسی سنجش",
-              "targetLessonId": "fonoon_10_ch1_history_khorasani"
+              "targetLessonId": "fon1-07-sabk-khorasani"
             },
             {
               "id": "lit_p3_s2",

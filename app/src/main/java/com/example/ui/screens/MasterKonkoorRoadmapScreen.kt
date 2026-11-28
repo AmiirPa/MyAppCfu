@@ -1374,7 +1374,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "عروض و قافیه",
         whyFirst = "عروض ۴۰٪ نمره علوم و فنون کنکور است. اگر هجای کوتاه (U) و بلند (—) را یاد نگیری، در تمام سال‌های دهم تا دوازدهم در تست وزن گیر می‌کنی.",
         whatToMaster = "• بخش کردن کلمات مثل کلاس اول دبستان\n• تشخیص مصوت کوتاه (ـَـِـُ) و بلند (آ، او، ای)\n• علامت‌گذاری هجاها (U و —) بدون نیاز به گوش موسیقی",
-        targetLessonId = "arooz_10_ch1_syllables_and_script",
+        targetLessonId = "fon1-08-vazn-sher-farsi",
         hasLab = true,
         durationRecommendation = "زمان پیشنهادی: ۴ روز (روزی ۱ ساعت)",
         trapAlert = "سعی نکن با آواز خواندن وزن را پیدا کنی؛ فقط حروف را بشمار و علامت هجا بگذار!"
@@ -1719,7 +1719,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "فکر می‌کنی عروض یعنی آواز خواندن؛ در حالی که عروض فقط بخش کردن کلمات مثل کلاس اول دبستان است!",
         missingPrerequisite = "درس تقطیع هجایی از کلاس اول دبستان: صامت و مصوت کوتاه و بلند",
         quickFiveMinuteCure = "شعر را بخوان و برای هر هجا علامت بگذار: اگر مصوت کوتاه (ـَـِـُ) داشت ⬅️ علامت کوتاه (U)؛ اگر مصوت بلند (آ، او، ای) یا حرف بی‌صدا داشت ⬅️ علامت بلند (—). تمام!",
-        targetLessonId = "arooz_10_ch1_syllables_and_script",
+        targetLessonId = "fon1-08-vazn-sher-farsi",
         targetLabTab = true,
         badgeColor = SubjectAroozColor
     ),
@@ -2270,7 +2270,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         subjectTitle = "عروض و فنون",
         badgeColor = SubjectAroozColor,
         conceptSummary = "تقطیع هجایی از کلاس اول دبستان (U و —) بدون نیاز به خواندن آواز",
-        targetLessonId = "arooz_10_ch1_syllables_and_script",
+        targetLessonId = "fon1-08-vazn-sher-farsi",
         hasLab = true,
         children = listOf(
             RoadmapPrerequisiteNode(
