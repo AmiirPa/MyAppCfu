@@ -1,5 +1,9 @@
 package com.example.ui.calm
 
+import com.example.ui.calm.art.IconMotion
+import com.example.ui.calm.art.iconLoop
+import androidx.compose.ui.graphics.Color
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -120,14 +124,17 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.width(64.dp).height(32.dp)) {
-            // نشانگر کپسولی که با فنر باز می‌شود
-            val indicator = c.primary.copy(alpha = 0.13f)
-            Canvas(Modifier.width(64.dp).height(32.dp)) {
+        val tabColors = remember(tab) { com.example.ui.calm.art.Vivid.forGlyph(tab.glyph()) }
+        val tabColor = if (c.background.red < 0.5f) androidx.compose.ui.graphics.lerp(tabColors[0], Color.White, 0.25f) else tabColors[0]
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.width(64.dp).height(34.dp)) {
+            // نشانگر کپسولی رنگی (گرادیان هر تب) که با فنر باز می‌شود
+            Canvas(Modifier.width(64.dp).height(34.dp)) {
                 val w = size.width * (0.45f + 0.55f * p)
                 if (p > 0.01f) {
                     drawRoundRect(
-                        indicator.copy(alpha = indicator.alpha * p.coerceIn(0f, 1f)),
+                        brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            tabColors.map { it.copy(alpha = 0.22f * p.coerceIn(0f, 1f)) }
+                        ),
                         topLeft = Offset((size.width - w) / 2f, 0f),
                         size = Size(w, size.height),
                         cornerRadius = CornerRadius(size.height / 2f)
@@ -137,12 +144,24 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
             NavGlyphIcon(
                 glyph = tab.glyph(),
                 progress = p.coerceIn(0f, 1f),
-                color = androidx.compose.ui.graphics.lerp(c.onSurfaceVariant, c.primary, p.coerceIn(0f, 1f)),
-                accent = c.primary.copy(alpha = 0.28f),
+                color = androidx.compose.ui.graphics.lerp(c.onSurfaceVariant, tabColor, p.coerceIn(0f, 1f)),
+                accent = tabColors.last().copy(alpha = 0.45f),
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(25.dp)
+                    .then(
+                        if (selected) Modifier.iconLoop(
+                            when (tab) {
+                                CalmTab.TODAY -> IconMotion.ROTATE
+                                CalmTab.SUBJECTS -> IconMotion.BOUNCE
+                                CalmTab.PRACTICE -> IconMotion.WIGGLE
+                                CalmTab.TOOLS -> IconMotion.PULSE
+                                CalmTab.ME -> IconMotion.BOUNCE
+                            },
+                            seed = tab.ordinal
+                        ) else Modifier
+                    )
                     .graphicsLayer {
-                        val s = 1f + 0.08f * p
+                        val s = 1f + 0.10f * p
                         scaleX = s; scaleY = s
                     }
             )
@@ -163,7 +182,7 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
                     text = tab.label,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (selected) c.primary else c.onSurfaceVariant,
+                    color = if (selected) tabColor else c.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false
                 )

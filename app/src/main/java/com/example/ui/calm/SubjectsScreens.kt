@@ -100,7 +100,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 }
                 .flatMap { s -> s.lessons.asSequence().map { l -> s.meta.shortTitle to l } }
                 .filter { (_, l) -> l.title.contains(cleanQuery, ignoreCase = true) }
-                .take(25)
+                .take(80)
                 .toList()
         }
     }
@@ -347,16 +347,28 @@ private fun SubjectDirectoryRow(
     summary: SubjectSummary,
     onOpenSubject: () -> Unit
 ) {
-    val accent = summary.meta.color
+    val grad = remember(summary.meta.id) { com.example.ui.calm.art.Vivid.subject(summary.meta.id, summary.meta.color) }
+    val accent = grad[0]
     val colors = MaterialTheme.colorScheme
+    val wash = remember(grad) {
+        androidx.compose.ui.graphics.Brush.horizontalGradient(
+            listOf(Color.Transparent, grad[1].copy(alpha = 0.10f), grad[0].copy(alpha = 0.20f))
+        )
+    }
     CalmCard(
         modifier = Modifier
             .padding(horizontal = ScreenPadding, vertical = 5.dp)
             .testTag("subject_card_${summary.meta.id}"),
         onClick = onOpenSubject,
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 13.dp)
+        contentPadding = PaddingValues(0.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(wash)
+                .padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             SubjectSvgBadge(subjectId = summary.meta.id, size = 46.dp, iconSize = 23.dp)
             Spacer(Modifier.width(13.dp))
             Column(modifier = Modifier.weight(1f)) {

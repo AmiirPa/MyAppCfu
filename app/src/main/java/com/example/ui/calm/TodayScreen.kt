@@ -179,17 +179,13 @@ private fun TodayHero(path: PathState, streak: Int, nav: CalmNavigator) {
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val night = hour >= 19 || hour < 5
     val percentText = "${faDigits((path.fraction * 100).toInt())}٪"
-    val skyBrush = remember(colors.primary, colors.tertiary, night, isDark) {
-        if (night) Brush.verticalGradient(listOf(Color(0xFF1E2A4A), Color(0xFF3B3F7A)))
-        else Brush.verticalGradient(
-            listOf(
-                colors.primary.copy(alpha = if (isDark) 0.35f else 0.16f),
-                colors.tertiary.copy(alpha = if (isDark) 0.18f else 0.10f)
-            )
-        )
+    // آسمان شاد: روز = بنفش ← صورتی ← نارنجی؛ شب = نیلی ← بنفش با ستاره‌های چشمک‌زن
+    val skyBrush = remember(colors.primary, colors.secondary, colors.tertiary, night) {
+        if (night) Brush.linearGradient(listOf(Color(0xFF2B1C6B), Color(0xFF5B2A9E), Color(0xFFB0397F)))
+        else Brush.linearGradient(listOf(Color(0xFF6D4AFF), Color(0xFFC13FD0), Color(0xFFF2545B)))
     }
-    val onSky = if (night) Color.White else colors.onSurface
-    val onSkyMuted = if (night) Color.White.copy(alpha = 0.75f) else colors.onSurfaceVariant
+    val onSky = Color.White
+    val onSkyMuted = Color.White.copy(alpha = 0.85f)
 
     Column(Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 18.dp, bottom = 10.dp)) {
         Surface(
@@ -198,8 +194,8 @@ private fun TodayHero(path: PathState, streak: Int, nav: CalmNavigator) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Box(Modifier.fillMaxWidth().background(skyBrush)) {
-                if (night && ui.showIllustrations) {
-                    TwinkleStars(Modifier.matchParentSize(), Color.White, count = 12)
+                if (ui.showIllustrations) {
+                    TwinkleStars(Modifier.matchParentSize(), Color.White, count = if (night) 14 else 8)
                 }
                 Column(Modifier.fillMaxWidth().padding(20.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
@@ -227,7 +223,7 @@ private fun TodayHero(path: PathState, streak: Int, nav: CalmNavigator) {
                         Surface(
                             onClick = { nav.push(Route.Tool(ToolId.PATH_100)) },
                             shape = CircleShape,
-                            color = (if (night) Color.White.copy(alpha = 0.12f) else colors.surface.copy(alpha = 0.85f)),
+                            color = Color.White.copy(alpha = 0.92f),
                             modifier = Modifier
                                 .size(64.dp)
                                 .semantics { contentDescription = "پیشرفت کلی $percentText، مشاهده مسیر ۱ تا ۱۰۰" }
@@ -460,9 +456,10 @@ private fun WeekStreakCard(days: Set<Long>, streak: Int) {
                     Spacer(Modifier.height(6.dp))
                     val fill = colors.primary
                     val track = colors.surfaceVariant
-                    Canvas(Modifier.size(30.dp)) {
+                    val studiedBrush = remember { Brush.linearGradient(listOf(Color(0xFFFF9100), Color(0xFFFF4F8B))) }
+                    Canvas(Modifier.size(32.dp)) {
                         if (studied) {
-                            drawCircle(fill)
+                            drawCircle(studiedBrush)
                             val s = size.minDimension
                             val p = androidx.compose.ui.graphics.Path().apply {
                                 moveTo(s * 0.30f, s * 0.52f); lineTo(s * 0.44f, s * 0.66f); lineTo(s * 0.70f, s * 0.38f)
@@ -508,7 +505,10 @@ private fun QuickPair(path: PathState, reviewCount: Int, nav: CalmNavigator) {
                 .testTag("today_open_smart_planner_btn"),
             onClick = { nav.push(Route.Tool(ToolId.PLANNER)) }
         ) {
-            SvgIconBox(icon = Icons.AutoMirrored.Filled.EventNote, tint = colors.primary, size = 40.dp, iconSize = 20.dp)
+            SvgIconBox(
+                icon = Icons.AutoMirrored.Filled.EventNote, size = 44.dp, iconSize = 22.dp,
+                colors = com.example.ui.calm.art.Vivid.gradients[0], motion = com.example.ui.calm.art.IconMotion.BOUNCE
+            )
             Spacer(Modifier.height(14.dp))
             Text("برنامه و نقشهٔ راه", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(3.dp))
@@ -524,7 +524,10 @@ private fun QuickPair(path: PathState, reviewCount: Int, nav: CalmNavigator) {
                 .testTag("today_review_row"),
             onClick = { nav.push(Route.Review) }
         ) {
-            SvgIconBox(icon = Icons.Filled.Autorenew, tint = colors.primary, size = 40.dp, iconSize = 20.dp)
+            SvgIconBox(
+                icon = Icons.Filled.Autorenew, size = 44.dp, iconSize = 22.dp,
+                colors = com.example.ui.calm.art.Vivid.gradients[1], motion = com.example.ui.calm.art.IconMotion.ROTATE
+            )
             Spacer(Modifier.height(14.dp))
             Text("مرور امروز", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.onSurface, maxLines = 1)
             Spacer(Modifier.height(3.dp))
@@ -586,10 +589,10 @@ private fun UpcomingSection(upcomingLessons: List<ZeroLesson>, nav: CalmNavigato
                     .padding(horizontal = 14.dp, vertical = 12.dp)
                     .testTag("today_upcoming_lesson_${idx + 2}")
             ) {
-                SubjectSvgBadge(subjectId = subId, size = 40.dp, iconSize = 20.dp)
+                SubjectSvgBadge(subjectId = subId, size = 42.dp, iconSize = 21.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(lesson.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(lesson.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(2.dp))
                     Text(
                         "$subjectTitle • ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
@@ -603,7 +606,7 @@ private fun UpcomingSection(upcomingLessons: List<ZeroLesson>, nav: CalmNavigato
             }
             if (idx < upcomingLessons.lastIndex) {
                 HorizontalDivider(
-                    modifier = Modifier.padding(start = 66.dp, end = 14.dp),
+                    modifier = Modifier.padding(start = 68.dp, end = 14.dp),
                     thickness = 0.5.dp,
                     color = colors.outlineVariant.copy(alpha = 0.5f)
                 )

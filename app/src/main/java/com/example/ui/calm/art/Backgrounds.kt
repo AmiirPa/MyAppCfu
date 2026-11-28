@@ -39,13 +39,14 @@ fun AppBackdrop(style: BackgroundStyle, modifier: Modifier = Modifier.fillMaxSiz
 fun AuroraBlobs(modifier: Modifier = Modifier, intensity: Float = 1f) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
-    val a = (if (dark) 0.16f else 0.10f) * intensity
+    val a = (if (dark) 0.22f else 0.20f) * intensity
     val t = rememberLoop(26000)
     val blobs = remember(c.primary, c.tertiary, c.secondary, a) {
         listOf(
             Triple(c.primary.copy(alpha = a), Offset(0.85f, 0.08f), 0.62f),
-            Triple(c.tertiary.copy(alpha = a * 0.8f), Offset(0.10f, 0.32f), 0.55f),
-            Triple(c.secondary.copy(alpha = a * 0.7f), Offset(0.70f, 0.82f), 0.60f)
+            Triple(c.tertiary.copy(alpha = a * 0.85f), Offset(0.10f, 0.32f), 0.55f),
+            Triple(c.secondary.copy(alpha = a * 0.8f), Offset(0.70f, 0.82f), 0.60f),
+            Triple(Color(0xFF00C2D1).copy(alpha = a * 0.6f), Offset(0.15f, 0.92f), 0.45f)
         )
     }
     Canvas(modifier) {

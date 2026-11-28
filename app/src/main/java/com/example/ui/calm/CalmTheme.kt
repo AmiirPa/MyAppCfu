@@ -53,15 +53,15 @@ private val CalmLight: ColorScheme = lightColorScheme(
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFFFEF3C7),
     onTertiaryContainer = Color(0xFF451A03),
-    background = Color(0xFFF6F7FB),
-    onBackground = Color(0xFF0F172A),
+    background = Color(0xFFFBF7FF),
+    onBackground = Color(0xFF1B1530),
     surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0xFFE3E8F2),
-    onSurfaceVariant = Color(0xFF5B6478),
+    onSurface = Color(0xFF1B1530),
+    surfaceVariant = Color(0xFFEFE8FF),
+    onSurfaceVariant = Color(0xFF574F74),
     surfaceTint = Color.Transparent,
-    outline = Color(0xFF94A3B8),
-    outlineVariant = Color(0xFFD8DEEA),
+    outline = Color(0xFF9C93BD),
+    outlineVariant = Color(0xFFE6DEFA),
     error = Color(0xFFDC2626),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFEE2E2),
@@ -71,10 +71,10 @@ private val CalmLight: ColorScheme = lightColorScheme(
     inversePrimary = AccentDark,
     scrim = Color(0xFF000000),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF9FAFD),
-    surfaceContainer = Color(0xFFF2F4F9),
-    surfaceContainerHigh = Color(0xFFEBEEF5),
-    surfaceContainerHighest = Color(0xFFE3E7F0)
+    surfaceContainerLow = Color(0xFFFCF9FF),
+    surfaceContainer = Color(0xFFF6F1FF),
+    surfaceContainerHigh = Color(0xFFF0E9FF),
+    surfaceContainerHighest = Color(0xFFE9E0FF)
 )
 
 private val CalmDark: ColorScheme = darkColorScheme(
@@ -90,15 +90,15 @@ private val CalmDark: ColorScheme = darkColorScheme(
     onTertiary = Color(0xFF451A03),
     tertiaryContainer = Color(0xFF4B3210),
     onTertiaryContainer = Color(0xFFFEF3C7),
-    background = Color(0xFF0A0E1A),
-    onBackground = Color(0xFFF1F5F9),
-    surface = Color(0xFF1A2135),
-    onSurface = Color(0xFFF1F5F9),
-    surfaceVariant = Color(0xFF2E3854),
-    onSurfaceVariant = Color(0xFF94A3B8),
+    background = Color(0xFF130F26),
+    onBackground = Color(0xFFF7F3FF),
+    surface = Color(0xFF221B42),
+    onSurface = Color(0xFFF7F3FF),
+    surfaceVariant = Color(0xFF3A3166),
+    onSurfaceVariant = Color(0xFFCFC6F2),
     surfaceTint = Color.Transparent,
-    outline = Color(0xFF64748B),
-    outlineVariant = Color(0xFF3A4566),
+    outline = Color(0xFF8E84BE),
+    outlineVariant = Color(0xFF4A4080),
     error = Color(0xFFF87171),
     onError = Color(0xFF450A0A),
     errorContainer = Color(0xFF7F1D1D),
@@ -107,16 +107,16 @@ private val CalmDark: ColorScheme = darkColorScheme(
     inverseOnSurface = Color(0xFF0F172A),
     inversePrimary = Accent,
     scrim = Color(0xFF000000),
-    surfaceContainerLowest = Color(0xFF070C17),
-    surfaceContainerLow = Color(0xFF141A2B),
-    surfaceContainer = Color(0xFF1A2135),
-    surfaceContainerHigh = Color(0xFF222B42),
-    surfaceContainerHighest = Color(0xFF2E3854)
+    surfaceContainerLowest = Color(0xFF0D0A1C),
+    surfaceContainerLow = Color(0xFF1A1535),
+    surfaceContainer = Color(0xFF221B42),
+    surfaceContainerHigh = Color(0xFF2B2352),
+    surfaceContainerHighest = Color(0xFF362D63)
 )
 
 /** رنگ «درست» واضح برای بازخورد سؤال‌ها و تکمیل درس‌ها. */
 val CalmSuccess: Color @Composable get() =
-    if (MaterialTheme.colorScheme.background.red < 0.5f) Color(0xFF34D399) else Color(0xFF059669)
+    if (MaterialTheme.colorScheme.background.red < 0.5f) Color(0xFF4ADE80) else Color(0xFF00A651)
 
 val CalmShapes = calmShapes(1f)
 
@@ -267,7 +267,25 @@ fun CalmTheme(content: @Composable () -> Unit) {
             baseScheme.copy(surfaceTint = Color.Transparent)
         } else {
             val calmNeutrals = if (dark) CalmDark else CalmLight
-            baseScheme.copy(
+            // پالت پیش‌فرض ← رنگ‌های شاد و اشباع‌شده (بنفش، صورتی، نارنجی) به‌جای سبزآبی کم‌رنگ
+            val vividBase = if (!dynamicEnabled && palette == com.example.ui.theme.AppColorPalette.EMERALD_PERSIAN_ROYAL) {
+                if (dark) baseScheme.copy(
+                    primary = Color(0xFFB69CFF), onPrimary = Color(0xFF22105C),
+                    primaryContainer = Color(0xFF4A35A8), onPrimaryContainer = Color(0xFFEDE6FF),
+                    secondary = Color(0xFFFF8FB8), onSecondary = Color(0xFF4A0A24),
+                    secondaryContainer = Color(0xFF6B1E45), onSecondaryContainer = Color(0xFFFFE0EC),
+                    tertiary = Color(0xFFFFC35A), onTertiary = Color(0xFF3D2600),
+                    tertiaryContainer = Color(0xFF5C3D00), onTertiaryContainer = Color(0xFFFFE8BF)
+                ) else baseScheme.copy(
+                    primary = Color(0xFF6D4AFF), onPrimary = Color.White,
+                    primaryContainer = Color(0xFFE9E2FF), onPrimaryContainer = Color(0xFF22105C),
+                    secondary = Color(0xFFE91E73), onSecondary = Color.White,
+                    secondaryContainer = Color(0xFFFFE0EC), onSecondaryContainer = Color(0xFF4A0A24),
+                    tertiary = Color(0xFFFF8F00), onTertiary = Color.White,
+                    tertiaryContainer = Color(0xFFFFE8BF), onTertiaryContainer = Color(0xFF3D2600)
+                )
+            } else baseScheme
+            vividBase.copy(
                 background = calmNeutrals.background,
                 onBackground = calmNeutrals.onBackground,
                 surface = calmNeutrals.surface,
