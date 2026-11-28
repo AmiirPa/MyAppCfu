@@ -104,7 +104,7 @@ fun ToolsHubScreen(nav: CalmNavigator, asTab: Boolean) {
     val c = MaterialTheme.colorScheme
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("tools_hub_screen"),
-        contentPadding = PaddingValues(bottom = 120.dp),
+        contentPadding = PaddingValues(bottom = 48.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)
     ) {
         item(key = "hub_header") {

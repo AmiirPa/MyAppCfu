@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -253,7 +253,7 @@ fun StuckOnTopicSheet(
                                 }
                             }
                             Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                 contentDescription = "باز کردن درس",
                                 tint = c.onSurfaceVariant.copy(alpha = 0.6f)
                             )
