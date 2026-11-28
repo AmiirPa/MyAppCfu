@@ -41,6 +41,7 @@ object LessonFigureRegistry {
             // ── کارگرهای محتوا: خط مجموعهٔ خودتان را زیر همین خط اضافه کنید ──
             PhiloMathFigures1406,
             com.example.data.curriculum.Fonoon1Ketab1406Figures,
+            History3Ketab1406Figures,
         )
     }
 

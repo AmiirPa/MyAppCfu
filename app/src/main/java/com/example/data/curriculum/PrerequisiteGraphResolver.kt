@@ -39,6 +39,7 @@ object PrerequisiteGraphResolver {
     /** شناسهٔ پیش‌نیازهای صریح هر درس برای اعمال در مرتب‌سازی توپولوژیک کاتالوگ. */
     internal fun explicitPrerequisiteIdsFor(lessonId: String): List<String> =
         PhiloMathBookIndex1406.prerequisites[lessonId]?.map { it.first }
+            ?: SocialBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty()
 
     /** نقشهٔ دقیق پیش‌نیازهای مفهومی برای درس‌های مشخص متوسطه دوم و کنکور. */
@@ -225,9 +226,6 @@ object PrerequisiteGraphResolver {
         // ── تاریخ ──
         "hist_11_ch2_iran_islamic_dynasties_tahirid_to_timurid" to listOf(
             ExplicitRule("hist_11_ch1_islam_prophet_caliphates", "حکومت‌های ایرانی دورهٔ اسلامی در بستر تاریخ صدر اسلام و خلافت‌ها شکل گرفتند.")
-        ),
-        "hist_12_ch2_pahlavi_oil_nationalization_revolution" to listOf(
-            ExplicitRule("hist_12_ch1_afshar_zand_qajar_constitution", "رویدادهای دورهٔ پهلوی و انقلاب اسلامی در امتداد تحولات قاجار و مشروطه است.")
         ),
 
         // ── فارسی (فقط دستور زبان) ──
@@ -642,6 +640,12 @@ object PrerequisiteGraphResolver {
         // ۰) درس‌های کتاب‌محور v7: فقط پیش‌نیازهای صریحی که از روی کتاب تعیین شده‌اند
         if (PhiloMathBookIndex1406.owns(lesson.id)) {
             PhiloMathBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
+                addIfValid(candidate = byId[pid], note = note)
+            }
+            return results
+        }
+        if (SocialBookIndex1406.owns(lesson.id)) {
+            SocialBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
                 addIfValid(candidate = byId[pid], note = note)
             }
             return results

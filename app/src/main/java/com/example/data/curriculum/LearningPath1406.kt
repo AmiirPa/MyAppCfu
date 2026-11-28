@@ -820,13 +820,14 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 47,
             title = "تاریخ دوازدهم بخش یک",
-            subtitle = "افشار و زند و قاجار و مشروطه، درس یک تا چهار",
+            subtitle = "تاریخ‌نگاری، افشار و زند، قاجار، مشروطه و جنگ جهانی اول؛ درس ۱ تا ۶",
             lessonIds = listOf(
                 "hist3-01",
                 "hist3-02",
                 "hist3-03",
                 "hist3-04",
-                "hist_12_ch1_afshar_zand_qajar_constitution"
+                "hist3-05",
+                "hist3-06"
             ),
             checkLessonId = "hist3-01",
             status = LearningPathStatus.READY,
@@ -835,15 +836,16 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 48,
             title = "تاریخ دوازدهم بخش دو",
-            subtitle = "پهلوی و نفت و ملی شدن و انقلاب، درس پنج تا هشت",
+            subtitle = "رضاشاه، جنگ جهانی دوم، ملی شدن نفت، انقلاب اسلامی و دفاع مقدس؛ درس ۷ تا ۱۲",
             lessonIds = listOf(
-                "hist3-05",
-                "hist3-06",
                 "hist3-07",
                 "hist3-08",
-                "hist_12_ch2_pahlavi_oil_nationalization_revolution"
+                "hist3-09",
+                "hist3-10",
+                "hist3-11",
+                "hist3-12"
             ),
-            checkLessonId = "hist3-05",
+            checkLessonId = "hist3-07",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -1049,8 +1051,7 @@ object LearningPath1406 {
             lessonIds = listOf(
                 "soc_03_grade12_1405_complete",
                 "dini_03_grade12_1405_complete",
-                "geo_03_grade12_1405",
-                "hist_03_grade12_1405"
+                "geo_03_grade12_1405"
             ),
             checkLessonId = "soc_03_grade12_1405_complete",
             status = LearningPathStatus.READY,
@@ -1234,12 +1235,12 @@ object LearningPath1406 {
             title = "جمع‌بندی و کنکور تاریخ و جغرافیا",
             subtitle = "جداول عهدنامه‌ها و پادشاهان، اقلیم و رودها و تجربه رتبه‌های برتر",
             lessonIds = listOf(
-                "hist_04_treaties_kings_konkoor_tables",
-                "hist_05_safavid_constitutional_oil",
+                "hist3-03",
+                "hist3-09",
                 "geo_04_iran_climate_rivers_gis",
                 "site-sub-06"
             ),
-            checkLessonId = "hist_04_treaties_kings_konkoor_tables",
+            checkLessonId = "hist3-03",
             status = LearningPathStatus.READY,
             gapNote = "",
             opensExamArchive = true
