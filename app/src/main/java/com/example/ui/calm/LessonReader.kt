@@ -459,6 +459,12 @@ private sealed interface ReadingBlock {
 /** شناسهٔ درس‌ها داخل متن، مثل (arozero-03-rokn-rhythm) — به‌جای نمایش انگلیسی، به دکمهٔ رفتن به همان درس تبدیل می‌شود. */
 private val LESSON_ID_REF_REGEX = Regex("\\s*[(（]\\s*([a-z0-9]+(?:[-_][a-z0-9]+)+)\\s*[)）]")
 
+/** شناسهٔ داخلی درس (نه عبارت ریاضی): دست‌کم دو خط‌تیره و بخش اول حداقل دو حرف، مثل eng-zero-02. */
+private fun looksLikeLessonId(id: String): Boolean {
+    val parts = id.split('-', '_')
+    return parts.size >= 3 && parts[0].length >= 2 && parts[0].all { it in 'a'..'z' || it in '0'..'9' } && id.length >= 7
+}
+
 /** پیوند درس‌ها برای متن درس: عنوان هر درس و تابع باز کردن آن. */
 class LessonLinker(val titles: Map<String, String>, val open: (String) -> Unit)
 val LocalLessonLinker = androidx.compose.runtime.staticCompositionLocalOf<LessonLinker?> { null }
@@ -477,7 +483,12 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
             for (p0 in rawParagraphs) {
                 val linkIds = LESSON_ID_REF_REGEX.findAll(p0).map { it.groupValues[1] }
                     .filter { linker?.titles?.containsKey(it) == true }.distinct().toList()
-                val p = if (linkIds.isEmpty()) p0 else LESSON_ID_REF_REGEX.replace(p0) { m -> if (m.groupValues[1] in linkIds) "" else m.value }
+                // شناسهٔ درس شناخته‌شده ← دکمهٔ پیوند؛ شناسهٔ ناشناختهٔ «درس‌مانند» (مثل eng-zero-02) پنهان می‌شود؛
+                // عبارت ریاضی کوتاه مثل (x-1) دست نمی‌خورد.
+                val p = LESSON_ID_REF_REGEX.replace(p0) { m ->
+                    val id = m.groupValues[1]
+                    if (id in linkIds || looksLikeLessonId(id)) "" else m.value
+                }
                 val isTableOrDiagram = p.any { it in "│┌┐└┘├┤┬┴┼═║╔╗╚╝─" } ||
                     (p.contains("|") && p.lines().count { it.contains("|") } >= 2 && !BidiFormatter.isProsodyScansionOrLine(p))
                 if (isTableOrDiagram) {
