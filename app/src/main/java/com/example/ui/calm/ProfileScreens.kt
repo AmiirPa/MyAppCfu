@@ -198,15 +198,6 @@ fun ProfileScreen(
                 onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) },
                 modifier = Modifier.testTag("profile_settings_tile")
             )
-            GroupDivider()
-            GroupRow(
-                title = "حالت نمایش",
-                subtitle = "روشن، تیره یا مشکی خالص",
-                icon = Icons.Filled.DarkMode,
-                tint = Tone.primary,
-                trailingText = themeController.themeMode.shortTitle,
-                onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS, "appearance")) }
-            )
         }
     }
         }
