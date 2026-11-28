@@ -136,18 +136,6 @@ object LessonLogos1406 {
             "arooz_fonoon_ultra_fast_techniques" -> return Icons.Default.Bolt
             "arooz_master_complete_100" -> return Icons.Default.MusicNote
             // دین و زندگی
-            "dini1-01-hadaf-zendegi" -> return Icons.Default.Spa
-            "dini1-02-qodrat-parvaz" -> return Icons.Default.Spa
-            "dini1-03-be-sooye-javedanegi" -> return Icons.Default.Spa
-            "dini1-04-ayandeye-rowshan" -> return Icons.Default.Spa
-            "dini1-05-manzelgahe-baad" -> return Icons.Default.Spa
-            "dini1-06-vagheye-bozorg" -> return Icons.Default.Spa
-            "dini1-07-farjam-kar" -> return Icons.Default.Spa
-            "dini1-08-ahang-safar" -> return Icons.Default.Spa
-            "dini1-09-etemad-bar-oo" -> return Icons.Default.Spa
-            "dini1-10-yari-az-do-yar-aziz" -> return Icons.Default.Spa
-            "dini1-11-fazilat-arastegi" -> return Icons.Default.Spa
-            "dini1-12-payam-pooshidegi" -> return Icons.Default.Spa
             "dini2-01-hedayat-elahi" -> return Icons.Default.Spa
             "dini2-02-tadavom-hedayat" -> return Icons.Default.Spa
             "dini2-03-akharin-payambar" -> return Icons.Default.Spa
@@ -184,6 +172,20 @@ object LessonLogos1406 {
             "dini3-12-negahi-be-tamadon-jadid" -> return Icons.Default.Spa
             "dini3-13-masouliyat-bozorg-ma" -> return Icons.Default.Spa
             "dini_01_grade10_1403_complete" -> return Icons.Default.Spa
+            "dini1-01" -> return Icons.Default.Spa
+            "dini1-02" -> return Icons.Default.Spa
+            "dini1-03" -> return Icons.Default.Spa
+            "dini1-04" -> return Icons.Default.Spa
+            "dini1-05" -> return Icons.Default.Spa
+            "dini1-06" -> return Icons.Default.Spa
+            "dini1-07" -> return Icons.Default.Spa
+            "dini1-08" -> return Icons.Default.Spa
+            "dini1-09" -> return Icons.Default.Spa
+            "dini1-10" -> return Icons.Default.Spa
+            "dini1-11" -> return Icons.Default.Spa
+            "dini1-12" -> return Icons.Default.Spa
+            "dini1-13" -> return Icons.Default.Spa
+            "dini1-14" -> return Icons.Default.Spa
             "dini_01_tawheed_degrees" -> return Icons.Default.Spa
             "dini_02_grade11_1404_complete" -> return Icons.Default.MenuBook
             "dini_03_grade12_1405_complete" -> return Icons.Default.Spa

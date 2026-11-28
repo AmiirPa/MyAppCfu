@@ -3,6 +3,7 @@ package com.example.data
 import com.example.data.curriculum.PhiloMathBookIndex1406
 import com.example.data.curriculum.PersianBookIndex1406
 import com.example.data.curriculum.SocialBookIndex1406
+import com.example.data.curriculum.DiniEnglishBookIndex1406
 import com.example.data.firebase.CloudLessonProgress
 import com.example.data.curriculum.FarhangianBookIndex1406
 
@@ -40,6 +41,7 @@ object LessonIdAliases {
             PhiloMathBookIndex1406.aliases, // منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (tools/v7books/retired.py)
             PersianBookIndex1406.aliases, // فارسی و علوم و فنون ادبی (tools/persian_ketab1406)
             SocialBookIndex1406.aliases, // تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406/retired.py)
+            DiniEnglishBookIndex1406.aliases, // دین و زندگی ۱–۳ و انگلیسی Vision 1–3 (tools/v7dini)
             STRUCTURE, // هرس ساختاری v7 (docs/v7-pruned.md)
             FarhangianBookIndex1406.aliases, // فرهنگیان (tools/farhangian_v7)
         )
