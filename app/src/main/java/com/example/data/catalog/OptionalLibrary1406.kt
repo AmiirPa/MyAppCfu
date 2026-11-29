@@ -39,19 +39,7 @@ object OptionalLibrary1406 {
 
     /** فایل‌هایی که در شاخه‌های محتوای v7 حذف و با درس کتاب‌محور هم‌شناسه جایگزین شدند (نسخهٔ قبلی). */
     private val replacedLegacySources: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        buildList {
-            addAll(Dini1Part1Completion1406.lessons)
-            addAll(Dini1Part2Completion1406.lessons)
-            addAll(Dini1Part3Completion1406.lessons)
-            addAll(History3Part1Completion1406.lessons)
-            addAll(History3Part2Completion1406.lessons)
-            addAll(History3Part3Completion1406.lessons)
-            addAll(Fonoon1Lesson10Completion1406.lessons)
-            addAll(Fonoon1PerLessonPart1Completion1406.lessons)
-            addAll(Fonoon1PerLessonPart2Completion1406.lessons)
-            addAll(Fonoon1PerLessonPart3Completion1406.lessons)
-            addAll(LegacyReplacedLessons1406.lessons)
-        }
+        LegacyDeletedFileLessons1406.lessons + LegacyReplacedLessons1406.lessons
     }
 
     private const val LEGACY = "legacy"
