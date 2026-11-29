@@ -92,16 +92,24 @@ object LearningPath1406 {
             title = "ریاضی و آمار دهم",
             subtitle = "معادله درجه دوم، توان و ریشه، تابع و دامنه، آمار، صدک‌ها و نمایش داده‌ها",
             lessonIds = listOf(
-                "math1-10-ch1-quadratic-master",
-                "math_02_equations",
-                "math_03_radicals_powers",
-                "math_03_functions",
-                "math_04_functions_domain",
-                "math_06_statistics_dispersion",
-                "math_09_statistics_percentiles",
-                "math_10_ch4_data_display"
+                "math1-r1-adad-kasr-darsad",
+                "math1-r2-alamat-tavan-radikal",
+                "math1-r3-jabr-ettehad-tajzie",
+                "math1-r4-moadele1-mokhtasat-majmooe",
+                "math1-f1-d1-moadele-masael-tosifi",
+                "math1-f1-d2-hal-moadele-daraje2",
+                "math1-f1-d3-moadele-gooya",
+                "math1-f2-d1-mafhoom-tabe",
+                "math1-f2-d2-zabete-jabri",
+                "math1-f2-d3-nemoodar-khatti",
+                "math1-f2-d4-nemoodar-daraje2",
+                "math1-f3-d1-gerdavari-dadeha",
+                "math1-f3-d2-gerayesh-be-markaz",
+                "math1-f3-d3-paraakandegi",
+                "math1-f4-d1-nemoodar-yek-motaghayyere",
+                "math1-f4-d2-nemoodar-chand-motaghayyere"
             ),
-            checkLessonId = "math1-10-ch1-quadratic-master",
+            checkLessonId = "math1-f1-d2-hal-moadele-daraje2",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -342,12 +350,7 @@ object LearningPath1406 {
                 "eco-new-11-roshd-pishraft",
                 "eco-new-12-budjebandi",
                 "eco-new-13-tasmimgiri-makharej",
-                "eco-new-14-pasandaz-sarmayegozari",
-                "econ_01_grade10_1403_complete",
-                "econ_10_ch2_market_supply_demand",
-                "econ_10_ch4_trade_exchange_resilience",
-                "eco-quick-01",
-                "eco-quick-02"
+                "eco-new-14-pasandaz-sarmayegozari"
             ),
             checkLessonId = "eco-new-01-kasbokar-karafarini",
             status = LearningPathStatus.READY,
@@ -358,12 +361,11 @@ object LearningPath1406 {
             title = "منطق دهم",
             subtitle = "مفهوم و مصداق و تعریف، درس یک تا پنج منطق",
             lessonIds = listOf(
-                "logic_10_lesson1_2_concepts_terms",
-                "logic_10_lesson3_4_relations_five_universals",
-                "logic_10_lesson5_definitions",
-                "logic1406-01-definitions-deep"
+                "logic10-01-manatigh-meaning",
+                "logic10-03-mafhoom-mesdagh",
+                "logic10-04-tarif"
             ),
-            checkLessonId = "logic_10_lesson1_2_concepts_terms",
+            checkLessonId = "logic10-01-manatigh-meaning",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -656,12 +658,12 @@ object LearningPath1406 {
             title = "منطق دهم — بخش تکمیلی",
             subtitle = "قضیه، مربع تقابل، قیاس، استقرا، تمثیل و مغالطه",
             lessonIds = listOf(
-                "logic1406-02-propositions-square-conversion",
-                "logic1406-03-syllogism-reasoning",
-                "logic1406-04-fallacies-deep",
-                "logic1406-05-esteghra-tamsil"
+                "logic10-07-taghabol-aks",
+                "logic10-08-ghiyas-eghterani",
+                "logic10-10-sanjeshgari",
+                "logic10-05-estedlal-esteghrayi"
             ),
-            checkLessonId = "logic1406-02-propositions-square-conversion",
+            checkLessonId = "logic10-07-taghabol-aks",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -1031,16 +1033,13 @@ object LearningPath1406 {
             title = "اقتصاد دهم — بخش تکمیلی",
             subtitle = "تولید ناخالص، تورم، تعادل بازار، مالیات و روش‌های چشمی مسائل",
             lessonIds = listOf(
-                "econ_03_gdp_inflation_unemployment_budget",
-                "econ_04_market_equilibrium_curves",
-                "econ_05_tax_gini_distribution",
-                "econ_full_math_mastery",
-                "eco-quick-03",
-                "eco-quick-04",
-                "eco-quick-05",
-                "eco-quick-06"
+                "eco-new-09-tavarom",
+                "eco-new-05-bazar",
+                "eco-new-06-naghsh-dolat",
+                "eco-new-11-roshd-pishraft",
+                "eco-new-08-rokud-bikari-faqr"
             ),
-            checkLessonId = "econ_03_gdp_inflation_unemployment_budget",
+            checkLessonId = "eco-new-09-tavarom",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -1253,8 +1252,7 @@ object LearningPath1406 {
                 "soc_master_10_11_12_full_encyclopedia",
                 "soc-tip-01",
                 "soc-tip-02",
-                "econ_02_math_problems_shortcuts_100",
-                "economics_speed_shortcuts_master"
+                "eco-new-11-roshd-pishraft"
             ),
             checkLessonId = "soc_master_10_11_12_full_encyclopedia",
             status = LearningPathStatus.READY,
@@ -1269,7 +1267,7 @@ object LearningPath1406 {
                 "phil_08_konkoor_100_master_tables",
                 "phil_09_khodemoni_philosophy_11_12_complete",
                 "phil-tip-01",
-                "logic_phil_complete_mastery",
+                "logic10-07-taghabol-aks",
                 "psych_02_sensation_memory_forgetting"
             ),
             checkLessonId = "phil_08_konkoor_100_master_tables",
@@ -1284,7 +1282,7 @@ object LearningPath1406 {
             lessonIds = listOf(
                 "math_12_konkoor_80_percent_shortcuts",
                 "math-gap-12-exponential-radical-equations",
-                "math-gap-12-variance-applied"
+                "math1-f3-d3-paraakandegi"
             ),
             checkLessonId = "math_12_konkoor_80_percent_shortcuts",
             status = LearningPathStatus.READY,
@@ -1323,10 +1321,9 @@ object LearningPath1406 {
             title = "آمادگی کنکور سراسری واقعی ۱۴۰۵",
             subtitle = "مرور رمزگردانی فلسفه و جمع‌بندی نهایی انگلیسی + دفترچه ۱۴۰۵",
             lessonIds = listOf(
-                "philo_07_mnemonics_final20",
                 "english_full_nahaee_konkoor"
             ),
-            checkLessonId = "philo_07_mnemonics_final20",
+            checkLessonId = "english_full_nahaee_konkoor",
             status = LearningPathStatus.READY,
             gapNote = "",
             opensExamArchive = true

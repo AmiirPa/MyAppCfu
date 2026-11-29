@@ -14,7 +14,7 @@ class CurriculumDataRegressionTest {
     @Test
     fun realMathBookLessons_areNotFiledUnderZeroTrack() {
         val expected = mapOf(
-            "math_02_equations" to Grade.G10,
+            "math1-f1-d2-hal-moadele-daraje2" to Grade.G10, // v7: جانشین math_02_equations
             "math_05d_sequences_arithmetic_deep" to Grade.G12,
             "math_05e_sequences_geometric_deep" to Grade.G12,
             "math_07_combinatorics_probability" to Grade.G12,

@@ -75,6 +75,24 @@ BY_BOOK = {
         "psych-econ-practice-01-eco03-tahlil": "eco-new-03-osul-entekhab-dorost",
         "site-sub-07": "eco-new-01-kasbokar-karafarini",
     },
+    "math1": {
+        # درس‌های قدیمی ریاضی و آمار ۱ (دهم) که حالا هر کدام یک درس کتاب‌محور دارند
+        "math1-10-ch1-quadratic-master": "math1-f1-d2-hal-moadele-daraje2",
+        "math_02_equations": "math1-f1-d2-hal-moadele-daraje2",
+        "math10-ch2-quadratic-function": "math1-f2-d4-nemoodar-daraje2",
+        "math_03_functions": "math1-f2-d1-mafhoom-tabe",
+        "math_04_functions_domain": "math1-f2-d2-zabete-jabri",
+        "math_06_statistics_dispersion": "math1-f3-d3-paraakandegi",
+        "math_09_statistics_percentiles": "math1-f3-d3-paraakandegi",
+        "math-gap-12-variance-applied": "math1-f3-d3-paraakandegi",
+        "math_10_ch4_data_display": "math1-f4-d1-nemoodar-yek-motaghayyere",
+        "math-practice-01-math10": "math1-f1-d1-moadele-masael-tosifi",
+        # پایه‌های قدیمی ریاضی → «مرور پیش‌نیازها»ی همین کتاب (نسخهٔ قدیمی در کتابخانهٔ اختیاری می‌ماند)
+        "math_03_radicals_powers": "math1-r2-alamat-tavan-radikal",
+        "math_000_bismillah_mastery": "math1-r1-adad-kasr-darsad",
+        "math_01b_powers_radicals_identities": "math1-r3-jabr-ettehad-tajzie",
+        "math_02b_sets_venn_intervals": "math1-r4-moadele1-mokhtasat-majmooe",
+    },
 }
 
 

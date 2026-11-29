@@ -38,12 +38,16 @@ def check_svg(svg, where):
     ok = {"svg","g","rect","circle","ellipse","line","polyline","polygon","path","text","tspan","title","desc","animate","animateTransform"}
     assert tags <= ok, (where, tags - ok)
 
-def lesson_fun(i, L, B):
+def order_index(L, nrecap):
+    """مرورهای پیش‌نیاز (recap، بدون شمارهٔ کتاب) پیش از درس ۱ و به ترتیب order خودشان؛ درس‌های کتاب پس از آن‌ها."""
+    return L["order"] if L.get("recap") else nrecap + L["n"]
+
+def lesson_fun(i, L, B, nrecap=0):
     o = []
     o.append("    private fun l%d() = ZeroLesson(" % i)
     o.append("        id = %s," % k(L["id"]))
     o.append("        subjectId = %s," % k(B["subject"]))
-    o.append("        orderIndex = %d," % L["n"])
+    o.append("        orderIndex = %d," % order_index(L, nrecap))
     o.append("        levelBadge = %s," % k(B["short"] + " · " + L["part"]))
     o.append("        title = %s," % k(L["title"]))
     o.append("        subtitle = %s," % k(L["sub"]))
@@ -74,7 +78,7 @@ def lesson_fun(i, L, B):
     o.append("        bookTitle = %s," % k(B["book_title"]))
     o.append("        chapterNumber = %d," % B["folder"])
     o.append("        chapterTitle = %s," % k(L["part"]))
-    o.append("        sectionNumber = %d," % L["n"])
+    o.append("        sectionNumber = %d," % L["n"])  # مرور = ۰ تا پیش از درس ۱ کتاب بنشیند
     o.append("        keyPoints = %s," % kl(L.get("keys", [])))
     o.append("        examTraps = %s," % kl(L.get("traps", [])))
     gl = L.get("gloss", [])
@@ -103,6 +107,10 @@ def main():
         nums = [L["n"] for L in m.LESSONS if not L.get("recap")]
         assert nums == list(range(1, len(nums) + 1)), (name, nums)
         assert all(L["n"] == 0 for L in m.LESSONS if L.get("recap")), name
+        rec = [L for L in m.LESSONS if L.get("recap")]
+        assert [L.get("order") for L in rec] == list(range(1, len(rec) + 1)), (name, "recap order must be 1..k", [L.get("order") for L in rec])
+        assert m.LESSONS[:len(rec)] == rec, (name, "recap lessons must come first")
+        nrecap = len(rec)
         for i, L in enumerate(m.LESSONS, 1):
             assert L["id"] not in ids, L["id"]; ids.add(L["id"])
             nsteps = len(L["steps"])
@@ -112,8 +120,8 @@ def main():
             for q, sol, trap in L["ex"]:
                 assert q.strip() and sol.strip(), L["id"]
             assert not re.search(r"گزینه\S*\s*(اول|دوم|سوم|چهارم|[۱۲۳۴1234])", L["mini"][3]), ("mini explanation must not cite option numbers", L["id"])
-            out.append(lesson_fun(i, L, B)); out.append("")
-            index.append((L["id"], B["grade"], B["folder"], B["folder_title"], L["n"]))
+            out.append(lesson_fun(i, L, B, nrecap)); out.append("")
+            index.append((L["id"], B["grade"], B["folder"], B["folder_title"], L["n"]))  # مرور: شمارهٔ کتاب ۰
             for pid, note in L.get("prereq", []):
                 prereqs.append((L["id"], pid, note))
             for fi, F in enumerate(L.get("figs", []), 1):
