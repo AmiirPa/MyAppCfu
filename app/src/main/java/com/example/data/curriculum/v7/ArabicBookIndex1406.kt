@@ -5,7 +5,7 @@ package com.example.data.curriculum
 /** هر درس کتاب رسمی عربی دقیقاً یک بار: پایه، پوشهٔ کتاب، شمارهٔ درس، پیش‌نیازها؛ و درس‌های تکراری/نادرست قدیمی که حذف شده‌اند. */
 object ArabicBookIndex1406 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        ArabicBook1406Ar10.lessons
+        ArabicBook1406Ar10.lessons + ArabicBook1406Ar11.lessons
     }
 
     class Entry(val grade: Grade, val folderNum: Int, val folderTitle: String, val bookLessonNum: Int)
@@ -19,7 +19,14 @@ object ArabicBookIndex1406 {
             "ar1406-05-lesson5-nominal-sentence" to Entry(Grade.G10, 2, "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۱", 5),
             "ar10-06-lesson6-majhool-naeb-fael" to Entry(Grade.G10, 2, "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۱", 6),
             "ar10-07-lesson7-moshtaghat" to Entry(Grade.G10, 2, "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۱", 7),
-            "gap-ar-01" to Entry(Grade.G10, 2, "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۱", 8)
+            "gap-ar-01" to Entry(Grade.G10, 2, "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۱", 8),
+            "arabi2-01-tafzil-makan" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 1),
+            "arabi2-l2-ism-fael-mafool-mobalegha" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 2),
+            "arabi2-03-osloob-shart" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 3),
+            "arabi2-l4-marefeh-nakereh-mozare" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 4),
+            "arabi2-06-moqarebeh-vasfiyeh" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 5),
+            "arabi2-05-mozare-mansoob-majzoom" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 6),
+            "arabi2-04-afaal-naqeseh" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 7)
         )
     }
 
@@ -30,13 +37,18 @@ object ArabicBookIndex1406 {
             "ar-gap-majhul-mudare" to "ar10-07-lesson7-moshtaghat",
             "ar-gap-naeb-fael" to "ar10-07-lesson7-moshtaghat",
             "ar-practice-01-arabi1-lesson8-jar-majroor" to "gap-ar-01",
+            "ar-practice-02-arabi2-lesson2-ism-zaman-talmih" to "arabi2-l2-ism-fael-mafool-mobalegha",
+            "ar-practice-03-arabi2-lesson4-marefeh-nakereh" to "arabi2-l4-marefeh-nakereh-mozare",
+            "ar-practice-04-arabi2-lesson5-6-madi-huruf" to "arabi2-06-moqarebeh-vasfiyeh",
             "ar-zero-01" to "ar1406-01-word-types-sigha",
             "ar-zero-02" to "ar1406-01-word-types-sigha",
             "ar-zero-03" to "ar1406-05-lesson5-nominal-sentence",
             "ar-zero-04" to "ar1406-05-lesson5-nominal-sentence",
             "ar-zero-05" to "ar1406-01-word-types-sigha",
+            "ar-zero-06" to "arabi2-l4-marefeh-nakereh-mozare",
             "ar1406-06-lesson5-verbal-sentence" to "ar1406-05-lesson5-nominal-sentence",
             "arabi2-02-adad-madood" to "ar1406-02-past-present-tenses",
+            "arabi2-07-jomleh-vasfiyeh" to "arabi2-06-moqarebeh-vasfiyeh",
             "arabic_0000_absolute_zero_7th_to_12th_khodemoni" to "ar1406-01-word-types-sigha",
             "arabic_000_bismillah_mastery" to "ar1406-01-word-types-sigha",
             "arabic_00_sigha_hand_code" to "ar1406-01-word-types-sigha",
@@ -44,7 +56,13 @@ object ArabicBookIndex1406 {
             "arabic_01b_numbers_time_nouns" to "ar1406-02-past-present-tenses",
             "arabic_02_feal_bab_majhool" to "ar10-07-lesson7-moshtaghat",
             "arabic_02_verbs_abwab" to "ar1406-03-mujarrad-mazeed-1",
+            "arabic_02b_derived_nouns_qaleb" to "arabi2-l2-ism-fael-mafool-mobalegha",
+            "arabic_03b_grade11_shart_naqeseh_vasf" to "arabi2-03-osloob-shart",
+            "arabic_05_konkoor_translation_keys" to "arabi2-l4-marefeh-nakereh-mozare",
             "arabic_06_konkoor_100_tables_and_traps" to "ar10-06-lesson6-majhool-naeb-fael",
+            "arabic_11_ch1_tafzeel_makan_zaman" to "arabi2-01-tafzil-makan",
+            "arabic_11_ch2_shart_and_naqeseh" to "arabi2-03-osloob-shart",
+            "arabic_11_ch3_moqarabeh_vasfiyeh_huruf" to "arabi2-06-moqarebeh-vasfiyeh",
             "arabic_step01_alphabet_diacritics_nouns" to "ar1406-01-word-types-sigha",
             "arabic_step03_complete_14_sigha_tables" to "ar1406-01-word-types-sigha",
             "arabic_step06_all_8_abwab_master_table" to "ar1406-03-mujarrad-mazeed-1",
@@ -120,7 +138,21 @@ object ArabicBookIndex1406 {
             Triple("ar10-06-lesson6-majhool-naeb-fael", "ar1406-05-lesson5-nominal-sentence", "اعراب روی نقش‌ها سوار است: فاعل، مفعول، مبتدا و خبر را در درس ۵ خواندی."),
             Triple("ar10-07-lesson7-moshtaghat", "ar10-06-lesson6-majhool-naeb-fael", "نائب فاعل مرفوع است؛ اعراب رفع را در درس ۶ خواندی."),
             Triple("ar10-07-lesson7-moshtaghat", "ar1406-03-mujarrad-mazeed-1", "فقط فعل متعدی مجهول می‌شود (درس ۳)."),
-            Triple("gap-ar-01", "ar10-06-lesson6-majhool-naeb-fael", "علامت‌های جرّ (ـِ ـٍ، ـينَ، ـَيْنِ) را در درس ۶ خواندی.")
+            Triple("gap-ar-01", "ar10-06-lesson6-majhool-naeb-fael", "علامت‌های جرّ (ـِ ـٍ، ـينَ، ـَيْنِ) را در درس ۶ خواندی."),
+            Triple("arabi2-01-tafzil-makan", "ar10-06-lesson6-majhool-naeb-fael", "اسم تفضیلِ «-ترین» مضاف‌الیه می‌گیرد؛ مضاف‌الیه و اعراب جرّ را در درس ۶ عربی ۱ خواندی."),
+            Triple("arabi2-01-tafzil-makan", "ar1406-03-mujarrad-mazeed-1", "ساختن وزن از سه حرف اصلی را در درس ۳ عربی ۱ (مجرد و مزید) دیدی."),
+            Triple("arabi2-l2-ism-fael-mafool-mobalegha", "ar1406-03-mujarrad-mazeed-1", "اسم فاعل و مفعولِ مزید از باب‌ها ساخته می‌شوند؛ چهار باب اول در درس ۳ عربی ۱ است."),
+            Triple("arabi2-l2-ism-fael-mafool-mobalegha", "ar1406-04-mazeed-2", "باب‌های تفعيل، مفاعلة، إفعال و تفاعل در درس ۴ عربی ۱."),
+            Triple("arabi2-l2-ism-fael-mafool-mobalegha", "arabi2-01-tafzil-makan", "اسم مکان (مَـ) را با «مُـ»ی اسم فاعل/مفعول مقایسه کن."),
+            Triple("arabi2-03-osloob-shart", "ar1406-01-word-types-sigha", "زمان فعل (ماضی، مضارع) و صیغه‌ها را در درس ۱ عربی ۱ مرور کردی؛ ترجمهٔ شرط به زمان فعل وابسته است."),
+            Triple("arabi2-03-osloob-shart", "ar1406-05-lesson5-nominal-sentence", "جواب شرط گاهی جملهٔ اسمیه است (درس ۵ عربی ۱)."),
+            Triple("arabi2-l4-marefeh-nakereh-mozare", "ar1406-01-word-types-sigha", "صیغه‌های مضارع (درس ۱ عربی ۱) پایهٔ ترجمهٔ مضارع با أَنْ و لَنْ است."),
+            Triple("arabi2-l4-marefeh-nakereh-mozare", "arabi2-03-osloob-shart", "در درس ۳ دیدی که فعل شرط هم التزامی ترجمه می‌شود؛ این‌جا راه دیگرِ التزامی را می‌بینی."),
+            Triple("arabi2-06-moqarebeh-vasfiyeh", "arabi2-l4-marefeh-nakereh-mozare", "اسم نکره و نشانه‌هایش در درس ۴ عربی ۲ آمد؛ این درس ادامهٔ همان است."),
+            Triple("arabi2-05-mozare-mansoob-majzoom", "arabi2-l4-marefeh-nakereh-mozare", "ترجمهٔ مضارع (۱) با أَنْ و لَنْ در درس ۴ آمد؛ این درس ادامهٔ آن است."),
+            Triple("arabi2-05-mozare-mansoob-majzoom", "gap-ar-01", "«لِـ»ی جرّ و معنای آن در درس ۸ عربی ۱."),
+            Triple("arabi2-04-afaal-naqeseh", "ar1406-05-lesson5-nominal-sentence", "افعال ناقصه بر سر مبتدا و خبر می‌آیند (جملهٔ اسمیه، درس ۵ عربی ۱)."),
+            Triple("arabi2-04-afaal-naqeseh", "ar10-06-lesson6-majhool-naeb-fael", "خبرِ فعل ناقص منصوب است؛ علامت‌های نصب در درس ۶ عربی ۱.")
         ).groupBy({ it.first }, { it.second to it.third })
     }
 
