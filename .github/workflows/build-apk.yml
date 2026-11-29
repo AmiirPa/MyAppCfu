@@ -12,10 +12,10 @@ on:
       - '.github/workflows/emulator-screenshots.yml'
   workflow_dispatch:
 
-# A newer push to the same branch cancels the older, still-running build instead of piling up.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # main: a newer push cancels the older run; every other branch queues so each push gets built.
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
 
 permissions:
   contents: write
