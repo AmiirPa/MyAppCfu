@@ -607,7 +607,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "اسم بعد از «یا أَیُّها / یا أَیَّتُها» همیشه مرفوع است و منادا خودِ «أیُّ» است نه کلمه بعدش!",
                         commonMistakeTrap = "منادا گرفتن کلمه «النّاسُ» در «یا أَیُّها النّاسُ».",
                         targetExamYield = "۲ تست ترکیبی در ترجمه و قواعد منصوبات",
-                        targetLessonId = "arabic_step11_mansoobat_estisna_monada_table"
+                        targetLessonId = "ar12-04-lesson4-5-monada-mafoul-ialal"
                     ),
                     LearningStation(
                         id = "arab_p3_s4",

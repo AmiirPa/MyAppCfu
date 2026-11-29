@@ -234,7 +234,7 @@ q_real_1399_arabic_16|ar10-06-lesson6-majhool-naeb-fael|1|0|1
 q_real_1399_arabic_17|arabi2-03-osloob-shart|2|0|2
 q_real_1399_arabic_18|ar12-05-lesson5-monada|3|5|2
 q_real_1399_arabic_19|ar12-02-lesson2-hal|3|2|2
-q_real_1399_arabic_20|arabic_03_grade12_rules|3|0|2
+q_real_1399_arabic_20|ar12-02-lesson2-hal|3|0|2
 q_real_1399_history_01|hist1-02|1|2|2
 q_real_1399_history_02|hist1-03|1|3|2
 q_real_1399_history_03|hist1-08|1|8|2
@@ -642,7 +642,7 @@ q_real_1397_arabic_13|ar1406-05-lesson5-nominal-sentence|1|5|1
 q_real_1397_arabic_14|arabi2-05-mozare-mansoob-majzoom|2|5|1
 q_real_1397_arabic_15|ar12-05-lesson5-monada|3|5|2
 q_real_1397_arabic_16|ar10-06-lesson6-majhool-naeb-fael|1|0|1
-q_real_1397_arabic_17|arabic_04_grade12_istisna_hasr_hal|3|0|2
+q_real_1397_arabic_17|ar12-03-lesson3-istithna-tamyiz|3|0|2
 q_real_1397_arabic_18|ar12-05-lesson5-monada|3|5|2
 q_real_1397_math_01|math_02b_sets_venn_intervals|1|0|2
 q_real_1397_math_02|math_01b_powers_radicals_identities|1|0|2
@@ -747,7 +747,7 @@ q_real_1402_dey_arabic_92|ar1406-03-mujarrad-mazeed-1|0|0|2
 q_real_1402_dey_arabic_93|ar1406-01-word-types-sigha|0|0|2
 q_real_1402_dey_arabic_96|arabi2-05-mozare-mansoob-majzoom|2|5|2
 q_real_1402_dey_arabic_97|arabi2-03-osloob-shart|2|3|2
-q_real_1402_dey_arabic_98|arabic_04_grade12_istisna_hasr_hal|3|0|2
+q_real_1402_dey_arabic_98|ar12-03-lesson3-istithna-tamyiz|3|0|2
 q_real_1402_dey_history_101|hist1-04|1|4|2
 q_real_1402_dey_history_102|hist1-05|1|5|2
 q_real_1402_dey_history_103|hist1-10|1|10|2
@@ -1058,7 +1058,7 @@ q_real_1404_tir_arabic_96|ar1406-05-lesson5-nominal-sentence|1|5|2
 q_real_1404_tir_arabic_97|ar1406-02-past-present-tenses|2|2|2
 q_real_1404_tir_arabic_98|ar12-05-lesson5-monada|3|5|2
 q_real_1404_tir_arabic_99|ar12-02-lesson2-hal|3|2|2
-q_real_1404_tir_arabic_100|arabic_04_grade12_istisna_hasr_hal|3|0|2
+q_real_1404_tir_arabic_100|ar12-03-lesson3-istithna-tamyiz|3|0|2
 q_real_1404_tir_history_101|hist1-04|1|4|2
 q_real_1404_tir_history_102|hist1-07|1|7|2
 q_real_1404_tir_history_103|hist1-06|1|6|2
@@ -1625,8 +1625,8 @@ q_real_1403_ord_arabic_85|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1403_ord_arabic_86|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1403_ord_arabic_87|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1403_ord_arabic_88|arabi2-l4-marefeh-nakereh-mozare|0|0|1
-q_real_1403_ord_arabic_93|ar12-06-lesson6-ialal-tahlil-sarfi|3|6|2
-q_real_1403_ord_arabic_94|ar12-06-lesson6-ialal-tahlil-sarfi|3|6|2
+q_real_1403_ord_arabic_93|ar12-02-lesson2-hal|3|6|2
+q_real_1403_ord_arabic_94|ar12-02-lesson2-hal|3|6|2
 q_real_1403_ord_arabic_95|ar1406-01-word-types-sigha|0|0|1
 q_real_1403_ord_arabic_96|arabi2-l2-ism-fael-mafool-mobalegha|1|0|2
 q_real_1403_ord_arabic_97|gap-ar-01|1|8|1

@@ -27,7 +27,11 @@ object ArabicBookIndex1406 {
             "arabi2-06-moqarebeh-vasfiyeh" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 5),
             "arabi2-05-mozare-mansoob-majzoom" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 6),
             "arabi2-04-afaal-naqeseh" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 7),
-            "ar12-01-lesson1-la-nafy-jins" to Entry(Grade.G12, 2, "📙 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳", 1)
+            "ar12-01-lesson1-la-nafy-jins" to Entry(Grade.G12, 2, "📙 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳", 1),
+            "ar12-02-lesson2-hal" to Entry(Grade.G12, 2, "📙 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳", 2),
+            "ar12-03-lesson3-istithna-tamyiz" to Entry(Grade.G12, 2, "📙 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳", 3),
+            "ar12-04-lesson4-5-monada-mafoul-ialal" to Entry(Grade.G12, 2, "📙 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳", 4),
+            "ar12-05-lesson5-monada" to Entry(Grade.G12, 2, "📙 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳", 5)
         )
     }
 
@@ -41,6 +45,8 @@ object ArabicBookIndex1406 {
             "ar-practice-02-arabi2-lesson2-ism-zaman-talmih" to "arabi2-l2-ism-fael-mafool-mobalegha",
             "ar-practice-03-arabi2-lesson4-marefeh-nakereh" to "arabi2-l4-marefeh-nakereh-mozare",
             "ar-practice-04-arabi2-lesson5-6-madi-huruf" to "arabi2-06-moqarebeh-vasfiyeh",
+            "ar-practice-05-arabi3-l1-2" to "ar12-02-lesson2-hal",
+            "ar-practice-06-arabi3-l3-4" to "ar12-03-lesson3-istithna-tamyiz",
             "ar-tip-01" to "ar12-01-lesson1-la-nafy-jins",
             "ar-tip-02" to "ar12-01-lesson1-la-nafy-jins",
             "ar-tip-03" to "ar12-01-lesson1-la-nafy-jins",
@@ -53,6 +59,8 @@ object ArabicBookIndex1406 {
             "ar-zero-04" to "ar1406-05-lesson5-nominal-sentence",
             "ar-zero-05" to "ar1406-01-word-types-sigha",
             "ar-zero-06" to "arabi2-l4-marefeh-nakereh-mozare",
+            "ar12-04-lesson4-standalone-mansoobat" to "ar12-04-lesson4-5-monada-mafoul-ialal",
+            "ar12-06-lesson6-ialal-tahlil-sarfi" to "ar12-02-lesson2-hal",
             "ar1406-06-lesson5-verbal-sentence" to "ar1406-05-lesson5-nominal-sentence",
             "arabi2-02-adad-madood" to "ar1406-02-past-present-tenses",
             "arabi2-07-jomleh-vasfiyeh" to "arabi2-06-moqarebeh-vasfiyeh",
@@ -65,7 +73,9 @@ object ArabicBookIndex1406 {
             "arabic_02_feal_bab_majhool" to "ar10-07-lesson7-moshtaghat",
             "arabic_02_verbs_abwab" to "ar1406-03-mujarrad-mazeed-1",
             "arabic_02b_derived_nouns_qaleb" to "arabi2-l2-ism-fael-mafool-mobalegha",
+            "arabic_03_grade12_rules" to "ar12-02-lesson2-hal",
             "arabic_03b_grade11_shart_naqeseh_vasf" to "arabi2-03-osloob-shart",
+            "arabic_04_grade12_istisna_hasr_hal" to "ar12-03-lesson3-istithna-tamyiz",
             "arabic_04_mnemonics_final20" to "ar12-01-lesson1-la-nafy-jins",
             "arabic_05_konkoor_translation_keys" to "arabi2-l4-marefeh-nakereh-mozare",
             "arabic_06_konkoor_100_tables_and_traps" to "ar10-06-lesson6-majhool-naeb-fael",
@@ -75,6 +85,8 @@ object ArabicBookIndex1406 {
             "arabic_step01_alphabet_diacritics_nouns" to "ar1406-01-word-types-sigha",
             "arabic_step03_complete_14_sigha_tables" to "ar1406-01-word-types-sigha",
             "arabic_step06_all_8_abwab_master_table" to "ar1406-03-mujarrad-mazeed-1",
+            "arabic_step11_mansoobat_estisna_monada_table" to "ar12-04-lesson4-5-monada-mafoul-ialal",
+            "arabic_ultra_fast_techniques" to "ar12-03-lesson3-istithna-tamyiz",
             "arabic_visual_persian_mastery" to "ar1406-01-word-types-sigha",
             "found1406-ar-01-alphabet-reading" to "ar1406-01-word-types-sigha",
             "found1406-ar-02-sigha-what-is" to "ar1406-01-word-types-sigha",
@@ -164,7 +176,17 @@ object ArabicBookIndex1406 {
             Triple("arabi2-04-afaal-naqeseh", "ar10-06-lesson6-majhool-naeb-fael", "خبرِ فعل ناقص منصوب است؛ علامت‌های نصب در درس ۶ عربی ۱."),
             Triple("ar12-01-lesson1-la-nafy-jins", "arabi2-04-afaal-naqeseh", "افعال ناقصه خبر را منصوب می‌کنند؛ حروف مشبّهه برعکس اسم را — مقایسه با درس ۷ عربی ۲."),
             Triple("ar12-01-lesson1-la-nafy-jins", "arabi2-05-mozare-mansoob-majzoom", "«لا»ی نفی و نهی را در درس ۶ عربی ۲ خواندی."),
-            Triple("ar12-01-lesson1-la-nafy-jins", "ar1406-05-lesson5-nominal-sentence", "این حروف بر سر مبتدا و خبر می‌آیند (درس ۵ عربی ۱).")
+            Triple("ar12-01-lesson1-la-nafy-jins", "ar1406-05-lesson5-nominal-sentence", "این حروف بر سر مبتدا و خبر می‌آیند (درس ۵ عربی ۱)."),
+            Triple("ar12-02-lesson2-hal", "arabi2-l4-marefeh-nakereh-mozare", "حال نکره است و صاحبش معمولاً معرفه؛ معرفه و نکره در درس ۴ عربی ۲."),
+            Triple("ar12-02-lesson2-hal", "arabi2-06-moqarebeh-vasfiyeh", "جملهٔ بعد از نکره («که») را با جملهٔ حالیه («در حالی که») مقایسه کن (درس ۵ عربی ۲)."),
+            Triple("ar12-02-lesson2-hal", "ar10-06-lesson6-majhool-naeb-fael", "حال منصوب است و صفت تابع موصوف (درس ۶ عربی ۱)."),
+            Triple("ar12-03-lesson3-istithna-tamyiz", "ar1406-05-lesson5-nominal-sentence", "مستثنى منه ممکن است فاعل، مفعول یا مبتدا باشد (درس ۵ عربی ۱)."),
+            Triple("ar12-03-lesson3-istithna-tamyiz", "arabi2-05-mozare-mansoob-majzoom", "نفی مضارع با «لا» و ماضی منفی را در درس ۶ عربی ۲ دیدی؛ حصر بر جملهٔ منفی تکیه دارد."),
+            Triple("ar12-04-lesson4-5-monada-mafoul-ialal", "ar1406-03-mujarrad-mazeed-1", "مصدر باب‌های استفعال، افتعال، انفعال و تفعّل در درس ۳ عربی ۱."),
+            Triple("ar12-04-lesson4-5-monada-mafoul-ialal", "ar1406-04-mazeed-2", "مصدر باب‌های تفاعل، تفعيل، مفاعلة و إفعال در درس ۴ عربی ۱."),
+            Triple("ar12-04-lesson4-5-monada-mafoul-ialal", "ar10-06-lesson6-majhool-naeb-fael", "مفعول مطلق منصوب است و صفت و مضاف‌الیه می‌گیرد (درس ۶ عربی ۱)."),
+            Triple("ar12-05-lesson5-monada", "gap-ar-01", "«أَعِنّي، اِحْمِني» نون وقایه دارند (درس ۸ عربی ۱)."),
+            Triple("ar12-05-lesson5-monada", "ar10-06-lesson6-majhool-naeb-fael", "منادای مضاف + مضاف‌الیه (يا مُجيبَ الدَّعَواتِ) — درس ۶ عربی ۱.")
         ).groupBy({ it.first }, { it.second to it.third })
     }
 
