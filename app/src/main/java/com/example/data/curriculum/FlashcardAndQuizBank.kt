@@ -300,6 +300,7 @@ object FlashcardAndQuizBank {
             addAll(PsychologyGapsCompletion1406.lessons)
             addAll(EduPsychGapCompletion1406.lessons)
             addAll(PsychologyBook111224Lessons1406.lessons)
+            addAll(Farsi3Ketab1406.lessons) // v7 کتاب‌محور: فارسی ۳ چاپ ۱۴۰۵ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(FarsiCompletion1406.lessons)
             addAll(Farsi3Part1Completion1406.lessons)
             addAll(Farsi3Part2Completion1406.lessons)
