@@ -106,12 +106,12 @@ class PrerequisiteConsistencyTest {
                 links.any { byId[it.prerequisiteLessonId]?.isLogicLesson() == true }
             )
         }
-        val mathDomain = byId["math_04_functions_domain"]
+        val mathDomain = byId["math1-f2-d2-zabete-jabri"] // v7: جانشین math_04_functions_domain
         if (mathDomain != null) {
             val links = mathDomain.getPrerequisiteLinks(allLessons)
             assertTrue(
-                "math_04_functions_domain must require math_03_functions, got: $links",
-                links.any { it.prerequisiteLessonId == "math_03_functions" }
+                "math1-f2-d2-zabete-jabri must require math1-f2-d1-mafhoom-tabe, got: $links",
+                links.any { it.prerequisiteLessonId == "math1-f2-d1-mafhoom-tabe" }
             )
         }
         val aroozCut = byId["arooz_02_cutting_u_dash"]
