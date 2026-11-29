@@ -9,7 +9,7 @@ BOOK = dict(
     folder_title="📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۱",
     book_title="عربی، زبان قرآن ۱ (کد ۱۱۰۲۰۷)", short="عربی ۱ دهم",
     edition="چاپ ۱۴۰۳، سال تحصیلی ۱۴۰۳–۱۴۰۴ (فهرست و متن چاپ ۱۴۰۵ یکسان است)",
-    source="http://chap.sch.ir/sites/default/files/lbooks/1403-1404/43/C110207.pdf",
+    source="http://www.chap.sch.ir/sites/default/files/lbooks/1403-1404/37/C110207.pdf",
 )
 I = R.AR10
 P = lambda n, note: (I[n], note)

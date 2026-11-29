@@ -5,7 +5,7 @@ package com.example.data.curriculum
 /** هر درس کتاب رسمی عربی دقیقاً یک بار: پایه، پوشهٔ کتاب، شمارهٔ درس، پیش‌نیازها؛ و درس‌های تکراری/نادرست قدیمی که حذف شده‌اند. */
 object ArabicBookIndex1406 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        ArabicBook1406Ar10.lessons + ArabicBook1406Ar11.lessons
+        ArabicBook1406Ar10.lessons + ArabicBook1406Ar11.lessons + ArabicBook1406Ar12.lessons
     }
 
     class Entry(val grade: Grade, val folderNum: Int, val folderTitle: String, val bookLessonNum: Int)
@@ -26,7 +26,8 @@ object ArabicBookIndex1406 {
             "arabi2-l4-marefeh-nakereh-mozare" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 4),
             "arabi2-06-moqarebeh-vasfiyeh" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 5),
             "arabi2-05-mozare-mansoob-majzoom" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 6),
-            "arabi2-04-afaal-naqeseh" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 7)
+            "arabi2-04-afaal-naqeseh" to Entry(Grade.G11, 2, "📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲", 7),
+            "ar12-01-lesson1-la-nafy-jins" to Entry(Grade.G12, 2, "📙 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳", 1)
         )
     }
 
@@ -40,6 +41,12 @@ object ArabicBookIndex1406 {
             "ar-practice-02-arabi2-lesson2-ism-zaman-talmih" to "arabi2-l2-ism-fael-mafool-mobalegha",
             "ar-practice-03-arabi2-lesson4-marefeh-nakereh" to "arabi2-l4-marefeh-nakereh-mozare",
             "ar-practice-04-arabi2-lesson5-6-madi-huruf" to "arabi2-06-moqarebeh-vasfiyeh",
+            "ar-tip-01" to "ar12-01-lesson1-la-nafy-jins",
+            "ar-tip-02" to "ar12-01-lesson1-la-nafy-jins",
+            "ar-tip-03" to "ar12-01-lesson1-la-nafy-jins",
+            "ar-tip-04" to "ar12-01-lesson1-la-nafy-jins",
+            "ar-tip-05" to "ar12-01-lesson1-la-nafy-jins",
+            "ar-tip-06" to "ar12-01-lesson1-la-nafy-jins",
             "ar-zero-01" to "ar1406-01-word-types-sigha",
             "ar-zero-02" to "ar1406-01-word-types-sigha",
             "ar-zero-03" to "ar1406-05-lesson5-nominal-sentence",
@@ -49,6 +56,7 @@ object ArabicBookIndex1406 {
             "ar1406-06-lesson5-verbal-sentence" to "ar1406-05-lesson5-nominal-sentence",
             "arabi2-02-adad-madood" to "ar1406-02-past-present-tenses",
             "arabi2-07-jomleh-vasfiyeh" to "arabi2-06-moqarebeh-vasfiyeh",
+            "arabi2-08-horoof-moshabaha" to "ar12-01-lesson1-la-nafy-jins",
             "arabic_0000_absolute_zero_7th_to_12th_khodemoni" to "ar1406-01-word-types-sigha",
             "arabic_000_bismillah_mastery" to "ar1406-01-word-types-sigha",
             "arabic_00_sigha_hand_code" to "ar1406-01-word-types-sigha",
@@ -58,6 +66,7 @@ object ArabicBookIndex1406 {
             "arabic_02_verbs_abwab" to "ar1406-03-mujarrad-mazeed-1",
             "arabic_02b_derived_nouns_qaleb" to "arabi2-l2-ism-fael-mafool-mobalegha",
             "arabic_03b_grade11_shart_naqeseh_vasf" to "arabi2-03-osloob-shart",
+            "arabic_04_mnemonics_final20" to "ar12-01-lesson1-la-nafy-jins",
             "arabic_05_konkoor_translation_keys" to "arabi2-l4-marefeh-nakereh-mozare",
             "arabic_06_konkoor_100_tables_and_traps" to "ar10-06-lesson6-majhool-naeb-fael",
             "arabic_11_ch1_tafzeel_makan_zaman" to "arabi2-01-tafzil-makan",
@@ -152,7 +161,10 @@ object ArabicBookIndex1406 {
             Triple("arabi2-05-mozare-mansoob-majzoom", "arabi2-l4-marefeh-nakereh-mozare", "ترجمهٔ مضارع (۱) با أَنْ و لَنْ در درس ۴ آمد؛ این درس ادامهٔ آن است."),
             Triple("arabi2-05-mozare-mansoob-majzoom", "gap-ar-01", "«لِـ»ی جرّ و معنای آن در درس ۸ عربی ۱."),
             Triple("arabi2-04-afaal-naqeseh", "ar1406-05-lesson5-nominal-sentence", "افعال ناقصه بر سر مبتدا و خبر می‌آیند (جملهٔ اسمیه، درس ۵ عربی ۱)."),
-            Triple("arabi2-04-afaal-naqeseh", "ar10-06-lesson6-majhool-naeb-fael", "خبرِ فعل ناقص منصوب است؛ علامت‌های نصب در درس ۶ عربی ۱.")
+            Triple("arabi2-04-afaal-naqeseh", "ar10-06-lesson6-majhool-naeb-fael", "خبرِ فعل ناقص منصوب است؛ علامت‌های نصب در درس ۶ عربی ۱."),
+            Triple("ar12-01-lesson1-la-nafy-jins", "arabi2-04-afaal-naqeseh", "افعال ناقصه خبر را منصوب می‌کنند؛ حروف مشبّهه برعکس اسم را — مقایسه با درس ۷ عربی ۲."),
+            Triple("ar12-01-lesson1-la-nafy-jins", "arabi2-05-mozare-mansoob-majzoom", "«لا»ی نفی و نهی را در درس ۶ عربی ۲ خواندی."),
+            Triple("ar12-01-lesson1-la-nafy-jins", "ar1406-05-lesson5-nominal-sentence", "این حروف بر سر مبتدا و خبر می‌آیند (درس ۵ عربی ۱).")
         ).groupBy({ it.first }, { it.second to it.third })
     }
 
