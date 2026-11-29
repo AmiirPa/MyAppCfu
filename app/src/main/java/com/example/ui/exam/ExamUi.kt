@@ -1,0 +1,193 @@
+package com.example.ui.exam
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.example.ui.design.appTokens
+
+/** اجزای مشترک ظاهر «کاغذی و آرام» حالت آزمون؛ همهٔ رنگ‌ها از توکن‌های طراحی (appTokens). */
+
+internal fun fa(n: Int): String = n.toString().map { c -> if (c in '0'..'9') '۰' + (c - '0') else c }.joinToString("")
+
+internal fun faText(s: String): String = s.map { c -> if (c in '0'..'9') '۰' + (c - '0') else c }.joinToString("")
+
+internal fun fa1(d: Double): String {
+    val r = Math.round(d * 10.0) / 10.0
+    val s = if (r == Math.floor(r)) r.toLong().toString() else r.toString()
+    return faText(s.replace('.', '٫'))
+}
+
+internal fun clock(seconds: Int): String {
+    val s = seconds.coerceAtLeast(0)
+    val m = s / 60
+    val r = s % 60
+    return faText("%02d:%02d".format(m, r))
+}
+
+internal val OPTION_DIGITS = listOf("۱", "۲", "۳", "۴")
+
+@Composable
+internal fun PaperCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val t = appTokens
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(t.surface)
+            .border(1.dp, t.hairline, RoundedCornerShape(18.dp))
+            .padding(18.dp)
+    ) { content() }
+}
+
+@Composable
+internal fun Pill(text: String, color: Color, modifier: Modifier = Modifier, filled: Boolean = false) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (filled) color else color.copy(alpha = 0.12f))
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = if (filled) Color.White else color
+        )
+    }
+}
+
+/** برچسب ثابت و روشن «تخمینی» کنار تراز و رتبه. */
+@Composable
+internal fun EstimateBadge() {
+    Pill("تخمینی", appTokens.warning)
+}
+
+@Composable
+internal fun SoftButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    val t = appTokens
+    val bg = when {
+        !enabled -> t.surfaceAlt
+        primary -> t.accent
+        else -> t.accentSoft
+    }
+    val fg = when {
+        !enabled -> t.inkFaint
+        primary -> Color.White
+        else -> t.accent
+    }
+    Box(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(bg)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = fg, textAlign = TextAlign.Center)
+    }
+}
+
+/** یک حباب پاسخنامه. */
+@Composable
+internal fun Bubble(label: String, filled: Boolean, size: Int = 30, onClick: (() -> Unit)? = null) {
+    val t = appTokens
+    Box(
+        Modifier
+            .size(size.dp)
+            .clip(CircleShape)
+            .background(if (filled) t.ink else Color.Transparent)
+            .border(1.4.dp, if (filled) t.ink else t.inkSoft, CircleShape)
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (filled) t.surface else t.inkSoft,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+internal fun KeyValueRow(key: String, value: String, valueColor: Color? = null) {
+    val t = appTokens
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(key, style = MaterialTheme.typography.bodyMedium, color = t.inkSoft, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = valueColor ?: t.ink)
+    }
+}
+
+@Composable
+internal fun SectionTitle(text: String, trailing: String? = null) {
+    val t = appTokens
+    Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(6.dp).clip(CircleShape).background(t.accent))
+        Spacer(Modifier.width(8.dp))
+        Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.inkSoft, modifier = Modifier.weight(1f))
+        if (trailing != null) Text(trailing, style = MaterialTheme.typography.labelMedium, color = t.inkFaint)
+    }
+}
+
+@Composable
+internal fun TableRow(cells: List<String>, header: Boolean = false, weights: List<Float>, colors: List<Color?> = emptyList()) {
+    val t = appTokens
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(if (header) t.surfaceAlt else Color.Transparent)
+            .padding(vertical = 8.dp, horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        cells.forEachIndexed { i, c ->
+            Text(
+                c,
+                modifier = Modifier.weight(weights.getOrElse(i) { 1f }),
+                style = if (header) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
+                fontWeight = if (header || i == cells.lastIndex) FontWeight.Bold else FontWeight.Normal,
+                color = colors.getOrNull(i) ?: if (header) t.inkSoft else t.ink,
+                textAlign = if (i == 0) TextAlign.Start else TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
+internal fun Gap(h: Int = 12) = Spacer(Modifier.height(h.dp))
+
+@Composable
+internal fun RowScope.Fill() = Spacer(Modifier.weight(1f))
+
+@Composable
+internal fun ColumnPad(content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.Top) { content() }
+}

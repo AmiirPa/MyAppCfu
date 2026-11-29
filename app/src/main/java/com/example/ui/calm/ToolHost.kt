@@ -69,6 +69,16 @@ fun ToolHost(
         )
         return
     }
+    // سالن آزمون (کنکور/فرهنگیان/نهایی) — آرشیو قدیمی با arg = "legacy" همچنان در دسترس است.
+    if (route.tool == ToolId.EXAM_ARCHIVE && route.arg != "legacy") {
+        com.example.ui.exam.ExamHubScreen(
+            onBack = { nav.pop() },
+            onOpenLesson = openLesson,
+            onOpenLegacyArchive = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE, "legacy")) },
+            onRecordSubject = { sid, title, c, n -> viewModel.submitExamResult(sid, title, c, n) }
+        )
+        return
+    }
     if (route.tool == ToolId.PATH_100) {
         LearningPathScreen(
             uiState = uiState,
