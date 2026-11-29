@@ -650,1040 +650,1060 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 1,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
-            question = "اسم تفضیل از «کَبُرَ» کدام است؟",
-            options = listOf("کَبیر", "کِبار", "أَکْبَر", "مَکْبَر"),
+            question = "ترجمهٔ «آسيا أَكْبَرُ مِنْ أوروبّا» کدام است؟",
+            options = listOf("آسیا بزرگ‌ترین قارهٔ اروپاست", "آسیا و اروپا بزرگ‌اند", "آسیا از اروپا بزرگ‌تر است", "آسیا از اروپا بزرگ است"),
             correctIndex = 2,
-            explanation = "اسم تفضیل مذکر بر وزن «أَفْعَل» است: أکبر (بزرگ‌تر)."
+            explanation = "اسم تفضیل همراه «مِنْ» = «-تر»."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-01-tafzil-makan",
             subjectId = "arabic",
             number = 2,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
-            question = "مؤنث «أَکْبَر» کدام است؟",
-            options = listOf("کُبْری", "کَبیرة", "أَکْبَرة", "کِبار"),
+            question = "ترجمهٔ «خَيْرُ الْأُمورِ أَوْسَطُها» کدام است؟",
+            options = listOf("بهترینِ کارها میانه‌ترینِ آن‌هاست", "کارهای خوب میانه‌اند", "کار خوب در میانه است", "بهتر از کارها میانه است"),
             correctIndex = 0,
-            explanation = "مؤنث اسم تفضیل بر وزن «فُعْلی» است."
+            explanation = "خَيْرُ و أَوْسَطُ هر دو مضاف‌اند ← «-ترین»."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-01-tafzil-makan",
             subjectId = "arabic",
             number = 3,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
-            question = "ترجمهٔ «الْعِلْمُ خَیْرٌ مِنَ الْمالِ» کدام است؟",
-            options = listOf("دانش خوب و مال بد است", "بهترین دانش، مال است", "دانش بهترین مال است", "دانش از مال بهتر است"),
+            question = "مؤنث «أَكْبَر» در «فاطِمَةُ الْ…» کدام است؟",
+            options = listOf("الْكَبيرَة", "الْأَكْبَرَة", "الْكِبار", "الْكُبْرى"),
             correctIndex = 3,
-            explanation = "«خیر» همراه «مِن» معنای تفضیلی (بهتر) دارد."
+            explanation = "مؤنث اسم تفضیل گاهی بر وزن «فُعْلى» است: فاطمةُ الکبری."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-01-tafzil-makan",
             subjectId = "arabic",
             number = 4,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
-            question = "اسم مکان از «جَلَسَ» کدام است؟",
-            options = listOf("جالِس", "مَجْلِس", "مَجْلوس", "جُلوس"),
+            question = "در کدام عبارت «خَيْر» به معنای «بهتر» است؟",
+            options = listOf("وَأَنْتَ خَيْرُ الرّاحِمينَ", "لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ أَلْفِ شَهْرٍ", "خَيْرُ إخْوانِكُمْ مَنْ أَهْدى إلَيْكُمْ عُيوبَكُمْ", "حَيَّ عَلى خَيْرِ الْعَمَلِ"),
             correctIndex = 1,
-            explanation = "اسم مکان بر وزن‌های «مَفْعَل» و «مَفْعِل» است: مجلس (جای نشستن)."
+            explanation = "«خَيْرٌ» با «مِنْ» ← بهتر؛ در بقیه مضاف است ← بهترین."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-01-tafzil-makan",
             subjectId = "arabic",
             number = 5,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
-            question = "کدام کلمه با اینکه بر وزن «أَفْعَل» است، اسم تفضیل نیست؟",
-            options = listOf("أَحْسَن", "أَحْمَر", "أَعْلَم", "أَفْضَل"),
+            question = "جمع اسم تفضیل در «إذا مَلَكَ الْأَراذِلُ هَلَكَ الْأَفاضِلُ» بر چه وزنی است؟",
+            options = listOf("فُعَلاء", "أَفاعِل", "مَفاعِل", "فَعّال"),
             correctIndex = 1,
-            explanation = "«أحمر» (سرخ) رنگ است؛ وزن أفعل در رنگ‌ها و عیب‌ها اسم تفضیل نیست."
+            explanation = "جمع اسم تفضیل غالباً «أَفاعِل» است: أفاضل، أراذل."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-01-tafzil-makan",
             subjectId = "arabic",
             number = 6,
-            sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
-            question = "در «فاطِمَةُ أَصْغَرُ مِنْ أُخْتِها»، «أَصْغَرُ» چیست؟",
-            options = listOf("اسم مکان", "اسم فاعل", "فعل ماضی", "اسم تفضیل (کوچک‌تر)"),
-            correctIndex = 3,
-            explanation = "اسم تفضیل همراه «مِن» برای مقایسه در مذکر و مؤنث یکسان (أَفعَل) می‌آید."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "arabi2-01-tafzil-makan",
-            subjectId = "arabic",
-            number = 7,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
             question = "کدام کلمه اسم مکان است؟",
-            options = listOf("مَطْبَخ", "طَبّاخ", "مَطْبوخ", "طَبْخ"),
+            options = listOf("طَبّاخ", "مَطْبوخ", "طَبْخ", "مَطْبَخ"),
+            correctIndex = 3,
+            explanation = "مَطْبَخ (آشپزخانه) بر وزن مَفْعَل است؛ طبّاخ مبالغه، مطبوخ اسم مفعول، طبخ مصدر."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-01-tafzil-makan",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
+            question = "جمع «مَنْزِل» کدام است؟",
+            options = listOf("مَنازِل", "مَنْزِلات", "نُزُل", "مُنْزَلون"),
             correctIndex = 0,
-            explanation = "مَطبَخ (آشپزخانه) بر وزن مَفعَل است؛ طبّاخ مبالغه، مطبوخ اسم مفعول و طبخ مصدر است."
+            explanation = "جمع اسم مکان بر وزن «مَفاعِل»: منازل، مدارس، ملاعب."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-01-tafzil-makan",
             subjectId = "arabic",
             number = 8,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
-            question = "ترجمهٔ «هذا أَحْسَنُ الطُّلّابِ» کدام است؟",
-            options = listOf("این دانش‌آموزان خوب‌اند", "این دانش‌آموز خوبی است", "این بهترینِ دانش‌آموزان است", "این از دانش‌آموزان بهتر است"),
+            question = "در «رَبُّ الْمَشْرِقِ وَالْمَغْرِبِ» دو کلمهٔ رنگی چه نوع اسمی‌اند؟",
+            options = listOf("اسم تفضیل", "مصدر", "اسم مکان", "اسم مفعول"),
             correctIndex = 2,
-            explanation = "اسم تفضیل همراه مضاف‌الیه، معنای صفت عالی (ـ‌ترین) دارد."
+            explanation = "مَشْرِق و مَغْرِب بر وزن مَفْعِل‌اند: جای برآمدن و فرو رفتن خورشید."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-01-tafzil-makan",
+            subjectId = "arabic",
+            number = 9,
+            sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
+            question = "«أَعْلَمُ» در «إنَّ رَبَّكَ هُوَ أَعْلَمُ بِمَنْ ضَلَّ» چیست؟",
+            options = listOf("فعل مضارع (می‌دانم)", "اسم فاعل", "فعل ماضی", "اسم تفضیل (داناتر)"),
+            correctIndex = 3,
+            explanation = "این‌جا خبرِ «هُوَ» است و معنای مقایسه دارد ← اسم تفضیل."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-l2-ism-fael-mafool-mobalegha",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "عربی ۲ · درس ۲ اسم فاعل، اسم مفعول، اسم مبالغه",
+            question = "اسم مفعولِ «يُرْسِلُ» کدام است؟",
+            options = listOf("مُرْسِل", "مُرْسَل", "مَرْسول", "رَسول"),
+            correctIndex = 1,
+            explanation = "در مزید: «مُـ» + فتحهٔ ماقبل آخر = اسم مفعول."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-l2-ism-fael-mafool-mobalegha",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "عربی ۲ · درس ۲ اسم فاعل، اسم مفعول، اسم مبالغه",
+            question = "اسم فاعلِ «خَلَقَ» کدام است؟",
+            options = listOf("مَخْلوق", "خَلّاق", "خالِق", "مُخْلِق"),
+            correctIndex = 2,
+            explanation = "اسم فاعل ثلاثی مجرد بر وزن «فاعِل»؛ خلّاق مبالغه است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-l2-ism-fael-mafool-mobalegha",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "عربی ۲ · درس ۲ اسم فاعل، اسم مفعول، اسم مبالغه",
+            question = "در «يا صانِعَ كُلِّ مَصْنوعٍ» نوع دو کلمه به ترتیب چیست؟",
+            options = listOf("اسم فاعل، اسم مفعول", "اسم مفعول، اسم فاعل", "اسم مبالغه، اسم مفعول", "اسم فاعل، اسم مکان"),
+            correctIndex = 0,
+            explanation = "صانِع = سازنده، مَصْنوع = ساخته‌شده."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-l2-ism-fael-mafool-mobalegha",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "عربی ۲ · درس ۲ اسم فاعل، اسم مفعول، اسم مبالغه",
+            question = "کدام کلمه اسم مبالغه است؟",
+            options = listOf("غَفّار", "غافِر", "مَغْفور", "مُسْتَغْفِر"),
+            correctIndex = 0,
+            explanation = "وزن «فَعّال» بر بسیاری دلالت دارد: بسیار آمرزنده."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-l2-ism-fael-mafool-mobalegha",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "عربی ۲ · درس ۲ اسم فاعل، اسم مفعول، اسم مبالغه",
+            question = "«الْمُجَرَّب» در «مَنْ جَرَّبَ الْمُجَرَّبَ حَلَّتْ بِهِ النَّدامَةُ» چیست؟",
+            options = listOf("اسم فاعل (آزماینده)", "اسم مبالغه", "اسم مفعول (آزموده‌شده)", "مصدر"),
+            correctIndex = 2,
+            explanation = "فتحهٔ «ر» پیش از حرف آخر ← اسم مفعول."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-l2-ism-fael-mafool-mobalegha",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "عربی ۲ · درس ۲ اسم فاعل، اسم مفعول، اسم مبالغه",
+            question = "در «فَتّاحَة» وزن مبالغه بر چه دلالت دارد؟",
+            options = listOf("شغل", "ابزار (دربازکن)", "بسیار باز کننده (انسان)", "مکان"),
+            correctIndex = 1,
+            explanation = "«فَعّالَة» گاهی ابزار است: فتّاحة، نظّارة، سيّارة."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-l2-ism-fael-mafool-mobalegha",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "عربی ۲ · درس ۲ اسم فاعل، اسم مفعول، اسم مبالغه",
+            question = "کدام فعل اسم مفعول ندارد؟",
+            options = listOf("يُرْسِلُ", "يَسْتَخْرِجُ", "يُقَلِّدُ", "يَنْكَسِرُ"),
+            correctIndex = 3,
+            explanation = "انفعال لازم است؛ فقط اسم فاعل دارد: مُنْكَسِر."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-l2-ism-fael-mafool-mobalegha",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "عربی ۲ · درس ۲ اسم فاعل، اسم مفعول، اسم مبالغه",
+            question = "«التَّمّار» در «يا ميثَمُ التَّمّارُ» بر چه دلالت دارد؟",
+            options = listOf("بسیار خرما خورنده", "ابزار", "شغل (خرمافروش)", "اسم تفضیل"),
+            correctIndex = 2,
+            explanation = "«فَعّال» گاهی شغل است: خبّاز، حدّاد، تمّار."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-l2-ism-fael-mafool-mobalegha",
+            subjectId = "arabic",
+            number = 9,
+            sourceTag = "عربی ۲ · درس ۲ اسم فاعل، اسم مفعول، اسم مبالغه",
+            question = "کدام گزینه اسم فاعل است؟",
+            options = listOf("مُتَكَلِّم", "مُقَرَّب", "مُجَهَّز", "مَضْروب"),
+            correctIndex = 0,
+            explanation = "کسرهٔ «ل» پیش از حرف آخر ← اسم فاعل؛ بقیه اسم مفعول‌اند."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-03-osloob-shart",
             subjectId = "arabic",
             number = 1,
-            sourceTag = "عربی ۲ · اسلوب شرط",
-            question = "در «إنْ تَدْرُسْ تَنْجَحْ» فعل شرط کدام است؟",
-            options = listOf("تَنْجَحْ", "إنْ", "هر دو فعل", "تَدْرُسْ"),
+            sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
+            question = "در «مَنْ يَتَفَكَّرْ قَبْلَ الْكَلامِ يَسْلَمْ مِنَ الْخَطَأِ» جواب شرط کدام است؟",
+            options = listOf("يَتَفَكَّرْ", "مَنْ", "الْخَطَأِ", "يَسْلَمْ"),
             correctIndex = 3,
-            explanation = "فعل بعد از ادات شرط، فعل شرط و فعل دوم جواب شرط است؛ هر دو مجزوم‌اند."
+            explanation = "مَنْ ادات، يَتَفَكَّرْ فعل شرط، يَسْلَمْ جواب شرط."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-03-osloob-shart",
             subjectId = "arabic",
             number = 2,
-            sourceTag = "عربی ۲ · اسلوب شرط",
-            question = "ترجمهٔ درست «مَنْ یَجْتَهِدْ یَنْجَحْ» کدام است؟",
-            options = listOf("چه کسی تلاش می‌کند و موفق می‌شود؟", "هر کس تلاش کند، موفق می‌شود", "کسی که تلاش کرد موفق شد", "تلاش کن تا موفق شوی"),
+            sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
+            question = "ترجمهٔ «إنْ تَزْرَعْ خَيْرًا تَحْصُدْ سُرورًا» کدام است؟",
+            options = listOf("اگر نیکی کاشتی، شادی درو کردی", "اگر نیکی بکاری، شادی درو می‌کنی", "نیکی بکار تا شادی درو کنی", "نیکی می‌کاری و شادی درو می‌کنی"),
             correctIndex = 1,
-            explanation = "«مَن» در اینجا ادات شرط است، نه پرسشی؛ فعل شرط مضارع التزامی و جواب، مضارع اخباری ترجمه می‌شود."
+            explanation = "فعل شرط ← مضارع التزامی؛ جواب ← مضارع اخباری."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-03-osloob-shart",
             subjectId = "arabic",
             number = 3,
-            sourceTag = "عربی ۲ · اسلوب شرط",
-            question = "کدام مورد از ادوات شرط جازم است؟",
-            options = listOf("إنَّ", "أنْ", "إنْ", "لَنْ"),
-            correctIndex = 2,
-            explanation = "إنْ، مَنْ، ما از ادوات شرط‌اند؛ إنَّ حرف مشبهه، أن و لن ناصبه‌اند."
+            sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
+            question = "معنای «ما» در «ما تَزْرَعْ فِي الدُّنْيا تَحْصُدْ فِي الْآخِرَةِ» چیست؟",
+            options = listOf("چه چیزی؟", "هرچه", "نه (نفی)", "آنچه نیست"),
+            correctIndex = 1,
+            explanation = "«ما»ی شرطی = هرچه."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-03-osloob-shart",
             subjectId = "arabic",
             number = 4,
-            sourceTag = "عربی ۲ · اسلوب شرط",
-            question = "علامت جزم در «إنْ تَجْتَهِدوا تَنْجَحوا» چیست؟",
-            options = listOf("حذف نون", "سکون", "حذف حرف علّه", "فتحه"),
-            correctIndex = 0,
-            explanation = "افعال خمسه (یفعلون، تفعلون، ...) با حذف «ن» مجزوم می‌شوند."
+            sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
+            question = "در «وَمَنْ يَتَوَكَّلْ عَلَى اللّٰهِ فَهُوَ حَسْبُهُ» جواب شرط چیست؟",
+            options = listOf("يَتَوَكَّلْ", "عَلَى اللّٰهِ", "جواب ندارد", "جملهٔ اسمیهٔ «فَهُوَ حَسْبُهُ»"),
+            correctIndex = 3,
+            explanation = "جواب شرط گاهی جملهٔ اسمیه با «فَـ» است."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-03-osloob-shart",
             subjectId = "arabic",
             number = 5,
-            sourceTag = "عربی ۲ · اسلوب شرط",
-            question = "ترجمهٔ «ما تَفْعَلوا مِنْ خَیْرٍ یَعْلَمْهُ اللهُ» کدام است؟",
-            options = listOf("هر کار خیری انجام دهید، خدا آن را می‌داند", "کار خیری انجام نمی‌دهید که خدا بداند", "چه کار خیری انجام دادید؟", "کار خیر را انجام ندهید"),
+            sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
+            question = "ترجمهٔ «مَنْ فَكَّرَ قَبْلَ الْكَلامِ قَلَّ خَطَؤُهُ» کدام دقیق‌تر است؟",
+            options = listOf("هرکس پیش از سخن بیندیشد، خطایش کم می‌شود", "کسی که پیش از سخن اندیشید، خطایش کم شده بود", "چه کسی پیش از سخن اندیشید؟ خطایش کم شد", "هرکس پیش از سخن می‌اندیشد، خطایش کم شود"),
             correctIndex = 0,
-            explanation = "«ما» در اینجا شرطیه است (هرچه) و فعل‌ها مجزوم‌اند؛ «ما»ی نافیه نیست."
+            explanation = "با فعل شرط و جوابِ ماضی، فعل شرط را التزامی و جواب را اخباری ترجمه می‌کنیم."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-03-osloob-shart",
             subjectId = "arabic",
             number = 6,
-            sourceTag = "عربی ۲ · اسلوب شرط",
-            question = "در کدام جمله «مَنْ» شرطی است؟",
-            options = listOf("مَنْ أنتَ؟", "مَنْ جاءَ أمْسِ؟", "مَنْ یَصْبِرْ یَظْفَرْ", "رَأیْتُ مَنْ کَتَبَ الدَّرْسَ"),
+            sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
+            question = "در کدام عبارت «مَنْ» شرطی نیست؟",
+            options = listOf("مَنْ سَأَلَ في صِغَرِهِ أَجابَ في كِبَرِهِ", "مَنْ يُحاوِلْ كَثيرًا يَصِلْ إلى هَدَفِهِ", "مَنْ أَنْتَ؟", "مَنْ زَرَعَ الْعُدْوانَ حَصَدَ الْخُسْرانَ"),
             correctIndex = 2,
-            explanation = "«مَن» شرطی دو فعل مجزوم (شرط و جواب) می‌گیرد؛ در بقیه پرسشی یا موصول است."
+            explanation = "«مَنْ أَنْتَ؟» پرسشی است و فعل شرط و جواب ندارد."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-03-osloob-shart",
             subjectId = "arabic",
             number = 7,
-            sourceTag = "عربی ۲ · اسلوب شرط",
-            question = "«إذا» در «إذا جاءَ نَصْرُ اللهِ ...» چه معنایی دارد؟",
-            options = listOf("اگرچه", "هرگاه (شرطی غیرجازم)", "آیا", "تا اینکه"),
-            correctIndex = 1,
-            explanation = "«إذا» شرطی است ولی فعل را مجزوم نمی‌کند و غالباً با ماضی می‌آید و آینده معنا می‌دهد."
+            sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
+            question = "در «وَإذا خاطَبَهُمُ الْجاهِلونَ قالوا سَلامًا» فعل شرط کدام است؟",
+            options = listOf("قالوا", "الْجاهِلونَ", "سَلامًا", "خاطَبَ"),
+            correctIndex = 3,
+            explanation = "إذا ادات، خاطَبَ فعل شرط، قالوا جواب."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-03-osloob-shart",
             subjectId = "arabic",
             number = 8,
-            sourceTag = "عربی ۲ · اسلوب شرط",
-            question = "جواب شرط در «إنْ تَنْصُروا اللهَ یَنْصُرْکُمْ» کدام است؟",
-            options = listOf("تَنْصُروا", "اللهَ", "إنْ", "یَنْصُرْکُمْ"),
-            correctIndex = 3,
-            explanation = "«ینصرْ» جواب شرط و مجزوم به سکون است؛ «کُم» ضمیر مفعولی است."
+            sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
+            question = "ترجمهٔ «إذا غَضِبْتَ فَاسْكُتْ» کدام است؟",
+            options = listOf("اگر خشمگین می‌شوی، ساکت می‌شوی", "هرگاه خشمگین شدی، سکوت کن", "خشمگین شدی و ساکت شدی", "هرگاه ساکت شدی، خشمگین شو"),
+            correctIndex = 1,
+            explanation = "جواب شرط این‌جا فعل امر با «فَـ» است."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-04-afaal-naqeseh",
+            lessonId = "arabi2-03-osloob-shart",
+            subjectId = "arabic",
+            number = 9,
+            sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
+            question = "در «إنْ تَنْصُرُوا اللّٰهَ يَنْصُرْكُمْ» کدام درست است؟",
+            options = listOf("يَنْصُرْ فعل شرط است", "إنْ حرف تأکید است", "تَنْصُروا فعل شرط و يَنْصُرْ جواب شرط است", "اللّٰهَ جواب شرط است"),
+            correctIndex = 2,
+            explanation = "«إنْ» (بدون تشدید) = اگر؛ با «إنَّ» تأکید فرق دارد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-l4-marefeh-nakereh-mozare",
             subjectId = "arabic",
             number = 1,
-            sourceTag = "عربی ۲ · افعال ناقصه",
-            question = "در «کانَ الْجَوُّ بارِدًا» اعراب «بارِدًا» چیست؟",
-            options = listOf("مرفوع (اسم کانَ)", "مرفوع (خبر)", "منصوب (خبر کانَ)", "مجرور"),
-            correctIndex = 2,
-            explanation = "کانَ اسمش را مرفوع و خبرش را منصوب می‌کند."
+            sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
+            question = "ترجمهٔ «جاءَ مُدَرِّسٌ» کدام است؟",
+            options = listOf("معلّمی آمد", "معلّم آمد", "معلّمان آمدند", "معلّم می‌آید"),
+            correctIndex = 0,
+            explanation = "تنوین نشانهٔ نکره است ← «ـی / یک»."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-04-afaal-naqeseh",
+            lessonId = "arabi2-l4-marefeh-nakereh-mozare",
             subjectId = "arabic",
             number = 2,
-            sourceTag = "عربی ۲ · افعال ناقصه",
-            question = "معنای «صارَ» کدام است؟",
-            options = listOf("شد (گردید)", "بود", "نیست", "هنوز"),
+            sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
+            question = "ترجمهٔ «رَأَيْتُ أَفْراسًا، كانَتِ الْأَفْراسُ جَنْبَ صاحِبِها» کدام است؟",
+            options = listOf("اسب‌هایی دیدم؛ آن اسب‌ها کنار صاحبشان بودند", "اسب‌ها را دیدم؛ اسب‌هایی کنار صاحبشان بودند", "اسب‌هایی دیدم؛ اسب‌هایی کنار صاحبش بود", "اسب‌ها را دیدم که کنار صاحبشان بودند"),
             correctIndex = 0,
-            explanation = "«صارَ» و «أصبَحَ» به معنای «شد» (تغییر حالت) می‌آیند."
+            explanation = "نکره که دوباره با «الـ» تکرار شود ← «این / آن»."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-04-afaal-naqeseh",
+            lessonId = "arabi2-l4-marefeh-nakereh-mozare",
             subjectId = "arabic",
             number = 3,
-            sourceTag = "عربی ۲ · افعال ناقصه",
-            question = "ترجمهٔ «لَیْسَ الْعِلْمُ بِالْمالِ» کدام است؟",
-            options = listOf("دانش با مال است", "دانش مال نبود", "دانش مال نخواهد بود", "دانش به مال نیست"),
-            correctIndex = 3,
-            explanation = "«لیسَ» برای نفی جملهٔ اسمیه در زمان حال است: نیست."
+            sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
+            question = "کدام اسم با وجود تنوین معرفه است؟",
+            options = listOf("رَجُلٌ", "كِتابٌ", "حُسَيْنٌ", "مِصْباحٌ"),
+            correctIndex = 2,
+            explanation = "اسم عَلَم معرفه است، حتی اگر تنوین داشته باشد."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-04-afaal-naqeseh",
+            lessonId = "arabi2-l4-marefeh-nakereh-mozare",
             subjectId = "arabic",
             number = 4,
-            sourceTag = "عربی ۲ · افعال ناقصه",
-            question = "در «أَصْبَحَ الْفَلّاحُ نَشیطًا» اسم «أصبحَ» کدام است؟",
-            options = listOf("نَشیطًا", "الْفَلّاحُ", "ضمیر مستتر", "أَصْبَحَ"),
+            sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
+            question = "ترجمهٔ درست «اَلْعِلْمُ كَنْزٌ» کدام است؟",
+            options = listOf("علم گنجی است", "علم گنج است", "دانشِ گنج", "علم، یک گنج بود"),
             correctIndex = 1,
-            explanation = "اسم افعال ناقصه مرفوع است: الفلّاحُ؛ «نشیطًا» خبر منصوب است."
+            explanation = "خبرِ تنوین‌دار لازم نیست نکره ترجمه شود."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-04-afaal-naqeseh",
+            lessonId = "arabi2-l4-marefeh-nakereh-mozare",
             subjectId = "arabic",
             number = 5,
-            sourceTag = "عربی ۲ · افعال ناقصه",
-            question = "ترجمهٔ «کانَ الطُّلّابُ یَکْتُبونَ» کدام است؟",
-            options = listOf("دانش‌آموزان نوشتند", "دانش‌آموزان می‌نوشتند", "دانش‌آموزان می‌نویسند", "دانش‌آموزان نوشته بودند"),
-            correctIndex = 1,
-            explanation = "کانَ + مضارع = ماضی استمراری."
+            sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
+            question = "ترجمهٔ «حَتّى يَحْكُمَ اللّٰهُ بَيْنَنا» کدام است؟",
+            options = listOf("تا خدا میان ما داوری می‌کند", "خدا میان ما داوری کرد", "خدا میان ما داوری نخواهد کرد", "تا خدا میان ما داوری کند"),
+            correctIndex = 3,
+            explanation = "«حَتّى» + مضارع ← مضارع التزامی."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-04-afaal-naqeseh",
+            lessonId = "arabi2-l4-marefeh-nakereh-mozare",
             subjectId = "arabic",
             number = 6,
-            sourceTag = "عربی ۲ · افعال ناقصه",
-            question = "کدام جمله فعل ناقصه دارد؟",
-            options = listOf("ذَهَبَ الْوَلَدُ", "جَلَسَ الطّالِبُ", "کَتَبَ الْمُعَلِّمُ الدَّرْسَ", "صارَ الْماءُ ثَلْجًا"),
-            correctIndex = 3,
-            explanation = "«صارَ» فعل ناقصه است و «ثلجًا» خبر منصوب آن."
+            sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
+            question = "ترجمهٔ «لَنْ تَنالُوا الْبِرَّ» کدام است؟",
+            options = listOf("به نیکی دست نیافتید", "به نیکی دست نمی‌یابید", "به نیکی دست نخواهید یافت", "نباید به نیکی دست یابید"),
+            correctIndex = 2,
+            explanation = "«لَنْ» + مضارع ← آیندهٔ منفی."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-04-afaal-naqeseh",
+            lessonId = "arabi2-l4-marefeh-nakereh-mozare",
             subjectId = "arabic",
             number = 7,
-            sourceTag = "عربی ۲ · افعال ناقصه",
-            question = "صرف درست «لَیْسَ» برای «أنتُم» کدام است؟",
-            options = listOf("لَسْتُمْ", "لَیْسوا", "لَسْنا", "لَسْتُنَّ"),
+            sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
+            question = "در کدام گزینه حرفی آمده که مضارع را التزامی می‌کند؟",
+            options = listOf("يُريدونَ أَنْ يُبَدِّلوا كَلامَ اللّٰهِ", "قالَ أَعْلَمُ أَنَّ اللّٰهَ عَلى كُلِّ شَيْءٍ قَديرٌ", "إنْ تَنْصُرُوا اللّٰهَ يَنْصُرْكُمْ", "لا يَذْهَبُ الطّالِبُ"),
             correctIndex = 0,
-            explanation = "لیسَ، لیسوا (هم)، لَسْتَ (أنتَ)، لَسْتُم (أنتم)، لَسْنا (نحن)."
+            explanation = "«أَنْ» (بدون تشدید) بر سر مضارع ← التزامی؛ «أَنَّ» مشدّد بر سر اسم است."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-04-afaal-naqeseh",
+            lessonId = "arabi2-l4-marefeh-nakereh-mozare",
             subjectId = "arabic",
             number = 8,
-            sourceTag = "عربی ۲ · افعال ناقصه",
-            question = "در «کانَ الْمُؤْمِنونَ صادِقینَ» نشانهٔ نصب خبر چیست؟",
-            options = listOf("فتحه", "الف", "یاء (ـینَ)", "حذف نون"),
-            correctIndex = 2,
-            explanation = "خبر کان منصوب است و جمع مذکر سالم با «ـِینَ» منصوب می‌شود."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "arabi2-05-mozare-mansoob-majzoom",
-            subjectId = "arabic",
-            number = 1,
-            sourceTag = "عربی ۲ · مضارع منصوب و مجزوم",
-            question = "در «لَنْ یَذْهَبَ» فعل چه اعرابی دارد و ترجمه‌اش چیست؟",
-            options = listOf("مجزوم؛ نرفت", "مرفوع؛ نمی‌رود", "منصوب؛ نرفته است", "منصوب؛ هرگز نخواهد رفت"),
+            sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
+            question = "ترجمهٔ «لِكَيْلا تَحْزَنوا عَلى ما فاتَكُمْ» کدام است؟",
+            options = listOf("اندوهگین نشوید بر آنچه از دستتان رفت", "اندوهگین نشدید بر آنچه از دستتان رفته بود", "تا بر آنچه از دست می‌دهید اندوهگین نمی‌شوید", "تا بر آنچه از دستتان رفت اندوهگین نشوید"),
             correctIndex = 3,
-            explanation = "«لن» حرف ناصبه است و آینده را منفی می‌کند."
+            explanation = "لِكَيْ + لا ← «تا … نشوید» (التزامیِ منفی)."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-05-mozare-mansoob-majzoom",
+            lessonId = "arabi2-l4-marefeh-nakereh-mozare",
             subjectId = "arabic",
-            number = 2,
-            sourceTag = "عربی ۲ · مضارع منصوب و مجزوم",
-            question = "ترجمهٔ «لَمْ یَکْتُبْ» کدام است؟",
-            options = listOf("نمی‌نویسد", "ننوشت (ننوشته است)", "نخواهد نوشت", "نباید بنویسد"),
+            number = 9,
+            sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
+            question = "واژهٔ عربی‌شدهٔ «پردیس» در متن درس کدام است؟",
+            options = listOf("مِهْرَجان", "فِرْدَوْس", "شَرْشَف", "دِيباج"),
             correctIndex = 1,
-            explanation = "«لَم» مضارع را مجزوم و معنایش را ماضی منفی می‌کند."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "arabi2-05-mozare-mansoob-majzoom",
-            subjectId = "arabic",
-            number = 3,
-            sourceTag = "عربی ۲ · مضارع منصوب و مجزوم",
-            question = "در «أُریدُ أنْ أَتَعَلَّمَ» نقش «أنْ» چیست؟",
-            options = listOf("حرف شرط", "حرف جازمه", "حرف ناصبه (که)", "حرف مشبهه"),
-            correctIndex = 2,
-            explanation = "«أنْ» مضارع را منصوب می‌کند و آن را مضارع التزامی ترجمه می‌کنیم: که یاد بگیرم."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "arabi2-05-mozare-mansoob-majzoom",
-            subjectId = "arabic",
-            number = 4,
-            sourceTag = "عربی ۲ · مضارع منصوب و مجزوم",
-            question = "ترجمهٔ «لا تَکْذِبْ» کدام است؟",
-            options = listOf("دروغ نگو", "دروغ نمی‌گویی", "دروغ نگفتی", "هرگز دروغ نخواهی گفت"),
-            correctIndex = 0,
-            explanation = "«لا»ی نهی فعل را مجزوم می‌کند و معنای امر منفی دارد."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "arabi2-05-mozare-mansoob-majzoom",
-            subjectId = "arabic",
-            number = 5,
-            sourceTag = "عربی ۲ · مضارع منصوب و مجزوم",
-            question = "فعل منصوبِ «یَکْتُبونَ» پس از «لَنْ» کدام است؟",
-            options = listOf("لَنْ یَکْتُبوا", "لَنْ یَکْتُبونَ", "لَنْ یَکْتُبْ", "لَنْ یَکْتُبَنَّ"),
-            correctIndex = 0,
-            explanation = "افعال خمسه در نصب و جزم نون را از دست می‌دهند."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "arabi2-05-mozare-mansoob-majzoom",
-            subjectId = "arabic",
-            number = 6,
-            sourceTag = "عربی ۲ · مضارع منصوب و مجزوم",
-            question = "«لِـ» در «لِیَذْهَبْ» چه حرفی است؟",
-            options = listOf("لام جرّ", "لام تعلیل (ناصبه)", "لام امر (جازمه)", "لام تأکید"),
-            correctIndex = 2,
-            explanation = "لام امر بر مضارع غایب و متکلّم می‌آید و آن را مجزوم می‌کند: باید برود."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "arabi2-05-mozare-mansoob-majzoom",
-            subjectId = "arabic",
-            number = 7,
-            sourceTag = "عربی ۲ · مضارع منصوب و مجزوم",
-            question = "ترجمهٔ «جِئْتُ لِأَتَعَلَّمَ» کدام است؟",
-            options = listOf("آمدم و یاد گرفتم", "آمدم تا یاد بگیرم", "باید یاد بگیرم", "آمدم یاد نگرفتم"),
-            correctIndex = 1,
-            explanation = "در اینجا «لِـ» به معنای «تا / برای اینکه» است و فعل را منصوب کرده است."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "arabi2-05-mozare-mansoob-majzoom",
-            subjectId = "arabic",
-            number = 8,
-            sourceTag = "عربی ۲ · مضارع منصوب و مجزوم",
-            question = "کدام حرف فعل مضارع را مجزوم می‌کند؟",
-            options = listOf("لَنْ", "کَیْ", "حَتّی", "لَمْ"),
-            correctIndex = 3,
-            explanation = "لن، کی، حتی، أن، لـ (تعلیل) ناصبه‌اند؛ لم، لـ (امر)، لا (نهی) جازمه‌اند."
+            explanation = "در متن: پردیس ← فِرْدَوْس، مهرگان ← مِهْرَجان، چادرشب ← شَرْشَف."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-06-moqarebeh-vasfiyeh",
             subjectId = "arabic",
             number = 1,
-            sourceTag = "عربی ۲ · افعال مقاربه و شروع",
-            question = "معنای «کادَ» کدام است؟",
-            options = listOf("شروع کرد", "شد", "نزدیک بود", "نیست"),
-            correctIndex = 2,
-            explanation = "«کادَ» و «أَوْشَکَ» از افعال مقاربه‌اند و نزدیکی وقوع کار را می‌رسانند."
+            sourceTag = "عربی ۲ · درس ۵ جملهٔ بعد از نکره",
+            question = "ترجمهٔ «رَأَيْتُ وَلَدًا يَمْشي بِسُرْعَةٍ» کدام است؟",
+            options = listOf("پسری را دیدم که به سرعت راه می‌رود", "پسری را دیدم که به سرعت راه می‌رفت", "پسر را دیدم در حالی که به سرعت راه رفت", "پسری به سرعت راه رفت و دیدم"),
+            correctIndex = 1,
+            explanation = "ماضی + نکره + مضارع ← ماضی استمراری."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-06-moqarebeh-vasfiyeh",
             subjectId = "arabic",
             number = 2,
-            sourceTag = "عربی ۲ · افعال مقاربه و شروع",
-            question = "ترجمهٔ «کادَ الطِّفْلُ یَسْقُطُ» کدام است؟",
-            options = listOf("نزدیک بود کودک بیفتد", "کودک افتاد", "کودک شروع به افتادن کرد", "کودک می‌افتاد"),
-            correctIndex = 0,
-            explanation = "کادَ + مضارع: نزدیک بود ... (فعل دوم التزامی ترجمه می‌شود)."
+            sourceTag = "عربی ۲ · درس ۵ جملهٔ بعد از نکره",
+            question = "ترجمهٔ «أُفَتِّشُ عَنْ مُعْجَمٍ يُساعِدُني في فَهْمِ النُّصوصِ» کدام است؟",
+            options = listOf("دنبال فرهنگ لغتی گشتم که مرا کمک می‌کرد", "دنبال فرهنگ لغت می‌گردم و مرا کمک کرد", "فرهنگ لغتی مرا در فهم متن کمک کرده بود", "دنبال فرهنگ لغتی می‌گردم که مرا در فهم متن‌ها کمک کند"),
+            correctIndex = 3,
+            explanation = "مضارع + نکره + مضارع ← مضارع التزامی/اخباری."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-06-moqarebeh-vasfiyeh",
             subjectId = "arabic",
             number = 3,
-            sourceTag = "عربی ۲ · افعال مقاربه و شروع",
-            question = "«أَخَذَ» در «أَخَذَ الطّالِبُ یَکْتُبُ» به چه معناست؟",
-            options = listOf("گرفت", "نزدیک بود", "هنوز", "شروع کرد"),
-            correctIndex = 3,
-            explanation = "«أخذَ، بدأَ، شَرَعَ» وقتی خبرشان فعل مضارع باشد، از افعال شروع‌اند: دانش‌آموز شروع به نوشتن کرد."
+            sourceTag = "عربی ۲ · درس ۵ جملهٔ بعد از نکره",
+            question = "ترجمهٔ «اِشْتَرَيْتُ الْيَوْمَ كِتابًا قَدْ رَأَيْتُهُ مِنْ قَبْلُ» کدام است؟",
+            options = listOf("امروز کتابی را خریدم که قبلاً آن را دیده بودم", "امروز کتاب را خریدم که قبلاً می‌دیدم", "امروز کتابی می‌خرم که قبلاً دیده‌ام", "امروز کتابی را که می‌بینم خریدم"),
+            correctIndex = 0,
+            explanation = "ماضی + نکره + ماضی ← ماضی بعید (یا ساده)."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-06-moqarebeh-vasfiyeh",
             subjectId = "arabic",
             number = 4,
-            sourceTag = "عربی ۲ · افعال مقاربه و شروع",
-            question = "خبر افعال مقاربه و شروع معمولاً به چه شکلی می‌آید؟",
-            options = listOf("اسم مجرور", "فعل مضارع", "فعل ماضی", "مصدر منصوب"),
-            correctIndex = 1,
-            explanation = "خبر این افعال جملهٔ فعلیه‌ای است که فعلش مضارع است."
+            sourceTag = "عربی ۲ · درس ۵ جملهٔ بعد از نکره",
+            question = "ترجمهٔ «إرْضاءُ النّاسِ غايَةٌ لا تُدْرَكُ» کدام است؟",
+            options = listOf("راضی کردن مردم هدف نیست", "مردم راضی نمی‌شوند و هدفی ندارند", "راضی ساختن مردم هدفی است که به دست آورده نمی‌شود", "هدفِ راضی کردن مردم را درک نمی‌کنی"),
+            correctIndex = 2,
+            explanation = "«غايَةٌ» نکره است و «لا تُدْرَكُ» (مجهول) وصف آن."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-06-moqarebeh-vasfiyeh",
             subjectId = "arabic",
             number = 5,
-            sourceTag = "عربی ۲ · افعال مقاربه و شروع",
-            question = "در «یَکادُ الْبَرْقُ یَخْطَفُ أَبْصارَهُمْ» اسم «یَکادُ» کدام است؟",
-            options = listOf("یَخْطَفُ", "الْبَرْقُ", "أَبْصارَ", "هُمْ"),
-            correctIndex = 1,
-            explanation = "اسم افعال مقاربه مرفوع است (البرقُ) و خبرش جملهٔ «یخطفُ أبصارَهم» است: نزدیک است برق چشمانشان را برباید."
+            sourceTag = "عربی ۲ · درس ۵ جملهٔ بعد از نکره",
+            question = "در کدام عبارت بعد از اسم نکره جمله‌ای در وصف آن آمده است؟",
+            options = listOf("رَأَيْتُ الطّالِبَ يَكْتُبُ", "ذَهَبَ الْمُعَلِّمُ إلَى الصَّفِّ", "اَلطّالِبُ يَكْتُبُ دَرْسَهُ", "اَلْكِتابُ صَديقٌ يُنْقِذُكَ مِنْ مُصيبَةِ الْجَهْلِ"),
+            correctIndex = 3,
+            explanation = "«صَديقٌ» نکره است و «يُنْقِذُكَ» آن را وصف می‌کند ← دوستی که …"
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-06-moqarebeh-vasfiyeh",
             subjectId = "arabic",
             number = 6,
-            sourceTag = "عربی ۲ · افعال مقاربه و شروع",
-            question = "کدام گروه همگی از افعال شروع‌اند؟",
-            options = listOf("کانَ، صارَ، لَیْسَ", "کادَ، أَوْشَکَ، کانَ", "إنَّ، لَیْتَ، لَعَلَّ", "أَخَذَ، بَدَأَ، شَرَعَ"),
-            correctIndex = 3,
-            explanation = "کان و صار و لیس افعال ناقصه‌اند، کاد و أوشک مقاربه و إنّ و لیت و لعلّ حروف مشبهه."
+            sourceTag = "عربی ۲ · درس ۵ جملهٔ بعد از نکره",
+            question = "ترجمهٔ «مِنْ عِلْمٍ لا يَنْفَعُ» کدام است؟",
+            options = listOf("از دانش سودمند", "از دانشی که سود نمی‌رساند", "از دانشی که سود نرساند", "از دانش، سودی نیست"),
+            correctIndex = 1,
+            explanation = "«عِلْمٍ» نکره است ← دانشی که …"
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-06-moqarebeh-vasfiyeh",
             subjectId = "arabic",
             number = 7,
-            sourceTag = "عربی ۲ · افعال مقاربه و شروع",
-            question = "«أَوْشَکَ» در «أَوْشَکَ الْمَطَرُ یَنْزِلُ» چه معنایی می‌دهد؟",
-            options = listOf("نزدیک بود (باران ببارد)", "شروع کرد (باران بارید)", "گردید", "هرگز (باران نبارید)"),
-            correctIndex = 0,
-            explanation = "«أوشکَ» مانند «کادَ» برای نزدیکی وقوع است."
+            sourceTag = "عربی ۲ · درس ۵ جملهٔ بعد از نکره",
+            question = "ترجمهٔ «سافَرْتُ إلى قَرْيَةٍ شاهَدْتُ صورَتَها أَيّامَ صِغَري» کدام است؟",
+            options = listOf("به روستا سفر کردم و عکسش را در کودکی می‌بینم", "به روستایی سفر می‌کنم که عکسش را دیده‌ام", "به روستایی سفر کردم که در روزهای کودکی‌ام عکسش را دیده بودم", "در کودکی به روستایی سفر کردم و عکسش را دیدم"),
+            correctIndex = 2,
+            explanation = "ماضی + نکره + ماضی ← ماضی بعید."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-06-moqarebeh-vasfiyeh",
             subjectId = "arabic",
             number = 8,
-            sourceTag = "عربی ۲ · افعال مقاربه و شروع",
-            question = "تفاوت «کادَ یَبْکی» و «کانَ یَبْکی» در ترجمه چیست؟",
-            options = listOf("اولی «گریه می‌کرد» و دومی «نزدیک بود گریه کند»", "هر دو «گریه می‌کرد»", "اولی «نزدیک بود گریه کند» و دومی «گریه می‌کرد»", "هر دو «نزدیک بود گریه کند»"),
-            correctIndex = 2,
-            explanation = "کادَ + مضارع نزدیکی وقوع را می‌رساند؛ کانَ + مضارع ماضی استمراری است."
+            sourceTag = "عربی ۲ · درس ۵ جملهٔ بعد از نکره",
+            question = "ترجمهٔ «شاهَدْتُ سِنْجابًا يَقْفِزُ مِنْ شَجَرَةٍ إلى شَجَرَةٍ» کدام است؟",
+            options = listOf("سنجابی را دیدم که از درختی به درختی می‌پرید", "سنجاب را دیدم که از درخت به درخت پرید", "سنجابی را می‌بینم که از درختی به درختی می‌پرد", "سنجابی از درختی به درختی پرید"),
+            correctIndex = 0,
+            explanation = "ماضی + نکره + مضارع ← ماضی استمراری."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-08-horoof-moshabaha",
+            lessonId = "arabi2-05-mozare-mansoob-majzoom",
             subjectId = "arabic",
             number = 1,
-            sourceTag = "عربی ۳ · درس ۱ حروف مشبهة بالفعل",
-            question = "در «إنَّ اللهَ غَفورٌ» اعراب «اللهَ» چیست؟",
-            options = listOf("مرفوع (مبتدا)", "مرفوع (خبر)", "مجرور", "منصوب (اسم إنَّ)"),
-            correctIndex = 3,
-            explanation = "حروف مشبهه اسمشان را منصوب و خبرشان را مرفوع می‌کنند."
+            sourceTag = "عربی ۲ · درس ۶ ترجمهٔ مضارع (۲): لَمْ، لِـ، لا",
+            question = "ترجمهٔ «لَمْ يَسْمَعْ» کدام است؟",
+            options = listOf("نشنید / نشنیده است", "نمی‌شنود", "نخواهد شنید", "نباید بشنود"),
+            correctIndex = 0,
+            explanation = "«لَمْ» + مضارع ← ماضی منفی."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-08-horoof-moshabaha",
+            lessonId = "arabi2-05-mozare-mansoob-majzoom",
             subjectId = "arabic",
             number = 2,
-            sourceTag = "عربی ۳ · درس ۱ حروف مشبهة بالفعل",
-            question = "معنای «لَیْتَ» کدام است؟",
-            options = listOf("شاید", "کاش", "گویا", "ولی"),
-            correctIndex = 1,
-            explanation = "لیتَ برای آرزو (تمنّی) است؛ لعلّ: شاید؛ کأنّ: گویی؛ لکنّ: ولی."
+            sourceTag = "عربی ۲ · درس ۶ ترجمهٔ مضارع (۲): لَمْ، لِـ، لا",
+            question = "ترجمهٔ «لِنَرْجِعْ» کدام است؟",
+            options = listOf("تا برگردیم", "برنگشتیم", "باید برگردیم", "برمی‌گردیم"),
+            correctIndex = 2,
+            explanation = "«لِـ»ی امر ← «باید» + التزامی."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-08-horoof-moshabaha",
+            lessonId = "arabi2-05-mozare-mansoob-majzoom",
             subjectId = "arabic",
             number = 3,
-            sourceTag = "عربی ۳ · درس ۱ حروف مشبهة بالفعل",
-            question = "ترجمهٔ «کَأَنَّ الْقَمَرَ مِصْباحٌ» کدام است؟",
-            options = listOf("ماه چراغ است", "شاید ماه چراغ باشد", "گویی ماه چراغی است", "کاش ماه چراغ بود"),
-            correctIndex = 2,
-            explanation = "«کأنَّ» برای تشبیه است."
+            sourceTag = "عربی ۲ · درس ۶ ترجمهٔ مضارع (۲): لَمْ، لِـ، لا",
+            question = "ترجمهٔ «لا يُسافِروا» کدام است؟",
+            options = listOf("سفر نمی‌کنند", "نباید سفر کنند", "سفر نکردند", "سفر نخواهند کرد"),
+            correctIndex = 1,
+            explanation = "«لا»ی نهی بر سر غایب ← «نباید»."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-08-horoof-moshabaha",
+            lessonId = "arabi2-05-mozare-mansoob-majzoom",
             subjectId = "arabic",
             number = 4,
-            sourceTag = "عربی ۳ · درس ۱ حروف مشبهة بالفعل",
-            question = "ترجمهٔ «لَعَلَّ الْمُسافِرَ یَرْجِعُ» کدام است؟",
-            options = listOf("شاید مسافر برگردد", "کاش مسافر برمی‌گشت", "مسافر برگشت", "گویی مسافر برمی‌گردد"),
-            correctIndex = 0,
-            explanation = "«لعلّ» برای امید (ترجّی) است و فعل بعدش معمولاً التزامی ترجمه می‌شود."
+            sourceTag = "عربی ۲ · درس ۶ ترجمهٔ مضارع (۲): لَمْ، لِـ، لا",
+            question = "در «بُعِثَ النَّبِيُّ لِيَهْدِيَ النّاسَ» معنای «لِـ» چیست؟",
+            options = listOf("باید", "مالِ", "داشتن", "تا"),
+            correctIndex = 3,
+            explanation = "«لِـ» وسط جمله و پس از فعل اول برای هدف است: تا."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-08-horoof-moshabaha",
+            lessonId = "arabi2-05-mozare-mansoob-majzoom",
             subjectId = "arabic",
             number = 5,
-            sourceTag = "عربی ۳ · درس ۱ حروف مشبهة بالفعل",
-            question = "خبر «إنَّ» در «إنَّ الطُّلّابَ مُجْتَهِدونَ» کدام است؟",
-            options = listOf("مُجْتَهِدونَ", "الطُّلّابَ", "إنَّ", "ندارد"),
-            correctIndex = 0,
-            explanation = "خبر حروف مشبهه مرفوع است: «مجتهدونَ»."
+            sourceTag = "عربی ۲ · درس ۶ ترجمهٔ مضارع (۲): لَمْ، لِـ، لا",
+            question = "در «لي شَهادَةٌ فِي الْحاسوبِ» معنای «لِـ» چیست؟",
+            options = listOf("برای", "باید", "داشتن", "تا"),
+            correctIndex = 2,
+            explanation = "لي شهادةٌ = مدرکی دارم."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-08-horoof-moshabaha",
+            lessonId = "arabi2-05-mozare-mansoob-majzoom",
             subjectId = "arabic",
             number = 6,
-            sourceTag = "عربی ۳ · درس ۱ حروف مشبهة بالفعل",
-            question = "کدام گزاره دربارهٔ «لکِنَّ» درست است؟",
-            options = listOf("معنای آرزو دارد", "فعل ناقصه است", "برای کامل کردن پیام و رفع ابهام از جملهٔ قبل (استدراک) است: ولی", "حرف جرّ است"),
-            correctIndex = 2,
-            explanation = "لکنَّ به معنای «ولی» است و اسمش منصوب و خبرش مرفوع است."
+            sourceTag = "عربی ۲ · درس ۶ ترجمهٔ مضارع (۲): لَمْ، لِـ، لا",
+            question = "ترجمهٔ «وَعَلَى اللّٰهِ فَلْيَتَوَكَّلِ الْمُؤْمِنونَ» کدام است؟",
+            options = listOf("و مؤمنان باید بر خدا توکل کنند", "و مؤمنان بر خدا توکل کردند", "تا مؤمنان بر خدا توکل کنند", "و مؤمنان بر خدا توکل نمی‌کنند"),
+            correctIndex = 0,
+            explanation = "«فَلْـ» = فَـ + لِـ امر (ساکن) ← باید."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-08-horoof-moshabaha",
+            lessonId = "arabi2-05-mozare-mansoob-majzoom",
             subjectId = "arabic",
             number = 7,
-            sourceTag = "عربی ۳ · درس ۱ حروف مشبهة بالفعل",
-            question = "کدام جمله حرف مشبهة بالفعل دارد؟",
-            options = listOf("إنْ تَصْدُقْ تَنْجُ", "إنَّ الصِّدْقَ نَجاةٌ", "أنْ تَصْدُقَ خَیْرٌ", "لَنْ یَکْذِبَ"),
-            correctIndex = 1,
-            explanation = "«إنَّ» (با تشدید) از حروف مشبهه است؛ «إنْ» شرط و «أنْ»، «لن» ناصبه‌اند."
+            sourceTag = "عربی ۲ · درس ۶ ترجمهٔ مضارع (۲): لَمْ، لِـ، لا",
+            question = "ترجمهٔ «لَمْ يَلِدْ وَلَمْ يولَدْ» کدام است؟",
+            options = listOf("نمی‌زاید و زاده نمی‌شود", "نخواهد زاد و زاده نخواهد شد", "نباید بزاید و زاده شود", "نزاد و زاده نشد"),
+            correctIndex = 3,
+            explanation = "«لَمْ» ← ماضی منفی؛ «يولَدْ» مجهول است."
         ),
         LessonPracticeQuestion(
-            lessonId = "arabi2-08-horoof-moshabaha",
+            lessonId = "arabi2-05-mozare-mansoob-majzoom",
             subjectId = "arabic",
             number = 8,
-            sourceTag = "عربی ۳ · درس ۱ حروف مشبهة بالفعل",
-            question = "در «لَیْتَ الشَّبابَ یَعودُ» خبر لیتَ چیست؟",
-            options = listOf("الشَّبابَ", "لَیْتَ", "ندارد", "جملهٔ فعلیهٔ «یَعودُ»"),
+            sourceTag = "عربی ۲ · درس ۶ ترجمهٔ مضارع (۲): لَمْ، لِـ، لا",
+            question = "کدام گزینه «لا»ی نفی دارد (نه نهی)؟",
+            options = listOf("لا تَحْزَنْ إنَّ اللّٰهَ مَعَنا", "إنَّ اللّٰهَ لا يُغَيِّرُ ما بِقَوْمٍ", "وَلا يَحْزُنْكَ قَوْلُهُمْ", "لا تَظْلِمْ كَما لا تُحِبُّ أَنْ تُظْلَمَ"),
+            correctIndex = 1,
+            explanation = "«لا يُغَيِّرُ» با ضمهٔ آخر ← نفی (تغییر نمی‌دهد)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-05-mozare-mansoob-majzoom",
+            subjectId = "arabic",
+            number = 9,
+            sourceTag = "عربی ۲ · درس ۶ ترجمهٔ مضارع (۲): لَمْ، لِـ، لا",
+            question = "در «لِمَنْ تِلْكَ الشَّريحَةُ؟» معنای «لِـ» چیست؟",
+            options = listOf("باید", "مالِ", "تا", "به سوی"),
+            correctIndex = 1,
+            explanation = "لِمَنْ = مال کیست؟"
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-04-afaal-naqeseh",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "عربی ۲ · درس ۷ افعال ناقصه",
+            question = "در «صارَ الْبُسْتانُ جَميلًا» اعراب «جَميلًا» چیست؟",
+            options = listOf("مفعول و منصوب", "حال و منصوب", "اسم صارَ و منصوب", "خبر صارَ و منصوب"),
             correctIndex = 3,
-            explanation = "خبر حروف مشبهه می‌تواند جمله باشد؛ ترجمه: کاش جوانی بازگردد."
+            explanation = "افعال ناقصه خبر را منصوب می‌کنند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-04-afaal-naqeseh",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "عربی ۲ · درس ۷ افعال ناقصه",
+            question = "ترجمهٔ «إنَّ اللّٰهَ كانَ غَفورًا رَحيمًا» کدام است؟",
+            options = listOf("بی‌گمان خدا آمرزنده و مهربان است", "بی‌گمان خدا آمرزنده و مهربان بود", "خدا آمرزنده و مهربان شد", "خدا آمرزنده و مهربان نیست"),
+            correctIndex = 0,
+            explanation = "«كانَ» در صفات خدا «است» ترجمه می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-04-afaal-naqeseh",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "عربی ۲ · درس ۷ افعال ناقصه",
+            question = "ترجمهٔ «كانوا يَسْمَعونَ» کدام است؟",
+            options = listOf("شنیدند", "شنیده بودند", "می‌شنیدند", "می‌شنوند"),
+            correctIndex = 2,
+            explanation = "كانَ + مضارع ← ماضی استمراری."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-04-afaal-naqeseh",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "عربی ۲ · درس ۷ افعال ناقصه",
+            question = "ترجمهٔ «كانَ الطّالِبُ قَدْ سَمِعَ» کدام است؟",
+            options = listOf("دانش‌آموز می‌شنید", "دانش‌آموز شنیده است", "دانش‌آموز می‌شنود", "دانش‌آموز شنیده بود"),
+            correctIndex = 3,
+            explanation = "كانَ + قَدْ + ماضی ← ماضی بعید."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-04-afaal-naqeseh",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "عربی ۲ · درس ۷ افعال ناقصه",
+            question = "در کدام عبارت «كانَ» به معنای «داشت» است؟",
+            options = listOf("كانَ الْبابُ مُغْلَقًا", "كانَ لي خاتَمُ فِضَّةٍ", "كانوا يَسْمَعونَ", "كانَ اللّٰهُ عَليمًا"),
+            correctIndex = 1,
+            explanation = "كانَ + لِـ / عِنْدَ ← داشت."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-04-afaal-naqeseh",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "عربی ۲ · درس ۷ افعال ناقصه",
+            question = "معنای «أَصْبَحَ» در «فَأَصْبَحْتُمْ بِنِعْمَتِهِ إخْوانًا» چیست؟",
+            options = listOf("صبح کرد", "بود", "شد", "نیست"),
+            correctIndex = 2,
+            explanation = "صارَ و أَصْبَحَ = شد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-04-afaal-naqeseh",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "عربی ۲ · درس ۷ افعال ناقصه",
+            question = "در «لَيْسَ الْكاذِبُ مُحْتَرَمًا» اسم «لَيْسَ» کدام است؟",
+            options = listOf("الْكاذِبُ", "مُحْتَرَمًا", "لَيْسَ", "ضمیر مستتر"),
+            correctIndex = 0,
+            explanation = "اسم فعل ناقص مرفوع (الْكاذِبُ) و خبرش منصوب (مُحْتَرَمًا) است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-04-afaal-naqeseh",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "عربی ۲ · درس ۷ افعال ناقصه",
+            question = "مضارعِ «كانَ» و امر آن کدام است؟",
+            options = listOf("يَكونُ، كُنْ", "يَكانُ، كانْ", "يَكينُ، كِنْ", "يُكَوِّنُ، كَوِّنْ"),
+            correctIndex = 0,
+            explanation = "يَكونُ = می‌باشد، كُنْ = باش."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabi2-04-afaal-naqeseh",
+            subjectId = "arabic",
+            number = 9,
+            sourceTag = "عربی ۲ · درس ۷ افعال ناقصه",
+            question = "در «كانَ الْجُنودُ واقِفينَ لِلْحِراسَةِ» نقش «واقِفينَ» چیست؟",
+            options = listOf("حال", "مفعول", "خبر كانَ (منصوب)", "مضاف‌الیه"),
+            correctIndex = 2,
+            explanation = "«ـينَ» نشانهٔ نصبِ خبرِ كانَ است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-01-lesson1-la-nafy-jins",
             subjectId = "arabic",
             number = 1,
-            sourceTag = "عربی ۳ · درس ۱ لای نفی جنس",
-            question = "در «لا رَجُلَ فِی الدّارِ» نوع «لا» چیست؟",
-            options = listOf("لای نفی فعل", "لای نهی", "لای نفی جنس", "لای جواب"),
-            correctIndex = 2,
-            explanation = "«لا» بر سر اسم نکره آمده و اسمش با فتحه (بدون تنوین) آمده است: هیچ مردی در خانه نیست."
+            sourceTag = "عربی ۳ · درس ۱ حروف مشبّهه و لای نفی جنس",
+            question = "معنای «لَعَلَّ» چیست؟",
+            options = listOf("کاش", "شاید، امید است", "گویی", "ولی"),
+            correctIndex = 1,
+            explanation = "لَيْتَ = کاش؛ لَعَلَّ = شاید/امید است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-01-lesson1-la-nafy-jins",
             subjectId = "arabic",
             number = 2,
-            sourceTag = "عربی ۳ · درس ۱ لای نفی جنس",
-            question = "ترجمهٔ «لا خَیْرَ فی قَوْلٍ إلّا مَعَ الْفِعْلِ» کدام است؟",
-            options = listOf("هیچ خیری در گفتاری نیست مگر همراه کردار", "خیری را در گفتار نگو", "گفتار بدون کردار خیر است", "خیر فقط در گفتار است"),
-            correctIndex = 0,
-            explanation = "لای نفی جنس «هیچ... نیست» ترجمه می‌شود."
+            sourceTag = "عربی ۳ · درس ۱ حروف مشبّهه و لای نفی جنس",
+            question = "ترجمهٔ «كَأَنَّهُنَّ الْياقوتُ وَالْمَرْجانُ» کدام است؟",
+            options = listOf("ای کاش آنان یاقوت و مرجان باشند", "شاید آنان یاقوت و مرجان‌اند", "آنان یاقوت و مرجان نیستند", "آنان مانند یاقوت و مرجان‌اند"),
+            correctIndex = 3,
+            explanation = "«كَأَنَّ» = گویی، مانند."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-01-lesson1-la-nafy-jins",
             subjectId = "arabic",
             number = 3,
-            sourceTag = "عربی ۳ · درس ۱ لای نفی جنس",
-            question = "کدام «لا» لای نفی جنس است؟",
-            options = listOf("لا تَکْذِبْ", "لا یَذْهَبُ", "لا، ما ذَهَبْتُ", "لا شَکَّ فیهِ"),
-            correctIndex = 3,
-            explanation = "«لا»ی نهی و نفی بر سر فعل‌اند و «لا»ی جواب پاسخ منفی به پرسش است."
+            sourceTag = "عربی ۳ · درس ۱ حروف مشبّهه و لای نفی جنس",
+            question = "در «لَيْتَ مَهْدِيًّا فائِزٌ» اعراب دو کلمه چیست؟",
+            options = listOf("هر دو منصوب", "هر دو مرفوع", "مَهْدِيًّا منصوب (اسم لیت)، فائِزٌ مرفوع (خبر لیت)", "مَهْدِيًّا مرفوع، فائِزٌ منصوب"),
+            correctIndex = 2,
+            explanation = "حروف مشبّهه اسم را منصوب می‌کنند و خبر مرفوع می‌ماند."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-01-lesson1-la-nafy-jins",
             subjectId = "arabic",
             number = 4,
-            sourceTag = "عربی ۳ · درس ۱ لای نفی جنس",
-            question = "اسم لای نفی جنس معمولاً چه ویژگی‌هایی دارد؟",
-            options = listOf("معرفه با ال", "نکره و بدون تنوین (با فتحه)", "مرفوع با تنوین", "همیشه جمع"),
-            correctIndex = 1,
-            explanation = "مانند «لا عِلْمَ»، «لا شَکَّ»."
+            sourceTag = "عربی ۳ · درس ۱ حروف مشبّهه و لای نفی جنس",
+            question = "معنای «لِأَنَّ» چیست؟",
+            options = listOf("زیرا", "که", "ولی", "شاید"),
+            correctIndex = 0,
+            explanation = "لِأَنَّ = زیرا، برای این‌که."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-01-lesson1-la-nafy-jins",
             subjectId = "arabic",
             number = 5,
-            sourceTag = "عربی ۳ · درس ۱ لای نفی جنس",
-            question = "در «لا خَیْرَ فِی الْکَذِبِ» خبر «لا» کدام است؟",
-            options = listOf("خَیْرَ", "فِی الْکَذِبِ (جار و مجرور)", "لا", "خبر ندارد"),
-            correctIndex = 1,
-            explanation = "«خیرَ» اسم لای نفی جنس و «فی الکذب» خبر آن است: هیچ خیری در دروغ نیست."
+            sourceTag = "عربی ۳ · درس ۱ حروف مشبّهه و لای نفی جنس",
+            question = "در کدام عبارت «لا» نفی جنس است؟",
+            options = listOf("لا تَحْزَنْ إنَّ اللّٰهَ مَعَنا", "الَّذينَ لا يَعْلَمونَ", "أَ أَنْتَ مِنْ بيرْجَنْدَ؟ لا", "ذٰلِكَ الْكِتابُ لا رَيْبَ فيهِ"),
+            correctIndex = 3,
+            explanation = "«لا» بر سر اسم بی‌الـ با فتحه ← هیچ … نیست."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-01-lesson1-la-nafy-jins",
             subjectId = "arabic",
             number = 6,
-            sourceTag = "عربی ۳ · درس ۱ لای نفی جنس",
-            question = "ترجمهٔ «لا تَحْزَنْ» با «لا حُزْنَ» چه تفاوتی دارد؟",
-            options = listOf("هر دو نهی‌اند", "هر دو نفی جنس‌اند", "هیچ تفاوتی ندارند", "اولی «غمگین مباش» (نهی) و دومی «هیچ اندوهی نیست» (نفی جنس)"),
-            correctIndex = 3,
-            explanation = "«لا» بر سر فعل مجزوم نهی است و بر سر اسم نکره، نفی جنس."
+            sourceTag = "عربی ۳ · درس ۱ حروف مشبّهه و لای نفی جنس",
+            question = "ترجمهٔ «لا مُصيبَةَ أَعْظَمُ مِنَ الْجَهْلِ» کدام است؟",
+            options = listOf("مصیبت بزرگ نادانی است", "هیچ مصیبتی بزرگ‌تر از نادانی نیست", "مصیبتی بزرگ‌تر از نادانی نبود", "نادانی را مصیبت بزرگ ندان"),
+            correctIndex = 1,
+            explanation = "لای نفی جنس ← «هیچ … نیست»؛ أعظم اسم تفضیل با مِنْ ← بزرگ‌تر."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-01-lesson1-la-nafy-jins",
             subjectId = "arabic",
             number = 7,
-            sourceTag = "عربی ۳ · درس ۱ لای نفی جنس",
-            question = "کدام عبارت ترجمهٔ «لا فَقْرَ کَالْجَهْلِ» است؟",
-            options = listOf("هیچ فقری مانند نادانی نیست", "فقر مانند نادانی است", "نادانی فقر نیست", "فقر و نادانی نیست"),
-            correctIndex = 0,
-            explanation = "«لا»ی نفی جنس + اسم نکره: هیچ ... نیست."
+            sourceTag = "عربی ۳ · درس ۱ حروف مشبّهه و لای نفی جنس",
+            question = "در «لا شَيْءَ أَحْسَنُ مِنَ الْعَفْوِ» خبر «لا» کدام است؟",
+            options = listOf("شَيْءَ", "أَحْسَنُ", "الْعَفْوِ", "مِنَ الْعَفْوِ"),
+            correctIndex = 1,
+            explanation = "اسم لا: شَيْءَ (بی‌تنوین، فتحه)؛ خبر لا: أَحْسَنُ (مرفوع)."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-01-lesson1-la-nafy-jins",
             subjectId = "arabic",
             number = 8,
-            sourceTag = "عربی ۳ · درس ۱ لای نفی جنس",
-            question = "در «لا إلهَ إلّا اللهُ» کلمهٔ «إلهَ» چه نقشی دارد؟",
-            options = listOf("خبر لا", "مستثنی", "اسم لای نفی جنس", "فاعل"),
-            correctIndex = 2,
-            explanation = "«إلهَ» نکره و با فتحه، اسم لای نفی جنس است؛ «اللهُ» پس از إلّا آمده است."
+            sourceTag = "عربی ۳ · درس ۱ حروف مشبّهه و لای نفی جنس",
+            question = "ترجمهٔ «لا إكْراهَ فِي الدّينِ» کدام است؟",
+            options = listOf("در دین اجبار نکنید", "اجبار در دین نبود", "دین را اجبار نکن", "هیچ اجباری در دین نیست"),
+            correctIndex = 3,
+            explanation = "«لا» بر سر اسم آمده (نفی جنس)، نه بر سر فعل (نهی)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "ar12-01-lesson1-la-nafy-jins",
+            subjectId = "arabic",
+            number = 9,
+            sourceTag = "عربی ۳ · درس ۱ حروف مشبّهه و لای نفی جنس",
+            question = "کدام گزینه معنای «لٰكِنَّ» را درست آورده است؟",
+            options = listOf("ولی (کامل کردن پیام و رفع ابهام)", "همانا (تأکید)", "که (پیوند)", "کاش (آرزو)"),
+            correctIndex = 0,
+            explanation = "لٰكِنَّ = ولی: إنَّ اللّٰهَ لَذو فَضْلٍ عَلَى النّاسِ وَلٰكِنَّ أَكْثَرَ النّاسِ لا يَشْكُرونَ."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-02-lesson2-hal",
             subjectId = "arabic",
             number = 1,
             sourceTag = "عربی ۳ · درس ۲ حال",
-            question = "در «جاءَ الطّالِبُ مَسْرورًا» حال کدام است؟",
-            options = listOf("الطّالِبُ", "جاءَ", "حال ندارد", "مَسْرورًا"),
-            correctIndex = 3,
-            explanation = "حال اسم نکرهٔ منصوبی است که چگونگی صاحب حال را هنگام وقوع فعل بیان می‌کند."
+            question = "ترجمهٔ «رَأَيْتُ الْوَلَدَ مَسْرورًا» کدام است؟",
+            options = listOf("پسر خوشحال را دیدم", "پسر خوشحالی را دیدم", "پسر را خوشحال دیدم", "پسرِ خوشحالم را دیدم"),
+            correctIndex = 2,
+            explanation = "معرفه + نکرهٔ منصوب ← حال (قید حالت)."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-02-lesson2-hal",
             subjectId = "arabic",
             number = 2,
             sourceTag = "عربی ۳ · درس ۲ حال",
-            question = "صاحب حال در «شاهَدْتُ الْأَطْفالَ فَرِحینَ» کدام است؟",
-            options = listOf("تُ (فاعل)", "الْأَطْفالَ", "فَرِحینَ", "شاهَدْتُ"),
-            correctIndex = 1,
-            explanation = "«فرحینَ» جمع است و با «الأطفال» مطابقت دارد نه با فاعل مفرد؛ ترجمه: کودکان را شادمان دیدم."
+            question = "در کدام عبارت «مَسْرور» صفت است؟",
+            options = listOf("رَأَيْتُ الْوَلَدَ مَسْرورًا", "رَجَعَ الْوَلَدُ مَسْرورًا", "جاءَ الْوَلَدانِ مَسْرورَيْنِ", "رَأَيْتُ وَلَدًا مَسْرورًا"),
+            correctIndex = 3,
+            explanation = "نکره + نکره ← صفت."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-02-lesson2-hal",
             subjectId = "arabic",
             number = 3,
             sourceTag = "عربی ۳ · درس ۲ حال",
-            question = "ترجمهٔ «رَجَعَ الْمُسافِرونَ سالِمینَ» کدام است؟",
-            options = listOf("مسافران سالم برمی‌گردند", "مسافرانِ سالم برگشتند", "مسافران سالم برگشتند", "مسافران برگشتند و سالم ماندند"),
-            correctIndex = 2,
-            explanation = "«سالمینَ» حال (منصوب به ی) است و قید حالت ترجمه می‌شود، نه صفت."
+            question = "حال در «رَجَعَ اللّاعِبونَ مِنَ الْمُسابَقَةِ مُبْتَسِمينَ» کدام است؟",
+            options = listOf("اللّاعِبونَ", "مُبْتَسِمينَ", "الْمُسابَقَةِ", "رَجَعَ"),
+            correctIndex = 1,
+            explanation = "مُبْتَسِمينَ نکرهٔ منصوب و بیانگر حالت بازیکنان است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-02-lesson2-hal",
             subjectId = "arabic",
             number = 4,
             sourceTag = "عربی ۳ · درس ۲ حال",
-            question = "کدام عبارت حال دارد؟",
-            options = listOf("ذَهَبَتِ الْبِنْتُ ضاحِکَةً", "ذَهَبَتْ بِنْتٌ ضاحِکَةٌ", "الْبِنْتُ ضاحِکَةٌ", "إنَّ الْبِنْتَ ضاحِکَةٌ"),
-            correctIndex = 0,
-            explanation = "«ضاحکةً» منصوب و نکره است و حالت صاحب حالِ معرفه را بیان می‌کند؛ در بقیه صفت یا خبر است."
+            question = "ترجمهٔ «وَخُلِقَ الْإنْسانُ ضَعيفًا» کدام است؟",
+            options = listOf("و انسانِ ناتوان را آفرید", "و انسان ناتوانی آفرید", "و انسان ناتوان آفریده شد", "و انسان ضعف را آفرید"),
+            correctIndex = 2,
+            explanation = "ضَعيفًا حال است؛ «خُلِقَ» مجهول."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-02-lesson2-hal",
             subjectId = "arabic",
             number = 5,
             sourceTag = "عربی ۳ · درس ۲ حال",
-            question = "در «جاءَ الْوَلَدُ وَ هُوَ یَبْتَسِمُ» حال چیست؟",
-            options = listOf("جملهٔ «وَ هُوَ یَبْتَسِمُ» (جملهٔ حالیه)", "الْوَلَدُ", "یَبْتَسِمُ به‌تنهایی صفت است", "حال ندارد"),
+            question = "در «رَأَيْتُ الْفَلّاحَ وَهُوَ يَجْمَعُ الْمَحْصولَ» نوع حال چیست؟",
+            options = listOf("جملهٔ حالیه با واو", "حال مفرد", "صفت", "خبر"),
             correctIndex = 0,
-            explanation = "حال می‌تواند جمله باشد و اغلب با «و» حالیه می‌آید: پسر آمد در حالی که لبخند می‌زد."
+            explanation = "وَ + ضمیر + خبر ← جملهٔ حالیه: در حالی که …"
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-02-lesson2-hal",
             subjectId = "arabic",
             number = 6,
             sourceTag = "عربی ۳ · درس ۲ حال",
-            question = "اعراب حالِ مفرد چیست؟",
-            options = listOf("مرفوع", "مجرور", "منصوب", "مجزوم"),
-            correctIndex = 2,
-            explanation = "حال از منصوبات است."
+            question = "ترجمهٔ «اِرْجِعي إلى رَبِّكِ راضِيَةً مَرْضِيَّةً» کدام است؟",
+            options = listOf("به سوی پروردگارت بازگرد در حالی که خشنودی و مورد خشنودی", "به سوی پروردگارِ خشنود و پسندیده بازگرد", "پروردگارت خشنود و پسندیده بازگشت", "به سوی پروردگارت بازگرد تا خشنود شوی"),
+            correctIndex = 0,
+            explanation = "راضِيَةً و مَرْضِيَّةً دو حال‌اند."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-02-lesson2-hal",
             subjectId = "arabic",
             number = 7,
             sourceTag = "عربی ۳ · درس ۲ حال",
-            question = "تفاوت حال و صفت در «رَأَیْتُ الْعامِلَ نَشیطًا» و «رَأَیْتُ الْعامِلَ النَّشیطَ» چیست؟",
-            options = listOf("هر دو صفت‌اند", "در اولی «نشیطًا» حال و در دومی «النشیطَ» صفت است", "هر دو حال‌اند", "در اولی صفت و در دومی حال است"),
-            correctIndex = 1,
-            explanation = "حال نکره است ولی صفتِ موصوف معرفه، معرفه (با ال) می‌آید."
+            question = "کدام گزینه حال ندارد؟",
+            options = listOf("ذَهَبَتِ الْبِنْتُ فَرِحَةً", "وَصَلَ الْمُسافِرانِ مُتَأَخِّرَيْنِ", "ذَهَبَتِ الْبِنْتُ الْفَرِحَةُ", "تَجْتَهِدُ الطّالِبَةُ راضِيَةً"),
+            correctIndex = 2,
+            explanation = "الْفَرِحَةُ با «الـ» صفت است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-02-lesson2-hal",
             subjectId = "arabic",
             number = 8,
             sourceTag = "عربی ۳ · درس ۲ حال",
-            question = "ترجمهٔ «یَتَکَلَّمُ الْمُعَلِّمُ واقِفًا» کدام است؟",
-            options = listOf("معلمِ ایستاده سخن می‌گوید", "معلم ایستاد و سخن گفت", "معلم می‌ایستد", "معلم ایستاده سخن می‌گوید"),
+            question = "در تحلیل صرفی «يَشْتَغِلونَ» کدام درست است؟",
+            options = listOf("مضارع، للمخاطبين، مزید از باب استفعال، مجهول", "مضارع، للغائبين، مزید ثلاثی از باب افتعال، معلوم، لازم", "ماضی، للغائبين، مجرد، متعدی", "مضارع، للغائبين، مزید از باب افتعال، متعدی"),
+            correctIndex = 1,
+            explanation = "اشتغل یشتغل (افتعال) مفعول نمی‌گیرد ← لازم."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "ar12-02-lesson2-hal",
+            subjectId = "arabic",
+            number = 9,
+            sourceTag = "عربی ۳ · درس ۲ حال",
+            question = "ترجمهٔ «وَلا تَهِنوا وَلا تَحْزَنوا وَأَنْتُمُ الْأَعْلَوْنَ» کدام است؟",
+            options = listOf("سست نشوید و اندوهگین نباشید و شما برتر شوید", "شما برترید پس سست نمی‌شوید", "سست نشدید و اندوهگین نشدید چون برتر بودید", "سست نشوید و اندوهگین نباشید در حالی که شما برترید"),
             correctIndex = 3,
-            explanation = "«واقفًا» حال است و به‌صورت قید حالت ترجمه می‌شود."
+            explanation = "«وَأَنْتُمُ الْأَعْلَوْنَ» جملهٔ حالیه است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 1,
-            sourceTag = "عربی ۳ · درس ۳ استثنا و حصر",
-            question = "در «جاءَ الطُّلّابُ إلّا عَلِیًّا» مستثنی منه کدام است؟",
-            options = listOf("عَلِیًّا", "إلّا", "الطُّلّابُ", "جاءَ"),
+            sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
+            question = "در «حَضَرَ الزُّمَلاءُ في صالَةِ الِامْتِحانِ إلّا حامِدًا» مستثنى منه کدام است؟",
+            options = listOf("حامِدًا", "صالَةِ", "الزُّمَلاءُ", "الِامْتِحانِ"),
             correctIndex = 2,
-            explanation = "مستثنی منه همان گروه کلی است که یک مورد از آن جدا شده است."
+            explanation = "مستثنى از «الزُّمَلاءُ» جدا شده است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 2,
-            sourceTag = "عربی ۳ · درس ۳ استثنا و حصر",
-            question = "ترجمهٔ «ما نَجَحَ إلّا الْمُجْتَهِدُ» کدام است؟",
-            options = listOf("فقط تلاشگر موفق شد", "تلاشگر موفق نشد", "همه جز تلاشگر موفق شدند", "تلاشگر موفق نمی‌شود"),
+            sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
+            question = "در «اَلزُّمَلاءُ حَضَروا إلّا حامِدًا» مستثنى منه چیست؟",
+            options = listOf("الزُّمَلاءُ (مرجع واو)", "واو در حَضَروا", "حامِدًا", "مستثنى منه ندارد"),
             correctIndex = 0,
-            explanation = "جملهٔ منفی + إلّا و حذف مستثنی منه = اسلوب حصر؛ «فقط» ترجمه می‌شود."
+            explanation = "طبق پانویس کتاب، مستثنى منه مرجع واو است، نه خود واو."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 3,
-            sourceTag = "عربی ۳ · درس ۳ استثنا و حصر",
-            question = "در کدام جمله اسلوب حصر آمده است؟",
-            options = listOf("نَجَحَ الطُّلّابُ إلّا واحِدًا", "قَرَأْتُ الْکُتُبَ إلّا کِتابًا", "خَرَجَ النّاسُ إلّا الْمَریضَ", "لا یَعْلَمُ الْغَیْبَ إلّا اللهُ"),
+            sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
+            question = "ترجمهٔ «ما شاهَدْتُ فِي الْمَكْتَبَةِ إلّا كاظِمًا» کدام است؟",
+            options = listOf("در کتابخانه کاظم را ندیدم", "در کتابخانه همه را جز کاظم دیدم", "کاظم را در کتابخانه دیدم و کسی دیگر را هم", "در کتابخانه فقط کاظم را دیدم"),
             correctIndex = 3,
-            explanation = "در حصر، جمله منفی است و مستثنی منه ذکر نشده است؛ در بقیه مستثنی منه آمده است."
+            explanation = "جملهٔ منفی + إلّا بدون مستثنى منه ← ترجمهٔ مثبت با «فقط»."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 4,
-            sourceTag = "عربی ۳ · درس ۳ استثنا و حصر",
-            question = "اعراب مستثنی در «حَضَرَ الضُّیوفُ إلّا ضَیْفًا» چیست؟",
-            options = listOf("مرفوع", "منصوب", "مجرور", "مجزوم"),
+            sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
+            question = "ترجمهٔ «وَمَا الْحَياةُ الدُّنْيا إلّا لَعِبٌ وَلَهْوٌ» کدام است؟",
+            options = listOf("زندگی دنیا بازی و سرگرمی نیست", "زندگی دنیا فقط بازی و سرگرمی است", "زندگی دنیا جز بازی است", "بازی و سرگرمی زندگی دنیا نیست"),
             correctIndex = 1,
-            explanation = "وقتی مستثنی منه ذکر شده و جمله مثبت است، مستثنی منصوب است."
+            explanation = "ما … إلّا ← فقط."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 5,
-            sourceTag = "عربی ۳ · درس ۳ استثنا و حصر",
-            question = "ترجمهٔ «إنَّما الْمُؤْمِنونَ إخْوَةٌ» کدام است؟",
-            options = listOf("مؤمنان برادر نیستند", "مؤمنان فقط برادرند (همانا مؤمنان برادرند)", "برادران مؤمن‌اند", "شاید مؤمنان برادر باشند"),
+            sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
+            question = "در «كُلُّ شَيْءٍ هالِكٌ إلّا وَجْهَهُ» مستثنى کدام است؟",
+            options = listOf("كُلُّ شَيْءٍ", "وَجْهَ", "هالِكٌ", "ضمیر ـهُ"),
             correctIndex = 1,
-            explanation = "«إنّما» از ادات حصر است."
+            explanation = "مستثنى بعد از «إلّا» آمده و منصوب است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 6,
-            sourceTag = "عربی ۳ · درس ۳ استثنا و حصر",
-            question = "در «اِشْتَرَیْتُ ثَلاثَةَ کیلوغراماتٍ عِنَبًا» تمییز کدام است؟",
-            options = listOf("ثَلاثَةَ", "کیلوغراماتٍ", "اِشْتَرَیْتُ", "عِنَبًا"),
+            sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
+            question = "در «فَسَجَدَ الْمَلائِكَةُ كُلُّهُمْ أَجْمَعونَ إلّا إبْليسَ» مستثنى منه کدام است؟",
+            options = listOf("إبْليسَ", "أَجْمَعونَ", "سَجَدَ", "الْمَلائِكَةُ"),
             correctIndex = 3,
-            explanation = "تمییز اسم نکرهٔ منصوبی است که ابهام مقدار (اینجا وزن) را برطرف می‌کند."
+            explanation = "ابلیس از فرشتگان جدا شده؛ کلّهم و أجمعون تأکیدند."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 7,
-            sourceTag = "عربی ۳ · درس ۳ استثنا و حصر",
-            question = "در «اِزْدادَ الطّالِبُ عِلْمًا» نقش «عِلْمًا» چیست؟",
-            options = listOf("تمییز", "حال", "مفعول مطلق", "مفعول‌به"),
+            sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
+            question = "ترجمهٔ «لا يَيْأَسُ مِنْ رَوْحِ اللّٰهِ إلَّا الْقَوْمُ الْكافِرونَ» کدام است؟",
+            options = listOf("فقط گروه کافران از رحمت خدا ناامید می‌شوند", "گروه کافران از رحمت خدا ناامید نمی‌شوند", "از رحمت خدا ناامید نشوید ای کافران", "جز کافران همه ناامید می‌شوند"),
             correctIndex = 0,
-            explanation = "«علمًا» ابهام «ازدیاد» را برطرف می‌کند: دانشجو از نظر دانش افزون شد."
+            explanation = "منفی + إلّا بدون مستثنى منه ← «فقط»."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 8,
-            sourceTag = "عربی ۳ · درس ۳ استثنا و حصر",
-            question = "تفاوت تمییز و حال در چیست؟",
-            options = listOf("هیچ تفاوتی ندارند", "تمییز همیشه مرفوع است", "حال حالت صاحب حال را هنگام فعل بیان می‌کند و تمییز ابهام یک کلمه یا جمله را برطرف می‌کند", "حال همیشه جامد است"),
+            sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
+            question = "در «اِشْتَرَيْتُ أَنْواعَ الْفاكِهَةِ إلَّا الْأَناناسَ» ترجمهٔ درست کدام است؟",
+            options = listOf("فقط آناناس خریدم", "آناناس را از انواع میوه نخریدم و میوه نخریدم", "انواع میوه را خریدم جز آناناس", "انواع میوه و آناناس را خریدم"),
             correctIndex = 2,
-            explanation = "هر دو نکره و منصوب‌اند ولی کارکردشان فرق دارد؛ حال معمولاً مشتق و تمییز معمولاً جامد است."
+            explanation = "جملهٔ مثبت + إلّا ← «جز»."
         ),
         LessonPracticeQuestion(
-            lessonId = "ar12-04-lesson4-standalone-mansoobat",
+            lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
-            number = 1,
-            sourceTag = "عربی ۳ · مفعول‌فیه و مفعول‌له",
-            question = "در «سافَرْتُ یَوْمَ الْجُمُعَةِ» نقش «یَوْمَ» چیست؟",
-            options = listOf("مفعول‌به", "مفعول‌له", "حال", "مفعول‌فیه (ظرف زمان)"),
+            number = 9,
+            sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
+            question = "کدام عبارت استثنا ندارد؟",
+            options = listOf("كُلُّ وِعاءٍ يَضيقُ بِما جُعِلَ فيهِ إلّا وِعاءَ الْعِلْمِ", "كُلُّ شَيْءٍ يَرْخُصُ إذا كَثُرَ إلَّا الْأَدَبَ", "حَلَّ الطُّلّابُ مَسائِلَ الرِّياضِيّاتِ إلّا مَسْأَلَةً", "إنَّ الْإنْسانَ لَفي خُسْرٍ"),
             correctIndex = 3,
-            explanation = "مفعول‌فیه زمان یا مکان وقوع فعل را بیان می‌کند و منصوب است."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-04-lesson4-standalone-mansoobat",
-            subjectId = "arabic",
-            number = 2,
-            sourceTag = "عربی ۳ · مفعول‌فیه و مفعول‌له",
-            question = "در «جَلَسْتُ أَمامَ الْمُعَلِّمِ» نقش «أَمامَ» چیست؟",
-            options = listOf("مبتدا", "مفعول‌فیه (ظرف مکان)", "مفعول مطلق", "مضاف‌الیه"),
-            correctIndex = 1,
-            explanation = "«أمامَ» مکان نشستن را نشان می‌دهد؛ «المعلّمِ» مضاف‌الیه آن است."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-04-lesson4-standalone-mansoobat",
-            subjectId = "arabic",
-            number = 3,
-            sourceTag = "عربی ۳ · مفعول‌فیه و مفعول‌له",
-            question = "در «قُمْتُ احْتِرامًا لِلْمُعَلِّمِ» نقش «احْتِرامًا» چیست؟",
-            options = listOf("مفعول‌فیه", "حال", "مفعول‌له", "تمییز"),
-            correctIndex = 2,
-            explanation = "مفعول‌له مصدری منصوب است که علت انجام فعل را بیان می‌کند: به احترام معلم برخاستم."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-04-lesson4-standalone-mansoobat",
-            subjectId = "arabic",
-            number = 4,
-            sourceTag = "عربی ۳ · مفعول‌فیه و مفعول‌له",
-            question = "مفعول‌له به کدام پرسش پاسخ می‌دهد؟",
-            options = listOf("چرا؟ (علت انجام کار)", "کجا؟", "کِی؟", "چگونه؟ (حالت فاعل)"),
-            correctIndex = 0,
-            explanation = "ظرف زمان و مکان به «کی/کجا» و حال به «چگونه» پاسخ می‌دهد؛ مفعول‌له علت را می‌گوید."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-04-lesson4-standalone-mansoobat",
-            subjectId = "arabic",
-            number = 5,
-            sourceTag = "عربی ۳ · مفعول‌فیه و مفعول‌له",
-            question = "ترجمهٔ «یَصومُ الْمُؤْمِنُ طَلَبًا لِرِضا اللهِ» کدام است؟",
-            options = listOf("مؤمن برای طلب خشنودی خدا روزه می‌گیرد", "مؤمن خشنودی خدا را طلب کرد و روزه گرفت", "خشنودی خدا در روزهٔ مؤمن است", "مؤمن روزه گرفت در حالی که خدا خشنود بود"),
-            correctIndex = 0,
-            explanation = "«طلبًا» مفعول‌له است و با «برای / به خاطرِ» ترجمه می‌شود."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-04-lesson4-standalone-mansoobat",
-            subjectId = "arabic",
-            number = 6,
-            sourceTag = "عربی ۳ · مفعول‌فیه و مفعول‌له",
-            question = "کدام کلمه در «رَجَعْتُ إلَی الْبَیْتِ لَیْلًا» مفعول‌فیه است؟",
-            options = listOf("الْبَیْتِ", "إلَی", "لَیْلًا", "رَجَعْتُ"),
-            correctIndex = 2,
-            explanation = "«لیلًا» زمان بازگشت را نشان می‌دهد و منصوب است؛ «البیت» مجرور به حرف جرّ است."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-04-lesson4-standalone-mansoobat",
-            subjectId = "arabic",
-            number = 7,
-            sourceTag = "عربی ۳ · مفعول‌فیه و مفعول‌له",
-            question = "در کدام جمله «یَوْم» مفعول‌فیه نیست؟",
-            options = listOf("صُمْتُ یَوْمًا", "هذا یَوْمٌ جَمیلٌ", "سافَرْتُ یَوْمَ السَّبْتِ", "أَزورُکَ یَوْمَ الْجُمُعَةِ"),
-            correctIndex = 1,
-            explanation = "در «هذا یومٌ جمیلٌ»، «یومٌ» خبرِ مرفوع است؛ در بقیه زمان وقوع فعل و منصوب است."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-04-lesson4-standalone-mansoobat",
-            subjectId = "arabic",
-            number = 8,
-            sourceTag = "عربی ۳ · مفعول‌فیه و مفعول‌له",
-            question = "اعراب مفعول‌فیه و مفعول‌له چیست؟",
-            options = listOf("هر دو مرفوع‌اند", "مفعول‌فیه مجرور و مفعول‌له منصوب است", "هر دو مجرورند", "هر دو منصوب‌اند"),
-            correctIndex = 3,
-            explanation = "هر دو از منصوبات‌اند."
+            explanation = "عبارت «إنَّ الْإنْسانَ لَفي خُسْرٍ» به‌تنهایی «إلّا» ندارد؛ استثنا در آیهٔ بعد می‌آید."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-04-lesson4-5-monada-mafoul-ialal",
             subjectId = "arabic",
             number = 1,
-            sourceTag = "عربی ۳ · منادا، مفعول مطلق و اعلال (مرور ترکیبی)",
-            question = "در «یا طالِبُ، اجْتَهِدْ» (خطاب به دانش‌آموزی معین) منادا چگونه است؟",
-            options = listOf("منادای مضاف، منصوب", "نکرهٔ غیرمقصوده، منصوب", "نکرهٔ مقصوده، مبنی بر ضم", "مبتدا، مرفوع"),
-            correctIndex = 2,
-            explanation = "وقتی اسم نکره برای شخصی معین ندا داده شود، مثل علم مفرد مبنی بر ضم است."
+            sourceTag = "عربی ۳ · درس ۴ مفعول مطلق",
+            question = "ترجمهٔ «اِسْتَغْفَرْتُ اللّٰهَ اسْتِغْفارًا» کدام است؟",
+            options = listOf("از خدا آمرزشی خواستم", "از خدا بی‌گمان آمرزش خواستم", "از خدا مانند آمرزش‌خواهان آمرزش خواستم", "از خدا آمرزش خواهم خواست"),
+            correctIndex = 1,
+            explanation = "مفعول مطلق تأکیدی ← «قطعاً، بی‌گمان»."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-04-lesson4-5-monada-mafoul-ialal",
             subjectId = "arabic",
             number = 2,
-            sourceTag = "عربی ۳ · منادا، مفعول مطلق و اعلال (مرور ترکیبی)",
-            question = "کدام عبارت منادا دارد؟",
-            options = listOf("یا رَبِّ", "رَبُّنا اللهُ", "رَبٌّ کَریمٌ", "لِلّهِ الْحَمْدُ"),
-            correctIndex = 0,
-            explanation = "«یا» حرف ندا و «ربِّ» منادای مضاف به یای متکلّم است."
+            sourceTag = "عربی ۳ · درس ۴ مفعول مطلق",
+            question = "ترجمهٔ «اِسْتَغْفَرْتُ اللّٰهَ اسْتِغْفارَ الصّالِحينَ» کدام است؟",
+            options = listOf("از خدا برای درستکاران آمرزش خواستم", "از خدا و درستکاران آمرزش خواستم", "از خدا مانند درستکاران آمرزش خواستم", "از خدا بی‌گمان آمرزش خواستم"),
+            correctIndex = 2,
+            explanation = "نوعیِ دارای مضاف‌الیه ← «مانندِ»."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-04-lesson4-5-monada-mafoul-ialal",
             subjectId = "arabic",
             number = 3,
-            sourceTag = "عربی ۳ · منادا، مفعول مطلق و اعلال (مرور ترکیبی)",
-            question = "در «یا إلهی» منادا از چه نوعی است؟",
-            options = listOf("منادای علم مفرد", "نکرهٔ مقصوده", "فاعل", "منادای مضاف"),
-            correctIndex = 3,
-            explanation = "«إلهی» = إله + ی (من)؛ منادای مضاف است: ای خدای من."
+            sourceTag = "عربی ۳ · درس ۴ مفعول مطلق",
+            question = "ترجمهٔ «فَاصْبِرْ صَبْرًا جَميلًا» کدام است؟",
+            options = listOf("پس به زیبایی صبر کن", "پس صبری زیبا داشتی", "پس صبر کن، صبر زیباست", "پس قطعاً صبر کن"),
+            correctIndex = 0,
+            explanation = "نوعیِ دارای صفت ← صفت را قید کن."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-04-lesson4-5-monada-mafoul-ialal",
             subjectId = "arabic",
             number = 4,
-            sourceTag = "عربی ۳ · منادا، مفعول مطلق و اعلال (مرور ترکیبی)",
-            question = "در «نَجَحَ الطّالِبُ نَجاحًا باهِرًا» نوع مفعول مطلق چیست؟",
-            options = listOf("تأکیدی", "نوعی (همراه صفت)", "مفعول‌به", "حال"),
-            correctIndex = 1,
-            explanation = "مفعول مطلقی که صفت یا مضاف‌الیه دارد، نوعی است: به‌طرزی درخشان موفق شد."
+            sourceTag = "عربی ۳ · درس ۴ مفعول مطلق",
+            question = "نوع مفعول مطلق در «وَكَلَّمَ اللّٰهُ موسى تَكْليمًا» چیست؟",
+            options = listOf("تأکیدی", "نوعی با صفت", "نوعی با مضاف‌الیه", "مفعول‌به است"),
+            correctIndex = 0,
+            explanation = "مصدر تنها بدون صفت و مضاف‌الیه ← تأکیدی."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-04-lesson4-5-monada-mafoul-ialal",
             subjectId = "arabic",
             number = 5,
-            sourceTag = "عربی ۳ · منادا، مفعول مطلق و اعلال (مرور ترکیبی)",
-            question = "کدام جمله مفعول مطلق تأکیدی دارد؟",
-            options = listOf("اِسْتَغْفَرْتُ اللهَ اسْتِغْفارَ الصّالِحینَ", "اِسْتَغْفَرْتُ اللهَ اسْتِغْفارًا", "اِسْتِغْفارُکَ جَمیلٌ", "طَلَبْتُ الْاِسْتِغْفارَ"),
-            correctIndex = 1,
-            explanation = "مصدر منصوب هم‌ریشه بدون صفت و مضاف‌الیه تأکیدی است؛ با مضاف‌الیه نوعی می‌شود؛ در بقیه مبتدا یا مفعول‌به است."
+            sourceTag = "عربی ۳ · درس ۴ مفعول مطلق",
+            question = "در کدام عبارت مفعول مطلق آمده است؟",
+            options = listOf("أُحِبُّ الْقِراءَةَ كَثيرًا", "تَجْتَهِدُ الْأُمُّ لِتَرْبِيَةِ أَوْلادِها", "اُذْكُرُوا اللّٰهَ ذِكْرًا كَثيرًا", "شاهَدْتُ مَنْظَرًا جَميلًا"),
+            correctIndex = 2,
+            explanation = "«ذِكْرًا» مصدرِ همان فعلِ «اُذْكُروا» است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-04-lesson4-5-monada-mafoul-ialal",
             subjectId = "arabic",
             number = 6,
-            sourceTag = "عربی ۳ · منادا، مفعول مطلق و اعلال (مرور ترکیبی)",
-            question = "مفعول مطلق تأکیدی معمولاً با کدام قید ترجمه می‌شود؟",
-            options = listOf("مانندِ", "سپس", "هرگز", "قطعاً / به‌راستی"),
-            correctIndex = 3,
-            explanation = "مفعول مطلق تأکیدی وقوع فعل را تأکید می‌کند."
+            sourceTag = "عربی ۳ · درس ۴ مفعول مطلق",
+            question = "مصدرِ «هَجَمَ» که در متن درس مفعول مطلق شده کدام است؟",
+            options = listOf("هَجْمَة", "هُجوم", "تَهاجُم", "مُهاجَمَة"),
+            correctIndex = 1,
+            explanation = "تَهْجُمُ عَلَى الْأَفْراخِ هُجومًا كَبيرًا — مصدر ثلاثی مجرد سماعی است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-04-lesson4-5-monada-mafoul-ialal",
             subjectId = "arabic",
             number = 7,
-            sourceTag = "عربی ۳ · منادا، مفعول مطلق و اعلال (مرور ترکیبی)",
-            question = "اصل فعل «صامَ» (یَصومُ) چه بوده است؟",
-            options = listOf("صَوَمَ", "صَیَمَ", "صَأَمَ", "صَمَمَ"),
-            correctIndex = 0,
-            explanation = "مضارعش «یصوم» است؛ پس عین الفعل «و» بوده که به الف قلب شده است."
+            sourceTag = "عربی ۳ · درس ۴ مفعول مطلق",
+            question = "مصدرِ باب «انفعال» در جدول کتاب کدام است؟",
+            options = listOf("تَسَحُّب", "سَحْب", "مُساحَبَة", "اِنْسِحاب"),
+            correctIndex = 3,
+            explanation = "اِنْسَحَبَ، يَنْسَحِبُ، اِنْسِحاب."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-04-lesson4-5-monada-mafoul-ialal",
             subjectId = "arabic",
             number = 8,
-            sourceTag = "عربی ۳ · منادا، مفعول مطلق و اعلال (مرور ترکیبی)",
-            question = "در «لَمْ یَبِعْ» کدام حرف حذف شده است؟",
-            options = listOf("ب (فاء الفعل)", "ع (لام الفعل)", "ی (عین الفعل)", "هیچ حرفی حذف نشده"),
+            sourceTag = "عربی ۳ · درس ۴ مفعول مطلق",
+            question = "ترجمهٔ «يَعيشُ الْبَخيلُ فِي الدُّنْيا عَيْشَ الْفُقَراءِ» کدام است؟",
+            options = listOf("بخیل در دنیا با فقیران زندگی می‌کند", "زندگی بخیل در دنیا برای فقیران است", "بخیل در دنیا مانند فقیران زندگی می‌کند", "بخیل در دنیا قطعاً زندگی می‌کند"),
             correctIndex = 2,
-            explanation = "یبیعُ با جزم ← یبیعْ؛ برای رفع التقای ساکنین «ی» حذف می‌شود: لم یَبِعْ."
+            explanation = "نوعیِ دارای مضاف‌الیه ← «مانندِ»."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "ar12-04-lesson4-5-monada-mafoul-ialal",
+            subjectId = "arabic",
+            number = 9,
+            sourceTag = "عربی ۳ · درس ۴ مفعول مطلق",
+            question = "ترجمهٔ «تَجْتَهِدُ الْأُمُّ لِتَرْبِيَةِ أَوْلادِها اجْتِهادًا بالِغًا» کدام است؟",
+            options = listOf("مادر برای تربیت فرزندانش بسیار تلاش می‌کند", "مادر برای تربیت فرزندان بالغش تلاش می‌کند", "مادر تلاشی برای تربیت دارد", "مادر قطعاً فرزندانش را تربیت کرد"),
+            correctIndex = 0,
+            explanation = "«اجْتِهادًا بالِغًا» نوعی با صفت ← «بسیار»."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-05-lesson5-monada",
             subjectId = "arabic",
             number = 1,
-            sourceTag = "عربی ۳ · منادا و مفعول مطلق",
-            question = "در «یا عَلِیُّ» منادا چه نوعی است؟",
-            options = listOf("مضاف (منصوب)", "نکرهٔ غیرمقصوده", "شبیه به مضاف", "علم مفرد (مبنی بر ضم)"),
+            sourceTag = "عربی ۳ · درس ۵ اسلوب ندا",
+            question = "در «رَبَّنا آتِنا فِي الدُّنْيا حَسَنَةً» منادا کدام است؟",
+            options = listOf("حَسَنَةً", "الدُّنْيا", "منادا ندارد", "رَبَّنا (حرف ندا حذف شده)"),
             correctIndex = 3,
-            explanation = "منادای علم مفرد مبنی بر ضم است."
+            explanation = "رَبَّنا = يا رَبَّنا."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-05-lesson5-monada",
             subjectId = "arabic",
             number = 2,
-            sourceTag = "عربی ۳ · منادا و مفعول مطلق",
-            question = "در «یا عَبْدَ اللهِ» منادا چه اعرابی دارد؟",
-            options = listOf("مرفوع", "منصوب (منادای مضاف)", "مبنی بر ضم", "مجرور"),
+            sourceTag = "عربی ۳ · درس ۵ اسلوب ندا",
+            question = "ترجمهٔ «يا أَيُّهَا الْإنْسانُ» کدام است؟",
+            options = listOf("ای آن انسان", "ای انسان", "آن انسان", "ای کسی که انسان است"),
             correctIndex = 1,
-            explanation = "منادای مضاف منصوب است."
+            explanation = "«أَيُّها» ترجمه نمی‌شود."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-05-lesson5-monada",
             subjectId = "arabic",
             number = 3,
-            sourceTag = "عربی ۳ · منادا و مفعول مطلق",
-            question = "در «رَبَّنا اغْفِرْ لَنا» حرف ندا چگونه است؟",
-            options = listOf("«ربّ» حرف نداست", "منادا ندارد", "حذف شده است (یا رَبَّنا)", "حرف ندا «لنا» است"),
-            correctIndex = 2,
-            explanation = "در دعاها گاهی حرف ندا حذف می‌شود؛ «ربَّ» منادای مضاف و منصوب است."
+            sourceTag = "عربی ۳ · درس ۵ اسلوب ندا",
+            question = "چرا در «يا أَيُّهَا الْوَلَدُ» کلمهٔ «أَيُّها» آمده است؟",
+            options = listOf("چون منادا مؤنث است", "چون منادا «الـ» دارد", "چون منادا مضاف است", "چون حرف ندا حذف شده"),
+            correctIndex = 1,
+            explanation = "«يا» بر سر اسم بی‌الـ می‌آید؛ برای اسم الـدار «أَيُّها / أَيَّتُها» لازم است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-05-lesson5-monada",
             subjectId = "arabic",
             number = 4,
-            sourceTag = "عربی ۳ · منادا و مفعول مطلق",
-            question = "در «اِجْتَهَدَ اجْتِهادًا» نقش «اجتهادًا» چیست؟",
-            options = listOf("مفعول مطلق تأکیدی", "مفعول مطلق نوعی", "مفعول‌به", "حال"),
-            correctIndex = 0,
-            explanation = "مصدر منصوبِ همان فعل، بدون صفت یا مضاف‌الیه، تأکیدی است: واقعاً تلاش کرد."
+            sourceTag = "عربی ۳ · درس ۵ اسلوب ندا",
+            question = "«اَللّٰهُمَّ» با کدام هم‌معناست؟",
+            options = listOf("لِلّٰهِ", "بِاللّٰهِ", "إنَّ اللّٰهَ", "يا أَللّٰهُ"),
+            correctIndex = 3,
+            explanation = "لفظ جلاله دو گونه منادا می‌شود: يا أَللّٰهُ و اَللّٰهُمَّ."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-05-lesson5-monada",
             subjectId = "arabic",
             number = 5,
-            sourceTag = "عربی ۳ · منادا و مفعول مطلق",
-            question = "ترجمهٔ «صَبَرَ صَبْرًا جَمیلًا» کدام است؟",
-            options = listOf("به زیبایی صبر کرد (صبری زیبا کرد)", "زیبا را صبر کرد", "قطعاً صبر کرد", "صبر زیباست"),
+            sourceTag = "عربی ۳ · درس ۵ اسلوب ندا",
+            question = "«يا رَبِّ» در اصل چه بوده است؟",
+            options = listOf("يا رَبّي", "يا رَبَّنا", "يا رَبُّ", "يا رَبَّهُ"),
             correctIndex = 0,
-            explanation = "مفعول مطلق همراه صفت، نوعی است و چگونگی فعل را بیان می‌کند."
+            explanation = "گاهی ضمیر «ي» از منادا حذف می‌شود."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-05-lesson5-monada",
             subjectId = "arabic",
             number = 6,
-            sourceTag = "عربی ۳ · منادا و مفعول مطلق",
-            question = "در «یَقْرَأُ قِراءَةَ الْعُلَماءِ» نوع مفعول مطلق چیست؟",
-            options = listOf("تأکیدی", "مفعول‌به", "نوعی (همراه مضاف‌الیه)", "تمییز"),
+            sourceTag = "عربی ۳ · درس ۵ اسلوب ندا",
+            question = "در «رَبَّنا إنَّنا سَمِعْنا مُنادِيًا يُنادي لِلْإيمانِ» منادا کدام است؟",
+            options = listOf("مُنادِيًا", "الْإيمانِ", "رَبَّنا", "إنَّنا"),
             correctIndex = 2,
-            explanation = "مفعول مطلق همراه مضاف‌الیه نوع فعل را بیان می‌کند: مانند دانشمندان می‌خواند."
+            explanation = "«رَبَّنا» = يا رَبَّنا؛ «مُنادِيًا» (ندادهنده) مفعول است، نه منادا."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-05-lesson5-monada",
             subjectId = "arabic",
             number = 7,
-            sourceTag = "عربی ۳ · منادا و مفعول مطلق",
-            question = "کدام کلمه مفعول مطلق است؟ «فَرِحَ الطِّفْلُ فَرَحًا شَدیدًا»",
-            options = listOf("شَدیدًا", "فَرَحًا", "الطِّفْلُ", "فَرِحَ"),
-            correctIndex = 1,
-            explanation = "«فرحًا» مصدر هم‌ریشهٔ فعل و منصوب است؛ «شدیدًا» صفت آن است."
+            sourceTag = "عربی ۳ · درس ۵ اسلوب ندا",
+            question = "کدام گزینه برای منادای مؤنثِ «الـ»دار درست است؟",
+            options = listOf("يا الْبِنْتُ", "يا أَيُّهَا الْبِنْتُ", "أَيَّتُها بِنْتُ", "يا أَيَّتُهَا الْبِنْتُ"),
+            correctIndex = 3,
+            explanation = "برای مؤنث «أَيَّتُها» به کار می‌رود."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-05-lesson5-monada",
             subjectId = "arabic",
             number = 8,
-            sourceTag = "عربی ۳ · منادا و مفعول مطلق",
-            question = "ترجمهٔ «کَلَّمَ اللهُ موسی تَکْلیمًا» کدام است؟",
-            options = listOf("خداوند با موسی زیبا سخن گفت", "موسی با خداوند سخن گفت", "خداوند به موسی سخن گفتن آموخت", "خداوند قطعاً با موسی سخن گفت"),
-            correctIndex = 3,
-            explanation = "«تکلیمًا» مفعول مطلق تأکیدی است و با قیدهایی مثل «قطعاً، به‌راستی» ترجمه می‌شود."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-06-lesson6-ialal-tahlil-sarfi",
-            subjectId = "arabic",
-            number = 1,
-            sourceTag = "عربی ۳ · اعلال و تحلیل صرفی",
-            question = "ریشهٔ فعل «قالَ» کدام است؟",
-            options = listOf("ق ا ل", "ق ی ل", "ق و ل", "ق ل ل"),
-            correctIndex = 2,
-            explanation = "«قالَ» در اصل «قَوَلَ» بوده و «و» به «ا» قلب شده است (مضارع: یَقولُ)."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-06-lesson6-ialal-tahlil-sarfi",
-            subjectId = "arabic",
-            number = 2,
-            sourceTag = "عربی ۳ · اعلال و تحلیل صرفی",
-            question = "ریشهٔ «باعَ» کدام است؟",
-            options = listOf("ب ی ع", "ب و ع", "ب ا ع", "ب ع ع"),
-            correctIndex = 0,
-            explanation = "مضارعش «یَبیعُ» است؛ پس عین الفعل «ی» است."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-06-lesson6-ialal-tahlil-sarfi",
-            subjectId = "arabic",
-            number = 3,
-            sourceTag = "عربی ۳ · اعلال و تحلیل صرفی",
-            question = "فعل امرِ «یَقولُ» برای مخاطب کدام است؟",
-            options = listOf("قولْ", "اُقْوُلْ", "قالْ", "قُلْ"),
-            correctIndex = 3,
-            explanation = "یَقولُ ← تَقولُ ← قُولْ؛ چون دو ساکن کنار هم می‌آیند، «و» حذف می‌شود: قُلْ."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-06-lesson6-ialal-tahlil-sarfi",
-            subjectId = "arabic",
-            number = 4,
-            sourceTag = "عربی ۳ · اعلال و تحلیل صرفی",
-            question = "«لَمْ یَقُلْ» چرا «و» ندارد؟",
-            options = listOf("چون ماضی است", "با جزم، التقای ساکنین پیش آمده و حرف علّه حذف شده است", "چون مجهول است", "چون ریشه‌اش دو حرفی است"),
+            sourceTag = "عربی ۳ · درس ۵ اسلوب ندا",
+            question = "منادا در «يا مُجيبَ الدَّعَواتِ» کدام است؟",
+            options = listOf("الدَّعَواتِ", "مُجيبَ", "يا", "منادا ندارد"),
             correctIndex = 1,
-            explanation = "یقولُ با جزم ← یقولْ؛ «و» و «ل» هر دو ساکن‌اند و «و» حذف می‌شود."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-06-lesson6-ialal-tahlil-sarfi",
-            subjectId = "arabic",
-            number = 5,
-            sourceTag = "عربی ۳ · اعلال و تحلیل صرفی",
-            question = "ریشهٔ «دَعا» (یَدْعو) کدام است؟",
-            options = listOf("د ع ی", "د ع و", "د ع ا", "د و ع"),
-            correctIndex = 1,
-            explanation = "مضارعش «یدعو» است؛ لام الفعل «و» بوده است."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-06-lesson6-ialal-tahlil-sarfi",
-            subjectId = "arabic",
-            number = 6,
-            sourceTag = "عربی ۳ · اعلال و تحلیل صرفی",
-            question = "ریشهٔ «وَجَدَ» در مضارع «یَجِدُ» چگونه است؟",
-            options = listOf("ج د د", "ی ج د", "و ج ج", "و ج د؛ «و» در مضارع حذف شده"),
-            correctIndex = 3,
-            explanation = "در مثال واوی، فاء الفعل «و» در مضارع حذف می‌شود: وَعَدَ/یَعِدُ، وَجَدَ/یَجِدُ."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-06-lesson6-ialal-tahlil-sarfi",
-            subjectId = "arabic",
-            number = 7,
-            sourceTag = "عربی ۳ · اعلال و تحلیل صرفی",
-            question = "در تحلیل صرفی «مُسْتَخْدَم» کدام درست است؟",
-            options = listOf("اسم مفعول، مزید ثلاثی از باب استفعال", "اسم فاعل از باب استفعال", "فعل ماضی مجهول", "مصدر باب افتعال"),
-            correctIndex = 0,
-            explanation = "«مُـ» به‌جای حرف مضارعه و فتحهٔ ماقبل آخر، نشانهٔ اسم مفعول مزید است."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "ar12-06-lesson6-ialal-tahlil-sarfi",
-            subjectId = "arabic",
-            number = 8,
-            sourceTag = "عربی ۳ · اعلال و تحلیل صرفی",
-            question = "فعل امرِ «یَدْعو» برای مخاطب کدام است؟",
-            options = listOf("اُدْعو", "دَعْ", "اُدْعُ", "اُدْعِی"),
-            correctIndex = 2,
-            explanation = "تَدعو ← اُدعُ؛ در امر (مانند جزم) حرف علّهٔ پایانی حذف می‌شود."
+            explanation = "مُجيبَ منادای مضاف است و الدَّعَواتِ مضاف‌الیه."
         )
     )
 }
