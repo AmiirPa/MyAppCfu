@@ -223,7 +223,7 @@ q_real_1399_arabic_04|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1399_arabic_05|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1399_arabic_06|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1399_arabic_07|arabi2-l4-marefeh-nakereh-mozare|0|0|1
-q_real_1399_arabic_08|ar-tip-01|3|0|1
+q_real_1399_arabic_08|ar12-01-lesson1-la-nafy-jins|3|0|1
 q_real_1399_arabic_10|ar10-07-lesson7-moshtaghat|1|7|2
 q_real_1399_arabic_11|ar1406-03-mujarrad-mazeed-1|0|0|2
 q_real_1399_arabic_12|ar1406-04-mazeed-2|1|4|2
@@ -631,8 +631,8 @@ q_real_1397_arabic_01|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1397_arabic_02|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1397_arabic_04|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1397_arabic_05|arabi2-l4-marefeh-nakereh-mozare|0|0|1
-q_real_1397_arabic_06|arabi2-08-horoof-moshabaha|2|8|2
-q_real_1397_arabic_07|ar-tip-06|3|0|2
+q_real_1397_arabic_06|ar12-01-lesson1-la-nafy-jins|2|8|2
+q_real_1397_arabic_07|ar12-01-lesson1-la-nafy-jins|3|0|2
 q_real_1397_arabic_08|ar12-02-lesson2-hal|3|2|2
 q_real_1397_arabic_09|ar12-02-lesson2-hal|3|2|2
 q_real_1397_arabic_10|arabi2-06-moqarebeh-vasfiyeh|2|0|2
@@ -1183,12 +1183,12 @@ q_real_1405_arabic_04|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1405_arabic_05|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1405_arabic_08|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1405_arabic_13|ar10-06-lesson6-majhool-naeb-fael|1|6|2
-q_real_1405_arabic_14|ar-tip-04|3|0|2
+q_real_1405_arabic_14|ar12-01-lesson1-la-nafy-jins|3|0|2
 q_real_1405_arabic_15|gap-ar-01|1|8|1
 q_real_1405_arabic_16|ar1406-02-past-present-tenses|2|2|2
-q_real_1405_arabic_17|arabi2-08-horoof-moshabaha|2|8|2
+q_real_1405_arabic_17|ar12-01-lesson1-la-nafy-jins|2|8|2
 q_real_1405_arabic_18|arabi2-04-afaal-naqeseh|2|4|2
-q_real_1405_arabic_19|ar-tip-02|3|0|2
+q_real_1405_arabic_19|ar12-01-lesson1-la-nafy-jins|3|0|2
 q_real_1405_arabic_20|arabi2-05-mozare-mansoob-majzoom|2|5|2
 q_real_1405_math_01|math_02b_sets_venn_intervals|1|0|2
 q_real_1405_math_02|math_02_equations|1|0|2

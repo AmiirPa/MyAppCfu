@@ -9,7 +9,7 @@ BOOK = dict(
     folder_title="📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲",
     book_title="عربی، زبان قرآن ۲ (کد ۱۱۱۲۰۷)", short="عربی ۲ یازدهم",
     edition="چاپ ۱۴۰۴، سال تحصیلی ۱۴۰۴–۱۴۰۵",
-    source="http://chap.sch.ir/sites/default/files/lbooks/1404-1405/43/C111207.pdf",
+    source="http://www.chap.sch.ir/sites/default/files/lbooks/1404-1405/38/C111207.pdf",
 )
 I = R.AR11
 A10 = R.AR10
