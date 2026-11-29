@@ -12,9 +12,11 @@ on:
       - '.github/workflows/emulator-screenshots.yml'
   workflow_dispatch:
 
+# main: one group, a newer push cancels the older run.
+# Other branches: one group per commit, so every push is built (a shared group keeps only ONE pending run
+# and GitHub cancels the rest even with cancel-in-progress: false).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  # main: a newer push cancels the older run; every other branch queues so each push gets built.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && 'main' || github.sha }}
   cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
 
 permissions:
