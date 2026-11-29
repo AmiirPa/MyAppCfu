@@ -548,7 +548,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "مُـ + کسره ماقبل آخر = فاعل (کننده کار) | مُـ + فتحه ماقبل آخر = مفعول!",
                         commonMistakeTrap = "نادیده گرفتن حرکت حرف ماقبل آخر پیش از پسوندهای مثنی و جمع (مثل مُؤمِنینَ که کسره میم نشان اسم فاعل است).",
                         targetExamYield = "۱ سوال مستقیم در بخش تحلیل صرفی",
-                        targetLessonId = "arabic_02b_derived_nouns_qaleb"
+                        targetLessonId = "arabi2-l2-ism-fael-mafool-mobalegha"
                     ),
                     LearningStation(
                         id = "arab_p2_s3",
@@ -561,7 +561,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "کلمات «خَیْر» و «شَرّ» به معنی «بهتر/بهترین» و «بدتر/بدترین» پرکاربردترین دام طراح در اسم تفضیل هستند!",
                         commonMistakeTrap = "اشتباه گرفتن «أَفْعَل» در رنگ‌ها و عیب‌ها (مثل أَحْمَر، أَبْکَم که صفت مشبهه هستند) با اسم تفضیل.",
                         targetExamYield = "۱ تست ترکیبی در قواعد و تحلیل صرفی",
-                        targetLessonId = "arabic_11_ch1_tafzeel_makan_zaman"
+                        targetLessonId = "arabi2-01-tafzil-makan"
                     )
                 )
             ),
@@ -655,7 +655,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "ابتدا افعال جمله را علامت بزن؛ فقط زمان فعل را در ۴ گزینه چک کن ⟵ ۳ گزینه در کمتر از ۵ ثانیه حذف می‌شوند!",
                         commonMistakeTrap = "ترجمه «قَدْ + مضارع» به صورت «قطعاً» به جای «گاهی / شاید».",
                         targetExamYield = "حداقل ۴ تست قطعی با پاسخ‌گویی در زیر ۱۰ ثانیه",
-                        targetLessonId = "arabic_05_konkoor_translation_keys"
+                        targetLessonId = "arabi2-l4-marefeh-nakereh-mozare"
                     ),
                     LearningStation(
                         id = "arab_p4_s2",
@@ -680,7 +680,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "اسم نکره + فعل مضارع پس از فعل ماضی = مضارع در فارسی به صورت ماضی استمراری ترجمه می‌شود!",
                         commonMistakeTrap = "عدم آوردن حرف ربط «که» بین موصوف نکره و جمله وصفیه.",
                         targetExamYield = "۲ تست ثابت در کنکورهای انسانی",
-                        targetLessonId = "arabic_03b_grade11_shart_naqeseh_vasf"
+                        targetLessonId = "arabi2-03-osloob-shart"
                     ),
                     LearningStation(
                         id = "arab_p4_s4",
