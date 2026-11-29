@@ -72,15 +72,16 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 3,
             title = "عربی دهم",
-            subtitle = "انواع کلمه و صیغه، ماضی و مضارع، باب‌ها، جمله اسمیه و فعلیه و فعل مجهول (درس ۱ تا ۸)",
+            subtitle = "عربی، زبان قرآن ۱ به ترتیب کتاب: مرور صیغه‌ها، عدد، ثلاثی مزید، جملهٔ اسمیه و فعلیه، اعراب، مجهول، جارّ و مجرور (درس ۱ تا ۸)",
             lessonIds = listOf(
                 "ar1406-01-word-types-sigha",
                 "ar1406-02-past-present-tenses",
                 "ar1406-03-mujarrad-mazeed-1",
                 "ar1406-04-mazeed-2",
                 "ar1406-05-lesson5-nominal-sentence",
-                "ar1406-06-lesson5-verbal-sentence",
-                "arabic_02_feal_bab_majhool"
+                "ar10-06-lesson6-majhool-naeb-fael",
+                "ar10-07-lesson7-moshtaghat",
+                "gap-ar-01"
             ),
             checkLessonId = "ar1406-01-word-types-sigha",
             status = LearningPathStatus.READY,
@@ -1404,5 +1405,9 @@ object LearningPath1406 {
             gapNote = "",
             opensExamArchive = true
         )
-    )
+    ).map { step -> // v7: درس‌های عربی قدیمی در درس‌های کتاب ادغام شده‌اند؛ شناسه‌ها به درس کتاب‌محور می‌رسند
+        val al = ArabicBookIndex1406.aliases
+        if (step.lessonIds.none { it in al } && step.checkLessonId !in al) step
+        else step.copy(lessonIds = step.lessonIds.map { al[it] ?: it }.distinct(), checkLessonId = al[step.checkLessonId] ?: step.checkLessonId)
+    }
 }

@@ -40,6 +40,7 @@ object PrerequisiteGraphResolver {
     internal fun explicitPrerequisiteIdsFor(lessonId: String): List<String> =
         PhiloMathBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: SocialBookIndex1406.prerequisites[lessonId]?.map { it.first }
+            ?: ArabicBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty()
 
     /** نقشهٔ دقیق پیش‌نیازهای مفهومی برای درس‌های مشخص متوسطه دوم و کنکور. */
@@ -646,6 +647,12 @@ object PrerequisiteGraphResolver {
         }
 
         // ۰) درس‌های کتاب‌محور v7: فقط پیش‌نیازهای صریحی که از روی کتاب تعیین شده‌اند
+        if (ArabicBookIndex1406.owns(lesson.id)) {
+            ArabicBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
+                addIfValid(candidate = byId[pid], note = note)
+            }
+            return results
+        }
         if (PhiloMathBookIndex1406.owns(lesson.id)) {
             PhiloMathBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
                 addIfValid(candidate = byId[pid], note = note)
