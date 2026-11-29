@@ -10,7 +10,10 @@ def clean(p):
         if not s: continue
         h=len(HAR.findall(s)); 
         letters=len(re.findall(r'[\u0600-\u06FF]',s))
-        if letters and h/max(letters,1)>0.25: continue
+        if letters and h/max(letters,1)>0.25:
+            z=HAR.sub('',s)[:45]
+            if len(re.findall(r'[\u0621-\u064A]',z))>=8 and not re.search(r'[\u0B80-\u0BFF]',z): out.append('⟪'+z+'⟫')
+            continue
         if len(s)<=2 and not s.isdigit(): continue
         out.append(s)
     return ' '.join(out)

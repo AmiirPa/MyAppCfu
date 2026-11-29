@@ -50,7 +50,10 @@ def expand(t):
             else:
                 a=int(spec); parts.append(f'﴿{ayah(s,a)}﴾ ({fa(a)})'); nums.append(a)
         out='📖 '+' '.join(parts)+'\n'
-        if m.group(3): out+=f'ترجمهٔ کتاب: «{m.group(3)}»\n'
+        tr=m.group(3)
+        if tr and tr.startswith('§'): out+=f'ترجمه (از ما؛ کتاب این ترجمه را نیاورده): «{tr[1:]}»\n'
+        elif tr and tr.startswith('¶'): out+=f'ترجمه: «{tr[1:]}»\n'
+        elif tr: out+=f'ترجمهٔ کتاب: «{tr}»\n'
         a1,a2=min(nums),max(nums)
         return out+f'({ref(s,a1,a2 if a2!=a1 else None)})'
     return EXPAND.sub(r,t)
