@@ -5,7 +5,7 @@ package com.example.data.curriculum
 /** یک مجموعهٔ مرتب برای فرهنگیان: هر درس یک بار، در پوشهٔ درست و به ترتیب مسیر. */
 object FarhangianBookIndex1406 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        FarhangianAdmissionDini1406.lessons + FarhangianQaraati1406.lessons
+        FarhangianAdmissionDini1406.lessons + FarhangianQaraati1406.lessons + FarhangianHoush1406.lessons
     }
 
     private val folderTitles: Map<Int, String> = mapOf(
