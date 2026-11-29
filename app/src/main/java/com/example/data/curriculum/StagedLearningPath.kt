@@ -489,7 +489,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "فرمول طلایی: اسم + ضمیر = مضاف‌الیه | فعل + ضمیر (ـه، ها، کم، نا) = مفعول‌به!",
                         commonMistakeTrap = "فاعل گرفتن ضمیر «ـه» در کلماتی مانند «خَلَقَهُ اللّهُ» (خدا او را آفرید؛ الله فاعل است و ـه مفعول).",
                         targetExamYield = "حل کلیدی حداقل ۳ تست ترجمه و تحلیل صرفی",
-                        targetLessonId = "arabic_01_word_types_pronouns"
+                        targetLessonId = "ar1406-01-word-types-sigha"
                     ),
                     LearningStation(
                         id = "arab_p1_s3",
@@ -535,7 +535,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "مصدر باب تفعّل و تفاعل با «تَـ» و ضمه ماقبل آخر ساخته می‌شود (تَعَلُّم، تَعاوُن)؛ نه با کسره!",
                         commonMistakeTrap = "اشتباه گرفتن باب «افتعال» با «انفعال» در کلماتی که فاءالفعل آن‌ها نون است (مثل: اِنْتَظَرَ از ریشه ن ظ ر = باب افتعال).",
                         targetExamYield = "۱ الی ۲ تست اختصاصی صرف و مصدرها",
-                        targetLessonId = "arabic_step06_all_8_abwab_master_table"
+                        targetLessonId = "ar1406-03-mujarrad-mazeed-1"
                     ),
                     LearningStation(
                         id = "arab_p2_s2",
