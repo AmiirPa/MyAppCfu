@@ -93,6 +93,18 @@ BY_BOOK = {
         "math_01b_powers_radicals_identities": "math1-r3-jabr-ettehad-tajzie",
         "math_02b_sets_venn_intervals": "math1-r4-moadele1-mokhtasat-majmooe",
     },
+    "phil2": {
+        # درس‌های تکمیلی/جمع‌بندی قدیمی فلسفهٔ دوازدهم؛ هر کدام در یک درس کتاب‌محور ادغام شد
+        "phil2-07-details-aghl-dore-jadid": "phil2-07-aghl-1",
+        "phil2-08-stages-roshd-aghl": "phil2-08-aghl-2",
+        "phil-tip-01": "phil2-07-aghl-1",
+        "phil_05_grade12_existence_quiddity": "phil2-01-hasti-va-chisti",
+        "phil_06_grade12_causality_motion_schools": "phil2-03-jahan-elli-malooli",
+        "phil_07_grade12_mulla_sadra_and_theology": "phil2-06-khoda-dar-falsafe-2",
+        "phil_11_ch3_islamic_philosophy_ethics": "phil2-09-aghaz-falsafeh",
+        "phil-logic-practice-10-phil2-l1-6": "phil2-01-hasti-va-chisti",
+        "phil-logic-practice-11-phil2-l7-12": "phil2-07-aghl-1",
+    },
 }
 
 

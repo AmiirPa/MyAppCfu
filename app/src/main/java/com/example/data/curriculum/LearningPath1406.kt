@@ -959,9 +959,7 @@ object LearningPath1406 {
             subtitle = "عقل در دوره جدید، مراحل رشد عقل، آغاز فلسفه و دوره‌های حکمت اسلامی و معاصر",
             lessonIds = listOf(
                 "phil2-07-aghl-1",
-                "phil2-07-details-aghl-dore-jadid",
                 "phil2-08-aghl-2",
-                "phil2-08-stages-roshd-aghl",
                 "phil2-09-aghaz-falsafeh",
                 "phil2-10-dowreh-miyani",
                 "phil2-11-dowran-motakhkher",
@@ -1274,7 +1272,7 @@ object LearningPath1406 {
             lessonIds = listOf(
                 "phil_08_konkoor_100_master_tables",
                 "phil_09_khodemoni_philosophy_11_12_complete",
-                "phil-tip-01",
+                "phil2-07-aghl-1",
                 "logic10-07-taghabol-aks",
                 "psych_02_sensation_memory_forgetting"
             ),
