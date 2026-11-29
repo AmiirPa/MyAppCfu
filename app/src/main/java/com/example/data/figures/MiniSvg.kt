@@ -160,7 +160,7 @@ object MiniSvg {
                         if (closing != tag) throw SvgParseException("بستن نادرست: </$closing> به‌جای </$tag>")
                         skipWs()
                         if (i < s.length && s[i] == '>') i++
-                        return Node(tag, styleMerged(attrs), children, text.toString().trim())
+                        return Node(tag, styleMerged(attrs), children, if (tag == "tspan") text.toString() else text.toString().trim())
                     }
                     s.startsWith("<!--", i) -> i = idx("-->", i) + 3
                     s.startsWith("<![CDATA[", i) -> {

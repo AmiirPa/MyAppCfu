@@ -1,11 +1,32 @@
 package com.example.data.figures
 
 /**
- * شکل نمونه برای نشان‌دادن قالب (docs/v7-figures.md): دنبالهٔ حسابی (ریاضی و آمار انسانی).
- * نمونهٔ نمودار ون حذف شد چون درس مجموعه‌ها در مسیر v7 (دهم تا دوازدهم انسانی) وجود ندارد.
+ * دو شکل نمونه برای نشان‌دادن قالب (docs/v7-figures.md). محتوای آموزشی عمومی و درست است
+ * (نمودار ون و دنبالهٔ حسابی) و به کتاب خاصی ارجاع نمی‌دهد.
  */
 object SampleFigures1406 : LessonFigureSet {
     override val figures: List<LessonFigure> = listOf(
+        LessonFigure(
+            id = "sample-venn-intersection",
+            lessonId = "math_02b_sets_venn_intervals",
+            afterStep = 1,
+            title = "نمودار ون: اشتراک دو مجموعه",
+            caption = "ناحیهٔ مشترک دو دایره، A ∩ B است: عضوهایی که هم در A هستند و هم در B.",
+            svg = """
+<svg viewBox="0 0 320 180">
+  <rect x="4" y="4" width="312" height="172" rx="14" fill="none" stroke="muted" stroke-width="1.5"/>
+  <text x="18" y="26" font-size="14" fill="muted">U</text>
+  <circle cx="125" cy="92" r="62" fill="info" fill-opacity="0.18" stroke="info" stroke-width="2"/>
+  <circle cx="195" cy="92" r="62" fill="good" fill-opacity="0.18" stroke="good" stroke-width="2"/>
+  <path d="M160 41 A62 62 0 0 1 160 143 A62 62 0 0 1 160 41 Z" fill="accent" fill-opacity="0.45">
+    <animate attributeName="fill-opacity" values="0.15;0.6;0.15" dur="2.4s" repeatCount="indefinite"/>
+  </path>
+  <text x="95" y="97" font-size="18" font-weight="bold" fill="info" text-anchor="middle">A</text>
+  <text x="225" y="97" font-size="18" font-weight="bold" fill="good" text-anchor="middle">B</text>
+  <text x="160" y="97" font-size="13" font-weight="bold" fill="ink" text-anchor="middle">A∩B</text>
+</svg>
+""".trimIndent()
+        ),
         LessonFigure(
             id = "sample-arithmetic-sequence",
             lessonId = "math_05_sequences_arithmetic",

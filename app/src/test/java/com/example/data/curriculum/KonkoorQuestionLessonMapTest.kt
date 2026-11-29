@@ -17,7 +17,8 @@ class KonkoorQuestionLessonMapTest {
 
     @Test
     fun everyMappedLessonExistsInTheApp() {
-        val lessonIds = FlashcardAndQuizBank.allLessons.mapTo(HashSet()) { it.id }
+        // پیوند به درس پیش‌نیازِ «کتابخانهٔ اختیاری» هم معتبر است (درس باز می‌شود و نشان اختیاری دارد).
+        val lessonIds = FlashcardAndQuizBank.allLessons.mapTo(HashSet()) { it.id } + com.example.data.catalog.OptionalLibrary1406.byId.keys
         val missing = KonkoorQuestionLessonMap1406.links.values.map { it.lessonId }.toSet() - lessonIds
         assertTrue("missing lessons: ${missing.take(10)}", missing.isEmpty())
     }

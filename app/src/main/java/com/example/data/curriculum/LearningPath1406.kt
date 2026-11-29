@@ -24,7 +24,20 @@ data class LearningPathStep(
 )
 
 object LearningPath1406 {
-    val steps: List<LearningPathStep> = listOf(
+    /**
+     * قدم‌های مسیر با شناسه‌های نهایی: شناسهٔ درسی که بخش‌های محتوا کنار گذاشته‌اند (LessonIdAliases) به درس کتاب‌محور v7
+     * نگاشت و تکرار حذف می‌شود؛ پس مسیر هیچ‌وقت به درس حذف‌شده یا اختیاری اشاره نمی‌کند.
+     */
+    val steps: List<LearningPathStep> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        rawSteps.map { step ->
+            step.copy(
+                lessonIds = step.lessonIds.map { com.example.data.LessonIdAliases.resolve(it) }.distinct(),
+                checkLessonId = if (step.checkLessonId.isBlank()) step.checkLessonId else com.example.data.LessonIdAliases.resolve(step.checkLessonId)
+            )
+        }
+    }
+
+    private val rawSteps: List<LearningPathStep> = listOf(
         LearningPathStep(
             stepNumber = 1,
             title = "فارسی دهم",
