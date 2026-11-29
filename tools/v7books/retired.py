@@ -92,6 +92,7 @@ BY_BOOK = {
         "math_000_bismillah_mastery": "math1-r1-adad-kasr-darsad",
         "math_01b_powers_radicals_identities": "math1-r3-jabr-ettehad-tajzie",
         "math_02b_sets_venn_intervals": "math1-r4-moadele1-mokhtasat-majmooe",
+        "math_01_signs_fractions": "math1-r1-adad-kasr-darsad",
     },
     "phil2": {
         # درس‌های تکمیلی/جمع‌بندی قدیمی فلسفهٔ دوازدهم؛ هر کدام در یک درس کتاب‌محور ادغام شد
