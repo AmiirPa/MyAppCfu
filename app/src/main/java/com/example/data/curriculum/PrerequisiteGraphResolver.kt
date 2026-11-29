@@ -195,12 +195,6 @@ object PrerequisiteGraphResolver {
         "soc_02b_grade11_west_islam_modernity" to listOf(
             ExplicitRule("soc_11_ch1_cultural_world_globalization", "مقایسهٔ جهان اسلام و غرب بر پایهٔ مفهوم جهان اجتماعی است.")
         ),
-        "soc_12_ch1_three_approaches_social_sciences" to listOf(
-            ExplicitRule("soc_11_ch1_cultural_world_globalization", "رویکردهای سه‌گانهٔ علوم اجتماعی بر پایهٔ مفاهیم کنش و جهان اجتماعی است.")
-        ),
-        "soc_03_grade12_1405_complete" to listOf(
-            ExplicitRule("soc_11_ch1_cultural_world_globalization", "جامعه‌شناسی دوازدهم بر مبانی جهان اجتماعی و تحولات فرهنگی یازدهم تکیه دارد.")
-        ),
 
         // ── روان‌شناسی ──
         "psych_03_perception_attention_gestalt" to listOf(

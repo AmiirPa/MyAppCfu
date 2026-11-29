@@ -1449,7 +1449,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "دیدن کلمات «روش کمّی، مشابهت با علوم طبیعی، واقعیت اجتماعی بیرون از فرد، حفظ نظم موجود، کارکردگرایی» = ۱۰۰٪ جامعه‌شناسی تبیینی!",
                         commonMistakeTrap = "نسبت دادن روش «تفهم و کشف معنای ذهنی کنشگر» به آگوست کنت یا دورکیم.",
                         targetExamYield = "۲ الی ۳ تست قطعی در کنکور و بارم ۴ نمره‌ای در امتحان نهایی دوازدهم",
-                        targetLessonId = "soc_12_ch1_three_approaches_social_sciences"
+                        targetLessonId = "soc3-03"
                     ),
                     LearningStation(
                         id = "soc_p3_s2",
@@ -1467,7 +1467,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "دیدن کلمات «معنای ذهنی، روش کیفی، تفهم، همدلی، قفس آهنین، نسبیت فرهنگی» = ۱۰۰٪ جامعه‌شناسی تفسیری (وبر)!",
                         commonMistakeTrap = "تصور این‌که جامعه‌شناسی تفسیری می‌تواند حق و باطل فرهنگ‌ها را داوری کند (تفسیری ارزش‌ها را می‌فهمد ولی داوری نمی‌کند!).",
                         targetExamYield = "۲ الی ۳ تست قطعی در کنکور و امتحان نهایی",
-                        targetLessonId = "soc_12_ch1_three_approaches_social_sciences"
+                        targetLessonId = "soc3-05"
                     ),
                     LearningStation(
                         id = "soc_p3_s3",
@@ -1485,7 +1485,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "دیدن کلمات «سلطه، رهایی، استثمار، آگاهی کاذب، صنعت فرهنگ، ردّ بی‌طرفی ارزشی» = ۱۰۰٪ جامعه‌شناسی انتقادی!",
                         commonMistakeTrap = "یکی دانستن دیدگاه کارل مارکس (تأکید صرف بر اقتصاد به عنوان زیربنا) با مکتب فرانکفورت (تأکید بر نقش مستقل فرهنگ و رسانه در تداوم سلطه).",
                         targetExamYield = "۲ الی ۳ تست قطعی کنکور و امتحان نهایی",
-                        targetLessonId = "soc_12_ch1_three_approaches_social_sciences"
+                        targetLessonId = "soc3-07"
                     ),
                     LearningStation(
                         id = "soc_p3_s4",
@@ -1503,7 +1503,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "تنها رویکردی که برای ارزش‌های اخلاقی «پشتوانه عقلی و وحیانی» دارد و گرفتار نسبیت نمی‌شود = علوم اجتماعی اسلامی!",
                         commonMistakeTrap = "تصور این‌که جامعه‌شناسی انتقادی توانسته با ابزار حس و تجربه، عدالت را اثبات کند (این تناقض درونی رویکرد انتقادی است).",
                         targetExamYield = "۳ تست ترکیبی فوق‌العاده مهم در کنکور ۱۴۰۶",
-                        targetLessonId = "soc_12_ch1_three_approaches_social_sciences"
+                        targetLessonId = "soc3-08"
                     )
                 )
             ),
@@ -1548,7 +1548,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "تقسیم نقش «ابزاری پدر و عاطفی مادر» (پارسونز) = رویکرد تبیینی (کارکردگرایی)!",
                         commonMistakeTrap = "نسبت دادن دیدگاه «خانواده به عنوان نهاد سلطه و نابرابری» به رویکرد تبیینی (این دیدگاه متعلق به رویکرد انتقادی است).",
                         targetExamYield = "۱ الی ۲ تست ثابت در کنکور سراسری و نهایی",
-                        targetLessonId = "soc_12_ch2_social_order_family_policy"
+                        targetLessonId = "soc3-06"
                     ),
                     LearningStation(
                         id = "soc_p4_s3",

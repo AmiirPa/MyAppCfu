@@ -21,10 +21,10 @@ object History3Ketab1406Figures : LessonFigureSet {
   <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">(زندگی‌نامه)</text>
   <line x1="330" y1="118" x2="322" y2="118" stroke="muted" stroke-width="1.5"/>
   <rect x="214" y="102" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="128.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">نشریات</text>
-  <text x="206" y="117" font-size="10" fill="ink" text-anchor="end">کاغذ اخبار؛ وقایع اتفاقیه؛ قانون؛</text>
-  <text x="206" y="132" font-size="10" fill="ink" text-anchor="end">حبل‌المتین</text>
+  <text x="206" y="117" font-size="10" fill="ink" text-anchor="end">کاغذ اخبار؛ وقایع اتفاقیه؛</text>
+  <text x="206" y="132" font-size="10" fill="ink" text-anchor="end">قانون؛ حبل‌المتین</text>
   <line x1="330" y1="170" x2="322" y2="170" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="154" width="108" height="34" rx="8" fill="soft" stroke="accent"/><text x="268" y="175.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">اسناد و آرشیو</text>
+  <rect x="214" y="154" width="108" height="34" rx="8" fill="soft" stroke="accent"/><text x="268" y="175.0" font-size="9.5" font-weight="bold" fill="ink" text-anchor="middle">اسناد و آرشیو</text>
   <text x="206" y="169" font-size="10" fill="ink" text-anchor="end">مکتوب؛ سمعی؛ فیلم؛ عکس</text>
   <line x1="330" y1="212" x2="322" y2="212" stroke="muted" stroke-width="1.5"/>
   <rect x="214" y="196" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="222.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">تاریخ شفاهی</text>
@@ -45,33 +45,33 @@ object History3Ketab1406Figures : LessonFigureSet {
         caption = "ترتیب رویدادهای ایران در فاصلهٔ صفویه تا قاجار",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۶ تا ۲۱",
         svg = """
-<svg viewBox="0 0 340 254">
-  <line x1="292" y1="14" x2="292" y2="242" stroke="muted" stroke-width="2"/>
-  <line x1="292" y1="14" x2="292" y2="242" stroke="accent" stroke-width="4" stroke-dasharray="254" stroke-dashoffset="254"><animate attributeName="stroke-dashoffset" values="254;0" dur="6s" fill="freeze"/></line>
-  <circle cx="292" cy="30" r="7" fill="accent"/>
-  <text x="280" y="22" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۱۳۵ ق</text>
-  <text x="280" y="37" font-size="12" fill="ink" text-anchor="end">سقوط اصفهان و پایان عملی صفویه</text>
-  <text x="280" y="49" font-size="9.5" fill="muted" text-anchor="end">۱۷۲۳ م</text>
-  <circle cx="292" cy="68" r="7" fill="accent"/>
-  <text x="280" y="60" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۱۱۴ ش</text>
-  <text x="280" y="75" font-size="12" fill="ink" text-anchor="end">شورای دشت مغان؛ سلطنت نادر</text>
-  <text x="280" y="87" font-size="9.5" fill="muted" text-anchor="end">۱۷۳۶ م</text>
-  <circle cx="292" cy="106" r="7" fill="accent"/>
-  <text x="280" y="98" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۱۵۵ ق</text>
-  <text x="280" y="113" font-size="12" fill="ink" text-anchor="end">شورای نجف (۷۰ عالم شیعه و سنی)</text>
-  <text x="280" y="125" font-size="9.5" fill="muted" text-anchor="end">۱۷۴۳ م</text>
-  <circle cx="292" cy="144" r="7" fill="accent"/>
-  <text x="280" y="136" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۱۵۷ ش</text>
-  <text x="280" y="151" font-size="12" fill="ink" text-anchor="end">مرگ کریم‌خان؛ ستیز جانشینان</text>
-  <text x="280" y="163" font-size="9.5" fill="muted" text-anchor="end">۱۷۷۹ م</text>
+<svg viewBox="0 0 340 314">
+  <line x1="292" y1="14" x2="292" y2="302" stroke="muted" stroke-width="2"/>
+  <line x1="292" y1="14" x2="292" y2="302" stroke="accent" stroke-width="4" stroke-dasharray="314" stroke-dashoffset="314"><animate attributeName="stroke-dashoffset" values="314;0" dur="6s" fill="freeze"/></line>
+  <circle cx="292" cy="38" r="7" fill="accent"/>
+  <text x="280" y="30" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۱۳۵ ق</text>
+  <text x="280" y="45" font-size="12" fill="ink" text-anchor="end">سقوط اصفهان و پایان عملی صفویه</text>
+  <text x="280" y="57" font-size="9.5" fill="muted" text-anchor="end">۱۷۲۳ م</text>
+  <circle cx="292" cy="86" r="7" fill="accent"/>
+  <text x="280" y="78" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۱۱۴ ش</text>
+  <text x="280" y="93" font-size="12" fill="ink" text-anchor="end">شورای دشت مغان؛ سلطنت نادر</text>
+  <text x="280" y="105" font-size="9.5" fill="muted" text-anchor="end">۱۷۳۶ م</text>
+  <circle cx="292" cy="134" r="7" fill="accent"/>
+  <text x="280" y="126" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۱۵۵ ق</text>
+  <text x="280" y="141" font-size="12" fill="ink" text-anchor="end">شورای نجف (۷۰ عالم شیعه و سنی)</text>
+  <text x="280" y="153" font-size="9.5" fill="muted" text-anchor="end">۱۷۴۳ م</text>
   <circle cx="292" cy="182" r="7" fill="accent"/>
-  <text x="280" y="174" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۱۶۷ ش</text>
-  <text x="280" y="189" font-size="12" fill="ink" text-anchor="end">کشته شدن لطفعلی‌خان؛ انقراض زندیه</text>
-  <text x="280" y="201" font-size="9.5" fill="muted" text-anchor="end">۱۷۹۴ م</text>
-  <circle cx="292" cy="220" r="7" fill="accent"/>
-  <text x="280" y="212" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۲۱۲ ق</text>
-  <text x="280" y="227" font-size="12" fill="ink" text-anchor="end">برافتادن حکومت شاهرخ در مشهد</text>
-  <circle cx="292" cy="30" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="30;68;106;144;182;220" dur="12s" repeatCount="indefinite"/></circle>
+  <text x="280" y="174" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۱۵۷ ش</text>
+  <text x="280" y="189" font-size="12" fill="ink" text-anchor="end">مرگ کریم‌خان؛ ستیز جانشینان</text>
+  <text x="280" y="201" font-size="9.5" fill="muted" text-anchor="end">۱۷۷۹ م</text>
+  <circle cx="292" cy="230" r="7" fill="accent"/>
+  <text x="280" y="222" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۱۶۷ ش</text>
+  <text x="280" y="237" font-size="12" fill="ink" text-anchor="end">کشته شدن لطفعلی‌خان؛ انقراض زندیه</text>
+  <text x="280" y="249" font-size="9.5" fill="muted" text-anchor="end">۱۷۹۴ م</text>
+  <circle cx="292" cy="278" r="7" fill="accent"/>
+  <text x="280" y="270" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۲۱۲ ق</text>
+  <text x="280" y="285" font-size="12" fill="ink" text-anchor="end">برافتادن حکومت شاهرخ در مشهد</text>
+  <circle cx="292" cy="38" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="38;86;134;182;230;278" dur="12s" repeatCount="indefinite"/></circle>
 </svg>
 """.trimIndent()
     )
@@ -160,26 +160,27 @@ object History3Ketab1406Figures : LessonFigureSet {
         caption = "هر معاهده: طرف قرارداد و پیامد",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۴۲ تا ۴۵",
         svg = """
-<svg viewBox="0 0 340 279">
+<svg viewBox="0 0 340 294">
   <rect x="70" y="6" width="200" height="32" rx="10" fill="accent"/><text x="170" y="27" font-size="12.5" font-weight="bold" fill="on-accent" text-anchor="middle">معاهده‌های عصر قاجار</text>
-  <line x1="330" y1="38" x2="330" y2="255" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
+  <line x1="330" y1="38" x2="330" y2="270" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
   <line x1="330" y1="66" x2="322" y2="66" stroke="muted" stroke-width="1.5"/>
   <rect x="214" y="50" width="108" height="59" rx="8" fill="soft" stroke="accent"/><text x="268" y="83.5" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">روسیه</text>
   <text x="206" y="65" font-size="10" fill="ink" text-anchor="end">گلستان (کشتی جنگی)؛ ترکمانچای</text>
-  <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">(غرامت، کاپیتولاسیون، ارس)؛ آخال</text>
-  <text x="206" y="95" font-size="10" fill="ink" text-anchor="end">(شرق خزر)</text>
+  <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">(غرامت، کاپیتولاسیون، ارس)؛</text>
+  <text x="206" y="95" font-size="10" fill="ink" text-anchor="end">آخال (شرق خزر)</text>
   <line x1="330" y1="133" x2="322" y2="133" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="117" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="143.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">انگلستان</text>
+  <rect x="214" y="117" width="108" height="59" rx="8" fill="soft" stroke="accent"/><text x="268" y="150.5" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">انگلستان</text>
   <text x="206" y="132" font-size="10" fill="ink" text-anchor="end">مجمل و مفصل؛ پاریس (افغانستان و</text>
-  <text x="206" y="147" font-size="10" fill="ink" text-anchor="end">هرات)؛ گلداسمیت (سیستان و بلوچستان)</text>
-  <line x1="330" y1="185" x2="322" y2="185" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="169" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="195.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">فرانسه</text>
-  <text x="206" y="184" font-size="10" fill="ink" text-anchor="end">فین‌کنشتاین؛ هیئت نظامی؛ پایان با</text>
-  <text x="206" y="199" font-size="10" fill="ink" text-anchor="end">صلح ناپلئون و روسیه</text>
-  <line x1="330" y1="237" x2="322" y2="237" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="221" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="247.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">عثمانی</text>
-  <text x="206" y="236" font-size="10" fill="ink" text-anchor="end">ارزنة‌الروم اول و دوم با وساطت</text>
-  <text x="206" y="251" font-size="10" fill="ink" text-anchor="end">انگلیس و روسیه</text>
+  <text x="206" y="147" font-size="10" fill="ink" text-anchor="end">هرات)؛ گلداسمیت (سیستان و</text>
+  <text x="206" y="162" font-size="10" fill="ink" text-anchor="end">بلوچستان)</text>
+  <line x1="330" y1="200" x2="322" y2="200" stroke="muted" stroke-width="1.5"/>
+  <rect x="214" y="184" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="210.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">فرانسه</text>
+  <text x="206" y="199" font-size="10" fill="ink" text-anchor="end">فین‌کنشتاین؛ هیئت نظامی؛ پایان</text>
+  <text x="206" y="214" font-size="10" fill="ink" text-anchor="end">با صلح ناپلئون و روسیه</text>
+  <line x1="330" y1="252" x2="322" y2="252" stroke="muted" stroke-width="1.5"/>
+  <rect x="214" y="236" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="262.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">عثمانی</text>
+  <text x="206" y="251" font-size="10" fill="ink" text-anchor="end">ارزنة‌الروم اول و دوم با وساطت</text>
+  <text x="206" y="266" font-size="10" fill="ink" text-anchor="end">انگلیس و روسیه</text>
 </svg>
 """.trimIndent()
     )
@@ -196,7 +197,7 @@ object History3Ketab1406Figures : LessonFigureSet {
   <rect x="70" y="6" width="200" height="32" rx="10" fill="accent"/><text x="170" y="27" font-size="12.5" font-weight="bold" fill="on-accent" text-anchor="middle">اقتصاد قاجار</text>
   <line x1="330" y1="38" x2="330" y2="178" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
   <line x1="330" y1="66" x2="322" y2="66" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="50" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="76.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">سهم‌بری دهقانی</text>
+  <rect x="214" y="50" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="76.0" font-size="9.5" font-weight="bold" fill="ink" text-anchor="middle">سهم‌بری دهقانی</text>
   <text x="206" y="65" font-size="10" fill="ink" text-anchor="end">روستاییان روی ملک ارباب؛ گاه تا</text>
   <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">یک‌سوم بهرهٔ مالکانه</text>
   <line x1="330" y1="118" x2="322" y2="118" stroke="muted" stroke-width="1.5"/>
@@ -218,25 +219,25 @@ object History3Ketab1406Figures : LessonFigureSet {
         caption = "از رونق تا انحطاط",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۵۰ تا ۵۱",
         svg = """
-<svg viewBox="0 0 340 216">
-  <line x1="292" y1="14" x2="292" y2="204" stroke="muted" stroke-width="2"/>
-  <line x1="292" y1="14" x2="292" y2="204" stroke="accent" stroke-width="4" stroke-dasharray="216" stroke-dashoffset="216"><animate attributeName="stroke-dashoffset" values="216;0" dur="5s" fill="freeze"/></line>
-  <circle cx="292" cy="30" r="7" fill="accent"/>
-  <text x="280" y="22" font-size="10" font-weight="bold" fill="accent" text-anchor="end">گام ۱</text>
-  <text x="280" y="37" font-size="12" fill="ink" text-anchor="end">رکود پس از سقوط صفویه</text>
-  <circle cx="292" cy="68" r="7" fill="accent"/>
-  <text x="280" y="60" font-size="10" font-weight="bold" fill="accent" text-anchor="end">گام ۲</text>
-  <text x="280" y="75" font-size="12" fill="ink" text-anchor="end">تثبیت قاجار و پایان جنگ‌های داخلی</text>
-  <circle cx="292" cy="106" r="7" fill="accent"/>
-  <text x="280" y="98" font-size="10" font-weight="bold" fill="accent" text-anchor="end">گام ۳</text>
-  <text x="280" y="113" font-size="12" fill="ink" text-anchor="end">جنگ‌های ناپلئون؛ کالای اروپایی کم</text>
-  <circle cx="292" cy="144" r="7" fill="accent"/>
-  <text x="280" y="136" font-size="10" font-weight="bold" fill="accent" text-anchor="end">گام ۴</text>
-  <text x="280" y="151" font-size="12" fill="ink" text-anchor="end">پایان جنگ اروپا؛ سیل کالای فرنگی</text>
+<svg viewBox="0 0 340 266">
+  <line x1="292" y1="14" x2="292" y2="254" stroke="muted" stroke-width="2"/>
+  <line x1="292" y1="14" x2="292" y2="254" stroke="accent" stroke-width="4" stroke-dasharray="266" stroke-dashoffset="266"><animate attributeName="stroke-dashoffset" values="266;0" dur="5s" fill="freeze"/></line>
+  <circle cx="292" cy="38" r="7" fill="accent"/>
+  <text x="280" y="30" font-size="10" font-weight="bold" fill="accent" text-anchor="end">گام ۱</text>
+  <text x="280" y="45" font-size="12" fill="ink" text-anchor="end">رکود پس از سقوط صفویه</text>
+  <circle cx="292" cy="86" r="7" fill="accent"/>
+  <text x="280" y="78" font-size="10" font-weight="bold" fill="accent" text-anchor="end">گام ۲</text>
+  <text x="280" y="93" font-size="12" fill="ink" text-anchor="end">تثبیت قاجار و پایان جنگ‌های داخلی</text>
+  <circle cx="292" cy="134" r="7" fill="accent"/>
+  <text x="280" y="126" font-size="10" font-weight="bold" fill="accent" text-anchor="end">گام ۳</text>
+  <text x="280" y="141" font-size="12" fill="ink" text-anchor="end">جنگ‌های ناپلئون؛ کالای اروپایی کم</text>
   <circle cx="292" cy="182" r="7" fill="accent"/>
-  <text x="280" y="174" font-size="10" font-weight="bold" fill="accent" text-anchor="end">گام ۵</text>
-  <text x="280" y="189" font-size="12" fill="ink" text-anchor="end">انحطاط کاشان و اصفهان</text>
-  <circle cx="292" cy="30" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="30;68;106;144;182" dur="10s" repeatCount="indefinite"/></circle>
+  <text x="280" y="174" font-size="10" font-weight="bold" fill="accent" text-anchor="end">گام ۴</text>
+  <text x="280" y="189" font-size="12" fill="ink" text-anchor="end">پایان جنگ اروپا؛ سیل کالای فرنگی</text>
+  <circle cx="292" cy="230" r="7" fill="accent"/>
+  <text x="280" y="222" font-size="10" font-weight="bold" fill="accent" text-anchor="end">گام ۵</text>
+  <text x="280" y="237" font-size="12" fill="ink" text-anchor="end">انحطاط کاشان و اصفهان</text>
+  <circle cx="292" cy="38" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="38;86;134;182;230" dur="10s" repeatCount="indefinite"/></circle>
 </svg>
 """.trimIndent()
     )
@@ -283,27 +284,28 @@ object History3Ketab1406Figures : LessonFigureSet {
         caption = "پنج زمینه به ترتیب کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۶۲ تا ۶۴",
         svg = """
-<svg viewBox="0 0 340 296">
+<svg viewBox="0 0 340 316">
   <rect x="70" y="6" width="200" height="32" rx="10" fill="accent"/><text x="170" y="27" font-size="12.5" font-weight="bold" fill="on-accent" text-anchor="middle">زمینه‌های مشروطه</text>
-  <line x1="330" y1="38" x2="330" y2="272" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
+  <line x1="330" y1="38" x2="330" y2="292" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
   <line x1="330" y1="66" x2="322" y2="66" stroke="muted" stroke-width="1.5"/>
   <rect x="214" y="50" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="76.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">سرزمین</text>
-  <text x="206" y="65" font-size="10" fill="ink" text-anchor="end">جدایی بخش‌های حاصلخیز به دست روس و</text>
-  <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">انگلیس</text>
+  <text x="206" y="65" font-size="10" fill="ink" text-anchor="end">جدایی بخش‌های حاصلخیز به دست</text>
+  <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">روس و انگلیس</text>
   <line x1="330" y1="118" x2="322" y2="118" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="102" width="108" height="34" rx="8" fill="soft" stroke="accent"/><text x="268" y="123.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">استعمار</text>
+  <rect x="214" y="102" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="128.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">استعمار</text>
   <text x="206" y="117" font-size="10" fill="ink" text-anchor="end">فساد درباریان و امتیازهای متعدد</text>
-  <line x1="330" y1="160" x2="322" y2="160" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="144" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="170.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">استبداد</text>
-  <text x="206" y="159" font-size="10" fill="ink" text-anchor="end">قدرت متمرکز در شاه؛ نبود تضمین جان</text>
-  <text x="206" y="174" font-size="10" fill="ink" text-anchor="end">و مال</text>
-  <line x1="330" y1="212" x2="322" y2="212" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="196" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="222.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">علما</text>
-  <text x="206" y="211" font-size="10" fill="ink" text-anchor="end">امر به معروف، عدالت‌خواهی؛ تجربهٔ</text>
-  <text x="206" y="226" font-size="10" fill="ink" text-anchor="end">تنباکو</text>
-  <line x1="330" y1="264" x2="322" y2="264" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="248" width="108" height="34" rx="8" fill="soft" stroke="accent"/><text x="268" y="269.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">اندیشهٔ جدید</text>
-  <text x="206" y="263" font-size="10" fill="ink" text-anchor="end">روزنامه‌ها، مهاجران و دانشجویان</text>
+  <line x1="330" y1="170" x2="322" y2="170" stroke="muted" stroke-width="1.5"/>
+  <rect x="214" y="154" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="180.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">استبداد</text>
+  <text x="206" y="169" font-size="10" fill="ink" text-anchor="end">قدرت متمرکز در شاه؛ نبود تضمین</text>
+  <text x="206" y="184" font-size="10" fill="ink" text-anchor="end">جان و مال</text>
+  <line x1="330" y1="222" x2="322" y2="222" stroke="muted" stroke-width="1.5"/>
+  <rect x="214" y="206" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="232.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">علما</text>
+  <text x="206" y="221" font-size="10" fill="ink" text-anchor="end">امر به معروف، عدالت‌خواهی؛</text>
+  <text x="206" y="236" font-size="10" fill="ink" text-anchor="end">تجربهٔ تنباکو</text>
+  <line x1="330" y1="274" x2="322" y2="274" stroke="muted" stroke-width="1.5"/>
+  <rect x="214" y="258" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="284.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">اندیشهٔ جدید</text>
+  <text x="206" y="273" font-size="10" fill="ink" text-anchor="end">روزنامه‌ها، مهاجران و دانشجویان</text>
+  <rect x="214" y="50" width="108" height="44" rx="8" fill="none" stroke="warn" stroke-width="3"><animate attributeName="y" values="50;102;154;206;258" dur="10s" repeatCount="indefinite"/></rect>
 </svg>
 """.trimIndent()
     )
@@ -316,20 +318,21 @@ object History3Ketab1406Figures : LessonFigureSet {
         caption = "اعضا طبق متن و پانوشت کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۸۳ تا ۸۶",
         svg = """
-<svg viewBox="0 0 340 202">
+<svg viewBox="0 0 340 212">
   <rect x="70" y="6" width="200" height="32" rx="10" fill="accent"/><text x="170" y="27" font-size="12.5" font-weight="bold" fill="on-accent" text-anchor="middle">جنگ جهانی اول</text>
-  <line x1="330" y1="38" x2="330" y2="178" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
+  <line x1="330" y1="38" x2="330" y2="188" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
   <line x1="330" y1="66" x2="322" y2="66" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="50" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="76.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">اتحاد مثلث (متحدین)</text>
-  <text x="206" y="65" font-size="10" fill="ink" text-anchor="end">آلمان؛ اتریش‌ـ‌مجارستان؛ عثمانی به</text>
-  <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">آن پیوست</text>
+  <rect x="214" y="50" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="76.0" font-size="9.5" font-weight="bold" fill="ink" text-anchor="middle">اتحاد مثلث (متحدین)</text>
+  <text x="206" y="65" font-size="10" fill="ink" text-anchor="end">آلمان؛ اتریش‌ـ‌مجارستان؛ عثمانی</text>
+  <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">به آن پیوست</text>
   <line x1="330" y1="118" x2="322" y2="118" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="102" width="108" height="34" rx="8" fill="soft" stroke="accent"/><text x="268" y="123.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">اتفاق مثلث (متفقین)</text>
+  <rect x="214" y="102" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="128.0" font-size="9.5" font-weight="bold" fill="ink" text-anchor="middle">اتفاق مثلث (متفقین)</text>
   <text x="206" y="117" font-size="10" fill="ink" text-anchor="end">انگلستان؛ فرانسه؛ روسیه تا ۱۹۱۷</text>
-  <line x1="330" y1="160" x2="322" y2="160" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="144" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="170.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">تغییر صف</text>
-  <text x="206" y="159" font-size="10" fill="ink" text-anchor="end">ایتالیا از ۱۹۱۵ به متفقین؛ آمریکا</text>
-  <text x="206" y="174" font-size="10" fill="ink" text-anchor="end">در اواخر جنگ</text>
+  <line x1="330" y1="170" x2="322" y2="170" stroke="muted" stroke-width="1.5"/>
+  <rect x="214" y="154" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="180.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">تغییر صف</text>
+  <text x="206" y="169" font-size="10" fill="ink" text-anchor="end">ایتالیا از ۱۹۱۵ به متفقین؛</text>
+  <text x="206" y="184" font-size="10" fill="ink" text-anchor="end">آمریکا در اواخر جنگ</text>
+  <rect x="214" y="50" width="108" height="44" rx="8" fill="none" stroke="warn" stroke-width="3"><animate attributeName="y" values="50;102;154" dur="6s" repeatCount="indefinite"/></rect>
 </svg>
 """.trimIndent()
     )
@@ -477,24 +480,26 @@ object History3Ketab1406Figures : LessonFigureSet {
         caption = "کشور، حزب و سال قدرت‌گیری",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۰۱ تا ۱۰۴",
         svg = """
-<svg viewBox="0 0 340 254">
+<svg viewBox="0 0 340 264">
   <rect x="70" y="6" width="200" height="32" rx="10" fill="accent"/><text x="170" y="27" font-size="12.5" font-weight="bold" fill="on-accent" text-anchor="middle">حکومت‌های خودکامه</text>
-  <line x1="330" y1="38" x2="330" y2="230" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
+  <line x1="330" y1="38" x2="330" y2="240" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
   <line x1="330" y1="66" x2="322" y2="66" stroke="muted" stroke-width="1.5"/>
   <rect x="214" y="50" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="76.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">استالین</text>
-  <text x="206" y="65" font-size="10" fill="ink" text-anchor="end">شوروی؛ پس از مرگ لنین ۱۹۲۴؛ اشتراکی</text>
-  <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">کردن مزارع</text>
+  <text x="206" y="65" font-size="10" fill="ink" text-anchor="end">شوروی؛ پس از مرگ لنین ۱۹۲۴؛</text>
+  <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">اشتراکی کردن مزارع</text>
   <line x1="330" y1="118" x2="322" y2="118" stroke="muted" stroke-width="1.5"/>
   <rect x="214" y="102" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="128.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">موسولینی</text>
-  <text x="206" y="117" font-size="10" fill="ink" text-anchor="end">ایتالیا؛ حزب فاشیست؛ ۱۹۲۲؛ اتیوپی</text>
-  <text x="206" y="132" font-size="10" fill="ink" text-anchor="end">۱۹۳۵</text>
+  <text x="206" y="117" font-size="10" fill="ink" text-anchor="end">ایتالیا؛ حزب فاشیست؛ ۱۹۲۲؛</text>
+  <text x="206" y="132" font-size="10" fill="ink" text-anchor="end">اتیوپی ۱۹۳۵</text>
   <line x1="330" y1="170" x2="322" y2="170" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="154" width="108" height="34" rx="8" fill="soft" stroke="accent"/><text x="268" y="175.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">هیتلر</text>
-  <text x="206" y="169" font-size="10" fill="ink" text-anchor="end">آلمان؛ حزب نازی؛ ۱۹۳۳؛ فضای حیاتی</text>
-  <line x1="330" y1="212" x2="322" y2="212" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="196" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="222.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">ژاپن نظامی</text>
-  <text x="206" y="211" font-size="10" fill="ink" text-anchor="end">میجی؛ خروج از جامعهٔ ملل؛ لشکرکشی</text>
-  <text x="206" y="226" font-size="10" fill="ink" text-anchor="end">به چین</text>
+  <rect x="214" y="154" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="180.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">هیتلر</text>
+  <text x="206" y="169" font-size="10" fill="ink" text-anchor="end">آلمان؛ حزب نازی؛ ۱۹۳۳؛ فضای</text>
+  <text x="206" y="184" font-size="10" fill="ink" text-anchor="end">حیاتی</text>
+  <line x1="330" y1="222" x2="322" y2="222" stroke="muted" stroke-width="1.5"/>
+  <rect x="214" y="206" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="232.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">ژاپن نظامی</text>
+  <text x="206" y="221" font-size="10" fill="ink" text-anchor="end">میجی؛ خروج از جامعهٔ ملل؛</text>
+  <text x="206" y="236" font-size="10" fill="ink" text-anchor="end">لشکرکشی به چین</text>
+  <rect x="214" y="50" width="108" height="44" rx="8" fill="none" stroke="warn" stroke-width="3"><animate attributeName="y" values="50;102;154;206" dur="8s" repeatCount="indefinite"/></rect>
 </svg>
 """.trimIndent()
     )
@@ -601,31 +606,31 @@ object History3Ketab1406Figures : LessonFigureSet {
         caption = "روزشمار پیروزی انقلاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۳۸ تا ۱۴۱",
         svg = """
-<svg viewBox="0 0 340 292">
-  <line x1="292" y1="14" x2="292" y2="280" stroke="muted" stroke-width="2"/>
-  <line x1="292" y1="14" x2="292" y2="280" stroke="accent" stroke-width="4" stroke-dasharray="292" stroke-dashoffset="292"><animate attributeName="stroke-dashoffset" values="292;0" dur="7s" fill="freeze"/></line>
-  <circle cx="292" cy="30" r="7" fill="accent"/>
-  <text x="280" y="22" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۹ دی ۱۳۵۶</text>
-  <text x="280" y="37" font-size="12" fill="ink" text-anchor="end">قیام قم</text>
-  <circle cx="292" cy="68" r="7" fill="accent"/>
-  <text x="280" y="60" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۲۹ بهمن ۱۳۵۶</text>
-  <text x="280" y="75" font-size="12" fill="ink" text-anchor="end">قیام تبریز</text>
-  <circle cx="292" cy="106" r="7" fill="accent"/>
-  <text x="280" y="98" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۷ شهریور ۱۳۵۷</text>
-  <text x="280" y="113" font-size="12" fill="ink" text-anchor="end">جمعهٔ خونین</text>
-  <circle cx="292" cy="144" r="7" fill="accent"/>
-  <text x="280" y="136" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۴ مهر ۱۳۵۷</text>
-  <text x="280" y="151" font-size="12" fill="ink" text-anchor="end">هجرت امام به پاریس</text>
+<svg viewBox="0 0 340 362">
+  <line x1="292" y1="14" x2="292" y2="350" stroke="muted" stroke-width="2"/>
+  <line x1="292" y1="14" x2="292" y2="350" stroke="accent" stroke-width="4" stroke-dasharray="362" stroke-dashoffset="362"><animate attributeName="stroke-dashoffset" values="362;0" dur="7s" fill="freeze"/></line>
+  <circle cx="292" cy="38" r="7" fill="accent"/>
+  <text x="280" y="30" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۹ دی ۱۳۵۶</text>
+  <text x="280" y="45" font-size="12" fill="ink" text-anchor="end">قیام قم</text>
+  <circle cx="292" cy="86" r="7" fill="accent"/>
+  <text x="280" y="78" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۲۹ بهمن ۱۳۵۶</text>
+  <text x="280" y="93" font-size="12" fill="ink" text-anchor="end">قیام تبریز</text>
+  <circle cx="292" cy="134" r="7" fill="accent"/>
+  <text x="280" y="126" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۷ شهریور ۱۳۵۷</text>
+  <text x="280" y="141" font-size="12" fill="ink" text-anchor="end">جمعهٔ خونین</text>
   <circle cx="292" cy="182" r="7" fill="accent"/>
-  <text x="280" y="174" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۲۶ دی ۱۳۵۷</text>
-  <text x="280" y="189" font-size="12" fill="ink" text-anchor="end">خروج شاه</text>
-  <circle cx="292" cy="220" r="7" fill="accent"/>
-  <text x="280" y="212" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۲ بهمن ۱۳۵۷</text>
-  <text x="280" y="227" font-size="12" fill="ink" text-anchor="end">ورود امام</text>
-  <circle cx="292" cy="258" r="7" fill="accent"/>
-  <text x="280" y="250" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۲۲ بهمن ۱۳۵۷</text>
-  <text x="280" y="265" font-size="12" fill="ink" text-anchor="end">پیروزی انقلاب</text>
-  <circle cx="292" cy="30" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="30;68;106;144;182;220;258" dur="14s" repeatCount="indefinite"/></circle>
+  <text x="280" y="174" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۴ مهر ۱۳۵۷</text>
+  <text x="280" y="189" font-size="12" fill="ink" text-anchor="end">هجرت امام به پاریس</text>
+  <circle cx="292" cy="230" r="7" fill="accent"/>
+  <text x="280" y="222" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۲۶ دی ۱۳۵۷</text>
+  <text x="280" y="237" font-size="12" fill="ink" text-anchor="end">خروج شاه</text>
+  <circle cx="292" cy="278" r="7" fill="accent"/>
+  <text x="280" y="270" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۲ بهمن ۱۳۵۷</text>
+  <text x="280" y="285" font-size="12" fill="ink" text-anchor="end">ورود امام</text>
+  <circle cx="292" cy="326" r="7" fill="accent"/>
+  <text x="280" y="318" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۲۲ بهمن ۱۳۵۷</text>
+  <text x="280" y="333" font-size="12" fill="ink" text-anchor="end">پیروزی انقلاب</text>
+  <circle cx="292" cy="38" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="38;86;134;182;230;278;326" dur="14s" repeatCount="indefinite"/></circle>
 </svg>
 """.trimIndent()
     )
@@ -638,28 +643,28 @@ object History3Ketab1406Figures : LessonFigureSet {
         caption = "تاریخ‌ها طبق کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۴۳ تا ۱۴۴",
         svg = """
-<svg viewBox="0 0 340 254">
-  <line x1="292" y1="14" x2="292" y2="242" stroke="muted" stroke-width="2"/>
-  <line x1="292" y1="14" x2="292" y2="242" stroke="accent" stroke-width="4" stroke-dasharray="254" stroke-dashoffset="254"><animate attributeName="stroke-dashoffset" values="254;0" dur="6s" fill="freeze"/></line>
-  <circle cx="292" cy="30" r="7" fill="accent"/>
-  <text x="280" y="22" font-size="10" font-weight="bold" fill="accent" text-anchor="end">فروردین ۱۳۵۸</text>
-  <text x="280" y="37" font-size="12" fill="ink" text-anchor="end">همه‌پرسی تعیین نظام</text>
-  <circle cx="292" cy="68" r="7" fill="accent"/>
-  <text x="280" y="60" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۳ آبان ۱۳۵۸</text>
-  <text x="280" y="75" font-size="12" fill="ink" text-anchor="end">تسخیر لانهٔ جاسوسی</text>
-  <circle cx="292" cy="106" r="7" fill="accent"/>
-  <text x="280" y="98" font-size="10" font-weight="bold" fill="accent" text-anchor="end">آذر ۱۳۵۸</text>
-  <text x="280" y="113" font-size="12" fill="ink" text-anchor="end">همه‌پرسی قانون اساسی</text>
-  <circle cx="292" cy="144" r="7" fill="accent"/>
-  <text x="280" y="136" font-size="10" font-weight="bold" fill="accent" text-anchor="end">بهمن ۱۳۵۸</text>
-  <text x="280" y="151" font-size="12" fill="ink" text-anchor="end">انتخابات ریاست جمهوری</text>
+<svg viewBox="0 0 340 314">
+  <line x1="292" y1="14" x2="292" y2="302" stroke="muted" stroke-width="2"/>
+  <line x1="292" y1="14" x2="292" y2="302" stroke="accent" stroke-width="4" stroke-dasharray="314" stroke-dashoffset="314"><animate attributeName="stroke-dashoffset" values="314;0" dur="6s" fill="freeze"/></line>
+  <circle cx="292" cy="38" r="7" fill="accent"/>
+  <text x="280" y="30" font-size="10" font-weight="bold" fill="accent" text-anchor="end">فروردین ۱۳۵۸</text>
+  <text x="280" y="45" font-size="12" fill="ink" text-anchor="end">همه‌پرسی تعیین نظام</text>
+  <circle cx="292" cy="86" r="7" fill="accent"/>
+  <text x="280" y="78" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۱۳ آبان ۱۳۵۸</text>
+  <text x="280" y="93" font-size="12" fill="ink" text-anchor="end">تسخیر لانهٔ جاسوسی</text>
+  <circle cx="292" cy="134" r="7" fill="accent"/>
+  <text x="280" y="126" font-size="10" font-weight="bold" fill="accent" text-anchor="end">آذر ۱۳۵۸</text>
+  <text x="280" y="141" font-size="12" fill="ink" text-anchor="end">همه‌پرسی قانون اساسی</text>
   <circle cx="292" cy="182" r="7" fill="accent"/>
-  <text x="280" y="174" font-size="10" font-weight="bold" fill="accent" text-anchor="end">اسفند ۱۳۵۸</text>
-  <text x="280" y="189" font-size="12" fill="ink" text-anchor="end">انتخابات مجلس شورای اسلامی</text>
-  <circle cx="292" cy="220" r="7" fill="accent"/>
-  <text x="280" y="212" font-size="10" font-weight="bold" fill="accent" text-anchor="end">آذر ۱۳۶۱</text>
-  <text x="280" y="227" font-size="12" fill="ink" text-anchor="end">مجلس خبرگان رهبری</text>
-  <circle cx="292" cy="30" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="30;68;106;144;182;220" dur="12s" repeatCount="indefinite"/></circle>
+  <text x="280" y="174" font-size="10" font-weight="bold" fill="accent" text-anchor="end">بهمن ۱۳۵۸</text>
+  <text x="280" y="189" font-size="12" fill="ink" text-anchor="end">انتخابات ریاست جمهوری</text>
+  <circle cx="292" cy="230" r="7" fill="accent"/>
+  <text x="280" y="222" font-size="10" font-weight="bold" fill="accent" text-anchor="end">اسفند ۱۳۵۸</text>
+  <text x="280" y="237" font-size="12" fill="ink" text-anchor="end">انتخابات مجلس شورای اسلامی</text>
+  <circle cx="292" cy="278" r="7" fill="accent"/>
+  <text x="280" y="270" font-size="10" font-weight="bold" fill="accent" text-anchor="end">آذر ۱۳۶۱</text>
+  <text x="280" y="285" font-size="12" fill="ink" text-anchor="end">مجلس خبرگان رهبری</text>
+  <circle cx="292" cy="38" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="38;86;134;182;230;278" dur="12s" repeatCount="indefinite"/></circle>
 </svg>
 """.trimIndent()
     )
@@ -672,9 +677,9 @@ object History3Ketab1406Figures : LessonFigureSet {
         caption = "پنج توطئه به ترتیب کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۴۵ تا ۱۴۸",
         svg = """
-<svg viewBox="0 0 340 286">
+<svg viewBox="0 0 340 296">
   <rect x="70" y="6" width="200" height="32" rx="10" fill="accent"/><text x="170" y="27" font-size="12.5" font-weight="bold" fill="on-accent" text-anchor="middle">توطئه‌ها علیه نظام</text>
-  <line x1="330" y1="38" x2="330" y2="262" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
+  <line x1="330" y1="38" x2="330" y2="272" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
   <line x1="330" y1="66" x2="322" y2="66" stroke="muted" stroke-width="1.5"/>
   <rect x="214" y="50" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="76.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">آشوب</text>
   <text x="206" y="65" font-size="10" fill="ink" text-anchor="end">کردستان، خوزستان، سیستان،</text>
@@ -687,11 +692,11 @@ object History3Ketab1406Figures : LessonFigureSet {
   <rect x="214" y="154" width="108" height="34" rx="8" fill="soft" stroke="accent"/><text x="268" y="175.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">طبس</text>
   <text x="206" y="169" font-size="10" fill="ink" text-anchor="end">۵ اردیبهشت ۱۳۵۹</text>
   <line x1="330" y1="212" x2="322" y2="212" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="196" width="108" height="34" rx="8" fill="soft" stroke="accent"/><text x="268" y="217.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">کودتا</text>
+  <rect x="214" y="196" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="222.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">کودتا</text>
   <text x="206" y="211" font-size="10" fill="ink" text-anchor="end">نوژه (نقاب) ۱۳۵۹؛ حزب توده ۱۳۶۰</text>
-  <line x1="330" y1="254" x2="322" y2="254" stroke="muted" stroke-width="1.5"/>
-  <rect x="214" y="238" width="108" height="34" rx="8" fill="soft" stroke="accent"/><text x="268" y="259.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">نفوذ</text>
-  <text x="206" y="253" font-size="10" fill="ink" text-anchor="end">فردی و جمعی در جنگ نرم</text>
+  <line x1="330" y1="264" x2="322" y2="264" stroke="muted" stroke-width="1.5"/>
+  <rect x="214" y="248" width="108" height="34" rx="8" fill="soft" stroke="accent"/><text x="268" y="269.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">نفوذ</text>
+  <text x="206" y="263" font-size="10" fill="ink" text-anchor="end">فردی و جمعی در جنگ نرم</text>
 </svg>
 """.trimIndent()
     )
@@ -704,28 +709,28 @@ object History3Ketab1406Figures : LessonFigureSet {
         caption = "تاریخ‌ها طبق کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۵۴ تا ۱۶۶",
         svg = """
-<svg viewBox="0 0 340 254">
-  <line x1="292" y1="14" x2="292" y2="242" stroke="muted" stroke-width="2"/>
-  <line x1="292" y1="14" x2="292" y2="242" stroke="accent" stroke-width="4" stroke-dasharray="254" stroke-dashoffset="254"><animate attributeName="stroke-dashoffset" values="254;0" dur="6s" fill="freeze"/></line>
-  <circle cx="292" cy="30" r="7" fill="accent"/>
-  <text x="280" y="22" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۳۱ شهریور ۱۳۵۹</text>
-  <text x="280" y="37" font-size="12" fill="ink" text-anchor="end">آغاز جنگ تحمیلی</text>
-  <circle cx="292" cy="68" r="7" fill="accent"/>
-  <text x="280" y="60" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۶ مهر ۱۳۵۹</text>
-  <text x="280" y="75" font-size="12" fill="ink" text-anchor="end">قطعنامهٔ ۴۷۹</text>
-  <circle cx="292" cy="106" r="7" fill="accent"/>
-  <text x="280" y="98" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۳ خرداد ۱۳۶۱</text>
-  <text x="280" y="113" font-size="12" fill="ink" text-anchor="end">آزادی خرمشهر؛ بیت‌المقدس</text>
-  <circle cx="292" cy="144" r="7" fill="accent"/>
-  <text x="280" y="136" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۲۹ تیر ۱۳۶۶</text>
-  <text x="280" y="151" font-size="12" fill="ink" text-anchor="end">تصویب قطعنامهٔ ۵۹۸</text>
+<svg viewBox="0 0 340 314">
+  <line x1="292" y1="14" x2="292" y2="302" stroke="muted" stroke-width="2"/>
+  <line x1="292" y1="14" x2="292" y2="302" stroke="accent" stroke-width="4" stroke-dasharray="314" stroke-dashoffset="314"><animate attributeName="stroke-dashoffset" values="314;0" dur="6s" fill="freeze"/></line>
+  <circle cx="292" cy="38" r="7" fill="accent"/>
+  <text x="280" y="30" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۳۱ شهریور ۱۳۵۹</text>
+  <text x="280" y="45" font-size="12" fill="ink" text-anchor="end">آغاز جنگ تحمیلی</text>
+  <circle cx="292" cy="86" r="7" fill="accent"/>
+  <text x="280" y="78" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۶ مهر ۱۳۵۹</text>
+  <text x="280" y="93" font-size="12" fill="ink" text-anchor="end">قطعنامهٔ ۴۷۹</text>
+  <circle cx="292" cy="134" r="7" fill="accent"/>
+  <text x="280" y="126" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۳ خرداد ۱۳۶۱</text>
+  <text x="280" y="141" font-size="12" fill="ink" text-anchor="end">آزادی خرمشهر؛ بیت‌المقدس</text>
   <circle cx="292" cy="182" r="7" fill="accent"/>
-  <text x="280" y="174" font-size="10" font-weight="bold" fill="accent" text-anchor="end">تیر ۱۳۶۷</text>
-  <text x="280" y="189" font-size="12" fill="ink" text-anchor="end">پذیرش قطعنامه؛ مرصاد</text>
-  <circle cx="292" cy="220" r="7" fill="accent"/>
-  <text x="280" y="212" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۲۹ مرداد ۱۳۶۷</text>
-  <text x="280" y="227" font-size="12" fill="ink" text-anchor="end">آتش‌بس</text>
-  <circle cx="292" cy="30" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="30;68;106;144;182;220" dur="12s" repeatCount="indefinite"/></circle>
+  <text x="280" y="174" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۲۹ تیر ۱۳۶۶</text>
+  <text x="280" y="189" font-size="12" fill="ink" text-anchor="end">تصویب قطعنامهٔ ۵۹۸</text>
+  <circle cx="292" cy="230" r="7" fill="accent"/>
+  <text x="280" y="222" font-size="10" font-weight="bold" fill="accent" text-anchor="end">تیر ۱۳۶۷</text>
+  <text x="280" y="237" font-size="12" fill="ink" text-anchor="end">پذیرش قطعنامه؛ مرصاد</text>
+  <circle cx="292" cy="278" r="7" fill="accent"/>
+  <text x="280" y="270" font-size="10" font-weight="bold" fill="accent" text-anchor="end">۲۹ مرداد ۱۳۶۷</text>
+  <text x="280" y="285" font-size="12" fill="ink" text-anchor="end">آتش‌بس</text>
+  <circle cx="292" cy="38" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="38;86;134;182;230;278" dur="12s" repeatCount="indefinite"/></circle>
 </svg>
 """.trimIndent()
     )
@@ -743,8 +748,9 @@ object History3Ketab1406Figures : LessonFigureSet {
   <line x1="330" y1="38" x2="330" y2="136" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>
   <line x1="330" y1="66" x2="322" y2="66" stroke="muted" stroke-width="1.5"/>
   <rect x="214" y="50" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="76.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">نظامی</text>
-  <text x="206" y="65" font-size="10" fill="ink" text-anchor="end">صنایع دفاعی؛ خودکفایی؛ سازماندهی</text>
-  <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">داوطلبان؛ فرماندهان مستعد</text>
+  <text x="206" y="65" font-size="10" fill="ink" text-anchor="end">صنایع دفاعی؛ خودکفایی؛</text>
+  <text x="206" y="80" font-size="10" fill="ink" text-anchor="end">سازماندهی داوطلبان؛ فرماندهان</text>
+  <text x="206" y="95" font-size="10" fill="ink" text-anchor="end">مستعد</text>
   <line x1="330" y1="118" x2="322" y2="118" stroke="muted" stroke-width="1.5"/>
   <rect x="214" y="102" width="108" height="44" rx="8" fill="soft" stroke="accent"/><text x="268" y="128.0" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">فرهنگی</text>
   <text x="206" y="117" font-size="10" fill="ink" text-anchor="end">خودباوری و خلاقیت جوانان؛ تثبیت</text>

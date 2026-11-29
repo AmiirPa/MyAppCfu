@@ -340,8 +340,6 @@ object FlashcardAndQuizBank {
             addAll(Sociology1Part3Completion1406.lessons)
             addAll(Sociology2Part1Completion1406.lessons)
             addAll(Sociology2Part2Completion1406.lessons)
-            addAll(Sociology3Part1Completion1406.lessons)
-            addAll(Sociology3Part2Completion1406.lessons)
             addAll(SociologyGapsCompletion1406.lessons)
             addAll(History1Part1Completion1406.lessons)
             addAll(History1Part2Completion1406.lessons)
