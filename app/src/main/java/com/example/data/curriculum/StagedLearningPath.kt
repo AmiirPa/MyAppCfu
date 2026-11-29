@@ -380,7 +380,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "شعر دارای دو مصراع معادل با مضمون اخلاقی و تمثيل روزمره = سبک هندی (صائب، کلیم، بیدل).",
                         commonMistakeTrap = "اشتباه گرفتن شعر دوره بازگشت با شعر قرن ۵ و ۷ به دلیل شباهت ظاهری واژگان.",
                         targetExamYield = "۲ تست تثبیت‌شده هندی، بازگشت و معاصر",
-                        targetLessonId = "fonoon_12_ch1_history_hindi_bazgasht"
+                        targetLessonId = "fon3-01-tarikh-12-13-bazgasht-bidari"
                     ),
                     LearningStation(
                         id = "lit_p3_s4",
