@@ -30,7 +30,7 @@ class MiniCheckAnswerKeyBalanceTest {
         val snapshot = loadSnapshot()
         var checked = 0
         val mismatches = mutableListOf<String>()
-        for (lesson in FlashcardAndQuizBank.allLessons) {
+        for (lesson in FlashcardAndQuizBank.allLessons + com.example.data.catalog.OptionalLibrary1406.lessons) {
             val mc = lesson.miniCheck
             val expected = snapshot[mc.question.hashCode()] ?: continue
             checked++
@@ -43,7 +43,7 @@ class MiniCheckAnswerKeyBalanceTest {
 
     @Test
     fun miniCheckAnswerPositions_areBalanced() {
-        val fourOption = FlashcardAndQuizBank.allLessons.map { it.miniCheck }
+        val fourOption = (FlashcardAndQuizBank.allLessons + com.example.data.catalog.OptionalLibrary1406.lessons).map { it.miniCheck }
             .filter { it.options.size == 4 && it.correctIndex in 0..3 }
         assertTrue(fourOption.size > 1000)
         val counts = IntArray(4)

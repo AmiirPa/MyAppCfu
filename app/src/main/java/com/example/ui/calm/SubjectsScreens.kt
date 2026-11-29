@@ -312,6 +312,13 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         } else if (filteredSummaries.isEmpty() && matchingLessons.isEmpty()) {
             item { EmptyStateView("درسی یا مبحثی با این عبارت پیدا نشد.", art = { m -> com.example.ui.calm.art.EmptySearchArt(m) }) }
         }
+
+        // ── کتابخانهٔ اختیاری (تنها ورودی؛ پایین تب دروس) ──
+        if (cleanQuery.isEmpty()) {
+            item(key = "optional_library_entry") {
+                OptionalLibraryEntryRow(onClick = { nav.push(Route.OptionalLibrary(null)) })
+            }
+        }
     }
 }
 

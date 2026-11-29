@@ -17,7 +17,7 @@ import com.example.data.curriculum.ArabicBookIndex1406
  *   یا خط‌هایش را به [STRUCTURE] می‌افزاید: `"شناسه-قدیمی" to "شناسه-تازه",`
  * - مقصد باید یک ZeroLesson.id موجود باشد و کلید نباید درس زنده باشد (LessonIdAliasesTest).
  * - پیشرفت هنگام بارگذاری با [remapProgress] منتقل می‌شود (KonkoorViewModel)، و Route.Lesson با [resolve] باز می‌شود.
- * - فهرست کامل درس‌های هرس‌شده در docs/v7-pruned.md است.
+ * - فهرست کامل درس‌های هرس‌شده در docs/v7-optional.md است.
  */
 object LessonIdAliases {
 
@@ -43,7 +43,7 @@ object LessonIdAliases {
             PersianBookIndex1406.aliases, // فارسی و علوم و فنون ادبی (tools/persian_ketab1406)
             SocialBookIndex1406.aliases, // تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406/retired.py)
             DiniEnglishBookIndex1406.aliases, // دین و زندگی ۱–۳ و انگلیسی Vision 1–3 (tools/v7dini)
-            STRUCTURE, // هرس ساختاری v7 (docs/v7-pruned.md)
+            STRUCTURE, // هرس ساختاری v7 (docs/v7-optional.md)
             FarhangianBookIndex1406.aliases, // فرهنگیان (tools/farhangian_v7)
             ArabicBookIndex1406.aliases, // عربی زبان قرآن ۱ تا ۳ (tools/v7arabic/retired.py)
         )

@@ -621,5 +621,9 @@ object MemorizationCatalog {
 
     fun subjectEssentialCount(subjectId: String): Int = subjectEssentials(subjectId).sumOf { it.items.size }
 
-    val subjectsWithEssentials: Set<String> get() = essentials.keys + extra.keys
+    /** فقط دروس هستهٔ برنامه (SubjectCatalog)؛ حفظیات دروس اختیاری مثل هویت اجتماعی (ویژهٔ ریاضی و تجربی) نگه داشته می‌شود ولی در فهرست نمی‌آید. */
+    val subjectsWithEssentials: Set<String>
+        get() = (essentials.keys + extra.keys).filterTo(LinkedHashSet()) {
+            com.example.data.curriculum.SubjectCatalog.getSubjectById(it).id == it
+        }
 }

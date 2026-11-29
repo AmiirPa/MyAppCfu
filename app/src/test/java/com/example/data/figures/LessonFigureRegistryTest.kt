@@ -24,7 +24,7 @@ class LessonFigureRegistryTest {
 
     @Test
     fun everyFigurePointsToAnExistingLessonAndStep() {
-        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id } + com.example.data.catalog.OptionalLibrary1406.byId
         val problems = LessonFigureRegistry.all.mapNotNull { f ->
             val l = byId[f.lessonId] ?: return@mapNotNull "${f.id}: درس ${f.lessonId} وجود ندارد"
             if (f.afterStep < 0 || f.afterStep > l.steps.size) "${f.id}: afterStep=${f.afterStep} ولی درس ${l.steps.size} گام دارد" else null

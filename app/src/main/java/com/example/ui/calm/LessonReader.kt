@@ -132,7 +132,10 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
         else uiState.allLessons.associateBy { it.id }
     }
-    val raw = remember(lessonId, lessonById) { lessonById[com.example.data.LessonIdAliases.resolve(lessonId)] }
+    val raw = remember(lessonId, lessonById) {
+        lessonById[com.example.data.LessonIdAliases.resolve(lessonId)] ?: com.example.data.catalog.OptionalLibrary1406.byId[lessonId]
+    }
+    val isOptional = remember(raw?.id) { raw != null && com.example.data.catalog.OptionalLibrary1406.isOptional(raw.id) }
     if (raw == null) {
         Column(Modifier.fillMaxSize()) {
             BackHeader("درس", onBack = { nav.pop() })
@@ -158,7 +161,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         buildPathState(prefs.startStage, uiState.allLessons, lessonById, uiState.lessonProgressMap)
     }
     val inPath = remember(path.steps, lesson.id) { path.steps.any { s -> s.lessons.any { it.id == lesson.id } } }
-    val siblings = remember(lesson.id, uiState.allLessons) { orderedSiblings(raw, uiState.allLessons) }
+    val siblings = remember(lesson.id, uiState.allLessons) {
+        if (isOptional) com.example.data.catalog.OptionalLibrary1406.siblingsOf(raw.id) else orderedSiblings(raw, uiState.allLessons)
+    }
     val siblingNext = remember(siblings, lesson.id) {
         val i = siblings.indexOfFirst { it.id == lesson.id }
         if (i >= 0) siblings.getOrNull(i + 1) else null
@@ -221,6 +226,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             modifier = Modifier.padding(horizontal = ScreenPadding),
             height = 4.dp
         )
+        if (isOptional) {
+            OptionalBadge(Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
+        }
 
         // ── «مشکل دارم / پیش‌نیازها» و بازگشت به درسی که از آن آمده‌ای ──
         var showStuck by remember(lesson.id) { mutableStateOf(false) }

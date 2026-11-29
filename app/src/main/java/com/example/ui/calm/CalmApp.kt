@@ -133,6 +133,8 @@ sealed interface Route {
     data class LessonMemorize(val lessonId: String) : Route { override val key get() = "lmemo/$lessonId" }
     /** «پایه‌های لازم»: درس‌های دهمِ پیش‌نیاز یازدهم و دوازدهم (فقط از تب دروس). */
     data object Foundations : Route { override val key get() = "foundations" }
+    /** «کتابخانهٔ اختیاری»: null = فهرست بخش‌ها، در غیر این صورت یک بخش (درس‌های غیرضروری برای کنکور/نهایی). */
+    data class OptionalLibrary(val sectionId: String?) : Route { override val key get() = "optlib/$sectionId" }
 
     companion object {
         private const val SEP = "\u001F"
@@ -150,6 +152,7 @@ sealed interface Route {
             is Lesson -> listOf("lesson", route.lessonId).joinToString(SEP)
             Review -> "review"
             Foundations -> "foundations"
+            is OptionalLibrary -> listOf("optlib", route.sectionId ?: NULL_TOKEN).joinToString(SEP)
             is Flashcards -> listOf("flash", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is Quiz -> listOf("quiz", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is PickSubject -> listOf("pick", route.forQuiz.toString()).joinToString(SEP)
@@ -179,6 +182,7 @@ sealed interface Route {
                 "lesson" -> parts.getOrNull(1)?.let { Lesson(it) }
                 "review" -> Review
                 "foundations" -> Foundations
+                "optlib" -> OptionalLibrary(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "flash" -> Flashcards(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "quiz" -> Quiz(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "pick" -> PickSubject(parts.getOrNull(1)?.toBooleanStrictOrNull() ?: true)
@@ -569,5 +573,6 @@ private fun RouteContent(
         is Route.Memorize -> if (route.subjectId == null) MemorizeHubScreen(uiState, nav) else SubjectMemorizeScreen(route.subjectId, uiState, nav)
         is Route.LessonMemorize -> LessonMemorizeScreen(route.lessonId, uiState, nav)
         is Route.Foundations -> FoundationsScreen(uiState, nav)
+        is Route.OptionalLibrary -> if (route.sectionId == null) OptionalLibraryHubScreen(nav) else OptionalLibrarySectionScreen(route.sectionId, uiState, nav)
     }
 }

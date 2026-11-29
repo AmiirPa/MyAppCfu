@@ -1,23 +1,34 @@
-# v7 — درس‌های حذف‌شده (هرس ساختاری)
+# v7 — کتابخانهٔ اختیاری (درس‌های بازگردانده‌شده)
 
-شاخهٔ `v7/ketab-1406`. برنامه از این پس فقط **متوسطهٔ دوم انسانی (دهم تا دوازدهم)، کنکور ۱۴۰۶، امتحان نهایی و فرهنگیان** را پوشش می‌دهد. بخش فرهنگیان هستهٔ برنامه است و هرس نمی‌شود.
+شاخهٔ `v7/ketab-1406`. به درخواست امیر (۱۴۰۵/۰۹/۰۸، brief 2) **همهٔ درس‌های حذف‌شده کامل و بدون تغییر متن بازگردانده شدند**،
+ولی جدا از مسیر اصلی: همه در یک جا، «کتابخانهٔ اختیاری»، با نشان دیدنی:
 
-- تعداد درس حذف‌شده: **1968**
-- فایل‌های حذف‌شده: **161** (به‌اضافهٔ `MiddleSchoolQuranFull1406.kt`, `SupplementaryLibrary.kt`, `SupplementaryScreens.kt`, `LearningPathElementary1406.kt`, `LearningPathMiddle1406.kt`, `ElementaryMiddlePdfCatalog1406.kt`)
-- همچنین ۳۶ درس قرآن هفتم تا نهم (`MiddleSchoolQuranFull1406`، شناسه‌های `mid7-quran-*`، `mid8-quran-*`، `mid9-quran-*`) حذف شد.
-- بازگردانده‌شده: `far_10_remaining_humanities_books_10_11_12` (subjectId = farhangian، در FarhangianAndGeneralCurriculum) — جزو بخش فرهنگیان است.
-- پیشرفت/نشان‌های کاربر روی شناسه‌های حذف‌شده: اگر در `data/LessonIdAliases.kt` نام مستعار داشته باشند، هنگام بارگذاری به درس تازه منتقل می‌شوند؛ وگرنه فقط نمایش داده نمی‌شوند (داده پاک نمی‌شود).
+> **اختیاری — خواندنش برای کنکور/نهایی ضروری نیست**
 
-## چه چیزهایی تغییر کرد (کد)
+## چه چیزهایی بازگشت
 
-- مسیر یادگیری: فقط یک مسیر دهم تا دوازدهم (`PathStage.HIGH`, `LearningPathSection.HIGH`)؛ انتخاب «دبستان/متوسطه ۱» از تنظیمات حذف شد. قدم‌های `LearningPath1406` که همهٔ درس‌هایشان حذف شده بود (۱۵ قدم پیش‌نیاز صفر) حذف و شماره‌ها از نو مرتب شد.
-- `Route.Shelf` و «کتابخانهٔ تکمیلی» (ToolsHub) حذف شد؛ LessonReader و MemorizeScreens به‌جای SupplementaryLibrary از `LessonIdAliases.resolve` استفاده می‌کنند.
-- `SubjectGroup.FOUNDATION` و مراحل ELEMENTARY/MIDDLE/FOUNDATION در `LessonHierarchy` حذف شد.
-- `PrerequisiteGraphResolver`: قاعده‌هایی که به درس حذف‌شده اشاره داشتند حذف شد.
-- `parentLessonIdOrSelf`: شاخه‌هایی که والدشان حذف شده بود برداشته شد (درس خودش والد خودش می‌شود).
-- `StagedLearningPath` و `MasterKonkoorRoadmapScreen`: هدف‌های «صفر» به درس معادل کتاب دهم وصل شد (همان نگاشت در LessonIdAliases).
-- نمونهٔ نمودار ون از `SampleFigures1406` حذف شد (درس مجموعه‌ها در مسیر نیست).
-- تست‌ها: تست‌های مسیر صفر/دبستان حذف یا به‌روز شد؛ `LessonIdAliasesTest` اضافه شد.
+1. **همهٔ فایل‌ها و درس‌های حذف‌شده در `09970ec` و `6d03124`** (هرس ساختاری): دبستان، متوسطهٔ اول، پایه‌ها و مسیر «از صفر»، نگارش، آمادگی دفاعی،
+   رسانه/محیط زیست/خانواده/کارآفرینی، هنر، کار و فناوری، روش مطالعه، هویت اجتماعی، قرآن/هدیه‌ها/پیام‌ها، علوم، تفکر، کتابخانهٔ تکمیلی قبلی
+   (`SupplementaryLibrary`) و قرآن هفتم تا نهم. فهرست شناسه‌ها: `app/src/main/java/com/example/data/catalog/OptionalLibraryIds1406.kt` (۱۹۶۸ درس) و جدول پایین.
+   فایل‌های مسیر دبستان/متوسطهٔ اول (`LearningPathElementary1406.kt`, `LearningPathMiddle1406.kt`) و `ElementaryMiddlePdfCatalog1406.kt` هم برگشتند (به مسیر اصلی وصل نیستند).
+2. **درس‌های کنارگذاشتهٔ بخش‌های محتوا** (`*BookIndex1406` — retiredIds/aliases): هر درس ثبت‌شده‌ای که به `allLessons` نمی‌رسد.
+3. **نسخه‌های قبلیِ درس‌هایی که با همان شناسه بازنویسی شدند**: فایل‌های حذف‌شدهٔ `Dini1Part1-3Completion1406` (c784979)،
+   `History3Part1-3Completion1406` (f5a6358)، `Fonoon1Lesson10Completion1406` و `Fonoon1PerLessonPart1-3Completion1406` (038564b)،
+   و نسخهٔ قبلی `farh-src-02-qaraati-ch1-value` (a513087) در `LegacyReplacedLessons1406.kt`.
+4. قلم‌ها برنگشتند (Droid Naskh و Readex Pro به خواست امیر حذف ماندند).
+
+## قاعده‌ها (کد: `data/catalog/OptionalLibrary1406.kt`)
+
+- **یک جا**: مسیر `Route.OptionalLibrary` و یک ورودی پایین تب «دروس». بخش‌ها: دبستان، متوسطهٔ اول، پایه‌ها و مسیر صفر، مطالعات اجتماعی،
+  هدیه‌ها، پیام‌ها، قرآن، علوم، تفکر، نگارش، دفاعی، رسانه و محیط زیست، هویت اجتماعی، هنر، کار و فناوری، روش مطالعه، نسخه‌های قبلی.
+- **جدا از مسیر اصلی**: در `FlashcardAndQuizBank.allLessons` نیستند (`OptionalLibrary1406.isPrunedFromCore`)، پس در مسیر کتاب، پیشنهادهای «امروز»،
+  پایه‌های لازم و درصد پیشرفت (`completedLessonsCount`، گزارش پیشرفت) شمرده نمی‌شوند. قدم‌های `LearningPath1406` شناسه‌ها را با `LessonIdAliases.resolve` به درس v7 می‌رسانند.
+- **شناسه‌ها**: اگر شناسهٔ درس بازگردانده با درس زندهٔ v7 یا یک کلید `LessonIdAliases` برخورد کند، پیشوند `opt-` می‌گیرد.
+  پس `LessonIdAliases.remapProgress` همچنان پیشرفت قدیمی را به درس کتاب‌محور می‌برد و درس اختیاری پیشرفت جدای خودش را دارد.
+- **هویت اجتماعی**: در برنامهٔ نهایی ۱۴۰۵، رشتهٔ انسانی به‌جای هویت اجتماعی جامعه‌شناسی ۳ امتحان می‌دهد
+  (https://www.kanoon.ir/Article/458799 ، https://www.heyvagroup.com/shownews/11871/) — پس برای امیر اختیاری است؛ برگه‌های نهایی‌اش در آرشیو نهایی ماندند.
+
+## سابقهٔ هرس (09970ec) — همان فهرست قبلی
 
 ## خلاصه بر اساس دلیل و درس
 
