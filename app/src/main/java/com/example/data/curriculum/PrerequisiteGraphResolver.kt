@@ -139,7 +139,7 @@ object PrerequisiteGraphResolver {
         "fonoon_11_ch1_history_eraqi" to listOf(
             ExplicitRule("fon1-07-sabk-khorasani", "سبک عراقی در مقایسه با ویژگی‌های سبک خراسانی شناخته می‌شود.")
         ),
-        "fonoon_12_ch1_history_hindi_bazgasht" to listOf(
+        "fon3-01-tarikh-12-13-bazgasht-bidari" to listOf(
             ExplicitRule("fon2-04-sabkshenasi-eraqi", "سبک هندی و دورهٔ بازگشت در ادامه و واکنش به سبک عراقی شکل گرفتند.")
         ),
         "fonoon_02_iham_paradox_badie" to listOf(

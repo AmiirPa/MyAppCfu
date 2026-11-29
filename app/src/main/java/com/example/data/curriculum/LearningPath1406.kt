@@ -975,11 +975,8 @@ object LearningPath1406 {
                 "fon3-10-sabkshenasi-moaser-enghelab",
                 "fon3-11-nimai-meter",
                 "fon3-12-hesamizi",
-                "fonoon_12_ch1_history_hindi_bazgasht",
                 "fonoon_04_grade12_lafo_nashr_esloob_hasan",
                 "arooz12-01-dowri",
-                "arooz12-02-meters12",
-                "arooz12-03-licenses",
                 "arooz12-04-ghafieh-advanced"
             ),
             checkLessonId = "fon3-01-tarikh-12-13-bazgasht-bidari",

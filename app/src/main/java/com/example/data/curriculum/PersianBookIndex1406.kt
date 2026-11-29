@@ -24,6 +24,10 @@ object PersianBookIndex1406 {
         "arooz_11_lesson3_vocal_bases" to "fon2-02-payehaye-avayi",
         "arooz_11_lesson6_hamsan_meters" to "fon2-05-payehaye-hamsan-1",
         "fonoon_01_bayani_figures" to "fon2-03-tashbih-anvae",
+        // علوم و فنون ادبی ۳ (دوازدهم، چاپ ۱۴۰۵)
+        "fonoon_12_ch1_history_hindi_bazgasht" to "fon3-01-tarikh-12-13-bazgasht-bidari",
+        "arooz12-02-meters12" to "fon3-02-music-bases",
+        "arooz12-03-licenses" to "fon3-05-licenses-verbal",
     )
 
     fun isRetired(id: String): Boolean = id in aliases
