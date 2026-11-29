@@ -84,16 +84,16 @@ def esc(t): return t.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;'
 def auto(kind,items):
     if kind=='timeline':
         ev=[[x.strip() for x in it.split('|')] for it in items]
-        n=len(ev); H=26+38*n; o=[f'<svg viewBox="0 0 340 {H}">']
+        n=len(ev); S=48 if any(len(e[1])>4 for e in ev if len(e)>1) else 38; H=26+S*n; o=[f'<svg viewBox="0 0 340 {H}">']
         o.append(f'  <line x1="292" y1="14" x2="292" y2="{H-12}" stroke="muted" stroke-width="2"/>')
         o.append(f'  <line x1="292" y1="14" x2="292" y2="{H-12}" stroke="accent" stroke-width="4" stroke-dasharray="{H}" stroke-dashoffset="{H}"><animate attributeName="stroke-dashoffset" values="{H};0" dur="{max(3,n)}s" fill="freeze"/></line>')
         for k,e in enumerate(ev):
-            y=30+38*k; lab=e[0]; yr=e[1] if len(e)>1 else ''; sub=e[2] if len(e)>2 else ''
+            y=30+S*k+(8 if S==48 else 0); lab=e[0]; yr=e[1] if len(e)>1 else ''; sub=e[2] if len(e)>2 else ''
             o.append(f'  <circle cx="292" cy="{y}" r="7" fill="accent"/>')
             o.append(f'  <text x="306" y="{y+4}" font-size="10" font-weight="bold" fill="accent">{esc(yr)}</text>' if len(yr)<=4 else f'  <text x="280" y="{y-8}" font-size="10" font-weight="bold" fill="accent" text-anchor="end">{esc(yr)}</text>')
             o.append(f'  <text x="280" y="{y+5 if len(yr)<=4 else y+7}" font-size="12" fill="ink" text-anchor="end">{esc(lab)}</text>')
             if sub: o.append(f'  <text x="280" y="{y+19}" font-size="9.5" fill="muted" text-anchor="end">{esc(sub)}</text>')
-        o.append(f'  <circle cx="292" cy="30" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="{";".join(str(30+38*k) for k in range(n))}" dur="{2*n}s" repeatCount="indefinite"/></circle>')
+        o.append(f'  <circle cx="292" cy="{30+(8 if S==48 else 0)}" r="11" fill="none" stroke="warn" stroke-width="3"><animate attributeName="cy" values="{";".join(str(30+S*k+(8 if S==48 else 0)) for k in range(n))}" dur="{2*n}s" repeatCount="indefinite"/></circle>')
         o.append('</svg>'); return '\n'.join(o)
     if kind=='bars':
         rows=[[x.strip() for x in it.split('|')] for it in items]
@@ -109,17 +109,17 @@ def auto(kind,items):
         root=items[0].strip(); ch=[]
         for it in items[1:]:
             a,_,b=it.strip().lstrip('-').strip().partition(':'); ch.append((a.strip(),[x.strip() for x in b.split(';') if x.strip()]))
-        rowh=[max(34,14+15*max(1,(len('، '.join(l))+33)//34)) for _,l in ch]
+        rowh=[max(34,14+15*max(1,(len('، '.join(l))+29)//30)) for _,l in ch]
         H=56+sum(rowh)+8*len(ch); o=[f'<svg viewBox="0 0 340 {H}">']
         o.append(f'  <rect x="70" y="6" width="200" height="32" rx="10" fill="accent"/><text x="170" y="27" font-size="12.5" font-weight="bold" fill="on-accent" text-anchor="middle">{esc(root)}</text>')
         y=50; o.append(f'  <line x1="330" y1="38" x2="330" y2="{H-24}" stroke="muted" stroke-width="1.5"/><line x1="170" y1="38" x2="330" y2="38" stroke="muted" stroke-width="1.5"/>')
         for k,(a,l) in enumerate(ch):
             h=rowh[k]
             o.append(f'  <line x1="330" y1="{y+16}" x2="322" y2="{y+16}" stroke="muted" stroke-width="1.5"/>')
-            o.append(f'  <rect x="214" y="{y}" width="108" height="{h}" rx="8" fill="soft" stroke="accent"/><text x="268" y="{y+h/2+4}" font-size="11" font-weight="bold" fill="ink" text-anchor="middle">{esc(a)}</text>')
+            o.append(f'  <rect x="214" y="{y}" width="108" height="{h}" rx="8" fill="soft" stroke="accent"/><text x="268" y="{y+h/2+4}" font-size="{11 if len(a)<=12 else 9.5}" font-weight="bold" fill="ink" text-anchor="middle">{esc(a)}</text>')
             txt='، '.join(l); words=txt.split(' '); lines=['']
             for w in words:
-                if len(lines[-1])+len(w)>34: lines.append('')
+                if len(lines[-1])+len(w)>30: lines.append('')
                 lines[-1]=(lines[-1]+' '+w).strip()
             for j,ln in enumerate(lines): o.append(f'  <text x="206" y="{y+15+15*j}" font-size="10" fill="ink" text-anchor="end">{esc(ln)}</text>')
             y+=h+8

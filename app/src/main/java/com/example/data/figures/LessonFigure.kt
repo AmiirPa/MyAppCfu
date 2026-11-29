@@ -44,6 +44,7 @@ object LessonFigureRegistry {
             ArabicFigures1406,
             com.example.data.curriculum.Fonoon1Ketab1406Figures,
             History3Ketab1406Figures,
+            Sociology3Ketab1406Figures,
             com.example.data.curriculum.Fonoon2Ketab1406Figures,
             FarhangianFigures1406,
         )

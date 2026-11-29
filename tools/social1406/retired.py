@@ -11,4 +11,12 @@ BY_BOOK = {
         # تمرین جداگانهٔ یک درس؛ مثال‌ها و آزمونک حالا داخل خود درس است
         "hist-practice-01-history3-lesson8-world-war2": "hist3-08",
     },
+    "soc3": {
+        # جمع‌بندی‌های چنددرسی، تمرین جداگانه و نکتهٔ تکی جامعه‌شناسی ۳ (چاپ ۱۴۰۵)
+        "soc_12_ch1_three_approaches_social_sciences": "soc3-03",
+        "soc_12_ch2_social_order_family_policy": "soc3-06",
+        "soc_03_grade12_1405_complete": "soc3-01",
+        "soc-practice-03-soc3": "soc3-01",
+        "soc-gap-soc3-06-personality-persuasive-power": "soc3-06",
+    },
 }

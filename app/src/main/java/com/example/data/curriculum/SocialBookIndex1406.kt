@@ -5,18 +5,18 @@ package com.example.data.curriculum
 /** هر درس کتاب رسمی دقیقاً یک بار؛ درس‌های قدیمی تکراری/جمع‌بندی حذف و به درس کتاب نگاشت شده‌اند. */
 object SocialBookIndex1406 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        History3Ketab1406.lessons
+        History3Ketab1406.lessons + Sociology3Ketab1406.lessons
     }
 
     private val bookNum: Map<String, Int> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        hashMapOf("hist3-01" to 1, "hist3-02" to 2, "hist3-03" to 3, "hist3-04" to 4, "hist3-05" to 5, "hist3-06" to 6, "hist3-07" to 7, "hist3-08" to 8, "hist3-09" to 9, "hist3-10" to 10, "hist3-11" to 11, "hist3-12" to 12)
+        hashMapOf("hist3-01" to 1, "hist3-02" to 2, "hist3-03" to 3, "hist3-04" to 4, "hist3-05" to 5, "hist3-06" to 6, "hist3-07" to 7, "hist3-08" to 8, "hist3-09" to 9, "hist3-10" to 10, "hist3-11" to 11, "hist3-12" to 12, "soc3-01" to 1, "soc3-02" to 2, "soc3-03" to 3, "soc3-04" to 4, "soc3-05" to 5, "soc3-06" to 6, "soc3-07" to 7, "soc3-08" to 8, "soc3-09" to 9, "soc3-10" to 10)
     }
 
     val retiredIds: Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) { aliases.keys }
 
     /** شناسهٔ قدیمی → شناسهٔ درس کتاب‌محور. */
     val aliases: Map<String, String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        hashMapOf("hist-practice-01-history3-lesson8-world-war2" to "hist3-08", "hist_03_grade12_1405" to "hist3-01", "hist_04_treaties_kings_konkoor_tables" to "hist3-03", "hist_05_safavid_constitutional_oil" to "hist3-05", "hist_12_ch1_afshar_zand_qajar_constitution" to "hist3-03", "hist_12_ch2_pahlavi_oil_nationalization_revolution" to "hist3-09")
+        hashMapOf("hist-practice-01-history3-lesson8-world-war2" to "hist3-08", "hist_03_grade12_1405" to "hist3-01", "hist_04_treaties_kings_konkoor_tables" to "hist3-03", "hist_05_safavid_constitutional_oil" to "hist3-05", "hist_12_ch1_afshar_zand_qajar_constitution" to "hist3-03", "hist_12_ch2_pahlavi_oil_nationalization_revolution" to "hist3-09", "soc-gap-soc3-06-personality-persuasive-power" to "soc3-06", "soc-practice-03-soc3" to "soc3-01", "soc_03_grade12_1405_complete" to "soc3-01", "soc_12_ch1_three_approaches_social_sciences" to "soc3-03", "soc_12_ch2_social_order_family_policy" to "soc3-06")
     }
 
     /** پیش‌نیازهای صریح هر درس (از روی کتاب): (شناسهٔ پیش‌نیاز، دلیل). */
@@ -43,7 +43,29 @@ object SocialBookIndex1406 {
             Triple("hist3-10", "hist3-08", "جنگ سرد و تأسیس رژیم اسرائیل (درس ۸) برای فهم پیمان سنتو و مخالفت امام با اسرائیل لازم است."),
             Triple("hist3-11", "hist3-10", "دولت موقت بازرگان و شورای انقلاب (درس ۱۰) نقطهٔ شروع این درس‌اند."),
             Triple("hist3-12", "hist3-11", "عزل بنی‌صدر و توطئه‌های داخلی (درس ۱۱) هم‌زمان با سال‌های نخست جنگ است."),
-            Triple("hist3-12", "hist3-06", "تشکیل عراق پس از فروپاشی عثمانی (درس ۶) ریشهٔ اختلافات مرزی است.")
+            Triple("hist3-12", "hist3-06", "تشکیل عراق پس از فروپاشی عثمانی (درس ۶) ریشهٔ اختلافات مرزی است."),
+            Triple("soc3-01", "soc1-01", "«کنش» و وابستگی‌اش به آگاهی را در جامعه‌شناسی ۱ درس ۱ دیدی؛ این درس از همان‌جا شروع می‌کند."),
+            Triple("soc3-01", "soc1-04", "لایه‌های جهان اجتماعی و «عقاید و ارزش‌ها» (جامعه‌شناسی ۱ درس ۴) برای فهم «هویت فرهنگی» و تعارض دانش‌ها لازم است."),
+            Triple("soc3-02", "soc3-01", "تعریف دانش علمی و نقد «فقط علم تجربی» در درس ۱ پایهٔ این درس است."),
+            Triple("soc3-02", "soc1-02", "پدیدهٔ اجتماعی و کنش اجتماعی (جامعه‌شناسی ۱ درس ۲) موضوع علوم اجتماعی است."),
+            Triple("soc3-03", "soc3-02", "سه رویکرد تبیینی، تفسیری و انتقادی در درس ۲ معرفی شد؛ این درس نخستینش را باز می‌کند."),
+            Triple("soc3-03", "soc1-09", "هنجار و کنترل اجتماعی (جامعه‌شناسی ۱ درس ۹) برای فهم قواعد اجتماعی لازم است."),
+            Triple("soc3-04", "soc3-03", "جامعه‌شناسی تبیینی و ادعای کنترل جامعه (درس ۳) موضوع نقد این درس است."),
+            Triple("soc3-04", "soc1-01", "ویژگی‌های کنش (آگاهانه، ارادی، هدف‌دار، معنادار) در جامعه‌شناسی ۱ درس ۱ آمده است."),
+            Triple("soc3-05", "soc3-04", "پیامدهای نادیده گرفتن کنش و گذر به جامعه‌شناسی تفسیری (درس ۴) مقدمهٔ مستقیم این درس است."),
+            Triple("soc3-05", "soc1-01", "معناداری کنش در جامعه‌شناسی ۱ درس ۱ آمده است."),
+            Triple("soc3-06", "soc3-03", "رویکرد تبیینی (درس ۳) را باید بشناسی تا نقد آن در مطالعهٔ قدرت را بفهمی."),
+            Triple("soc3-06", "soc3-05", "رویکرد تفسیری (درس ۵) و محدودیتش در داوری میان ارزش‌ها، پایهٔ بخش آخر این درس است."),
+            Triple("soc3-06", "soc1-04", "سه قلمرو حقیقی، آرمانی و واقعی ارزش‌ها را در سال‌های قبل خواندی؛ جدول «عمق و سطح سیاست و قدرت» بر آن بنا شده است."),
+            Triple("soc3-07", "soc3-06", "پایان درس ۶ گفت انتقادی‌ها تبیینی و تفسیری را محافظه‌کار می‌دانند؛ این درس از همان‌جا ادامه می‌دهد."),
+            Triple("soc3-07", "soc3-05", "جامعه‌شناسی انتقادی «از درون رویکرد تفسیری» پدید آمد؛ درس ۵ را باید بدانی."),
+            Triple("soc3-08", "soc2-06", "پیدایش دولت‌ـ‌ملت‌ها در تکوین فرهنگ معاصر غرب را در جامعه‌شناسی ۲ (درس ۶) دیدی؛ آغاز این درس است."),
+            Triple("soc3-08", "soc3-07", "جامعه‌شناسی انتقادی و «نقد سلطه» (درس ۷) پایهٔ بخش «علوم اجتماعی و سیاست هویت» است."),
+            Triple("soc3-09", "soc3-07", "جامعه‌شناسی انتقادی و تجویزی (درس ۷) را باید بدانی تا بفهمی چرا علم مدنی فارابی «همهٔ ظرفیت‌ها» را دارد."),
+            Triple("soc3-09", "soc2-04", "فرهنگ اسلامی و جهانی شدن آن (جامعه‌شناسی ۲) زمینهٔ تمدنی این درس است."),
+            Triple("soc3-10", "soc3-09", "پیشینهٔ علوم اجتماعی در جهان اسلام و معنای عام عقل (درس ۹) مقدمهٔ مستقیم این درس است."),
+            Triple("soc3-10", "hist3-05", "انقلاب مشروطه را در تاریخ ۳ خواندی؛ نظریهٔ فقهی نائینی دربارهٔ همان انقلاب است."),
+            Triple("soc3-10", "hist3-10", "انقلاب اسلامی (تاریخ ۳) زمینهٔ تاریخی نظریهٔ ولایت فقیه است.")
         ).groupBy({ it.first }, { it.second to it.third })
     }
 

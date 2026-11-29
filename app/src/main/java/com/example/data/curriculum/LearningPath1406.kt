@@ -892,8 +892,7 @@ object LearningPath1406 {
                 "soc3-01",
                 "soc3-02",
                 "soc3-03",
-                "soc3-04",
-                "soc_12_ch1_three_approaches_social_sciences"
+                "soc3-04"
             ),
             checkLessonId = "soc3-01",
             status = LearningPathStatus.READY,
@@ -906,8 +905,7 @@ object LearningPath1406 {
             lessonIds = listOf(
                 "soc3-05",
                 "soc3-06",
-                "soc3-07",
-                "soc_12_ch2_social_order_family_policy"
+                "soc3-07"
             ),
             checkLessonId = "soc3-05",
             status = LearningPathStatus.READY,
@@ -1048,11 +1046,11 @@ object LearningPath1406 {
             title = "جمع بندی دوازدهم",
             subtitle = "مرور کامل کتاب های دوازدهم در یک نگاه",
             lessonIds = listOf(
-                "soc_03_grade12_1405_complete",
+                "soc3-01",
                 "dini_03_grade12_1405_complete",
                 "geo_03_grade12_1405"
             ),
-            checkLessonId = "soc_03_grade12_1405_complete",
+            checkLessonId = "soc3-01",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
