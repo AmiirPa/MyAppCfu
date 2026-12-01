@@ -1371,11 +1371,7 @@ fun SubjectSvgBadge(
         modifier = modifier
             .size(size)
             .clip(RoundedCornerShape(size * 0.32f))
-            .background(
-                androidx.compose.ui.graphics.Brush.linearGradient(
-                    listOf(accent.copy(alpha = 0.20f), accent.copy(alpha = 0.08f))
-                )
-            ),
+            .background(accent.copy(alpha = 0.12f)),
         contentAlignment = Alignment.Center
     ) {
         Icon(
