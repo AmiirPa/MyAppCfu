@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.LocalAppThemeController
+import com.example.ui.calm.ds.amoledBlack
 
 /*
  * طراحی مدرن و خوانا (Modern Editorial Academic UI)
@@ -214,6 +215,27 @@ class CalmPrefs(context: Context) {
     )
         private set
 
+    /** پالت آرام انتخابی (سیستم طراحی v7). */
+    var palette by mutableStateOf(com.example.ui.calm.ds.CalmPalette.fromName(prefs.getString(KEY_PALETTE, null)))
+        private set
+
+    /** نقطهٔ شروع: از صفر (پایه‌ها اول) یا بلدم (مستقیم کتاب). null = هنوز انتخاب نشده (نمایش انتخاب در اولین اجرا). */
+    var startLevel by mutableStateOf(StartLevel.entries.firstOrNull { it.name == prefs.getString(KEY_START_LEVEL, null) })
+        private set
+
+    /** پیش‌فرض برای کاربر تازه «از صفر» است (درخواست امیر، ۱۰ آذر ۱۴۰۵): فقط انتخاب صریح «بلدم» آن را خاموش می‌کند. */
+    val fromZero: Boolean get() = startLevel != StartLevel.KNOWS_BASICS
+
+    fun updatePalette(value: com.example.ui.calm.ds.CalmPalette) {
+        palette = value
+        prefs.edit().putString(KEY_PALETTE, value.name).apply()
+    }
+
+    fun updateStartLevel(value: StartLevel) {
+        startLevel = value
+        prefs.edit().putString(KEY_START_LEVEL, value.name).apply()
+    }
+
     fun updateReadingScale(value: Float) {
         readingScale = value.coerceIn(0.85f, 1.3f)
         prefs.edit().putFloat(KEY_READING_SCALE, readingScale).apply()
@@ -228,6 +250,8 @@ class CalmPrefs(context: Context) {
     private companion object {
         const val KEY_READING_SCALE = "reading_scale"
         const val KEY_START_STAGE = "start_stage"
+        const val KEY_PALETTE = "calm_palette_v7"
+        const val KEY_START_LEVEL = "start_level_v7"
     }
 }
 
@@ -235,6 +259,12 @@ class CalmPrefs(context: Context) {
  * v7: فقط یک مسیر — متوسطه دوم (دهم تا دوازدهم انسانی)، کنکور ۱۴۰۶ و فرهنگیان.
  * مقدارهای قدیمی ذخیره‌شده (ELEMENTARY/MIDDLE) هنگام خواندن به HIGH برمی‌گردند.
  */
+/** سطح شروع کاربر (v7): «از صفر» یعنی اول پایه‌ها، بعد کتاب‌ها. */
+enum class StartLevel(val title: String, val subtitle: String) {
+    FROM_ZERO("از صفر شروع می‌کنم", "اول پایه‌های لازم هر درس، بعد درس‌های کتاب"),
+    KNOWS_BASICS("پایه‌ها را بلدم", "مستقیم از درس‌های کتاب؛ پایه‌ها هر وقت لازم شد")
+}
+
 enum class PathStage(val label: String) {
     HIGH("از دهم تا دوازدهم و کنکور")
 }
@@ -254,55 +284,28 @@ fun CalmTheme(content: @Composable () -> Unit) {
 
     // رنگ: پایه از پالت انتخابی یا رنگ پویای سیستم می‌آید؛ سطح‌های خنثی آرام ثابت‌اند.
     val dynamicEnabled = controller.useDynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
-    val palette = controller.selectedColorPalette
     val ui = com.example.ui.theme.rememberUiPrefs()
     val amoled = dark && ui.amoledBlack
-    val colorScheme = remember(dark, dynamicEnabled, palette, context, amoled) {
-        val baseScheme = if (dynamicEnabled) {
-            if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
-            else androidx.compose.material3.dynamicLightColorScheme(context)
+    val calmPalette = prefs.palette
+    val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled) {
+        val base = if (dynamicEnabled) {
+            // Material You واقعی: همهٔ نقش‌های رنگ از تصویر زمینه می‌آیند.
+            (if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
+            else androidx.compose.material3.dynamicLightColorScheme(context)).copy(surfaceTint = Color.Transparent)
         } else {
-            if (dark) palette.toDarkColorScheme() else palette.toLightColorScheme()
+            calmPalette.scheme(dark)
         }
-        val preserveWarmPaper = !dynamicEnabled && palette == com.example.ui.theme.AppColorPalette.KETABRAH_FIDIBO_PAPER
-        val resolved = if (dynamicEnabled) {
-            // Material You واقعی: همهٔ نقش‌های رنگ (از جمله سطح‌ها و پس‌زمینه) از تصویر زمینه می‌آیند.
-            baseScheme.copy(surfaceTint = Color.Transparent)
-        } else if (preserveWarmPaper) {
-            baseScheme.copy(surfaceTint = Color.Transparent)
-        } else {
-            val calmNeutrals = if (dark) CalmDark else CalmLight
-            baseScheme.copy(
-                background = calmNeutrals.background,
-                onBackground = calmNeutrals.onBackground,
-                surface = calmNeutrals.surface,
-                onSurface = calmNeutrals.onSurface,
-                surfaceVariant = calmNeutrals.surfaceVariant,
-                onSurfaceVariant = calmNeutrals.onSurfaceVariant,
-                surfaceTint = Color.Transparent,
-                outline = calmNeutrals.outline,
-                outlineVariant = calmNeutrals.outlineVariant,
-                inverseSurface = calmNeutrals.inverseSurface,
-                inverseOnSurface = calmNeutrals.inverseOnSurface,
-                scrim = calmNeutrals.scrim,
-                surfaceContainerLowest = calmNeutrals.surfaceContainerLowest,
-                surfaceContainerLow = calmNeutrals.surfaceContainerLow,
-                surfaceContainer = calmNeutrals.surfaceContainer,
-                surfaceContainerHigh = calmNeutrals.surfaceContainerHigh,
-                surfaceContainerHighest = calmNeutrals.surfaceContainerHighest
-            )
-        }
-        if (amoled) resolved.amoled() else resolved
+        if (amoled) base.amoledBlack() else base
     }
 
     // تایپوگرافی: فونت، اندازه، فاصلهٔ خطوط و پررنگی از تنظیمات می‌آیند.
     val layoutDirection = if (controller.appLanguage == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
     val textDirection = if (layoutDirection == LayoutDirection.Ltr) TextDirection.Ltr else TextDirection.Rtl
-    val fontFamily = controller.customFontFamily
-        ?: controller.selectedFontPreset.toFontFamily()
+    // v7-ui: قلم رابط کاربری همیشه وزیرمتن است.
+    val fontFamily = com.example.ui.theme.VazirmatnFontFamily
     val typography = remember(
-        fontFamily, controller.fontScale, controller.lineSpacingScale,
-        controller.fontWeightLevel, controller.fontRevision, textDirection
+        controller.fontScale, controller.lineSpacingScale,
+        controller.fontWeightLevel, textDirection
     ) {
         calmTypography(
             fontFamily = fontFamily,

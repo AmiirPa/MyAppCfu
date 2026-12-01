@@ -339,7 +339,7 @@ class AppThemeController(context: Context) {
     var textAlignmentPreset by mutableStateOf(loadTextAlignmentPreset())
         private set
 
-    var customFontFamily by mutableStateOf<FontFamily?>(loadFontFamilyFromPath(customFontPath, isBoldTextEnabled))
+    var customFontFamily by mutableStateOf<FontFamily?>(null) // v7-ui: فقط وزیرمتن
         private set
 
     var bugLogs by mutableStateOf(loadBugLogs())
@@ -438,11 +438,8 @@ class AppThemeController(context: Context) {
     }
 
     private fun loadFontPreset(): BuiltInFontPreset {
-        val saved = prefs.getString(KEY_FONT_PRESET, BuiltInFontPreset.IRANSANSX.name)
-        // مهاجرت پیش‌فرض: هر کس قبلاً وزیرمتن (پیش‌فرض قدیمی) را داشته،
-        // حالا ایران‌سنس ایکس (پیش‌فرض جدید) می‌گیرد؛ انتخاب‌های دیگر دست نمی‌خورد.
-        if (saved == BuiltInFontPreset.VAZIRMATN.name) return BuiltInFontPreset.IRANSANSX
-        return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.IRANSANSX
+        // v7-ui: فقط وزیرمتن.
+        return BuiltInFontPreset.VAZIRMATN
     }
 
     private fun loadDiacriticsPalette(): DiacriticsColorPalette {
@@ -710,7 +707,7 @@ class AppThemeController(context: Context) {
         selectedColorPalette = AppColorPalette.EMERALD_PERSIAN_ROYAL
         useDynamicColor = false
         appLanguage = "fa"
-        selectedFontPreset = BuiltInFontPreset.IRANSANSX
+        selectedFontPreset = BuiltInFontPreset.VAZIRMATN
         customFontFamily = null
         customFontPath = null
         customFontName = null
@@ -743,7 +740,7 @@ class AppThemeController(context: Context) {
             .putString(KEY_COLOR_PALETTE, AppColorPalette.EMERALD_PERSIAN_ROYAL.name)
             .putBoolean(KEY_DYNAMIC_COLOR, false)
             .putString(KEY_APP_LANGUAGE, "fa")
-            .putString(KEY_FONT_PRESET, BuiltInFontPreset.IRANSANSX.name)
+            .putString(KEY_FONT_PRESET, BuiltInFontPreset.VAZIRMATN.name)
             .remove(KEY_CUSTOM_FONT_PATH)
             .remove(KEY_CUSTOM_FONT_NAME)
             .putFloat(KEY_FONT_SCALE, 0.94f)
@@ -830,7 +827,7 @@ class AppThemeController(context: Context) {
     }
 
     fun resetToDefaultFont() {
-        selectBuiltInFontPreset(BuiltInFontPreset.IRANSANSX)
+        selectBuiltInFontPreset(BuiltInFontPreset.VAZIRMATN)
     }
 
     private fun queryDisplayName(uri: Uri): String? {

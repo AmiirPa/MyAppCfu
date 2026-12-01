@@ -1044,13 +1044,13 @@ object NativeTextbookPdfGenerator {
         val contentMargin = 38f
         val contentWidth = (pageWidth - contentMargin * 2).toInt()
 
-        // فونت کتاب گرافیکی دقیقاً همان فونت برنامه (ایران‌سنس‌ایکس) باشد، نه وزیرمتن.
+        // فونت کتاب گرافیکی دقیقاً همان فونت برنامه (وزیرمتن) باشد، نه وزیرمتن.
         val appRegular = runCatching {
-            ResourcesCompat.getFont(context, R.font.iransansx)
+            ResourcesCompat.getFont(context, R.font.vazirmatn)
         }.getOrNull() ?: Typeface.DEFAULT
 
         val appBold = runCatching {
-            ResourcesCompat.getFont(context, R.font.iransansx_bold)
+            ResourcesCompat.getFont(context, R.font.vazirmatn_bold)
         }.getOrNull() ?: Typeface.create(appRegular, Typeface.BOLD)
 
         val pdfDocument = PdfDocument()

@@ -45,6 +45,9 @@ launch() {
 # ---------------- Phone, portrait, light ----------------
 adb shell cmd uimode night no
 launch
+# First launch: «از کجا شروع کنیم؟» (v7-ui). The default path for new users is «از صفر».
+shot 00_onboarding 2
+$TAP "شروع می‌کنم" --contains; sleep 1
 shot 01_today 2
 scroll_down; shot 01b_today_scrolled 2
 scroll_down; shot 01c_today_bottom 2

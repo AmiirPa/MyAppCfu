@@ -1,0 +1,159 @@
+package com.example.ui.calm
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.ui.calm.ds.Radius
+import com.example.ui.calm.ds.Space
+
+/**
+ * صفحهٔ خوش‌آمد اولین اجرا: «از کجا شروع کنیم؟»
+ *  • «از صفر شروع می‌کنم» → امروز اول درس‌های «پایه از صفر» و پایه‌های لازم را پیشنهاد می‌دهد.
+ *  • «پایه‌ها را بلدم» → مستقیم درس‌های کتاب.
+ *  • «سنجش سطح» → آزمون تشخیصی (سطح شروع «از صفر» ثبت می‌شود تا نتیجهٔ سنجش آن را تنظیم کند).
+ * گزینهٔ «از صفر» فقط وقتی با این عنوان نشان داده می‌شود که برنامه واقعاً درس «پایه از صفر» داشته باشد.
+ */
+@Composable
+fun StartLevelOnboarding(
+    hasFromZeroLessons: Boolean,
+    onChoose: (StartLevel) -> Unit,
+    onLevelCheck: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(c.background)
+            .safeDrawingPadding()
+            .testTag("start_level_onboarding"),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
+            Modifier
+                .widthIn(max = 560.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Space.screen, vertical = Space.xxl),
+            verticalArrangement = Arrangement.spacedBy(Space.m)
+        ) {
+            Text("سلام 👋", style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant)
+            Text(
+                "از کجا شروع کنیم؟",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = c.onBackground
+            )
+            Text(
+                "مسیر مطالعه‌ات را بر اساس همین انتخاب می‌چینم. هر وقت خواستی از صفحهٔ «امروز» یا تنظیمات عوضش کن.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = c.onSurfaceVariant
+            )
+            Spacer(Modifier.height(Space.s))
+            ChoiceCard(
+                icon = Icons.Outlined.Spa,
+                title = if (hasFromZeroLessons) StartLevel.FROM_ZERO.title else "از پایه‌های لازم شروع می‌کنم",
+                subtitle = if (hasFromZeroLessons) "هیچ پیش‌زمینه‌ای لازم نیست؛ اول «پایه از صفر» و پایه‌های دهم، بعد کتاب‌ها."
+                else "اول درس‌های کلیدی دهم که بنای یازدهم و دوازدهم‌اند، بعد بقیهٔ کتاب‌ها.",
+                emphasized = true,
+                tag = "onboarding_from_zero",
+                onClick = { onChoose(StartLevel.FROM_ZERO) }
+            )
+            ChoiceCard(
+                icon = Icons.Outlined.AutoStories,
+                title = StartLevel.KNOWS_BASICS.title,
+                subtitle = StartLevel.KNOWS_BASICS.subtitle,
+                emphasized = false,
+                tag = "onboarding_knows_basics",
+                onClick = { onChoose(StartLevel.KNOWS_BASICS) }
+            )
+            ChoiceCard(
+                icon = Icons.Outlined.Quiz,
+                title = "مطمئن نیستم؛ سطحم را بسنج",
+                subtitle = "چند پرسش کوتاه، بعد پیشنهاد نقطهٔ شروع.",
+                emphasized = false,
+                tag = "onboarding_level_check",
+                onClick = onLevelCheck
+            )
+            Spacer(Modifier.height(Space.s))
+            TextButton(onClick = { onChoose(StartLevel.KNOWS_BASICS) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Text("بعداً", style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChoiceCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    emphasized: Boolean,
+    tag: String,
+    onClick: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(Radius.l),
+        color = if (emphasized) c.primaryContainer else c.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().testTag(tag)
+    ) {
+        Row(Modifier.padding(Space.l), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(Radius.s))
+                    .background(if (emphasized) c.surface.copy(alpha = 0.6f) else c.surface),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, null, tint = if (emphasized) c.onPrimaryContainer else c.primary, modifier = Modifier.size(24.dp))
+            }
+            Spacer(Modifier.width(Space.m))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (emphasized) c.onPrimaryContainer else c.onSurface
+                )
+                Spacer(Modifier.height(Space.xxs))
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (emphasized) c.onPrimaryContainer.copy(alpha = 0.8f) else c.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
