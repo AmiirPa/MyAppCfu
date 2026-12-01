@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """آزمونک هر درس: جای گزینهٔ درست را در هر کتاب به‌ترتیب ۱،۲،۳،۴ می‌چرخاند (فقط جابه‌جایی؛ متن پاسخ درست ثابت می‌ماند)."""
 import sys,re
-START={'hist3':3,'soc3':0,'geo3':2,'hist2':1,'soc2':3,'geo2':0,'hist1':2,'soc1':1,'geo1':3}
+START={'hist0':1,'soc0':2,'geo0':3,'hist3':3,'soc3':0,'geo3':2,'hist2':1,'soc2':3,'geo2':0,'hist1':2,'soc1':1,'geo1':3}
 def run(path,book):
     L=open(path,encoding='utf8').read().split('\n')
     out=[];i=0;n=START.get(book,0)
