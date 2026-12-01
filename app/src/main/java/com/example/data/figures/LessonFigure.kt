@@ -53,6 +53,7 @@ object LessonFigureRegistry {
             com.example.data.curriculum.Fonoon2Ketab1406Figures,
             com.example.data.curriculum.Fonoon3Ketab1406Figures,
             com.example.data.curriculum.Farsi3Ketab1406Figures,
+            com.example.data.curriculum.FarsiZero1406Figures,
             FarhangianFigures1406,
         )
     }

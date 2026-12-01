@@ -41,7 +41,8 @@ object PrerequisiteGraphResolver {
         PhiloMathBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: SocialBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: ArabicBookIndex1406.prerequisites[lessonId]?.map { it.first }
-            ?: EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty()
+            ?: (EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty() +
+                PersianZeroPrereqs1406.map[lessonId]?.map { it.first }.orEmpty())
 
     /** نقشهٔ دقیق پیش‌نیازهای مفهومی برای درس‌های مشخص متوسطه دوم و کنکور. */
     private val EXPLICIT_PREREQUISITES: Map<String, List<ExplicitRule>> = mapOf(
@@ -657,6 +658,14 @@ object PrerequisiteGraphResolver {
             SocialBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
                 addIfValid(candidate = byId[pid], note = note)
             }
+            return results
+        }
+
+        // ۰-ب) فارسی و فنون v7: «پایه از صفر» (far0-NN) بر پایهٔ اصطلاح‌های درس + پیش‌نیاز صریح کتاب
+        PersianZeroPrereqs1406.map[lesson.id]?.let { zero ->
+            zero.firstOrNull()?.let { (pid, note) -> addIfValid(candidate = byId[pid], note = note, badgeOverride = "پایه از صفر") }
+            EXPLICIT_PREREQUISITES[lesson.id]?.forEach { rule -> addIfValid(candidate = byId[rule.prereqId], note = rule.note) }
+            zero.drop(1).forEach { (pid, note) -> addIfValid(candidate = byId[pid], note = note, badgeOverride = "پایه از صفر") }
             return results
         }
 

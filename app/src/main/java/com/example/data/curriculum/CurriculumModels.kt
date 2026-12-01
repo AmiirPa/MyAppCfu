@@ -1480,7 +1480,12 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "far0-15",
     "far0-16",
     "far0-17",
-    "far0-18" -> 1 to "📘 پیش‌نیاز از زیرِ صفر (پایه اول تا نهم) — الفبا، املا، نقش‌های پایه و مبانی فارسی"
+    "far0-18",
+    "far0-19",
+    "far0-20",
+    "far0-21",
+    "far0-22",
+    "far0-23" -> 1 to "📘 پایه از صفر مطلق (تألیفی) — واژه، جمله، نهاد و مسند، آرایه‌ها، هجا و تقطیع، قافیه و قالب؛ پیش از فارسی ۱ و فنون ۱"
 
     "farsi_10_ch1_grammar_vocab_realms",
     "farsi_10_ch2_literary_intellectual_realms",
