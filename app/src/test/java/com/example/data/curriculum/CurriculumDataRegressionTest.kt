@@ -321,45 +321,38 @@ class CurriculumDataRegressionTest {
     }
 
     @Test
-    fun onlyAllowedOfficialAndFoundationSubjectsExistAndNonExamSubjectsAreRemoved() {
+    fun everyCatalogSubjectIsVisibleAndHighSchoolLessonsBelongToRealSubjects() {
         val expectedSubjects = listOf(
             // ۱۵ درس رسمی کنکور انسانی، امتحان نهایی و فرهنگیان
             "fonoon", "math", "arabic", "philosophy", "sociology",
             "history", "geography", "psychology", "economics",
             "farsi", "dini", "english",
-            "general_humanities",
-            "farhangian"
-            // v7: درس‌های پایه/دبستان/متوسطهٔ اول و هویت اجتماعی فقط در «کتابخانهٔ اختیاری» هستند (OptionalLibrary1406).
+            "social_identity", "general_humanities",
+            "farhangian",
+            // ۶ درس پایه دبستان تا نهم
+            "social_studies", "hedyeh", "payam", "quran", "science", "tafakkor",
+            // دروس عمومی متوسطهٔ دوم که پیش‌تر پنهان بودند (۱۴۰۵/۰۹/۱۰)
+            "negaresh", "media_environment", "karfan", "defa", "honar", "study_methods"
         )
         assertEquals(expectedSubjects, SubjectCatalog.subjects.map { it.id })
 
         val allowed = expectedSubjects.toSet()
         val officialExamIds = SubjectCatalog.officialExamSubjectIds
-        val removed = setOf(
-            "defa", "negaresh", "media_environment", "karfan", "honar", "study_methods",
-            "social_studies", "hedyeh", "payam", "quran", "science", "tafakkor", "social_identity"
-        )
+        val generalHighSchool = setOf("negaresh", "media_environment", "karfan", "defa", "honar", "study_methods", "social_identity")
+        val removed = emptySet<String>()
 
         val presentGrades = FlashcardAndQuizBank.allLessons.map { it.grade }.toSet()
-        listOf(Grade.G10, Grade.G11, Grade.G12).forEach { g ->
+        Grade.entries.forEach { g ->
             assertTrue("Expected grade $g to be present in curriculum", g in presentGrades)
-        }
-        // پایه‌های ۱ تا ۹ فقط در کتابخانهٔ اختیاری
-        val optionalGrades = com.example.data.catalog.OptionalLibrary1406.lessons.map { it.grade }.toSet()
-        (1..9).forEach { n ->
-            val g = Grade.entries.first { it.number == n }
-            assertTrue("Expected grade $g in optional library", g in optionalGrades)
-            assertFalse("Grade $g must not be in the core book path", g in presentGrades)
         }
 
         FlashcardAndQuizBank.allLessons.forEach { l ->
             val sid = l.normalizedSubjectId()
             assertTrue("Lesson ${l.id} has disallowed subject $sid", sid in allowed)
-            assertFalse("Lesson ${l.id} has removed non-exam subject $sid", sid in removed)
             if (l.grade.number >= Grade.G10.number) {
                 assertTrue(
-                    "High school lesson ${l.id} (${l.grade}) must belong to official exam subjects, not $sid",
-                    sid in officialExamIds
+                    "High school lesson ${l.id} (${l.grade}) must belong to an official or general high-school subject, not $sid",
+                    sid in officialExamIds || sid in generalHighSchool
                 )
             }
         }

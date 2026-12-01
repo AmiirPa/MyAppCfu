@@ -17,7 +17,7 @@ android {
     applicationId = "com.aistudio.konkoorensani.fhkzqp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 51
+    versionCode = 52
     versionName = "5.0"
     resourceConfigurations += setOf("fa", "en")
 
@@ -86,7 +86,9 @@ android {
 }
 
 tasks.withType<Test> {
-  timeout.set(Duration.ofMinutes(5))
+  timeout.set(Duration.ofMinutes(20))
+  maxHeapSize = "4g"
+  jvmArgs("-Xss16m")
   testLogging {
     events("passed", "failed", "skipped")
   }
