@@ -89,9 +89,9 @@ BY_BOOK = {
         "math-practice-01-math10": "math1-f1-d1-moadele-masael-tosifi",
         # پایه‌های قدیمی ریاضی → «مرور پیش‌نیازها»ی همین کتاب (نسخهٔ قدیمی در کتابخانهٔ اختیاری می‌ماند)
         "math_03_radicals_powers": "math1-r2-alamat-tavan-radikal",
-        "math_000_bismillah_mastery": "math1-r1-adad-kasr-darsad",
+        "math_000_bismillah_mastery": "math1-z01-shomaresh-arzesh-makani",
         "math_01b_powers_radicals_identities": "math1-r3-jabr-ettehad-tajzie",
-        "math_02b_sets_venn_intervals": "math1-r4-moadele1-mokhtasat-majmooe",
+        "math_02b_sets_venn_intervals": "math1-z12-mokhtasat-majmooe",
         "math_01_signs_fractions": "math1-r1-adad-kasr-darsad",
     },
     "phil2": {
