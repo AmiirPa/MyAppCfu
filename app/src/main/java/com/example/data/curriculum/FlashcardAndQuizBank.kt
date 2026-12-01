@@ -329,7 +329,6 @@ object FlashcardAndQuizBank {
             addAll(Philosophy2Part2Completion1406.lessons)
             addAll(PhilosophyGapsPart1Completion1406.lessons)
             addAll(PhilosophyGapsPart2Completion1406.lessons)
-            addAll(Geography3Completion1406.lessons)
             addAll(HealthMediaEnvironmentCompletion1406.lessons)
             addAll(Arabic12Completion1406.lessons)
             addAll(Arabic5AndGdpCompletion1406.lessons)

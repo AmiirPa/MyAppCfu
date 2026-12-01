@@ -46,6 +46,7 @@ object LessonFigureRegistry {
             com.example.data.curriculum.Fonoon1Ketab1406Figures,
             History3Ketab1406Figures,
             Sociology3Ketab1406Figures,
+            Geography3Ketab1406Figures,
             com.example.data.curriculum.Fonoon2Ketab1406Figures,
             com.example.data.curriculum.Fonoon3Ketab1406Figures,
             com.example.data.curriculum.Farsi3Ketab1406Figures,
