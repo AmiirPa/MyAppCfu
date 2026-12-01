@@ -59,13 +59,18 @@ fun ToolHost(
         }
     }
 
+    if (route.tool == ToolId.ADVANCED_SETTINGS && route.arg?.startsWith("legacy:") != true) {
+        // v7-ui: تنظیمات تازهٔ گروه‌بندی‌شده (یک صفحه، هر تنظیم یک بار).
+        CalmSettingsScreen(nav)
+        return
+    }
     if (route.tool == ToolId.ADVANCED_SETTINGS) {
         SettingsScreen(
             currentUserId = currentUserId,
             userDisplayName = userDisplayName,
             onBack = { nav.pop() },
             onShowMessage = onMessage,
-            initialPage = route.arg
+            initialPage = route.arg?.removePrefix("legacy:")
         )
         return
     }

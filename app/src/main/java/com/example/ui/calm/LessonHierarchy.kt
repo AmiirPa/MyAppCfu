@@ -75,7 +75,7 @@ fun bookEditionLabel(grade: Grade): String? = when (grade) {
 fun bookTitleFor(subjectId: String, grade: Grade): String {
     officialBookTitle(subjectId, grade)?.let { return it }
     val subject = SubjectCatalog.getSubjectById(subjectId).shortTitle.substringBefore(" (")
-    return if (grade == Grade.SUB_ZERO) "پیش‌نیاز و از صفر" else "$subject پایهٔ ${grade.label}"
+    return if (grade == Grade.SUB_ZERO) "پایه از صفر" else "$subject پایهٔ ${grade.label}"
 }
 
 private val bookCache = ConcurrentHashMap<String, List<BookGroup>>()

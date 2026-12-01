@@ -173,7 +173,29 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     val marksStore = remember(appContext) { lessonMarksStoreFor(appContext) }
     val markScope = remember(lesson.id, marksStore) { LessonMarkScope(lesson.id, marksStore) }
 
-    androidx.compose.runtime.CompositionLocalProvider(LocalLessonMarks provides markScope) {
+    // ── واژه‌نامهٔ سراسری: اصطلاح‌های فنی این درس لمس‌پذیر می‌شوند (ساخت در پس‌زمینه) ──
+    var glossaryEntry by remember(lesson.id) { mutableStateOf<GlossaryEntry?>(null) }
+    val glossaryData by androidx.compose.runtime.produceState<Pair<Map<String, GlossaryEntry>, List<String>>?>(null, lesson.id, uiState.allLessons) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching {
+                val idx = GlossaryIndex.build(uiState.allLessons)
+                idx to GlossaryIndex.termsInLesson(lesson, idx)
+            }.getOrNull()
+        }
+    }
+    val glossaryLookup = remember(glossaryData) {
+        glossaryData?.let { (idx, terms) -> GlossaryLookup(idx, terms) { e -> glossaryEntry = e } }
+    }
+    glossaryEntry?.let { e ->
+        GlossarySheet(
+            entry = e,
+            currentLessonId = lesson.id,
+            onOpenLesson = { id -> glossaryEntry = null; if (id != lesson.id) nav.push(Route.Lesson(id)) },
+            onDismiss = { glossaryEntry = null }
+        )
+    }
+
+    androidx.compose.runtime.CompositionLocalProvider(LocalLessonMarks provides markScope, LocalGlossary provides glossaryLookup) {
     Column(modifier = Modifier.fillMaxSize()) {
         // ── سربرگ آرام با آیکون SVG درس ──
         Row(
@@ -380,7 +402,10 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                                 lesson,
                                 sections.size,
                                 prerequisiteLinks = prerequisiteLinks,
-                                onOpenLesson = { id -> if (id != lesson.id) nav.push(Route.Lesson(id)) }
+                                onOpenLesson = { id -> if (id != lesson.id) nav.push(Route.Lesson(id)) },
+                                allLessons = uiState.allLessons,
+                                progress = uiState.lessonProgressMap,
+                                glossary = glossaryLookup
                             )
                             is LessonSection.Step -> StepSection(lesson, s, accent)
                             is LessonSection.Example -> ExampleSection(s, accent)
@@ -579,8 +604,10 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                 }
                 is ReadingBlock.RtlTextLine -> {
                     val marked = markScope?.store?.let { st -> st.marks.let { st.isMarked(markScope.lessonId, block.line) } } == true
-                    val styled = remember(block.line, accent, highlightBg, decor, marked) {
+                    val glossary = LocalGlossary.current
+                    val styled = remember(block.line, accent, highlightBg, decor, marked, glossary) {
                         buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked)
+                            .withGlossaryTerms(glossary, accent)
                     }
                     val layoutHolder = remember { arrayOfNulls<androidx.compose.ui.text.TextLayoutResult>(1) }
                     Text(
@@ -589,12 +616,24 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                             .fillMaxWidth()
                             .keyPointUnderlines(styled, { layoutHolder[0] }, decor.underlineColor)
                             .then(
-                                if (markScope != null) Modifier.pointerInput(block.line, markScope.lessonId) {
-                                    detectTapGestures(onLongPress = {
-                                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                                        markScope.store.toggle(markScope.lessonId, block.line)
-                                    })
-                                } else Modifier
+                                Modifier.pointerInput(block.line, markScope?.lessonId, styled) {
+                                    detectTapGestures(
+                                        onTap = { pos ->
+                                            // لمس روی اصطلاح فنی ← تعریف ساده در برگهٔ پایینی
+                                            val layout = layoutHolder[0] ?: return@detectTapGestures
+                                            val o = layout.getOffsetForPosition(pos)
+                                            val term = styled.getStringAnnotations(GLOSSARY_TAG, o, o).firstOrNull()?.item
+                                                ?: return@detectTapGestures
+                                            glossary?.let { g -> g.entries[term]?.let { e -> g.onTap(e) } }
+                                        },
+                                        onLongPress = {
+                                            if (markScope != null) {
+                                                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                                markScope.store.toggle(markScope.lessonId, block.line)
+                                            }
+                                        }
+                                    )
+                                }
                             ),
                         style = style.copy(textDirection = TextDirection.Rtl),
                         color = onSurface,
@@ -742,10 +781,10 @@ private fun SectionHeading(text: String) {
     Text(
         formatted,
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface
     )
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(14.dp))
 }
 
 @Composable
@@ -753,11 +792,31 @@ private fun IntroSection(
     lesson: ZeroLesson,
     sectionCount: Int,
     prerequisiteLinks: List<com.example.data.curriculum.LessonPrerequisiteLink> = emptyList(),
-    onOpenLesson: (String) -> Unit = {}
+    onOpenLesson: (String) -> Unit = {},
+    allLessons: List<ZeroLesson> = emptyList(),
+    progress: Map<String, com.example.data.firebase.CloudLessonProgress> = emptyMap(),
+    glossary: GlossaryLookup? = null
 ) {
     val controller = LocalAppThemeController.current
     SectionKicker(lesson.levelBadge.ifBlank { "درس تازه" })
-    SectionHeading(lesson.title)
+    SectionHeading(cleanLessonTitle(lesson.title))
+    // ── «اول این‌ها رو بلد باش»: بالای درس، پیش از هر توضیحی ──
+    val prereqs = remember(lesson.id, allLessons, progress) { prerequisitesFor(lesson, allLessons, progress, prerequisiteLinks) }
+    val keyTerms = remember(lesson.id, glossary) {
+        val own = lesson.glossary.mapNotNull { g -> glossary?.entries?.get(GlossaryIndex.normalizeTerm(g.term)) }
+        (own + glossary?.terms.orEmpty().mapNotNull { glossary?.entries?.get(it) }).distinctBy { it.term }.take(10)
+    }
+    if (prereqs.isNotEmpty() || keyTerms.isNotEmpty()) {
+        Spacer(Modifier.height(14.dp))
+        PrerequisiteBox(
+            items = prereqs,
+            progress = progress,
+            keyTerms = keyTerms,
+            onOpenLesson = onOpenLesson,
+            onTerm = { glossary?.onTap?.invoke(it) }
+        )
+        Spacer(Modifier.height(18.dp))
+    }
     if (lesson.bookTitle.isNotBlank() || lesson.chapterTitle.isNotBlank()) {
         val refLine = listOf(lesson.bookTitle, lesson.chapterTitle)
             .map { it.trim() }
@@ -775,7 +834,7 @@ private fun IntroSection(
     }
     if (lesson.subtitle.isNotBlank()) ReadingText(lesson.subtitle)
     LessonFiguresAt(lesson.id, 0)
-    if (controller.showPrerequisitesBeforeLesson && prerequisiteLinks.isNotEmpty()) {
+    if (false && controller.showPrerequisitesBeforeLesson && prerequisiteLinks.isNotEmpty()) { // v7-ui: جای خود را به «اول این‌ها رو بلد باش» داد
         Spacer(Modifier.height(22.dp))
         QuietBox(title = "پیش‌نیاز این درس") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1101,37 +1160,31 @@ fun OptionCard(
 @Composable
 fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
     val c = MaterialTheme.colorScheme
-    // نوع کادر از عنوان استنباط می‌شود تا همهٔ درس‌ها یک زبان بصری یکسان داشته باشند.
-    val tone = when {
-        title == null -> c.onSurfaceVariant
-        title.contains("حواست") || title.contains("دام") || title.contains("سخت") -> c.error
-        title.contains("یادت") || title.contains("رمز") || title.contains("قلاب") -> c.tertiary
-        else -> c.primary
+    // v7-ui: کادرهای نرم تُنال بدون نوار کناری تند. «دام/حواست» گرم و ملایم (نه قرمز هشدار)،
+    // «یادت بماند/رمز» بنفش‌گون، بقیه سبز آرام. «سخت است؟» دیگر قرمز نیست.
+    val (bg, fg) = when {
+        title == null -> c.surfaceContainerHigh to c.onSurfaceVariant
+        title.contains("حواست") || title.contains("دام") -> c.errorContainer.copy(alpha = 0.45f) to c.error
+        title.contains("یادت") || title.contains("رمز") || title.contains("قلاب") -> c.secondaryContainer.copy(alpha = 0.7f) to c.onSecondaryContainer
+        title.contains("سخت") -> c.tertiaryContainer.copy(alpha = 0.55f) to c.onTertiaryContainer
+        else -> c.primaryContainer.copy(alpha = 0.45f) to c.onPrimaryContainer
     }
     Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = tone.copy(alpha = 0.06f).compositeOver(c.surfaceContainerLow),
+        shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.m),
+        color = bg,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(Modifier.height(IntrinsicSize.Min)) {
-            Box(
-                Modifier
-                    .width(4.dp)
-                    .fillMaxHeight()
-                    .background(tone.copy(alpha = if (title == null) 0.25f else 0.7f))
-            )
-            Column(modifier = Modifier.padding(start = 14.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
-                if (title != null) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = tone
-                    )
-                    Spacer(Modifier.height(6.dp))
-                }
-                content()
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            if (title != null) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = fg
+                )
+                Spacer(Modifier.height(6.dp))
             }
+            content()
         }
     }
 }

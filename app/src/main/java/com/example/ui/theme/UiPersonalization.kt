@@ -34,10 +34,12 @@ enum class UiDensity(val label: String, val factor: Float) {
 
 enum class BackgroundStyle(val label: String) {
     NONE("ساده"),
-    AURORA("شفق رنگی"),
+    DAWN("سپیده‌دم"),
+    AURORA("شفق نرم"),
+    BOKEH("نورهای نرم"),
+    WAVES("موج‌ها"),
     GIRIH("گره ایرانی"),
-    PARTICLES("ذرات شناور"),
-    WAVES("موج‌ها")
+    PARTICLES("ذرات شناور")
 }
 
 enum class NavLabelMode(val label: String) {
@@ -66,7 +68,7 @@ class UiPersonalization private constructor(context: Context) {
     var animationLevel by mutableStateOf(enumOr(K_ANIM, AnimationLevel.FULL)); private set
     var cornerStyle by mutableStateOf(enumOr(K_CORNER, CardCornerStyle.SOFT)); private set
     var density by mutableStateOf(enumOr(K_DENSITY, UiDensity.COMFORTABLE)); private set
-    var backgroundStyle by mutableStateOf(enumOr(K_BG, BackgroundStyle.NONE)); private set
+    var backgroundStyle by mutableStateOf(enumOr(K_BG, BackgroundStyle.DAWN)); private set
     var navLabelMode by mutableStateOf(enumOr(K_NAV_LABEL, NavLabelMode.ALWAYS)); private set
     var hapticsEnabled by mutableStateOf(prefs.getBoolean(K_HAPTICS, true)); private set
     var showIllustrations by mutableStateOf(prefs.getBoolean(K_ART, true)); private set
@@ -143,7 +145,7 @@ class UiPersonalization private constructor(context: Context) {
         animationLevel = AnimationLevel.FULL
         cornerStyle = CardCornerStyle.SOFT
         density = UiDensity.COMFORTABLE
-        backgroundStyle = BackgroundStyle.NONE
+        backgroundStyle = BackgroundStyle.DAWN
         navLabelMode = NavLabelMode.ALWAYS
         hapticsEnabled = true
         showIllustrations = true

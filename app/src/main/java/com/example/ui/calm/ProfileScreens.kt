@@ -291,32 +291,21 @@ fun SavedLessonsScreen(
     }
 }
 
-private data class ToolEntry(
-    val id: ToolId,
-    val title: String,
-    val subtitle: String,
-    val icon: ImageVector,
-    val accent: Color
-)
-
-private val toolEntries = listOf(
-    ToolEntry(ToolId.PLANNER, "برنامه‌ریز روزانه", "تقویم و کارهای امروز", Icons.Filled.CalendarMonth, Color(0xFF2563EB)),
-    ToolEntry(ToolId.ROADMAP, "نقشهٔ راه ۱۴۰۶", "مرحله‌به‌مرحله تا کنکور", Icons.Filled.Explore, Color(0xFF0F766E)),
-    ToolEntry(ToolId.PATH_100, "مسیر ۱ تا ۱۰۰", "همهٔ قدم‌ها یکجا", Icons.Filled.Route, Color(0xFF4F46E5)),
-    ToolEntry(ToolId.LIBRARY, "کتاب‌های درسی", "منابع رسمی آموزش‌وپرورش", Icons.AutoMirrored.Filled.LibraryBooks, Color(0xFF059669)),
-    ToolEntry(ToolId.LEXICON, "واژگان و شعر", "لغت، شعر و آرایه", Icons.Filled.Translate, Color(0xFF9333EA)),
-    ToolEntry(ToolId.HISTORY_VAULT, "سلسله‌های تاریخ", "دوره‌های تاریخی ایران و جهان", Icons.Filled.HistoryEdu, Color(0xFFD97706)),
-    ToolEntry(ToolId.LABS, "آزمایشگاه یادگیری", "تمرین تعاملی عروض، عربی و ریاضی", Icons.Filled.Science, Color(0xFF0284C7)),
-    ToolEntry(ToolId.COUNSELING, "مشاوره و روش مطالعه", "راهنمای مطالعه و مدیریت آزمون", Icons.Filled.Psychology, Color(0xFFE11D48)),
-    ToolEntry(ToolId.ALL_LESSONS, "همهٔ درس‌ها", "جستجوی کامل در آرشیو درس‌ها", Icons.AutoMirrored.Filled.MenuBook, Color(0xFF0D9488))
-)
-
-fun toolTitle(id: ToolId): String = toolEntries.firstOrNull { it.id == id }?.title ?: when (id) {
-    ToolId.DAILY_PLAN -> "برنامه‌ریز روزانه"
+/** عنوان هر ابزار (برای سربرگ ToolHost). v7-ui: فهرست تکراری ابزارها از «من» حذف شد؛ ابزارها فقط در تب «ابزارها»اند. */
+fun toolTitle(id: ToolId): String = when (id) {
+    ToolId.PLANNER -> "برنامه‌ریز هوشمند"
+    ToolId.DAILY_PLAN -> "کارهای روزانه و تقویم"
+    ToolId.ROADMAP -> "نقشهٔ راه ۱۴۰۶"
+    ToolId.PATH_100 -> "مسیر ۱ تا ۱۰۰"
+    ToolId.LABS -> "آزمایشگاه یادگیری"
+    ToolId.LEXICON -> "واژگان و شعر"
+    ToolId.LIBRARY -> "کتاب‌های درسی"
+    ToolId.COUNSELING -> "مشاوره و روش مطالعه"
+    ToolId.ALL_LESSONS -> "همهٔ درس‌ها"
+    ToolId.HISTORY_VAULT -> "سلسله‌های تاریخ"
     ToolId.PROGRESS_REPORT -> "گزارش پیشرفت"
     ToolId.DIAGNOSTIC -> "سنجش سطح"
     ToolId.EXAM_ARCHIVE -> "آزمون‌های کنکور و نهایی"
     ToolId.ADVANCED_SETTINGS -> "تنظیمات"
     ToolId.JARGON -> "واژه‌نامهٔ ساده"
-    else -> "ابزار"
 }
