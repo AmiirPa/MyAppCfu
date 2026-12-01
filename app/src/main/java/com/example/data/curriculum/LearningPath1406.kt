@@ -1064,6 +1064,7 @@ object LearningPath1406 {
             title = "نقشه راه فرهنگیان",
             subtitle = "مسیر شش‌گامی پذیرش، وزن‌ها و شرط‌ها (دفترچهٔ ۱۴۰۵) و سند تحول",
             lessonIds = listOf(
+                "farh7-zero-intro",
                 "farh-src-01-roadmap-exam-1405",
                 "farh7-admission-rules",
                 "farh1406-01-sanad-tahavol"
@@ -1090,7 +1091,8 @@ object LearningPath1406 {
             title = "تعلیم و تربیت اسلامی: دین و زندگی ۱",
             subtitle = "درس ۹ تا ۱۴ دین و زندگی ۱ (عزم، توکل، دوستی با خدا، نماز و روزه، آراستگی، پوشیدگی)",
             lessonIds = listOf(
-                "farh-src-05-dini-correct-range"
+                "farh-src-05-dini-correct-range",
+                "farh7-talim-rev-d1"
             ),
             checkLessonId = "farh-src-05-dini-correct-range",
             status = LearningPathStatus.READY,
@@ -1101,7 +1103,8 @@ object LearningPath1406 {
             title = "تعلیم و تربیت اسلامی: دین و زندگی ۲",
             subtitle = "درس ۱۶ تا ۱۸ دین و زندگی ۲ (عزت نفس، زمینه‌های پیوند، پیوند مقدس)",
             lessonIds = listOf(
-                "farh7-dini2-16-18"
+                "farh7-dini2-16-18",
+                "farh7-talim-rev-d2"
             ),
             checkLessonId = "farh7-dini2-16-18",
             status = LearningPathStatus.READY,
@@ -1138,7 +1141,10 @@ object LearningPath1406 {
                 "farh-src-07-housh-classification",
                 "farh-src-06-housh-quantitative",
                 "farh7-iq-05-numeric",
-                "farh-auth-visual-iq"
+                "farh-auth-visual-iq",
+                "farh7-iq-06-set-a",
+                "farh7-iq-07-set-b",
+                "farh7-iq-08-set-c"
             ),
             checkLessonId = "farh-src-07-housh-classification",
             status = LearningPathStatus.READY,
@@ -1177,6 +1183,7 @@ object LearningPath1406 {
             subtitle = "برنامهٔ مطالعهٔ ۱۴۰۶ + ورود به آزمون‌های واقعی تربیت معلم",
             lessonIds = listOf(
                 "farh7-plan-01",
+                "farh7-quick-review",
                 "farh-src-01-roadmap-exam-1405"
             ),
             checkLessonId = "farh7-plan-01",

@@ -12,19 +12,25 @@ F = {
 
 # (id, folder, order-in-folder)
 ENTRIES = [
-    ("farh-src-01-roadmap-exam-1405", 1, 1),
-    ("farh7-admission-rules", 1, 2),
+    ("farh7-zero-intro", 1, 1),
+    ("farh-src-01-roadmap-exam-1405", 1, 2),
+    ("farh7-admission-rules", 1, 3),
     ("farh-src-02-qaraati-ch1-value", 2, 1),
     ("farh-src-03-qaraati-ch2-attributes", 2, 2),
     ("farh-src-04-qaraati-ch3-duties", 2, 3),
     ("farh-src-05-dini-correct-range", 3, 1),
     ("farh7-dini2-16-18", 3, 2),
+    ("farh7-talim-rev-d1", 3, 3),
+    ("farh7-talim-rev-d2", 3, 4),
     ("farh7-iq-01-text", 4, 1),
     ("farh7-iq-02-logic", 4, 2),
     ("farh-src-07-housh-classification", 4, 3),
     ("farh-src-06-housh-quantitative", 4, 4),
     ("farh7-iq-05-numeric", 4, 5),
     ("farh-auth-visual-iq", 4, 6),          # kept: supplementary (not one of the five named types)
+    ("farh7-iq-06-set-a", 4, 7),            # authored practice sets (keys verified by c_iqsets.py)
+    ("farh7-iq-07-set-b", 4, 8),
+    ("farh7-iq-08-set-c", 4, 9),
     ("farh7-asmt-01-stations", 5, 1),
     ("farh7-asmt-02-questions", 5, 2),
     ("farh-src-08-kanoon-writing", 5, 3),
@@ -35,6 +41,7 @@ ENTRIES = [
     ("farh-auth-teach-03-assessment", 5, 8),
     ("farh1406-01-sanad-tahavol", 5, 9),     # kept: supplementary (سند تحول؛ booklet mentions the six domains)
     ("farh7-plan-01", 6, 1),
+    ("farh7-quick-review", 6, 2),
     ("far_07_konkoor_full_package_humanities_tables", 7, 1),
     ("persian_internet_konkoor_gems", 7, 2),
     ("konkoor1406-sim-01-booklet1-strategy", 7, 3),
@@ -70,6 +77,12 @@ ALIASES = {
 PREREQS = {
     "farh-src-05-dini-correct-range": [("dini1-%02d" % n, "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس %s" % t) for n, t in [(9, "نهم: آهنگ سفر"), (10, "دهم: اعتماد بر او"), (11, "یازدهم: دوستی با خدا"), (12, "دوازدهم: یاری از نماز و روزه"), (13, "سیزدهم: فضیلت آراستگی"), (14, "چهاردهم: زیبایی پوشیدگی")]],
     "farh7-dini2-16-18": [(i, "درس کامل دین و زندگی ۲ (چاپ ۱۴۰۴)، " + t) for i, t in [("dini2-16", "درس شانزدهم: عزت نفس"), ("dini2-17", "درس هفدهم: زمینه‌های پیوند"), ("dini2-18", "درس هجدهم: پیوند مقدس"), ("dini2-16-ezzat-nafs", "درس شانزدهم: عزت نفس"), ("dini2-17-zaminehaye-peyvand", "درس هفدهم: زمینه‌های پیوند"), ("dini2-18-peyvand-moqaddas", "درس هجدهم: پیوند مقدس")]],
+    "farh-src-01-roadmap-exam-1405": [("farh7-zero-intro", "اول با زبان خیلی ساده بدان فرهنگیان چیست و تراز و ضریب یعنی چه.")],
+    "farh7-talim-rev-d1": [("farh-src-05-dini-correct-range", "مرور بعد از خواندن درس کامل دین ۱ (درس ۹ تا ۱۴) مفید است.")],
+    "farh7-talim-rev-d2": [("farh7-dini2-16-18", "مرور بعد از خواندن درس کامل دین ۲ (درس ۱۶ تا ۱۸).")],
+    "farh7-iq-06-set-a": [("farh7-iq-05-numeric", "اول روش‌های درس مسائل عددی را بخوان.")],
+    "farh7-iq-07-set-b": [("farh-src-06-housh-quantitative", "اول چهار گزینهٔ ثابت مقایسهٔ کمّی را یاد بگیر.")],
+    "farh7-iq-08-set-c": [("farh-src-07-housh-classification", "اول روش جدول حالت‌ها را یاد بگیر."), ("farh7-iq-02-logic", "برای مسئلهٔ راستگو و دروغگو.")],
     "farh7-admission-rules": [("farh-src-01-roadmap-exam-1405", "اول مسیر شش‌گامی پذیرش را بشناس؛ این درس شرایط و تعهدهای همان مسیر است.")],
     "farh-src-03-qaraati-ch2-attributes": [("farh-src-02-qaraati-ch1-value", "فصل دوم (صفات معلم) بر نگاه فصل اول به ارزش کار معلمی بنا شده است.")],
     "farh-src-04-qaraati-ch3-duties": [("farh-src-03-qaraati-ch2-attributes", "وظایف فصل سوم ادامهٔ صفات فصل دوم‌اند و چند مورد را به آن ارجاع می‌دهد.")],
