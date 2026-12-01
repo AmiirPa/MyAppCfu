@@ -19,9 +19,9 @@ object LegacyDeletedFileLessons1406 {
             addAll(Dini1Part3Completion1406.lessons) // حذف‌شده در c784979
             addAll(Sociology3Part1Completion1406.lessons) // حذف‌شده در 12fc818
             addAll(Sociology3Part2Completion1406.lessons) // حذف‌شده در 12fc818
-            addAll(Dini3Part1Completion1406.lessons) // حذف‌شده در 0e701b8 (جایگزین: Dini3Book1405)
-            addAll(Dini3Part2Completion1406.lessons) // حذف‌شده در 0e701b8 (جایگزین: Dini3Book1405)
-            addAll(Dini3Part3Completion1406.lessons) // حذف‌شده در 0e701b8 (جایگزین: Dini3Book1405)
+            addAll(Dini3Part1Completion1406.lessons) // حذف‌شده در d2f1433
+            addAll(Dini3Part2Completion1406.lessons) // حذف‌شده در d2f1433
+            addAll(Dini3Part3Completion1406.lessons) // حذف‌شده در d2f1433
             addAll(Geography3Completion1406.lessons) // v7 social: جایگزین Geography3Ketab1406
         }
     }
