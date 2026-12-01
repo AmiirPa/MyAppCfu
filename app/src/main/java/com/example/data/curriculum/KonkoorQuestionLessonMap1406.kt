@@ -1881,6 +1881,18 @@ q_real_1403_tir_philosophy_138|phil2-01-hasti-va-chisti|2|1|1
 q_real_1403_tir_philosophy_144|phil2-11-dowran-motakhkher|2|11|2
 q_real_1403_tir_philosophy_145|phil2-12-hekmat-moaser|2|12|2
 q_real_1403_tir_economics_157|eco-new-09-tavarom|1|9|1
+""",
+        """
+q_real_1404_tir_fill_math_002|math1-10-ch1-quadratic-master|1|0|2
+q_real_1404_tir_fill_math_006|math10-ch2-quadratic-function|1|0|2
+q_real_1404_tir_fill_math_007|math11-ch2-function-operations|2|0|1
+q_real_1404_tir_fill_math_012|math_06_statistics_dispersion|1|0|2
+q_real_1404_tir_fill_fonoon_030|fonoon_06_advanced_konkoor_arrayeh_traps|0|0|1
+q_real_1404_tir_fill_fonoon_032|fonoon_06_advanced_konkoor_arrayeh_traps|0|0|1
+q_real_1404_tir_fill_fonoon_046|fonoon_07_complete_literary_history_10_11_12|1|0|1
+q_real_1404_tir_fill_psychology_075|psych11-ch06-decision-cognitive-biases|2|6|2
+q_real_1404_tir_fill_arabic_091|arabi2-l4-marefeh-nakereh-mozare|0|0|1
+q_real_1404_tir_fill_geography_120|geo2-07-navahi-eqtesadi-keshavarzi-va-sanati|2|7|1
 """
     )
 
