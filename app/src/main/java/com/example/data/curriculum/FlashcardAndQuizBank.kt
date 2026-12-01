@@ -300,6 +300,7 @@ object FlashcardAndQuizBank {
             addAll(PsychologyGapsCompletion1406.lessons)
             addAll(EduPsychGapCompletion1406.lessons)
             addAll(PsychologyBook111224Lessons1406.lessons)
+            addAll(FarsiZero1406.lessons) // v7 «پایه از صفر» فارسی، آرایه و عروض (far0-01…23، تألیفی)
             addAll(Farsi3Ketab1406.lessons) // v7 کتاب‌محور: فارسی ۳ چاپ ۱۴۰۵ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(FarsiCompletion1406.lessons)
             addAll(Farsi3Part1Completion1406.lessons)
