@@ -52,7 +52,30 @@ object FarhangianBookIndex1406 {
 
     /** درس‌های قدیمی هم‌پوشان فرهنگیان که در مجموعهٔ مرتب ادغام شده‌اند: شناسهٔ قدیمی → شناسهٔ جدید. */
     val aliases: Map<String, String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        emptyMap()
+        hashMapOf(
+            "far_01_roadmap_1406" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-01" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-02" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-03" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-04" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-05" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-06" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-07" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-08" to "farh7-admission-rules",
+            "farh-og-05" to "farh-src-05-dini-correct-range",
+            "far_02_gharaati_talim" to "farh-src-02-qaraati-ch1-value",
+            "far_08_qaraati_teacher_methods_complete" to "farh-src-04-qaraati-ch3-duties",
+            "farh1406-02-talim-tarbiyat-eslami" to "farh-src-02-qaraati-ch1-value",
+            "farhangian_04_mnemonics_final20" to "farh-src-02-qaraati-ch1-value",
+            "far_03_teacher_intelligence" to "farh7-iq-01-text",
+            "far_03a_verbal_logical_math_intelligence_full" to "farh7-iq-02-logic",
+            "far_09_teacher_aptitude_reasoning" to "farh7-iq-02-logic",
+            "farh-src-09-spatial-abstract-iq" to "farh-auth-visual-iq",
+            "far_04_interview_humanities" to "farh-src-11-interview-quran-ahkam-panel",
+            "far_06_comprehensive_interview_scenarios" to "farh-src-10-classroom-situational-judgment",
+            "konkoor1406-sim-02-booklet2-farhangian" to "farh7-plan-01",
+            "far_05_dini_farhangian_ensani" to "farh-src-05-dini-correct-range"
+        )
     }
 
     /** پیش‌نیازهای صریح: (شناسهٔ پیش‌نیاز، دلیل). */

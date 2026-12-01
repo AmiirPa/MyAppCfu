@@ -1062,10 +1062,10 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 61,
             title = "نقشه راه فرهنگیان",
-            subtitle = "آزمون فرهنگیان چیست و سند تحول چه می گوید",
+            subtitle = "مسیر شش‌گامی پذیرش، وزن‌ها و شرط‌ها (دفترچهٔ ۱۴۰۵) و سند تحول",
             lessonIds = listOf(
                 "farh-src-01-roadmap-exam-1405",
-                "far_01_roadmap_1406",
+                "farh7-admission-rules",
                 "farh1406-01-sanad-tahavol"
             ),
             checkLessonId = "farh-src-01-roadmap-exam-1405",
@@ -1074,8 +1074,8 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 62,
-            title = "مهارت معلمی قرائتی بخش یک",
-            subtitle = "ارزش و ویژگی ها و وظیفه های معلم، فصل یک تا سه",
+            title = "مهارت معلمی قرائتی",
+            subtitle = "فصل ۱ ارزش کار معلمی، فصل ۲ صفات معلم، فصل ۳ وظایف معلم",
             lessonIds = listOf(
                 "farh-src-02-qaraati-ch1-value",
                 "farh-src-03-qaraati-ch2-attributes",
@@ -1087,86 +1087,85 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 63,
-            title = "مهارت معلمی قرائتی بخش دو",
-            subtitle = "روش های معلمی قرائتی به زبان ساده و کامل",
+            title = "تعلیم و تربیت اسلامی: دین و زندگی ۱",
+            subtitle = "درس ۹ تا ۱۴ دین و زندگی ۱ (عزم، توکل، دوستی با خدا، نماز و روزه، آراستگی، پوشیدگی)",
             lessonIds = listOf(
-                "far_02_gharaati_talim",
-                "far_08_qaraati_teacher_methods_complete"
-            ),
-            checkLessonId = "far_02_gharaati_talim",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 64,
-            title = "تعلیم و تربیت اسلامی",
-            subtitle = "تربیت اسلامی و دین و زندگی ویژه فرهنگیان",
-            lessonIds = listOf(
-                "farh1406-02-talim-tarbiyat-eslami",
-                "far_05_dini_farhangian_ensani"
-            ),
-            checkLessonId = "farh1406-02-talim-tarbiyat-eslami",
-            status = LearningPathStatus.READY,
-            gapNote = ""
-        ),
-        LearningPathStep(
-            stepNumber = 65,
-            title = "دین و زندگی ویژه فرهنگیان",
-            subtitle = "محدوده درست دین دو و جمع بندی دین هر سه پایه",
-            lessonIds = listOf(
-                "farh-src-05-dini-correct-range",
-                "far_08_dini_complete_10_11_12_1406"
+                "farh-src-05-dini-correct-range"
             ),
             checkLessonId = "farh-src-05-dini-correct-range",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
+            stepNumber = 64,
+            title = "تعلیم و تربیت اسلامی: دین و زندگی ۲",
+            subtitle = "درس ۱۶ تا ۱۸ دین و زندگی ۲ (عزت نفس، زمینه‌های پیوند، پیوند مقدس)",
+            lessonIds = listOf(
+                "farh7-dini2-16-18"
+            ),
+            checkLessonId = "farh7-dini2-16-18",
+            status = LearningPathStatus.READY,
+            gapNote = ""
+        ),
+        LearningPathStep(
+            stepNumber = 65,
+            title = "مرور دین هر سه پایه",
+            subtitle = "بانک پیام آیات و روایات دین و زندگی ۱ تا ۳",
+            lessonIds = listOf(
+                "far_08_dini_complete_10_11_12_1406"
+            ),
+            checkLessonId = "far_08_dini_complete_10_11_12_1406",
+            status = LearningPathStatus.READY,
+            gapNote = ""
+        ),
+        LearningPathStep(
             stepNumber = 66,
             title = "هوش و استعداد معلمی بخش یک",
-            subtitle = "هوش معلمی یعنی چه و سوال های کمی و طبقه بندی",
+            subtitle = "درک مفهوم متن و استدلال بر پایهٔ گزاره‌های منطقی",
             lessonIds = listOf(
-                "far_03_teacher_intelligence",
-                "farh-src-06-housh-quantitative",
-                "farh-src-07-housh-classification"
+                "farh7-iq-01-text",
+                "farh7-iq-02-logic"
             ),
-            checkLessonId = "far_03_teacher_intelligence",
+            checkLessonId = "farh7-iq-01-text",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
             stepNumber = 67,
             title = "هوش و استعداد معلمی بخش دو",
-            subtitle = "هوش کلامی و منطقی و ریاضی و استدلال معلمی",
+            subtitle = "طبقه‌بندی و متغیرها، مقایسهٔ کمّی، مسائل عددی و هوش تصویری",
             lessonIds = listOf(
-                "far_03a_verbal_logical_math_intelligence_full",
-                "far_09_teacher_aptitude_reasoning"
+                "farh-src-07-housh-classification",
+                "farh-src-06-housh-quantitative",
+                "farh7-iq-05-numeric",
+                "farh-auth-visual-iq"
             ),
-            checkLessonId = "far_03a_verbal_logical_math_intelligence_full",
+            checkLessonId = "farh-src-07-housh-classification",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
             stepNumber = 68,
-            title = "مصاحبه فرهنگیان",
-            subtitle = "سناریوهای مصاحبه انسانی و نوشتن کانون",
+            title = "ارزیابی شایستگی معلمی",
+            subtitle = "هفت ایستگاه روز ارزیابی، پرسش‌های رایج، بیان نوشتاری، موقعیت‌ها و مصاحبه",
             lessonIds = listOf(
-                "far_04_interview_humanities",
-                "far_06_comprehensive_interview_scenarios",
-                "farh-src-08-kanoon-writing"
+                "farh7-asmt-01-stations",
+                "farh7-asmt-02-questions",
+                "farh-src-08-kanoon-writing",
+                "farh-src-10-classroom-situational-judgment",
+                "farh-src-11-interview-quran-ahkam-panel"
             ),
-            checkLessonId = "far_04_interview_humanities",
+            checkLessonId = "farh7-asmt-01-stations",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
         LearningPathStep(
             stepNumber = 69,
-            title = "جدول ها و مرور فرهنگیان",
-            subtitle = "جدول های جمع بندی انسانی، دستور فارسی هر سه پایه و رمزگردانی فرهنگیان",
+            title = "جدول‌ها و مرور کنکور انسانی",
+            subtitle = "جدول‌های جمع‌بندی انسانی و دستور فارسی هر سه پایه",
             lessonIds = listOf(
                 "far_07_konkoor_full_package_humanities_tables",
-                "far_09_farsi_grammar_1_to_12_1406",
-                "farhangian_04_mnemonics_final20"
+                "far_09_farsi_grammar_1_to_12_1406"
             ),
             checkLessonId = "far_07_konkoor_full_package_humanities_tables",
             status = LearningPathStatus.READY,
@@ -1174,15 +1173,13 @@ object LearningPath1406 {
         ),
         LearningPathStep(
             stepNumber = 70,
-            title = "جمع‌بندی و آزمون فرهنگیان سال‌های پیش",
-            subtitle = "مرور ضرایب و تله‌های فرهنگیان + ورود به آزمون‌های واقعی ۱۴۰۳ تا ۱۴۰۵",
+            title = "برنامه و آزمون فرهنگیان سال‌های پیش",
+            subtitle = "برنامهٔ مطالعهٔ ۱۴۰۶ + ورود به آزمون‌های واقعی تربیت معلم",
             lessonIds = listOf(
-                "farh-1406-01",
-                "farh-1406-02",
-                "farh-src-01-roadmap-exam-1405",
-                "farhangian_04_mnemonics_final20"
+                "farh7-plan-01",
+                "farh-src-01-roadmap-exam-1405"
             ),
-            checkLessonId = "farh-1406-01",
+            checkLessonId = "farh7-plan-01",
             status = LearningPathStatus.READY,
             gapNote = "",
             opensExamArchive = true
@@ -1398,7 +1395,7 @@ object LearningPath1406 {
             subtitle = "استراتژی مدیریت زمان سه دفترچه + آزمون جامع ۲۵سؤالهٔ شبیه‌ساز کنکور انسانی و فرهنگیان ۱۴۰۶ با کلید و پاسخ تشریحی",
             lessonIds = listOf(
                 "konkoor1406-sim-01-booklet1-strategy",
-                "konkoor1406-sim-02-booklet2-farhangian"
+                "farh7-plan-01"
             ),
             checkLessonId = "konkoor1406-sim-01-booklet1-strategy",
             status = LearningPathStatus.READY,
