@@ -15,22 +15,24 @@ ENTRIES = [
     ("farh7-zero-intro", 1, 1),
     ("farh-src-01-roadmap-exam-1405", 1, 2),
     ("farh7-admission-rules", 1, 3),
-    ("farh-src-02-qaraati-ch1-value", 2, 1),
-    ("farh-src-03-qaraati-ch2-attributes", 2, 2),
-    ("farh-src-04-qaraati-ch3-duties", 2, 3),
+    ("farh7-zero-talim", 2, 1),               # پایه از صفر — تألیفی
+    ("farh-src-02-qaraati-ch1-value", 2, 2),
+    ("farh-src-03-qaraati-ch2-attributes", 2, 3),
+    ("farh-src-04-qaraati-ch3-duties", 2, 4),
     ("farh-src-05-dini-correct-range", 3, 1),
     ("farh7-dini2-16-18", 3, 2),
     ("farh7-talim-rev-d1", 3, 3),
     ("farh7-talim-rev-d2", 3, 4),
-    ("farh7-iq-01-text", 4, 1),
-    ("farh7-iq-02-logic", 4, 2),
-    ("farh-src-07-housh-classification", 4, 3),
-    ("farh-src-06-housh-quantitative", 4, 4),
-    ("farh7-iq-05-numeric", 4, 5),
-    ("farh-auth-visual-iq", 4, 6),          # kept: supplementary (not one of the five named types)
-    ("farh7-iq-06-set-a", 4, 7),            # authored practice sets (keys verified by c_iqsets.py)
-    ("farh7-iq-07-set-b", 4, 8),
-    ("farh7-iq-08-set-c", 4, 9),
+    ("farh7-zero-housh", 4, 1),               # پایه از صفر — تألیفی
+    ("farh7-iq-01-text", 4, 2),
+    ("farh7-iq-02-logic", 4, 3),
+    ("farh-src-07-housh-classification", 4, 4),
+    ("farh-src-06-housh-quantitative", 4, 5),
+    ("farh7-iq-05-numeric", 4, 6),
+    ("farh-auth-visual-iq", 4, 7),          # kept: supplementary (not one of the five named types)
+    ("farh7-iq-06-set-a", 4, 8),            # authored practice sets (keys verified by c_iqsets.py)
+    ("farh7-iq-07-set-b", 4, 9),
+    ("farh7-iq-08-set-c", 4, 10),
     ("farh7-asmt-01-stations", 5, 1),
     ("farh7-asmt-02-questions", 5, 2),
     ("farh-src-08-kanoon-writing", 5, 3),
@@ -75,9 +77,11 @@ ALIASES = {
 
 # Explicit prerequisites shown under «پایه‌های لازم»: target -> [(prereq, why)]
 PREREQS = {
-    "farh-src-05-dini-correct-range": [("dini1-%02d" % n, "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس %s" % t) for n, t in [(9, "نهم: آهنگ سفر"), (10, "دهم: اعتماد بر او"), (11, "یازدهم: دوستی با خدا"), (12, "دوازدهم: یاری از نماز و روزه"), (13, "سیزدهم: فضیلت آراستگی"), (14, "چهاردهم: زیبایی پوشیدگی")]],
+    "farh-src-05-dini-correct-range": [("farh7-zero-talim", "پایه از صفر: آیه، نشانی آیه و حرکت‌ها.")] + [("dini1-%02d" % n, "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس %s" % t) for n, t in [(9, "نهم: آهنگ سفر"), (10, "دهم: اعتماد بر او"), (11, "یازدهم: دوستی با خدا"), (12, "دوازدهم: یاری از نماز و روزه"), (13, "سیزدهم: فضیلت آراستگی"), (14, "چهاردهم: زیبایی پوشیدگی")]],
     "farh7-dini2-16-18": [(i, "درس کامل دین و زندگی ۲ (چاپ ۱۴۰۴)، " + t) for i, t in [("dini2-16", "درس شانزدهم: عزت نفس"), ("dini2-17", "درس هفدهم: زمینه‌های پیوند"), ("dini2-18", "درس هجدهم: پیوند مقدس"), ("dini2-16-ezzat-nafs", "درس شانزدهم: عزت نفس"), ("dini2-17-zaminehaye-peyvand", "درس هفدهم: زمینه‌های پیوند"), ("dini2-18-peyvand-moqaddas", "درس هجدهم: پیوند مقدس")]],
     "farh-src-01-roadmap-exam-1405": [("farh7-zero-intro", "اول با زبان خیلی ساده بدان فرهنگیان چیست و تراز و ضریب یعنی چه.")],
+    "farh7-iq-01-text": [("farh7-zero-housh", "پایه از صفر: سؤال چهارگزینه‌ای، چهار عمل، کسر و درصد، گزاره و پنج نوع سؤال.")],
+    "farh-src-02-qaraati-ch1-value": [("farh7-zero-talim", "پایه از صفر: آیه و سوره و حدیث، حرکت‌ها و شکل سؤال‌ها.")],
     "farh7-talim-rev-d1": [("farh-src-05-dini-correct-range", "مرور بعد از خواندن درس کامل دین ۱ (درس ۹ تا ۱۴) مفید است.")],
     "farh7-talim-rev-d2": [("farh7-dini2-16-18", "مرور بعد از خواندن درس کامل دین ۲ (درس ۱۶ تا ۱۸).")],
     "farh7-iq-06-set-a": [("farh7-iq-05-numeric", "اول روش‌های درس مسائل عددی را بخوان.")],

@@ -15,7 +15,7 @@ OBJS = {  # part -> (object name, content modules, figure modules)
     'admission': ('FarhangianAdmissionDini1406', ['c_admission', 'c_dini'], ['f_part1']),
     'qaraati': ('FarhangianQaraati1406', ['c_qaraati'], ['f_qaraati']),
     'housh': ('FarhangianHoush1406', ['c_housh', 'c_iqsets'], ['f_housh']),
-    'assessment': ('FarhangianAssessment1406', ['c_asmt', 'c_plan', 'c_extra'], ['f_asmt']),
+    'assessment': ('FarhangianAssessment1406', ['c_asmt', 'c_plan', 'c_extra', 'c_zero'], ['f_asmt']),
 }
 ALLOWED = {'svg','g','rect','circle','ellipse','line','polyline','polygon','path','text','tspan','title','desc','animate','animateTransform'}
 
