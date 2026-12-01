@@ -32,4 +32,6 @@ def fix(s):
     s = s.replace('حمدالله', 'حمدالله')
     s = re.sub(r' +', ' ', s)
     s = re.sub(r' / ?', ' / ', s)
+    s=s.replace('درخصوص','در خصوص').replace('درصورتی‌که','در صورتی که')
+    s=re.sub(r'\.{4,}','......',s)
     return s.strip()
