@@ -881,19 +881,16 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 50,
             title = "جغرافیا دوازدهم",
-            subtitle = "تمام ۶ درس رسمی جغرافیا ۳ کاربردی: مکان‌یابی، آب و خاک، حمل‌ونقل، مخاطرات و مدیریت بحران + فنون GIS",
+            subtitle = "۶ درس جغرافیا ۳ کاربردی (چاپ ۱۴۰۵): سکونتگاه‌ها، حمل‌ونقل، مخاطرات طبیعی + فنون GIS، UTC و GPS، سنجش از دور",
             lessonIds = listOf(
-                "geo3-01-joghrafia-karbordi",
-                "geo3-02-makanyabi-shahri-roostayi",
-                "geo3-03-modiriyat-ab-khak-gardeshgari",
-                "geo3-04-transport-management",
-                "geo3-05-shenakht-mokhaterat-tabiyi",
-                "geo3-06-crisis-management",
-                "geo_12_ch1_applied_geography_hazards",
-                "geo_12_ch2_climate_spatial_planning_gis",
-                "geo3-skills-geo-techniques"
+                "geo3-01",
+                "geo3-02",
+                "geo3-03",
+                "geo3-04",
+                "geo3-05",
+                "geo3-06"
             ),
-            checkLessonId = "geo3-01-joghrafia-karbordi",
+            checkLessonId = "geo3-01",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -1056,7 +1053,7 @@ object LearningPath1406 {
             lessonIds = listOf(
                 "soc3-01",
                 "dini_03_grade12_1405_complete",
-                "geo_03_grade12_1405"
+                "geo3-01"
             ),
             checkLessonId = "soc3-01",
             status = LearningPathStatus.READY,

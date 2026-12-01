@@ -5,18 +5,18 @@ package com.example.data.curriculum
 /** هر درس کتاب رسمی دقیقاً یک بار؛ درس‌های قدیمی تکراری/جمع‌بندی حذف و به درس کتاب نگاشت شده‌اند. */
 object SocialBookIndex1406 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        History3Ketab1406.lessons + Sociology3Ketab1406.lessons
+        History3Ketab1406.lessons + Sociology3Ketab1406.lessons + Geography3Ketab1406.lessons
     }
 
     private val bookNum: Map<String, Int> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        hashMapOf("hist3-01" to 1, "hist3-02" to 2, "hist3-03" to 3, "hist3-04" to 4, "hist3-05" to 5, "hist3-06" to 6, "hist3-07" to 7, "hist3-08" to 8, "hist3-09" to 9, "hist3-10" to 10, "hist3-11" to 11, "hist3-12" to 12, "soc3-01" to 1, "soc3-02" to 2, "soc3-03" to 3, "soc3-04" to 4, "soc3-05" to 5, "soc3-06" to 6, "soc3-07" to 7, "soc3-08" to 8, "soc3-09" to 9, "soc3-10" to 10)
+        hashMapOf("hist3-01" to 1, "hist3-02" to 2, "hist3-03" to 3, "hist3-04" to 4, "hist3-05" to 5, "hist3-06" to 6, "hist3-07" to 7, "hist3-08" to 8, "hist3-09" to 9, "hist3-10" to 10, "hist3-11" to 11, "hist3-12" to 12, "soc3-01" to 1, "soc3-02" to 2, "soc3-03" to 3, "soc3-04" to 4, "soc3-05" to 5, "soc3-06" to 6, "soc3-07" to 7, "soc3-08" to 8, "soc3-09" to 9, "soc3-10" to 10, "geo3-01" to 1, "geo3-02" to 2, "geo3-03" to 3, "geo3-04" to 4, "geo3-05" to 5, "geo3-06" to 6)
     }
 
     val retiredIds: Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) { aliases.keys }
 
     /** شناسهٔ قدیمی → شناسهٔ درس کتاب‌محور. */
     val aliases: Map<String, String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        hashMapOf("hist-practice-01-history3-lesson8-world-war2" to "hist3-08", "hist_03_grade12_1405" to "hist3-01", "hist_04_treaties_kings_konkoor_tables" to "hist3-03", "hist_05_safavid_constitutional_oil" to "hist3-05", "hist_12_ch1_afshar_zand_qajar_constitution" to "hist3-03", "hist_12_ch2_pahlavi_oil_nationalization_revolution" to "hist3-09", "soc-gap-soc3-06-personality-persuasive-power" to "soc3-06", "soc-practice-03-soc3" to "soc3-01", "soc_03_grade12_1405_complete" to "soc3-01", "soc_12_ch1_three_approaches_social_sciences" to "soc3-03", "soc_12_ch2_social_order_family_policy" to "soc3-06")
+        hashMapOf("geo-practice-06-geo3-lesson1" to "geo3-01", "geo-practice-07-geo3-lesson2" to "geo3-02", "geo-practice-08-geo3-lesson3" to "geo3-03", "geo-practice-09-geo3-lesson4" to "geo3-04", "geo1406-01-settlements" to "geo3-01", "geo1406-02-city-rural-management" to "geo3-02", "geo1406-03-transport" to "geo3-03", "geo1406-04-natural-hazards" to "geo3-05", "geo3-01-joghrafia-karbordi" to "geo3-01", "geo3-02-makanyabi-shahri-roostayi" to "geo3-02", "geo3-03-modiriyat-ab-khak-gardeshgari" to "geo3-03", "geo3-04-transport-management" to "geo3-04", "geo3-05-shenakht-mokhaterat-tabiyi" to "geo3-05", "geo3-06-crisis-management" to "geo3-06", "geo3-skills-geo-techniques" to "geo3-02", "geo_03_grade12_1405" to "geo3-01", "geo_12_ch1_applied_geography_hazards" to "geo3-01", "geo_12_ch2_climate_spatial_planning_gis" to "geo3-02", "hist-practice-01-history3-lesson8-world-war2" to "hist3-08", "hist_03_grade12_1405" to "hist3-01", "hist_04_treaties_kings_konkoor_tables" to "hist3-03", "hist_05_safavid_constitutional_oil" to "hist3-05", "hist_12_ch1_afshar_zand_qajar_constitution" to "hist3-03", "hist_12_ch2_pahlavi_oil_nationalization_revolution" to "hist3-09", "soc-gap-soc3-06-personality-persuasive-power" to "soc3-06", "soc-practice-03-soc3" to "soc3-01", "soc_03_grade12_1405_complete" to "soc3-01", "soc_12_ch1_three_approaches_social_sciences" to "soc3-03", "soc_12_ch2_social_order_family_policy" to "soc3-06")
     }
 
     /** پیش‌نیازهای صریح هر درس (از روی کتاب): (شناسهٔ پیش‌نیاز، دلیل). */
@@ -65,7 +65,19 @@ object SocialBookIndex1406 {
             Triple("soc3-09", "soc2-04", "فرهنگ اسلامی و جهانی شدن آن (جامعه‌شناسی ۲) زمینهٔ تمدنی این درس است."),
             Triple("soc3-10", "soc3-09", "پیشینهٔ علوم اجتماعی در جهان اسلام و معنای عام عقل (درس ۹) مقدمهٔ مستقیم این درس است."),
             Triple("soc3-10", "hist3-05", "انقلاب مشروطه را در تاریخ ۳ خواندی؛ نظریهٔ فقهی نائینی دربارهٔ همان انقلاب است."),
-            Triple("soc3-10", "hist3-10", "انقلاب اسلامی (تاریخ ۳) زمینهٔ تاریخی نظریهٔ ولایت فقیه است.")
+            Triple("soc3-10", "hist3-10", "انقلاب اسلامی (تاریخ ۳) زمینهٔ تاریخی نظریهٔ ولایت فقیه است."),
+            Triple("geo3-01", "geo2-01-mana-va-mafhum-nahiye", "مفاهیم ناحیه و ناحیه‌بندی (جغرافیا ۲) برای فهم «موقعیت» و «حوزهٔ نفوذ» لازم است."),
+            Triple("geo3-01", "geo1-07-vizhegihaye-jamiyat-iran", "پراکندگی جمعیت و مهاجرت در جغرافیای ایران (دهم) پایهٔ بحث شهرنشینی در ایران است."),
+            Triple("geo3-02", "geo3-01", "نیازهای شهر و روستا از شهرنشینی سریع و مهاجرت (درس ۱) ناشی می‌شود."),
+            Triple("geo3-02", "geo2-01-mana-va-mafhum-nahiye", "«نابرابری فضایی» و نظام سرمایه‌داری را در جغرافیای یازدهم خواندی."),
+            Triple("geo3-03", "geo3-01", "«موقعیت» سکونتگاه و نقش راه‌ها در گسترش شهرها (درس ۱) پایهٔ اهمیت جغرافیایی حمل‌ونقل است."),
+            Triple("geo3-03", "hist3-02", "انقلاب صنعتی و عصر اکتشافات (تاریخ ۳ درس ۲) زمینهٔ تاریخی تحول حمل‌ونقل است."),
+            Triple("geo3-04", "geo3-03", "شیوه‌های حمل‌ونقل و مزایا و محدودیت‌هایشان (درس ۳) پیش‌نیاز مستقیم است."),
+            Triple("geo3-04", "geo1-03-mogheiyat-joghrafiayi-iran", "طول و عرض جغرافیایی و نصف‌النهار مبدأ را در جغرافیای ایران (دهم) خواندی؛ برای محاسبهٔ اختلاف ساعت لازم است."),
+            Triple("geo3-05", "geo1-04-nahamvarihaye-iran", "ساختمان زمین، صفحات و ناهمواری‌های ایران (جغرافیای دهم) پایهٔ بحث زمین‌لرزه است."),
+            Triple("geo3-05", "geo1-05-ab-va-havaye-iran", "آب‌وهوا و منابع آب ایران (جغرافیای دهم) برای سیل و خشک‌سالی لازم است."),
+            Triple("geo3-06", "geo3-05", "ویژگی‌ها و علل زمین‌لرزه، سیل، لغزش و خشک‌سالی (درس ۵) پیش‌نیاز مستقیم است."),
+            Triple("geo3-06", "geo3-02", "GIS و حریم‌گذاری کاربری زمین (درس ۲) در مدیریت مخاطرات به کار می‌آید.")
         ).groupBy({ it.first }, { it.second to it.third })
     }
 

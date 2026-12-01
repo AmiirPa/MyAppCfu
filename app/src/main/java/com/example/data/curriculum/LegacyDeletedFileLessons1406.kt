@@ -22,6 +22,7 @@ object LegacyDeletedFileLessons1406 {
             addAll(Dini3Part1Completion1406.lessons) // حذف‌شده در 0e701b8 (جایگزین: Dini3Book1405)
             addAll(Dini3Part2Completion1406.lessons) // حذف‌شده در 0e701b8 (جایگزین: Dini3Book1405)
             addAll(Dini3Part3Completion1406.lessons) // حذف‌شده در 0e701b8 (جایگزین: Dini3Book1405)
+            addAll(Geography3Completion1406.lessons) // v7 social: جایگزین Geography3Ketab1406
         }
     }
 }
