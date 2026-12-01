@@ -945,7 +945,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "طبق کتاب مهارت‌های معلمی، بهترین ابزار برای انتقال مفاهیم عقلی به ذهن نوجوان «تمثیل و مثال‌های ملموس حسی» است.",
                         commonMistakeTrap = "تذکر علنی خطای دانش‌آموز در جمع کلاس که خلاف اصل حفظ آبروست.",
                         targetExamYield = "۱۰ تست مستقیم در دفترچه تعلیم و تربیت فرهنگیان",
-                        targetLessonId = "far_08_qaraati_teacher_methods_complete"
+                        targetLessonId = "farh-src-04-qaraati-ch3-duties"
                     ),
                     LearningStation(
                         id = "dini_p4_s3",
@@ -958,7 +958,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "در تست‌های موقعیتی فرهنگیان، گزینه‌ای که بر «گفت‌وگوی فردی، محرمانه، همدلانه و ریشه‌یابی علمی علت رفتار» تأکید دارد همیشه پاسخ صحیح است.",
                         commonMistakeTrap = "انتخاب گزینه‌های تنبیهی فوری، اخراج از کلاس یا ارجاع شتاب‌زده به مدیر.",
                         targetExamYield = "۲۰ سوال دفترچه هوش و استعداد معلمی",
-                        targetLessonId = "far_09_teacher_aptitude_reasoning"
+                        targetLessonId = "farh7-iq-02-logic"
                     ),
                     LearningStation(
                         id = "dini_p4_s4",
