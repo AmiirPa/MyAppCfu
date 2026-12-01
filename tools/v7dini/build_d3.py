@@ -1,7 +1,7 @@
 import sys, glob, importlib, xml.etree.ElementTree as ET
 from common import write_book
 R='/workspace/work/v7-dini-english/app/src/main/java/com/example/data/'
-mods=[importlib.import_module(m) for m in ['d3_a','d3_b','d3_c','d3_d','d3_e'] if glob.glob(m+'.py')]
+mods=[importlib.import_module(m) for m in ['d3_a','d3_b','d3_c','d3_d','d3_e','d3_f','d3_g'] if glob.glob(m+'.py')]
 lessons=sum((m.lessons for m in mods),[]); figs=sum((m.figures for m in mods),[])
 nums=[L['num'] for L in lessons]; assert nums==list(range(1,len(nums)+1)),nums
 ids=set()
