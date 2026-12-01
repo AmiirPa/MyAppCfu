@@ -409,7 +409,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                             )
                             is LessonSection.Step -> StepSection(lesson, s, accent)
                             is LessonSection.Example -> ExampleSection(s, accent)
-                            is LessonSection.Summary -> SummarySection(s)
+                            is LessonSection.Summary -> SummarySection(s, lesson.id)
                             LessonSection.Check -> CheckSection(lesson, chosenOption) { opt ->
                                 if (chosenOption == -1) {
                                     chosenOption = opt
@@ -998,13 +998,42 @@ private fun ExampleSection(s: LessonSection.Example, accent: Color) {
 }
 
 @Composable
-private fun SummarySection(s: LessonSection.Summary) {
+private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     val controller = LocalAppThemeController.current
+    val memoCtx = androidx.compose.ui.platform.LocalContext.current
+    val memoStore = remember(memoCtx) { com.example.data.memorization.MemorizedStore.get(memoCtx) }
     SectionKicker("جمع‌بندی")
     SectionHeading("نکته‌های اصلی و طلایی این درس")
     if (s.points.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            s.points.forEach { p -> QuietBox { ReadingText(p) } }
+            s.points.forEach { p ->
+                val key = "sum:$lessonId#${p.hashCode().toString(36)}"
+                val memorized = memoStore.isMemorized(key)
+                QuietBox {
+                    ReadingText(p)
+                    Spacer(Modifier.height(8.dp))
+                    // «حفظ شد»: یک لمس؛ روی دستگاه ذخیره می‌شود (همان انبار قسمت‌های حفظی)
+                    Surface(
+                        onClick = { memoStore.toggle(key) },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (memorized) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.testTag("memorized_toggle")
+                    ) {
+                        Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (memorized) {
+                                Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                            }
+                            Text(
+                                if (memorized) "حفظ شد" else "حفظ شد؟",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (memorized) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
     if (controller.showMnemonicsAndMemoryTricks && s.memoryHooks.isNotEmpty()) {
