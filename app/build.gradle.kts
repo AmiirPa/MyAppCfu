@@ -19,7 +19,7 @@ android {
     targetSdk = 36
     versionCode = 50
     versionName = "5.0"
-    resourceConfigurations += setOf("fa", "en")
+    // زبان‌ها فقط با androidResources.localeFilters (AGP: localeFilters و resourceConfigurations با qualifier زبان باهم مجاز نیستند)
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
