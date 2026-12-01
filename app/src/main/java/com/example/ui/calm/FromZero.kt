@@ -13,12 +13,17 @@ import java.util.Calendar
  * ----------------
  * درس «پایه از صفر» = درسی که پیش از کتاب دهم خوانده می‌شود و از مفاهیم پایه شروع می‌کند.
  * قرارداد با کارگرهای محتوا (یک جا، تا هر تغییر فقط اینجا اعمال شود):
- *   • grade = Grade.SUB_ZERO   یا
- *   • bookTitle/chapterTitle شامل «از صفر» باشد.
+ *   • grade = Grade.SUB_ZERO، یا
+ *   • شناسه شامل «-00-paye-» (مثل dini1-00-paye-01…) یا «far0-…»، یا
+ *   • عنوان با «پایه از صفر» شروع شود، یا bookTitle/chapterTitle شامل «از صفر»/«زیرِ صفر» باشد.
  * رابط کاربری فقط وقتی ادعای «از صفر» می‌کند که برای آن درس چنین درس‌هایی واقعاً وجود داشته باشد.
  */
 fun ZeroLesson.isFromZeroFoundation(): Boolean =
-    grade == Grade.SUB_ZERO || bookTitle.contains("از صفر") || chapterTitle.contains("از صفر")
+    grade == Grade.SUB_ZERO ||
+        id.contains("-00-paye-") || id.startsWith("far0-") ||
+        title.startsWith("پایه از صفر") ||
+        bookTitle.contains("از صفر") || chapterTitle.contains("از صفر") ||
+        chapterTitle.contains("زیرِ صفر") || chapterTitle.contains("زیر صفر")
 
 /** درس‌های «پایه از صفر» یک درس به ترتیب آموزشی. */
 fun fromZeroLessonsOf(subjectId: String, all: List<ZeroLesson>): List<ZeroLesson> =
