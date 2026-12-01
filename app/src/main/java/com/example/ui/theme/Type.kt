@@ -53,244 +53,40 @@ private fun createDualFontFamily(
     forceBold = forceBold
 )
 
-val VazirmatnFontFamily: FontFamily = createDualFontFamily(
-    regularRes = R.font.vazirmatn,
-    boldRes = R.font.vazirmatn_bold,
-    mediumRes = R.font.vazirmatn_medium,
-    lightRes = R.font.vazirmatn_thin,
-    blackRes = R.font.vazirmatn_black,
-    forceBold = false
+/*
+ * v7-ui: قلم رابط کاربری فقط «وزیرمتن» (Regular / Medium / Bold). همهٔ قلم‌های دیگر حذف شدند
+ * (حدود ۴٫۸ مگابایت کم‌تر در APK). متن عربی با Scheherazade New (ReadingDecorations.ArabicNaskh) نمایش داده می‌شود.
+ */
+val VazirmatnFontFamily: FontFamily = FontFamily(
+    Font(R.font.vazirmatn, FontWeight.Light),
+    Font(R.font.vazirmatn, FontWeight.Normal),
+    Font(R.font.vazirmatn_medium, FontWeight.Medium),
+    Font(R.font.vazirmatn_medium, FontWeight.SemiBold),
+    Font(R.font.vazirmatn_bold, FontWeight.Bold),
+    Font(R.font.vazirmatn_bold, FontWeight.ExtraBold),
+    Font(R.font.vazirmatn_bold, FontWeight.Black)
 )
-val VazirmatnBoldFontFamily: FontFamily = createDualFontFamily(
-    regularRes = R.font.vazirmatn_bold,
-    boldRes = R.font.vazirmatn_bold,
-    mediumRes = R.font.vazirmatn_bold,
-    lightRes = R.font.vazirmatn_medium,
-    blackRes = R.font.vazirmatn_black,
-    forceBold = true
+val VazirmatnBoldFontFamily: FontFamily = FontFamily(
+    Font(R.font.vazirmatn_medium, FontWeight.Normal),
+    Font(R.font.vazirmatn_bold, FontWeight.Medium),
+    Font(R.font.vazirmatn_bold, FontWeight.SemiBold),
+    Font(R.font.vazirmatn_bold, FontWeight.Bold),
+    Font(R.font.vazirmatn_bold, FontWeight.ExtraBold),
+    Font(R.font.vazirmatn_bold, FontWeight.Black)
 )
 
-val LalezarFontFamily: FontFamily = createDualFontFamily(R.font.lalezar)
-val LalezarBoldFontFamily: FontFamily = createDualFontFamily(R.font.lalezar, forceBold = true)
-
+/** فقط یک قلم: وزیرمتن. مقدارهای ذخیره‌شدهٔ قدیمی (IRANSANSX و …) هنگام خواندن به VAZIRMATN برمی‌گردند. */
 enum class BuiltInFontPreset(
     val persianTitle: String,
-    val persianSubtitle: String,
-    @FontRes val regularRes: Int,
-    @FontRes val boldRes: Int = regularRes,
-    @FontRes val mediumRes: Int = regularRes,
-    @FontRes val lightRes: Int = regularRes
+    val persianSubtitle: String
 ) {
-    // === ۰. ایران‌سنس و ایران‌یکان — فونت پیش‌فرض برنامه ===
-    IRANSANSX(
-        persianTitle = "ایران‌سنس ایکس (IranSansX)",
-        persianSubtitle = "فونت پیش‌فرض برنامه؛ مدرن، خوانا و استاندارد",
-        regularRes = R.font.iransansx,
-        boldRes = R.font.iransansx_bold,
-        mediumRes = R.font.iransansx_medium,
-        lightRes = R.font.iransansx_light
-    ),
-    IRANYEKANX(
-        persianTitle = "ایران‌یکان ایکس (IranYekanX)",
-        persianSubtitle = "فونت هندسی و مدرن یکان، مناسب تیتر و متن",
-        regularRes = R.font.iranyekanx,
-        boldRes = R.font.iranyekanx_bold,
-        mediumRes = R.font.iranyekanx_medium,
-        lightRes = R.font.iranyekanx_light
-    ),
-    // === ۱. خانواده فونت‌های مدرن و استاندارد فارسی ===
     VAZIRMATN(
-        persianTitle = "وزیرمتن استاندارد (Vazirmatn)",
-        persianSubtitle = "فونت استاندارد و طلایی فارسی با اعداد و اعراب کامل",
-        regularRes = R.font.vazirmatn,
-        boldRes = R.font.vazirmatn_bold
-    ),
-    VAZIRMATN_RD(
-        persianTitle = "وزیرمتن نقطه‌گرد (Vazirmatn RD)",
-        persianSubtitle = "نسخه نقطه‌گرد و چشم‌نواز خانواده وزیرمتن",
-        regularRes = R.font.vazirmatn_rd,
-        boldRes = R.font.vazirmatn_rd_bold
-    ),
-    VAZIRMATN_MEDIUM(
-        persianTitle = "وزیرمتن نیمه‌ضخیم (Vazirmatn Medium)",
-        persianSubtitle = "وزن متعادل و پررنگ‌تر برای مطالعه در صفحه‌نمایش موبایل",
-        regularRes = R.font.vazirmatn_medium,
-        boldRes = R.font.vazirmatn_bold
-    ),
-    VAZIRMATN_THIN(
-        persianTitle = "وزیرمتن ظریف (Vazirmatn Light)",
-        persianSubtitle = "وزن ظریف و سبک برای متون مدرن و مینیمال",
-        regularRes = R.font.vazirmatn_thin,
-        boldRes = R.font.vazirmatn
-    ),
-    VAZIRMATN_BLACK(
-        persianTitle = "وزیرمتن فوق‌ضخیم (Vazirmatn Black)",
-        persianSubtitle = "سنگین‌ترین وزن وزیرمتن برای حداکثر خوانایی",
-        regularRes = R.font.vazirmatn_black,
-        boldRes = R.font.vazirmatn_black
-    ),
-    VAZIR_CLASSIC(
-        persianTitle = "وزیر کلاسیک (Vazir v30)",
-        persianSubtitle = "نسخه اصیل و خوانای فونت وزیر",
-        regularRes = R.font.vazir_classic,
-        boldRes = R.font.vazir_classic_bold
-    ),
-    SAHEL(
-        persianTitle = "ساحل (Sahel)",
-        persianSubtitle = "فونت مدرن، خوش‌تراش و کمی فشرده برای داشبورد و تیتر",
-        regularRes = R.font.sahel,
-        boldRes = R.font.sahel_bold
-    ),
-    SHABNAM(
-        persianTitle = "شبنم (Shabnam)",
-        persianSubtitle = "فونت نرم، گرد و صمیمی با ساختار خوانا",
-        regularRes = R.font.shabnam,
-        boldRes = R.font.shabnam_bold
-    ),
-    SAMIM(
-        persianTitle = "صمیم (Samim)",
-        persianSubtitle = "فونت رسمی و جدی مناسب جزوات و متون طولانی",
-        regularRes = R.font.samim,
-        boldRes = R.font.samim_bold
-    ),
-    PARASTOO(
-        persianTitle = "پرستو (Parastoo)",
-        persianSubtitle = "فونت کتابی، ادبی و کلاسیک برای مطالعه عمیق درس‌نامه‌ها",
-        regularRes = R.font.parastoo,
-        boldRes = R.font.parastoo_bold
-    ),
-    TANHA(
-        persianTitle = "تنها (Tanha)",
-        persianSubtitle = "فونت ظریف و خاص برای ادبیات و علوم و فنون",
-        regularRes = R.font.tanha,
-        boldRes = R.font.tanha
-    ),
-    GANDOM(
-        persianTitle = "گندم (Gandom)",
-        persianSubtitle = "فونت گرم و روان با حس انسانی و خوانایی بالا",
-        regularRes = R.font.gandom,
-        boldRes = R.font.gandom
-    ),
-    NAHID(
-        persianTitle = "ناهید (Nahid)",
-        persianSubtitle = "فونت هندسی و خوش‌فرم برای مطالعه روزمره",
-        regularRes = R.font.nahid,
-        boldRes = R.font.nahid
-    ),
-
-    // === ۲. فونت‌های مطبوعاتی و کتب درسی ===
-    YEKAN(
-        persianTitle = "یکان کلاسیک (Yekan)",
-        persianSubtitle = "محبوب‌ترین فونت وب و نرم‌افزارهای فارسی",
-        regularRes = R.font.yekan,
-        boldRes = R.font.yekan
-    ),
-    NAZANIN(
-        persianTitle = "نازنین کتابی (B Nazanin)",
-        persianSubtitle = "فونت سنتی کتب درسی، امتحانات و جزوات آموزشی",
-        regularRes = R.font.nazanin,
-        boldRes = R.font.nazanin
-    ),
-    MITRA(
-        persianTitle = "میترا مطبوعاتی (B Mitra)",
-        persianSubtitle = "فونت رسمی روزنامه‌ها و سؤالات امتحانی",
-        regularRes = R.font.mitra,
-        boldRes = R.font.mitra
-    ),
-    ROYA(
-        persianTitle = "رویا آموزشی (B Roya)",
-        persianSubtitle = "فونت نرم و خوانای کتاب‌های درسی و آموزشی",
-        regularRes = R.font.roya,
-        boldRes = R.font.roya
-    ),
-
-    // === ۳. فونت‌های آزاد ایرانی و ویژه ===
-    ESTEDAD(
-        persianTitle = "استعداد (Estedad)",
-        persianSubtitle = "فونت آزاد ایرانی مدرن، استاندارد و خوانا",
-        regularRes = R.font.estedad,
-        boldRes = R.font.estedad_bold
-    ),
-    MIKHAK(
-        persianTitle = "میخک (Mikhak)",
-        persianSubtitle = "فونت گرد، دلنشین و فانتزی برای فلش‌کارت و تست",
-        regularRes = R.font.mikhak,
-        boldRes = R.font.mikhak_bold
-    ),
-    BEHDAD(
-        persianTitle = "بهداد (Behdad)",
-        persianSubtitle = "طراحی اصیل و چشم‌نواز برای مطالعه طولانی",
-        regularRes = R.font.behdad,
-        boldRes = R.font.behdad
-    ),
-    NIKA(
-        persianTitle = "نیکا (Nika)",
-        persianSubtitle = "خوانایی بالا در سایزهای کوچک موبایل",
-        regularRes = R.font.nika,
-        boldRes = R.font.nika
-    ),
-    SHAHAB(
-        persianTitle = "شهاب (Shahab)",
-        persianSubtitle = "مناسب سرتیترها و متن‌های آموزشی",
-        regularRes = R.font.shahab,
-        boldRes = R.font.shahab
-    ),
-    GANJNAMEH(
-        persianTitle = "گنجنامه (Ganjnameh)",
-        persianSubtitle = "فونت تمیز و هندسی برای رابط کاربری مدرن",
-        regularRes = R.font.ganjnameh,
-        boldRes = R.font.ganjnameh
-    ),
-    FARBOD(
-        persianTitle = "فربد (Farbod)",
-        persianSubtitle = "ویژه متون چاپی و درس‌نامه‌های طولانی",
-        regularRes = R.font.farbod,
-        boldRes = R.font.farbod
-    ),
-    VIZHEH_AZAD(
-        persianTitle = "ویژه آزاد (Vizheh Azad)",
-        persianSubtitle = "تیتر و متن با لبه‌های متمایز و شکیل",
-        regularRes = R.font.vizheh_azad,
-        boldRes = R.font.vizheh_azad
-    ),
-    IRAN_NASTALIQ(
-        persianTitle = "ایران نستعلیق (Iran Nastaliq)",
-        persianSubtitle = "خط نستعلیق اصیل ایرانی ویژه ادبیات و اشعار (اتصال ۱۰۰٪ حروف بدون فاصله)",
-        regularRes = R.font.iran_nastaliq,
-        boldRes = R.font.iran_nastaliq
-    ),
-
-    // === ۴. تیتر ضخیم ===
-    LALEZAR_HEAVY(
-        persianTitle = "لاله‌زار ضخیم (Lalezar)",
-        persianSubtitle = "فونت فوق‌ضخیم و توپر برای دید حداکثری تیترها و نکات طلایی",
-        regularRes = R.font.lalezar,
-        boldRes = R.font.lalezar
+        persianTitle = "وزیرمتن (Vazirmatn)",
+        persianSubtitle = "قلم رابط کاربری؛ خوانا، مدرن و کامل"
     );
 
-    fun toFontFamily(forceBold: Boolean = false): FontFamily {
-        val key = "${this.name}_$forceBold"
-        return fontFamilyCache.getOrPut(key) {
-            if (this == VAZIRMATN) {
-                createDualFontFamily(
-                    regularRes = R.font.vazirmatn,
-                    boldRes = R.font.vazirmatn_bold,
-                    mediumRes = R.font.vazirmatn_medium,
-                    lightRes = R.font.vazirmatn_thin,
-                    blackRes = R.font.vazirmatn_black,
-                    forceBold = forceBold
-                )
-            } else {
-                createDualFontFamily(
-                    regularRes = regularRes,
-                    boldRes = boldRes,
-                    mediumRes = mediumRes,
-                    lightRes = lightRes,
-                    forceBold = forceBold
-                )
-            }
-        }
-    }
+    fun toFontFamily(forceBold: Boolean = false): FontFamily =
+        if (forceBold) VazirmatnBoldFontFamily else VazirmatnFontFamily
 }
 
 private val fontFamilyCache = java.util.concurrent.ConcurrentHashMap<String, FontFamily>()

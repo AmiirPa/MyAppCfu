@@ -536,6 +536,20 @@ fun CalmAppRoot(
                 }
             }
         }
+
+        // ── اولین اجرا: «از کجا شروع کنیم؟» (از صفر / بلدم / سنجش سطح) ──
+        val calmPrefs = LocalCalmPrefs.current
+        if (calmPrefs.startLevel == null && uiState.completedLessonsCount == 0 && uiState.allLessons.isNotEmpty()) {
+            val hasZero = remember(uiState.allLessons) { hasAnyFromZero(uiState.allLessons) }
+            StartLevelOnboarding(
+                hasFromZeroLessons = hasZero,
+                onChoose = { calmPrefs.updateStartLevel(it) },
+                onLevelCheck = {
+                    calmPrefs.updateStartLevel(StartLevel.FROM_ZERO)
+                    nav.push(Route.Tool(ToolId.DIAGNOSTIC))
+                }
+            )
+        }
     }
 }
 

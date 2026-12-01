@@ -231,18 +231,18 @@ fun CalmCard(
             .softShadow(isDark, tonal)
             .clip(MaterialTheme.shapes.large)
     }
-    val borderColor = accentBorder?.copy(alpha = if (isDark) 0.30f else 0.20f)
-        ?: colors.outlineVariant.copy(alpha = if (isDark) 0.34f else 0.38f)
+    // v7-ui: سطح تُنال آرام؛ بدون سایه و بدون کادر رنگی. جدایی از زمینه فقط با یک پلهٔ رنگ و خط مویی.
+    val borderColor = colors.outlineVariant.copy(alpha = if (isDark) 0.0f else 0.55f)
     Surface(
         modifier = interactiveModifier,
         shape = MaterialTheme.shapes.large,
         color = when {
-            tonal -> colors.primaryContainer.copy(alpha = if (isDark) 0.40f else 0.55f)
-            isDark -> colors.surfaceContainer
-            else -> colors.surface
+            tonal -> colors.primaryContainer.copy(alpha = if (isDark) 0.55f else 0.7f)
+            isDark -> colors.surfaceContainerHigh
+            else -> colors.surfaceContainerLowest
         },
         shadowElevation = 0.dp,
-        border = if (tonal) null else BorderStroke(0.8.dp, borderColor)
+        border = if (tonal || isDark) null else BorderStroke(0.6.dp, borderColor)
     ) {
         Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
     }
@@ -254,7 +254,8 @@ fun CalmCard(
  */
 @Composable
 fun Modifier.softShadow(isDark: Boolean, tonal: Boolean = false): Modifier {
-    if (isDark || tonal) return this
+    // v7-ui: طراحی تخت؛ سایه حذف شد (هزینهٔ رسم کم‌تر و ظاهر آرام‌تر).
+    if (isDark || tonal || true) return this
     val shape = MaterialTheme.shapes.large
     return this.shadow(
         elevation = 10.dp,
@@ -786,7 +787,7 @@ fun ThinProgress(
         label = "thinProgress"
     )
     val track = MaterialTheme.colorScheme.surfaceVariant
-    val gradient = rememberUiPrefs().gradientAccents
+    val gradient = false // v7-ui: نوار و حلقهٔ پیشرفت تک‌رنگ
     val end = MaterialTheme.colorScheme.tertiary
     Canvas(
         modifier = modifier
@@ -832,7 +833,7 @@ fun ProgressRing(
     )
     val track = MaterialTheme.colorScheme.surfaceVariant
     val end = MaterialTheme.colorScheme.tertiary
-    val gradient = rememberUiPrefs().gradientAccents
+    val gradient = false // v7-ui: نوار و حلقهٔ پیشرفت تک‌رنگ
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(size)) {
         Canvas(modifier = Modifier.size(size)) {
             val w = stroke.toPx()
@@ -998,13 +999,8 @@ fun HeroBanner(
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     val showArt = art != null && rememberUiPrefs().showIllustrations
-    val brush = remember(c.primary, c.tertiary, dark) {
-        Brush.linearGradient(
-            listOf(
-                c.primary.copy(alpha = if (dark) 0.30f else 0.14f),
-                c.tertiary.copy(alpha = if (dark) 0.16f else 0.08f)
-            )
-        )
+    val brush = remember(c.primaryContainer, dark) {
+        androidx.compose.ui.graphics.SolidColor(c.primaryContainer.copy(alpha = if (dark) 0.45f else 0.6f))
     }
     CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(0.dp)) {
         Box(Modifier.fillMaxWidth().background(brush)) {
@@ -1041,7 +1037,7 @@ fun PrimaryAction(
     onClick: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    val gradient = rememberUiPrefs().gradientAccents && enabled
+    val gradient = false // v7-ui: دکمهٔ اصلی تک‌رنگ و آرام (بدون گرادیان)
     val haptic = rememberHaptic()
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(16.dp)
