@@ -26,13 +26,14 @@ ENTRIES = [
     ("farh7-iq-05-numeric", 4, 5),
     ("farh-auth-visual-iq", 4, 6),          # kept: supplementary (not one of the five named types)
     ("farh7-asmt-01-stations", 5, 1),
-    ("farh-src-08-kanoon-writing", 5, 2),
-    ("farh-src-10-classroom-situational-judgment", 5, 3),
-    ("farh-src-11-interview-quran-ahkam-panel", 5, 4),
-    ("farh-auth-teach-01-classroom", 5, 5),  # kept: supplementary teaching skills
-    ("farh-auth-teach-02-design", 5, 6),
-    ("farh-auth-teach-03-assessment", 5, 7),
-    ("farh1406-01-sanad-tahavol", 5, 8),     # kept: supplementary (سند تحول؛ booklet mentions the six domains)
+    ("farh7-asmt-02-questions", 5, 2),
+    ("farh-src-08-kanoon-writing", 5, 3),
+    ("farh-src-10-classroom-situational-judgment", 5, 4),
+    ("farh-src-11-interview-quran-ahkam-panel", 5, 5),
+    ("farh-auth-teach-01-classroom", 5, 6),  # kept: supplementary teaching skills
+    ("farh-auth-teach-02-design", 5, 7),
+    ("farh-auth-teach-03-assessment", 5, 8),
+    ("farh1406-01-sanad-tahavol", 5, 9),     # kept: supplementary (سند تحول؛ booklet mentions the six domains)
     ("farh7-plan-01", 6, 1),
     ("far_07_konkoor_full_package_humanities_tables", 7, 1),
     ("persian_internet_konkoor_gems", 7, 2),
