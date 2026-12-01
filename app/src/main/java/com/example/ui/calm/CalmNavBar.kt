@@ -68,8 +68,8 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     val floating = prefs.floatingNavBar
     Surface(
         shape = if (floating) RoundedCornerShape(28.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
-        color = if (dark) c.surfaceContainerHigh else c.surface,
-        shadowElevation = if (floating) 6.dp else 0.dp,
+        color = if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest,
+        shadowElevation = if (floating) 3.dp else 0.dp,
         border = androidx.compose.foundation.BorderStroke(0.6.dp, c.outlineVariant.copy(alpha = if (dark) 0.35f else 0.5f)),
         modifier = Modifier
             .fillMaxWidth()
@@ -122,7 +122,7 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.width(64.dp).height(32.dp)) {
             // نشانگر کپسولی که با فنر باز می‌شود
-            val indicator = c.primary.copy(alpha = 0.13f)
+            val indicator = c.primaryContainer
             Canvas(Modifier.width(64.dp).height(32.dp)) {
                 val w = size.width * (0.45f + 0.55f * p)
                 if (p > 0.01f) {

@@ -63,21 +63,27 @@ adb shell input swipe 150 1500 900 1500 500; shot 05c_swipe_to_tools 2
 adb shell input swipe 150 1500 900 1500 500; shot 05d_swipe_to_me 2
 adb shell input swipe 900 1500 150 1500 500; shot 05e_swipe_back_to_tools 2
 
-# Lessons: subject -> book -> chapter -> lesson (breadcrumbs)
+# Lessons: subject -> book -> lesson (breadcrumbs; chapters are inline headers since v7-ui)
 launch
 $TAP "دروس"; shot 02_subjects 2
 scroll_down; shot 02b_subjects_scrolled 2
+scroll_down; scroll_down; shot 02d_subjects_bottom_optional 2
 launch
 $TAP "دروس"; sleep 1
 $TAP "علوم و فنون ادبی"; shot 08_subject_detail 2
 scroll_down; shot 08b_subject_books 2
 $TAP "علوم و فنون ادبی ۱"; shot 08d_book 2
-$TAP "کامل" --contains; shot 08e_chapter 2
-$TAP "مبانی تحلیل متن" --contains; shot 08f_lesson_from_chapter 3
-back; shot 08g_back_to_chapter 1
+scroll_down; shot 08e_book_scrolled 2
+$TAP "مبانی تحلیل متن" --contains; shot 08f_lesson_from_book 3
 back; shot 08h_back_to_book 1
 back; shot 08i_back_to_subject 1
-$TAP "ابزارها و منابع این درس"; shot 08c_subject_tools 2
+# A grade-11/12 book lesson: the «اول این‌ها رو بلد باش» box at the top
+launch
+$TAP "دروس"; sleep 1
+$TAP "عربی"; sleep 2
+$TAP "عربی، زبان قرآن ۲" --contains; sleep 2
+$TAP "درس" --contains --index 1; shot 08j_lesson_prereq_box 3
+scroll_down; shot 08k_lesson_prereq_box_scrolled 2
 
 # Search in lessons
 launch
@@ -86,9 +92,10 @@ $TAP "جستجو در نام درس" --contains; sleep 1
 adb shell input text "Vision"; sleep 2
 adb shell input keyevent KEYCODE_BACK; shot 02c_subjects_search 2
 
-# Continue / lesson + lesson memorization
+# Today's pick -> lesson + lesson memorization
 launch
-$TAP "ادامهٔ مطالعه" --contains; $TAP "شروع مطالعه" --contains; shot 09_lesson 3
+$TAP "شروع"; $TAP "ادامه"; shot 09_lesson 3
+scroll_down; shot 09a_lesson_intro_scrolled 2
 $TAP "قسمت‌های حفظی این درس"; shot 09c_lesson_memorize 2
 back
 $TAP "متوجه شدم"; shot 09b_lesson_next_section 2
@@ -102,37 +109,47 @@ $TAP "ابزارها"; sleep 1
 $TAP "تمرین و آزمون"; shot 10_practice 2
 back
 launch
+$TAP "ابزارها"; sleep 1
+$TAP "منابع و ابزارهای درسی"; shot 10b_resources 2
+# Optional library: the single entry at the bottom of «دروس»
+launch
 $TAP "دروس"; sleep 1
-$TAP "منابع درسی" --contains; shot 10b_resources 2
-$TAP "کتابخانهٔ تکمیلی"; shot 10c_supplementary 2
-$TAP "نگارش"; shot 10d_supplementary_shelf 2
-$TAP "بخش ۱" --contains; shot 10e_supplementary_lesson 3
-$TAP "قسمت‌های حفظی این درس"; shot 10f_supplementary_lesson_memorize 2
+scroll_down; scroll_down; scroll_down; sleep 1
+$TAP "کتابخانهٔ اختیاری"; shot 10c_optional_library 2
+$TAP "نگارش" --contains; shot 10d_optional_shelf 2
+$TAP "بخش ۱" --contains; shot 10e_optional_lesson 3
 
-# Me + Settings groups
+# Me + Settings (one grouped page)
 launch
 $TAP "من"; shot 04_me 2
 scroll_down; shot 04b_me_scrolled 2
 launch
 $TAP "من"; sleep 1
 $TAP "تنظیمات"; shot 06_settings 2
-$TAP "ظاهر و نمایش"; shot 06b_settings_appearance 2
-back
-$TAP "متن و خواندن"; shot 06c_settings_reading 2
-back
-$TAP "درس و مطالعه"; shot 06e_settings_study 2
-back
-scroll_down; shot 06d_settings_scrolled 2
+scroll_down; shot 06b_settings_reading 2
+scroll_down; shot 06c_settings_study 2
+scroll_down; shot 06d_settings_bottom 2
 
-# Memorization hub + subject + search
+# Animated backgrounds (Settings › ظاهر › پس‌زمینه)
+for BG in "نورهای نرم:bokeh" "شفق نرم:aurora" "موج‌ها:waves" "سپیده‌دم:dawn"; do
+  LABEL="${BG%%:*}"; NAME="${BG##*:}"
+  launch
+  $TAP "من"; sleep 1
+  $TAP "تنظیمات"; sleep 1
+  $TAP "$LABEL"; sleep 1
+  launch
+  shot "06e_today_bg_$NAME" 2
+done
+
+# Memorization hub + subject + search (single entry: Tools tab)
 launch
-$TAP "دروس"; sleep 1
+$TAP "ابزارها"; sleep 1
 $TAP "قسمت‌های حفظی"; shot 07_memorize_hub 2
 $TAP "جستجو در همهٔ حفظی‌ها" --contains; sleep 1
 adb shell input text "Vision"; sleep 2
 adb shell input keyevent KEYCODE_BACK; shot 07d_memorize_search 2
 launch
-$TAP "دروس"; sleep 1
+$TAP "ابزارها"; sleep 1
 $TAP "قسمت‌های حفظی"; sleep 1
 $TAP "عربی" --contains; shot 07b_memorize_subject 2
 scroll_down; shot 07c_memorize_subject_scrolled 2
@@ -149,7 +166,6 @@ $TAP "من"; shot 11d_me_dark 2
 launch
 $TAP "من"; sleep 1
 $TAP "تنظیمات"; sleep 1
-$TAP "ظاهر و نمایش"; sleep 1
 $TAP "مشکی"; shot 12a_settings_amoled 2
 launch
 shot 12_today_amoled 2
@@ -159,9 +175,8 @@ $TAP "دروس"; shot 12b_subjects_amoled 2
 launch
 $TAP "من"; sleep 1
 $TAP "تنظیمات"; sleep 1
-$TAP "ظاهر و نمایش"; sleep 1
 $TAP "خودکار"; sleep 1
-$TAP "رنگ پویا"; shot 13a_settings_dynamic 2
+$TAP "رنگ پویا" --contains; shot 13a_settings_dynamic 2
 adb shell cmd uimode night no
 launch
 shot 13_today_dynamic 2
@@ -170,8 +185,7 @@ $TAP "ابزارها"; shot 13b_tools_dynamic 2
 launch
 $TAP "من"; sleep 1
 $TAP "تنظیمات"; sleep 1
-$TAP "ظاهر و نمایش"; sleep 1
-$TAP "رنگ پویا"; sleep 1
+$TAP "رنگ پویا" --contains; sleep 1
 
 # ---------------- Landscape phone ----------------
 adb shell settings put system accelerometer_rotation 0
@@ -183,7 +197,7 @@ $TAP "دروس"; shot 14b_landscape_subjects 2
 scroll_down; sleep 1
 $TAP "علوم و فنون ادبی"; shot 14c_landscape_subject 2
 launch
-$TAP "ادامهٔ مطالعه" --contains; $TAP "شروع مطالعه" --contains; shot 14d_landscape_lesson 3
+$TAP "شروع"; $TAP "ادامه"; shot 14d_landscape_lesson 3
 adb shell settings put system user_rotation 0
 
 # ---------------- Tablet (1600x2560 @ 320dpi) ----------------
@@ -197,7 +211,7 @@ $TAP "علوم و فنون ادبی"; shot 15c_tablet_subject 2
 launch
 $TAP "ابزارها"; shot 15d_tablet_tools 2
 launch
-$TAP "ادامهٔ مطالعه" --contains; $TAP "شروع مطالعه" --contains; shot 15e_tablet_lesson 3
+$TAP "شروع"; $TAP "ادامه"; shot 15e_tablet_lesson 3
 # tablet landscape
 adb shell settings put system user_rotation 1
 W=2560; H=1600

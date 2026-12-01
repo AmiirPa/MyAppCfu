@@ -78,6 +78,10 @@ android {
     compose = true
     buildConfig = true
   }
+  // v7-ui: فقط منابع فارسی و انگلیسی (ترجمه‌های ده‌ها زبان دیگر کتابخانه‌ها از APK حذف می‌شوند).
+  androidResources {
+    localeFilters += setOf("fa", "en")
+  }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   packaging {
     resources {

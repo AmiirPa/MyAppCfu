@@ -1108,7 +1108,9 @@ fun SecondaryAction(
 @Composable
 fun readableAccent(color: Color): Color {
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
-    return if (dark) androidx.compose.ui.graphics.lerp(color, Color.White, 0.42f) else color
+    // v7-ui: رنگ‌های درس کمی کم‌اشباع می‌شوند تا کنار پالت آرام فریاد نزنند.
+    return if (dark) androidx.compose.ui.graphics.lerp(color, Color.White, 0.42f)
+    else androidx.compose.ui.graphics.lerp(color, Color(0xFF4F5853), 0.22f)
 }
 
 /**
