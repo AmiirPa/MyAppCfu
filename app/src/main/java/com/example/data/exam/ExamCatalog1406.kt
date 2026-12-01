@@ -89,9 +89,9 @@ object ExamCatalog1406 {
         Def("k1404_ord", "کنکور سراسری ۱۴۰۴ — نوبت اول", "اردیبهشت ۱۴۰۴", 1404, Kind.KONKOOR,
             setOf("exam_real_1404_ordibehesht", "exam_real_1404_ordibehesht_b1", "exam_real_1404_ordibehesht_b2"),
             "dl.aligebra.com/PACKAGES/31/564 — دفترچهٔ ۱ و ۲ و کلید رسمی سنجش"),
-        Def("k1403_tir", "کنکور سراسری ۱۴۰۳ — نوبت دوم", "تیر ۱۴۰۳ (فقط دفترچهٔ ۲ موجود)", 1403, Kind.KONKOOR,
-            setOf("exam_real_1403_tir_b2", "exam_real_1403_tir_b2_rest"),
-            "دفترچهٔ رسمی 322A تیر ۱۴۰۳ و کلید سنجش"),
+        Def("k1403_tir", "کنکور سراسری ۱۴۰۳ — نوبت دوم", "تیر ۱۴۰۳", 1403, Kind.KONKOOR,
+            setOf("exam_real_1403_tir_b1", "exam_real_1403_tir_b2", "exam_real_1403_tir_b2_rest"),
+            "دفترچه‌های رسمی 321A/322A تیر ۱۴۰۳ (dl.aligebra.com/PACKAGES/31/562) و کلید رسمی سنجش"),
         Def("k1403_ord", "کنکور سراسری ۱۴۰۳ — نوبت اول", "اردیبهشت ۱۴۰۳", 1403, Kind.KONKOOR,
             setOf(
                 "exam_real_1403_ordibehesht_b1_math", "exam_real_1403_ordibehesht_b1_farsi",
