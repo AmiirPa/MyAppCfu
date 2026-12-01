@@ -371,7 +371,9 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
     val books = remember(subjectId, lessons) { buildBooks(subjectId, lessons, cacheable = uiState.allLessons === FlashcardAndQuizBank.allLessons) }
     // «پایه از صفر» همیشه اول (کتاب SUB_ZERO یا درس‌های علامت‌خورده)، بعد کتاب‌های دهم/یازدهم/دوازدهم.
     val zeroLessons = remember(lessons) { lessons.filter { it.isFromZeroFoundation() } }
-    val bookList = remember(books) { books.filter { it.grade != com.example.data.curriculum.Grade.SUB_ZERO } }
+    val bookList = remember(books) {
+        books.filter { b -> b.grade != com.example.data.curriculum.Grade.SUB_ZERO && b.lessons.any { !it.isFromZeroFoundation() } }
+    }
     val progress = uiState.lessonProgressMap
     val done = remember(lessons, progress) { lessons.count { progress[it.id]?.isCompleted == true } }
     val fraction = if (lessons.isEmpty()) 0f else done.toFloat() / lessons.size
@@ -448,12 +450,13 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             item(key = "books_g", contentType = "books") {
                 GroupCard {
                     bookList.forEachIndexed { i, b ->
-                        val bDone = remember(b.key, progress) { b.lessons.count { progress[it.id]?.isCompleted == true } }
+                        val bLessons = remember(b.key) { b.lessons.filterNot { it.isFromZeroFoundation() } }
+                        val bDone = remember(b.key, progress) { bLessons.count { progress[it.id]?.isCompleted == true } }
                         GroupRow(
                             title = b.title,
                             subtitle = listOfNotNull(
                                 bookEditionLabel(b.grade),
-                                if (bDone > 0) "${faDigits(bDone)} از ${faDigits(b.lessons.size)} درس" else "${faDigits(b.lessons.size)} درس"
+                                if (bDone > 0) "${faDigits(bDone)} از ${faDigits(bLessons.size)} درس" else "${faDigits(bLessons.size)} درس"
                             ).joinToString(" · "),
                             leading = { BookBadge(b.grade, meta.color) },
                             onClick = { nav.push(Route.Book(subjectId, b.key)) },
@@ -542,9 +545,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.bookLessonItems(
     nav: CalmNavigator,
     rawColor: Color
 ) {
+    // درس‌های «پایه از صفر» در بخش جداگانهٔ بالای صفحهٔ درس آمده‌اند؛ اینجا تکرار نمی‌شوند.
     val chapters = book.chapters
+        .map { it to it.lessons.filterNot { l -> l.isFromZeroFoundation() } }
+        .filter { it.second.isNotEmpty() }
     val showHeaders = chapters.size > 1
-    chapters.forEach { ch ->
+    chapters.forEach { (ch, chLessons) ->
         if (showHeaders && !isSyntheticChapterTitle(ch.title)) {
             item(key = "bch_${book.key}_${ch.key}", contentType = "chapter") {
                 Text(
@@ -556,7 +562,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.bookLessonItems(
                 )
             }
         }
-        lessonItems(ch.lessons, uiState, nav, rawColor)
+        lessonItems(chLessons, uiState, nav, rawColor)
     }
 }
 
