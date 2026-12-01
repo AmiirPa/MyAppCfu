@@ -80,7 +80,7 @@ private val ToolViolet: Color @Composable get() = Tone.secondary
 private val ToolAmber: Color @Composable get() = Tone.tertiary
 private val ToolGreen: Color @Composable get() = Tone.secondary
 private val ToolTeal: Color @Composable get() = Tone.primary
-private val ToolRose: Color @Composable get() = Tone.error
+private val ToolRose: Color @Composable get() = Tone.tertiary
 private val ToolSky: Color @Composable get() = Tone.tertiary
 
 @Composable
