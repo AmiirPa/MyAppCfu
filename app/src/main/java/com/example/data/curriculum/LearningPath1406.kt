@@ -1078,6 +1078,7 @@ object LearningPath1406 {
             title = "مهارت معلمی قرائتی",
             subtitle = "فصل ۱ ارزش کار معلمی، فصل ۲ صفات معلم، فصل ۳ وظایف معلم",
             lessonIds = listOf(
+                "farh7-zero-talim",
                 "farh-src-02-qaraati-ch1-value",
                 "farh-src-03-qaraati-ch2-attributes",
                 "farh-src-04-qaraati-ch3-duties"
@@ -1126,6 +1127,7 @@ object LearningPath1406 {
             title = "هوش و استعداد معلمی بخش یک",
             subtitle = "درک مفهوم متن و استدلال بر پایهٔ گزاره‌های منطقی",
             lessonIds = listOf(
+                "farh7-zero-housh",
                 "farh7-iq-01-text",
                 "farh7-iq-02-logic"
             ),
