@@ -1853,6 +1853,34 @@ q_real_1403_tir_psychology_077|psy1406-02-emotion-needs|2|7|2
 q_real_1403_tir_psychology_078|psy1406-02-emotion-needs|2|7|1
 q_real_1403_tir_psychology_079|psy1406-04-mental-health|2|8|2
 q_real_1403_tir_psychology_080|psy1406-04-mental-health|2|8|2
+""",
+        """
+q_real_1403_tir_arabic_086|ar1406-02-past-present-tenses|1|2|1
+q_real_1403_tir_arabic_087|arabi2-01-tafzil-makan|2|1|1
+q_real_1403_tir_arabic_089|arabi2-l4-marefeh-nakereh-mozare|0|0|1
+q_real_1403_tir_arabic_090|arabi2-l4-marefeh-nakereh-mozare|0|0|1
+q_real_1403_tir_arabic_091|arabi2-l4-marefeh-nakereh-mozare|0|0|1
+q_real_1403_tir_arabic_092|arabi2-l4-marefeh-nakereh-mozare|0|0|1
+q_real_1403_tir_arabic_095|ar1406-01-word-types-sigha|1|1|1
+q_real_1403_tir_arabic_096|gap-ar-01|1|8|2
+q_real_1403_tir_arabic_097|gap-ar-01|1|8|2
+q_real_1403_tir_arabic_098|gap-ar-01|1|8|1
+q_real_1403_tir_arabic_099|ar12-01-lesson1-la-nafy-jins|3|1|2
+q_real_1403_tir_arabic_100|ar12-05-lesson5-monada|3|5|2
+q_real_1403_tir_history_101|hist1-05|1|5|2
+q_real_1403_tir_history_105|hist2-02|2|2|2
+q_real_1403_tir_history_106|hist2-04|2|4|1
+q_real_1403_tir_history_107|hist2-15|2|15|1
+q_real_1403_tir_history_109|hist2-14|2|14|2
+q_real_1403_tir_history_112|hist3-07|3|7|2
+q_real_1403_tir_geography_121|geo2-11-geopolitik|2|11|2
+q_real_1403_tir_philosophy_132|phil1-01-ashnayi-ba-falsafeh|1|1|1
+q_real_1403_tir_philosophy_133|phil1-11-ch1-socrates-plato-aristotle|1|0|1
+q_real_1403_tir_philosophy_136|phil_11_ch2_epistemology_knowledge|1|0|2
+q_real_1403_tir_philosophy_138|phil2-01-hasti-va-chisti|2|1|1
+q_real_1403_tir_philosophy_144|phil2-11-dowran-motakhkher|2|11|2
+q_real_1403_tir_philosophy_145|phil2-12-hekmat-moaser|2|12|2
+q_real_1403_tir_economics_157|eco-new-09-tavarom|1|9|1
 """
     )
 
