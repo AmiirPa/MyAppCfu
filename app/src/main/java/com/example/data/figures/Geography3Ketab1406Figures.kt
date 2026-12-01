@@ -7,7 +7,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f0() = LessonFigure(
         id = "geo3-l1-pyramid",
         lessonId = "geo3-01",
-        afterStep = 3,
+        afterStep = 4,
         title = "سلسله‌مراتب سکونتگاه‌ها",
         caption = "هرم کتاب برای اروپا (جمعیت هر طبقه)",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۷",
@@ -46,7 +46,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f1() = LessonFigure(
         id = "geo3-l1-urban",
         lessonId = "geo3-01",
-        afterStep = 5,
+        afterStep = 6,
         title = "درصد جمعیت شهری جهان",
         caption = "سه عدد کلیدی متن کتاب؛ ۲۰۵۰ پیش‌بینی است",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۱۰",
@@ -68,7 +68,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f2() = LessonFigure(
         id = "geo3-l1-iran",
         lessonId = "geo3-01",
-        afterStep = 9,
+        afterStep = 10,
         title = "افزایش تعداد شهرهای ایران",
         caption = "جدول کتاب در ۶۰ سال اخیر",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۱۹",
@@ -102,7 +102,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f3() = LessonFigure(
         id = "geo3-l1-chain",
         lessonId = "geo3-01",
-        afterStep = 8,
+        afterStep = 9,
         title = "از مادرشهر تا مگالاپلیس",
         caption = "مراحل گسترش شهر در متن درس",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۱۲ تا ۱۵",
@@ -134,7 +134,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f4() = LessonFigure(
         id = "geo3-l2-needs",
         lessonId = "geo3-02",
-        afterStep = 1,
+        afterStep = 2,
         title = "هفت نیاز و مسئلهٔ شهرهای امروز",
         caption = "ترتیب عنوان‌های کتاب",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۲۱ تا ۲۷",
@@ -178,7 +178,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f5() = LessonFigure(
         id = "geo3-l2-percapita",
         lessonId = "geo3-02",
-        afterStep = 2,
+        afterStep = 3,
         title = "سرانه",
         caption = "فرمول و مثال کتاب",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۲۹",
@@ -203,7 +203,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f6() = LessonFigure(
         id = "geo3-l2-sustain",
         lessonId = "geo3-02",
-        afterStep = 3,
+        afterStep = 4,
         title = "سه رکن پایداری",
         caption = "شهر پایدار و روستای پایدار",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۲۸ و ۳۱",
@@ -231,7 +231,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f7() = LessonFigure(
         id = "geo3-l2-amayesh",
         lessonId = "geo3-02",
-        afterStep = 5,
+        afterStep = 6,
         title = "سلسله‌مراتب برنامه‌ریزی فضایی ایران",
         caption = "از طرح جامع سرزمین تا طرح هادی روستایی",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۳۷",
@@ -262,7 +262,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f8() = LessonFigure(
         id = "geo3-l2-gis",
         lessonId = "geo3-02",
-        afterStep = 6,
+        afterStep = 7,
         title = "لایه‌ها در GIS",
         caption = "هم‌پوشانی لایه‌ها و تولید لایهٔ جدید",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۳۹",
@@ -289,7 +289,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f9() = LessonFigure(
         id = "geo3-l3-history",
         lessonId = "geo3-03",
-        afterStep = 1,
+        afterStep = 2,
         title = "سیر تحول حمل‌ونقل",
         caption = "از چارپا تا هواپیمای جت",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۴۲ تا ۴۳",
@@ -325,7 +325,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f10() = LessonFigure(
         id = "geo3-l3-modes",
         lessonId = "geo3-03",
-        afterStep = 3,
+        afterStep = 4,
         title = "پنج شیوه و مسافت مناسب",
         caption = "نمودار مسافت کتاب",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۴۵",
@@ -351,7 +351,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f11() = LessonFigure(
         id = "geo3-l3-rail",
         lessonId = "geo3-03",
-        afterStep = 5,
+        afterStep = 6,
         title = "بیشترین خطوط ریلی جهان",
         caption = "جدول کتاب (هزار کیلومتر، گرد شده)",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۴۹",
@@ -382,7 +382,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f12() = LessonFigure(
         id = "geo3-l3-compare",
         lessonId = "geo3-03",
-        afterStep = 8,
+        afterStep = 9,
         title = "مقایسهٔ شیوه‌ها",
         caption = "مزیت و محدودیت اصلی هر شیوه",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۴۵ تا ۵۸",
@@ -418,7 +418,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f13() = LessonFigure(
         id = "geo3-l4-factors",
         lessonId = "geo3-04",
-        afterStep = 1,
+        afterStep = 2,
         title = "هشت عامل مدیریت حمل‌ونقل",
         caption = "ترتیب عوامل کتاب",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۵۹ تا ۶۴",
@@ -451,7 +451,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f14() = LessonFigure(
         id = "geo3-l4-detour",
         lessonId = "geo3-04",
-        afterStep = 2,
+        afterStep = 3,
         title = "شاخص انحراف",
         caption = "مثال کتاب: مسیر ۳ کیلومتر و خط مستقیم ۲ کیلومتر",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۶۰",
@@ -473,7 +473,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f15() = LessonFigure(
         id = "geo3-l4-time",
         lessonId = "geo3-04",
-        afterStep = 8,
+        afterStep = 9,
         title = "اختلاف ساعت و طول جغرافیایی",
         caption = "مثال ۳ کتاب: کابل و مانیل",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۷۴ تا ۷۶",
@@ -498,7 +498,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f16() = LessonFigure(
         id = "geo3-l5-plates",
         lessonId = "geo3-05",
-        afterStep = 2,
+        afterStep = 3,
         title = "سه نوع حرکت صفحات",
         caption = "واگرا، همگرا، امتدادلغز",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۸۳",
@@ -528,7 +528,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f17() = LessonFigure(
         id = "geo3-l5-quakes",
         lessonId = "geo3-05",
-        afterStep = 3,
+        afterStep = 4,
         title = "زمین‌لرزه‌های پرتلفات ایران",
         caption = "جدول ص ۸۸ کتاب (تلفات، نفر؛ بزرگی‌ها در متن درس)",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۸۸ (بررسی با تصویر صفحه)",
@@ -559,7 +559,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f18() = LessonFigure(
         id = "geo3-l5-basin",
         lessonId = "geo3-05",
-        afterStep = 5,
+        afterStep = 6,
         title = "شکل حوضه و سیل‌خیزی",
         caption = "حوضهٔ گرد در برابر کشیده",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۹۰ تا ۹۱",
@@ -583,7 +583,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f19() = LessonFigure(
         id = "geo3-l5-types",
         lessonId = "geo3-05",
-        afterStep = 1,
+        afterStep = 2,
         title = "مخاطرات پرتکرار ایران",
         caption = "منشأ و نمونه",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۸۲",
@@ -612,7 +612,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f20() = LessonFigure(
         id = "geo3-l6-stages",
         lessonId = "geo3-06",
-        afterStep = 1,
+        afterStep = 2,
         title = "سه مرحلهٔ مدیریت مخاطرات",
         caption = "پیش، حین و پس از وقوع",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۱۰۰ تا ۱۰۳",
@@ -640,7 +640,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f21() = LessonFigure(
         id = "geo3-l6-flood",
         lessonId = "geo3-06",
-        afterStep = 4,
+        afterStep = 5,
         title = "روش‌های مدیریت سیل",
         caption = "سازه‌ای در برابر غیرسازه‌ای",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۱۰۴ تا ۱۰۵",
@@ -668,7 +668,7 @@ object Geography3Ketab1406Figures : LessonFigureSet {
     private fun f22() = LessonFigure(
         id = "geo3-l6-rs",
         lessonId = "geo3-06",
-        afterStep = 6,
+        afterStep = 7,
         title = "سنجش از دور",
         caption = "از بازتاب تا تصویر",
         source = "طراحی آموزشی بر اساس جغرافیا ۳ چاپ ۱۴۰۵، ص ۱۱۱ تا ۱۱۳",

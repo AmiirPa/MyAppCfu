@@ -653,7 +653,7 @@ object PrerequisiteGraphResolver {
             }
             return results
         }
-        if (SocialBookIndex1406.owns(lesson.id)) {
+        if (SocialBookIndex1406.owns(lesson.id) || SocialBookIndex1406.prerequisites.containsKey(lesson.id)) {
             SocialBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
                 addIfValid(candidate = byId[pid], note = note)
             }
