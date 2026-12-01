@@ -549,6 +549,8 @@ object FlashcardAndQuizBank {
                     if (normSubjectId !in allowedSubjects) continue
                     val folder = lesson.subcategoryFolder()
                     val grade = lesson.hierarchyGrade(normSubjectId, folder)
+                    // v7: پایه‌های ۱ تا ۹ (مثلاً Prospect 3 نهم) فقط در «کتابخانهٔ اختیاری» — نه مسیر کتاب ۱۰ تا ۱۲.
+                    if (grade.number in 1..9) continue
                     val prereqOrder = lesson.prerequisiteStepOrder()
                     val (contentTier, sourceTrack, bookLessonNum) = classifyLessonSortFields(
                         lesson = lesson,
@@ -600,7 +602,7 @@ object FlashcardAndQuizBank {
                         val persianStep = intToPersianDigits(bookLessonNum)
                         val cleanBadge = LEADING_BADGE_REGEX.replace(lesson.levelBadge, "").trim()
                         val v7Book = PhiloMathBookIndex1406.owns(lesson.id) || SocialBookIndex1406.owns(lesson.id) || DiniEnglishBookIndex1406.owns(lesson.id) || ArabicBookIndex1406.owns(lesson.id)
-                        val normalizedTitle = if (v7Book) lesson.title else fastNormalizeYehKaf(
+                        val normalizedTitle = if (v7Book) fastNormalizeYehKaf(lesson.title) else fastNormalizeYehKaf(
                             normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
                         )
                         val normalizedSubtitle = fastNormalizeYehKaf(lesson.subtitle)

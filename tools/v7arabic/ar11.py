@@ -5,8 +5,8 @@ from figs import *
 import retired as R
 
 BOOK = dict(
-    obj="ArabicBook1406Ar11", grade="G11", folder=2,
-    folder_title="📘 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲",
+    obj="ArabicBook1406Ar11", grade="G11", folder=3,
+    folder_title="📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲",
     book_title="عربی، زبان قرآن ۲ (کد ۱۱۱۲۰۷)", short="عربی ۲ یازدهم",
     edition="چاپ ۱۴۰۴، سال تحصیلی ۱۴۰۴–۱۴۰۵",
     source="http://www.chap.sch.ir/sites/default/files/lbooks/1404-1405/38/C111207.pdf",
