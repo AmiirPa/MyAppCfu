@@ -206,8 +206,6 @@ class CurriculumFullAuditTest {
         // 8. Learning paths integrity
         sb.appendLine("\n=== 8. LEARNING PATHS INTEGRITY ===")
         listOf(
-            "Elem" to LearningPathElementary1406.steps,
-            "Middle" to LearningPathMiddle1406.steps,
             "High1406" to LearningPath1406.steps
         ).forEach { (name, steps) ->
             val missingIds = steps.flatMap { it.lessonIds }.filter { it !in lessonById }

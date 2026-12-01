@@ -126,8 +126,8 @@ object ElementaryE20Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "در نمودار ستونی، ستون موز تا عدد ۱۵، ستون سیب تا ۱۲ و ستون انگور تا ۵ بالا رفته است. کدام میوه بیشترین طرفدار را دارد؟",
-                options = listOf("انگور", "موز", "سیب", "همه برابرند"),
-                correctIndex = 1,
+                options = listOf("موز", "انگور", "سیب", "همه برابرند"),
+                correctIndex = 0,
                 explanation = "بلندترین ستون یعنی بیشترین تعداد؛ ستون موز تا ۱۵ بالا رفته و از ستون سیب با ۱۲ و ستون انگور با ۵ بلندتر است، پس موز بیشترین طرفدار را دارد."
             )
         ),
@@ -480,8 +480,8 @@ object ElementaryE20Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "یخ را بیرون از یخچال می‌گذاریم و کم‌کم آب می‌شود. نام این تغییر چیست؟",
-                options = listOf("انجماد", "ذوب شدن", "تبخیر", "میعان"),
-                correctIndex = 1,
+                options = listOf("انجماد", "میعان", "تبخیر", "ذوب شدن"),
+                correctIndex = 3,
                 explanation = "یخ جامد است و آب مایع است؛ تبدیل جامد به مایع «ذوب شدن» است. انجماد یعنی آب یخ بزند، تبخیر یعنی آب بخار شود و میعان یعنی بخار آب شود."
             )
         ),
@@ -669,8 +669,8 @@ object ElementaryE20Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام یک منبع نور است؟",
-                options = listOf("ماه", "آینه", "خورشید", "کتاب"),
-                correctIndex = 2,
+                options = listOf("خورشید", "آینه", "ماه", "کتاب"),
+                correctIndex = 0,
                 explanation = "خورشید خودش نور می‌دهد و منبع نور است؛ ماه نور خورشید را برمی‌گرداند و منبع نور نیست؛ آینه نور را برمی‌گرداند و کتاب نور را می‌گیرد و برمی‌گرداند."
             )
         ),

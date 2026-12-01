@@ -219,7 +219,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "هر کلمه‌ای که حرف ساکن دارد یا مصوت بلند (آ، او، ای) دارد، هجای بلند است؛ هجای کشیده همیشه در تقطیع دو هجا (- U) حساب می‌شود.",
                         commonMistakeTrap = "نوشتن حروف ناخوانا مثل «خویش»، «خواهر» و «نون ساکن بعد از مصوت بلند (جان، نان)» که در عروض حذف یا کم می‌شوند.",
                         targetExamYield = "پیش‌نیاز قطعی ۶ تست عروض کنکور سراسری",
-                        targetLessonId = "arooz_10_ch1_syllables_and_script"
+                        targetLessonId = "fon1-08-vazn-sher-farsi"
                     ),
                     LearningStation(
                         id = "lit_p1_s2",
@@ -232,7 +232,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "خواندن شعر با ریتم «تَن تَن تَنَن تَن» — در ۲ ثانیه ریتم پایه‌ای و مرز ارکان مشخص می‌شود.",
                         commonMistakeTrap = "شتاب‌زدگی در خواندن شعر و جاانداختن تشدیدها و همزه‌های میانی.",
                         targetExamYield = "صرفه‌جویی ۱۰ دقیقه‌ای در زمان دفترچه ۱ کنکور",
-                        targetLessonId = "aroozm1406-01-rhythm-clap"
+                        targetLessonId = "arooz_03_samaei_rhythms"
                     ),
                     LearningStation(
                         id = "lit_p1_s3",
@@ -245,7 +245,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "رمزگشایی با مصراع‌های الگو: «بشنو از نی» = فاعلاتن | «دل می‌رود» = مفعول فاعلاتن (دوری با مکث میانی).",
                         commonMistakeTrap = "اشتباه گرفتن فاعلاتن (- U - -) با فعلاتن (U U - -) در ابتدای مصراع.",
                         targetExamYield = "حل مستقیم ۴ تست قطعی عروض در کنکور ۱۴۰۶",
-                        targetLessonId = "arooz_11_lesson6_hamsan_meters"
+                        targetLessonId = "fon2-05-payehaye-hamsan-1"
                     ),
                     LearningStation(
                         id = "lit_p1_s4",
@@ -280,7 +280,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "فرمول طلایی: بین مضاف و مضاف‌الیه کلمه «مانند» بگذار؛ اگر معنی داد = اضافه تشبیهی (مثلاً لبِ لعل = لب مانند لعل است).",
                         commonMistakeTrap = "اشتباه گرفتن اضافه تشبیهی با اضافه استعاری (مثلاً «دستِ روزگار» اضافه استعاری است چون روزگار مانند دست نیست!).",
                         targetExamYield = "۱ الی ۲ سوال در ترکیب آرایه‌ها",
-                        targetLessonId = "fonoon_11_ch2_tashbih_types"
+                        targetLessonId = "fon2-03-tashbih-anvae"
                     ),
                     LearningStation(
                         id = "lit_p2_s2",
@@ -293,7 +293,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "هر جا شاعر غیرانسان را صدا زد (ای باد، ای دل، ای شب) = بلافاصله تشخیص + منادا + استعاره مکنیه!",
                         commonMistakeTrap = "تصور این‌که هر استعاره مکنیه‌ای تشخیص است (مثلاً «تخم وفا کاشتن» استعاره مکنیه است اما تشخیص نیست).",
                         targetExamYield = "حداقل ۲ سوال اختصاصی در تست‌های ترکیبی فنون",
-                        targetLessonId = "fonoon_11_ch3_estearah_majaz_kenayeh"
+                        targetLessonId = "fon2-09-estearah-mosarrahah-makniyeh"
                     ),
                     LearningStation(
                         id = "lit_p2_s3",
@@ -332,7 +332,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "جناس تام: املا و تلفظ کاملاً یکسان + معنی کاملاً متفاوت (مثلاً روان = روح / روان = جاری).",
                         commonMistakeTrap = "شمارش کلمات تکراری با معنی یکسان به عنوان جناس (این تکرار است نه جناس!).",
                         targetExamYield = "۱ سوال لفظی قطعی در دفترچه ۱",
-                        targetLessonId = "fonoon_10_ch2_badi_tarsee_movazeneh"
+                        targetLessonId = "fon1-09-movazene-tarsi"
                     )
                 )
             ),
@@ -354,7 +354,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "دیدن لغاتی مثل «ایدون، همی، مر، ابا، اندر» بلافاصله گواه سبک خراسانی است.",
                         commonMistakeTrap = "اشتباه گرفتن شعر ناصرخسرو و سنایی با سبک عراقی محض.",
                         targetExamYield = "۱ الی ۲ تست قطعی سبک‌شناسی سنجش",
-                        targetLessonId = "fonoon_10_ch1_history_khorasani"
+                        targetLessonId = "fon1-07-sabk-khorasani"
                     ),
                     LearningStation(
                         id = "lit_p3_s2",
@@ -367,7 +367,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "محور عشق، معشوق آسمانی، فراق، می و مستی عرفانی و واژگان عربی زیاد = سبک عراقی.",
                         commonMistakeTrap = "غفلت از تفاوت غزل عاشقانه سعدی با غزل رندانه و دوپهلوی حافظ.",
                         targetExamYield = "۲ تست پرتکرار کنکور سراسری",
-                        targetLessonId = "fonoon_11_ch1_history_eraqi"
+                        targetLessonId = "fon2-04-sabkshenasi-eraqi"
                     ),
                     LearningStation(
                         id = "lit_p3_s3",
@@ -380,7 +380,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "شعر دارای دو مصراع معادل با مضمون اخلاقی و تمثيل روزمره = سبک هندی (صائب، کلیم، بیدل).",
                         commonMistakeTrap = "اشتباه گرفتن شعر دوره بازگشت با شعر قرن ۵ و ۷ به دلیل شباهت ظاهری واژگان.",
                         targetExamYield = "۲ تست تثبیت‌شده هندی، بازگشت و معاصر",
-                        targetLessonId = "fonoon_12_ch1_history_hindi_bazgasht"
+                        targetLessonId = "fon3-01-tarikh-12-13-bazgasht-bidari"
                     ),
                     LearningStation(
                         id = "lit_p3_s4",
@@ -476,7 +476,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "حروف مضارعه «أتین» در اول فعل می‌آیند؛ اگر اول فعل یـ/تـ/أ/نـ نداشت ۱۰۰٪ ماضی یا امر است.",
                         commonMistakeTrap = "اشتباه گرفتن «تَفعَلُ» (مفرد مذکر مخاطب: تو می‌کنی) با «تَفعَلُ» (مفرد مؤنث غایب: او می‌کند).",
                         targetExamYield = "پایه‌گذار پاسخ به تمام تست‌های ترجمه و قواعد",
-                        targetLessonId = "arabic_step03_complete_14_sigha_tables"
+                        targetLessonId = "ar1406-01-word-types-sigha"
                     ),
                     LearningStation(
                         id = "arab_p1_s2",
@@ -489,7 +489,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "فرمول طلایی: اسم + ضمیر = مضاف‌الیه | فعل + ضمیر (ـه، ها، کم، نا) = مفعول‌به!",
                         commonMistakeTrap = "فاعل گرفتن ضمیر «ـه» در کلماتی مانند «خَلَقَهُ اللّهُ» (خدا او را آفرید؛ الله فاعل است و ـه مفعول).",
                         targetExamYield = "حل کلیدی حداقل ۳ تست ترجمه و تحلیل صرفی",
-                        targetLessonId = "found1406-ar-03-pronouns"
+                        targetLessonId = "ar1406-01-word-types-sigha"
                     ),
                     LearningStation(
                         id = "arab_p1_s3",
@@ -535,7 +535,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "مصدر باب تفعّل و تفاعل با «تَـ» و ضمه ماقبل آخر ساخته می‌شود (تَعَلُّم، تَعاوُن)؛ نه با کسره!",
                         commonMistakeTrap = "اشتباه گرفتن باب «افتعال» با «انفعال» در کلماتی که فاءالفعل آن‌ها نون است (مثل: اِنْتَظَرَ از ریشه ن ظ ر = باب افتعال).",
                         targetExamYield = "۱ الی ۲ تست اختصاصی صرف و مصدرها",
-                        targetLessonId = "arabic_step06_all_8_abwab_master_table"
+                        targetLessonId = "ar1406-03-mujarrad-mazeed-1"
                     ),
                     LearningStation(
                         id = "arab_p2_s2",
@@ -548,7 +548,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "مُـ + کسره ماقبل آخر = فاعل (کننده کار) | مُـ + فتحه ماقبل آخر = مفعول!",
                         commonMistakeTrap = "نادیده گرفتن حرکت حرف ماقبل آخر پیش از پسوندهای مثنی و جمع (مثل مُؤمِنینَ که کسره میم نشان اسم فاعل است).",
                         targetExamYield = "۱ سوال مستقیم در بخش تحلیل صرفی",
-                        targetLessonId = "arabic_02b_derived_nouns_qaleb"
+                        targetLessonId = "arabi2-l2-ism-fael-mafool-mobalegha"
                     ),
                     LearningStation(
                         id = "arab_p2_s3",
@@ -561,7 +561,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "کلمات «خَیْر» و «شَرّ» به معنی «بهتر/بهترین» و «بدتر/بدترین» پرکاربردترین دام طراح در اسم تفضیل هستند!",
                         commonMistakeTrap = "اشتباه گرفتن «أَفْعَل» در رنگ‌ها و عیب‌ها (مثل أَحْمَر، أَبْکَم که صفت مشبهه هستند) با اسم تفضیل.",
                         targetExamYield = "۱ تست ترکیبی در قواعد و تحلیل صرفی",
-                        targetLessonId = "arabic_11_ch1_tafzeel_makan_zaman"
+                        targetLessonId = "arabi2-01-tafzil-makan"
                     )
                 )
             ),
@@ -607,7 +607,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "اسم بعد از «یا أَیُّها / یا أَیَّتُها» همیشه مرفوع است و منادا خودِ «أیُّ» است نه کلمه بعدش!",
                         commonMistakeTrap = "منادا گرفتن کلمه «النّاسُ» در «یا أَیُّها النّاسُ».",
                         targetExamYield = "۲ تست ترکیبی در ترجمه و قواعد منصوبات",
-                        targetLessonId = "arabic_step11_mansoobat_estisna_monada_table"
+                        targetLessonId = "ar12-04-lesson4-5-monada-mafoul-ialal"
                     ),
                     LearningStation(
                         id = "arab_p3_s4",
@@ -655,7 +655,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "ابتدا افعال جمله را علامت بزن؛ فقط زمان فعل را در ۴ گزینه چک کن ⟵ ۳ گزینه در کمتر از ۵ ثانیه حذف می‌شوند!",
                         commonMistakeTrap = "ترجمه «قَدْ + مضارع» به صورت «قطعاً» به جای «گاهی / شاید».",
                         targetExamYield = "حداقل ۴ تست قطعی با پاسخ‌گویی در زیر ۱۰ ثانیه",
-                        targetLessonId = "arabic_05_konkoor_translation_keys"
+                        targetLessonId = "arabi2-l4-marefeh-nakereh-mozare"
                     ),
                     LearningStation(
                         id = "arab_p4_s2",
@@ -680,7 +680,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "اسم نکره + فعل مضارع پس از فعل ماضی = مضارع در فارسی به صورت ماضی استمراری ترجمه می‌شود!",
                         commonMistakeTrap = "عدم آوردن حرف ربط «که» بین موصوف نکره و جمله وصفیه.",
                         targetExamYield = "۲ تست ثابت در کنکورهای انسانی",
-                        targetLessonId = "arabic_03b_grade11_shart_naqeseh_vasf"
+                        targetLessonId = "arabi2-03-osloob-shart"
                     ),
                     LearningStation(
                         id = "arab_p4_s4",
@@ -840,7 +840,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "دیدن کلمه «عبثاً / باطلاً / لاعبین» در آیه = برهان حکمت | دیدن مقایسه مؤمن و مفسد = برهان عدالت!",
                         commonMistakeTrap = "اشتباه گرفتن آیات پاسخ به استبعاد منکران معاد (خلقت نخستین و زنده شدن زمین) با براهین ضرورت معاد.",
                         targetExamYield = "۲ تست مفهومی برهان‌ها و برزخ",
-                        targetLessonId = "dini_10_ch2_death_barzakh_hereafter"
+                        targetLessonId = "dini1-05"
                     ),
                     LearningStation(
                         id = "dini_p2_s4",
@@ -1449,7 +1449,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "دیدن کلمات «روش کمّی، مشابهت با علوم طبیعی، واقعیت اجتماعی بیرون از فرد، حفظ نظم موجود، کارکردگرایی» = ۱۰۰٪ جامعه‌شناسی تبیینی!",
                         commonMistakeTrap = "نسبت دادن روش «تفهم و کشف معنای ذهنی کنشگر» به آگوست کنت یا دورکیم.",
                         targetExamYield = "۲ الی ۳ تست قطعی در کنکور و بارم ۴ نمره‌ای در امتحان نهایی دوازدهم",
-                        targetLessonId = "soc_12_ch1_three_approaches_social_sciences"
+                        targetLessonId = "soc3-03"
                     ),
                     LearningStation(
                         id = "soc_p3_s2",
@@ -1467,7 +1467,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "دیدن کلمات «معنای ذهنی، روش کیفی، تفهم، همدلی، قفس آهنین، نسبیت فرهنگی» = ۱۰۰٪ جامعه‌شناسی تفسیری (وبر)!",
                         commonMistakeTrap = "تصور این‌که جامعه‌شناسی تفسیری می‌تواند حق و باطل فرهنگ‌ها را داوری کند (تفسیری ارزش‌ها را می‌فهمد ولی داوری نمی‌کند!).",
                         targetExamYield = "۲ الی ۳ تست قطعی در کنکور و امتحان نهایی",
-                        targetLessonId = "soc_12_ch1_three_approaches_social_sciences"
+                        targetLessonId = "soc3-05"
                     ),
                     LearningStation(
                         id = "soc_p3_s3",
@@ -1485,7 +1485,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "دیدن کلمات «سلطه، رهایی، استثمار، آگاهی کاذب، صنعت فرهنگ، ردّ بی‌طرفی ارزشی» = ۱۰۰٪ جامعه‌شناسی انتقادی!",
                         commonMistakeTrap = "یکی دانستن دیدگاه کارل مارکس (تأکید صرف بر اقتصاد به عنوان زیربنا) با مکتب فرانکفورت (تأکید بر نقش مستقل فرهنگ و رسانه در تداوم سلطه).",
                         targetExamYield = "۲ الی ۳ تست قطعی کنکور و امتحان نهایی",
-                        targetLessonId = "soc_12_ch1_three_approaches_social_sciences"
+                        targetLessonId = "soc3-07"
                     ),
                     LearningStation(
                         id = "soc_p3_s4",
@@ -1503,7 +1503,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "تنها رویکردی که برای ارزش‌های اخلاقی «پشتوانه عقلی و وحیانی» دارد و گرفتار نسبیت نمی‌شود = علوم اجتماعی اسلامی!",
                         commonMistakeTrap = "تصور این‌که جامعه‌شناسی انتقادی توانسته با ابزار حس و تجربه، عدالت را اثبات کند (این تناقض درونی رویکرد انتقادی است).",
                         targetExamYield = "۳ تست ترکیبی فوق‌العاده مهم در کنکور ۱۴۰۶",
-                        targetLessonId = "soc_12_ch1_three_approaches_social_sciences"
+                        targetLessonId = "soc3-08"
                     )
                 )
             ),
@@ -1548,7 +1548,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "تقسیم نقش «ابزاری پدر و عاطفی مادر» (پارسونز) = رویکرد تبیینی (کارکردگرایی)!",
                         commonMistakeTrap = "نسبت دادن دیدگاه «خانواده به عنوان نهاد سلطه و نابرابری» به رویکرد تبیینی (این دیدگاه متعلق به رویکرد انتقادی است).",
                         targetExamYield = "۱ الی ۲ تست ثابت در کنکور سراسری و نهایی",
-                        targetLessonId = "soc_12_ch2_social_order_family_policy"
+                        targetLessonId = "soc3-06"
                     ),
                     LearningStation(
                         id = "soc_p4_s3",

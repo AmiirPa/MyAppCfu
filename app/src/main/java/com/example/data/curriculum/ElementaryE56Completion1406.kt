@@ -341,8 +341,8 @@ object ElementaryE56Completion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "مسیر پیاده‌روی اربعین از کجا تا کجاست؟",
-                options = listOf("از کربلا تا نجف", "از نجف تا کربلا", "از کاظمین تا سامرا", "از قم تا کربلا"),
-                correctIndex = 1,
+                options = listOf("از کربلا تا نجف", "از قم تا کربلا", "از کاظمین تا سامرا", "از نجف تا کربلا"),
+                correctIndex = 3,
                 explanation = "مسیر پیاده‌روی اربعین از نجف تا کربلا است؛ ستون شماره یک هم در نجف قرار دارد."
             )
         ),

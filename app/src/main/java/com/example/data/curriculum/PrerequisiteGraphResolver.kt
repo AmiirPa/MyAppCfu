@@ -38,66 +38,20 @@ object PrerequisiteGraphResolver {
 
     /** شناسهٔ پیش‌نیازهای صریح هر درس برای اعمال در مرتب‌سازی توپولوژیک کاتالوگ. */
     internal fun explicitPrerequisiteIdsFor(lessonId: String): List<String> =
-        EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty()
+        PhiloMathBookIndex1406.prerequisites[lessonId]?.map { it.first }
+            ?: SocialBookIndex1406.prerequisites[lessonId]?.map { it.first }
+            ?: ArabicBookIndex1406.prerequisites[lessonId]?.map { it.first }
+            ?: EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty()
 
     /** نقشهٔ دقیق پیش‌نیازهای مفهومی برای درس‌های مشخص متوسطه دوم و کنکور. */
     private val EXPLICIT_PREREQUISITES: Map<String, List<ExplicitRule>> = mapOf(
-        // ── پیش‌نیازهای ریاضی (زیر صفر) ──
-        "found1406-math-02-multiplication-fractions" to listOf(
-            ExplicitRule("found1406-math-01-add-subtract", "ضرب جمع تکراری است؛ ابتدا جمع و تفریق را مسلط شو.")
-        ),
-        "found1406-math-03-division" to listOf(
-            ExplicitRule("found1406-math-02-multiplication-fractions", "تقسیم عمل معکوس ضرب است؛ ابتدا جدول و مفهوم ضرب را بلد باش.")
-        ),
-        "found1406-math-05-fractions-1" to listOf(
-            ExplicitRule("found1406-math-03-division", "کسر بر پایهٔ تقسیم یک واحد به بخش‌های مساوی تعریف می‌شود.")
-        ),
-        "found1406-math-06-fractions-2" to listOf(
-            ExplicitRule("found1406-math-05-fractions-1", "ادامهٔ مستقیم عملیات روی کسرها پس از شناخت مفهوم پایهٔ کسر است.")
-        ),
-        "found1406-math-07-fractions-3" to listOf(
-            ExplicitRule("found1406-math-06-fractions-2", "ادامهٔ مستقیم ضرب و تقسیم کسرها بر پایهٔ بخش‌های ۱ و ۲ کسر است.")
-        ),
-        "found1406-math-08-decimals-1" to listOf(
-            ExplicitRule("found1406-math-05-fractions-1", "اعداد اعشاری شکل دیگری از کسرهای با مخرج ۱۰ و ۱۰۰ هستند.")
-        ),
-        "found1406-math-09-decimals-2" to listOf(
-            ExplicitRule("found1406-math-08-decimals-1", "عملیات اعشار ادامهٔ مستقیم مفهوم پایهٔ عدد اعشاری است.")
-        ),
-        "found1406-math-11-percent-1" to listOf(
-            ExplicitRule("found1406-math-10-ratio-proportion", "درصد نوع خاصی از نسبت با مخرج ۱۰۰ است.")
-        ),
-        "found1406-math-12-percent-2" to listOf(
-            ExplicitRule("found1406-math-11-percent-1", "مسائل پیشرفتهٔ درصد بر پایهٔ مفهوم پایهٔ درصد است.")
-        ),
-        "found1406-math-14-algebra-1" to listOf(
-            ExplicitRule("found1406-math-04-negative-numbers", "ساده‌سازی عبارت‌های جبری نیازمند تسلط بر اعداد علامت‌دار است.")
-        ),
-        "found1406-math-15-equations-1" to listOf(
-            ExplicitRule("found1406-math-14-algebra-1", "برای حل معادله باید ابتدا عبارت‌های جبری را بشناسی.")
-        ),
-
-        // ── ریاضی و آمار ──
-        "math1-10-ch1-quadratic-master" to listOf(
-            ExplicitRule("math_01b_powers_radicals_identities", "برای حل معادلهٔ درجه دوم با تجزیه و اتحاد، شناخت اتحادها ضروری است.")
-        ),
         "math2-11-ch2-step-abs-functions" to listOf(
             ExplicitRule("math_03_functions", "توابع خطی، قدرمطلق و پله‌ای یازدهم ادامهٔ مستقیم مفهوم تابع دهم هستند.")
         ),
         "math2-11-ch3-indices-interpolation" to listOf(
             ExplicitRule("math_06_statistics_dispersion", "شاخص‌های آماری و درون‌یابی بر پایهٔ آمار توصیفی دهم هستند.")
         ),
-        "math_01b_powers_radicals_identities" to listOf(
-            ExplicitRule("math_01_signs_fractions", "برای توان، رادیکال و اتحادها تسلط بر اعداد علامت‌دار و کسرها ضروری است.")
-        ),
-        "math_02_equations" to listOf(
-            ExplicitRule("math_01_signs_fractions", "برای حل معادله، جمع و تفریق اعداد علامت‌دار و کسرها لازم است.")
-        ),
-        "math_03_radicals_powers" to listOf(
-            ExplicitRule("math_01_signs_fractions", "ساده‌سازی توان و رادیکال بر پایهٔ عملیات اعداد علامت‌دار و کسرهاست.")
-        ),
         "math_03_functions" to listOf(
-            ExplicitRule("math_02b_sets_venn_intervals", "مفهوم تابع بر پایهٔ مجموعه‌ها و بازه‌ها تعریف می‌شود."),
             ExplicitRule("math_02_equations", "برای پیدا کردن مقدار و ضابطهٔ تابع به حل معادله نیاز است.")
         ),
         "math_04_functions_domain" to listOf(
@@ -105,8 +59,7 @@ object PrerequisiteGraphResolver {
             ExplicitRule("math_02_equations", "یافتن ریشه‌های مخرج و نامعادله برای دامنه به حل معادله نیاز دارد.")
         ),
         "math_11_grade11_functions_exponential" to listOf(
-            ExplicitRule("math_03_functions", "توابع نمایی و لگاریتمی ادامهٔ مستقیم مبحث تابع دهم هستند."),
-            ExplicitRule("math_01b_powers_radicals_identities", "قوانین توان پایهٔ اصلی تابع نمایی است.")
+            ExplicitRule("math_03_functions", "توابع نمایی و لگاریتمی ادامهٔ مستقیم مبحث تابع دهم هستند.")
         ),
         "math_05c_grade11_functions_indices" to listOf(
             ExplicitRule("math_03_functions", "شاخص‌های اقتصادی و ریاضی یازدهم بر پایهٔ تابع و نمودارند.")
@@ -142,35 +95,14 @@ object PrerequisiteGraphResolver {
         "ar1406-06-lesson5-verbal-sentence" to listOf(
             ExplicitRule("ar1406-05-lesson5-nominal-sentence", "مقایسهٔ جملهٔ فعلیه با اسمیه پس از شناخت ارکان جملهٔ اسمیه کامل می‌شود.")
         ),
-        "arabic_step03_complete_14_sigha_tables" to listOf(
-            ExplicitRule("arabic_01_word_types_pronouns", "صرف ۱۴ صیغه بر پایهٔ شناخت ضمایر و انواع کلمه است.")
-        ),
-        "arabic_00_sigha_hand_code" to listOf(
-            ExplicitRule("arabic_01_word_types_pronouns", "برای کدگذاری صیغه‌ها ابتدا ضمایر غایب، مخاطب و متکلم را بشناس.")
-        ),
-        "arabic_step06_all_8_abwab_master_table" to listOf(
-            ExplicitRule("arabic_step03_complete_14_sigha_tables", "تشخیص افعال مزید و باب‌ها نیازمند تسلط بر صرف صیغه‌هاست.")
-        ),
-        "arabic_02_verbs_abwab" to listOf(
-            ExplicitRule("arabic_step03_complete_14_sigha_tables", "قبل از باب‌های مزید باید صرف ماضی و مضارع ۱۴ صیغه را بلد باشی.")
-        ),
-        "arabic_02_feal_bab_majhool" to listOf(
-            ExplicitRule("arabic_step03_complete_14_sigha_tables", "ساختن فعل مجهول بر پایهٔ شناخت صیغه‌های معلوم است.")
-        ),
         "arabic_02b_derived_nouns_qaleb" to listOf(
             ExplicitRule("arabic_02_verbs_abwab", "اسم فاعل و مفعول از ریشه و باب‌های فعل ساخته می‌شوند.")
         ),
         "arabic_11_ch1_tafzeel_makan_zaman" to listOf(
             ExplicitRule("arabic_02_verbs_abwab", "شناخت وزن‌های مشتقات بر پایهٔ ریشه و باب‌های ثلاثی است.")
         ),
-        "arabic_11_ch2_shart_and_naqeseh" to listOf(
-            ExplicitRule("arabic_step03_complete_14_sigha_tables", "فعل شرط و جواب شرط بر پایهٔ صرف فعل مضارع و مجزوم است.")
-        ),
         "arabic_11_ch3_moqarabeh_vasfiyeh_huruf" to listOf(
             ExplicitRule("arabic_01_word_types_pronouns", "جملهٔ وصفیه و حروف مشبهة بر پایهٔ شناخت اسم، نکره و معرفه است.")
-        ),
-        "arabic_03b_grade11_shart_naqeseh_vasf" to listOf(
-            ExplicitRule("arabic_step03_complete_14_sigha_tables", "برای اسلوب شرط و افعال ناقصه باید صرف صیغه‌ها را بلد باشی.")
         ),
         "arabic_03_grade12_rules" to listOf(
             ExplicitRule("arabic_01_word_types_pronouns", "قواعد دوازدهم بر پایهٔ نقش‌های اصلی اسم و جمله است."),
@@ -181,37 +113,6 @@ object PrerequisiteGraphResolver {
         ),
         "arabic_step11_mansoobat_estisna_monada_table" to listOf(
             ExplicitRule("arabic_01_word_types_pronouns", "منصوبات دوازدهم بر پایهٔ تشخیص ارکان اصلی جمله هستند.")
-        ),
-        "arabic_05_konkoor_translation_keys" to listOf(
-            ExplicitRule("arabic_step03_complete_14_sigha_tables", "دقت در ترجمهٔ کنکوری به تشخیص زمان و صیغهٔ فعل وابسته است.")
-        ),
-
-        // ── زبان انگلیسی ──
-        "english_step03_all_tenses_step_by_step_table" to listOf(
-            ExplicitRule("english_step01_pronouns_tobe_sentence_table", "ساختن زمان‌های انگلیسی بر پایهٔ ضمایر فاعلی، افعال To Be و ساختار جمله است.")
-        ),
-        "english_01c_gerund_infinitive_conjunctions" to listOf(
-            ExplicitRule("english_step01_pronouns_tobe_sentence_table", "برای تشخیص نقش مصدر و اسم مصدر باید ساختار پایهٔ جمله را بشناسی.")
-        ),
-        "english_11_vision2_lesson2_gerund_infinitive" to listOf(
-            ExplicitRule("english_step01_pronouns_tobe_sentence_table", "تشخیص فاعل و مفعول در جمله پیش‌نیاز مبحث Gerund است.")
-        ),
-        "english_02_grade12_grammar" to listOf(
-            ExplicitRule("english_step03_all_tenses_step_by_step_table", "گرامر پایه دوازدهم (مجهول، شرطی، موصولی) بر پایهٔ تسلط بر تمام زمان‌هاست.")
-        ),
-        "english_04_tag_questions_condition_passive" to listOf(
-            ExplicitRule("english_step03_all_tenses_step_by_step_table", "ساختن مجهول، شرطی و پرسش کوتاه بدون شناخت زمان افعال ممکن نیست.")
-        ),
-        "english_step11_passive_conditionals_relative_tags" to listOf(
-            ExplicitRule("english_step03_all_tenses_step_by_step_table", "برای تبدیل معلوم به مجهول و ساخت شرطی‌ها باید همهٔ زمان‌ها را بشناسی.")
-        ),
-
-        // ── علوم و فنون ادبی و عروض ──
-        "arozero-02-taghtee" to listOf(
-            ExplicitRule("arozero-01-heja-clap", "تقطیع هجایی بر پایهٔ شناخت هجای کوتاه، بلند و کشیده است.")
-        ),
-        "arozero-03-rokn-rhythm" to listOf(
-            ExplicitRule("arozero-02-taghtee", "تشخیص ارکان عروضی و ریتم بر پایهٔ تقطیع دقیق هجاهاست.")
         ),
         "arooz_02_cutting_u_dash" to listOf(
             ExplicitRule("arooz_01_syllables_zero", "تبدیل شعر به علامت‌های U و - نیازمند شناخت هجای کوتاه، بلند و کشیده است.")
@@ -236,25 +137,19 @@ object PrerequisiteGraphResolver {
             ExplicitRule("arooz_02_cutting_u_dash", "تقطیع سریع کنکوری بر پایهٔ مهارت در تقطیع هجایی است.")
         ),
         "fonoon_11_ch1_history_eraqi" to listOf(
-            ExplicitRule("fonoon_10_ch1_history_khorasani", "سبک عراقی در مقایسه با ویژگی‌های سبک خراسانی شناخته می‌شود.")
+            ExplicitRule("fon1-07-sabk-khorasani", "سبک عراقی در مقایسه با ویژگی‌های سبک خراسانی شناخته می‌شود.")
         ),
-        "fonoon_12_ch1_history_hindi_bazgasht" to listOf(
-            ExplicitRule("fonoon_11_ch1_history_eraqi", "سبک هندی و دورهٔ بازگشت در ادامه و واکنش به سبک عراقی شکل گرفتند.")
-        ),
-        "fonoon_11_ch2_tashbih_types" to listOf(
-            ExplicitRule("fonoon_10_ch3_tashbih_majaz_10", "انواع تشبیه یازدهم ادامهٔ ارکان پایهٔ تشبیه در دهم است.")
-        ),
-        "fonoon_11_ch3_estearah_majaz_kenayeh" to listOf(
-            ExplicitRule("fonoon_10_ch3_tashbih_majaz_10", "استعاره در اصل تشبیهی است که یکی از طرفین آن حذف شده است.")
+        "fon3-01-tarikh-12-13-bazgasht-bidari" to listOf(
+            ExplicitRule("fon2-04-sabkshenasi-eraqi", "سبک هندی و دورهٔ بازگشت در ادامه و واکنش به سبک عراقی شکل گرفتند.")
         ),
         "fonoon_02_iham_paradox_badie" to listOf(
-            ExplicitRule("fonoon_11_ch3_estearah_majaz_kenayeh", "تشخیص آرایه‌های معنوی پیشرفته به شناخت دقیق مجاز، استعاره و کنایه وابسته است.")
+            ExplicitRule("fon2-09-estearah-mosarrahah-makniyeh", "تشخیص آرایه‌های معنوی پیشرفته به شناخت دقیق مجاز، استعاره و کنایه وابسته است.")
         ),
         "fonoon_04_grade12_lafo_nashr_esloob_hasan" to listOf(
-            ExplicitRule("fonoon_11_ch3_estearah_majaz_kenayeh", "اسلوب معادله و حسن تعلیل اغلب در کنار تشبیه و استعاره می‌آیند.")
+            ExplicitRule("fon2-09-estearah-mosarrahah-makniyeh", "اسلوب معادله و حسن تعلیل اغلب در کنار تشبیه و استعاره می‌آیند.")
         ),
         "fonoon_06_advanced_konkoor_arrayeh_traps" to listOf(
-            ExplicitRule("fonoon_11_ch3_estearah_majaz_kenayeh", "دام‌های آرایه در کنکور عمدتاً در مرز تشبیه، استعاره، مجاز و کنایه است.")
+            ExplicitRule("fon2-09-estearah-mosarrahah-makniyeh", "دام‌های آرایه در کنکور عمدتاً در مرز تشبیه، استعاره، مجاز و کنایه است.")
         ),
 
         // ── منطق و فلسفه ──
@@ -300,12 +195,6 @@ object PrerequisiteGraphResolver {
         "soc_02b_grade11_west_islam_modernity" to listOf(
             ExplicitRule("soc_11_ch1_cultural_world_globalization", "مقایسهٔ جهان اسلام و غرب بر پایهٔ مفهوم جهان اجتماعی است.")
         ),
-        "soc_12_ch1_three_approaches_social_sciences" to listOf(
-            ExplicitRule("soc_11_ch1_cultural_world_globalization", "رویکردهای سه‌گانهٔ علوم اجتماعی بر پایهٔ مفاهیم کنش و جهان اجتماعی است.")
-        ),
-        "soc_03_grade12_1405_complete" to listOf(
-            ExplicitRule("soc_11_ch1_cultural_world_globalization", "جامعه‌شناسی دوازدهم بر مبانی جهان اجتماعی و تحولات فرهنگی یازدهم تکیه دارد.")
-        ),
 
         // ── روان‌شناسی ──
         "psych_03_perception_attention_gestalt" to listOf(
@@ -332,9 +221,6 @@ object PrerequisiteGraphResolver {
         // ── تاریخ ──
         "hist_11_ch2_iran_islamic_dynasties_tahirid_to_timurid" to listOf(
             ExplicitRule("hist_11_ch1_islam_prophet_caliphates", "حکومت‌های ایرانی دورهٔ اسلامی در بستر تاریخ صدر اسلام و خلافت‌ها شکل گرفتند.")
-        ),
-        "hist_12_ch2_pahlavi_oil_nationalization_revolution" to listOf(
-            ExplicitRule("hist_12_ch1_afshar_zand_qajar_constitution", "رویدادهای دورهٔ پهلوی و انقلاب اسلامی در امتداد تحولات قاجار و مشروطه است.")
         ),
 
         // ── فارسی (فقط دستور زبان) ──
@@ -744,6 +630,34 @@ object PrerequisiteGraphResolver {
                     note = note
                 )
             )
+        }
+
+        // ۰-الف) فرهنگیان v7: فقط پیش‌نیازهای صریح مجموعهٔ مرتب
+        if (FarhangianBookIndex1406.owns(lesson.id)) {
+            FarhangianBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
+                addIfValid(candidate = byId[pid], note = note)
+            }
+            return results
+        }
+
+        // ۰) درس‌های کتاب‌محور v7: فقط پیش‌نیازهای صریحی که از روی کتاب تعیین شده‌اند
+        if (ArabicBookIndex1406.owns(lesson.id)) {
+            ArabicBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
+                addIfValid(candidate = byId[pid], note = note)
+            }
+            return results
+        }
+        if (PhiloMathBookIndex1406.owns(lesson.id)) {
+            PhiloMathBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
+                addIfValid(candidate = byId[pid], note = note)
+            }
+            return results
+        }
+        if (SocialBookIndex1406.owns(lesson.id)) {
+            SocialBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
+                addIfValid(candidate = byId[pid], note = note)
+            }
+            return results
         }
 
         // ۱) ارتباط تمرین/خودارزیابی با درس‌نامهٔ اصلی همان فصل
