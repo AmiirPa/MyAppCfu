@@ -382,7 +382,11 @@ We و You و They → در حال are یعنی هستیم و هستید و هس�
                 ZeroStep(
                     stepNumber = 1,
                     title = "جدول پله‌به‌پله ۴ زمان پایه (حال ساده، حال استمراری، گذشته ساده، گذشته استمراری)",
-                    simpleExplanation = "در هر تست گرامر، اول به «کلمهٔ زمان در آخر جمله» نگاه کن و سپس از این جدول فرمولِ فعل را بردار:",
+                    simpleExplanation = "در هر تست گرامر انگلیسی، قبل از هر چیز به «قید زمان» (نشانهٔ زمانی در ابتدا یا انتهای جمله) نگاه کن و سپس الگوی دقیق فعل را انتخاب کن:\n" +
+                        "۱. حال ساده (Present Simple): برای کارهای تکراری، عادت‌ها و حقایق علمی. اگر فاعل He/She/It باشد، فعل «s/es» می‌گیرد (He plays) و برای بقیه فاعل‌ها فعل ساده می‌ماند (They play). قیدهای نشانه: always، usually، often، every day.\n" +
+                        "۲. حال استمراری (Present Continuous): برای کاری که دقیقاً همین لحظه در حال انجام است. ساختار: am/is/are + V-ing. قیدهای نشانه: now، at the moment، Look!، Listen!.\n" +
+                        "۳. گذشته ساده (Past Simple): برای کاری که در گذشته تمام شده است. ساختار: فعل باقاعده (V-ed) یا شکل دوم فعل بی‌قاعده (went، saw، wrote). قیدهای نشانه: yesterday، last week، two days ago، in 2020.\n" +
+                        "۴. گذشته استمراری (Past Continuous): برای کاری که در لحظه‌ای مشخص از گذشته در حال ادامه بوده (اغلب هنگام وقوع کار کوتاه‌تر با when/while). ساختار: was/were + V-ing.",
                     visualDiagramText = """جدول ۴ زمان پایه انگلیسی
 کلمه زمان در آخر جمله را ببین → فرمول فعل را از جدول بردار
 حال ساده → فاعل مفرد فعل با اس و حال استمراری am و is و are با فعل دارای ing
@@ -395,7 +399,11 @@ We و You و They → در حال are یعنی هستیم و هستید و هس�
                 ZeroStep(
                     stepNumber = 2,
                     title = "جدول ۴ زمان پیشرفته دهم، یازدهم و دوازدهم (آینده، ماضی نقلی، ماضی بعید)",
-                    simpleExplanation = "این ۴ زمان پایهٔ تست‌های پایه دهم (آینده)، یازدهم (ماضی نقلی) و دوازدهم (ماضی بعید) هستند:",
+                    simpleExplanation = "این چهار زمان اسکلت اصلی سؤال‌های گرامر پایه‌های دهم، یازدهم و دوازدهم در امتحان نهایی هستند:\n" +
+                        "۵. آینده ساده (will + V): برای پیش‌بینی، قول دادن و تصمیم لحظه‌ای (Tomorrow it will rain). بعد از will همیشه فعل ساده بدون to و s و ing می‌آید.\n" +
+                        "۶. آینده برنامه‌ریزی‌شده (am/is/are + going to + V): برای کاری که از قبل قصد و برنامه‌اش را چیده‌ایم (We are going to visit Shiraz next week).\n" +
+                        "۷. حال کامل / ماضی نقلی (Present Perfect = have/has + p.p.): کاری که در گذشته شروع شده و اثرش یا خودش تا الان ادامه دارد. قیدهای کلیدی: since، for، already، yet، ever، never، recently.\n" +
+                        "۸. گذشته کامل / ماضی بعید (Past Perfect = had + p.p.): وقتی دو کار در گذشته پشت‌سرهم رخ می‌دهند، کاری که «زودتر» تمام شده با had + p.p. و کار «دوم» با گذشته ساده می‌آید.",
                     visualDiagramText = """جدول ۴ زمان پیشرفته دهم و یازدهم و دوازدهم
 آینده ساده → will با فعل ساده بدون to و s و ing
 آینده برنامه‌ریزی‌شده → am و is و are با going to و فعل ساده
@@ -408,7 +416,9 @@ We و You و They → در حال are یعنی هستیم و هستید و هس�
                 ZeroStep(
                     stepNumber = 3,
                     title = "جدول افعال مدال (کمکی) و صفات تفضیلی و عالی (پایه دهم)",
-                    simpleExplanation = "دو قانون بسیار ساده که هر سال در امتحان و کنکور تکرار می‌شوند:",
+                    simpleExplanation = "در کنار ۸ زمان اصلی، این دو قاعدهٔ پرکاربرد در تمام امتحانات نهایی دهم تا دوازدهم تکرار می‌شوند:\n" +
+                        "• افعال مدال (can، could، may، might، must، should، will): همگی بیانگر توانایی، اجازه، الزام یا توصیه هستند و مهم‌ترین قانون آن‌ها این است که فعلِ بلافاصله بعد از مدال، بدون هیچ استثنایی به شکل ساده (مصدر بدون to) می‌آید (She must finish، نه She must finishes و نه She must to finish).\n" +
+                        "• مقایسهٔ صفات: برای مقایسهٔ دو چیز از صفت برتر (تفضیلی) همراه با than استفاده می‌کنیم؛ صفت تک‌سیلابی «er-» می‌گیرد (taller than) و صفت چندسیلابی «more» می‌گیرد (more expensive than). برای برترین در یک گروه، از «the» همراه با «est-» (the tallest) یا «the most» (the most useful) استفاده می‌کنیم و برای برابری از «as + صفت ساده + as».",
                     visualDiagramText = """افعال کمکی و صفت برتر و برترین
 بعد از افعال کمکی can و could و may و might و must و should → فعل ساده می‌آید بدون to و s و ed و ing
 صفت برتر → صفت کوتاه با er و than یا more با صفت بلند و than
@@ -430,6 +440,11 @@ We و You و They → در حال are یعنی هستیم و هستید و هس�
                     question = "جای خالی را پر کنید: «After Mina ______ her lunch, she washed the dishes.» (eat / had eaten / has eaten / eats)",
                     stepByStepSolution = "۱. در اول جمله کلمه کلیدی «After» را می‌بینیم و در جمله دوم «washed» (گذشته ساده) آمده است.\n۲. طبق فرمول طلایی دوازدهم: After + [had + p.p.] , [گذشته ساده].\n۳. بنابراین گزینه «had eaten» ۱۰۰٪ درست است.",
                     commonTrapAlert = "وقتی یک طرف جمله گذشته است (washed)، هرگز گزینه حال کامل (has eaten) را انتخاب نکن! گذشته فقط با گذشته (had eaten) جفت می‌شود."
+                ),
+                WorkedExample(
+                    question = "گزینهٔ درست را انتخاب کنید: «This book is ______ than the one I read last month.» (interesting / more interesting / the most interesting / as interesting)",
+                    stepByStepSolution = "۱. بلافاصله بعد از جای خالی کلمهٔ کلیدی «than» (از) آمده است که نشانهٔ صفت برتر (تفضیلی) است.\n۲. صفت «interesting» چندبخشی (طولانی) است، پس به‌جای er باید پیش از آن «more» بیاوریم.\n۳. پاسخ دقیق: «more interesting».",
+                    commonTrapAlert = "دام طراح: هرگز «more» و «er» را هم‌زمان با هم به کار نبر و هنگام دیدن «than» گزینهٔ صفت برترین (the most ...) را حذف کن."
                 )
             ),
             miniCheck = MiniCheckQuestion(

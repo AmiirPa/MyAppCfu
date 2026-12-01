@@ -8210,7 +8210,7 @@ object ElementaryGrade4PracticeCompletion1406 {
                     "روزه"
                 ),
                 correctIndex = 2,
-                explanation = "«صلاة» یعنی نماز."
+                explanation = "«صلاة» در قرآن کریم به معنای «نماز» است؛ در این درس آموختیم که «الله» یعنی خدا، «رب» یعنی پروردگار و «صلاة» یعنی نماز (و «صوم» به معنای روزه است)."
             )
         ),
         ZeroLesson(

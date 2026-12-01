@@ -238,4 +238,121 @@ class CurriculumFullAuditTest {
         outFile.writeText(sb.toString())
         println("AUDIT_REPORT_WRITTEN: ${outFile.absolutePath} (${sb.length} chars)")
     }
+
+    @Test
+    fun deepContentCompletenessAudit() {
+        val sb = StringBuilder()
+        val lessons = FlashcardAndQuizBank.allLessons
+        val flashcards = FlashcardAndQuizBank.flashcards
+        val quizzes = FlashcardAndQuizBank.quizQuestions
+
+        sb.appendLine("=== 1. SUBJECT x GRADE MATRIX + FLASHCARDS + QUIZZES ===")
+        val fcBySubj = flashcards.groupBy { SubjectCatalog.getSubjectById(it.subjectId).id }
+        val qBySubj = quizzes.groupBy { SubjectCatalog.getSubjectById(it.subjectId).id }
+        val lessonsBySubj = lessons.groupBy { it.normalizedSubjectId() }
+        SubjectCatalog.subjects.forEach { subj ->
+            val ls = lessonsBySubj[subj.id].orEmpty()
+            val byGrade = ls.groupBy { it.grade }.entries
+                .sortedBy { it.key.number }
+                .joinToString(", ") { "${it.key.name}:${it.value.size}" }
+            val fcCount = fcBySubj[subj.id]?.size ?: 0
+            val qCount = qBySubj[subj.id]?.size ?: 0
+            sb.appendLine("  [${subj.id}] (${subj.shortTitle}): lessons=${ls.size}, flashcards=$fcCount, quizzes=$qCount | grades={$byGrade}")
+        }
+
+        sb.appendLine("\n=== 2. THIN / INCOMPLETE LESSONS SCAN ===")
+        val fewSteps = mutableListOf<ZeroLesson>()
+        val noExamples = mutableListOf<ZeroLesson>()
+        val noFormulas = mutableListOf<ZeroLesson>()
+        val shortExplain = mutableListOf<ZeroLesson>()
+        val blankDiagram = mutableListOf<ZeroLesson>()
+        val blankTrick = mutableListOf<ZeroLesson>()
+        val blankStruggle = mutableListOf<ZeroLesson>()
+        val shortMiniExp = mutableListOf<ZeroLesson>()
+        val emptyKeyPoints = mutableListOf<ZeroLesson>()
+        val emptyTraps = mutableListOf<ZeroLesson>()
+
+        lessons.forEach { l ->
+            if (l.steps.size < 2) fewSteps.add(l)
+            if (l.workedExamples.isEmpty()) noExamples.add(l)
+            if (l.goldenFormulas.isEmpty()) noFormulas.add(l)
+            val totalExp = l.steps.sumOf { it.simpleExplanation.trim().length }
+            if (totalExp < 260) shortExplain.add(l)
+            if (l.steps.any { it.visualDiagramText.isBlank() }) blankDiagram.add(l)
+            if (l.steps.any { it.memoryTrick.isBlank() }) blankTrick.add(l)
+            if (l.whyStudentsStruggle.isBlank()) blankStruggle.add(l)
+            if (l.miniCheck.explanation.trim().length < 25) shortMiniExp.add(l)
+            if (l.keyPoints.isEmpty()) emptyKeyPoints.add(l)
+            if (l.examTraps.isEmpty()) emptyTraps.add(l)
+        }
+        sb.appendLine("  Total lessons: ${lessons.size}")
+        sb.appendLine("  steps.size < 2: ${fewSteps.size} -> ${fewSteps.take(25).map { "${it.normalizedSubjectId()}:${it.id}(${it.steps.size})" }}")
+        sb.appendLine("  workedExamples empty: ${noExamples.size} -> ${noExamples.take(25).map { "${it.normalizedSubjectId()}:${it.id}" }}")
+        sb.appendLine("  goldenFormulas empty: ${noFormulas.size} -> ${noFormulas.take(25).map { "${it.normalizedSubjectId()}:${it.id}" }}")
+        sb.appendLine("  totalExplanation < 260 chars: ${shortExplain.size} -> ${shortExplain.take(30).map { "${it.normalizedSubjectId()}:${it.id}(${it.steps.sumOf { s -> s.simpleExplanation.trim().length }})" }}")
+        sb.appendLine("  any step blank visualDiagramText: ${blankDiagram.size} -> ${blankDiagram.take(20).map { "${it.normalizedSubjectId()}:${it.id}" }}")
+        sb.appendLine("  any step blank memoryTrick: ${blankTrick.size} -> ${blankTrick.take(20).map { "${it.normalizedSubjectId()}:${it.id}" }}")
+        sb.appendLine("  blank whyStudentsStruggle: ${blankStruggle.size} -> ${blankStruggle.take(20).map { "${it.normalizedSubjectId()}:${it.id}" }}")
+        sb.appendLine("  short miniCheck.explanation (<25): ${shortMiniExp.size} -> ${shortMiniExp.take(20).map { "${it.normalizedSubjectId()}:${it.id}" }}")
+        sb.appendLine("  raw empty keyPoints: ${emptyKeyPoints.size}, raw empty examTraps: ${emptyTraps.size}")
+
+        sb.appendLine("\n=== 3. LEARNING PATHS GAPS & UNCOVERED LESSONS ===")
+        val elemIds = LearningPathElementary1406.steps.flatMap { it.lessonIds }.toSet()
+        val midIds = LearningPathMiddle1406.steps.flatMap { it.lessonIds }.toSet()
+        val highIds = LearningPath1406.steps.flatMap { it.lessonIds }.toSet()
+        val allPathIds = elemIds + midIds + highIds
+        sb.appendLine("  Elem steps=${LearningPathElementary1406.steps.size} (GAPs=${LearningPathElementary1406.steps.count { it.status == LearningPathStatus.GAP }}), uniqueLessons=${elemIds.size}")
+        sb.appendLine("  Mid  steps=${LearningPathMiddle1406.steps.size} (GAPs=${LearningPathMiddle1406.steps.count { it.status == LearningPathStatus.GAP }}), uniqueLessons=${midIds.size}")
+        sb.appendLine("  High steps=${LearningPath1406.steps.size} (GAPs=${LearningPath1406.steps.count { it.status == LearningPathStatus.GAP }}), uniqueLessons=${highIds.size}")
+        val notInPath = lessons.filter { it.id !in allPathIds }
+        sb.appendLine("  Lessons NOT in any learning path: ${notInPath.size}")
+        notInPath.groupBy { it.normalizedSubjectId() to it.grade }.entries
+            .sortedByDescending { it.value.size }
+            .take(25)
+            .forEach { (k, v) -> sb.appendLine("    ${k.first} / ${k.second}: ${v.size} lessons (e.g. ${v.take(3).map { it.id }})") }
+
+        sb.appendLine("\n=== 4. KONKOOR PAST EXAMS DEPTH (1398..1405) ===")
+        val allPapers = KonkoorPastExamsArchive.getAllExamPapers()
+        sb.appendLine("  Total papers: ${allPapers.size}")
+        (1398..1405).forEach { yr ->
+            val papers = allPapers.filter { it.year == yr && !it.isFarhangianSpecial }
+            val byS = papers.flatMap { it.questions }.groupBy { SubjectCatalog.getSubjectById(it.subjectId).id }
+                .entries.sortedBy { it.value.size }.joinToString(", ") { "${it.key}:${it.value.size}" }
+            sb.appendLine("  Konkoor $yr (${papers.size} papers, ${papers.sumOf { it.questions.size }} Qs): $byS")
+        }
+        allPapers.filter { it.isFarhangianSpecial }.forEach { p ->
+            sb.appendLine("  Farhangian ${p.year} (${p.id}): ${p.questions.size} Qs")
+        }
+
+        sb.appendLine("\n=== 5. NAHAEE BOOKLETS & DESCRIPTIVE DEPTH ===")
+        val booklets = NahaeeExamsAndTarmimArchive.fullExamBooklets
+        sb.appendLine("  Total booklets: ${booklets.size}")
+        val thinBooklets = booklets.filter { it.sheetRows.size < 6 }
+        sb.appendLine("  Booklets with < 6 rows: ${thinBooklets.size}")
+        thinBooklets.groupBy { it.sheetRows.size }.entries.sortedBy { it.key }.forEach { (cnt, list) ->
+            sb.appendLine("    rows=$cnt: ${list.size} booklets (sample: ${list.take(8).map { "${it.id}(${it.subjectTitle})" }})")
+        }
+        val allDesc = NahaeeExamsAndTarmimArchive.getAllNahaeeQuestions()
+        sb.appendLine("  Total descriptive Qs: ${allDesc.size}")
+        allDesc.groupBy { it.gradeLevel to SubjectCatalog.getSubjectById(it.subjectId).id }
+            .entries.sortedBy { it.value.size }.take(25)
+            .forEach { (k, v) -> sb.appendLine("    Desc ${k.first} / ${k.second}: ${v.size} Qs") }
+
+        sb.appendLine("\n=== 6. NIGHT-BEFORE & BAREM & TEXTBOOK PDF COVERAGE ===")
+        val thinNight = NahaeeExamsAndTarmimArchive.nightBeforeSummaries.filter {
+            it.guaranteedQuestionTypes.size < 3 || it.goldenFormulaOrKeywords.length < 40 || it.nightBeforeChecklist.length < 40
+        }
+        sb.appendLine("  Thin night-before summaries: ${thinNight.size} -> ${thinNight.map { "${it.subjectTitle}(q=${it.guaranteedQuestionTypes.size},k=${it.goldenFormulaOrKeywords.length},c=${it.nightBeforeChecklist.length})" }}")
+        val pdfBySubj = com.example.ui.components.TextbookPdfCatalog.allBooks.groupBy { SubjectCatalog.getSubjectById(it.subjectId).id }
+        SubjectCatalog.subjects.forEach { s ->
+            val cnt = pdfBySubj[s.id]?.size ?: 0
+            if (cnt == 0) sb.appendLine("  NO Textbook PDF entry for subject: ${s.id} (${s.shortTitle})")
+        }
+
+        val outFile = File("build/content_completeness_report.txt")
+        outFile.parentFile?.mkdirs()
+        outFile.writeText(sb.toString())
+        println("COMPLETENESS_REPORT_WRITTEN: ${outFile.absolutePath}")
+        println(sb.toString())
+    }
 }

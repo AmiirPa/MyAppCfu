@@ -31,6 +31,8 @@ import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.Button
@@ -218,13 +220,26 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 PracticeGridCard(
-                    title = "کنکور و نهایی",
-                    subtitle = "آرشیو دفترچه سال‌های قبل",
+                    title = "کنکور و فرهنگیان",
+                    subtitle = "آرشیو دفترچه ۹۸ تا ۱۴۰۶",
                     icon = Icons.AutoMirrored.Filled.Assignment,
                     accent = Color(0xFFD97706),
                     modifier = Modifier.weight(1f),
-                    onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) }
+                    onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE, "konkoor")) }
                 )
+                PracticeGridCard(
+                    title = "امتحانات نهایی",
+                    subtitle = "دفترچه ۲۰ نمره و تراز ۶۰٪",
+                    icon = Icons.Filled.School,
+                    accent = Color(0xFF0891B2),
+                    modifier = Modifier.weight(1f),
+                    onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE, "nahaee")) }
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 PracticeGridCard(
                     title = "سنجش سطح",
                     subtitle = "تشخیص نقطهٔ شروع دقیق",
@@ -232,6 +247,14 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                     accent = Color(0xFF059669),
                     modifier = Modifier.weight(1f),
                     onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) }
+                )
+                PracticeGridCard(
+                    title = "آزمایشگاه یادگیری",
+                    subtitle = "تمرین تعاملی عروض و عربی",
+                    icon = Icons.Filled.Science,
+                    accent = Color(0xFFDB2777),
+                    modifier = Modifier.weight(1f),
+                    onClick = { nav.push(Route.Tool(ToolId.LABS)) }
                 )
             }
         }

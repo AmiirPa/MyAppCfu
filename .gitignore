@@ -21,6 +21,10 @@ app/build/
 .build-outputs
 .build-outputs/
 /.build-outputs/
+*.apk
+*.aab
+*.ap_
+*.zip
 *.hprof
 /captures
 .externalNativeBuild
