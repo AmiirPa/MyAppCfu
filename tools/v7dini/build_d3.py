@@ -16,5 +16,8 @@ for L in lessons:
 doc=''' * دین و زندگی ۳ (پایهٔ دوازدهم، رشتهٔ ادبیات و علوم انسانی) — چاپ ۱۴۰۵، کد کتاب ۱۱۲۲۰۵ (۱۳ درس)
  * منبع کنکور ۱۴۰۶ (سال تحصیلی ۱۴۰۶-۱۴۰۵).
  * منبع: chap.sch.ir — http://chap.sch.ir/sites/default/files/lbooks/1405-1406/709/C112205.pdf'''
+from retro import retrofit
+from terms_dini import TERMS
+print('terms boxed',retrofit(lessons,TERMS,'dini'))
 write_book(R+'curriculum/Dini3Book1405.kt','Dini3Book1405',doc,lessons,'Dini3Figures1405',figs,R+'figures/Dini3Figures1405.kt')
 print(len(lessons),'lessons',len(figs),'figures',sum(len(L['ex']) for L in lessons),'examples')
