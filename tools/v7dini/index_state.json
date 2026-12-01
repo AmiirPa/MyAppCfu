@@ -13,7 +13,20 @@
   "dini1-11": 11,
   "dini1-12": 12,
   "dini1-13": 13,
-  "dini1-14": 14
+  "dini1-14": 14,
+  "dini3-01-hasti-bakhsh": 1,
+  "dini3-02-yegane-bi-hamta": 2,
+  "dini3-03-towhid-va-sabk-zendegi": 3,
+  "dini3-04-faghat-baraye-to": 4,
+  "dini3-05-qodrat-parvaz": 5,
+  "dini3-06-sonnathaye-khodavand-dar-zendegi": 6,
+  "dini3-07-dar-gero-kar-khish": 7,
+  "dini3-08-bazgasht": 8,
+  "dini3-09-zendegi-dar-donyaye-emruz-va-amal-be-ahkam-elahi": 9,
+  "dini3-10-payehaye-ostovar": 10,
+  "dini3-11-asr-shokoufai": 11,
+  "dini3-12-negahi-be-tamadon-jadid": 12,
+  "dini3-13-masouliyat-bozorg-ma": 13
  },
  "aliases": {
   "dini1-01-hadaf-zendegi": "dini1-01",
@@ -38,6 +51,10 @@
   "dini_11_ch2_imamate_ghadir_velayat": "dini2-07-emamat-tadavom-resalat",
   "dini_11_ch3_imams_life_ghaybat_velayat": "dini2-11-jahad-dar-rastaye-velayat-zaheri",
   "dini_02_grade11_1404_complete": "dini2-01-hedayat-elahi",
-  "dini_03_grade12_1405_complete": "dini3-01-hasti-bakhsh"
+  "dini_03_grade12_1405_complete": "dini3-01-hasti-bakhsh",
+  "dini3-01-qaza-qadar": "dini3-05-qodrat-parvaz",
+  "dini3-02-sonnat-elahi": "dini3-06-sonnathaye-khodavand-dar-zendegi",
+  "dini3-03-towbe": "dini3-08-bazgasht",
+  "dini3-04-donyaye-emruz": "dini3-09-zendegi-dar-donyaye-emruz-va-amal-be-ahkam-elahi"
  }
 }
