@@ -17,7 +17,7 @@ android {
     applicationId = "com.aistudio.konkoorensani.fhkzqp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 50
+    versionCode = 51
     versionName = "5.0"
     resourceConfigurations += setOf("fa", "en")
 
@@ -53,8 +53,8 @@ android {
   buildTypes {
     release {
       isCrunchPngs = true
-      isMinifyEnabled = true
-      isShrinkResources = true
+      isMinifyEnabled = false
+      isShrinkResources = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.

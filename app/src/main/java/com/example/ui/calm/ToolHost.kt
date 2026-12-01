@@ -79,7 +79,13 @@ fun ToolHost(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        BackHeader(title = toolTitle(route.tool), onBack = { nav.pop() })
+        val headerTitle = when {
+            route.tool == ToolId.EXAM_ARCHIVE && route.arg == "nahaee" -> "امتحانات نهایی و ترمیم معدل"
+            route.tool == ToolId.EXAM_ARCHIVE && route.arg == "coverage" -> "جدول پوشش منابع رسمی"
+            route.tool == ToolId.EXAM_ARCHIVE && route.arg == "diagnostic_zero" -> "تعیین سطح از صفر"
+            else -> toolTitle(route.tool)
+        }
+        BackHeader(title = headerTitle, onBack = { nav.pop() })
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (route.tool) {
                 ToolId.PLANNER -> SmartPlannerAndRoadmapScreen(
@@ -104,7 +110,7 @@ fun ToolHost(
                         viewModel.saveLessonState(lesson, isCompleted, isBookmarked, note, mastery)
                     },
                     viewModel = viewModel,
-                    initialTab = 1
+                    initialTab = if (route.arg == "calendar") 1 else 0
                 )
                 ToolId.ROADMAP -> MasterKonkoorRoadmapScreen(
                     uiState = uiState,
@@ -129,7 +135,15 @@ fun ToolHost(
                     onSubmitExamResult = { id, title, correct, total ->
                         viewModel.submitExamResult(id, title, correct, total)
                     },
-                    onSubmitExamAttempt = { attempt -> viewModel.submitExamAttempt(attempt) }
+                    onSubmitExamAttempt = { attempt -> viewModel.submitExamAttempt(attempt) },
+                    initialModeIndex = when (route.arg) {
+                        "leitner" -> 0
+                        "quiz" -> 1
+                        "nahaee" -> 3
+                        "diagnostic_zero" -> 4
+                        "coverage" -> 5
+                        else -> 2
+                    }
                 )
                 ToolId.ADVANCED_SETTINGS -> Unit
                 ToolId.LEXICON, ToolId.HISTORY_VAULT, ToolId.JARGON -> ScrollingToolColumn {
