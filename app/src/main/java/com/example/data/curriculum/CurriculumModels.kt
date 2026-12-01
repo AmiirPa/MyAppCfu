@@ -883,6 +883,15 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "en0-modals",
     "en0-irregular-verbs" -> 1 to "📘 پایه هفتم تا نهم (از زیرِ صفر) — معنی کلمات گرامری (Verb، Subject...) و جمله‌سازی پایه"
 
+    "en1406-00-paye-01-alphabet", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-02-phonics", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-03-grammar-terms", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-04-pronouns-be", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-05-have-articles-plural", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-06-simple-present", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-07-simple-past", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-08-questions", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-09-basic-vocab", // v7 پایه از صفر انگلیسی
     "english_01_tenses_modals",
     "english_01b_nouns_comparatives_adjectives",
     "english_10_vision1_lesson1_saving_nature",
@@ -1397,6 +1406,11 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "site-sub-07" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب اقتصاد دهم (۴ فصل و ۱۴ درس — کد 110221)"
 
     // 13. Din o Zendegi 1, 2, 3 (دین و زندگی ۱، ۲ و ۳)
+    "dini1-00-paye-01-quran-harakat", // v7 پایه از صفر دین
+    "dini1-00-paye-02-vazheha", // v7 پایه از صفر دین
+    "dini1-00-paye-03-osul-din", // v7 پایه از صفر دین
+    "dini1-00-paye-04-ensan", // v7 پایه از صفر دین
+    "dini1-00-paye-05-raveshe-khandan", // v7 پایه از صفر دین
     "dini1-01",
     "dini1-02",
     "dini1-03",

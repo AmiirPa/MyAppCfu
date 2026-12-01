@@ -351,6 +351,8 @@ object FlashcardAndQuizBank {
             addAll(History2Part2Completion1406.lessons)
             addAll(History2Part3Completion1406.lessons)
             addAll(SocialBookIndex1406.lessons) // v7 کتاب‌محور: تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406)
+            addAll(Dini0Paye1406.lessons) // v7 پایه از صفر دین (۵ درس، پایه — تألیفی، tools/v7dini)
+            addAll(English0Paye1406.lessons) // v7 پایه از صفر انگلیسی (۹ درس، پایه — تألیفی، tools/v7dini)
             addAll(Dini1Book1403.lessons) // v7 دین ۱ کتاب‌محور، چاپ ۱۴۰۳ (۱۴ درس، tools/v7dini)
             addAll(Dini2Part1Completion1406.lessons)
             addAll(Dini2Part2Completion1406.lessons)

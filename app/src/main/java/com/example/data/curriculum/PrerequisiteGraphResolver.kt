@@ -41,6 +41,7 @@ object PrerequisiteGraphResolver {
         PhiloMathBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: SocialBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: ArabicBookIndex1406.prerequisites[lessonId]?.map { it.first }
+            ?: DiniEnglishBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: (EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty() +
                 PersianZeroPrereqs1406.map[lessonId]?.map { it.first }.orEmpty())
 
@@ -639,6 +640,12 @@ object PrerequisiteGraphResolver {
                 addIfValid(candidate = byId[pid], note = note)
             }
             return results
+        }
+
+        // ۰-ب) دین و انگلیسی v7: پیش‌نیازهای صریح (درس‌های «پایه از صفر» و زنجیرهٔ کتاب)
+        DiniEnglishBookIndex1406.prerequisites[lesson.id]?.let { pre ->
+            pre.forEach { (pid, note) -> addIfValid(candidate = byId[pid], note = note) }
+            if (DiniEnglishBookIndex1406.owns(lesson.id)) return results
         }
 
         // ۰) درس‌های کتاب‌محور v7: فقط پیش‌نیازهای صریحی که از روی کتاب تعیین شده‌اند
