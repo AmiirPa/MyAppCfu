@@ -60,7 +60,11 @@ object LessonFigureRegistry {
         all.groupBy { it.lessonId }.mapValues { (_, v) -> v.sortedBy { it.afterStep } }
     }
 
-    fun forLesson(lessonId: String): List<LessonFigure> = byLessonId[lessonId].orEmpty()
+    /** شکل‌های یک درس؛ برای نسخهٔ «کتابخانهٔ اختیاری» (شناسهٔ opt-…) شکل‌های درس منبع را هم برمی‌گرداند. */
+    fun forLesson(lessonId: String): List<LessonFigure> =
+        byLessonId[lessonId]
+            ?: com.example.data.catalog.OptionalLibrary1406.sourceIdOf(lessonId)?.let { byLessonId[it] }
+            ?: emptyList()
 
     fun forStep(lessonId: String, afterStep: Int): List<LessonFigure> =
         forLesson(lessonId).filter { it.afterStep == afterStep }

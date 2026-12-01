@@ -20,6 +20,12 @@ MINI_K = 0
 HARAKAT = re.compile("[\u064B-\u0652]")
 AR_WORD = re.compile("[\u0621-\u064A\u0671\u06CC\u06A9\u064B-\u0652\u0670]+")
 
+FA_YK = str.maketrans({"\u064A": "\u06CC", "\u0643": "\u06A9", "\u0649": "\u06CC"})
+
+def fyk(s):
+    """ي→ی ك→ک ى→ی (harakat kept) — ExampleUnitTest forbids raw Arabic Yeh/Kaf in titles and step bodies."""
+    return str(s).translate(FA_YK)
+
 def k(s):
     s = str(s).replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n')
     return '"' + s + '"'
@@ -44,7 +50,7 @@ def lesson_fun(i, L, B):
          "        subjectId = \"arabic\",",
          "        orderIndex = %d," % L["n"],
          "        levelBadge = %s," % k("%s · درس %s" % (B["short"], fa(L["n"]))),
-         "        title = %s," % k(L["title"]),
+         "        title = %s," % k(fyk(L["title"])),
          "        subtitle = %s," % k(L["sub"]),
          "        estimatedMinutes = %d," % L.get("mins", 40),
          "        whyStudentsStruggle = %s," % k(L["why"]),
@@ -53,7 +59,7 @@ def lesson_fun(i, L, B):
         t, body = st[0], st[1]
         dia = st[2] if len(st) > 2 else ""
         tr = st[3] if len(st) > 3 else ""
-        o.append("            ZeroStep(%d, %s, %s, %s, %s)," % (j, k(t), k(body), k(dia), k(tr)))
+        o.append("            ZeroStep(%d, %s, %s, %s, %s)," % (j, k(t), k(fyk(body)), k(dia), k(tr)))
     o[-1] = o[-1].rstrip(",")
     o.append("        ),")
     o.append("        goldenFormulas = %s," % kl(L.get("formulas", [])))

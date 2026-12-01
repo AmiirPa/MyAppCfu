@@ -535,8 +535,10 @@ class CurriculumDataRegressionTest {
         val baremList = NahaeeExamsAndTarmimArchive.baremBandiList
         assertEquals(11, baremList.count { isGrade10(it.gradeLevel) })
         assertEquals(11, baremList.count { "یازدهم" in it.gradeLevel })
-        assertEquals(12, baremList.count { "دوازدهم" in it.gradeLevel })
-        assertEquals(34, baremList.size)
+        // v7: هویت اجتماعی دوازدهم (social_identity) نهاییِ ریاضی/تجربی است و به «کتابخانهٔ اختیاری» رفت؛
+        // رشتهٔ انسانی به‌جایش جامعه‌شناسی ۳ را امتحان می‌دهد، پس بارم آن از فهرست رسمی بیرون می‌ماند (۱۱ + ۱۱ + ۱۱ = ۳۳).
+        assertEquals(11, baremList.count { "دوازدهم" in it.gradeLevel })
+        assertEquals(33, baremList.size)
         baremList.forEach { item ->
             val sid = SubjectCatalog.getSubjectById(item.subjectId).id
             assertTrue("Barem item ${item.subjectTitle} has non-official subject ${item.subjectId}", sid in SubjectCatalog.officialExamSubjectIds)
