@@ -59,7 +59,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleRelease --no-daemon -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=1024m -Djava.awt.headless=true"
+          ./gradlew testDebugUnitTest assembleRelease --no-daemon -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
           cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Sefr_Ta_Farhangian_v5.0.apk
 
       - name: Clean up previous APK artifacts to save GitHub storage
