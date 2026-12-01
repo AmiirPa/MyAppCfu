@@ -11,24 +11,24 @@ class LessonIdAliasesTest {
     @Test
     fun everyAliasTargetExistsAndNoAliasShadowsALiveLesson() {
         val byId = FlashcardAndQuizBank.lessonsById
-        val missingTargets = LessonIdAliases.STRUCTURE.keys
+        val missingTargets = LessonIdAliases.all.keys
             .map { it to LessonIdAliases.resolve(it) }
             .filter { (_, target) -> target !in byId }
         assertTrue("Alias targets missing from the catalog: $missingTargets", missingTargets.isEmpty())
-        val shadowing = LessonIdAliases.STRUCTURE.keys.filter { it in byId }
+        val shadowing = LessonIdAliases.all.keys.filter { it in byId }
         assertTrue("Alias keys that are still live lessons (remove the alias): $shadowing", shadowing.isEmpty())
     }
 
     @Test
     fun resolveFollowsChainsAndStopsOnUnknownIds() {
         assertEquals("not-an-alias", LessonIdAliases.resolve("not-an-alias"))
-        val (old, target) = LessonIdAliases.STRUCTURE.entries.first().toPair()
+        val (old, target) = LessonIdAliases.all.entries.sortedBy { it.key }.first().toPair()
         assertEquals(LessonIdAliases.resolve(target), LessonIdAliases.resolve(old))
     }
 
     @Test
     fun remapProgressMergesOldAndNewRecords() {
-        val (old, _) = LessonIdAliases.STRUCTURE.entries.first().toPair()
+        val (old, _) = LessonIdAliases.all.entries.sortedBy { it.key }.first().toPair()
         val target = LessonIdAliases.resolve(old)
         val merged = LessonIdAliases.remapProgress(
             listOf(
