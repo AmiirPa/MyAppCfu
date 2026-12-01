@@ -5,7 +5,7 @@ package com.example.data.curriculum
 /** یک مجموعهٔ مرتب برای فرهنگیان: هر درس یک بار، در پوشهٔ درست و به ترتیب مسیر. */
 object FarhangianBookIndex1406 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        FarhangianAdmissionDini1406.lessons + FarhangianQaraati1406.lessons + FarhangianHoush1406.lessons
+        FarhangianAdmissionDini1406.lessons + FarhangianQaraati1406.lessons + FarhangianHoush1406.lessons + FarhangianAssessment1406.lessons
     }
 
     private val folderTitles: Map<Int, String> = mapOf(
@@ -35,13 +35,14 @@ object FarhangianBookIndex1406 {
             "farh7-iq-05-numeric" to (4 to 5),
             "farh-auth-visual-iq" to (4 to 6),
             "farh7-asmt-01-stations" to (5 to 1),
-            "farh-src-08-kanoon-writing" to (5 to 2),
-            "farh-src-10-classroom-situational-judgment" to (5 to 3),
-            "farh-src-11-interview-quran-ahkam-panel" to (5 to 4),
-            "farh-auth-teach-01-classroom" to (5 to 5),
-            "farh-auth-teach-02-design" to (5 to 6),
-            "farh-auth-teach-03-assessment" to (5 to 7),
-            "farh1406-01-sanad-tahavol" to (5 to 8),
+            "farh7-asmt-02-questions" to (5 to 2),
+            "farh-src-08-kanoon-writing" to (5 to 3),
+            "farh-src-10-classroom-situational-judgment" to (5 to 4),
+            "farh-src-11-interview-quran-ahkam-panel" to (5 to 5),
+            "farh-auth-teach-01-classroom" to (5 to 6),
+            "farh-auth-teach-02-design" to (5 to 7),
+            "farh-auth-teach-03-assessment" to (5 to 8),
+            "farh1406-01-sanad-tahavol" to (5 to 9),
             "farh7-plan-01" to (6 to 1),
             "far_07_konkoor_full_package_humanities_tables" to (7 to 1),
             "persian_internet_konkoor_gems" to (7 to 2),
