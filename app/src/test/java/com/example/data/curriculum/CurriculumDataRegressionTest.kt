@@ -14,7 +14,7 @@ class CurriculumDataRegressionTest {
     @Test
     fun realMathBookLessons_areNotFiledUnderZeroTrack() {
         val expected = mapOf(
-            "math_02_equations" to Grade.G10,
+            "math1-f1-d2-hal-moadele-daraje2" to Grade.G10, // v7: جانشین math_02_equations
             "math_05d_sequences_arithmetic_deep" to Grade.G12,
             "math_05e_sequences_geometric_deep" to Grade.G12,
             "math_07_combinatorics_probability" to Grade.G12,
@@ -24,17 +24,6 @@ class CurriculumDataRegressionTest {
         expected.forEach { (id, grade) ->
             assertEquals(id, grade, lesson(id).hierarchyGrade())
         }
-    }
-
-    @Test
-    fun genuineMathZeroTrackLessons_stayInZeroTrack() {
-        listOf(
-            "math_000_bismillah_mastery",
-            "math_00_elementary_school",
-            "math_01_signs_fractions",
-            "math_01b_powers_radicals_identities",
-            "math_02b_sets_venn_intervals",
-        ).forEach { id -> assertEquals(id, Grade.SUB_ZERO, lesson(id).hierarchyGrade()) }
     }
 
     @Test
@@ -80,8 +69,9 @@ class CurriculumDataRegressionTest {
             assertEquals("printYear for $grade", pair.first, spec.printYear)
             assertEquals("academicYear for $grade", pair.second, spec.academicYear)
 
-            val sampleLesson = FlashcardAndQuizBank.allLessons.first {
-                it.hierarchyGrade() == grade && it.normalizedSubjectId() != "farhangian"
+            // v7: پایه‌های ۱ تا ۹ فقط در کتابخانهٔ اختیاری‌اند (شناسهٔ اصلی، نه opt-).
+            val sampleLesson = (FlashcardAndQuizBank.allLessons + com.example.data.catalog.OptionalLibrary1406.lessons).first {
+                !it.id.startsWith("opt-") && it.hierarchyGrade() == grade && it.normalizedSubjectId() != "farhangian"
             }
             val guideMeta = MinusZeroLearningEngine.buildGuideForLesson(sampleLesson).sourceMetadata
             assertTrue(
@@ -194,17 +184,13 @@ class CurriculumDataRegressionTest {
             assertFalse("geo1-08 should not contain history keyword '$kw'", kw in geo8)
         }
 
-        listOf("hist_00_elementary_to_9th_zero", "hist_01_grade10_1403", "hist_02_grade11_1404", "hist_03_grade12_1405").forEach { id ->
+        listOf("hist_01_grade10_1403", "hist_02_grade11_1404", "hist3-01").forEach { id ->
             val txt = fullText(id)
             listOf("نصف‌النهار", "توده موسمی", "آمایش سرزمین", "قرهقوم", "قره‌قوم").forEach { kw ->
                 assertFalse("$id should not contain geography keyword '$kw'", kw in txt)
             }
         }
 
-        val soc0 = fullText("soc_00_elementary_to_9th_zero")
-        listOf("نیاز و خواسته", "بنگاه تولیدی", "چهار بُعد وجود").forEach { kw ->
-            assertFalse("soc_00 should not contain economics/psych keyword '$kw'", kw in soc0)
-        }
 
         listOf("farsi_10_ch1_grammar_vocab_realms", "farsi_11_ch1_grammar_vocab_realms").forEach { id ->
             val l = lesson(id)
@@ -248,8 +234,6 @@ class CurriculumDataRegressionTest {
     fun learningPath1406ReadySteps_resolveAllLessonAndCheckIds() {
         val lessonById = FlashcardAndQuizBank.lessonsById
         val allPaths = listOf(
-            "LearningPathElementary1406" to LearningPathElementary1406.steps,
-            "LearningPathMiddle1406" to LearningPathMiddle1406.steps,
             "LearningPath1406" to LearningPath1406.steps
         )
         allPaths.forEach { (pathName, steps) ->
@@ -343,22 +327,29 @@ class CurriculumDataRegressionTest {
             "fonoon", "math", "arabic", "philosophy", "sociology",
             "history", "geography", "psychology", "economics",
             "farsi", "dini", "english",
-            "social_identity", "general_humanities",
-            "farhangian",
-            // ۶ درس پایه دبستان تا نهم (پایه‌های ۱ تا ۹)
-            "social_studies", "hedyeh", "payam", "quran", "science", "tafakkor"
+            "general_humanities",
+            "farhangian"
+            // v7: درس‌های پایه/دبستان/متوسطهٔ اول و هویت اجتماعی فقط در «کتابخانهٔ اختیاری» هستند (OptionalLibrary1406).
         )
         assertEquals(expectedSubjects, SubjectCatalog.subjects.map { it.id })
 
         val allowed = expectedSubjects.toSet()
         val officialExamIds = SubjectCatalog.officialExamSubjectIds
         val removed = setOf(
-            "defa", "negaresh", "media_environment", "karfan", "honar", "study_methods"
+            "defa", "negaresh", "media_environment", "karfan", "honar", "study_methods",
+            "social_studies", "hedyeh", "payam", "quran", "science", "tafakkor", "social_identity"
         )
 
         val presentGrades = FlashcardAndQuizBank.allLessons.map { it.grade }.toSet()
-        Grade.entries.forEach { g ->
+        listOf(Grade.G10, Grade.G11, Grade.G12).forEach { g ->
             assertTrue("Expected grade $g to be present in curriculum", g in presentGrades)
+        }
+        // پایه‌های ۱ تا ۹ فقط در کتابخانهٔ اختیاری
+        val optionalGrades = com.example.data.catalog.OptionalLibrary1406.lessons.map { it.grade }.toSet()
+        (1..9).forEach { n ->
+            val g = Grade.entries.first { it.number == n }
+            assertTrue("Expected grade $g in optional library", g in optionalGrades)
+            assertFalse("Grade $g must not be in the core book path", g in presentGrades)
         }
 
         FlashcardAndQuizBank.allLessons.forEach { l ->
@@ -384,11 +375,12 @@ class CurriculumDataRegressionTest {
         }
         NahaeeExamsAndTarmimArchive.fullExamBooklets.forEach { b ->
             val sid = SubjectCatalog.getSubjectById(b.subjectId).id
-            assertTrue("Nahaee booklet ${b.id} has non-official subject ${b.subjectId}", sid in officialExamIds)
+            // هویت اجتماعی: نهایی رشته‌های ریاضی و تجربی (برای انسانی اختیاری) — در آرشیو نهایی نگه داشته می‌شود.
+            assertTrue("Nahaee booklet ${b.id} has non-official subject ${b.subjectId}", sid in officialExamIds || b.subjectId == "social_identity")
         }
         NahaeeExamsAndTarmimArchive.getAllNahaeeQuestions().forEach { q ->
             val sid = SubjectCatalog.getSubjectById(q.subjectId).id
-            assertTrue("Nahaee question ${q.id} has non-official subject ${q.subjectId}", sid in officialExamIds)
+            assertTrue("Nahaee question ${q.id} has non-official subject ${q.subjectId}", sid in officialExamIds || q.subjectId == "social_identity")
         }
         com.example.ui.components.TextbookPdfCatalog.allBooks.forEach { book ->
             val sid = SubjectCatalog.getSubjectById(book.subjectId).id
@@ -450,7 +442,7 @@ class CurriculumDataRegressionTest {
 
         val g12Subjects12 = setOf(
             "farsi", "dini", "fonoon", "english", "arabic", "math",
-            "philosophy", "sociology", "history", "geography", "social_identity", "general_humanities"
+            "philosophy", "sociology", "history", "geography", "general_humanities"
         )
         val g11Subjects11 = setOf(
             "farsi", "dini", "fonoon", "english", "arabic", "math",

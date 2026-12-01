@@ -1,0 +1,117 @@
+# v7 «کتاب دقیق ۱۴۰۶» — درس‌های قدیمی فلسفه، منطق، روان‌شناسی، اقتصاد و ریاضی که با درس‌های کتاب‌محور جایگزین شده‌اند.
+#
+# BY_BOOK[book] = { old_id: new_id | None }
+#   new_id  → شناسهٔ قدیمی به درس کتاب‌محور نگاشت می‌شود (نشانک، پیشرفت، پیوندها) و درس قدیمی از فهرست حذف می‌شود.
+#   None    → درس قدیمی تکراری/نادرست است و بدون جانشین مستقیم حذف می‌شود.
+# فقط کتاب‌هایی که منبعشان (tools/v7books/<book>.py) وجود دارد اعمال می‌شوند؛ پس تا کتابی نوشته نشده،
+# درس‌های قدیمی همان درس از برنامه حذف نمی‌شوند.
+# شناسه‌هایی که درس کتاب‌محور دوباره از آن‌ها استفاده می‌کند (شناسهٔ پایدار) هرگز حذف نمی‌شوند (gen.py کم می‌کند).
+import os
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+
+BY_BOOK = {
+    "logic10": {
+        # جمع‌بندی‌های چنددرسی و درس‌های تکراری منطق دهم
+        "logic_10_lesson1_2_concepts_terms": "logic10-01-manatigh-meaning",
+        "logic_10_lesson3_4_relations_five_universals": "logic10-03-mafhoom-mesdagh",
+        "logic_10_lesson5_definitions": "logic10-04-tarif",
+        "philo_01_logic_concepts_definitions": "logic10-01-manatigh-meaning",
+        "philo_02_logic_propositions_square": "logic10-07-taghabol-aks",
+        "philo_03_logic_syllogism_conditional": "logic10-08-ghiyas-eghterani",
+        "logic_phil_complete_mastery": "logic10-07-taghabol-aks",
+        "phil_00_khodemoni_logic_10_complete": "logic10-01-manatigh-meaning",
+        "phil_01_logic_concepts_five_universals": "logic10-03-mafhoom-mesdagh",
+        "phil_02_logic_propositions_square": "logic10-07-taghabol-aks",
+        "phil_03_logic_syllogisms_fallacies": "logic10-08-ghiyas-eghterani",
+        "logic1406-01-definitions-deep": "logic10-04-tarif",
+        "logic1406-02-propositions-square-conversion": "logic10-07-taghabol-aks",
+        "logic1406-03-syllogism-reasoning": "logic10-08-ghiyas-eghterani",
+        "logic1406-04-fallacies-deep": "logic10-10-sanjeshgari",
+        "logic1406-05-esteghra-tamsil": "logic10-05-estedlal-esteghrayi",
+        "logic-tip-01": "logic10-01-manatigh-meaning",
+        "philo_07_mnemonics_final20": None,
+        # منطق «بنیادین»: همان ده درس کتاب با مثال‌های نادقیق؛ کتاب منطق دهم خودش از صفر شروع می‌کند
+        "found1406-logic-01-think": "logic10-01-manatigh-meaning",
+        "found1406-logic-02-word-meaning": "logic10-02-lafz-delalat",
+        "found1406-logic-03-concept": "logic10-03-mafhoom-mesdagh",
+        "found1406-logic-04-definition": "logic10-04-tarif",
+        "found1406-logic-05-proposition": "logic10-06-ghaziyeh-hamli",
+        "found1406-logic-06-reasoning": "logic10-05-estedlal-esteghrayi",
+        "found1406-logic-07-syllogism": "logic10-08-ghiyas-eghterani",
+        "found1406-logic-08-induction-analogy": "logic10-05-estedlal-esteghrayi",
+        "found1406-logic-09-fallacies": "logic10-10-sanjeshgari",
+        "found1406-logic-10-workshop": "logic10-10-sanjeshgari",
+        # درس‌های «تمرین کتاب» که حالا تمرین‌هایشان در خود درس و بانک تمرین است
+        "phil-logic-practice-07-logic-dars1-tarazoo-andishe": "logic10-01-manatigh-meaning",
+        "phil-logic-practice-08-logic-dars2-lafz-mana": "logic10-02-lafz-delalat",
+        "phil-logic-practice-09-logic-dars3-mafhum-mesdagh": "logic10-03-mafhoom-mesdagh",
+    },
+    "econ10": {
+        "gdp1406-01-what-is-gdp": "eco-new-11-roshd-pishraft",
+        "gdp1406-02-gdp-calculation-nominal-real": "eco-new-11-roshd-pishraft",
+        "econ_full_math_mastery": "eco-new-11-roshd-pishraft",
+        "econ_10_ch2_market_supply_demand": "eco-new-05-bazar",
+        "econ_10_ch4_trade_exchange_resilience": "eco-new-07-tejarat-beynolmelal",
+        "eco-quick-01": "eco-new-11-roshd-pishraft",
+        "eco-quick-02": "eco-new-09-tavarom",
+        "eco-quick-03": "eco-new-08-rokud-bikari-faqr",
+        "eco-quick-04": "eco-new-05-bazar",
+        "eco-quick-05": "eco-new-06-naghsh-dolat",
+        "eco-quick-06": "eco-new-11-roshd-pishraft",
+        "eco1406-01-what-is-economics": "eco-new-03-osul-entekhab-dorost",
+        "eco1406-02-opportunity-cost-ppf-deciles": "eco-new-04-marz-emkanat-tolid",
+        "eco1406-03-money-functions-types": "eco-new-09-tavarom",
+        "eco1406-04-banking-inflation-unemployment": "eco-new-09-tavarom",
+        "econ_03_gdp_inflation_unemployment_budget": "eco-new-09-tavarom",
+        "econ_01_grade10_1403_complete": "eco-new-01-kasbokar-karafarini",
+        "econ_02_math_problems_shortcuts_100": "eco-new-11-roshd-pishraft",
+        "found1406-soc-11-economy-basics": "eco-new-03-osul-entekhab-dorost",
+        "econ_04_market_equilibrium_curves": "eco-new-05-bazar",
+        "econ_05_tax_gini_distribution": "eco-new-06-naghsh-dolat",
+        "econ-practice-02-ch1-2": "eco-new-01-kasbokar-karafarini",
+        "econ-practice-03-ch3-4": "eco-new-11-roshd-pishraft",
+        "economics_speed_shortcuts_master": "eco-new-11-roshd-pishraft",
+        "psych-econ-practice-01-eco03-tahlil": "eco-new-03-osul-entekhab-dorost",
+        "site-sub-07": "eco-new-01-kasbokar-karafarini",
+    },
+    "math1": {
+        # درس‌های قدیمی ریاضی و آمار ۱ (دهم) که حالا هر کدام یک درس کتاب‌محور دارند
+        "math1-10-ch1-quadratic-master": "math1-f1-d2-hal-moadele-daraje2",
+        "math_02_equations": "math1-f1-d2-hal-moadele-daraje2",
+        "math10-ch2-quadratic-function": "math1-f2-d4-nemoodar-daraje2",
+        "math_03_functions": "math1-f2-d1-mafhoom-tabe",
+        "math_04_functions_domain": "math1-f2-d2-zabete-jabri",
+        "math_06_statistics_dispersion": "math1-f3-d3-paraakandegi",
+        "math_09_statistics_percentiles": "math1-f3-d3-paraakandegi",
+        "math-gap-12-variance-applied": "math1-f3-d3-paraakandegi",
+        "math_10_ch4_data_display": "math1-f4-d1-nemoodar-yek-motaghayyere",
+        "math-practice-01-math10": "math1-f1-d1-moadele-masael-tosifi",
+        # پایه‌های قدیمی ریاضی → «مرور پیش‌نیازها»ی همین کتاب (نسخهٔ قدیمی در کتابخانهٔ اختیاری می‌ماند)
+        "math_03_radicals_powers": "math1-r2-alamat-tavan-radikal",
+        "math_000_bismillah_mastery": "math1-r1-adad-kasr-darsad",
+        "math_01b_powers_radicals_identities": "math1-r3-jabr-ettehad-tajzie",
+        "math_02b_sets_venn_intervals": "math1-r4-moadele1-mokhtasat-majmooe",
+        "math_01_signs_fractions": "math1-r1-adad-kasr-darsad",
+    },
+    "phil2": {
+        # درس‌های تکمیلی/جمع‌بندی قدیمی فلسفهٔ دوازدهم؛ هر کدام در یک درس کتاب‌محور ادغام شد
+        "phil2-07-details-aghl-dore-jadid": "phil2-07-aghl-1",
+        "phil2-08-stages-roshd-aghl": "phil2-08-aghl-2",
+        "phil-tip-01": "phil2-07-aghl-1",
+        "phil_05_grade12_existence_quiddity": "phil2-01-hasti-va-chisti",
+        "phil_06_grade12_causality_motion_schools": "phil2-03-jahan-elli-malooli",
+        "phil_07_grade12_mulla_sadra_and_theology": "phil2-06-khoda-dar-falsafe-2",
+        "phil_11_ch3_islamic_philosophy_ethics": "phil2-09-aghaz-falsafeh",
+        "phil-logic-practice-10-phil2-l1-6": "phil2-01-hasti-va-chisti",
+        "phil-logic-practice-11-phil2-l7-12": "phil2-07-aghl-1",
+    },
+}
+
+
+def _active():
+    return [b for b in BY_BOOK if os.path.exists(os.path.join(_HERE, b + ".py"))]
+
+
+RETIRED = sorted({old for b in _active() for old in BY_BOOK[b]})
+ALIASES = {old: new for b in _active() for old, new in BY_BOOK[b].items() if new}

@@ -1373,14 +1373,17 @@ object KonkoorPastExamsArchive {
             Konkoor1406FullSimulatorPaper.papers +
             examPapers.mapIndexed { index, paper ->
                 buildCompleteOrderedBookletPaper(paper, index)
-            } + realExamPapers
+            } + realExamPapers +
+            // تمرین تألیفی فرهنگیان (غیررسمی؛ جدا از دفترچه‌های واقعی)
+            FarhangianAuthoredPracticePack1406.papers
     }
 
     /** همه دفترچه‌های واقعی (سؤال‌های رسمی سازمان سنجش با کلید رسمی)؛ بدون گزیده/شبیه‌ساز و بدون پرکننده. */
     private val realExamPapers: List<PastKonkoorExamPaper> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         KonkoorRealQuestions1406.papers + KonkoorReal1404Tir1406.papers + KonkoorReal1404Ordibehesht1406.papers +
             KonkoorReal1405Sessions1406.papers + KonkoorReal1402Sessions1406.papers + KonkoorReal1397to1400_1406.papers +
-            KonkoorRealFarhangian1406.papers + KonkoorReal1403Logic1406.papers
+            KonkoorRealFarhangian1406.papers + KonkoorReal1403Logic1406.papers +
+            KonkoorReal1403Ordibehesht1406.papers
     }
 
     /**

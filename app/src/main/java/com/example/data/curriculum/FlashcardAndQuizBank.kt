@@ -151,6 +151,12 @@ object FlashcardAndQuizBank {
             else -> 0
         }
 
+        PhiloMathBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
+        SocialBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
+        FarhangianBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
+        DiniEnglishBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
+        ArabicBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
+
         val perLessonMatch = PER_LESSON_BOOK_ID_RE.find(id)
         if (perLessonMatch != null) {
             val num = perLessonMatch.groupValues[1].toIntOrNull() ?: 999
@@ -264,8 +270,12 @@ object FlashcardAndQuizBank {
         }
     }
 
-    val allLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    /** همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود). */
+    val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         buildList {
+            addAll(FarhangianBookIndex1406.lessons) // v7 فرهنگیان: مجموعهٔ مرتب (پیش از درس‌های قدیمی هم‌شناسه)
+            addAll(ArabicBookIndex1406.lessons) // v7 کتاب‌محور عربی زبان قرآن ۱ تا ۳ (پیش از درس‌های قدیمی هم‌شناسه)
+            addAll(PhiloMathBookIndex1406.lessons) // v7 کتاب‌محور: منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(ZeroToHundredMasterCurriculum1405.lessons)
             addAll(BismillahAndMnemonicsCurriculum.lessons)
             addAll(MathAndStatsCurriculum.lessons)
@@ -289,6 +299,8 @@ object FlashcardAndQuizBank {
             addAll(PsychologyCompletion1406.lessons)
             addAll(PsychologyGapsCompletion1406.lessons)
             addAll(EduPsychGapCompletion1406.lessons)
+            addAll(PsychologyBook111224Lessons1406.lessons)
+            addAll(Farsi3Ketab1406.lessons) // v7 کتاب‌محور: فارسی ۳ چاپ ۱۴۰۵ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(FarsiCompletion1406.lessons)
             addAll(Farsi3Part1Completion1406.lessons)
             addAll(Farsi3Part2Completion1406.lessons)
@@ -305,6 +317,7 @@ object FlashcardAndQuizBank {
             addAll(Farsi2Part5Completion1406.lessons)
             addAll(FarhangianCompletion1406.lessons)
             addAll(FarhangianSourcesCompletion1406.lessons)
+            addAll(FarhangianAuthoredLessons1406.lessons)
             addAll(Farhangian1406GuideCompletion1406.lessons)
             addAll(Farhangian1406OtherGroupsCompletion1406.lessons)
             addAll(EconomicsRebuildPart1Completion1406.lessons)
@@ -330,8 +343,6 @@ object FlashcardAndQuizBank {
             addAll(Sociology1Part3Completion1406.lessons)
             addAll(Sociology2Part1Completion1406.lessons)
             addAll(Sociology2Part2Completion1406.lessons)
-            addAll(Sociology3Part1Completion1406.lessons)
-            addAll(Sociology3Part2Completion1406.lessons)
             addAll(SociologyGapsCompletion1406.lessons)
             addAll(History1Part1Completion1406.lessons)
             addAll(History1Part2Completion1406.lessons)
@@ -339,12 +350,8 @@ object FlashcardAndQuizBank {
             addAll(History2Part1Completion1406.lessons)
             addAll(History2Part2Completion1406.lessons)
             addAll(History2Part3Completion1406.lessons)
-            addAll(History3Part1Completion1406.lessons)
-            addAll(History3Part2Completion1406.lessons)
-            addAll(History3Part3Completion1406.lessons)
-            addAll(Dini1Part1Completion1406.lessons)
-            addAll(Dini1Part2Completion1406.lessons)
-            addAll(Dini1Part3Completion1406.lessons)
+            addAll(SocialBookIndex1406.lessons) // v7 کتاب‌محور: تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406)
+            addAll(Dini1Book1403.lessons) // v7 دین ۱ کتاب‌محور، چاپ ۱۴۰۳ (۱۴ درس، tools/v7dini)
             addAll(Dini2Part1Completion1406.lessons)
             addAll(Dini2Part2Completion1406.lessons)
             addAll(Dini2Part3Completion1406.lessons)
@@ -362,13 +369,12 @@ object FlashcardAndQuizBank {
             addAll(AroozQuickMethodsCompletion1406.lessons)
             addAll(SocialArabicTipsCompletion1406.lessons)
             addAll(Fonoon12Completion1406.lessons)
+            addAll(Fonoon3Ketab1406.lessons) // v7 کتاب‌محور: علوم و فنون ادبی ۳، درس ۱ تا ۱۲ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(Fonoon3HistoryCompletion1406.lessons)
             addAll(Fonoon3MusicCompletion1406.lessons)
             addAll(Fonoon3FiguresCompletion1406.lessons)
-            addAll(Fonoon1Lesson10Completion1406.lessons)
-            addAll(Fonoon1PerLessonPart1Completion1406.lessons)
-            addAll(Fonoon1PerLessonPart2Completion1406.lessons)
-            addAll(Fonoon1PerLessonPart3Completion1406.lessons)
+            addAll(Fonoon1Ketab1406.lessons) // v7 کتاب‌محور: علوم و فنون ادبی ۱، درس ۱ تا ۱۲
+            addAll(Fonoon2Ketab1406.lessons) // v7 کتاب‌محور: علوم و فنون ادبی ۲، درس ۱ تا ۱۲ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(FoundationsMathPersian1406.lessons)
             addAll(FoundationsArabicEnglish1406.lessons)
             addAll(ArabicZeroTrackCompletion1406.lessons)
@@ -524,13 +530,26 @@ object FlashcardAndQuizBank {
             addAll(MiddleGrade9PracticeCompletion1406.lessons)
             addAll(MiddleSchoolQuranFull1406.lessons)
             addAll(ElementaryMiddleMissingPractices1406.lessons)
+            // ۳۰ فهرستی که پیش‌تر هیچ‌جا ثبت نشده بودند (نگارش، کارآفرینی، رسانه، خانواده، دفاعی، روش مطالعه، دین ۳ و اقتصاد تکمیلی)
+            addAll(com.example.data.catalog.SupplementaryLibrary.unwiredSources)
         }
+    }
+
+    val allLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        rawWiredLessons
             .let { rawList ->
                 val allowedSubjects = SubjectCatalog.allowedCatalogSubjectIds
                 val seenIds = HashSet<String>(rawList.size)
                 val bySubject = LinkedHashMap<String, ArrayList<PreparedLessonMeta>>(24)
                 for (lesson in rawList) {
                     if (!seenIds.add(lesson.id)) continue
+                    if (com.example.data.catalog.OptionalLibrary1406.isPrunedFromCore(lesson.id)) continue // v7: فقط در کتابخانهٔ اختیاری
+                    if (PhiloMathBookIndex1406.isRetired(lesson.id)) continue
+                    if (ArabicBookIndex1406.isRetired(lesson.id)) continue
+                    if (PersianBookIndex1406.isRetired(lesson.id)) continue
+                    if (SocialBookIndex1406.isRetired(lesson.id)) continue
+                    if (FarhangianBookIndex1406.isRetired(lesson.id)) continue
+                    if (DiniEnglishBookIndex1406.isRetired(lesson.id)) continue
                     val normSubjectId = lesson.normalizedSubjectId()
                     if (normSubjectId !in allowedSubjects) continue
                     val folder = lesson.subcategoryFolder()
@@ -585,7 +604,8 @@ object FlashcardAndQuizBank {
 
                         val persianStep = intToPersianDigits(bookLessonNum)
                         val cleanBadge = LEADING_BADGE_REGEX.replace(lesson.levelBadge, "").trim()
-                        val normalizedTitle = fastNormalizeYehKaf(
+                        val v7Book = PhiloMathBookIndex1406.owns(lesson.id) || SocialBookIndex1406.owns(lesson.id) || DiniEnglishBookIndex1406.owns(lesson.id) || ArabicBookIndex1406.owns(lesson.id)
+                        val normalizedTitle = if (v7Book) lesson.title else fastNormalizeYehKaf(
                             normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
                         )
                         val normalizedSubtitle = fastNormalizeYehKaf(lesson.subtitle)
@@ -658,10 +678,10 @@ object FlashcardAndQuizBank {
                             chapterTitle = meta.folderTitle,
                             sectionType = lesson.hierarchySectionType(folderNum),
                             orderIndex = globalIdx + 1,
-                            sectionNumber = bookLessonNum,
+                            sectionNumber = if (v7Book) lesson.sectionNumber else bookLessonNum,
                             title = normalizedTitle,
                             subtitle = normalizedSubtitle,
-                            levelBadge = "درس $persianStep • $cleanBadge",
+                            levelBadge = if (v7Book) lesson.levelBadge else "درس $persianStep • $cleanBadge",
                             steps = normalizedSteps,
                             goldenFormulas = normalizedFormulas,
                             workedExamples = normalizedExamples
@@ -1794,7 +1814,7 @@ object FlashcardAndQuizBank {
             zeroLevelSolution = "کنش انسانی چهار ویژگیِ آگاهانه بودن، ارادی بودن، هدفمند بودن و معنادار بودن دارد؛ و هنگامی که با در نظر گرفتن دیگران انجام شود «کنش اجتماعی» نام می‌گیرد.",
             shortcutTechnique = "آگاهانه + ارادی + معطوف به دیگران = کنش اجتماعی!"
         )
-    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + buildLessonQuizQuestions())
+    ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + buildLessonQuizQuestions() + FarhangianAuthoredPracticePack1406.quizQuestions + LessonPracticeBank1406.quizQuestions)
         .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
         .distinctBy { it.id }
     }

@@ -400,9 +400,9 @@ object HighSchoolCoreCompletion1406 {
         ZeroLesson(
             id = "arabi2-02-adad-madood",
             subjectId = "arabic",
-            orderIndex = 202,
-            levelBadge = "عربی ۲ یازدهم — درس ۲",
-            title = "عربی یازدهم، درس ۲: عدد و معدود (اعداد اصلی و ترتیبی ۱ تا ۱۰۰)",
+            orderIndex = 291,
+            levelBadge = "عربی ۲ یازدهم — مطالعهٔ تکمیلی (خارج از ۷ درس رسمی انسانی)",
+            title = "مطالعهٔ تکمیلی عربی: عدد و معدود (اعداد اصلی و ترتیبی ۱ تا ۱۰۰)",
             subtitle = "تطابق و عدم تطابق عدد با معدود و نحوهٔ مفرد یا جمع آمدن معدود",
             estimatedMinutes = 18,
             whyStudentsStruggle = "برعکس بودن جنس عدد و معدود در اعداد ۳ تا ۱۰ و مفرد بودن معدود از ۱۱ تا ۹۹ پرتکرارترین اشتباه بچه‌هاست.",
@@ -511,9 +511,9 @@ object HighSchoolCoreCompletion1406 {
         ZeroLesson(
             id = "arabi2-04-afaal-naqeseh",
             subjectId = "arabic",
-            orderIndex = 204,
-            levelBadge = "عربی ۲ یازدهم — درس ۴",
-            title = "عربی یازدهم، درس ۴: افعال ناقصه (کانَ، صارَ، لَیْسَ، أَصْبَحَ)",
+            orderIndex = 207,
+            levelBadge = "عربی ۲ یازدهم — درس ۷",
+            title = "عربی یازدهم، درس ۷: افعال ناقصه (کانَ، صارَ، لَیْسَ، أَصْبَحَ)",
             subtitle = "تفاوت جملهٔ اسمیه با افعال ناقصه و ترجمهٔ دقیق «کانَ + ماضی» و «کانَ + مضارع»",
             estimatedMinutes = 17,
             whyStudentsStruggle = "بسیاری از دانش‌آموزان ترکیب «کانَ + مضارع» (ماضی استمراری) را با «کانَ + ماضی» (ماضی بعید) جابه‌جا ترجمه می‌کنند.",
@@ -567,9 +567,9 @@ object HighSchoolCoreCompletion1406 {
         ZeroLesson(
             id = "arabi2-05-mozare-mansoob-majzoom",
             subjectId = "arabic",
-            orderIndex = 205,
-            levelBadge = "عربی ۲ یازدهم — درس ۵",
-            title = "عربی یازدهم، درس ۵: مضارع منصوب و مجزوم (أَنْ، لَنْ، لِـ، لَمْ، لا نهی)",
+            orderIndex = 206,
+            levelBadge = "عربی ۲ یازدهم — درس ۶ (+ مرور ناصبه از درس ۴)",
+            title = "عربی یازدهم، درس ۶: حروف جازمه «لَمْ، لِـ، لا نهی» + مرور مضارع منصوب (أَنْ، لَنْ، کَیْ از درس ۴)",
             subtitle = "تأثیر حروف ناصبه و جازمه بر اعراب و ترجمهٔ فعل مضارع",
             estimatedMinutes = 17,
             whyStudentsStruggle = "اشتباه گرفتن «لَمْ + مضارع» (ماضی منفی) با «لَنْ + مضارع» (آیندهٔ منفی) یکی از رایج‌ترین تله‌های تستی است.",
@@ -613,19 +613,19 @@ object HighSchoolCoreCompletion1406 {
                 options = listOf(
                     "این خبر را نمی‌شنویم.",
                     "هرگز این خبر را نخواهیم شنید.",
-                    "این خبر را نشنیدیم.",
-                    "این خبر را نشنوید."
+                    "این خبر را نشنوید.",
+                    "این خبر را نشنیدیم."
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "حرف «لَمْ» بر سر فعل مضارع، معنای آن را به ماضی ساده یا نقلی منفی («نشنیدیم / نشنیده‌ایم») تبدیل می‌کند."
             )
         ),
         ZeroLesson(
             id = "arabi2-06-moqarebeh-vasfiyeh",
             subjectId = "arabic",
-            orderIndex = 206,
-            levelBadge = "عربی ۲ یازدهم — درس ۶ و ۷",
-            title = "عربی یازدهم، درس ۶ و ۷: افعال مقاربه و جملهٔ وصفیه",
+            orderIndex = 294,
+            levelBadge = "عربی ۲ یازدهم — مطالعهٔ تکمیلی درس ۵",
+            title = "مطالعهٔ تکمیلی درس ۵ عربی یازدهم: جملهٔ وصفیه + افعال مقاربه (کادَ، أَخَذَ — خارج از کتاب رسمی)",
             subtitle = "تشخیص کادَ/أَخَذَ و قانون طلایی «اسم نکره + جمله = جملهٔ وصفیه»",
             estimatedMinutes = 17,
             whyStudentsStruggle = "بچه‌ها در ترجمهٔ جملهٔ وصفیه کلمهٔ «که» را جا می‌اندازند یا فعل مضارع بعد از اسم نکره را ماضی ترجمه نمی‌کنند.",
@@ -679,9 +679,9 @@ object HighSchoolCoreCompletion1406 {
         ZeroLesson(
             id = "arabi2-08-horoof-moshabaha",
             subjectId = "arabic",
-            orderIndex = 207,
-            levelBadge = "عربی ۲ یازدهم — درس ۸",
-            title = "عربی یازدهم، درس ۸: حروف مشبهة بالفعل و لای نفی جنس",
+            orderIndex = 301,
+            levelBadge = "عربی ۳ دوازدهم — درس ۱ (پیش‌خوانی)",
+            title = "عربی ۳ (دوازدهم)، درس ۱ — پیش‌خوانی: حروف مشبهة بالفعل و لای نفی جنس",
             subtitle = "کاربرد إِنَّ، أَنَّ، کَأَنَّ، لٰکِنَّ، لَیْتَ، لَعَلَّ و «لا» نفی جنس در ترجمه و تحلیل صرفی",
             estimatedMinutes = 16,
             whyStudentsStruggle = "تشخیص تفاوت «لا» نفی جنس (بر سر اسم نکره بدون تنوین) با «لا» نفی و نهی گاهی باعث خطا در تست می‌شود.",
@@ -722,12 +722,12 @@ object HighSchoolCoreCompletion1406 {
             miniCheck = MiniCheckQuestion(
                 question = "در کدام گزینه «لا» از نوع «نفی جنس» است؟",
                 options = listOf(
-                    "لا تَکْذِبْ أَبَداً",
-                    "المُؤْمِنُ لا یَکْذِبُ",
                     "لا إِلٰهَ إِلّا اللهُ",
+                    "المُؤْمِنُ لا یَکْذِبُ",
+                    "لا تَکْذِبْ أَبَداً",
                     "ما ذَهَبَ وَ لا جَلَسَ"
                 ),
-                correctIndex = 2,
+                correctIndex = 0,
                 explanation = "در «لا إِلٰهَ إِلّا اللهُ»، «لا» بر سر اسم نکرهٔ بدون تنوین و مفتوح «إِلٰهَ» آمده و معنای «هیچ معبودی نیست» می‌دهد."
             )
         ),
@@ -1196,8 +1196,8 @@ object HighSchoolCoreCompletion1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام گزینه جملهٔ `If I ___ enough time, I would learn another language.` را کامل می‌کند؟",
-                options = listOf("have", "had", "will have", "has"),
-                correctIndex = 1,
+                options = listOf("had", "have", "will have", "has"),
+                correctIndex = 0,
                 explanation = "چون در جواب شرط `would + verb` آمده، جمله شرطی نوع دوم است و بعد از `if` باید گذشتهٔ ساده (`had`) بیاید."
             )
         )

@@ -213,12 +213,12 @@ object ZeroToHundredMasterCurriculum1405 {
             miniCheck = MiniCheckQuestion(
                 question = "کدام گزینه «فعل ماضی» از باب تَفَعُّل است؟",
                 options = listOf(
-                    "تَقَدُّمٌ (با ضمه روی دال)",
                     "تَقَدَّمَ (با فتحه روی دال و میم)",
+                    "تَقَدُّمٌ (با ضمه روی دال)",
                     "یَتَقَدَّمُ",
                     "تَقْدِیمٌ"
                 ),
-                correctIndex = 1,
+                correctIndex = 0,
                 explanation = "«تَقَدَّمَ» (با فتحه روی حرف ماقبل آخر و آخر) فعل ماضی از باب تَفَعُّل (به معنی پیش رفت) است؛ اما «تَقَدُّمٌ» (با ضمه) مصدر است."
             )
         ),
@@ -527,10 +527,10 @@ We و You و They → در حال are یعنی هستیم و هستید و هس�
                 options = listOf(
                     "speaks",
                     "is speaking",
-                    "is spoken",
-                    "has spoken"
+                    "has spoken",
+                    "is spoken"
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "اول جمله «Persian» (زبان فارسی) است که خودش صحبت نمی‌کند بلکه «صحبت می‌شود» (مجهول زمان حال ساده)؛ پس فرمول «is + p.p. (spoken)» یعنی «is spoken» درست است."
             )
         ),

@@ -414,7 +414,70 @@ object SubjectCatalog {
             targetForZeroStudent = "هدف: تقویت تفکر نقادانه و تصمیم‌گیری پیش از منطق و فلسفه",
             color = Color(0xFF6D28D9),
             zeroReassurance = "با داستان‌ها و پرسش‌های کوتاه، مهارت استدلال و تحلیل را از پایه تقویت کن."
+        ),
+
+        // ── دروس عمومی متوسطهٔ دوم که پیش‌تر پنهان مانده بودند (نگارش، هنر، کارآفرینی، رسانه و محیط زیست، دفاعی، روش مطالعه) ──
+        SubjectMeta(
+            id = "negaresh",
+            shortTitle = "نگارش",
+            title = "نگارش ۱، ۲ و ۳ (و نگارش پایه‌ها)",
+            subtitle = "نگارش دهم، یازدهم و دوازدهم: قالب‌های نوشتن، بند، نامه، گزارش، داستان، نوشته‌های ادبی و پرورش متن",
+            konkoorCoefficient = "امتحان نهایی نگارش ۳ (دوازدهم) و ارزشیابی نگارش ۱ و ۲",
+            targetForZeroStudent = "هدف: نمرهٔ ۲۰ نگارش و انشای روان و درست",
+            color = Color(0xFF9D174D),
+            zeroReassurance = "از جمله‌سازی و بند تا نامه، گزارش، داستان و نوشته‌های ادبی، درس‌به‌درس با نمونه."
+        ),
+        SubjectMeta(
+            id = "media_environment",
+            shortTitle = "رسانه، محیط زیست و خانواده",
+            title = "تفکر و سواد رسانه‌ای، انسان و محیط زیست، مدیریت خانواده",
+            subtitle = "تفکر و سواد رسانه‌ای دهم، انسان و محیط زیست یازدهم، مدیریت خانواده و سبک زندگی دوازدهم",
+            konkoorCoefficient = "دروس عمومی متوسطهٔ دوم (ارزشیابی مدرسه)",
+            targetForZeroStudent = "هدف: نمرهٔ کامل دروس عمومی و مهارت‌های زندگی",
+            color = Color(0xFF0F766E),
+            zeroReassurance = "مفهوم‌های اصلی هر فصل با مثال‌های روزمره و پرسش کوتاه."
+        ),
+        SubjectMeta(
+            id = "karfan",
+            shortTitle = "کار و فناوری و کارآفرینی",
+            title = "کارگاه کارآفرینی و تولید / کار و فناوری",
+            subtitle = "کارگاه کارآفرینی و تولید (متوسطهٔ دوم) و کار و فناوری هفتم تا نهم",
+            konkoorCoefficient = "دروس عمومی (ارزشیابی مدرسه)",
+            targetForZeroStudent = "هدف: نمرهٔ کامل و آشنایی با کسب‌وکار، ایده و طرح کسب‌وکار",
+            color = Color(0xFFB45309),
+            zeroReassurance = "از ایده تا طرح کسب‌وکار، گام‌به‌گام و با نمونه."
+        ),
+        SubjectMeta(
+            id = "defa",
+            shortTitle = "آمادگی دفاعی",
+            title = "آمادگی دفاعی (پایهٔ دهم)",
+            subtitle = "امنیت، دفاع همه‌جانبه، پدافند غیرعامل، ایمنی و کمک‌های اولیه",
+            konkoorCoefficient = "درس عمومی دهم (ارزشیابی مدرسه)",
+            targetForZeroStudent = "هدف: نمرهٔ کامل آمادگی دفاعی",
+            color = Color(0xFF4D7C0F),
+            zeroReassurance = "فصل‌به‌فصل، کوتاه و روشن."
+        ),
+        SubjectMeta(
+            id = "honar",
+            shortTitle = "فرهنگ و هنر",
+            title = "فرهنگ و هنر (دبستان تا نهم) و هنر متوسطهٔ دوم",
+            subtitle = "هنرهای تجسمی، خوشنویسی، نمایش، موسیقی و صنایع دستی",
+            konkoorCoefficient = "درس عمومی (ارزشیابی مدرسه)",
+            targetForZeroStudent = "هدف: آشنایی با مبانی هنر و هنرهای ایرانی",
+            color = Color(0xFFC026D3),
+            zeroReassurance = "مبانی هنر و هنرهای ایرانی با زبان ساده."
+        ),
+        SubjectMeta(
+            id = "study_methods",
+            shortTitle = "روش مطالعه و برنامه‌ریزی",
+            title = "روش مطالعه، برنامه‌ریزی و تجربهٔ برترها",
+            subtitle = "روش‌های مطالعهٔ فعال، برنامه‌ریزی کنکور ۱۴۰۶، منابع رایگان و تجربهٔ رتبه‌های برتر",
+            konkoorCoefficient = "مهارت مطالعه (برای همهٔ درس‌ها)",
+            targetForZeroStudent = "هدف: درس خواندن منظم، مرور درست و مدیریت زمان",
+            color = Color(0xFF2563EB),
+            zeroReassurance = "روش‌های ساده و آزموده برای خواندن، مرور و برنامه‌ریزی."
         )
+
     )
 
     /** فهرست ۱۵ درس رسمی کنکور انسانی، امتحان نهایی و فرهنگیان ۱۴۰۶ (متوسطه دوم). */
@@ -464,7 +527,7 @@ object SubjectCatalog {
 
 fun ZeroLesson.normalizedSubjectId(): String {
     cachedNormalizedSubjectId?.let { return it }
-    val resolved = computeNormalizedSubjectId()
+    val resolved = com.example.data.catalog.SubjectAssignmentFixes.overrides[id] ?: computeNormalizedSubjectId()
     cachedNormalizedSubjectId = resolved
     return resolved
 }
@@ -562,8 +625,8 @@ private fun ZeroLesson.computeNormalizedSubjectId(): String = when (id) {
     "gen_04_savad_resaneh_karafarini_grade10_1403",
     "resaneh_10_ch2_media_diet_ethics_entrepreneurship",
     "mohit_11_ch2_biodiversity_energy_pollution",
-    "family_12_management_lifestyle_complete",
-    "far_10_remaining_humanities_books_10_11_12" -> "media_environment"
+    "family_12_management_lifestyle_complete" -> "media_environment"
+    "far_10_remaining_humanities_books_10_11_12" -> "farhangian"
 
     // Modern Learning Methods & Konkoor Strategies in "study_methods"
     "study_01_feynman_active_recall_leitner",
@@ -634,9 +697,23 @@ fun ZeroLesson.isAroozLesson(): Boolean =
  */
 fun ZeroLesson.subcategoryFolder(): Pair<Int, String> {
     cachedSubcategoryFolder?.let { return it }
-    val resolved = computeSubcategoryFolder()
+    FarhangianBookIndex1406.folder(id)?.let { cachedSubcategoryFolder = it; return it }
+    val resolved = PhiloMathBookIndex1406.folder(id) ?: ArabicBookIndex1406.folder(id) ?: computeSubcategoryFolder().let { f ->
+        // درس قدیمیِ باقی‌مانده در همان شمارهٔ پوشهٔ کتاب v7 → همان عنوان پوشهٔ کتاب (یک پوشه، نه دو پوشهٔ هم‌شماره).
+        v7CanonicalFolderTitles[normalizedSubjectId() + "#" + f.first]?.let { t -> f.first to t } ?: f
+    }
     cachedSubcategoryFolder = resolved
     return resolved
+}
+
+/** (درس#شمارهٔ پوشه) → عنوان پوشهٔ کتاب v7 از نمایه‌های کتاب‌محور. */
+private val v7CanonicalFolderTitles: Map<String, String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    val out = HashMap<String, String>()
+    for (l in PhiloMathBookIndex1406.lessons + ArabicBookIndex1406.lessons) {
+        val f = PhiloMathBookIndex1406.folder(l.id) ?: ArabicBookIndex1406.folder(l.id) ?: continue
+        out.putIfAbsent(l.normalizedSubjectId() + "#" + f.first, f.second)
+    }
+    out
 }
 
 private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id) {
@@ -1052,7 +1129,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "fonoon_01b_verbal_figures_saj" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۱ کامل (درس ۱ تا ۱۲)"
     "fon0-jinas" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — علوم و فنون ادبی ۱ کامل (درس ۱ تا ۱۲)"
 
-    // علوم و فنون ادبی ۱ درس‌به‌درس با شمارهٔ رسمی کتاب (Fonoon1PerLessonPart1..3Completion1406)
+    // علوم و فنون ادبی ۱ درس‌به‌درس با شمارهٔ رسمی کتاب (Fonoon1Ketab1406)
     "fon1-01-mabani-tahlil-matn",
     "fon1-02-sazeha-avamel-sher",
     "fon1-03-vajarayi-vazhearayi",
@@ -1151,6 +1228,8 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "philo_04_grade11_history_epistemology",
     "phil1-01-ashnayi-ba-falsafeh",
     "phil1-02-rishehaye-falsafeh",
+    "phil1-02-rishe-va-shakheha",
+    "phil1-08-tarikhche-marefat",
     "phil1-03-falsafe-va-zendegi",
     "phil1-04-abzarhaye-shenakht",
     "phil1-05-zendegi-bar-asas-andishe",
@@ -1160,7 +1239,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "phil1-09-chisti-ensan-1",
     "phil1-10-chisti-ensan-2",
     "phil1-11-ensan-mowjud-akhlaqgara",
-    "phil1-12-azadi-ekhtiyar-saadat" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (درس ۱ تا ۱۲)"
+    "phil1-12-azadi-ekhtiyar-saadat" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (۱۱ درس رسمی + مطالعهٔ تکمیلی)"
 
     "phil_11_ch3_islamic_philosophy_ethics",
     "phil_05_grade12_existence_quiddity",
@@ -1447,23 +1526,20 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "site-sub-07" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب اقتصاد دهم (۴ فصل و ۱۴ درس — کد 110221)"
 
     // 13. Din o Zendegi 1, 2, 3 (دین و زندگی ۱، ۲ و ۳)
-    "dini_10_ch1_purpose_creation_theology",
-    "dini_10_ch2_death_barzakh_hereafter",
-    "dini_10_ch3_friendship_ethics_society",
-    "dini_01_grade10_1403_complete",
-    "dini1-01-hadaf-zendegi",
-    "dini1-02-qodrat-parvaz",
-    "dini1-03-be-sooye-javedanegi",
-    "dini1-04-ayandeye-rowshan",
-    "dini1-05-manzelgahe-baad",
-    "dini1-06-vagheye-bozorg",
-    "dini1-07-farjam-kar",
-    "dini1-08-ahang-safar",
-    "dini1-09-etemad-bar-oo",
-    "dini1-10-yari-az-do-yar-aziz",
-    "dini1-11-fazilat-arastegi",
-    "dini1-12-payam-pooshidegi",
-    "dini_01_tawheed_degrees" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر دین و زندگی ۱ (درس ۱ تا ۱۲)"
+    "dini1-01",
+    "dini1-02",
+    "dini1-03",
+    "dini1-04",
+    "dini1-05",
+    "dini1-06",
+    "dini1-07",
+    "dini1-08",
+    "dini1-09",
+    "dini1-10",
+    "dini1-11",
+    "dini1-12",
+    "dini1-13",
+    "dini1-14" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — دین و زندگی ۱ (کد ۱۱۰۲۰۵، ۱۴ درس)"
     "dini2-01-hedayat-elahi",
     "dini2-02-tadavom-hedayat",
     "dini2-03-akharin-payambar",
@@ -1932,6 +2008,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "far_04_interview_humanities",
     "far_06_comprehensive_interview_scenarios",
     "far_07_konkoor_full_package_humanities_tables",
+    "far_10_remaining_humanities_books_10_11_12",
     "farhangian_04_mnemonics_final20",
     "persian_internet_konkoor_gems",
     "farh-src-06-housh-quantitative",
@@ -2018,7 +2095,6 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "moh1406-01-water-air",
     "moh1406-02-soil" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴) — انسان و محیط زیست یازدهم (فصل ۱ تا ۷ کامل)"
     "family_12_management_lifestyle_complete",
-    "far_10_remaining_humanities_books_10_11_12",
     "gap-famg-01",
     "gap-famg-02",
     "gap-famg-03",
@@ -3488,6 +3564,22 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
 }
 
 private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = when (id) {
+    // فرهنگیان — درس‌های تألیفی هوش تصویری و مهارت تدریس (FarhangianAuthoredLessons1406)
+    "farh-auth-visual-iq",
+    "farh-auth-teach-01-classroom",
+    "farh-auth-teach-02-design",
+    "farh-auth-teach-03-assessment" -> 4 to "📕 هوش تصویری و مهارت‌های تدریس فرهنگیان ۱۴۰۶ (تألیفی)"
+
+    // روان‌شناسی یازدهم — ۸ درس کتاب رسمی ۱۱۱۲۲۴ (PsychologyBook111224Lessons1406)
+    "psych11-book-01",
+    "psych11-book-02",
+    "psych11-book-03",
+    "psych11-book-04",
+    "psych11-book-05",
+    "psych11-book-06",
+    "psych11-book-07",
+    "psych11-book-08" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — روان‌شناسی یازدهم: ۸ درس کتاب رسمی (کد ۱۱۱۲۲۴)"
+
     // تکمیل کتاب‌های دبیرستان، قرآن متوسطه اول و قدم‌های ۹۹ و ۱۰۰ کنکور ۱۴۰۶
     "neg1-01-tosif-moshahdeh",
     "neg1-02-masal-nevisi",
@@ -3504,8 +3596,7 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
     "arabi2-04-afaal-naqeseh",
     "arabi2-05-mozare-mansoob-majzoom",
     "arabi2-06-moqarebeh-vasfiyeh",
-    "arabi2-07-jomleh-vasfiyeh",
-    "arabi2-08-horoof-moshabaha" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲"
+    "arabi2-07-jomleh-vasfiyeh" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۲"
 
     "math1-10-ch1-quadratic-master" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب ریاضی و آمار ۱"
     "math2-11-ch1-logic-propositions",
@@ -3519,7 +3610,7 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
     "eng12-vision3-lesson1-2-3-final" -> 4 to "📕 پایه دوازدهم (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب Vision 3 + بانک کامل لغات هفتم تا دوازدهم"
 
     "phil1-11-ch1-socrates-plato-aristotle",
-    "phil1-11-ch2-farabi-ibnsina-suhrawardi" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (درس ۱ تا ۱۲)"
+    "phil1-11-ch2-farabi-ibnsina-suhrawardi" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب فلسفه ۱ کامل (۱۱ درس رسمی + مطالعهٔ تکمیلی)"
 
     "mohit11-01-water-soil-air",
     "mohit11-02-biodiversity-waste-tourism",
@@ -3635,6 +3726,8 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
 
     // تکمیل پوشش ۱۰۰٪: درس ۴ مجزای عربی ۳ دوازدهم انسانی (چاپ ۱۴۰۵)
     "ar12-04-lesson4-standalone-mansoobat" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳ و جمع‌بندی ۱۰۰٪"
+    // حروف مشبهة بالفعل و لای نفی جنس: درس ۱ عربی ۳ (دوازدهم)، نه عربی ۲
+    "arabi2-08-horoof-moshabaha" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب عربی، زبان قرآن ۳ و جمع‌بندی ۱۰۰٪"
 
     else -> 4 to "📕 مباحث تکمیلی کتاب درسی و جمع‌بندی کنکور ۱۴۰۶"
 }
@@ -3733,6 +3826,8 @@ fun ZeroLesson.hierarchyGrade(): Grade =
     hierarchyGrade(normalizedSubjectId(), subcategoryFolder())
 
 fun ZeroLesson.hierarchyGrade(resolvedSubjectId: String, resolvedFolder: Pair<Int, String>): Grade {
+    PhiloMathBookIndex1406.grade(id)?.let { return it }
+    ArabicBookIndex1406.grade(id)?.let { return it }
     if (ZERO_TRACK_ID_RE.containsMatchIn(id)) return Grade.SUB_ZERO
     if (id.startsWith("found1406")) return Grade.SUB_ZERO
     bookGradeFromId(id)?.let { return it }
@@ -4149,7 +4244,7 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
     "arabic_02_feal_bab_majhool" -> "📚 مطابق درس ۳ تا ۸ عربی، زبان قرآن ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۱۱: ۸ باب مزید و فعل مجهول)"
     "arabic_11_ch1_tafzeel_makan_zaman" -> "📚 مطابق درس ۱ و ۲ عربی، زبان قرآن ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: اسم تفضیل، مکان، زمان و خطاهای ترجمه)"
     "arabic_11_ch2_shart_and_naqeseh" -> "📚 مطابق درس ۳ و ۴ عربی، زبان قرآن ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: اسلوب شرط و افعال ناقصه)"
-    "arabic_11_ch3_moqarabeh_vasfiyeh_huruf" -> "📚 مطابق درس ۵، ۶ و ۷ عربی، زبان قرآن ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: افعال مقاربه، جمله وصفیه و معانی حروف)"
+    "arabic_11_ch3_moqarabeh_vasfiyeh_huruf" -> "📚 مطابق درس ۴، ۵ و ۶ عربی، زبان قرآن ۲ انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۱: مضارع منصوب، الجملة بعد النکرة، حروف جازمه) + پیش‌خوانی حروف مشبهه (عربی ۳ درس ۱) و افعال مقاربه (تکمیلی)"
     "english_10_vision1_lesson1_saving_nature" -> "📚 مطابق درس ۱ و ۲ کتاب Vision 1 — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۱۲: Saving Nature, Future Will / Be going to)"
     "english_10_vision1_lesson2_wonders_creation" -> "📚 مطابق درس ۲ و ۳ کتاب Vision 1 — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۱۲: Wonders of Creation, Comparatives & Superlatives)"
     "english_10_vision1_lesson3_value_knowledge" -> "📚 مطابق درس ۳ و ۴ کتاب Vision 1 — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۱۲: Value of Knowledge, Past Progressive, Reflexive & Modals)"
@@ -4158,7 +4253,7 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
     "english_11_vision2_lesson3_culture_and_art" -> "📚 مطابق درس ۳ کتاب Vision 2 — پایه یازدهم (چاپ ۱۴۰۴، کد ۱۱۱۲۱۲: Art & Culture, Conditional Type 1 & Phrasal Verbs)"
     "arooz_00_bahr_barcode" -> "📚 مطابق علوم و فنون ادبی ۲ و ۳ (چاپ ۱۴۰۴ و ۱۴۰۵) — جدول بارکد ۴ رقمی بحرها و تشخیص فوری اوزان"
     "arooz_10_ch2_ghafieh_tabsareha" -> "📚 مطابق درس ۹ و ۱۲ علوم و فنون ادبی ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۱۸: قواعد، حروف و تبصره‌های قافیه)"
-    "arooz_11_ch2_nahamsan_meters" -> "📚 مطابق درس ۶، ۹ و ۱۲ علوم و فنون ادبی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۰۳: اوزان ناهمسان و دولختی)"
+    "arooz_11_ch2_nahamsan_meters" -> "📚 مطالعهٔ تکمیلی: اوزان ناهمسان در کتاب علوم و فنون ادبی ۳ (دوازدهم) آموزش داده می‌شود؛ اوزان همسان و دولختی فنون ۲ در درس‌های ۵، ۸ و ۱۱ (کد ۱۱۱۲۰۳) است"
     "fonoon_01_bayani_figures" -> "📚 مطابق درس ۲، ۵، ۸ و ۱۱ علوم و فنون ادبی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۰۳: تشبیه، استعاره، مجاز و کنایه)"
     "philo_03_logic_syllogism_conditional" -> "📚 مطابق درس ۸، ۹ و ۱۰ منطق — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۲۰: قیاس اقترانی، قیاس استثنایی و مغالطات)"
     "logic_10_lesson1_2_concepts_terms" -> "📚 مطابق درس ۱ و ۲ منطق — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۲۰: تفکر، تصور و تصدیق، دلالت و اقسام الفاظ)"
@@ -4175,7 +4270,7 @@ fun ZeroLesson.officialTextbookReference(): String = when (id) {
     "geo_11_ch3_case_studies_sw_asia_europe" -> "📚 مطابق مطالعه‌های موردی جغرافیا ۲ (ناحیه‌ای) — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۸: نپال، ناحیه فرهنگی جهان اسلام، خلیج فارس و اتحادیه اروپا)"
     "geo_12_ch1_applied_geography_hazards" -> "📚 مطابق درس ۱ تا ۴ جغرافیا ۳ (کاربردی) — پایه دوازدهم انسانی (چاپ ۱۴۰۵، کد ۱۱۲۲۱۸: شهر و روستا، مخاطرات طبیعی و مدیریت بحران)"
     "dini_10_ch1_purpose_creation_theology" -> "📚 مطابق درس ۱ تا ۱۲ دین و زندگی ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۰۵)"
-    "dini_10_ch3_friendship_ethics_society" -> "📚 مطابق درس ۷ تا ۱۲ دین و زندگی ۱ — پایه دهم انسانی (چاپ ۱۴۰۳، کد ۱۱۰۲۰۱: واقعه بزرگ قیامت، فرشتگان، دوستی و عفاف)"
+    "dini_10_ch3_friendship_ethics_society" -> "📚 مطابق درس ۸ تا ۱۳ دین و زندگی ۱ — پایه دهم انسانی (چاپ ۱۴۰۵، کد ۱۱۰۲۰۵: فرجام کار، آهنگ سفر، اعتماد بر او، نماز و روزه، آراستگی و پوشیدگی)"
     "dini_11_ch1_divine_guidance_quran_prophet" -> "📚 مطابق درس ۱ تا ۵ دین و زندگی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۴: هدایت الهی، اعجاز قرآن و ختم نبوت)"
     "dini_11_ch3_imams_life_ghaybat_velayat" -> "📚 مطابق درس ۹ تا ۱۴ دین و زندگی ۲ — پایه یازدهم انسانی (چاپ ۱۴۰۴، کد ۱۱۱۲۱۴: سیره ائمه ع، عصر غیبت، ولایت فقیه و انتظار)"
     "farsi_10_ch2_literary_intellectual_realms" -> "📚 مطابق درس ۱ تا ۱۸ فارسی ۱ — پایه دهم (چاپ ۱۴۰۳، کد ۱۱۰۲۰۱: قلمرو ادبی، فکری، املا و تاریخ ادبیات)"
@@ -4625,8 +4720,6 @@ data class LessonCluster(
  */
 fun ZeroLesson.parentLessonIdOrSelf(): String = when (id) {
     // 1. Math & Statistics (ادغام دروس موازی در فصل اصلی کتاب درسی)
-    "math_00_elementary_school", "math_01_signs_fractions" -> "math_000_bismillah_mastery"
-    "math_03_radicals_powers" -> "math_01b_powers_radicals_identities"
     "math_03_functions" -> "math_04_functions_domain"
     "math_09_statistics_percentiles" -> "math_06_statistics_dispersion"
     "math_05_logic_stats_prob" -> "math_08_logic_propositions"
@@ -4637,8 +4730,6 @@ fun ZeroLesson.parentLessonIdOrSelf(): String = when (id) {
     "math_ultra_fast_techniques" -> "math_12_konkoor_80_percent_shortcuts"
 
     // 2. Arabic (ادغام جداول و دروس موازی عربی در درس اصلی هر پایه)
-    "arabic_0000_absolute_zero_7th_to_12th_khodemoni", "arabic_000_bismillah_mastery", "arabic_01_word_types_pronouns" -> "arabic_step01_alphabet_diacritics_nouns"
-    "arabic_00_sigha_hand_code", "arabic_00_seventh_grade_sigha" -> "arabic_step03_complete_14_sigha_tables"
     "arabic_01_sigha_fingerprint" -> "arabic_01b_numbers_time_nouns"
     "arabic_02_verbs_abwab", "arabic_02_feal_bab_majhool" -> "arabic_step06_all_8_abwab_master_table"
     "arabic_02b_derived_nouns_qaleb" -> "arabic_11_ch1_tafzeel_makan_zaman"
@@ -4647,8 +4738,6 @@ fun ZeroLesson.parentLessonIdOrSelf(): String = when (id) {
     "arabic_06_konkoor_100_tables_and_traps", "arabic_04_mnemonics_final20", "arabic_ultra_fast_techniques", "arabic_visual_persian_mastery" -> "arabic_05_konkoor_translation_keys"
 
     // 3. English (ادغام گرامرها و جداول موازی زبان در درس اصلی)
-    "english_00_seventh_grade_abc", "english_000_bismillah_mastery" -> "english_000_zero_dictionary_grammar_words"
-    "english_01_sentence_zero", "english_00_seventh_grade_train" -> "english_step01_pronouns_tobe_sentence_table"
     "english_01_tenses_modals" -> "english_10_vision1_lesson1_saving_nature"
     "english_01b_nouns_comparatives_adjectives" -> "english_10_vision1_lesson2_wonders_creation"
     "english_01c_gerund_infinitive_conjunctions" -> "english_11_vision2_lesson2_gerund_infinitive"
@@ -4692,7 +4781,6 @@ fun ZeroLesson.parentLessonIdOrSelf(): String = when (id) {
     "geo_03_grade12_1405", "geo_04_iran_climate_rivers_gis" -> "geo_12_ch2_climate_spatial_planning_gis"
 
     // 10. Sociology 1, 2, 3 (ادغام دروس خلاصه در فصول اصلی جامعه‌شناسی)
-    "soc_00_elementary_to_9th_zero" -> "soc_000_khodemoni_zero_to_100"
     "soc_01_grade10_1403_complete" -> "soc_10_ch1_human_social_action"
     "soc_01b_grade10_identity_mobility_control" -> "soc_10_ch2_culture_layers_values"
     "soc_02_grade11_1404_complete", "soc_02b_grade11_west_islam_modernity" -> "soc_11_ch1_cultural_world_globalization"
@@ -4719,8 +4807,6 @@ fun ZeroLesson.parentLessonIdOrSelf(): String = when (id) {
     "farsi_04_advanced_syntax_pronoun_shift" -> "farsi_12_ch1_syntax_noun_phrase_realms"
 
     // 15. Negaresh 1, 2, 3 (ادغام دروس موازی نگارش)
-    "negaresh_master_10_11_12_complete" -> "negaresh_10_ch2_proverb_parable_writing"
-    "farsi_03_negaresh_final_exam_20" -> "negaresh_02_grade12_final_20_templates"
 
     // 16. Farhangian & Intelligence & Interview (ادغام دروس موازی فرهنگیان، هوش و گزینش)
     "far_02_gharaati_talim" -> "far_08_qaraati_teacher_methods_complete"
@@ -4729,17 +4815,13 @@ fun ZeroLesson.parentLessonIdOrSelf(): String = when (id) {
     "farhangian_04_mnemonics_final20", "persian_internet_konkoor_gems" -> "far_07_konkoor_full_package_humanities_tables"
 
     // 17. Hoviyat 12 (ادغام درس جامع در فصل اصلی هویت اجتماعی)
-    "gen_02_hoviyat_family_grade12_1405" -> "hoviyat_04_iranian_islamic_identity_globalization"
 
     // 18. Salamat 12 (ادغام درس جامع در فصل اصلی سلامت و بهداشت)
     "gen_01_salamat_grade12_1405" -> "salamat_01_health_dimensions_nutrition_bmi"
 
     // 19. Media Literacy, Environment & Family (ادغام دروس موازی)
-    "gen_04_savad_resaneh_karafarini_grade10_1403" -> "resaneh_10_ch2_media_diet_ethics_entrepreneurship"
-    "far_10_remaining_humanities_books_10_11_12" -> "family_12_management_lifestyle_complete"
 
     // 20. Study Methods (ادغام دو درس تکنیک فاینمن)
-    "study_04_feynman_technique_deep_mastery" -> "study_01_feynman_active_recall_leitner"
 
     else -> id
 }

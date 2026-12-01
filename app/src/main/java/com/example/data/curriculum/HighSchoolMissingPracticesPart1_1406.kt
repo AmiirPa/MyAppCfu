@@ -51,8 +51,8 @@ object HighSchoolMissingPracticesPart1_1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "تغییر محل کار یک معلم از شیراز به اصفهان در همان پایه تدریس چه نوع تحرک اجتماعی است؟",
-                options = listOf("تحرک صعودی", "تحرک نزولی", "تحرک افقی", "تحرک بین‌نسلی"),
-                correctIndex = 2,
+                options = listOf("تحرک صعودی", "تحرک نزولی", "تحرک بین‌نسلی", "تحرک افقی"),
+                correctIndex = 3,
                 explanation = "چون منزلت و جایگاه اجتماعی فرد تغییر نکرده، تحرک افقی است."
             )
         ),
@@ -151,8 +151,8 @@ object HighSchoolMissingPracticesPart1_1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "کدام رویکرد جامعه‌شناسی بر «بی‌طرفی ارزشی» و استفاده از روش‌های آماری شبیه علوم تجربی تأکید دارد؟",
-                options = listOf("رویکرد تفسیری", "رویکرد انتقادی", "رویکرد تبیینی", "رویکرد تاریخی"),
-                correctIndex = 2,
+                options = listOf("رویکرد تفسیری", "رویکرد انتقادی", "رویکرد تاریخی", "رویکرد تبیینی"),
+                correctIndex = 3,
                 explanation = "رویکرد تبیینی (اثبات‌گرا) از روش تجربی، کمی و بی‌طرفی ارزشی دفاع می‌کند."
             )
         ),
@@ -251,8 +251,8 @@ object HighSchoolMissingPracticesPart1_1406 {
             ),
             miniCheck = MiniCheckQuestion(
                 question = "ناتوانی در استفاده از یک سکه به جای پیچ‌گوشتی در موقعیت اضطراری نمونه کدام مانع حل مسئله است؟",
-                options = listOf("تفکر واگرا", "تثبیت کارکردی", "الگوریتم", "انگیزش درونی"),
-                correctIndex = 1,
+                options = listOf("تفکر واگرا", "انگیزش درونی", "الگوریتم", "تثبیت کارکردی"),
+                correctIndex = 3,
                 explanation = "تثبیت کارکردی یعنی ذهن فقط کاربرد همیشگی یک شیء را می‌بیند و کاربرد خلاقانه جدید آن را تشخیص نمی‌دهد."
             )
         ),

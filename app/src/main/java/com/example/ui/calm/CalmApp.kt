@@ -473,7 +473,7 @@ private fun RouteContent(
             val linkTitles = androidx.compose.runtime.remember(uiState.allLessons) { uiState.allLessons.associate { it.id to it.title } }
             val linker = androidx.compose.runtime.remember(linkTitles, nav) { LessonLinker(linkTitles) { id -> nav.push(Route.Lesson(id)) } }
             androidx.compose.runtime.CompositionLocalProvider(LocalLessonLinker provides linker) {
-                LessonReaderScreen(route.lessonId, viewModel, uiState, nav)
+                LessonReaderScreen(com.example.data.LessonIdAliases.resolve(route.lessonId), viewModel, uiState, nav)
             }
         }
         is Route.Review -> ReviewScreen(viewModel, uiState, nav)

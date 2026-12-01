@@ -1,0 +1,65 @@
+package com.example.data.figures
+
+/**
+ * شکل (figure) داخل درس — مدل مشترک v7 برای همهٔ کارگرهای محتوا.
+ *
+ * هر شکل یک SVG کوچک (زیرمجموعهٔ استاندارد SVG + انیمیشن SMIL ساده) است که داخل خود
+ * برنامه با Compose رسم می‌شود (هیچ کتابخانهٔ خارجی، هیچ WebView). راهنمای کامل قالب:
+ * docs/v7-figures.md
+ *
+ * @property id شناسهٔ پایدار و یکتا، مثل "geo12-l2-fig1"
+ * @property lessonId شناسهٔ درسی که شکل در آن نمایش داده می‌شود (ZeroLesson.id)
+ * @property afterStep محل نمایش: ۰ = بخش «مقدمه»؛ N = زیر متن گام N (شمارش از ۱، به ترتیب steps درس)
+ * @property title عنوان کوتاه فارسی شکل (بالای شکل)
+ * @property caption توضیح زیر شکل (اختیاری)
+ * @property svg متن SVG (ریشه باید <svg viewBox="..."> باشد)
+ * @property source منبع/الگو، مثل «کتاب جغرافیا ۳ چاپ ۱۴۰۵، ص ۲۴ (بازطراحی)»؛ خالی = طراحی آموزشی
+ */
+data class LessonFigure(
+    val id: String,
+    val lessonId: String,
+    val afterStep: Int = 0,
+    val title: String,
+    val caption: String = "",
+    val svg: String,
+    val source: String = ""
+)
+
+/** هر کارگر محتوا یک object از این نوع در فایل درس خودش می‌سازد و یک خط به [LessonFigureRegistry.sets] اضافه می‌کند. */
+interface LessonFigureSet {
+    val figures: List<LessonFigure>
+}
+
+object LessonFigureRegistry {
+    /**
+     * فهرست مجموعه‌های شکل. برای افزودن: فقط یک خط `YourSubjectFigures,` اضافه کنید
+     * (هر خط جدا تا ادغام شاخه‌ها بدون تداخل باشد).
+     */
+    private val sets: List<LessonFigureSet> by lazy {
+        listOf(
+            SampleFigures1406,
+            Dini1Figures1403,
+            // ── کارگرهای محتوا: خط مجموعهٔ خودتان را زیر همین خط اضافه کنید ──
+            PhiloMathFigures1406,
+            ArabicFigures1406,
+            com.example.data.curriculum.Fonoon1Ketab1406Figures,
+            History3Ketab1406Figures,
+            Sociology3Ketab1406Figures,
+            com.example.data.curriculum.Fonoon2Ketab1406Figures,
+            com.example.data.curriculum.Fonoon3Ketab1406Figures,
+            com.example.data.curriculum.Farsi3Ketab1406Figures,
+            FarhangianFigures1406,
+        )
+    }
+
+    val all: List<LessonFigure> by lazy { sets.flatMap { it.figures } }
+
+    val byLessonId: Map<String, List<LessonFigure>> by lazy {
+        all.groupBy { it.lessonId }.mapValues { (_, v) -> v.sortedBy { it.afterStep } }
+    }
+
+    fun forLesson(lessonId: String): List<LessonFigure> = byLessonId[lessonId].orEmpty()
+
+    fun forStep(lessonId: String, afterStep: Int): List<LessonFigure> =
+        forLesson(lessonId).filter { it.afterStep == afterStep }
+}

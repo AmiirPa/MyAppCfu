@@ -371,10 +371,10 @@ object EnglishZeroFinalCompletion1406 {
                 options = listOf(
                     "I read a book every day. (من هر روز کتاب می‌خوانم.)",
                     "I read a book yesterday. (من دیروز کتاب خواندم.)",
-                    "I am reading a book now. (من همین حالا کتاب می‌خوانم.)",
-                    "I will read a book tomorrow. (من فردا کتاب خواهم خواند.)"
+                    "I will read a book tomorrow. (من فردا کتاب خواهم خواند.)",
+                    "I am reading a book now. (من همین حالا کتاب می‌خوانم.)"
                 ),
-                correctIndex = 2,
+                correctIndex = 3,
                 explanation = "I am reading a book now. حال استمراری است؛ چون am + فعل با ing آمده است و نشانه now (حالا) هم در جمله است. بقیه گزینه‌ها حال ساده و گذشته ساده و آینده‌اند."
             )
         ),
@@ -553,11 +553,11 @@ will فقط در تکه نتیجه می‌آید → If you will study غلط ا
                 question = "اولین کاری که در درک مطلب باید بکنی چیست؟",
                 options = listOf(
                     "خواندن کل متن از اول تا آخر.",
-                    "خواندن سوال‌ها و پیدا کردن کلیدواژه.",
+                    "حدس زدن گزینه‌ها بدون خواندن متن.",
                     "ترجمه خط‌به‌خط متن.",
-                    "حدس زدن گزینه‌ها بدون خواندن متن."
+                    "خواندن سوال‌ها و پیدا کردن کلیدواژه."
                 ),
-                correctIndex = 1,
+                correctIndex = 3,
                 explanation = "اول باید سوال‌ها را بخوانی و کلیدواژه را پیدا کنی؛ بعد فقط همان تکه متن را بخوانی. خواندن کل متن وقت را می‌خورد و حدس زدن هم جواب درست نمی‌دهد."
             )
         )
