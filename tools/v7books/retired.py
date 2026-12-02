@@ -94,6 +94,27 @@ BY_BOOK = {
         "math_02b_sets_venn_intervals": "math1-z12-mokhtasat-majmooe",
         "math_01_signs_fractions": "math1-r1-adad-kasr-darsad",
     },
+    "phil1": {
+        # فلسفه ۱ یازدهم: شناسه‌های قدیمی که درس کتاب‌محورشان شناسهٔ دیگری دارد (نسخهٔ قدیمی در کتابخانهٔ اختیاری)
+        "phil1-02-rishehaye-falsafeh": "phil1-02-rishe-va-shakheha",
+        "phil1-04-abzarhaye-shenakht": "phil1-07-abzar-shenakht",
+        "phil1-06-jahan-va-saraghaz": "phil1-06-emkan-shenakht",
+        "phil1-07-zibayi-va-honar": None,  # در کتاب چاپ ۱۴۰۴ نیست
+        "phil1-08-javedanegi-rooh": "phil1-10-chisti-ensan-2",
+        "phil1-12-azadi-ekhtiyar-saadat": None,  # در کتاب چاپ ۱۴۰۴ نیست
+        "phil1-11-ch1-socrates-plato-aristotle": "phil1-05-zendegi-bar-asas-andishe",
+        "phil1-11-ch2-farabi-ibnsina-suhrawardi": "phil1-08-tarikhche-marefat",
+        "phil_11_ch1_what_is_philosophy_greeks": "phil1-01-ashnayi-ba-falsafeh",
+        "phil_11_ch2_epistemology_knowledge": "phil1-06-emkan-shenakht",
+        "phil_04_grade11_history_epistemology": "phil1-08-tarikhche-marefat",
+        "philo_04_grade11_history_epistemology": "phil1-08-tarikhche-marefat",
+        "phil-logic-practice-01-phil1-dars1-chisti-falsafe": "phil1-01-ashnayi-ba-falsafeh",
+        "phil-logic-practice-02-phil1-dars2-rishe-shakhe": "phil1-02-rishe-va-shakheha",
+        "phil-logic-practice-03-phil1-dars4-aghaz-tarikhi": "phil1-04-aghaz-tarikhi",
+        "phil-logic-practice-04-phil1-dars6-emkan-shenakht": "phil1-06-emkan-shenakht",
+        "phil-logic-practice-05-phil1-dars7-abzar-shenakht": "phil1-07-abzar-shenakht",
+        "phil-logic-practice-06-phil1-dars8-tarikhche-marefat": "phil1-08-tarikhche-marefat",
+    },
     "phil2": {
         # درس‌های تکمیلی/جمع‌بندی قدیمی فلسفهٔ دوازدهم؛ هر کدام در یک درس کتاب‌محور ادغام شد
         "phil2-07-details-aghl-dore-jadid": "phil2-07-aghl-1",
