@@ -17,8 +17,8 @@ def chk(t,where):
     assert t2.count('(')==t2.count(')'),(where,'parens',t2[:80])
 for L in lessons:
     assert len(L['ex'])>=8, (L['id'],len(L['ex']))
-    L['chapter']=1 if L['num']<=5 else (2 if L['num']<=15 else 3)
-    L['chapterTitle']={1:'بخش اول: نبوت',2:'بخش دوم: امامت',3:'بخش سوم: سبک زندگی'}[L['chapter']]
+    L['chapter']=1 if L['num']<=15 else 2
+    L['chapterTitle']='بخش اول: تفکر و اندیشه' if L['num']<=15 else 'بخش دوم: در مسیر'
     L['traps'].append('📘 مبنا: کتاب دین و زندگی ۲ انسانی، چاپ ۱۴۰۴ (۱۸ درس، کد ۱۱۱۲۰۵)؛ شماره‌گذاری درس‌ها با کتاب ریاضی و تجربی فرق دارد.')
 from retro import retrofit
 from terms_dini import TERMS
@@ -33,7 +33,7 @@ for L in lessons:
     mq,mo,mi,me=L['mini']; chk(mq+' '.join(mo)+me,L['id'])
 doc=''' * دین و زندگی ۲ (پایهٔ یازدهم، رشتهٔ ادبیات و علوم انسانی) — چاپ ۱۴۰۴ (سال تحصیلی ۱۴۰۵-۱۴۰۴)، ۱۸ درس
  * منبع کنکور ۱۴۰۶. شناسه‌ها همان شناسه‌های درس‌های قبلی dini2-* است (نسخهٔ قبلی در کتابخانهٔ اختیاری).
- * منبع: chap.sch.ir — کتاب دین و زندگی ۲ انسانی، چاپ ۱۴۰۴ (تأیید کد کتاب: تأیید نشده)'''
+ * منبع: chap.sch.ir — کتاب دین و زندگی ۲ انسانی، چاپ ۱۴۰۴، کد ۱۱۱۲۰۵ (کد از شناسنامهٔ داخل PDF کتاب)'''
 write_book(R+'curriculum/Dini2Book1404.kt','Dini2Book1404',doc,lessons,'Dini2Figures1404',figs,R+'figures/Dini2Figures1404.kt')
 import index_de
 st=index_de.load()
