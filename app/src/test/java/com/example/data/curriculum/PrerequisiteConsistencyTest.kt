@@ -98,7 +98,7 @@ class PrerequisiteConsistencyTest {
                 links.any { it.prerequisiteLessonId == "math_07_combinatorics_probability" }
             )
         }
-        val phil11 = byId["phil_11_ch1_what_is_philosophy_greeks"]
+        val phil11 = byId["phil1-01-ashnayi-ba-falsafeh"] // v7: جانشین phil_11_ch1_what_is_philosophy_greeks
         if (phil11 != null) {
             val links = phil11.getPrerequisiteLinks(allLessons)
             assertTrue(
