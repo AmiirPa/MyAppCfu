@@ -151,6 +151,7 @@ object FlashcardAndQuizBank {
             else -> 0
         }
 
+        BookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
         PhiloMathBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
         SocialBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
         FarhangianBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
@@ -550,6 +551,7 @@ object FlashcardAndQuizBank {
                     if (SocialBookIndex1406.isRetired(lesson.id)) continue
                     if (FarhangianBookIndex1406.isRetired(lesson.id)) continue
                     if (DiniEnglishBookIndex1406.isRetired(lesson.id)) continue
+                    if (BookIndex1406.isRetired(lesson.id)) continue
                     val normSubjectId = lesson.normalizedSubjectId()
                     if (normSubjectId !in allowedSubjects) continue
                     val folder = lesson.subcategoryFolder()
@@ -605,9 +607,12 @@ object FlashcardAndQuizBank {
                         val persianStep = intToPersianDigits(bookLessonNum)
                         val cleanBadge = LEADING_BADGE_REGEX.replace(lesson.levelBadge, "").trim()
                         val v7Book = PhiloMathBookIndex1406.owns(lesson.id) || SocialBookIndex1406.owns(lesson.id) || DiniEnglishBookIndex1406.owns(lesson.id) || ArabicBookIndex1406.owns(lesson.id)
-                        val normalizedTitle = if (v7Book) lesson.title else fastNormalizeYehKaf(
-                            normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
-                        )
+                        val bookSlot = BookIndex1406.slot(lesson.id)
+                        val normalizedTitle = when {
+                            bookSlot != null -> fastNormalizeYehKaf(BookIndex1406.displayTitle(lesson.title, bookSlot))
+                            v7Book -> fastNormalizeYehKaf(lesson.title)
+                            else -> fastNormalizeYehKaf(normalizeSequentialLessonTitle(lesson.title, bookLessonNum))
+                        }
                         val normalizedSubtitle = fastNormalizeYehKaf(lesson.subtitle)
                         val needsStepNorm = lesson.steps.any {
                             needsFastNormalization(it.title) ||
@@ -678,10 +683,19 @@ object FlashcardAndQuizBank {
                             chapterTitle = meta.folderTitle,
                             sectionType = lesson.hierarchySectionType(folderNum),
                             orderIndex = globalIdx + 1,
-                            sectionNumber = if (v7Book) lesson.sectionNumber else bookLessonNum,
+                            sectionNumber = when {
+                                bookSlot != null -> bookSlot.lesson
+                                v7Book -> lesson.sectionNumber
+                                else -> bookLessonNum
+                            },
                             title = normalizedTitle,
                             subtitle = normalizedSubtitle,
-                            levelBadge = if (v7Book) lesson.levelBadge else "درس $persianStep • $cleanBadge",
+                            levelBadge = when {
+                                bookSlot != null && bookSlot.isBookLesson -> "درس ${intToPersianDigits(bookSlot.lesson)} کتاب • $cleanBadge"
+                                bookSlot != null -> "تکمیلی • $cleanBadge"
+                                v7Book -> lesson.levelBadge
+                                else -> "درس $persianStep • $cleanBadge"
+                            },
                             steps = normalizedSteps,
                             goldenFormulas = normalizedFormulas,
                             workedExamples = normalizedExamples

@@ -701,7 +701,7 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> {
     val resolved = PhiloMathBookIndex1406.folder(id) ?: ArabicBookIndex1406.folder(id) ?: computeSubcategoryFolder().let { f ->
         // درس قدیمیِ باقی‌مانده در همان شمارهٔ پوشهٔ کتاب v7 → همان عنوان پوشهٔ کتاب (یک پوشه، نه دو پوشهٔ هم‌شماره).
         v7CanonicalFolderTitles[normalizedSubjectId() + "#" + f.first]?.let { t -> f.first to t } ?: f
-    }
+    }.let { base -> BookIndex1406.folder(this, base) ?: base } // نمایهٔ کتاب رسمی: پوشه و عنوان درست
     cachedSubcategoryFolder = resolved
     return resolved
 }
@@ -3826,6 +3826,7 @@ fun ZeroLesson.hierarchyGrade(): Grade =
     hierarchyGrade(normalizedSubjectId(), subcategoryFolder())
 
 fun ZeroLesson.hierarchyGrade(resolvedSubjectId: String, resolvedFolder: Pair<Int, String>): Grade {
+    BookIndex1406.grade(id)?.let { return it }
     PhiloMathBookIndex1406.grade(id)?.let { return it }
     ArabicBookIndex1406.grade(id)?.let { return it }
     if (ZERO_TRACK_ID_RE.containsMatchIn(id)) return Grade.SUB_ZERO
