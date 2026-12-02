@@ -311,6 +311,7 @@ object FlashcardAndQuizBank {
             addAll(Farsi1Part3Completion1406.lessons)
             addAll(Farsi1Part4Completion1406.lessons)
             addAll(Farsi1Part5Completion1406.lessons)
+            addAll(Farsi2Ketab1406.lessons) // v7 کتاب‌محور: فارسی ۲ چاپ ۱۴۰۴ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(Farsi2Part1Completion1406.lessons)
             addAll(Farsi2Part2Completion1406.lessons)
             addAll(Farsi2Part3Completion1406.lessons)
