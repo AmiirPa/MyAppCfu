@@ -275,6 +275,7 @@ object FlashcardAndQuizBank {
     val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         buildList {
             addAll(FarhangianBookIndex1406.lessons) // v7 فرهنگیان: مجموعهٔ مرتب (پیش از درس‌های قدیمی هم‌شناسه)
+            addAll(BookGapLessons1406.lessons) // درس‌های جامانده کتاب رسمی (فلسفه ۱ درس ۴، ریاضی و آمار ۲ و ۳) — BookIndex1406
             addAll(ArabicBookIndex1406.lessons) // v7 کتاب‌محور عربی زبان قرآن ۱ تا ۳ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(PhiloMathBookIndex1406.lessons) // v7 کتاب‌محور: منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(ZeroToHundredMasterCurriculum1405.lessons)
@@ -1831,7 +1832,13 @@ object FlashcardAndQuizBank {
     ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + buildLessonQuizQuestions() + FarhangianAuthoredPracticePack1406.quizQuestions + LessonPracticeBank1406.quizQuestions)
         .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
         .distinctBy { it.id }
+        // ممیزی ۱۴۰۵/۰۹/۱۱: سؤالی که متن و گزینه‌هایش عیناً تکرار شده (مثلاً آزمونک درس و درس تمرینی همان فصل) یک بار در بانک می‌آید.
+        .distinctBy { q -> quizIdentityKey(q) }
     }
+
+    /** کلید یکتایی محتوای سؤال: متن + گزینه‌ها (بدون فاصلهٔ اضافه). */
+    internal fun quizIdentityKey(q: QuizQuestionItem): String =
+        q.questionText.trim() + "\u0001" + q.options.joinToString("\u0001") { it.trim() }
 
     private fun buildLessonFlashcards(): List<com.example.data.curriculum.FlashcardItem> {
         val result = ArrayList<com.example.data.curriculum.FlashcardItem>(allLessons.size)
