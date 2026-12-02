@@ -50,6 +50,19 @@ android {
     }
   }
 
+  // Official-release gate (CI job "official-release" sets REQUIRE_UPLOAD_KEY=true): the "release"
+  // signingConfig above silently falls back to debug.keystore when the upload key or STORE_PASSWORD is
+  // missing. That fallback is kept for AI Studio / everyday CI builds, but an official release must fail.
+  if (System.getenv("REQUIRE_UPLOAD_KEY") == "true") {
+    val officialKeystore = System.getenv("KEYSTORE_PATH")?.let { file(it) } ?: file("${rootDir}/my-upload-key.jks")
+    if (!officialKeystore.exists() || System.getenv("STORE_PASSWORD").isNullOrBlank()) {
+      throw GradleException(
+        "REQUIRE_UPLOAD_KEY=true but the upload keystore (${officialKeystore.path}) or STORE_PASSWORD is missing; " +
+          "refusing to sign an official release with debug.keystore."
+      )
+    }
+  }
+
   buildTypes {
     release {
       isCrunchPngs = true
