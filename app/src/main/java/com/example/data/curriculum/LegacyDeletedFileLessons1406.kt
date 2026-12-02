@@ -22,6 +22,10 @@ object LegacyDeletedFileLessons1406 {
             addAll(Dini3Part1Completion1406.lessons) // حذف‌شده در d2f1433
             addAll(Dini3Part2Completion1406.lessons) // حذف‌شده در d2f1433
             addAll(Dini3Part3Completion1406.lessons) // حذف‌شده در d2f1433
+            addAll(Dini2Part1Completion1406.lessons) // v7 dini2: نسخهٔ قبلی، جایگزین Dini2Book1404 (هم‌شناسه)
+            addAll(Dini2Part2Completion1406.lessons) // v7 dini2: نسخهٔ قبلی، جایگزین Dini2Book1404 (هم‌شناسه)
+            addAll(Dini2Part3Completion1406.lessons) // v7 dini2: نسخهٔ قبلی، جایگزین Dini2Book1404 (هم‌شناسه)
+            addAll(Dini2Part4Completion1406.lessons) // v7 dini2: نسخهٔ قبلی، جایگزین Dini2Book1404 (هم‌شناسه)
             addAll(Geography3Completion1406.lessons) // v7 social: جایگزین Geography3Ketab1406
         }
     }

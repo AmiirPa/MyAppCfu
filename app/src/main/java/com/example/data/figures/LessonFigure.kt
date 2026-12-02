@@ -42,6 +42,7 @@ object LessonFigureRegistry {
             Dini0PayeFigures1406,
             English0PayeFigures1406,
             Dini3Figures1405,
+            Dini2Figures1404,
             // ── کارگرهای محتوا: خط مجموعهٔ خودتان را زیر همین خط اضافه کنید ──
             PhiloMathFigures1406,
             ArabicFigures1406,
