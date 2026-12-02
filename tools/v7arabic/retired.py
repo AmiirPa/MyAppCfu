@@ -53,3 +53,23 @@ for m in MID:
 for m in ("mid7-practice-13-arabic11-kam-numbers", "mid7-arabic-11-kam-numbers", "mid8-arabic-03-future-job", "mid8-arabic-10-wisdoms"):
     ALIASES[m] = a[2]
 ALIASES["arabi2-07-jomleh-vasfiyeh"] = b[5]  # ChapterSpec در HighSchoolMissingChaptersComplete1406
+
+# v7 «پایه از صفر مطلق — عربی» (ar0.py): درس‌های قدیمیِ پایه‌ای (الفبا، ضمیر، صیغه، عدد، جمله، ترجمه) حالا به درس پایهٔ هم‌موضوع می‌رسند،
+# نه به درس ۱ عربی دهم؛ پیشرفت ذخیره‌شدهٔ آن‌ها همان‌جا می‌نشیند.
+from ar0 import ID as Z
+ALIASES.update({
+    "arabic_step01_alphabet_diacritics_nouns": Z[1], "arabic_0000_absolute_zero_7th_to_12th_khodemoni": Z[1],
+    "mid7-arabic-01-alphabet": Z[1], "mid7-practice-12-arabic01-alphabet": Z[1], "ar-zero-01": Z[1],
+    "found1406-ar-01-alphabet-reading": Z[1], "found1406-ar-13-reading-text": Z[2],
+    "arabic_01_word_types_pronouns": Z[4], "mid7-arabic-04-gender": Z[4],
+    "found1406-ar-04-demonstratives": Z[5], "found1406-ar-05-gender-number": Z[5],
+    "mid7-arabic-05-dual": Z[5], "mid7-arabic-06-plural-demonstrative": Z[5],
+    "found1406-ar-03-pronouns": Z[6], "ar-zero-02": Z[6],
+    "arabic_step03_complete_14_sigha_tables": Z[7], "arabic_00_sigha_hand_code": Z[7], "arabic_000_bismillah_mastery": Z[7],
+    "found1406-ar-02-sigha-what-is": Z[7], "found1406-ar-07-past-tense": Z[7], "mid7-arabic-13-past-first-second-singular": Z[7],
+    "found1406-ar-08-present-tense": Z[8], "found1406-ar-09-imperative": Z[9],
+    "ar-zero-06": Z[10],
+    "found1406-ar-06-numbers": Z[11], "mid7-arabic-11-kam-numbers": Z[11], "mid7-practice-13-arabic11-kam-numbers": Z[11],
+    "found1406-ar-10-nominal-sentence": Z[12], "found1406-ar-11-verbal-sentence": Z[12], "found1406-ar-12-translation": Z[12],
+    "ar-zero-03": Z[12], "ar-zero-04": Z[12], "ar-zero-05": Z[12],
+})

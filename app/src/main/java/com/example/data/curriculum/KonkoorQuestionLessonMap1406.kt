@@ -13,6 +13,9 @@ package com.example.data.curriculum
  * دورهٔ میانی فلسفه اسلامی). سؤال‌های ترجمهٔ عربی به درس «شاه‌کلیدهای ترجمه» و سؤال‌های قرابت معنایی
  * فنون به «دایرةالمعارف تاریخ ادبیات و قرابت معنایی» وصل شده‌اند؛ سؤال‌های مفهوم/درک مطلب عربی و
  * چند سؤال از مباحث حذف‌شدهٔ کتاب‌های قدیم عمداً وصل نشده‌اند (درس متناظری در اپ ندارند).
+ * استثنا (v7، اردیبهشت ۱۴۰۴): سؤال ۸۹ (مفهوم) به درس «پایه از صفر ۱۲: جملهٔ ساده و روش ترجمه» که روش تست مفهوم را با همین
+ * سؤال آموزش می‌دهد؛ سؤال‌های ۹۰ تا ۹۲ (درک مطلب دربارهٔ مولوی و شعر ملمّع) به درس ۲ عربی ۲ «صناعة التلميع في الأدب الفارسي»
+ * که متنش دربارهٔ همین موضوع (مولوی و ملمّع) است.
  *
  * قالب هر سطر: questionId|lessonId|book|lessonNumber|confidence
  *  book: 1/2/3 = پایهٔ دهم/یازدهم/دوازدهم، L = منطق، 0 = نامشخص
@@ -1703,6 +1706,10 @@ q_real_1404_ord_arabic_085|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1404_ord_arabic_086|ar12-02-lesson2-hal|3|2|1
 q_real_1404_ord_arabic_087|arabi2-l4-marefeh-nakereh-mozare|0|0|1
 q_real_1404_ord_arabic_088|arabi2-l4-marefeh-nakereh-mozare|0|0|1
+q_real_1404_ord_arabic_089|arabic0-00-paye-12-jomle-tarjome|0|0|2
+q_real_1404_ord_arabic_090|arabi2-l2-ism-fael-mafool-mobalegha|2|2|1
+q_real_1404_ord_arabic_091|arabi2-l2-ism-fael-mafool-mobalegha|2|2|1
+q_real_1404_ord_arabic_092|arabi2-l2-ism-fael-mafool-mobalegha|2|2|1
 q_real_1404_ord_arabic_093|ar1406-03-mujarrad-mazeed-1|1|3|1
 q_real_1404_ord_arabic_094|ar1406-04-mazeed-2|1|4|1
 q_real_1404_ord_arabic_095|ar1406-01-word-types-sigha|1|1|1
