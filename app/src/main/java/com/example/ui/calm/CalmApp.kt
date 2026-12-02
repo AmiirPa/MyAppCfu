@@ -8,6 +8,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -361,6 +362,8 @@ fun CalmAppRoot(
         }
 
         if (!immersive) {
+            // شب: هالهٔ رنگی و ذرات نور بسیار ظریف زیر همهٔ صفحه‌ها (فقط تم تیره/مشکی).
+            com.example.ui.calm.art.NightAmbience(Modifier.fillMaxSize())
             com.example.ui.calm.art.AppBackdrop(uiPrefs.backgroundStyle)
         }
 
@@ -485,13 +488,13 @@ fun CalmAppRoot(
                                         targetState.depth < initialState.depth && initialImmersive ->
                                             (fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.985f)) togetherWith
                                                 (slideOutVertically(tween(260)) { it / 10 } + fadeOut(exitSpec))
-                                        // جلو رفتن در RTL: صفحهٔ تازه از سمت چپ می‌آید.
+                                        // جلو رفتن در RTL: صفحهٔ تازه از سمت چپ می‌آید (حرکت فنری نرم + کمی بزرگ‌نمایی برای عمق).
                                         targetState.depth > initialState.depth ->
-                                            (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { -it / 6 } + fadeIn(enterSpec)) togetherWith
-                                                (slideOutHorizontally(tween(260)) { it / 14 } + fadeOut(exitSpec))
+                                            (slideInHorizontally(navSpring) { -it / 5 } + fadeIn(enterSpec) + scaleIn(navScaleSpring, initialScale = 0.96f)) togetherWith
+                                                (slideOutHorizontally(tween(260)) { it / 12 } + fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 0.97f))
                                         targetState.depth < initialState.depth ->
-                                            (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { it / 6 } + fadeIn(enterSpec)) togetherWith
-                                                (slideOutHorizontally(tween(260)) { -it / 14 } + fadeOut(exitSpec))
+                                            (slideInHorizontally(navSpring) { it / 5 } + fadeIn(enterSpec) + scaleIn(navScaleSpring, initialScale = 0.98f)) togetherWith
+                                                (slideOutHorizontally(tween(260)) { -it / 12 } + fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 1.02f))
                                         else -> fadeIn(tween(220)) togetherWith fadeOut(tween(160))
                                     }
                                 }
@@ -590,3 +593,14 @@ private fun RouteContent(
         is Route.OptionalLibrary -> if (route.sectionId == null) OptionalLibraryHubScreen(nav) else OptionalLibrarySectionScreen(route.sectionId, uiState, nav)
     }
 }
+
+/** فنرهای گذار صفحه‌ها (نرم، بدون لرزش زیاد). */
+private val navSpring = androidx.compose.animation.core.spring(
+    dampingRatio = 0.86f,
+    stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
+    visibilityThreshold = androidx.compose.ui.unit.IntOffset.VisibilityThreshold
+)
+private val navScaleSpring = androidx.compose.animation.core.spring<Float>(
+    dampingRatio = 0.8f,
+    stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow
+)

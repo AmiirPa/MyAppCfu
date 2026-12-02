@@ -394,11 +394,33 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
         item(key = "hdr", contentType = "hdr") {
-            BackHeader(title = meta.shortTitle, subtitle = null, onBack = { nav.pop() })
+            com.example.ui.calm.art.IllustratedHero(
+                title = meta.shortTitle,
+                subtitle = meta.title.takeIf { it != meta.shortTitle },
+                accent = meta.color,
+                onBack = { nav.pop() },
+                tag = "subject_hero_$subjectId",
+                artSize = 128.dp,
+                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
+                art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
+                footer = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "${faDigits(done)} از ${faDigits(lessons.size)} درس خوانده شده",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            com.example.ui.calm.art.HeroBar(fraction)
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        com.example.ui.calm.art.HeroRing(fraction, size = 56.dp, stroke = 5.dp, label = "${faDigits((fraction * 100).toInt())}٪")
+                    }
+                }
+            )
             Breadcrumbs(listOf(Crumb("دروس") { nav.goToSubjectsRoot() }, Crumb(meta.shortTitle, null)))
-        }
-        item(key = "summary", contentType = "summary") {
-            SubjectHeroCard(meta.id, meta.title, done, lessons.size, fraction, meta.color)
         }
         if (lessons.size > 8) {
             item(key = "search", contentType = "search") {
@@ -425,12 +447,11 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         if (zeroLessons.isNotEmpty()) {
             val zeroDone = zeroLessons.count { progress[it.id]?.isCompleted == true }
             item(key = "zero_h", contentType = "section") {
-                SectionHeader("پایه از صفر")
-                Text(
-                    "اگر این درس برایت تازه است از اینجا شروع کن؛ هیچ پیش‌زمینه‌ای لازم نیست. • ${faDigits(zeroDone)} از ${faDigits(zeroLessons.size)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, bottom = Gap.s)
+                FromZeroPathBanner(
+                    done = zeroDone,
+                    total = zeroLessons.size,
+                    rawColor = meta.color,
+                    modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp, bottom = Gap.s)
                 )
             }
             lessonItems(zeroLessons, uiState, nav, meta.color, keyPrefix = "zero_")
@@ -471,29 +492,6 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
 }
 
 /** کارت بالای صفحهٔ درس: تخت و تُنال با رنگ ملایم همان درس. */
-@Composable
-private fun SubjectHeroCard(subjectId: String, title: String, done: Int, total: Int, fraction: Float, rawColor: Color) {
-    val colors = MaterialTheme.colorScheme
-    val accent = readableAccent(rawColor)
-    Surface(
-        shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.l),
-        color = rawColor.copy(alpha = 0.09f).compositeOver(colors.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp)
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            SubjectSvgBadge(subjectId = subjectId, size = 48.dp, iconSize = 24.dp)
-            Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(3.dp))
-                Text("${faDigits(done)} از ${faDigits(total)} درس خوانده شده", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            }
-            Spacer(Modifier.width(12.dp))
-            ProgressRing(fraction = fraction, size = 46.dp, stroke = 4.dp, label = "${faDigits((fraction * 100).toInt())}٪", barColor = accent)
-        }
-    }
-}
-
 @Composable
 private fun BookBadge(grade: com.example.data.curriculum.Grade, rawColor: Color) {
     val accent = readableAccent(rawColor)
@@ -907,6 +905,40 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
                     )
                 }
             }
+        }
+    }
+}
+
+/** سرتیتر مصوّر «پایه از صفر»: مسیر سنگ‌چین با گام‌های طی‌شده. */
+@Composable
+private fun FromZeroPathBanner(done: Int, total: Int, rawColor: Color, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    val accent = readableAccent(rawColor)
+    val dark = c.background.red < 0.5f
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = rawColor.copy(alpha = if (dark) 0.18f else 0.10f).compositeOver(c.surfaceContainerLow),
+        modifier = modifier.fillMaxWidth().testTag("from_zero_banner")
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("پایه از صفر", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = accent)
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "اگر این درس برایت تازه است از اینجا شروع کن؛ هیچ پیش‌زمینه‌ای لازم نیست.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "${faDigits(done)} از ${faDigits(total)} گام",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = c.onSurface
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            com.example.ui.calm.art.SteppingPathArt(done = done, total = total, accent = accent, modifier = Modifier.size(width = 120.dp, height = 84.dp))
         }
     }
 }

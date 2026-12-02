@@ -353,14 +353,8 @@ fun GroupRow(
         when {
             leading != null -> { leading(); Spacer(Modifier.width(Gap.m)) }
             icon != null -> {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(tint.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
+                GemTile(accent = tint, size = 38.dp, shape = RoundedCornerShape(12.dp)) {
+                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.width(Gap.m))
             }

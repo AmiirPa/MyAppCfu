@@ -13,7 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -1366,21 +1368,43 @@ fun SubjectSvgBadge(
 ) {
     val meta = SubjectCatalog.getSubjectById(subjectId)
     val accent = readableAccent(meta.color)
-    // کاشی نرم بدون کادر با گرادیان بسیار ملایم هم‌رنگ درس (کاهش شلوغی بصری)
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * 0.32f))
-            .background(accent.copy(alpha = 0.12f)),
-        contentAlignment = Alignment.Center
-    ) {
+    // v7 فوق‌گرافیکی: کاشی «جواهری» با گرادیان رنگ درس، برق ملایم بالای کاشی و آیکون سفید.
+    GemTile(accent = accent, size = size, shape = RoundedCornerShape(size * 0.32f), modifier = modifier) {
         Icon(
             imageVector = CalmSvgIcons.forSubject(subjectId),
             contentDescription = meta.shortTitle,
-            tint = accent,
+            tint = Color.White,
             modifier = Modifier.size(iconSize)
         )
     }
+}
+
+/** کاشی گرادیانی براق (پایهٔ همهٔ آیکون‌های رنگی). */
+@Composable
+fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    // رنگ‌های روشن (پالت‌های تیره) کمی تیره می‌شوند تا آیکون سفید همیشه خوانا باشد.
+    val lum = accent.luminance()
+    val base = if (lum > 0.40f) androidx.compose.ui.graphics.lerp(accent, Color.Black, ((lum - 0.40f) * 1.6f + 0.25f).coerceAtMost(0.6f)) else accent
+    val top = androidx.compose.ui.graphics.lerp(base, Color.White, 0.18f)
+    val bottom = androidx.compose.ui.graphics.lerp(base, Color.Black, 0.22f)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(top, bottom)))
+            .drawBehind {
+                drawCircle(
+                    androidx.compose.ui.graphics.Brush.radialGradient(
+                        listOf(Color.White.copy(alpha = 0.32f), Color.Transparent),
+                        center = androidx.compose.ui.geometry.Offset(this.size.width * 0.75f, this.size.height * 0.1f),
+                        radius = this.size.maxDimension * 0.7f
+                    ),
+                    radius = this.size.maxDimension * 0.7f,
+                    center = androidx.compose.ui.geometry.Offset(this.size.width * 0.75f, this.size.height * 0.1f)
+                )
+            },
+        contentAlignment = Alignment.Center
+    ) { content() }
 }
 
 /**
@@ -1396,17 +1420,11 @@ fun SvgIconBox(
     modifier: Modifier = Modifier
 ) {
     val shape = if (circular) CircleShape else RoundedCornerShape(size * 0.3f)
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(tint.copy(alpha = 0.11f)),
-        contentAlignment = Alignment.Center
-    ) {
+    GemTile(accent = tint, size = size, shape = shape, modifier = modifier) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = tint,
+            tint = Color.White,
             modifier = Modifier.size(iconSize)
         )
     }
