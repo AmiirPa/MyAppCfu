@@ -67,17 +67,21 @@ fun StartLevelOnboarding(
                 .padding(horizontal = Space.screen, vertical = Space.xxl),
             verticalArrangement = Arrangement.spacedBy(Space.m)
         ) {
-            Text("سلام 👋", style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant)
-            Text(
-                "از کجا شروع کنیم؟",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = c.onBackground
-            )
-            Text(
-                "مسیر مطالعه‌ات را بر اساس همین انتخاب می‌چینم. هر وقت خواستی از صفحهٔ «امروز» یا تنظیمات عوضش کن.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = c.onSurfaceVariant
+            com.example.ui.calm.art.IllustratedHero(
+                title = "از کجا شروع کنیم؟",
+                eyebrow = "سلام 👋",
+                subtitle = "مسیر مطالعه‌ات را بر اساس همین انتخاب می‌چینم. هر وقت خواستی از «امروز» یا تنظیمات عوضش کن.",
+                accent = c.primary,
+                artSize = 132.dp,
+                minHeight = 220.dp,
+                tag = "onboarding_hero",
+                art = { m -> com.example.ui.calm.art.StudyDeskScene(m, night = c.background.red < 0.5f) },
+                footer = {
+                    com.example.ui.calm.art.SteppingPathArt(
+                        done = 1, total = 7, accent = c.primary, onDark = true,
+                        modifier = Modifier.fillMaxWidth().height(56.dp)
+                    )
+                }
             )
             Spacer(Modifier.height(Space.s))
             ChoiceCard(

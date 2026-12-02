@@ -93,7 +93,6 @@ fun ToolsHubScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boole
         HubEntry("مسیر ۱ تا ۱۰۰", "همهٔ قدم‌های یادگیری یکجا", Icons.Filled.Route, ToolViolet, Route.Tool(ToolId.PATH_100), "hub_path100")
     )
     val guides = listOf(
-        HubEntry("قسمت‌های حفظی", "چیزهایی که قبل از هر درس باید حفظ باشی", Icons.Filled.Lightbulb, ToolAmber, Route.Memorize(null), "hub_memorize"),
         HubEntry("منابع و ابزارهای درسی", "کتاب‌ها، آزمایشگاه‌ها، واژگان و تاریخ", Icons.AutoMirrored.Filled.LibraryBooks, ToolSky, Route.Resources, "hub_resources"),
         HubEntry("مشاوره و روش مطالعه", "راهنمای مطالعه و مدیریت آزمون", Icons.Filled.Psychology, ToolRose, Route.Tool(ToolId.COUNSELING), "hub_counseling")
     )
@@ -109,15 +108,34 @@ fun ToolsHubScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boole
                 BackHeader("ابزارها", subtitle = "تمرین، برنامه‌ریزی و راهنما", onBack = { nav.pop() })
             }
         }
-        item(key = "hub_practice_hero") {
-            PracticeHeroCard(
-                reviewCount = reviewQueue.size,
-                onOpen = { nav.push(Route.Practice) },
-                modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
-            )
+        item(key = "hub_featured") {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                com.example.ui.calm.art.ArtTile(
+                    title = "تمرین و آزمون",
+                    subtitle = "مرور هوشمند، تست، فلش‌کارت و آزمون‌های واقعی",
+                    accent = MaterialTheme.colorScheme.primary,
+                    badge = if (reviewQueue.isNotEmpty()) "${faDigits(reviewQueue.size)} مرور" else null,
+                    onClick = { nav.push(Route.Practice) },
+                    tag = "hub_practice_page",
+                    modifier = Modifier.weight(1f),
+                    art = { m -> com.example.ui.calm.art.PracticeTargetArt(m) }
+                )
+                com.example.ui.calm.art.ArtTile(
+                    title = "قسمت‌های حفظی",
+                    subtitle = "چیزهایی که قبل از هر درس باید حفظ باشی",
+                    accent = MaterialTheme.colorScheme.tertiary,
+                    onClick = { nav.push(Route.Memorize(null)) },
+                    tag = "hub_memorize",
+                    modifier = Modifier.weight(1f),
+                    art = { m -> com.example.ui.calm.art.PageFlipBookArt(m, accent = MaterialTheme.colorScheme.tertiary) }
+                )
+            }
         }
         hubSection("planning", "برنامه‌ریزی و مسیر", planning, nav)
-        hubSection("guides", "حفظ، منابع و راهنما", guides, nav)
+        hubSection("guides", "منابع و راهنما", guides, nav)
     }
 }
 
@@ -145,34 +163,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.hubSection(
     }
 }
 
-/** کارت ورود به صفحهٔ کامل «تمرین و آزمون». */
-@Composable
-private fun PracticeHeroCard(reviewCount: Int, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme
-    CalmCard(modifier = modifier.testTag("hub_practice_page"), onClick = onOpen, tonal = true, contentPadding = PaddingValues(18.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = RoundedCornerShape(14.dp), color = c.primary, modifier = Modifier.size(46.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.EditNote, contentDescription = null, tint = c.onPrimary, modifier = Modifier.size(24.dp))
-                }
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text("تمرین و آزمون", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.onSurface)
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    if (reviewCount > 0) "${faDigits(reviewCount)} مورد برای مرور امروز • تست و فلش‌کارت"
-                    else "مرور هوشمند، تست، فلش‌کارت و آزمون‌های واقعی",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.onSurfaceVariant,
-                    maxLines = 2
-                )
-            }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = c.primary, modifier = Modifier.size(22.dp))
-        }
-    }
-}
-
 /* ───────────── منابع و ابزارهای درسی (زیر «دروس») ───────────── */
 
 @Composable
@@ -191,7 +181,18 @@ fun StudyResourcesScreen(nav: CalmNavigator) {
         HubEntry("سلسله‌های تاریخ", "دوره‌های تاریخی ایران و جهان", Icons.Filled.HistoryEdu, ToolAmber, Route.Tool(ToolId.HISTORY_VAULT), "res_history")
     )
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("study_resources_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item { BackHeader("منابع و ابزارهای درسی", subtitle = "مشترک بین همهٔ دروس", onBack = { nav.pop() }) }
+        item {
+            com.example.ui.calm.art.IllustratedHero(
+                title = "منابع و ابزارهای درسی",
+                subtitle = "کتاب‌ها، آزمایشگاه‌ها، واژه‌نامه و تاریخ؛ مشترک بین همهٔ دروس",
+                accent = MaterialTheme.colorScheme.secondary,
+                onBack = { nav.pop() },
+                titleLarge = false,
+                tag = "resources_hero",
+                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
+                art = { m -> com.example.ui.calm.art.GearsArt(m) }
+            )
+        }
         hubSection("memo", "رمزها و واژه‌نامه", memo, nav)
         hubSection("books", "کتاب و آرشیو", books, nav)
         hubSection("labs", "آزمایشگاه‌ها و بانک‌ها", labs, nav)

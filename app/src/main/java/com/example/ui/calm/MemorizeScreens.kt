@@ -140,7 +140,26 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     val summaryById = remember(summaries) { summaries.associateBy { it.meta.id } }
 
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("memorize_hub_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item(key = "hdr") { BackHeader("قسمت‌های حفظی", subtitle = "اول این‌ها را حفظ کن، بعد درس را بخوان", onBack = { nav.pop() }) }
+        item(key = "hdr") {
+            com.example.ui.calm.art.IllustratedHero(
+                title = "قسمت‌های حفظی",
+                subtitle = "اول این‌ها را حفظ کن، بعد درس را بخوان",
+                accent = MaterialTheme.colorScheme.tertiary,
+                onBack = { nav.pop() },
+                tag = "memorize_hero",
+                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
+                art = { m -> com.example.ui.calm.art.PageFlipBookArt(m, accent = MaterialTheme.colorScheme.tertiary) },
+                footer = {
+                    com.example.ui.calm.art.HeroStats(
+                        listOf(
+                            "۱" to "یک بار با دقت بخوان",
+                            "۲" to "پیش از درس مرور کن",
+                            "۳" to "حفظ شد؟ تیک بزن"
+                        )
+                    )
+                }
+            )
+        }
         item(key = "search") {
             ModernSearchField(
                 value = query,
@@ -163,7 +182,6 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             }
             return@LazyColumn
         }
-        item(key = "howto") { MemorizeHowTo(Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)) }
         if (next != null) {
             item(key = "next") {
                 SectionHeader("پیش از درس بعدی‌ات")
@@ -212,30 +230,6 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     }
 }
 
-@Composable
-private fun MemorizeHowTo(modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme
-    CalmCard(modifier = modifier, tonal = true, contentPadding = PaddingValues(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
-            Text("روش استفاده", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.onSurface)
-        }
-        Spacer(Modifier.height(10.dp))
-        listOf(
-            "پایه‌ای‌های هر درس را یک بار با دقت بخوان و بلند تکرار کن.",
-            "پیش از هر درس، حفظی‌های همان درس را مرور کن.",
-            "هر مورد را که حفظ شدی لمس کن تا تیک بخورد؛ پیشرفتت ذخیره می‌شود."
-        ).forEachIndexed { i, line ->
-            Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
-                Text("${faDigits(i + 1)}.", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = c.primary)
-                Spacer(Modifier.width(8.dp))
-                Text(line, style = MaterialTheme.typography.bodyMedium, color = c.onSurface)
-            }
-        }
-    }
-}
-
 /* ───────────── یک درس ───────────── */
 
 @Composable
@@ -259,15 +253,31 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
 
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("memorize_subject_$subjectId"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "hdr") {
-            BackHeader(
-                "حفظی‌های ${meta.shortTitle}",
+            com.example.ui.calm.art.IllustratedHero(
+                title = "حفظی‌های ${meta.shortTitle}",
                 subtitle = "پیش از مطالعهٔ مفهومی",
+                accent = meta.color,
                 onBack = { nav.pop() },
-                trailing = { SubjectSvgBadge(subjectId = subjectId, size = 36.dp, iconSize = 19.dp, modifier = Modifier.padding(end = 4.dp)) }
+                titleLarge = false,
+                tag = "memorize_subject_hero",
+                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
+                art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
+                footer = {
+                    if (essTotal > 0) {
+                        Text(
+                            "پایه‌ای‌ها: ${faDigits(essDone)} از ${faDigits(essTotal)} حفظ شد",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = androidx.compose.ui.graphics.Color.White
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        com.example.ui.calm.art.HeroBar(essDone.toFloat() / essTotal)
+                    }
+                }
             )
         }
         if (essTotal > 0) {
-            item(key = "ess_h") { SectionHeader("پایه‌ای‌ها: اول این‌ها  •  ${faDigits(essDone)} از ${faDigits(essTotal)} حفظ شد") }
+            item(key = "ess_h") { SectionHeader("پایه‌ای‌ها: اول این‌ها") }
             items(essentials, key = { "ess_${it.title}" }) { g ->
                 MemoGroupCard(g, meta.color, essScope, store, Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
             }
