@@ -59,7 +59,9 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleRelease --no-daemon -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
+          # تست و بیلد ریلیز پشت سر هم (نه موازی): هم‌زمانی JVM تست (4g) و کامپایل ریلیز با heap 10g رانر ۱۶ گیگی را از کار می‌انداخت.
+          ./gradlew testDebugUnitTest --no-daemon -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
+          ./gradlew assembleRelease --no-daemon -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
           cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Sefr_Ta_Farhangian_v5.0.apk
 
       - name: Clean up previous APK artifacts to save GitHub storage
