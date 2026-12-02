@@ -47,6 +47,7 @@ ENTRIES = [
     ("far_07_konkoor_full_package_humanities_tables", 7, 1),
     ("persian_internet_konkoor_gems", 7, 2),
     ("konkoor1406-sim-01-booklet1-strategy", 7, 3),
+    ("far_10_remaining_humanities_books_10_11_12", 7, 4),  # جمع‌بندی سلامت/کتاب‌های باقی‌مانده؛ پیش‌تر پوشهٔ ۴ با عنوان قدیمی (پوشهٔ هم‌شماره)
 ]
 
 # Old overlapping Farhangian lessons merged into the ordered set: old id -> new id.

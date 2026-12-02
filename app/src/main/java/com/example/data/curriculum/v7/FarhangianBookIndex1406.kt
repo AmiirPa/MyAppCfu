@@ -55,7 +55,8 @@ object FarhangianBookIndex1406 {
             "farh7-quick-review" to (6 to 2),
             "far_07_konkoor_full_package_humanities_tables" to (7 to 1),
             "persian_internet_konkoor_gems" to (7 to 2),
-            "konkoor1406-sim-01-booklet1-strategy" to (7 to 3)
+            "konkoor1406-sim-01-booklet1-strategy" to (7 to 3),
+            "far_10_remaining_humanities_books_10_11_12" to (7 to 4)
         )
     }
 
