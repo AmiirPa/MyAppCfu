@@ -40,4 +40,20 @@ BY_BOOK = {
         "geo3-03-modiriyat-ab-khak-gardeshgari": "geo3-03",
         "geo3-05-shenakht-mokhaterat-tabiyi": "geo3-05",
     },
+    "hist2": {
+        # تاریخ ۲ (چاپ ۱۴۰۴، کد ۱۱۱۲۱۹): جمع‌بندی‌های چنددرسی و تمرین‌های جداگانهٔ هر درس → درس کتاب‌محور
+        # (History2Part1/2/3Completion1406 هم‌شناسه‌اند؛ آن‌ها در LegacyDeletedFileLessons1406 ماندند)
+        "hist_02_grade11_1404": "hist2-01",
+        "hist_11_ch1_islam_prophet_caliphates": "hist2-03",
+        "hist_11_ch2_iran_islamic_dynasties_tahirid_to_timurid": "hist2-09",
+        "hist-practice-08-history2-lesson1-sources": "hist2-01",
+        "hist-practice-09-history2-lesson4-medina": "hist2-04",
+        "hist-practice-10-history2-lesson5-first-caliphs": "hist2-05",
+        "hist-practice-11-history2-lesson7-abbasid": "hist2-07",
+        "hist-practice-12-history2-lesson8-islam-in-iran": "hist2-08",
+        "hist-practice-13-history2-lesson10-ghaznavid-seljuk-khwarazmshahi": "hist2-10",
+        "hist-practice-14-history2-lesson11-mongol-timurid": "hist2-11",
+        "hist-practice-15-history2-lesson12-culture-mongol-timurid": "hist2-12",
+        "hist-practice-16-history2-lesson13-safavid": "hist2-13",
+    },
 }
