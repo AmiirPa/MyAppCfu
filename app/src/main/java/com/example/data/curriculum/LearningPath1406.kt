@@ -521,8 +521,7 @@ object LearningPath1406 {
                 "hist2-02",
                 "hist2-03",
                 "hist2-04",
-                "hist2-05",
-                "hist_11_ch1_islam_prophet_caliphates"
+                "hist2-05"
             ),
             checkLessonId = "hist2-01",
             status = LearningPathStatus.READY,
@@ -537,8 +536,7 @@ object LearningPath1406 {
                 "hist2-07",
                 "hist2-08",
                 "hist2-09",
-                "hist2-10",
-                "hist_11_ch2_iran_islamic_dynasties_tahirid_to_timurid"
+                "hist2-10"
             ),
             checkLessonId = "hist2-06",
             status = LearningPathStatus.READY,
