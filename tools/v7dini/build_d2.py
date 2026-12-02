@@ -9,6 +9,7 @@ for F in figs:
     ET.fromstring(F['svg']); assert F['id'] not in ids; ids.add(F['id'])
     L=[l for l in lessons if l['id']==F['lesson']][0]; assert 0<=F['after']<=len(L['steps']),F['id']
 def chk(t,where):
+    assert '{{' not in t and '}}' not in t and '§' not in t and '¶' not in t,(where,'unexpanded',t[:120])
     # Persian text must use Persian ی/ک outside Arabic ayat (ayat are inside ﴿﴾)
     t2=re.sub(r'﴿[^﴾]*﴾','',t)
     assert not re.search(r'[يك]',t2),(where,re.search(r'.{0,20}[يك].{0,20}',t2).group(0))
