@@ -43,7 +43,10 @@ def main(sess):
     ns = {}
     exec(open(os.path.join(HERE, f'{"d" if sess == "dey" else "t"}1402.py')).read(), ns)
     Q, SOL, FIX, MAP = ns['Q'], ns['SOL'], ns.get('FIX', {}), ns.get('MAP', {})
+    MAP = {**ns.get('FIXMAP', {}), **MAP}
     KEY = {int(a): b for a, b in json.load(open(os.path.join(HERE, f'key_{sess}.json'))).items()}
+    # KEYFIX: سؤال‌هایی که کلید اولیه آشکارا ناممکن است و پاسخ تشریحی منتشرشده گزینهٔ دیگری را درست می‌داند (در حل توضیح داده شده)
+    KEY.update(ns.get('KEYFIX', {}))
     S = SESS[sess]
     keyurl = f'https://dl.aligebra.com/PACKAGES/31/{S["pkg"]}/3.pdf'
     s = open(F).read()
@@ -124,6 +127,12 @@ def main(sess):
     # --- اتصال به درس ---
     m = open(MP).read()
     rows = []
+    for n in sorted(FIX):
+        if n in MAP:
+            l, b, num, c = MAP[n]
+            qid = re.search(r'id = "(q_real_1402_%s_[a-z]+_%d)"' % (sess, n), open(F).read()).group(1)
+            m = re.sub(r'^%s\|.*\n' % re.escape(qid), '', m, flags=re.M)
+            rows.append(f'{qid}|{l}|{b}|{num}|{c}')
     for n in nums:
         if n in MAP:
             l, b, num, c = MAP[n]
