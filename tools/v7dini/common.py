@@ -106,8 +106,10 @@ def fig_kt(F):
         )'''
 def write_book(path,obj,doc,lessons,figobj=None,figs=None,figpath=None):
     fns=[]; body=''
-    for L in lessons:
-        fn='l%02d'%L['num']; fns.append(fn); body+=lesson_kt(L,fn)+'\n'
+    for i,L in enumerate(lessons):
+        fn='l%02d'%L['num']
+        if fn in fns: fn='p%02d'%(i+1)  # درس‌های پایه همه num=0 دارند؛ نام تابع باید یکتا باشد
+        fns.append(fn); body+=lesson_kt(L,fn)+'\n'
     kt=f'''package com.example.data.curriculum
 
 /**

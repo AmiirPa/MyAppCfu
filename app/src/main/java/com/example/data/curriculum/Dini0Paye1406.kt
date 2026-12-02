@@ -9,10 +9,10 @@ package com.example.data.curriculum
  */
 object Dini0Paye1406 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        listOf(l00(), l00(), l00(), l00(), l00())
+        listOf(p01(), p02(), p03(), p04(), p05())
     }
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p01(): ZeroLesson = ZeroLesson(
         id = "dini1-00-paye-01-quran-harakat",
         subjectId = "dini",
         orderIndex = 901,
@@ -159,7 +159,7 @@ object Dini0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p02(): ZeroLesson = ZeroLesson(
         id = "dini1-00-paye-02-vazheha",
         subjectId = "dini",
         orderIndex = 902,
@@ -299,7 +299,7 @@ object Dini0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p03(): ZeroLesson = ZeroLesson(
         id = "dini1-00-paye-03-osul-din",
         subjectId = "dini",
         orderIndex = 903,
@@ -431,7 +431,7 @@ object Dini0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p04(): ZeroLesson = ZeroLesson(
         id = "dini1-00-paye-04-ensan",
         subjectId = "dini",
         orderIndex = 904,
@@ -555,7 +555,7 @@ object Dini0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p05(): ZeroLesson = ZeroLesson(
         id = "dini1-00-paye-05-raveshe-khandan",
         subjectId = "dini",
         orderIndex = 905,

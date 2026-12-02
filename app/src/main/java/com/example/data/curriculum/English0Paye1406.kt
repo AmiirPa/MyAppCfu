@@ -9,10 +9,10 @@ package com.example.data.curriculum
  */
 object English0Paye1406 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        listOf(l00(), l00(), l00(), l00(), l00(), l00(), l00(), l00(), l00())
+        listOf(p01(), p02(), p03(), p04(), p05(), p06(), p07(), p08(), p09())
     }
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p01(): ZeroLesson = ZeroLesson(
         id = "en1406-00-paye-01-alphabet",
         subjectId = "english",
         orderIndex = 901,
@@ -136,7 +136,7 @@ object English0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p02(): ZeroLesson = ZeroLesson(
         id = "en1406-00-paye-02-phonics",
         subjectId = "english",
         orderIndex = 902,
@@ -264,7 +264,7 @@ object English0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p03(): ZeroLesson = ZeroLesson(
         id = "en1406-00-paye-03-grammar-terms",
         subjectId = "english",
         orderIndex = 903,
@@ -405,7 +405,7 @@ object English0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p04(): ZeroLesson = ZeroLesson(
         id = "en1406-00-paye-04-pronouns-be",
         subjectId = "english",
         orderIndex = 904,
@@ -535,7 +535,7 @@ object English0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p05(): ZeroLesson = ZeroLesson(
         id = "en1406-00-paye-05-have-articles-plural",
         subjectId = "english",
         orderIndex = 905,
@@ -664,7 +664,7 @@ object English0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p06(): ZeroLesson = ZeroLesson(
         id = "en1406-00-paye-06-simple-present",
         subjectId = "english",
         orderIndex = 906,
@@ -793,7 +793,7 @@ object English0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p07(): ZeroLesson = ZeroLesson(
         id = "en1406-00-paye-07-simple-past",
         subjectId = "english",
         orderIndex = 907,
@@ -921,7 +921,7 @@ object English0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p08(): ZeroLesson = ZeroLesson(
         id = "en1406-00-paye-08-questions",
         subjectId = "english",
         orderIndex = 908,
@@ -1036,7 +1036,7 @@ object English0Paye1406 {
         )
     )
 
-    private fun l00(): ZeroLesson = ZeroLesson(
+    private fun p09(): ZeroLesson = ZeroLesson(
         id = "en1406-00-paye-09-basic-vocab",
         subjectId = "english",
         orderIndex = 909,
