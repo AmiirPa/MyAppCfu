@@ -49,8 +49,14 @@ jobs:
 
       - name: Setup Android SDK
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" || true
+          # `yes` is killed by SIGPIPE once sdkmanager stops reading; with pipefail that alone would fail the step,
+          # so only the licenses pipe tolerates a non-zero status. The install itself must succeed (3 tries).
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          for i in 1 2 3; do
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" && exit 0
+            echo "sdkmanager attempt $i failed, retrying in 15s..."; sleep 15
+          done
+          exit 1
 
       # Same signing key as "Build Android APK": release secret if present, else the cached fallback debug key.
       - name: Restore cached fallback signing key
