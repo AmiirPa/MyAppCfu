@@ -25,6 +25,9 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
 
     private val auth = Firebase.auth
 
+    /** The signed-in uid right now (the outbox checks it before replaying a write for an account). */
+    fun currentUserIdOrNull(): String? = auth.currentUser?.uid
+
     private fun requireUserId(): String {
         return auth.currentUser?.uid
             ?: throw IllegalStateException("کاربر باید ابتدا با حساب گوگل وارد شود.")
@@ -179,10 +182,11 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         title: String,
         subjectId: String,
         stageTag: String,
-        durationMinutes: Int
+        durationMinutes: Int,
+        /** Stable id from the outbox so a retried write updates the same document (no duplicates). */
+        taskId: String = "task_${UUID.randomUUID().toString().replace("-", "").take(16)}"
     ): Result<String> {
         val uid = requireUserId()
-        val taskId = "task_${UUID.randomUUID().toString().replace("-", "").take(16)}"
         val docRef = db.collection("users").document(uid)
             .collection("study_tasks").document(taskId)
         return try {
@@ -287,10 +291,11 @@ class KonkoorCloudRepository(private val db: FirebaseFirestore) {
         subjectId: String,
         subjectTitle: String,
         correctCount: Int,
-        totalCount: Int
+        totalCount: Int,
+        /** Stable id from the outbox so a retried write updates the same document (no duplicates). */
+        resultId: String = "exam_${UUID.randomUUID().toString().replace("-", "").take(16)}"
     ): Result<String> {
         val uid = requireUserId()
-        val resultId = "exam_${UUID.randomUUID().toString().replace("-", "").take(16)}"
         val docRef = db.collection("users").document(uid)
             .collection("exam_results").document(resultId)
         val safeTotal = totalCount.coerceIn(1, 200)
