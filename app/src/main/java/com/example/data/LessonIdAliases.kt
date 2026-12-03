@@ -7,6 +7,7 @@ import com.example.data.curriculum.DiniEnglishBookIndex1406
 import com.example.data.firebase.CloudLessonProgress
 import com.example.data.curriculum.FarhangianBookIndex1406
 import com.example.data.curriculum.ArabicBookIndex1406
+import com.example.data.curriculum.BookIndex1406
 
 /**
  * شناسهٔ قدیمی درس → شناسهٔ درس کتاب‌محور v7.
@@ -46,6 +47,7 @@ object LessonIdAliases {
             STRUCTURE, // هرس ساختاری v7 (docs/v7-optional.md)
             FarhangianBookIndex1406.aliases, // فرهنگیان (tools/farhangian_v7)
             ArabicBookIndex1406.aliases, // عربی زبان قرآن ۱ تا ۳ (tools/v7arabic/retired.py)
+            BookIndex1406.aliases, // نمایهٔ کتاب رسمی: دین ۳ تکراری و رمزهای فلسفه (BookIndex1406.kt)
         )
     }
 

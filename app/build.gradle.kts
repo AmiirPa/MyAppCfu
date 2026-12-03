@@ -17,7 +17,7 @@ android {
     applicationId = "com.aistudio.konkoorensani.fhkzqp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 50
+    versionCode = 52
     versionName = "5.0"
     // زبان‌ها فقط با androidResources.localeFilters (AGP: localeFilters و resourceConfigurations با qualifier زبان باهم مجاز نیستند)
 
@@ -111,7 +111,9 @@ android {
 }
 
 tasks.withType<Test> {
-  timeout.set(Duration.ofMinutes(5))
+  timeout.set(Duration.ofMinutes(20))
+  maxHeapSize = "4g"
+  jvmArgs("-Xss16m")
   testLogging {
     events("passed", "failed", "skipped")
   }

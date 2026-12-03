@@ -68,6 +68,7 @@ import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -1516,6 +1517,11 @@ private fun KonkoorPastExamsArchiveView(
     // فهرست کتاب: کدام دفترچه در فهرست باز شده تا جزئیاتش دیده شود (ردیف بسته فقط تیتر است).
     val expandedPaperMap = remember { mutableStateMapOf<String, Boolean>() }
 
+    androidx.activity.compose.BackHandler(enabled = activePaper != null) {
+        isTimerRunning = false
+        activePaper = null
+    }
+
     // Live countdown timer effect for exam simulation mode
     LaunchedEffect(isTimerRunning, remainingSeconds, activeExamMode) {
         if (activeExamMode == 1 && isTimerRunning && remainingSeconds > 0) {
@@ -2648,6 +2654,57 @@ private fun KonkoorPastExamsArchiveView(
                 }
             }
 
+            item(key = "konkoor_official_portals_bar") {
+                val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AssistChip(
+                        onClick = { runCatching { uriHandler.openUri("https://sanjesh.org") } },
+                        label = {
+                            Text(
+                                text = "دفترچه‌های PDF رسمی سازمان سنجش",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Language,
+                                contentDescription = "سایت رسمی سازمان سنجش",
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("konkoor_portal_sanjesh")
+                    )
+                    AssistChip(
+                        onClick = { runCatching { uriHandler.openUri("https://chap.sch.ir") } },
+                        label = {
+                            Text(
+                                text = "کتاب‌های درسی چاپ ۱۴۰۵–۱۴۰۶",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.AutoStories,
+                                contentDescription = "پایگاه کتاب‌های درسی",
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("konkoor_portal_chap")
+                    )
+                }
+            }
+
             // Exam Cards List (مدل گرافیکی ویژه و متمایز برای دفترچه اختصاصی فرهنگیان + مدل استاندارد Pixel UI برای کنکور سراسری)
             itemsIndexed(filteredPapers, key = { _, p -> p.id }) { paperIndex, paper ->
                 val isPaperExpanded = false
@@ -3302,7 +3359,14 @@ private fun NahaeeExamsAndTarmimView() {
                         "1399" -> meta.contains("۱۳۹۹") || meta.contains("1399")
                         "1398" -> meta.contains("۱۳۹۸") || meta.contains("1398")
                         "shahrivar" -> meta.contains("شهریور")
-                        "dey" -> meta.contains("دی")
+                        "dey" -> {
+                            val sessionMeta = "${b.sessionTitle} ${b.id}"
+                            sessionMeta.contains("نوبت دی") ||
+                                sessionMeta.contains("دی ۱۳") ||
+                                sessionMeta.contains("دی ۱۴") ||
+                                sessionMeta.contains("دی‌ماه") ||
+                                sessionMeta.contains("_dey", ignoreCase = true)
+                        }
                         else -> true
                     }
                     subjectOk && gradeOk && sessionOk
@@ -3438,6 +3502,57 @@ private fun NahaeeExamsAndTarmimView() {
                                 }
                             }
                         }
+                    }
+                }
+
+                item(key = "nahaee_official_portals_bar") {
+                    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AssistChip(
+                            onClick = { runCatching { uriHandler.openUri("https://azmoon.medu.ir") } },
+                            label = {
+                                Text(
+                                    text = "آرشیو رسمی PDF نهایی (آموزش‌وپرورش)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Filled.Language,
+                                    contentDescription = "مرکز ارزشیابی آموزش‌وپرورش",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("nahaee_portal_medu")
+                        )
+                        AssistChip(
+                            onClick = { runCatching { uriHandler.openUri("https://chap.sch.ir") } },
+                            label = {
+                                Text(
+                                    text = "کتاب‌های درسی چاپ ۱۴۰۵–۱۴۰۶",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Filled.AutoStories,
+                                    contentDescription = "پایگاه کتاب‌های درسی",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("nahaee_portal_chap")
+                        )
                     }
                 }
 
@@ -4846,7 +4961,7 @@ private fun ContentCoverageMatrixView(uiState: KonkoorUiState) {
             }
         }
 
-        items(filtered.take(60), key = { it.lessonId }) { item ->
+        items(filtered, key = { it.lessonId }) { item ->
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = PlannerSurface,

@@ -21,6 +21,10 @@ app/build/
 .build-outputs
 .build-outputs/
 /.build-outputs/
+*.apk
+*.aab
+*.ap_
+*.zip
 *.hprof
 /captures
 .externalNativeBuild
@@ -44,5 +48,3 @@ public/assets/
 # AI Studio workspace internals
 .aistudio/
 /.aistudio/
-__pycache__/
-*.pyc

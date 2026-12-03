@@ -151,6 +151,7 @@ object FlashcardAndQuizBank {
             else -> 0
         }
 
+        BookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
         PhiloMathBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
         SocialBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
         FarhangianBookIndex1406.bookLessonNum(id)?.let { return Triple(0, 0, it) }
@@ -273,6 +274,7 @@ object FlashcardAndQuizBank {
     /** همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود). */
     val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         buildList {
+            addAll(BookGapLessons1406.lessons) // ۷ درس جاافتادهٔ کتاب رسمی (فلسفه ۱ درس ۴، ریاضی ۲ سه درس، ریاضی ۳ سه درس)
             addAll(FarhangianBookIndex1406.lessons) // v7 فرهنگیان: مجموعهٔ مرتب (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(ArabicBookIndex1406.lessons) // v7 کتاب‌محور عربی زبان قرآن ۱ تا ۳ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(PhiloMathBookIndex1406.lessons) // v7 کتاب‌محور: منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (پیش از درس‌های قدیمی هم‌شناسه)
@@ -525,6 +527,8 @@ object FlashcardAndQuizBank {
             addAll(MiddleGrade9PracticeCompletion1406.lessons)
             addAll(MiddleSchoolQuranFull1406.lessons)
             addAll(ElementaryMiddleMissingPractices1406.lessons)
+            // ۳۰ فهرستی که پیش‌تر هیچ‌جا ثبت نشده بودند (نگارش، کارآفرینی، رسانه، خانواده، دفاعی، روش مطالعه، دین ۳ و اقتصاد تکمیلی)
+            addAll(com.example.data.catalog.SupplementaryLibrary.unwiredSources)
         }
     }
 
@@ -537,6 +541,9 @@ object FlashcardAndQuizBank {
                 for (lesson in rawList) {
                     if (!seenIds.add(lesson.id)) continue
                     if (com.example.data.catalog.OptionalLibrary1406.isPrunedFromCore(lesson.id)) continue // v7: فقط در کتابخانهٔ اختیاری
+                    if (BookIndex1406.isRetired(lesson.id)) continue
+                    // نگاشت‌شده = ادغام‌شده در درس دیگر: هیچ کلید LessonIdAliases درس زنده نیست (متنش در کتابخانهٔ اختیاری، بخش «نسخه‌های قبلی»).
+                    if (com.example.data.LessonIdAliases.all.containsKey(lesson.id)) continue
                     if (PhiloMathBookIndex1406.isRetired(lesson.id)) continue
                     if (ArabicBookIndex1406.isRetired(lesson.id)) continue
                     if (PersianBookIndex1406.isRetired(lesson.id)) continue
@@ -597,11 +604,17 @@ object FlashcardAndQuizBank {
                         val bookLessonNum = (perFolderCounter[folderNum] ?: 0) + 1
                         perFolderCounter[folderNum] = bookLessonNum
 
-                        val persianStep = intToPersianDigits(bookLessonNum)
+                        val bookSlot = BookIndex1406.slot(lesson.id)
+                        val effectiveLessonNum = if (bookSlot != null && bookSlot.isBookLesson) bookSlot.lesson else bookLessonNum
+                        val persianStep = intToPersianDigits(effectiveLessonNum)
                         val cleanBadge = LEADING_BADGE_REGEX.replace(lesson.levelBadge, "").trim()
                         val v7Book = PhiloMathBookIndex1406.owns(lesson.id) || SocialBookIndex1406.owns(lesson.id) || DiniEnglishBookIndex1406.owns(lesson.id) || ArabicBookIndex1406.owns(lesson.id)
-                        val normalizedTitle = if (v7Book) fastNormalizeYehKaf(lesson.title) else fastNormalizeYehKaf(
-                            normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
+                        val normalizedTitle = fastNormalizeYehKaf(
+                            when {
+                                bookSlot != null -> BookIndex1406.displayTitle(lesson.title, bookSlot)
+                                v7Book -> lesson.title
+                                else -> normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
+                            }
                         )
                         val normalizedSubtitle = fastNormalizeYehKaf(lesson.subtitle)
                         val needsStepNorm = lesson.steps.any {
@@ -673,10 +686,20 @@ object FlashcardAndQuizBank {
                             chapterTitle = meta.folderTitle,
                             sectionType = lesson.hierarchySectionType(folderNum),
                             orderIndex = globalIdx + 1,
-                            sectionNumber = if (v7Book) lesson.sectionNumber else bookLessonNum,
+                            // شمارهٔ رسمی کتاب از جایگاه BookIndex1406 (60fe515)؛ درس‌های نمایه‌های v7 شمارهٔ خودشان را دارند.
+                            sectionNumber = when {
+                                bookSlot != null -> bookSlot.lesson
+                                v7Book -> lesson.sectionNumber
+                                else -> bookLessonNum
+                            },
                             title = normalizedTitle,
                             subtitle = normalizedSubtitle,
-                            levelBadge = if (v7Book) lesson.levelBadge else "درس $persianStep • $cleanBadge",
+                            levelBadge = when {
+                                bookSlot != null && bookSlot.isBookLesson -> "درس ${intToPersianDigits(bookSlot.lesson)} کتاب • $cleanBadge"
+                                bookSlot != null -> "تکمیلی • $cleanBadge"
+                                v7Book -> lesson.levelBadge
+                                else -> "درس $persianStep • $cleanBadge"
+                            },
                             steps = normalizedSteps,
                             goldenFormulas = normalizedFormulas,
                             workedExamples = normalizedExamples
@@ -1812,6 +1835,30 @@ object FlashcardAndQuizBank {
     ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + buildLessonQuizQuestions() + FarhangianAuthoredPracticePack1406.quizQuestions + LessonPracticeBank1406.quizQuestions)
         .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
         .distinctBy { it.id }
+        .distinctBy { quizIdentityKey(it) }
+    }
+
+    private val QUIZ_TEMPLATE_PREFIX_RE = Regex(
+        """^(?:در\s+متن\s+درس\s*[«"][^»"]+[»"]\s*،?\s*(?:کدام\s+گزینه\s+درست\s+است\s*[؟?:]?\s*)?|پرسش\s+کلیدی\s+درس\s*[«"][^»"]+[»"]\s*[:：]?\s*)"""
+    )
+    private val QUIZ_WHITESPACE_PUNCT_RE = Regex("""[\s\u200C\u0640،؛؟?.,:«»"()\-–—]+""")
+
+    internal fun quizIdentityKey(q: QuizQuestionItem): String {
+        val subj = SubjectCatalog.getSubjectById(q.subjectId).id
+        val cleanStem = fastNormalizeYehKaf(q.questionText)
+            .trim()
+            .replace(QUIZ_TEMPLATE_PREFIX_RE, "")
+            .replace(QUIZ_WHITESPACE_PUNCT_RE, " ")
+            .trim()
+        val sortedOpts = q.options
+            .map {
+                fastNormalizeYehKaf(it)
+                    .replace(QUIZ_WHITESPACE_PUNCT_RE, " ")
+                    .trim()
+            }
+            .sorted()
+            .joinToString("|")
+        return "$subj#$cleanStem#$sortedOpts"
     }
 
     private fun buildLessonFlashcards(): List<com.example.data.curriculum.FlashcardItem> {

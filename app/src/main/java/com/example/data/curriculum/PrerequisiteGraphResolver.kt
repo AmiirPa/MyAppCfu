@@ -38,7 +38,8 @@ object PrerequisiteGraphResolver {
 
     /** شناسهٔ پیش‌نیازهای صریح هر درس برای اعمال در مرتب‌سازی توپولوژیک کاتالوگ. */
     internal fun explicitPrerequisiteIdsFor(lessonId: String): List<String> =
-        PhiloMathBookIndex1406.prerequisites[lessonId]?.map { it.first }
+        BookIndex1406.prerequisites[lessonId]?.map { it.first }
+            ?: PhiloMathBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: SocialBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: ArabicBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: DiniEnglishBookIndex1406.prerequisites[lessonId]?.map { it.first }
@@ -646,6 +647,11 @@ object PrerequisiteGraphResolver {
         DiniEnglishBookIndex1406.prerequisites[lesson.id]?.let { pre ->
             pre.forEach { (pid, note) -> addIfValid(candidate = byId[pid], note = note) }
             if (DiniEnglishBookIndex1406.owns(lesson.id)) return results
+        }
+
+        // ۰-ج) درس‌های تازهٔ نمایهٔ کتاب رسمی (BookIndex1406): پیش‌نیاز صریح + روال عادی
+        BookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
+            addIfValid(candidate = byId[pid], note = note)
         }
 
         // ۰) درس‌های کتاب‌محور v7: فقط پیش‌نیازهای صریحی که از روی کتاب تعیین شده‌اند

@@ -116,40 +116,22 @@ fun LessonInteractiveVisualCard(
         lesson.title.contains("وزن شعر") ||
         lesson.title.contains("ارکان")
     ) "arooz" else lesson.normalizedSubjectId()
-    LessonInteractiveVisualCard(
-        lessonId = lesson.id,
-        subjectId = resolvedSubjectId,
-        accentColor = subjectColor,
-        lessonTitle = lesson.title
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        LessonColorMindMapAndCodingSuite(
+            lesson = lesson,
+            accentColor = subjectColor
+        )
+        LessonInteractiveVisualCard(
+            lessonId = lesson.id,
+            subjectId = resolvedSubjectId,
+            accentColor = subjectColor,
+            lessonTitle = lesson.title
+        )
+    }
 }
 
 fun hasMatchingInteractiveDiagram(lesson: ZeroLesson): Boolean {
-    val id = lesson.id.lowercase()
-    if (id.startsWith("elem") || id.startsWith("mid") || id.startsWith("study_") || id.startsWith("methods1406") || id.startsWith("sm-tip")) {
-        return false
-    }
-    val title = lesson.title
-    if (title.contains("عروض") || title.contains("تقطیع") || title.contains("وزن شعر") || title.contains("بحر") || title.contains("هجا")) {
-        return true
-    }
-    return when (lesson.normalizedSubjectId()) {
-        "math" -> id.contains("math_00") || id.contains("math_01") ||
-            title.contains("سهمی") || title.contains("درجه ۲") || title.contains("درجه دوم") ||
-            title.contains("دنباله") || title.contains("الگو") ||
-            title.contains("مجموعه") || title.contains("اعداد") ||
-            title.contains("آمار") || title.contains("احتمال") || title.contains("واریانس") || title.contains("شمارش")
-        "arooz" -> true
-        "arabic" -> title.contains("صیغه") || title.contains("فعل") || title.contains("ماضی") || title.contains("مضارع")
-        "english" -> title.contains("جمله") || title.contains("زمان") || title.contains("گرامر") || title.contains("ساختار") || title.contains("مجهول") || title.contains("شرطی")
-        "logic" -> title.contains("مربع تقابل") || title.contains("تقابل") || title.contains("قیاس") || title.contains("قضیه")
-        "philosophy" -> title.contains("وجود") || title.contains("ماهیت") || id.contains("phil_05") || id.contains("phil_06")
-        "economics" -> title.contains("سود") || title.contains("تعادل") || title.contains("عرضه") || title.contains("تقاضا") || title.contains("تولید ناخالص")
-        "geography" -> title.contains("ساعت") || title.contains("نصف‌النهار") || title.contains("مختصات")
-        "history" -> title.contains("قرن") || title.contains("گاه‌شماری") || title.contains("گاهشماری")
-        "psychology" -> title.contains("پیاژه") || title.contains("حافظه") || title.contains("شرطی‌سازی") || title.contains("رشد")
-        else -> false
-    }
+    return lesson.steps.isNotEmpty() || lesson.title.isNotBlank()
 }
 
 @Composable
@@ -4985,6 +4967,266 @@ private fun buildSubjectTreeData(
                     "جامعه‌شناسی ۱: کنش (آگاهانه، ارادی، هدفدار، معنادار) + فرهنگ (نماد، هنجار، ارزش، عقاید) + هویت",
                     "جامعه‌شناسی ۲: دنیوی‌شدن (سکولاریسم)، استعمار کهن/نو/فرانو، بیداری اسلامی",
                     "جامعه‌شناسی ۳: رویکرد تبیینی (کنت/دورکیم)، تفسیری (وبر)، انتقادی (فرانکفورت) و اسلامی"
+                )
+            )
+        )
+    )
+
+    "dini" -> Triple(
+        "نمودار درختی جامع دین و زندگی ۱، ۲ و ۳ انسانی",
+        "کدینگ درختی آیات، توحید، نبوت، امامت و معاد (چاپ ۱۴۰۳ تا ۱۴۰۵)",
+        listOf(
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۱: دین و زندگی ۱ (دهم — ۱۴ درس)",
+                branchBadge = "دهم انسانی",
+                branchColor = Color(0xFF0891B2),
+                leaves = listOf(
+                    "هدفمندی آفرینش، سرمایه عمر، مرگ (توفّی = دریافت کامل روح توسط فرشتگان)",
+                    "عالم برزخ، واقعه بزرگ قیامت، تجسم اعمال، شفاعت و دوستی با خدا"
+                )
+            ),
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۲: دین و زندگی ۲ (یازدهم — ۱۸ درس)",
+                branchBadge = "یازدهم انسانی",
+                branchColor = Color(0xFF059669),
+                leaves = listOf(
+                    "هدایت الهی، نیاز به وحی، معجزه جاودان قرآن و عصمت پیامبر (ص)",
+                    "آیات غدیر و امامت: تبلیغ (مائده ۶۷)، اکمال (مائده ۳)، اولی‌الامر (نساء ۵۹)، ولایت (مائده ۵۵)"
+                )
+            ),
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۳: دین و زندگی ۳ (دوازدهم — ۱۰ درس)",
+                branchBadge = "دوازدهم و نهایی",
+                branchColor = Color(0xFF7C3AED),
+                leaves = listOf(
+                    "۴ مرتبه توحید: ذاتی (بی‌همتایی)، صفاتی (عین ذات)، افعالی (ربوبیت و تدبیر)، عملی (عبادت و اخلاص)",
+                    "قضا و قدر الهی، سنت‌های الهی (امداد عام، استدراج، املاء)، توبه و تمدن اسلامی"
+                )
+            )
+        )
+    )
+
+    "farsi" -> Triple(
+        "نمودار درختی جامع فارسی ۱، ۲ و ۳ (سه قلمرو)",
+        "کدینگ درختی قلمرو زبانی، ادبی و فکری برای ۲۰ امتحان نهایی",
+        listOf(
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۱: قلمرو زبانی (واژه‌شناسی و دستور)",
+                branchBadge = "قلمرو زبانی",
+                branchColor = Color(0xFF2563EB),
+                leaves = listOf(
+                    "ساختمان واژه: ساده (۱ بن)، مشتق (بن+وند اشتقاقی)، مرکب (۲ بن)، مشتق-مرکب",
+                    "گروه اسمی: پیشین (صفت اشاره/پرسشی/شمارشی) + هسته + پسین (صفت بیانی با تست «است» / مضاف‌الیه)",
+                    "نقش‌های دستوری: نهاد، مفعول (را)، متمم (حرف اضافه)، مسند (بعد از است/بود/شد/گشت)، نقش تبعی (معطوف/بدل/تکرار)"
+                )
+            ),
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۲: قلمرو ادبی و فکری (آرایه‌ها و مفاهیم)",
+                branchBadge = "ادبی و فکری",
+                branchColor = Color(0xFF059669),
+                leaves = listOf(
+                    "آرایه‌های پرتکرار نهایی: تشبیه، استعاره، تشخیص، مجاز، کنایه، ایهام، حس‌آمیزی، متناقض‌نما، تلمیح و تضمین",
+                    "قلمرو فکری: استخراج پیام معنوی ابیات و قرابت معنایی با آیات و احادیث"
+                )
+            )
+        )
+    )
+
+    "negaresh" -> Triple(
+        "نمودار درختی جامع نگارش ۱، ۲ و ۳ (۲۰ قطعی نهایی)",
+        "ساختار درختی کامل کتاب‌های نگارش دهم (۸ درس)، یازدهم (۶ درس) و دوازدهم (۶ درس)",
+        listOf(
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۱: نگارش ۱ (دهم — ۸ درس)",
+                branchBadge = "نگارش دهم",
+                branchColor = Color(0xFF0D9488),
+                leaves = listOf(
+                    "درس ۱ تا ۴: پرورش موضوع، عینک نوشتن، نوشته‌های عینی و گزارش‌گونه",
+                    "درس ۵ تا ۸: نوشته ذهنی (جانشین‌سازی، سنجش و مقایسه، ناسازی معنایی) و داستان‌گونه"
+                )
+            ),
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۲: نگارش ۲ و ۳ (یازدهم و دوازدهم)",
+                branchBadge = "یازدهم و دوازدهم",
+                branchColor = Color(0xFF7C3AED),
+                leaves = listOf(
+                    "نگارش ۲: ساختار و محتوا، گسترش زمان/مکان، شخصیت، گفت‌وگو، سفرنامه و خلاصه‌نویسی",
+                    "نگارش ۳: خاطره‌نگاری، نثر ادبی، قطعه ادبی، نامه‌نگاری و مقاله‌نویسی استدلالی"
+                )
+            )
+        )
+    )
+
+    "social_identity" -> Triple(
+        "نمودار درختی جامع هویت اجتماعی دوازدهم",
+        "کدینگ درختی ۶ فصل کتاب هویت اجتماعی ویژه امتحان نهایی",
+        listOf(
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۱: کنش و ابعاد هویت (فصل ۱ تا ۳)",
+                branchBadge = "مبانی هویت",
+                branchColor = Color(0xFF7C3AED),
+                leaves = listOf(
+                    "کنش انسانی (آگاهانه، ارادی، هدفدار، معنادار) ⟹ کنش اجتماعی ⟹ فرهنگ و هویت",
+                    "هویت انتسابی (بدون انتخاب از تولد) vs هویت اکتسابی (با تلاش و انتخاب ارادی)"
+                )
+            ),
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۲: هویت ملی ایرانیان (فصل ۴ تا ۶)",
+                branchBadge = "هویت ایرانی-اسلامی",
+                branchColor = Color(0xFF059669),
+                leaves = listOf(
+                    "سه رکن هویت ایران: اسلامیت، ایرانیت (زبان فارسی و تاریخ مشترک) و جغرافیای سیاسی",
+                    "انقلاب اسلامی، بیداری اسلامی و تعامل فعال با جهان"
+                )
+            )
+        )
+    )
+
+    "general_humanities" -> Triple(
+        "نمودار درختی جامع سلامت و بهداشت دوازدهم",
+        "کدینگ درختی ابعاد سلامت، تغذیه، پیشگیری و ایمنی ویژه امتحان نهایی",
+        listOf(
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۱: ابعاد سلامت، تغذیه و BMI",
+                branchBadge = "سلامت و تغذیه",
+                branchColor = Color(0xFF059669),
+                leaves = listOf(
+                    "۴ بعد سلامت: جسمی، روانی، اجتماعی و معنوی",
+                    "فرمول BMI = وزن (کیلوگرم) ÷ مجذور قد (متر به توان ۲) | ۱۸.۵ تا ۲۴.۹ = وزن طبیعی"
+                )
+            ),
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۲: سه سطح پیشگیری و بیماری‌ها",
+                branchBadge = "پیشگیری ۱-۲-۳",
+                branchColor = Color(0xFF2563EB),
+                leaves = listOf(
+                    "سطح اول: پیش از بروز بیماری (واکسیناسیون، تغذیه سالم، ورزش)",
+                    "سطح دوم: تشخیص زودهنگام و غربالگری | سطح سوم: بازتوانی و کاهش عوارض"
+                )
+            )
+        )
+    )
+
+    "media_environment" -> Triple(
+        "نمودار درختی جامع سواد رسانه‌ای، محیط زیست و خانواده",
+        "کدینگ درختی فنون اقناع رسانه، شاخص‌های محیط زیست و ارتباط مؤثر",
+        listOf(
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۱: تفکر و سواد رسانه‌ای",
+                branchBadge = "سواد رسانه‌ای",
+                branchColor = Color(0xFF2563EB),
+                leaves = listOf(
+                    "دروازه‌بانی خبر: گزینش، حذف یا برجسته‌سازی واقعیت توسط رسانه",
+                    "فنون اقناع: شهادت (سلبریتی/متخصص)، همنوایی (همه می‌خرند)، کلی‌گویی درخشان، انتقال و تکرار"
+                )
+            ),
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۲: انسان و محیط زیست و مدیریت خانواده",
+                branchBadge = "محیط زیست و خانواده",
+                branchColor = Color(0xFF059669),
+                leaves = listOf(
+                    "آب مجازی (آب پنهان در زنجیره تولید کالا)، ردپای بوم‌شناختی و مدیریت پسماند",
+                    "ارتباط مؤثر در خانواده: گوش دادن فعال، همدلی و مدیریت مصرف"
+                )
+            )
+        )
+    )
+
+    "karfan" -> Triple(
+        "نمودار درختی جامع کار و فناوری و کارآفرینی",
+        "کدینگ درختی خلاقیت، نوآوری، بوم کسب‌وکار و ایمنی کارگاه (HSE)",
+        listOf(
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۱: کارآفرینی و بوم مدل کسب‌وکار",
+                branchBadge = "کسب‌وکار",
+                branchColor = Color(0xFFD97706),
+                leaves = listOf(
+                    "خلاقیت (تولید ایده نو در ذهن) vs نوآوری (تبدیل ایده به محصول تجاری در بازار)",
+                    "ارکان بوم کسب‌وکار: ارزش پیشنهادی، مشتریان هدف، کانال‌ها، منابع کلیدی، درآمد و هزینه"
+                )
+            ),
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۲: ایمنی (HSE) و بازاریابی (4P)",
+                branchBadge = "ایمنی و بازار",
+                branchColor = Color(0xFF059669),
+                leaves = listOf(
+                    "استاندارد HSE: بهداشت (Health)، ایمنی (Safety) و محیط زیست (Environment)",
+                    "آمیخته بازاریابی (4P): محصول، قیمت، مکان توزیع و ترویج"
+                )
+            )
+        )
+    )
+
+    "defa" -> Triple(
+        "نمودار درختی جامع آمادگی دفاعی",
+        "کدینگ درختی پدافند عامل و غیرعامل، جنگ نرم و مدیریت بحران",
+        listOf(
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۱: پدافند عامل و غیرعامل",
+                branchBadge = "پدافند",
+                branchColor = Color(0xFFE11D48),
+                leaves = listOf(
+                    "پدافند عامل: دفاع مسلحانه با تجهیزات نظامی (موشک، رادار، ضدهوایی)",
+                    "پدافند غیرعامل: دفاع بدون سلاح برای کاهش آسیب‌پذیری (استتار، اختفا، پناهگاه، مقاوم‌سازی)"
+                )
+            ),
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۲: جنگ نرم و مدیریت بحران",
+                branchBadge = "امنیت و بحران",
+                branchColor = Color(0xFF2563EB),
+                leaves = listOf(
+                    "جنگ سخت (تصرف خاک با سلاح) vs جنگ نرم (تغییر باورها و هویت با رسانه)",
+                    "۴ مرحله مدیریت بحران: ۱. پیشگیری ۲. آمادگی (مانور) ۳. مقابله (امداد) ۴. بازسازی"
+                )
+            )
+        )
+    )
+
+    "honar" -> Triple(
+        "نمودار درختی جامع فرهنگ و هنر",
+        "کدینگ درختی رنگ‌شناسی، عناصر بصری، خوشنویسی و معماری ایرانی",
+        listOf(
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۱: مبانی هنرهای تجسمی و رنگ‌ها",
+                branchBadge = "تجسمی و رنگ",
+                branchColor = Color(0xFF7C3AED),
+                leaves = listOf(
+                    "۳ رنگ اصلی: زرد، قرمز، آبی | ۳ رنگ فرعی/مکمل: سبز (مکمل قرمز)، نارنجی (مکمل آبی)، بنفش (مکمل زرد)",
+                    "عناصر بصری: نقطه ⟵ خط ⟵ سطح ⟵ حجم"
+                )
+            ),
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۲: خوشنویسی، نقوش و معماری ایرانی",
+                branchBadge = "میراث هنری",
+                branchColor = Color(0xFFD97706),
+                leaves = listOf(
+                    "خوشنویسی: کوفی، خطوط شش‌گانه (ابن‌مقله)، نستعلیق (میرعلی تبریزی — عروس خطوط اسلامی)",
+                    "نقوش اسلیمی (منحنی‌های گیاهی) و ختایی (گل و غنچه) در کاشی‌کاری و فرش"
+                )
+            )
+        )
+    )
+
+    "study_methods" -> Triple(
+        "نمودار درختی جامع مهندسی مطالعه، تست‌زنی و مرور",
+        "کدینگ درختی تکنیک ضربدر و منها، منحنی ابینگهاوس و مرور فعال",
+        listOf(
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۱: مدیریت جلسه آزمون (تکنیک × و −)",
+                branchBadge = "مدیریت زمان",
+                branchColor = Color(0xFF2563EB),
+                leaves = listOf(
+                    "سؤال ساده = حل در دور اول | سؤال وقت‌گیر و بلد = علامت × برای دور دوم",
+                    "سؤال شک‌دار یا ناآشنا = علامت − (حذف ریسک نمره منفی؛ ۳ غلط ۱ درست را می‌سوزاند)"
+                )
+            ),
+            VisualTreeBranchData(
+                branchTitle = "شاخه ۲: چرخه مرور ضد فراموشی (ابینگهاوس)",
+                branchBadge = "تثبیت حافظه",
+                branchColor = Color(0xFF059669),
+                leaves = listOf(
+                    "مرور اول: ۲۴ ساعت بعد | مرور دوم: ۱ هفته بعد | مرور سوم: ۱ ماه بعد",
+                    "تکنیک فاینمن (توضیح به زبان ساده) و بازیابی فعال با تست و فلش‌کارت"
                 )
             )
         )

@@ -262,8 +262,9 @@ class AppThemeController(context: Context) {
     var selectedColorPalette by mutableStateOf(loadColorPalette())
         private set
 
-    // پیش‌فرض نسخهٔ ۶: پالت گرم و زندهٔ خود برنامه (زمردی) تا ظاهر روی هر تصویر زمینه‌ای
-    // دلگیر و خاکستری نشود؛ رنگ پویا (Material You) در «ظاهر و نمایش» با یک کلید روشن می‌شود.
+    // پیش‌فرض: در اندروید ۱۲ به بالا رنگ پویا (Material You) روشن است تا رنگ
+    // برنامه با تصویر زمینه دستگاه هماهنگ شود؛ کاربر هر وقت بخواهد از
+    // تنظیمات می‌تواند آن را خاموش کند و پالت انتخابی برگردد.
     var useDynamicColor by mutableStateOf(
         prefs.getBoolean(KEY_DYNAMIC_COLOR, false)
     )
@@ -376,6 +377,17 @@ class AppThemeController(context: Context) {
 
     init {
         BidiFormatter.setDigitMode(usePersianDigits)
+        // یک‌بار برای همه: ظاهر شاد و روشن نسخهٔ ۶ (روشن + پالت رنگی برنامه به‌جای رنگ‌های خاکستری‌آبی والپیپر).
+        // بعد از این، هر انتخابی که کاربر در تنظیمات بکند حفظ می‌شود.
+        if (!prefs.getBoolean(KEY_VIVID_V6_APPLIED, false)) {
+            themeMode = AppThemeMode.LIGHT
+            useDynamicColor = false
+            prefs.edit()
+                .putString(KEY_THEME_MODE, AppThemeMode.LIGHT.name)
+                .putBoolean(KEY_DYNAMIC_COLOR, false)
+                .putBoolean(KEY_VIVID_V6_APPLIED, true)
+                .apply()
+        }
     }
 
     private fun loadHighlighterPalette(): HighlighterColorPalette {
@@ -428,8 +440,8 @@ class AppThemeController(context: Context) {
     }
 
     private fun loadThemeMode(): AppThemeMode {
-        val saved = prefs.getString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
-        return AppThemeMode.entries.find { it.name == saved } ?: AppThemeMode.SYSTEM
+        val saved = prefs.getString(KEY_THEME_MODE, AppThemeMode.LIGHT.name)
+        return AppThemeMode.entries.find { it.name == saved } ?: AppThemeMode.LIGHT
     }
 
     private fun loadColorPalette(): AppColorPalette {
@@ -703,7 +715,7 @@ class AppThemeController(context: Context) {
     }
 
     fun resetAllAppearanceToStandard() {
-        themeMode = AppThemeMode.SYSTEM
+        themeMode = AppThemeMode.LIGHT
         selectedColorPalette = AppColorPalette.EMERALD_PERSIAN_ROYAL
         useDynamicColor = false
         appLanguage = "fa"
@@ -721,7 +733,7 @@ class AppThemeController(context: Context) {
         isHighlighterEnabled = true
         isColoredDiacriticsEnabled = true
         arabicDiacriticsScale = 1.0f
-        arabicDedicatedFont = ArabicFontPreset.SCHEHERAZADE
+        arabicDedicatedFont = ArabicFontPreset.MATCH_APP
         selectedDiacriticsPalette = DiacriticsColorPalette.EDUCATIONAL_MULTICOLOR
         selectedHighlighterPalette = HighlighterColorPalette.SUNNY_YELLOW
         selectedUnderlinePalette = UnderlineColorPalette.ROYAL_BLUE
@@ -736,7 +748,7 @@ class AppThemeController(context: Context) {
         bugLogs = emptyList()
         fontRevision++
         prefs.edit()
-            .putString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
+            .putString(KEY_THEME_MODE, AppThemeMode.LIGHT.name)
             .putString(KEY_COLOR_PALETTE, AppColorPalette.EMERALD_PERSIAN_ROYAL.name)
             .putBoolean(KEY_DYNAMIC_COLOR, false)
             .putString(KEY_APP_LANGUAGE, "fa")
@@ -753,7 +765,7 @@ class AppThemeController(context: Context) {
             .putBoolean(KEY_HIGHLIGHTER_ENABLED, true)
             .putBoolean(KEY_COLORED_DIACRITICS, true)
             .putFloat(KEY_ARABIC_DIACRITICS_SCALE, 1.0f)
-            .putString(KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.SCHEHERAZADE.name)
+            .putString(KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.MATCH_APP.name)
             .putString(KEY_DIACRITICS_PALETTE, DiacriticsColorPalette.EDUCATIONAL_MULTICOLOR.name)
             .putString(KEY_HIGHLIGHTER_PALETTE, HighlighterColorPalette.SUNNY_YELLOW.name)
             .putString(KEY_UNDERLINE_PALETTE, UnderlineColorPalette.ROYAL_BLUE.name)
@@ -870,8 +882,8 @@ class AppThemeController(context: Context) {
     }
 
     private fun loadArabicDedicatedFont(): ArabicFontPreset {
-        val saved = prefs.getString(KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.SCHEHERAZADE.name)
-        return ArabicFontPreset.entries.find { it.name == saved } ?: ArabicFontPreset.SCHEHERAZADE
+        val saved = prefs.getString(KEY_ARABIC_DEDICATED_FONT, ArabicFontPreset.MATCH_APP.name)
+        return ArabicFontPreset.entries.find { it.name == saved } ?: ArabicFontPreset.MATCH_APP
     }
 
     companion object {
@@ -879,6 +891,7 @@ class AppThemeController(context: Context) {
         private const val KEY_THEME_MODE = "theme_mode_auto_system_v3"
         private const val KEY_COLOR_PALETTE = "color_palette"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
+        private const val KEY_VIVID_V6_APPLIED = "vivid_v6_applied"
         private const val KEY_USE_PERSIAN_DIGITS = "use_persian_digits"
         private const val KEY_FONT_PRESET = "font_preset_v35"
         private const val KEY_CUSTOM_FONT_PATH = "custom_font_path"
@@ -910,23 +923,113 @@ class AppThemeController(context: Context) {
     }
 }
 
-/**
- * v7: فقط یک قلم عربی — Scheherazade New (SIL) که حرکات (فتحه، کسره، ضمه، سکون، تشدید، تنوین)
- * را درست و بدون هم‌پوشانی می‌نشاند. قلم‌های دروید نسخ، ریدکس پرو و سایر قلم‌های عربی حذف شدند
- * (کاهش حدود ۵ مگابایت از حجم APK). مقدارهای ذخیره‌شدهٔ قدیمی به SCHEHERAZADE برمی‌گردند.
- * متن عربیِ دارای حرکت داخل درس به‌طور خودکار با این قلم نمایش داده می‌شود (ui/calm/ReadingDecorations.kt).
- */
 enum class ArabicFontPreset(
     val persianTitle: String,
     val shortTitle: String,
     val regularRes: Int?,
     val boldRes: Int? = regularRes
 ) {
+    AMIRI(
+        persianTitle = "امیری قرآنی (Amiri — خط نسخ عثمانی با حرکات درشت)",
+        shortTitle = "امیری قرآنی",
+        regularRes = com.example.R.font.amiri,
+        boldRes = com.example.R.font.amiri_bold
+    ),
     SCHEHERAZADE(
-        persianTitle = "شهرزاد جدید (Scheherazade New — حرکات کامل و خوانا)",
+        persianTitle = "شهرزاد کتب درسی (Scheherazade — خط رسمی کتاب عربی)",
         shortTitle = "شهرزاد",
         regularRes = com.example.R.font.scheherazade_new,
-        boldRes = com.example.R.font.scheherazade_new
+        boldRes = com.example.R.font.scheherazade_bold
+    ),
+    ADOBE_ARABIC(
+        persianTitle = "ادوبی عربیک اصلی (Adobe Arabic — رسمی و فوق‌العاده زیبا)",
+        shortTitle = "ادوبی عربیک",
+        regularRes = com.example.R.font.adobe_arabic,
+        boldRes = com.example.R.font.adobe_arabic_bold
+    ),
+    HARMATTAN(
+        persianTitle = "هارماتان نسخ (Harmattan — اعراب بسیار خوانا و تفکیک‌شده)",
+        shortTitle = "هارماتان",
+        regularRes = com.example.R.font.harmattan,
+        boldRes = com.example.R.font.harmattan_bold
+    ),
+    LATEEF(
+        persianTitle = "لطیف قرآنی (Lateef — خط نسخ لطیف و روان)",
+        shortTitle = "لطیف",
+        regularRes = com.example.R.font.lateef,
+        boldRes = com.example.R.font.lateef
+    ),
+    NOON_QURANIC(
+        persianTitle = "نون مصحف قرآنی (Noon — ویژه آیات و متون فصیح)",
+        shortTitle = "نون قرآنی",
+        regularRes = com.example.R.font.noon,
+        boldRes = com.example.R.font.noon
+    ),
+    DROID_NASKH(
+        persianTitle = "دروید نسخ عربی (Droid Arabic Naskh)",
+        shortTitle = "دروید نسخ",
+        regularRes = com.example.R.font.droid_naskh,
+        boldRes = com.example.R.font.droid_naskh
+    ),
+    NOTO_KUFI(
+        persianTitle = "کوفی هندسی عربی (Noto Kufi Arabic)",
+        shortTitle = "کوفی عربی",
+        regularRes = com.example.R.font.noto_kufi_arabic,
+        boldRes = com.example.R.font.noto_kufi_arabic
+    ),
+    REEM_KUFI(
+        persianTitle = "ریم کوفی مدرن (Reem Kufi)",
+        shortTitle = "ریم کوفی",
+        regularRes = com.example.R.font.reem_kufi,
+        boldRes = com.example.R.font.reem_kufi
+    ),
+    AREF_RUQAA(
+        persianTitle = "عارف رقعه خوشنویسی (Aref Ruqaa)",
+        shortTitle = "عارف رقعه",
+        regularRes = com.example.R.font.aref_ruqaa,
+        boldRes = com.example.R.font.aref_ruqaa
+    ),
+    CAIRO(
+        persianTitle = "قاهره مدرن عربی (Cairo)",
+        shortTitle = "قاهره",
+        regularRes = com.example.R.font.cairo,
+        boldRes = com.example.R.font.cairo
+    ),
+    ALMARAI(
+        persianTitle = "المراعی عربی (Almarai)",
+        shortTitle = "المراعی",
+        regularRes = com.example.R.font.almarai,
+        boldRes = com.example.R.font.almarai
+    ),
+    TAJAWAL(
+        persianTitle = "تجاول عربی (Tajawal)",
+        shortTitle = "تجاول",
+        regularRes = com.example.R.font.tajawal,
+        boldRes = com.example.R.font.tajawal
+    ),
+    EL_MESSIRI(
+        persianTitle = "المسیری هنری عربی (El Messiri)",
+        shortTitle = "المسیری",
+        regularRes = com.example.R.font.el_messiri,
+        boldRes = com.example.R.font.el_messiri
+    ),
+    IBM_PLEX_ARABIC(
+        persianTitle = "آی‌بی‌ام پلکس عربی (IBM Plex Sans Arabic)",
+        shortTitle = "آی‌بی‌ام عربی",
+        regularRes = com.example.R.font.ibm_plex_sans_arabic,
+        boldRes = com.example.R.font.ibm_plex_sans_arabic
+    ),
+    READEX_PRO(
+        persianTitle = "ریدکس پرو عربی (Readex Pro)",
+        shortTitle = "ریدکس پرو",
+        regularRes = com.example.R.font.readex_pro,
+        boldRes = com.example.R.font.readex_pro
+    ),
+    MATCH_APP(
+        persianTitle = "هماهنگ با فونت فارسی برنامه (وزیرمتن)",
+        shortTitle = "فونت برنامه",
+        regularRes = null,
+        boldRes = null
     );
 
     fun toFontFamily(forceBold: Boolean = false): FontFamily? {
@@ -939,8 +1042,25 @@ enum class ArabicFontPreset(
         )
     }
 
-    /** قلم عربی دیگر قلم کل برنامه را عوض نمی‌کند. */
-    fun toMatchingBuiltInPreset(): BuiltInFontPreset? = null
+    fun toMatchingBuiltInPreset(): BuiltInFontPreset? = when (this) {
+        AMIRI -> BuiltInFontPreset.AMIRI
+        SCHEHERAZADE -> BuiltInFontPreset.SCHEHERAZADE_NEW
+        ADOBE_ARABIC -> BuiltInFontPreset.ADOBE_ARABIC
+        HARMATTAN -> BuiltInFontPreset.HARMATTAN
+        LATEEF -> BuiltInFontPreset.LATEEF_ARABIC
+        NOON_QURANIC -> BuiltInFontPreset.NOON_QURANIC
+        DROID_NASKH -> BuiltInFontPreset.DROID_NASKH
+        NOTO_KUFI -> BuiltInFontPreset.NOTO_KUFI_ARABIC
+        REEM_KUFI -> BuiltInFontPreset.REEM_KUFI_ARABIC
+        AREF_RUQAA -> BuiltInFontPreset.AREF_RUQAA_ARABIC
+        CAIRO -> BuiltInFontPreset.CAIRO_ARABIC
+        ALMARAI -> BuiltInFontPreset.ALMARAI_ARABIC
+        TAJAWAL -> BuiltInFontPreset.TAJAWAL_ARABIC
+        EL_MESSIRI -> BuiltInFontPreset.EL_MESSIRI_ARABIC
+        IBM_PLEX_ARABIC -> BuiltInFontPreset.IBM_PLEX_ARABIC
+        READEX_PRO -> BuiltInFontPreset.READEX_PRO_ARABIC
+        MATCH_APP -> BuiltInFontPreset.IRANSANSX
+    }
 }
 
 val LocalAppThemeController = staticCompositionLocalOf<AppThemeController> {

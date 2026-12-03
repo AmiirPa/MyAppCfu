@@ -15,7 +15,8 @@ class OptionalLibrary1406Test {
         val coreIds = FlashcardAndQuizBank.allLessons.mapTo(HashSet()) { it.id }
         val missing = OptionalLibraryIds1406.PRUNED_09970EC.filter { it !in restoredSources && it !in coreIds }
         assertTrue("pruned lessons not restored: ${missing.take(20)} (${missing.size})", missing.isEmpty())
-        assertTrue(OptionalLibrary1406.totalCount >= OptionalLibraryIds1406.PRUNED_09970EC.size)
+        // ۱۴۰۵/۰۹/۱۰: درس‌های هرس‌شده دوباره در مسیر اصلی‌اند؛ کتابخانهٔ اختیاری فقط نسخه‌های قبلی را نگه می‌دارد.
+        assertTrue(OptionalLibraryIds1406.PRUNED_09970EC.none { OptionalLibrary1406.isPrunedFromCore(it) })
     }
 
     @Test

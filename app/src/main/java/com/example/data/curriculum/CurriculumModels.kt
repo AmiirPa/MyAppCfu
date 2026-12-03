@@ -210,8 +210,8 @@ object SubjectCatalog {
         SubjectMeta(
             id = "math",
             shortTitle = "ریاضی و آمار",
-            title = "ریاضی و آمار ۱، ۲ و ۳",
-            subtitle = "ریاضی و آمار ۱، ۲ و ۳ انسانی: معادله، تابع، آمار، احتمال و دنباله‌ها",
+            title = "ریاضی و آمار (اول ابتدایی تا دوازدهم)",
+            subtitle = "آموزش گام‌به‌گام از پایه اول تا نهم + ریاضی و آمار ۱، ۲ و ۳ انسانی: معادله، تابع، آمار، احتمال و دنباله‌ها",
             konkoorCoefficient = "ضریب ۶ کنکور انسانی ۱۴۰۶ + امتحان نهایی ۱۱ و ۱۲",
             targetForZeroStudent = "هدف قطعی: تسلط کامل از پایه تا سوالات تستی و تشریحی",
             color = SubjectMathColor,
@@ -220,8 +220,8 @@ object SubjectCatalog {
         SubjectMeta(
             id = "arabic",
             shortTitle = "عربی",
-            title = "عربی ۱، ۲ و ۳ (انسانی)",
-            subtitle = "عربی ۱، ۲ و ۳ انسانی: ترجمه و تعریب، ثلاثی مزید، مشتقات، اعراب، حال، تمییز و استثناء",
+            title = "عربی، زبان قرآن (هفتم تا دوازدهم)",
+            subtitle = "عربی پایه هفتم تا نهم + عربی ۱، ۲ و ۳ انسانی: ترجمه و تعریب، ثلاثی مزید، مشتقات، اعراب، حال، تمییز و استثناء",
             konkoorCoefficient = "ضریب ۵ کنکور انسانی ۱۴۰۶ + امتحان نهایی ۱۱ و ۱۲",
             targetForZeroStudent = "هدف قطعی: تسلط کامل از پایه هفتم تا کنکور و نهایی",
             color = SubjectArabicColor,
@@ -292,12 +292,12 @@ object SubjectCatalog {
         SubjectMeta(
             id = "farsi",
             shortTitle = "فارسی",
-            title = "فارسی ۱، ۲ و ۳",
-            subtitle = "فارسی دهم (چاپ ۱۴۰۳)، یازدهم (چاپ ۱۴۰۴) و دوازدهم (چاپ ۱۴۰۵): دستور، واژه، املا و سه قلمرو",
+            title = "فارسی جامع (اول ابتدایی تا دوازدهم)",
+            subtitle = "فارسی پایه اول تا نهم + فارسی دهم (۱۴۰۳)، یازدهم (۱۴۰۴) و دوازدهم (۱۴۰۵): دستور، واژه، املا و سه قلمرو",
             konkoorCoefficient = "بیشترین ضریب در امتحانات نهایی (۶۰٪ سوابق تحصیلی)",
-            targetForZeroStudent = "هدف: نمرهٔ ۲۰ امتحان نهایی فارسی ۳ و درصد بالای کنکور",
+            targetForZeroStudent = "هدف قطعی: تسلط از پایه اول تا نمره ۲۰ قطعی امتحان نهایی فارسی ۲ و ۳",
             color = Color(0xFFBE185D),
-            zeroReassurance = "نقش‌های دستوری، ساختمان واژه، املا و سه قلمرو هر درس، به ترتیب کتاب."
+            zeroReassurance = "از الفبا و خوانداری دبستان تا نقش‌های دستوری، ساختمان واژه و املای هم‌آواهای دوازدهم یک‌جا آماده است!"
         ),
         SubjectMeta(
             id = "dini",
@@ -312,15 +312,25 @@ object SubjectCatalog {
         SubjectMeta(
             id = "english",
             shortTitle = "زبان انگلیسی",
-            title = "زبان انگلیسی ۱، ۲ و ۳ (Vision)",
-            subtitle = "Vision 1، 2 و 3 (دهم تا دوازدهم): گرامر، واژگان، کلوزتست و درک مطلب",
+            title = "زبان انگلیسی (هفتم تا دوازدهم)",
+            subtitle = "Prospect 1-3 (هفتم تا نهم) + Vision 1-3 (دهم تا دوازدهم): گرامر، واژگان، کلوزتست و درک مطلب",
             konkoorCoefficient = "تأثیر مستقیم و بالا در سوابق تحصیلی امتحانات نهایی ۱۱ و ۱۲",
-            targetForZeroStudent = "هدف: نمرهٔ ۲۰ امتحان نهایی و درصد بالای کنکور",
+            targetForZeroStudent = "هدف قطعی: از پایه هفتم تا نمره کامل ۲۰ امتحان نهایی",
             color = SubjectEnglishColor,
-            zeroReassurance = "گرامر و واژگان هر درس Vision با مثال‌های روشن."
+            zeroReassurance = "با ساختار گرامری شفاف از پایه هفتم و الگوهای تکرارشونده، زبان را کامل بیاموز."
         ),
 
-        // ── درس عمومی فقط امتحان نهایی دوازدهم انسانی (سوابق تحصیلی) ──
+        // ── دروس اختصاصی امتحان نهایی دوازدهم (سوابق تحصیلی) ──
+        SubjectMeta(
+            id = "social_identity",
+            shortTitle = "هویت اجتماعی ۱۲",
+            title = "هویت اجتماعی دوازدهم (چاپ ۱۴۰۵ ویژه امتحان نهایی)",
+            subtitle = "صفحه ۰ تا آخر فصل‌های ۱ تا ۶ هویت اجتماعی ۱۲: کنش اجتماعی، هویت فردی و جمعی، تحولات هویتی، هویت ایرانی-اسلامی و جهانی‌شدن",
+            konkoorCoefficient = "امتحان نهایی دوازدهم (تأثیر مستقیم در ۶۰٪ سوابق تحصیلی)",
+            targetForZeroStudent = "هدف قطعی: نمره ۲۰ کامل در امتحان نهایی هویت اجتماعی دوازدهم",
+            color = Color(0xFF4F46E5),
+            zeroReassurance = "تمام تعاریف، نمودارها و سوالات پرتکرار امتحان نهایی هویت اجتماعی دوازدهم را خط‌به‌خط و خلاصه آماده کرده‌ایم."
+        ),
         SubjectMeta(
             id = "general_humanities",
             shortTitle = "سلامت و بهداشت ۱۲",
@@ -342,19 +352,144 @@ object SubjectCatalog {
             targetForZeroStudent = "هدف قطعی: قبولی قطعی در دانشگاه فرهنگیان ۱۴۰۶ از رشته انسانی",
             color = SubjectFarhangianColor,
             zeroReassurance = "همه منابع دفترچه اختصاصی فرهنگیان (قرائتی، هوش معلمی، دینی) و سوالات واقعی کانون ارزیابی و مصاحبه حضوری آماده است."
+        ),
+
+        // ── دروس پایه و پیش‌نیاز (اول ابتدایی تا نهم متوسطه اول) ──
+        SubjectMeta(
+            id = "social_studies",
+            shortTitle = "مطالعات اجتماعی (۳–۹)",
+            title = "مطالعات اجتماعی (سوم ابتدایی تا نهم)",
+            subtitle = "پیش‌نیاز مستقیم تاریخ، جغرافیا، جامعه‌شناسی و هویت اجتماعی کنکور انسانی",
+            konkoorCoefficient = "پیش‌نیاز پایه (دبستان و متوسطه اول)",
+            targetForZeroStudent = "هدف: ساختن زیربنای تاریخ، جغرافیا و جامعه از سوم تا نهم",
+            color = Color(0xFFB45309),
+            zeroReassurance = "تاریخ، جغرافیا و زندگی اجتماعی را گام‌به‌گام از پایه سوم تا نهم مرور کن."
+        ),
+        SubjectMeta(
+            id = "hedyeh",
+            shortTitle = "هدیه‌های آسمان (۲–۶)",
+            title = "هدیه‌های آسمان (دوم تا ششم دبستان)",
+            subtitle = "پیش‌نیاز پایه دین و زندگی در مقطع ابتدایی",
+            konkoorCoefficient = "پیش‌نیاز پایه (دبستان)",
+            targetForZeroStudent = "هدف: آشنایی ساده با مفاهیم دینی و اخلاقی پایه",
+            color = Color(0xFF16A34A),
+            zeroReassurance = "مفاهیم دینی و داستان‌های قرآنی پایه را ساده و روان یاد بگیر."
+        ),
+        SubjectMeta(
+            id = "payam",
+            shortTitle = "پیام‌های آسمان (۷–۹)",
+            title = "پیام‌های آسمان (هفتم تا نهم)",
+            subtitle = "پیش‌نیاز مستقیم دین و زندگی ۱، ۲ و ۳ متوسطه دوم",
+            konkoorCoefficient = "پیش‌نیاز پایه (متوسطه اول)",
+            targetForZeroStudent = "هدف: تسلط بر پایه‌های عقیدتی و اخلاقی پیش از دین و زندگی دهم",
+            color = Color(0xFF059669),
+            zeroReassurance = "اصول دین، احکام و اخلاق اسلامی پایه هفتم تا نهم را منظم مرور کن."
+        ),
+        SubjectMeta(
+            id = "quran",
+            shortTitle = "آموزش قرآن (۱–۹)",
+            title = "آموزش قرآن (اول ابتدایی تا نهم)",
+            subtitle = "روان‌خوانی، تجوید و فهم آیات — پیش‌نیاز عربی و دین و زندگی",
+            konkoorCoefficient = "پیش‌نیاز پایه (دبستان و متوسطه اول)",
+            targetForZeroStudent = "هدف: تسلط بر خوانش صحیح، حرکات و قواعد تجوید پایه",
+            color = Color(0xFF047857),
+            zeroReassurance = "از حروف و حرکات تا قواعد روان‌خوانی و تجوید را قدم‌به‌قدم یاد بگیر."
+        ),
+        SubjectMeta(
+            id = "science",
+            shortTitle = "علوم تجربی (۱–۹)",
+            title = "علوم تجربی (اول ابتدایی تا نهم)",
+            subtitle = "مبانی علوم طبیعی، زمین‌شناسی و سلامت — پیش‌نیاز جغرافیا و سلامت و بهداشت",
+            konkoorCoefficient = "پیش‌نیاز پایه (دبستان و متوسطه اول)",
+            targetForZeroStudent = "هدف: درک روشن مفاهیم پایه علوم زمین، بدن انسان و طبیعت",
+            color = Color(0xFF0E7490),
+            zeroReassurance = "تمام فصل‌های علوم اول تا نهم به زبان ساده و با مثال‌های روزمره توضیح داده شده‌اند."
+        ),
+        SubjectMeta(
+            id = "tafakkor",
+            shortTitle = "تفکر و پژوهش (۶–۸)",
+            title = "تفکر و پژوهش (ششم) و تفکر و سبک زندگی (هفتم و هشتم)",
+            subtitle = "مهارت پرسشگری و استدلال — پیش‌نیاز منطق دهم و روان‌شناسی یازدهم",
+            konkoorCoefficient = "پیش‌نیاز پایه (ششم تا هشتم)",
+            targetForZeroStudent = "هدف: تقویت تفکر نقادانه و تصمیم‌گیری پیش از منطق و فلسفه",
+            color = Color(0xFF6D28D9),
+            zeroReassurance = "با داستان‌ها و پرسش‌های کوتاه، مهارت استدلال و تحلیل را از پایه تقویت کن."
+        ),
+
+        // ── دروس عمومی متوسطهٔ دوم که پیش‌تر پنهان مانده بودند (نگارش، هنر، کارآفرینی، رسانه و محیط زیست، دفاعی، روش مطالعه) ──
+        SubjectMeta(
+            id = "negaresh",
+            shortTitle = "نگارش",
+            title = "نگارش ۱، ۲ و ۳ (و نگارش پایه‌ها)",
+            subtitle = "نگارش دهم، یازدهم و دوازدهم: قالب‌های نوشتن، بند، نامه، گزارش، داستان، نوشته‌های ادبی و پرورش متن",
+            konkoorCoefficient = "امتحان نهایی نگارش ۳ (دوازدهم) و ارزشیابی نگارش ۱ و ۲",
+            targetForZeroStudent = "هدف: نمرهٔ ۲۰ نگارش و انشای روان و درست",
+            color = Color(0xFF9D174D),
+            zeroReassurance = "از جمله‌سازی و بند تا نامه، گزارش، داستان و نوشته‌های ادبی، درس‌به‌درس با نمونه."
+        ),
+        SubjectMeta(
+            id = "media_environment",
+            shortTitle = "رسانه، محیط زیست و خانواده",
+            title = "تفکر و سواد رسانه‌ای، انسان و محیط زیست، مدیریت خانواده",
+            subtitle = "تفکر و سواد رسانه‌ای دهم، انسان و محیط زیست یازدهم، مدیریت خانواده و سبک زندگی دوازدهم",
+            konkoorCoefficient = "دروس عمومی متوسطهٔ دوم (ارزشیابی مدرسه)",
+            targetForZeroStudent = "هدف: نمرهٔ کامل دروس عمومی و مهارت‌های زندگی",
+            color = Color(0xFF0F766E),
+            zeroReassurance = "مفهوم‌های اصلی هر فصل با مثال‌های روزمره و پرسش کوتاه."
+        ),
+        SubjectMeta(
+            id = "karfan",
+            shortTitle = "کار و فناوری و کارآفرینی",
+            title = "کارگاه کارآفرینی و تولید / کار و فناوری",
+            subtitle = "کارگاه کارآفرینی و تولید (متوسطهٔ دوم) و کار و فناوری هفتم تا نهم",
+            konkoorCoefficient = "دروس عمومی (ارزشیابی مدرسه)",
+            targetForZeroStudent = "هدف: نمرهٔ کامل و آشنایی با کسب‌وکار، ایده و طرح کسب‌وکار",
+            color = Color(0xFFB45309),
+            zeroReassurance = "از ایده تا طرح کسب‌وکار، گام‌به‌گام و با نمونه."
+        ),
+        SubjectMeta(
+            id = "defa",
+            shortTitle = "آمادگی دفاعی",
+            title = "آمادگی دفاعی (پایهٔ دهم)",
+            subtitle = "امنیت، دفاع همه‌جانبه، پدافند غیرعامل، ایمنی و کمک‌های اولیه",
+            konkoorCoefficient = "درس عمومی دهم (ارزشیابی مدرسه)",
+            targetForZeroStudent = "هدف: نمرهٔ کامل آمادگی دفاعی",
+            color = Color(0xFF4D7C0F),
+            zeroReassurance = "فصل‌به‌فصل، کوتاه و روشن."
+        ),
+        SubjectMeta(
+            id = "honar",
+            shortTitle = "فرهنگ و هنر",
+            title = "فرهنگ و هنر (دبستان تا نهم) و هنر متوسطهٔ دوم",
+            subtitle = "هنرهای تجسمی، خوشنویسی، نمایش، موسیقی و صنایع دستی",
+            konkoorCoefficient = "درس عمومی (ارزشیابی مدرسه)",
+            targetForZeroStudent = "هدف: آشنایی با مبانی هنر و هنرهای ایرانی",
+            color = Color(0xFFC026D3),
+            zeroReassurance = "مبانی هنر و هنرهای ایرانی با زبان ساده."
+        ),
+        SubjectMeta(
+            id = "study_methods",
+            shortTitle = "روش مطالعه و برنامه‌ریزی",
+            title = "روش مطالعه، برنامه‌ریزی و تجربهٔ برترها",
+            subtitle = "روش‌های مطالعهٔ فعال، برنامه‌ریزی کنکور ۱۴۰۶، منابع رایگان و تجربهٔ رتبه‌های برتر",
+            konkoorCoefficient = "مهارت مطالعه (برای همهٔ درس‌ها)",
+            targetForZeroStudent = "هدف: درس خواندن منظم، مرور درست و مدیریت زمان",
+            color = Color(0xFF2563EB),
+            zeroReassurance = "روش‌های ساده و آزموده برای خواندن، مرور و برنامه‌ریزی."
         )
+
     )
 
-    /** دروس رسمی کنکور انسانی ۱۴۰۶، امتحان نهایی دوازدهم انسانی و فرهنگیان (فقط پایه‌های ۱۰ تا ۱۲). */
+    /** فهرست ۱۵ درس رسمی کنکور انسانی، امتحان نهایی و فرهنگیان ۱۴۰۶ (متوسطه دوم). */
     val officialExamSubjectIds: Set<String> = setOf(
         "fonoon", "math", "arabic", "philosophy", "sociology",
         "history", "geography", "psychology", "economics",
         "farsi", "dini", "english",
-        "general_humanities",
+        "social_identity", "general_humanities",
         "farhangian"
     )
 
-    /** فهرست کامل دروس مجاز برنامه (v7: فقط کنکور انسانی، نهایی و فرهنگیان؛ دروس دبستان و متوسطهٔ اول حذف شدند). */
+    /** فهرست کامل ۲۱ درس مجاز برنامه: ۱۵ درس رسمی کنکور/نهایی/فرهنگیان + ۶ درس پایه (اول تا نهم). */
     val allowedCatalogSubjectIds: Set<String> = subjects.map { it.id }.toSet()
 
     /**
@@ -566,7 +701,7 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> {
     val resolved = PhiloMathBookIndex1406.folder(id) ?: ArabicBookIndex1406.folder(id) ?: SocialBookIndex1406.folder(id) ?: computeSubcategoryFolder().let { f ->
         // درس قدیمیِ باقی‌مانده در همان شمارهٔ پوشهٔ کتاب v7 → همان عنوان پوشهٔ کتاب (یک پوشه، نه دو پوشهٔ هم‌شماره).
         v7CanonicalFolderTitles[normalizedSubjectId() + "#" + f.first]?.let { t -> f.first to t } ?: f
-    }
+    }.let { base -> BookIndex1406.folder(this, base) ?: base } // نمایهٔ کتاب رسمی: پوشه و عنوان درست
     cachedSubcategoryFolder = resolved
     return resolved
 }
@@ -574,8 +709,11 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> {
 /** (درس#شمارهٔ پوشه) → عنوان پوشهٔ کتاب v7 از نمایه‌های کتاب‌محور. */
 private val v7CanonicalFolderTitles: Map<String, String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
     val out = HashMap<String, String>()
-    for (l in PhiloMathBookIndex1406.lessons + ArabicBookIndex1406.lessons) {
-        val f = PhiloMathBookIndex1406.folder(l.id) ?: ArabicBookIndex1406.folder(l.id) ?: continue
+    for (l in PhiloMathBookIndex1406.lessons + ArabicBookIndex1406.lessons + FarhangianBookIndex1406.lessons) {
+        val f = FarhangianBookIndex1406.folder(l.id)
+            ?: PhiloMathBookIndex1406.folder(l.id)
+            ?: ArabicBookIndex1406.folder(l.id)
+            ?: continue
         out.putIfAbsent(l.normalizedSubjectId() + "#" + f.first, f.second)
     }
     out
@@ -1460,6 +1598,10 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "dini3-11-asr-shokoufai",
     "dini3-12-negahi-be-tamadon-jadid",
     "dini3-13-masouliyat-bozorg-ma",
+    "dini3-01-qaza-qadar",
+    "dini3-02-sonnat-elahi",
+    "dini3-03-towbe",
+    "dini3-04-donyaye-emruz",
     "dini_03_grade12_1405_complete",
     "dini_04_divine_laws_sunan_barzakh",
     "site-sub-08",
@@ -3716,6 +3858,7 @@ fun ZeroLesson.hierarchyGrade(): Grade =
     hierarchyGrade(normalizedSubjectId(), subcategoryFolder())
 
 fun ZeroLesson.hierarchyGrade(resolvedSubjectId: String, resolvedFolder: Pair<Int, String>): Grade {
+    BookIndex1406.grade(id)?.let { return it }
     PhiloMathBookIndex1406.grade(id)?.let { return it }
     ArabicBookIndex1406.grade(id)?.let { return it }
     SocialBookIndex1406.grade(id)?.let { return it }

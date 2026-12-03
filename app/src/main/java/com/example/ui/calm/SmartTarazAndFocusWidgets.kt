@@ -340,7 +340,8 @@ internal fun Taraz1406EstimatorCard(examResults: List<CloudExamResult>) {
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface
                 )
-                Konkoor1406TarazCalculator.NAHAEE_SPECS.take(6).forEach { spec ->
+                var showAllSpecs by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+                Konkoor1406TarazCalculator.NAHAEE_SPECS.let { if (showAllSpecs) it else it.take(6) }.forEach { spec ->
                     val current = nahaeeScores[spec.id] ?: spec.defaultScore
                     SliderMiniRow(
                         label = "${spec.title} (ضریب ${faDigits(spec.coefficient.toString())})",
@@ -358,7 +359,7 @@ internal fun Taraz1406EstimatorCard(examResults: List<CloudExamResult>) {
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface
                 )
-                Konkoor1406TarazCalculator.KONKOOR_SPECS.take(5).forEach { spec ->
+                Konkoor1406TarazCalculator.KONKOOR_SPECS.let { if (showAllSpecs) it else it.take(5) }.forEach { spec ->
                     val current = konkoorPercents[spec.id] ?: spec.defaultPercent
                     SliderMiniRow(
                         label = spec.title,
@@ -367,6 +368,9 @@ internal fun Taraz1406EstimatorCard(examResults: List<CloudExamResult>) {
                         range = 0f..100f,
                         onValueChange = { konkoorPercents[spec.id] = (it / 5f).roundToInt() * 5.0 }
                     )
+                }
+                androidx.compose.material3.TextButton(onClick = { showAllSpecs = !showAllSpecs }) {
+                    Text(if (showAllSpecs) "نمایش خلاصه" else "نمایش همهٔ دروس (${faDigits(Konkoor1406TarazCalculator.NAHAEE_SPECS.size + Konkoor1406TarazCalculator.KONKOOR_SPECS.size)})")
                 }
                 SliderMiniRow(
                     label = "دفترچه اختصاصی فرهنگیان (هوش + قرائتی)",

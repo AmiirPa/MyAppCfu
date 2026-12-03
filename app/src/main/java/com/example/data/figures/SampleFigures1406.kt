@@ -8,7 +8,7 @@ object SampleFigures1406 : LessonFigureSet {
     override val figures: List<LessonFigure> = listOf(
         LessonFigure(
             id = "sample-venn-intersection",
-            lessonId = "math_02b_sets_venn_intervals",
+            lessonId = "math1-r4-moadele1-mokhtasat-majmooe",
             afterStep = 1,
             title = "نمودار ون: اشتراک دو مجموعه",
             caption = "ناحیهٔ مشترک دو دایره، A ∩ B است: عضوهایی که هم در A هستند و هم در B.",
