@@ -136,6 +136,7 @@ fun ExamSessionScreen(
                             Spacer(Modifier.width(6.dp))
                             Text(q.item.questionText, style = MaterialTheme.typography.bodyLarge, color = t.ink, modifier = Modifier.weight(1f))
                         }
+                        ExamQuestionFigure(q.item.id)
                         Gap(14)
                         q.item.options.forEachIndexed { i, opt ->
                             val chosen = store.answers[q.number] == i
