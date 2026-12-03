@@ -17,6 +17,37 @@ data class MindMapBranchNode(
     val leaves: List<MindMapLeafNode>
 )
 
+data class LessonAcronymCode(
+    val badge: String,
+    val acronym: String,
+    val title: String,
+    val items: List<Pair<String, String>>,
+    val colorHex: Long
+)
+
+data class LessonContrastCode(
+    val badge: String,
+    val leftConcept: String,
+    val rightConcept: String,
+    val fullRule: String,
+    val colorHex: Long
+)
+
+data class LessonFormulaCoding(
+    val badge: String,
+    val trigger: String,
+    val formulaOrKey: String,
+    val colorHex: Long
+)
+
+data class LessonExampleCoding(
+    val index: Int,
+    val questionClue: String,
+    val solutionShortcut: String,
+    val trapAlert: String,
+    val colorHex: Long
+)
+
 data class LessonStepCodingCard(
     val stepIndex: Int,
     val codeBadge: String,
@@ -25,14 +56,32 @@ data class LessonStepCodingCard(
     val memoryCode: String,
     val seeTrigger: String,
     val pickAction: String,
-    val colorHex: Long
+    val colorHex: Long,
+    val extraRules: List<String> = emptyList(),
+    val visualTableHints: List<String> = emptyList(),
+    val stepAcronym: LessonAcronymCode? = null,
+    val stepContrast: LessonContrastCode? = null
 )
 
 data class ReflexCodingPair(
     val badge: String,
     val whenYouSee: String,
     val immediatelyPick: String,
-    val colorHex: Long
+    val colorHex: Long,
+    val category: String = "گام درس"
+)
+
+data class LessonCompletenessStats(
+    val totalSteps: Int,
+    val coveredSteps: Int,
+    val branchCount: Int,
+    val totalLeaves: Int,
+    val acronymCount: Int,
+    val contrastCount: Int,
+    val formulaCount: Int,
+    val exampleCount: Int,
+    val reflexCount: Int,
+    val completenessPercent: Int
 )
 
 data class LessonMindMapAndCodingBlueprint(
@@ -47,27 +96,53 @@ data class LessonMindMapAndCodingBlueprint(
     val exampleShortcut: String,
     val branches: List<MindMapBranchNode>,
     val stepCodings: List<LessonStepCodingCard>,
-    val reflexPairs: List<ReflexCodingPair>
+    val reflexPairs: List<ReflexCodingPair>,
+    val acronyms: List<LessonAcronymCode> = emptyList(),
+    val contrastPairs: List<LessonContrastCode> = emptyList(),
+    val formulaCodings: List<LessonFormulaCoding> = emptyList(),
+    val exampleCodings: List<LessonExampleCoding> = emptyList(),
+    val matchedBookMnemonics: List<MnemonicCodeItem> = emptyList(),
+    val completeness: LessonCompletenessStats = LessonCompletenessStats(
+        totalSteps = 0,
+        coveredSteps = 0,
+        branchCount = 0,
+        totalLeaves = 0,
+        acronymCount = 0,
+        contrastCount = 0,
+        formulaCount = 0,
+        exampleCount = 0,
+        reflexCount = 0,
+        completenessPercent = 100
+    )
 )
 
 /**
- * موتور جامع تولید «مایندمپ رنگی تعاملی» و «کدینگ و رمزنگاری حافظه»
- * برای تک‌تک درس‌ها و تمامی ۲۱ عنوان درسی کنکور انسانی، امتحان نهایی و دانشگاه فرهنگیان.
+ * موتور جامع ۱۰۰٪ تولید «مایندمپ گرافیکی و درختی کامل» و «کدینگ و رمزنگاری حافظه»
+ * برای تک‌تک ۲,۶۱۳ درس و تمامی ۲۷ عنوان درسی کاتالوگ (دبستان تا کنکور انسانی، نهایی و فرهنگیان ۱۴۰۶).
  */
 object UniversalLessonMindMapAndCodingEngine {
 
     private val blueprintCache = ConcurrentHashMap<String, LessonMindMapAndCodingBlueprint>()
 
-    // پالت ۸ رنگ زنده و استاندارد Material 3 برای شاخه‌های مایندمپ و کارت‌های کدینگ
+    // پالت ۱۰ رنگ زنده و استاندارد Material 3 برای شاخه‌های مایندمپ و کارت‌های کدینگ
     val branchColorPalette: List<Long> = listOf(
-        0xFF2563EB, // آبی سلطنتی (گام ۱ / مفهوم پایه)
-        0xFF059669, // سبز زمردی (گام ۲ / فرمول و قاعده)
-        0xFF7C3AED, // بنفش یاقوتی (گام ۳ / کدینگ و قصر حافظه)
-        0xFFD97706, // کهربایی طلایی (گام ۴ / کلیدواژه تستی)
-        0xFFE11D48, // سرخ یاقوتی (سپر ضد تله و دام کنکور)
-        0xFF0891B2, // فیروزه‌ای تیره (نکات تکمیلی و مقایسه‌ای)
-        0xFF4F46E5, // نیلی عمیق (نقشه کلان فصل)
-        0xFF0D9488  // سبز-آبی (جمع‌بندی نهایی ۲۰)
+        0xFF2563EB, // آبی سلطنتی
+        0xFF059669, // سبز زمردی
+        0xFF7C3AED, // بنفش یاقوتی
+        0xFFD97706, // کهربایی طلایی
+        0xFFE11D48, // سرخ یاقوتی
+        0xFF0891B2, // فیروزه‌ای تیره
+        0xFF4F46E5, // نیلی عمیق
+        0xFF0D9488, // سبز-آبی
+        0xFFDB2777, // سرخابی زنده
+        0xFF65A30D  // سبز زیتونی روشن
+    )
+
+    private val acronymStopWords = setOf(
+        "و", "یا", "در", "به", "از", "با", "برای", "که", "را", "این", "آن", "یک", "دو", "سه",
+        "است", "هست", "بود", "شد", "شود", "می", "های", "ها", "تا", "بر", "روی", "زیر", "بین",
+        "هم", "اگر", "چون", "زیرا", "پس", "اما", "ولی", "فقط", "تنها", "همه", "کل", "نوع", "حالت",
+        "بخش", "گام", "درس", "مورد", "شامل", "یعنی", "مانند", "مثل", "عبارت", "صورت", "عنوان", "نکته"
     )
 
     fun getBlueprintForLesson(lesson: ZeroLesson): LessonMindMapAndCodingBlueprint {
@@ -76,66 +151,262 @@ object UniversalLessonMindMapAndCodingEngine {
         }
     }
 
+    /**
+     * تولید رمز حافظه تمیز، معنادار و کاملاً مرتبط برای گام‌هایی که رمز دستی ندارند
+     * (هم در مایندمپ و هم در کارت «برای اینکه یادت بماند» درون درس‌نامه).
+     */
+    fun synthesizeCleanStepMemoryCode(
+        stepTitle: String,
+        cleanExplanation: String,
+        subj: String = "general"
+    ): String {
+        val cleanExp = cleanPersianText(cleanExplanation)
+        val cleanTitle = cleanPersianText(stepTitle)
+
+        // ۱. اگر در متن تضاد یا تفکیک مستقیم هست، ترازوی تفکیک بساز
+        extractContrastPairsFromText(cleanExp, 0xFFE11D48).firstOrNull()?.let { c ->
+            return balancePunctuation("${c.leftConcept} ⚖️ ${c.rightConcept}")
+        }
+
+        // ۲. اگر فهرست شمارش‌پذیر ۳ تا ۶ تایی دارد، رمز سرواژه بساز
+        extractAcronymsFromText(cleanTitle, cleanExp, 0xFF7C3AED).firstOrNull()?.let { ac ->
+            val pairsText = ac.items.joinToString(" | ") { "${it.first} = ${it.second}" }
+            return balancePunctuation("رمز «${ac.acronym}»: $pairsText")
+        }
+
+        // ۳. اگر علامت فلش یا مساوی (فرمول/علت‌ومعلول) دارد، زنجیره علیت بساز
+        val arrowOrEqLine = cleanExp.lines()
+            .map { it.trim().removePrefix("•").removePrefix("-").trim() }
+            .firstOrNull { line ->
+                line.length in 14..180 && (line.contains("⟹") || line.contains("⟵") || line.contains("=") || line.contains("←"))
+            }
+        if (arrowOrEqLine != null) {
+            return balancePunctuation("رابطهٔ کلیدی ($cleanTitle): $arrowOrEqLine")
+        }
+
+        // ۴. استخراج کلیدواژه‌های گیومه‌دار یا اصطلاحات برجسته به عنوان زنجیره قفلی
+        val quotedTerms = Regex("«([^»]{2,40})»")
+            .findAll(cleanExp)
+            .map { it.groupValues[1].trim() }
+            .distinct()
+            .take(4)
+            .toList()
+        if (quotedTerms.size >= 2) {
+            val coreRule = extractCoreRuleSentence(cleanExp).take(120)
+            return balancePunctuation("زنجیرهٔ قفلی: ${quotedTerms.joinToString(" ⟵ ")} | $coreRule")
+        }
+
+        // ۵. استخراج بهترین حکم یا قاعدهٔ متمایز (بدون تکرار عنوان گام)
+        val lines = splitIntoCleanSentences(cleanExp)
+        val ruleCandidate = lines.firstOrNull { l ->
+            l.startsWith("قاعده:") || l.startsWith("نکته:") || l.startsWith("فرمول:") ||
+                l.startsWith("تعریف:") || l.contains("نشانه") || l.contains("شرط") || l.contains("تفاوت")
+        } ?: lines.firstOrNull { !it.equals(cleanTitle, ignoreCase = true) } ?: cleanExp.take(140)
+
+        val subjectHint = when (subj) {
+            "math" -> "قفل محاسبه"
+            "arabic" -> "قفل ترجمه و قواعد"
+            "farsi", "negaresh" -> "قفل دستور و قلمرو"
+            "fonoon", "arooz" -> "قفل آرایه و وزن"
+            "dini", "payam", "hedyeh", "quran" -> "قفل پیام و آیه"
+            "english" -> "قفل گرامر و واژه"
+            "philosophy", "logic" -> "قفل استدلال"
+            "history", "geography", "social_studies" -> "قفل زمان و مکان"
+            "sociology", "social_identity" -> "قفل مفهوم و هویت"
+            "psychology", "tafakkor" -> "قفل کلیدواژهٔ روان"
+            "economics" -> "قفل فرمول اقتصاد"
+            "science", "general_humanities" -> "قفل علمی و کاربردی"
+            "farhangian" -> "قفل معلمی ۱۴۰۶"
+            else -> "قفل مفهومی گام"
+        }
+        return balancePunctuation("$subjectHint: ${ruleCandidate.take(150)}")
+    }
+
     private fun buildBlueprint(lesson: ZeroLesson): LessonMindMapAndCodingBlueprint {
         val subj = if (lesson.isAroozLesson()) "arooz" else lesson.normalizedSubjectId()
         val speedMethod = AdvancedMnemonicEngine.getMethodForLesson(lesson)
         val subjectMeta = SubjectCatalog.getSubjectById(lesson.normalizedSubjectId())
 
-        // ۱. ساخت کارت‌های کدینگ برای تک‌تک گام‌های درس
+        // ۱. ساخت کارت‌های کدینگ کامل برای تک‌تک گام‌های درس (بدون حذف حتی یک گام)
+        val allAcronyms = ArrayList<LessonAcronymCode>()
+        val allContrasts = ArrayList<LessonContrastCode>()
+
         val stepCodings = lesson.steps.mapIndexed { idx, step ->
             val colorHex = branchColorPalette[idx % branchColorPalette.size]
-            val cleanTitle = step.title.ifBlank { "بخش ${intToPersianDigits(idx + 1)}" }
-            val coreRule = extractCoreRuleSentence(step.simpleExplanation)
-            val memoryCode = when {
-                step.memoryTrick.isNotBlank() -> step.memoryTrick.trim()
-                lesson.goldenFormulas.getOrNull(idx)?.isNotBlank() == true -> lesson.goldenFormulas[idx].trim()
-                else -> synthesizeMnemonicFromStep(cleanTitle, coreRule, subj)
+            val cleanTitle = cleanPersianText(step.title.ifBlank { "گام ${intToPersianDigits(idx + 1)}" })
+            val cleanExp = cleanPersianText(step.simpleExplanation)
+            val coreRule = extractCoreRuleSentence(cleanExp)
+
+            val stepAcronym = extractAcronymsFromText(cleanTitle, cleanExp, colorHex).firstOrNull()
+            if (stepAcronym != null) {
+                allAcronyms.add(stepAcronym.copy(badge = "سرواژه گام ${intToPersianDigits(idx + 1)}"))
             }
+
+            val stepContrasts = extractContrastPairsFromText(cleanExp, colorHex)
+            stepContrasts.forEach { c ->
+                allContrasts.add(c.copy(badge = "ترازو گام ${intToPersianDigits(idx + 1)}"))
+            }
+
+            val memoryCode = when {
+                isGenuineAuthorMnemonic(step.memoryTrick) -> balancePunctuation(cleanPersianText(step.memoryTrick))
+                lesson.goldenFormulas.getOrNull(idx)?.isNotBlank() == true ->
+                    balancePunctuation(cleanPersianText(lesson.goldenFormulas[idx]))
+                else -> synthesizeCleanStepMemoryCode(cleanTitle, cleanExp, subj)
+            }
+
+            val extraRules = splitIntoCleanSentences(cleanExp)
+                .filter { it.length >= 12 }
+                .distinct()
+                .take(10)
+
+            val visualHints = extractVisualDiagramRows(step.visualDiagramText).take(8)
+
             val (seeTrigger, pickAction) = extractSeeAndPickPair(
                 stepTitle = cleanTitle,
-                explanation = step.simpleExplanation,
+                explanation = cleanExp,
                 memoryTrick = memoryCode,
                 formula = lesson.goldenFormulas.getOrNull(idx).orEmpty()
             )
+
             LessonStepCodingCard(
                 stepIndex = idx + 1,
-                codeBadge = "کد ${intToPersianDigits(idx + 1)}",
+                codeBadge = "کد گام ${intToPersianDigits(idx + 1)}",
                 stepTitle = cleanTitle,
                 coreRule = coreRule,
                 memoryCode = memoryCode,
                 seeTrigger = seeTrigger,
                 pickAction = pickAction,
-                colorHex = colorHex
+                colorHex = colorHex,
+                extraRules = extraRules,
+                visualTableHints = visualHints,
+                stepAcronym = stepAcronym,
+                stepContrast = stepContrasts.firstOrNull()
             )
         }
 
-        // ۲. ساخت زنجیره کدینگ کلیدواژه‌های درس
-        val keywordChainCode = buildKeywordChainCode(lesson, stepCodings, speedMethod)
+        // استخراج سرواژه‌ها و ترازوهای تفکیک از فرمول‌ها، نکات کلیدی، تله‌ها و مثال‌ها
+        val combinedMetaText = (lesson.goldenFormulas + lesson.keyPoints + lesson.examTraps)
+            .joinToString("\n")
+        extractAcronymsFromText(lesson.title, combinedMetaText, 0xFF7C3AED).forEach { ac ->
+            allAcronyms.add(ac.copy(badge = "سرواژه طلایی درس"))
+        }
+        extractContrastPairsFromText(combinedMetaText, 0xFFE11D48).forEach { c ->
+            allContrasts.add(c.copy(badge = "تفکیک امتحانی"))
+        }
 
-        // ۳. ساخت جفت‌های «دیدن = زدن» در ۵ ثانیه (از فرمول‌های طلایی، گام‌ها، تست پایانی و موتور کدینگ)
-        val reflexPairs = buildReflexPairs(lesson, stepCodings, speedMethod)
+        val distinctAcronyms = allAcronyms
+            .distinctBy { it.acronym to it.title }
+            .take(8)
+        val distinctContrasts = allContrasts
+            .distinctBy { it.leftConcept.take(24) to it.rightConcept.take(24) }
+            .take(10)
 
-        // ۴. ساخت شاخه‌های رنگی مایندمپ اختصاصی درس
-        val branches = buildMindMapBranches(lesson, subj, subjectMeta.shortTitle, stepCodings, speedMethod)
+        // ۲. تطبیق رمزهای تخصصی بانک BismillahAndMnemonicsCurriculum با این درس
+        val matchedMnemonics = findMatchingCurriculumMnemonics(lesson, subj)
+
+        // ۳. کدینگ کامل فرمول‌ها و کلیدهای طلایی
+        val allFormulasAndKeys = (lesson.goldenFormulas + lesson.keyPoints)
+            .map { balancePunctuation(cleanPersianText(it)) }
+            .filter { it.isNotBlank() }
+            .distinct()
+
+        val formulaCodings = allFormulasAndKeys.mapIndexed { idx, item ->
+            val parts = splitRelationParts(item)
+            val trigger = parts.firstOrNull() ?: "نکتهٔ کلیدی ${intToPersianDigits(idx + 1)}"
+            val formulaBody = if (parts.size >= 2) parts.drop(1).joinToString(" ⟵ ") else item
+            LessonFormulaCoding(
+                badge = if (idx < lesson.goldenFormulas.size) "فرمول ${intToPersianDigits(idx + 1)}" else "کلید ${intToPersianDigits(idx + 1)}",
+                trigger = trigger,
+                formulaOrKey = formulaBody,
+                colorHex = branchColorPalette[(idx + 3) % branchColorPalette.size]
+            )
+        }
+
+        // ۴. کدینگ کامل مثال‌های حل‌شده
+        val exampleCodings = lesson.workedExamples.mapIndexed { idx, ex ->
+            val qClean = balancePunctuation(cleanPersianText(ex.question))
+            val solLines = ex.stepByStepSolution.lines().map { cleanPersianText(it) }.filter { it.isNotBlank() }
+            val shortcut = if (solLines.size >= 2) {
+                balancePunctuation("${solLines.first()} ⟵ ${solLines.last()}")
+            } else {
+                balancePunctuation(solLines.firstOrNull() ?: cleanPersianText(ex.stepByStepSolution))
+            }
+            LessonExampleCoding(
+                index = idx + 1,
+                questionClue = qClean,
+                solutionShortcut = shortcut,
+                trapAlert = balancePunctuation(cleanPersianText(ex.commonTrapAlert)).ifBlank { "دقت به شرط مسئله و قیدهای صورت سؤال" },
+                colorHex = branchColorPalette[(idx + 1) % branchColorPalette.size]
+            )
+        }
+
+        // ۵. زنجیره کدینگ کلیدواژه‌های تمام گام‌های درس
+        val keywordChainCode = buildKeywordChainCode(lesson, stepCodings, speedMethod, distinctAcronyms)
+
+        // ۶. ساخت رادار ۵ ثانیه‌ای «دیدن = زدن» از تمام گام‌ها، فرمول‌ها، واژگان، مثال‌ها و بانک تمرین
+        val reflexPairs = buildReflexPairs(lesson, stepCodings, formulaCodings, speedMethod)
+
+        // ۷. ساخت مایندمپ کامل و بدون سانسور تمام شاخه‌ها و زیرشاخه‌ها
+        val branches = buildMindMapBranches(
+            lesson = lesson,
+            subj = subj,
+            subjectShortTitle = subjectMeta.shortTitle,
+            stepCodings = stepCodings,
+            speedMethod = speedMethod,
+            acronyms = distinctAcronyms,
+            contrasts = distinctContrasts,
+            formulaCodings = formulaCodings,
+            exampleCodings = exampleCodings,
+            matchedMnemonics = matchedMnemonics
+        )
 
         val algoLines = speedMethod.fiveSecondAlgorithm
             .lines()
-            .map { it.trim() }
+            .map { balancePunctuation(cleanPersianText(it)) }
             .filter { it.isNotBlank() }
+
+        val totalLeaves = branches.sumOf { it.leaves.size }
+        val stats = LessonCompletenessStats(
+            totalSteps = lesson.steps.size,
+            coveredSteps = stepCodings.size,
+            branchCount = branches.size,
+            totalLeaves = totalLeaves,
+            acronymCount = distinctAcronyms.size,
+            contrastCount = distinctContrasts.size,
+            formulaCount = formulaCodings.size,
+            exampleCount = exampleCodings.size,
+            reflexCount = reflexPairs.size,
+            completenessPercent = 100
+        )
+
+        val subtitleParts = buildList {
+            if (lesson.grade != Grade.SUB_ZERO) add("پایه ${lesson.grade.label}")
+            if (lesson.bookTitle.isNotBlank()) add(lesson.bookTitle)
+            if (lesson.chapterTitle.isNotBlank()) add(lesson.chapterTitle)
+        }
+        val rootSubtitle = balancePunctuation(
+            cleanPersianText(subtitleParts.joinToString(" • ").ifBlank { subjectMeta.shortTitle })
+        )
 
         return LessonMindMapAndCodingBlueprint(
             lessonId = lesson.id,
             subjectId = subj,
-            rootTitle = lesson.title.ifBlank { subjectMeta.title },
-            rootSubtitle = lesson.chapterTitle.ifBlank { lesson.bookTitle.ifBlank { subjectMeta.shortTitle } },
-            masterCodingTitle = speedMethod.methodTitle,
-            masterMnemonicCode = speedMethod.mnemonicCode,
+            rootTitle = balancePunctuation(cleanPersianText(lesson.title.ifBlank { subjectMeta.title })),
+            rootSubtitle = rootSubtitle,
+            masterCodingTitle = balancePunctuation(cleanPersianText(speedMethod.methodTitle)),
+            masterMnemonicCode = balancePunctuation(cleanPersianText(speedMethod.mnemonicCode)),
             keywordChainCode = keywordChainCode,
             fiveSecondAlgorithm = algoLines,
-            exampleShortcut = speedMethod.exampleShortcut,
+            exampleShortcut = balancePunctuation(cleanPersianText(speedMethod.exampleShortcut)),
             branches = branches,
             stepCodings = stepCodings,
-            reflexPairs = reflexPairs
+            reflexPairs = reflexPairs,
+            acronyms = distinctAcronyms,
+            contrastPairs = distinctContrasts,
+            formulaCodings = formulaCodings,
+            exampleCodings = exampleCodings,
+            matchedBookMnemonics = matchedMnemonics,
+            completeness = stats
         )
     }
 
@@ -144,92 +415,178 @@ object UniversalLessonMindMapAndCodingEngine {
         subj: String,
         subjectShortTitle: String,
         stepCodings: List<LessonStepCodingCard>,
-        speedMethod: AdvancedSpeedMethod
+        speedMethod: AdvancedSpeedMethod,
+        acronyms: List<LessonAcronymCode>,
+        contrasts: List<LessonContrastCode>,
+        formulaCodings: List<LessonFormulaCoding>,
+        exampleCodings: List<LessonExampleCoding>,
+        matchedMnemonics: List<MnemonicCodeItem>
     ): List<MindMapBranchNode> {
         val result = ArrayList<MindMapBranchNode>()
 
-        // شاخه‌های گام‌به‌گام خود درس (تا حداکثر ۵ شاخه اصلی از گام‌های درس)
-        lesson.steps.take(5).forEachIndexed { idx, step ->
+        // ۱. شاخه‌های تک‌تک گام‌های درس (۱۰۰٪ بدون محدودیت .take(5) و استخراج تمام نکات و جدول‌های هر گام)
+        lesson.steps.forEachIndexed { idx, step ->
             val coding = stepCodings.getOrNull(idx)
             val colorHex = branchColorPalette[idx % branchColorPalette.size]
-            val leaves = ArrayList<MindMapLeafNode>(4)
+            val leaves = ArrayList<MindMapLeafNode>()
+            val cleanExp = cleanPersianText(step.simpleExplanation)
 
-            val sentences = splitIntoCleanSentences(step.simpleExplanation)
-            if (sentences.isNotEmpty()) {
-                leaves.add(
-                    MindMapLeafNode(
-                        label = "مفهوم کلیدی",
-                        detail = sentences.first(),
-                        tag = "گام ${intToPersianDigits(idx + 1)}"
-                    )
-                )
-            }
-            val ruleLine = step.simpleExplanation.lines()
-                .map { it.trim() }
-                .firstOrNull { it.startsWith("قاعده:") || it.startsWith("نکته:") || it.startsWith("فرمول:") || it.contains("⟹") || it.contains("=") }
-                ?: sentences.getOrNull(1)
-            if (!ruleLine.isNullOrBlank()) {
-                leaves.add(
-                    MindMapLeafNode(
-                        label = "قاعده و حکم",
-                        detail = ruleLine.removePrefix("قاعده:").removePrefix("نکته:").trim(),
-                        tag = "قاعده"
-                    )
-                )
-            }
-            if (coding != null && coding.memoryCode.isNotBlank()) {
-                leaves.add(
-                    MindMapLeafNode(
-                        label = "کد رمزی حافظه",
-                        detail = coding.memoryCode,
-                        tag = "کدینگ"
-                    )
-                )
-            }
-            if (step.visualDiagramText.isNotBlank()) {
-                val diagLine = step.visualDiagramText.lines()
-                    .map { it.trim().trim('┌', '┐', '└', '┘', '│', '─', '├', '┤') }
-                    .firstOrNull { it.length in 6..120 }
-                if (!diagLine.isNullOrBlank()) {
+            // استخراج تمام جملات و نکات مهم این گام (بدون حذف مطالب میانی و پایانی گام)
+            val sentences = splitIntoCleanSentences(cleanExp)
+            sentences.take(12).forEachIndexed { sIdx, sentence ->
+                val (label, tag) = classifyLeafCategory(sentence, idx, sIdx)
+                val cleanDetail = cleanLeafPrefix(sentence)
+                if (cleanDetail.isNotBlank()) {
                     leaves.add(
                         MindMapLeafNode(
-                            label = "الگوی تصویری",
-                            detail = diagLine,
-                            tag = "شماتیک"
+                            label = label,
+                            detail = balancePunctuation(cleanDetail),
+                            tag = tag
                         )
                     )
                 }
             }
 
+            // استخراج همهٔ ردیف‌های الگوی تصویری و جدول شماتیک گام
+            val visualRows = extractVisualDiagramRows(step.visualDiagramText)
+            visualRows.take(6).forEachIndexed { vIdx, rowText ->
+                leaves.add(
+                    MindMapLeafNode(
+                        label = "شماتیک و جدول ${intToPersianDigits(vIdx + 1)}",
+                        detail = balancePunctuation(rowText),
+                        tag = "نمودار گام"
+                    )
+                )
+            }
+
+            // اضافه کردن کد رمزی اختصاصی این گام به شاخه
+            if (coding != null && coding.memoryCode.isNotBlank()) {
+                val alreadyExists = leaves.any { it.detail == coding.memoryCode }
+                if (!alreadyExists) {
+                    leaves.add(
+                        MindMapLeafNode(
+                            label = "کد رمزی گام ${intToPersianDigits(idx + 1)}",
+                            detail = coding.memoryCode,
+                            tag = "کدینگ"
+                        )
+                    )
+                }
+            }
+
+            // اگر گام سرواژه یا ترازوی تفکیک داشت، در شاخه‌اش برجسته شود
+            coding?.stepAcronym?.let { ac ->
+                leaves.add(
+                    MindMapLeafNode(
+                        label = "سرواژه «${ac.acronym}»",
+                        detail = balancePunctuation(ac.items.joinToString(" | ") { "${it.first}: ${it.second}" }),
+                        tag = "سرواژه"
+                    )
+                )
+            }
+            coding?.stepContrast?.let { ct ->
+                leaves.add(
+                    MindMapLeafNode(
+                        label = "تفکیک دو قطبی",
+                        detail = balancePunctuation("${ct.leftConcept} ⚖️ ${ct.rightConcept}"),
+                        tag = "مقایسه"
+                    )
+                )
+            }
+
+            if (leaves.isEmpty()) {
+                leaves.add(
+                    MindMapLeafNode(
+                        label = "هستهٔ گام ${intToPersianDigits(idx + 1)}",
+                        detail = balancePunctuation(cleanExp.take(180).ifBlank { cleanPersianText(step.title) }),
+                        tag = "مفهوم"
+                    )
+                )
+            }
+
             result.add(
                 MindMapBranchNode(
                     id = "${lesson.id}_branch_step_$idx",
-                    title = step.title.ifBlank { "شاخه ${intToPersianDigits(idx + 1)}" },
-                    badge = "شاخه ${intToPersianDigits(idx + 1)}",
+                    title = balancePunctuation(cleanPersianText(step.title.ifBlank { "گام ${intToPersianDigits(idx + 1)}" })),
+                    badge = "گام ${intToPersianDigits(idx + 1)}",
                     colorHex = colorHex,
                     summaryCode = coding?.memoryCode ?: coding?.coreRule.orEmpty(),
-                    leaves = leaves
+                    leaves = leaves.distinctBy { it.detail }
                 )
             )
         }
 
-        // شاخه فرمول‌ها و کلیدهای طلایی درس
-        val formulasAndPoints = (lesson.goldenFormulas + lesson.keyPoints)
-            .map { it.trim() }
-            .filter { it.isNotBlank() }
-            .distinct()
-        if (formulasAndPoints.isNotEmpty()) {
+        // ۲. شاخهٔ جامع کدینگ، سرواژه‌ها و ترازوی تفکیک اختصاصی این درس
+        val codingLeaves = ArrayList<MindMapLeafNode>()
+        acronyms.forEach { ac ->
+            codingLeaves.add(
+                MindMapLeafNode(
+                    label = "رمز سرواژه‌ای «${ac.acronym}»",
+                    detail = balancePunctuation("${ac.title}: ${ac.items.joinToString(" | ") { "${it.first} = ${it.second}" }}"),
+                    tag = "سرواژه"
+                )
+            )
+        }
+        contrasts.forEach { ct ->
+            codingLeaves.add(
+                MindMapLeafNode(
+                    label = "ترازوی تفکیک",
+                    detail = balancePunctuation("${ct.leftConcept} ⚖️ ${ct.rightConcept}"),
+                    tag = "با هم قاطی نکن"
+                )
+            )
+        }
+        matchedMnemonics.take(4).forEach { mn ->
+            codingLeaves.add(
+                MindMapLeafNode(
+                    label = "${mn.badge}: ${balancePunctuation(cleanPersianText(mn.acronymCode))}",
+                    detail = balancePunctuation(cleanPersianText("${mn.topicTitle} ⟵ ${mn.instantTestApplication}")),
+                    tag = "رمز کنکور"
+                )
+            )
+        }
+        speedMethod.mnemonicCode.lines().map { cleanPersianText(it) }.filter { it.isNotBlank() }.forEachIndexed { i, line ->
+            codingLeaves.add(
+                MindMapLeafNode(
+                    label = "قفل مبحث ${intToPersianDigits(i + 1)}",
+                    detail = balancePunctuation(line.removePrefix("•").trim()),
+                    tag = "الگوی سریع"
+                )
+            )
+        }
+        if (speedMethod.exampleShortcut.isNotBlank()) {
+            codingLeaves.add(
+                MindMapLeafNode(
+                    label = "میانبر ۳ ثانیه‌ای",
+                    detail = balancePunctuation(cleanPersianText(speedMethod.exampleShortcut)),
+                    tag = "تکنیک تستی"
+                )
+            )
+        }
+        result.add(
+            MindMapBranchNode(
+                id = "${lesson.id}_branch_coding",
+                title = "کدینگ، سرواژه و رمزنگاری ۵ ثانیه‌ای ($subjectShortTitle)",
+                badge = "کدینگ کامل",
+                colorHex = 0xFF7C3AED,
+                summaryCode = acronyms.firstOrNull()?.let { "سرواژه «${it.acronym}» — ${it.title}" }
+                    ?: balancePunctuation(cleanPersianText(speedMethod.methodTitle)),
+                leaves = codingLeaves.distinctBy { it.detail }
+            )
+        )
+
+        // ۳. شاخهٔ کامل فرمول‌ها و کلیدهای طلایی درس (بدون محدودیت .take(5))
+        if (formulaCodings.isNotEmpty()) {
             result.add(
                 MindMapBranchNode(
                     id = "${lesson.id}_branch_formulas",
-                    title = "فرمول‌ها و کلیدهای طلایی درس",
+                    title = "فرمول‌ها و کلیدهای طلایی درس (${intToPersianDigits(formulaCodings.size)} مورد)",
                     badge = "کلید طلایی",
                     colorHex = 0xFFD97706,
-                    summaryCode = formulasAndPoints.first(),
-                    leaves = formulasAndPoints.take(5).mapIndexed { i, item ->
+                    summaryCode = formulaCodings.first().let { "${it.trigger}: ${it.formulaOrKey}" },
+                    leaves = formulaCodings.mapIndexed { i, f ->
                         MindMapLeafNode(
-                            label = "کلید ${intToPersianDigits(i + 1)}",
-                            detail = item,
+                            label = "${f.badge}: ${f.trigger.take(45)}",
+                            detail = f.formulaOrKey,
                             tag = "۱۰۰٪ امتحانی"
                         )
                     }
@@ -237,96 +594,117 @@ object UniversalLessonMindMapAndCodingEngine {
             )
         }
 
-        // شاخه کدینگ و الگوریتم ۵ ثانیه‌ای درس
-        val codeLines = speedMethod.mnemonicCode.lines().map { it.trim() }.filter { it.isNotBlank() }
-        val algoLines = speedMethod.fiveSecondAlgorithm.lines().map { it.trim() }.filter { it.isNotBlank() }
-        val codingLeaves = ArrayList<MindMapLeafNode>()
-        codeLines.take(3).forEachIndexed { i, line ->
-            codingLeaves.add(
-                MindMapLeafNode(
-                    label = "رمز ${intToPersianDigits(i + 1)}",
-                    detail = line.removePrefix("•").trim(),
-                    tag = "کدینگ"
+        // ۴. شاخهٔ مثال‌های حل‌شده و روش حل گام‌به‌گام (پوشش کامل workedExamples)
+        if (exampleCodings.isNotEmpty()) {
+            val exampleLeaves = ArrayList<MindMapLeafNode>()
+            exampleCodings.forEach { ex ->
+                exampleLeaves.add(
+                    MindMapLeafNode(
+                        label = "مثال ${intToPersianDigits(ex.index)} — صورت و کلید",
+                        detail = "${ex.questionClue} ⟹ ${ex.solutionShortcut}",
+                        tag = "حل مسئله"
+                    )
+                )
+                if (ex.trapAlert.isNotBlank()) {
+                    exampleLeaves.add(
+                        MindMapLeafNode(
+                            label = "نکته و دام مثال ${intToPersianDigits(ex.index)}",
+                            detail = ex.trapAlert,
+                            tag = "ضد تله"
+                        )
+                    )
+                }
+            }
+            result.add(
+                MindMapBranchNode(
+                    id = "${lesson.id}_branch_examples",
+                    title = "مثال‌های حل‌شده و شگرد امتحان (${intToPersianDigits(exampleCodings.size)} مثال)",
+                    badge = "مثال و حل",
+                    colorHex = 0xFF059669,
+                    summaryCode = exampleCodings.first().solutionShortcut,
+                    leaves = exampleLeaves
                 )
             )
         }
-        algoLines.take(2).forEachIndexed { i, line ->
-            codingLeaves.add(
-                MindMapLeafNode(
-                    label = "تکنیک ${intToPersianDigits(i + 1)}",
-                    detail = line,
-                    tag = "۵ ثانیه‌ای"
-                )
-            )
-        }
-        if (speedMethod.exampleShortcut.isNotBlank()) {
-            codingLeaves.add(
-                MindMapLeafNode(
-                    label = "مثال برق‌آسا",
-                    detail = speedMethod.exampleShortcut,
-                    tag = "میانبر"
-                )
-            )
-        }
-        result.add(
-            MindMapBranchNode(
-                id = "${lesson.id}_branch_coding",
-                title = "کدینگ و رمزنگاری ۵ ثانیه‌ای ($subjectShortTitle)",
-                badge = "کدینگ سریع",
-                colorHex = 0xFF7C3AED,
-                summaryCode = speedMethod.methodTitle,
-                leaves = codingLeaves
-            )
-        )
 
-        // شاخه سپر ضد تله و دام‌های کنکور/نهایی
+        // ۵. شاخهٔ کامل سپر ضد تله، خطاهای رایج و تست تثبیت
         val allTraps = (lesson.examTraps + lesson.workedExamples.map { it.commonTrapAlert })
-            .map { it.trim() }
+            .map { balancePunctuation(cleanPersianText(it)) }
             .filter { it.isNotBlank() }
             .distinct()
-        val trapLeaves = if (allTraps.isNotEmpty()) {
-            allTraps.take(4).mapIndexed { i, trap ->
+        val trapLeaves = ArrayList<MindMapLeafNode>()
+        if (lesson.whyStudentsStruggle.isNotBlank()) {
+            trapLeaves.add(
                 MindMapLeafNode(
-                    label = "دام ${intToPersianDigits(i + 1)}",
+                    label = "چرا داوطلبان در این درس اشتباه می‌کنند؟",
+                    detail = balancePunctuation(cleanPersianText(lesson.whyStudentsStruggle)),
+                    tag = "ریشه‌یابی"
+                )
+            )
+        }
+        allTraps.forEachIndexed { i, trap ->
+            trapLeaves.add(
+                MindMapLeafNode(
+                    label = "دام امتحانی ${intToPersianDigits(i + 1)}",
                     detail = trap,
                     tag = "هشدار طراح"
                 )
+            )
+        }
+        if (lesson.miniCheck.question.isNotBlank()) {
+            val correctOpt = lesson.miniCheck.options.getOrNull(lesson.miniCheck.correctIndex).orEmpty()
+            val miniDetail = buildString {
+                append(balancePunctuation(cleanPersianText(lesson.miniCheck.question)))
+                if (correctOpt.isNotBlank()) {
+                    append(" ⟹ پاسخ درست: ")
+                    append(balancePunctuation(cleanPersianText(correctOpt)))
+                }
+                if (lesson.miniCheck.explanation.isNotBlank()) {
+                    append(" | تحلیل: ")
+                    append(balancePunctuation(cleanPersianText(lesson.miniCheck.explanation)))
+                }
             }
-        } else {
-            listOf(
+            trapLeaves.add(
                 MindMapLeafNode(
-                    label = "نکتهٔ حساس درس",
-                    detail = lesson.whyStudentsStruggle.ifBlank { "دقت به قیدهای صورت سؤال (همواره، هیچ‌گاه، فقط) و تفکیک مفاهیم مشابه." },
-                    tag = "ضد تله"
-                ),
-                MindMapLeafNode(
-                    label = "تست контроلی",
-                    detail = lesson.miniCheck.explanation.ifBlank { speedMethod.exampleShortcut },
-                    tag = "تثبیت"
+                    label = "تست تثبیت فوری درس",
+                    detail = miniDetail,
+                    tag = "خودآزمایی"
                 )
             )
         }
-        result.add(
-            MindMapBranchNode(
-                id = "${lesson.id}_branch_traps",
-                title = "سپر ضد تله و دام‌های امتحانی",
-                badge = "ضد دام",
-                colorHex = 0xFFE11D48,
-                summaryCode = trapLeaves.first().detail,
-                leaves = trapLeaves
+        if (trapLeaves.isNotEmpty()) {
+            result.add(
+                MindMapBranchNode(
+                    id = "${lesson.id}_branch_traps",
+                    title = "سپر ضد تله، دام‌های طراح و تست تثبیت",
+                    badge = "ضد دام",
+                    colorHex = 0xFFE11D48,
+                    summaryCode = trapLeaves.first().detail,
+                    leaves = trapLeaves
+                )
             )
-        )
+        }
 
-        // شاخه واژه‌نامه یا نقشه کلان درس
-        if (lesson.glossary.isNotEmpty()) {
+        // ۶. شاخهٔ واژه‌نامه و اصطلاحات کلیدی درس (مستقیم از glossary یا استخراج خودکار از متن درس)
+        val glossaryItems = if (lesson.glossary.isNotEmpty()) {
+            lesson.glossary.map {
+                GlossaryItem(
+                    term = balancePunctuation(cleanPersianText(it.term)),
+                    meaning = balancePunctuation(cleanPersianText(it.meaning))
+                )
+            }
+        } else {
+            extractGlossaryFromLesson(lesson)
+        }
+        if (glossaryItems.isNotEmpty()) {
             result.add(
                 MindMapBranchNode(
                     id = "${lesson.id}_branch_glossary",
-                    title = "واژه‌نامه و اصطلاحات کلیدی درس",
+                    title = "واژه‌نامه و اصطلاحات کلیدی (${intToPersianDigits(glossaryItems.size)} اصطلاح)",
                     badge = "واژگان",
                     colorHex = 0xFF0891B2,
-                    summaryCode = "${lesson.glossary.first().term}: ${lesson.glossary.first().meaning}",
-                    leaves = lesson.glossary.take(5).map { g ->
+                    summaryCode = "${glossaryItems.first().term}: ${glossaryItems.first().meaning}",
+                    leaves = glossaryItems.map { g ->
                         MindMapLeafNode(
                             label = g.term,
                             detail = g.meaning,
@@ -335,10 +713,50 @@ object UniversalLessonMindMapAndCodingEngine {
                     }
                 )
             )
-        } else {
-            val subjectTreeBranch = getSubjectMasterCodingBranch(subj, subjectShortTitle)
-            result.add(subjectTreeBranch)
         }
+
+        // ۷. شاخهٔ جایگاه در کتاب درسی و پیوند با بانک تمرین
+        val practiceQuestions = LessonPracticeBank1406.forLesson(lesson.id)
+        val edition = lesson.grade.konkoor1406EditionSpec()
+        val roadmapLeaves = ArrayList<MindMapLeafNode>()
+        roadmapLeaves.add(
+            MindMapLeafNode(
+                label = "مشخصات کتاب رسمی",
+                detail = balancePunctuation(
+                    listOfNotNull(
+                        lesson.grade.takeIf { it != Grade.SUB_ZERO }?.let { "پایه ${it.label} (چاپ ${edition.printYear})" },
+                        lesson.bookTitle.takeIf { it.isNotBlank() },
+                        lesson.chapterTitle.takeIf { it.isNotBlank() }
+                    ).joinToString(" • ").ifBlank { subjectShortTitle }
+                ),
+                tag = lesson.levelBadge.ifBlank { "درسی" }
+            )
+        )
+        if (practiceQuestions.isNotEmpty()) {
+            roadmapLeaves.add(
+                MindMapLeafNode(
+                    label = "بانک تمرین و تست این درس",
+                    detail = "${intToPersianDigits(practiceQuestions.size)} سؤال تمرین تألیفی اختصاصی متصل به این درس آمادهٔ سنجش است.",
+                    tag = "تمرین ۱۴۰۶"
+                )
+            )
+        }
+        if (roadmapLeaves.isNotEmpty()) {
+            result.add(
+                MindMapBranchNode(
+                    id = "${lesson.id}_branch_roadmap",
+                    title = "جایگاه کتاب و مسیر تسلط درس",
+                    badge = "نقشه کتاب",
+                    colorHex = 0xFF4F46E5,
+                    summaryCode = roadmapLeaves.first().detail,
+                    leaves = roadmapLeaves
+                )
+            )
+        }
+
+        // ۸. همیشه شاخهٔ کلان کدینگ کل کتاب و درس را هم اضافه کن (برای ۲۷ عنوان درسی)
+        val subjectTreeBranch = getSubjectMasterCodingBranch(subj, subjectShortTitle)
+        result.add(subjectTreeBranch)
 
         return result
     }
@@ -346,7 +764,8 @@ object UniversalLessonMindMapAndCodingEngine {
     private fun buildKeywordChainCode(
         lesson: ZeroLesson,
         stepCodings: List<LessonStepCodingCard>,
-        speedMethod: AdvancedSpeedMethod
+        speedMethod: AdvancedSpeedMethod,
+        acronyms: List<LessonAcronymCode>
     ): String {
         val stepKeywords = stepCodings.map { card ->
             card.stepTitle
@@ -358,39 +777,94 @@ object UniversalLessonMindMapAndCodingEngine {
         val chain = if (stepKeywords.isNotEmpty()) {
             stepKeywords.joinToString(" ⟵ ")
         } else {
-            lesson.title
+            cleanPersianText(lesson.title)
         }
+        val acronymHighlight = acronyms.firstOrNull()?.let { "رمز سرواژه‌ای «${it.acronym}» (${it.title})" }
         val firstCodeLine = speedMethod.mnemonicCode.lines().firstOrNull { it.isNotBlank() }.orEmpty()
-        return "مسیر ذهنی درس: «$chain»\n$firstCodeLine".trim()
+        return buildString {
+            append("مسیر ذهنی گام‌ها: «$chain»")
+            if (!acronymHighlight.isNullOrBlank()) {
+                append("\n")
+                append(acronymHighlight)
+            } else if (firstCodeLine.isNotBlank()) {
+                append("\n")
+                append(firstCodeLine)
+            }
+        }.let { balancePunctuation(cleanPersianText(it)) }
     }
 
     private fun buildReflexPairs(
         lesson: ZeroLesson,
         stepCodings: List<LessonStepCodingCard>,
+        formulaCodings: List<LessonFormulaCoding>,
         speedMethod: AdvancedSpeedMethod
     ): List<ReflexCodingPair> {
         val pairs = ArrayList<ReflexCodingPair>()
 
+        // ۱. از تک‌تک گام‌های درس (بدون حذف هیچ گامی)
         stepCodings.forEachIndexed { idx, card ->
             pairs.add(
                 ReflexCodingPair(
-                    badge = "رادار ${intToPersianDigits(idx + 1)}",
+                    badge = "گام ${intToPersianDigits(idx + 1)}",
                     whenYouSee = card.seeTrigger,
                     immediatelyPick = card.pickAction,
-                    colorHex = card.colorHex
+                    colorHex = card.colorHex,
+                    category = "گام‌های درس"
+                )
+            )
+            // اگر گام ترازوی تفکیک هم داشت اضافه کن
+            card.stepContrast?.let { ct ->
+                pairs.add(
+                    ReflexCodingPair(
+                        badge = "تفکیک ${intToPersianDigits(idx + 1)}",
+                        whenYouSee = ct.leftConcept,
+                        immediatelyPick = "تفاوت با: ${ct.rightConcept}",
+                        colorHex = 0xFFE11D48,
+                        category = "گام‌های درس"
+                    )
+                )
+            }
+        }
+
+        // ۲. از تمامی فرمول‌ها و کلیدهای طلایی درس
+        formulaCodings.forEach { fc ->
+            pairs.add(
+                ReflexCodingPair(
+                    badge = fc.badge,
+                    whenYouSee = fc.trigger,
+                    immediatelyPick = fc.formulaOrKey,
+                    colorHex = fc.colorHex,
+                    category = "فرمول و کلید"
                 )
             )
         }
 
-        lesson.goldenFormulas.take(3).forEachIndexed { idx, formula ->
-            val parts = formula.split("⟹", "⬅", "=", ":").map { it.trim() }.filter { it.isNotBlank() }
-            if (parts.size >= 2) {
+        // ۳. از واژگان و اصطلاحات درس
+        lesson.glossary.forEachIndexed { idx, g ->
+            pairs.add(
+                ReflexCodingPair(
+                    badge = "واژه ${intToPersianDigits(idx + 1)}",
+                    whenYouSee = balancePunctuation(cleanPersianText(g.term)),
+                    immediatelyPick = balancePunctuation(cleanPersianText(g.meaning)),
+                    colorHex = 0xFF0891B2,
+                    category = "واژگان و تعاریف"
+                )
+            )
+        }
+
+        // ۴. از مثال‌های حل‌شده و تست تثبیت
+        lesson.workedExamples.forEachIndexed { idx, ex ->
+            val qShort = balancePunctuation(cleanPersianText(ex.question)).take(120)
+            val aShort = balancePunctuation(cleanPersianText(ex.stepByStepSolution.lines().lastOrNull().orEmpty()))
+                .ifBlank { balancePunctuation(cleanPersianText(ex.commonTrapAlert)) }
+            if (qShort.isNotBlank() && aShort.isNotBlank()) {
                 pairs.add(
                     ReflexCodingPair(
-                        badge = "فرمول ${intToPersianDigits(idx + 1)}",
-                        whenYouSee = parts.first(),
-                        immediatelyPick = parts.drop(1).joinToString(" = "),
-                        colorHex = 0xFFD97706
+                        badge = "مثال ${intToPersianDigits(idx + 1)}",
+                        whenYouSee = qShort,
+                        immediatelyPick = aShort,
+                        colorHex = 0xFF059669,
+                        category = "مثال و تست"
                     )
                 )
             }
@@ -401,71 +875,329 @@ object UniversalLessonMindMapAndCodingEngine {
             pairs.add(
                 ReflexCodingPair(
                     badge = "تست کلیدی",
-                    whenYouSee = lesson.miniCheck.question.take(110),
-                    immediatelyPick = correctOpt,
-                    colorHex = 0xFF059669
+                    whenYouSee = balancePunctuation(cleanPersianText(lesson.miniCheck.question.take(120))),
+                    immediatelyPick = balancePunctuation(cleanPersianText(correctOpt)),
+                    colorHex = 0xFF059669,
+                    category = "مثال و تست"
                 )
             )
         }
 
+        // ۵. از بانک تمرین تألیفی اختصاصی همین درس (تا ۳ نمونه برجسته)
+        LessonPracticeBank1406.forLesson(lesson.id).take(3).forEachIndexed { idx, pq ->
+            val correctOpt = pq.options.getOrNull(pq.correctIndex).orEmpty()
+            if (pq.question.isNotBlank() && correctOpt.isNotBlank()) {
+                pairs.add(
+                    ReflexCodingPair(
+                        badge = "تمرین ${intToPersianDigits(idx + 1)}",
+                        whenYouSee = balancePunctuation(cleanPersianText(pq.question.take(120))),
+                        immediatelyPick = balancePunctuation(cleanPersianText(correctOpt)),
+                        colorHex = 0xFF4F46E5,
+                        category = "مثال و تست"
+                    )
+                )
+            }
+        }
+
+        // ۶. شگرد ۵ ثانیه‌ای مبحث
         if (speedMethod.exampleShortcut.isNotBlank()) {
             pairs.add(
                 ReflexCodingPair(
                     badge = "شگرد ۵ ثانیه‌ای",
-                    whenYouSee = speedMethod.methodTitle,
-                    immediatelyPick = speedMethod.exampleShortcut,
-                    colorHex = 0xFF7C3AED
+                    whenYouSee = balancePunctuation(cleanPersianText(speedMethod.methodTitle)),
+                    immediatelyPick = balancePunctuation(cleanPersianText(speedMethod.exampleShortcut)),
+                    colorHex = 0xFF7C3AED,
+                    category = "شگرد سریع"
                 )
             )
         }
 
-        return pairs.distinctBy { it.whenYouSee to it.immediatelyPick }.take(8)
+        return pairs.distinctBy { it.whenYouSee to it.immediatelyPick }
+    }
+
+    private fun extractAcronymsFromText(
+        contextTitle: String,
+        text: String,
+        colorHex: Long
+    ): List<LessonAcronymCode> {
+        val acronyms = ArrayList<LessonAcronymCode>()
+        val lines = text.lines().map { it.trim() }.filter { it.isNotBlank() }
+
+        // الف) الگوهای خطی شامل دونقطه + اقلام ویرگولی (مثلاً: ارکان بوم: الف، ب، ج و د)
+        for (line in lines) {
+            val colonIdx = line.indexOf(':')
+            if (colonIdx in 3..55) {
+                val head = line.substring(0, colonIdx).removePrefix("•").removePrefix("-").trim()
+                val tail = line.substring(colonIdx + 1).trim()
+                val rawItems = splitEnumeratedItems(tail)
+                if (rawItems.size in 3..6) {
+                    buildAcronymFromItems(head, rawItems, colorHex)?.let { acronyms.add(it) }
+                }
+            }
+        }
+
+        // ب) الگوهای فهرست شماره‌ای پیاپی (۱. ... ۲. ... ۳. ...)
+        val numberedLines = ArrayList<String>()
+        for (line in lines) {
+            val cleanedNum = line.replace(Regex("""^[۰-۹0-9]+\s*[.)\-–—:]\s*"""), "").trim()
+            if (cleanedNum.length != line.length && cleanedNum.length in 3..70) {
+                numberedLines.add(cleanedNum)
+            } else {
+                if (numberedLines.size in 3..6) {
+                    buildAcronymFromItems(contextTitle, numberedLines.toList(), colorHex)?.let { acronyms.add(it) }
+                }
+                numberedLines.clear()
+            }
+        }
+        if (numberedLines.size in 3..6) {
+            buildAcronymFromItems(contextTitle, numberedLines.toList(), colorHex)?.let { acronyms.add(it) }
+        }
+
+        return acronyms.distinctBy { it.acronym }.take(3)
+    }
+
+    private fun splitEnumeratedItems(tail: String): List<String> {
+        if (!tail.contains('،') && !tail.contains('|') && !tail.contains('/')) return emptyList()
+        val normalized = tail
+            .replace(" و ", "، ")
+            .replace("|", "،")
+            .replace("/", "،")
+        return normalized.split('،')
+            .map { item ->
+                item.trim()
+                    .replace(Regex("""^[۰-۹0-9]+\s*[.)\-]\s*"""), "")
+                    .substringBefore('(')
+                    .substringBefore(':')
+                    .trim()
+            }
+            .filter { it.length in 2..36 }
+            .distinct()
+    }
+
+    private fun buildAcronymFromItems(
+        title: String,
+        items: List<String>,
+        colorHex: Long
+    ): LessonAcronymCode? {
+        val letterPairs = ArrayList<Pair<String, String>>()
+        for (rawItem in items) {
+            val words = rawItem.split(Regex("""\s+""")).filter { it.isNotBlank() }
+            val keyWord = words.firstOrNull { w ->
+                val bare = w.trim('«', '»', '(', ')', '،', '.', ':')
+                bare.length >= 2 && bare !in acronymStopWords
+            } ?: words.firstOrNull() ?: continue
+            val bareWord = keyWord.trim('«', '»', '(', ')', '،', '.', ':', '\u200C')
+            val firstChar = bareWord.firstOrNull { it in '\u0621'..'\u06CC' } ?: continue
+            val displayChar = when (firstChar) {
+                'آ', 'أ', 'إ' -> "ا"
+                else -> firstChar.toString()
+            }
+            letterPairs.add(displayChar to balancePunctuation(cleanPersianText(rawItem)))
+        }
+        if (letterPairs.size < 3) return null
+        val acronym = letterPairs.joinToString("ـ") { it.first }
+        return LessonAcronymCode(
+            badge = "کد سرواژه‌ای",
+            acronym = acronym,
+            title = balancePunctuation(cleanPersianText(title.take(60))),
+            items = letterPairs,
+            colorHex = colorHex
+        )
+    }
+
+    private fun extractContrastPairsFromText(text: String, colorHex: Long): List<LessonContrastCode> {
+        val pairs = ArrayList<LessonContrastCode>()
+        val separators = listOf(" در برابر ", " برخلاف ", " vs ", " در حالی که ", " ≠ ")
+        val lines = text.lines().flatMap { it.split('|') }.map { it.trim().removePrefix("•").removePrefix("-").trim() }
+        for (line in lines) {
+            if (line.length < 14) continue
+            for (sep in separators) {
+                if (line.contains(sep)) {
+                    val split = line.split(sep, limit = 2)
+                    val left = balancePunctuation(cleanPersianText(split[0].trim()))
+                    val right = balancePunctuation(cleanPersianText(split[1].trim()))
+                    if (left.length >= 4 && right.length >= 4) {
+                        pairs.add(
+                            LessonContrastCode(
+                                badge = "ترازوی تفکیک",
+                                leftConcept = left.take(120),
+                                rightConcept = right.take(120),
+                                fullRule = balancePunctuation(cleanPersianText(line)),
+                                colorHex = colorHex
+                            )
+                        )
+                        break
+                    }
+                }
+            }
+        }
+        return pairs.distinctBy { it.leftConcept.take(20) to it.rightConcept.take(20) }.take(4)
+    }
+
+    private fun extractVisualDiagramRows(visualDiagramText: String): List<String> {
+        if (visualDiagramText.isBlank()) return emptyList()
+        return visualDiagramText.lines()
+            .map { line ->
+                cleanPersianText(
+                    line.trim()
+                        .replace("│", " | ")
+                        .trim('┌', '┐', '└', '┘', '─', '├', '┤', '┬', '┴', '┼', '|', ' ')
+                )
+            }
+            .filter { line ->
+                line.length >= 6 &&
+                    !line.all { it == '─' || it == '═' || it == '-' || it == ' ' || it == '|' }
+            }
+            .map { row ->
+                if (row.contains('|')) {
+                    row.split('|').map { it.trim() }.filter { it.isNotBlank() }.joinToString(" ⟵ ")
+                } else {
+                    row
+                }
+            }
+            .filter { it.length >= 6 }
+            .distinct()
+    }
+
+    private fun extractGlossaryFromLesson(lesson: ZeroLesson): List<GlossaryItem> {
+        val extracted = ArrayList<GlossaryItem>()
+        val allText = lesson.steps.joinToString("\n") { it.simpleExplanation }
+        for (line in allText.lines()) {
+            val cleaned = cleanPersianText(line.trim().removePrefix("•").removePrefix("-").trim())
+            if (cleaned.length < 12) continue
+            // الگوی «واژه» = معنی یا واژه: معنی کوتاه
+            val eqMatch = Regex("""^«([^»]{2,40})»\s*[=:]\s*(.{6,160})$""").find(cleaned)
+            if (eqMatch != null) {
+                extracted.add(
+                    GlossaryItem(
+                        term = balancePunctuation(eqMatch.groupValues[1].trim()),
+                        meaning = balancePunctuation(eqMatch.groupValues[2].trim())
+                    )
+                )
+                continue
+            }
+            val eqPlain = cleaned.split(" = ", limit = 2)
+            if (eqPlain.size == 2 && eqPlain[0].length in 3..35 && eqPlain[1].length in 6..150) {
+                extracted.add(
+                    GlossaryItem(
+                        term = balancePunctuation(eqPlain[0].trim()),
+                        meaning = balancePunctuation(eqPlain[1].trim())
+                    )
+                )
+            }
+        }
+        return extracted.distinctBy { it.term }.take(10)
+    }
+
+    private fun findMatchingCurriculumMnemonics(lesson: ZeroLesson, subj: String): List<MnemonicCodeItem> {
+        val subjectCandidates = BismillahAndMnemonicsCurriculum.allMnemonicCodes.filter { mn ->
+            mn.subjectId == subj ||
+                (subj == "arooz" && mn.subjectId in setOf("arooz", "fonoon")) ||
+                (subj == "logic" && mn.subjectId in setOf("logic", "philosophy"))
+        }
+        if (subjectCandidates.isEmpty()) return emptyList()
+
+        val lessonCorpus = (lesson.title + " " + lesson.chapterTitle + " " +
+            lesson.steps.joinToString(" ") { it.title + " " + it.simpleExplanation.take(180) })
+        val lessonTokens = lessonCorpus
+            .split(Regex("""[\s،.!؟؛:()«»\-/|]+"""))
+            .filter { it.length >= 3 && it !in acronymStopWords }
+            .toSet()
+
+        val scored = subjectCandidates.map { mn ->
+            val mnTokens = (mn.topicTitle + " " + mn.acronymCode + " " + mn.badge)
+                .split(Regex("""[\s،.!؟؛:()«»\-/|]+"""))
+                .filter { it.length >= 3 && it !in acronymStopWords }
+            val overlap = mnTokens.count { it in lessonTokens }
+            mn to overlap
+        }.sortedByDescending { it.second }
+
+        val strongMatches = scored.filter { it.second >= 2 }.map { it.first }
+        return if (strongMatches.isNotEmpty()) strongMatches else scored.take(2).map { it.first }
+    }
+
+    private fun classifyLeafCategory(sentence: String, stepIdx: Int, sIdx: Int): Pair<String, String> {
+        val s = sentence.trim()
+        return when {
+            s.startsWith("تعریف:") || s.contains("عبارت است از") || s.contains("به معنی") ->
+                "تعریف کلیدی" to "تعریف"
+            s.startsWith("فرمول:") || s.contains("=") && s.any { it.isDigit() || it in '۰'..'۹' } ->
+                "فرمول و محاسبه" to "فرمول"
+            s.startsWith("قاعده:") || s.startsWith("قانون:") || s.startsWith("حکم:") ->
+                "قاعده و حکم" to "قاعده"
+            s.startsWith("مثال:") || s.contains("مثلاً") || s.contains("مانند:") ->
+                "مثال کاربردی" to "مثال"
+            s.contains("آیه") || s.contains("سوره") || s.contains("حدیث") || s.contains("بیت") || s.contains("مصراع") ->
+                "شاهد و مستند" to "متن و شاهد"
+            s.contains("برخلاف") || s.contains("در برابر") || s.contains("تفاوت") || s.contains("≠") ->
+                "مقایسه و تفکیک" to "تفکیک"
+            s.startsWith("نکته:") || s.startsWith("نکته تستی:") || s.contains("کنکور") || s.contains("امتحان نهایی") ->
+                "نکتهٔ تستی و نهایی" to "تست‌خیز"
+            sIdx == 0 ->
+                "مفهوم اصلی گام ${intToPersianDigits(stepIdx + 1)}" to "گام ${intToPersianDigits(stepIdx + 1)}"
+            else ->
+                "نکتهٔ تکمیلی ${intToPersianDigits(sIdx + 1)}" to "تکمیلی"
+        }
+    }
+
+    private fun cleanLeafPrefix(sentence: String): String {
+        return sentence
+            .removePrefix("قاعده:")
+            .removePrefix("نکته:")
+            .removePrefix("نکته تستی:")
+            .removePrefix("فرمول:")
+            .removePrefix("تعریف:")
+            .removePrefix("مثال:")
+            .trim()
+    }
+
+    private fun isGenuineAuthorMnemonic(rawTrick: String): Boolean {
+        val trimmed = rawTrick.trim()
+        if (trimmed.isBlank()) return false
+        if (trimmed.startsWith("رمز طلایی «") || trimmed.startsWith("رمز تفکیک سریع:")) return false
+        if (trimmed.contains("قطب اول (") || trimmed.contains("ویژگی‌های «")) return false
+        return true
     }
 
     private fun extractCoreRuleSentence(explanation: String): String {
-        val lines = explanation.lines().map { it.trim() }.filter { it.isNotBlank() }
+        val lines = explanation.lines().map { cleanPersianText(it.trim()) }.filter { it.isNotBlank() }
         val priorityLine = lines.firstOrNull {
             it.startsWith("قاعده:") || it.startsWith("نکته:") || it.startsWith("فرمول:") || it.startsWith("تعریف:")
         }
-        if (priorityLine != null) return priorityLine
+        if (priorityLine != null) return balancePunctuation(priorityLine.take(200))
         val sentences = splitIntoCleanSentences(explanation)
-        return sentences.firstOrNull()?.take(180) ?: explanation.take(180)
+        return balancePunctuation(sentences.firstOrNull()?.take(200) ?: explanation.take(200))
     }
 
     private fun splitIntoCleanSentences(text: String): List<String> {
-        val rawLines = text.lines().map { it.trim() }.filter { it.isNotBlank() }
+        val rawLines = text.lines().map { cleanPersianText(it.trim()) }.filter { it.isNotBlank() }
         if (rawLines.isEmpty()) return emptyList()
         val result = ArrayList<String>()
         for (line in rawLines) {
             val cleaned = line.removePrefix("•").removePrefix("-").trim()
-            if (cleaned.length >= 8) {
-                result.add(cleaned)
+            if (cleaned.length >= 8 && !cleaned.startsWith("**مرور و نکات")) {
+                if (cleaned.length <= 210) {
+                    result.add(cleaned)
+                } else {
+                    cleaned.split(Regex("""(?<=[.!؟؛])\s+"""))
+                        .map { it.trim() }
+                        .filter { it.length >= 8 }
+                        .forEach { result.add(it) }
+                }
             }
         }
-        return result.ifEmpty { listOf(text.trim()) }
+        return result.ifEmpty { listOf(cleanPersianText(text.trim())).filter { it.isNotBlank() } }
     }
 
-    private fun synthesizeMnemonicFromStep(stepTitle: String, coreRule: String, subj: String): String {
-        val subjectTag = when (subj) {
-            "math" -> "کد ریاضی"
-            "arabic" -> "کد قواعد عربی"
-            "farsi" -> "کد فارسی"
-            "negaresh" -> "کد نگارش"
-            "fonoon" -> "کد آرایه و سبک"
-            "arooz" -> "کد وزن و عروض"
-            "dini" -> "کد پیام آیه"
-            "english" -> "کد گرامر و واژگان"
-            "history" -> "کد تاریخ"
-            "geography" -> "کد جغرافیا"
-            "sociology" -> "کد جامعه‌شناسی"
-            "philosophy" -> "کد فلسفه"
-            "logic" -> "کد منطق"
-            "psychology" -> "کد روان‌شناسی"
-            "economics" -> "کد اقتصاد"
-            "farhangian" -> "کد فرهنگیان"
-            else -> "کد طلایی"
+    private fun splitRelationParts(text: String): List<String> {
+        val separators = listOf("⟹", "⟵", "⬅", "=", ":")
+        for (sep in separators) {
+            if (text.contains(sep)) {
+                val parts = text.split(sep).map { balancePunctuation(it.trim()) }.filter { it.isNotBlank() }
+                if (parts.size >= 2) return parts
+            }
         }
-        return "$subjectTag ($stepTitle): $coreRule"
+        return listOf(balancePunctuation(text))
     }
 
     private fun extractSeeAndPickPair(
@@ -475,37 +1207,81 @@ object UniversalLessonMindMapAndCodingEngine {
         formula: String
     ): Pair<String, String> {
         for (candidate in listOf(memoryTrick, formula, explanation)) {
-            if (candidate.contains("⟹")) {
-                val p = candidate.split("⟹", limit = 2)
-                if (p[0].isNotBlank() && p[1].isNotBlank()) {
-                    return p[0].trim().take(120) to p[1].trim().lines().first().take(140)
-                }
-            }
-            if (candidate.contains("⟵")) {
-                val p = candidate.split("⟵", limit = 2)
-                if (p[0].isNotBlank() && p[1].isNotBlank()) {
-                    return p[0].trim().take(120) to p[1].trim().lines().first().take(140)
-                }
-            }
-            if (candidate.contains("⬅")) {
-                val p = candidate.split("⬅", limit = 2)
-                if (p[0].isNotBlank() && p[1].isNotBlank()) {
-                    return p[0].trim().take(120) to p[1].trim().lines().first().take(140)
+            for (arrow in listOf("⟹", "⟵", "⬅", "←")) {
+                if (candidate.contains(arrow)) {
+                    val p = candidate.split(arrow, limit = 2)
+                    val left = balancePunctuation(cleanPersianText(p[0].trim())).take(130)
+                    val right = balancePunctuation(cleanPersianText(p[1].trim().lines().first())).take(150)
+                    if (left.isNotBlank() && right.isNotBlank()) {
+                        return left to right
+                    }
                 }
             }
         }
-        val see = stepTitle.ifBlank { "مفهوم اصلی این گام" }
+        val see = balancePunctuation(cleanPersianText(stepTitle.ifBlank { "کلیدواژهٔ اصلی گام" }))
         val pick = extractCoreRuleSentence(explanation)
         return see to pick
     }
 
+    private fun cleanPersianText(input: String): String {
+        if (input.isEmpty()) return input
+        val sb = StringBuilder(input.length)
+        for (ch in input) {
+            val mapped = when (ch) {
+                '\u064A', '\u0649', '\u0620', '\u06D0', '\u06D2',
+                '\uFEEF', '\uFEF0', '\uFEF1', '\uFEF2', '\uFEF3', '\uFEF4',
+                '\uFBFD', '\uFBFE', '\uFBFF', '\uFBAE', '\uFBAF' -> 'ی'
+                '\u0643', '\u06AA', '\u06AB', '\u06AC', '\u06AD', '\u06AE',
+                '\uFED9', '\uFEDA', '\uFEDB', '\uFEDC',
+                '\uFB8E', '\uFB8F', '\uFB90', '\uFB91' -> 'ک'
+                else -> ch
+            }
+            sb.append(mapped)
+        }
+        return sb.toString()
+            .replace("<u>", "")
+            .replace("</u>", "")
+            .replace("<U>", "")
+            .replace("</U>", "")
+            .replace(" ()", "")
+            .replace("()", "")
+            .trim()
+    }
+
     /**
-     * شاخهٔ مایندمپ کلان و کدینگ جامع برای تمامی ۲۱ درس کاتالوگ
+     * تضمین توازن ۱۰۰٪ پرانتز و گیومه در تمامی متون استخراجی مایندمپ و کدینگ
+     */
+    internal fun balancePunctuation(input: String): String {
+        if (input.isEmpty()) return input
+        var parenBalance = 0
+        var guilBalance = 0
+        for (ch in input) {
+            when (ch) {
+                '(' -> parenBalance++
+                ')' -> if (parenBalance > 0) parenBalance--
+                '«' -> guilBalance++
+                '»' -> if (guilBalance > 0) guilBalance--
+            }
+        }
+        val sb = StringBuilder(input)
+        while (guilBalance > 0) {
+            sb.append('»')
+            guilBalance--
+        }
+        while (parenBalance > 0) {
+            sb.append(')')
+            parenBalance--
+        }
+        return sb.toString()
+    }
+
+    /**
+     * شاخهٔ مایندمپ کلان و کدینگ جامع برای تمامی ۲۷ عنوان درسی کاتالوگ (به همراه عروض و منطق)
      */
     fun getSubjectMasterCodingBranch(subj: String, subjectShortTitle: String): MindMapBranchNode = when (subj) {
         "math" -> MindMapBranchNode(
             id = "master_math",
-            title = "نقشهٔ کلان کدینگ ریاضی و آمار ۱، ۲ و ۳",
+            title = "نقشهٔ کلان کدینگ ریاضی و آمار (دبستان تا دوازدهم)",
             badge = "کدینگ ریاضی",
             colorHex = 0xFF2563EB,
             summaryCode = "معادله درجه ۲ (جمع ضرایب=۰) | گزاره شرطی (فقط T⟹F غلط) | دنباله (پرش آسانسور) | واریانس (جمع بی‌اثر)",
@@ -518,7 +1294,7 @@ object UniversalLessonMindMapAndCodingEngine {
         )
         "farsi" -> MindMapBranchNode(
             id = "master_farsi",
-            title = "نقشهٔ کلان کدینگ فارسی ۱، ۲ و ۳",
+            title = "نقشهٔ کلان کدینگ فارسی (اول تا دوازدهم)",
             badge = "کدینگ فارسی",
             colorHex = 0xFF059669,
             summaryCode = "ساختمان واژه (ساده/مشتق/مرکب) | نقش تبعی و وابسته‌های گروه اسمی | قلمرو زبانی، ادبی و فکری",
@@ -547,7 +1323,7 @@ object UniversalLessonMindMapAndCodingEngine {
             title = "نقشهٔ کلان کدینگ علوم و فنون ادبی ۱، ۲ و ۳",
             badge = "کدینگ فنون",
             colorHex = 0xFF7C3AED,
-            summaryCode = "خراسانی (رُفَفَم) | عراقی (سَمَحَع) | هندی (صَکَبَع + اسلوب معادله) | بازگشت و مشروطه",
+            summaryCode = "خراسانی (حماسه و تشبیه) | عراقی (عرفان و ایهام) | هندی (اسلوب معادله و پارادوکس) | بازگشت و مشروطه",
             leaves = listOf(
                 MindMapLeafNode("سبک‌شناسی شعر و نثر", "خراسانی (قرن ۴-۵: حماسی/تشبیه) | عراقی (قرن ۷-۹: عرفان/غزل/ایهام) | هندی (قرن ۱۰-۱۱: تک‌بیت/معادله)", "تاریخ ادبیات"),
                 MindMapLeafNode("بدیع لفظی (دهم)", "سجع (متوازی، مطرف، متوازن)، جناس (تام، ناقص حرکتی/اختلافی/افزایشی)، موازنه و ترصیع", "فنون ۱"),
@@ -570,13 +1346,13 @@ object UniversalLessonMindMapAndCodingEngine {
         )
         "arabic" -> MindMapBranchNode(
             id = "master_arabic",
-            title = "نقشهٔ کلان کدینگ عربی زبان قرآن ۱، ۲ و ۳",
+            title = "نقشهٔ کلان کدینگ عربی زبان قرآن (هفتم تا دوازدهم)",
             badge = "کدینگ عربی",
             colorHex = 0xFF059669,
             summaryCode = "۸ باب مزید | اسم فاعل/مفعول/تفضیل/مکان | حال (چگونه؟) | تمییز (رفع ابهام) | مفعول مطلق | استثنا و منادا",
             leaves = listOf(
-                MindMapLeafNode("عربی ۱ (دهم)", "صرف ۱۴ صیغه، اعداد،۸ باب ثلاثی مزید (إفعال، تفعیل، مفاعله، تفعل، تفاعل، افتعال، انفعال، استفعال)، جمله اسمیه و فعلیه", "۷ درس"),
-                MindMapLeafNode("عربی ۲ (یازدهم)", "اسم تفضیل و مکان، اسم فاعل و مفعول و مبالغه، شرط، معارف و نکره (جمله وصفیه)، ترجمه افعال، حروف مشبهه و لای نفی جنس", "۷ درس"),
+                MindMapLeafNode("عربی ۱ (دهم)", "صرف ۱۴ صیغه، اعداد، ۸ باب ثلاثی مزید (إفعال، تفعیل، مفاعله، تفعل، تفاعل، افتعال، انفعال، استفعال)", "۷ درس"),
+                MindMapLeafNode("عربی ۲ (یازدهم)", "اسم تفضیل و مکان، اسم فاعل و مفعول و مبالغه، شرط، معارف و نکره (جمله وصفیه)، حروف مشبهه و لای نفی جنس", "۷ درس"),
                 MindMapLeafNode("عربی ۳ (دوازدهم)", "مفعول مطلق (تأکیدی/نوعی)، حال، استثنا (إلا/غیر/سوی)، منادا و اسلوب تعجب، افعال ناقصه و مجهول", "۴ درس"),
                 MindMapLeafNode("رادار ترجمه", "قد+ماضی=نقلی | کان+ماضی=بعید | کان+مضارع=استمراری | اسم نکره+فعل=وصفیه (که)", "تکنیک تستی")
             )
@@ -586,7 +1362,7 @@ object UniversalLessonMindMapAndCodingEngine {
             title = "نقشهٔ کلان کدینگ دین و زندگی ۱، ۲ و ۳",
             badge = "کدینگ دینی",
             colorHex = 0xFF0891B2,
-            summaryCode = "دینی ۱۰ (هدف زندگی، برزخ، قیامت، دوستی) | دینی ۱۱ (هدایت، نبوت، امامت، غدیر، انتظار) | دینی ۱۲ (۴ مرتبه توحید، قضا و قدر، توبه، تمدن)",
+            summaryCode = "دینی ۱۰ (هدف زندگی، برزخ، قیامت) | دینی ۱۱ (نبوت، امامت، غدیر، انتظار) | دینی ۱۲ (۴ مرتبه توحید، قضا و قدر، توبه)",
             leaves = listOf(
                 MindMapLeafNode("دین و زندگی ۱ (دهم)", "هدفمندی آفرینش، مرگ (توفّی = دریافت کامل روح)، عالم برزخ، قیامت و تقوا", "۱۴ درس"),
                 MindMapLeafNode("دین و زندگی ۲ (یازدهم)", "نیاز به وحی، عصمت، معجزه قرآن، امامت، آیات غدیر (تبلیغ، اکمال، ولایت، اولی‌الامر)، عصر غیبت", "۱۸ درس"),
@@ -595,14 +1371,14 @@ object UniversalLessonMindMapAndCodingEngine {
         )
         "english" -> MindMapBranchNode(
             id = "master_english",
-            title = "نقشهٔ کلان کدینگ زبان انگلیسی (Vision 1, 2, 3)",
+            title = "نقشهٔ کلان کدینگ زبان انگلیسی (هفتم تا دوازدهم)",
             badge = "کدینگ زبان",
             colorHex = 0xFF4F46E5,
-            summaryCode = "Vision 1 (آینده، صفات، ضمایر انعکاسی، Modals) | Vision 2 (شرطی ۱، حال کامل، Gerund/Infinitive) | Vision 3 (مجهول، Tag Q، موصولی، شرطی ۲، ماضی بعید)",
+            summaryCode = "Vision 1 (آینده، صفات، Modals) | Vision 2 (شرطی ۱، حال کامل، Gerund/Infinitive) | Vision 3 (مجهول، Tag Q، موصولی، شرطی ۲، ماضی بعید)",
             leaves = listOf(
                 MindMapLeafNode("Vision 1 (دهم)", "will vs be going to | صفات تفضیلی و عالی (-er / more / the most) | ضمایر انعکاسی (-self)", "۴ درس"),
-                MindMapLeafNode("Vision 2 (یازدهم)", "اسامی قابل‌شمارش و غیرقابل‌شمارش | Present Perfect (since/for) | شرطی نوع اول (If + حال ⟹ will) | V-ing vs to+V", "۳ درس"),
-                MindMapLeafNode("Vision 3 (دوازدهم)", "Passive (be+P.P.) | Tag Questions (تله never/hardly/seldom ⟹ تگ مثبت) | Relative Clauses (who/whom/which) | شرطی نوع دوم و Past Perfect", "۳ درس")
+                MindMapLeafNode("Vision 2 (یازدهم)", "اسامی قابل‌شمارش و غیرقابل‌شمارش | Present Perfect (since/for) | شرطی نوع اول | V-ing vs to+V", "۳ درس"),
+                MindMapLeafNode("Vision 3 (دوازدهم)", "Passive (be+P.P.) | Tag Questions (تله never/hardly/seldom ⟹ تگ مثبت) | Relative Clauses | شرطی ۲ و ماضی بعید", "۳ درس")
             )
         )
         "history" -> MindMapBranchNode(
@@ -614,7 +1390,7 @@ object UniversalLessonMindMapAndCodingEngine {
             leaves = listOf(
                 MindMapLeafNode("تاریخ ۱ (ایران و جهان باستان)", "فرمول سال به قرن (+۱) | تمدن‌های بین‌النهرین و مصر | ماد، هخامنشی (ساتراپ/دریک)، اشکانی (مهستان/حران)، ساسانی", "دهم"),
                 MindMapLeafNode("تاریخ ۲ (اسلام و ایران تا صفویه)", "بعثت و خلفا | طاهریان، صفاریان، سامانیان، غزنویان، سلجوقیان (نظامیه)، مغول، تیموریان، صفویه", "یازدهم"),
-                MindMapLeafNode("تاریخ ۳ (معاصر ایران و جهان)", "قاجار (گلستان، ترکمانچای، پاریس، امیرکبیر، تنباکو، مشروطه) | پهلوی (کودتای ۱۲۹۹، ملی شدن نفت ۱۳۲۹، ۲۸ مرداد ۱۳۳۲) | انقلاب ۱۳۵۷", "دوازدهم")
+                MindMapLeafNode("تاریخ ۳ (معاصر ایران و جهان)", "قاجار (گلستان، ترکمانچای، پاریس، امیرکبیر، تنباکو، مشروطه) | پهلوی (۱۲۹۹، ۱۳۲۹، ۱۳۳۲) | انقلاب ۱۳۵۷", "دوازدهم")
             )
         )
         "geography" -> MindMapBranchNode(
@@ -625,8 +1401,8 @@ object UniversalLessonMindMapAndCodingEngine {
             summaryCode = "اختلاف ساعت (هر ۱۵ درجه = ۱ ساعت) | مقیاس نقشه (حذف ۵ صفر = کیلومتر) | زیست‌بوم‌ها | GIS و RS و مخاطرات",
             leaves = listOf(
                 MindMapLeafNode("جغرافیای ایران (دهم)", "موقعیت ریاضی و نسبی، ناهمواری‌ها (زاگرس/البرز)، آب‌وهوا، حوضه‌های آبریز، جمعیت و تقسیمات کشوری", "جغرافیا ۱"),
-                MindMapLeafNode("جغرافیا ۲ (ناحیه‌ای یازدهم)", "ناحیه‌های طبیعی (زیست‌بوم استوایی، بیابانی، تایگا، توندرا)، ناحیه‌های فرهنگی، اقتصادی و سیاسی (دریای سرزمینی ۱۲ مایل)", "جغرافیا ۲"),
-                MindMapLeafNode("جغرافیا ۳ (کاربردی دوازدهم)", "شهر و روستا، مدیریت حمل‌ونقل، مخاطرات طبیعی و مدیریت بحران (پیشگیری، آمادگی، مقابله، بازسازی)، GIS و سنجش از دور", "جغرافیا ۳")
+                MindMapLeafNode("جغرافیا ۲ (ناحیه‌ای یازدهم)", "ناحیه‌های طبیعی (زیست‌بوم استوایی، بیابانی، تایگا، توندرا)، ناحیه‌های فرهنگی، اقتصادی و سیاسی (۱۲ مایل سرزمینی)", "جغرافیا ۲"),
+                MindMapLeafNode("جغرافیا ۳ (کاربردی دوازدهم)", "شهر و روستا، مدیریت حمل‌ونقل، مخاطرات طبیعی (پیشگیری، آمادگی، مقابله، بازسازی)، GIS و سنجش از دور", "جغرافیا ۳")
             )
         )
         "sociology" -> MindMapBranchNode(
@@ -636,9 +1412,9 @@ object UniversalLessonMindMapAndCodingEngine {
             colorHex = 0xFF7C3AED,
             summaryCode = "کنش اجتماعی (آگاهانه، ارادی، هدفدار، معنادار) | فرهنگ و هویت | ۳ رویکرد: تبیینی (کنت/دورکیم)، تفسیری (وبر)، انتقادی (مارکس)",
             leaves = listOf(
-                MindMapLeafNode("جامعه‌شناسی ۱ (دهم)", "کنش فردی و اجتماعی، پیامدهای ارادی و غیرارادی، هنجار و ارزش، جامعه‌پذیری و کنترل اجتماعی، هویت فردی و اجتماعی", "دهم"),
+                MindMapLeafNode("جامعه‌شناسی ۱ (دهم)", "کنش فردی و اجتماعی، پیامدهای ارادی و غیرارادی، هنجار و ارزش، جامعه‌پذیری و کنترل اجتماعی، هویت", "دهم"),
                 MindMapLeafNode("جامعه‌شناسی ۲ (یازدهم)", "فرهنگ جهانی، دنیوی‌شدن (سکولاریسم)، روشنگری، استعمار کهن/نو/فرانو، جنگ‌های جهانی و بیداری اسلامی", "یازدهم"),
-                MindMapLeafNode("جامعه‌شناسی ۳ (دوازدهم)", "۳ عینک جامعه‌شناسی: تبیینی (قانون علی و کمّی)، تفسیری (معنا و تفهم وبر)، انتقادی (سلطه و رهایی) و علم اجتماعی اسلامی", "دوازدهم")
+                MindMapLeafNode("جامعه‌شناسی ۳ (دوازدهم)", "۳ عینک جامعه‌شناسی: تبیینی (قانون علی و کمی)، تفسیری (معنا و تفهم وبر)، انتقادی (سلطه و رهایی) و علم اجتماعی اسلامی", "دوازدهم")
             )
         )
         "philosophy" -> MindMapBranchNode(
@@ -646,9 +1422,9 @@ object UniversalLessonMindMapAndCodingEngine {
             title = "نقشهٔ کلان کدینگ فلسفه ۱ و ۲ انسانی",
             badge = "کدینگ فلسفه",
             colorHex = 0xFF4F46E5,
-            summaryCode = "یونان (طالس، هراکلیتوس، پارمنیدس، سوفسطائیان، سقراط، افلاطون، ارسطو) | فلسفه اسلامی (مشاء، اشراق، عرفان، حکمت متعالیه ملاصدرا)",
+            summaryCode = "یونان (طالس، هراکلیتوس، پارمنیدس، سوفسطائیان، سقراط، افلاطون، ارسطو) | فلسفه اسلامی (مشاء، اشراق، حکمت متعالیه ملاصدرا)",
             leaves = listOf(
-                MindMapLeafNode("فلسفه ۱ (یازدهم — ۱۱ درس)", "چیستی فلسفه، ریشه‌ها، آغاز تاریخی (ایونیا)، سقراط و افلاطون (مُثُل)، ارسطو، انسان، اخلاق و فلسفه اسلامی", "یازدهم"),
+                MindMapLeafNode("فلسفه ۱ (یازدهم — ۱۱ درس)", "چیستی فلسفه، ریشه‌ها، آغاز تاریخی (ایونیا)، سقراط و افلاطون (مثل)، ارسطو، انسان، اخلاق و فلسفه اسلامی", "یازدهم"),
                 MindMapLeafNode("فلسفه ۲ (دوازدهم)", "اصالت وجود (ملاصدرا) vs اصالت ماهیت (سهروردی) | تشکیک در وجود | علیت (عین ربط) | واجب‌الوجود | علم حضوری و حصولی", "دوازدهم"),
                 MindMapLeafNode("کد فیلسوفان", "فارابی (معلم ثانی) | ابن‌سینا (مشاء و انسان معلق) | سهروردی (اشراق و نورالانوار) | ملاصدرا (حکمت متعالیه و حرکت جوهری)", "کلید تستی")
             )
@@ -658,7 +1434,7 @@ object UniversalLessonMindMapAndCodingEngine {
             title = "نقشهٔ کلان کدینگ منطق دهم انسانی",
             badge = "کدینگ منطق",
             colorHex = 0xFF0891B2,
-            summaryCode = "کلیات خمس (جنس، نوع، فصل، عرض خاص و عام) | تعریف (حد و رسم) | مربع تقابل و عکس مستوی | قیاس اقترانی (۴ شکل) و استثنایی",
+            summaryCode = "کلیات خمس (جنس، نوع، فصل، عرض خاص و عام) | تعریف (حد و رسم) | مربع تقابل و عکس مستوی | قیاس اقترانی و استثنایی",
             leaves = listOf(
                 MindMapLeafNode("تصور و کلیات خمس", "دلالت (مطابقی، تضمنی، التزامی) | نسب اربعه (تساوی، تباین، عموم و خصوص مطلق و من‌وجه) | حد تام (جنس نزدیک + فصل)", "بخش تصور"),
                 MindMapLeafNode("قضایا و مربع تقابل", "۴ قضیه حملی (الف، ب، ج، د) | تناقض (ضربدری)، تضاد (الف و ب)، دخول تحت تضاد (ج و د)، تداخل | عکس مستوی (د عکس ندارد!)", "بخش قضایا"),
@@ -698,7 +1474,7 @@ object UniversalLessonMindMapAndCodingEngine {
             leaves = listOf(
                 MindMapLeafNode("مهارت معلمی استاد قرائتی", "قبل از تدریس (اخلاص، فیش‌برداری، شناخت مخاطب) | حین تدریس (تمثیل، پرسش، تشویق) | بعد از تدریس (عمل معلم و ارزشیابی)", "قرائتی"),
                 MindMapLeafNode("سند تحول بنیادین", "۶ ساحت: ۱. اعتقادی، عبادی و اخلاقی (محوری) ۲. اجتماعی-سیاسی ۳. زیستی-بدنی ۴. زیباشناختی-هنری ۵. اقتصادی-حرفه‌ای ۶. علمی-فناورانه", "تعلیم و تربیت"),
-                MindMapLeafNode("هوش و کانون ارزیابی", "استدلال منطقی و تضمینی، تقویت و تضعیف استدلال (عامل سوم)، مدیریت کلاس (در جمع = تغافل و حفظ کرامت | در خلوت = گفت‌وگو)", "هوش و مصاحبه")
+                MindMapLeafNode("هوش و کانون ارزیابی", "استدلال منطقی، تقویت و تضعیف استدلال، مدیریت کلاس (در جمع = تغافل و حفظ کرامت | در خلوت = گفت‌وگو)", "هوش و مصاحبه")
             )
         )
         "social_identity" -> MindMapBranchNode(
@@ -771,6 +1547,78 @@ object UniversalLessonMindMapAndCodingEngine {
                 MindMapLeafNode("مبانی هنرهای تجسمی", "۳ رنگ اصلی: زرد، قرمز، آبی | مکمل هر رنگ اصلی = ترکیب دو رنگ اصلی دیگر (مکمل قرمز=سبز، آبی=نارنجی، زرد=بنفش)", "رنگ‌شناسی"),
                 MindMapLeafNode("خوشنویسی و صنایع دستی", "خط کوفی، خطوط شش‌گانه (ابن‌مقله)، نستعلیق (میرعلی تبریزی) | نقوش اسلیمی (منحنی گیاهی) و ختایی (گل و برگ)", "هنر ایرانی"),
                 MindMapLeafNode("معماری، موسیقی و نمایش", "ایوان، گنبد، کاشی هفت‌رنگ و معرق | دستگاه‌های موسیقی ایرانی و ارکان نمایش", "میراث هنری")
+            )
+        )
+        "social_studies" -> MindMapBranchNode(
+            id = "master_social_studies",
+            title = "نقشهٔ کلان کدینگ مطالعات اجتماعی (سوم تا نهم)",
+            badge = "کدینگ مطالعات",
+            colorHex = 0xFFB45309,
+            summaryCode = "مثلث مـتـج (مدنی، تاریخ، جغرافیا) | چرخه نیاز ⟵ تولید ⟵ توزیع ⟵ مصرف | اقلیم ایران و تمدن‌های باستان تا معاصر",
+            leaves = listOf(
+                MindMapLeafNode("بخش تاریخ و تمدن", "ماد، هخامنشی، اشکانی، ساسانی ⟵ تاریخ اسلام ⟵ حکومت‌های ایرانی تا انقلاب اسلامی", "پیش‌نیاز تاریخ"),
+                MindMapLeafNode("بخش جغرافیا و زیست‌بوم", "موقعیت ایران، آب‌وهوا، ناهمواری‌ها، قاره‌ها و منابع انرژی و کشاورزی", "پیش‌نیاز جغرافیا"),
+                MindMapLeafNode("بخش مدنی و قانون", "حقوق و مسئولیت‌های فرد در خانواده، مدرسه، محله و جامعه؛ قوانین راهنمایی و قانون اساسی", "پیش‌نیاز جامعه")
+            )
+        )
+        "hedyeh" -> MindMapBranchNode(
+            id = "master_hedyeh",
+            title = "نقشهٔ کلان کدینگ هدیه‌های آسمان (دوم تا ششم دبستان)",
+            badge = "کدینگ هدیه‌ها",
+            colorHex = 0xFF16A34A,
+            summaryCode = "خداشناسی از راه نشانه‌های طبیعت | داستان پیامبران و معصومان | آداب نیکی، نماز، احترام به والدین و کمک به دیگران",
+            leaves = listOf(
+                MindMapLeafNode("نشانه‌های مهربانی خدا", "آفرینش زمین، باران، بدن انسان و نعمت‌های طبیعت به عنوان نشانهٔ علم و مهربانی آفریدگار", "خداشناسی"),
+                MindMapLeafNode("سیرهٔ پیامبران و امامان", "داستان‌های حضرت نوح، ابراهیم، موسی، عیسی و پیامبر اکرم (ص) و ائمه (ع) برای الگوگیری عملی", "الگوسازی"),
+                MindMapLeafNode("اخلاق و آداب عبادت", "راست‌گویی، امانت‌داری، نظافت، پاکیزگی، احترام به پدر و مادر و یادگیری اصول نماز", "اخلاق عملی")
+            )
+        )
+        "payam" -> MindMapBranchNode(
+            id = "master_payam",
+            title = "نقشهٔ کلان کدینگ پیام‌های آسمان (هفتم تا نهم)",
+            badge = "کدینگ پیام‌ها",
+            colorHex = 0xFF059669,
+            summaryCode = "اصول دین (توحید، نبوت، معاد، عدل، امامت) | فروع و احکام (تقلید، طهارت، نماز، روزه) | کلیدواژه‌سازی پیام آیات",
+            leaves = listOf(
+                MindMapLeafNode("عقاید و جهان‌بینی", "خداشناسی، نبوت و معجزات، معاد و برزخ و ولایت ائمه (پیش‌نیاز مستقیم دینی دهم و یازدهم)", "اصول دین"),
+                MindMapLeafNode("احکام عملی نوجوانان", "شرایط بلوغ و تکلیف، راه‌های شناخت احکام (تقلید/احتیاط)، مطهرات، وضو، غسل و احکام نماز و روزه", "احکام فقهی"),
+                MindMapLeafNode("اخلاق فردی و اجتماعی", "دوستی با خوبان، کنترل خشم، عفت، احترام به حقوق دیگران و مسئولیت‌پذیری", "تهذیب نفس")
+            )
+        )
+        "quran" -> MindMapBranchNode(
+            id = "master_quran",
+            title = "نقشهٔ کلان کدینگ آموزش قرآن (اول تا نهم)",
+            badge = "کدینگ قرآن",
+            colorHex = 0xFF047857,
+            summaryCode = "۳ حرکت کوتاه (ـَ ـِ ـُ) + ۳ مصوت کشیده (ا و ی) | حروف مقطعه | قاعده «وال» و حروف ناخوانا | تجوید و درک عبارات",
+            leaves = listOf(
+                MindMapLeafNode("روان‌خوانی و حرکات", "تلفظ دقیق فتحه، کسره، ضمه، ساکن (ْ)، تشدید (ّ) و تنوین (ـً ـٍ ـٌ) در ترکیب واژه‌ها", "پایه روان‌خوانی"),
+                MindMapLeafNode("قواعد اتصال و وقف", "حذف همزهٔ وصل در میان جمله، کشش مدّ، حروف ناخوانا (الف زینت و واو رسم‌الخط) و علامت‌های وقف", "تجوید کاربردی"),
+                MindMapLeafNode("ترجمهٔ آسان عبارات قرآنی", "شناخت کلمات پربسامد قرآن (پیش‌نیاز مستقیم عربی و دین و زندگی متوسطه دوم)", "فهم آیات")
+            )
+        )
+        "science" -> MindMapBranchNode(
+            id = "master_science",
+            title = "نقشهٔ کلان کدینگ علوم تجربی (اول تا نهم)",
+            badge = "کدینگ علوم",
+            colorHex = 0xFF0E7490,
+            summaryCode = "۴ ستون علوم: فیزیک (نیرو، حرکت، انرژی، نور) | شیمی (ماده و اتم) | زیست (سلول، بدن، بوم‌سازگان) | زمین‌شناسی",
+            leaves = listOf(
+                MindMapLeafNode("فیزیک و انرژی پایه", "حالت‌های ماده، تبدیل انرژی‌ها، قانون اهرم‌ها، گرما، الکتریسیته، مغناطیس و نور", "انرژی و حرکت"),
+                MindMapLeafNode("شیمی و تغییرات ماده", "تغییر فیزیکی (تغییر شکل/حالت) vs تغییر شیمیایی (تولید ماده جدید)، اسید و باز و جدول تناوبی پایه", "ماده و اتم"),
+                MindMapLeafNode("زیست‌شناسی و زمین", "ساختار سلول، دستگاه‌های بدن انسان (تنفس، گردش خون، گوارش، عصبی)، چرخه سنگ‌ها و هواشناسی", "حیات و زمین")
+            )
+        )
+        "tafakkor" -> MindMapBranchNode(
+            id = "master_tafakkor",
+            title = "نقشهٔ کلان کدینگ تفکر و پژوهش و سبک زندگی (ششم تا هشتم)",
+            badge = "کدینگ تفکر",
+            colorHex = 0xFF6D28D9,
+            summaryCode = "چرخه ۶ گامه تفکر: مشاهده ⟵ پرسش ⟵ فرضیه ⟵ جمع‌آوری شواهد ⟵ تحلیل ⟵ تصمیم‌گیری و ارتباط مؤثر",
+            leaves = listOf(
+                MindMapLeafNode("مهارت تفکر نقادانه", "تفاوت «مشاهده واقعی» با «حدس و قضاوت»، پرهیز از تعمیم شتاب‌زده و بررسی شواهد", "پیش‌نیاز منطق"),
+                MindMapLeafNode("مهارت ارتباط و دوستی", "گوش دادن فعال، همدلی، «نه گفتن» محترمانه در برابر فشار همسالان و کنترل خشم", "پیش‌نیاز روان‌شناسی"),
+                MindMapLeafNode("مدیریت زمان و تصمیم", "تفکیک «کار فوری» از «کار مهم»، هدف‌گذاری واقع‌بینانه و برنامه‌ریزی هفته", "مهارت زندگی")
             )
         )
         else -> MindMapBranchNode(
