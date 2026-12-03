@@ -1193,6 +1193,7 @@ q_real_1405_math_05|math_03_functions|1|0|2
 q_real_1405_math_06|math10-ch2-quadratic-function|1|0|2
 q_real_1405_math_07|math_03_functions|1|0|2
 q_real_1405_math_08|math_03_functions|1|0|2
+q_real_1405_math_09|math2-11-ch2-step-abs-functions|2|0|1
 q_real_1405_math_10|math_10_ch4_data_display|1|0|2
 q_real_1405_math_11|math2-11-ch1-logic-propositions|2|0|2
 q_real_1405_math_12|math_05d_sequences_arithmetic_deep|3|0|1
@@ -1201,6 +1202,7 @@ q_real_1405_math_15|math_07_combinatorics_probability|3|0|2
 q_real_1405_math_16|math_05d_sequences_arithmetic_deep|3|0|2
 q_real_1405_math_17|math_05e_sequences_geometric_deep|3|0|2
 q_real_1405_math_18|math_05_sequences_arithmetic|3|0|2
+q_real_1405_math_19|math12-ch3-nth-root-rational-power|3|0|2
 q_real_1405_math_20|math_11_grade11_functions_exponential|2|0|2
 q_real_1405_fonoon_01|fon2-07-tarikh-qarn-10-11|2|7|2
 q_real_1405_fonoon_02|fon1-10-sadehaye-5-6|1|10|2
