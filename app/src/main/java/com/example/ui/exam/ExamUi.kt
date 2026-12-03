@@ -191,3 +191,26 @@ internal fun RowScope.Fill() = Spacer(Modifier.weight(1f))
 internal fun ColumnPad(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.Top) { content() }
 }
+
+/** تصویر سؤال شکلی (برش خودِ دفترچهٔ رسمی)؛ برای سؤال‌های متنی چیزی رسم نمی‌کند. */
+@androidx.compose.runtime.Composable
+internal fun ExamQuestionFigure(questionId: String, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+    val res = com.example.data.exam.ExamQuestionFigures1406.drawableFor(questionId) ?: return
+    val t = appTokens
+    androidx.compose.foundation.layout.Box(
+        modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .background(androidx.compose.ui.graphics.Color.White)
+            .border(1.dp, t.inkSoft.copy(alpha = 0.25f), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .padding(8.dp)
+    ) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(res),
+            contentDescription = "شکل سؤال از دفترچهٔ رسمی",
+            contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
+            modifier = androidx.compose.ui.Modifier.fillMaxWidth()
+        )
+    }
+}

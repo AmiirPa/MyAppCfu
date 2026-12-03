@@ -56,4 +56,16 @@ BY_BOOK = {
         "hist-practice-15-history2-lesson12-culture-mongol-timurid": "hist2-12",
         "hist-practice-16-history2-lesson13-safavid": "hist2-13",
     },
+    "soc2": {
+        # جامعه‌شناسی ۲ (چاپ ۱۴۰۴، کد ۱۱۱۲۲۲): جمع‌بندی‌های چنددرسی، تمرین جداگانه و نکته‌های تکی → درس کتاب‌محور
+        # (Sociology2Part1/2Completion1406 هم‌شناسه‌اند؛ آن‌ها در LegacyDeletedFileLessons1406 ماندند)
+        "soc_02_grade11_1404_complete": "soc2-01",
+        "soc_02b_grade11_west_islam_modernity": "soc2-05",
+        "soc_11_ch1_cultural_world_globalization": "soc2-01",
+        "soc-practice-02-soc2": "soc2-01",
+        "soc-gap-soc2-06-jean-calvin": "soc2-06",
+        "soc-gap-soc2-10-cuban-crisis-iran-famine": "soc2-10",
+        "soc-gap-soc2-14-social-revolution-jihad-treatises": "soc2-14",
+        "soc-gap-soc2-15-cultural-geography-palestine": "soc2-15",
+    },
 }

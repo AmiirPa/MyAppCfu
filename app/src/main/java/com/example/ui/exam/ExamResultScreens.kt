@@ -197,6 +197,7 @@ fun ExamReviewScreen(
                     }
                     Gap(6)
                     Text(q.item.questionText, style = MaterialTheme.typography.bodyLarge, color = t.ink)
+                    ExamQuestionFigure(q.item.id)
                     Gap(8)
                     q.item.options.forEachIndexed { i, opt ->
                         val isCorrect = i == q.item.correctOptionIndex

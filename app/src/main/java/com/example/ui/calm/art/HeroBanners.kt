@@ -190,6 +190,8 @@ fun IllustratedHero(
     minHeight: Dp = 168.dp,
     titleLarge: Boolean = true,
     tag: String? = null,
+    titleMaxLines: Int = 2,
+    artModifier: Modifier = Modifier,
     art: (@Composable (Modifier) -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null
 ) {
@@ -198,6 +200,8 @@ fun IllustratedHero(
     val shape = RoundedCornerShape(28.dp)
     val base = modifier
         .fillMaxWidth()
+        // v7 فوق‌گرافیکی ۲: در تیره/AMOLED سایه دیده نمی‌شود؛ به‌جایش هالهٔ رنگی دور قاب.
+        .darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 28.dp, spread = 12.dp)
         .shadow(if (dark) 0.dp else 14.dp, shape, ambientColor = gradient[0], spotColor = gradient[0])
         .clip(shape)
         .background(Brush.linearGradient(gradient))
@@ -231,7 +235,7 @@ fun IllustratedHero(
                         style = if (titleLarge) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White,
-                        maxLines = 2,
+                        maxLines = titleMaxLines,
                         overflow = TextOverflow.Ellipsis
                     )
                     if (!subtitle.isNullOrBlank()) {
@@ -247,7 +251,7 @@ fun IllustratedHero(
                 }
                 if (art != null) {
                     Spacer(Modifier.width(12.dp))
-                    ArtMedallion(size = artSize, art = art)
+                    ArtMedallion(size = artSize, modifier = artModifier, art = art)
                 }
             }
             if (footer != null) {

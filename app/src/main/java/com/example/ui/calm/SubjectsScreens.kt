@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import com.example.ui.calm.art.sharedArt
+import com.example.ui.calm.art.subjectArtKey
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -117,6 +119,8 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         summaries.count { it.group == SubjectGroup.FINAL_EXAM || isFinalExamSubject(it.meta.id) }
     }
 
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val columns = if (maxWidth >= 680.dp) 2 else 1
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -207,12 +211,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                         accent = CalmSvgIcons.colorForCategory(SubjectGroup.FINAL_EXAM)
                     )
                 }
-                items(dedicatedFinal, key = { "final_ded_${it.meta.id}" }) { s ->
-                    SubjectDirectoryRow(
-                        summary = s,
-                        onOpenSubject = { nav.push(Route.Subject(s.meta.id)) }
-                    )
-                }
+                subjectRows(dedicatedFinal, columns, "final_ded_") { s -> nav.push(Route.Subject(s.meta.id)) }
             }
 
             if (sharedFinal.isNotEmpty()) {
@@ -223,12 +222,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                         accent = CalmSvgIcons.colorForCategory(SubjectGroup.GENERAL)
                     )
                 }
-                items(sharedFinal, key = { "final_sh_${it.meta.id}" }) { s ->
-                    SubjectDirectoryRow(
-                        summary = s,
-                        onOpenSubject = { nav.push(Route.Subject(s.meta.id)) }
-                    )
-                }
+                subjectRows(sharedFinal, columns, "final_sh_") { s -> nav.push(Route.Subject(s.meta.id)) }
             }
         } else {
             SubjectGroup.entries.forEach { group ->
@@ -241,12 +235,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                             accent = CalmSvgIcons.colorForCategory(group)
                         )
                     }
-                    items(inGroup, key = { it.meta.id }) { s ->
-                        SubjectDirectoryRow(
-                            summary = s,
-                            onOpenSubject = { nav.push(Route.Subject(s.meta.id)) }
-                        )
-                    }
+                    subjectRows(inGroup, columns, "") { s -> nav.push(Route.Subject(s.meta.id)) }
                 }
             }
         }
@@ -263,6 +252,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 OptionalLibraryEntryRow(onClick = { nav.push(Route.OptionalLibrary(null)) })
             }
         }
+    }
     }
 }
 
@@ -312,49 +302,45 @@ fun CategorySectionHeader(
 @Composable
 private fun SubjectDirectoryRow(
     summary: SubjectSummary,
-    onOpenSubject: () -> Unit
+    onOpenSubject: () -> Unit,
+    modifier: Modifier = Modifier,
+    hPad: androidx.compose.ui.unit.Dp = ScreenPadding
 ) {
-    val accent = summary.meta.color
-    val colors = MaterialTheme.colorScheme
-    CalmCard(
-        modifier = Modifier
-            .padding(horizontal = ScreenPadding, vertical = 6.dp)
-            .testTag("subject_card_${summary.meta.id}"),
+    // v7 فوق‌گرافیکی ۲: کارت مصوّر با تصویر متحرک همان درس، موج رنگی و حلقهٔ پیشرفت.
+    com.example.ui.calm.art.IllustratedSubjectCard(
+        subjectId = summary.meta.id,
+        title = summary.meta.shortTitle,
+        caption = if (summary.done > 0) "${faDigits(summary.done)} از ${faDigits(summary.total)} درس خوانده شده"
+            else "${faDigits(summary.chapters.size)} فصل • ${faDigits(summary.total)} درس",
+        fraction = summary.fraction,
+        accent = summary.meta.color,
         onClick = onOpenSubject,
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 13.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SubjectSvgBadge(subjectId = summary.meta.id, size = 46.dp, iconSize = 23.dp)
-            Spacer(Modifier.width(13.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = summary.meta.shortTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = if (summary.done > 0) "${faDigits(summary.done)} از ${faDigits(summary.total)} درس خوانده شده" else "${faDigits(summary.total)} درس",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (summary.done > 0) {
-                    Spacer(Modifier.height(8.dp))
-                    ThinProgress(summary.fraction, height = 4.dp, barColor = readableAccent(accent))
+        modifier = modifier
+            .padding(horizontal = hPad, vertical = 6.dp)
+            .testTag("subject_card_${summary.meta.id}")
+    )
+}
+
+/** در تبلت/افقی کارت‌های درس دوستونه چیده می‌شوند (هر ردیف دو کارت). */
+private fun androidx.compose.foundation.lazy.LazyListScope.subjectRows(
+    list: List<SubjectSummary>,
+    columns: Int,
+    keyPrefix: String,
+    onOpen: (SubjectSummary) -> Unit
+) {
+    if (columns <= 1) {
+        items(list, key = { keyPrefix + it.meta.id }) { s -> SubjectDirectoryRow(s, onOpenSubject = { onOpen(s) }) }
+    } else {
+        val rows = list.chunked(columns)
+        items(rows, key = { r -> keyPrefix + r.joinToString("+") { it.meta.id } }) { r ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding / 2)) {
+                r.forEach { s ->
+                    Box(Modifier.weight(1f)) {
+                        SubjectDirectoryRow(s, onOpenSubject = { onOpen(s) }, hPad = ScreenPadding / 2)
+                    }
                 }
+                repeat(columns - r.size) { Spacer(Modifier.weight(1f)) }
             }
-            Spacer(Modifier.width(4.dp))
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                contentDescription = null,
-                tint = colors.onSurfaceVariant.copy(alpha = 0.65f),
-                modifier = Modifier.size(18.dp)
-            )
         }
     }
 }
@@ -401,6 +387,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                 onBack = { nav.pop() },
                 tag = "subject_hero_$subjectId",
                 artSize = 128.dp,
+                artModifier = Modifier.sharedArt(subjectArtKey(subjectId)),
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
                 art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
                 footer = {

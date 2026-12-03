@@ -344,12 +344,12 @@ object LearningPath1406 {
             title = "انگلیسی دهم",
             subtitle = "طبیعت، آفرینش، ارزش دانش و سفر به دور دنیا — تمام ۴ درس رسمی ویژن یک",
             lessonIds = listOf(
-                "english_10_vision1_lesson1_saving_nature",
-                "english_10_vision1_lesson2_wonders_creation",
-                "english_10_vision1_lesson3_value_knowledge",
-                "eng10-vision1-lesson4-travel"
+                "en10-01-saving-nature",
+                "en10-02-wonders-of-creation",
+                "en10-03-value-of-knowledge",
+                "en10-04-traveling-the-world"
             ),
-            checkLessonId = "english_10_vision1_lesson1_saving_nature",
+            checkLessonId = "en10-01-saving-nature",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -611,8 +611,7 @@ object LearningPath1406 {
                 "soc2-02",
                 "soc2-03",
                 "soc2-04",
-                "soc2-05",
-                "soc_11_ch1_cultural_world_globalization"
+                "soc2-05"
             ),
             checkLessonId = "soc2-01",
             status = LearningPathStatus.READY,
@@ -705,15 +704,13 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 39,
             title = "انگلیسی یازدهم (ویژن ۲)",
-            subtitle = "تمام ۳ درس رسمی انگلیسی یازدهم (ویژن ۲): واژگان، گرامر کمیت‌ها، مصدر و شرطی نوع اول",
+            subtitle = "تمام ۳ درس رسمی انگلیسی یازدهم (ویژن ۲): واژگان، اسم قابل‌شمارش/غیرقابل‌شمارش، حال کامل، اسم مصدر، شرطی نوع اول و مصدر",
             lessonIds = listOf(
-                "english_11_vision2_lesson1_healthy_lifestyle",
-                "eng11-vision2-lesson1-quantifiers",
-                "english_11_vision2_lesson2_gerund_infinitive",
-                "english_11_vision2_lesson3_culture_and_art",
-                "eng11-vision2-lesson3-conditionals1"
+                "en11-01-understanding-people",
+                "en11-02-healthy-lifestyle",
+                "en11-03-art-and-culture"
             ),
-            checkLessonId = "english_11_vision2_lesson1_healthy_lifestyle",
+            checkLessonId = "en11-01-understanding-people",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -1016,10 +1013,9 @@ object LearningPath1406 {
             title = "انگلیسی دوازدهم، سلامت و بهداشت و هویت اجتماعی",
             subtitle = "تمام ۳ درس ویژن ۳ + تمام ۸ فصل سلامت و بهداشت ۱۲ + تمام ۱۰ درس هویت اجتماعی ۱۲ ویژه نمره ۲۰ نهایی",
             lessonIds = listOf(
-                "eng1406-01-vision3-appreciation",
-                "eng1406-02-vision3-look-it-up",
-                "eng1406-03-vision3-renewable-energy",
-                "eng12-vision3-lesson1-2-3-final",
+                "en12-01-sense-of-appreciation",
+                "en12-02-look-it-up",
+                "en12-03-renewable-energy",
                 "salamat12-ch01-lifestyle-dimensions",
                 "salamat12-ch02-nutrition-bmi-pyramid",
                 "salamat12-ch03-personal-hygiene-sleep",
@@ -1030,7 +1026,7 @@ object LearningPath1406 {
                 "salamat12-ch08-ergonomics-environment",
                 "gen_01_salamat_grade12_1405"
             ),
-            checkLessonId = "eng1406-01-vision3-appreciation",
+            checkLessonId = "en12-01-sense-of-appreciation",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -1333,9 +1329,9 @@ object LearningPath1406 {
             title = "آمادگی کنکور سراسری واقعی ۱۴۰۵",
             subtitle = "مرور رمزگردانی فلسفه و جمع‌بندی نهایی انگلیسی + دفترچه ۱۴۰۵",
             lessonIds = listOf(
-                "english_full_nahaee_konkoor"
+                "english_05_konkoor_100_master_tables"
             ),
-            checkLessonId = "english_full_nahaee_konkoor",
+            checkLessonId = "english_05_konkoor_100_master_tables",
             status = LearningPathStatus.READY,
             gapNote = "",
             opensExamArchive = true

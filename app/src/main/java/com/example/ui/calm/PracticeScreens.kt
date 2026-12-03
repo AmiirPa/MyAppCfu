@@ -312,9 +312,14 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
                     .padding(ScreenPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(Modifier.height(28.dp))
-                ProgressRing(1f, size = 104.dp, stroke = 9.dp, label = "۱۰۰٪", barColor = CalmSuccess)
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(12.dp))
+                com.example.ui.calm.art.ResultCelebration(
+                    fraction = 1f,
+                    label = "${faDigits(deck.size)} کارت",
+                    accent = accent,
+                    height = 240.dp
+                )
+                Spacer(Modifier.height(12.dp))
                 Text("این دسته تمام شد!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(18.dp))
                 PrimaryAction("بازگشت", modifier = Modifier.fillMaxWidth()) { nav.pop() }
@@ -487,14 +492,13 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        ProgressRing(
+                        // v7 فوق‌گرافیکی ۲: صحنهٔ نتیجه (پرتو، هاله، حلقهٔ متحرک، ستاره، کاغذ رنگی)
+                        com.example.ui.calm.art.ResultCelebration(
                             fraction = correct.toFloat() / questions.size,
-                            size = 124.dp,
-                            stroke = 10.dp,
                             label = "${faDigits(correct)} از ${faDigits(questions.size)}",
-                            barColor = if (correct * 2 >= questions.size) CalmSuccess else accent
+                            accent = accent
                         )
-                        Spacer(Modifier.height(20.dp))
+                        Spacer(Modifier.height(12.dp))
                         Text(
                             if (correct * 2 >= questions.size) "عالی بود! همین‌طور ادامه بده." else "اشکالی ندارد؛ با مرور درس‌ها بهتر می‌شود.",
                             style = MaterialTheme.typography.titleLarge,
