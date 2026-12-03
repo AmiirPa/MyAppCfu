@@ -679,7 +679,8 @@ object ArabicTextProcessor {
             .replace(" ()", "")
             .replace("()", "")
             .trim()
-        val isTruncatedSynthetic = cleaned.startsWith("رمز طلایی «") ||
+        val isTruncatedSynthetic = cleaned.isBlank() ||
+            cleaned.startsWith("رمز طلایی «") ||
             cleaned.startsWith("رمز تفکیک سریع:") ||
             cleaned.contains("قطب اول") ||
             hasTruncatedSyntheticText(cleaned)
@@ -687,7 +688,7 @@ object ArabicTextProcessor {
             return cleaned
         }
         val firstSentence = extractCleanSentences(cleanExplanation, 1).firstOrNull() ?: cleanExplanation
-        return "نکته کلیدی ($stepTitle): $firstSentence"
+        return processArabicText("کد حافظه $stepTitle: $firstSentence")
     }
 
     fun enrichLessonContent(lesson: ZeroLesson): ZeroLesson {
