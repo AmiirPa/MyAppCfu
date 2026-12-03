@@ -5,9 +5,11 @@ import com.example.data.curriculum.FlashcardItem
 import com.example.data.curriculum.LessonDiagramOverlays
 import com.example.data.curriculum.MiniCheckQuestion
 import com.example.data.curriculum.QuizQuestionItem
+import com.example.data.curriculum.UniversalLessonMindMapAndCodingEngine
 import com.example.data.curriculum.WorkedExample
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.ZeroStep
+import com.example.data.curriculum.normalizedSubjectId
 
 /**
  * پردازشگر تخصصی متن عربی و فارسی (ArabicTextProcessor)
@@ -672,7 +674,12 @@ object ArabicTextProcessor {
         }.trim()
     }
 
-    private fun cleanMemoryTrickText(rawTrick: String, stepTitle: String, cleanExplanation: String): String {
+    private fun cleanMemoryTrickText(
+        rawTrick: String,
+        stepTitle: String,
+        cleanExplanation: String,
+        subj: String = "general"
+    ): String {
         val cleaned = rawTrick
             .replace("<u>", "")
             .replace("</u>", "")
@@ -687,8 +694,12 @@ object ArabicTextProcessor {
         if (!isTruncatedSynthetic) {
             return cleaned
         }
-        val firstSentence = extractCleanSentences(cleanExplanation, 1).firstOrNull() ?: cleanExplanation
-        return processArabicText("کد حافظه $stepTitle: $firstSentence")
+        val synthesized = UniversalLessonMindMapAndCodingEngine.synthesizeCleanStepMemoryCode(
+            stepTitle = stepTitle,
+            cleanExplanation = cleanExplanation,
+            subj = subj
+        )
+        return processArabicText(synthesized)
     }
 
     fun enrichLessonContent(lesson: ZeroLesson): ZeroLesson {
@@ -711,6 +722,7 @@ object ArabicTextProcessor {
             hasBrokenSyntheticBoilerplate
         }.ifEmpty { processed.steps }
 
+        val lessonSubj = processed.normalizedSubjectId()
         val cleanedCoreSteps = rawCoreSteps.mapIndexed { idx, step ->
             val cleanedTitle = step.title
                 .replace("<u>", "")
@@ -726,7 +738,7 @@ object ArabicTextProcessor {
             } else {
                 cleanedDiagram
             }
-            val cleanedTrick = cleanMemoryTrickText(step.memoryTrick, cleanedTitle, cleanedExp)
+            val cleanedTrick = cleanMemoryTrickText(step.memoryTrick, cleanedTitle, cleanedExp, lessonSubj)
             step.copy(
                 stepNumber = idx + 1,
                 title = cleanedTitle,

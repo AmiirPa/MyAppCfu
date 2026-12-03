@@ -169,4 +169,11 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onStop() {
+        super.onStop()
+        runCatching {
+            com.example.widget.StudyWidgetProvider.updateAllWidgets(applicationContext)
+        }
+    }
 }
