@@ -2,7 +2,7 @@ package com.example.data.curriculum
 
 /**
  * زبان انگلیسی Vision 1 (دهم، چاپ ۱۴۰۳)، Vision 2 (یازدهم، چاپ ۱۴۰۴)، Vision 3 (دوازدهم، چاپ ۱۴۰۵) — کتاب‌محور، منبع کنکور ۱۴۰۶
- * ۱۰ درس: Vision 1 درس ۱–۴، Vision 2 درس ۱–۳، Vision 3 درس ۱–۳. شناسه‌های تازه en10-*/en11-*/en12-*؛
+ * ۱۰ درس: Vision 1 درس ۱–۴، Vision 2 درس ۱–۳، Vision 3 درس ۱–۳. شناسه‌های تازه en10-NN، en11-NN، en12-NN؛
  * درس‌های تکراری قبلی با نگاشت شناسه در کتابخانهٔ اختیاری‌اند (DiniEnglishBookIndex1406.aliases).
  * منبع: chap.sch.ir — PDF رسمی کتاب‌ها (tools/v7dini/build_en.py)
  *
