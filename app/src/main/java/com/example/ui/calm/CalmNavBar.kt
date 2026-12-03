@@ -69,7 +69,7 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     Surface(
         shape = if (floating) RoundedCornerShape(28.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
         color = if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest,
-        shadowElevation = if (floating) 3.dp else 0.dp,
+        shadowElevation = if (floating && !dark) 10.dp else 0.dp,
         border = androidx.compose.foundation.BorderStroke(0.6.dp, c.outlineVariant.copy(alpha = if (dark) 0.35f else 0.5f)),
         modifier = Modifier
             .fillMaxWidth()
@@ -122,12 +122,25 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.width(64.dp).height(32.dp)) {
             // نشانگر کپسولی که با فنر باز می‌شود
+            // v7 فوق‌گرافیکی: کپسول گرادیانی با هالهٔ نرم زیرش
             val indicator = c.primaryContainer
+            val indicator2 = c.tertiaryContainer
+            val glow = c.primary
             Canvas(Modifier.width(64.dp).height(32.dp)) {
                 val w = size.width * (0.45f + 0.55f * p)
                 if (p > 0.01f) {
+                    val a = p.coerceIn(0f, 1f)
+                    drawCircle(
+                        androidx.compose.ui.graphics.Brush.radialGradient(
+                            listOf(glow.copy(alpha = 0.22f * a), androidx.compose.ui.graphics.Color.Transparent),
+                            center = center, radius = size.width * 0.6f
+                        ),
+                        radius = size.width * 0.6f, center = center
+                    )
                     drawRoundRect(
-                        indicator.copy(alpha = indicator.alpha * p.coerceIn(0f, 1f)),
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(indicator.copy(alpha = indicator.alpha * a), indicator2.copy(alpha = indicator2.alpha * a))
+                        ),
                         topLeft = Offset((size.width - w) / 2f, 0f),
                         size = Size(w, size.height),
                         cornerRadius = CornerRadius(size.height / 2f)

@@ -95,76 +95,28 @@ fun ProfileScreen(
             subtitle = "پیشرفت، ذخیره‌ها و تنظیمات"
         )
 
-        // ── کارت پروفایل و آمار ۴تایی ──
-        CalmCard(
+        // ── قاب مصوّر پروفایل + آمار ۴تایی ──
+        com.example.ui.calm.art.IllustratedHero(
+            title = "داوطلب فرهنگیان ۱۴۰۶",
+            eyebrow = if (currentUserId != null) "☁ همگام‌سازی ابری فعال" else "ذخیرهٔ امن روی دستگاه",
+            accent = colors.secondary,
+            titleLarge = false,
+            artSize = 96.dp,
+            minHeight = 150.dp,
+            tag = "profile_hero",
             modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
-            contentPadding = PaddingValues(18.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                com.example.ui.calm.art.AvatarOrbitArt(initial = "ف", modifier = Modifier.size(56.dp))
-                Spacer(Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "داوطلب فرهنگیان ۱۴۰۶",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = colors.onSurface
+            art = { m -> com.example.ui.calm.art.AvatarOrbitArt(initial = "ف", modifier = m) },
+            footer = {
+                com.example.ui.calm.art.HeroStats(
+                    listOf(
+                        faDigits(uiState.completedLessonsCount) to "درس",
+                        faDigits(streak) to "روز پیوسته",
+                        faDigits(uiState.examResults.size) to "آزمون",
+                        faDigits(uiState.bookmarkedLessonsCount) to "نشان‌شده"
                     )
-                    Spacer(Modifier.height(4.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = if (currentUserId != null) Icons.Filled.CloudDone else Icons.Filled.Smartphone,
-                            contentDescription = null,
-                            tint = if (currentUserId != null) CalmSuccess else colors.onSurfaceVariant,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(Modifier.width(5.dp))
-                        Text(
-                            text = if (currentUserId != null) "همگام‌سازی ابری فعال" else "ذخیرهٔ امن روی دستگاه",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (currentUserId != null) CalmSuccess else colors.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(18.dp))
-            HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.7f))
-            Spacer(Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                StatChipItem(
-                    value = faDigits(uiState.completedLessonsCount),
-                    label = "درس",
-                    icon = Icons.Filled.School,
-                    tint = Tone.primary
-                )
-                StatChipItem(
-                    value = faDigits(streak),
-                    label = "روز پیوسته",
-                    icon = Icons.Filled.LocalFireDepartment,
-                    tint = Tone.tertiary
-                )
-                StatChipItem(
-                    value = faDigits(uiState.examResults.size),
-                    label = "آزمون",
-                    icon = Icons.Filled.Quiz,
-                    tint = Tone.primary
-                )
-                StatChipItem(
-                    value = faDigits(uiState.bookmarkedLessonsCount),
-                    label = "نشان‌شده",
-                    icon = Icons.Filled.Bookmark,
-                    tint = Tone.secondary
                 )
             }
-        }
+        )
 
         SectionHeader("پیشرفت و ذخیره‌ها")
         GroupCard {
@@ -201,25 +153,6 @@ fun ProfileScreen(
         }
     }
         }
-    }
-}
-
-@Composable
-private fun StatChipItem(value: String, label: String, icon: ImageVector, tint: Color) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        SvgIconBox(icon = icon, tint = tint, size = 34.dp, iconSize = 18.dp, circular = true)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.ExtraBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 

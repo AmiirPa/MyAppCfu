@@ -17,3 +17,8 @@ HSPLandroidx/compose/foundation/pager/**;->**(**)**
 HSPLandroidx/compose/runtime/**;->**(**)**
 HSPLandroidx/compose/ui/**;->**(**)**
 HSPLandroidx/compose/material3/**;->**(**)**
+# v7 فوق‌گرافیکی: قاب‌های مصوّر و تصاویر Canvas (art/**) در اولین فریم «امروز» و گذار صفحه‌ها
+HSPLandroidx/compose/animation/**;->**(**)**
+HSPLandroidx/compose/animation/core/**;->**(**)**
+HSPLandroidx/compose/foundation/**;->**(**)**
+HSPLandroidx/compose/ui/graphics/**;->**(**)**
