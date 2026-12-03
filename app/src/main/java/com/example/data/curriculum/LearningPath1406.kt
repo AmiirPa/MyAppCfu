@@ -686,19 +686,19 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 38,
             title = "روان شناسی یازدهم",
-            subtitle = "مکتب‌ها، رشد (اریکسون)، تفکر، انگیزه و نگرش، استرس و سبک زندگی سالم (۸ درس کامل)",
+            subtitle = "پایه از صفر + ۸ درس کتاب چاپ ۱۴۰۴: شناخت و روش علمی، رشد، احساس و توجه و ادراک، حافظه، حل مسئله، تصمیم‌گیری، انگیزه و نگرش، سلامت روان و فشار روانی",
             lessonIds = listOf(
-                "psych_01_grade11_1404_complete",
-                "psych_11_ch1_schools_and_development",
-                "psych1406-erikson-stages",
-                "psych_11_ch3_thinking_problem_solving",
-                "psy1406-02-emotion-needs",
-                "psych1406-07-negaresh",
-                "psych_11_ch4_stress_mental_health",
-                "psy1406-04-mental-health",
-                "psych1406-08-sabk-zendegi-salem"
+                "psych-z01-vazhehaye-paye",
+                "psych11-book-01",
+                "psych11-book-02",
+                "psych11-book-03",
+                "psych11-book-04",
+                "psych11-book-05",
+                "psych11-book-06",
+                "psych11-book-07",
+                "psych11-book-08"
             ),
-            checkLessonId = "psych_01_grade11_1404_complete",
+            checkLessonId = "psych11-book-08",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -1280,7 +1280,7 @@ object LearningPath1406 {
                 "phil_09_khodemoni_philosophy_11_12_complete",
                 "phil2-07-aghl-1",
                 "logic10-07-taghabol-aks",
-                "psych_02_sensation_memory_forgetting"
+                "psych11-book-04"
             ),
             checkLessonId = "phil_08_konkoor_100_master_tables",
             status = LearningPathStatus.READY,
