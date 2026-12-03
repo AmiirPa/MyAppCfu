@@ -163,6 +163,7 @@ def vocab_context(L, term):
 def vocab_cards(mods):
     """کارت واژه برای هر درس عربی: واژه‌نامهٔ درس (glossary) ← روی کارت: واژه (+ جملهٔ متن درس اگر هست)، پشت: معنا."""
     cards = []
+    seen_terms = set()
     for name in BOOKS:
         if name not in mods:
             continue
@@ -172,6 +173,10 @@ def vocab_cards(mods):
             where = ("%s %s" % (B["short"], fa(L["n"]))) if zero else ("%s · درس %s" % (B["short"], fa(L["n"])))
             cat = ("اصطلاح‌های پایه — %s" if zero else "واژه‌های درس — %s") % where
             for j, (term, mean) in enumerate(L.get("gloss", []), 1):
+                dk = strip_h(term)
+                if dk in seen_terms:  # همان واژه در درس دیگر (مثلاً «الْبومَة» در عربی ۱ و ۳): یک کارت، نه دو کارت تکراری
+                    continue
+                seen_terms.add(dk)
                 ctx = "" if zero else vocab_context(L, term)
                 front = "«%s» یعنی چه؟" % term
                 if ctx:
