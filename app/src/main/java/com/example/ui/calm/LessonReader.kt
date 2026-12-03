@@ -33,6 +33,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -762,14 +763,37 @@ private fun buildEmphasizedAnnotatedString(
 
 @Composable
 private fun SectionKicker(text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(6.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
-        Spacer(Modifier.width(8.dp))
+    // v7 فوق‌گرافیکی ۲: برچسب بخش به شکل کپسول گرادیانی با نقطهٔ درخشان
+    val c = MaterialTheme.colorScheme
+    val dark = c.background.red < 0.5f
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(
+                androidx.compose.ui.graphics.Brush.horizontalGradient(
+                    listOf(c.primary.copy(alpha = if (dark) 0.24f else 0.12f), c.tertiary.copy(alpha = if (dark) 0.18f else 0.08f))
+                )
+            )
+            .padding(horizontal = 12.dp, vertical = 5.dp)
+    ) {
+        Box(
+            Modifier
+                .size(14.dp)
+                .background(
+                    androidx.compose.ui.graphics.Brush.radialGradient(listOf(c.primary.copy(alpha = 0.45f), Color.Transparent)),
+                    CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.size(6.dp).background(c.primary, CircleShape))
+        }
+        Spacer(Modifier.width(6.dp))
         Text(
             text,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary
+            fontWeight = FontWeight.Bold,
+            color = c.primary
         )
     }
     Spacer(Modifier.height(10.dp))
