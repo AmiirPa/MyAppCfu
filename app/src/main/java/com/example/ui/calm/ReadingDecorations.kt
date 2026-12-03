@@ -1,6 +1,8 @@
 package com.example.ui.calm
 
 import android.content.Context
+import com.example.data.local.AccountScopedPrefs
+import com.example.data.local.ActiveAccount
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -157,10 +159,26 @@ fun Modifier.keyPointUnderlines(
 
 /** «نکته‌های من»: بندهایی که کاربر با لمس طولانی علامت زده (ماندگار در SharedPreferences). */
 @Stable
-class LessonMarksStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("lesson_marks_v7", Context.MODE_PRIVATE)
+class LessonMarksStore(context: Context, accountId: String? = ActiveAccount.uid) {
+    private val appContext = context.applicationContext
+
+    /** Per-account (AccountScopedPrefs, same pattern as LocalKonkoorStore); `null` = guest. */
+    var accountId: String? = accountId?.takeIf { it.isNotBlank() }
+        private set
+
+    private var prefs = AccountScopedPrefs.open(appContext, PREFS_NAME, this.accountId)
     var marks: Set<String> by mutableStateOf(prefs.getStringSet(KEY, emptySet())?.toSet() ?: emptySet())
         private set
+
+    /** Shows [newAccountId]'s own marks (guest = `null`); called on every auth change. */
+    @Synchronized
+    fun switchAccount(newAccountId: String?) {
+        val target = newAccountId?.takeIf { it.isNotBlank() }
+        if (target == accountId) return
+        accountId = target
+        prefs = AccountScopedPrefs.open(appContext, PREFS_NAME, target)
+        marks = prefs.getStringSet(KEY, emptySet())?.toSet() ?: emptySet()
+    }
 
     fun key(lessonId: String, line: String): String = lessonId + "|" + line.trim().hashCode().toString(36)
 
@@ -176,8 +194,9 @@ class LessonMarksStore(context: Context) {
 
     fun countFor(lessonId: String): Int = marks.count { it.startsWith("$lessonId|") }
 
-    private companion object {
-        const val KEY = "marks"
+    companion object {
+        private const val KEY = "marks"
+        const val PREFS_NAME = "lesson_marks_v7"
     }
 }
 
@@ -192,5 +211,9 @@ private var marksStoreInstance: LessonMarksStore? = null
 /** یک انبار مشترک برای کل برنامه (تا شمارندهٔ «نکته‌های من» و صفحهٔ درس هم‌گام بمانند). */
 fun lessonMarksStoreFor(context: Context): LessonMarksStore =
     marksStoreInstance ?: synchronized(LessonMarksStore::class.java) {
-        marksStoreInstance ?: LessonMarksStore(context.applicationContext).also { marksStoreInstance = it }
+        marksStoreInstance ?: LessonMarksStore(context.applicationContext).also { store ->
+            marksStoreInstance = store
+            ActiveAccount.addListener { store.switchAccount(it) }
+            store.switchAccount(ActiveAccount.uid)
+        }
     }
