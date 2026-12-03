@@ -171,7 +171,7 @@ object PrerequisiteGraphResolver {
             ExplicitRule("phil_02_logic_propositions_square", "قیاس شرطی و استثنایی بر پایهٔ شناخت قضایای شرطی است.")
         ),
         "phil_05_grade12_existence_quiddity" to listOf(
-            ExplicitRule("phil_11_ch2_epistemology_knowledge", "مباحث وجود و ماهیت فلسفه دوازدهم ادامهٔ مبانی فلسفه یازدهم است.")
+            ExplicitRule("phil1-06-emkan-shenakht", "مباحث وجود و ماهیت فلسفه دوازدهم ادامهٔ مبانی فلسفه یازدهم است.")
         ),
         "phil_06_grade12_causality_motion_schools" to listOf(
             ExplicitRule("phil_05_grade12_existence_quiddity", "بحث علیت و حرکت جوهری بر پایهٔ اصالت وجود در درس اول دوازدهم بنا شده است.")
@@ -709,7 +709,7 @@ object PrerequisiteGraphResolver {
             }
             if (lesson.grade == Grade.G12 && results.isEmpty()) {
                 val phil11 = philPool.firstOrNull {
-                    it.id == "phil_11_ch2_epistemology_knowledge" || it.id == "phil_11_ch1_what_is_philosophy_greeks"
+                    it.id == "phil1-08-tarikhche-marefat" || it.id == "phil1-06-emkan-shenakht" || it.id == "phil_11_ch2_epistemology_knowledge"
                 } ?: philPool.firstOrNull { !it.isLogicLesson() && it.grade == Grade.G11 && it.sectionType == SectionType.LESSON }
                 addIfValid(
                     candidate = phil11,
