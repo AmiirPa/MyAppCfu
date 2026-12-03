@@ -15,7 +15,7 @@ F = os.path.join(ROOT, 'app/src/main/java/com/example/data/curriculum/KonkoorRea
 REG = os.path.join(ROOT, 'app/src/main/java/com/example/data/exam/ExamQuestionFigures1406.kt')
 RES = os.path.join(ROOT, 'app/src/main/res/drawable-nodpi')
 FA = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
-NOTE = ' (این سؤال شکلی است: شکل دفترچه و گزینه‌ها در «جلسهٔ آزمون» نمایش داده می‌شود.)'
+NOTE = ' (این سؤال شکلی است: شکل سؤال {n} دفترچهٔ فرهنگیان {y} و گزینه‌هایش در «جلسهٔ آزمون» نمایش داده می‌شود.)'
 OPTS = ['شکل گزینهٔ ۱', 'شکل گزینهٔ ۲', 'شکل گزینهٔ ۳', 'شکل گزینهٔ ۴']
 UNV = 'قاعدهٔ شکل در این‌جا تحلیل نشده (تأیید نشده)؛ پاسخ فقط از کلید رسمی است.'
 
@@ -59,7 +59,7 @@ def item(y, n, idx):
                     id = "q_real_far_{y}_hosh_{idx:02d}",
                     subjectId = "farhangian",
                     difficultyTag = "آزمون اختصاصی فرهنگیان {str(y).translate(FA)} — هوش و استعداد معلمی، سؤال {str(n).translate(FA)}",
-                    questionText = "{k(st + NOTE)}",
+                    questionText = "{k(st + NOTE.format(n=str(n).translate(FA), y=str(y).translate(FA)))}",
                     options = listOf(
                         {opts}
                     ),
