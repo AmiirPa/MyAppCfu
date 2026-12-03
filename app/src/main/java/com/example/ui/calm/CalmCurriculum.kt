@@ -21,7 +21,9 @@ enum class SubjectGroup(val title: String, val shortLabel: String) {
     SPECIALIZED("دروس تخصصی", "دروس تخصصی"),
     GENERAL("دروس عمومی", "دروس عمومی"),
     FINAL_EXAM("دروس نهایی", "دروس نهایی"),
-    FARHANGIAN("منابع فرهنگیان", "فرهنگیان")
+    FARHANGIAN("منابع فرهنگیان", "فرهنگیان"),
+    // main ۱۴۰۵/۰۹/۱۰: درس‌های پایه (دبستان تا نهم) دوباره در مسیر اصلی‌اند، زیر گروه خودشان
+    FOUNDATION("دروس پایه (دبستان تا نهم)", "پایه و پیش‌نیاز")
 }
 
 /** دروس تخصصی کنکور انسانی (مرتب‌شده بر اساس ضریب رسمی کنکور انسانی ۱۴۰۶). */
@@ -52,11 +54,17 @@ private val farhangianIds = listOf(
     "farhangian"
 )
 
+/** دروس پایه و پیش‌نیاز (اول ابتدایی تا نهم). */
+private val foundationIds = listOf(
+    "social_studies", "hedyeh", "payam", "quran", "science", "tafakkor"
+)
+
 fun subjectGroupOf(subjectId: String): SubjectGroup = when (subjectId) {
     in specializedIds -> SubjectGroup.SPECIALIZED
     in generalIds -> SubjectGroup.GENERAL
     in finalExamOnlyIds -> SubjectGroup.FINAL_EXAM
     in farhangianIds -> SubjectGroup.FARHANGIAN
+    in foundationIds -> SubjectGroup.FOUNDATION
     else -> SubjectGroup.FINAL_EXAM
 }
 
@@ -72,6 +80,8 @@ private fun groupOrder(subjectId: String): Int {
     if (fe >= 0) return fe
     val f = farhangianIds.indexOf(subjectId)
     if (f >= 0) return f
+    val fd = foundationIds.indexOf(subjectId)
+    if (fd >= 0) return fd
     return 100
 }
 

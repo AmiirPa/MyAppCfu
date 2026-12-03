@@ -30,7 +30,11 @@ object OptionalLibrary1406 {
      * درسی که در 09970ec هرس شده و نباید به مسیر اصلی برگردد (برای فیلتر allLessons).
      * اگر یک بخش محتوای v7 بعداً همین شناسه را برای درس کتاب‌محورش برداشته باشد، درس v7 برنده است.
      */
-    fun isPrunedFromCore(id: String): Boolean =
+    fun isPrunedFromCore(id: String): Boolean = false
+    // ۱۴۰۵/۰۹/۱۰: به درخواست امیر همهٔ درس‌ها (دبستان، متوسطهٔ اول، نگارش، هنر، دفاعی، رسانه، روش مطالعه و…) در مسیر اصلی و
+    // زیر درس خودشان دیده می‌شوند؛ کتابخانهٔ اختیاری فقط نسخه‌های قبلیِ درس‌های بازنویسی‌شده را نگه می‌دارد.
+    @Suppress("unused")
+    private fun wasPrunedIn09970ec(id: String): Boolean =
         id in OptionalLibraryIds1406.PRUNED_09970EC && !ownedByV7Book(id)
 
     private fun ownedByV7Book(id: String): Boolean =

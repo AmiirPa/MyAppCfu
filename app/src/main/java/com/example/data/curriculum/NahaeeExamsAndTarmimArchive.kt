@@ -944,8 +944,23 @@ object NahaeeExamsAndTarmimArchive {
         NahaeeCompleteArchive1406.extraDescriptiveQuestions +
         NahaeeNewSystem1398to1401Archive1406.descriptiveQuestions +
         NahaeeGrade10And11AllSessions1406.descriptiveQuestions +
-        NahaeeDescriptiveAndNightBeforeG10G11Complete1406.extraDescriptiveQuestions
-    ).filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.officialExamSubjectIds }
+        NahaeeDescriptiveAndNightBeforeG10G11Complete1406.extraDescriptiveQuestions +
+        NahaeeDescriptiveDepthCompletion1406.questions
+    )
+        .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.officialExamSubjectIds }
+        .map { q ->
+            val combined = "${q.gradeLevel} ${q.subjectTitle}"
+            val normalizedGrade = when {
+                "یازدهم" in q.gradeLevel -> "پایه یازدهم"
+                "دوازدهم" in q.gradeLevel -> "پایه دوازدهم"
+                "دهم" in q.gradeLevel -> "پایه دهم"
+                "یازدهم" in combined -> "پایه یازدهم"
+                "دوازدهم" in combined -> "پایه دوازدهم"
+                "دهم" in combined -> "پایه دهم"
+                else -> "پایه دوازدهم"
+            }
+            if (q.gradeLevel == normalizedGrade) q else q.copy(gradeLevel = normalizedGrade)
+        }
 
     /**
      * مشخصات ضریب و پیش‌فرض نمره هر درس برای ماشین‌حساب هوشمند تراز ۶۰٪ قطعی امتحانات نهایی و اولویت‌بندی ترمیم معدل
@@ -1635,7 +1650,7 @@ object NahaeeExamsAndTarmimArchive {
     ).filter {
         SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.officialExamSubjectIds &&
             "مدیریت خانواده" !in it.subjectTitle
-    }
+    }.map { NahaeeBookletRowExpander.expandBooklet(it, descriptiveNahaeeQuestions) }
 
     fun getAllNahaeeQuestions(): List<NahaeeDescriptiveQuestion> = descriptiveNahaeeQuestions
 }

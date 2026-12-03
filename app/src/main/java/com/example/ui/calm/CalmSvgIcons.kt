@@ -1318,6 +1318,7 @@ object CalmSvgIcons {
         SubjectGroup.GENERAL -> CategoryGeneral
         SubjectGroup.FINAL_EXAM -> CategoryFinalExam
         SubjectGroup.FARHANGIAN -> CategoryFarhangian
+        SubjectGroup.FOUNDATION -> CategoryGeneral
     }
 
     /** رنگ متمایز هر دسته‌بندی اصلی دروس */
@@ -1326,6 +1327,7 @@ object CalmSvgIcons {
         SubjectGroup.GENERAL -> Color(0xFF2563EB)
         SubjectGroup.FINAL_EXAM -> Color(0xFFD97706)
         SubjectGroup.FARHANGIAN -> Color(0xFF7C3AED)
+        SubjectGroup.FOUNDATION -> Color(0xFF10B981)
     }
 
     /** بازگرداندن آیکون SVG اختصاصی هر درس بر اساس شناسه */
