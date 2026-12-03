@@ -2010,7 +2010,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 7,
             sourceTag = "🔰 پایه از صفر — عربی ۴: اسم، فعل، حرف و جنس (پایه — تألیفی)",
-            question = "کدام کلمه مؤنث است؟",
+            question = "کدام کلمه به‌خاطر «ـاء» پایانی مؤنث است؟",
             options = listOf("صَدْر", "صَديق", "صَباح", "صَحْراء"),
             correctIndex = 3,
             explanation = "«ـاء» زائد پایان کلمه (صَحْراء) از نشانه‌های مؤنث است."
