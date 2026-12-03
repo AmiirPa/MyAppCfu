@@ -350,6 +350,7 @@ object FlashcardAndQuizBank {
             addAll(SocialBookIndex1406.lessons) // v7 کتاب‌محور: تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406)
             addAll(Dini0Paye1406.lessons) // v7 پایه از صفر دین (۵ درس، پایه — تألیفی، tools/v7dini)
             addAll(English0Paye1406.lessons) // v7 پایه از صفر انگلیسی (۹ درس، پایه — تألیفی، tools/v7dini)
+            addAll(EnglishVisionBook1406.lessons) // v7 انگلیسی Vision 1–3 کتاب‌محور (۱۰ درس، tools/v7dini/build_en.py؛ درس‌های تکراری قبلی با نگاشت شناسه در کتابخانهٔ اختیاری)
             addAll(Dini1Book1403.lessons) // v7 دین ۱ کتاب‌محور، چاپ ۱۴۰۳ (۱۴ درس، tools/v7dini)
             addAll(Dini2Book1404.lessons) // v7 دین ۲ کتاب‌محور، چاپ ۱۴۰۴ (۱۸ درس، tools/v7dini؛ نسخهٔ قبلی Dini2Part1..4 در کتابخانهٔ اختیاری)
             addAll(Dini3Book1405.lessons) // v7 دین ۳ کتاب‌محور، چاپ ۱۴۰۵ (۱۳ درس، tools/v7dini)
