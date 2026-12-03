@@ -127,6 +127,37 @@ BY_BOOK = {
         "phil-logic-practice-10-phil2-l1-6": "phil2-01-hasti-va-chisti",
         "phil-logic-practice-11-phil2-l7-12": "phil2-07-aghl-1",
     },
+    "psych11": {
+        # روان‌شناسی یازدهم (چاپ ۱۴۰۴): درس‌نامه‌های قدیمی/چنددرسی → درس کتاب‌محور (نسخهٔ قدیمی در کتابخانهٔ اختیاری)
+        "psych_00_zero_khodemoni": "psych-z01-vazhehaye-paye",
+        "psych_01_grade11_1404_complete": "psych11-book-01",
+        "psych_02_sensation_memory_forgetting": "psych11-book-03",
+        "psych_03_perception_attention_gestalt": "psych11-book-03",
+        "psych_04_memory_forgetting_strategies": "psych11-book-04",
+        "psych_11_ch1_schools_and_development": "psych11-book-01",
+        "psych_11_ch3_thinking_problem_solving": "psych11-book-05",
+        "psych_11_ch4_stress_mental_health": "psych11-book-08",
+        "psych11-ch01-definition-methods": "psych11-book-01",
+        "psych11-ch02-developmental": "psych11-book-02",
+        "psych11-ch05-thinking-problem-solving": "psych11-book-05",
+        "psych11-ch06-decision-cognitive-biases": "psych11-book-06",
+        "psy1406-02-emotion-needs": "psych11-book-07",
+        "psy1406-04-mental-health": "psych11-book-08",
+        "psych1406-07-negaresh": "psych11-book-07",
+        "psych1406-08-sabk-zendegi-salem": "psych11-book-08",
+        "psych-tip-01": "psych11-book-01",
+        # «بحران هویت و سردرگمی نقش» در درس ۲ کتاب آمده؛ مراحل هشت‌گانهٔ اریکسون نه — نسخهٔ قدیمی در کتابخانهٔ اختیاری
+        "psych1406-erikson-stages": "psych11-book-02",
+        "psych-practice-01-ch1-4": "psych11-book-01",
+        "psych-practice-02-ch5-8": "psych11-book-05",
+        "site-sub-09": "psych11-book-01",
+        # خارج از کتاب چاپ ۱۴۰۴ (یادگیری/شرطی‌شدن، نظریه‌های شخصیت، روان‌شناسی تربیتی): بدون جانشین؛ با همان شناسه
+        # فقط در کتابخانهٔ اختیاری می‌مانند (پیوند سؤال‌های ۱۳۹۷ به psy1406-03-personality معتبر می‌ماند)
+        "psy1406-01-learning": None,
+        "psy1406-03-personality": None,
+        "psych1406-edu-bloom-taxonomy": None,
+        "psych1406-edu-vygotsky-zpd": None,
+    },
 }
 
 
