@@ -56,7 +56,10 @@ class BookIndexCoverageTest {
 
     @Test
     fun gapLessons_haveTheFullLessonStructure() {
-        assertEquals(7, BookGapLessons1406.lessons.size)
+        // ۷ درس جامانده نوشته شد؛ فلسفه ۱ درس ۴ چون v7 همان درس کتاب را دارد (قاعدهٔ «بدون تداخل») بازنشسته است
+        // و در retiredGapLessons_areAliasedToTheV7BookLesson_andOutOfTheBank بررسی می‌شود.
+        assertEquals(7, BookGapLessons1406.lessons.size + BookGapLessons1406.retiredLessons.size)
+        assertEquals(6, BookGapLessons1406.lessons.size)
         BookGapLessons1406.lessons.forEach { raw ->
             val l = byId[raw.id]
             assertTrue("${raw.id} not wired", l != null)
@@ -74,5 +77,26 @@ class BookIndexCoverageTest {
             assertTrue("${l.id} prerequisite link", prereqs.isNotEmpty())
             prereqs.forEach { (pid, _) -> assertTrue("${l.id} → $pid missing", pid in byId) }
         }
+    }
+
+    @Test
+    fun retiredGapLessons_areAliasedToTheV7BookLesson_andOutOfTheBank() {
+        val bankIds = LessonPracticeBank1406.entries.mapTo(HashSet()) { it.lessonId }
+        BookGapLessons1406.retiredLessons.forEach { raw ->
+            assertTrue("${raw.id} must not be live (duplicate of a v7 book lesson)", raw.id !in byId)
+            val target = BookGapLessons1406.retiredInto[raw.id]
+            assertTrue("${raw.id} has no v7 replacement", target != null)
+            assertEquals("${raw.id} alias", target, LessonIdAliases.resolve(raw.id))
+            assertTrue("${raw.id} → $target must be a live lesson", target in byId)
+            assertTrue("${raw.id} practice must not be in the bank", raw.id !in bankIds)
+            assertTrue("${raw.id} has no slot", BookIndex1406.slot(raw.id) == null)
+            assertTrue(
+                "${raw.id} text must stay in the optional library",
+                com.example.data.catalog.OptionalLibrary1406.lessons.any {
+                    com.example.data.catalog.OptionalLibrary1406.sourceIdOf(it.id) == raw.id
+                }
+            )
+        }
+        assertEquals(BookGapLessons1406.retiredLessons.size * 8, BookGapLessons1406.retiredPractice.size)
     }
 }

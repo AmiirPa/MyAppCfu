@@ -15,16 +15,8 @@ package com.example.data.curriculum
 object BookIndex1406 {
 
     /** [lesson] = شمارهٔ رسمی درس در کتاب (۹۹ = جمع‌بندی پایان کتاب)، [sub] = ۰ برای درس کتاب و ۱، ۲، … برای تکمیلی‌ها. */
-    class Slot(
-        val folderNum: Int,
-        val folderTitle: String,
-        val lesson: Int,
-        val sub: Int = 0,
-        val title: String? = null,
-        /** کلید مرتب‌سازی هم‌مقیاس با نمایهٔ v7 همان پوشه (وقتی درس تکمیلی کنار درس کتاب‌محور v7 می‌نشیند). */
-        private val sortOverride: Int? = null
-    ) {
-        val sortKey: Int get() = sortOverride ?: (lesson * 100 + sub)
+    class Slot(val folderNum: Int, val folderTitle: String, val lesson: Int, val sub: Int = 0, val title: String? = null) {
+        val sortKey: Int get() = lesson * 100 + sub
         val isBookLesson: Boolean get() = sub == 0 && lesson in 1..98
     }
 
@@ -59,8 +51,8 @@ object BookIndex1406 {
     val slots: Map<String, Slot> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         val out = HashMap<String, Slot>()
         for ((id, slot) in rawSlots) {
-            if (ownedByV7Index(id)) continue
-            out[id] = gapSlotBesideV7[id]?.invoke() ?: slot
+            if (ownedByV7Index(id) || id in aliases) continue
+            out[id] = slot
         }
         out
     }
@@ -74,19 +66,6 @@ object BookIndex1406 {
             PersianBookIndex1406.isRetired(id) ||
             com.example.data.catalog.OptionalLibrary1406.isPrunedFromCore(id) ||
             com.example.data.LessonIdAliases.STRUCTURE.containsKey(id)
-
-    /**
-     * درس جامانده‌ای که v7 درس کتاب‌محور هم‌شماره‌اش را دارد: «تکمیلی درس N» در همان پوشهٔ کتاب v7،
-     * درست پس از درس N (کلید مرتب‌سازی هم‌مقیاس نمایهٔ v7)، نه درس تکراری در پوشهٔ دوم.
-     */
-    private val gapSlotBesideV7: Map<String, () -> Slot?> = mapOf(
-        "phil1-04-aghaz-tarikhi-falsafeh" to {
-            val anchor = "phil1-04-aghaz-tarikhi"
-            val f = PhiloMathBookIndex1406.folder(anchor)
-            val n = PhiloMathBookIndex1406.bookLessonNum(anchor)
-            if (f == null || n == null) null else Slot(f.first, f.second, 4, 1, sortOverride = n)
-        }
-    )
 
     private val rawSlots: Map<String, Slot> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         hashMapOf(
@@ -285,7 +264,7 @@ object BookIndex1406 {
         "dini3-03-towbe" to "dini3-08-bazgasht",
         "dini3-04-donyaye-emruz" to "dini3-09-zendegi-dar-donyaye-emruz-va-amal-be-ahkam-elahi",
         "philo_07_mnemonics_final20" to "phil2-09-aghaz-falsafeh"
-    )
+    ) + BookGapLessons1406.retiredInto // قاعدهٔ «بدون تداخل»: درس جامانده‌ای که v7 همان درس کتاب را دارد
 
     fun isRetired(id: String): Boolean = id in aliases
     fun slot(id: String): Slot? = slots[id]
@@ -333,7 +312,6 @@ object BookIndex1406 {
     /** پیش‌نیازهای صریح درس‌های تازهٔ این نمایه. */
     val prerequisites: Map<String, List<Pair<String, String>>> = mapOf(
         "phil1-04-aghaz-tarikhi-falsafeh" to listOf(
-            "phil1-04-aghaz-tarikhi" to "درس ۴ فلسفه ۱ (کتاب‌محور): این درس‌نامهٔ تکمیلی همان درس را با مثال و تمرین بیشتر مرور می‌کند.",
             "phil1-03-falsafe-va-zendegi" to "درس ۳ فلسفه ۱: فایدهٔ تفکر فلسفی را دیدی؛ حالا می‌بینیم این تفکر از کجا و با چه کسانی شروع شد."
         ),
         "math2-f1-d2-estedlal-riazi" to listOf(
