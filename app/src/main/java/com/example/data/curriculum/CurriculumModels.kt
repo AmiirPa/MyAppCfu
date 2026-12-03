@@ -892,6 +892,10 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "en1406-00-paye-07-simple-past", // v7 پایه از صفر انگلیسی
     "en1406-00-paye-08-questions", // v7 پایه از صفر انگلیسی
     "en1406-00-paye-09-basic-vocab", // v7 پایه از صفر انگلیسی
+    "en10-01-saving-nature", // v7 Vision 1 کتاب‌محور
+    "en10-02-wonders-of-creation", // v7 Vision 1 کتاب‌محور
+    "en10-03-value-of-knowledge", // v7 Vision 1 کتاب‌محور
+    "en10-04-traveling-the-world", // v7 Vision 1 کتاب‌محور
     "english_01_tenses_modals",
     "english_01b_nouns_comparatives_adjectives",
     "english_10_vision1_lesson1_saving_nature",
@@ -899,11 +903,17 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "english_10_vision1_lesson3_value_knowledge",
     "eng1406-04-vision1-traveling" -> 2 to "📗 پایه دهم (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب Vision 1 کامل"
 
+    "en11-01-understanding-people", // v7 Vision 2 کتاب‌محور
+    "en11-02-healthy-lifestyle", // v7 Vision 2 کتاب‌محور
+    "en11-03-art-and-culture", // v7 Vision 2 کتاب‌محور
     "english_01c_gerund_infinitive_conjunctions",
     "english_11_vision2_lesson1_healthy_lifestyle",
     "english_11_vision2_lesson2_gerund_infinitive",
     "english_11_vision2_lesson3_culture_and_art" -> 3 to "📙 پایه یازدهم (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب Vision 2 کامل"
 
+    "en12-01-sense-of-appreciation", // v7 Vision 3 کتاب‌محور
+    "en12-02-look-it-up", // v7 Vision 3 کتاب‌محور
+    "en12-03-renewable-energy", // v7 Vision 3 کتاب‌محور
     "english_02_grade12_grammar",
     "english_04_tag_questions_condition_passive",
     "english_step11_passive_conditionals_relative_tags",
@@ -4629,9 +4639,9 @@ fun ZeroLesson.parentLessonIdOrSelf(): String = when (id) {
     "arabic_06_konkoor_100_tables_and_traps", "arabic_04_mnemonics_final20", "arabic_ultra_fast_techniques", "arabic_visual_persian_mastery" -> "arabic_05_konkoor_translation_keys"
 
     // 3. English (ادغام گرامرها و جداول موازی زبان در درس اصلی)
-    "english_01_tenses_modals" -> "english_10_vision1_lesson1_saving_nature"
-    "english_01b_nouns_comparatives_adjectives" -> "english_10_vision1_lesson2_wonders_creation"
-    "english_01c_gerund_infinitive_conjunctions" -> "english_11_vision2_lesson2_gerund_infinitive"
+    "english_01_tenses_modals" -> "en10-01-saving-nature"
+    "english_01b_nouns_comparatives_adjectives" -> "en10-02-wonders-of-creation"
+    "english_01c_gerund_infinitive_conjunctions" -> "en11-02-healthy-lifestyle"
     "english_02_grade12_grammar", "english_04_tag_questions_condition_passive", "english_full_nahaee_konkoor" -> "english_step11_passive_conditionals_relative_tags"
     "english_05_konkoor_100_master_tables", "english_full_persian_mastery" -> "english_06_full_vocab_7_to_12_konkoor"
 

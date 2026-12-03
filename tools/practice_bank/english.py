@@ -1,8 +1,9 @@
 OBJECT = "LessonPracticeBank1406English"
 SUBJECT = "english"
+# v7 (2026-12-03): بازکلید به شناسه‌های کتاب‌محور en10-*/en11-*/en12-* (EnglishVisionBook1406)؛ سؤال‌ها بر اساس درس کتاب جابه‌جا شدند
+# (modal → Vision 1 درس ۴، حال کامل و go + ing → Vision 2 درس ۲، مصدر با to → Vision 2 درس ۳). همه تألیفی‌اند.
 LESSONS = [
-# ───────────── Vision 1 (دهم) ─────────────
-("english_10_vision1_lesson1_saving_nature", "انگلیسی ۱ · درس ۱ Saving Nature (آینده)", [
+("en10-01-saving-nature", "انگلیسی ۱ (Vision 1) · درس ۱ Saving Nature (آینده: will / be going to)", [
 ("Choose the correct option: \"Look at those dark clouds! It ____ rain.\"", "is going to", ["will be", "rains", "rained"],
  "وقتی برای پیش‌بینی، شاهد و نشانهٔ روشنی داریم (ابرهای تیره)، از be going to استفاده می‌کنیم."),
 ("Choose the correct option: \"A: The phone is ringing. B: I ____ answer it.\"", "will", ["am going to", "answered", "was"],
@@ -20,7 +21,7 @@ LESSONS = [
 ("Choose the best word: \"We should ____ nature for our children.\"", "protect", ["destroy", "hunt", "pollute"],
  "protect یعنی محافظت کردن؛ متن درس دربارهٔ حفاظت از طبیعت است."),
 ]),
-("english_10_vision1_lesson2_wonders_creation", "انگلیسی ۱ · درس ۲ Wonders of Creation (صفت برتر و عالی)", [
+("en10-02-wonders-of-creation", "انگلیسی ۱ (Vision 1) · درس ۲ Wonders of Creation (صفت برتر و عالی)", [
 ("Choose the correct option: \"The Caspian Sea is ____ than Lake Urmia.\"", "bigger", ["more big", "biggest", "big"],
  "صفت یک‌بخشی با یک حرف صدادار کوتاه و یک صامت پایانی، صامتش دوبرابر می‌شود: big ← bigger."),
 ("Choose the correct option: \"This is the ____ book I have ever read.\"", "most interesting", ["more interesting", "interestingest", "most interestinger"],
@@ -38,7 +39,7 @@ LESSONS = [
 ("Choose the correct option: \"Ali is as ____ as his brother.\"", "tall", ["taller", "tallest", "more tall"],
  "در ساختار as ... as صفت به شکل ساده می‌آید."),
 ]),
-("english_10_vision1_lesson3_value_knowledge", "انگلیسی ۱ · درس ۳ The Value of Knowledge", [
+("en10-03-value-of-knowledge", "انگلیسی ۱ (Vision 1) · درس ۳ The Value of Knowledge (گذشتهٔ استمراری، ضمیر انعکاسی، فعل حالتی)", [
 ("Choose the correct option: \"I ____ TV when the phone rang.\"", "was watching", ["watched", "am watching", "were watching"],
  "کار در جریان در گذشته (گذشتهٔ استمراری) با was/were + V-ing؛ کار کوتاهی که وسط آن رخ داد با گذشتهٔ ساده."),
 ("Choose the correct option: \"While they ____ dinner, the lights went out.\"", "were having", ["had", "have", "was having"],
@@ -47,24 +48,22 @@ LESSONS = [
  "ضمیر انعکاسی باید با فاعل مطابقت کند: the girls ← themselves."),
 ("Choose the correct reflexive pronoun: \"Ali cut ____ with a knife.\"", "himself", ["herself", "itself", "hisself"],
  "Ali ← himself؛ شکل hisself نادرست است."),
-("Choose the correct option: \"You ____ wear a seat belt. It's the law.\"", "must", ["may", "might", "can't"],
- "must برای الزام و اجبار است."),
-("Which sentence with a modal verb is correct?", "She can speak three languages.", ["She can speaks three languages.", "She can to speak three languages.", "She cans speak three languages."],
- "بعد از افعال وجهی فعل ساده بدون to و بدون s می‌آید."),
 ("Choose the correct option: \"When I arrived, my mother ____ .\"", "was cooking", ["cooks", "is cooking", "were cooking"],
  "کار در جریان در لحظه‌ای از گذشته: was cooking."),
 ("What does \"knowledge\" mean?", "دانش", ["کتابخانه", "دانشمند", "دانشگاه"],
  "knowledge = دانش؛ scientist = دانشمند؛ library = کتابخانه."),
+("Choose the correct option: \"Please wait. I ____ the answer to this question.\"", "know", ["am knowing", "knowing", "am know"],
+ "know فعل حالتی است و معمولاً استمراری نمی‌شود (Vision 1، درس ۳، Writing: state verbs)."),
+("Choose the correct option: \"Marie Curie found uranium ____.\"", "herself", ["himself", "itself", "themselves"],
+ "برای Marie Curie (زن، مفرد) ضمیر herself؛ جملهٔ کتاب Vision 1، ص ۸۶."),
 ]),
-("eng1406-04-vision1-traveling", "انگلیسی ۱ · درس ۴ Traveling the World", [
+("en10-04-traveling-the-world", "انگلیسی ۱ (Vision 1) · درس ۴ Traveling the World (فعل‌های وجهی، حرف اضافه، قید)", [
 ("Choose the correct option: \"You ____ visit Isfahan. It's really beautiful.\"", "should", ["mustn't", "can't", "may not"],
  "should برای توصیه و پیشنهاد به کار می‌رود."),
 ("Which sentence about plans is correct?", "We can go swimming tomorrow.", ["We can to go swimming tomorrow.", "We can going swimming tomorrow.", "We can goes swimming tomorrow."],
  "بعد از can فعل ساده؛ و «go + V-ing» برای فعالیت تفریحی است."),
 ("Choose the correct option: \"____ I use your phone, please?\"", "May", ["Must", "Should", "Will"],
  "may برای درخواست اجازهٔ مؤدبانه به کار می‌رود."),
-("Choose the correct option: \"Let's go ____ this afternoon.\"", "shopping", ["shop", "to shopping", "shopped"],
- "go + V-ing: go shopping, go swimming, go camping."),
 ("Choose the correct preposition: \"The plane arrives ____ 6 o'clock.\"", "at", ["in", "on", "by"],
  "قبل از ساعت at می‌آید."),
 ("Choose the correct preposition: \"We will travel to Mashhad ____ summer.\"", "in", ["at", "on", "to"],
@@ -73,9 +72,12 @@ LESSONS = [
  "قبل از روزهای هفته و تاریخ on می‌آید."),
 ("What does \"tourist attraction\" mean?", "جاذبهٔ گردشگری", ["آژانس مسافرتی", "بلیت هواپیما", "راهنمای تور"],
  "tourist attraction جایی است که گردشگران را جذب می‌کند."),
+("Choose the correct option: \"You ____ wear a seat belt. It's the law.\"", "must", ["may", "might", "can't"],
+ "must برای الزام و اجبار است."),
+("Which sentence with a modal verb is correct?", "She can speak three languages.", ["She can speaks three languages.", "She can to speak three languages.", "She cans speak three languages."],
+ "بعد از افعال وجهی فعل ساده بدون to و بدون s می‌آید."),
 ]),
-# ───────────── Vision 2 (یازدهم) ─────────────
-("eng11-vision2-lesson1-quantifiers", "انگلیسی ۲ · درس ۱ Understanding People (کمیت‌نماها)", [
+("en11-01-understanding-people", "انگلیسی ۲ (Vision 2) · درس ۱ Understanding People (کمیت‌نماها)", [
 ("Which noun is uncountable?", "water", ["book", "apple", "student"],
  "اسم‌های غیرقابل‌شمارش مانند water, money, information جمع بسته نمی‌شوند و a/an نمی‌گیرند."),
 ("Choose the correct option: \"How ____ money do you need?\"", "much", ["many", "few", "a few"],
@@ -93,29 +95,15 @@ LESSONS = [
 ("What is the plural of \"child\"?", "children", ["childs", "childes", "childrens"],
  "child جمع بی‌قاعده دارد: children."),
 ]),
-("english_11_vision2_lesson2_gerund_infinitive", "انگلیسی ۲ · درس ۲ A Healthy Lifestyle (اسم مصدر و مصدر با to)", [
+("en11-02-healthy-lifestyle", "انگلیسی ۲ (Vision 2) · درس ۲ A Healthy Lifestyle (حال کامل و اسم مصدر)", [
 ("Choose the correct option: \"I enjoy ____ in the park.\"", "walking", ["to walk", "walk", "walked"],
  "بعد از enjoy فعل به شکل V-ing می‌آید."),
-("Choose the correct option: \"She decided ____ more vegetables.\"", "to eat", ["eating", "eat", "ate"],
- "بعد از decide مصدر با to می‌آید."),
 ("Choose the correct option: \"____ regularly is good for your health.\"", "Exercising", ["Exercise to", "To exercising", "Exercised"],
  "اسم مصدر (V-ing) می‌تواند فاعل جمله باشد."),
 ("Choose the correct option: \"He is interested in ____ new languages.\"", "learning", ["to learn", "learn", "learned"],
  "بعد از حرف اضافه (in) همیشه V-ing می‌آید."),
 ("Choose the correct option: \"You should avoid ____ too much sugar.\"", "eating", ["to eat", "eat", "ate"],
  "avoid با V-ing به کار می‌رود."),
-("Choose the correct option: \"I want ____ a doctor in the future.\"", "to become", ["becoming", "become", "became"],
- "want با to + فعل ساده می‌آید."),
-("Choose the correct option: \"Please stop ____ ; I'm trying to sleep.\"", "talking", ["to talking", "talk", "talked"],
- "stop + V-ing یعنی دست کشیدن از انجام کاری."),
-("Choose the correct option: \"It is important ____ enough water every day.\"", "to drink", ["drinking of", "drink", "drank"],
- "بعد از صفت در ساختار It is + صفت، مصدر با to می‌آید."),
-]),
-("eng11-vision2-lesson3-conditionals1", "انگلیسی ۲ · درس ۳ Art and Culture (شرطی نوع اول و حال کامل)", [
-("Choose the correct option: \"If it rains tomorrow, we ____ at home.\"", "will stay", ["stayed", "would stay", "stays"],
- "شرطی نوع اول: If + حال ساده، will + فعل ساده."),
-("Choose the correct option: \"If you ____ hard, you will pass the exam.\"", "study", ["will study", "studied", "would study"],
- "در بخش If شرطی نوع اول، حال ساده می‌آید نه will."),
 ("Choose the correct option: \"I ____ in this city since 2015.\"", "have lived", ["lived", "live", "am living"],
  "since با حال کامل (have/has + P.P.) می‌آید."),
 ("Choose the correct option: \"She has worked here ____ ten years.\"", "for", ["since", "ago", "at"],
@@ -126,11 +114,28 @@ LESSONS = [
  "در سؤالی حال کامل، have/has به اول جمله می‌آید: Have you ever ...?"),
 ("What is the past participle of \"write\"?", "written", ["wrote", "writed", "writing"],
  "write ← wrote ← written (بی‌قاعده)."),
+("Choose the correct option: \"Let's go ____ this afternoon.\"", "shopping", ["shop", "to shopping", "shopped"],
+ "go + V-ing: go shopping, go swimming, go camping."),
+]),
+("en11-03-art-and-culture", "انگلیسی ۲ (Vision 2) · درس ۳ Art and Culture (شرطی نوع اول و مصدر با to)", [
+("Choose the correct option: \"If it rains tomorrow, we ____ at home.\"", "will stay", ["stayed", "would stay", "stays"],
+ "شرطی نوع اول: If + حال ساده، will + فعل ساده."),
+("Choose the correct option: \"If you ____ hard, you will pass the exam.\"", "study", ["will study", "studied", "would study"],
+ "در بخش If شرطی نوع اول، حال ساده می‌آید نه will."),
 ("What does \"handicrafts\" mean?", "صنایع دستی", ["هنرهای نمایشی", "موسیقی سنتی", "معماری"],
  "handicrafts یعنی کارهای هنری که با دست ساخته می‌شوند، مانند فرش و سفال."),
+("Choose the correct option: \"She decided ____ more vegetables.\"", "to eat", ["eating", "eat", "ate"],
+ "بعد از decide مصدر با to می‌آید."),
+("Choose the correct option: \"I want ____ a doctor in the future.\"", "to become", ["becoming", "become", "became"],
+ "want با to + فعل ساده می‌آید."),
+("Choose the correct option: \"It is important ____ enough water every day.\"", "to drink", ["drinking of", "drink", "drank"],
+ "بعد از صفت در ساختار It is + صفت، مصدر با to می‌آید."),
+("Choose the correct option: \"I'm tired ____ watching television; let's go for a walk.\"", "of", ["with", "at", "in"],
+ "tired of + اسم/اسم مصدر؛ جملهٔ کتاب Vision 2، ص ۹۸ (past participles as adjectives)."),
+("Choose the correct option: \"Remember ____ the lights.\"", "to turn off", ["turning off", "turn off", "turned off"],
+ "بعد از remember (در معنی «یادت باشد که») مصدر با to می‌آید؛ تمرین کتاب Vision 2، ص ۱۰۳."),
 ]),
-# ───────────── Vision 3 (دوازدهم) ─────────────
-("eng1406-01-vision3-appreciation", "انگلیسی ۳ · درس ۱ Sense of Appreciation (مجهول)", [
+("en12-01-sense-of-appreciation", "انگلیسی ۳ (Vision 3) · درس ۱ Sense of Appreciation (مجهول و جملهٔ مرکب)", [
 ("Choose the correct passive form: \"People speak English all over the world.\"", "English is spoken all over the world.", ["English spoke all over the world.", "English is speaking all over the world.", "English was speak all over the world."],
  "مجهول حال ساده: am/is/are + قسمت سوم فعل."),
 ("Choose the correct option: \"This house ____ in 1990.\"", "was built", ["built", "is building", "was build"],
@@ -148,7 +153,7 @@ LESSONS = [
 ("Choose the best conjunction: \"He is rich, ____ he isn't happy.\"", "but", ["so", "and", "or"],
  "but برای تضاد میان دو جمله است."),
 ]),
-("eng1406-02-vision3-look-it-up", "انگلیسی ۳ · درس ۲ Look It Up! (جمله‌وارهٔ موصولی)", [
+("en12-02-look-it-up", "انگلیسی ۳ (Vision 3) · درس ۲ Look It Up! (جملهٔ موصولی و شرطی نوع دوم)", [
 ("Choose the correct option: \"The man ____ lives next door is a doctor.\"", "who", ["which", "where", "whose"],
  "who برای انسان به کار می‌رود."),
 ("Choose the correct option: \"This is the book ____ I bought yesterday.\"", "which", ["who", "where", "when"],
@@ -163,10 +168,10 @@ LESSONS = [
  "Look it up یعنی واژه را در لغت‌نامه جست‌وجو کن."),
 ("Choose the correct option: \"If I ____ a car, I would drive to the sea.\"", "had", ["have", "will have", "would have"],
  "شرطی نوع دوم: If + گذشتهٔ ساده، would + فعل ساده (موقعیت خیالی)."),
-("Choose the correct option: \"The girl ____ bag was stolen called the police.\"", "whose", ["who", "which", "that"],
- "whose برای مالکیت به کار می‌رود: دختری که کیفش دزدیده شد."),
+("Choose the correct option: \"The woman ____ you met yesterday is coming to dinner.\"", "whom", ["which", "whose", "what"],
+ "برای انسان در نقش مفعول who(m) یا that؛ جملهٔ کتاب Vision 3، ص ۵۷."),
 ]),
-("eng1406-03-vision3-renewable-energy", "انگلیسی ۳ · درس ۳ Renewable Energy", [
+("en12-03-renewable-energy", "انگلیسی ۳ (Vision 3) · درس ۳ Renewable Energy (مجهول با فعل وجهی و ماضی بعید)", [
 ("Choose the correct option: \"Solar energy can ____ to produce electricity.\"", "be used", ["used", "be use", "using"],
  "مجهول با فعل وجهی: Modal + be + P.P."),
 ("Choose the correct option: \"This problem must ____ soon.\"", "be solved", ["solved", "be solve", "solving"],
