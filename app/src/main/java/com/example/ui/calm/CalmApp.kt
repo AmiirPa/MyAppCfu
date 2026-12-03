@@ -260,7 +260,7 @@ private data class ScreenKey(val route: Route?, val depth: Int) {
 
 private fun Route?.isImmersive(): Boolean = this is Route.Lesson || this is Route.Quiz || this is Route.Flashcards
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
 fun CalmAppRoot(
     viewModel: KonkoorViewModel,
@@ -470,6 +470,9 @@ fun CalmAppRoot(
                             )
                             .fillMaxSize()
                     ) {
+                        // v7 فوق‌گرافیکی ۲: لایهٔ گذار «عنصر مشترک» (مدال تصویر درس از کارت تا قاب صفحهٔ درس).
+                        androidx.compose.animation.SharedTransitionLayout(Modifier.fillMaxSize()) {
+                        val sharedScope = this
                         AnimatedContent(
                             targetState = screen,
                             contentKey = { it.key },
@@ -501,6 +504,10 @@ fun CalmAppRoot(
                             },
                             label = "calmNav"
                         ) { s ->
+                          androidx.compose.runtime.CompositionLocalProvider(
+                            com.example.ui.calm.art.LocalSharedTransitionScope provides sharedScope,
+                            com.example.ui.calm.art.LocalNavAnimatedScope provides this
+                          ) {
                             val route = s.route
                             if (route == null) {
                                 saveableHolder.SaveableStateProvider("tabs") {
@@ -534,6 +541,8 @@ fun CalmAppRoot(
                                     )
                                 }
                             }
+                          }
+                        }
                         }
                     }
                 }
