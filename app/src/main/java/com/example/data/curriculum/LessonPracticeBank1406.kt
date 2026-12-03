@@ -38,7 +38,8 @@ object LessonPracticeBank1406 {
             LessonPracticeBank1406Fonoon2.entries,
             LessonPracticeBank1406Fonoon3.entries,
             LessonPracticeBank1406Farsi3.entries,
-            BookGapLessons1406.practice
+            // آزمونک درس جامانده فقط وقتی v7 همان درس را کتاب‌محور ننوشته (وگرنه آزمونک خود درس v7؛ بدون تداخل)
+            BookGapLessons1406.practice.filterNot { PhiloMathBookIndex1406.owns(it.lessonId) }
         ).flatten()
     }
 
