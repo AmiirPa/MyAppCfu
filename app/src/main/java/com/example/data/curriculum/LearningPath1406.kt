@@ -1329,9 +1329,9 @@ object LearningPath1406 {
             title = "آمادگی کنکور سراسری واقعی ۱۴۰۵",
             subtitle = "مرور رمزگردانی فلسفه و جمع‌بندی نهایی انگلیسی + دفترچه ۱۴۰۵",
             lessonIds = listOf(
-                "english_full_nahaee_konkoor"
+                "english_05_konkoor_100_master_tables"
             ),
-            checkLessonId = "english_full_nahaee_konkoor",
+            checkLessonId = "english_05_konkoor_100_master_tables",
             status = LearningPathStatus.READY,
             gapNote = "",
             opensExamArchive = true

@@ -50,6 +50,13 @@ ALIASES={
  'eng1406-02-vision3-look-it-up':'en12-02-look-it-up',
  'eng1406-03-vision3-renewable-energy':'en12-03-renewable-energy',
  'eng12-vision3-lesson1-2-3-final':'en12-01-sense-of-appreciation',
+ # HARD RULE 2026-12-03: درس‌های گرامرِ موضوعیِ هم‌پوشان با درس‌های کتاب (همان مبحث در مسیر اصلی دو بار نیاید)
+ 'english_01b_nouns_comparatives_adjectives':'en10-02-wonders-of-creation',
+ 'english_01c_gerund_infinitive_conjunctions':'en11-03-art-and-culture',
+ 'english_02_grade12_grammar':'en12-01-sense-of-appreciation',
+ 'english_04_tag_questions_condition_passive':'en12-01-sense-of-appreciation',
+ 'english_step11_passive_conditionals_relative_tags':'en12-01-sense-of-appreciation',
+ 'english_full_nahaee_konkoor':'en12-01-sense-of-appreciation',
 }
 live={L['id'] for L in lessons}
 for o,n in ALIASES.items(): assert n in live,(o,n); st['aliases'][o]=n

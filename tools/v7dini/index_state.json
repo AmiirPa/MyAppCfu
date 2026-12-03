@@ -111,7 +111,13 @@
   "eng1406-01-vision3-appreciation": "en12-01-sense-of-appreciation",
   "eng1406-02-vision3-look-it-up": "en12-02-look-it-up",
   "eng1406-03-vision3-renewable-energy": "en12-03-renewable-energy",
-  "eng12-vision3-lesson1-2-3-final": "en12-01-sense-of-appreciation"
+  "eng12-vision3-lesson1-2-3-final": "en12-01-sense-of-appreciation",
+  "english_01b_nouns_comparatives_adjectives": "en10-02-wonders-of-creation",
+  "english_01c_gerund_infinitive_conjunctions": "en11-03-art-and-culture",
+  "english_02_grade12_grammar": "en12-01-sense-of-appreciation",
+  "english_04_tag_questions_condition_passive": "en12-01-sense-of-appreciation",
+  "english_step11_passive_conditionals_relative_tags": "en12-01-sense-of-appreciation",
+  "english_full_nahaee_konkoor": "en12-01-sense-of-appreciation"
  },
  "prereq": {
   "dini1-00-paye-02-vazheha": [
