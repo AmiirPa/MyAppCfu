@@ -101,8 +101,9 @@ data class KonkoorUiState(
     val allFlashcards: List<FlashcardItem> = emptyList(),
     val allQuizQuestions: List<QuizQuestionItem> = emptyList()
 ) {
+    /** فقط درس‌های مسیر اصلی؛ درس‌های «کتابخانهٔ اختیاری» در پیشرفت شمرده نمی‌شوند. */
     val completedLessonsCount: Int
-        get() = lessonProgressMap.values.count { it.isCompleted }
+        get() = lessonProgressMap.values.count { it.isCompleted && !com.example.data.catalog.OptionalLibrary1406.isOptional(it.lessonId) }
 
     val totalLessonsCount: Int
         get() = allLessons.size
@@ -497,8 +498,10 @@ class KonkoorViewModel(
 
     private fun buildReportInput(today: Long): ProgressReport.ReportInput {
         val state = uiState.value
-        val evidenceList = state.lessonProgressMap.values.map { lessonEvidenceOf(it) }
-        val completedToday = state.lessonProgressMap.values
+        // درس‌های «کتابخانهٔ اختیاری» در گزارش پیشرفت و درصدها شمرده نمی‌شوند.
+        val coreProgress = state.lessonProgressMap.values.filter { !com.example.data.catalog.OptionalLibrary1406.isOptional(it.lessonId) }
+        val evidenceList = coreProgress.map { lessonEvidenceOf(it) }
+        val completedToday = coreProgress
             .filter { it.isCompleted }
             .filter { it.updatedAt?.let { ts -> StreakCalculator.epochDayFromMillis(ts.seconds * 1000L) } == today }
             .map { it.lessonId }

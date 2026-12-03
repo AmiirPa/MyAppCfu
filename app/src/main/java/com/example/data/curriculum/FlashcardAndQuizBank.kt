@@ -274,7 +274,8 @@ object FlashcardAndQuizBank {
     /** همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود). */
     val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         buildList {
-            addAll(BookGapLessons1406.lessons) // ۷ درس جاافتادهٔ کتاب رسمی (فلسفه ۱ درس ۴، ریاضی ۲ سه درس، ریاضی ۳ سه درس)
+            addAll(BookGapLessons1406.lessons) // ۶ درس جاافتادهٔ کتاب رسمی (ریاضی ۲ سه درس، ریاضی ۳ سه درس)
+            addAll(BookGapLessons1406.retiredLessons) // بازنشسته (درس v7 همان درس کتاب): فقط در کتابخانهٔ اختیاری، نگاشت در BookIndex1406.aliases
             addAll(FarhangianBookIndex1406.lessons) // v7 فرهنگیان: مجموعهٔ مرتب (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(ArabicBookIndex1406.lessons) // v7 کتاب‌محور عربی زبان قرآن ۱ تا ۳ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(PhiloMathBookIndex1406.lessons) // v7 کتاب‌محور: منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (پیش از درس‌های قدیمی هم‌شناسه)
@@ -1212,7 +1213,16 @@ object FlashcardAndQuizBank {
         memoryHook = memoryTrickOrHook
     )
 
-    val quizQuestions: List<QuizQuestionItem> by lazy(LazyThreadSafetyMode.PUBLICATION) { (listOf(
+    /** بانک نهایی: سؤال‌های درس‌های پنهان بیرون، و هر سؤال (شناسه و [quizIdentityKey]) یک بار. */
+    val quizQuestions: List<QuizQuestionItem> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        rawQuizQuestions
+            .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
+            .distinctBy { it.id }
+            .distinctBy { quizIdentityKey(it) }
+    }
+
+    /** همهٔ سؤال‌های همهٔ منبع‌ها پیش از حذف تکراری‌ها (برای ممیزی «بدون تداخل»: پاسخ متناقض برای یک سؤال). */
+    internal val rawQuizQuestions: List<QuizQuestionItem> by lazy(LazyThreadSafetyMode.PUBLICATION) { (listOf(
         // Math
         QuizQuestionItem(
             id = "q_math_1",
@@ -1833,9 +1843,6 @@ object FlashcardAndQuizBank {
             shortcutTechnique = "آگاهانه + ارادی + معطوف به دیگران = کنش اجتماعی!"
         )
     ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + buildLessonQuizQuestions() + FarhangianAuthoredPracticePack1406.quizQuestions + LessonPracticeBank1406.quizQuestions)
-        .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
-        .distinctBy { it.id }
-        .distinctBy { quizIdentityKey(it) }
     }
 
     private val QUIZ_TEMPLATE_PREFIX_RE = Regex(

@@ -988,7 +988,7 @@ object TextbookPdfCatalog {
                 "بخش ۲: اقتصاد خانواده، انتخاب همسر، تربیت فرزند و سبک زندگی متعادل"
             )
         )
-    ) + ElementaryMiddlePdfCatalog1406.books).filter {
+    )).filter {
         com.example.data.curriculum.SubjectCatalog.getSubjectById(it.subjectId).id in
             com.example.data.curriculum.SubjectCatalog.allowedCatalogSubjectIds
     }
@@ -2716,12 +2716,13 @@ private fun FramedTextbookGraphicHeaderBanner(
 fun LibraryAndResourcesCatalogView(
     allLessons: List<ZeroLesson>,
     onOpenLesson: (String) -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialQuery: String = ""
 ) {
     val context = LocalContext.current
     val themeController = com.example.ui.theme.LocalAppThemeController.current
     val allBooks = remember { TextbookPdfCatalog.allBooks }
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf(initialQuery) }
     var selectedGradeFilter by remember { mutableIntStateOf(0) } // 0=All, 2=10th, 3=11th, 4=12th, 5=Farhangian, 1=Base
     var expandedBookId by remember { mutableStateOf<String?>(null) }
     var activeBookForViewer by remember { mutableStateOf<OfficialTextbookPdf?>(null) }
