@@ -94,7 +94,11 @@ class LocalKonkoorStore(context: Context, accountId: String? = null) {
         if (!scoped.getBoolean(KEY_ACCOUNT_INITIALIZED, false)) {
             val legacy = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val editor = scoped.edit()
-            if (legacy.getString(KEY_ADOPTED_BY, null) == null) {
+            // Same legacy owner for every per-account store (AccountScopedPrefs), so the user's
+            // old lessons, adaptive history, focus minutes, memorised items and marks move together.
+            if (legacy.getString(KEY_ADOPTED_BY, null) == null &&
+                AccountScopedPrefs.legacyOwner(appContext, account) == account
+            ) {
                 // One-time: the first account on this device keeps the progress it made before
                 // per-account stores existed (a copy; the guest file is left as it was).
                 var copied = false

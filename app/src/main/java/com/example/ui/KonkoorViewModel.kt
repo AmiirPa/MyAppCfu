@@ -173,6 +173,10 @@ class KonkoorViewModel(
      */
     fun onAuthChanged(userId: String?, repository: KonkoorCloudRepository?) {
         // داده‌های محلی هر حساب جداست (نه یک انبار مشترک local_offline_user برای همه).
+        // همین کار برای تاریخچهٔ تطبیقی، جلسه‌های تمرکز، «حفظ شد»ها و نکته‌های درس (بدون ازدست‌رفتن داده).
+        adaptiveEngine?.switchAccount(userId)
+        focusStore?.switchAccount(userId)
+        com.example.data.local.ActiveAccount.set(userId)
         localStore?.let { store ->
             val before = store.accountId
             store.switchAccount(userId)
