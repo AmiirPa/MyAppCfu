@@ -611,8 +611,7 @@ object LearningPath1406 {
                 "soc2-02",
                 "soc2-03",
                 "soc2-04",
-                "soc2-05",
-                "soc_11_ch1_cultural_world_globalization"
+                "soc2-05"
             ),
             checkLessonId = "soc2-01",
             status = LearningPathStatus.READY,
