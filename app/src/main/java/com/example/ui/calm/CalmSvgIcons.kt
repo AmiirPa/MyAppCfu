@@ -1366,10 +1366,10 @@ fun SubjectSvgBadge(
     iconSize: Dp = 24.dp,
     modifier: Modifier = Modifier
 ) {
-    val meta = SubjectCatalog.getSubjectById(subjectId)
+    val meta = androidx.compose.runtime.remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val accent = readableAccent(meta.color)
     // v7 فوق‌گرافیکی: کاشی «جواهری» با گرادیان رنگ درس، برق ملایم بالای کاشی و آیکون سفید.
-    GemTile(accent = accent, size = size, shape = RoundedCornerShape(size * 0.32f), modifier = modifier) {
+    GemTile(accent = meta.color, size = size, shape = RoundedCornerShape(size * 0.32f), modifier = modifier) {
         Icon(
             imageVector = CalmSvgIcons.forSubject(subjectId),
             contentDescription = meta.shortTitle,
