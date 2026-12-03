@@ -60,7 +60,18 @@ class BookIndexCoverageTest {
         // و در retiredGapLessons_areAliasedToTheV7BookLesson_andOutOfTheBank بررسی می‌شود.
         assertEquals(7, BookGapLessons1406.lessons.size + BookGapLessons1406.retiredLessons.size)
         assertEquals(6, BookGapLessons1406.lessons.size)
-        BookGapLessons1406.lessons.forEach { raw ->
+        // درسی که نمایهٔ کتاب‌محور v7 با همان شناسه نوشته، جای نسخهٔ main را گرفته: یک درس در مسیر، نسخهٔ main در کتابخانهٔ اختیاری.
+        val (replacedByV7, mainLive) = BookGapLessons1406.lessons.partition { PhiloMathBookIndex1406.owns(it.id) }
+        replacedByV7.forEach { raw ->
+            assertTrue("${raw.id} (v7 book lesson) must be live", raw.id in byId)
+            assertEquals("${raw.id} must be the v7 version", 1, lessons.count { it.id == raw.id })
+            assertTrue("${raw.id}: main quiz must step aside", LessonPracticeBank1406.forLesson(raw.id).none { q -> BookGapLessons1406.practice.any { it === q } })
+            assertTrue(
+                "${raw.id}: main text must stay in the optional library",
+                com.example.data.catalog.OptionalLibrary1406.lessons.any { com.example.data.catalog.OptionalLibrary1406.sourceIdOf(it.id) == raw.id }
+            )
+        }
+        mainLive.forEach { raw ->
             val l = byId[raw.id]
             assertTrue("${raw.id} not wired", l != null)
             l!!

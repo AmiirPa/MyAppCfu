@@ -274,11 +274,13 @@ object FlashcardAndQuizBank {
     /** همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود). */
     val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         buildList {
-            addAll(BookGapLessons1406.lessons) // ۶ درس جاافتادهٔ کتاب رسمی (ریاضی ۲ سه درس، ریاضی ۳ سه درس)
             addAll(BookGapLessons1406.retiredLessons) // بازنشسته (درس v7 همان درس کتاب): فقط در کتابخانهٔ اختیاری، نگاشت در BookIndex1406.aliases
             addAll(FarhangianBookIndex1406.lessons) // v7 فرهنگیان: مجموعهٔ مرتب (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(ArabicBookIndex1406.lessons) // v7 کتاب‌محور عربی زبان قرآن ۱ تا ۳ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(PhiloMathBookIndex1406.lessons) // v7 کتاب‌محور: منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (پیش از درس‌های قدیمی هم‌شناسه)
+            // ۶ درس جاافتادهٔ کتاب رسمی (ریاضی ۲ و ۳) پس از نمایهٔ v7: اگر v7 همان شناسه را کتاب‌محور نوشته باشد، درس v7 می‌ماند
+            // و نسخهٔ main خودکار به کتابخانهٔ اختیاری («نسخه‌های قبلی») می‌رود (قاعدهٔ «بدون تداخل»).
+            addAll(BookGapLessons1406.lessons)
             addAll(ZeroToHundredMasterCurriculum1405.lessons)
             addAll(BismillahAndMnemonicsCurriculum.lessons)
             addAll(MathAndStatsCurriculum.lessons)
