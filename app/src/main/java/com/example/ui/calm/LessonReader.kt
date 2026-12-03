@@ -787,6 +787,7 @@ private fun SectionHeading(text: String) {
     Spacer(Modifier.height(14.dp))
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun IntroSection(
     lesson: ZeroLesson,
@@ -798,8 +799,39 @@ private fun IntroSection(
     glossary: GlossaryLookup? = null
 ) {
     val controller = LocalAppThemeController.current
-    SectionKicker(lesson.levelBadge.ifBlank { "درس تازه" })
-    SectionHeading(cleanLessonTitle(lesson.title))
+    // v7 فوق‌گرافیکی ۲: سرصفحهٔ مصوّر درس (تصویر متحرک همان درس، گرادیان عمیق، تراشه‌های شیشه‌ای).
+    val refLine = remember(lesson.id) {
+        listOf(lesson.bookTitle, lesson.chapterTitle).map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString(" — ")
+    }
+    val heroTitle = remember(lesson.id) {
+        val t = cleanLessonTitle(lesson.title)
+        runCatching { BidiFormatter.formatMixedPersianText(t) }.getOrDefault(t)
+    }
+    val subjectId = remember(lesson.id) { lesson.normalizedSubjectId() }
+    val subjectColor = remember(subjectId) { com.example.data.curriculum.SubjectCatalog.getSubjectById(subjectId).color }
+    com.example.ui.calm.art.IllustratedHero(
+        title = heroTitle,
+        eyebrow = lesson.levelBadge.ifBlank { "درس تازه" },
+        subtitle = refLine.ifBlank { null },
+        accent = subjectColor,
+        titleLarge = false,
+        titleMaxLines = 4,
+        artSize = 92.dp,
+        minHeight = 150.dp,
+        tag = "lesson_hero",
+        art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
+        footer = {
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                com.example.ui.calm.art.GlassChip("${faDigits(sectionCount)} بخش", strong = true)
+                com.example.ui.calm.art.GlassChip("حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه")
+                com.example.ui.calm.art.GlassChip(gradeCaption(lesson.grade))
+            }
+        }
+    )
+    Spacer(Modifier.height(14.dp))
     // ── «اول این‌ها رو بلد باش»: بالای درس، پیش از هر توضیحی ──
     val prereqs = remember(lesson.id, allLessons, progress) { prerequisitesFor(lesson, allLessons, progress, prerequisiteLinks) }
     val keyTerms = remember(lesson.id, glossary) {
@@ -816,21 +848,6 @@ private fun IntroSection(
             onTerm = { glossary?.onTap?.invoke(it) }
         )
         Spacer(Modifier.height(18.dp))
-    }
-    if (lesson.bookTitle.isNotBlank() || lesson.chapterTitle.isNotBlank()) {
-        val refLine = listOf(lesson.bookTitle, lesson.chapterTitle)
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .distinct()
-            .joinToString(" — ")
-        if (refLine.isNotEmpty()) {
-            Text(
-                text = refLine,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(12.dp))
-        }
     }
     if (lesson.subtitle.isNotBlank()) ReadingText(lesson.subtitle)
     LessonFiguresAt(lesson.id, 0)
@@ -921,12 +938,6 @@ private fun IntroSection(
     }
     LessonKonkoorQuestionsEntry(lesson.id)
     Spacer(Modifier.height(22.dp))
-    Text(
-        "${faDigits(sectionCount)} بخش کوتاه، حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-    Spacer(Modifier.height(6.dp))
     Text(
         "هر بخش را که فهمیدی، «متوجه شدم» را بزن.",
         style = MaterialTheme.typography.bodyMedium,
@@ -1221,9 +1232,12 @@ fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
 @Composable
 private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
     if (com.example.ui.theme.rememberUiPrefs().showIllustrations) {
-        Box(Modifier.fillMaxWidth().height(140.dp), contentAlignment = Alignment.Center) {
-            com.example.ui.calm.art.ConfettiArt(Modifier.fillMaxSize())
-            com.example.ui.calm.art.TrophyArt(Modifier.size(110.dp))
+        // v7 فوق‌گرافیکی ۲: پرتوهای نور + انفجار کاغذ رنگی + جام شناور
+        Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+            com.example.ui.calm.art.ConfettiBurst(Modifier.fillMaxSize(), count = 56)
+            com.example.ui.calm.art.ArtStage(Modifier.size(180.dp), accent = Color(0xFFF59E0B)) { m ->
+                com.example.ui.calm.art.TrophyArt(m)
+            }
         }
     } else {
         Spacer(Modifier.height(32.dp))

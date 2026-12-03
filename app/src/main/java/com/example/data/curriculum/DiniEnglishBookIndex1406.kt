@@ -66,7 +66,17 @@ object DiniEnglishBookIndex1406 {
         "dini2-15-rahbari-va-mardom" to 15,
         "dini2-16-ezzat-nafs" to 16,
         "dini2-17-zaminehaye-peyvand" to 17,
-        "dini2-18-peyvand-moqaddas" to 18
+        "dini2-18-peyvand-moqaddas" to 18,
+        "en10-01-saving-nature" to 1,
+        "en10-02-wonders-of-creation" to 2,
+        "en10-03-value-of-knowledge" to 3,
+        "en10-04-traveling-the-world" to 4,
+        "en11-01-understanding-people" to 1,
+        "en11-02-healthy-lifestyle" to 2,
+        "en11-03-art-and-culture" to 3,
+        "en12-01-sense-of-appreciation" to 1,
+        "en12-02-look-it-up" to 2,
+        "en12-03-renewable-energy" to 3
     )
 
     val aliases: Map<String, String> = mapOf(
@@ -96,7 +106,27 @@ object DiniEnglishBookIndex1406 {
         "dini3-01-qaza-qadar" to "dini3-05-qodrat-parvaz",
         "dini3-02-sonnat-elahi" to "dini3-06-sonnathaye-khodavand-dar-zendegi",
         "dini3-03-towbe" to "dini3-08-bazgasht",
-        "dini3-04-donyaye-emruz" to "dini3-09-zendegi-dar-donyaye-emruz-va-amal-be-ahkam-elahi"
+        "dini3-04-donyaye-emruz" to "dini3-09-zendegi-dar-donyaye-emruz-va-amal-be-ahkam-elahi",
+        "english_10_vision1_lesson1_saving_nature" to "en10-01-saving-nature",
+        "english_10_vision1_lesson2_wonders_creation" to "en10-02-wonders-of-creation",
+        "english_10_vision1_lesson3_value_knowledge" to "en10-03-value-of-knowledge",
+        "eng1406-04-vision1-traveling" to "en10-04-traveling-the-world",
+        "eng10-vision1-lesson4-travel" to "en10-04-traveling-the-world",
+        "english_11_vision2_lesson1_healthy_lifestyle" to "en11-01-understanding-people",
+        "eng11-vision2-lesson1-quantifiers" to "en11-01-understanding-people",
+        "english_11_vision2_lesson2_gerund_infinitive" to "en11-02-healthy-lifestyle",
+        "english_11_vision2_lesson3_culture_and_art" to "en11-03-art-and-culture",
+        "eng11-vision2-lesson3-conditionals1" to "en11-03-art-and-culture",
+        "eng1406-01-vision3-appreciation" to "en12-01-sense-of-appreciation",
+        "eng1406-02-vision3-look-it-up" to "en12-02-look-it-up",
+        "eng1406-03-vision3-renewable-energy" to "en12-03-renewable-energy",
+        "eng12-vision3-lesson1-2-3-final" to "en12-01-sense-of-appreciation",
+        "english_01b_nouns_comparatives_adjectives" to "en10-02-wonders-of-creation",
+        "english_01c_gerund_infinitive_conjunctions" to "en11-03-art-and-culture",
+        "english_02_grade12_grammar" to "en12-01-sense-of-appreciation",
+        "english_04_tag_questions_condition_passive" to "en12-01-sense-of-appreciation",
+        "english_step11_passive_conditionals_relative_tags" to "en12-01-sense-of-appreciation",
+        "english_full_nahaee_konkoor" to "en12-01-sense-of-appreciation"
     )
 
     /** پیش‌نیازهای صریح (به‌ویژه درس‌های «پایه از صفر») برای درس‌های کتاب‌محور دین و انگلیسی. */
@@ -157,7 +187,17 @@ object DiniEnglishBookIndex1406 {
         "dini2-15-rahbari-va-mardom" to listOf("dini1-00-paye-03-osul-din" to "«پایه از صفر دین ۳ (پیش از دین دهم): اصول دین از صفر: توحید، عدل، نبوت، امامت، معاد»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "dini1-00-paye-05-raveshe-khandan" to "«پایه از صفر دین ۵ (پیش از دین دهم): چطور یک درس دین را بخوانم: آیه، پیام، تدبر، و سؤال کنکور»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "dini1-00-paye-04-ensan" to "«پایه از صفر دین ۴ (پیش از دین دهم): انسان از نگاه دین: عقل، اختیار، فطرت، نفس، روح»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
         "dini2-16-ezzat-nafs" to listOf("dini1-00-paye-04-ensan" to "«پایه از صفر دین ۴ (پیش از دین دهم): انسان از نگاه دین: عقل، اختیار، فطرت، نفس، روح»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "dini1-00-paye-05-raveshe-khandan" to "«پایه از صفر دین ۵ (پیش از دین دهم): چطور یک درس دین را بخوانم: آیه، پیام، تدبر، و سؤال کنکور»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "dini1-00-paye-02-vazheha" to "«پایه از صفر دین ۲ (پیش از دین دهم): واژه‌های پایهٔ درس دین: دین، خدا، پیامبر، وحی، قرآن، حدیث، امام، معصوم»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
         "dini2-17-zaminehaye-peyvand" to listOf("dini1-00-paye-04-ensan" to "«پایه از صفر دین ۴ (پیش از دین دهم): انسان از نگاه دین: عقل، اختیار، فطرت، نفس، روح»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "dini1-00-paye-05-raveshe-khandan" to "«پایه از صفر دین ۵ (پیش از دین دهم): چطور یک درس دین را بخوانم: آیه، پیام، تدبر، و سؤال کنکور»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "dini1-00-paye-02-vazheha" to "«پایه از صفر دین ۲ (پیش از دین دهم): واژه‌های پایهٔ درس دین: دین، خدا، پیامبر، وحی، قرآن، حدیث، امام، معصوم»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
-        "dini2-18-peyvand-moqaddas" to listOf("dini1-00-paye-04-ensan" to "«پایه از صفر دین ۴ (پیش از دین دهم): انسان از نگاه دین: عقل، اختیار، فطرت، نفس، روح»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "dini1-00-paye-02-vazheha" to "«پایه از صفر دین ۲ (پیش از دین دهم): واژه‌های پایهٔ درس دین: دین، خدا، پیامبر، وحی، قرآن، حدیث، امام، معصوم»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "dini1-00-paye-03-osul-din" to "«پایه از صفر دین ۳ (پیش از دین دهم): اصول دین از صفر: توحید، عدل، نبوت، امامت، معاد»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.")
+        "dini2-18-peyvand-moqaddas" to listOf("dini1-00-paye-04-ensan" to "«پایه از صفر دین ۴ (پیش از دین دهم): انسان از نگاه دین: عقل، اختیار، فطرت، نفس، روح»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "dini1-00-paye-02-vazheha" to "«پایه از صفر دین ۲ (پیش از دین دهم): واژه‌های پایهٔ درس دین: دین، خدا، پیامبر، وحی، قرآن، حدیث، امام، معصوم»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "dini1-00-paye-03-osul-din" to "«پایه از صفر دین ۳ (پیش از دین دهم): اصول دین از صفر: توحید، عدل، نبوت، امامت، معاد»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
+        "en10-01-saving-nature" to listOf("en1406-00-paye-04-pronouns-be" to "«پایه از صفر انگلیسی ۴ (پیش از Vision 1 دهم): ضمیرها و فعل to be (am / is / are، was / were)»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-06-simple-present" to "«پایه از صفر انگلیسی ۶ (پیش از Vision 1 دهم): زمان حال ساده (Simple Present): کارهای همیشگی، do/does، منفی و سؤالی»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-03-grammar-terms" to "«پایه از صفر انگلیسی ۳ (پیش از Vision 1 دهم): کلمه‌های دستور زبان از صفر: اسم، فعل، فاعل، مفعول، صفت، قید، جمله، زمان»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
+        "en10-02-wonders-of-creation" to listOf("en1406-00-paye-03-grammar-terms" to "«پایه از صفر انگلیسی ۳ (پیش از Vision 1 دهم): کلمه‌های دستور زبان از صفر: اسم، فعل، فاعل، مفعول، صفت، قید، جمله، زمان»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-04-pronouns-be" to "«پایه از صفر انگلیسی ۴ (پیش از Vision 1 دهم): ضمیرها و فعل to be (am / is / are، was / were)»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-02-phonics" to "«پایه از صفر انگلیسی ۲ (پیش از Vision 1 دهم): خواندن کلمه‌های ساده: صداهای کوتاه و بلند، ترکیب‌های sh, ch, th»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
+        "en10-03-value-of-knowledge" to listOf("en1406-00-paye-07-simple-past" to "«پایه از صفر انگلیسی ۷ (پیش از Vision 1 دهم): زمان گذشتهٔ ساده (Simple Past): ed، فعل‌های بی‌قاعده، did»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-03-grammar-terms" to "«پایه از صفر انگلیسی ۳ (پیش از Vision 1 دهم): کلمه‌های دستور زبان از صفر: اسم، فعل، فاعل، مفعول، صفت، قید، جمله، زمان»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-02-phonics" to "«پایه از صفر انگلیسی ۲ (پیش از Vision 1 دهم): خواندن کلمه‌های ساده: صداهای کوتاه و بلند، ترکیب‌های sh, ch, th»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
+        "en10-04-traveling-the-world" to listOf("en1406-00-paye-06-simple-present" to "«پایه از صفر انگلیسی ۶ (پیش از Vision 1 دهم): زمان حال ساده (Simple Present): کارهای همیشگی، do/does، منفی و سؤالی»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-03-grammar-terms" to "«پایه از صفر انگلیسی ۳ (پیش از Vision 1 دهم): کلمه‌های دستور زبان از صفر: اسم، فعل، فاعل، مفعول، صفت، قید، جمله، زمان»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-08-questions" to "«پایه از صفر انگلیسی ۸ (پیش از Vision 1 دهم): ساختن سؤال و جواب: کلمه‌های پرسشی (wh-) و جواب کوتاه»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
+        "en11-01-understanding-people" to listOf("en1406-00-paye-03-grammar-terms" to "«پایه از صفر انگلیسی ۳ (پیش از Vision 1 دهم): کلمه‌های دستور زبان از صفر: اسم، فعل، فاعل، مفعول، صفت، قید، جمله، زمان»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-05-have-articles-plural" to "«پایه از صفر انگلیسی ۵ (پیش از Vision 1 دهم): have / has، a / an / the، و جمع بستن اسم»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-04-pronouns-be" to "«پایه از صفر انگلیسی ۴ (پیش از Vision 1 دهم): ضمیرها و فعل to be (am / is / are، was / were)»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
+        "en11-02-healthy-lifestyle" to listOf("en1406-00-paye-07-simple-past" to "«پایه از صفر انگلیسی ۷ (پیش از Vision 1 دهم): زمان گذشتهٔ ساده (Simple Past): ed، فعل‌های بی‌قاعده، did»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-03-grammar-terms" to "«پایه از صفر انگلیسی ۳ (پیش از Vision 1 دهم): کلمه‌های دستور زبان از صفر: اسم، فعل، فاعل، مفعول، صفت، قید، جمله، زمان»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-09-basic-vocab" to "«پایه از صفر انگلیسی ۹ (پیش از Vision 1 دهم): واژگان پایه: عدد، رنگ، روز و ماه، خانواده، بدن، فعل‌های روزمره، جمله‌های کلاس»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
+        "en11-03-art-and-culture" to listOf("en1406-00-paye-06-simple-present" to "«پایه از صفر انگلیسی ۶ (پیش از Vision 1 دهم): زمان حال ساده (Simple Present): کارهای همیشگی، do/does، منفی و سؤالی»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-03-grammar-terms" to "«پایه از صفر انگلیسی ۳ (پیش از Vision 1 دهم): کلمه‌های دستور زبان از صفر: اسم، فعل، فاعل، مفعول، صفت، قید، جمله، زمان»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-07-simple-past" to "«پایه از صفر انگلیسی ۷ (پیش از Vision 1 دهم): زمان گذشتهٔ ساده (Simple Past): ed، فعل‌های بی‌قاعده، did»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
+        "en12-01-sense-of-appreciation" to listOf("en1406-00-paye-07-simple-past" to "«پایه از صفر انگلیسی ۷ (پیش از Vision 1 دهم): زمان گذشتهٔ ساده (Simple Past): ed، فعل‌های بی‌قاعده، did»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-04-pronouns-be" to "«پایه از صفر انگلیسی ۴ (پیش از Vision 1 دهم): ضمیرها و فعل to be (am / is / are، was / were)»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-06-simple-present" to "«پایه از صفر انگلیسی ۶ (پیش از Vision 1 دهم): زمان حال ساده (Simple Present): کارهای همیشگی، do/does، منفی و سؤالی»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
+        "en12-02-look-it-up" to listOf("en1406-00-paye-07-simple-past" to "«پایه از صفر انگلیسی ۷ (پیش از Vision 1 دهم): زمان گذشتهٔ ساده (Simple Past): ed، فعل‌های بی‌قاعده، did»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-03-grammar-terms" to "«پایه از صفر انگلیسی ۳ (پیش از Vision 1 دهم): کلمه‌های دستور زبان از صفر: اسم، فعل، فاعل، مفعول، صفت، قید، جمله، زمان»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-09-basic-vocab" to "«پایه از صفر انگلیسی ۹ (پیش از Vision 1 دهم): واژگان پایه: عدد، رنگ، روز و ماه، خانواده، بدن، فعل‌های روزمره، جمله‌های کلاس»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند."),
+        "en12-03-renewable-energy" to listOf("en1406-00-paye-07-simple-past" to "«پایه از صفر انگلیسی ۷ (پیش از Vision 1 دهم): زمان گذشتهٔ ساده (Simple Past): ed، فعل‌های بی‌قاعده، did»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-03-grammar-terms" to "«پایه از صفر انگلیسی ۳ (پیش از Vision 1 دهم): کلمه‌های دستور زبان از صفر: اسم، فعل، فاعل، مفعول، صفت، قید، جمله، زمان»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.", "en1406-00-paye-02-phonics" to "«پایه از صفر انگلیسی ۲ (پیش از Vision 1 دهم): خواندن کلمه‌های ساده: صداهای کوتاه و بلند، ترکیب‌های sh, ch, th»: واژه‌های پایهٔ این درس آنجا از صفر توضیح داده شده‌اند.")
     )
 
     fun owns(id: String): Boolean = book.containsKey(id)

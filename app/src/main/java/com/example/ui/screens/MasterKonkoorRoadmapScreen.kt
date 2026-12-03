@@ -1358,7 +1358,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         subjectName = "زبان انگلیسی جامع",
         whyFirst = "گرامر کنکور ترجمه نمی‌خواهد! اگر بدانی فاعل اول جمله است و فعل کجاست، با نگاه کردن به قید زمان آخر جمله تست را در ۲ ثانیه می‌زنی.",
         whatToMaster = "• جایگاه Subject (فاعل) و Verb (فعل) و Object (مفعول)\n• ۴ زمان اصلی: حال ساده، استمراری، گذشته و آینده\n• افعال کمکی مدال (can, will, should) و فعل ساده بعد از آن‌ها",
-        targetLessonId = "english_10_vision1_lesson1_saving_nature",
+        targetLessonId = "en10-01-saving-nature",
         hasLab = true,
         durationRecommendation = "زمان پیشنهادی: ۳ روز (روزی ۴۵ دقیقه)",
         trapAlert = "تلاش برای معنی کردن کل جمله انگلیسی وقتت را می‌گیرد؛ فقط به کلمه قبل و بعد از جای خالی نگاه کن!"
@@ -1707,7 +1707,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         rootCause = "به قید زمان در انتهای جمله دقت نمی‌کنی و روی معنی تک‌تک لغات متوقف می‌شوی.",
         missingPrerequisite = "درس ۰ زبان انگلیسی: قطار ۳ واگنه و رادار قیدهای زمان",
         quickFiveMinuteCure = "کلمه آخر جمله را بخوان: yesterday یا ago ⬅️ فعل گذشته (V-ed) | now یا at the moment ⬅️ am/is/are + V-ing | since یا for ⬅️ have/has + p.p | tomorrow ⬅️ will + فعل ساده!",
-        targetLessonId = "english_10_vision1_lesson1_saving_nature",
+        targetLessonId = "en10-01-saving-nature",
         targetLabTab = true,
         badgeColor = SubjectEnglishColor
     ),
@@ -2233,7 +2233,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         subjectTitle = "زبان انگلیسی",
         badgeColor = SubjectEnglishColor,
         conceptSummary = "قطار ۳ واگنه Subject + Verb + Object و رادار زمان‌ها بدون نیاز به ترجمه جملات",
-        targetLessonId = "english_10_vision1_lesson1_saving_nature",
+        targetLessonId = "en10-01-saving-nature",
         hasLab = true,
         children = listOf(
             RoadmapPrerequisiteNode(
