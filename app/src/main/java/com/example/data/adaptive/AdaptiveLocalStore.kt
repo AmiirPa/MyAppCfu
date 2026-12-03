@@ -129,7 +129,8 @@ class AdaptiveLocalStore(context: Context, accountId: String? = null) {
     }
 
     private fun questionAttemptFromJson(obj: JSONObject): QuestionAttempt = QuestionAttempt(
-        questionId = obj.optString("questionId"),
+        // شناسهٔ سؤالِ تکراریِ برداشته‌شده به سؤال زندهٔ همان کنکور می‌رسد (QuizIdAliases1406)
+        questionId = com.example.data.exam.QuizIdAliases1406.resolve(obj.optString("questionId")),
         topicId = obj.optString("topicId"),
         subjectId = obj.optString("subjectId"),
         level = runCatching { QuestionLevel.valueOf(obj.optString("level", "CONCEPT")) }
