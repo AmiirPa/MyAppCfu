@@ -709,8 +709,11 @@ fun ZeroLesson.subcategoryFolder(): Pair<Int, String> {
 /** (درس#شمارهٔ پوشه) → عنوان پوشهٔ کتاب v7 از نمایه‌های کتاب‌محور. */
 private val v7CanonicalFolderTitles: Map<String, String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
     val out = HashMap<String, String>()
-    for (l in PhiloMathBookIndex1406.lessons + ArabicBookIndex1406.lessons) {
-        val f = PhiloMathBookIndex1406.folder(l.id) ?: ArabicBookIndex1406.folder(l.id) ?: continue
+    for (l in PhiloMathBookIndex1406.lessons + ArabicBookIndex1406.lessons + FarhangianBookIndex1406.lessons) {
+        val f = FarhangianBookIndex1406.folder(l.id)
+            ?: PhiloMathBookIndex1406.folder(l.id)
+            ?: ArabicBookIndex1406.folder(l.id)
+            ?: continue
         out.putIfAbsent(l.normalizedSubjectId() + "#" + f.first, f.second)
     }
     out
@@ -1575,6 +1578,10 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "dini3-11-asr-shokoufai",
     "dini3-12-negahi-be-tamadon-jadid",
     "dini3-13-masouliyat-bozorg-ma",
+    "dini3-01-qaza-qadar",
+    "dini3-02-sonnat-elahi",
+    "dini3-03-towbe",
+    "dini3-04-donyaye-emruz",
     "dini_03_grade12_1405_complete",
     "dini_04_divine_laws_sunan_barzakh",
     "site-sub-08",
@@ -3578,7 +3585,7 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
     "psych11-book-05",
     "psych11-book-06",
     "psych11-book-07",
-    "psych11-book-08" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — روان‌شناسی یازدهم: ۸ درس کتاب رسمی (کد ۱۱۱۲۲۴)"
+    "psych11-book-08" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب روان‌شناسی یازدهم (درس ۱ تا ۸ کامل)"
 
     // تکمیل کتاب‌های دبیرستان، قرآن متوسطه اول و قدم‌های ۹۹ و ۱۰۰ کنکور ۱۴۰۶
     "neg1-01-tosif-moshahdeh",

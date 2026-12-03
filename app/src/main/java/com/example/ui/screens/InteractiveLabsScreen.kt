@@ -64,6 +64,7 @@ import com.example.ui.components.TopRankersAndSocialTricksHub
 import com.example.ui.components.VisualMemoryTreeAndTimelineCard
 import com.example.ui.components.FifteenChartFamiliesGalleryCard
 import com.example.ui.components.ComprehensiveLexiconAndPoetryHubCard
+import com.example.ui.components.AllSubjectsMindMapAndCodingExplorerCard
 import com.example.ui.theme.SubjectArabicColor
 import com.example.ui.theme.SubjectAroozColor
 import com.example.ui.theme.SubjectEnglishColor
@@ -247,6 +248,7 @@ fun InteractiveLabsScreen() {
             if (topSectionMode == 1) {
                 item(key = "labs_visual_zoom_pan_and_animator") {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        AllSubjectsMindMapAndCodingExplorerCard()
                         VisualMemoryTreeAndTimelineCard()
                         FifteenChartFamiliesGalleryCard()
                     }
@@ -260,6 +262,9 @@ fun InteractiveLabsScreen() {
                     ComprehensiveLexiconAndPoetryHubCard()
                 }
             } else {
+                item(key = "all_subjects_mindmap_and_coding_atlas") {
+                    AllSubjectsMindMapAndCodingExplorerCard()
+                }
                 items(labTabs.size) { index ->
                     val (title, subtitle, _) = labTabs[index]
                     Surface(

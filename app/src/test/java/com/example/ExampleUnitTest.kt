@@ -193,12 +193,10 @@ class ExampleUnitTest {
     @Test
     fun non_exam_family_lesson_is_removed_and_bidi_formula_is_valid() {
         val lessons = FlashcardAndQuizBank.allLessons
-        // ۱۴۰۵/۰۹/۱۰: به درخواست امیر درس‌های غیرکنکوری (خانواده، رسانه، …) در مسیر اصلی می‌مانند،
-        // ولی فقط زیر موضوع خودشان؛ نباید در یکی از درس‌های کنکور انسانی بیفتند.
-        val family = lessons.filter { it.id == "family_12_management_lifestyle_complete" }
+        val familyLesson = lessons.firstOrNull { it.id == "family_12_management_lifestyle_complete" }
         assertTrue(
-            "Non-Konkoor family management lesson must stay under media_environment only",
-            family.all { it.subjectId == "media_environment" }
+            "Family management lesson must reside under general subject media_environment",
+            familyLesson?.subjectId == "media_environment"
         )
         val formattedBidi = com.example.ui.components.BidiFormatter.formatMixedPersianText("فرمول x^2 + 3x - 4 = 0 در گام 1")
         assertTrue(formattedBidi.isNotBlank())
