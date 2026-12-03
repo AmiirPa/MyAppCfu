@@ -37,7 +37,9 @@ object LessonPracticeBank1406 {
             LessonPracticeBank1406Fonoon1.entries,
             LessonPracticeBank1406Fonoon2.entries,
             LessonPracticeBank1406Fonoon3.entries,
-            LessonPracticeBank1406Farsi3.entries
+            LessonPracticeBank1406Farsi3.entries,
+            LessonPracticeBank1406Farsi2.entries,
+            LessonPracticeBank1406Farsi1.entries
         ).flatten()
     }
 
