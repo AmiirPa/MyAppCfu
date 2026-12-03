@@ -36,8 +36,8 @@ class CurriculumDataRegressionTest {
             assertFalse(paper.id, paper.questions.any { it.difficultyTag.contains("شبیه‌ساز") })
         }
         val y1405 = yearly.first { it.year == 1405 }
-        // دفترچه اول (۷۸) + دفترچه دوم (۸۰) مرداد ۱۴۰۵
-        assertEquals(158, y1405.questions.size)
+        // دفترچه اول (۸۰، با سؤال ۹ و ۱۹ ریاضی) + دفترچه دوم (۸۰) مرداد ۱۴۰۵
+        assertEquals(160, y1405.questions.size)
     }
 
     @Test
