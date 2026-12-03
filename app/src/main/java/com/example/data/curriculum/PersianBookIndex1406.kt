@@ -42,6 +42,25 @@ object PersianBookIndex1406 {
         "far-practice-06-fasl6-hamasi" to "far3-12-gozar-siyavash-az-atash",
         "far-practice-07-fasl7-dastani" to "far3-14-si-morgh-va-simorgh",
         "far-practice-08-fasl8-jahan" to "far3-17-khande-to",
+        // فارسی ۱ (دهم، چاپ ۱۴۰۳) — جمع‌بندی چنددرسی قدیمی قلمرو ادبی/فکری؛ درس‌های کتاب‌محور Farsi1Ketab1406 جایش را گرفته‌اند
+        "farsi_10_ch2_literary_intellectual_realms" to "far1-01-cheshmeh",
+        // «تمرین کارگاه فارسی ۱ و ۲» (far-practice-09..24): کارگاه‌ها حالا در خود درس و بانک تمرین LessonPracticeBank1406Farsi1/Farsi2 است
+        "far-practice-09-fasl1-cheshmeh" to "far1-01-cheshmeh",
+        "far-practice-10-fasl2-haghighat" to "far1-03-pasdari-haghighat",
+        "far-practice-11-fasl3-mehr" to "far1-06-mehr-vafa",
+        "far-practice-12-fasl4-basreh" to "far1-08-safar-basreh",
+        "far-practice-13-fasl5-daryadelan" to "far1-10-daryadelan-safshekan",
+        "far-practice-14-fasl6-rostam" to "far1-12-rostam-ashkbous",
+        "far-practice-15-fasl7-tooti" to "far1-14-tooti-baghal",
+        "far-practice-16-fasl8-sepideh" to "far1-17-sepideh-dam",
+        "far-practice-17-fasl1-niki" to "far2-01-niki",
+        "far-practice-18-fasl2-sand" to "far2-03-dar-amvaj-sand",
+        "far-practice-19-fasl3-eshgh" to "far2-06-parvardeh-eshgh",
+        "far-practice-20-fasl4-kooy" to "far2-08-dar-kooy-asheghan",
+        "far-practice-21-fasl5-jaras" to "far2-10-bang-jaras",
+        "far-practice-22-fasl6-kaveh" to "far2-12-kaveh-dadkhah",
+        "far-practice-23-fasl7-kabootar" to "far2-15-kabootar-towqdar",
+        "far-practice-24-fasl8-darya" to "far2-17-khamooshi-darya",
     )
 
     fun isRetired(id: String): Boolean = id in aliases
