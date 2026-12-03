@@ -120,7 +120,13 @@ object DiniEnglishBookIndex1406 {
         "eng1406-01-vision3-appreciation" to "en12-01-sense-of-appreciation",
         "eng1406-02-vision3-look-it-up" to "en12-02-look-it-up",
         "eng1406-03-vision3-renewable-energy" to "en12-03-renewable-energy",
-        "eng12-vision3-lesson1-2-3-final" to "en12-01-sense-of-appreciation"
+        "eng12-vision3-lesson1-2-3-final" to "en12-01-sense-of-appreciation",
+        "english_01b_nouns_comparatives_adjectives" to "en10-02-wonders-of-creation",
+        "english_01c_gerund_infinitive_conjunctions" to "en11-03-art-and-culture",
+        "english_02_grade12_grammar" to "en12-01-sense-of-appreciation",
+        "english_04_tag_questions_condition_passive" to "en12-01-sense-of-appreciation",
+        "english_step11_passive_conditionals_relative_tags" to "en12-01-sense-of-appreciation",
+        "english_full_nahaee_konkoor" to "en12-01-sense-of-appreciation"
     )
 
     /** پیش‌نیازهای صریح (به‌ویژه درس‌های «پایه از صفر») برای درس‌های کتاب‌محور دین و انگلیسی. */
