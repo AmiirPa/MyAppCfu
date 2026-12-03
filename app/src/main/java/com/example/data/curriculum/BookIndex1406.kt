@@ -52,10 +52,27 @@ object BookIndex1406 {
         val out = HashMap<String, Slot>()
         for ((id, slot) in rawSlots) {
             if (ownedByV7Index(id) || id in aliases) continue
+            if (subjectOfFolder[slot.folderTitle] + "#" + slot.folderNum in v7Folders) continue // کتاب را نمایهٔ v7 دارد
             out[id] = slot
         }
         out
     }
+
+    /** درس#شمارهٔ پوشه‌هایی که یک نمایهٔ کتاب‌محور v7 دارد: کتاب همان‌جا شماره و عنوان می‌گیرد، نه این‌جا (بدون پوشهٔ تکراری). */
+    private val v7Folders: Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val out = HashSet<String>()
+        for (l in PhiloMathBookIndex1406.lessons) PhiloMathBookIndex1406.folder(l.id)?.let { out += l.normalizedSubjectId() + "#" + it.first }
+        for (l in ArabicBookIndex1406.lessons) ArabicBookIndex1406.folder(l.id)?.let { out += l.normalizedSubjectId() + "#" + it.first }
+        for (l in SocialBookIndex1406.lessons) SocialBookIndex1406.folder(l.id)?.let { out += l.normalizedSubjectId() + "#" + it.first }
+        for (l in FarhangianBookIndex1406.lessons) FarhangianBookIndex1406.folder(l.id)?.let { out += l.normalizedSubjectId() + "#" + it.first }
+        out
+    }
+
+    private val subjectOfFolder: Map<String, String> = mapOf(
+        NEG1 to "negaresh", NEG2 to "negaresh", NEG3 to "negaresh",
+        MATH2 to "math", MATH3 to "math", PSY to "psychology", PHIL1 to "philosophy",
+        GEO1 to "geography", GEO3 to "geography"
+    )
 
     fun ownedByV7Index(id: String): Boolean =
         PhiloMathBookIndex1406.owns(id) || PhiloMathBookIndex1406.isRetired(id) ||
@@ -287,6 +304,7 @@ object BookIndex1406 {
                 if (anchor != null) return anchor
             }
         }
+        if ("$subject#${computed.first}" in v7Folders) return null // عنوان پوشه از نمایهٔ v7 (v7CanonicalFolderTitles)
         canonicalFolderTitles["$subject#${computed.first}"]?.let { t ->
             if (t != computed.second) return computed.first to t
         }
