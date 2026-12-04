@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.FlashcardAndQuizBank
+import com.example.data.curriculum.Grade
 import com.example.data.curriculum.PrerequisiteGraphResolver
 import com.example.data.curriculum.QuizQuestionItem
 import com.example.data.curriculum.SubjectCatalog
@@ -50,9 +51,9 @@ import java.util.concurrent.ConcurrentHashMap
  * «در این مبحث مشکل دارم / پیش‌نیازها»
  * ------------------------------------
  * زنجیرهٔ کامل پیش‌نیاز هر درس (از پایه‌ها و درس‌های قبلی) به‌صورت بازگشتی با
- * PrerequisiteGraphResolver ساخته می‌شود. اگر برای درسی پیوند صریح یا مفهومی پیدا نشود،
- * درسِ قبلیِ همان درس در ترتیب کتاب (که در برنامه وجود دارد) به‌عنوان پیش‌نیاز مستقیم
- * در نظر گرفته می‌شود؛ هیچ محتوای تازه‌ای ساخته نمی‌شود.
+ * PrerequisiteGraphResolver ساخته می‌شود. درس‌های شروع مسیر (مثل درس ۱ فارسی اول)
+ * و درس‌های مستقل بدون پیش‌نیاز، فهرست خالی برمی‌گردانند و هرگز صرفاً «درس قبلی فهرست»
+ * یا بسته‌های زیرِصفر کنکوری برای پایه‌های اول تا نهم نمایش داده نمی‌شوند.
  */
 
 /** یک گره از زنجیرهٔ پیش‌نیاز؛ [depth] ۱ یعنی پیش‌نیاز مستقیم. */
@@ -61,26 +62,25 @@ data class PrereqNode(val lesson: ZeroLesson, val depth: Int, val note: String)
 object StuckResolver {
     private val directCache = ConcurrentHashMap<String, List<Pair<ZeroLesson, String>>>()
 
-    /** پیش‌نیازهای مستقیم: ابتدا از گراف پیش‌نیاز، سپس درس قبلی همان درس در ترتیب کتاب. */
+    /** پیش‌نیازهای مستقیم: فقط پیوندهای واقعی و هم‌تراز از گراف پیش‌نیاز. */
     fun directLinks(lesson: ZeroLesson, allLessons: List<ZeroLesson>): List<Pair<ZeroLesson, String>> {
         val global = allLessons === FlashcardAndQuizBank.allLessons
         if (global) directCache[lesson.id]?.let { return it }
         val byId = if (global) FlashcardAndQuizBank.lessonsById else allLessons.associateBy { it.id }
-        val resolved = runCatching { PrerequisiteGraphResolver.resolve(lesson, allLessons) }
+        val isSchoolGrade = lesson.grade.number in Grade.G1.number..Grade.G9.number
+        val result = runCatching { PrerequisiteGraphResolver.resolve(lesson, allLessons) }
             .getOrDefault(emptyList())
             .mapNotNull { link -> byId[link.prerequisiteLessonId]?.let { it to link.note } }
-            .filter { it.first.id != lesson.id }
-        val result = resolved.ifEmpty {
-            val ordered = subjectLessonsInOrder(lesson.normalizedSubjectId(), allLessons)
-            val i = ordered.indexOfFirst { it.id == lesson.id }
-            if (i > 0) listOf(ordered[i - 1] to "درس قبلیِ همین درس در ترتیب کتاب؛ پایهٔ مستقیم این مبحث است.")
-            else emptyList()
-        }
+            .filter { (prereq, _) ->
+                prereq.id != lesson.id &&
+                    prereq.grade.number <= lesson.grade.number &&
+                    !(isSchoolGrade && prereq.grade == Grade.SUB_ZERO)
+            }
         if (global) directCache[lesson.id] = result
         return result
     }
 
-    /** آیا برای این درس دست‌کم یک پیوند پیش‌نیاز (گراف یا ترتیب کتاب) وجود دارد؟ */
+    /** آیا برای این درس دست‌کم یک پیوند پیش‌نیاز واقعی در گراف وجود دارد؟ */
     fun hasAnyLink(lesson: ZeroLesson, allLessons: List<ZeroLesson>): Boolean =
         directLinks(lesson, allLessons).isNotEmpty()
 
