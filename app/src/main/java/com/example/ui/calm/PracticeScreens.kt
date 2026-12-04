@@ -141,6 +141,7 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                     title = "آزمون کوتاه",
                     subtitle = "۱۰ سؤال تستی با پاسخ تشریحی",
                     icon = Icons.Filled.Quiz,
+                    glyph = com.example.ui.calm.art.GlyphKind.QUIZ,
                     accent = Tone.primary,
                     modifier = Modifier.weight(1f),
                     onClick = { nav.push(Route.PickSubject(forQuiz = true)) }
@@ -149,6 +150,7 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                     title = "فلش‌کارت",
                     subtitle = "مرور سریع نکات و رمزها",
                     icon = Icons.Filled.Style,
+                    glyph = com.example.ui.calm.art.GlyphKind.FLASHCARD,
                     accent = Tone.secondary,
                     modifier = Modifier.weight(1f),
                     onClick = { nav.push(Route.PickSubject(forQuiz = false)) }
@@ -162,6 +164,7 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                     title = "کنکور و نهایی",
                     subtitle = "آرشیو دفترچه سال‌های قبل",
                     icon = Icons.AutoMirrored.Filled.Assignment,
+                    glyph = com.example.ui.calm.art.GlyphKind.ARCHIVE,
                     accent = Tone.tertiary,
                     modifier = Modifier.weight(1f),
                     onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) }
@@ -170,6 +173,7 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                     title = "سنجش سطح",
                     subtitle = "تشخیص نقطهٔ شروع دقیق",
                     icon = Icons.Filled.TrackChanges,
+                    glyph = com.example.ui.calm.art.GlyphKind.DIAGNOSTIC,
                     accent = Tone.secondary,
                     modifier = Modifier.weight(1f),
                     onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) }
@@ -188,6 +192,7 @@ private fun PracticeGridCard(
     icon: ImageVector,
     accent: Color,
     modifier: Modifier = Modifier,
+    glyph: com.example.ui.calm.art.GlyphKind? = null,
     onClick: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -201,7 +206,8 @@ private fun PracticeGridCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SvgIconBox(icon = icon, tint = accent, size = 50.dp, iconSize = 26.dp)
+            if (glyph != null) com.example.ui.calm.art.GlyphTile(glyph, accent, size = 54.dp)
+            else SvgIconBox(icon = icon, tint = accent, size = 50.dp, iconSize = 26.dp)
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = null,

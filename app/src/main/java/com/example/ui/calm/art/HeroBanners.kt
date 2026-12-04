@@ -192,6 +192,7 @@ fun IllustratedHero(
     tag: String? = null,
     titleMaxLines: Int = 2,
     artModifier: Modifier = Modifier,
+    motifSubjectId: String? = null,
     art: (@Composable (Modifier) -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null
 ) {
@@ -212,6 +213,8 @@ fun IllustratedHero(
     } else base
     Box(clickable.heightIn(min = minHeight)) {
         HeroTexture(Modifier.matchParentSize(), strong = dark)
+        // v7 فوق‌گرافیکی ۶: نقش‌مایهٔ شناور مخصوص هر درس پشت متن
+        if (motifSubjectId != null) SubjectMotifLayer(motifSubjectId, Modifier.matchParentSize())
         TwinkleStars(Modifier.matchParentSize(), color = Color.White, count = if (dark) 10 else 6)
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
             if (onBack != null) {

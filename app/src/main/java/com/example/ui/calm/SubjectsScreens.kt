@@ -389,7 +389,8 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                 artSize = 128.dp,
                 artModifier = Modifier.sharedArt(subjectArtKey(subjectId)),
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
+                motifSubjectId = subjectId,
+        art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
                 footer = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
