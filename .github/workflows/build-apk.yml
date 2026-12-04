@@ -107,7 +107,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ARTIFACT_IDS=$(gh api --paginate "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq '.artifacts[].id')
+          # Only this workflow's own APK artifact: deleting every artifact in the repo also wiped the
+          # emulator screenshots and APKs of the v7 branches whenever main (or a main-based branch) built.
+          ARTIFACT_IDS=$(gh api --paginate "repos/${{ github.repository }}/actions/artifacts?per_page=100&name=Sefr_Ta_Farhangian_v5.0" --jq '.artifacts[].id')
           for ID in $ARTIFACT_IDS; do
             gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$ID" || true
           done
