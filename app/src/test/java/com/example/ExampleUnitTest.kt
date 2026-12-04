@@ -38,9 +38,12 @@ class ExampleUnitTest {
         assertEquals(mnemonics.size, mnemonics.map { it.id }.toSet().size)
 
         // Ensure every lesson maps to a specific textbook folder
+        // v7: درس‌های دبستان تا نهم و دروس عمومی بیرون از مسیر کتاب در «کتابخانهٔ اختیاری»‌اند؛ هر درس فهرست باید
+        // جایی درس داشته باشد (مسیر اصلی یا اختیاری)، ولی قواعد پوشه فقط برای درس‌های مسیر اصلی است.
+        val written = com.example.data.curriculum.WrittenContent.allWrittenLessons
         SubjectCatalog.subjects.forEach { subject ->
+            assertTrue("Subject ${subject.id} must have lessons", written.any { it.subjectId == subject.id })
             val subLessons = lessons.filter { it.subjectId == subject.id }
-            assertTrue("Subject ${subject.id} must have lessons", subLessons.isNotEmpty())
             subLessons.forEach { lesson ->
                 assertTrue("Lesson ${lesson.id} must have steps", lesson.steps.isNotEmpty())
                 assertNotEquals("Lesson ${lesson.id} fell into fallback folder", 99, lesson.subcategoryFolder().first)
