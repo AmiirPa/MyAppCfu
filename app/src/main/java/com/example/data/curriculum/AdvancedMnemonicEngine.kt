@@ -13,6 +13,90 @@ data class AdvancedSpeedMethod(
  */
 object AdvancedMnemonicEngine {
 
+    // ---------- اتصال روش‌ها به درس‌ها (با شناسه/عنوان واقعی، نه تطبیق عددی مثل "01" یا "10") ----------
+    internal enum class PsyTopic { SCHOOLS_DEVELOPMENT, SENSATION_MEMORY, THINKING, HEALTH_LEARNING, GENERAL }
+    internal enum class EconTopic { CALCULATION, MONEY_INFLATION, MARKET, GENERAL }
+    internal enum class HistTopic { ANCIENT_IRAN, PAHLAVI_REVOLUTION, GENERAL }
+
+    private val psySchoolsDevelopmentIds = setOf(
+        "psych11-book-01", "psych11-book-02", "psych11-ch01-definition-methods", "psych11-ch02-developmental",
+        "psych_11_ch1_schools_and_development", "psych1406-erikson-stages", "psych1406-edu-vygotsky-zpd"
+    )
+    private val psySensationMemoryIds = setOf(
+        "psych11-book-03", "psych11-book-04", "psych_02_sensation_memory_forgetting",
+        "psych_03_perception_attention_gestalt", "psych_04_memory_forgetting_strategies"
+    )
+    private val psyThinkingIds = setOf(
+        "psych11-book-05", "psych11-book-06", "psych11-ch05-thinking-problem-solving",
+        "psych11-ch06-decision-cognitive-biases", "psych_11_ch3_thinking_problem_solving"
+    )
+    private val psyHealthLearningIds = setOf(
+        "psych11-book-08", "psych1406-08-sabk-zendegi-salem", "psy1406-04-mental-health",
+        "psych_11_ch4_stress_mental_health", "psy1406-01-learning"
+    )
+
+    internal fun psychologyTopic(id: String): PsyTopic = when {
+        id in psySchoolsDevelopmentIds || id.contains("schools") || id.contains("developmental") -> PsyTopic.SCHOOLS_DEVELOPMENT
+        id in psySensationMemoryIds || id.contains("memory") || id.contains("sensation") || id.contains("perception") -> PsyTopic.SENSATION_MEMORY
+        id in psyThinkingIds || id.contains("thinking") || id.contains("problem-solving") || id.contains("decision") -> PsyTopic.THINKING
+        id in psyHealthLearningIds || id.contains("stress") || id.contains("mental-health") -> PsyTopic.HEALTH_LEARNING
+        else -> PsyTopic.GENERAL
+    }
+
+    private val econCalculationIds = setOf(
+        "eco-new-03-osul-entekhab-dorost", "eco1406-02-opportunity-cost-ppf-deciles", "psych-econ-practice-01-eco03-tahlil",
+        "econ_05_tax_gini_distribution", "eco-quick-01", "eco-quick-05", "gdp1406-01-what-is-gdp", "gdp1406-02-gdp-calculation-nominal-real"
+    )
+    private val econMoneyInflationIds = setOf(
+        "eco-new-08-rokud-bikari-faqr", "eco-new-09-tavarom", "eco-quick-02", "eco-quick-03",
+        "eco1406-03-money-functions-types", "eco1406-04-banking-inflation-unemployment",
+        "econ_03_gdp_inflation_unemployment_budget", "eco0-02-pul-bank-markazi"
+    )
+    private val econMarketIds = setOf(
+        "eco-new-05-bazar", "eco-quick-04", "econ_04_market_equilibrium_curves",
+        "econ_10_ch2_market_supply_demand", "eco0-01-keshesh-taghaza-arze"
+    )
+
+    internal fun economicsTopic(id: String): EconTopic = when {
+        id in econMoneyInflationIds || id.contains("inflation") || id.contains("tavarom") || id.contains("bank") || id.contains("unemployment") -> EconTopic.MONEY_INFLATION
+        id in econMarketIds || id.contains("market") || id.contains("supply") -> EconTopic.MARKET
+        id in econCalculationIds || id.contains("shortcuts") || id.contains("math") -> EconTopic.CALCULATION
+        else -> EconTopic.GENERAL
+    }
+
+    private val ancientIranBookLesson = Regex("^hist1-(0[7-9]|1[0-6])$")
+    private val ancientIranPractice = Regex("history1-lesson(7|8|9|1[0-6])(-|$)")
+    private val pahlaviBookLesson = Regex("^hist3-(0[7-9]|10)$")
+
+    internal fun historyTopic(lesson: ZeroLesson): HistTopic {
+        val id = lesson.id
+        val title = lesson.title
+        return when {
+            ancientIranBookLesson.matches(id) || ancientIranPractice.containsMatchIn(id) ||
+                id.contains("ancient_iran") || id.contains("ancient-iran") || id == "hist_01_grade10_1403" ||
+                title.contains("ایران باستان") -> HistTopic.ANCIENT_IRAN
+            pahlaviBookLesson.matches(id) || id.contains("pahlavi") || id == "hist_03_grade12_1405" ||
+                id == "found1406-soc-08-modern-iran" || title.contains("پهلوی") || title.contains("رضاشاه") ||
+                title.contains("ملی شدن صنعت نفت") -> HistTopic.PAHLAVI_REVOLUTION
+            else -> HistTopic.GENERAL
+        }
+    }
+
+    /** کدام کتاب جغرافیا: ۱ = جغرافیای ایران (دهم)، ۲ = جغرافیا ۲ (یازدهم)، ۳ = جغرافیا ۳ (دوازدهم). */
+    internal fun geographyBook(lesson: ZeroLesson): Int {
+        val id = lesson.id
+        return when {
+            id.startsWith("geo2-") || id.contains("-geo2-") || id.startsWith("geo_11_") || id == "geo_02_grade11_1404" -> 2
+            id.startsWith("geo3-") || id.startsWith("geo1406-") || id.contains("-geo3-") || id.startsWith("geo_12_") || id == "geo_03_grade12_1405" -> 3
+            id.startsWith("geo1-") || id.contains("-geo1-") || id.startsWith("geo_10_") || id == "geo_01_grade10_1403" ||
+                id == "geo_04_iran_climate_rivers_gis" || lesson.title.contains("جغرافیای ایران") -> 1
+            lesson.grade == Grade.G11 -> 2
+            lesson.grade == Grade.G12 -> 3
+            // دهم و درس‌های بنیادین (نقشه، حرکات زمین، اقلیم و جمعیت ایران) با روش «۴ بخش جغرافیای ایران» (مقیاس، ساعت، بارش)
+            else -> 1
+        }
+    }
+
     fun getMethodForLesson(lesson: ZeroLesson): AdvancedSpeedMethod {
         val subj = lesson.normalizedSubjectId()
         val id = lesson.id
@@ -178,7 +262,7 @@ object AdvancedMnemonicEngine {
                 exampleShortcut = "تفاوت کج‌روی و نوآوری در جامعه‌شناسی ۱: زیر پا گذاشتن هنجار بدون تغییر ارزش = کج‌روی!"
             )
             // ======================== روان‌شناسی (یازدهم) ========================
-            subj == "psychology" && (id.contains("schools") || id.contains("01") || id.contains("ch1")) -> return AdvancedSpeedMethod(
+            subj == "psychology" && psychologyTopic(id) == PsyTopic.SCHOOLS_DEVELOPMENT -> return AdvancedSpeedMethod(
                 methodTitle = "متد ابداعی «رمز ۵ مکتب روان‌شناسی» + «قفل ۴ مرحله پیاژه»",
                 mnemonicCode = "رمز مکاتب: «ساختارگرایی (وونت - تجزیه ذهن) ⟵ کارکردگرایی (جیمز - انطباق با محیط) ⟵ رفتارگرایی (واتسون/اسکینر - فقط رفتار قابل مشاهده) ⟵ روان‌کاوی (فروید - ناخودآگاه) ⟵ گشتالت (کل بزرگتر از مجموع اجزاست)»\n" +
                     "رمز ۴ مرحله رشد پیاژه: «حس‌پیش‌عملیاتِ عینیِ صوری» (۰ تا ۲ سال: بقای شیء | ۲ تا ۷ سال: خودمیان‌بینی و جاندارپنداری | ۷ تا ۱۱ سال: نگهداری ذهنی | ۱۱+ سال: تفکر فرضی-قیاسی)",
@@ -189,7 +273,7 @@ object AdvancedMnemonicEngine {
                     "۵. دیدن «نگهداری ذهنی حجم و جرم» ⟵ مرحله ۳ پیاژه (عملیات عینی)!",
                 exampleShortcut = "کودکی که فکر می‌کند خورشید شب‌ها می‌خوابد (جاندارپنداری) ⟵ مرحله ۲ پیاژه (پیش‌عملیاتی) در ۳ ثانیه!"
             )
-            subj == "psychology" && (id.contains("memory") || id.contains("sensation") || id.contains("02") || id.contains("04")) -> return AdvancedSpeedMethod(
+            subj == "psychology" && psychologyTopic(id) == PsyTopic.SENSATION_MEMORY -> return AdvancedSpeedMethod(
                 methodTitle = "متد ابداعی «تله‌بردار تداخل حافظه (پیش‌گستر / پس‌گستر)» و «مخازن ۳ گانه»",
                 mnemonicCode = "رمز مخازن حافظه: «حسی (گنجایش بی‌نهایت، زمان ۱ تا چند ثانیه) ⟵ توجه ⟵ کوتاه‌مدت (گنجایش ۷±۲ قطعه، زمان ۳۰ ثانیه، رمزگردانی صوتی) ⟵ مرور معنایی ⟵ بلندمدت (گنجایش و زمان بی‌نهایت)»\n" +
                     "رمز تداخل فراموشی: «پیش‌گستر = یادگیری قدیم، یادگیری جدید را خراب می‌کند (اثر رو به جلو) | پس‌گستر = یادگیری جدید، یادگیری قدیم را پاک می‌کند (اثر رو به عقب)»",
@@ -199,7 +283,7 @@ object AdvancedMnemonicEngine {
                     "۲. تکنیک افزایش گنجایش حافظه کوتاه‌مدت: «تقطیع (Chunking)» یعنی دسته‌بندی اعداد یا حروف در بسته‌های ۳ تایی.",
                 exampleShortcut = "شماره پلاک ماشین جدیدت را به خاطر شماره پلاک ماشین قبلی‌ات فراموش می‌کنی ⟵ قدیم مزاحم جدید شده = تداخل پیش‌گستر در ۳ ثانیه!"
             )
-            subj == "psychology" && (id.contains("thinking") || id.contains("problem") || id.contains("ch3")) -> return AdvancedSpeedMethod(
+            subj == "psychology" && psychologyTopic(id) == PsyTopic.THINKING -> return AdvancedSpeedMethod(
                 methodTitle = "متد ابداعی «شکار ۲ مانع تفکر (آمایه ذهنی / تثبیت کارکردی)» و «روش‌های میانبر»",
                 mnemonicCode = "رمز موانع حل مسئله:\n" +
                     "• آمایه ذهنی (Mental Set) = اصرار بر استفاده از فرمول یا روش قبلی که الان دیگر جواب نمی‌دهد!\n" +
@@ -211,7 +295,7 @@ object AdvancedMnemonicEngine {
                     "۴. میانبر نمایندگی (Representativeness) = قضاوت بر اساس شباهت به کلیشه‌ها و الگوهای ذهنی.",
                 exampleShortcut = "شخصی از آجر فقط برای دیوارچینی استفاده می‌کند و نمی‌داند می‌توان آن را زیر مبل گذاشت ⟵ تثبیت کارکردی!"
             )
-            subj == "psychology" && (id.contains("stress") || id.contains("health") || id.contains("ch4")) -> return AdvancedSpeedMethod(
+            subj == "psychology" && psychologyTopic(id) == PsyTopic.HEALTH_LEARNING -> return AdvancedSpeedMethod(
                 methodTitle = "متد ابداعی «تفکیک مقابله مسئله‌مدار و هیجان‌مدار» و «شرطی‌سازی کلاسیک/کنشی»",
                 mnemonicCode = "رمز مقابله با استرس:\n" +
                     "• مقابله مسئله‌مدار = اقدام مستقیم برای تغییر یا حذف عامل استرس (برنامه‌ریزی، مشورت، کسب دانش).\n" +
@@ -223,21 +307,21 @@ object AdvancedMnemonicEngine {
                 exampleShortcut = "برداشتن زنگ هشدار رو اعصاب بعد از بستن کمربند ایمنی ⟵ تقویت منفی (حذف صدای آزاردهنده برای افزایش بستن کمربند)!"
             )
             subj == "psychology" -> return AdvancedSpeedMethod(
-                methodTitle = "متد ابداعی «جامع ۱۰۰٪ روان‌شناسی کنکور» (رمزنگاری کل فصل ۱ تا ۸)",
-                mnemonicCode = "رمز کل روان‌شناسی یازدهم:\n" +
-                    "• فصل ۱ (مکاتب و پیاژه) ⟵ حس‌پیش‌عملیاتِ عینیِ صوری\n" +
-                    "• فصل ۲ (تکامل رشد) ⟵ رشد جسمانی، شناختی، اخلاقی (کلبرگ)\n" +
-                    "• فصل ۳ (احساس و ادراک) ⟵ قوانین گشتالت (مجاورت، شباهت، استمرار، بستگی)\n" +
-                    "• فصل ۴ (حافظه) ⟵ حسی ⟵ کوتاه ⟵ بلند | تداخل پیش‌گستر/پس‌گستر\n" +
-                    "• فصل ۵ (تفکر) ⟵ آمایه ذهنی / تثبیت کارکردی | میانبر دسترسی و نمایندگی\n" +
-                    "• فصل ۶ (انگیزش) ⟵ هرم مزلو (زیستی ⟵ امنیت ⟵ تعلق ⟵ احترام ⟵ خودشکوفایی)\n" +
-                    "• فصل ۷ (ارزیابی) ⟵ تصمیم‌گیری و سبک‌های تعاملی\n" +
-                    "• فصل ۸ (سلامت روان) ⟵ مقابله مسئله‌مدار vs هیجان‌مدار",
+                methodTitle = "متد ابداعی «جامع ۱۰۰٪ روان‌شناسی کنکور» (رمزنگاری کل درس ۱ تا ۸)",
+                mnemonicCode = "رمز کل روان‌شناسی یازدهم (۸ درس کتاب):\n" +
+                    "• درس ۱ (تعریف و روش مطالعه) ⟵ روش علمی، مشاهده، آزمایش و همبستگی\n" +
+                    "• درس ۲ (روان‌شناسی رشد) ⟵ پیاژه: حس‌پیش‌عملیاتِ عینیِ صوری | اریکسون\n" +
+                    "• درس ۳ (احساس، توجه و ادراک) ⟵ قوانین گشتالت (مجاورت، شباهت، استمرار، بستگی)\n" +
+                    "• درس ۴ (حافظه و علل فراموشی) ⟵ حسی ⟵ کوتاه ⟵ بلند | تداخل پیش‌گستر/پس‌گستر\n" +
+                    "• درس ۵ (تفکر و حل مسئله) ⟵ آمایه ذهنی / تثبیت کارکردی | الگوریتم و میانبر\n" +
+                    "• درس ۶ (تصمیم‌گیری) ⟵ میانبر دسترسی و نمایندگی، خطاهای شناختی\n" +
+                    "• درس ۷ (انگیزه و نگرش) ⟵ هرم مزلو (زیستی ⟵ امنیت ⟵ تعلق ⟵ احترام ⟵ خودشکوفایی)\n" +
+                    "• درس ۸ (روان‌شناسی سلامت) ⟵ مقابله مسئله‌مدار vs هیجان‌مدار",
                 fiveSecondAlgorithm = "۱. هر سوالی از هر فصل روان‌شناسی آمد، ابتدا کلیدواژه اصلی را شناسایی کن و با کد فوق مطابقت بده تا ۱۰۰٪ گزینه درست کشف شود!",
                 exampleShortcut = "هرم نیازهای مزلو: پایین‌ترین پایه = نیازهای زیستی (آب و غذا) | بالاترین قله = خودشکوفایی!"
             )
             // ======================== اقتصاد (دهم) ========================
-            subj == "economics" && (id.contains("shortcuts") || id.contains("math") || id.contains("02")) -> return AdvancedSpeedMethod(
+            subj == "economics" && economicsTopic(id) == EconTopic.CALCULATION -> return AdvancedSpeedMethod(
                 methodTitle = "شبیه‌ساز ۱۰ تیپ مسائل ریاضی اقتصاد کنکور (حل چشمی در ۵ ثانیه بدون فرمول)",
                 mnemonicCode = "کد ۱۰ تیپ مسئله ریاضی اقتصاد:\n" +
                     "۱) سود حسابداری = درآمد کل − هزینه آشکار | سود اقتصادی = سود حسابداری − هزینه پنهان\n" +
@@ -256,7 +340,7 @@ object AdvancedMnemonicEngine {
                     "۴. مسئله GDP: ارزش گندم و آرد را خط بزن و فقط ارزش نان نهایی را حساب کن!",
                 exampleShortcut = "تولیدی هزینه ثابت ۲۰۰ میلیون دارد، هر کالا را ۱۰۰ هزار می‌فروشد و ۶۰ هزار هزینه متغیر دارد ⟹ سود هر دانه ۴۰ هزار ⟹ ۲۰۰ میلیون ÷ ۴۰ هزار = ۵۰۰۰ عدد نقطه سربه‌سر!"
             )
-            subj == "economics" && (id.contains("gdp") || id.contains("inflation") || id.contains("03")) -> return AdvancedSpeedMethod(
+            subj == "economics" && economicsTopic(id) == EconTopic.MONEY_INFLATION -> return AdvancedSpeedMethod(
                 methodTitle = "متد ابداعی «حل چشمی مسائل تورم، قدرت خرید، بیکاری و بانکداری اسلامی»",
                 mnemonicCode = "رمز تورم و قدرت خرید: «قدرت خرید پول = ۱۰۰ ÷ شاخص کل قیمت‌ها»\n" +
                     "رمز عقود بانکداری اسلامی:\n" +
@@ -270,7 +354,7 @@ object AdvancedMnemonicEngine {
                     "۳. در بانکداری اسلامی: قرض‌الحسنه سپرده بدون سود است اما بقیه عقود مشارکتی سود بر اساس سود واقعی کار تقسیم می‌شود.",
                 exampleShortcut = "اگر شاخص قیمت‌ها از ۱۰۰ به ۲۵۰ برسد ⟹ تورم = [(۲۵۰ - ۱۰۰) ÷ ۱۰۰] × ۱۰۰ = ۱۵۰٪ تورم در ۳ ثانیه!"
             )
-            subj == "economics" && (id.contains("market") || id.contains("supply") || id.contains("04")) -> return AdvancedSpeedMethod(
+            subj == "economics" && economicsTopic(id) == EconTopic.MARKET -> return AdvancedSpeedMethod(
                 methodTitle = "متد ابداعی «تحلیل ۵ ثانیه‌ای منحنی‌های عرضه، تقاضا و تعادل بازار»",
                 mnemonicCode = "رمز منحنی‌ها:\n" +
                     "• منحنی تقاضا (Demand): شیب نزولی (از بالا چپ به پایین راست) ⟵ رابطه معکوس قیمت و مقدار تقاضا.\n" +
@@ -296,16 +380,16 @@ object AdvancedMnemonicEngine {
             )
 
             // ======================== تاریخ و جغرافیا ========================
-            subj == "history" && (lesson.id.contains("ancient") || lesson.id.contains("10") || lesson.title.contains("باستان")) -> return AdvancedSpeedMethod(
-                methodTitle = "متد ابداعی «رمز مـ هـ ا سـ» برای ۴ شاهنشاهی ایران باستان و نبردها",
-                mnemonicCode = "رمز سلسله‌های باستان: «ماد (هگمتانه) ⟹ هخامنشی (پاسارگاد/تخت‌جمشید) ⟹ اشکانی/پارت (تیسفون/مهستان) ⟹ ساسانی (متمرکز/طبقاتی)»\n" +
+            subj == "history" && historyTopic(lesson) == HistTopic.ANCIENT_IRAN -> return AdvancedSpeedMethod(
+                methodTitle = "متد ابداعی «رمز مـ هـ سـ ا سـ» برای ۵ سلسلهٔ ایران باستان و نبردها",
+                mnemonicCode = "رمز سلسله‌های باستان «مـ هـ سـ ا سـ»: «ماد (هگمتانه) ⟹ هخامنشی (پاسارگاد/تخت‌جمشید) ⟹ سلوکی (جانشینان اسکندر) ⟹ اشکانی/پارت (تیسفون/مهستان) ⟹ ساسانی (متمرکز/طبقاتی)»\n" +
                     "رمز ۳ آتشکده اعظم: «آذرگشنسپ = شاهان و ارتش (آذربایجان) | آذربرزین‌مهر = کشاورزان (خراسان) | آذرفرنبغ = موبدان (فارس)»",
                 fiveSecondAlgorithm = "۱. دیدن ساتراپی، راه شاهی، چاپارخانه، سکه دریک ⟵ داریوش بزرگ هخامنشی!\n" +
                     "۲. دیدن مجلس مهستان، حکومت ملوک‌الطوایفی، پیروزی سورنا بر کراسوس در نبرد حران ⟵ اشکانیان (پارت‌ها)!\n" +
                     "۳. دیدن ۴ طبقه صلب، اسارت والریانوس امپراتور روم، دانشگاه پزشکی گندی‌شاپور ⟵ ساسانیان!",
                 exampleShortcut = "تست کنکور: «فرمانده پیروز نبرد تاریخی حران در دوره اشکانی» ⟵ سردار سورنا در ۵ ثانیه!"
             )
-            subj == "history" && (lesson.id.contains("pahlavi") || lesson.id.contains("12") || lesson.title.contains("معاصر") || lesson.title.contains("پهلوی")) -> return AdvancedSpeedMethod(
+            subj == "history" && historyTopic(lesson) == HistTopic.PAHLAVI_REVOLUTION -> return AdvancedSpeedMethod(
                 methodTitle = "متد ابداعی «خط زمانی ۶ گره طلایی تاریخ معاصر ایران (۱۲۹۹ تا ۱۳۵۷)»",
                 mnemonicCode = "کد سال‌های سرنوشت‌ساز تاریخ معاصر:\n" +
                     "• ۱۲۹۹: کودتای ۳ اسفند (سید ضیاء + رضاخان با هدایت آیرونساید)\n" +
@@ -328,7 +412,7 @@ object AdvancedMnemonicEngine {
                     "۳. عهدنامه پاریس (۱۲۷۳ ق - ناصرالدین‌شاه و میرزا آقاخان نوری): جدایی کامل هرات و افغانستان از ایران.",
                 exampleShortcut = "سال ۱۲۸۵ شمسی (فرمان مشروطه): دو رقم راست (۸۵) را خط بزن ⟵ ۱۲ + ۱ = قرن ۱۳ هجری شمسی (آغاز ربع چهارم قرن ۱۳)!"
             )
-            subj == "geography" && (lesson.grade == Grade.G10 || lesson.id.contains("10") || lesson.title.contains("ایران")) -> return AdvancedSpeedMethod(
+            subj == "geography" && geographyBook(lesson) == 1 -> return AdvancedSpeedMethod(
                 methodTitle = "متد ابداعی «رمز ۴ بخش جغرافیای ایران» (موقعیت، ناهمواری، آب‌وهوا، حوضه‌ها و جمعیت)",
                 mnemonicCode = "رمز مقیاس و ساعت: «۵ صفر حذف از مخرج مقیاس = کیلومتر | هر ۱۵ درجه طول جغرافیایی = ۱ ساعت»\n" +
                     "رمز ۴ سامانه بارشی ایران: «مدیترانه‌ای و سودانی (فراگیر و جنوب/غرب) + پرارتفاع سیبری و خزری (شمال و سواحل خزر)»",
@@ -337,7 +421,7 @@ object AdvancedMnemonicEngine {
                     "۳. ۶ حوضه آبریز درجه یک ایران: خزر، خلیج فارس و دریای عمان، فلات مرکزی، دریاچه ارومیه، هامون (هیرمند) و سرخس (قره‌قوم).",
                 exampleShortcut = "روی نقشه با مقیاس 1:250,000 هر سانتی‌متر برابر است با حذف ۵ صفر = ۲.۵ کیلومتر واقعی!"
             )
-            subj == "geography" && (lesson.grade == Grade.G11 || lesson.id.contains("11") || lesson.title.contains("ناحیه")) -> return AdvancedSpeedMethod(
+            subj == "geography" && geographyBook(lesson) == 2 -> return AdvancedSpeedMethod(
                 methodTitle = "متد ابداعی «کد زیست‌بوم‌ها، نواحی فرهنگی و مرزهای سیاسی دریایی» (جغرافیا ۲)",
                 mnemonicCode = "رمز زیست‌بوم‌ها: «استوایی (پرباران همیشه سبز) ⟵ ساوان (علفزار با درختان پراکنده) ⟵ تایگا (جنگل سوزنی‌برگ سرد) ⟵ توندرا (قطبی بدون درخت، خاک یخ‌زده)»\n" +
                     "رمز مرزهای دریایی: «۱۲ مایل = دریای سرزمینی (حاکمیت کامل) | ۲۴ مایل = منطقه نظارت | ۲۰۰ مایل = منطقه انحصاری اقتصادی»",
@@ -346,7 +430,7 @@ object AdvancedMnemonicEngine {
                     "۳. تفاوت آب‌های داخلی و دریای سرزمینی: در دریای سرزمینی (تا ۱۲ مایل) حق عبور بی‌ضرر برای کشتی‌های خارجی وجود دارد.",
                 exampleShortcut = "۱۲ × ۱ = دریای سرزمینی (۱۲ مایل دریایی)؛ ۲۰۰ مایل = حق بهره‌برداری اقتصادی از منابع دریا و کف آن!"
             )
-            subj == "geography" -> return AdvancedSpeedMethod(
+            subj == "geography" -> return AdvancedSpeedMethod( // geographyBook(lesson) == 3
                 methodTitle = "متد ابداعی «کد ۴ گام مدیریت بحران، GIS و سنجش از دور (RS)» (جغرافیا ۳)",
                 mnemonicCode = "رمز تفاوت GIS و سنجش از دور (RS): «RS (ماهواره و هواپیما) = گرفتن تصویر و داده از راه دور | GIS (نرم‌افزار لایه‌بندی) = ذخیره، تحلیل، ترکیب لایه‌های نقشه و تصمیم‌گیری»\n" +
                     "رمز ۴ مرحله مدیریت بحران: «۱. پیشگیری و کاهش اثر ⟵ ۲. آمادگی (آموزش و مانور) ⟵ ۳. مقابله (امداد و نجات لحظه حادثه) ⟵ ۴. بازسازی و بازتوانی»",
