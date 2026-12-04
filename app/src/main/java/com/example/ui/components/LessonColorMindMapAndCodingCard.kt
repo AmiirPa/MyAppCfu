@@ -898,11 +898,23 @@ private fun ColorfulCodingVaultSection(
                                 modifier = Modifier.weight(1f)
                             )
                         }
-                        BiDiText(
-                            text = mn.decodedMeaning,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        val parsed = remember(mn.decodedMeaning) { com.example.ui.calm.art.CodeLetterParser.parse(mn.decodedMeaning) }
+                        if (parsed.isCode) {
+                            com.example.ui.calm.art.MnemonicCodeTiles(letters = parsed.letters, base = Color(0xFF0891B2))
+                            if (parsed.rest.isNotEmpty()) {
+                                BiDiText(
+                                    text = parsed.rest.joinToString("\n"),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        } else {
+                            BiDiText(
+                                text = mn.decodedMeaning,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                         BiDiText(
                             text = "⚡ کاربرد فوری در تست: ${mn.instantTestApplication}",
                             style = MaterialTheme.typography.bodySmall,
@@ -1004,40 +1016,12 @@ private fun AcronymCodingCard(acronym: LessonAcronymCode) {
                 }
             }
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                acronym.items.forEach { (letter, word) ->
-                    Surface(
-                        color = MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(9.dp),
-                        border = BorderStroke(1.dp, cColor.copy(alpha = 0.35f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Surface(color = cColor.copy(alpha = 0.16f), shape = CircleShape) {
-                                Text(
-                                    text = letter,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = cColor,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText(word),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-            }
+            // v7 گرافیکی: هر حرف سرواژه یک کاشی رنگی که با خط رسم‌شونده به واژه‌اش وصل می‌شود
+            com.example.ui.calm.art.MnemonicCodeTiles(
+                letters = com.example.ui.calm.art.CodeLetterParser.fromPairs(acronym.items),
+                base = cColor,
+                tag = "acronym_code_tiles"
+            )
         }
     }
 }
