@@ -116,7 +116,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 }
                 SettingDivider()
                 SettingLabel("پس‌زمینه")
-                BackgroundPicker(selected = ui.backgroundStyle, onSelect = { ui.updateBackgroundStyle(it) })
+                com.example.ui.calm.art.backgrounds.AppBackgroundPicker()
                 SettingHint("حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود.")
             }
         }
