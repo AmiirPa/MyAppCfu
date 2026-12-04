@@ -942,12 +942,6 @@ q_real_1401_logic_03|logic1406-05-esteghra-tamsil|L|5|2
 q_real_1401_logic_04|logic10-07-taghabol-aks|L|7|2
 q_real_1401_logic_05|logic1406-03-syllogism-reasoning|L|0|2
 q_real_1401_logic_06|philo_03_logic_syllogism_conditional|L|8|2
-q_real_1404_logic_01|logic_10_lesson1_2_concepts_terms|L|0|2
-q_real_1404_logic_02|logic10-03-mafhoom-mesdagh|L|3|2
-q_real_1404_logic_03|logic1406-01-definitions-deep|L|4|2
-q_real_1404_logic_04|logic1406-02-propositions-square-conversion|L|0|2
-q_real_1404_logic_05|found1406-logic-07-syllogism|L|7|2
-q_real_1404_logic_06|logic1406-02-propositions-square-conversion|L|0|2
 q_real_1404_ord_math_01|math_03_radicals_powers|1|0|2
 q_real_1404_ord_math_02|math_02b_sets_venn_intervals|1|0|2
 q_real_1404_ord_math_03|math_05e_sequences_geometric_deep|3|0|2
