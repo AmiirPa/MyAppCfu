@@ -85,6 +85,26 @@ $TAP "عربی، زبان قرآن ۲" --contains; sleep 2
 $TAP "درس" --contains --index 1; shot 08j_lesson_prereq_box 3
 scroll_down; shot 08k_lesson_prereq_box_scrolled 2
 
+# v7-structure: هایلایت/زیرخط ماژیکی در ۳ درس (عربی، فارسی، جامعه‌شناسی) — مقدمه (راهنمای رنگ) + گام ۱
+HS="python3 .github/scripts/hswipe.py"
+for SUBJ in "عربی|عربی، زبان قرآن ۱|ar" "فارسی|فارسی ۱|fa" "جامعه‌شناسی|جامعه‌شناسی ۱|soc"; do
+  S=${SUBJ%%|*}; R=${SUBJ#*|}; B=${R%%|*}; K=${R#*|}
+  launch
+  $TAP "دروس"; sleep 1
+  $TAP "$S"; sleep 2
+  $TAP "$B" --contains; sleep 2
+  $TAP "درس" --contains --index 1; shot "14_marks_${K}_intro" 3
+  scroll_down; shot "14_marks_${K}_intro_2" 2
+  $TAP "متوجه شدم"; shot "14_marks_${K}_step1" 3
+  scroll_down; shot "14_marks_${K}_step1_2" 2
+done
+# v7-structure: پیمایش افقی — ردیف فیلتر «انتخاب درس برای آزمون» (قبل/بعد از کشیدن به راست)
+launch
+$TAP "ابزارها"; sleep 1
+$TAP "تمرین و آزمون"; sleep 2
+$TAP "آزمون کوتاه"; shot 15_hscroll_before 2
+$HS "همه" 700 | tee "$OUT/15_hscroll.txt"; shot 15_hscroll_after 2
+
 # Search in lessons
 launch
 $TAP "دروس"; sleep 1

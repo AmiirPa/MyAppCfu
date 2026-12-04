@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.components.gestures.twoFingerZoom
+
 import com.example.data.curriculum.Grade
 import com.example.data.curriculum.isAroozLesson
 import com.example.data.curriculum.isLogicLesson
@@ -2523,7 +2525,7 @@ fun InAppTextbookPdfViewerDialog(
                                             contentScale = ContentScale.FillWidth,
                                             modifier = Modifier
                                                 .width((360 * zoomScale).dp)
-                                                .transformable(state = transformState)
+                                                .twoFingerZoom(book.bookId) { z -> zoomScale = (zoomScale * z).coerceIn(1f, 2.5f) }
                                         )
                                     }
                                 }

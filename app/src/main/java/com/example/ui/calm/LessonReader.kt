@@ -1,5 +1,11 @@
 package com.example.ui.calm
 
+import com.example.ui.calm.art.sharedArt
+import com.example.ui.calm.art.lessonArtKey
+
+import com.example.ui.calm.reading.applyMarks
+import com.example.ui.calm.reading.markerUnderlines
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -547,6 +553,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
         markBackground = controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity.coerceAtLeast(1))
     )
     val markScope = LocalLessonMarks.current
+    val markPalette = com.example.ui.calm.reading.rememberMarkPalette(accent)
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
 
     Column(verticalArrangement = Arrangement.spacedBy(paragraphSpacing)) {
@@ -556,8 +563,8 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                     SmartDiagramAndFormulaBlock(rawText = block.rawText, accentColor = accent)
                 }
                 is ReadingBlock.LtrFormulaLine -> {
-                    val styledFormula = remember(block.line, accent, highlightBg, decor) {
-                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked = false)
+                    val styledFormula = remember(block.line, accent, highlightBg, decor, markPalette) {
+                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked = false, palette = markPalette)
                     }
                     androidx.compose.runtime.CompositionLocalProvider(
                         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
@@ -606,8 +613,8 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                 is ReadingBlock.RtlTextLine -> {
                     val marked = markScope?.store?.let { st -> st.marks.let { st.isMarked(markScope.lessonId, block.line) } } == true
                     val glossary = LocalGlossary.current
-                    val styled = remember(block.line, accent, highlightBg, decor, marked, glossary) {
-                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked)
+                    val styled = remember(block.line, accent, highlightBg, decor, marked, glossary, markPalette) {
+                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked, markPalette)
                             .withGlossaryTerms(glossary, accent)
                     }
                     val layoutHolder = remember { arrayOfNulls<androidx.compose.ui.text.TextLayoutResult>(1) }
@@ -615,7 +622,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                         text = styled,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .keyPointUnderlines(styled, { layoutHolder[0] }, decor.underlineColor)
+                            .markerUnderlines(styled, { layoutHolder[0] }, markPalette)
                             .then(
                                 Modifier.pointerInput(block.line, markScope?.lessonId, styled) {
                                     detectTapGestures(
@@ -660,101 +667,35 @@ private fun buildEmphasizedAnnotatedString(
     accent: Color,
     highlightBg: Color?,
     decor: ReadingDecor,
-    marked: Boolean
+    marked: Boolean,
+    palette: com.example.ui.calm.reading.MarkPalette? = null
 ): AnnotatedString = buildAnnotatedString {
-    // 1. Strip **bold** markers while recording their clean ranges
-    val boldRanges = mutableListOf<IntRange>()
-    val cleanSb = StringBuilder(text.length)
-    var idx = 0
-    while (idx < text.length) {
-        if (text.startsWith("**", idx)) {
-            val closeIdx = text.indexOf("**", idx + 2)
-            if (closeIdx > idx + 2) {
-                val startInClean = cleanSb.length
-                cleanSb.append(text, idx + 2, closeIdx)
-                val endInClean = cleanSb.length
-                boldRanges.add(startInClean until endInClean)
-                idx = closeIdx + 2
-                continue
-            }
-        }
-        cleanSb.append(text[idx])
-        idx++
-    }
-    val cleanText = cleanSb.toString()
+    // v7: نشانه‌گذاری یکسان (**…** / ==…== / __…__ / «…» / عنوان پیش از «:» / عدد و تاریخ / دام / قاعده)
+    // با سقف تراکم، بدون هم‌پوشانی و بدون هایلایت کل جمله — KeyPhraseMarkup.
+    val parsed = com.example.ui.calm.reading.KeyPhraseMarkup.parse(text)
+    val cleanText = parsed.text
     append(cleanText)
 
-    fun safeAddSpan(style: SpanStyle, rawStart: Int, rawEnd: Int) {
+    fun safeRange(rawStart: Int, rawEnd: Int): Pair<Int, Int> {
         var s = rawStart.coerceIn(0, cleanText.length)
         var e = rawEnd.coerceIn(0, cleanText.length)
         while (s > 0 && com.example.ui.components.ArabicTextProcessor.isArabicDiacritic(cleanText[s])) s--
         while (e < cleanText.length && com.example.ui.components.ArabicTextProcessor.isArabicDiacritic(cleanText[e])) e++
-        if (s < e) {
-            addStyle(style, s, e)
-        }
+        return s to e
     }
 
-    // «نکتهٔ من» (لمس طولانی) یا خط نکتهٔ مهم: کل خط هایلایت و زیرخط می‌شود.
-    val wholeLineBg = when {
-        marked -> decor.markBackground
-        highlightBg != null && isImportantLine(cleanText) -> highlightBg
-        else -> null
+    // «نکتهٔ من» (لمس طولانی): انتخاب خود کاربر است؛ کل بند با رنگ نشان و زیرخط.
+    if (marked && cleanText.isNotEmpty()) {
+        addStyle(SpanStyle(background = decor.markBackground), 0, cleanText.length)
+        addStringAnnotation(KEY_POINT_UNDERLINE_TAG, com.example.ui.calm.reading.MarkKind.EMPHASIS.name, 0, cleanText.length)
     }
-    if (wholeLineBg != null && cleanText.isNotEmpty()) {
-        addStyle(SpanStyle(background = wholeLineBg), 0, cleanText.length)
-        if (decor.underlineColor != null || marked) addStringAnnotation(KEY_POINT_UNDERLINE_TAG, "", 0, cleanText.length)
-    }
-
-    // Apply explicit **...** bold spans (نکته‌های مهم نویسنده)
-    for (r in boldRanges) {
-        safeAddSpan(
-            SpanStyle(
-                fontWeight = FontWeight.Bold,
-                color = accent,
-                background = highlightBg ?: Color.Transparent
-            ),
-            r.first,
-            r.last + 1
-        )
-        if (decor.underlineColor != null && wholeLineBg == null) {
-            addStringAnnotation(KEY_POINT_UNDERLINE_TAG, "", r.first.coerceIn(0, cleanText.length), (r.last + 1).coerceIn(0, cleanText.length))
+    if (palette != null && !marked) {
+        applyMarks(parsed.spans, palette) { s0, e0 -> safeRange(s0, e0) }
+    } else if (palette == null) {
+        for (sp in parsed.spans) {
+            val (s0, e0) = safeRange(sp.start, sp.end)
+            if (s0 < e0) addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = accent), s0, e0)
         }
-    }
-
-    // Highlight lead-in Persian titles before ':' at the start of the line (e.g. "• تعریف مسند:", "گام ۱ (تشخیص):")
-    val colonIdx = cleanText.indexOf(':')
-    if (colonIdx in 2..58) {
-        val prefix = cleanText.substring(0, colonIdx)
-        if (prefix.any { BidiFormatter.isPersianOrArabicLetterOrPunct(it) } && !prefix.contains("http")) {
-            safeAddSpan(
-                SpanStyle(
-                    fontWeight = FontWeight.Bold,
-                    color = accent
-                ),
-                0,
-                colonIdx + 1
-            )
-        }
-    }
-
-    // Highlight key terms inside Persian guillemets «...»
-    var searchIdx = 0
-    while (searchIdx < cleanText.length) {
-        val openG = cleanText.indexOf('«', searchIdx)
-        if (openG == -1) break
-        val closeG = cleanText.indexOf('»', openG + 1)
-        if (closeG == -1) break
-        if (closeG - openG in 2..64) {
-            safeAddSpan(
-                SpanStyle(
-                    color = accent,
-                    fontWeight = FontWeight.SemiBold
-                ),
-                openG,
-                closeG + 1
-            )
-        }
-        searchIdx = closeG + 1
     }
 
     // عربیِ حرکت‌دار: قلم نسخ + رنگ حرکات (یا حرکات معمولی هم‌رنگ متن)
@@ -844,7 +785,7 @@ private fun IntroSection(
         minHeight = 150.dp,
         tag = "lesson_hero",
         motifSubjectId = subjectId,
-        artModifier = com.example.ui.calm.art.run { Modifier.sharedArt(lessonArtKey(lesson.id)) },
+        artModifier = Modifier.sharedArt(lessonArtKey(lesson.id)),
         art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
         footer = {
             androidx.compose.foundation.layout.FlowRow(
@@ -857,6 +798,9 @@ private fun IntroSection(
             }
         }
     )
+    Spacer(Modifier.height(12.dp))
+    // راهنمای کوچک معنای رنگ‌ها و زیرخط‌ها (یک بار، بالای درس)
+    com.example.ui.calm.reading.HighlightLegend(com.example.ui.calm.reading.rememberMarkPalette(MaterialTheme.colorScheme.primary))
     Spacer(Modifier.height(14.dp))
     // ── «اول این‌ها رو بلد باش»: بالای درس، پیش از هر توضیحی ──
     val prereqs = remember(lesson.id, allLessons, progress) { prerequisitesFor(lesson, allLessons, progress, prerequisiteLinks) }
