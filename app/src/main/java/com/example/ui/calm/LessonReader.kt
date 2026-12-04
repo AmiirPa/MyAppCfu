@@ -225,26 +225,33 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
 
         // ── «مشکل دارم / پیش‌نیازها» و بازگشت به درسی که از آن آمده‌ای ──
         var showStuck by remember(lesson.id) { mutableStateOf(false) }
+        val hasPrerequisites = remember(lesson.id, uiState.allLessons) {
+            runCatching { StuckResolver.hasAnyLink(lesson, uiState.allLessons) }.getOrDefault(false)
+        }
         val previousLessonId = nav.stack.getOrNull(nav.stack.lastIndex - 1)?.let { it as? Route.Lesson }?.lessonId
         val previousTitle = remember(previousLessonId) { previousLessonId?.let { lessonById[it]?.title } }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = ScreenPadding, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (previousTitle != null) {
-                TextButton(onClick = { nav.pop() }, modifier = Modifier.weight(1f).testTag("back_to_previous_lesson")) {
-                    Text(
-                        "بازگشت به «$previousTitle»",
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                    )
+        if (previousTitle != null || hasPrerequisites) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ScreenPadding, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (previousTitle != null) {
+                    TextButton(onClick = { nav.pop() }, modifier = Modifier.weight(1f).testTag("back_to_previous_lesson")) {
+                        Text(
+                            "بازگشت به «$previousTitle»",
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                if (hasPrerequisites) {
+                    StuckButton(modifier = if (previousTitle == null) Modifier.fillMaxWidth() else Modifier) { showStuck = true }
                 }
             }
-            StuckButton(modifier = if (previousTitle == null) Modifier.fillMaxWidth() else Modifier) { showStuck = true }
         }
         if (showStuck) {
             StuckOnTopicSheet(
