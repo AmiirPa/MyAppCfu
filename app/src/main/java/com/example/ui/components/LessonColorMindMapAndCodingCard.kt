@@ -66,6 +66,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import com.example.ui.components.mindmap.MindContrast
+import com.example.ui.components.mindmap.toMindNode
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -204,7 +207,7 @@ fun LessonColorMindMapAndCodingSuite(
                             text = "۱۰۰٪ اختصاصی",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF7C3AED),
+                            color = readableInk(Color(0xFF7C3AED)),
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
                         )
                     }
@@ -223,7 +226,7 @@ fun LessonColorMindMapAndCodingSuite(
                     tabs.forEach { (idx, title, tabColor) ->
                         val selected = activeTab == idx
                         Surface(
-                            color = if (selected) tabColor else tabColor.copy(alpha = 0.08f),
+                            color = if (selected) solidFill(tabColor) else tabColor.copy(alpha = 0.08f),
                             shape = RoundedCornerShape(11.dp),
                             border = BorderStroke(
                                 width = if (selected) 1.5.dp else 1.dp,
@@ -255,8 +258,8 @@ fun LessonColorMindMapAndCodingSuite(
                                     text = title,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (selected) Color.White else tabColor,
-                                    maxLines = 1
+                                    color = if (selected) Color.White else readableInk(tabColor),
+                                    textAlign = TextAlign.Center
                                 )
                             }
                         }
@@ -297,12 +300,17 @@ private fun ColorfulMindMapSection(
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // ۱. بوم گرافیکی شعاعی مایندمپ (Radial Multi-Color Mind Map Canvas)
-        RadialMindMapCanvasCard(
-            rootTitle = blueprint.rootTitle,
-            rootSubtitle = blueprint.rootSubtitle,
-            branches = branches,
-            selectedBranchIndex = selectedBranchIndex,
-            onSelectBranch = onSelectBranch
+        // v7: نمودار درختی گرافیکی با اندازه‌گیری متن (بدون بریدن)، بزرگ‌نمایی و باز/بسته شدن متحرک
+        val rootColor = remember(blueprint.subjectId) {
+            com.example.data.curriculum.SubjectCatalog.getSubjectById(blueprint.subjectId).color.toArgb().toLong() and 0xFFFFFFFFL
+        }
+        val tree = remember(blueprint) {
+            blueprint.toMindNode(rootColor)
+        }
+        com.example.ui.components.mindmap.GraphicalMindMapTree(
+            root = tree,
+            accent = Color(rootColor),
+            tag = "lesson_graphical_mind_map"
         )
 
         // ۲. نوار انتخاب شاخه‌ها + دکمه باز کردن همه شاخه‌ها یکجا
@@ -357,7 +365,7 @@ private fun ColorfulMindMapSection(
                 val bColor = Color(branch.colorHex)
                 val isSelected = idx == selectedBranchIndex
                 Surface(
-                    color = if (isSelected) bColor else bColor.copy(alpha = 0.11f),
+                    color = if (isSelected) Color(com.example.ui.components.mindmap.MindContrast.darkFillForWhiteText(bColor.toArgb().toLong() and 0xFFFFFFFFL)) else bColor.copy(alpha = 0.11f),
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(
                         width = if (isSelected) 1.5.dp else 1.dp,
@@ -379,11 +387,10 @@ private fun ColorfulMindMapSection(
                                 .background(if (isSelected) Color.White else bColor)
                         )
                         Text(
-                            text = BidiFormatter.formatMixedPersianText("${branch.badge}: ${branch.title.take(28)}"),
+                            text = BidiFormatter.formatMixedPersianText("${branch.badge}: ${branch.title}"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = if (isSelected) Color.White else bColor,
-                            maxLines = 1
+                            color = if (isSelected) Color.White else readableInk(bColor)
                         )
                     }
                 }
@@ -404,190 +411,6 @@ private fun ColorfulMindMapSection(
                 isHighlighted = idx == selectedBranchIndex,
                 onClick = { onSelectBranch(idx) }
             )
-        }
-    }
-}
-
-@Composable
-private fun RadialMindMapCanvasCard(
-    rootTitle: String,
-    rootSubtitle: String,
-    branches: List<MindMapBranchNode>,
-    selectedBranchIndex: Int,
-    onSelectBranch: (Int) -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // هسته مرکزی مایندمپ (Central Hub)
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF1E293B),
-                border = BorderStroke(
-                    1.5.dp,
-                    Brush.horizontalGradient(
-                        listOf(Color(0xFF38BDF8), Color(0xFFA855F7), Color(0xFF34D399))
-                    )
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Text(
-                        text = "🎯 هستهٔ مرکزی مایندمپ درس",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF38BDF8)
-                    )
-                    Text(
-                        text = BidiFormatter.formatMixedPersianText(rootTitle),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
-                        textAlign = TextAlign.Center
-                    )
-                    if (rootSubtitle.isNotBlank()) {
-                        Text(
-                            text = BidiFormatter.formatMixedPersianText(rootSubtitle),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFCBD5E1),
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-
-            // بوم گرافیکی شاخه‌های شعاعی متصل با منحنی‌های رنگی بزیه
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(175.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                val visibleBranches = branches.take(8)
-                val count = visibleBranches.size.coerceAtLeast(1)
-
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val cx = size.width / 2f
-                    val cy = size.height / 2f
-                    val rx = (size.width * 0.37f).coerceAtLeast(60f)
-                    val ry = (size.height * 0.36f).coerceAtLeast(45f)
-
-                    visibleBranches.forEachIndexed { i, branch ->
-                        val angle = -Math.PI / 2.0 + (2.0 * Math.PI * i / count)
-                        val nx = (cx + rx * cos(angle)).toFloat()
-                        val ny = (cy + ry * sin(angle)).toFloat()
-                        val bColor = Color(branch.colorHex)
-                        val isSel = i == selectedBranchIndex
-
-                        val path = Path().apply {
-                            moveTo(cx, cy)
-                            val ctrlX = (cx + nx) / 2f
-                            val ctrlY = cy
-                            quadraticTo(ctrlX, ctrlY, nx, ny)
-                        }
-                        drawPath(
-                            path = path,
-                            color = bColor.copy(alpha = if (isSel) 0.95f else 0.48f),
-                            style = Stroke(width = if (isSel) 7f else 4f, cap = StrokeCap.Round)
-                        )
-
-                        // هاله و دایره گره شاخه
-                        if (isSel) {
-                            drawCircle(
-                                color = bColor.copy(alpha = 0.25f),
-                                radius = 26f,
-                                center = Offset(nx, ny)
-                            )
-                        }
-                        drawCircle(
-                            color = bColor,
-                            radius = if (isSel) 18f else 14f,
-                            center = Offset(nx, ny)
-                        )
-                        drawCircle(
-                            color = Color.White,
-                            radius = if (isSel) 7f else 5f,
-                            center = Offset(nx, ny)
-                        )
-                    }
-
-                    // دایره مرکز مایندمپ
-                    drawCircle(
-                        color = Color(0xFF1E293B),
-                        radius = 28f,
-                        center = Offset(cx, cy)
-                    )
-                    drawCircle(
-                        brush = Brush.linearGradient(
-                            listOf(Color(0xFF38BDF8), Color(0xFFA855F7), Color(0xFF34D399))
-                        ),
-                        radius = 28f,
-                        center = Offset(cx, cy),
-                        style = Stroke(width = 4f)
-                    )
-                }
-
-                // برچسب مرکزی
-                Surface(
-                    shape = CircleShape,
-                    color = Color(0xFF0F172A),
-                    modifier = Modifier.size(44.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "${intToPersianDigits(branches.size)}\nشاخه",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 12.sp
-                        )
-                    }
-                }
-            }
-
-            // راهنمای رنگ شاخه‌های رسم‌شده روی بوم (قابل کلیک)
-            @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                branches.take(8).forEachIndexed { idx, b ->
-                    val col = Color(b.colorHex)
-                    val isSel = idx == selectedBranchIndex
-                    Surface(
-                        color = if (isSel) col else col.copy(alpha = 0.12f),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { onSelectBranch(idx) }
-                    ) {
-                        Text(
-                            text = BidiFormatter.formatMixedPersianText("${intToPersianDigits(idx + 1)}. ${b.title.take(22)}"),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isSel) Color.White else col,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-            }
         }
     }
 }
@@ -637,7 +460,7 @@ private fun MindMapBranchTreeCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Surface(
-                        color = branchColor,
+                        color = solidFill(branchColor),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
@@ -652,7 +475,7 @@ private fun MindMapBranchTreeCard(
                         text = BidiFormatter.formatMixedPersianText(branch.title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.ExtraBold,
-                        color = branchColor,
+                        color = readableInk(branchColor),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -660,7 +483,7 @@ private fun MindMapBranchTreeCard(
                     text = "${intToPersianDigits(branch.leaves.size)} زیرشاخه",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = branchColor
+                    color = readableInk(branchColor)
                 )
             }
 
@@ -748,7 +571,7 @@ private fun MindMapBranchTreeCard(
                                         text = BidiFormatter.formatMixedPersianText(leaf.label),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = branchColor,
+                                        color = readableInk(branchColor),
                                         modifier = Modifier.weight(1f)
                                     )
                                     Surface(
@@ -759,7 +582,7 @@ private fun MindMapBranchTreeCard(
                                             text = BidiFormatter.formatMixedPersianText(leaf.tag),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = branchColor,
+                                            color = readableInk(branchColor),
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
                                     }
@@ -799,7 +622,7 @@ private fun ColorfulCodingVaultSection(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Surface(
-                        color = Color(0xFF7C3AED),
+                        color = solidFill(Color(0xFF7C3AED)),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
@@ -814,7 +637,7 @@ private fun ColorfulCodingVaultSection(
                         text = BidiFormatter.formatMixedPersianText(blueprint.masterCodingTitle),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF7C3AED),
+                        color = readableInk(Color(0xFF7C3AED)),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -842,7 +665,7 @@ private fun ColorfulCodingVaultSection(
                     text = "⚡ کد رمزی و الگوریتم ۵ ثانیه‌ای حل تست و نهایی:",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFFB45309)
+                    color = readableInk(Color(0xFFB45309))
                 )
                 BiDiText(
                     text = blueprint.masterMnemonicCode,
@@ -870,7 +693,7 @@ private fun ColorfulCodingVaultSection(
                             text = "🎯 مثال ۳ ثانیه‌ای: ${blueprint.exampleShortcut}",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF065F46),
+                            color = readableInk(Color(0xFF065F46)),
                             modifier = Modifier.padding(9.dp)
                         )
                     }
@@ -911,7 +734,7 @@ private fun StepCodingItemCard(card: LessonStepCodingCard) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Surface(
-                    color = cColor,
+                    color = solidFill(cColor),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
@@ -926,7 +749,7 @@ private fun StepCodingItemCard(card: LessonStepCodingCard) {
                     text = BidiFormatter.formatMixedPersianText(card.stepTitle),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.ExtraBold,
-                    color = cColor,
+                    color = readableInk(cColor),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -974,7 +797,7 @@ private fun ReflexSeeAndPickRadarSection(
                 text = "⚡ تکنیک «دیدن = زدن» در ۵ ثانیه: به محض دیدن کلیدواژهٔ اول در صورت سؤال، بدون اتلاف وقت حکم دوم را در گزینه‌ها انتخاب کن!",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF065F46),
+                color = readableInk(Color(0xFF065F46)),
                 modifier = Modifier.padding(10.dp)
             )
         }
@@ -996,7 +819,7 @@ private fun ReflexSeeAndPickRadarSection(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Surface(
-                            color = pColor,
+                            color = solidFill(pColor),
                             shape = RoundedCornerShape(7.dp)
                         ) {
                             Text(
@@ -1011,7 +834,7 @@ private fun ReflexSeeAndPickRadarSection(
                             text = "رادار شکار کلیدواژه",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = pColor
+                            color = readableInk(pColor)
                         )
                     }
 
@@ -1038,7 +861,7 @@ private fun ReflexSeeAndPickRadarSection(
                             text = "✅ فوراً بزن: ${pair.immediatelyPick}",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF065F46),
+                            color = readableInk(Color(0xFF065F46)),
                             modifier = Modifier.padding(8.dp)
                         )
                     }
@@ -1189,7 +1012,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                             ) {
                                 Text(
                                     text = BidiFormatter.formatMixedPersianText(
-                                        "${intToPersianDigits(idx + 1)}. ${l.title.take(34)}"
+                                        "${intToPersianDigits(idx + 1)}. ${l.title}"
                                     ),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = if (isSel) FontWeight.ExtraBold else FontWeight.Medium,
@@ -1212,3 +1035,17 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
         }
     }
 }
+
+
+/** رنگ متن رنگی خوانا روی سطح (یا ته‌رنگ کم‌رنگ آن) در روشن/تیره/AMOLED: کنتراست ≥ ۵. */
+@Composable
+private fun readableInk(c: Color): Color {
+    val bg = MaterialTheme.colorScheme.surface
+    return remember(c, bg) {
+        Color(MindContrast.readable(c.toArgb().toLong() and 0xFFFFFFFFL, bg.toArgb().toLong() and 0xFFFFFFFFL, 5.0))
+    }
+}
+
+/** رنگ پر برای نشان‌هایی که متن سفید دارند (کنتراست سفید ≥ ۴٫۵). */
+private fun solidFill(c: Color): Color =
+    Color(MindContrast.darkFillForWhiteText(c.toArgb().toLong() and 0xFFFFFFFFL))
