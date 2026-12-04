@@ -995,13 +995,29 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         Spacer(Modifier.height(18.dp))
         QuietBox(title = "برای اینکه یادت بماند") { ReadingText(s.step.memoryTrick, accent) }
     }
-    if (s.withDiagram) {
-        Spacer(Modifier.height(22.dp))
-        Text("نمودار متحرک", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(8.dp))
+    if (s.withDiagram) LessonVisualLabEntry(lesson, accent)
+    StepOrnament(lesson)
+}
+
+/**
+ * تنها ورودی «نقشهٔ ذهنی، کدینگ و نمودار متحرک» در خواننده (فقط در گام اول):
+ * قاب تاشوی مصوّر به رنگ همان درس؛ محتوای سنگین فقط بعد از لمس ساخته می‌شود.
+ */
+@Composable
+private fun LessonVisualLabEntry(lesson: ZeroLesson, accent: Color) {
+    val subjectId = remember(lesson.id) { lesson.normalizedSubjectId() }
+    val subjectColor = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId).color }
+    Spacer(Modifier.height(22.dp))
+    com.example.ui.calm.art.ExpandableArtEntry(
+        title = "نقشهٔ ذهنی، کدینگ و نمودار متحرک",
+        subtitle = "کل درس در یک نگاه؛ برای باز کردن لمس کن",
+        accent = subjectColor,
+        glyph = com.example.ui.calm.art.GlyphKind.LAB,
+        key = "lesson_visual_lab_${lesson.id}",
+        tag = "lesson_visual_lab_entry"
+    ) {
         LessonInteractiveVisualCard(lesson = lesson, subjectColor = accent)
     }
-    StepOrnament(lesson)
 }
 
 /** نوار تزئینی پایان هر گام با نقش‌مایهٔ همان درس. */
