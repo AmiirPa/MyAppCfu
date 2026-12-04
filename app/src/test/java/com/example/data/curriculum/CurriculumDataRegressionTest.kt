@@ -15,11 +15,11 @@ class CurriculumDataRegressionTest {
     fun realMathBookLessons_areNotFiledUnderZeroTrack() {
         val expected = mapOf(
             "math1-f1-d2-hal-moadele-daraje2" to Grade.G10, // v7: جانشین math_02_equations
-            "math_05d_sequences_arithmetic_deep" to Grade.G12,
-            "math_05e_sequences_geometric_deep" to Grade.G12,
-            "math_07_combinatorics_probability" to Grade.G12,
-            "math_07_grade12_regression_time_series" to Grade.G11,
-            "math_08_logic_propositions" to Grade.G11,
+            "math3-f2-d2-donbale-hesabi" to Grade.G12, // v7: جانشین math_05d_sequences_arithmetic_deep
+            "math3-f3-d1-donbale-hendesi" to Grade.G12, // v7: جانشین math_05e_sequences_geometric_deep
+            "math3-f1-d1-shomaresh" to Grade.G12, // v7: جانشین math_07_combinatorics_probability
+            "math2-f3-d2-seri-zamani" to Grade.G11, // v7: جانشین math_07_grade12_regression_time_series
+            "math2-f1-d1-gozare-tarkib" to Grade.G11, // v7: جانشین math_08_logic_propositions
         )
         expected.forEach { (id, grade) ->
             assertEquals(id, grade, lesson(id).hierarchyGrade())

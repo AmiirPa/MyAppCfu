@@ -650,7 +650,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 1,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
-            question = "ترجمهٔ «آسيا أَكْبَرُ مِنْ أوروبّا» کدام است؟",
+            question = "ترجمهٔ «آسيا أَكْبَرُ مِنْ أُوروبّا» کدام است؟",
             options = listOf("آسیا بزرگ‌ترین قارهٔ اروپاست", "آسیا و اروپا بزرگ‌اند", "آسیا از اروپا بزرگ‌تر است", "آسیا از اروپا بزرگ است"),
             correctIndex = 2,
             explanation = "اسم تفضیل همراه «مِنْ» = «-تر»."
@@ -960,10 +960,10 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 5,
             sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
-            question = "ترجمهٔ «حَتّى يَحْكُمَ اللّٰهُ بَيْنَنا» کدام است؟",
+            question = "ترجمهٔ «حَتَّى يَحْكُمَ اللّٰهُ بَيْنَنا» کدام است؟",
             options = listOf("تا خدا میان ما داوری می‌کند", "خدا میان ما داوری کرد", "خدا میان ما داوری نخواهد کرد", "تا خدا میان ما داوری کند"),
             correctIndex = 3,
-            explanation = "«حَتّى» + مضارع ← مضارع التزامی."
+            explanation = "«حَتَّى» + مضارع ← مضارع التزامی."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-l4-marefeh-nakereh-mozare",

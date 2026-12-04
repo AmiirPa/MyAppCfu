@@ -93,7 +93,25 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.m2/repository/org/robolectric
-          key: robolectric-android-all-v1
+          # The key follows the Robolectric version: with a fixed key the cache never picked up a new
+          # android-all jar, so every run downloaded it again and Maven Central answered 429 (run 47289557829).
+          key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-android-all-
+
+      # Fetch the android-all jar Robolectric needs into ~/.m2 with retries (Robolectric itself does not retry a 429).
+      - name: Prefetch Robolectric android-all (with retry)
+        run: |
+          ART=android-all-instrumented
+          for VER in 16-robolectric-13921718-i7; do
+            DIR=~/.m2/repository/org/robolectric/$ART/$VER
+            mkdir -p "$DIR"
+            for EXT in pom jar; do
+              F="$DIR/$ART-$VER.$EXT"
+              [ -s "$F" ] && continue
+              curl -fsSL --retry 6 --retry-all-errors --retry-delay 15 -o "$F" \
+                "https://repo1.maven.org/maven2/org/robolectric/$ART/$VER/$ART-$VER.$EXT" || { rm -f "$F"; echo "::warning::prefetch of $ART-$VER.$EXT failed; Robolectric will try itself"; }
+            done
+          done
 
       - name: Set build number and version
         run: |
