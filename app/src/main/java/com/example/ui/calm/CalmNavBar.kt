@@ -123,9 +123,13 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
         Box(contentAlignment = Alignment.Center, modifier = Modifier.width(64.dp).height(32.dp)) {
             // نشانگر کپسولی که با فنر باز می‌شود
             // v7 فوق‌گرافیکی: کپسول گرادیانی با هالهٔ نرم زیرش
-            val indicator = c.primaryContainer
-            val indicator2 = c.tertiaryContainer
-            val glow = c.primary
+            // v7 گرافیکی: هر تب کپسول گرادیانی رنگ خودش را دارد (امروز نارنجی، دروس آبی، …)
+            val dark = c.background.red < 0.5f
+            val tabColors = remember(tab) { com.example.ui.calm.art.Vivid.forGlyph(tab.glyph()) }
+            val capA = if (dark) 0.34f else 0.22f
+            val indicator = tabColors[0].copy(alpha = capA)
+            val indicator2 = tabColors[1].copy(alpha = capA)
+            val glow = tabColors[0]
             Canvas(Modifier.width(64.dp).height(32.dp)) {
                 val w = size.width * (0.45f + 0.55f * p)
                 if (p > 0.01f) {
@@ -150,8 +154,13 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
             NavGlyphIcon(
                 glyph = tab.glyph(),
                 progress = p.coerceIn(0f, 1f),
-                color = androidx.compose.ui.graphics.lerp(c.onSurfaceVariant, c.primary, p.coerceIn(0f, 1f)),
-                accent = c.primary.copy(alpha = 0.28f),
+                color = androidx.compose.ui.graphics.lerp(
+                    c.onSurfaceVariant,
+                    if (dark) androidx.compose.ui.graphics.lerp(tabColors[0], androidx.compose.ui.graphics.Color.White, 0.30f)
+                    else androidx.compose.ui.graphics.lerp(tabColors[0], androidx.compose.ui.graphics.Color.Black, 0.38f),
+                    p.coerceIn(0f, 1f)
+                ),
+                accent = tabColors[1].copy(alpha = 0.30f),
                 modifier = Modifier
                     .size(24.dp)
                     .graphicsLayer {

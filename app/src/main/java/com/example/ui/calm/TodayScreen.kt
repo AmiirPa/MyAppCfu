@@ -441,6 +441,35 @@ private fun WeekCard(days: Set<Long>, streak: Int, minutes: Int, goal: Int) {
     val week = remember(today) { (6 downTo 0).map { today - it } }
     val goalFraction = if (goal <= 0) 0f else (minutes.toFloat() / goal).coerceIn(0f, 1f)
     SectionHeader("هفتهٔ من")
+    // v7 گرافیکی: جشن یک‌باره (در هر اجرای برنامه) وقتی پیوستگی به یک نقطهٔ عطف می‌رسد
+    val milestone = streak in streakMilestones
+    val still = com.example.ui.calm.art.reduceMotion()
+    val celebrate = remember(streak, still) { milestone && !still && StreakCelebrationOnce.first(streak) }
+    Box(Modifier.fillMaxWidth()) {
+    WeekCardBody(days, streak, minutes, goal, today, week, goalFraction, milestone)
+    if (celebrate) {
+        com.example.ui.calm.art.CelebrationBurst(
+            com.example.ui.calm.art.CelebrationVariant.STAR_SHOWER,
+            Modifier.matchParentSize(),
+            intensity = if (streak >= 14) 2 else 1
+        )
+    }
+    }
+}
+
+private val streakMilestones = setOf(3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 365)
+
+private object StreakCelebrationOnce {
+    private val shown = HashSet<Int>()
+    @Synchronized fun first(streak: Int): Boolean = shown.add(streak)
+}
+
+@Composable
+private fun WeekCardBody(
+    days: Set<Long>, streak: Int, minutes: Int, goal: Int,
+    today: Long, week: List<Long>, goalFraction: Float, milestone: Boolean
+) {
+    val c = MaterialTheme.colorScheme
     CalmCard(modifier = Modifier.padding(horizontal = Space.screen).testTag("today_week_card")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(contentAlignment = Alignment.Center) {
@@ -459,6 +488,15 @@ private fun WeekCard(days: Set<Long>, streak: Int, minutes: Int, goal: Int) {
                     style = MaterialTheme.typography.bodySmall,
                     color = c.onSurfaceVariant
                 )
+                if (milestone) {
+                    Text(
+                        "🏆 نقطهٔ عطف: ${faDigits(streak)} روز پشت سر هم!",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = c.primary,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
             }
         }
         Spacer(Modifier.height(Space.l))

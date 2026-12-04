@@ -6,6 +6,7 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -72,7 +73,7 @@ fun lessonArtKey(lessonId: String): String = "lesson_art_$lessonId"
 fun Modifier.sharedArt(key: String): Modifier {
     val shared = LocalSharedTransitionScope.current ?: return this
     val anim = LocalNavAnimatedScope.current ?: return this
-    if (LocalAppThemeController.current.reduceMotionEnabled) return this
+    if (com.example.ui.calm.art.reduceMotion()) return this
     val base = this
     return with(shared) {
         base.sharedElement(
@@ -149,11 +150,14 @@ fun IllustratedSubjectCard(
                     Modifier.size(76.dp).sharedArt(subjectArtKey(subjectId)),
                     contentAlignment = Alignment.Center
                 ) {
+                    // v7 گرافیکی: حلقهٔ گرادیانی رنگ درس دور تصویر + هالهٔ داخلی
+                    val ring = remember(subjectId, accent) { Vivid.subject(subjectId, accent) }
                     Box(
                         Modifier
                             .size(72.dp)
                             .clip(CircleShape)
-                            .background(Brush.radialGradient(listOf(c.surface, tint.copy(alpha = if (dark) 0.30f else 0.16f)))),
+                            .background(Brush.radialGradient(listOf(c.surface, tint.copy(alpha = if (dark) 0.30f else 0.16f))))
+                            .border(2.dp, Brush.sweepGradient(ring + ring.first()), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         if (showArt) SubjectIllustration(subjectId, Modifier.size(62.dp), accent = tint)
@@ -204,14 +208,9 @@ fun IllustratedSubjectCard(
 fun MiniProgressRing(fraction: Float, color: Color, modifier: Modifier = Modifier) {
     val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val f = fraction.coerceIn(0f, 1f)
+    val colors = remember(color) { listOf(color, Vivid.hueShift(color, 40f)) }
     Box(modifier, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = 4.dp.toPx()
-            val d = size.minDimension - w
-            val tl = Offset(w / 2, w / 2)
-            drawArc(track, 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
-            if (f > 0f) drawArc(color, -90f, 360f * f, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
-        }
+        GradientProgressRing(fraction = f, colors = colors, track = track, stroke = 4.dp, modifier = Modifier.fillMaxSize())
         Text(
             "${com.example.ui.calm.faDigits((f * 100).toInt())}٪",
             style = MaterialTheme.typography.labelSmall,
