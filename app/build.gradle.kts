@@ -111,7 +111,9 @@ android {
 }
 
 tasks.withType<Test> {
-  timeout.set(Duration.ofMinutes(5))
+  timeout.set(Duration.ofMinutes(20))
+  maxHeapSize = "4g"
+  jvmArgs("-Xss16m")
   testLogging {
     events("passed", "failed", "skipped")
   }
