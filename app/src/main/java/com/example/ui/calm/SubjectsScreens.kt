@@ -228,8 +228,11 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 subjectRows(sharedFinal, columns, "final_sh_") { s -> nav.push(Route.Subject(s.meta.id)) }
             }
         } else {
+            // درس‌های بدون کنکور و بدون نهایی رسمی (نگارش، رسانه، دفاعی، روش مطالعه…) زیر سرگروه جدای «اختیاری» در انتها
+            val optionalOnly = filteredSummaries.filter { it.group != SubjectGroup.FARHANGIAN && subjectStudyBadge(it.meta.id) == StudyBadge.OPTIONAL && it.group == SubjectGroup.FINAL_EXAM }
+            val optionalIds = optionalOnly.mapTo(HashSet()) { it.meta.id }
             SubjectGroup.entries.forEach { group ->
-                val inGroup = byGroup[group].orEmpty()
+                val inGroup = byGroup[group].orEmpty().filter { it.meta.id !in optionalIds }
                 if (inGroup.isNotEmpty()) {
                     item(key = "g_${group.name}") {
                         CategorySectionHeader(
@@ -240,6 +243,17 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                     }
                     subjectRows(inGroup, columns, "") { s -> nav.push(Route.Subject(s.meta.id)) }
                 }
+            }
+            if (optionalOnly.isNotEmpty()) {
+                item(key = "g_optional_only") {
+                    CategorySectionHeader(
+                        title = "دروس اختیاری (${faDigits(optionalOnly.size)})",
+                        subtitle = "نه در کنکور ۱۴۰۶ و نه در امتحان نهایی رشتهٔ انسانی؛ برای مطالعهٔ آزاد",
+                        icon = CalmSvgIcons.forCategory(SubjectGroup.FOUNDATION),
+                        accent = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                subjectRows(optionalOnly, columns, "opt_") { s -> nav.push(Route.Subject(s.meta.id)) }
             }
         }
 

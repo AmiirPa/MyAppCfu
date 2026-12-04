@@ -92,7 +92,7 @@ class UiShotsTest {
     @Test @Config(qualifiers = "w411dp-h1400dp-xhdpi")
     fun lesson_step_411_font150() = shoot("lesson_step_411_font150", fontScale = 1.5f, advance = 1) { vm, s, nav -> LessonReaderScreen(lessonId, vm, s, nav) }
 
-    @Test @Config(qualifiers = "w411dp-h1400dp-xhdpi-night")
+    @Test @Config(qualifiers = "w411dp-h1400dp-night-xhdpi")
     fun lesson_step_411_dark() = shoot("lesson_step_411_dark", advance = 1) { vm, s, nav -> LessonReaderScreen(lessonId, vm, s, nav) }
 
     // ── خانه ──
