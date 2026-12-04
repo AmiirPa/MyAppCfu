@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -123,6 +124,8 @@ fun GraphicalMindMapTree(
         mutableStateOf(if (startExpanded) root.children.indices.toList() else emptyList())
     }
     var zoom by remember { mutableFloatStateOf(1f) }
+    // نمای «شعاعی» (مایندمپ دوطرفه با ریشه در مرکز) یا «درختی» (پیش‌فرض قبلی)
+    var radial by rememberSaveable(root.title) { mutableStateOf(false) }
     val density = LocalDensity.current
     BoxWithConstraints(modifier.fillMaxWidth().testTag(tag)) {
         val avail = with(density) { maxWidth.toPx() }
@@ -132,15 +135,27 @@ fun GraphicalMindMapTree(
                 LabelMetrics(r.size.width.toFloat(), r.size.height.toFloat(), r.lineCount)
             }
         }
-        val layout = remember(root, avail, expanded, density.density, density.fontScale, measurer) {
-            MindMapLayout.layout(root, avail, density.density, measurer, expanded.toSet())
+        val layout = remember(root, avail, expanded, density.density, density.fontScale, measurer, radial) {
+            if (radial) MindMapLayout.layoutBalanced(root, density.density, measurer, expanded.toSet())
+            else MindMapLayout.layout(root, avail, density.density, measurer, expanded.toSet())
         }
+        val minZoom = if (radial) 0.35f else 0.6f
         Column {
-            MindMapZoomBar(zoom, onZoom = { zoom = it.coerceIn(0.6f, 2.2f) }, accent = accent)
+            MindMapModeBar(radial = radial, accent = accent, onRadial = { r ->
+                if (r != radial) {
+                    radial = r
+                    // نمای شعاعی پهن است: در ابتدا کل نقشه در عرض صفحه جا می‌شود؛ با دو انگشت بزرگ کنید.
+                    zoom = if (r) {
+                        val w = MindMapLayout.layoutBalanced(root, density.density, measurer, expanded.toSet()).width
+                        (avail / w).coerceIn(0.35f, 1f)
+                    } else 1f
+                }
+            })
+            MindMapZoomBar(zoom, onZoom = { zoom = it.coerceIn(minZoom, 2.2f) }, accent = accent)
             MindMapCanvas(
                 layout = layout, tm = tm, base = base, rtl = rtl, dark = dark, surface = surface, onSurface = onSurface,
                 accent = accent, zoom = zoom, availWidth = avail,
-                onZoom = { zoom = (zoom * it).coerceIn(0.6f, 2.2f) },
+                onZoom = { zoom = (zoom * it).coerceIn(minZoom, 2.2f) },
                 onTapBranch = { bi ->
                     expanded = if (bi < 0) {
                         if (expanded.size == root.children.size) emptyList() else root.children.indices.toList()
@@ -148,6 +163,41 @@ fun GraphicalMindMapTree(
                 }
             )
         }
+    }
+}
+
+/** انتخاب نما: «درختی» یا «شعاعی»؛ قرص انتخاب‌شده با گرادیان رنگ درس. */
+@Composable
+private fun MindMapModeBar(radial: Boolean, accent: Color, onRadial: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ModePill("نمای درختی", selected = !radial, accent = accent, tag = "mindmap_mode_tree") { onRadial(false) }
+        ModePill("نمای شعاعی", selected = radial, accent = accent, tag = "mindmap_mode_radial") { onRadial(true) }
+    }
+}
+
+@Composable
+private fun ModePill(label: String, selected: Boolean, accent: Color, tag: String, onClick: () -> Unit) {
+    val fill = Color(MindContrast.darkFillForWhiteText(accent.argbLong()))
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (selected) fill else accent.copy(alpha = 0.10f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = if (selected) 0f else 0.35f)),
+        modifier = Modifier
+            .testTag(tag)
+            .semantics { this.selected = selected; contentDescription = label }
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+        )
     }
 }
 
@@ -187,7 +237,7 @@ private fun ZoomButton(label: String, description: String, accent: Color, onClic
 /** پیشرفت ظاهر شدن (یک‌باره برای هر چیدمان) و حلقهٔ جریان نور؛ با کاهش حرکت ثابت. */
 @Composable
 private fun rememberMindMotion(key: Any): Pair<State<Float>, State<Float>> {
-    val reduce = LocalAppThemeController.current.reduceMotionEnabled
+    val reduce = com.example.ui.calm.art.reduceMotion()
     val reveal = remember(key) { Animatable(if (reduce) 1f else 0f) }
     LaunchedEffect(key, reduce) {
         if (reduce) reveal.snapTo(1f) else reveal.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
@@ -215,7 +265,7 @@ private fun MindMapCanvas(
     onZoom: (Float) -> Unit,
     onTapBranch: (Int) -> Unit
 ) {
-    val reduce = LocalAppThemeController.current.reduceMotionEnabled
+    val reduce = com.example.ui.calm.art.reduceMotion()
     val (reveal, flow) = rememberMindMotion(layout)
     val styles = remember(layout, dark, surface, onSurface) {
         layout.nodes.map { MindStyles.styleFor(it.kind, it.node.colorArgb, surface, onSurface, dark) }
@@ -280,8 +330,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMindLayout(
     layout.nodes.forEachIndexed { i, p ->
         if (p.parent < 0) return@forEachIndexed
         val parent = layout.nodes[p.parent]
-        val path = connectorPath(parent, p, leftOf(parent), leftOf(p), rtl, layout.horizontal)
-        connector(path, Color(p.node.colorArgb), local(i), (flow + i * 0.13f) % 1f, 2.6f * density, animateFlow)
+        val path = if (layout.balanced) balancedConnector(parent, p, leftOf(parent), leftOf(p))
+        else connectorPath(parent, p, leftOf(parent), leftOf(p), rtl, layout.horizontal)
+        // شاخه‌های اصلی ضخیم‌تر از برگ‌ها (حس شاخهٔ درخت)
+        val w = if (layout.balanced && p.kind == MindNodeKind.BRANCH) 3.8f else 2.6f
+        connector(path, Color(p.node.colorArgb), local(i), (flow + i * 0.13f) % 1f, w * density, animateFlow)
     }
     layout.nodes.forEachIndexed { i, p ->
         drawPlacedNode(p, leftOf(p), rtl, texts[i], styles[i], dark, local(i))
@@ -308,4 +361,16 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.connectorPath(
         lineTo(rail, cy - turn)
         quadraticTo(rail, cy, ex, cy)
     }
+}
+
+/** اتصال بزیهٔ نرم در نمای شعاعی: از لبهٔ رو به فرزندِ والد تا لبهٔ رو به والدِ فرزند (در هر دو جهت). */
+private fun balancedConnector(parent: PlacedNode, child: PlacedNode, pl: Float, cl: Float): Path = Path().apply {
+    val py = parent.y + parent.h / 2f
+    val cy = child.y + child.h / 2f
+    val childOnRight = cl + child.w / 2f > pl + parent.w / 2f
+    val sx = if (childOnRight) pl + parent.w else pl
+    val ex = if (childOnRight) cl else cl + child.w
+    val mx = (sx + ex) / 2f
+    moveTo(sx, py)
+    cubicTo(mx, py, mx, cy, ex, cy)
 }

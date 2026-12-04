@@ -58,7 +58,14 @@ data class PlacedNode(
     val iconSize: Float
 )
 
-data class MindLayout(val nodes: List<PlacedNode>, val width: Float, val height: Float, val horizontal: Boolean)
+data class MindLayout(
+    val nodes: List<PlacedNode>,
+    val width: Float,
+    val height: Float,
+    val horizontal: Boolean,
+    /** چیدمان «مایندمپ شعاعی/دوطرفه»: ریشه در وسط، شاخه‌ها در دو سمت؛ اتصال‌ها به سمت فرزند خم می‌شوند. */
+    val balanced: Boolean = false
+)
 
 object MindMapLayout {
     const val MIN_FONT_SP = 11.5f
@@ -168,6 +175,80 @@ object MindMapLayout {
         out[0] = r.copy(y = (contentH - r.h) / 2f)
         val width = out.maxOf { it.x + it.w } + pad
         return MindLayout(out, width, contentH, true)
+    }
+
+    private const val RADIAL_LEAF_MAX_DP = 230f
+
+    /**
+     * مایندمپ کلاسیک دوطرفه («شعاعی»): ریشه در مرکز، شاخه‌ها به‌طور متوازن در دو طرف و برگ‌ها بیرون‌تر.
+     * هم‌پوشانی ندارد چون هر طرف ستونی است و بلوک هر شاخه زیر بلوک قبلی چیده می‌شود؛ متن هرگز کوتاه نمی‌شود.
+     * گره‌های سمت چپ به لبهٔ داخلی ستون‌شان چسبیده‌اند تا اتصال‌ها کوتاه و متقارن باشند.
+     */
+    fun layoutBalanced(root: MindNode, dp: Float, measurer: LabelMeasurer, expanded: Set<Int>): MindLayout {
+        val pad = 14f * dp
+        val gapX = 40f * dp
+        val gapY = 12f * dp
+        val rootW = ROOT_MAX_DP * dp
+        val branchW = BRANCH_MAX_DP * dp
+        val leafW = RADIAL_LEAF_MAX_DP * dp
+
+        class Block(val index: Int, val branch: PlacedNode, val leaves: List<PlacedNode>, val height: Float)
+        val blocks = root.children.mapIndexed { bi, b ->
+            val bn = place(b, MindNodeKind.BRANCH, bi, 0, 0f, 0f, branchW, dp, measurer, false)
+            val leaves = if (bi in expanded) b.children.map { place(it, MindNodeKind.LEAF, bi, -1, 0f, 0f, leafW, dp, measurer, false) } else emptyList()
+            val leavesH = if (leaves.isEmpty()) 0f else leaves.sumOf { it.h.toDouble() }.toFloat() + gapY * (leaves.size - 1)
+            Block(bi, bn, leaves, max(bn.h, leavesH))
+        }
+        // تقسیم متوازن: هر شاخه به سمتی می‌رود که فعلاً کوتاه‌تر است (ترتیب داخل هر سمت حفظ می‌شود).
+        val right = ArrayList<Block>()
+        val left = ArrayList<Block>()
+        var rh = 0f
+        var lh = 0f
+        blocks.forEach { b ->
+            if (rh <= lh) { right.add(b); rh += b.height + gapY * 2 } else { left.add(b); lh += b.height + gapY * 2 }
+        }
+        val leftHasLeaves = left.any { it.leaves.isNotEmpty() }
+        val leftLeafX = pad
+        val leftBranchX = if (leftHasLeaves) leftLeafX + leafW + gapX else pad
+        val rootX = if (left.isEmpty()) pad else leftBranchX + branchW + gapX
+        val rightBranchX = rootX + rootW + gapX
+        val rightLeafX = rightBranchX + branchW + gapX
+
+        val rootNode = place(root, MindNodeKind.ROOT, -1, -1, rootX, 0f, rootW, dp, measurer, false)
+        fun sideHeight(side: List<Block>) = if (side.isEmpty()) 0f else side.sumOf { it.height.toDouble() }.toFloat() + gapY * 2 * (side.size - 1)
+        val contentH = maxOf(sideHeight(right), sideHeight(left), rootNode.h) + 2 * pad
+
+        val out = ArrayList<PlacedNode>()
+        out.add(rootNode.copy(x = rootX + (rootW - rootNode.w) / 2f, y = (contentH - rootNode.h) / 2f))
+        val placed = arrayOfNulls<List<PlacedNode>>(blocks.size)
+        fun stack(side: List<Block>, isRight: Boolean) {
+            var cursor = (contentH - sideHeight(side)) / 2f
+            side.forEach { b ->
+                val bx = if (isRight) rightBranchX else leftBranchX + branchW - b.branch.w
+                val list = ArrayList<PlacedNode>()
+                list.add(b.branch.copy(x = bx, y = cursor + (b.height - b.branch.h) / 2f))
+                val leavesH = if (b.leaves.isEmpty()) 0f else b.leaves.sumOf { it.h.toDouble() }.toFloat() + gapY * (b.leaves.size - 1)
+                var ly = cursor + (b.height - leavesH) / 2f
+                b.leaves.forEach { l ->
+                    val lx = if (isRight) rightLeafX else leftLeafX + leafW - l.w
+                    list.add(l.copy(x = lx, y = ly))
+                    ly += l.h + gapY
+                }
+                placed[b.index] = list
+                cursor += b.height + gapY * 2
+            }
+        }
+        stack(right, true)
+        stack(left, false)
+        // ترتیب خروجی = ترتیب شاخه‌ها (برای ظاهر شدن پلکانی و دسترس‌پذیری)، والد برگ‌ها = اندیس شاخه.
+        placed.forEach { list ->
+            if (list == null) return@forEach
+            val bIndex = out.size
+            out.add(list[0])
+            list.drop(1).forEach { out.add(it.copy(parent = bIndex)) }
+        }
+        val width = out.maxOf { it.x + it.w } + pad
+        return MindLayout(out, width, contentH, horizontal = true, balanced = true)
     }
 
     private fun layoutVertical(root: MindNode, availableWidth: Float, dp: Float, measurer: LabelMeasurer, expanded: Set<Int>): MindLayout {
