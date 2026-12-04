@@ -19,6 +19,8 @@ env:
 jobs:
   build-apk:
     runs-on: ubuntu-24.04
+    # A hung Gradle/Robolectric step must not hold a runner for the 6-hour default.
+    timeout-minutes: 60
     steps:
       - name: Checkout project
         uses: actions/checkout@v5
@@ -34,8 +36,12 @@ jobs:
 
       - name: Setup Android SDK and Accept Licenses
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" || true
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          for i in 1 2 3; do
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" && exit 0
+            echo "sdkmanager attempt $i failed, retrying in 15s..."; sleep 15
+          done
+          exit 1
 
       - name: Prepare keystore
         run: |
@@ -50,8 +56,41 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      # Robolectric downloads android-all jars from Maven Central at test time; Maven Central answered 429
+      # and failed the unit tests (v7 run 47289557829). Same hardening as the v7 branches: versioned cache + prefetch with retry.
+      - name: Cache Robolectric android-all jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-android-all-
+
+      - name: Prefetch Robolectric android-all (with retry)
+        run: |
+          ART=android-all-instrumented
+          for VER in 16-robolectric-13921718-i7; do
+            DIR=~/.m2/repository/org/robolectric/$ART/$VER
+            mkdir -p "$DIR"
+            for EXT in pom jar; do
+              F="$DIR/$ART-$VER.$EXT"
+              [ -s "$F" ] && continue
+              curl -fsSL --retry 6 --retry-all-errors --retry-delay 15 -o "$F" \
+                "https://repo1.maven.org/maven2/org/robolectric/$ART/$VER/$ART-$VER.$EXT" || { rm -f "$F"; echo "::warning::prefetch of $ART-$VER.$EXT failed; Robolectric will try itself"; }
+            done
+          done
+
       - name: Set build number
         run: echo "BUILD_NUMBER=${{ github.run_number }}" >> $GITHUB_ENV
+
+      # Plugin/dependency resolution occasionally fails on a network blip. Resolve once with retries first.
+      - name: Resolve Gradle plugins and dependencies (with retry)
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do
+            ./gradlew help --no-daemon -q && exit 0
+            echo "Gradle resolution attempt $i failed, retrying in 20s..."; sleep 20
+          done
+          exit 1
 
       - name: Run Unit Tests & Build Official Release APK
         env:
