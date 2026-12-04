@@ -14,8 +14,30 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-class LocalKonkoorStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+/**
+ * Offline copy of the user's study data.
+ *
+ * Per-account isolation: every signed-in account gets its own SharedPreferences file
+ * ([prefsNameFor]); signed-out (guest) use keeps the original file [PREFS_NAME]. Before this,
+ * every account on the device shared one store (`local_offline_user`), so a second account
+ * saw — and overwrote — the first one's progress. Call [switchAccount] on every auth change.
+ *
+ * Nothing is lost on upgrade: the first account that signs in on a device adopts a copy of
+ * the old shared (guest) data once ([KEY_ADOPTED_BY] marks it); later accounts start empty.
+ * The guest file itself is never cleared.
+ */
+class LocalKonkoorStore(context: Context, accountId: String? = null) {
+    private val appContext = context.applicationContext
+
+    /** `null` = guest (signed out). */
+    var accountId: String? = accountId?.takeIf { it.isNotBlank() }
+        private set
+
+    private var prefs = openPrefsFor(this.accountId)
+
+    /** The id written into every record: the signed-in uid, or [LOCAL_USER_ID] for the guest. */
+    private val ownerId: String
+        get() = accountId ?: LOCAL_USER_ID
 
     private val _lessonProgress = MutableStateFlow(loadLessons())
     val lessonProgress: StateFlow<List<CloudLessonProgress>> = _lessonProgress.asStateFlow()
@@ -45,11 +67,58 @@ class LocalKonkoorStore(context: Context) {
         }
     }
 
+    /**
+     * Points the store at [newAccountId]'s own data (or the guest data for `null`) and reloads
+     * every flow in place, so collectors keep their references. No-op when nothing changed.
+     */
+    @Synchronized
+    fun switchAccount(newAccountId: String?) {
+        val target = newAccountId?.takeIf { it.isNotBlank() }
+        if (target == accountId) return
+        accountId = target
+        prefs = openPrefsFor(target)
+        _lessonProgress.value = loadLessons()
+        _flashcardProgress.value = loadFlashcards()
+        _studyTasks.value = loadTasks()
+        _examResults.value = loadExams()
+        _completedDays.value = loadCompletedDays()
+        if (prefs.getBoolean(KEY_SEEDED, false).not() && _studyTasks.value.isEmpty()) {
+            seedDefaultTasks()
+            prefs.edit().putBoolean(KEY_SEEDED, true).apply()
+        }
+    }
+
+    private fun openPrefsFor(account: String?): android.content.SharedPreferences {
+        if (account == null) return appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val scoped = appContext.getSharedPreferences(prefsNameFor(account), Context.MODE_PRIVATE)
+        if (!scoped.getBoolean(KEY_ACCOUNT_INITIALIZED, false)) {
+            val legacy = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val editor = scoped.edit()
+            // Same legacy owner for every per-account store (AccountScopedPrefs), so the user's
+            // old lessons, adaptive history, focus minutes, memorised items and marks move together.
+            if (legacy.getString(KEY_ADOPTED_BY, null) == null &&
+                AccountScopedPrefs.legacyOwner(appContext, account) == account
+            ) {
+                // One-time: the first account on this device keeps the progress it made before
+                // per-account stores existed (a copy; the guest file is left as it was).
+                var copied = false
+                for (key in ADOPTABLE_STRING_KEYS) {
+                    legacy.getString(key, null)?.let { editor.putString(key, it); copied = true }
+                }
+                legacy.getStringSet(KEY_ROADMAP_STEPS, null)?.let { editor.putStringSet(KEY_ROADMAP_STEPS, HashSet(it)); copied = true }
+                if (legacy.getBoolean(KEY_SEEDED, false)) editor.putBoolean(KEY_SEEDED, true)
+                if (copied) legacy.edit().putString(KEY_ADOPTED_BY, account).commit()
+            }
+            editor.putBoolean(KEY_ACCOUNT_INITIALIZED, true).commit()
+        }
+        return scoped
+    }
+
     private fun seedDefaultTasks() {
         val initial = listOf(
             CloudStudyTask(
                 id = "local_task_1",
-                userId = LOCAL_USER_ID,
+                userId = ownerId,
                 title = "مطالعه درس ۰ ریاضی (جدول ضرب با مکمل ۱۰ و تقسیم پیتزایی)",
                 subjectId = "math",
                 stageTag = "پایه منفی صفر",
@@ -59,7 +128,7 @@ class LocalKonkoorStore(context: Context) {
             ),
             CloudStudyTask(
                 id = "local_task_2",
-                userId = LOCAL_USER_ID,
+                userId = ownerId,
                 title = "تمرین جدول ۱۴ صیغه عربی (ماضی و مضارع)",
                 subjectId = "arabic",
                 stageTag = "پایه منفی صفر",
@@ -69,7 +138,7 @@ class LocalKonkoorStore(context: Context) {
             ),
             CloudStudyTask(
                 id = "local_task_3",
-                userId = LOCAL_USER_ID,
+                userId = ownerId,
                 title = "تمرین تقطیع هجایی و تشخیص بحر هزج و رمل در عروض",
                 subjectId = "arooz",
                 stageTag = "تثبیت و تست",
@@ -79,7 +148,7 @@ class LocalKonkoorStore(context: Context) {
             ),
             CloudStudyTask(
                 id = "local_task_4",
-                userId = LOCAL_USER_ID,
+                userId = ownerId,
                 title = "مرور درس ۱ منطق دهم (جعبه کادو و کلیات خمس)",
                 subjectId = "logic",
                 stageTag = "پایه منفی صفر",
@@ -89,7 +158,7 @@ class LocalKonkoorStore(context: Context) {
             ),
             CloudStudyTask(
                 id = "local_task_5",
-                userId = LOCAL_USER_ID,
+                userId = ownerId,
                 title = "مطالعه فصل ۱ مهارت معلمی استاد قرائتی (ویژه فرهنگیان)",
                 subjectId = "farhangian",
                 stageTag = "دفترچه فرهنگیان",
@@ -114,7 +183,7 @@ class LocalKonkoorStore(context: Context) {
         val index = current.indexOfFirst { it.lessonId == lessonId }
         val updatedItem = CloudLessonProgress(
             id = lessonId,
-            userId = LOCAL_USER_ID,
+            userId = ownerId,
             lessonId = lessonId,
             subjectId = subjectId,
             isCompleted = isCompleted,
@@ -153,7 +222,7 @@ class LocalKonkoorStore(context: Context) {
         val index = current.indexOfFirst { it.cardId == cardId }
         val updatedItem = CloudFlashcardProgress(
             id = cardId,
-            userId = LOCAL_USER_ID,
+            userId = ownerId,
             cardId = cardId,
             subjectId = subjectId,
             leitnerBox = newBox.coerceIn(1, 5),
@@ -180,7 +249,7 @@ class LocalKonkoorStore(context: Context) {
             0,
             CloudStudyTask(
                 id = UUID.randomUUID().toString(),
-                userId = LOCAL_USER_ID,
+                userId = ownerId,
                 title = title,
                 subjectId = subjectId,
                 stageTag = stageTag,
@@ -219,7 +288,7 @@ class LocalKonkoorStore(context: Context) {
             0,
             CloudExamResult(
                 id = UUID.randomUUID().toString(),
-                userId = LOCAL_USER_ID,
+                userId = ownerId,
                 subjectId = subjectId,
                 subjectTitle = subjectTitle,
                 correctCount = correctCount,
@@ -243,7 +312,7 @@ class LocalKonkoorStore(context: Context) {
                     add(
                         CloudLessonProgress(
                             id = lessonId,
-                            userId = LOCAL_USER_ID,
+                            userId = ownerId,
                             lessonId = lessonId,
                             subjectId = obj.optString("subjectId"),
                             isCompleted = obj.optBoolean("isCompleted", false),
@@ -329,7 +398,7 @@ class LocalKonkoorStore(context: Context) {
                     add(
                         CloudFlashcardProgress(
                             id = cardId,
-                            userId = LOCAL_USER_ID,
+                            userId = ownerId,
                             cardId = cardId,
                             subjectId = obj.optString("subjectId"),
                             leitnerBox = obj.optInt("leitnerBox", 1),
@@ -368,7 +437,7 @@ class LocalKonkoorStore(context: Context) {
                     add(
                         CloudStudyTask(
                             id = obj.optString("id"),
-                            userId = LOCAL_USER_ID,
+                            userId = ownerId,
                             title = obj.optString("title"),
                             subjectId = obj.optString("subjectId"),
                             stageTag = obj.optString("stageTag"),
@@ -410,7 +479,7 @@ class LocalKonkoorStore(context: Context) {
                     add(
                         CloudExamResult(
                             id = obj.optString("id"),
-                            userId = LOCAL_USER_ID,
+                            userId = ownerId,
                             subjectId = obj.optString("subjectId"),
                             subjectTitle = obj.optString("subjectTitle"),
                             correctCount = obj.optInt("correctCount", 0),
@@ -459,6 +528,12 @@ class LocalKonkoorStore(context: Context) {
     companion object {
         const val LOCAL_USER_ID = "local_offline_user"
         private const val PREFS_NAME = "konkoor_local_offline_store"
+        private const val KEY_ADOPTED_BY = "legacy_adopted_by_account_v1"
+        private const val KEY_ACCOUNT_INITIALIZED = "account_store_initialized_v1"
+
+        /** SharedPreferences file of one signed-in account (uid sanitised to a safe file name). */
+        fun prefsNameFor(accountId: String): String =
+            PREFS_NAME + "__" + accountId.replace(Regex("[^A-Za-z0-9_-]"), "_")
         private const val KEY_SEEDED = "seeded_v1"
         private const val KEY_LESSONS = "lessons_json"
         private const val KEY_FLASHCARDS = "flashcards_json"
@@ -466,5 +541,6 @@ class LocalKonkoorStore(context: Context) {
         private const val KEY_EXAMS = "exams_json"
         private const val KEY_COMPLETED_DAYS = "completed_study_days_v1"
         private const val KEY_ROADMAP_STEPS = "completed_roadmap_steps_v1"
+        private val ADOPTABLE_STRING_KEYS = listOf(KEY_LESSONS, KEY_FLASHCARDS, KEY_TASKS, KEY_EXAMS, KEY_COMPLETED_DAYS)
     }
 }

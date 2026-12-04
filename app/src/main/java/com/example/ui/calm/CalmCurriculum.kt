@@ -3,8 +3,6 @@ package com.example.ui.calm
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.Grade
 import com.example.data.curriculum.LearningPath1406
-import com.example.data.curriculum.LearningPathElementary1406
-import com.example.data.curriculum.LearningPathMiddle1406
 import com.example.data.curriculum.LearningPathStatus
 import com.example.data.curriculum.LearningPathStep
 import com.example.data.curriculum.SubjectMeta
@@ -18,12 +16,13 @@ import java.util.concurrent.ConcurrentHashMap
  * فقط درس‌های موجود در دسته‌بندی‌های شفاف، فصل‌بندی‌شده و قابل انتخاب فهرست‌بندی می‌شوند.
  */
 
-/** دسته‌بندی‌های اصلی فهرست دروس رسمی کنکور انسانی، امتحان نهایی، فرهنگیان و پایه (دبستان تا نهم). */
+/** دسته‌بندی‌های اصلی فهرست دروس رسمی کنکور انسانی ۱۴۰۶، امتحان نهایی و فرهنگیان (فقط دهم تا دوازدهم). */
 enum class SubjectGroup(val title: String, val shortLabel: String) {
     SPECIALIZED("دروس تخصصی", "دروس تخصصی"),
     GENERAL("دروس عمومی", "دروس عمومی"),
     FINAL_EXAM("دروس نهایی", "دروس نهایی"),
     FARHANGIAN("منابع فرهنگیان", "فرهنگیان"),
+    // main ۱۴۰۵/۰۹/۱۰: درس‌های پایه (دبستان تا نهم) دوباره در مسیر اصلی‌اند، زیر گروه خودشان
     FOUNDATION("دروس پایه (دبستان تا نهم)", "پایه و پیش‌نیاز")
 }
 
@@ -65,7 +64,8 @@ fun subjectGroupOf(subjectId: String): SubjectGroup = when (subjectId) {
     in generalIds -> SubjectGroup.GENERAL
     in finalExamOnlyIds -> SubjectGroup.FINAL_EXAM
     in farhangianIds -> SubjectGroup.FARHANGIAN
-    else -> SubjectGroup.FOUNDATION
+    in foundationIds -> SubjectGroup.FOUNDATION
+    else -> SubjectGroup.FINAL_EXAM
 }
 
 /** آیا این درس جزو دروس دارای امتحان نهایی رسمی است؟ */
@@ -238,9 +238,14 @@ fun buildChapters(subjectLessons: List<ZeroLesson>, alreadySorted: Boolean = fal
     if (subjectLessons.isEmpty()) return emptyList()
     val ordered = if (alreadySorted) subjectLessons else subjectLessons.sortedWith(lessonTeachingOrder)
     val groups = LinkedHashMap<String, MutableList<ZeroLesson>>()
+    // درس‌های «جامع»/چنددرسی یک کتاب، کنار هم و بالای کتاب به‌عنوان «مرور جامع» می‌آیند
+    // (فقط وقتی کتاب درس‌های تک‌فصلی هم دارد؛ ترتیب و متن درس‌ها دست نمی‌خورد).
+    // per book (grade), so subject-level and book-level calls produce the same chapter keys
+    val overviewGrades = ordered.groupBy { it.grade }
+        .filterValues { ls -> ls.count { isOverviewLesson(it) } in 1 until ls.size }.keys
     for (i in ordered.indices) {
         val l = ordered[i]
-        val key = "${l.grade.name}|${l.chapterNumber}|${l.chapterTitle}"
+        val key = if (l.grade in overviewGrades && isOverviewLesson(l)) "${l.grade.name}|$OVERVIEW_KEY" else "${l.grade.name}|${l.chapterNumber}|${l.chapterTitle}"
         groups.getOrPut(key) { ArrayList() }.add(l)
     }
     return groups.map { (key, lessons) ->
@@ -251,7 +256,10 @@ fun buildChapters(subjectLessons: List<ZeroLesson>, alreadySorted: Boolean = fal
             first.bookTitle.isNotBlank() -> first.bookTitle
             else -> "درس‌های ${gradeCaption(first.grade)}"
         }
-        val title = if (first.chapterNumber == 20 && groups.size > 1) {
+        val isOverview = key.endsWith("|$OVERVIEW_KEY")
+        val title = if (isOverview) {
+            "مرور جامع و جمع‌بندی کتاب"
+        } else if (first.chapterNumber == 20 && groups.size > 1) {
             "تمرین‌ها و خودارزیابی (${gradeCaption(first.grade)})"
         } else {
             cleanChapterDisplayTitle(rawTitle)
@@ -267,7 +275,24 @@ fun buildChapters(subjectLessons: List<ZeroLesson>, alreadySorted: Boolean = fal
             grade = first.grade,
             lessons = lessons
         )
-    }.sortedWith(compareBy({ it.grade.number }, { it.lessons.firstOrNull()?.chapterNumber ?: 0 }))
+    }.sortedWith(compareBy({ it.grade.number }, { if (it.key.endsWith("|$OVERVIEW_KEY")) -1 else it.lessons.firstOrNull()?.chapterNumber ?: 0 }))
+}
+
+private const val OVERVIEW_KEY = "overview"
+private val OVERVIEW_RANGE = Regex("(?:درس|فصل)(?:‌ها| ها)?\\s*([0-9۰-۹]+)\\s*تا\\s*([0-9۰-۹]+)")
+private val OVERVIEW_WORDS = Regex("جامع(?!ه)|کل کتاب|صفحه\\s*[0۰]\\s*تا")
+
+private fun faToInt(s: String): Int = s.map { c -> if (c in '۰'..'۹') ('0' + (c - '۰')) else c }.joinToString("").toIntOrNull() ?: 0
+
+/** درسی که چند درس یا کل یک کتاب را یک‌جا پوشش می‌دهد (جامع / صفحه ۰ تا آخر / درس ۱ تا ۶ …). */
+private val OVERVIEW_IDS = setOf("persian_internet_konkoor_gems")
+
+fun isOverviewLesson(l: ZeroLesson): Boolean {
+    if (l.id in OVERVIEW_IDS) return true
+    val t = l.title
+    if (OVERVIEW_WORDS.containsMatchIn(t)) return true
+    val m = OVERVIEW_RANGE.find(t) ?: return false
+    return faToInt(m.groupValues[2]) - faToInt(m.groupValues[1]) >= 3
 }
 
 /** یک قدم از مسیر «صفر تا صد» همراه با درس‌هایی که واقعاً در برنامه هست. */
@@ -297,15 +322,7 @@ private fun resolvePathViews(
     if (isGlobalCatalog) {
         cachedPathViewsByStage[start]?.let { return it }
     }
-    val stages = buildList {
-        if (start == PathStage.ELEMENTARY) {
-            add("دبستان (اول تا ششم)" to LearningPathElementary1406.steps)
-        }
-        if (start != PathStage.HIGH) {
-            add("متوسطه اول (هفتم تا نهم)" to LearningPathMiddle1406.steps)
-        }
-        add("متوسطه دوم، کنکور و فرهنگیان" to LearningPath1406.steps)
-    }
+    val stages = listOf("دهم تا دوازدهم، کنکور و فرهنگیان" to LearningPath1406.steps)
     val seen = HashSet<String>(512)
     val views = ArrayList<PathStepView>()
     for ((label, steps) in stages) {

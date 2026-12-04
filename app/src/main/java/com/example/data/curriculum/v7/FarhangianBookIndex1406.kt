@@ -5,7 +5,7 @@ package com.example.data.curriculum
 /** یک مجموعهٔ مرتب برای فرهنگیان: هر درس یک بار، در پوشهٔ درست و به ترتیب مسیر. */
 object FarhangianBookIndex1406 {
     val lessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        FarhangianAdmissionDini1406.lessons + FarhangianQaraati1406.lessons + FarhangianHoush1406.lessons
+        FarhangianAdmissionDini1406.lessons + FarhangianQaraati1406.lessons + FarhangianHoush1406.lessons + FarhangianAssessment1406.lessons
     }
 
     private val folderTitles: Map<Int, String> = mapOf(
@@ -21,44 +21,86 @@ object FarhangianBookIndex1406 {
     /** شناسه → (شمارهٔ پوشه، ترتیب در پوشه) */
     private val entries: Map<String, Pair<Int, Int>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         hashMapOf(
-            "farh-src-01-roadmap-exam-1405" to (1 to 1),
-            "farh7-admission-rules" to (1 to 2),
-            "farh-src-02-qaraati-ch1-value" to (2 to 1),
-            "farh-src-03-qaraati-ch2-attributes" to (2 to 2),
-            "farh-src-04-qaraati-ch3-duties" to (2 to 3),
+            "farh7-zero-intro" to (1 to 1),
+            "farh-src-01-roadmap-exam-1405" to (1 to 2),
+            "farh7-admission-rules" to (1 to 3),
+            "farh7-zero-talim" to (2 to 1),
+            "farh-src-02-qaraati-ch1-value" to (2 to 2),
+            "farh-src-03-qaraati-ch2-attributes" to (2 to 3),
+            "farh-src-04-qaraati-ch3-duties" to (2 to 4),
             "farh-src-05-dini-correct-range" to (3 to 1),
             "farh7-dini2-16-18" to (3 to 2),
-            "farh7-iq-01-text" to (4 to 1),
-            "farh7-iq-02-logic" to (4 to 2),
-            "farh-src-07-housh-classification" to (4 to 3),
-            "farh-src-06-housh-quantitative" to (4 to 4),
-            "farh7-iq-05-numeric" to (4 to 5),
-            "farh-auth-visual-iq" to (4 to 6),
+            "farh7-talim-rev-d1" to (3 to 3),
+            "farh7-talim-rev-d2" to (3 to 4),
+            "farh7-zero-housh" to (4 to 1),
+            "farh7-iq-01-text" to (4 to 2),
+            "farh7-iq-02-logic" to (4 to 3),
+            "farh-src-07-housh-classification" to (4 to 4),
+            "farh-src-06-housh-quantitative" to (4 to 5),
+            "farh7-iq-05-numeric" to (4 to 6),
+            "farh-auth-visual-iq" to (4 to 7),
+            "farh7-iq-06-set-a" to (4 to 8),
+            "farh7-iq-07-set-b" to (4 to 9),
+            "farh7-iq-08-set-c" to (4 to 10),
             "farh7-asmt-01-stations" to (5 to 1),
-            "farh-src-08-kanoon-writing" to (5 to 2),
-            "farh-src-10-classroom-situational-judgment" to (5 to 3),
-            "farh-src-11-interview-quran-ahkam-panel" to (5 to 4),
-            "farh-auth-teach-01-classroom" to (5 to 5),
-            "farh-auth-teach-02-design" to (5 to 6),
-            "farh-auth-teach-03-assessment" to (5 to 7),
-            "farh1406-01-sanad-tahavol" to (5 to 8),
+            "farh7-asmt-02-questions" to (5 to 2),
+            "farh-src-08-kanoon-writing" to (5 to 3),
+            "farh-src-10-classroom-situational-judgment" to (5 to 4),
+            "farh-src-11-interview-quran-ahkam-panel" to (5 to 5),
+            "farh-auth-teach-01-classroom" to (5 to 6),
+            "farh-auth-teach-02-design" to (5 to 7),
+            "farh-auth-teach-03-assessment" to (5 to 8),
+            "farh1406-01-sanad-tahavol" to (5 to 9),
             "farh7-plan-01" to (6 to 1),
+            "farh7-quick-review" to (6 to 2),
             "far_07_konkoor_full_package_humanities_tables" to (7 to 1),
             "persian_internet_konkoor_gems" to (7 to 2),
-            "konkoor1406-sim-01-booklet1-strategy" to (7 to 3)
+            "konkoor1406-sim-01-booklet1-strategy" to (7 to 3),
+            "far_10_remaining_humanities_books_10_11_12" to (7 to 4)
         )
     }
 
     /** درس‌های قدیمی هم‌پوشان فرهنگیان که در مجموعهٔ مرتب ادغام شده‌اند: شناسهٔ قدیمی → شناسهٔ جدید. */
     val aliases: Map<String, String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        emptyMap()
+        hashMapOf(
+            "far_01_roadmap_1406" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-01" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-02" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-03" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-04" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-05" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-06" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-07" to "farh-src-01-roadmap-exam-1405",
+            "farh-1406-08" to "farh7-admission-rules",
+            "farh-og-05" to "farh-src-05-dini-correct-range",
+            "far_02_gharaati_talim" to "farh-src-02-qaraati-ch1-value",
+            "far_08_qaraati_teacher_methods_complete" to "farh-src-04-qaraati-ch3-duties",
+            "farh1406-02-talim-tarbiyat-eslami" to "farh-src-02-qaraati-ch1-value",
+            "farhangian_04_mnemonics_final20" to "farh-src-02-qaraati-ch1-value",
+            "far_03_teacher_intelligence" to "farh7-iq-01-text",
+            "far_03a_verbal_logical_math_intelligence_full" to "farh7-iq-02-logic",
+            "far_09_teacher_aptitude_reasoning" to "farh7-iq-02-logic",
+            "farh-src-09-spatial-abstract-iq" to "farh-auth-visual-iq",
+            "far_04_interview_humanities" to "farh-src-11-interview-quran-ahkam-panel",
+            "far_06_comprehensive_interview_scenarios" to "farh-src-10-classroom-situational-judgment",
+            "konkoor1406-sim-02-booklet2-farhangian" to "farh7-plan-01",
+            "far_05_dini_farhangian_ensani" to "farh-src-05-dini-correct-range"
+        )
     }
 
     /** پیش‌نیازهای صریح: (شناسهٔ پیش‌نیاز، دلیل). */
     val prerequisites: Map<String, List<Pair<String, String>>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         mapOf(
-            "farh-src-05-dini-correct-range" to listOf("dini1-09" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس نهم: آهنگ سفر", "dini1-10" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس دهم: اعتماد بر او", "dini1-11" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس یازدهم: دوستی با خدا", "dini1-12" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس دوازدهم: یاری از نماز و روزه", "dini1-13" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس سیزدهم: فضیلت آراستگی", "dini1-14" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس چهاردهم: زیبایی پوشیدگی"),
+            "farh-src-05-dini-correct-range" to listOf("farh7-zero-talim" to "پایه از صفر: آیه، نشانی آیه و حرکت‌ها.", "dini1-09" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس نهم: آهنگ سفر", "dini1-10" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس دهم: اعتماد بر او", "dini1-11" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس یازدهم: دوستی با خدا", "dini1-12" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس دوازدهم: یاری از نماز و روزه", "dini1-13" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس سیزدهم: فضیلت آراستگی", "dini1-14" to "درس کامل دین و زندگی ۱ (چاپ ۱۴۰۳)، درس چهاردهم: زیبایی پوشیدگی"),
             "farh7-dini2-16-18" to listOf("dini2-16" to "درس کامل دین و زندگی ۲ (چاپ ۱۴۰۴)، درس شانزدهم: عزت نفس", "dini2-17" to "درس کامل دین و زندگی ۲ (چاپ ۱۴۰۴)، درس هفدهم: زمینه‌های پیوند", "dini2-18" to "درس کامل دین و زندگی ۲ (چاپ ۱۴۰۴)، درس هجدهم: پیوند مقدس", "dini2-16-ezzat-nafs" to "درس کامل دین و زندگی ۲ (چاپ ۱۴۰۴)، درس شانزدهم: عزت نفس", "dini2-17-zaminehaye-peyvand" to "درس کامل دین و زندگی ۲ (چاپ ۱۴۰۴)، درس هفدهم: زمینه‌های پیوند", "dini2-18-peyvand-moqaddas" to "درس کامل دین و زندگی ۲ (چاپ ۱۴۰۴)، درس هجدهم: پیوند مقدس"),
+            "farh-src-01-roadmap-exam-1405" to listOf("farh7-zero-intro" to "اول با زبان خیلی ساده بدان فرهنگیان چیست و تراز و ضریب یعنی چه."),
+            "farh7-iq-01-text" to listOf("farh7-zero-housh" to "پایه از صفر: سؤال چهارگزینه‌ای، چهار عمل، کسر و درصد، گزاره و پنج نوع سؤال."),
+            "farh-src-02-qaraati-ch1-value" to listOf("farh7-zero-talim" to "پایه از صفر: آیه و سوره و حدیث، حرکت‌ها و شکل سؤال‌ها."),
+            "farh7-talim-rev-d1" to listOf("farh-src-05-dini-correct-range" to "مرور بعد از خواندن درس کامل دین ۱ (درس ۹ تا ۱۴) مفید است."),
+            "farh7-talim-rev-d2" to listOf("farh7-dini2-16-18" to "مرور بعد از خواندن درس کامل دین ۲ (درس ۱۶ تا ۱۸)."),
+            "farh7-iq-06-set-a" to listOf("farh7-iq-05-numeric" to "اول روش‌های درس مسائل عددی را بخوان."),
+            "farh7-iq-07-set-b" to listOf("farh-src-06-housh-quantitative" to "اول چهار گزینهٔ ثابت مقایسهٔ کمّی را یاد بگیر."),
+            "farh7-iq-08-set-c" to listOf("farh-src-07-housh-classification" to "اول روش جدول حالت‌ها را یاد بگیر.", "farh7-iq-02-logic" to "برای مسئلهٔ راستگو و دروغگو."),
             "farh7-admission-rules" to listOf("farh-src-01-roadmap-exam-1405" to "اول مسیر شش‌گامی پذیرش را بشناس؛ این درس شرایط و تعهدهای همان مسیر است."),
             "farh-src-03-qaraati-ch2-attributes" to listOf("farh-src-02-qaraati-ch1-value" to "فصل دوم (صفات معلم) بر نگاه فصل اول به ارزش کار معلمی بنا شده است."),
             "farh-src-04-qaraati-ch3-duties" to listOf("farh-src-03-qaraati-ch2-attributes" to "وظایف فصل سوم ادامهٔ صفات فصل دوم‌اند و چند مورد را به آن ارجاع می‌دهد."),

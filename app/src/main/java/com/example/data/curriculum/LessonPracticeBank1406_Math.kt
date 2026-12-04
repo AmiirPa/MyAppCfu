@@ -406,564 +406,644 @@ internal object LessonPracticeBank1406Math {
             explanation = "مد پرتکرارترین داده است؛ ۷ سه بار آمده است."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch1-logic-propositions",
+            lessonId = "math2-f1-d1-gozare-tarkib",
             subjectId = "math",
             number = 1,
-            sourceTag = "ریاضی و آمار ۲ · گزاره‌ها و ترکیب آن‌ها",
-            question = "کدام جمله گزاره است؟",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۱ گزاره‌ها و ترکیب گزاره‌ها",
+            question = "از میان چهار جملهٔ زیر، کدام یک گزاره است؟",
             options = listOf("لطفاً در را ببند.", "چه هوای خوبی!", "آیا فردا می‌آیی؟", "عدد ۷ عددی اول است."),
             correctIndex = 3,
-            explanation = "گزاره جملهٔ خبری‌ای است که دقیقاً درست یا نادرست باشد؛ امری، تعجبی و پرسشی گزاره نیستند."
+            explanation = "گزاره جملهٔ خبری با ارزش قطعی درست یا نادرست است؛ جمله‌های امری، تعجبی و پرسشی گزاره نیستند."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch1-logic-propositions",
+            lessonId = "math2-f1-d1-gozare-tarkib",
             subjectId = "math",
             number = 2,
-            sourceTag = "ریاضی و آمار ۲ · گزاره‌ها و ترکیب آن‌ها",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۱ گزاره‌ها و ترکیب گزاره‌ها",
             question = "اگر p درست و q نادرست باشد، ارزش p ⇒ q کدام است؟",
             options = listOf("درست", "نادرست", "نامعین", "بستگی به p دارد"),
             correctIndex = 1,
-            explanation = "گزارهٔ شرطی فقط وقتی نادرست است که مقدم درست و تالی نادرست باشد."
+            explanation = "شرطی فقط وقتی نادرست است که مقدم درست و تالی نادرست باشد."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch1-logic-propositions",
+            lessonId = "math2-f1-d1-gozare-tarkib",
             subjectId = "math",
             number = 3,
-            sourceTag = "ریاضی و آمار ۲ · گزاره‌ها و ترکیب آن‌ها",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۱ گزاره‌ها و ترکیب گزاره‌ها",
             question = "اگر p نادرست باشد، ارزش p ∧ q چیست؟",
             options = listOf("همیشه درست", "هم‌ارزش q", "همیشه نادرست", "هم‌ارزش ~q"),
             correctIndex = 2,
-            explanation = "ترکیب عطفی فقط وقتی درست است که هر دو جزء درست باشند."
+            explanation = "ترکیب عطفی با یک گزارهٔ نادرست، نادرست است."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch1-logic-propositions",
+            lessonId = "math2-f1-d1-gozare-tarkib",
             subjectId = "math",
             number = 4,
-            sourceTag = "ریاضی و آمار ۲ · گزاره‌ها و ترکیب آن‌ها",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۱ گزاره‌ها و ترکیب گزاره‌ها",
             question = "اگر p نادرست و q درست باشد، ارزش p ∨ q کدام است؟",
             options = listOf("درست", "نادرست", "نامعین", "هم‌ارزش p"),
             correctIndex = 0,
-            explanation = "ترکیب فصلی کافی است یکی از دو جزء درست باشد."
+            explanation = "ترکیب فصلی فقط وقتی نادرست است که هر دو نادرست باشند."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch1-logic-propositions",
+            lessonId = "math2-f1-d1-gozare-tarkib",
             subjectId = "math",
             number = 5,
-            sourceTag = "ریاضی و آمار ۲ · گزاره‌ها و ترکیب آن‌ها",
-            question = "نقیض گزارهٔ «همهٔ دانش‌آموزان کتاب دارند» کدام است؟",
-            options = listOf("دست‌کم یک دانش‌آموز کتاب ندارد.", "هیچ دانش‌آموزی کتاب ندارد.", "همهٔ دانش‌آموزان کتاب ندارند.", "بعضی دانش‌آموزان کتاب دارند."),
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۱ گزاره‌ها و ترکیب گزاره‌ها",
+            question = "نقیض گزارهٔ «a مثبت است» کدام است؟",
+            options = listOf("a مثبت نیست.", "a منفی است.", "a صفر است.", "a منفی یا مثبت است."),
             correctIndex = 0,
-            explanation = "نقیض «برای هر x، P» برابر است با «وجود دارد x که P نیست»."
+            explanation = "نقیض با منفی کردن فعل ساخته می‌شود؛ «a منفی است» حالت a = ۰ را جا می‌اندازد."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch1-logic-propositions",
+            lessonId = "math2-f1-d1-gozare-tarkib",
             subjectId = "math",
             number = 6,
-            sourceTag = "ریاضی و آمار ۲ · گزاره‌ها و ترکیب آن‌ها",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۱ گزاره‌ها و ترکیب گزاره‌ها",
             question = "گزارهٔ p ⇔ q چه زمانی درست است؟",
             options = listOf("فقط وقتی هر دو درست باشند", "وقتی ارزش‌ها متفاوت باشند", "وقتی p و q هم‌ارزش باشند", "همیشه"),
             correctIndex = 2,
             explanation = "دوشرطی وقتی درست است که هر دو درست یا هر دو نادرست باشند."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch1-logic-propositions",
+            lessonId = "math2-f1-d1-gozare-tarkib",
             subjectId = "math",
             number = 7,
-            sourceTag = "ریاضی و آمار ۲ · گزاره‌ها و ترکیب آن‌ها",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۱ گزاره‌ها و ترکیب گزاره‌ها",
             question = "هم‌ارز منطقی p ⇒ q کدام است؟",
             options = listOf("q ⇒ p", "~q ⇒ ~p", "~p ⇒ ~q", "p ∧ ~q"),
             correctIndex = 1,
-            explanation = "عکس نقیض یک شرطی با خود آن هم‌ارز است؛ عکس (q ⇒ p) و معکوس (~p ⇒ ~q) هم‌ارز نیستند."
+            explanation = "عکس نقیض با شرطی هم‌ارز است؛ عکس (q ⇒ p) و ~p ⇒ ~q هم‌ارز آن نیستند."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch1-logic-propositions",
+            lessonId = "math2-f1-d1-gozare-tarkib",
             subjectId = "math",
             number = 8,
-            sourceTag = "ریاضی و آمار ۲ · گزاره‌ها و ترکیب آن‌ها",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۱ گزاره‌ها و ترکیب گزاره‌ها",
             question = "جدول ارزش یک گزارهٔ مرکب با سه گزارهٔ سادهٔ p، q و r چند سطر دارد؟",
             options = listOf("۶", "۹", "۳", "۸"),
             correctIndex = 3,
-            explanation = "هر گزاره دو حالت دارد: ۲³ = ۸."
+            explanation = "تعداد سطرها ۲ⁿ است: ۲³ = ۸."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch2-step-abs-functions",
+            lessonId = "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
             subjectId = "math",
             number = 1,
-            sourceTag = "ریاضی و آمار ۲ · تابع قدرمطلق و پله‌ای",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۲ توابع پلکانی و قدرمطلقی",
             question = "مقدار |−7| + |3| کدام است؟",
             options = listOf("۴−", "۴", "۱۰", "۱۰−"),
             correctIndex = 2,
-            explanation = "|−7| = 7 و |3| = 3؛ مجموع ۱۰."
+            explanation = "|−۷| = ۷ و |۳| = ۳؛ جمع ۱۰."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch2-step-abs-functions",
+            lessonId = "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
             subjectId = "math",
             number = 2,
-            sourceTag = "ریاضی و آمار ۲ · تابع قدرمطلق و پله‌ای",
-            question = "جواب‌های معادلهٔ |x − 2| = 5 کدام‌اند؟",
-            options = listOf("۷ و ۳−", "۷ و ۳", "۳− فقط", "۵ و ۵−"),
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۲ توابع پلکانی و قدرمطلقی",
+            question = "مقدار sign(−4) + sign(0) کدام است؟",
+            options = listOf("۱−", "۰", "۴−", "۱"),
             correctIndex = 0,
-            explanation = "x − 2 = 5 یا x − 2 = −5 ⇒ x = 7 یا x = −3."
+            explanation = "sign(−۴) = −۱ و sign(۰) = ۰."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch2-step-abs-functions",
+            lessonId = "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
             subjectId = "math",
             number = 3,
-            sourceTag = "ریاضی و آمار ۲ · تابع قدرمطلق و پله‌ای",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۲ توابع پلکانی و قدرمطلقی",
             question = "کمترین مقدار تابع y = |x + 1| + 4 چند است؟",
             options = listOf("۱", "۵", "۳", "۴"),
             correctIndex = 3,
-            explanation = "|x + 1| ≥ 0 و در x = −1 صفر می‌شود؛ پس کمینه ۴ است."
+            explanation = "قدرمطلق کمترین مقدارش صفر است (در x = −۱)، پس کمترین y برابر ۴ است."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch2-step-abs-functions",
+            lessonId = "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
             subjectId = "math",
             number = 4,
-            sourceTag = "ریاضی و آمار ۲ · تابع قدرمطلق و پله‌ای",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۲ توابع پلکانی و قدرمطلقی",
             question = "[2.7] (جزء صحیح) کدام است؟",
             options = listOf("۳", "۲", "۲٫۷", "۱"),
             correctIndex = 1,
-            explanation = "جزء صحیح بزرگ‌ترین عدد صحیح کوچک‌تر یا مساوی عدد است."
+            explanation = "بزرگ‌ترین عدد صحیح کوچک‌تر یا مساوی ۲٫۷ برابر ۲ است."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch2-step-abs-functions",
+            lessonId = "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
             subjectId = "math",
             number = 5,
-            sourceTag = "ریاضی و آمار ۲ · تابع قدرمطلق و پله‌ای",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۲ توابع پلکانی و قدرمطلقی",
             question = "[−1.5] (جزء صحیح) کدام است؟",
             options = listOf("۱−", "۲−", "۱٫۵−", "۲"),
             correctIndex = 1,
-            explanation = "بزرگ‌ترین عدد صحیحی که از ۱٫۵− بیشتر نباشد ۲− است، نه ۱−."
+            explanation = "−۲ ≤ −۱٫۵ < −۱ پس جزء صحیح −۲ است."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch2-step-abs-functions",
+            lessonId = "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
             subjectId = "math",
             number = 6,
-            sourceTag = "ریاضی و آمار ۲ · تابع قدرمطلق و پله‌ای",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۲ توابع پلکانی و قدرمطلقی",
             question = "نمودار y = |x| چه شکلی دارد؟",
             options = listOf("خط راست از مبدأ", "سهمی رو به بالا", "پله‌ای", "V شکل با رأس در مبدأ"),
             correctIndex = 3,
-            explanation = "برای x ≥ 0 همان y = x و برای x < 0 همان y = −x است؛ دو نیم‌خط که در مبدأ به هم می‌رسند."
+            explanation = "برای x ≥ ۰ همان y = x و برای x < ۰ همان y = −x است."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch2-step-abs-functions",
+            lessonId = "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
             subjectId = "math",
             number = 7,
-            sourceTag = "ریاضی و آمار ۲ · تابع قدرمطلق و پله‌ای",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۲ توابع پلکانی و قدرمطلقی",
             question = "هزینهٔ پارکینگ برای هر ساعت یا کسری از آن ۲۰ هزار تومان است. هزینهٔ ۲ ساعت و ۱۵ دقیقه چند است؟",
             options = listOf("۶۰ هزار تومان", "۴۵ هزار تومان", "۴۰ هزار تومان", "۵۰ هزار تومان"),
             correctIndex = 0,
-            explanation = "کسری از ساعت یک ساعت کامل حساب می‌شود؛ پس ۳ ساعت × ۲۰ = ۶۰ هزار تومان (تابع پله‌ای)."
+            explanation = "این یک تابع پلکانی است؛ ۲ ساعت و ۱۵ دقیقه یعنی ۳ پله: ۳ × ۲۰ = ۶۰."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch2-step-abs-functions",
+            lessonId = "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
             subjectId = "math",
             number = 8,
-            sourceTag = "ریاضی و آمار ۲ · تابع قدرمطلق و پله‌ای",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۲ توابع پلکانی و قدرمطلقی",
             question = "نمودار y = |x − 3| از انتقال y = |x| چگونه به دست می‌آید؟",
             options = listOf("۳ واحد به چپ", "۳ واحد به بالا", "۳ واحد به راست", "۳ واحد به پایین"),
             correctIndex = 2,
-            explanation = "جایگزینی x با x − 3 یعنی انتقال ۳ واحد به راست؛ رأس به (۳ ، ۰) می‌رود."
+            explanation = "رأس از (۰، ۰) به (۳، ۰) می‌رود."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch3-indices-interpolation",
+            lessonId = "math2-f3-d1-shakhes-amari",
             subjectId = "math",
             number = 1,
-            sourceTag = "ریاضی و آمار ۲ · شاخص‌ها و درون‌یابی",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۱ شاخص‌های آماری",
             question = "قیمت یک کالا از ۲۰۰ به ۲۵۰ هزار تومان رسیده است. درصد افزایش کدام است؟",
             options = listOf("۵۰٪", "۲۰٪", "۸۰٪", "۲۵٪"),
             correctIndex = 3,
-            explanation = "(۲۵۰ − ۲۰۰) ÷ ۲۰۰ = ۰٫۲۵."
+            explanation = "(۲۵۰ − ۲۰۰)/۲۰۰ × ۱۰۰ = ۲۵٪."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch3-indices-interpolation",
+            lessonId = "math2-f3-d1-shakhes-amari",
             subjectId = "math",
             number = 2,
-            sourceTag = "ریاضی و آمار ۲ · شاخص‌ها و درون‌یابی",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۱ شاخص‌های آماری",
             question = "شاخص قیمت سال پایه ۱۰۰ و امسال ۱۳۰ است. قیمت‌ها نسبت به سال پایه چه تغییری کرده‌اند؟",
             options = listOf("۱۳۰٪ افزایش", "۳۰٪ افزایش", "۳۰٪ کاهش", "۱٫۳٪ افزایش"),
             correctIndex = 1,
-            explanation = "(۱۳۰ − ۱۰۰) ÷ ۱۰۰ = ۰٫۳."
+            explanation = "(۱۳۰ − ۱۰۰)/۱۰۰ = ۰٫۳ یعنی ۳۰٪ افزایش."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch3-indices-interpolation",
+            lessonId = "math2-f3-d1-shakhes-amari",
             subjectId = "math",
             number = 3,
-            sourceTag = "ریاضی و آمار ۲ · شاخص‌ها و درون‌یابی",
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۱ شاخص‌های آماری",
+            question = "شاخص بها پارسال ۱۲۰ و امسال ۱۵۰ است. نرخ تورم امسال نسبت به پارسال کدام است؟",
+            options = listOf("۳۰٪", "۵۰٪", "۲۵٪", "۲۰٪"),
+            correctIndex = 2,
+            explanation = "(۱۵۰ − ۱۲۰)/۱۲۰ = ۰٫۲۵؛ تقسیم بر شاخص سال قبل است نه ۱۰۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f3-d1-shakhes-amari",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۱ شاخص‌های آماری",
+            question = "اگر میانهٔ درآمد ماهانهٔ افراد جامعه ۳۰ میلیون ریال باشد، خط فقر به روش میانه کدام است؟",
+            options = listOf("۱۵ میلیون ریال", "۳۰ میلیون ریال", "۶۰ میلیون ریال", "۱۰ میلیون ریال"),
+            correctIndex = 0,
+            explanation = "خط فقر نصف میانه (یا نصف میانگین) درآمد است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f3-d1-shakhes-amari",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۱ شاخص‌های آماری",
+            question = "قیمتی ۱۰٪ زیاد و سپس ۱۰٪ کم شده است. قیمت نهایی نسبت به اول چگونه است؟",
+            options = listOf("۱٪ کمتر", "برابر", "۱٪ بیشتر", "۲٪ کمتر"),
+            correctIndex = 0,
+            explanation = "۱٫۱ × ۰٫۹ = ۰٫۹۹ یعنی ۱٪ کاهش."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f3-d1-shakhes-amari",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۱ شاخص‌های آماری",
+            question = "در منطقه‌ای ۹۰۰ نفر شاغل و ۱۰۰ نفر جویای کارند. نرخ بیکاری کدام است؟",
+            options = listOf("۱۱٫۱٪", "۹۰٪", "۱۰٪", "۱٪"),
+            correctIndex = 2,
+            explanation = "۱۰۰ ÷ (۹۰۰ + ۱۰۰) = ۰٫۱؛ مخرج جمعیت فعال است، نه فقط شاغلان."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f3-d1-shakhes-amari",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۱ شاخص‌های آماری",
+            question = "حقوقی با شاخص ۱۲۰ (پایه ۱۰۰) برابر ۲۴ میلیون است. همان قدرت خرید به قیمت‌های سال پایه چند میلیون است؟",
+            options = listOf("۲۸٫۸ میلیون", "۲۰ میلیون", "۲۴ میلیون", "۱۸ میلیون"),
+            correctIndex = 1,
+            explanation = "۲۴ × ۱۰۰/۱۲۰ = ۲۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f3-d1-shakhes-amari",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۱ شاخص‌های آماری",
+            question = "شاخص تودهٔ بدنی فردی با وزن ۶۴ کیلوگرم و قد ۱٫۶ متر کدام است؟",
+            options = listOf("۴۰", "۱۰۲٫۴", "۲۰", "۲۵"),
+            correctIndex = 3,
+            explanation = "۶۴ ÷ (۱٫۶)² = ۶۴ ÷ ۲٫۵۶ = ۲۵."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f3-d2-seri-zamani",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۲ سری‌های زمانی (برای مطالعه)",
             question = "جمعیت شهری در سال ۱۳۹۰ برابر ۲۰۰ هزار و در ۱۴۰۰ برابر ۲۶۰ هزار نفر بوده. با درون‌یابی خطی، جمعیت ۱۳۹۵ کدام است؟",
             options = listOf("۲۴۰ هزار نفر", "۲۲۰ هزار نفر", "۲۳۰ هزار نفر", "۲۶۰ هزار نفر"),
             correctIndex = 2,
-            explanation = "۱۳۹۵ وسط بازه است؛ پس مقدار وسط: (۲۰۰ + ۲۶۰) ÷ ۲ = ۲۳۰."
+            explanation = "نقطهٔ وسط بازه: (۲۰۰ + ۲۶۰)/۲ = ۲۳۰."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch3-indices-interpolation",
+            lessonId = "math2-f3-d2-seri-zamani",
             subjectId = "math",
-            number = 4,
-            sourceTag = "ریاضی و آمار ۲ · شاخص‌ها و درون‌یابی",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۲ سری‌های زمانی (برای مطالعه)",
             question = "تخمین مقدار در زمانی بیرون از بازهٔ داده‌های موجود چه نام دارد؟",
             options = listOf("برون‌یابی", "درون‌یابی", "میانگین‌گیری", "نمونه‌گیری"),
             correctIndex = 0,
-            explanation = "درون‌یابی برای نقطه‌ای بین داده‌هاست و برون‌یابی برای پیش‌بینی بیرون از بازه."
+            explanation = "درون‌یابی بین داده‌ها و برون‌یابی بیرون از آن‌هاست."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch3-indices-interpolation",
+            lessonId = "math2-f3-d2-seri-zamani",
             subjectId = "math",
-            number = 5,
-            sourceTag = "ریاضی و آمار ۲ · شاخص‌ها و درون‌یابی",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۲ سری‌های زمانی (برای مطالعه)",
             question = "با داده‌های (۲ ، ۱۰) و (۶ ، ۳۰) و فرض خطی بودن، مقدار در x = 3 کدام است؟",
-            options = listOf("۱۵", "۲۰", "۱۲", "۱۸"),
-            correctIndex = 0,
-            explanation = "شیب = (۳۰ − ۱۰) ÷ (۶ − ۲) = ۵؛ y(3) = 10 + 5 × 1 = 15."
+            options = listOf("۲۰", "۱۲", "۱۸", "۱۵"),
+            correctIndex = 3,
+            explanation = "شیب ۵ است: ۱۰ + ۵ × (۳ − ۲) = ۱۵."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch3-indices-interpolation",
+            lessonId = "math2-f3-d2-seri-zamani",
             subjectId = "math",
-            number = 6,
-            sourceTag = "ریاضی و آمار ۲ · شاخص‌ها و درون‌یابی",
-            question = "قیمتی ۱۰٪ زیاد و سپس ۱۰٪ کم شده است. قیمت نهایی نسبت به اول چگونه است؟",
-            options = listOf("برابر", "۱٪ بیشتر", "۱٪ کمتر", "۲٪ کمتر"),
-            correctIndex = 2,
-            explanation = "۱٫۱ × ۰٫۹ = ۰٫۹۹؛ یعنی ۱٪ کاهش."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "math2-11-ch3-indices-interpolation",
-            subjectId = "math",
-            number = 7,
-            sourceTag = "ریاضی و آمار ۲ · شاخص‌ها و درون‌یابی",
-            question = "داده‌هایی که در طول زمان و به ترتیب زمانی ثبت می‌شوند چه نام دارند؟",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۲ سری‌های زمانی (برای مطالعه)",
+            question = "داده‌هایی که در فاصله‌های منظم زمانی گردآوری می‌شوند چه نام دارند؟",
             options = listOf("دادهٔ کیفی", "سری زمانی", "نمونهٔ تصادفی", "جدول فراوانی"),
             correctIndex = 1,
-            explanation = "سری زمانی مقدارهای یک متغیر در زمان‌های پشت سر هم است."
+            explanation = "تعریف کتاب از سری زمانی."
         ),
         LessonPracticeQuestion(
-            lessonId = "math2-11-ch3-indices-interpolation",
+            lessonId = "math2-f3-d2-seri-zamani",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۲ سری‌های زمانی (برای مطالعه)",
+            question = "تعداد مشتری ساعت ۹ برابر ۳۵۰ و ساعت ۱۱ برابر ۷۵۰ است. با درون‌یابی خطی، ساعت ۱۰ چند مشتری؟",
+            options = listOf("۴۰۰", "۵۵۰", "۶۰۰", "۷۰۰"),
+            correctIndex = 1,
+            explanation = "شیب ۲۰۰ مشتری در ساعت: ۳۵۰ + ۲۰۰ = ۵۵۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f3-d2-seri-zamani",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۲ سری‌های زمانی (برای مطالعه)",
+            question = "اگر مقدار واقعی ۶۰۰ و مقدار درون‌یابی‌شده ۵۵۰ باشد، خطای درون‌یابی چقدر است؟",
+            options = listOf("۵۰−", "۱۱۵۰", "۰", "۵۰"),
+            correctIndex = 3,
+            explanation = "خطا قدرمطلق تفاضل مقدار واقعی و تخمین است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f3-d2-seri-zamani",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۲ سری‌های زمانی (برای مطالعه)",
+            question = "با خطی که از (۳ ، ۱۵) و (۵ ، ۱۹) می‌گذرد، مقدار در x = 6 کدام است؟",
+            options = listOf("۲۱", "۲۰", "۲۳", "۱۹"),
+            correctIndex = 0,
+            explanation = "شیب ۲: ۱۹ + ۲ × ۱ = ۲۱ (برون‌یابی)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f3-d2-seri-zamani",
             subjectId = "math",
             number = 8,
-            sourceTag = "ریاضی و آمار ۲ · شاخص‌ها و درون‌یابی",
-            question = "حقوقی با شاخص ۱۲۰ (پایه ۱۰۰) برابر ۲۴ میلیون است. همان قدرت خرید به قیمت‌های سال پایه چند میلیون است؟",
-            options = listOf("۲۸٫۸ میلیون", "۲۴ میلیون", "۱۸ میلیون", "۲۰ میلیون"),
-            correctIndex = 3,
-            explanation = "مقدار واقعی = مقدار اسمی × ۱۰۰ ÷ شاخص = ۲۴ × ۱۰۰ ÷ ۱۲۰ = ۲۰."
+            sourceTag = "ریاضی و آمار ۲ · فصل ۳ درس ۲ سری‌های زمانی (برای مطالعه)",
+            question = "تکرار یک ویژگی در سری زمانی (مثل چرخهٔ روزانهٔ دمای بدن) چه نام دارد؟",
+            options = listOf("دادهٔ دورافتاده", "برون‌یابی", "الگو", "میانه"),
+            correctIndex = 2,
+            explanation = "کتاب تکرار یک ویژگی در سری زمانی را الگو می‌نامد."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_07_combinatorics_probability",
+            lessonId = "math3-f1-d1-shomaresh",
             subjectId = "math",
             number = 1,
-            sourceTag = "ریاضی و آمار ۳ · شمارش و احتمال",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۱ شمارش",
             question = "با ۳ پیراهن و ۴ شلوار چند ست لباس متفاوت (یک پیراهن و یک شلوار) می‌توان ساخت؟",
-            options = listOf("۷", "۳۴", "۱۲", "۲۴"),
-            correctIndex = 2,
+            options = listOf("۷", "۳۴", "۲۴", "۱۲"),
+            correctIndex = 3,
             explanation = "اصل ضرب: ۳ × ۴ = ۱۲."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_07_combinatorics_probability",
+            lessonId = "math3-f1-d1-shomaresh",
             subjectId = "math",
             number = 2,
-            sourceTag = "ریاضی و آمار ۳ · شمارش و احتمال",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۱ شمارش",
             question = "به چند طریق ۴ کتاب متفاوت را می‌توان در یک ردیف چید؟",
-            options = listOf("۲۴", "۱۶", "۴", "۱۲"),
-            correctIndex = 0,
+            options = listOf("۱۶", "۲۴", "۴", "۱۲"),
+            correctIndex = 1,
             explanation = "جایگشت ۴ شیء: ۴! = ۲۴."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_07_combinatorics_probability",
+            lessonId = "math3-f1-d1-shomaresh",
             subjectId = "math",
             number = 3,
-            sourceTag = "ریاضی و آمار ۳ · شمارش و احتمال",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۱ شمارش",
             question = "به چند طریق می‌توان از ۵ نفر یک گروه ۲ نفره انتخاب کرد؟",
-            options = listOf("۲۰", "۲۵", "۵", "۱۰"),
-            correctIndex = 3,
-            explanation = "ترتیب مهم نیست: C(5,2) = 5×4/2 = 10."
+            options = listOf("۲۰", "۲۵", "۱۰", "۵"),
+            correctIndex = 2,
+            explanation = "ترتیب مهم نیست: C(۵، ۲) = ۱۰."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_07_combinatorics_probability",
+            lessonId = "math3-f1-d1-shomaresh",
             subjectId = "math",
             number = 4,
-            sourceTag = "ریاضی و آمار ۳ · شمارش و احتمال",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۱ شمارش",
             question = "به چند طریق می‌توان از ۵ نفر یک رئیس و یک معاون انتخاب کرد؟",
-            options = listOf("۱۰", "۲۰", "۲۵", "۹"),
-            correctIndex = 1,
-            explanation = "ترتیب مهم است: ۵ × ۴ = ۲۰ (جایگشت ۲ از ۵)."
+            options = listOf("۲۰", "۱۰", "۲۵", "۹"),
+            correctIndex = 0,
+            explanation = "ترتیب مهم است: P(۵، ۲) = ۵ × ۴ = ۲۰."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_07_combinatorics_probability",
+            lessonId = "math3-f1-d1-shomaresh",
             subjectId = "math",
             number = 5,
-            sourceTag = "ریاضی و آمار ۳ · شمارش و احتمال",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۱ شمارش",
+            question = "از ۷ خودکار، ۵ مداد و ۲ پاک‌کن، به چند طریق فقط یک وسیله برمی‌داریم؟",
+            options = listOf("۱۴", "۷۰", "۱۲", "۳۵"),
+            correctIndex = 0,
+            explanation = "«یا» ⇒ اصل جمع: ۷ + ۵ + ۲ = ۱۴."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d1-shomaresh",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۱ شمارش",
+            question = "حاصل ۸!/۶! کدام است؟",
+            options = listOf("۲", "۴۸", "۵۶", "۸"),
+            correctIndex = 2,
+            explanation = "۸!/۶! = ۸ × ۷ = ۵۶."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d1-shomaresh",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۱ شمارش",
+            question = "با رقم‌های ۱ تا ۵ و بدون تکرار، چند عدد سه‌رقمی می‌توان نوشت؟",
+            options = listOf("۱۲۵", "۶۰", "۱۰", "۱۵"),
+            correctIndex = 1,
+            explanation = "P(۵، ۳) = ۵ × ۴ × ۳ = ۶۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d1-shomaresh",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۱ شمارش",
+            question = "در دوره‌ای رفت‌وبرگشت بین ۶ تیم، چند بازی انجام می‌شود؟",
+            options = listOf("۱۵", "۳۶", "۱۲", "۳۰"),
+            correctIndex = 3,
+            explanation = "هر بازی (میزبان، مهمان) است و ترتیب مهم است: P(۶، ۲) = ۳۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d2-ehtemal",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۲ احتمال",
             question = "احتمال آمدن عدد زوج در پرتاب یک تاس سالم کدام است؟",
-            options = listOf("۱/۳", "۱/۲", "۱/۶", "۲/۳"),
-            correctIndex = 1,
-            explanation = "اعداد زوج ۲، ۴، ۶ هستند: ۳ از ۶."
+            options = listOf("۱/۳", "۱/۶", "۱/۲", "۲/۳"),
+            correctIndex = 2,
+            explanation = "{۲، ۴، ۶} سه برآمد از شش برآمد است."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_07_combinatorics_probability",
+            lessonId = "math3-f1-d2-ehtemal",
             subjectId = "math",
-            number = 6,
-            sourceTag = "ریاضی و آمار ۳ · شمارش و احتمال",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۲ احتمال",
             question = "در پرتاب دو سکهٔ سالم، احتمال اینکه دقیقاً یکی «رو» بیاید کدام است؟",
-            options = listOf("۱/۴", "۳/۴", "۱/۳", "۱/۲"),
-            correctIndex = 3,
-            explanation = "فضای نمونه: رر، رپ، پر، پپ؛ دو حالت مطلوب از چهار حالت."
+            options = listOf("۱/۲", "۱/۴", "۳/۴", "۱/۳"),
+            correctIndex = 0,
+            explanation = "فضای نمونه ۴ عضو دارد و (ر، پ) و (پ، ر) مطلوب‌اند: ۲/۴."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_07_combinatorics_probability",
+            lessonId = "math3-f1-d2-ehtemal",
             subjectId = "math",
-            number = 7,
-            sourceTag = "ریاضی و آمار ۳ · شمارش و احتمال",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۲ احتمال",
             question = "در پرتاب دو تاس، احتمال اینکه مجموع ۷ شود کدام است؟",
-            options = listOf("۱/۶", "۷/۳۶", "۱/۱۲", "۵/۳۶"),
-            correctIndex = 0,
-            explanation = "حالت‌های مطلوب: (۱،۶) (۲،۵) (۳،۴) (۴،۳) (۵،۲) (۶،۱) = ۶ از ۳۶."
+            options = listOf("۷/۳۶", "۱/۱۲", "۵/۳۶", "۱/۶"),
+            correctIndex = 3,
+            explanation = "۶ حالت از ۳۶ حالت."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_07_combinatorics_probability",
+            lessonId = "math3-f1-d2-ehtemal",
             subjectId = "math",
-            number = 8,
-            sourceTag = "ریاضی و آمار ۳ · شمارش و احتمال",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۲ احتمال",
             question = "اگر احتمال وقوع پیشامد A برابر ۰٫۳ باشد، احتمال رخ ندادن آن چند است؟",
-            options = listOf("۰٫۳", "۱٫۳", "۰٫۷", "۰٫۰۹"),
-            correctIndex = 2,
-            explanation = "P(A′) = 1 − P(A) = 0.7."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "math3-12-ch1-independent-events",
-            subjectId = "math",
-            number = 1,
-            sourceTag = "ریاضی و آمار ۳ · احتمال شرطی و پیشامدهای مستقل",
-            question = "اگر A و B مستقل باشند و P(A) = 0.5 و P(B) = 0.4، آنگاه P(A ∩ B) کدام است؟",
-            options = listOf("۰٫۹", "۰٫۱", "۰٫۴۵", "۰٫۲"),
-            correctIndex = 3,
-            explanation = "برای پیشامدهای مستقل P(A∩B) = P(A)·P(B) = 0.2."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "math3-12-ch1-independent-events",
-            subjectId = "math",
-            number = 2,
-            sourceTag = "ریاضی و آمار ۳ · احتمال شرطی و پیشامدهای مستقل",
-            question = "فرمول احتمال شرطی P(A | B) کدام است؟",
-            options = listOf("P(A ∩ B) / P(A)", "P(A ∩ B) / P(B)", "P(A) · P(B)", "P(A) + P(B)"),
+            options = listOf("۰٫۳", "۰٫۷", "۱٫۳", "۰٫۰۹"),
             correctIndex = 1,
-            explanation = "در احتمال شرطی فضای نمونه به B محدود می‌شود؛ پس بر P(B) تقسیم می‌کنیم."
+            explanation = "P(A′) = ۱ − P(A)."
         ),
         LessonPracticeQuestion(
-            lessonId = "math3-12-ch1-independent-events",
-            subjectId = "math",
-            number = 3,
-            sourceTag = "ریاضی و آمار ۳ · احتمال شرطی و پیشامدهای مستقل",
-            question = "تاسی پرتاب شده و می‌دانیم عدد آمده زوج است. احتمال اینکه ۴ آمده باشد کدام است؟",
-            options = listOf("۱/۶", "۱/۲", "۱/۳", "۲/۳"),
-            correctIndex = 2,
-            explanation = "فضای نمونهٔ جدید {۲، ۴، ۶} است؛ یک حالت از سه حالت."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "math3-12-ch1-independent-events",
-            subjectId = "math",
-            number = 4,
-            sourceTag = "ریاضی و آمار ۳ · احتمال شرطی و پیشامدهای مستقل",
-            question = "احتمال اینکه در دو پرتاب یک سکهٔ سالم هر دو بار «رو» بیاید کدام است؟",
-            options = listOf("۱/۴", "۱/۲", "۳/۴", "۱/۸"),
-            correctIndex = 0,
-            explanation = "پرتاب‌ها مستقل‌اند: ۱/۲ × ۱/۲ = ۱/۴."
-        ),
-        LessonPracticeQuestion(
-            lessonId = "math3-12-ch1-independent-events",
+            lessonId = "math3-f1-d2-ehtemal",
             subjectId = "math",
             number = 5,
-            sourceTag = "ریاضی و آمار ۳ · احتمال شرطی و پیشامدهای مستقل",
-            question = "اگر P(A ∩ B) = 0.12 و P(B) = 0.4 باشد، P(A | B) کدام است؟",
-            options = listOf("۰٫۳", "۰٫۰۴۸", "۰٫۵۲", "۰٫۲۸"),
-            correctIndex = 0,
-            explanation = "P(A|B) = 0.12 / 0.4 = 0.3."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۲ احتمال",
+            question = "فضای نمونهٔ پرتاب یک تاس و یک سکه چند عضو دارد؟",
+            options = listOf("۸", "۱۲", "۳۶", "۶"),
+            correctIndex = 1,
+            explanation = "اصل ضرب: ۶ × ۲ = ۱۲."
         ),
         LessonPracticeQuestion(
-            lessonId = "math3-12-ch1-independent-events",
+            lessonId = "math3-f1-d2-ehtemal",
             subjectId = "math",
             number = 6,
-            sourceTag = "ریاضی و آمار ۳ · احتمال شرطی و پیشامدهای مستقل",
-            question = "کیسه‌ای ۳ مهرهٔ سفید و ۲ مهرهٔ سیاه دارد. دو مهره بدون جای‌گذاری بیرون می‌آوریم؛ احتمال اینکه هر دو سفید باشند کدام است؟",
-            options = listOf("۹/۲۵", "۳/۵", "۳/۱۰", "۱/۵"),
-            correctIndex = 2,
-            explanation = "۳/۵ × ۲/۴ = ۶/۲۰ = ۳/۱۰. بدون جای‌گذاری، پیشامدها مستقل نیستند."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۲ احتمال",
+            question = "در پرتاب یک تاس، پیشامد «زوج و اول» کدام است؟",
+            options = listOf("{۲، ۴، ۶}", "{۲، ۳، ۵}", "∅", "{۲}"),
+            correctIndex = 3,
+            explanation = "تنها عدد زوج اول ۲ است."
         ),
         LessonPracticeQuestion(
-            lessonId = "math3-12-ch1-independent-events",
+            lessonId = "math3-f1-d2-ehtemal",
             subjectId = "math",
             number = 7,
-            sourceTag = "ریاضی و آمار ۳ · احتمال شرطی و پیشامدهای مستقل",
-            question = "دو پیشامد ناسازگار با احتمال‌های مثبت، چه وضعی از نظر استقلال دارند؟",
-            options = listOf("همیشه مستقل‌اند", "مستقل نیستند", "فقط گاهی مستقل‌اند", "احتمال هر دو صفر است"),
-            correctIndex = 1,
-            explanation = "ناسازگار یعنی P(A∩B) = 0، اما P(A)·P(B) > 0؛ پس شرط استقلال برقرار نیست."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۲ احتمال",
+            question = "دو پیشامد که با هم رخ نمی‌دهند (اشتراکشان تهی است) چه نام دارند؟",
+            options = listOf("ناسازگار", "متمم", "حتمی", "هم‌ارز"),
+            correctIndex = 0,
+            explanation = "A ∩ B = ∅ یعنی ناسازگار؛ متمم بودن شرط بیشتری دارد (اجتماعشان هم S است)."
         ),
         LessonPracticeQuestion(
-            lessonId = "math3-12-ch1-independent-events",
+            lessonId = "math3-f1-d2-ehtemal",
             subjectId = "math",
             number = 8,
-            sourceTag = "ریاضی و آمار ۳ · احتمال شرطی و پیشامدهای مستقل",
-            question = "اگر A و B مستقل باشند و P(A) = 0.6 باشد، P(A | B) کدام است؟",
-            options = listOf("۰٫۴", "۱", "به P(B) بستگی دارد", "۰٫۶"),
-            correctIndex = 3,
-            explanation = "در استقلال، دانستن وقوع B احتمال A را تغییر نمی‌دهد."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۲ احتمال",
+            question = "از ۵ مهرهٔ قرمز و ۳ مهرهٔ سبز، ۲ مهره برمی‌داریم. احتمال اینکه هر دو قرمز باشند کدام است؟",
+            options = listOf("۲۵/۶۴", "۵/۸", "۵/۱۴", "۱/۴"),
+            correctIndex = 2,
+            explanation = "C(۵، ۲)/C(۸، ۲) = ۱۰/۲۸ = ۵/۱۴."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05d_sequences_arithmetic_deep",
+            lessonId = "math3-f2-d2-donbale-hesabi",
             subjectId = "math",
             number = 1,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ حسابی",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۲ دنباله‌های حسابی",
             question = "جملهٔ دهم دنبالهٔ حسابی ۳، ۷، ۱۱، ... کدام است؟",
-            options = listOf("۴۳", "۴۰", "۳۹", "۳۵"),
-            correctIndex = 2,
-            explanation = "a₁ = 3 و d = 4؛ a₁₀ = 3 + 9×4 = 39."
+            options = listOf("۴۳", "۴۰", "۳۵", "۳۹"),
+            correctIndex = 3,
+            explanation = "a₁₀ = ۳ + ۹ × ۴ = ۳۹."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05d_sequences_arithmetic_deep",
+            lessonId = "math3-f2-d2-donbale-hesabi",
             subjectId = "math",
             number = 2,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ حسابی",
-            question = "قدر نسبت دنبالهٔ حسابی ۲۰، ۱۷، ۱۴، ... کدام است؟",
-            options = listOf("۳−", "۳", "۱۷−", "۰٫۸۵"),
-            correctIndex = 0,
-            explanation = "هر جمله منهای جملهٔ قبلی: ۱۷ − ۲۰ = ۳−."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۲ دنباله‌های حسابی",
+            question = "اختلاف مشترک دنبالهٔ حسابی ۲۰، ۱۷، ۱۴، ... کدام است؟",
+            options = listOf("۳", "۳−", "۱۷−", "۰٫۸۵"),
+            correctIndex = 1,
+            explanation = "d = ۱۷ − ۲۰ = −۳."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05d_sequences_arithmetic_deep",
+            lessonId = "math3-f2-d2-donbale-hesabi",
             subjectId = "math",
             number = 3,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ حسابی",
-            question = "در دنباله‌ای حسابی a₃ = 11 و a₇ = 23 است. قدر نسبت کدام است؟",
-            options = listOf("۴", "۱۲", "۲", "۳"),
-            correctIndex = 3,
-            explanation = "d = (23 − 11) ÷ (7 − 3) = 12 ÷ 4 = 3."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۲ دنباله‌های حسابی",
+            question = "در دنباله‌ای حسابی a₃ = 11 و a₇ = 23 است. اختلاف مشترک کدام است؟",
+            options = listOf("۴", "۱۲", "۳", "۲"),
+            correctIndex = 2,
+            explanation = "a₇ − a₃ = ۴d = ۱۲ ⇒ d = ۳."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05d_sequences_arithmetic_deep",
+            lessonId = "math3-f2-d2-donbale-hesabi",
             subjectId = "math",
             number = 4,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ حسابی",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۲ دنباله‌های حسابی",
             question = "جملهٔ عمومی دنبالهٔ ۵، ۸، ۱۱، ... کدام است؟",
-            options = listOf("aₙ = 5n + 3", "aₙ = 3n + 2", "aₙ = 3n + 5", "aₙ = 2n + 3"),
-            correctIndex = 1,
-            explanation = "aₙ = a₁ + (n − 1)d = 5 + 3(n − 1) = 3n + 2."
+            options = listOf("aₙ = 3n + 2", "aₙ = 5n + 3", "aₙ = 3n + 5", "aₙ = 2n + 3"),
+            correctIndex = 0,
+            explanation = "aₙ = ۵ + ۳(n − ۱) = ۳n + ۲."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05d_sequences_arithmetic_deep",
+            lessonId = "math3-f2-d2-donbale-hesabi",
             subjectId = "math",
             number = 5,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ حسابی",
-            question = "کدام دنباله حسابی است؟",
-            options = listOf("۲، ۴، ۸، ۱۶", "۲، ۵، ۸، ۱۱", "۱، ۴، ۹، ۱۶", "۱، ۱، ۲، ۳"),
-            correctIndex = 1,
-            explanation = "فقط در ۲، ۵، ۸، ۱۱ اختلاف جمله‌های متوالی ثابت (۳) است."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۲ دنباله‌های حسابی",
+            question = "از چهار دنبالهٔ زیر، کدام حسابی است؟",
+            options = listOf("۲، ۵، ۸، ۱۱", "۲، ۴، ۸، ۱۶", "۱، ۴، ۹، ۱۶", "۱، ۱، ۲، ۳"),
+            correctIndex = 0,
+            explanation = "اختلاف جمله‌های متوالی ثابت (۳) است."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05d_sequences_arithmetic_deep",
+            lessonId = "math3-f2-d2-donbale-hesabi",
             subjectId = "math",
             number = 6,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ حسابی",
-            question = "واسطهٔ حسابی دو عدد ۸ و ۲۰ کدام است؟",
-            options = listOf("۱۲", "۱۶", "۲۸", "۱۴"),
-            correctIndex = 3,
-            explanation = "واسطهٔ حسابی میانگین دو عدد است: (۸ + ۲۰) ÷ ۲ = ۱۴."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۲ دنباله‌های حسابی",
+            question = "مجموع ۱۰ جملهٔ اول دنبالهٔ حسابی ۲، ۵، ۸، ... کدام است؟",
+            options = listOf("۲۹", "۱۴۵", "۱۵۵", "۳۱۰"),
+            correctIndex = 2,
+            explanation = "a₁₀ = ۲۹ و S₁₀ = ۱۰ × (۲ + ۲۹)/۲ = ۱۵۵."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05d_sequences_arithmetic_deep",
+            lessonId = "math3-f2-d2-donbale-hesabi",
             subjectId = "math",
             number = 7,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ حسابی",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۲ دنباله‌های حسابی",
             question = "جملهٔ چندم دنبالهٔ ۴، ۹، ۱۴، ... برابر ۵۹ است؟",
-            options = listOf("دوازدهم", "یازدهم", "سیزدهم", "دهم"),
-            correctIndex = 0,
-            explanation = "4 + 5(n − 1) = 59 ⇒ n − 1 = 11 ⇒ n = 12."
+            options = listOf("یازدهم", "دوازدهم", "سیزدهم", "دهم"),
+            correctIndex = 1,
+            explanation = "۴ + ۵(n − ۱) = ۵۹ ⇒ n = ۱۲."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05d_sequences_arithmetic_deep",
+            lessonId = "math3-f2-d2-donbale-hesabi",
             subjectId = "math",
             number = 8,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ حسابی",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۲ دنباله‌های حسابی",
             question = "در یک الگوی خطی، شکل اول ۳ چوب‌کبریت دارد و هر شکل ۲ چوب‌کبریت از قبلی بیشتر است. شکل بیستم چند چوب‌کبریت دارد؟",
-            options = listOf("۴۰", "۴۳", "۴۱", "۳۹"),
-            correctIndex = 2,
-            explanation = "aₙ = 3 + 2(n − 1) ⇒ a₂₀ = 3 + 38 = 41."
+            options = listOf("۴۰", "۴۳", "۳۹", "۴۱"),
+            correctIndex = 3,
+            explanation = "a₂₀ = ۳ + ۱۹ × ۲ = ۴۱."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05e_sequences_geometric_deep",
+            lessonId = "math3-f3-d1-donbale-hendesi",
             subjectId = "math",
             number = 1,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ هندسی",
-            question = "قدر نسبت دنبالهٔ هندسی ۳، ۶، ۱۲، ... کدام است؟",
-            options = listOf("۳", "۶", "۱/۲", "۲"),
-            correctIndex = 3,
-            explanation = "هر جمله تقسیم بر جملهٔ قبلی: ۶ ÷ ۳ = ۲."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۱ دنبالهٔ هندسی",
+            question = "نسبت مشترک دنبالهٔ هندسی ۳، ۶، ۱۲، ... کدام است؟",
+            options = listOf("۳", "۶", "۲", "۱/۲"),
+            correctIndex = 2,
+            explanation = "r = ۶/۳ = ۲."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05e_sequences_geometric_deep",
+            lessonId = "math3-f3-d1-donbale-hendesi",
             subjectId = "math",
             number = 2,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ هندسی",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۱ دنبالهٔ هندسی",
             question = "جملهٔ پنجم دنبالهٔ هندسی ۲، ۶، ۱۸، ... کدام است؟",
-            options = listOf("۵۴", "۱۶۲", "۴۸۶", "۱۰۸"),
-            correctIndex = 1,
-            explanation = "a₅ = a₁ r⁴ = 2 × 81 = 162."
+            options = listOf("۱۶۲", "۵۴", "۴۸۶", "۱۰۸"),
+            correctIndex = 0,
+            explanation = "a₅ = ۲ × ۳⁴ = ۱۶۲."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05e_sequences_geometric_deep",
+            lessonId = "math3-f3-d1-donbale-hendesi",
             subjectId = "math",
             number = 3,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ هندسی",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۱ دنبالهٔ هندسی",
             question = "واسطهٔ هندسی مثبت دو عدد ۴ و ۹ کدام است؟",
-            options = listOf("۶٫۵", "۱۳", "۶", "۳۶"),
-            correctIndex = 2,
-            explanation = "واسطهٔ هندسی √(4 × 9) = 6 است."
+            options = listOf("۶٫۵", "۱۳", "۳۶", "۶"),
+            correctIndex = 3,
+            explanation = "b² = ۴ × ۹ = ۳۶ ⇒ b = ۶."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05e_sequences_geometric_deep",
+            lessonId = "math3-f3-d1-donbale-hendesi",
             subjectId = "math",
             number = 4,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ هندسی",
-            question = "کدام دنباله هندسی است؟",
-            options = listOf("۸۱، ۲۷، ۹، ۳", "۱، ۳، ۵، ۷", "۲، ۴، ۷، ۱۱", "۱، ۴، ۹، ۱۶"),
-            correctIndex = 0,
-            explanation = "در ۸۱، ۲۷، ۹، ۳ نسبت هر جمله به قبلی ثابت و برابر ۱/۳ است."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۱ دنبالهٔ هندسی",
+            question = "از چهار دنبالهٔ زیر، کدام هندسی است؟",
+            options = listOf("۱، ۳، ۵، ۷", "۸۱، ۲۷، ۹، ۳", "۲، ۴، ۷، ۱۱", "۱، ۴، ۹، ۱۶"),
+            correctIndex = 1,
+            explanation = "نسبت جمله‌های متوالی ثابت (۱/۳) است."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05e_sequences_geometric_deep",
+            lessonId = "math3-f3-d1-donbale-hendesi",
             subjectId = "math",
             number = 5,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ هندسی",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۱ دنبالهٔ هندسی",
             question = "جملهٔ عمومی دنبالهٔ هندسی ۵، ۱۵، ۴۵، ... کدام است؟",
-            options = listOf("aₙ = 5 × 3ⁿ⁻¹", "aₙ = 3 × 5ⁿ⁻¹", "aₙ = 5 + 10(n − 1)", "aₙ = 5 × 3ⁿ"),
-            correctIndex = 0,
-            explanation = "aₙ = a₁ rⁿ⁻¹ با a₁ = 5 و r = 3."
+            options = listOf("aₙ = 3 × 5ⁿ⁻¹", "aₙ = 5 × 3ⁿ⁻¹", "aₙ = 5 + 10(n − 1)", "aₙ = 5 × 3ⁿ"),
+            correctIndex = 1,
+            explanation = "a₁ = ۵ و r = ۳."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05e_sequences_geometric_deep",
+            lessonId = "math3-f3-d1-donbale-hendesi",
             subjectId = "math",
             number = 6,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ هندسی",
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۱ دنبالهٔ هندسی",
             question = "جمعیت باکتری‌ها هر ساعت دو برابر می‌شود و اکنون ۱۰۰ است. پس از ۴ ساعت چند باکتری داریم؟",
-            options = listOf("۸۰۰", "۴۰۰", "۱۶۰۰", "۳۲۰۰"),
-            correctIndex = 2,
-            explanation = "100 × 2⁴ = 1600."
+            options = listOf("۸۰۰", "۴۰۰", "۳۲۰۰", "۱۶۰۰"),
+            correctIndex = 3,
+            explanation = "۱۰۰ × ۲⁴ = ۱۶۰۰."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05e_sequences_geometric_deep",
+            lessonId = "math3-f3-d1-donbale-hendesi",
             subjectId = "math",
             number = 7,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ هندسی",
-            question = "در دنبالهٔ هندسی a₂ = 6 و a₄ = 54 با جمله‌های مثبت، قدر نسبت کدام است؟",
-            options = listOf("۹", "۳", "۲", "۴۸"),
-            correctIndex = 1,
-            explanation = "a₄ / a₂ = r² = 9 ⇒ r = 3 (جمله‌ها مثبت‌اند)."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۱ دنبالهٔ هندسی",
+            question = "در دنبالهٔ هندسی a₂ = 6 و a₄ = 54 با جمله‌های مثبت، نسبت مشترک کدام است؟",
+            options = listOf("۳", "۹", "۲", "۴۸"),
+            correctIndex = 0,
+            explanation = "a₄/a₂ = r² = ۹ ⇒ r = ۳."
         ),
         LessonPracticeQuestion(
-            lessonId = "math_05e_sequences_geometric_deep",
+            lessonId = "math3-f3-d1-donbale-hendesi",
             subjectId = "math",
             number = 8,
-            sourceTag = "ریاضی و آمار ۳ · دنبالهٔ هندسی",
-            question = "دنبالهٔ هندسی ۶۴، ۳۲، ۱۶، ... چه رفتاری دارد؟",
-            options = listOf("صعودی است", "ثابت است", "یک در میان مثبت و منفی است", "نزولی و به صفر نزدیک می‌شود"),
-            correctIndex = 3,
-            explanation = "r = 1/2 و بین ۰ و ۱ است؛ پس جمله‌ها کوچک‌تر می‌شوند و به صفر میل می‌کنند."
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۱ دنبالهٔ هندسی",
+            question = "وسیله‌ای ۱۰۰ میلیون تومانی هر سال ۱۰٪ ارزش سال قبل را از دست می‌دهد. ارزش آن پس از ۲ سال کدام است؟",
+            options = listOf("۸۰ میلیون", "۹۰ میلیون", "۸۱ میلیون", "۷۹ میلیون"),
+            correctIndex = 2,
+            explanation = "r = ۰٫۹ ⇒ ۱۰۰ × ۰٫۹² = ۸۱."
         )
     )
 }

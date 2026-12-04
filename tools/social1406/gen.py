@@ -31,12 +31,12 @@ def parse(path):
             continue
         if line.startswith('#book '):
             p=[x.strip() for x in line[6:].split('|')]
-            book=dict(key=p[0],obj=p[1],title=p[2],grade=p[3],subject=p[4],edition=p[5],source=p[6] if len(p)>6 else '')
+            book=dict(key=p[0],obj=p[1],title=p[2],grade=p[3],subject=p[4],edition=p[5],source=p[6] if len(p)>6 else '',zero=(len(p)>7 and p[7]=='zero'))
             continue
         if line.startswith('#lesson '):
             p=[x.strip() for x in line[8:].split('|')]
             L=dict(id=p[0],num=int(p[1]),title=p[2],chapter=int(p[3]) if len(p)>3 and p[3] else 0,chapterTitle=p[4] if len(p)>4 else '',
-                   sub='',why='',min=35,pre=[],steps=[],ex=[],key=[],trap=[],gl=[],gold=[],mc=None,pages='')
+                   sub='',why='',min=35,pre=[],base=[],steps=[],ex=[],key=[],trap=[],gl=[],gold=[],mc=None,pages='')
             lessons.append(L); cur_step=None; cur_ex=None; continue
         if L is None: continue
         m=re.match(r'^(\w+\*?):\s?(.*)$',line)
@@ -46,6 +46,8 @@ def parse(path):
             L['steps'].append(cur_step); mode='text'; continue
         if tag in ('sub','why','min','pages'):
             L[tag]=m.group(2) if tag!='min' else int(m.group(2)); mode=None; continue
+        if tag=='base':
+            p=[x.strip() for x in m.group(2).split('|')]; assert len(p)==4, line; L['base'].append(p); continue
         if tag=='pre':
             p=[x.strip() for x in m.group(2).split('|')]; L['pre'].append((p[0],p[1] if len(p)>1 else '')); continue
         if tag=='dia':
@@ -79,7 +81,24 @@ def parse(path):
         elif mode=='sol': cur_ex['sol'].append(raw)
         elif mode=='exq': cur_ex['q']+='\n'+raw
         elif line.strip(): raise SystemExit(f'{path}:{i}: stray line: {line[:60]}')
+    for L in lessons:
+        if not L['base']: continue
+        lines=[]
+        for t,d,e,fid in L['base']:
+            ref=ZERO.get(fid)
+            lines.append(f'• {t}: {d} مثال: {e}'+(f' (اگر نیاز داری: «{ref}»)' if ref else ''))
+        byf={}
+        for t,d,e,fid in L['base']:
+            if fid and fid!='-': byf.setdefault(fid,[]).append(t)
+        have=[a for a,_ in L['pre']]
+        for fid,ts in byf.items():
+            if fid not in have and fid!=L['id']:
+                L['pre'].append((fid,'پایه از صفر مطلق — معنای ساده: '+'، '.join(ts)))
+        L['steps'].insert(0,dict(title='اول این‌ها رو بلد باش',text=['این درس از این واژه‌ها استفاده می‌کند. هر کدام را در یک جملهٔ ساده با یک مثال کوچک ببین؛ اگر یکی را نمی‌دانی، اول درس «پایه از صفر مطلق» کنارش را بخوان.']+lines,dia=[],trick='یک واژهٔ نامفهوم = یک تست از دست رفته؛ اول این فهرست، بعد درس.'))
+        for g in figs:
+            if g['lesson']==L['id']: g['after']+=1
     return book,lessons,figs
+ZERO={}
 def esc(t): return t.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
 def auto(kind,items):
     if kind=='timeline':
@@ -137,7 +156,7 @@ def emit(book,lessons,figs,outdir):
     o.append('package com.example.data.curriculum\n')
     o.append('/**')
     o.append(f' * v7 «کتاب دقیق ۱۴۰۶» — {book["title"]}')
-    o.append(f' * مبنا: PDF رسمی کتاب درسی ({ed}) — {book["source"]}')
+    o.append(f' * مبنا: {"درس‌نامهٔ پایه از صفر (تألیف برنامه؛ تعریف‌ها هم‌راستا با کتاب‌های درسی)" if book.get("zero") else "PDF رسمی کتاب درسی"} ({ed}) — {book["source"]}')
     o.append(' * ساختار، شماره و عنوان درس‌ها و ترتیب عنوان‌های داخلی دقیقاً مطابق کتاب است؛ توضیح‌ها با زبان خود برنامه')
     o.append(' * (بازنویسی آموزشی، نه رونوشت متن کتاب). این فایل با ابزار tools/social1406/gen.py از متن منبع تولید شده است.')
     o.append(' */')
@@ -161,8 +180,8 @@ def emit(book,lessons,figs,outdir):
         o.append(f'        id = {kq(L["id"])},')
         o.append(f'        subjectId = {kq(subj)},')
         o.append(f'        orderIndex = {n},')
-        o.append(f'        levelBadge = {kq(book["short"] if "short" in book else "کتاب درسی")},')
-        o.append(f'        title = {kq("درس "+fa(n)+": "+L["title"])},')
+        o.append(f'        levelBadge = {kq("پایه — تألیفی" if book.get("zero") else (book["short"] if "short" in book else "کتاب درسی"))},')
+        o.append(f'        title = {kq(("پایه از صفر مطلق "+fa(n)+": " if book.get("zero") else "درس "+fa(n)+": ")+L["title"])},')
         o.append(f'        subtitle = {kq(L["sub"])},')
         o.append(f'        estimatedMinutes = {L["min"]},')
         o.append(f'        whyStudentsStruggle = {kq(L["why"] or L["sub"])},')

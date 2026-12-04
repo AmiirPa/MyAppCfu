@@ -159,7 +159,8 @@ SVG_SANJESH = """<svg viewBox="0 0 340 160">
 <circle cx="170" cy="80" r="40" fill="none" stroke="accent" stroke-width="2"><animate attributeName="r" values="38;46;38" dur="2.5s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="0.8;0;0.8" dur="2.5s" repeatCount="indefinite"/></circle>
 </svg>"""
 
-LESSONS = [
+from zero_logic import ZERO_LOGIC
+LESSONS = ZERO_LOGIC + [
 dict(id="logic10-01-manatigh-meaning", n=1, part="بخش ۱: منطق و مباحث آن",
  title="درس ۱: منطق، ترازوی اندیشه",
  sub="منطق چیست و به چه کار می‌آید، حیطهٔ کاربرد و سیر گسترش منطق، تصور و تصدیق، و دو بخش اصلی منطق: تعریف و استدلال",

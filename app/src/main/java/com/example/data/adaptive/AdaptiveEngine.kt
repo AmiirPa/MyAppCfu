@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class AdaptiveEngine(private val store: AdaptiveLocalStore) {
 
+    /** Per-account adaptive history: switch on every sign-in / sign-out (null = guest). */
+    fun switchAccount(accountId: String?) = store.switchAccount(accountId)
+
     /** وضعیت یک مبحث از همه شواهد موجود. */
     fun topicStatus(
         topicId: String,
@@ -170,7 +173,7 @@ class AdaptiveEngine(private val store: AdaptiveLocalStore) {
 
     companion object {
         /** ساخت موتور از Context — فقط همین‌جا Context لازم است. */
-        fun create(context: android.content.Context): AdaptiveEngine =
-            AdaptiveEngine(AdaptiveLocalStore(context))
+        fun create(context: android.content.Context, accountId: String? = null): AdaptiveEngine =
+            AdaptiveEngine(AdaptiveLocalStore(context, accountId))
     }
 }
