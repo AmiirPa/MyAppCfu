@@ -15,10 +15,15 @@ class KeyPhraseMarkupTest {
     fun markers_are_stripped_uniformly_and_content_is_unchanged() {
         val m = KeyPhraseMarkup.parse("در این درس **مسند** و ==نهاد== و __فعل__ را می‌شناسیم.")
         assertEquals("در این درس مسند و نهاد و فعل را می‌شناسیم.", m.text)
+        // جملهٔ کوتاه زیر سقف تراکم (maxSpansFor) فقط یک نشانه نشان می‌دهد؛ هر سه نشانه باید یکسان «تأکید» خوانده شوند.
         val k = kinds(m)
-        assertTrue(k.contains("مسند" to MarkKind.EMPHASIS))
-        assertTrue(k.contains("نهاد" to MarkKind.EMPHASIS))
-        assertTrue(k.contains("فعل" to MarkKind.EMPHASIS))
+        assertTrue(k.isNotEmpty() && k.size <= KeyPhraseMarkup.maxSpansFor(m.text.length))
+        assertTrue(k.all { it.second == MarkKind.EMPHASIS && it.first in setOf("مسند", "نهاد", "فعل") })
+        for (mk in listOf("**", "==", "__")) {
+            val one = KeyPhraseMarkup.parse("در این درس ${mk}مسند$mk را می‌شناسیم.")
+            assertEquals("در این درس مسند را می‌شناسیم.", one.text)
+            assertEquals(listOf("مسند" to MarkKind.EMPHASIS), kinds(one))
+        }
     }
 
     @Test
