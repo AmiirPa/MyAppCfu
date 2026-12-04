@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 16 (API 36) & Android 17 (API 37) Network Security Configuration:
+  - Enforces HTTPS-only globally (replaces legacy usesCleartextTraffic flag).
+  - Explicitly scopes cleartext HTTP solely to Iran's official Ministry of Education
+    textbook PDF server (chap.sch.ir), which serves official PDFs over HTTP, so
+    DownloadManager works reliably across Android 9 through Android 17 without
+    weakening transport security for Firebase, Auth, or any other endpoint.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">chap.sch.ir</domain>
+    </domain-config>
+</network-security-config>
