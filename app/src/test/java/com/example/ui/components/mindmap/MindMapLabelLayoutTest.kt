@@ -125,6 +125,30 @@ class MindMapLabelLayoutTest {
         }
     }
 
+    @Test
+    fun radial_balanced_mind_map_fits_without_overlap_for_every_lesson() {
+        FlashcardAndQuizBank.allLessons.forEach { lesson ->
+            val bp = UniversalLessonMindMapAndCodingEngine.getBlueprintForLesson(lesson)
+            val root = bp.toMindNode(0xFF2563EBL)
+            val all = root.children.indices.toSet()
+            for (exp in listOf(all, emptySet())) {
+                val l = MindMapLayout.layoutBalanced(root, DP, fake, exp)
+                assertTrue(l.balanced)
+                assertFits(l, "${lesson.id}@radial${if (exp.isEmpty()) "-collapsed" else ""}")
+                // هر برگ به شاخهٔ خودش وصل است و همهٔ شاخه‌ها به ریشه
+                l.nodes.forEachIndexed { i, p ->
+                    when (p.kind) {
+                        MindNodeKind.ROOT -> assertEquals(-1, p.parent)
+                        MindNodeKind.BRANCH -> assertEquals(0, p.parent)
+                        MindNodeKind.LEAF -> assertEquals(p.branchIndex, l.nodes[p.parent].branchIndex)
+                    }
+                    assertTrue(p.parent < i)
+                }
+                assertEquals(1 + root.children.size + exp.sumOf { root.children[it].children.size }, l.nodes.size)
+            }
+        }
+    }
+
     private fun opaque(c: Color, over: Long): Long = MindContrast.blend(over, c.copy(alpha = 1f).argbLong(), c.alpha)
 
     companion object {
