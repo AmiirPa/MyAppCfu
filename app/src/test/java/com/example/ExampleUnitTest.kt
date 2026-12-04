@@ -48,9 +48,13 @@ class ExampleUnitTest {
                 assertTrue("Lesson ${lesson.id} must have steps", lesson.steps.isNotEmpty())
                 assertNotEquals("Lesson ${lesson.id} fell into fallback folder", 99, lesson.subcategoryFolder().first)
             }
-            val groupedByPair = subLessons.groupBy { it.subcategoryFolder() }.keys.toList()
-            val uniqueOrders = groupedByPair.map { it.first }.toSet()
-            assertEquals("Duplicate folder order in subject ${subject.id}", groupedByPair.size, uniqueOrders.size)
+            // v7: پوشه‌ها کتاب‌محورند و شماره‌شان در هر پایه از نو شروع می‌شود (درس ۱ فنون دهم و درس ۱ فنون یازدهم)؛
+            // پس یکتایی شمارهٔ پوشه در هر (درس، پایه) سنجیده می‌شود. NoOverlapContentGuardTest هم عنوان تکراری بین پایه‌ها را می‌گیرد.
+            subLessons.groupBy { it.grade }.forEach { (grade, gradeLessons) ->
+                val groupedByPair = gradeLessons.groupBy { it.subcategoryFolder() }.keys.toList()
+                val uniqueOrders = groupedByPair.map { it.first }.toSet()
+                assertEquals("Duplicate folder order in subject ${subject.id} grade $grade: $groupedByPair", groupedByPair.size, uniqueOrders.size)
+            }
         }
     }
 
