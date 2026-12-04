@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.HistoryEdu
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.School
@@ -24,6 +23,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 
 /**
  * Material 3 Expressive Subject Design Tokens.
@@ -215,7 +215,7 @@ object SubjectDesignSystem {
 
             cleanId.contains("farsi") -> SubjectDesignToken(
                 id = "farsi",
-                icon = Icons.Default.MenuBook,
+                icon = Icons.AutoMirrored.Filled.MenuBook,
                 accentColor = if (isDark) Color(0xFFF472B6) else Color(0xFFBE185D),
                 containerColor = if (isDark) Color(0xFF500724) else Color(0xFFFCE7F3),
                 onContainerColor = if (isDark) Color(0xFFFCE7F3) else Color(0xFF500724),
@@ -285,7 +285,7 @@ object SubjectDesignSystem {
 
             else -> SubjectDesignToken(
                 id = "default",
-                icon = Icons.Default.MenuBook,
+                icon = Icons.AutoMirrored.Filled.MenuBook,
                 accentColor = if (isDark) Color(0xFF82D5C8) else Color(0xFF006A60),
                 containerColor = if (isDark) Color(0xFF005048) else Color(0xFF9EF2E4),
                 onContainerColor = if (isDark) Color(0xFF9EF2E4) else Color(0xFF00201C),
