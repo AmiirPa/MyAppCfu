@@ -85,6 +85,26 @@ $TAP "عربی، زبان قرآن ۲" --contains; sleep 2
 $TAP "درس" --contains --index 1; shot 08j_lesson_prereq_box 3
 scroll_down; shot 08k_lesson_prereq_box_scrolled 2
 
+# v7-structure: هایلایت/زیرخط ماژیکی در ۳ درس (عربی، فارسی، جامعه‌شناسی) — مقدمه (راهنمای رنگ) + گام ۱
+HS="python3 .github/scripts/hswipe.py"
+for SUBJ in "عربی|عربی، زبان قرآن ۱|ar" "فارسی|فارسی ۱|fa" "جامعه‌شناسی|جامعه‌شناسی ۱|soc"; do
+  S=${SUBJ%%|*}; R=${SUBJ#*|}; B=${R%%|*}; K=${R#*|}
+  launch
+  $TAP "دروس"; sleep 1
+  $TAP "$S"; sleep 2
+  $TAP "$B" --contains; sleep 2
+  $TAP "درس" --contains --index 1; shot "14_marks_${K}_intro" 3
+  scroll_down; shot "14_marks_${K}_intro_2" 2
+  $TAP "متوجه شدم"; shot "14_marks_${K}_step1" 3
+  scroll_down; shot "14_marks_${K}_step1_2" 2
+done
+# v7-structure: پیمایش افقی — ردیف فیلتر «انتخاب درس برای آزمون» (قبل/بعد از کشیدن به راست)
+launch
+$TAP "ابزارها"; sleep 1
+$TAP "تمرین و آزمون"; sleep 2
+$TAP "آزمون کوتاه"; shot 15_hscroll_before 2
+$HS "همه" 700 | tee "$OUT/15_hscroll.txt"; shot 15_hscroll_after 2
+
 # Search in lessons
 launch
 $TAP "دروس"; sleep 1
@@ -99,6 +119,14 @@ scroll_down; shot 09a_lesson_intro_scrolled 2
 $TAP "قسمت‌های حفظی این درس"; shot 09c_lesson_memorize 2
 back
 $TAP "متوجه شدم"; shot 09b_lesson_next_section 2
+# v7-structure: نمودار درختی/مایندمپ و کارت‌های کدینگ (گام ۱ درس) — باید هیچ متنی بریده یا ناخوانا نباشد
+$TAP "نقشهٔ ذهنی، کدینگ و نمودار متحرک" --contains
+scroll_down; shot 09m_mindmap_1 2
+scroll_down; shot 09m_mindmap_2 2
+scroll_down; shot 09m_mindmap_3 2
+$TAP "کدینگ و رمزها" --contains; shot 09n_coding_1 2
+scroll_down; shot 09n_coding_2 2
+$TAP "دیدن = زدن" --contains; shot 09o_reflex 2
 
 # Tools (Practice inside)
 launch
@@ -158,6 +186,12 @@ scroll_down; shot 07c_memorize_subject_scrolled 2
 adb shell cmd uimode night yes
 launch
 shot 11_today_dark 2
+$TAP "شروع"; $TAP "ادامه"; sleep 2; $TAP "متوجه شدم"; sleep 2
+$TAP "نقشهٔ ذهنی، کدینگ و نمودار متحرک" --contains
+scroll_down; shot 11m_mindmap_dark 2
+scroll_down; shot 11m_mindmap_dark_2 2
+$TAP "کدینگ و رمزها" --contains; shot 11n_coding_dark 2
+launch
 $TAP "دروس"; shot 11b_subjects_dark 2
 $TAP "ابزارها"; shot 11c_tools_dark 2
 $TAP "من"; shot 11d_me_dark 2
