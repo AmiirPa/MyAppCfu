@@ -1,8 +1,13 @@
 # ابزار کوچک ساخت شکل‌های SVG برای درس‌های v7 (فقط تگ‌های مجاز gen.check_svg).
 # رنگ‌ها نام توکن‌اند (ink, muted, accent, soft, good, bad, info) و برنامه آن‌ها را به رنگ پوسته برمی‌گرداند.
 
+def _esc(s):
+    # متن داخل <text>: «<» و «>» خام (مثل «۰ < r < ۱») تگ تازه به حساب می‌آید و MiniSvg خطا می‌دهد.
+    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def _t(x, y, s, size=10, fill="ink", anchor="middle", extra=""):
-    return '<text x="%d" y="%d" text-anchor="%s" font-size="%d" fill="%s"%s>%s</text>' % (x, y, anchor, size, fill, extra, s)
+    return '<text x="%d" y="%d" text-anchor="%s" font-size="%d" fill="%s"%s>%s</text>' % (x, y, anchor, size, fill, extra, _esc(s))
 
 
 def flow(title, items, color="accent", last="good", w=340, anim=True):
