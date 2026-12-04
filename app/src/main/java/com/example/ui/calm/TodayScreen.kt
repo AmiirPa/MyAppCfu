@@ -142,6 +142,19 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             )
         }
     }
+    // v7 خانهٔ روشن: «برنامهٔ امروز» + «پیشرفت دروس کنکور ۱۴۰۶» زیر «درس بعدی»
+    val subjectSummaries = remember(uiState.subjects, all, progress) { buildSubjectSummaries(uiState.subjects, all, progress) }
+    val planItems = remember(plan) { plan?.items.orEmpty() }
+    val todayPlan: @Composable () -> Unit = {
+        TodayPlanCard(planItems, lessonById, onOpenLesson = { id -> nav.openLesson(id) })
+    }
+    val subjectProgress: @Composable () -> Unit = {
+        KonkoorSubjectsProgress(
+            subjectSummaries,
+            onOpenSubject = { id -> nav.push(Route.Subject(id)) },
+            onAllSubjects = { nav.goToSubjectsRoot() }
+        )
+    }
     val week: @Composable () -> Unit = {
         WeekCard(
             days = uiState.completedStudyDays,
@@ -172,7 +185,9 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                             next()
                         }
                         Column(Modifier.weight(1f).staggerIn(2)) {
+                            todayPlan()
                             foundation()
+                            subjectProgress()
                             week()
                         }
                     }
@@ -180,7 +195,9 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             } else {
                 item(key = "level", contentType = "level") { Box(Modifier.staggerIn(0)) { levelChip() } }
                 item(key = "next", contentType = "next") { Box(Modifier.staggerIn(1)) { next() } }
+                if (planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(2)) { todayPlan() } }
                 if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(2)) { foundation() } }
+                item(key = "subjects", contentType = "subjects") { Column(Modifier.staggerIn(3)) { subjectProgress() } }
                 item(key = "week", contentType = "week") { Column(Modifier.staggerIn(3)) { week() } }
             }
         }
@@ -310,7 +327,7 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(132.dp)
+                        .heightIn(min = 132.dp)
                         .background(
                             Brush.linearGradient(
                                 listOf(meta.color.copy(alpha = if (dark) 0.34f else 0.22f), meta.color.copy(alpha = 0.04f))
@@ -321,8 +338,8 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                     TwinkleStars(Modifier.matchParentSize(), color = accent, count = 7)
                     Row(Modifier.fillMaxSize().padding(horizontal = Space.xl), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(meta.shortTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(caption, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(meta.shortTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            Text(caption, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
                         }
                         SubjectIllustration(subjectId, Modifier.size(118.dp).sharedArt(lessonArtKey(lesson.id)).springIn().floatBob(4.dp))
                     }
@@ -332,17 +349,13 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                         displayLessonTitle(lesson),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = c.onSurface,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis
+                        color = c.onSurface
                     )
                     Spacer(Modifier.height(Space.s))
                     Text(
                         pick.reason,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = c.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        color = c.onSurfaceVariant
                     )
                     Spacer(Modifier.height(Space.l))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -417,12 +430,12 @@ private fun FoundationHintRow(title: String, neededBy: Int, onOpen: () -> Unit, 
             ) { PageFlipBookArt(Modifier.size(46.dp), accent = c.tertiary) }
             Spacer(Modifier.width(Space.m))
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 Text(
                     "${faDigits(neededBy)} درس یازدهم/دوازدهم به این درس دهم تکیه دارند",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }
