@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.LocalAppThemeController
+import com.example.ui.components.gestures.twoFingerZoom
 import kotlin.math.floor
 
 /*
@@ -236,20 +237,8 @@ private fun MindMapCanvas(
             .fillMaxWidth()
             .clipToBounds()
             .horizontalScroll(scroll, enabled = wPx > availWidth + 1f)
-            .pointerInput(Unit) {
-                // فقط دو انگشت مصرف می‌شود؛ پیمایش تک‌انگشتی صفحه آزاد می‌ماند.
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
-                    do {
-                        val event = awaitPointerEvent()
-                        if (event.changes.count { it.pressed } >= 2) {
-                            val z = event.calculateZoom()
-                            if (z != 1f) onZoom(z)
-                            event.changes.forEach { it.consume() }
-                        }
-                    } while (event.changes.any { it.pressed })
-                }
-            }
+            // فقط دو انگشت مصرف می‌شود؛ پیمایش تک‌انگشتی افقی (بوم) و عمودی (صفحه) آزاد می‌ماند.
+            .twoFingerZoom(Unit) { onZoom(it) }
     ) {
         Canvas(
             Modifier

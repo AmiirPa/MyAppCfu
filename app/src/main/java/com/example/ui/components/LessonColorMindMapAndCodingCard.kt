@@ -355,13 +355,13 @@ private fun ColorfulMindMapSection(
         }
 
         // چیپ‌های رنگی انتخاب سریع هر شاخه
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        com.example.ui.calm.HScrollRow(
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+            spacing = 6.dp,
+            tag = "mindmap_branch_chips"
         ) {
-            branches.forEachIndexed { idx, branch ->
+            items(branches.size) { idx ->
+                val branch = branches[idx]
                 val bColor = Color(branch.colorHex)
                 val isSelected = idx == selectedBranchIndex
                 Surface(
