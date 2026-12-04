@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.LocalAppThemeController
+import androidx.compose.ui.text.style.LineHeightStyle
 
 /*
  * طراحی مدرن و خوانا (Modern Editorial Academic UI)
@@ -142,6 +143,12 @@ private fun ColorScheme.amoled(): ColorScheme = copy(
     outlineVariant = Color(0xFF34343F)
 )
 
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+private val PersianLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.None
+)
+
 private fun calmTypography(
     fontFamily: androidx.compose.ui.text.font.FontFamily,
     fontScale: Float,
@@ -173,7 +180,9 @@ private fun calmTypography(
             fontSize = (size * scale).sp,
             lineHeight = (line * scale * lineScale).sp,
             fontWeight = weight,
-            textDirection = textDirection
+            textDirection = textDirection,
+            // فارسی: اعراب و نقطه‌های بالا/پایین در خط اول و آخر بریده نشوند و متن در ارتفاع خط وسط بنشیند.
+            lineHeightStyle = PersianLineHeightStyle
         )
     }
     return Typography(

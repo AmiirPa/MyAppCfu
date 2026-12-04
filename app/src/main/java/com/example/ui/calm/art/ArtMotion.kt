@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.example.ui.theme.LocalAppThemeController
 import com.example.ui.theme.rememberUiPrefs
+import androidx.compose.ui.platform.LocalContext
 
 /*
  * موتور حرکت تصاویر برداری.
@@ -28,7 +29,25 @@ import com.example.ui.theme.rememberUiPrefs
 fun artMotionEnabled(): Boolean {
     val controller = LocalAppThemeController.current
     val prefs = rememberUiPrefs()
-    return prefs.decorativeMotion && !controller.reduceMotionEnabled
+    return prefs.decorativeMotion && !controller.reduceMotionEnabled && !systemAnimationsOff()
+}
+
+/**
+ * دسترس‌پذیری: اگر کاربر در تنظیمات اندروید «حذف پویانمایی‌ها» را روشن کرده باشد
+ * (مقیاس مدت پویانمایی = ۰)، حلقه‌های تزئینی و گذارها خاموش می‌مانند.
+ */
+@Composable
+fun systemAnimationsOff(): Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        runCatching {
+            android.provider.Settings.Global.getFloat(
+                context.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            ) == 0f
+        }.getOrDefault(false)
+    }
 }
 
 /**

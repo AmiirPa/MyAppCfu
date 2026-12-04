@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -60,6 +59,7 @@ import com.example.ui.KonkoorViewModel
 import com.example.ui.PomodoroState
 import com.example.ui.sharedPomodoroTimer
 import kotlin.math.roundToInt
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 
 /**
  * کارت زندهٔ تایمر تمرکز (پومودورو ۲۵ دقیقه‌ای) متصل به [sharedPomodoroTimer]
@@ -67,7 +67,7 @@ import kotlin.math.roundToInt
  */
 @Composable
 internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
-    val timerState by sharedPomodoroTimer.state.collectAsState()
+    val timerState by sharedPomodoroTimer.state.collectAsStateWithLifecycle()
     val focusMinutesToday by viewModel.focusMinutesToday.collectAsStateWithLifecycle()
     val colors = MaterialTheme.colorScheme
 
@@ -287,7 +287,7 @@ internal fun Taraz1406EstimatorCard(examResults: List<CloudExamResult>) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.TrendingUp,
+                        imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                         contentDescription = null,
                         tint = Color(0xFF7C3AED),
                         modifier = Modifier.size(16.dp)

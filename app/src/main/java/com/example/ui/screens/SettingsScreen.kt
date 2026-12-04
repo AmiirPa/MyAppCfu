@@ -749,7 +749,7 @@ private fun PalettePickerPage(
             .widthIn(max = 640.dp),
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
-        items(AppColorPalette.entries.toList()) { palette ->
+        items(AppColorPalette.entries, key = { it.name }) { palette ->
             val isSelected = !useDynamicColor && selectedPalette == palette
             Row(
                 modifier = Modifier
@@ -830,7 +830,7 @@ private fun FontPickerPage(
                 MinimalDivider()
             }
         }
-        items(BuiltInFontPreset.entries.toList()) { preset ->
+        items(BuiltInFontPreset.entries, key = { it.name }) { preset ->
             val isSelected = customFontName == null && selectedPreset == preset
             val presetFontFamily = remember(preset, forceBold) {
                 preset.toFontFamily(forceBold = forceBold)

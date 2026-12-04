@@ -83,6 +83,9 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.calm.art.rememberLoop
 import com.example.ui.theme.LocalAppThemeController
 import com.example.ui.theme.rememberUiPrefs
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 
 /*
  * سیستم طراحی نسخهٔ ۵: آرام، کم‌شلوغ و استاندارد Material 3.
@@ -101,7 +104,8 @@ fun densityFactor(): Float = rememberUiPrefs().density.factor
 /** آیا حرکت‌های گذار و ورود فعال‌اند؟ */
 @Composable
 fun transitionsEnabled(): Boolean =
-    rememberUiPrefs().transitionMotion && !LocalAppThemeController.current.reduceMotionEnabled
+    rememberUiPrefs().transitionMotion && !LocalAppThemeController.current.reduceMotionEnabled &&
+        !com.example.ui.calm.art.systemAnimationsOff()
 
 /** بازخورد لمسی سبک در صورت روشن بودن لرزش در تنظیمات. */
 @Composable
@@ -129,12 +133,17 @@ private fun PaddingValues.scaled(f: Float): PaddingValues {
 fun Modifier.pressScale(interaction: MutableInteractionSource, amount: Float = 0.97f): Modifier = composed {
     val pressed by interaction.collectIsPressedAsState()
     val enabled = transitionsEnabled()
-    val s by animateFloatAsState(
+    val s = animateFloatAsState(
         targetValue = if (pressed && enabled) amount else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
         label = "pressScale"
     )
-    this.scale(s)
+    // مقدار فقط در مرحلهٔ رسم خوانده می‌شود؛ هر فریم پویانمایی، کامپوز دوباره اجرا نمی‌شود.
+    this.graphicsLayer {
+        val v = s.value
+        scaleX = v
+        scaleY = v
+    }
 }
 
 /** ورود پلکانی: هر آیتم با کمی تأخیر از پایین و با محوشدگی ظاهر می‌شود (فقط بار اول). */
@@ -217,7 +226,7 @@ fun CalmCard(
             .fillMaxWidth()
             .pressScale(interaction, 0.975f)
             .clip(MaterialTheme.shapes.large)
-            .clickable(interactionSource = interaction, indication = indication) {
+            .clickable(interactionSource = interaction, indication = indication, role = Role.Button) {
                 haptic()
                 onClick()
             }
@@ -414,6 +423,7 @@ fun ScreenTitle(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -472,6 +482,7 @@ fun BackHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trai
         Column(modifier = Modifier.weight(1f).padding(horizontal = 6.dp)) {
             Text(
                 text = title,
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = colors.onBackground,
@@ -497,7 +508,9 @@ fun BackHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trai
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        modifier = modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 22.dp, bottom = 8.dp),
+        modifier = modifier
+            .padding(start = ScreenPadding, end = ScreenPadding, top = 22.dp, bottom = 8.dp)
+            .semantics { heading() },
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onBackground

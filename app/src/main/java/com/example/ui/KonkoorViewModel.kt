@@ -92,8 +92,10 @@ data class KonkoorUiState(
     val allFlashcards: List<FlashcardItem> = emptyList(),
     val allQuizQuestions: List<QuizQuestionItem> = emptyList()
 ) {
-    val completedLessonsCount: Int
-        get() = lessonProgressMap.values.count { it.isCompleted }
+    // مقادیر مشتق فقط یک بار برای هر نسخهٔ (تغییرناپذیر) state حساب می‌شوند، نه در هر بار خواندن در کامپوز.
+    val completedLessonsCount: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        lessonProgressMap.values.count { it.isCompleted }
+    }
 
     val totalLessonsCount: Int
         get() = allLessons.size
@@ -101,22 +103,33 @@ data class KonkoorUiState(
     val overallProgressFraction: Float
         get() = if (totalLessonsCount > 0) completedLessonsCount.toFloat() / totalLessonsCount else 0f
 
-    val masteredFlashcardsCount: Int
-        get() = flashcardProgressMap.values.count { it.leitnerBox >= 4 }
+    val masteredFlashcardsCount: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        flashcardProgressMap.values.count { it.leitnerBox >= 4 }
+    }
 
-    val bookmarkedLessons: List<ZeroLesson>
-        get() = allLessons.filter { lessonProgressMap[it.id]?.isBookmarked == true }
+    val bookmarkedLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        allLessons.filter { lessonProgressMap[it.id]?.isBookmarked == true }
+    }
 
-    val bookmarkedLessonsCount: Int
-        get() = lessonProgressMap.values.count { it.isBookmarked }
+    val bookmarkedLessonsCount: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        lessonProgressMap.values.count { it.isBookmarked }
+    }
+
+    /** پیشرفت هر درس: (تکمیل‌شده، کل) — یک گذر روی همهٔ درس‌ها به‌جای یک فیلتر کامل برای هر درس. */
+    private val subjectProgressCounts: Map<String, IntArray> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val counts = HashMap<String, IntArray>()
+        for (lesson in allLessons) {
+            val c = counts.getOrPut(lesson.normalizedSubjectId()) { IntArray(2) }
+            c[1]++
+            if (lessonProgressMap[lesson.id]?.isCompleted == true) c[0]++
+        }
+        counts
+    }
 
     fun subjectProgressFraction(subjectId: String): Float {
-        val lessonsForSub = allLessons.filter {
-            it.normalizedSubjectId() == subjectId
-        }
-        if (lessonsForSub.isEmpty()) return 0f
-        val done = lessonsForSub.count { lessonProgressMap[it.id]?.isCompleted == true }
-        return done.toFloat() / lessonsForSub.size
+        val c = subjectProgressCounts[subjectId] ?: return 0f
+        if (c[1] == 0) return 0f
+        return c[0].toFloat() / c[1]
     }
 }
 

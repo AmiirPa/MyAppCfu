@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Spellcheck
@@ -76,6 +75,7 @@ import com.example.data.curriculum.ComprehensiveLexiconAndPoetryBank
 import com.example.data.curriculum.KonkoorPoemVerseItem
 import com.example.data.curriculum.RhetoricTechniqueGuide
 import com.example.data.curriculum.VocabularyWordItem
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -148,7 +148,7 @@ fun ComprehensiveLexiconAndPoetryHubCard(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Default.MenuBook,
+                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(24.dp)

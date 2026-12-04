@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Schedule
@@ -56,6 +55,7 @@ import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 
 /**
  * فهرست دسته‌بندی‌شده و مدرن دروس با آیکون و رنگ اختصاصی هر درس — بدون پنجرهٔ بازشو.
@@ -763,7 +763,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.lessonItems(
     accent: Color
 ) {
     val nextId = lessons.firstOrNull { uiState.lessonProgressMap[it.id]?.isCompleted != true }?.id
-    items(lessons.size, key = { lessons[it].id }) { i ->
+    items(lessons.size, key = { lessons[it].id }, contentType = { "lesson_row" }) { i ->
         val l = lessons[i]
         val done = uiState.lessonProgressMap[l.id]?.isCompleted == true
         val isNext = !done && l.id == nextId
@@ -954,7 +954,7 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
             CalmRow(
                 title = "همهٔ دروس با هم (ترکیبی)",
                 subtitle = if (forQuiz) "۱۰ سؤال تصادفی از کل دروس" else "۲۰ کارت ترکیبی از کل دروس",
-                leading = { SvgIconBox(icon = Icons.Filled.MenuBook, tint = accent, size = 44.dp, iconSize = 22.dp) },
+                leading = { SvgIconBox(icon = Icons.AutoMirrored.Filled.MenuBook, tint = accent, size = 44.dp, iconSize = 22.dp) },
                 onClick = { nav.push(if (forQuiz) Route.Quiz(null) else Route.Flashcards(null)) }
             )
         }
