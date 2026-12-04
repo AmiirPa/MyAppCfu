@@ -1802,7 +1802,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         symptomProblem = "۱۲. توالی پادشاهان، سلسله‌ها و عهدنامه‌ها را در تاریخ فراموش می‌کنی؟",
         rootCause = "مطالب را جدا از هم حفظ می‌کنی به جای اینکه زنجیره خط زمان را به عنوان یک قصه دنبال کنی.",
         missingPrerequisite = "درس تاریخ جامع: خط زمان مصور پادشاهان و سلسله‌های ایران",
-        quickFiveMinuteCure = "رمز ۵ سلسله باستان: «مهشس» (ماد ⬅️ هخامنشی ⬅️ سلوکی ⬅️ اشکانی ⬅️ ساسانی). با همین ۱ رمز ۳ تست توالی کنکور را در ۳ ثانیه می‌زنی!",
+        quickFiveMinuteCure = "رمز ۵ سلسله باستان: «مـ هـ سـ ا سـ» (ماد ⬅️ هخامنشی ⬅️ سلوکی ⬅️ اشکانی ⬅️ ساسانی). با همین ۱ رمز ۳ تست توالی کنکور را در ۳ ثانیه می‌زنی!",
         targetLessonId = "hist_00_elementary_to_9th_zero",
         targetLabTab = false,
         badgeColor = Color(0xFFD97706)
@@ -2358,7 +2358,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         subjectId = "history",
         subjectTitle = "تاریخ و جغرافیا",
         badgeColor = Color(0xFFD97706),
-        conceptSummary = "خط زمان مصور سلسله‌های ایران باستان (رمز «مهشس») و تاریخ اسلام و معاصر",
+        conceptSummary = "خط زمان مصور سلسله‌های ایران باستان (رمز «مـ هـ سـ ا سـ») و تاریخ اسلام و معاصر",
         targetLessonId = "hist_00_elementary_to_9th_zero",
         hasLab = false
     ),
