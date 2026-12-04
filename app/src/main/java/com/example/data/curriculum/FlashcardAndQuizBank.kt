@@ -535,6 +535,15 @@ object FlashcardAndQuizBank {
         }
     }
 
+    /**
+     * پوشهٔ «📝 تمرین‌های کتاب درسی (خودکفایی)» در هر پایه شمارهٔ ۲۰ دارد؛ نام پایه را در عنوانش می‌گذاریم
+     * تا یک عنوان در دهم/یازدهم/دوازدهم سه پوشهٔ هم‌نام نسازد (NoOverlapContentGuardTest.noDuplicateFolders).
+     */
+    private const val PRACTICE_FOLDER_TITLE = "📝 تمرین‌های کتاب درسی (خودکفایی)"
+
+    private fun gradeScopedFolderTitle(title: String, grade: Grade): String =
+        if (title == PRACTICE_FOLDER_TITLE) "📝 تمرین‌های کتاب درسی ${grade.label} (خودکفایی)" else title
+
     val allLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         rawWiredLessons
             .let { rawList ->
@@ -569,7 +578,7 @@ object FlashcardAndQuizBank {
                         lesson = lesson,
                         normSubjectId = normSubjectId,
                         folderNum = folder.first,
-                        folderTitle = folder.second,
+                        folderTitle = gradeScopedFolderTitle(folder.second, grade),
                         grade = grade,
                         prereqOrder = prereqOrder,
                         contentTier = contentTier,
