@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -107,7 +109,7 @@ android {
 }
 
 tasks.withType<Test> {
-    timeout.set(java.time.Duration.ofMinutes(20))
+    timeout.set(Duration.ofMinutes(20))
     maxHeapSize = "4g"
     jvmArgs("-Xss16m")
     testLogging {
