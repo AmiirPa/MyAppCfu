@@ -304,6 +304,7 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                             )
                         )
                 ) {
+                    com.example.ui.calm.art.SubjectMotifLayer(subjectId, Modifier.matchParentSize(), tint = accent)
                     TwinkleStars(Modifier.matchParentSize(), color = accent, count = 7)
                     Row(Modifier.fillMaxSize().padding(horizontal = Space.xl), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -418,6 +419,7 @@ private fun FoundationHintRow(title: String, neededBy: Int, onOpen: () -> Unit, 
 }
 
 private val persianWeekInitials = listOf("ی", "د", "س", "چ", "پ", "ج", "ش") // یکشنبه … شنبه
+private val persianWeekNames = listOf("یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه")
 
 @Composable
 private fun WeekCard(days: Set<Long>, streak: Int, minutes: Int, goal: Int) {
@@ -452,7 +454,12 @@ private fun WeekCard(days: Set<Long>, streak: Int, minutes: Int, goal: Int) {
                 val studied = d in days
                 val isToday = d == today
                 val idx = (((d + 4) % 7 + 7) % 7).toInt() // epochDay 0 = پنج‌شنبه
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.semantics {
+                        contentDescription = persianWeekNames[idx] + (if (studied) "، خوانده شد" else if (isToday) "، امروز" else "")
+                    }
+                ) {
                     Text(
                         persianWeekInitials[idx],
                         style = MaterialTheme.typography.labelMedium,
@@ -463,11 +470,17 @@ private fun WeekCard(days: Set<Long>, streak: Int, minutes: Int, goal: Int) {
                     val fill = c.primary
                     val track = c.outlineVariant
                     val glowC = c.tertiary
+                    val onFill = c.onPrimary
                     Canvas(Modifier.size(30.dp)) {
                         when {
                             studied -> {
                                 drawCircle(Brush.radialGradient(listOf(fill.copy(alpha = 0.35f), Color.Transparent)), radius = size.minDimension / 2f)
                                 drawCircle(Brush.linearGradient(listOf(fill, glowC)), radius = size.minDimension * 0.36f)
+                                val u = size.minDimension
+                                val tick = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(u * 0.34f, u * 0.52f); lineTo(u * 0.45f, u * 0.63f); lineTo(u * 0.67f, u * 0.40f)
+                                }
+                                drawPath(tick, onFill, style = Stroke(u * 0.08f, cap = StrokeCap.Round))
                             }
                             isToday -> drawCircle(fill, style = Stroke(size.minDimension * 0.1f, cap = StrokeCap.Round))
                             else -> drawCircle(track, style = Stroke(size.minDimension * 0.08f))

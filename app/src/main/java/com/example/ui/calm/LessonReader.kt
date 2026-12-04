@@ -762,8 +762,8 @@ private fun buildEmphasizedAnnotatedString(
 }
 
 @Composable
-private fun SectionKicker(text: String) {
-    // v7 فوق‌گرافیکی ۲: برچسب بخش به شکل کپسول گرادیانی با نقطهٔ درخشان
+private fun SectionKicker(text: String, kind: com.example.ui.calm.art.GlyphKind = com.example.ui.calm.art.GlyphKind.INTRO) {
+    // v7 فوق‌گرافیکی: برچسب بخش به شکل کپسول گرادیانی با نشانهٔ متحرک مخصوص همان نوع بخش
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     Row(
@@ -775,19 +775,9 @@ private fun SectionKicker(text: String) {
                     listOf(c.primary.copy(alpha = if (dark) 0.24f else 0.12f), c.tertiary.copy(alpha = if (dark) 0.18f else 0.08f))
                 )
             )
-            .padding(horizontal = 12.dp, vertical = 5.dp)
+            .padding(start = 5.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)
     ) {
-        Box(
-            Modifier
-                .size(14.dp)
-                .background(
-                    androidx.compose.ui.graphics.Brush.radialGradient(listOf(c.primary.copy(alpha = 0.45f), Color.Transparent)),
-                    CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(Modifier.size(6.dp).background(c.primary, CircleShape))
-        }
+        com.example.ui.calm.art.GlyphBadge(kind, c.primary, size = 24.dp)
         Spacer(Modifier.width(6.dp))
         Text(
             text,
@@ -797,6 +787,16 @@ private fun SectionKicker(text: String) {
         )
     }
     Spacer(Modifier.height(10.dp))
+}
+
+/** سرتیتر زیربخش جمع‌بندی با نشانهٔ مصوّر (دام، رمز حافظه، واژه‌نامه). */
+@Composable
+private fun SubSectionTitle(text: String, kind: com.example.ui.calm.art.GlyphKind) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        com.example.ui.calm.art.GlyphBadge(kind, MaterialTheme.colorScheme.primary, size = 30.dp)
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+    }
 }
 
 @Composable
@@ -843,6 +843,7 @@ private fun IntroSection(
         artSize = 92.dp,
         minHeight = 150.dp,
         tag = "lesson_hero",
+        motifSubjectId = subjectId,
         art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
         footer = {
             androidx.compose.foundation.layout.FlowRow(
@@ -982,7 +983,7 @@ private fun LessonFiguresAt(lessonId: String, afterStep: Int) {
 @Composable
 private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color) {
     val controller = LocalAppThemeController.current
-    SectionKicker("بخش ${faDigits(s.index + 1)} از ${faDigits(s.total)}")
+    SectionKicker("بخش ${faDigits(s.index + 1)} از ${faDigits(s.total)}", com.example.ui.calm.art.GlyphKind.STEP)
     if (s.step.title.isNotBlank()) SectionHeading(s.step.title)
     ReadingText(s.step.simpleExplanation, accent)
     if (s.step.visualDiagramText.isNotBlank()) {
@@ -1000,13 +1001,26 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         Spacer(Modifier.height(8.dp))
         LessonInteractiveVisualCard(lesson = lesson, subjectColor = accent)
     }
+    StepOrnament(lesson)
+}
+
+/** نوار تزئینی پایان هر گام با نقش‌مایهٔ همان درس. */
+@Composable
+private fun StepOrnament(lesson: ZeroLesson) {
+    val subjectId = remember(lesson.id) { lesson.normalizedSubjectId() }
+    Spacer(Modifier.height(22.dp))
+    com.example.ui.calm.art.SectionOrnament(
+        subjectId,
+        MaterialTheme.colorScheme.primary,
+        Modifier.fillMaxWidth().height(34.dp)
+    )
 }
 
 @Composable
 private fun ExampleSection(s: LessonSection.Example, accent: Color) {
     var show by remember(s.index, s.example.question) { mutableStateOf(false) }
     val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
-    SectionKicker("مثال ${faDigits(s.index + 1)}")
+    SectionKicker("مثال ${faDigits(s.index + 1)}", com.example.ui.calm.art.GlyphKind.EXAMPLE)
     ReadingText(s.example.question, accent)
     Spacer(Modifier.height(20.dp))
     if (!show) {
@@ -1037,7 +1051,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     val controller = LocalAppThemeController.current
     val memoCtx = androidx.compose.ui.platform.LocalContext.current
     val memoStore = remember(memoCtx) { com.example.data.memorization.MemorizedStore.get(memoCtx) }
-    SectionKicker("جمع‌بندی")
+    SectionKicker("جمع‌بندی", com.example.ui.calm.art.GlyphKind.SUMMARY)
     SectionHeading("نکته‌های اصلی و طلایی این درس")
     if (s.points.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1073,7 +1087,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     }
     if (controller.showMnemonicsAndMemoryTricks && s.memoryHooks.isNotEmpty()) {
         Spacer(Modifier.height(22.dp))
-        Text("رمزها و قلاب‌های حافظهٔ این درس", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        SubSectionTitle("رمزها و قلاب‌های حافظهٔ این درس", com.example.ui.calm.art.GlyphKind.MEMORY)
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             s.memoryHooks.forEach { hook -> QuietBox { ReadingText(hook) } }
@@ -1081,7 +1095,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     }
     if (s.traps.isNotEmpty()) {
         Spacer(Modifier.height(22.dp))
-        Text("دام‌های پرتکرار تستی و امتحانی", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        SubSectionTitle("دام‌های پرتکرار تستی و امتحانی", com.example.ui.calm.art.GlyphKind.TRAP)
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             s.traps.forEach { p -> QuietBox { ReadingText(p) } }
@@ -1089,7 +1103,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     }
     if (s.glossary.isNotEmpty()) {
         Spacer(Modifier.height(22.dp))
-        Text("واژه‌نامه و اصطلاحات کلیدی درس", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        SubSectionTitle("واژه‌نامه و اصطلاحات کلیدی درس", com.example.ui.calm.art.GlyphKind.GLOSSARY)
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             s.glossary.forEach { item ->
@@ -1102,7 +1116,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
 @Composable
 private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Unit) {
     val q = lesson.miniCheck
-    SectionKicker("یک سؤال کوتاه")
+    SectionKicker("یک سؤال کوتاه", com.example.ui.calm.art.GlyphKind.CHECK)
     ReadingText(q.question)
     Spacer(Modifier.height(18.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1120,7 +1134,11 @@ private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Uni
             )
         }
     }
-    AnimatedVisibility(visible = chosen != -1, enter = fadeIn(tween(250)) + expandVertically(tween(250))) {
+    val reduceMotionCheck = LocalAppThemeController.current.reduceMotionEnabled
+    AnimatedVisibility(
+        visible = chosen != -1,
+        enter = if (reduceMotionCheck) fadeIn(tween(0)) else fadeIn(tween(250)) + expandVertically(tween(250))
+    ) {
         Column {
             Spacer(Modifier.height(18.dp))
             Text(

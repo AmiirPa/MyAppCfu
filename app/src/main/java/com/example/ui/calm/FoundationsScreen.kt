@@ -176,6 +176,7 @@ fun FarhangianHeroCard(summary: SubjectSummary, onClick: () -> Unit) {
         minHeight = 150.dp,
         tag = "farhangian_hero",
         modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 8.dp),
+        motifSubjectId = summary.meta.id,
         art = { m -> com.example.ui.calm.art.SubjectIllustration(summary.meta.id, m) },
         footer = {
             Row(verticalAlignment = Alignment.CenterVertically) {
