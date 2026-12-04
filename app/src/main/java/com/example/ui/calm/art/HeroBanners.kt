@@ -336,7 +336,7 @@ fun GlassIconButton(onClick: () -> Unit, description: String, modifier: Modifier
 /** حلقهٔ پیشرفت درخشان برای روی قاب‌های رنگی (سفید روی گرادیان). */
 @Composable
 fun HeroRing(fraction: Float, size: Dp = 64.dp, stroke: Dp = 6.dp, label: String? = null, modifier: Modifier = Modifier) {
-    val reduce = LocalAppThemeController.current.reduceMotionEnabled
+    val reduce = com.example.ui.calm.art.reduceMotion()
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
         animationSpec = if (reduce) tween(0) else tween(1200, easing = FastOutSlowInEasing),
@@ -369,7 +369,7 @@ fun HeroRing(fraction: Float, size: Dp = 64.dp, stroke: Dp = 6.dp, label: String
 /** نوار پیشرفت روی قاب رنگی. */
 @Composable
 fun HeroBar(fraction: Float, modifier: Modifier = Modifier) {
-    val reduce = LocalAppThemeController.current.reduceMotionEnabled
+    val reduce = com.example.ui.calm.art.reduceMotion()
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
         animationSpec = if (reduce) tween(0) else tween(1000, easing = FastOutSlowInEasing),

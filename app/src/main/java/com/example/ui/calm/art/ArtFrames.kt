@@ -130,7 +130,7 @@ fun ExpandableArtEntry(
     content: @Composable () -> Unit
 ) {
     var open by rememberSaveable(key) { mutableStateOf(false) }
-    val reduce = LocalAppThemeController.current.reduceMotionEnabled
+    val reduce = com.example.ui.calm.art.reduceMotion()
     val turn by animateFloatAsState(if (open) 180f else 0f, if (reduce) tween(0) else tween(220), label = "artEntryChevron")
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f

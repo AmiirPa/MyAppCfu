@@ -131,7 +131,7 @@ fun Modifier.markerUnderlines(text: AnnotatedString, layout: () -> TextLayoutRes
     val ranges = text.getStringAnnotations(KEY_POINT_UNDERLINE_TAG, 0, text.length)
     if (ranges.isEmpty()) return this
     return composed {
-        val reduce = LocalAppThemeController.current.reduceMotionEnabled
+        val reduce = com.example.ui.calm.art.reduceMotion()
         val progress = remember(text) { Animatable(if (reduce) 1f else 0f) }
         LaunchedEffect(text, reduce) {
             if (reduce) progress.snapTo(1f) else progress.animateTo(1f, tween(700, delayMillis = 150, easing = FastOutSlowInEasing))

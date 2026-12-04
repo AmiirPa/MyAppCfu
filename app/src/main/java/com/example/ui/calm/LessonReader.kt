@@ -377,7 +377,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
 
         // ── متن بخش ──
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
+            val reduceMotion = com.example.ui.calm.art.reduceMotion()
             AnimatedContent(
                 targetState = if (finished) -1 else index,
                 transitionSpec = {
@@ -980,7 +980,7 @@ private fun StepOrnament(lesson: ZeroLesson) {
 @Composable
 private fun ExampleSection(s: LessonSection.Example, accent: Color) {
     var show by remember(s.index, s.example.question) { mutableStateOf(false) }
-    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
+    val reduceMotion = com.example.ui.calm.art.reduceMotion()
     SectionKicker("مثال ${faDigits(s.index + 1)}", com.example.ui.calm.art.GlyphKind.EXAMPLE)
     ReadingText(s.example.question, accent)
     Spacer(Modifier.height(20.dp))
@@ -1095,7 +1095,7 @@ private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Uni
             )
         }
     }
-    val reduceMotionCheck = LocalAppThemeController.current.reduceMotionEnabled
+    val reduceMotionCheck = com.example.ui.calm.art.reduceMotion()
     AnimatedVisibility(
         visible = chosen != -1,
         enter = if (reduceMotionCheck) fadeIn(tween(0)) else fadeIn(tween(250)) + expandVertically(tween(250))
