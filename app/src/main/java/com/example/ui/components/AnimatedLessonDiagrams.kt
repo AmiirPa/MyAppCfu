@@ -73,6 +73,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.example.data.curriculum.ZeroLesson
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -334,7 +335,6 @@ fun LessonInteractiveVisualCard(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                     color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1
                                 )
                             }
                         }
@@ -945,7 +945,6 @@ private fun InteractiveMathVisualAnimator(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = col,
-                            maxLines = 1
                         )
                         Box(
                             modifier = Modifier
@@ -1450,7 +1449,6 @@ private fun InteractiveAroozVisualAnimator(
                                         fontWeight = FontWeight.Bold,
                                         color = barColor,
                                         textAlign = TextAlign.Center,
-                                        maxLines = 1
                                     )
                                     Box(
                                         modifier = Modifier
@@ -1475,7 +1473,6 @@ private fun InteractiveAroozVisualAnimator(
                                         fontWeight = FontWeight.ExtraBold,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         textAlign = TextAlign.Center,
-                                        maxLines = 1
                                     )
                                 }
                             }
@@ -1725,7 +1722,6 @@ private fun InteractiveArabicVisualAnimator(
                                     color = if (isRoomSelected) accentColor else MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(vertical = 7.dp, horizontal = 2.dp),
-                                    maxLines = 1
                                 )
                             }
                         }
@@ -2486,7 +2482,6 @@ private fun InteractiveEnglishVisualAnimator(
                                             fontWeight = FontWeight.ExtraBold,
                                             color = wCol,
                                             textAlign = TextAlign.Center,
-                                            maxLines = 1
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
@@ -2494,7 +2489,6 @@ private fun InteractiveEnglishVisualAnimator(
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             textAlign = TextAlign.Center,
-                                            maxLines = 2
                                         )
                                     }
                                 }
@@ -3643,7 +3637,6 @@ private fun InteractiveFarsiVisualAnimator(
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             textAlign = TextAlign.Center,
-                                            maxLines = 1
                                         )
                                     }
                                 }
@@ -4282,107 +4275,22 @@ fun SubjectGraphicalMasterTree(
     val (rootTitle, rootSubtitle, branches) = remember(subjectId, lessonId) {
         buildSubjectTreeData(subjectId, accentColor)
     }
-
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(18.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, accentColor.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Surface(
-                color = accentColor,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = BidiFormatter.formatMixedPersianText("🌳 $rootTitle"),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        textAlign = TextAlign.Center
-                    )
-                    Text(
-                        text = BidiFormatter.formatMixedPersianText(rootSubtitle),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.9f),
-                        textAlign = TextAlign.Center
-                    )
-                }
+    // v7: همان نمودار درختی گرافیکی بدون بریدن متن (اندازه‌گیری با TextMeasurer، بزرگ‌نمایی، باز/بسته متحرک)
+    val tree = remember(rootTitle, rootSubtitle, branches) {
+        com.example.ui.components.mindmap.simpleMindTree(
+            rootTitle = rootTitle,
+            rootSubtitle = rootSubtitle,
+            rootColor = accentColor.toArgb().toLong() and 0xFFFFFFFFL,
+            branches = branches.map { br ->
+                Triple("${br.branchBadge} — ${br.branchTitle}", br.branchColor.toArgb().toLong() and 0xFFFFFFFFL, br.leaves)
             }
-
-            branches.forEachIndexed { idx, branch ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(branch.branchColor.copy(alpha = 0.08f))
-                        .border(1.dp, branch.branchColor.copy(alpha = 0.30f), RoundedCornerShape(14.dp))
-                        .padding(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Surface(
-                            color = branch.branchColor,
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("شاخه ${idx + 1}: ${branch.branchBadge}"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
-                        }
-                        Text(
-                            text = BidiFormatter.formatMixedPersianText(branch.branchTitle),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = branch.branchColor
-                        )
-                    }
-
-                    HorizontalDivider(color = branch.branchColor.copy(alpha = 0.2f))
-
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        branch.leaves.forEach { leaf ->
-                            Surface(
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.border(
-                                    1.dp,
-                                    branch.branchColor.copy(alpha = 0.25f),
-                                    RoundedCornerShape(10.dp)
-                                )
-                            ) {
-                                BiDiText(
-                                    text = "🌿 $leaf",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        )
     }
+    com.example.ui.components.mindmap.GraphicalMindMapTree(
+        root = tree,
+        accent = accentColor,
+        tag = "subject_graphical_master_tree"
+    )
 }
 
 private fun buildSubjectTableData(

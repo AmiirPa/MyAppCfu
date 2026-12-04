@@ -300,7 +300,7 @@ object UniversalLessonMindMapAndCodingEngine {
                     tag = "ضد تله"
                 ),
                 MindMapLeafNode(
-                    label = "تست контроلی",
+                    label = "تست کنترلی",
                     detail = lesson.miniCheck.explanation.ifBlank { speedMethod.exampleShortcut },
                     tag = "تثبیت"
                 )
@@ -401,7 +401,7 @@ object UniversalLessonMindMapAndCodingEngine {
             pairs.add(
                 ReflexCodingPair(
                     badge = "تست کلیدی",
-                    whenYouSee = lesson.miniCheck.question.take(110),
+                    whenYouSee = lesson.miniCheck.question.trim(),
                     immediatelyPick = correctOpt,
                     colorHex = 0xFF059669
                 )
@@ -429,7 +429,7 @@ object UniversalLessonMindMapAndCodingEngine {
         }
         if (priorityLine != null) return priorityLine
         val sentences = splitIntoCleanSentences(explanation)
-        return sentences.firstOrNull()?.take(180) ?: explanation.take(180)
+        return sentences.firstOrNull() ?: explanation.trim()
     }
 
     private fun splitIntoCleanSentences(text: String): List<String> {
@@ -478,19 +478,19 @@ object UniversalLessonMindMapAndCodingEngine {
             if (candidate.contains("⟹")) {
                 val p = candidate.split("⟹", limit = 2)
                 if (p[0].isNotBlank() && p[1].isNotBlank()) {
-                    return p[0].trim().take(120) to p[1].trim().lines().first().take(140)
+                    return p[0].trim() to p[1].trim().lines().first().trim()
                 }
             }
             if (candidate.contains("⟵")) {
                 val p = candidate.split("⟵", limit = 2)
                 if (p[0].isNotBlank() && p[1].isNotBlank()) {
-                    return p[0].trim().take(120) to p[1].trim().lines().first().take(140)
+                    return p[0].trim() to p[1].trim().lines().first().trim()
                 }
             }
             if (candidate.contains("⬅")) {
                 val p = candidate.split("⬅", limit = 2)
                 if (p[0].isNotBlank() && p[1].isNotBlank()) {
-                    return p[0].trim().take(120) to p[1].trim().lines().first().take(140)
+                    return p[0].trim() to p[1].trim().lines().first().trim()
                 }
             }
         }
