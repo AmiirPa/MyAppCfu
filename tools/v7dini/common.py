@@ -154,7 +154,7 @@ def explain_terms(L,terms,found_titles,found_prefix,max_box=14):
                 if any(a<=m.start() and m.end()<=b for a,b in used):  # زیرواژهٔ یک واژهٔ بلندتر در همین خط
                     continue
                 used.append((m.start(),m.end())); seen_set.add(t); seen.append((t,d,e,n))
-                if si>0: add.append(f'   🔤 «{t}» {d}. مثال: {e}.')
+                if si>0: add.append(f'   🔤 «{t}» {d}. مثال: {e.rstrip(".")}.')  # e may already end with '.' (no accidental '..')
             out.extend(add)
         st['b']='\n'.join(out)
     # واژه‌هایی که فقط در مثال‌ها آمده‌اند هم در جعبه بیایند
