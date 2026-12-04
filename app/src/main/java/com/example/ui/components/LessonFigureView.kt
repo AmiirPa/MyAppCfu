@@ -1,6 +1,22 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
@@ -81,36 +97,118 @@ fun rememberFigurePalette(): FigurePalette {
 
 private fun Color.luminanceApprox(): Float = 0.2126f * red + 0.7152f * green + 0.0722f * blue
 
-/** کارت کامل یک شکل درس: عنوان، شکل، توضیح و منبع. */
+/**
+ * کارت کامل یک شکل درس: عنوان، شکل، توضیح و منبع.
+ * v7 گرافیکی: قاب گرد با حاشیهٔ گرادیانی رنگ تأکید، سربرگ با نشان «شکل»، بوم داخلی با شبکهٔ نقطه‌ای ملایم
+ * و ورود نرم (محو + بزرگ شدن) هنگام ظاهر شدن؛ با «کاهش حرکت» بی‌حرکت.
+ */
 @Composable
 fun LessonFigureCard(figure: LessonFigure, modifier: Modifier = Modifier) {
     val doc = remember(figure.svg) { runCatching { MiniSvg.parse(figure.svg) }.getOrNull() }
+    val cs = MaterialTheme.colorScheme
+    val dark = cs.surface.luminanceApprox() < 0.5f
+    val accent = cs.primary
+    val accent2 = cs.tertiary
+    val reduce = com.example.ui.calm.art.reduceMotion()
+    val enter = remember(figure.svg) { Animatable(if (reduce) 1f else 0f) }
+    LaunchedEffect(figure.svg, reduce) {
+        if (reduce) enter.snapTo(1f) else enter.animateTo(1f, tween(520, easing = FastOutSlowInEasing))
+    }
+    val outer = RoundedCornerShape(22.dp)
+    val inner = RoundedCornerShape(16.dp)
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-    ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (figure.title.isNotBlank()) {
-                Text(
-                    figure.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                val v = enter.value
+                alpha = v
+                val sc = 0.94f + 0.06f * v
+                scaleX = sc; scaleY = sc
+                translationY = (1f - v) * 12.dp.toPx()
             }
-            if (doc != null) {
-                MiniSvgImage(doc, Modifier.fillMaxWidth())
-            } else {
-                Text("این شکل قابل نمایش نیست.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            .shadow(if (dark) 0.dp else 6.dp, outer, ambientColor = accent.copy(alpha = 0.35f), spotColor = accent.copy(alpha = 0.35f))
+            .border(
+                1.4.dp,
+                Brush.linearGradient(listOf(accent.copy(alpha = 0.75f), accent2.copy(alpha = 0.45f), accent.copy(alpha = 0.15f))),
+                outer
+            ),
+        shape = outer,
+        color = if (dark) cs.surfaceContainerHigh else cs.surfaceContainerLowest
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (figure.title.isNotBlank()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FigureBadge(accent, accent2)
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        figure.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(inner)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(accent.copy(alpha = if (dark) 0.10f else 0.06f), cs.surfaceVariant.copy(alpha = if (dark) 0.35f else 0.45f))
+                        )
+                    )
+                    .drawBehind {
+                        // شبکهٔ نقطه‌ای کاغذ شطرنجی
+                        val step = 16.dp.toPx()
+                        val r = 0.9.dp.toPx()
+                        val dot = accent.copy(alpha = if (dark) 0.16f else 0.12f)
+                        var y = step / 2f
+                        while (y < size.height) {
+                            var x = step / 2f
+                            while (x < size.width) {
+                                drawCircle(dot, r, Offset(x, y))
+                                x += step
+                            }
+                            y += step
+                        }
+                    }
+                    .border(1.dp, accent.copy(alpha = if (dark) 0.25f else 0.16f), inner)
+                    .padding(10.dp)
+            ) {
+                if (doc != null) {
+                    MiniSvgImage(doc, Modifier.fillMaxWidth())
+                } else {
+                    Text("این شکل قابل نمایش نیست.", style = MaterialTheme.typography.bodySmall, color = cs.error)
+                }
             }
             if (figure.caption.isNotBlank()) {
-                Text(figure.caption, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(figure.caption, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
             }
             if (figure.source.isNotBlank()) {
-                Text("منبع: ${figure.source}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f))
+                Text("منبع: ${figure.source}", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant.copy(alpha = 0.8f))
             }
         }
+    }
+}
+
+/** نشان کوچک «شکل»: کاشی گرادیانی با مثلث، دایره و مربع سفید. */
+@Composable
+private fun FigureBadge(a: Color, b: Color) {
+    Canvas(
+        Modifier
+            .size(30.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(Brush.linearGradient(listOf(a, b)))
+    ) {
+        val w = size.width
+        val white = Color.White.copy(alpha = 0.95f)
+        drawCircle(white, w * 0.15f, Offset(w * 0.68f, w * 0.32f))
+        val tri = Path().apply {
+            moveTo(w * 0.22f, w * 0.78f); lineTo(w * 0.42f, w * 0.40f); lineTo(w * 0.62f, w * 0.78f); close()
+        }
+        drawPath(tri, white)
+        drawRect(white.copy(alpha = 0.75f), topLeft = Offset(w * 0.56f, w * 0.56f), size = androidx.compose.ui.geometry.Size(w * 0.24f, w * 0.24f))
     }
 }
 
@@ -120,7 +218,7 @@ fun MiniSvgImage(doc: MiniSvg.Doc, modifier: Modifier = Modifier) {
     val palette = rememberFigurePalette()
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
+    val reduceMotion = com.example.ui.calm.art.reduceMotion()
     var timeSec by remember(doc) { mutableFloatStateOf(0f) }
     if (doc.hasAnimation && !reduceMotion) {
         LaunchedEffect(doc) {

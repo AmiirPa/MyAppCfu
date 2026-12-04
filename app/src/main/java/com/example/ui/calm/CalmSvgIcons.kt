@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -1388,12 +1390,19 @@ fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, 
     val lum = accent.luminance()
     val base = if (lum > 0.40f) androidx.compose.ui.graphics.lerp(accent, Color.Black, ((lum - 0.40f) * 1.6f + 0.25f).coerceAtMost(0.6f)) else accent
     val top = androidx.compose.ui.graphics.lerp(base, Color.White, 0.18f)
-    val bottom = androidx.compose.ui.graphics.lerp(base, Color.Black, 0.22f)
+    // v7 گرافیکی: گرادیان دورنگ (فام چرخیده) + سایهٔ رنگی نرم + لبهٔ نوری
+    val bottom = androidx.compose.ui.graphics.lerp(com.example.ui.calm.art.Vivid.hueShift(base, 26f), Color.Black, 0.24f)
     Box(
         modifier = modifier
             .size(size)
+            .shadow(size * 0.14f, shape, ambientColor = base.copy(alpha = 0.55f), spotColor = base.copy(alpha = 0.55f))
             .clip(shape)
             .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(top, bottom)))
+            .border(
+                0.8.dp,
+                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.50f), Color.White.copy(alpha = 0.04f))),
+                shape
+            )
             .drawBehind {
                 drawCircle(
                     androidx.compose.ui.graphics.Brush.radialGradient(
