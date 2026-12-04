@@ -39,7 +39,22 @@ object KeyPhraseMarkup {
     private val RULE_WORDS = listOf("قاعده", "فرمول", "حکم", "قانون")
     private val DATE_WORDS = listOf("هجری", "شمسی", "قمری", "میلادی", "ق.م", "ه.ش", "ه.ق", "ق‌م")
     private val NUMBER = Regex("[0-9۰-۹]+(?:[/\\-.٫٬][0-9۰-۹]+)*")
-    private val LEAD_TRIM = charArrayOf(' ', '•', '-', '–', '*', '▪', '◂', '\u200F', '\u200E', '\u200C', '⚠', '❗', '📌', '⭐', '🔑', '💡', '️')
+    // نشانه‌های آغاز سطر؛ ایموجی‌ها (📌 🔑 💡) دو واحد UTF-16 هستند و در Char جا نمی‌شوند، پس با code point مقایسه می‌شود.
+    private val LEAD_TRIM: Set<Int> = buildSet {
+        val chars = " •-–*▪◂\u200F\u200E\u200C⚠❗📌⭐🔑💡\uFE0F"
+        var i = 0
+        while (i < chars.length) {
+            val cp = Character.codePointAt(chars, i)
+            add(cp)
+            i += Character.charCount(cp)
+        }
+    }
+
+    /** طول (به واحد UTF-16) نشانهٔ آغازین در [i]، یا ۰ اگر نشانه نیست. */
+    private fun leadTrimLen(t: String, i: Int): Int {
+        val cp = Character.codePointAt(t, i)
+        return if (cp in LEAD_TRIM) Character.charCount(cp) else 0
+    }
 
     fun maxSpansFor(length: Int): Int = (1 + length / 70).coerceIn(1, 4)
 
@@ -84,7 +99,7 @@ object KeyPhraseMarkup {
         val colon = t.indexOfFirst { it == ':' || it == '：' }
         if (colon in 2..44) {
             var s = 0
-            while (s < colon && t[s] in LEAD_TRIM) s++
+            while (s < colon) { val n = leadTrimLen(t, s); if (n == 0) break; s += n }
             var e = colon
             while (e > s && t[e - 1] == ' ') e--
             val head = t.substring(s, e)
@@ -100,7 +115,7 @@ object KeyPhraseMarkup {
         }
         // «دام …» / «⚠ هشدار …» بدون دونقطه: فقط همان واژهٔ آغازین
         var s = 0
-        while (s < t.length && t[s] in LEAD_TRIM) s++
+        while (s < t.length) { val n = leadTrimLen(t, s); if (n == 0) break; s += n }
         val w = TRAP_WORDS.firstOrNull { t.startsWith(it, s) } ?: return null
         return MarkSpan(s, s + w.length, MarkKind.TRAP)
     }

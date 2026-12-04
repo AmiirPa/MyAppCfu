@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import kotlin.math.cos
 import kotlin.math.sin
@@ -279,7 +280,7 @@ fun SectionOrnament(subjectId: String, color: Color, modifier: Modifier = Modifi
         )
         val y = size.height / 2f
         drawLine(fade, Offset(0f, y), Offset(size.width, y), 1.2f * density)
-        androidx.compose.ui.graphics.drawscope.clipRect {
+        clipRect {
             drawSubjectMotif(kind, t.value, color.copy(alpha = 0.9f))
         }
         val r = size.height * 0.30f
