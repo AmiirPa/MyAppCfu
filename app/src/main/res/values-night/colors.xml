@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night Mode Adaptive Icon Colors (مینیمال مشکی و سفید - حالت تیره) -->
+    <color name="icon_bg_start">#FF09090B</color>
+    <color name="icon_bg_end">#FF141417</color>
+    <color name="icon_ring_stroke">#FF27272A</color>
+    <color name="icon_card_surface">#FF18181B</color>
+    <color name="icon_fg_primary">#FFFFFFFF</color>
+    <color name="icon_fg_secondary">#FFD4D4D8</color>
+    <color name="icon_fg_accent">#FFF4F4F5</color>
+    <color name="icon_fg_badge">#FFFFFFFF</color>
+    <color name="icon_page_fill">#FF09090B</color>
+</resources>
