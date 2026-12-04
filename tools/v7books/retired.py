@@ -94,9 +94,39 @@ BY_BOOK = {
         "math_02b_sets_venn_intervals": "math1-z12-mokhtasat-majmooe",
         "math_01_signs_fractions": "math1-r1-adad-kasr-darsad",
     },
+    "math2": {
+        # درس‌های قدیمی ریاضی و آمار ۲ (یازدهم) → درس کتاب‌محور (نسخهٔ قدیمی در کتابخانهٔ اختیاری)
+        "math2-11-ch1-logic-propositions": "math2-f1-d1-gozare-tarkib",
+        "math_08_logic_propositions": "math2-f1-d1-gozare-tarkib",
+        "math-practice-02-math11": "math2-f1-d1-gozare-tarkib",
+        "math_11_grade11_functions_exponential": "math2-f2-d1-tavabe-sabet-chandzabete-hamani",
+        "math2-11-ch2-step-abs-functions": "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
+        "math_05c_grade11_functions_indices": "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
+        "math11-ch2-function-operations": "math2-f2-d3-amal-rooye-tavabe",
+        "math2-11-ch3-indices-interpolation": "math2-f3-d1-shakhes-amari",
+        "math11-ch3-interpolation": "math2-f3-d2-seri-zamani",
+        "math_07_grade12_regression_time_series": "math2-f3-d2-seri-zamani",
+    },
+    "math3": {
+        # درس‌های قدیمی ریاضی و آمار ۳ (دوازدهم) → درس کتاب‌محور چاپ ۱۴۰۵
+        "math_07_combinatorics_probability": "math3-f1-d1-shomaresh",
+        "math-practice-03-math12": "math3-f1-d1-shomaresh",
+        # احتمال شرطی/پیشامد مستقل در چاپ ۱۴۰۵ نیست؛ نزدیک‌ترین درس کتاب (نسخهٔ قدیمی در کتابخانهٔ اختیاری)
+        "math3-12-ch1-independent-events": "math3-f1-d2-ehtemal",
+        "math_10_conditional_probability": "math3-f1-d2-ehtemal",
+        # رگرسیون خطی در این چاپ نیست؛ نزدیک‌ترین درس: الگوی خطی
+        "math12-ch2-linear-regression": "math3-f2-d2-donbale-hesabi",
+        "math_05_sequences_arithmetic": "math3-f2-d2-donbale-hesabi",
+        "math_05d_sequences_arithmetic_deep": "math3-f2-d2-donbale-hesabi",
+        "math_05e_sequences_geometric_deep": "math3-f3-d1-donbale-hendesi",
+        "math12-ch3-nth-root-rational-power": "math3-f3-d2-risheh-nom-tavan-gooya",
+        "math-gap-12-exponential-radical-equations": "math3-f3-d3-tabe-nemayi",
+    },
     "phil1": {
         # فلسفه ۱ یازدهم: شناسه‌های قدیمی که درس کتاب‌محورشان شناسهٔ دیگری دارد (نسخهٔ قدیمی در کتابخانهٔ اختیاری)
         "phil1-02-rishehaye-falsafeh": "phil1-02-rishe-va-shakheha",
+        # درس شکاف «آغاز تاریخی فلسفه» شاخهٔ main (BookGapLessons1406) همان درس ۴ کتاب است؛ پس از ادغام نسخهٔ main به کتابخانهٔ اختیاری می‌رود
+        "phil1-04-aghaz-tarikhi-falsafeh": "phil1-04-aghaz-tarikhi",
         "phil1-04-abzarhaye-shenakht": "phil1-07-abzar-shenakht",
         "phil1-06-jahan-va-saraghaz": "phil1-06-emkan-shenakht",
         "phil1-07-zibayi-va-honar": None,  # در کتاب چاپ ۱۴۰۴ نیست
