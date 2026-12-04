@@ -44,6 +44,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -98,6 +99,7 @@ private sealed interface LessonSection {
     data class Example(val index: Int, val example: WorkedExample) : LessonSection
     data class Summary(
         val points: List<String>,
+        val formulas: List<String>,
         val memoryHooks: List<String>,
         val traps: List<String>,
         val glossary: List<com.example.data.curriculum.GlossaryItem>
@@ -111,15 +113,17 @@ private fun buildSections(lesson: ZeroLesson): List<LessonSection> = buildList {
     val showDiagram = com.example.ui.components.hasMatchingInteractiveDiagram(lesson)
     steps.forEachIndexed { i, s -> add(LessonSection.Step(i, steps.size, s, withDiagram = showDiagram && i == 0)) }
     lesson.workedExamples.filter { it.question.isNotBlank() }.forEachIndexed { i, e -> add(LessonSection.Example(i, e)) }
-    val points = (lesson.keyPoints + lesson.goldenFormulas).map { it.trim() }.filter { it.isNotBlank() }.distinct()
+    // v7 درس مصوّر: «فرمول‌های طلایی» جدا از نکته‌ها و با کارت طلایی؛ کلید «حفظ شد» همان قبلی می‌ماند.
+    val formulas = lesson.goldenFormulas.map { it.trim() }.filter { it.isNotBlank() }.distinct()
+    val points = lesson.keyPoints.map { it.trim() }.filter { it.isNotBlank() && it !in formulas }.distinct()
     val memoryHooks = lesson.steps.map { it.memoryTrick.trim() }.filter { it.isNotBlank() }.distinct()
     val traps = (lesson.examTraps + lesson.workedExamples.map { it.commonTrapAlert })
         .map { it.trim() }
         .filter { it.isNotBlank() }
         .distinct()
     val glossary = lesson.glossary.filter { it.term.isNotBlank() && it.meaning.isNotBlank() }
-    if (points.isNotEmpty() || memoryHooks.isNotEmpty() || traps.isNotEmpty() || glossary.isNotEmpty()) {
-        add(LessonSection.Summary(points, memoryHooks, traps, glossary))
+    if (points.isNotEmpty() || formulas.isNotEmpty() || memoryHooks.isNotEmpty() || traps.isNotEmpty() || glossary.isNotEmpty()) {
+        add(LessonSection.Summary(points, formulas, memoryHooks, traps, glossary))
     }
     if (lesson.miniCheck.question.isNotBlank() && lesson.miniCheck.options.size >= 2) add(LessonSection.Check)
 }
@@ -130,6 +134,14 @@ private fun sectionShortLabel(section: LessonSection): String = when (section) {
     is LessonSection.Example -> "مثال ${faDigits(section.index + 1)}"
     is LessonSection.Summary -> "جمع‌بندی"
     LessonSection.Check -> "سؤال پایانی"
+}
+
+private fun sectionPart(section: LessonSection): LessonPart = when (section) {
+    LessonSection.Intro -> LessonPart.INTRO
+    is LessonSection.Step -> LessonPart.STEP
+    is LessonSection.Example -> LessonPart.EXAMPLE
+    is LessonSection.Summary -> LessonPart.SUMMARY
+    LessonSection.Check -> LessonPart.CHECK
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -250,37 +262,69 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 )
             }
         }
-        ThinProgress(
-            fraction = if (finished) 1f else (index + 1f) / sections.size,
-            modifier = Modifier.padding(horizontal = ScreenPadding),
-            height = 4.dp
+        // ── v7 درس مصوّر: نشانگر گام‌ها (هر بخش به رنگ نوع خودش) ──
+        val parts = remember(sections) { sections.map { sectionPart(it) } }
+        var showOutline by remember { mutableStateOf(false) }
+        LessonStepTrack(
+            parts = parts,
+            current = index,
+            finished = finished,
+            modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 2.dp),
+            onClick = if (!finished && sections.size > 1) ({ showOutline = true }) else null
         )
         if (isOptional) {
             OptionalBadge(Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
         }
 
-        // ── «مشکل دارم / پیش‌نیازها» و بازگشت به درسی که از آن آمده‌ای ──
+        // ── عنوان بخش فعلی + «مشکل دارم / پیش‌نیازها» + فهرست بخش‌ها، در یک ردیف ──
         var showStuck by remember(lesson.id) { mutableStateOf(false) }
         val previousLessonId = nav.stack.getOrNull(nav.stack.lastIndex - 1)?.let { it as? Route.Lesson }?.lessonId
         val previousTitle = remember(previousLessonId) { previousLessonId?.let { lessonById[it]?.title } }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = ScreenPadding - 8.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                .padding(start = ScreenPadding, end = 4.dp, top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            if (previousTitle != null) {
-                TextButton(onClick = { nav.pop() }, modifier = Modifier.weight(1f).testTag("back_to_previous_lesson")) {
-                    Text(
-                        "بازگشت به «$previousTitle»",
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            if (!finished && sections.isNotEmpty()) {
+                val part = parts[index]
+                com.example.ui.calm.art.GlyphBadge(part.glyph, lessonPartAccent(part), size = 24.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "${sectionShortLabel(sections[index])} · ${faDigits(index + 1)} از ${faDigits(sections.size)}",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = lessonPartAccent(part),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+            StuckButton { showStuck = true }
+            if (!finished && sections.size > 1) {
+                IconButton(onClick = { showOutline = true }, modifier = Modifier.testTag("lesson_outline_btn")) {
+                    Icon(
+                        androidx.compose.material.icons.Icons.AutoMirrored.Filled.List,
+                        contentDescription = "فهرست بخش‌ها",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-            StuckButton { showStuck = true }
+        }
+        if (previousTitle != null) {
+            TextButton(
+                onClick = { nav.pop() },
+                modifier = Modifier.padding(horizontal = ScreenPadding - 8.dp).testTag("back_to_previous_lesson")
+            ) {
+                Text(
+                    "بازگشت به «$previousTitle»",
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
         }
         if (showStuck) {
             StuckOnTopicSheet(
@@ -294,81 +338,61 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             )
         }
 
-        // ── پیمایش بخش‌ها: عنوان بخش فعلی + فهرست کامل بخش‌ها در برگهٔ پایینی ──
-        if (!finished && sections.size > 1) {
-            var showOutline by remember { mutableStateOf(false) }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = ScreenPadding, end = 8.dp, top = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+        // ── فهرست کامل بخش‌ها در برگهٔ پایینی (هر بخش با نشانه و رنگ نوع خودش) ──
+        if (!finished && showOutline && sections.size > 1) {
+            androidx.compose.material3.ModalBottomSheet(onDismissRequest = { showOutline = false }) {
                 Text(
-                    text = "بخش ${faDigits(index + 1)} از ${faDigits(sections.size)}، ${sectionShortLabel(sections[index])}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f)
+                    "بخش‌های این درس",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
                 )
-                TextButton(onClick = { showOutline = true }) {
-                    Text("فهرست بخش‌ها", style = MaterialTheme.typography.labelLarge)
-                }
-            }
-            if (showOutline) {
-                androidx.compose.material3.ModalBottomSheet(onDismissRequest = { showOutline = false }) {
-                    Text(
-                        "بخش‌های این درس",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                    )
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(bottom = 24.dp)
-                    ) {
-                        sections.forEachIndexed { secIdx, sec ->
-                            val isSelected = secIdx == index
-                            val isPassed = secIdx < index
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { index = secIdx; showOutline = false }
-                                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    Modifier
-                                        .size(28.dp)
-                                        .background(
-                                            when {
-                                                isSelected -> MaterialTheme.colorScheme.primary
-                                                isPassed -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-                                                else -> MaterialTheme.colorScheme.surfaceVariant
-                                            },
-                                            CircleShape
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (isPassed) {
-                                        Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-                                    } else {
-                                        Text(
-                                            faDigits(secIdx + 1),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 24.dp)
+                ) {
+                    sections.forEachIndexed { secIdx, sec ->
+                        val isSelected = secIdx == index
+                        val isPassed = secIdx < index
+                        val part = parts[secIdx]
+                        val pAccent = lessonPartAccent(part)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { index = secIdx; showOutline = false }
+                                .background(if (isSelected) pAccent.copy(alpha = 0.10f) else Color.Transparent)
+                                .padding(horizontal = 24.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                com.example.ui.calm.art.GlyphBadge(part.glyph, pAccent, size = 34.dp)
+                                if (isPassed) {
+                                    Box(
+                                        Modifier
+                                            .align(Alignment.BottomEnd)
+                                            .size(15.dp)
+                                            .background(CalmSuccess, CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(Icons.Filled.Check, contentDescription = "خوانده شد", tint = Color.White, modifier = Modifier.size(11.dp))
                                     }
                                 }
-                                Spacer(Modifier.width(14.dp))
-                                Text(
-                                    sectionShortLabel(sec),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
                             }
+                            Spacer(Modifier.width(14.dp))
+                            Text(
+                                sectionShortLabel(sec),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (isSelected) pAccent else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                faDigits(secIdx + 1),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -492,7 +516,7 @@ val LocalLessonLinker = androidx.compose.runtime.staticCompositionLocalOf<Lesson
 
 /** متن درس: پاراگراف‌ها، گلوله‌ها و گام‌های جدا با فاصله‌گذاری استاندارد؛ فرمول‌های ریاضی و گرامر انگلیسی در کادر چپ‌به‌راست مجزا. */
 @Composable
-fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) {
+fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, cardBullets: Boolean = false) {
     val controller = LocalAppThemeController.current
     val persianDigitsMode = controller.usePersianDigits
     val linker = LocalLessonLinker.current
@@ -618,6 +642,20 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                             .withGlossaryTerms(glossary, accent)
                     }
                     val layoutHolder = remember { arrayOfNulls<androidx.compose.ui.text.TextLayoutResult>(1) }
+                    // v7 درس مصوّر: هر گلوله (•) یک کارت کوچک نرم، و خط عنوان‌مانند (📖 …:) برچسب رنگی.
+                    // متن خط دست نمی‌خورد تا نشان‌گذاری‌های کاربر (لمس طولانی) همان بماند.
+                    val isBullet = cardBullets && block.line.trimStart().startsWith("•")
+                    val isHeading = cardBullets && !isBullet && isInlineHeadingLine(block.line)
+                    val lineBox = when {
+                        isBullet -> Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(accent.copy(alpha = 0.06f))
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                        isHeading -> Modifier.fillMaxWidth().padding(top = 6.dp)
+                        else -> Modifier.fillMaxWidth()
+                    }
+                    Box(lineBox) {
                     Text(
                         text = styled,
                         modifier = Modifier
@@ -643,11 +681,19 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                                     )
                                 }
                             ),
-                        style = style.copy(textDirection = TextDirection.Rtl),
-                        color = onSurface,
+                        style = if (isHeading) {
+                            style.copy(
+                                textDirection = TextDirection.Rtl,
+                                fontSize = style.fontSize * 0.86f,
+                                lineHeight = style.lineHeight * 0.8f,
+                                fontWeight = FontWeight.Bold
+                            )
+                        } else style.copy(textDirection = TextDirection.Rtl),
+                        color = if (isHeading) accent else onSurface,
                         textAlign = textAlign,
                         onTextLayout = { layoutHolder[0] = it }
                     )
+                    }
                 }
             }
         }
@@ -799,9 +845,17 @@ private fun IntroSection(
         }
     )
     Spacer(Modifier.height(12.dp))
-    // راهنمای کوچک معنای رنگ‌ها و زیرخط‌ها (یک بار، بالای درس)
-    com.example.ui.calm.reading.HighlightLegend(com.example.ui.calm.reading.rememberMarkPalette(MaterialTheme.colorScheme.primary))
-    Spacer(Modifier.height(14.dp))
+    // راهنمای معنای رنگ‌ها و زیرخط‌ها: تاشو تا بالای درس خلوت بماند
+    CollapsiblePartCard(
+        part = LessonPart.NOTE,
+        title = "راهنمای رنگ‌ها و زیرخط‌ها",
+        subtitle = "معنی هایلایت‌های متن درس",
+        key = "legend_${lesson.id}",
+        tag = "lesson_legend_card"
+    ) {
+        com.example.ui.calm.reading.HighlightLegend(com.example.ui.calm.reading.rememberMarkPalette(MaterialTheme.colorScheme.primary))
+    }
+    Spacer(Modifier.height(6.dp))
     // ── «اول این‌ها رو بلد باش»: بالای درس، پیش از هر توضیحی ──
     val prereqs = remember(lesson.id, allLessons, progress) { prerequisitesFor(lesson, allLessons, progress, prerequisiteLinks) }
     val keyTerms = remember(lesson.id, glossary) {
@@ -819,7 +873,10 @@ private fun IntroSection(
         )
         Spacer(Modifier.height(18.dp))
     }
-    if (lesson.subtitle.isNotBlank()) ReadingText(lesson.subtitle)
+    if (lesson.subtitle.isNotBlank()) {
+        Spacer(Modifier.height(14.dp))
+        LessonPartCard(LessonPart.INTRO, "این درس دربارهٔ چیست؟") { ReadingText(lesson.subtitle, cardBullets = true) }
+    }
     LessonFiguresAt(lesson.id, 0)
     if (false && controller.showPrerequisitesBeforeLesson && prerequisiteLinks.isNotEmpty()) { // v7-ui: جای خود را به «اول این‌ها رو بلد باش» داد
         Spacer(Modifier.height(22.dp))
@@ -904,7 +961,11 @@ private fun IntroSection(
     }
     if (lesson.whyStudentsStruggle.isNotBlank() && lesson.whyStudentsStruggle != lesson.subtitle) {
         Spacer(Modifier.height(22.dp))
-        QuietBox(title = "چرا این درس برای خیلی‌ها سخت است؟") { ReadingText(lesson.whyStudentsStruggle) }
+        CollapsiblePartCard(
+            part = LessonPart.TRAP,
+            title = "چرا این درس برای خیلی‌ها سخت است؟",
+            key = "why_${lesson.id}"
+        ) { ReadingText(lesson.whyStudentsStruggle) }
     }
     LessonKonkoorQuestionsEntry(lesson.id)
     Spacer(Modifier.height(22.dp))
@@ -928,17 +989,31 @@ private fun LessonFiguresAt(lessonId: String, afterStep: Int) {
 @Composable
 private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color) {
     val controller = LocalAppThemeController.current
-    SectionKicker("بخش ${faDigits(s.index + 1)} از ${faDigits(s.total)}", com.example.ui.calm.art.GlyphKind.STEP)
+    SectionKicker("گام ${faDigits(s.index + 1)} از ${faDigits(s.total)}", com.example.ui.calm.art.GlyphKind.STEP)
     if (s.step.title.isNotBlank()) SectionHeading(s.step.title)
-    ReadingText(s.step.simpleExplanation, accent)
+    // توضیح خودمانی همیشه پیداست؛ «آموزش کامل خط‌به‌خط» در کارت تاشو
+    val (mainText, detailText) = remember(s.step.simpleExplanation) { splitDetailedPart(s.step.simpleExplanation) }
+    ReadingText(mainText, accent, cardBullets = true)
     if (s.step.visualDiagramText.isNotBlank()) {
-        Spacer(Modifier.height(18.dp))
-        SmartDiagramAndFormulaBlock(rawText = s.step.visualDiagramText, accentColor = accent)
+        Spacer(Modifier.height(20.dp))
+        LessonDiagramCard(s.step.visualDiagramText)
     }
     LessonFiguresAt(lesson.id, s.index + 1)
     if (controller.showMnemonicsAndMemoryTricks && s.step.memoryTrick.isNotBlank()) {
         Spacer(Modifier.height(18.dp))
-        QuietBox(title = "برای اینکه یادت بماند") { ReadingText(s.step.memoryTrick, accent) }
+        LessonPartCard(LessonPart.MEMORY, "برای اینکه یادت بماند", tag = "lesson_memory_card") {
+            ReadingText(s.step.memoryTrick, lessonPartAccent(LessonPart.MEMORY))
+        }
+    }
+    if (detailText.isNotBlank()) {
+        Spacer(Modifier.height(14.dp))
+        CollapsiblePartCard(
+            part = LessonPart.NOTE,
+            title = "آموزش کامل و خط‌به‌خط این گام",
+            subtitle = "همهٔ نکته‌های جزئی، برای مرور دقیق",
+            key = "detail_${lesson.id}_${s.index}",
+            tag = "lesson_step_detail"
+        ) { ReadingText(detailText, accent, cardBullets = true) }
     }
     if (s.withDiagram) LessonVisualLabEntry(lesson, accent)
     StepOrnament(lesson)
@@ -981,9 +1056,12 @@ private fun StepOrnament(lesson: ZeroLesson) {
 private fun ExampleSection(s: LessonSection.Example, accent: Color) {
     var show by remember(s.index, s.example.question) { mutableStateOf(false) }
     val reduceMotion = com.example.ui.calm.art.reduceMotion()
+    val exAccent = lessonPartAccent(LessonPart.EXAMPLE)
     SectionKicker("مثال ${faDigits(s.index + 1)}", com.example.ui.calm.art.GlyphKind.EXAMPLE)
-    ReadingText(s.example.question, accent)
-    Spacer(Modifier.height(20.dp))
+    LessonPartCard(LessonPart.EXAMPLE, "صورت مسئله", tag = "lesson_example_question") {
+        ReadingText(s.example.question, exAccent)
+    }
+    Spacer(Modifier.height(16.dp))
     if (!show) {
         SecondaryAction("دیدن راه‌حل قدم‌به‌قدم", modifier = Modifier.fillMaxWidth()) { show = true }
     }
@@ -992,16 +1070,16 @@ private fun ExampleSection(s: LessonSection.Example, accent: Color) {
         enter = if (reduceMotion) fadeIn(tween(0)) else fadeIn(tween(250)) + expandVertically(tween(250))
     ) {
         Column {
-            QuietBox(title = "راه‌حل") {
-                if (s.example.stepByStepSolution.any { it in BoxChars }) {
-                    SmartDiagramAndFormulaBlock(rawText = s.example.stepByStepSolution, accentColor = accent)
-                } else {
-                    ReadingText(s.example.stepByStepSolution, accent)
-                }
+            LessonPartCard(LessonPart.SOLUTION, "راه‌حل قدم‌به‌قدم", tag = "lesson_example_solution") {
+                SolutionTimeline(s.example.stepByStepSolution, lessonPartAccent(LessonPart.SOLUTION))
             }
             if (s.example.commonTrapAlert.isNotBlank()) {
-                Spacer(Modifier.height(14.dp))
-                QuietBox(title = "حواست باشد") { ReadingText(s.example.commonTrapAlert, accent) }
+                Spacer(Modifier.height(12.dp))
+                CollapsiblePartCard(
+                    part = LessonPart.TRAP,
+                    title = "حواست باشد: دام این مثال",
+                    key = "extrap_${s.index}_${s.example.question.hashCode()}"
+                ) { ReadingText(s.example.commonTrapAlert, lessonPartAccent(LessonPart.TRAP)) }
             }
         }
     }
@@ -1014,32 +1092,43 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     val memoStore = remember(memoCtx) { com.example.data.memorization.MemorizedStore.get(memoCtx) }
     SectionKicker("جمع‌بندی", com.example.ui.calm.art.GlyphKind.SUMMARY)
     SectionHeading("نکته‌های اصلی و طلایی این درس")
-    if (s.points.isNotEmpty()) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            s.points.forEach { p ->
-                val key = "sum:$lessonId#${p.hashCode().toString(36)}"
-                val memorized = memoStore.isMemorized(key)
-                QuietBox {
-                    ReadingText(p)
-                    Spacer(Modifier.height(8.dp))
-                    // «حفظ شد»: یک لمس؛ روی دستگاه ذخیره می‌شود (همان انبار قسمت‌های حفظی)
-                    Surface(
-                        onClick = { memoStore.toggle(key) },
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (memorized) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                        modifier = Modifier.testTag("memorized_toggle")
+    // کلید «حفظ شد» همان کلید قبلی است تا وضعیت ذخیره‌شده از دست نرود.
+    fun memoKey(p: String) = "sum:$lessonId#${p.hashCode().toString(36)}"
+    if (s.formulas.isNotEmpty()) {
+        LessonPartCard(LessonPart.FORMULA, "فرمول‌ها و قاعده‌های طلایی", subtitle = "${faDigits(s.formulas.size)} مورد", tag = "lesson_golden_formulas") {
+            val gold = lessonPartAccent(LessonPart.FORMULA)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                s.formulas.forEach { f ->
+                    val key = memoKey(f)
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(gold.copy(alpha = 0.08f))
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
                     ) {
-                        Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (memorized) {
-                                Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                            }
-                            Text(
-                                if (memorized) "حفظ شد" else "حفظ شد؟",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (memorized) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
-                            )
+                        ReadingText(f, gold)
+                        Spacer(Modifier.height(6.dp))
+                        MemorizedChip(memoStore.isMemorized(key)) { memoStore.toggle(key) }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+    if (s.points.isNotEmpty()) {
+        val pAccent = lessonPartAccent(LessonPart.SUMMARY)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            s.points.forEachIndexed { i, p ->
+                val key = memoKey(p)
+                LessonPartCard(LessonPart.SUMMARY, title = null) {
+                    Row(verticalAlignment = Alignment.Top) {
+                        NumberDot(i + 1, pAccent, size = 26.dp, filled = false)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            ReadingText(p, pAccent)
+                            Spacer(Modifier.height(6.dp))
+                            MemorizedChip(memoStore.isMemorized(key)) { memoStore.toggle(key) }
                         }
                     }
                 }
@@ -1047,28 +1136,57 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
         }
     }
     if (controller.showMnemonicsAndMemoryTricks && s.memoryHooks.isNotEmpty()) {
-        Spacer(Modifier.height(22.dp))
-        SubSectionTitle("رمزها و قلاب‌های حافظهٔ این درس", com.example.ui.calm.art.GlyphKind.MEMORY)
-        Spacer(Modifier.height(10.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            s.memoryHooks.forEach { hook -> QuietBox { ReadingText(hook) } }
+        Spacer(Modifier.height(16.dp))
+        LessonPartCard(LessonPart.MEMORY, "رمزها و قلاب‌های حافظهٔ این درس", subtitle = "${faDigits(s.memoryHooks.size)} قلاب") {
+            val m = lessonPartAccent(LessonPart.MEMORY)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                s.memoryHooks.forEach { hook ->
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(m.copy(alpha = 0.07f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        ReadingText(hook, m)
+                    }
+                }
+            }
         }
     }
     if (s.traps.isNotEmpty()) {
-        Spacer(Modifier.height(22.dp))
-        SubSectionTitle("دام‌های پرتکرار تستی و امتحانی", com.example.ui.calm.art.GlyphKind.TRAP)
-        Spacer(Modifier.height(10.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            s.traps.forEach { p -> QuietBox { ReadingText(p) } }
+        Spacer(Modifier.height(12.dp))
+        CollapsiblePartCard(
+            part = LessonPart.TRAP,
+            title = "دام‌های پرتکرار تستی و امتحانی",
+            subtitle = "${faDigits(s.traps.size)} دام؛ برای دیدن لمس کن",
+            key = "traps_$lessonId",
+            tag = "lesson_traps_card"
+        ) {
+            val t = lessonPartAccent(LessonPart.TRAP)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                s.traps.forEachIndexed { i, p ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        NumberDot(i + 1, t, size = 22.dp, filled = false)
+                        Spacer(Modifier.width(8.dp))
+                        Box(Modifier.weight(1f)) { ReadingText(p, t) }
+                    }
+                }
+            }
         }
     }
     if (s.glossary.isNotEmpty()) {
-        Spacer(Modifier.height(22.dp))
-        SubSectionTitle("واژه‌نامه و اصطلاحات کلیدی درس", com.example.ui.calm.art.GlyphKind.GLOSSARY)
-        Spacer(Modifier.height(10.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            s.glossary.forEach { item ->
-                QuietBox(title = item.term) { ReadingText(item.meaning) }
+        Spacer(Modifier.height(12.dp))
+        CollapsiblePartCard(
+            part = LessonPart.GLOSSARY,
+            title = "واژه‌نامه و اصطلاحات کلیدی درس",
+            subtitle = "${faDigits(s.glossary.size)} اصطلاح",
+            key = "glossary_$lessonId",
+            tag = "lesson_glossary_card"
+        ) {
+            val g = lessonPartAccent(LessonPart.GLOSSARY)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                s.glossary.forEach { item ->
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(g.copy(alpha = 0.07f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Text(item.term, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = g)
+                        Spacer(Modifier.height(2.dp))
+                        ReadingText(item.meaning)
+                    }
+                }
             }
         }
     }
@@ -1078,7 +1196,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
 private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Unit) {
     val q = lesson.miniCheck
     SectionKicker("یک سؤال کوتاه", com.example.ui.calm.art.GlyphKind.CHECK)
-    ReadingText(q.question)
+    LessonPartCard(LessonPart.CHECK, "خودت را بسنج", tag = "lesson_check_question") { ReadingText(q.question) }
     Spacer(Modifier.height(18.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         q.options.forEachIndexed { i, opt ->
@@ -1110,7 +1228,7 @@ private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Uni
             )
             if (q.explanation.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))
-                QuietBox(title = "توضیح") { ReadingText(q.explanation) }
+                LessonPartCard(LessonPart.NOTE, "توضیح") { ReadingText(q.explanation) }
             }
         }
     }
