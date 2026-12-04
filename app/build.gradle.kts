@@ -1,28 +1,24 @@
-import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
-import java.time.Duration
-
 plugins {
-  alias(libs.plugins.android.application)
-  alias(libs.plugins.kotlin.compose)
-  alias(libs.plugins.google.devtools.ksp)
-  alias(libs.plugins.secrets)
-  alias(libs.plugins.google.services)
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.devtools.ksp)
+    alias(libs.plugins.secrets)
+    alias(libs.plugins.google.services)
 }
 
 android {
-  namespace = "com.example"
-  compileSdk = 36
+    namespace = "com.example"
+    compileSdk = 36
 
-  defaultConfig {
-    applicationId = "com.aistudio.konkoorensani.fhkzqp"
-    minSdk = 24
-    targetSdk = 36
-    versionCode = 52
-    versionName = "5.0"
-    // زبان‌ها فقط با androidResources.localeFilters (AGP: localeFilters و resourceConfigurations با qualifier زبان باهم مجاز نیستند)
+    defaultConfig {
+        applicationId = "com.aistudio.konkoorensani.fhkzqp"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 53
+        versionName = "53.0"
 
-    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-  }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
   // and updating Android apps in AI Studio.
@@ -111,12 +107,12 @@ android {
 }
 
 tasks.withType<Test> {
-  timeout.set(Duration.ofMinutes(20))
-  maxHeapSize = "4g"
-  jvmArgs("-Xss16m")
-  testLogging {
-    events("passed", "failed", "skipped")
-  }
+    timeout.set(java.time.Duration.ofMinutes(20))
+    maxHeapSize = "4g"
+    jvmArgs("-Xss16m")
+    testLogging {
+        events("passed", "failed", "skipped")
+    }
 }
 
 
@@ -128,7 +124,7 @@ secrets {
   ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
 }
 
-googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
+googleServices { missingGoogleServicesStrategy = com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.WARN }
 
 // Room schema export location (required now that exportSchema = true in KonkoorDatabase;
 // version is 1 and fallbackToDestructiveMigration() was removed, so no silent data loss)
@@ -187,7 +183,7 @@ dependencies {
   "ksp"(libs.androidx.room.compiler)
 }
 
-// گزارش خروجی تست‌ها در لاگ CI (برای گزارش پوشش پیش‌نیازها).
+// Print test output in CI logs for prerequisite coverage reporting.
 tasks.withType<Test>().configureEach {
   testLogging { showStandardStreams = true }
 }
