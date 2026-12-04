@@ -1,5 +1,7 @@
 package com.example.ui.calm
 
+import com.example.ui.calm.art.layeredShadow
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -103,7 +105,7 @@ fun densityFactor(): Float = rememberUiPrefs().density.factor
 /** آیا حرکت‌های گذار و ورود فعال‌اند؟ */
 @Composable
 fun transitionsEnabled(): Boolean =
-    rememberUiPrefs().transitionMotion && !LocalAppThemeController.current.reduceMotionEnabled
+    rememberUiPrefs().transitionMotion && !com.example.ui.calm.art.reduceMotion()
 
 /** بازخورد لمسی سبک در صورت روشن بودن لرزش در تنظیمات. */
 @Composable
@@ -218,8 +220,8 @@ fun CalmCard(
         val indication = androidx.compose.foundation.LocalIndication.current
         modifier
             .fillMaxWidth()
-            .softShadow(isDark, tonal)
             .pressScale(interaction, 0.985f)
+            .softShadow(isDark, tonal)
             .clip(MaterialTheme.shapes.large)
             .clickable(interactionSource = interaction, indication = indication) {
                 haptic()
@@ -254,16 +256,10 @@ fun CalmCard(
  */
 @Composable
 fun Modifier.softShadow(isDark: Boolean, tonal: Boolean = false): Modifier {
-    // v7-ui: طراحی تخت؛ سایه حذف شد (هزینهٔ رسم کم‌تر و ظاهر آرام‌تر).
-    if (isDark || tonal || true) return this
+    // v7 واقع‌گرا (امیر ۱۴۰۵/۰۹/۱۳): سایهٔ دولایهٔ نرم (محیطی + تماسی) فقط در حالت روز.
+    if (isDark || tonal) return this
     val shape = MaterialTheme.shapes.large
-    return this.shadow(
-        elevation = 10.dp,
-        shape = shape,
-        clip = false,
-        ambientColor = Color(0xFF1E293B).copy(alpha = 0.05f),
-        spotColor = Color(0xFF1E293B).copy(alpha = 0.07f)
-    )
+    return this.layeredShadow(shape, Color(0xFF1E293B).copy(alpha = 0.45f), elevation = 6.dp)
 }
 
 /** فاصله‌گذاری یکدست نسخهٔ ۶ (همهٔ صفحه‌ها از همین مقادیر استفاده می‌کنند). */
@@ -819,30 +815,17 @@ fun ProgressRing(
     label: String? = null,
     barColor: Color = MaterialTheme.colorScheme.primary
 ) {
-    val reduceMotion = !transitionsEnabled()
-    val animated by animateFloatAsState(
-        targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = if (reduceMotion) tween(0) else tween(1000, easing = FastOutSlowInEasing),
-        label = "ring"
-    )
+    // v7 گرافیکی: حلقهٔ گرادیانی (رنگ اصلی ← سوم) که با فنر پر می‌شود و سر درخشان دارد
     val track = MaterialTheme.colorScheme.surfaceVariant
     val end = MaterialTheme.colorScheme.tertiary
-    val gradient = false // v7-ui: نوار و حلقهٔ پیشرفت تک‌رنگ
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(size)) {
-        Canvas(modifier = Modifier.size(size)) {
-            val w = stroke.toPx()
-            val d = this.size.minDimension - w
-            val tl = Offset(w / 2, w / 2)
-            drawArc(track, 0f, 360f, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
-            if (animated > 0f) {
-                if (gradient) {
-                    val brush = Brush.sweepGradient(listOf(barColor, end, barColor), center)
-                    drawArc(brush, -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
-                } else {
-                    drawArc(barColor, -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
-                }
-            }
-        }
+        com.example.ui.calm.art.GradientProgressRing(
+            fraction = fraction,
+            colors = listOf(barColor, end),
+            track = track,
+            stroke = stroke,
+            modifier = Modifier.size(size)
+        )
         if (label != null) {
             Text(
                 text = label,

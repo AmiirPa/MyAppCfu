@@ -261,7 +261,8 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
                 titleLarge = false,
                 tag = "memorize_subject_hero",
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
+                motifSubjectId = subjectId,
+        art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
                 footer = {
                     if (essTotal > 0) {
                         Text(
@@ -493,7 +494,19 @@ private fun MemoItemRow(item: MemoItem, index: Int, scope: String, accent: Color
                 maxLines = if (compact) 3 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis
             )
-            if (item.detail.isNotBlank()) {
+            val codeParse = remember(item.detail) { com.example.ui.calm.art.CodeLetterParser.parse(item.detail) }
+            if (!compact && codeParse.isCode) {
+                // v7 گرافیکی: رمزهای «حرف = معنا» به شکل کاشی‌های رنگی متصل به معنا
+                Spacer(Modifier.height(6.dp))
+                com.example.ui.calm.art.MnemonicCodeTiles(letters = codeParse.letters, base = accent)
+                if (codeParse.rest.isNotEmpty()) {
+                    Text(
+                        BidiFormatter.formatMixedPersianText(codeParse.rest.joinToString("\n")),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.onSurfaceVariant
+                    )
+                }
+            } else if (item.detail.isNotBlank()) {
                 // در نتیجه‌های جستجو فقط چکیده (۳ خط) دیده می‌شود؛ متن کامل با لمس کارت در صفحهٔ همان درس باز است.
                 Text(
                     BidiFormatter.formatMixedPersianText(item.detail),

@@ -875,7 +875,7 @@ object UniversalLessonMindMapAndCodingEngine {
             pairs.add(
                 ReflexCodingPair(
                     badge = "تست کلیدی",
-                    whenYouSee = balancePunctuation(cleanPersianText(lesson.miniCheck.question.take(120))),
+                    whenYouSee = balancePunctuation(cleanPersianText(lesson.miniCheck.question)),
                     immediatelyPick = balancePunctuation(cleanPersianText(correctOpt)),
                     colorHex = 0xFF059669,
                     category = "مثال و تست"
@@ -1164,9 +1164,9 @@ object UniversalLessonMindMapAndCodingEngine {
         val priorityLine = lines.firstOrNull {
             it.startsWith("قاعده:") || it.startsWith("نکته:") || it.startsWith("فرمول:") || it.startsWith("تعریف:")
         }
-        if (priorityLine != null) return balancePunctuation(priorityLine.take(200))
+        if (priorityLine != null) return balancePunctuation(priorityLine)
         val sentences = splitIntoCleanSentences(explanation)
-        return balancePunctuation(sentences.firstOrNull()?.take(200) ?: explanation.take(200))
+        return balancePunctuation(sentences.firstOrNull() ?: explanation.trim())
     }
 
     private fun splitIntoCleanSentences(text: String): List<String> {
@@ -1210,8 +1210,8 @@ object UniversalLessonMindMapAndCodingEngine {
             for (arrow in listOf("⟹", "⟵", "⬅", "←")) {
                 if (candidate.contains(arrow)) {
                     val p = candidate.split(arrow, limit = 2)
-                    val left = balancePunctuation(cleanPersianText(p[0].trim())).take(130)
-                    val right = balancePunctuation(cleanPersianText(p[1].trim().lines().first())).take(150)
+                    val left = balancePunctuation(cleanPersianText(p[0].trim()))
+                    val right = balancePunctuation(cleanPersianText(p[1].trim().lines().first()))
                     if (left.isNotBlank() && right.isNotBlank()) {
                         return left to right
                     }
