@@ -19,6 +19,19 @@ object LegacyDeletedFileLessons1406 {
             addAll(Dini1Part3Completion1406.lessons) // حذف‌شده در c784979
             addAll(Sociology3Part1Completion1406.lessons) // حذف‌شده در 12fc818
             addAll(Sociology3Part2Completion1406.lessons) // حذف‌شده در 12fc818
+            addAll(Dini3Part1Completion1406.lessons) // حذف‌شده در d2f1433
+            addAll(Dini3Part2Completion1406.lessons) // حذف‌شده در d2f1433
+            addAll(Dini3Part3Completion1406.lessons) // حذف‌شده در d2f1433
+            addAll(Dini2Part1Completion1406.lessons) // v7 dini2: نسخهٔ قبلی، جایگزین Dini2Book1404 (هم‌شناسه)
+            addAll(Dini2Part2Completion1406.lessons) // v7 dini2: نسخهٔ قبلی، جایگزین Dini2Book1404 (هم‌شناسه)
+            addAll(Dini2Part3Completion1406.lessons) // v7 dini2: نسخهٔ قبلی، جایگزین Dini2Book1404 (هم‌شناسه)
+            addAll(Dini2Part4Completion1406.lessons) // v7 dini2: نسخهٔ قبلی، جایگزین Dini2Book1404 (هم‌شناسه)
+            addAll(Geography3Completion1406.lessons) // v7 social: جایگزین Geography3Ketab1406
+            addAll(History2Part1Completion1406.lessons) // v7 social: نسخهٔ قبلی hist2-01..05، جایگزین History2Ketab1406 (هم‌شناسه)
+            addAll(History2Part2Completion1406.lessons) // v7 social: نسخهٔ قبلی hist2-06..10
+            addAll(History2Part3Completion1406.lessons) // v7 social: نسخهٔ قبلی hist2-11..16
+            addAll(Sociology2Part1Completion1406.lessons) // v7 social: نسخهٔ قبلی soc2-01..07، جایگزین Sociology2Ketab1406 (هم‌شناسه)
+            addAll(Sociology2Part2Completion1406.lessons) // v7 social: نسخهٔ قبلی soc2-08..15
         }
     }
 }

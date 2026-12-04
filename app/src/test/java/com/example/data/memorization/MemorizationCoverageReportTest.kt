@@ -66,6 +66,7 @@ class MemorizationCoverageReportTest {
         }
         sb.appendLine("suspicious=$suspicious of ${lessons.size}")
         sb.appendLine()
+        sb.appendLine("overview_lessons_in_main=${lessons.count { com.example.ui.calm.isOverviewLesson(it) }}")
         val out = File("build/reports/memo-coverage.txt")
         out.parentFile?.mkdirs()
         out.writeText(sb.toString())

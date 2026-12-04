@@ -8,6 +8,7 @@ def save(st):
     def ks(x): return '"'+x.replace('\\','\\\\').replace('"','\\"')+'"'
     book=',\n'.join(f'        {ks(k)} to {v}' for k,v in st['book'].items())
     al=',\n'.join(f'        {ks(k)} to {ks(v)}' for k,v in st['aliases'].items())
+    pr=',\n'.join(f'        {ks(k)} to listOf('+', '.join(f'{ks(a)} to {ks(b)}' for a,b in v)+')' for k,v in st.get('prereq',{}).items())
     open(R,'w').write('''package com.example.data.curriculum
 
 /**
@@ -25,11 +26,16 @@ object DiniEnglishBookIndex1406 {
 @AL@
     )
 
+    /** پیش‌نیازهای صریح (به‌ویژه درس‌های «پایه از صفر») برای درس‌های کتاب‌محور دین و انگلیسی. */
+    val prerequisites: Map<String, List<Pair<String, String>>> = mapOf(
+@PR@
+    )
+
     fun owns(id: String): Boolean = book.containsKey(id)
     fun isRetired(id: String): Boolean = id in aliases
     fun bookLessonNum(id: String): Int? = book[id]
 }
-'''.replace('@BOOK@',book).replace('@AL@',al))
+'''.replace('@BOOK@',book).replace('@AL@',al).replace('@PR@',pr))
 if __name__=='__main__':
     st=load()
     for i in range(1,15): st['book'][f'dini1-{i:02d}']=i

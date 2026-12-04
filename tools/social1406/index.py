@@ -4,19 +4,59 @@ import os,sys,glob,json
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 import gen, retired
 APP=os.path.join(HERE,'../../app/src/main/java/com/example')
-ORDER=['hist3','soc3','geo3','hist2','soc2','geo2','hist1','soc1','geo1']
+ORDER=['hist0','soc0','geo0','hist3','soc3','geo3','hist2','soc2','geo2','hist1','soc1','geo1']
 books=[b for b in ORDER if os.path.exists(f'{HERE}/books/{b}.txt')]
-objs=[];entries=[];pre=[];stats={}
+objs=[];entries=[];pre=[];stats={};meta={}
+FOLDER={('history','G10'):(2,'📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب تاریخ ۱ (ایران و جهان باستان)'),
+ ('history','G11'):(3,'📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب تاریخ ۲ (اسلام و ایران تا صفویه)'),
+ ('history','G12'):(4,'📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — کتاب تاریخ ۳ معاصر + جداول عهدنامه‌ها و سلسله‌ها'),
+ ('sociology','G10'):(2,'📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جامعه‌شناسی ۱ (درس ۱ تا ۱۶)'),
+ ('sociology','G11'):(3,'📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جامعه‌شناسی ۲ (درس ۱ تا ۱۵)'),
+ ('sociology','G12'):(4,'📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جامعه‌شناسی ۳ و ۳ رویکرد کنکور'),
+ ('geography','G10'):(2,'📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جغرافیای ایران (دهم)'),
+ ('geography','G11'):(3,'📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جغرافیا ۲ (ناحیه‌ای جهان)'),
+ ('geography','G12'):(4,'📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب جغرافیا ۳ (کاربردی)')}
+# پیوند درس‌های قدیمی دهم (تا بازنویسی کتاب‌محور) به پایه از صفر مطلق؛ درس قبلی هم حفظ می‌شود
+EXTRA_PRE=[
+ ('hist1-01','hist0-01','پایه از صفر مطلق: گذشته، رویداد، منبع و مورخ'),
+ ('hist1-01','hist0-02','پایه از صفر مطلق: سال، سده و خط زمان'),
+ ('hist1-02','hist1-01','معنای تاریخ و منبع را در درس ۱ خواندی.'),
+ ('hist1-02','hist0-03','پایه از صفر مطلق: سه تقویم و تبدیل سال‌ها'),
+ ('hist1-09','hist1-08','ادامهٔ زمانی درس ۸.'),
+ ('hist1-09','hist0-04','پایه از صفر مطلق: حکومت، سلسله، پایتخت، امپراتوری'),
+ ('geo1-01-joghrafia-elmi-baraye-zendegi-behtar','geo0-01','پایه از صفر مطلق: جغرافیا، زمین و جهت‌ها'),
+ ('geo1-03-mogheiyat-joghrafiayi-iran','geo1-02-ravesh-motalee-va-pazhuhesh','ترتیب کتاب.'),
+ ('geo1-03-mogheiyat-joghrafiayi-iran','geo0-03','پایه از صفر مطلق: طول و عرض جغرافیایی'),
+ ('geo1-03-mogheiyat-joghrafiayi-iran','geo0-02','پایه از صفر مطلق: نقشه و مقیاس'),
+ ('geo1-05-ab-va-havaye-iran','geo1-04-nahamvarihaye-iran','ناهمواری‌ها بر آب‌وهوا اثر دارند.'),
+ ('geo1-05-ab-va-havaye-iran','geo0-04','پایه از صفر مطلق: هوا و آب‌وهوا'),
+ ('geo1-07-vizhegihaye-jamiyat-iran','geo1-06-manabe-ab-iran','ترتیب کتاب.'),
+ ('geo1-07-vizhegihaye-jamiyat-iran','geo0-05','پایه از صفر مطلق: جمعیت، تراکم و مهاجرت'),
+ ('soc1-01','soc0-01','پایه از صفر مطلق: کنش و ویژگی‌هایش'),
+ ('soc1-02','soc1-01','کنش و ویژگی‌هایش را در درس ۱ خواندی.'),
+ ('soc1-02','soc0-02','پایه از صفر مطلق: کنش اجتماعی، ارزش و هنجار'),
+ ('soc1-05','soc1-04','ترتیب کتاب.'),
+ ('soc1-05','soc0-03','پایه از صفر مطلق: فرهنگ و لایه‌هایش'),
+ ('soc1-08','soc1-07','ترتیب کتاب.'),
+ ('soc1-08','soc0-04','پایه از صفر مطلق: هویت و جامعه‌پذیری'),
+]
+for b in books:
+    if b.endswith('0'):
+        _,zl,_=gen.parse(f'{HERE}/books/{b}.txt')
+        for L in zl: gen.ZERO[L['id']]=L['title']
 for b in books:
     bk,ls,fg=gen.parse(f'{HERE}/books/{b}.txt')
     bk['short']={'G10':'پایه دهم','G11':'پایه یازدهم','G12':'پایه دوازدهم'}[bk['grade']]
     stats[b]=gen.emit(bk,ls,fg,APP)
     objs.append((bk['obj'],bool(fg)))
     for L in ls:
-        entries.append((L['id'],L['num']))
+        entries.append((L['id'],L['num']-100 if bk.get('zero') else L['num']))
+        meta[L['id']]=(bk['grade'],)+FOLDER[(bk['subject'],bk['grade'])]
         for a,n in L['pre']: pre.append((L['id'],a,n))
 ret={o:n for b in books for o,n in retired.BY_BOOK.get(b,{}).items()}
 live={i for i,_ in entries}
+for a,b_,n in EXTRA_PRE:
+    if b_ in live or a in live: pre.append((a,b_,n))
 assert not (set(ret)&live)
 kq=gen.kq
 o=['package com.example.data.curriculum','',
@@ -28,6 +68,11 @@ o=['package com.example.data.curriculum','',
  '    }','',
  '    private val bookNum: Map<String, Int> by lazy(LazyThreadSafetyMode.PUBLICATION) {',
  '        hashMapOf(' + ', '.join(f'{kq(i)} to {n}' for i,n in entries) + ')',
+ '    }','',
+ '    private val folderTitles: Array<String> = arrayOf(' + ', '.join(kq(t) for t in sorted({v[2] for v in meta.values()})) + ')',
+ '    /** شناسه → (پایه، شمارهٔ پوشه، اندیس عنوان پوشه). */',
+ '    private val place: Map<String, Triple<Grade, Int, Int>> by lazy(LazyThreadSafetyMode.PUBLICATION) {',
+ '        hashMapOf(' + ', '.join(f'{kq(i)} to Triple(Grade.{g}, {fn}, {sorted({v[2] for v in meta.values()}).index(ft)})' for i,(g,fn,ft) in meta.items()) + ')',
  '    }','',
  '    val retiredIds: Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) { aliases.keys }','',
  '    /** شناسهٔ قدیمی → شناسهٔ درس کتاب‌محور. */',
@@ -41,6 +86,10 @@ o.append(',\n'.join(f'            Triple({kq(a)}, {kq(b)}, {kq(c)})' for a,b,c i
 o+=['        ).groupBy({ it.first }, { it.second to it.third })','    }','',
  '    fun owns(id: String): Boolean = bookNum.containsKey(id)',
  '    fun isRetired(id: String): Boolean = id in aliases',
- '    fun bookLessonNum(id: String): Int? = bookNum[id]','}']
+ '    fun bookLessonNum(id: String): Int? = bookNum[id]',
+ '    fun grade(id: String): Grade? = place[id]?.first',
+ '    fun folder(id: String): Pair<Int, String>? = place[id]?.let { it.second to folderTitles[it.third] }',
+ '    /** درس‌های «پایه از صفر مطلق» (پیش از کتاب دهم). */',
+ '    fun isZero(id: String): Boolean = (bookNum[id] ?: 1) <= 0','}']
 open(os.path.join(APP,'data/curriculum/SocialBookIndex1406.kt'),'w').write('\n'.join(o)+'\n')
 json.dump(dict(books=stats,figsets=[ob+'Figures' for ob,f in objs if f]),sys.stdout,ensure_ascii=False); print()

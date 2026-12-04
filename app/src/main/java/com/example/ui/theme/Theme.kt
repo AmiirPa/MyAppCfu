@@ -25,7 +25,16 @@ import androidx.compose.ui.unit.dp
 enum class WindowWidthClass {
     COMPACT,
     MEDIUM,
-    EXPANDED
+    EXPANDED;
+
+    companion object {
+        /** آستانه‌های رسمی Material 3 WindowSizeClass: <600 فشرده، 600..839 متوسط، ≥840 گسترده. */
+        fun fromWidth(widthDp: Int): WindowWidthClass = when {
+            widthDp < 600 -> COMPACT
+            widthDp < 840 -> MEDIUM
+            else -> EXPANDED
+        }
+    }
 }
 
 val ExpressiveShapes = Shapes(

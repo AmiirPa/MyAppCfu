@@ -1,8 +1,12 @@
 """Kotlin emitter for Farhangian v7 lessons (MyApkFar)."""
 import re
 
+_FA = str.maketrans({'\u064a': '\u06cc', '\u0649': '\u06cc', '\u0643': '\u06a9'})
+
+
 def ks(s):
-    """Kotlin string literal."""
+    """Kotlin string literal. Arabic ي/ى/ك are written as Persian ی/ک (house style; ExampleUnitTest checks titles and steps)."""
+    s = s.translate(_FA)
     s = s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n').replace('\r', '')
     return '"' + s + '"'
 

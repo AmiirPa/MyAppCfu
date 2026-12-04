@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.components.gestures.twoFingerZoom
+
 import com.example.data.curriculum.Grade
 import com.example.data.curriculum.isAroozLesson
 import com.example.data.curriculum.isLogicLesson
@@ -988,7 +990,7 @@ object TextbookPdfCatalog {
                 "بخش ۲: اقتصاد خانواده، انتخاب همسر، تربیت فرزند و سبک زندگی متعادل"
             )
         )
-    ) + ElementaryMiddlePdfCatalog1406.books).filter {
+    )).filter {
         com.example.data.curriculum.SubjectCatalog.getSubjectById(it.subjectId).id in
             com.example.data.curriculum.SubjectCatalog.allowedCatalogSubjectIds
     }
@@ -1044,13 +1046,13 @@ object NativeTextbookPdfGenerator {
         val contentMargin = 38f
         val contentWidth = (pageWidth - contentMargin * 2).toInt()
 
-        // فونت کتاب گرافیکی دقیقاً همان فونت برنامه (ایران‌سنس‌ایکس) باشد، نه وزیرمتن.
+        // فونت کتاب گرافیکی دقیقاً همان فونت برنامه (وزیرمتن) باشد، نه وزیرمتن.
         val appRegular = runCatching {
-            ResourcesCompat.getFont(context, R.font.iransansx)
+            ResourcesCompat.getFont(context, R.font.vazirmatn)
         }.getOrNull() ?: Typeface.DEFAULT
 
         val appBold = runCatching {
-            ResourcesCompat.getFont(context, R.font.iransansx_bold)
+            ResourcesCompat.getFont(context, R.font.vazirmatn_bold)
         }.getOrNull() ?: Typeface.create(appRegular, Typeface.BOLD)
 
         val pdfDocument = PdfDocument()
@@ -2523,7 +2525,7 @@ fun InAppTextbookPdfViewerDialog(
                                             contentScale = ContentScale.FillWidth,
                                             modifier = Modifier
                                                 .width((360 * zoomScale).dp)
-                                                .transformable(state = transformState)
+                                                .twoFingerZoom(book.bookId) { z -> zoomScale = (zoomScale * z).coerceIn(1f, 2.5f) }
                                         )
                                     }
                                 }
@@ -2716,12 +2718,13 @@ private fun FramedTextbookGraphicHeaderBanner(
 fun LibraryAndResourcesCatalogView(
     allLessons: List<ZeroLesson>,
     onOpenLesson: (String) -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialQuery: String = ""
 ) {
     val context = LocalContext.current
     val themeController = com.example.ui.theme.LocalAppThemeController.current
     val allBooks = remember { TextbookPdfCatalog.allBooks }
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf(initialQuery) }
     var selectedGradeFilter by remember { mutableIntStateOf(0) } // 0=All, 2=10th, 3=11th, 4=12th, 5=Farhangian, 1=Base
     var expandedBookId by remember { mutableStateOf<String?>(null) }
     var activeBookForViewer by remember { mutableStateOf<OfficialTextbookPdf?>(null) }

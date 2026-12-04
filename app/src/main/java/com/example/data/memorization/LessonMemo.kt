@@ -1,6 +1,8 @@
 package com.example.data.memorization
 
 import android.content.Context
+import com.example.data.local.AccountScopedPrefs
+import com.example.data.local.ActiveAccount
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -117,10 +119,26 @@ object LessonMemo {
 
 /** وضعیت «حفظ شد» موارد (روی دستگاه ذخیره می‌شود و با هر تغییر بی‌درنگ دیده می‌شود). */
 @Stable
-class MemorizedStore private constructor(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("memorized_items_v1", Context.MODE_PRIVATE)
+class MemorizedStore internal constructor(context: Context, accountId: String? = ActiveAccount.uid) {
+    private val appContext = context.applicationContext
+
+    /** Per-account (AccountScopedPrefs, same pattern as LocalKonkoorStore); `null` = guest. */
+    var accountId: String? = accountId?.takeIf { it.isNotBlank() }
+        private set
+
+    private var prefs = AccountScopedPrefs.open(appContext, PREFS_NAME, this.accountId)
     var keys by mutableStateOf<Set<String>>(prefs.getStringSet(KEY, emptySet())?.toSet() ?: emptySet())
         private set
+
+    /** Shows [newAccountId]'s own «حفظ شد» marks (guest = `null`); called on every auth change. */
+    @Synchronized
+    fun switchAccount(newAccountId: String?) {
+        val target = newAccountId?.takeIf { it.isNotBlank() }
+        if (target == accountId) return
+        accountId = target
+        prefs = AccountScopedPrefs.open(appContext, PREFS_NAME, target)
+        keys = prefs.getStringSet(KEY, emptySet())?.toSet() ?: emptySet()
+    }
 
     fun isMemorized(key: String): Boolean = key in keys
 
@@ -133,8 +151,15 @@ class MemorizedStore private constructor(context: Context) {
 
     companion object {
         private const val KEY = "keys"
+        const val PREFS_NAME = "memorized_items_v1"
         @Volatile private var instance: MemorizedStore? = null
         fun get(context: Context): MemorizedStore =
-            instance ?: synchronized(this) { instance ?: MemorizedStore(context).also { instance = it } }
+            instance ?: synchronized(this) {
+                instance ?: MemorizedStore(context).also { store ->
+                    instance = store
+                    ActiveAccount.addListener { store.switchAccount(it) }
+                    store.switchAccount(ActiveAccount.uid)
+                }
+            }
     }
 }

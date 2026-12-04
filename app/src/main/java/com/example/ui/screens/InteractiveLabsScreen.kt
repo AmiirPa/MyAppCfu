@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.example.ui.calm.art.staggeredEntrance
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
@@ -138,9 +140,9 @@ private val presetVerses = listOf(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun InteractiveLabsScreen() {
-    var selectedLabIndex by remember { mutableIntStateOf(-1) }
-    var topSectionMode by remember { mutableIntStateOf(0) } // 0 = 8 Labs, 1 = Trees & Animations, 2 = Top Rankers & Social Tricks
+fun InteractiveLabsScreen(initialLab: Int = -1, initialMode: Int = 0) {
+    var selectedLabIndex by remember { mutableIntStateOf(initialLab) }
+    var topSectionMode by remember { mutableIntStateOf(initialMode) } // 0 = 8 Labs, 1 = Trees & Animations, 2 = Top Rankers & Social Tricks
     val primaryColor = MaterialTheme.colorScheme.primary
     val labTabs = listOf(
         Triple("۱. جمع‌بندی نکات حفظی کنکور و نهایی", "رمزگردانی، کلمات کلیدی و نکات پرتکرار دروس انسانی", primaryColor),
@@ -2177,10 +2179,10 @@ private fun MnemonicAcronymVaultLabView() {
             }
         }
 
-        items(filteredCodes, key = { it.id }) { codeItem ->
+        itemsIndexed(filteredCodes, key = { _, it -> it.id }) { codeIndex, codeItem ->
             val subjectMeta = SubjectCatalog.getSubjectById(codeItem.subjectId)
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().staggeredEntrance(codeIndex, key = "code_bank_" + codeItem.id),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
@@ -2224,12 +2226,20 @@ private fun MnemonicAcronymVaultLabView() {
                             modifier = Modifier.padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
+                            val headLetters = remember(codeItem.acronymCode) { com.example.ui.calm.art.CodeLetterParser.headerLetters(codeItem.acronymCode) }
                             Text(
                                 text = BidiFormatter.formatMixedPersianText(codeItem.acronymCode),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = subjectMeta.color
                             )
+                            if (headLetters.isNotEmpty()) {
+                                com.example.ui.calm.art.CodeLetterStrip(
+                                    letters = headLetters,
+                                    base = subjectMeta.color,
+                                    modifier = Modifier.padding(top = 4.dp)
+                                )
+                            }
                             Text(
                                 text = BidiFormatter.formatMixedPersianText(codeItem.topicTitle),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -2238,10 +2248,22 @@ private fun MnemonicAcronymVaultLabView() {
                         }
                     }
 
-                    SmartDiagramAndFormulaBlock(
-                        rawText = BidiFormatter.formatMixedPersianText(codeItem.decodedMeaning),
-                        accentColor = subjectMeta.color
-                    )
+                    val parsedCode = remember(codeItem.decodedMeaning) { com.example.ui.calm.art.CodeLetterParser.parse(codeItem.decodedMeaning) }
+                    if (parsedCode.isCode) {
+                        // v7 گرافیکی: «حرف ← معنا» به شکل کاشی‌های رنگی با اتصال رسم‌شونده
+                        com.example.ui.calm.art.MnemonicCodeTiles(letters = parsedCode.letters, base = subjectMeta.color)
+                        if (parsedCode.rest.isNotEmpty()) {
+                            SmartDiagramAndFormulaBlock(
+                                rawText = BidiFormatter.formatMixedPersianText(parsedCode.rest.joinToString("\n")),
+                                accentColor = subjectMeta.color
+                            )
+                        }
+                    } else {
+                        SmartDiagramAndFormulaBlock(
+                            rawText = BidiFormatter.formatMixedPersianText(codeItem.decodedMeaning),
+                            accentColor = subjectMeta.color
+                        )
+                    }
 
                     Surface(
                         color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),

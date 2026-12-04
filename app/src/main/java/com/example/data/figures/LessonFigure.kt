@@ -39,15 +39,29 @@ object LessonFigureRegistry {
         listOf(
             SampleFigures1406,
             Dini1Figures1403,
+            Dini0PayeFigures1406,
+            English0PayeFigures1406,
+            Dini3Figures1405,
+            Dini2Figures1404,
+            EnglishVisionFigures1406,
             // ── کارگرهای محتوا: خط مجموعهٔ خودتان را زیر همین خط اضافه کنید ──
             PhiloMathFigures1406,
             ArabicFigures1406,
             com.example.data.curriculum.Fonoon1Ketab1406Figures,
             History3Ketab1406Figures,
+            History2Ketab1406Figures,
+            Sociology2Ketab1406Figures,
             Sociology3Ketab1406Figures,
+            Geography3Ketab1406Figures,
+            HistoryZero1406Figures,
+            SociologyZero1406Figures,
+            GeographyZero1406Figures,
             com.example.data.curriculum.Fonoon2Ketab1406Figures,
             com.example.data.curriculum.Fonoon3Ketab1406Figures,
             com.example.data.curriculum.Farsi3Ketab1406Figures,
+            com.example.data.curriculum.Farsi2Ketab1406Figures,
+            com.example.data.curriculum.Farsi1Ketab1406Figures,
+            com.example.data.curriculum.FarsiZero1406Figures,
             FarhangianFigures1406,
         )
     }
@@ -58,7 +72,11 @@ object LessonFigureRegistry {
         all.groupBy { it.lessonId }.mapValues { (_, v) -> v.sortedBy { it.afterStep } }
     }
 
-    fun forLesson(lessonId: String): List<LessonFigure> = byLessonId[lessonId].orEmpty()
+    /** شکل‌های یک درس؛ برای نسخهٔ «کتابخانهٔ اختیاری» (شناسهٔ opt-…) شکل‌های درس منبع را هم برمی‌گرداند. */
+    fun forLesson(lessonId: String): List<LessonFigure> =
+        byLessonId[lessonId]
+            ?: com.example.data.catalog.OptionalLibrary1406.sourceIdOf(lessonId)?.let { byLessonId[it] }
+            ?: emptyList()
 
     fun forStep(lessonId: String, afterStep: Int): List<LessonFigure> =
         forLesson(lessonId).filter { it.afterStep == afterStep }

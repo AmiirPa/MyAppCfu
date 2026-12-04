@@ -106,8 +106,10 @@ def fig_kt(F):
         )'''
 def write_book(path,obj,doc,lessons,figobj=None,figs=None,figpath=None):
     fns=[]; body=''
-    for L in lessons:
-        fn='l%02d'%L['num']; fns.append(fn); body+=lesson_kt(L,fn)+'\n'
+    for i,L in enumerate(lessons):
+        fn='l%02d'%L['num']
+        if fn in fns: fn='p%02d'%(i+1)  # درس‌های پایه همه num=0 دارند؛ نام تابع باید یکتا باشد
+        fns.append(fn); body+=lesson_kt(L,fn)+'\n'
     kt=f'''package com.example.data.curriculum
 
 /**
@@ -127,3 +129,45 @@ object {obj} {{
     if figs:
         fk='package com.example.data.figures\n\n/** شکل‌های '+doc.split('\n')[0].strip(' *')+' */\nobject '+figobj+' : LessonFigureSet {\n    override val figures: List<LessonFigure> = listOf(\n'+',\n'.join(fig_kt(F) for F in figs)+'\n    )\n}\n'
         open(figpath,'w').write(fk)
+
+# ─────────── v7 «از منفی صفر»: تعریف واژه در اولین کاربرد + جعبهٔ «اول این‌ها رو بلد باش» ───────────
+_PL='\u0600-\u06FF'
+def _term_re(t): return re.compile(r'(?<![%s])%s(?![%s])'%(_PL,re.escape(t),_PL))
+def _skip_line(l): return ('{{Q:' in l) or l.lstrip().startswith('📖') or l.lstrip().startswith('🔤') or len(re.findall(r'[\u064B-\u0652]',l))>3
+def explain_terms(L,terms,found_titles,found_prefix,max_box=14):
+    """L: lesson dict (steps با کلید b). terms: [(term,def,ex,foundNum)]. found_titles: {num: (id,title)}.
+    در اولین خطی که واژه آمده، یک سطر «🔤» زیرش می‌گذارد؛ در آغاز گام ۱ جعبهٔ «اول این‌ها رو بلد باش» می‌سازد.
+    برمی‌گرداند: فهرست شمارهٔ درس‌های پایه که این درس لازم دارد (به ترتیب اولین نیاز)."""
+    if L.get('found'): return []
+    seen=[]; seen_set=set(); covered=[]  # covered: spans of longer terms to avoid defining sub-terms on same hit
+    regs=[(t,_term_re(t),d,e,n) for t,d,e,n in terms]
+    for si,st in enumerate(L['steps']):
+        out=[]
+        for line in st['b'].split('\n'):
+            out.append(line)
+            if _skip_line(line): continue
+            add=[]; used=[]
+            for t,rx,d,e,n in regs:
+                if t in seen_set: continue
+                m=rx.search(line)
+                if not m: continue
+                if any(a<=m.start() and m.end()<=b for a,b in used):  # زیرواژهٔ یک واژهٔ بلندتر در همین خط
+                    continue
+                used.append((m.start(),m.end())); seen_set.add(t); seen.append((t,d,e,n))
+                if si>0: add.append(f'   🔤 «{t}» {d}. مثال: {e.rstrip(".")}.')  # e may already end with '.' (no accidental '..')
+            out.extend(add)
+        st['b']='\n'.join(out)
+    # واژه‌هایی که فقط در مثال‌ها آمده‌اند هم در جعبه بیایند
+    alltext=' '.join(q+' '+s for q,s,_ in L.get('ex',[]))
+    for t,rx,d,e,n in regs:
+        if t not in seen_set and rx.search(alltext): seen_set.add(t); seen.append((t,d,e,n))
+    if not seen: return []
+    need=[]
+    for *_,n in seen:
+        if n not in need: need.append(n)
+    box='🟢 اول این‌ها رو بلد باش (از منفی صفر):\n'+'\n'.join(f'• {t}: {d} (مثال: {e})' for t,d,e,n in seen[:max_box])
+    if len(seen)>max_box: box+=f'\n• و {fa(len(seen)-max_box)} واژهٔ دیگر که در متن درس، همان‌جا که اولین بار آمده، با «🔤» معنی شده‌اند.'
+    box+='\n📚 اگر هر کدام را بلد نیستی، اول این درس‌های «پایه از صفر» را بخوان:\n'+'\n'.join(f'  ⬅ {found_titles[n][1]}' for n in sorted(need) if n in found_titles)
+    s0=L['steps'][0]; s0['b']=box+'\n\n'+s0['b']
+    if 'بلد باش' not in s0['t']: s0['t']='اول این‌ها رو بلد باش + '+s0['t']
+    return need

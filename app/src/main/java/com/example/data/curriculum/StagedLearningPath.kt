@@ -945,7 +945,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "طبق کتاب مهارت‌های معلمی، بهترین ابزار برای انتقال مفاهیم عقلی به ذهن نوجوان «تمثیل و مثال‌های ملموس حسی» است.",
                         commonMistakeTrap = "تذکر علنی خطای دانش‌آموز در جمع کلاس که خلاف اصل حفظ آبروست.",
                         targetExamYield = "۱۰ تست مستقیم در دفترچه تعلیم و تربیت فرهنگیان",
-                        targetLessonId = "far_08_qaraati_teacher_methods_complete"
+                        targetLessonId = "farh-src-04-qaraati-ch3-duties"
                     ),
                     LearningStation(
                         id = "dini_p4_s3",
@@ -958,7 +958,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "در تست‌های موقعیتی فرهنگیان، گزینه‌ای که بر «گفت‌وگوی فردی، محرمانه، همدلانه و ریشه‌یابی علمی علت رفتار» تأکید دارد همیشه پاسخ صحیح است.",
                         commonMistakeTrap = "انتخاب گزینه‌های تنبیهی فوری، اخراج از کلاس یا ارجاع شتاب‌زده به مدیر.",
                         targetExamYield = "۲۰ سوال دفترچه هوش و استعداد معلمی",
-                        targetLessonId = "far_09_teacher_aptitude_reasoning"
+                        targetLessonId = "farh7-iq-02-logic"
                     ),
                     LearningStation(
                         id = "dini_p4_s4",
@@ -1012,7 +1012,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "هر پدیده‌ای که با دوربین فیلم‌برداری قابل ثبت باشد = «رفتار» | هر چه در درون ذهن رخ دهد = «فرایند روانی».",
                         commonMistakeTrap = "اشتباه گرفتن هدف «توصیف» (گزارش ویژگی‌ها) با «تبیین» (بیان چرایی و رابطه علت و معلولی).",
                         targetExamYield = "۱ تست قطعی در آغاز سوالات روان‌شناسی کنکور",
-                        targetLessonId = "psych_11_ch1_schools_and_development"
+                        targetLessonId = "psych11-book-01"
                     ),
                     LearningStation(
                         id = "psy_p1_s2",
@@ -1048,7 +1048,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "در جمله «بررسی تأثیر A بر B در بین دانش‌آموزان دختر»: A = متغیر مستقل | B = متغیر وابسته | دختر بودن = متغیر کنترل!",
                         commonMistakeTrap = "نتیجه‌گیری علت و معلولی از پژوهش‌های همبستگی (همبستگی هرگز به معنای علیت نیست!).",
                         targetExamYield = "۲ تست حتمی در کنکور انسانی",
-                        targetLessonId = "psych_11_ch1_schools_and_development"
+                        targetLessonId = "psych11-book-01"
                     )
                 )
             ),
@@ -1074,7 +1074,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "اگر مهارتی بدون آموزش خاص و با رسیدن به سن معین ظاهر شود و تمرین زودرس اثری بر آن نداشته باشد = ۱۰۰٪ رسش!",
                         commonMistakeTrap = "نادیده گرفتن این اصل که بدون رسیدن به سطح لازم «رسش»، هیچ «یادگیری» و تمرینی مؤثر نخواهد بود.",
                         targetExamYield = "۱ تست مفهومی از فصل رشد",
-                        targetLessonId = "psych_11_ch1_schools_and_development"
+                        targetLessonId = "psych11-book-01"
                     ),
                     LearningStation(
                         id = "psy_p2_s2",
@@ -1092,7 +1092,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "کودکی که فکر می‌کند خورشید دنبال او راه می‌رود = جاندارپنداری (پیش‌عملیاتی) | کودکی که می‌فهمد آب در لیوان باریک و پهن برابر است = نگهداری ذهنی (عملیات عینی).",
                         commonMistakeTrap = "اشتباه گرفتن «خودمداری» کودک پیش‌عملیاتی (ناتوانی در دیدن از زاویه دید دیگران) با «خودخواهی اخلاقی».",
                         targetExamYield = "۲ تست قطعی و ۱۰۰٪ ثابت در هر کنکور سراسری",
-                        targetLessonId = "psych_11_ch1_schools_and_development"
+                        targetLessonId = "psych11-book-01"
                     ),
                     LearningStation(
                         id = "psy_p2_s3",
@@ -1136,7 +1136,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "شنیدن نام خود در میان همهمه شلوغ کلاس = توجه انتخابی | خواندن کلماتی که نقطه‌هایشان افتاده = قانون بستن (تکمیل) گشتالت!",
                         commonMistakeTrap = "اشتباه گرفتن «انطباق حسی» (کاهش حساسیت گیرنده‌ها به محرک یکنواخت مثل بوی عطر) با «آستانه افتراقی».",
                         targetExamYield = "۲ تست قطعی در دفترچه ۱",
-                        targetLessonId = "psych_03_perception_attention_gestalt"
+                        targetLessonId = "psych11-book-03"
                     ),
                     LearningStation(
                         id = "psy_p3_s2",
@@ -1154,7 +1154,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "انتقال از حسی به کوتاه‌مدت = با «توجه» | انتقال از کوتاه‌مدت به بلندمدت = با «مرور و بسط معنایی»!",
                         commonMistakeTrap = "تصور این‌که قطعه‌بندی مدت زمان حافظه کوتاه‌مدت را زیاد می‌کند (قطعه‌بندی ظرفیت را زیاد می‌کند، نه مدت را!).",
                         targetExamYield = "۲ الی ۳ تست بسیار پرتکرار کنکور",
-                        targetLessonId = "psych_04_memory_forgetting_strategies"
+                        targetLessonId = "psych11-book-04"
                     ),
                     LearningStation(
                         id = "psy_p3_s3",
@@ -1172,7 +1172,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "اگر شماره تلفن «جدیدت» را به خاطر شماره «قدیمی» یادت نیاید = تداخل پیش‌گستر | اگر با یادگیری زبان فرانسه، انگلیسیِ قبلی یادت برود = تداخل پس‌گستر!",
                         commonMistakeTrap = "جابه‌جا زدن تداخل پیش‌گستر و پس‌گستر؛ همیشه به کلمه‌ای که فراموش شده نگاه کن: اگر جدید فراموش شده = پیش‌گستر!",
                         targetExamYield = "۲ تست تضمینی در کنکور سراسری",
-                        targetLessonId = "psych_04_memory_forgetting_strategies"
+                        targetLessonId = "psych11-book-04"
                     )
                 )
             ),
@@ -1198,7 +1198,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "گیر کردن در روش حل قدیمی = آمایه ذهنی | ندیدن کاربرد جدید یک شیء (مثلاً استفاده از سکه به جای پیچ‌گوشتی) = تثبیت کارکردی!",
                         commonMistakeTrap = "اشتباه گرفتن آمایه ذهنی (مربوط به روش و راهبرد) با تثبیت کارکردی (مربوط به ابزار و شیء).",
                         targetExamYield = "۲ تست قطعی در دفترچه ۱ کنکور",
-                        targetLessonId = "psych_11_ch3_thinking_problem_solving"
+                        targetLessonId = "psych11-book-05"
                     ),
                     LearningStation(
                         id = "psy_p4_s2",
@@ -1216,7 +1216,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "تعداد زیاد پاسخ = سیالی | تنوع دسته‌ها = انعطاف‌پذیری | غیرمعمول و نادر بودن = ابتکار (اصالت)!",
                         commonMistakeTrap = "اشتباه گرفتن «سیالی» (کمیت ایده‌ها) با «انعطاف‌پذیری» (تغییر زاویه دید و تنوع مقوله‌ها).",
                         targetExamYield = "۱ الی ۲ تست بسیار پرتکرار",
-                        targetLessonId = "psych_11_ch3_thinking_problem_solving"
+                        targetLessonId = "psych11-book-05"
                     ),
                     LearningStation(
                         id = "psy_p4_s3",
@@ -1234,7 +1234,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "جمله «سوالات این آزمونِ ریاضی سخت بود»: اسناد بیرونی (سوالات)، ناپایدار (این آزمون) و اختصاصی (ریاضی)!",
                         commonMistakeTrap = "تشخیص نادرست بعد «پایدار/ناپایدار» از «کلی/اختصاصی» در جملات تستی.",
                         targetExamYield = "۱ الی ۲ تست ثابت کنکور انسانی",
-                        targetLessonId = "psych_11_ch4_stress_mental_health"
+                        targetLessonId = "psych11-book-08"
                     ),
                     LearningStation(
                         id = "psy_p4_s4",
@@ -1251,7 +1251,7 @@ object StagedLearningPathRepository {
                         goldenTechnique = "نسبت دادن عیب خود به دیگران = فرافکنی | خالی کردن خشم رئیس سر خانواده = جابه‌جایی | بهانه‌آوری منطقی برای شکست = دلیل‌تراشی!",
                         commonMistakeTrap = "تصور این‌که مقابله هیجان‌مدار همیشه بد است (در موقعیت‌های غیرقابل تغییر مثل سوگ، هیجان‌مدار ضروری است).",
                         targetExamYield = "۲ تست قطعی و بسیار ساده در کنکور",
-                        targetLessonId = "psych_11_ch4_stress_mental_health"
+                        targetLessonId = "psych11-book-08"
                     ),
                     LearningStation(
                         id = "psy_p4_s5",

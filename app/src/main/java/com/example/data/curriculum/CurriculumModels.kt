@@ -698,7 +698,7 @@ fun ZeroLesson.isAroozLesson(): Boolean =
 fun ZeroLesson.subcategoryFolder(): Pair<Int, String> {
     cachedSubcategoryFolder?.let { return it }
     FarhangianBookIndex1406.folder(id)?.let { cachedSubcategoryFolder = it; return it }
-    val resolved = PhiloMathBookIndex1406.folder(id) ?: ArabicBookIndex1406.folder(id) ?: computeSubcategoryFolder().let { f ->
+    val resolved = PhiloMathBookIndex1406.folder(id) ?: ArabicBookIndex1406.folder(id) ?: SocialBookIndex1406.folder(id) ?: computeSubcategoryFolder().let { f ->
         // درس قدیمیِ باقی‌مانده در همان شمارهٔ پوشهٔ کتاب v7 → همان عنوان پوشهٔ کتاب (یک پوشه، نه دو پوشهٔ هم‌شماره).
         v7CanonicalFolderTitles[normalizedSubjectId() + "#" + f.first]?.let { t -> f.first to t } ?: f
     }.let { base -> BookIndex1406.folder(this, base) ?: base } // نمایهٔ کتاب رسمی: پوشه و عنوان درست
@@ -1021,6 +1021,19 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "en0-modals",
     "en0-irregular-verbs" -> 1 to "📘 پایه هفتم تا نهم (از زیرِ صفر) — معنی کلمات گرامری (Verb، Subject...) و جمله‌سازی پایه"
 
+    "en1406-00-paye-01-alphabet", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-02-phonics", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-03-grammar-terms", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-04-pronouns-be", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-05-have-articles-plural", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-06-simple-present", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-07-simple-past", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-08-questions", // v7 پایه از صفر انگلیسی
+    "en1406-00-paye-09-basic-vocab", // v7 پایه از صفر انگلیسی
+    "en10-01-saving-nature", // v7 Vision 1 کتاب‌محور
+    "en10-02-wonders-of-creation", // v7 Vision 1 کتاب‌محور
+    "en10-03-value-of-knowledge", // v7 Vision 1 کتاب‌محور
+    "en10-04-traveling-the-world", // v7 Vision 1 کتاب‌محور
     "english_01_tenses_modals",
     "english_01b_nouns_comparatives_adjectives",
     "english_10_vision1_lesson1_saving_nature",
@@ -1028,11 +1041,17 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "english_10_vision1_lesson3_value_knowledge",
     "eng1406-04-vision1-traveling" -> 2 to "📗 پایه دهم (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — کتاب Vision 1 کامل"
 
+    "en11-01-understanding-people", // v7 Vision 2 کتاب‌محور
+    "en11-02-healthy-lifestyle", // v7 Vision 2 کتاب‌محور
+    "en11-03-art-and-culture", // v7 Vision 2 کتاب‌محور
     "english_01c_gerund_infinitive_conjunctions",
     "english_11_vision2_lesson1_healthy_lifestyle",
     "english_11_vision2_lesson2_gerund_infinitive",
     "english_11_vision2_lesson3_culture_and_art" -> 3 to "📙 پایه یازدهم (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — کتاب Vision 2 کامل"
 
+    "en12-01-sense-of-appreciation", // v7 Vision 3 کتاب‌محور
+    "en12-02-look-it-up", // v7 Vision 3 کتاب‌محور
+    "en12-03-renewable-energy", // v7 Vision 3 کتاب‌محور
     "english_02_grade12_grammar",
     "english_04_tag_questions_condition_passive",
     "english_step11_passive_conditionals_relative_tags",
@@ -1382,6 +1401,12 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "geo3-05-shenakht-mokhaterat-tabiyi",
     "geo3-06-crisis-management",
     "geo3-skills-geo-techniques",
+    "geo3-01",
+    "geo3-02",
+    "geo3-03",
+    "geo3-04",
+    "geo3-05",
+    "geo3-06",
     "geo1406-01-settlements",
     "geo1406-02-city-rural-management",
     "geo1406-03-transport",
@@ -1529,6 +1554,11 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "site-sub-07" -> 2 to "📗 پایه دهم انسانی (چاپ ۱۴۰۳ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب اقتصاد دهم (۴ فصل و ۱۴ درس — کد 110221)"
 
     // 13. Din o Zendegi 1, 2, 3 (دین و زندگی ۱، ۲ و ۳)
+    "dini1-00-paye-01-quran-harakat", // v7 پایه از صفر دین
+    "dini1-00-paye-02-vazheha", // v7 پایه از صفر دین
+    "dini1-00-paye-03-osul-din", // v7 پایه از صفر دین
+    "dini1-00-paye-04-ensan", // v7 پایه از صفر دین
+    "dini1-00-paye-05-raveshe-khandan", // v7 پایه از صفر دین
     "dini1-01",
     "dini1-02",
     "dini1-03",
@@ -1616,7 +1646,12 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "far0-15",
     "far0-16",
     "far0-17",
-    "far0-18" -> 1 to "📘 پیش‌نیاز از زیرِ صفر (پایه اول تا نهم) — الفبا، املا، نقش‌های پایه و مبانی فارسی"
+    "far0-18",
+    "far0-19",
+    "far0-20",
+    "far0-21",
+    "far0-22",
+    "far0-23" -> 1 to "📘 پایه از صفر مطلق (تألیفی) — واژه، جمله، نهاد و مسند، آرایه‌ها، هجا و تقطیع، قافیه و قالب؛ پیش از فارسی ۱ و فنون ۱"
 
     "farsi_10_ch1_grammar_vocab_realms",
     "farsi_10_ch2_literary_intellectual_realms",
@@ -3585,7 +3620,7 @@ private fun computeSubcategoryFolderExtended(id: String): Pair<Int, String> = wh
     "psych11-book-05",
     "psych11-book-06",
     "psych11-book-07",
-    "psych11-book-08" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب روان‌شناسی یازدهم (درس ۱ تا ۸ کامل)"
+    "psych11-book-08" -> 3 to "📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — صفحه ۰ تا آخر کتاب روان‌شناسی یازدهم (درس ۱ تا ۸ کامل)" // یک پوشه برای روان‌شناسی یازدهم (پیش‌تر: 📙 پایه یازدهم انسانی (چاپ ۱۴۰۴ ویژه کنکور ۱۴۰۶) — روان‌شناسی یازدهم: ۸ درس کتاب رسمی (کد ۱۱۱۲۲۴))
 
     // تکمیل کتاب‌های دبیرستان، قرآن متوسطه اول و قدم‌های ۹۹ و ۱۰۰ کنکور ۱۴۰۶
     "neg1-01-tosif-moshahdeh",
@@ -3836,6 +3871,7 @@ fun ZeroLesson.hierarchyGrade(resolvedSubjectId: String, resolvedFolder: Pair<In
     BookIndex1406.grade(id)?.let { return it }
     PhiloMathBookIndex1406.grade(id)?.let { return it }
     ArabicBookIndex1406.grade(id)?.let { return it }
+    SocialBookIndex1406.grade(id)?.let { return it }
     if (ZERO_TRACK_ID_RE.containsMatchIn(id)) return Grade.SUB_ZERO
     if (id.startsWith("found1406")) return Grade.SUB_ZERO
     bookGradeFromId(id)?.let { return it }
@@ -4746,9 +4782,9 @@ fun ZeroLesson.parentLessonIdOrSelf(): String = when (id) {
     "arabic_06_konkoor_100_tables_and_traps", "arabic_04_mnemonics_final20", "arabic_ultra_fast_techniques", "arabic_visual_persian_mastery" -> "arabic_05_konkoor_translation_keys"
 
     // 3. English (ادغام گرامرها و جداول موازی زبان در درس اصلی)
-    "english_01_tenses_modals" -> "english_10_vision1_lesson1_saving_nature"
-    "english_01b_nouns_comparatives_adjectives" -> "english_10_vision1_lesson2_wonders_creation"
-    "english_01c_gerund_infinitive_conjunctions" -> "english_11_vision2_lesson2_gerund_infinitive"
+    "english_01_tenses_modals" -> "en10-01-saving-nature"
+    "english_01b_nouns_comparatives_adjectives" -> "en10-02-wonders-of-creation"
+    "english_01c_gerund_infinitive_conjunctions" -> "en11-02-healthy-lifestyle"
     "english_02_grade12_grammar", "english_04_tag_questions_condition_passive", "english_full_nahaee_konkoor" -> "english_step11_passive_conditionals_relative_tags"
     "english_05_konkoor_100_master_tables", "english_full_persian_mastery" -> "english_06_full_vocab_7_to_12_konkoor"
 

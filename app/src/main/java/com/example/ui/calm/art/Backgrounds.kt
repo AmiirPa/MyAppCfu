@@ -31,6 +31,59 @@ fun AppBackdrop(style: BackgroundStyle, modifier: Modifier = Modifier.fillMaxSiz
         BackgroundStyle.GIRIH -> GirihPattern(modifier)
         BackgroundStyle.PARTICLES -> FloatingParticles(modifier)
         BackgroundStyle.WAVES -> WaveLines(modifier)
+        BackgroundStyle.DAWN -> DawnGlow(modifier)
+        BackgroundStyle.BOKEH -> SoftBokeh(modifier)
+    }
+}
+
+/**
+ * «سپیده‌دم»: یک هالهٔ رنگی بسیار ملایم از بالای صفحه که آرام نفس می‌کشد.
+ * ارزان‌ترین پس‌زمینه: هر فریم فقط یک مستطیل با گرادیان شعاعی (مقدار حلقه فقط در مرحلهٔ رسم خوانده می‌شود،
+ * پس هیچ بازترکیبی رخ نمی‌دهد). با «کاهش حرکت» ثابت می‌ماند.
+ */
+@Composable
+fun DawnGlow(modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    val dark = c.background.red < 0.5f
+    val t = rememberLoop(16000, reverse = true, still = 0.5f)
+    val top = c.primaryContainer.copy(alpha = if (dark) 0.35f else 0.55f)
+    val side = c.tertiaryContainer.copy(alpha = if (dark) 0.22f else 0.35f)
+    Canvas(modifier) {
+        val p = t.value
+        val r1 = size.maxDimension * (0.55f + 0.06f * p)
+        drawRect(Brush.radialGradient(listOf(top, Color.Transparent), Offset(size.width * (0.75f - 0.1f * p), -size.height * 0.05f), r1))
+        val r2 = size.maxDimension * (0.40f + 0.05f * (1f - p))
+        drawRect(Brush.radialGradient(listOf(side, Color.Transparent), Offset(size.width * (0.1f + 0.08f * p), size.height * 0.95f), r2))
+    }
+}
+
+/** «نورهای نرم»: چند دایرهٔ محو بزرگ که بسیار کند جابه‌جا می‌شوند (۶ دایره در هر فریم). */
+@Composable
+fun SoftBokeh(modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    val dark = c.background.red < 0.5f
+    val t = rememberLoop(30000)
+    val a = if (dark) 0.10f else 0.12f
+    val spots = remember(c.primary, c.secondary, c.tertiary, a) {
+        listOf(
+            Triple(c.primary.copy(alpha = a), floatArrayOf(0.15f, 0.12f, 0.22f), 0f),
+            Triple(c.tertiary.copy(alpha = a), floatArrayOf(0.85f, 0.30f, 0.18f), 1.3f),
+            Triple(c.secondary.copy(alpha = a), floatArrayOf(0.30f, 0.62f, 0.20f), 2.2f),
+            Triple(c.primary.copy(alpha = a * 0.8f), floatArrayOf(0.78f, 0.80f, 0.24f), 3.1f),
+            Triple(c.tertiary.copy(alpha = a * 0.7f), floatArrayOf(0.55f, 0.45f, 0.12f), 4.0f),
+            Triple(c.secondary.copy(alpha = a * 0.8f), floatArrayOf(0.08f, 0.92f, 0.16f), 5.2f)
+        )
+    }
+    Canvas(modifier) {
+        val time = t.value * TAU
+        spots.forEach { (color, p, ph) ->
+            val center = Offset(
+                size.width * (p[0] + 0.04f * cos(time + ph)),
+                size.height * (p[1] + 0.03f * sin(time * 0.7f + ph))
+            )
+            val radius = size.minDimension * p[2]
+            drawCircle(Brush.radialGradient(listOf(color, Color.Transparent), center, radius), radius, center)
+        }
     }
 }
 
@@ -39,14 +92,13 @@ fun AppBackdrop(style: BackgroundStyle, modifier: Modifier = Modifier.fillMaxSiz
 fun AuroraBlobs(modifier: Modifier = Modifier, intensity: Float = 1f) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
-    val a = (if (dark) 0.22f else 0.20f) * intensity
+    val a = (if (dark) 0.16f else 0.10f) * intensity
     val t = rememberLoop(26000)
     val blobs = remember(c.primary, c.tertiary, c.secondary, a) {
         listOf(
             Triple(c.primary.copy(alpha = a), Offset(0.85f, 0.08f), 0.62f),
-            Triple(c.tertiary.copy(alpha = a * 0.85f), Offset(0.10f, 0.32f), 0.55f),
-            Triple(c.secondary.copy(alpha = a * 0.8f), Offset(0.70f, 0.82f), 0.60f),
-            Triple(Color(0xFF00C2D1).copy(alpha = a * 0.6f), Offset(0.15f, 0.92f), 0.45f)
+            Triple(c.tertiary.copy(alpha = a * 0.8f), Offset(0.10f, 0.32f), 0.55f),
+            Triple(c.secondary.copy(alpha = a * 0.7f), Offset(0.70f, 0.82f), 0.60f)
         )
     }
     Canvas(modifier) {
@@ -134,9 +186,10 @@ fun WaveLines(modifier: Modifier = Modifier, lines: Int = 5) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     val t = rememberLoop(14000)
+    val path = remember { Path() }
     Canvas(modifier) {
         for (l in 0 until lines) {
-            val path = Path()
+            path.reset()
             val baseY = size.height * (0.15f + l * 0.18f)
             val amp = 18f + l * 6f
             val speed = 1f + l * 0.35f
