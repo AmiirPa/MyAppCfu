@@ -38,7 +38,6 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.School
@@ -93,6 +92,7 @@ import com.example.ui.theme.SubjectFonoonColor
 import com.example.ui.theme.SubjectMathColor
 import com.example.ui.theme.SubjectPhilosophyColor
 import com.example.ui.theme.resolveDynamicAccent
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 
 // ==========================================
 // MODELS FOR THE COMPREHENSIVE ROADMAP
@@ -799,7 +799,7 @@ private fun RoadmapStepCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        Icons.Default.MenuBook,
+                        Icons.AutoMirrored.Filled.MenuBook,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(20.dp)
@@ -890,7 +890,7 @@ private fun RoadmapStepCard(
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
                     ) {
-                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("ورود به این درسنامه", style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
                     }
@@ -909,7 +909,7 @@ private fun RoadmapStepCard(
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
                     ) {
-                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("مشاهده درس‌های ${step.subjectName}", style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
                     }
@@ -1141,7 +1141,7 @@ private fun DiagnosticTroubleCard(
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = trouble.badgeColor.copy(alpha = 0.85f))
                     ) {
-                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("رفتن به درسنامه این پیش‌نیاز", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                     }
@@ -1154,7 +1154,7 @@ private fun DiagnosticTroubleCard(
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = trouble.badgeColor.copy(alpha = 0.85f))
                     ) {
-                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("درس‌های ${trouble.subjectTitle}", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                     }
@@ -1802,7 +1802,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         symptomProblem = "۱۲. توالی پادشاهان، سلسله‌ها و عهدنامه‌ها را در تاریخ فراموش می‌کنی؟",
         rootCause = "مطالب را جدا از هم حفظ می‌کنی به جای اینکه زنجیره خط زمان را به عنوان یک قصه دنبال کنی.",
         missingPrerequisite = "درس تاریخ جامع: خط زمان مصور پادشاهان و سلسله‌های ایران",
-        quickFiveMinuteCure = "رمز ۵ سلسله باستان: «مهشس» (ماد ⬅️ هخامنشی ⬅️ سلوکی ⬅️ اشکانی ⬅️ ساسانی). با همین ۱ رمز ۳ تست توالی کنکور را در ۳ ثانیه می‌زنی!",
+        quickFiveMinuteCure = "رمز ۵ سلسله باستان: «مـ هـ سـ ا سـ» (ماد ⬅️ هخامنشی ⬅️ سلوکی ⬅️ اشکانی ⬅️ ساسانی). با همین ۱ رمز ۳ تست توالی کنکور را در ۳ ثانیه می‌زنی!",
         targetLessonId = "hist_00_elementary_to_9th_zero",
         targetLabTab = false,
         badgeColor = Color(0xFFD97706)
@@ -2097,7 +2097,7 @@ private fun RoadmapTreeNodeBranchItem(
                             shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = node.badgeColor)
                         ) {
-                            Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("🔗 پرش به درسنامه", style = MaterialTheme.typography.labelSmall)
                         }
@@ -2108,7 +2108,7 @@ private fun RoadmapTreeNodeBranchItem(
                             shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = node.badgeColor)
                         ) {
-                            Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("درس‌های ${node.subjectTitle}", style = MaterialTheme.typography.labelSmall)
                         }
@@ -2358,7 +2358,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         subjectId = "history",
         subjectTitle = "تاریخ و جغرافیا",
         badgeColor = Color(0xFFD97706),
-        conceptSummary = "خط زمان مصور سلسله‌های ایران باستان (رمز «مهشس») و تاریخ اسلام و معاصر",
+        conceptSummary = "خط زمان مصور سلسله‌های ایران باستان (رمز «مـ هـ سـ ا سـ») و تاریخ اسلام و معاصر",
         targetLessonId = "hist_00_elementary_to_9th_zero",
         hasLab = false
     ),

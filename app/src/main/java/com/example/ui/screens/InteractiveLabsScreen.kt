@@ -2096,7 +2096,7 @@ private fun MnemonicAcronymVaultLabView() {
         "english" to "زبان انگلیسی (قواعد to + V و V-ing)",
         "arooz" to "عروض (کد ۴ هجایی)",
         "fonoon" to "فنون (رُفَفَم / سَمَحَع / صَکَبَع)",
-        "philosophy" to "فلسفه و منطق (طالاب / صَقَبَع)",
+        "philosophy" to "فلسفه و منطق (طالاب / قَبَع)",
         "history_geo" to "تاریخ و جغرافیا (قرن / ساعت / اقلیم)",
         "social_psych_econ" to "اقتصاد، روان‌شناسی و جامعه‌شناسی",
         "farhangian" to "فرهنگیان (اعـاجـز / قـحـب)"
