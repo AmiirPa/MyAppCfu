@@ -277,7 +277,7 @@ fun CalmAppRoot(
     val saveableHolder = rememberSaveableStateHolder()
 
     val uiPrefs = com.example.ui.theme.rememberUiPrefs()
-    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled || !uiPrefs.transitionMotion
+    val reduceMotion = com.example.ui.calm.art.reduceMotion() || !uiPrefs.transitionMotion
 
     // انتخاب تب از هر جا (نوار پایین، ریل کناری، ابزارهای قدیمی): پشته خالی و صفحه‌گردان همگام می‌شود.
     val selectTab: (CalmTab) -> Unit = { t ->

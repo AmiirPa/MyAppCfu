@@ -60,7 +60,7 @@ fun CelebrationBurst(variant: CelebrationVariant, modifier: Modifier = Modifier,
 /** بوم یک‌باره: پیشرفت ۰→۱؛ با کاهش حرکت روی ۰٫۴۵ ثابت. */
 @Composable
 private fun OneShotCanvas(modifier: Modifier, durationMs: Int, draw: DrawScope.(Float) -> Unit) {
-    val reduce = LocalAppThemeController.current.reduceMotionEnabled
+    val reduce = com.example.ui.calm.art.reduceMotion()
     val t = remember { Animatable(if (reduce) 0.45f else 0f) }
     LaunchedEffect(reduce) {
         if (!reduce) t.animateTo(1f, tween(durationMs, easing = LinearEasing)) else t.snapTo(0.45f)

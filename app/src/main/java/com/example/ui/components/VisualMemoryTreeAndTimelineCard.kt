@@ -180,7 +180,7 @@ fun VisualMemoryTreeAndTimelineCard(
     }
     var selectedMainTab by remember(lesson?.id, normalizedSub) { mutableIntStateOf(defaultTab) }
     // گیت کاهش حرکت: وقتی reduceMotion روشن است، اصلاً انیمیشن بی‌پایان اجرا نمی‌شود
-    val reduceMotionEnabled = LocalAppThemeController.current.reduceMotionEnabled
+    val reduceMotionEnabled = com.example.ui.calm.art.reduceMotion()
     val pulseFraction = if (reduceMotionEnabled) {
         0f
     } else {

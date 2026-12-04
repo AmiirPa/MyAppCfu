@@ -120,7 +120,7 @@ fun Modifier.frosted(corner: Dp, alpha: Float = 0.16f): Modifier = this
  * با «کاهش حرکت» هیچ اثری ندارد.
  */
 fun Modifier.pressDepth(interaction: MutableInteractionSource, amount: Float = 0.965f): Modifier = composed {
-    val reduce = LocalAppThemeController.current.reduceMotionEnabled
+    val reduce = com.example.ui.calm.art.reduceMotion()
     val pressed by interaction.collectIsPressedAsState()
     val p by animateFloatAsState(
         targetValue = if (pressed && !reduce) 1f else 0f,

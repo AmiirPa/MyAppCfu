@@ -60,7 +60,7 @@ private val confettiColors = listOf(
 /** انفجار یک‌بارهٔ کاغذ رنگی از مرکز (بالای) کادر. */
 @Composable
 fun ConfettiBurst(modifier: Modifier = Modifier, count: Int = 46, seed: Int = 7, originY: Float = 0.42f) {
-    val reduce = LocalAppThemeController.current.reduceMotionEnabled
+    val reduce = com.example.ui.calm.art.reduceMotion()
     val t = remember { Animatable(if (reduce) 0.55f else 0f) }
     LaunchedEffect(reduce) {
         if (!reduce) t.animateTo(1f, tween(2600, easing = LinearEasing)) else t.snapTo(0.55f)
@@ -148,7 +148,7 @@ fun ResultCelebration(
     ringSize: Dp = 148.dp,
     height: Dp = 260.dp
 ) {
-    val reduce = LocalAppThemeController.current.reduceMotionEnabled
+    val reduce = com.example.ui.calm.art.reduceMotion()
     val f = fraction.coerceIn(0f, 1f)
     val good = f >= 0.5f
     val animated by animateFloatAsState(
