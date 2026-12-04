@@ -261,7 +261,8 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
                 titleLarge = false,
                 tag = "memorize_subject_hero",
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
+                motifSubjectId = subjectId,
+        art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
                 footer = {
                     if (essTotal > 0) {
                         Text(

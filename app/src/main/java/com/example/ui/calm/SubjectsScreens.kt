@@ -389,7 +389,8 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                 artSize = 128.dp,
                 artModifier = Modifier.sharedArt(subjectArtKey(subjectId)),
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
+                motifSubjectId = subjectId,
+        art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
                 footer = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -829,14 +830,13 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
             )
         }
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = ScreenPadding, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            HScrollRow(
+                modifier = Modifier.padding(vertical = 6.dp),
+                contentPadding = PaddingValues(horizontal = ScreenPadding),
+                snap = false,
+                tag = "pick_subject_filter_row"
             ) {
-                FilterChip(
+                item(key = "ALL") { FilterChip(
                     selected = selectedCategory == "ALL",
                     onClick = { selectedCategory = "ALL" },
                     shape = RoundedCornerShape(14.dp),
@@ -845,8 +845,9 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
                         selectedContainerColor = accent,
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                     )
-                )
-                SubjectGroup.entries.forEach { group ->
+                ) }
+                items(SubjectGroup.entries.size, key = { SubjectGroup.entries[it].name }) { gi ->
+                    val group = SubjectGroup.entries[gi]
                     val gColor = CalmSvgIcons.colorForCategory(group)
                     FilterChip(
                         selected = selectedCategory == group.name,

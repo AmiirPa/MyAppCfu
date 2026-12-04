@@ -1,5 +1,11 @@
 package com.example.ui.calm
 
+import com.example.ui.calm.art.sharedArt
+import com.example.ui.calm.art.lessonArtKey
+
+import com.example.ui.calm.reading.applyMarks
+import com.example.ui.calm.reading.markerUnderlines
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -547,6 +553,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
         markBackground = controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity.coerceAtLeast(1))
     )
     val markScope = LocalLessonMarks.current
+    val markPalette = com.example.ui.calm.reading.rememberMarkPalette(accent)
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
 
     Column(verticalArrangement = Arrangement.spacedBy(paragraphSpacing)) {
@@ -556,8 +563,8 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                     SmartDiagramAndFormulaBlock(rawText = block.rawText, accentColor = accent)
                 }
                 is ReadingBlock.LtrFormulaLine -> {
-                    val styledFormula = remember(block.line, accent, highlightBg, decor) {
-                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked = false)
+                    val styledFormula = remember(block.line, accent, highlightBg, decor, markPalette) {
+                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked = false, palette = markPalette)
                     }
                     androidx.compose.runtime.CompositionLocalProvider(
                         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
@@ -606,8 +613,8 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                 is ReadingBlock.RtlTextLine -> {
                     val marked = markScope?.store?.let { st -> st.marks.let { st.isMarked(markScope.lessonId, block.line) } } == true
                     val glossary = LocalGlossary.current
-                    val styled = remember(block.line, accent, highlightBg, decor, marked, glossary) {
-                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked)
+                    val styled = remember(block.line, accent, highlightBg, decor, marked, glossary, markPalette) {
+                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked, markPalette)
                             .withGlossaryTerms(glossary, accent)
                     }
                     val layoutHolder = remember { arrayOfNulls<androidx.compose.ui.text.TextLayoutResult>(1) }
@@ -615,7 +622,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary) 
                         text = styled,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .keyPointUnderlines(styled, { layoutHolder[0] }, decor.underlineColor)
+                            .markerUnderlines(styled, { layoutHolder[0] }, markPalette)
                             .then(
                                 Modifier.pointerInput(block.line, markScope?.lessonId, styled) {
                                     detectTapGestures(
@@ -660,101 +667,35 @@ private fun buildEmphasizedAnnotatedString(
     accent: Color,
     highlightBg: Color?,
     decor: ReadingDecor,
-    marked: Boolean
+    marked: Boolean,
+    palette: com.example.ui.calm.reading.MarkPalette? = null
 ): AnnotatedString = buildAnnotatedString {
-    // 1. Strip **bold** markers while recording their clean ranges
-    val boldRanges = mutableListOf<IntRange>()
-    val cleanSb = StringBuilder(text.length)
-    var idx = 0
-    while (idx < text.length) {
-        if (text.startsWith("**", idx)) {
-            val closeIdx = text.indexOf("**", idx + 2)
-            if (closeIdx > idx + 2) {
-                val startInClean = cleanSb.length
-                cleanSb.append(text, idx + 2, closeIdx)
-                val endInClean = cleanSb.length
-                boldRanges.add(startInClean until endInClean)
-                idx = closeIdx + 2
-                continue
-            }
-        }
-        cleanSb.append(text[idx])
-        idx++
-    }
-    val cleanText = cleanSb.toString()
+    // v7: نشانه‌گذاری یکسان (**…** / ==…== / __…__ / «…» / عنوان پیش از «:» / عدد و تاریخ / دام / قاعده)
+    // با سقف تراکم، بدون هم‌پوشانی و بدون هایلایت کل جمله — KeyPhraseMarkup.
+    val parsed = com.example.ui.calm.reading.KeyPhraseMarkup.parse(text)
+    val cleanText = parsed.text
     append(cleanText)
 
-    fun safeAddSpan(style: SpanStyle, rawStart: Int, rawEnd: Int) {
+    fun safeRange(rawStart: Int, rawEnd: Int): Pair<Int, Int> {
         var s = rawStart.coerceIn(0, cleanText.length)
         var e = rawEnd.coerceIn(0, cleanText.length)
         while (s > 0 && com.example.ui.components.ArabicTextProcessor.isArabicDiacritic(cleanText[s])) s--
         while (e < cleanText.length && com.example.ui.components.ArabicTextProcessor.isArabicDiacritic(cleanText[e])) e++
-        if (s < e) {
-            addStyle(style, s, e)
-        }
+        return s to e
     }
 
-    // «نکتهٔ من» (لمس طولانی) یا خط نکتهٔ مهم: کل خط هایلایت و زیرخط می‌شود.
-    val wholeLineBg = when {
-        marked -> decor.markBackground
-        highlightBg != null && isImportantLine(cleanText) -> highlightBg
-        else -> null
+    // «نکتهٔ من» (لمس طولانی): انتخاب خود کاربر است؛ کل بند با رنگ نشان و زیرخط.
+    if (marked && cleanText.isNotEmpty()) {
+        addStyle(SpanStyle(background = decor.markBackground), 0, cleanText.length)
+        addStringAnnotation(KEY_POINT_UNDERLINE_TAG, com.example.ui.calm.reading.MarkKind.EMPHASIS.name, 0, cleanText.length)
     }
-    if (wholeLineBg != null && cleanText.isNotEmpty()) {
-        addStyle(SpanStyle(background = wholeLineBg), 0, cleanText.length)
-        if (decor.underlineColor != null || marked) addStringAnnotation(KEY_POINT_UNDERLINE_TAG, "", 0, cleanText.length)
-    }
-
-    // Apply explicit **...** bold spans (نکته‌های مهم نویسنده)
-    for (r in boldRanges) {
-        safeAddSpan(
-            SpanStyle(
-                fontWeight = FontWeight.Bold,
-                color = accent,
-                background = highlightBg ?: Color.Transparent
-            ),
-            r.first,
-            r.last + 1
-        )
-        if (decor.underlineColor != null && wholeLineBg == null) {
-            addStringAnnotation(KEY_POINT_UNDERLINE_TAG, "", r.first.coerceIn(0, cleanText.length), (r.last + 1).coerceIn(0, cleanText.length))
+    if (palette != null && !marked) {
+        applyMarks(parsed.spans, palette) { s0, e0 -> safeRange(s0, e0) }
+    } else if (palette == null) {
+        for (sp in parsed.spans) {
+            val (s0, e0) = safeRange(sp.start, sp.end)
+            if (s0 < e0) addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = accent), s0, e0)
         }
-    }
-
-    // Highlight lead-in Persian titles before ':' at the start of the line (e.g. "• تعریف مسند:", "گام ۱ (تشخیص):")
-    val colonIdx = cleanText.indexOf(':')
-    if (colonIdx in 2..58) {
-        val prefix = cleanText.substring(0, colonIdx)
-        if (prefix.any { BidiFormatter.isPersianOrArabicLetterOrPunct(it) } && !prefix.contains("http")) {
-            safeAddSpan(
-                SpanStyle(
-                    fontWeight = FontWeight.Bold,
-                    color = accent
-                ),
-                0,
-                colonIdx + 1
-            )
-        }
-    }
-
-    // Highlight key terms inside Persian guillemets «...»
-    var searchIdx = 0
-    while (searchIdx < cleanText.length) {
-        val openG = cleanText.indexOf('«', searchIdx)
-        if (openG == -1) break
-        val closeG = cleanText.indexOf('»', openG + 1)
-        if (closeG == -1) break
-        if (closeG - openG in 2..64) {
-            safeAddSpan(
-                SpanStyle(
-                    color = accent,
-                    fontWeight = FontWeight.SemiBold
-                ),
-                openG,
-                closeG + 1
-            )
-        }
-        searchIdx = closeG + 1
     }
 
     // عربیِ حرکت‌دار: قلم نسخ + رنگ حرکات (یا حرکات معمولی هم‌رنگ متن)
@@ -762,8 +703,8 @@ private fun buildEmphasizedAnnotatedString(
 }
 
 @Composable
-private fun SectionKicker(text: String) {
-    // v7 فوق‌گرافیکی ۲: برچسب بخش به شکل کپسول گرادیانی با نقطهٔ درخشان
+private fun SectionKicker(text: String, kind: com.example.ui.calm.art.GlyphKind = com.example.ui.calm.art.GlyphKind.INTRO) {
+    // v7 فوق‌گرافیکی: برچسب بخش به شکل کپسول گرادیانی با نشانهٔ متحرک مخصوص همان نوع بخش
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     Row(
@@ -775,19 +716,9 @@ private fun SectionKicker(text: String) {
                     listOf(c.primary.copy(alpha = if (dark) 0.24f else 0.12f), c.tertiary.copy(alpha = if (dark) 0.18f else 0.08f))
                 )
             )
-            .padding(horizontal = 12.dp, vertical = 5.dp)
+            .padding(start = 5.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)
     ) {
-        Box(
-            Modifier
-                .size(14.dp)
-                .background(
-                    androidx.compose.ui.graphics.Brush.radialGradient(listOf(c.primary.copy(alpha = 0.45f), Color.Transparent)),
-                    CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(Modifier.size(6.dp).background(c.primary, CircleShape))
-        }
+        com.example.ui.calm.art.GlyphBadge(kind, c.primary, size = 24.dp)
         Spacer(Modifier.width(6.dp))
         Text(
             text,
@@ -797,6 +728,16 @@ private fun SectionKicker(text: String) {
         )
     }
     Spacer(Modifier.height(10.dp))
+}
+
+/** سرتیتر زیربخش جمع‌بندی با نشانهٔ مصوّر (دام، رمز حافظه، واژه‌نامه). */
+@Composable
+private fun SubSectionTitle(text: String, kind: com.example.ui.calm.art.GlyphKind) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        com.example.ui.calm.art.GlyphBadge(kind, MaterialTheme.colorScheme.primary, size = 30.dp)
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+    }
 }
 
 @Composable
@@ -843,6 +784,8 @@ private fun IntroSection(
         artSize = 92.dp,
         minHeight = 150.dp,
         tag = "lesson_hero",
+        motifSubjectId = subjectId,
+        artModifier = Modifier.sharedArt(lessonArtKey(lesson.id)),
         art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
         footer = {
             androidx.compose.foundation.layout.FlowRow(
@@ -855,6 +798,9 @@ private fun IntroSection(
             }
         }
     )
+    Spacer(Modifier.height(12.dp))
+    // راهنمای کوچک معنای رنگ‌ها و زیرخط‌ها (یک بار، بالای درس)
+    com.example.ui.calm.reading.HighlightLegend(com.example.ui.calm.reading.rememberMarkPalette(MaterialTheme.colorScheme.primary))
     Spacer(Modifier.height(14.dp))
     // ── «اول این‌ها رو بلد باش»: بالای درس، پیش از هر توضیحی ──
     val prereqs = remember(lesson.id, allLessons, progress) { prerequisitesFor(lesson, allLessons, progress, prerequisiteLinks) }
@@ -982,7 +928,7 @@ private fun LessonFiguresAt(lessonId: String, afterStep: Int) {
 @Composable
 private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color) {
     val controller = LocalAppThemeController.current
-    SectionKicker("بخش ${faDigits(s.index + 1)} از ${faDigits(s.total)}")
+    SectionKicker("بخش ${faDigits(s.index + 1)} از ${faDigits(s.total)}", com.example.ui.calm.art.GlyphKind.STEP)
     if (s.step.title.isNotBlank()) SectionHeading(s.step.title)
     ReadingText(s.step.simpleExplanation, accent)
     if (s.step.visualDiagramText.isNotBlank()) {
@@ -994,19 +940,48 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         Spacer(Modifier.height(18.dp))
         QuietBox(title = "برای اینکه یادت بماند") { ReadingText(s.step.memoryTrick, accent) }
     }
-    if (s.withDiagram) {
-        Spacer(Modifier.height(22.dp))
-        Text("نمودار متحرک", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(8.dp))
+    if (s.withDiagram) LessonVisualLabEntry(lesson, accent)
+    StepOrnament(lesson)
+}
+
+/**
+ * تنها ورودی «نقشهٔ ذهنی، کدینگ و نمودار متحرک» در خواننده (فقط در گام اول):
+ * قاب تاشوی مصوّر به رنگ همان درس؛ محتوای سنگین فقط بعد از لمس ساخته می‌شود.
+ */
+@Composable
+private fun LessonVisualLabEntry(lesson: ZeroLesson, accent: Color) {
+    val subjectId = remember(lesson.id) { lesson.normalizedSubjectId() }
+    val subjectColor = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId).color }
+    Spacer(Modifier.height(22.dp))
+    com.example.ui.calm.art.ExpandableArtEntry(
+        title = "نقشهٔ ذهنی، کدینگ و نمودار متحرک",
+        subtitle = "کل درس در یک نگاه؛ برای باز کردن لمس کن",
+        accent = subjectColor,
+        glyph = com.example.ui.calm.art.GlyphKind.LAB,
+        key = "lesson_visual_lab_${lesson.id}",
+        tag = "lesson_visual_lab_entry"
+    ) {
         LessonInteractiveVisualCard(lesson = lesson, subjectColor = accent)
     }
+}
+
+/** نوار تزئینی پایان هر گام با نقش‌مایهٔ همان درس. */
+@Composable
+private fun StepOrnament(lesson: ZeroLesson) {
+    val subjectId = remember(lesson.id) { lesson.normalizedSubjectId() }
+    Spacer(Modifier.height(22.dp))
+    com.example.ui.calm.art.SectionOrnament(
+        subjectId,
+        MaterialTheme.colorScheme.primary,
+        Modifier.fillMaxWidth().height(34.dp)
+    )
 }
 
 @Composable
 private fun ExampleSection(s: LessonSection.Example, accent: Color) {
     var show by remember(s.index, s.example.question) { mutableStateOf(false) }
     val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled
-    SectionKicker("مثال ${faDigits(s.index + 1)}")
+    SectionKicker("مثال ${faDigits(s.index + 1)}", com.example.ui.calm.art.GlyphKind.EXAMPLE)
     ReadingText(s.example.question, accent)
     Spacer(Modifier.height(20.dp))
     if (!show) {
@@ -1037,7 +1012,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     val controller = LocalAppThemeController.current
     val memoCtx = androidx.compose.ui.platform.LocalContext.current
     val memoStore = remember(memoCtx) { com.example.data.memorization.MemorizedStore.get(memoCtx) }
-    SectionKicker("جمع‌بندی")
+    SectionKicker("جمع‌بندی", com.example.ui.calm.art.GlyphKind.SUMMARY)
     SectionHeading("نکته‌های اصلی و طلایی این درس")
     if (s.points.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1073,7 +1048,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     }
     if (controller.showMnemonicsAndMemoryTricks && s.memoryHooks.isNotEmpty()) {
         Spacer(Modifier.height(22.dp))
-        Text("رمزها و قلاب‌های حافظهٔ این درس", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        SubSectionTitle("رمزها و قلاب‌های حافظهٔ این درس", com.example.ui.calm.art.GlyphKind.MEMORY)
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             s.memoryHooks.forEach { hook -> QuietBox { ReadingText(hook) } }
@@ -1081,7 +1056,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     }
     if (s.traps.isNotEmpty()) {
         Spacer(Modifier.height(22.dp))
-        Text("دام‌های پرتکرار تستی و امتحانی", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        SubSectionTitle("دام‌های پرتکرار تستی و امتحانی", com.example.ui.calm.art.GlyphKind.TRAP)
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             s.traps.forEach { p -> QuietBox { ReadingText(p) } }
@@ -1089,7 +1064,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     }
     if (s.glossary.isNotEmpty()) {
         Spacer(Modifier.height(22.dp))
-        Text("واژه‌نامه و اصطلاحات کلیدی درس", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        SubSectionTitle("واژه‌نامه و اصطلاحات کلیدی درس", com.example.ui.calm.art.GlyphKind.GLOSSARY)
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             s.glossary.forEach { item ->
@@ -1102,7 +1077,7 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
 @Composable
 private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Unit) {
     val q = lesson.miniCheck
-    SectionKicker("یک سؤال کوتاه")
+    SectionKicker("یک سؤال کوتاه", com.example.ui.calm.art.GlyphKind.CHECK)
     ReadingText(q.question)
     Spacer(Modifier.height(18.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1120,7 +1095,11 @@ private fun CheckSection(lesson: ZeroLesson, chosen: Int, onChoose: (Int) -> Uni
             )
         }
     }
-    AnimatedVisibility(visible = chosen != -1, enter = fadeIn(tween(250)) + expandVertically(tween(250))) {
+    val reduceMotionCheck = LocalAppThemeController.current.reduceMotionEnabled
+    AnimatedVisibility(
+        visible = chosen != -1,
+        enter = if (reduceMotionCheck) fadeIn(tween(0)) else fadeIn(tween(250)) + expandVertically(tween(250))
+    ) {
         Column {
             Spacer(Modifier.height(18.dp))
             Text(
