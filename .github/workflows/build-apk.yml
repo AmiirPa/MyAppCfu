@@ -121,7 +121,8 @@ jobs:
         run: |
           chmod +x gradlew
           # (main 01439e0) Tests and the release build run one after the other, not in one Gradle call:
-          # test JVM (4g) + release compile with a 10g heap at the same time took the 16 GB runner down.
+          # compileDebugKotlin + compileReleaseKotlin in parallel inside a 3.5g in-process daemon hit
+          # "Java heap space" (v7 runs since 640ba64). Each call gets a 10g heap; the test JVM has its own 4g.
           ./gradlew testDebugUnitTest --no-daemon --stacktrace -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
           ./gradlew assembleRelease --no-daemon --stacktrace -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
           if [ ! -f my-upload-key.jks ] || [ -z "$STORE_PASSWORD" ]; then
@@ -160,28 +161,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
-          tag_name: v5.0-b50
-          name: "نسخه ۵.۰ — بازطراحی کامل"
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "نسخه ${{ env.VERSION_NAME }} — بیلد ${{ github.run_number }}"
           body: |
-            ## نسخه ۵.۰ — بازطراحی کامل رابط کاربری صفر تا فرهنگیان
+            ## صفر تا فرهنگیان — نسخه ${{ env.VERSION_NAME }} (بیلد ${{ github.run_number }})
 
-            فایل نصب: Sefr_Ta_Farhangian_v5.0.apk (بیلد ۵۰)
-
-            - طراحی تازه، آرام و کم‌شلوغ بر پایهٔ Material 3 (روشن، تیره و مشکی خالص AMOLED)
-            - نوار ناوبری شناور با آیکون‌های برداری متحرک اختصاصی
-            - کتابخانهٔ بیش از ۲۵ تصویر برداری متحرک (هر درس تصویر و حرکت مخصوص خودش)
-            - صفحهٔ «امروز» بازطراحی‌شده با صحنهٔ روز/شب، هدف روزانه و پیوستگی هفته
-            - صفحهٔ درس یکدست با سلسله‌مراتب خوانا و پیمایش بخش‌ها
-            - ده‌ها گزینهٔ شخصی‌سازی تازه در تنظیمات (سطح انیمیشن، گوشه‌ها، تراکم، پس‌زمینه، چیدمان صفحهٔ امروز و…)
-            - هیچ محتوای درسی حذف نشده است
-
-            ### تازه‌ها (۱۱ آذر ۱۴۰۵)
-            - محتوای کتاب‌محور ۱۴۰۶ با همین ظاهر v5؛ درس‌های پنهان (نگارش، رسانه، خانواده، دفاعی، روش مطالعه و…) هم در مسیر اصلی آمدند
-            - شماره، عنوان و ترتیب درس‌ها مطابق کتاب رسمی (نگارش ۱ تا ۳، ریاضی و آمار ۲ و ۳، روان‌شناسی، فلسفه ۱، جغرافیا)؛ برچسب پایه‌ها درست شد
-            - ۷ درس تازه: فلسفه ۱ درس ۴، سه درس ریاضی و آمار ۲، سه درس ریاضی و آمار ۳ — هر کدام با مثال حل‌شده، دام کنکور و آزمونک ۸تایی
-            - درس‌های تکراری دین ۳ کنار رفتند و پیشرفت ذخیره‌شده به درس کتاب منتقل می‌شود
-            - ممیزی بانک سؤال و رفع چند ایراد متنی
-          files: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v5.0.apk
+            فایل نصب: Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}.apk
+            کامیت: ${{ github.sha }}
+          files: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}.apk
           prerelease: false
           make_latest: true
         env:
