@@ -10,8 +10,10 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # main: a newer push cancels the older run; every other branch queues so each push gets built.
-  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
+  # Screenshots only matter for the newest commit: a newer push cancels the older run on every branch.
+  # Queuing (cancel-in-progress false) left a run waiting ~30 min behind a ~40-min emulator run, which looked
+  # hung (runs 47296233791, 47298943656), and GitHub cancels all but one pending run anyway.
+  cancel-in-progress: true
 
 env:
   JAVA_TOOL_OPTIONS: "-Djava.awt.headless=true"
