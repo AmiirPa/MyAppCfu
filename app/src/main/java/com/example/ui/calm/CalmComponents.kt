@@ -1,5 +1,7 @@
 package com.example.ui.calm
 
+import com.example.ui.calm.art.layeredShadow
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -218,8 +220,8 @@ fun CalmCard(
         val indication = androidx.compose.foundation.LocalIndication.current
         modifier
             .fillMaxWidth()
-            .softShadow(isDark, tonal)
             .pressScale(interaction, 0.985f)
+            .softShadow(isDark, tonal)
             .clip(MaterialTheme.shapes.large)
             .clickable(interactionSource = interaction, indication = indication) {
                 haptic()
@@ -254,16 +256,10 @@ fun CalmCard(
  */
 @Composable
 fun Modifier.softShadow(isDark: Boolean, tonal: Boolean = false): Modifier {
-    // v7-ui: طراحی تخت؛ سایه حذف شد (هزینهٔ رسم کم‌تر و ظاهر آرام‌تر).
-    if (isDark || tonal || true) return this
+    // v7 واقع‌گرا (امیر ۱۴۰۵/۰۹/۱۳): سایهٔ دولایهٔ نرم (محیطی + تماسی) فقط در حالت روز.
+    if (isDark || tonal) return this
     val shape = MaterialTheme.shapes.large
-    return this.shadow(
-        elevation = 10.dp,
-        shape = shape,
-        clip = false,
-        ambientColor = Color(0xFF1E293B).copy(alpha = 0.05f),
-        spotColor = Color(0xFF1E293B).copy(alpha = 0.07f)
-    )
+    return this.layeredShadow(shape, Color(0xFF1E293B).copy(alpha = 0.45f), elevation = 6.dp)
 }
 
 /** فاصله‌گذاری یکدست نسخهٔ ۶ (همهٔ صفحه‌ها از همین مقادیر استفاده می‌کنند). */

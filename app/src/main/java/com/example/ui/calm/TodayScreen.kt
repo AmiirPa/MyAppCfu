@@ -46,6 +46,10 @@ import com.example.ui.calm.art.StudyDeskScene
 import com.example.ui.calm.art.SubjectIllustration
 import com.example.ui.calm.art.TwinkleStars
 import com.example.ui.calm.art.springIn
+import com.example.ui.calm.art.floatBob
+import com.example.ui.calm.art.lessonArtKey
+import com.example.ui.calm.art.parallax
+import com.example.ui.calm.art.sharedArt
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -150,33 +154,42 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // تبلت/افقی: دو ستون (درس بعدی | پایه + هفته) زیر سرصفحهٔ تمام‌عرض.
         val twoColumns = maxWidth >= 680.dp
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize().testTag("calm_today_screen"),
             contentPadding = PaddingValues(bottom = Space.xxxl)
         ) {
-            item(key = "hdr", contentType = "hdr") { header() }
+            item(key = "hdr", contentType = "hdr") {
+                // اختلاف منظر: سرصفحه آهسته‌تر از فهرست بالا می‌رود
+                Box(Modifier.todayParallax(listState)) { header() }
+            }
             if (twoColumns) {
                 item(key = "cols", contentType = "cols") {
                     Row(Modifier.fillMaxWidth().testTag("today_two_columns"), verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(1.1f)) {
+                        Column(Modifier.weight(1.1f).staggerIn(0)) {
                             levelChip()
                             next()
                         }
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).staggerIn(2)) {
                             foundation()
                             week()
                         }
                     }
                 }
             } else {
-                item(key = "level", contentType = "level") { levelChip() }
-                item(key = "next", contentType = "next") { next() }
-                if (foundationHint != null) item(key = "foundation", contentType = "foundation") { foundation() }
-                item(key = "week", contentType = "week") { week() }
+                item(key = "level", contentType = "level") { Box(Modifier.staggerIn(0)) { levelChip() } }
+                item(key = "next", contentType = "next") { Box(Modifier.staggerIn(1)) { next() } }
+                if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(2)) { foundation() } }
+                item(key = "week", contentType = "week") { Column(Modifier.staggerIn(3)) { week() } }
             }
         }
     }
 }
+
+/** اختلاف منظر سرصفحه؛ مقدار پیمایش فقط در مرحلهٔ لایه خوانده می‌شود. */
+private fun Modifier.todayParallax(state: androidx.compose.foundation.lazy.LazyListState): Modifier =
+    this.parallax(0.35f) { if (state.firstVisibleItemIndex == 0) state.firstVisibleItemScrollOffset.toFloat() else 0f }
 
 private fun greetingFor(hour: Int): String = when (hour) {
     in 5..11 -> "صبح بخیر"
@@ -304,13 +317,14 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                             )
                         )
                 ) {
+                    com.example.ui.calm.art.SubjectMotifLayer(subjectId, Modifier.matchParentSize(), tint = accent)
                     TwinkleStars(Modifier.matchParentSize(), color = accent, count = 7)
                     Row(Modifier.fillMaxSize().padding(horizontal = Space.xl), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(meta.shortTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(caption, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
-                        SubjectIllustration(subjectId, Modifier.size(118.dp).springIn())
+                        SubjectIllustration(subjectId, Modifier.size(118.dp).sharedArt(lessonArtKey(lesson.id)).springIn().floatBob(4.dp))
                     }
                 }
                 Column(Modifier.padding(Space.xl)) {
@@ -418,6 +432,7 @@ private fun FoundationHintRow(title: String, neededBy: Int, onOpen: () -> Unit, 
 }
 
 private val persianWeekInitials = listOf("ی", "د", "س", "چ", "پ", "ج", "ش") // یکشنبه … شنبه
+private val persianWeekNames = listOf("یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه")
 
 @Composable
 private fun WeekCard(days: Set<Long>, streak: Int, minutes: Int, goal: Int) {
@@ -452,7 +467,12 @@ private fun WeekCard(days: Set<Long>, streak: Int, minutes: Int, goal: Int) {
                 val studied = d in days
                 val isToday = d == today
                 val idx = (((d + 4) % 7 + 7) % 7).toInt() // epochDay 0 = پنج‌شنبه
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.semantics {
+                        contentDescription = persianWeekNames[idx] + (if (studied) "، خوانده شد" else if (isToday) "، امروز" else "")
+                    }
+                ) {
                     Text(
                         persianWeekInitials[idx],
                         style = MaterialTheme.typography.labelMedium,
@@ -463,11 +483,17 @@ private fun WeekCard(days: Set<Long>, streak: Int, minutes: Int, goal: Int) {
                     val fill = c.primary
                     val track = c.outlineVariant
                     val glowC = c.tertiary
+                    val onFill = c.onPrimary
                     Canvas(Modifier.size(30.dp)) {
                         when {
                             studied -> {
                                 drawCircle(Brush.radialGradient(listOf(fill.copy(alpha = 0.35f), Color.Transparent)), radius = size.minDimension / 2f)
                                 drawCircle(Brush.linearGradient(listOf(fill, glowC)), radius = size.minDimension * 0.36f)
+                                val u = size.minDimension
+                                val tick = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(u * 0.34f, u * 0.52f); lineTo(u * 0.45f, u * 0.63f); lineTo(u * 0.67f, u * 0.40f)
+                                }
+                                drawPath(tick, onFill, style = Stroke(u * 0.08f, cap = StrokeCap.Round))
                             }
                             isToday -> drawCircle(fill, style = Stroke(size.minDimension * 0.1f, cap = StrokeCap.Round))
                             else -> drawCircle(track, style = Stroke(size.minDimension * 0.08f))
