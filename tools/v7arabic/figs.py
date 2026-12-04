@@ -107,7 +107,7 @@ SVG_JAR = """<svg viewBox="0 0 340 160">
 <rect x="190" y="34" width="120" height="40" rx="10" fill="accent"/><text x="250" y="60" text-anchor="middle" font-size="16" fill="on-accent">في</text>
 <rect x="30" y="34" width="140" height="40" rx="10" fill="soft" stroke="accent"/><text x="100" y="60" text-anchor="middle" font-size="16" fill="ink">الْبَحْرِ</text>
 <text x="250" y="92" text-anchor="middle" font-size="11" fill="muted">حرف جرّ (جارّ)</text><text x="100" y="92" text-anchor="middle" font-size="11" fill="muted">مجرور: ـِ ـٍ ـينَ ـَيْنِ</text>
-<text x="170" y="122" text-anchor="middle" font-size="14" fill="ink">مِنْ، في، إلى، عَلى، بِـ، لِـ، عَنْ، كَـ</text>
+<text x="170" y="122" text-anchor="middle" font-size="14" fill="ink">مِنْ، في، إلى، عَلَى، بِـ، لِـ، عَنْ، كَـ</text>
 <text x="170" y="146" text-anchor="middle" font-size="12" fill="muted">نون وقایه: أَخَذَ + نِ + ي = أَخَذَني (مرا گرفت)</text>
 <circle cx="100" cy="66" r="4" fill="warn"><animate attributeName="cy" values="66;70;66" dur="1.2s" repeatCount="indefinite"/></circle>
 </svg>"""

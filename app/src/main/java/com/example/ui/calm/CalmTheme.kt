@@ -326,7 +326,8 @@ fun CalmTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
         LocalCalmPrefs provides prefs,
-        androidx.compose.ui.platform.LocalDensity provides responsiveDensity
+        androidx.compose.ui.platform.LocalDensity provides responsiveDensity,
+        com.example.ui.calm.art.backgrounds.LocalAppBackground provides com.example.ui.calm.art.backgrounds.rememberBackgroundPrefs().kind
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

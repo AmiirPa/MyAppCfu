@@ -130,16 +130,29 @@ scroll_down; shot 06b_settings_reading 2
 scroll_down; shot 06c_settings_study 2
 scroll_down; shot 06d_settings_bottom 2
 
-# Animated backgrounds (Settings › ظاهر › پس‌زمینه)
-for BG in "نورهای نرم:bokeh" "شفق نرم:aurora" "موج‌ها:waves" "سپیده‌دم:dawn"; do
-  LABEL="${BG%%:*}"; NAME="${BG##*:}"
+# Background library (ui/calm/art/backgrounds): picker grid + several scenes on Today.
+# The picker is a grid inside Settings, so scroll in small steps until the tile label is on screen.
+pick_bg() {
   launch
   $TAP "من"; sleep 1
   $TAP "تنظیمات"; sleep 1
-  $TAP "$LABEL"; sleep 1
+  for i in 1 2 3 4 5 6 7; do
+    if $TAP "$1" | grep -q "^tap"; then sleep 1; return 0; fi
+    adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*4/10)) 300; sleep 1
+  done
+  echo "WARN background tile '$1' not found"
+}
+launch
+$TAP "من"; sleep 1
+$TAP "تنظیمات"; sleep 1
+adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*4/10)) 400; shot 06f_settings_bg_picker 2
+for BG in "شفق قطبی:aurora" "آسمان پرستاره:starfield" "موج دریا:ocean" "کاشی گره:girih" "رشته‌کوه:mountains" "کاغذ و جوهر:paper" "شهر در شب:nightcity" "قفسهٔ کتابخانه:library" "سحابی:nebula" "شکوفه‌های بهاری:sakura"; do
+  LABEL="${BG%%:*}"; NAME="${BG##*:}"
+  pick_bg "$LABEL"
   launch
   shot "06e_today_bg_$NAME" 2
 done
+pick_bg "سپیده‌دم"
 
 # Memorization hub + subject + search (single entry: Tools tab)
 launch
@@ -161,6 +174,15 @@ shot 11_today_dark 2
 $TAP "دروس"; shot 11b_subjects_dark 2
 $TAP "ابزارها"; shot 11c_tools_dark 2
 $TAP "من"; shot 11d_me_dark 2
+
+# Background scenes, dark variants
+for BG in "تپه‌های کویر:dunes" "باران روی شیشه:rain" "برف:snow" "ابرهای غروب:sunset"; do
+  LABEL="${BG%%:*}"; NAME="${BG##*:}"
+  pick_bg "$LABEL"
+  launch
+  shot "11e_today_dark_bg_$NAME" 2
+done
+pick_bg "سپیده‌دم"
 
 # AMOLED (theme mode «مشکی» in Settings › ظاهر و نمایش)
 launch

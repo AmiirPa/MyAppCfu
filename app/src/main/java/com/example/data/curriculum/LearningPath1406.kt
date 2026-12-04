@@ -717,17 +717,17 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 40,
             title = "ریاضی و آمار یازدهم",
-            subtitle = "گزاره‌ها و منطق، توابع خطی/قدرمطلق/پله‌ای/نمایی، شاخص‌های آماری، درون‌یابی و سری زمانی",
+            subtitle = "۷ درس کتاب چاپ ۱۴۰۴: گزاره‌ها، استدلال ریاضی، توابع ثابت/چندضابطه‌ای/همانی، پلکانی و قدرمطلقی، اعمال روی توابع، شاخص‌های آماری، سری زمانی (برای مطالعه)",
             lessonIds = listOf(
-                "math2-11-ch1-logic-propositions",
-                "math2-11-ch2-step-abs-functions",
-                "math2-11-ch3-indices-interpolation",
-                "math_05c_grade11_functions_indices",
-                "math_08_logic_propositions",
-                "math_11_grade11_functions_exponential",
-                "math_07_grade12_regression_time_series"
+                "math2-f1-d1-gozare-tarkib",
+                "math2-f1-d2-estedlal-riazi",
+                "math2-f2-d1-tavabe-sabet-chandzabete-hamani",
+                "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
+                "math2-f2-d3-amal-rooye-tavabe",
+                "math2-f3-d1-shakhes-amari",
+                "math2-f3-d2-seri-zamani"
             ),
-            checkLessonId = "math2-11-ch1-logic-propositions",
+            checkLessonId = "math2-f3-d1-shakhes-amari",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -994,17 +994,18 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 57,
             title = "ریاضی و آمار دوازدهم",
-            subtitle = "دنباله‌های حسابی و هندسی، شمارش، پیشامدهای مستقل، احتمال شرطی و معادلات نمایی",
+            subtitle = "۸ درس کتاب چاپ ۱۴۰۵: شمارش، احتمال، چرخهٔ آمار، مدل‌سازی و دنباله، دنبالهٔ حسابی، دنبالهٔ هندسی، ریشهٔ nام و توان گویا، تابع نمایی",
             lessonIds = listOf(
-                "math_05_sequences_arithmetic",
-                "math_05d_sequences_arithmetic_deep",
-                "math_05e_sequences_geometric_deep",
-                "math_07_combinatorics_probability",
-                "math3-12-ch1-independent-events",
-                "math_10_conditional_probability",
-                "math-gap-12-exponential-radical-equations"
+                "math3-f1-d1-shomaresh",
+                "math3-f1-d2-ehtemal",
+                "math3-f1-d3-charkhe-amar",
+                "math3-f2-d1-modelsazi-donbale",
+                "math3-f2-d2-donbale-hesabi",
+                "math3-f3-d1-donbale-hendesi",
+                "math3-f3-d2-risheh-nom-tavan-gooya",
+                "math3-f3-d3-tabe-nemayi"
             ),
-            checkLessonId = "math_05_sequences_arithmetic",
+            checkLessonId = "math3-f2-d2-donbale-hesabi",
             status = LearningPathStatus.READY,
             gapNote = ""
         ),
@@ -1289,7 +1290,7 @@ object LearningPath1406 {
             subtitle = "میانبرهای ۸۰٪ کنکور ریاضی انسانی، معادلات نمایی و واریانس کاربردی",
             lessonIds = listOf(
                 "math_12_konkoor_80_percent_shortcuts",
-                "math-gap-12-exponential-radical-equations",
+                "math3-f3-d3-tabe-nemayi",
                 "math1-f3-d3-paraakandegi"
             ),
             checkLessonId = "math_12_konkoor_80_percent_shortcuts",

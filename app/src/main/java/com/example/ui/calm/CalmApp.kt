@@ -364,7 +364,7 @@ fun CalmAppRoot(
         if (!immersive) {
             // شب: هالهٔ رنگی و ذرات نور بسیار ظریف زیر همهٔ صفحه‌ها (فقط تم تیره/مشکی).
             com.example.ui.calm.art.NightAmbience(Modifier.fillMaxSize())
-            com.example.ui.calm.art.AppBackdrop(uiPrefs.backgroundStyle)
+            com.example.ui.calm.art.backgrounds.AppBackgroundHost(com.example.ui.calm.art.backgrounds.backgroundSubjectOf(top))
         }
 
         Scaffold(

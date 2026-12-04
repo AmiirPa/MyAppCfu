@@ -90,12 +90,12 @@ class PrerequisiteConsistencyTest {
         }
 
         // ۳) درس‌های مفهومی انباشتی واقعی (مثل احتمال شرطی دوازدهم یا عروض یا فلسفه یازدهم/دوازدهم) پیش‌نیاز دقیق دارند
-        val condProb = byId["math_10_conditional_probability"]
+        val condProb = byId["math3-f1-d2-ehtemal"] // v7: جانشین math_10_conditional_probability (احتمال شرطی در چاپ ۱۴۰۵ نیست)
         if (condProb != null) {
             val links = condProb.getPrerequisiteLinks(allLessons)
             assertTrue(
-                "Conditional probability must require combinatorics/probability, got: $links",
-                links.any { it.prerequisiteLessonId == "math_07_combinatorics_probability" }
+                "Probability (math3-f1-d2) must require counting (math3-f1-d1), got: $links",
+                links.any { it.prerequisiteLessonId == "math3-f1-d1-shomaresh" }
             )
         }
         val phil11 = byId["phil1-01-ashnayi-ba-falsafeh"] // v7: جانشین phil_11_ch1_what_is_philosophy_greeks
