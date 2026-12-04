@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -52,6 +51,7 @@ import com.example.ui.KonkoorViewModel
 import com.example.ui.components.BidiFormatter
 import com.example.ui.theme.resolveDynamicAccent
 import com.example.util.StreakCalculator
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 
 /**
  * صفحه تشخیص سطح یک مبحث (§۳ الحاقیه).
@@ -326,7 +326,7 @@ private fun DiagnosticLessonPicker(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            Icons.Default.MenuBook,
+                            Icons.AutoMirrored.Filled.MenuBook,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(20.dp)

@@ -71,6 +71,7 @@ import com.example.ui.KonkoorUiState
 import com.example.ui.sharedPomodoroTimer
 import com.example.util.StreakCalculator
 import java.util.Calendar
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 data class StudyRoutineSlot(
     val timeRange: String,
@@ -457,7 +458,7 @@ fun SmartStudyPlannerCard(
     // + LaunchedEffect lived inside this card, so switching tabs disposed the
     // composition and the countdown silently reset to 25:00. The shared holder
     // survives tab switches; this card only collects and displays it.
-    val pomodoro by sharedPomodoroTimer.state.collectAsState()
+    val pomodoro by sharedPomodoroTimer.state.collectAsStateWithLifecycle()
 
     val daysInSelectedMonth = remember(selectedShamsiYear, selectedShamsiMonth) {
         JalaliCalendarUtils.daysInJalaliMonth(selectedShamsiYear, selectedShamsiMonth)
