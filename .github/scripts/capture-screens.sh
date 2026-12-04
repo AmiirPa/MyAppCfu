@@ -99,6 +99,14 @@ scroll_down; shot 09a_lesson_intro_scrolled 2
 $TAP "قسمت‌های حفظی این درس"; shot 09c_lesson_memorize 2
 back
 $TAP "متوجه شدم"; shot 09b_lesson_next_section 2
+# v7-structure: نمودار درختی/مایندمپ و کارت‌های کدینگ (گام ۱ درس) — باید هیچ متنی بریده یا ناخوانا نباشد
+$TAP "نقشهٔ ذهنی، کدینگ و نمودار متحرک" --contains
+scroll_down; shot 09m_mindmap_1 2
+scroll_down; shot 09m_mindmap_2 2
+scroll_down; shot 09m_mindmap_3 2
+$TAP "کدینگ و رمزها" --contains; shot 09n_coding_1 2
+scroll_down; shot 09n_coding_2 2
+$TAP "دیدن = زدن" --contains; shot 09o_reflex 2
 
 # Tools (Practice inside)
 launch
@@ -158,6 +166,12 @@ scroll_down; shot 07c_memorize_subject_scrolled 2
 adb shell cmd uimode night yes
 launch
 shot 11_today_dark 2
+$TAP "شروع"; $TAP "ادامه"; sleep 2; $TAP "متوجه شدم"; sleep 2
+$TAP "نقشهٔ ذهنی، کدینگ و نمودار متحرک" --contains
+scroll_down; shot 11m_mindmap_dark 2
+scroll_down; shot 11m_mindmap_dark_2 2
+$TAP "کدینگ و رمزها" --contains; shot 11n_coding_dark 2
+launch
 $TAP "دروس"; shot 11b_subjects_dark 2
 $TAP "ابزارها"; shot 11c_tools_dark 2
 $TAP "من"; shot 11d_me_dark 2
