@@ -46,6 +46,10 @@ import com.example.ui.calm.art.StudyDeskScene
 import com.example.ui.calm.art.SubjectIllustration
 import com.example.ui.calm.art.TwinkleStars
 import com.example.ui.calm.art.springIn
+import com.example.ui.calm.art.floatBob
+import com.example.ui.calm.art.lessonArtKey
+import com.example.ui.calm.art.parallax
+import com.example.ui.calm.art.sharedArt
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -150,33 +154,42 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // تبلت/افقی: دو ستون (درس بعدی | پایه + هفته) زیر سرصفحهٔ تمام‌عرض.
         val twoColumns = maxWidth >= 680.dp
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize().testTag("calm_today_screen"),
             contentPadding = PaddingValues(bottom = Space.xxxl)
         ) {
-            item(key = "hdr", contentType = "hdr") { header() }
+            item(key = "hdr", contentType = "hdr") {
+                // اختلاف منظر: سرصفحه آهسته‌تر از فهرست بالا می‌رود
+                Box(Modifier.todayParallax(listState)) { header() }
+            }
             if (twoColumns) {
                 item(key = "cols", contentType = "cols") {
                     Row(Modifier.fillMaxWidth().testTag("today_two_columns"), verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(1.1f)) {
+                        Column(Modifier.weight(1.1f).staggerIn(0)) {
                             levelChip()
                             next()
                         }
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).staggerIn(2)) {
                             foundation()
                             week()
                         }
                     }
                 }
             } else {
-                item(key = "level", contentType = "level") { levelChip() }
-                item(key = "next", contentType = "next") { next() }
-                if (foundationHint != null) item(key = "foundation", contentType = "foundation") { foundation() }
-                item(key = "week", contentType = "week") { week() }
+                item(key = "level", contentType = "level") { Box(Modifier.staggerIn(0)) { levelChip() } }
+                item(key = "next", contentType = "next") { Box(Modifier.staggerIn(1)) { next() } }
+                if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(2)) { foundation() } }
+                item(key = "week", contentType = "week") { Column(Modifier.staggerIn(3)) { week() } }
             }
         }
     }
 }
+
+/** اختلاف منظر سرصفحه؛ مقدار پیمایش فقط در مرحلهٔ لایه خوانده می‌شود. */
+private fun Modifier.todayParallax(state: androidx.compose.foundation.lazy.LazyListState): Modifier =
+    this.parallax(0.35f) { if (state.firstVisibleItemIndex == 0) state.firstVisibleItemScrollOffset.toFloat() else 0f }
 
 private fun greetingFor(hour: Int): String = when (hour) {
     in 5..11 -> "صبح بخیر"
@@ -311,7 +324,7 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                             Text(meta.shortTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(caption, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
-                        SubjectIllustration(subjectId, Modifier.size(118.dp).springIn())
+                        SubjectIllustration(subjectId, Modifier.size(118.dp).sharedArt(lessonArtKey(lesson.id)).springIn().floatBob(4.dp))
                     }
                 }
                 Column(Modifier.padding(Space.xl)) {

@@ -176,7 +176,11 @@ fun ResultCelebration(
                 r, center
             )
         }
-        if (good) ConfettiBurst(Modifier.fillMaxSize(), count = if (f >= 0.85f) 60 else 38)
+        if (good) {
+            // v7: گونهٔ جشن هر بار عوض می‌شود (کاغذ رنگی، آتش‌بازی، باران ستاره، نوارهای پیچان)
+            val variant = remember { CelebrationRotation.pick() }
+            CelebrationBurst(variant, Modifier.fillMaxSize(), intensity = if (f >= 0.85f) 2 else 1)
+        }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(ringSize).springIn(60), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {

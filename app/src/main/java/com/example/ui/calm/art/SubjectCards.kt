@@ -64,6 +64,9 @@ val LocalNavAnimatedScope: ProvidableCompositionLocal<AnimatedVisibilityScope?> 
 /** کلید مشترک مدال تصویر هر درس. */
 fun subjectArtKey(subjectId: String): String = "subject_art_$subjectId"
 
+/** کلید مشترک تصویر یک درس مشخص (کارت «درس بعدی» امروز ← قاب درس در خواننده). */
+fun lessonArtKey(lessonId: String): String = "lesson_art_$lessonId"
+
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun Modifier.sharedArt(key: String): Modifier {

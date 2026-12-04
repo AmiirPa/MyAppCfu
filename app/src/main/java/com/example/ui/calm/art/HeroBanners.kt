@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -203,9 +204,12 @@ fun IllustratedHero(
         .fillMaxWidth()
         // v7 فوق‌گرافیکی ۲: در تیره/AMOLED سایه دیده نمی‌شود؛ به‌جایش هالهٔ رنگی دور قاب.
         .darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 28.dp, spread = 12.dp)
-        .shadow(if (dark) 0.dp else 14.dp, shape, ambientColor = gradient[0], spotColor = gradient[0])
+        // v7 واقع‌گرا: سایهٔ دولایه (محیطی + تماسی) به‌جای یک سایهٔ تخت
+        .layeredShadow(shape, gradient[0], elevation = 16.dp, enabled = !dark)
         .clip(shape)
         .background(Brush.linearGradient(gradient))
+        .specular(28.dp, if (dark) 0.6f else 1f)
+        .grain(if (dark) 0.45f else 0.6f)
         .let { m -> if (tag != null) m.testTag(tag) else m }
     val clickable = if (onClick != null) {
         val interaction = remember { MutableInteractionSource() }
@@ -265,6 +269,21 @@ fun IllustratedHero(
     }
 }
 
+/** نور کره‌ای مدال: برق بالای چپ، سایهٔ درونی پایین و لبهٔ نور (rim). */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.medallionLighting() {
+    val r = size.minDimension / 2f
+    val hl = Offset(center.x - r * 0.38f, center.y - r * 0.42f)
+    drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.55f), Color.Transparent), hl, r * 0.55f), r * 0.55f, hl)
+    drawCircle(
+        Brush.radialGradient(listOf(Color.Transparent, Color.Transparent, Color.Black.copy(alpha = 0.16f)), Offset(center.x - r * 0.2f, center.y - r * 0.25f), r * 1.25f),
+        r, center
+    )
+    drawCircle(
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.7f), Color.Transparent, Color.White.copy(alpha = 0.25f))),
+        r - 0.75f * density, center, style = Stroke(1.5f * density)
+    )
+}
+
 /** مدال گرد شیشه‌ای با حلقهٔ نور و تصویر داخلش. */
 @Composable
 fun ArtMedallion(size: Dp, modifier: Modifier = Modifier, art: @Composable (Modifier) -> Unit) {
@@ -285,8 +304,13 @@ fun ArtMedallion(size: Dp, modifier: Modifier = Modifier, art: @Composable (Modi
         Box(
             Modifier
                 .size(size * 0.80f)
+                .floatBob(3.dp)
                 .clip(CircleShape)
-                .background(c.surface.copy(alpha = 0.94f)),
+                .background(c.surface.copy(alpha = 0.94f))
+                .drawWithContent {
+                    drawContent()
+                    medallionLighting()
+                },
             contentAlignment = Alignment.Center
         ) {
             art(Modifier.size(size * 0.70f))
@@ -385,7 +409,7 @@ fun GlassChip(text: String, modifier: Modifier = Modifier, strong: Boolean = fal
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = if (strong) 0.26f else 0.16f))
+            .frosted(12.dp, if (strong) 0.22f else 0.12f)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     )
 }
@@ -399,7 +423,7 @@ fun HeroStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) 
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White.copy(alpha = 0.14f))
+                    .frosted(16.dp, 0.11f)
                     .padding(horizontal = 10.dp, vertical = 8.dp)
             ) {
                 Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
@@ -520,14 +544,19 @@ fun ArtTile(
     val gradient = rememberHeroGradient(accent)
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
     val shape = RoundedCornerShape(26.dp)
+    val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
         shape = shape,
         color = Color.Transparent,
-        shadowElevation = if (dark) 0.dp else 8.dp,
-        modifier = modifier.let { if (tag != null) it.testTag(tag) else it }
+        interactionSource = interaction,
+        modifier = modifier
+            .pressDepth(interaction)
+            .layeredShadow(shape, gradient[0], elevation = 10.dp, enabled = !dark)
+            .darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 26.dp, spread = 8.dp)
+            .let { if (tag != null) it.testTag(tag) else it }
     ) {
-        Box(Modifier.background(Brush.linearGradient(gradient)).heightIn(min = 196.dp)) {
+        Box(Modifier.background(Brush.linearGradient(gradient)).specular(26.dp).grain(0.5f).heightIn(min = 196.dp)) {
             HeroTexture(Modifier.matchParentSize())
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
                 Row(verticalAlignment = Alignment.Top) {

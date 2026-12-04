@@ -844,6 +844,7 @@ private fun IntroSection(
         minHeight = 150.dp,
         tag = "lesson_hero",
         motifSubjectId = subjectId,
+        artModifier = com.example.ui.calm.art.run { Modifier.sharedArt(lessonArtKey(lesson.id)) },
         art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
         footer = {
             androidx.compose.foundation.layout.FlowRow(
