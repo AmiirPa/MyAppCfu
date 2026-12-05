@@ -191,7 +191,7 @@ fun IllustratedHero(
     minHeight: Dp = 168.dp,
     titleLarge: Boolean = true,
     tag: String? = null,
-    titleMaxLines: Int = 2,
+    titleMaxLines: Int = 4,
     artModifier: Modifier = Modifier,
     motifSubjectId: String? = null,
     art: (@Composable (Modifier) -> Unit)? = null,
@@ -426,7 +426,7 @@ fun HeroStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) 
                     .frosted(16.dp, 0.11f)
                     .padding(horizontal = 10.dp, vertical = 8.dp)
             ) {
-                Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+                Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 3)
                 Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -565,9 +565,9 @@ fun ArtTile(
                     if (badge != null) GlassChip(badge, strong = true)
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(2.dp))
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f), maxLines = 4, overflow = TextOverflow.Ellipsis)
             }
         }
     }
