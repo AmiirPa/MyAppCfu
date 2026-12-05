@@ -187,8 +187,7 @@ object LearningPath1406 {
                 "hist1-02",
                 "hist1-03",
                 "hist1-04",
-                "hist1-05",
-                "hist_10_ch1_ancient_world_mesopotamia_egypt"
+                "hist1-05"
             ),
             checkLessonId = "hist1-01",
             status = LearningPathStatus.READY,
@@ -203,8 +202,7 @@ object LearningPath1406 {
                 "hist1-07",
                 "hist1-08",
                 "hist1-09",
-                "hist1-10",
-                "hist_10_ch2_ancient_iran_medes_achaemenids_parthians_sasanians"
+                "hist1-10"
             ),
             checkLessonId = "hist1-06",
             status = LearningPathStatus.READY,
