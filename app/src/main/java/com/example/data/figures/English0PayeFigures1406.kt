@@ -1,0 +1,52 @@
+package com.example.data.figures
+
+/** شکل‌های پایه از صفر مطلق — انگلیسی (پیش از Vision 1): ۹ درس «پایه — تألیفی». */
+object English0PayeFigures1406 : LessonFigureSet {
+    override val figures: List<LessonFigure> = listOf(
+        LessonFigure(
+            id = "en0-p1-fig1",
+            lessonId = "en1406-00-paye-01-alphabet",
+            afterStep = 2,
+            title = "صدادارها و بی‌صداها",
+            caption = "",
+            source = "پایه — تألیفی",
+            svg = "<svg viewBox=\"0 0 340 124\"><rect x=\"174\" y=\"6\" width=\"160\" height=\"26\" rx=\"8\" fill=\"accent\"/><text x=\"254\" y=\"24\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"on-accent\">صدادار (vowel)</text><rect x=\"6\" y=\"6\" width=\"160\" height=\"26\" rx=\"8\" fill=\"info\"/><text x=\"86\" y=\"24\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"on-accent\">بی‌صدا (consonant)</text><rect x=\"174\" y=\"38\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><rect x=\"6\" y=\"38\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><text x=\"254\" y=\"53\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\">a e i o u</text><text x=\"86\" y=\"53\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\">b c d f g h</text><rect x=\"174\" y=\"66\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><rect x=\"6\" y=\"66\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><text x=\"254\" y=\"81\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\">(و گاهی y)</text><text x=\"86\" y=\"81\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\">j k l m n p</text><rect x=\"174\" y=\"94\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><rect x=\"6\" y=\"94\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><text x=\"254\" y=\"109\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\"></text><text x=\"86\" y=\"109\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\">q r s t v w x z</text></svg>"
+        ),
+        LessonFigure(
+            id = "en0-p3-fig1",
+            lessonId = "en1406-00-paye-03-grammar-terms",
+            afterStep = 3,
+            title = "ترتیب جمله: فارسی و انگلیسی",
+            caption = "جای فعل فرق دارد",
+            source = "پایه — تألیفی",
+            svg = "<svg viewBox=\"0 0 340 124\"><rect x=\"174\" y=\"6\" width=\"160\" height=\"26\" rx=\"8\" fill=\"accent\"/><text x=\"254\" y=\"24\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"on-accent\">فارسی (S O V)</text><rect x=\"6\" y=\"6\" width=\"160\" height=\"26\" rx=\"8\" fill=\"info\"/><text x=\"86\" y=\"24\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"on-accent\">English (S V O)</text><rect x=\"174\" y=\"38\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><rect x=\"6\" y=\"38\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><text x=\"254\" y=\"53\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\">من</text><text x=\"86\" y=\"53\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\">I</text><rect x=\"174\" y=\"66\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><rect x=\"6\" y=\"66\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><text x=\"254\" y=\"81\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\">سیب</text><text x=\"86\" y=\"81\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\">eat</text><rect x=\"174\" y=\"94\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><rect x=\"6\" y=\"94\" width=\"160\" height=\"23\" rx=\"6\" fill=\"soft\"/><text x=\"254\" y=\"109\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\">می‌خورم</text><text x=\"86\" y=\"109\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"ink\">an apple</text></svg>"
+        ),
+        LessonFigure(
+            id = "en0-p4-fig1",
+            lessonId = "en1406-00-paye-04-pronouns-be",
+            afterStep = 2,
+            title = "to be با هر فاعل",
+            caption = "حال و گذشته",
+            source = "پایه — تألیفی",
+            svg = "<svg viewBox=\"0 0 340 142\"><rect x=\"20\" y=\"8\" width=\"300\" height=\"30\" rx=\"10\" fill=\"accent\"/><text x=\"170\" y=\"28\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"on-accent\">to be = بودن</text><line x1=\"170\" y1=\"38\" x2=\"252\" y2=\"60\" stroke=\"muted\" stroke-width=\"1\"/><line x1=\"170\" y1=\"38\" x2=\"88\" y2=\"60\" stroke=\"muted\" stroke-width=\"1\"/><line x1=\"170\" y1=\"38\" x2=\"252\" y2=\"101\" stroke=\"muted\" stroke-width=\"1\"/><line x1=\"170\" y1=\"38\" x2=\"88\" y2=\"101\" stroke=\"muted\" stroke-width=\"1\"/><g><rect x=\"175\" y=\"60\" width=\"155\" height=\"29\" rx=\"8\" fill=\"soft\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"252\" y=\"78\" font-size=\"11\" text-anchor=\"middle\" fill=\"ink\">I ⟸ am / was</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.6s\" begin=\"0.2s\" fill=\"freeze\"/></g><g><rect x=\"10\" y=\"60\" width=\"155\" height=\"29\" rx=\"8\" fill=\"soft\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"88\" y=\"78\" font-size=\"11\" text-anchor=\"middle\" fill=\"ink\">he, she, it ⟸ is / was</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.6s\" begin=\"0.45s\" fill=\"freeze\"/></g><g><rect x=\"175\" y=\"101\" width=\"155\" height=\"29\" rx=\"8\" fill=\"soft\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"252\" y=\"119\" font-size=\"11\" text-anchor=\"middle\" fill=\"ink\">you ⟸ are / were</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.6s\" begin=\"0.7s\" fill=\"freeze\"/></g><g><rect x=\"10\" y=\"101\" width=\"155\" height=\"29\" rx=\"8\" fill=\"soft\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"88\" y=\"119\" font-size=\"11\" text-anchor=\"middle\" fill=\"ink\">we, they ⟸ are / were</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.6s\" begin=\"0.95s\" fill=\"freeze\"/></g></svg>"
+        ),
+        LessonFigure(
+            id = "en0-p6-fig1",
+            lessonId = "en1406-00-paye-06-simple-present",
+            afterStep = 3,
+            title = "قیدهای تکرار",
+            caption = "از همیشه تا هرگز",
+            source = "پایه — تألیفی",
+            svg = "<svg viewBox=\"0 0 340 226\"><g><rect x=\"30\" y=\"8\" width=\"280\" height=\"28\" rx=\"9\" fill=\"soft\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"170\" y=\"26\" font-size=\"11\" text-anchor=\"middle\" fill=\"ink\">always ۱۰۰٪ (همیشه)</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.5s\" begin=\"0.1s\" fill=\"freeze\"/></g><line x1=\"170\" y1=\"37\" x2=\"170\" y2=\"49\" stroke=\"accent\" stroke-width=\"2\"/><polygon points=\"164,47 176,47 170,53\" fill=\"accent\"/><g><rect x=\"30\" y=\"54\" width=\"280\" height=\"28\" rx=\"9\" fill=\"soft\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"170\" y=\"72\" font-size=\"11\" text-anchor=\"middle\" fill=\"ink\">usually (معمولاً)</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.5s\" begin=\"0.44999999999999996s\" fill=\"freeze\"/></g><line x1=\"170\" y1=\"83\" x2=\"170\" y2=\"95\" stroke=\"accent\" stroke-width=\"2\"/><polygon points=\"164,93 176,93 170,99\" fill=\"accent\"/><g><rect x=\"30\" y=\"100\" width=\"280\" height=\"28\" rx=\"9\" fill=\"soft\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"170\" y=\"118\" font-size=\"11\" text-anchor=\"middle\" fill=\"ink\">often (اغلب)</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.5s\" begin=\"0.7999999999999999s\" fill=\"freeze\"/></g><line x1=\"170\" y1=\"129\" x2=\"170\" y2=\"141\" stroke=\"accent\" stroke-width=\"2\"/><polygon points=\"164,139 176,139 170,145\" fill=\"accent\"/><g><rect x=\"30\" y=\"146\" width=\"280\" height=\"28\" rx=\"9\" fill=\"soft\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"170\" y=\"164\" font-size=\"11\" text-anchor=\"middle\" fill=\"ink\">sometimes (گاهی)</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.5s\" begin=\"1.15s\" fill=\"freeze\"/></g><line x1=\"170\" y1=\"175\" x2=\"170\" y2=\"187\" stroke=\"accent\" stroke-width=\"2\"/><polygon points=\"164,185 176,185 170,191\" fill=\"accent\"/><g><rect x=\"30\" y=\"192\" width=\"280\" height=\"28\" rx=\"9\" fill=\"accent\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"170\" y=\"210\" font-size=\"11\" text-anchor=\"middle\" fill=\"on-accent\">never ۰٪ (هرگز)</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.5s\" begin=\"1.5s\" fill=\"freeze\"/></g></svg>"
+        ),
+        LessonFigure(
+            id = "en0-p8-fig1",
+            lessonId = "en1406-00-paye-08-questions",
+            afterStep = 2,
+            title = "فرمول سؤال",
+            caption = "",
+            source = "پایه — تألیفی",
+            svg = "<svg viewBox=\"0 0 340 180\"><g><rect x=\"30\" y=\"8\" width=\"280\" height=\"28\" rx=\"9\" fill=\"soft\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"170\" y=\"26\" font-size=\"11\" text-anchor=\"middle\" fill=\"ink\">کلمهٔ پرسشی (Where / What / ...)</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.5s\" begin=\"0.1s\" fill=\"freeze\"/></g><line x1=\"170\" y1=\"37\" x2=\"170\" y2=\"49\" stroke=\"accent\" stroke-width=\"2\"/><polygon points=\"164,47 176,47 170,53\" fill=\"accent\"/><g><rect x=\"30\" y=\"54\" width=\"280\" height=\"28\" rx=\"9\" fill=\"soft\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"170\" y=\"72\" font-size=\"11\" text-anchor=\"middle\" fill=\"ink\">فعل کمکی (do / does / did / is / can ...)</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.5s\" begin=\"0.44999999999999996s\" fill=\"freeze\"/></g><line x1=\"170\" y1=\"83\" x2=\"170\" y2=\"95\" stroke=\"accent\" stroke-width=\"2\"/><polygon points=\"164,93 176,93 170,99\" fill=\"accent\"/><g><rect x=\"30\" y=\"100\" width=\"280\" height=\"28\" rx=\"9\" fill=\"soft\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"170\" y=\"118\" font-size=\"11\" text-anchor=\"middle\" fill=\"ink\">فاعل (you / he / they)</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.5s\" begin=\"0.7999999999999999s\" fill=\"freeze\"/></g><line x1=\"170\" y1=\"129\" x2=\"170\" y2=\"141\" stroke=\"accent\" stroke-width=\"2\"/><polygon points=\"164,139 176,139 170,145\" fill=\"accent\"/><g><rect x=\"30\" y=\"146\" width=\"280\" height=\"28\" rx=\"9\" fill=\"accent\" stroke=\"accent\" stroke-width=\"1\"/><text x=\"170\" y=\"164\" font-size=\"11\" text-anchor=\"middle\" fill=\"on-accent\">بقیهٔ جمله + ؟</text><animate attributeName=\"opacity\" values=\"0;1\" dur=\"0.5s\" begin=\"1.15s\" fill=\"freeze\"/></g></svg>"
+        )
+    )
+}

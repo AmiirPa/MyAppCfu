@@ -57,8 +57,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.LearningPath1406
-import com.example.data.curriculum.LearningPathElementary1406
-import com.example.data.curriculum.LearningPathMiddle1406
 import com.example.data.curriculum.LearningPathStatus
 import com.example.data.curriculum.LearningPathStep
 import com.example.data.curriculum.ZeroLesson
@@ -125,10 +123,8 @@ fun countCompletedPathSteps(uiState: KonkoorUiState): Int {
     return countCompletedPathSteps(uiState, LearningPath1406.steps)
 }
 
-/** سه بخش مسیر یادگیری: دبستان، متوسطه اول، متوسطه دوم و فرهنگیان. */
+/** v7: فقط یک بخش مسیر یادگیری — دهم تا دوازدهم، کنکور ۱۴۰۶ و فرهنگیان. */
 enum class LearningPathSection {
-    ELEMENTARY,
-    MIDDLE,
     HIGH
 }
 
@@ -170,28 +166,14 @@ fun LearningPathScreen(
     onBack: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-    var selectedSection by remember {
-        mutableStateOf(
-            when (LearningPathPreference.loadSectionName(context)) {
-                LearningPathPreference.SECTION_ELEMENTARY -> LearningPathSection.ELEMENTARY
-                LearningPathPreference.SECTION_MIDDLE -> LearningPathSection.MIDDLE
-                else -> LearningPathSection.HIGH
-            }
-        )
-    }
+    val selectedSection = LearningPathSection.HIGH
     val steps = when (selectedSection) {
-        LearningPathSection.ELEMENTARY -> LearningPathElementary1406.steps
-        LearningPathSection.MIDDLE -> LearningPathMiddle1406.steps
         LearningPathSection.HIGH -> LearningPath1406.steps
     }
     val pathTitle = when (selectedSection) {
-        LearningPathSection.ELEMENTARY -> "مسیر دبستان (اول تا ششم)"
-        LearningPathSection.MIDDLE -> "مسیر متوسطه اول (هفتم تا نهم)"
         LearningPathSection.HIGH -> "مسیر ۱ تا ۱۰۰ کنکور و نهایی"
     }
     val stepTagPrefix = when (selectedSection) {
-        LearningPathSection.ELEMENTARY -> "learning_path_elem_step_"
-        LearningPathSection.MIDDLE -> "learning_path_middle_step_"
         LearningPathSection.HIGH -> "learning_path_step_"
     }
     val progress = uiState.lessonProgressMap
@@ -370,48 +352,6 @@ fun LearningPathScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 6.dp)
         ) {
-        // انتخاب مقطع مسیر یادگیری: دبستان / متوسطه اول / متوسطه دوم و کنکور
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            listOf(
-                LearningPathSection.ELEMENTARY to "دبستان (۱ تا ۶)",
-                LearningPathSection.MIDDLE to "متوسطه اول (۷ تا ۹)",
-                LearningPathSection.HIGH to "متوسطه دوم و کنکور"
-            ).forEach { (section, label) ->
-                val isSelected = selectedSection == section
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(
-                            if (isSelected) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                        )
-                        .clickable {
-                            selectedSection = section
-                            LearningPathPreference.saveSectionName(context, section.name)
-                        }
-                        .padding(horizontal = 6.dp, vertical = 8.dp)
-                        .testTag("learning_path_section_${section.name.lowercase()}"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        }
         // فیلتر ۵ فازی مینیمال بدون حاشیه
         if (selectedSection == LearningPathSection.HIGH) {
             Row(

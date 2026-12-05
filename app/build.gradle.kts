@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -14,14 +16,10 @@ android {
         applicationId = "com.aistudio.konkoorensani.fhkzqp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 55
-        versionName = "55.0"
+        versionCode = 56
+        versionName = "56.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    androidResources {
-        localeFilters += setOf("fa", "en")
     }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -50,11 +48,24 @@ android {
     }
   }
 
+  // Official-release gate (CI job "official-release" sets REQUIRE_UPLOAD_KEY=true): the "release"
+  // signingConfig above silently falls back to debug.keystore when the upload key or STORE_PASSWORD is
+  // missing. That fallback is kept for AI Studio / everyday CI builds, but an official release must fail.
+  if (System.getenv("REQUIRE_UPLOAD_KEY") == "true") {
+    val officialKeystore = System.getenv("KEYSTORE_PATH")?.let { file(it) } ?: file("${rootDir}/my-upload-key.jks")
+    if (!officialKeystore.exists() || System.getenv("STORE_PASSWORD").isNullOrBlank()) {
+      throw GradleException(
+        "REQUIRE_UPLOAD_KEY=true but the upload keystore (${officialKeystore.path}) or STORE_PASSWORD is missing; " +
+          "refusing to sign an official release with debug.keystore."
+      )
+    }
+  }
+
   buildTypes {
     release {
       isCrunchPngs = true
-      isMinifyEnabled = false
-      isShrinkResources = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
@@ -78,7 +89,19 @@ android {
     compose = true
     buildConfig = true
   }
+  // v7-ui: فقط منابع فارسی و انگلیسی (ترجمه‌های ده‌ها زبان دیگر کتابخانه‌ها از APK حذف می‌شوند).
+  androidResources {
+    localeFilters += setOf("fa", "en")
+  }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+  packaging {
+    resources {
+      excludes += setOf(
+        "META-INF/*.kotlin_module", "META-INF/*.version", "META-INF/LICENSE*", "META-INF/NOTICE*",
+        "META-INF/AL2.0", "META-INF/LGPL2.1", "DebugProbesKt.bin", "kotlin/**/*.kotlin_builtins"
+      )
+    }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
@@ -86,6 +109,7 @@ android {
 }
 
 tasks.withType<Test> {
+    timeout.set(Duration.ofMinutes(20))
     maxHeapSize = "4g"
     jvmArgs("-Xss16m")
     testLogging {
@@ -119,6 +143,8 @@ tasks.matching { it.name == "kspDebugUnitTestKotlin" }.configureEach { mustRunAf
 
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
+  // Baseline Profile: AOT-compiles hot startup/navigation paths on install (smoother first launch & scrolling)
+  implementation("androidx.profileinstaller:profileinstaller:1.4.1")
   implementation(platform(libs.firebase.bom))
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.compose.material.icons.core)

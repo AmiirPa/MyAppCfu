@@ -50,7 +50,7 @@ fun ToolHost(
         when (t) {
             AppTab.HOME -> onSelectTab(CalmTab.TODAY)
             AppTab.LESSONS -> onSelectTab(CalmTab.SUBJECTS)
-            AppTab.PRACTICE -> onSelectTab(CalmTab.PRACTICE)
+            AppTab.PRACTICE -> nav.push(Route.Practice)
             AppTab.PLANNER -> nav.push(Route.Tool(ToolId.PLANNER))
             AppTab.SETTINGS -> nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS))
             AppTab.ROADMAP -> nav.push(Route.Tool(ToolId.ROADMAP))
@@ -59,12 +59,28 @@ fun ToolHost(
         }
     }
 
+    if (route.tool == ToolId.ADVANCED_SETTINGS && route.arg?.startsWith("legacy:") != true) {
+        // v7-ui: تنظیمات تازهٔ گروه‌بندی‌شده (یک صفحه، هر تنظیم یک بار).
+        CalmSettingsScreen(nav)
+        return
+    }
     if (route.tool == ToolId.ADVANCED_SETTINGS) {
         SettingsScreen(
             currentUserId = currentUserId,
             userDisplayName = userDisplayName,
             onBack = { nav.pop() },
-            onShowMessage = onMessage
+            onShowMessage = onMessage,
+            initialPage = route.arg?.removePrefix("legacy:")
+        )
+        return
+    }
+    // سالن آزمون (کنکور/فرهنگیان/نهایی) — آرشیو قدیمی با arg = "legacy" همچنان در دسترس است.
+    if (route.tool == ToolId.EXAM_ARCHIVE && route.arg != "legacy") {
+        com.example.ui.exam.ExamHubScreen(
+            onBack = { nav.pop() },
+            onOpenLesson = openLesson,
+            onOpenLegacyArchive = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE, "legacy")) },
+            onRecordSubject = { sid, title, c, n -> viewModel.submitExamResult(sid, title, c, n) }
         )
         return
     }
@@ -79,13 +95,7 @@ fun ToolHost(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        val headerTitle = when {
-            route.tool == ToolId.EXAM_ARCHIVE && route.arg == "nahaee" -> "امتحانات نهایی و ترمیم معدل"
-            route.tool == ToolId.EXAM_ARCHIVE && route.arg == "coverage" -> "جدول پوشش منابع رسمی"
-            route.tool == ToolId.EXAM_ARCHIVE && route.arg == "diagnostic_zero" -> "تعیین سطح از صفر"
-            else -> toolTitle(route.tool)
-        }
-        BackHeader(title = headerTitle, onBack = { nav.pop() })
+        BackHeader(title = toolTitle(route.tool), subtitle = toolSubtitle(route), onBack = { nav.pop() })
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (route.tool) {
                 ToolId.PLANNER -> SmartPlannerAndRoadmapScreen(
@@ -110,7 +120,7 @@ fun ToolHost(
                         viewModel.saveLessonState(lesson, isCompleted, isBookmarked, note, mastery)
                     },
                     viewModel = viewModel,
-                    initialTab = if (route.arg == "calendar") 1 else 0
+                    initialTab = 1
                 )
                 ToolId.ROADMAP -> MasterKonkoorRoadmapScreen(
                     uiState = uiState,
@@ -122,9 +132,13 @@ fun ToolHost(
                 ToolId.PATH_100 -> Unit
                 ToolId.LIBRARY -> LibraryAndResourcesCatalogView(
                     allLessons = uiState.allLessons,
-                    onOpenLesson = openLesson
+                    onOpenLesson = openLesson,
+                    initialQuery = route.arg.orEmpty()
                 )
-                ToolId.LABS -> InteractiveLabsScreen()
+                ToolId.LABS -> InteractiveLabsScreen(
+                    initialLab = route.arg?.toIntOrNull() ?: -1,
+                    initialMode = if (route.arg == "lexicon") 3 else 0
+                )
                 ToolId.COUNSELING -> CounselingAndMentorshipScreen(uiState = uiState, onNavigateTab = navigateOldTab)
                 ToolId.ALL_LESSONS -> AddedLessonsScreen(uiState = uiState, onOpenLesson = openLesson)
                 ToolId.PROGRESS_REPORT -> ProgressDashboardScreen(viewModel = viewModel)
@@ -135,15 +149,7 @@ fun ToolHost(
                     onSubmitExamResult = { id, title, correct, total ->
                         viewModel.submitExamResult(id, title, correct, total)
                     },
-                    onSubmitExamAttempt = { attempt -> viewModel.submitExamAttempt(attempt) },
-                    initialModeIndex = when (route.arg) {
-                        "leitner" -> 0
-                        "quiz" -> 1
-                        "nahaee" -> 3
-                        "diagnostic_zero" -> 4
-                        "coverage" -> 5
-                        else -> 2
-                    }
+                    onSubmitExamAttempt = { attempt -> viewModel.submitExamAttempt(attempt) }
                 )
                 ToolId.ADVANCED_SETTINGS -> Unit
                 ToolId.LEXICON, ToolId.HISTORY_VAULT, ToolId.JARGON -> ScrollingToolColumn {
@@ -172,4 +178,11 @@ private fun ScrollingToolColumn(content: @Composable () -> Unit) {
     ) {
         content()
     }
+}
+
+/** زیرعنوان سربرگ ابزار وقتی از داخل یک درس باز شده باشد. */
+private fun toolSubtitle(route: Route.Tool): String? = when (route.tool) {
+    ToolId.JARGON -> route.arg?.takeIf { it != "all" }?.let { com.example.data.curriculum.SubjectCatalog.getSubjectById(it).shortTitle }
+    ToolId.LIBRARY -> route.arg?.takeIf { it.isNotBlank() }?.let { "کتاب‌های $it" }
+    else -> null
 }

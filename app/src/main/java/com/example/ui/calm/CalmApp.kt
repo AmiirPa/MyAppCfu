@@ -8,9 +8,17 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.size
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -83,12 +91,13 @@ import com.example.ui.theme.LocalAppThemeController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
-/** پنج تب اصلی ناوبری (استاندارد M3). */
-/** پنج تب اصلی ناوبری: امروز / دروس / تمرین / ابزارها / من. */
+/**
+ * چهار تب اصلی ناوبری نسخهٔ ۶: امروز / دروس / ابزارها / من.
+ * «تمرین» حالا زیربخش «ابزارها» است (Route.Practice) و ابزارهای درسی زیر «دروس» آمده‌اند.
+ */
 enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     TODAY("امروز", Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
     SUBJECTS("دروس", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
-    PRACTICE("تمرین", Icons.Outlined.EditNote, Icons.Filled.EditNote),
     TOOLS("ابزارها", Icons.Outlined.EventNote, Icons.Filled.EventNote),
     ME("من", Icons.Outlined.Person, Icons.Filled.Person)
 }
@@ -104,14 +113,29 @@ sealed interface Route {
 
     data class Subject(val subjectId: String) : Route { override val key get() = "subject/$subjectId" }
     data class Chapter(val subjectId: String, val chapterKey: String) : Route { override val key get() = "chapter/$subjectId/$chapterKey" }
+    /** کتاب/پایهٔ یک درس (سطح میانی سلسله‌مراتب). */
+    data class Book(val subjectId: String, val bookKey: String) : Route { override val key get() = "book/$subjectId/$bookKey" }
     data class Lesson(val lessonId: String) : Route { override val key get() = "lesson/$lessonId" }
     data object Review : Route { override val key get() = "review" }
     data class Flashcards(val subjectId: String?) : Route { override val key get() = "flash/$subjectId" }
     data class Quiz(val subjectId: String?) : Route { override val key get() = "quiz/$subjectId" }
     data class PickSubject(val forQuiz: Boolean) : Route { override val key get() = "pick/$forQuiz" }
     data object Saved : Route { override val key get() = "saved" }
-    data object Tools : Route { override val key get() = "tools" }
     data class Tool(val tool: ToolId, val arg: String? = null) : Route { override val key get() = "tool/$tool/$arg" }
+    /** صفحهٔ کامل تمرین و آزمون (قبلاً تب «تمرین»؛ حالا زیر «ابزارها»). */
+    data object Practice : Route { override val key get() = "practice" }
+    /** منابع و ابزارهای درسی (کتاب‌ها، آزمایشگاه‌ها، واژگان، تاریخ…) زیر «دروس». */
+    data object Resources : Route { override val key get() = "resources" }
+    /** ابزارها و منابع اختصاصی یک درس. */
+    data class SubjectTools(val subjectId: String) : Route { override val key get() = "subjtools/$subjectId" }
+    /** قسمت‌های حفظی: null = فهرست همهٔ دروس، در غیر این صورت یک درس. */
+    data class Memorize(val subjectId: String?) : Route { override val key get() = "memo/$subjectId" }
+    /** قسمت‌های حفظی یک درسِ مشخص (پیش از مطالعه). */
+    data class LessonMemorize(val lessonId: String) : Route { override val key get() = "lmemo/$lessonId" }
+    /** «پایه‌های لازم»: درس‌های دهمِ پیش‌نیاز یازدهم و دوازدهم (فقط از تب دروس). */
+    data object Foundations : Route { override val key get() = "foundations" }
+    /** «کتابخانهٔ اختیاری»: null = فهرست بخش‌ها، در غیر این صورت یک بخش (درس‌های غیرضروری برای کنکور/نهایی). */
+    data class OptionalLibrary(val sectionId: String?) : Route { override val key get() = "optlib/$sectionId" }
 
     companion object {
         private const val SEP = "\u001F"
@@ -125,14 +149,21 @@ sealed interface Route {
         fun encode(route: Route): String = when (route) {
             is Subject -> listOf("subject", route.subjectId).joinToString(SEP)
             is Chapter -> listOf("chapter", route.subjectId, route.chapterKey).joinToString(SEP)
+            is Book -> listOf("book", route.subjectId, route.bookKey).joinToString(SEP)
             is Lesson -> listOf("lesson", route.lessonId).joinToString(SEP)
             Review -> "review"
+            Foundations -> "foundations"
+            is OptionalLibrary -> listOf("optlib", route.sectionId ?: NULL_TOKEN).joinToString(SEP)
             is Flashcards -> listOf("flash", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is Quiz -> listOf("quiz", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is PickSubject -> listOf("pick", route.forQuiz.toString()).joinToString(SEP)
             Saved -> "saved"
-            Tools -> "tools"
             is Tool -> listOf("tool", route.tool.name, route.arg ?: NULL_TOKEN).joinToString(SEP)
+            Practice -> "practice"
+            Resources -> "resources"
+            is SubjectTools -> listOf("subjtools", route.subjectId).joinToString(SEP)
+            is Memorize -> listOf("memo", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
+            is LessonMemorize -> listOf("lmemo", route.lessonId).joinToString(SEP)
         }
 
         fun decode(raw: String): Route? {
@@ -144,19 +175,30 @@ sealed interface Route {
                     val ch = parts.getOrNull(2) ?: return null
                     Chapter(sub, ch)
                 }
+                "book" -> {
+                    val sub = parts.getOrNull(1) ?: return null
+                    val bk = parts.getOrNull(2) ?: return null
+                    Book(sub, bk)
+                }
                 "lesson" -> parts.getOrNull(1)?.let { Lesson(it) }
                 "review" -> Review
+                "foundations" -> Foundations
+                "optlib" -> OptionalLibrary(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "flash" -> Flashcards(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "quiz" -> Quiz(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "pick" -> PickSubject(parts.getOrNull(1)?.toBooleanStrictOrNull() ?: true)
                 "saved" -> Saved
-                "tools" -> Tools
                 "tool" -> {
                     val toolId = parts.getOrNull(1)?.let { name -> runCatching { ToolId.valueOf(name) }.getOrNull() }
                         ?: return null
                     val arg = parts.getOrNull(2)?.takeUnless { it == NULL_TOKEN }
                     Tool(toolId, arg)
                 }
+                "practice" -> Practice
+                "resources" -> Resources
+                "subjtools" -> parts.getOrNull(1)?.let { SubjectTools(it) }
+                "memo" -> Memorize(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
+                "lmemo" -> parts.getOrNull(1)?.let { LessonMemorize(it) }
                 else -> null
             }
         }
@@ -181,8 +223,22 @@ class CalmNavigator(initialRoutes: List<Route> = emptyList()) {
     }
     fun clear() = stack.clear()
     fun selectTab(tab: CalmTab) {
+        val handler = onTabSelect
+        if (handler != null) handler(tab) else clear()
+    }
+    /** برای breadcrumb: اگر [route] در پشته هست تا آن برمی‌گردد، وگرنه آن را باز می‌کند. */
+    fun goTo(route: Route) {
+        val idx = stack.indexOfLast { it.key == route.key }
+        if (idx >= 0) {
+            while (stack.lastIndex > idx) stack.removeAt(stack.lastIndex)
+        } else {
+            push(route)
+        }
+    }
+    /** ریشهٔ «دروس»: پشته خالی و تب دروس. */
+    fun goToSubjectsRoot() {
         clear()
-        onTabSelect?.invoke(tab)
+        onTabSelect?.invoke(CalmTab.SUBJECTS)
     }
     fun openLesson(id: String) {
         val top = stack.lastOrNull()
@@ -197,10 +253,14 @@ class CalmNavigator(initialRoutes: List<Route> = emptyList()) {
     }
 }
 
-private data class ScreenKey(val tab: CalmTab, val route: Route?, val depth: Int) {
-    val key: String get() = route?.key ?: "tab/${tab.name}"
+/** کلید صفحه: همهٔ تب‌ها یک صفحه‌اند («tabs») و جابه‌جایی بینشان را HorizontalPager انجام می‌دهد. */
+private data class ScreenKey(val route: Route?, val depth: Int) {
+    val key: String get() = route?.key ?: "tabs"
 }
 
+private fun Route?.isImmersive(): Boolean = this is Route.Lesson || this is Route.Quiz || this is Route.Flashcards
+
+@OptIn(ExperimentalFoundationApi::class, androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
 fun CalmAppRoot(
     viewModel: KonkoorViewModel,
@@ -212,7 +272,35 @@ fun CalmAppRoot(
     val nav = rememberSaveable(saver = CalmNavigator.Saver) { CalmNavigator() }
     var tabName by rememberSaveable { mutableStateOf(CalmTab.TODAY.name) }
     val tab = runCatching { CalmTab.valueOf(tabName) }.getOrDefault(CalmTab.TODAY)
-    nav.onTabSelect = { t -> tabName = t.name }
+    val pagerState = rememberPagerState(initialPage = tab.ordinal) { CalmTab.entries.size }
+    val scope = rememberCoroutineScope()
+    val saveableHolder = rememberSaveableStateHolder()
+
+    val uiPrefs = com.example.ui.theme.rememberUiPrefs()
+    val reduceMotion = com.example.ui.calm.art.reduceMotion() || !uiPrefs.transitionMotion
+
+    // انتخاب تب از هر جا (نوار پایین، ریل کناری، ابزارهای قدیمی): پشته خالی و صفحه‌گردان همگام می‌شود.
+    val selectTab: (CalmTab) -> Unit = { t ->
+        val hadStack = nav.stack.isNotEmpty()
+        nav.clear()
+        tabName = t.name
+        if (hadStack || reduceMotion) {
+            pagerState.requestScrollToPage(t.ordinal)
+        } else if (pagerState.currentPage != t.ordinal) {
+            scope.launch {
+                pagerState.animateScrollToPage(t.ordinal, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
+            }
+        }
+    }
+    nav.onTabSelect = { t -> selectTab(t) }
+
+    // کشیدن افقی ← تب فعال نوار پایین (در RTL تب بعدی از سمت چپ می‌آید).
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }.collect { page ->
+            val t = CalmTab.entries.getOrNull(page) ?: return@collect
+            if (t.name != tabName && nav.stack.isEmpty()) tabName = t.name
+        }
+    }
 
     // هر جای قدیمی که درسی را با openLesson باز کند، در ناوبری تازه هم باز می‌شود.
     LaunchedEffect(uiState.activeLessonId) {
@@ -231,12 +319,10 @@ fun CalmAppRoot(
         }
     }
 
-    val uiPrefs = com.example.ui.theme.rememberUiPrefs()
-    val reduceMotion = LocalAppThemeController.current.reduceMotionEnabled || !uiPrefs.transitionMotion
     var backProgress by remember { mutableFloatStateOf(0f) }
     var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
 
-    // Android 14 / 15 / 16 / 17 native Predictive Back gesture handling with live preview
+    // بازگشت پیش‌بینانه (Predictive Back) با پیش‌نمایش زنده
     PredictiveBackHandler(enabled = nav.stack.isNotEmpty() || tab != CalmTab.TODAY) { progress: Flow<BackEventCompat> ->
         try {
             progress.collect { event ->
@@ -244,7 +330,7 @@ fun CalmAppRoot(
                 backSwipeEdge = event.swipeEdge
             }
             backProgress = 0f
-            if (!nav.pop()) tabName = CalmTab.TODAY.name
+            if (!nav.pop()) selectTab(CalmTab.TODAY)
         } catch (e: CancellationException) {
             backProgress = 0f
             throw e
@@ -252,43 +338,47 @@ fun CalmAppRoot(
     }
 
     val top = nav.stack.lastOrNull()
-    val immersive = top is Route.Lesson || top is Route.Quiz || top is Route.Flashcards
-    val screen = ScreenKey(tab, top, nav.stack.size)
-    // صفحه‌های با جدول، نقشه یا کتابخانه از تمام عرض تبلت و دسکتاپ بهره می‌برند.
+    val immersive = top.isImmersive()
+    val screen = ScreenKey(top, nav.stack.size)
     val allowFullWidth = top is Route.Tool && top.tool in setOf(
         ToolId.LIBRARY, ToolId.LABS, ToolId.ROADMAP, ToolId.PATH_100, ToolId.EXAM_ARCHIVE
     )
+    val selectedTab = if (nav.stack.isEmpty()) {
+        CalmTab.entries.getOrElse(pagerState.targetPage) { tab }
+    } else tab
 
-    // Android 16 / 17 mandatory large-screen adaptability (sw >= 600dp: tablets, foldables, desktop windowing)
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
         val useNavigationRail = maxWidth >= 600.dp
-        val maxReadableWidth: Dp = if (allowFullWidth || !useNavigationRail) Dp.Unspecified else 920.dp
+        // اندازهٔ پنجره (گوشی کوچک/بزرگ، تاشو، تبلت، افقی): نوار پایین در Compact، ریل کناری از ۶۰۰dp،
+        // و ستون محتوای حداکثر ۸۴۰dp وسط‌چین روی صفحه‌های پهن تا خطوط خیلی بلند نشوند.
+        val widthClass = com.example.ui.theme.WindowWidthClass.fromWidth(maxWidth.value.toInt())
+        val maxReadableWidth: Dp = when {
+            allowFullWidth || widthClass == com.example.ui.theme.WindowWidthClass.COMPACT -> Dp.Unspecified
+            else -> 840.dp
+        }
 
-        // پس‌زمینهٔ تزئینی برداری (در صفحه‌های مطالعهٔ تمام‌صفحه برای تمرکز خاموش است).
         if (!immersive) {
-            com.example.ui.calm.art.AppBackdrop(uiPrefs.backgroundStyle)
+            // شب: هالهٔ رنگی و ذرات نور بسیار ظریف زیر همهٔ صفحه‌ها (فقط تم تیره/مشکی).
+            com.example.ui.calm.art.NightAmbience(Modifier.fillMaxSize())
+            com.example.ui.calm.art.backgrounds.AppBackgroundHost(com.example.ui.calm.art.backgrounds.backgroundSubjectOf(top))
         }
 
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            // WindowInsets.safeDrawing covers status bar, nav bar, desktop caption bar, and display cutouts
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
                 if (!useNavigationRail) {
                     AnimatedVisibility(
                         visible = !immersive,
-                        enter = if (reduceMotion) EnterTransition.None else slideInVertically(tween(220)) { it } + fadeIn(tween(220)),
-                        exit = if (reduceMotion) ExitTransition.None else slideOutVertically(tween(180)) { it } + fadeOut(tween(180))
+                        enter = if (reduceMotion) EnterTransition.None else slideInVertically(tween(240, easing = FastOutSlowInEasing)) { it } + fadeIn(tween(240)),
+                        exit = if (reduceMotion) ExitTransition.None else slideOutVertically(tween(200)) { it } + fadeOut(tween(160))
                     ) {
-                        CalmBottomBar(selected = tab) { t ->
-                            nav.clear()
-                            tabName = t.name
-                        }
+                        CalmBottomBar(selected = selectedTab) { t -> selectTab(t) }
                     }
                 }
             }
@@ -315,13 +405,10 @@ fun CalmAppRoot(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             CalmTab.entries.forEach { t ->
-                                val selected = t == tab
+                                val selected = t == selectedTab
                                 NavigationRailItem(
                                     selected = selected,
-                                    onClick = {
-                                        nav.clear()
-                                        tabName = t.name
-                                    },
+                                    onClick = { selectTab(t) },
                                     icon = {
                                         com.example.ui.calm.art.NavGlyphIcon(
                                             glyph = t.glyph(),
@@ -379,14 +466,13 @@ fun CalmAppRoot(
                         modifier = Modifier
                             .fillMaxHeight()
                             .then(
-                                if (maxReadableWidth != Dp.Unspecified) {
-                                    Modifier.widthIn(max = maxReadableWidth)
-                                } else {
-                                    Modifier
-                                }
+                                if (maxReadableWidth != Dp.Unspecified) Modifier.widthIn(max = maxReadableWidth) else Modifier
                             )
                             .fillMaxSize()
                     ) {
+                        // v7 فوق‌گرافیکی ۲: لایهٔ گذار «عنصر مشترک» (مدال تصویر درس از کارت تا قاب صفحهٔ درس).
+                        androidx.compose.animation.SharedTransitionLayout(Modifier.fillMaxSize()) {
+                        val sharedScope = this
                         AnimatedContent(
                             targetState = screen,
                             contentKey = { it.key },
@@ -396,61 +482,85 @@ fun CalmAppRoot(
                                 } else {
                                     val enterSpec = tween<Float>(320, easing = FastOutSlowInEasing)
                                     val exitSpec = tween<Float>(200)
-                                    val targetImmersive = targetState.route.let { it is Route.Lesson || it is Route.Quiz || it is Route.Flashcards }
-                                    val initialImmersive = initialState.route.let { it is Route.Lesson || it is Route.Quiz || it is Route.Flashcards }
+                                    val targetImmersive = targetState.route.isImmersive()
+                                    val initialImmersive = initialState.route.isImmersive()
                                     when {
-                                        // ورود به درس/آزمون: صفحه از پایین بالا می‌آید و بزرگ می‌شود (حس برگهٔ تمام‌صفحه).
                                         targetState.depth > initialState.depth && targetImmersive ->
-                                            (slideInVertically(tween(360, easing = FastOutSlowInEasing)) { it / 8 } + scaleIn(enterSpec, initialScale = 0.96f) + fadeIn(enterSpec)) togetherWith
-                                                (fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 0.98f))
+                                            (slideInVertically(tween(360, easing = FastOutSlowInEasing)) { it / 10 } + scaleIn(enterSpec, initialScale = 0.97f) + fadeIn(enterSpec)) togetherWith
+                                                (fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 0.985f))
                                         targetState.depth < initialState.depth && initialImmersive ->
-                                            (fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.98f)) togetherWith
-                                                (slideOutVertically(tween(260)) { it / 8 } + fadeOut(exitSpec))
-                                        // جلو رفتن در RTL: محور مشترک افقی؛ صفحهٔ تازه از سمت چپ می‌آید.
+                                            (fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.985f)) togetherWith
+                                                (slideOutVertically(tween(260)) { it / 10 } + fadeOut(exitSpec))
+                                        // جلو رفتن در RTL: صفحهٔ تازه از سمت چپ می‌آید (حرکت فنری نرم + کمی بزرگ‌نمایی برای عمق).
                                         targetState.depth > initialState.depth ->
-                                            (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { -it / 5 } + fadeIn(enterSpec)) togetherWith
-                                                (slideOutHorizontally(tween(260)) { it / 12 } + fadeOut(exitSpec))
+                                            (slideInHorizontally(navSpring) { -it / 5 } + fadeIn(enterSpec) + scaleIn(navScaleSpring, initialScale = 0.96f)) togetherWith
+                                                (slideOutHorizontally(tween(260)) { it / 12 } + fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 0.97f))
                                         targetState.depth < initialState.depth ->
-                                            (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { it / 5 } + fadeIn(enterSpec)) togetherWith
-                                                (slideOutHorizontally(tween(260)) { -it / 12 } + fadeOut(exitSpec))
-                                        // تعویض تب: جهت لغزش بر اساس ترتیب تب‌ها (راست‌به‌چپ) + بزرگ‌نمایی ملایم.
-                                        targetState.tab != initialState.tab -> {
-                                            val forward = targetState.tab.ordinal > initialState.tab.ordinal
-                                            val dir = if (forward) -1 else 1
-                                            (slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { dir * it / 10 } + fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.985f)) togetherWith
-                                                (slideOutHorizontally(tween(220)) { -dir * it / 14 } + fadeOut(tween(160)))
-                                        }
+                                            (slideInHorizontally(navSpring) { it / 5 } + fadeIn(enterSpec) + scaleIn(navScaleSpring, initialScale = 0.98f)) togetherWith
+                                                (slideOutHorizontally(tween(260)) { -it / 12 } + fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 1.02f))
                                         else -> fadeIn(tween(220)) togetherWith fadeOut(tween(160))
                                     }
                                 }
                             },
                             label = "calmNav"
                         ) { s ->
+                          androidx.compose.runtime.CompositionLocalProvider(
+                            com.example.ui.calm.art.LocalSharedTransitionScope provides sharedScope,
+                            com.example.ui.calm.art.LocalNavAnimatedScope provides this
+                          ) {
                             val route = s.route
                             if (route == null) {
-                                when (s.tab) {
-                                    CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
-                                    CalmTab.TOOLS -> ToolsHubScreen(nav, asTab = true)
-                                    CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
-                                    CalmTab.PRACTICE -> PracticeScreen(viewModel, uiState, nav)
-                                    CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
+                                saveableHolder.SaveableStateProvider("tabs") {
+                                    HorizontalPager(
+                                        state = pagerState,
+                                        key = { CalmTab.entries[it].name },
+                                        beyondViewportPageCount = 1,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .testTag("main_tabs_pager")
+                                    ) { page ->
+                                        when (CalmTab.entries[page]) {
+                                            CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
+                                            CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
+                                            CalmTab.TOOLS -> ToolsHubScreen(viewModel, nav, asTab = true)
+                                            CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
+                                        }
+                                    }
                                 }
                             } else {
-                                RouteContent(
-                                    route = route,
-                                    viewModel = viewModel,
-                                    uiState = uiState,
-                                    nav = nav,
-                                    currentUserId = currentUserId,
-                                    userDisplayName = userDisplayName,
-                                    onSelectTab = { t -> nav.clear(); tabName = t.name },
-                                    onMessage = { viewModel.showMessage(it) }
-                                )
+                                saveableHolder.SaveableStateProvider(route.key + "#" + s.depth) {
+                                    RouteContent(
+                                        route = route,
+                                        viewModel = viewModel,
+                                        uiState = uiState,
+                                        nav = nav,
+                                        currentUserId = currentUserId,
+                                        userDisplayName = userDisplayName,
+                                        onSelectTab = selectTab,
+                                        onMessage = { viewModel.showMessage(it) }
+                                    )
+                                }
                             }
+                          }
+                        }
                         }
                     }
                 }
             }
+        }
+
+        // ── اولین اجرا: «از کجا شروع کنیم؟» (از صفر / بلدم / سنجش سطح) ──
+        val calmPrefs = LocalCalmPrefs.current
+        if (calmPrefs.startLevel == null && uiState.completedLessonsCount == 0 && uiState.allLessons.isNotEmpty()) {
+            val hasZero = remember(uiState.allLessons) { hasAnyFromZero(uiState.allLessons) }
+            StartLevelOnboarding(
+                hasFromZeroLessons = hasZero,
+                onChoose = { calmPrefs.updateStartLevel(it) },
+                onLevelCheck = {
+                    calmPrefs.updateStartLevel(StartLevel.FROM_ZERO)
+                    nav.push(Route.Tool(ToolId.DIAGNOSTIC))
+                }
+            )
         }
     }
 }
@@ -469,11 +579,12 @@ private fun RouteContent(
     when (route) {
         is Route.Subject -> SubjectDetailScreen(route.subjectId, uiState, nav)
         is Route.Chapter -> ChapterScreen(route.subjectId, route.chapterKey, uiState, nav)
+        is Route.Book -> BookScreen(route.subjectId, route.bookKey, uiState, nav)
         is Route.Lesson -> {
             val linkTitles = androidx.compose.runtime.remember(uiState.allLessons) { uiState.allLessons.associate { it.id to it.title } }
             val linker = androidx.compose.runtime.remember(linkTitles, nav) { LessonLinker(linkTitles) { id -> nav.push(Route.Lesson(id)) } }
             androidx.compose.runtime.CompositionLocalProvider(LocalLessonLinker provides linker) {
-                LessonReaderScreen(com.example.data.LessonIdAliases.resolve(route.lessonId), viewModel, uiState, nav)
+                LessonReaderScreen(route.lessonId, viewModel, uiState, nav)
             }
         }
         is Route.Review -> ReviewScreen(viewModel, uiState, nav)
@@ -481,7 +592,24 @@ private fun RouteContent(
         is Route.Quiz -> QuizScreen(route.subjectId, viewModel, uiState, nav)
         is Route.PickSubject -> PickSubjectScreen(route.forQuiz, uiState, nav)
         is Route.Saved -> SavedLessonsScreen(viewModel, uiState, nav)
-        is Route.Tools -> ToolsHubScreen(nav, asTab = false)
         is Route.Tool -> ToolHost(route, viewModel, uiState, nav, currentUserId, userDisplayName, onSelectTab, onMessage)
+        is Route.Practice -> PracticeScreen(viewModel, uiState, nav, asPage = true)
+        is Route.Resources -> StudyResourcesScreen(nav)
+        is Route.SubjectTools -> StudyResourcesScreen(nav) // مسیر قدیمی؛ ورودی جدا ندارد
+        is Route.Memorize -> if (route.subjectId == null) MemorizeHubScreen(uiState, nav) else SubjectMemorizeScreen(route.subjectId, uiState, nav)
+        is Route.LessonMemorize -> LessonMemorizeScreen(route.lessonId, uiState, nav)
+        is Route.Foundations -> FoundationsScreen(uiState, nav)
+        is Route.OptionalLibrary -> if (route.sectionId == null) OptionalLibraryHubScreen(nav) else OptionalLibrarySectionScreen(route.sectionId, uiState, nav)
     }
 }
+
+/** فنرهای گذار صفحه‌ها (نرم، بدون لرزش زیاد). */
+private val navSpring = androidx.compose.animation.core.spring(
+    dampingRatio = 0.86f,
+    stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
+    visibilityThreshold = androidx.compose.ui.unit.IntOffset.VisibilityThreshold
+)
+private val navScaleSpring = androidx.compose.animation.core.spring<Float>(
+    dampingRatio = 0.8f,
+    stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow
+)

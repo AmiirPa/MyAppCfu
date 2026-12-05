@@ -27,8 +27,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.adaptive.AdaptiveEngine
 import com.example.data.firebase.KonkoorCloudRepository
+import com.example.data.firebase.CloudWriteOutbox
 import com.example.data.firebase.authStateFlow
 import com.example.data.focus.FocusSessionStore
+import com.example.data.local.ActiveAccount
 import com.example.data.local.LocalKonkoorStore
 import com.example.ui.KonkoorViewModel
 import com.example.ui.calm.CalmAppRoot
@@ -55,23 +57,29 @@ private class KonkoorViewModelFactory(
         if (!modelClass.isAssignableFrom(KonkoorViewModel::class.java)) {
             throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
-        val store = try {
-            LocalKonkoorStore(appContext)
-        } catch (_: Exception) { null }
         val user = try { Firebase.auth.currentUser } catch (_: Exception) { null }
+        // Per-account local data: the signed-in uid gets its own store (guest = null).
+        // App-wide singletons (memorised items, lesson marks) read the active account too.
+        ActiveAccount.set(user?.uid)
+        val store = try {
+            LocalKonkoorStore(appContext, user?.uid)
+        } catch (_: Exception) { null }
+        val outbox = try {
+            CloudWriteOutbox(appContext)
+        } catch (_: Exception) { null }
         val repo = if (user != null) {
             try { KonkoorCloudRepository(appContext) } catch (_: Exception) { null }
         } else null
         val adaptiveEngine = try {
-            AdaptiveEngine.create(appContext)
+            AdaptiveEngine.create(appContext, user?.uid)
         } catch (_: Exception) { null }
         val focusStore = try {
-            FocusSessionStore(appContext)
+            FocusSessionStore(appContext, accountId = user?.uid)
         } catch (_: Exception) { null }
         if (focusStore != null) {
             sharedPomodoroTimer.sessionRecorder = focusStore
         }
-        return KonkoorViewModel(repo, user?.uid, store, adaptiveEngine, focusStore) as T
+        return KonkoorViewModel(repo, user?.uid, store, adaptiveEngine, focusStore, outbox) as T
     }
 }
 

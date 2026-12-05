@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.example.ui.theme.LocalAppThemeController
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
 import com.example.ui.theme.rememberUiPrefs
 
 /*
@@ -28,8 +30,26 @@ import com.example.ui.theme.rememberUiPrefs
 fun artMotionEnabled(): Boolean {
     val controller = LocalAppThemeController.current
     val prefs = rememberUiPrefs()
-    return prefs.decorativeMotion && !controller.reduceMotionEnabled
+    return prefs.decorativeMotion && !controller.reduceMotionEnabled && !systemAnimationsOff()
 }
+
+/**
+ * گزینهٔ دسترس‌پذیری سیستم «حذف پویانمایی‌ها» (Animator duration scale = 0).
+ * یک بار برای هر Context خوانده می‌شود؛ خواندنش ارزان است و هیچ‌وقت در هر فریم اجرا نمی‌شود.
+ */
+@Composable
+fun systemAnimationsOff(): Boolean {
+    val ctx = LocalContext.current
+    return remember(ctx) {
+        runCatching {
+            Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        }.getOrDefault(false)
+    }
+}
+
+/** «کاهش حرکت» مؤثر: کلید داخل برنامه یا گزینهٔ «حذف پویانمایی‌ها»ی سیستم. */
+@Composable
+fun reduceMotion(): Boolean = LocalAppThemeController.current.reduceMotionEnabled || systemAnimationsOff()
 
 /**
  * یک حلقهٔ زمانی ۰ تا ۱. اگر حرکت خاموش باشد، مقدار ثابت [still] برمی‌گردد

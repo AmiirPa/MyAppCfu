@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -141,10 +142,11 @@ object StuckResolver {
 /** دکمهٔ روشن «در این مبحث مشکل دارم / پیش‌نیازها». */
 @Composable
 fun StuckButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, modifier = modifier.testTag("stuck_on_topic_btn")) {
-        Icon(Icons.Outlined.Lightbulb, contentDescription = null, modifier = Modifier.size(18.dp))
+    // دکمهٔ متنی سبک (به‌جای قرص پررنگ تمام‌عرض) تا بالای درس خلوت بماند.
+    androidx.compose.material3.TextButton(onClick = onClick, modifier = modifier.testTag("stuck_on_topic_btn")) {
+        Icon(androidx.compose.material.icons.Icons.Outlined.AccountTree, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text("در این مبحث مشکل دارم / پیش‌نیازها", style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("مشکل دارم؟ پیش‌نیازها", style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

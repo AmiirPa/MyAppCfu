@@ -267,17 +267,21 @@ object FlashcardAndQuizBank {
 
     fun getEnrichedLesson(lesson: ZeroLesson): ZeroLesson {
         return enrichedLessonCache.getOrPut(lesson.id) {
-            ArabicTextProcessor.enrichLessonContent(lesson)
+            // پر کردن نمودار/رمز حفظِ خالیِ گام‌ها (فقط فیلد خالی؛ متن موجود دست نمی‌خورد)
+            ArabicTextProcessor.enrichLessonContent(LessonStepFills1406.apply(lesson))
         }
     }
 
     /** همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود). */
     val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         buildList {
-            addAll(BookGapLessons1406.lessons) // ۷ درس جاافتادهٔ کتاب رسمی (فلسفه ۱ درس ۴، ریاضی ۲ سه درس، ریاضی ۳ سه درس)
+            addAll(BookGapLessons1406.retiredLessons) // بازنشسته (درس v7 همان درس کتاب): فقط در کتابخانهٔ اختیاری، نگاشت در BookIndex1406.aliases
             addAll(FarhangianBookIndex1406.lessons) // v7 فرهنگیان: مجموعهٔ مرتب (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(ArabicBookIndex1406.lessons) // v7 کتاب‌محور عربی زبان قرآن ۱ تا ۳ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(PhiloMathBookIndex1406.lessons) // v7 کتاب‌محور: منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (پیش از درس‌های قدیمی هم‌شناسه)
+            // ۶ درس جاافتادهٔ کتاب رسمی (ریاضی ۲ و ۳) پس از نمایهٔ v7: اگر v7 همان شناسه را کتاب‌محور نوشته باشد، درس v7 می‌ماند
+            // و نسخهٔ main خودکار به کتابخانهٔ اختیاری («نسخه‌های قبلی») می‌رود (قاعدهٔ «بدون تداخل»).
+            addAll(BookGapLessons1406.lessons)
             addAll(ZeroToHundredMasterCurriculum1405.lessons)
             addAll(BismillahAndMnemonicsCurriculum.lessons)
             addAll(MathAndStatsCurriculum.lessons)
@@ -302,16 +306,19 @@ object FlashcardAndQuizBank {
             addAll(PsychologyGapsCompletion1406.lessons)
             addAll(EduPsychGapCompletion1406.lessons)
             addAll(PsychologyBook111224Lessons1406.lessons)
+            addAll(FarsiZero1406.lessons) // v7 «پایه از صفر» فارسی، آرایه و عروض (far0-01…23، تألیفی)
             addAll(Farsi3Ketab1406.lessons) // v7 کتاب‌محور: فارسی ۳ چاپ ۱۴۰۵ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(FarsiCompletion1406.lessons)
             addAll(Farsi3Part1Completion1406.lessons)
             addAll(Farsi3Part2Completion1406.lessons)
             addAll(Farsi3Part3Completion1406.lessons)
+            addAll(Farsi1Ketab1406.lessons) // v7 کتاب‌محور: فارسی ۱ چاپ ۱۴۰۳ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(Farsi1Part1Completion1406.lessons)
             addAll(Farsi1Part2Completion1406.lessons)
             addAll(Farsi1Part3Completion1406.lessons)
             addAll(Farsi1Part4Completion1406.lessons)
             addAll(Farsi1Part5Completion1406.lessons)
+            addAll(Farsi2Ketab1406.lessons) // v7 کتاب‌محور: فارسی ۲ چاپ ۱۴۰۴ (پیش از درس‌های قدیمی هم‌شناسه)
             addAll(Farsi2Part1Completion1406.lessons)
             addAll(Farsi2Part2Completion1406.lessons)
             addAll(Farsi2Part3Completion1406.lessons)
@@ -331,7 +338,6 @@ object FlashcardAndQuizBank {
             addAll(Philosophy2Part2Completion1406.lessons)
             addAll(PhilosophyGapsPart1Completion1406.lessons)
             addAll(PhilosophyGapsPart2Completion1406.lessons)
-            addAll(Geography3Completion1406.lessons)
             addAll(HealthMediaEnvironmentCompletion1406.lessons)
             addAll(Arabic12Completion1406.lessons)
             addAll(Arabic5AndGdpCompletion1406.lessons)
@@ -343,24 +349,14 @@ object FlashcardAndQuizBank {
             addAll(Sociology1Part1Completion1406.lessons)
             addAll(Sociology1Part2Completion1406.lessons)
             addAll(Sociology1Part3Completion1406.lessons)
-            addAll(Sociology2Part1Completion1406.lessons)
-            addAll(Sociology2Part2Completion1406.lessons)
             addAll(SociologyGapsCompletion1406.lessons)
-            addAll(History1Part1Completion1406.lessons)
-            addAll(History1Part2Completion1406.lessons)
-            addAll(History1Part3Completion1406.lessons)
-            addAll(History2Part1Completion1406.lessons)
-            addAll(History2Part2Completion1406.lessons)
-            addAll(History2Part3Completion1406.lessons)
             addAll(SocialBookIndex1406.lessons) // v7 کتاب‌محور: تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406)
+            addAll(Dini0Paye1406.lessons) // v7 پایه از صفر دین (۵ درس، پایه — تألیفی، tools/v7dini)
+            addAll(English0Paye1406.lessons) // v7 پایه از صفر انگلیسی (۹ درس، پایه — تألیفی، tools/v7dini)
+            addAll(EnglishVisionBook1406.lessons) // v7 انگلیسی Vision 1–3 کتاب‌محور (۱۰ درس، tools/v7dini/build_en.py؛ درس‌های تکراری قبلی با نگاشت شناسه در کتابخانهٔ اختیاری)
             addAll(Dini1Book1403.lessons) // v7 دین ۱ کتاب‌محور، چاپ ۱۴۰۳ (۱۴ درس، tools/v7dini)
-            addAll(Dini2Part1Completion1406.lessons)
-            addAll(Dini2Part2Completion1406.lessons)
-            addAll(Dini2Part3Completion1406.lessons)
-            addAll(Dini2Part4Completion1406.lessons)
-            addAll(Dini3Part1Completion1406.lessons)
-            addAll(Dini3Part2Completion1406.lessons)
-            addAll(Dini3Part3Completion1406.lessons)
+            addAll(Dini2Book1404.lessons) // v7 دین ۲ کتاب‌محور، چاپ ۱۴۰۴ (۱۸ درس، tools/v7dini؛ نسخهٔ قبلی Dini2Part1..4 در کتابخانهٔ اختیاری)
+            addAll(Dini3Book1405.lessons) // v7 دین ۳ کتاب‌محور، چاپ ۱۴۰۵ (۱۳ درس، tools/v7dini)
             addAll(Geography1Part1Completion1406.lessons)
             addAll(Geography1Part2Completion1406.lessons)
             addAll(Geography2Part1Completion1406.lessons)
@@ -537,6 +533,15 @@ object FlashcardAndQuizBank {
         }
     }
 
+    /**
+     * پوشهٔ «📝 تمرین‌های کتاب درسی (خودکفایی)» در هر پایه شمارهٔ ۲۰ دارد؛ نام پایه را در عنوانش می‌گذاریم
+     * تا یک عنوان در دهم/یازدهم/دوازدهم سه پوشهٔ هم‌نام نسازد (NoOverlapContentGuardTest.noDuplicateFolders).
+     */
+    private const val PRACTICE_FOLDER_TITLE = "📝 تمرین‌های کتاب درسی (خودکفایی)"
+
+    private fun gradeScopedFolderTitle(title: String, grade: Grade): String =
+        if (title == PRACTICE_FOLDER_TITLE) "📝 تمرین‌های کتاب درسی ${grade.label} (خودکفایی)" else title
+
     val allLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         rawWiredLessons
             .let { rawList ->
@@ -547,6 +552,8 @@ object FlashcardAndQuizBank {
                     if (!seenIds.add(lesson.id)) continue
                     if (com.example.data.catalog.OptionalLibrary1406.isPrunedFromCore(lesson.id)) continue // v7: فقط در کتابخانهٔ اختیاری
                     if (BookIndex1406.isRetired(lesson.id)) continue
+                    // نگاشت‌شده = ادغام‌شده در درس دیگر: هیچ کلید LessonIdAliases درس زنده نیست (متنش در کتابخانهٔ اختیاری، بخش «نسخه‌های قبلی»).
+                    if (com.example.data.LessonIdAliases.all.containsKey(lesson.id)) continue
                     if (PhiloMathBookIndex1406.isRetired(lesson.id)) continue
                     if (ArabicBookIndex1406.isRetired(lesson.id)) continue
                     if (PersianBookIndex1406.isRetired(lesson.id)) continue
@@ -557,6 +564,8 @@ object FlashcardAndQuizBank {
                     if (normSubjectId !in allowedSubjects) continue
                     val folder = lesson.subcategoryFolder()
                     val grade = lesson.hierarchyGrade(normSubjectId, folder)
+                    // v7: پایه‌های ۱ تا ۹ (مثلاً Prospect 3 نهم) فقط در «کتابخانهٔ اختیاری» — نه مسیر کتاب ۱۰ تا ۱۲.
+                    if (grade.number in 1..9) continue
                     val prereqOrder = lesson.prerequisiteStepOrder()
                     val (contentTier, sourceTrack, bookLessonNum) = classifyLessonSortFields(
                         lesson = lesson,
@@ -567,7 +576,7 @@ object FlashcardAndQuizBank {
                         lesson = lesson,
                         normSubjectId = normSubjectId,
                         folderNum = folder.first,
-                        folderTitle = folder.second,
+                        folderTitle = gradeScopedFolderTitle(folder.second, grade),
                         grade = grade,
                         prereqOrder = prereqOrder,
                         contentTier = contentTier,
@@ -687,10 +696,20 @@ object FlashcardAndQuizBank {
                             chapterTitle = meta.folderTitle,
                             sectionType = lesson.hierarchySectionType(folderNum),
                             orderIndex = globalIdx + 1,
-                            sectionNumber = if (v7Book) lesson.sectionNumber else bookLessonNum,
+                            // شمارهٔ رسمی کتاب از جایگاه BookIndex1406 (60fe515)؛ درس‌های نمایه‌های v7 شمارهٔ خودشان را دارند.
+                            sectionNumber = when {
+                                bookSlot != null -> bookSlot.lesson
+                                v7Book -> lesson.sectionNumber
+                                else -> bookLessonNum
+                            },
                             title = normalizedTitle,
                             subtitle = normalizedSubtitle,
-                            levelBadge = if (v7Book) lesson.levelBadge else "درس $persianStep • $cleanBadge",
+                            levelBadge = when {
+                                bookSlot != null && bookSlot.isBookLesson -> "درس ${intToPersianDigits(bookSlot.lesson)} کتاب • $cleanBadge"
+                                bookSlot != null -> "تکمیلی • $cleanBadge"
+                                v7Book -> lesson.levelBadge
+                                else -> "درس $persianStep • $cleanBadge"
+                            },
                             steps = normalizedSteps,
                             goldenFormulas = normalizedFormulas,
                             workedExamples = normalizedExamples
@@ -1181,7 +1200,7 @@ object FlashcardAndQuizBank {
             backAnswer = "• کنش انسانی: آگاهانه، ارادی، هدفمند و معنادار است (مثل مطالعه کردن)؛ اما رفتار غیرارادی (مثل پلک زدن طبیعی) کنش نیست.\n• هویت اجتماعی: به ویژگی‌هایی اشاره دارد که از عضویت فرد در گروه‌ها و جامعه شکل می‌گیرد (ملیت، زبان، دین، طبقه).\n• بحران هویت: زمانی رخ می‌دهد که بین بخش‌های مختلف هویت فرد و ارزش‌های جامعه تضاد حل‌نشده ایجاد شود.",
             memoryTrickOrHook = "آگاهانه + ارادی + هدفدار = کنش | عضویت در گروه و ملت = هویت اجتماعی!"
         )
-    ) + MasteryEncyclopedia1405.flashcards + ZeroToHundredMasterCurriculum1405.flashcards + Konkoor1406MasterFlashcards.flashcards + buildLessonFlashcards())
+    ) + MasteryEncyclopedia1405.flashcards + ZeroToHundredMasterCurriculum1405.flashcards + Konkoor1406MasterFlashcards.flashcards + ArabicVocabFlashcards1406.flashcards + buildLessonFlashcards())
         .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
         .distinctBy { it.id }
     }
@@ -1203,7 +1222,16 @@ object FlashcardAndQuizBank {
         memoryHook = memoryTrickOrHook
     )
 
-    val quizQuestions: List<QuizQuestionItem> by lazy(LazyThreadSafetyMode.PUBLICATION) { (listOf(
+    /** بانک نهایی: سؤال‌های درس‌های پنهان بیرون، و هر سؤال (شناسه و [quizIdentityKey]) یک بار. */
+    val quizQuestions: List<QuizQuestionItem> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        rawQuizQuestions
+            .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
+            .distinctBy { it.id }
+            .distinctBy { quizIdentityKey(it) }
+    }
+
+    /** همهٔ سؤال‌های همهٔ منبع‌ها پیش از حذف تکراری‌ها (برای ممیزی «بدون تداخل»: پاسخ متناقض برای یک سؤال). */
+    internal val rawQuizQuestions: List<QuizQuestionItem> by lazy(LazyThreadSafetyMode.PUBLICATION) { (listOf(
         // Math
         QuizQuestionItem(
             id = "q_math_1",
@@ -1824,9 +1852,6 @@ object FlashcardAndQuizBank {
             shortcutTechnique = "آگاهانه + ارادی + معطوف به دیگران = کنش اجتماعی!"
         )
     ) + MasteryEncyclopedia1405.quizQuestions + ZeroToHundredMasterCurriculum1405.quizQuestions + Konkoor1406MasterQuizzes.quizQuestions + buildLessonQuizQuestions() + FarhangianAuthoredPracticePack1406.quizQuestions + LessonPracticeBank1406.quizQuestions)
-        .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
-        .distinctBy { it.id }
-        .distinctBy { quizIdentityKey(it) }
     }
 
     private val QUIZ_TEMPLATE_PREFIX_RE = Regex(

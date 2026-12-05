@@ -9,8 +9,10 @@ class UniversalMindMapCompletenessTest {
 
     @Test
     fun all_2613_lessons_across_all_27_subjects_have_100_percent_mindmap_and_coding() {
-        val lessons = FlashcardAndQuizBank.allLessons
-        assertTrue("Expected at least 2600 lessons", lessons.size >= 2600)
+        // v7: مسیر اصلی (کتاب ۱۰ تا ۱۲) + کتابخانهٔ اختیاری؛ هر دو باید مایندمپ و رمزگذاری کامل داشته باشند.
+        val lessons = WrittenContent.allWrittenLessons
+        println("MINDMAP_LESSONS main=${FlashcardAndQuizBank.allLessons.size} mainPlusOptional=${lessons.size}")
+        assertTrue("Expected at least 2600 lessons (main path + optional library), got ${lessons.size}", lessons.size >= 2600)
 
         var totalBranches = 0
         var totalLeaves = 0

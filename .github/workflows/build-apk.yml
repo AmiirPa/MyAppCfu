@@ -3,15 +3,29 @@ name: Build Android APK
 on:
   push:
     branches: [ "**" ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'screens/**'
+      - 'screenshots/**'
+      - '.github/scripts/**'
+      - '.github/workflows/emulator-screenshots.yml'
   workflow_dispatch:
+    inputs:
+      official_release:
+        description: 'Official release: sign with the upload key only (fails if SIGNING_KEYSTORE_BASE64 / STORE_PASSWORD are missing, never falls back to debug.keystore)'
+        type: boolean
+        default: false
+
+# main: one group, a newer push cancels the older run.
+# Other branches: one group per commit, so every push is built (a shared group keeps only ONE pending run
+# and GitHub cancels the rest even with cancel-in-progress: false).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && 'main' || github.sha }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
 
 permissions:
   contents: write
-  actions: write
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 env:
   JAVA_TOOL_OPTIONS: "-Djava.awt.headless=true"
@@ -19,6 +33,7 @@ env:
 jobs:
   build-apk:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - name: Checkout project
         uses: actions/checkout@v5
@@ -34,12 +49,34 @@ jobs:
 
       - name: Setup Android SDK and Accept Licenses
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" || true
+          # `yes` is killed by SIGPIPE once sdkmanager stops reading; with pipefail that alone would fail the step,
+          # so only the licenses pipe tolerates a non-zero status. The install itself must succeed (3 tries).
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          for i in 1 2 3; do
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" && exit 0
+            echo "sdkmanager attempt $i failed, retrying in 15s..."; sleep 15
+          done
+          exit 1
+
+      # Stable signing key: without one, every run generated a NEW random debug key, so a new APK
+      # could not be installed over the previous one ("App not installed" / signature mismatch).
+      # Preferred: repo secret SIGNING_KEYSTORE_BASE64 (+ STORE_PASSWORD / KEY_PASSWORD / KEY_ALIAS).
+      # Fallback: one generated debug key kept in the Actions cache so it stays the same between runs.
+      - name: Restore cached fallback signing key
+        id: keycache
+        uses: actions/cache@v4
+        with:
+          path: debug.keystore
+          key: fallback-debug-keystore-v1
 
       - name: Prepare keystore
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
         run: |
-          if [ -f my-upload-key.jks.base64 ]; then
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+            echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+            echo "Using release keystore from secret SIGNING_KEYSTORE_BASE64"
+          elif [ -f my-upload-key.jks.base64 ]; then
             base64 -d my-upload-key.jks.base64 > my-upload-key.jks
           fi
           if [ -f debug.keystore.base64 ]; then
@@ -48,67 +85,186 @@ jobs:
             keytool -genkeypair -v -keystore debug.keystore \
             -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
+            echo "::warning::Generated a new fallback signing key (cached for next runs). Add SIGNING_KEYSTORE_BASE64 secret for a permanent key."
           fi
 
-      - name: Set build number
-        run: echo "BUILD_NUMBER=${{ github.run_number }}" >> $GITHUB_ENV
+      # Robolectric downloads android-all jars from Maven Central at test time; a 429 there failed run 45906421758.
+      - name: Cache Robolectric android-all jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          # The key follows the Robolectric version: with a fixed key the cache never picked up a new
+          # android-all jar, so every run downloaded it again and Maven Central answered 429 (run 47289557829).
+          key: robolectric-android-all-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-android-all-
+
+      # Fetch the android-all jar Robolectric needs into ~/.m2 with retries (Robolectric itself does not retry a 429).
+      - name: Prefetch Robolectric android-all (with retry)
+        run: |
+          ART=android-all-instrumented
+          for VER in 16-robolectric-13921718-i7; do
+            DIR=~/.m2/repository/org/robolectric/$ART/$VER
+            mkdir -p "$DIR"
+            for EXT in pom jar; do
+              F="$DIR/$ART-$VER.$EXT"
+              [ -s "$F" ] && continue
+              curl -fsSL --retry 6 --retry-all-errors --retry-delay 15 -o "$F" \
+                "https://repo1.maven.org/maven2/org/robolectric/$ART/$VER/$ART-$VER.$EXT" || { rm -f "$F"; echo "::warning::prefetch of $ART-$VER.$EXT failed; Robolectric will try itself"; }
+            done
+          done
+
+      - name: Set build number and version
+        run: |
+          echo "BUILD_NUMBER=${{ github.run_number }}" >> $GITHUB_ENV
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+          echo "VERSION_NAME=${VERSION_NAME:-0.0}" >> $GITHUB_ENV
+          echo "RELEASE_TAG=v${VERSION_NAME:-0.0}-b${{ github.run_number }}" >> $GITHUB_ENV
+
+      # Plugin/dependency resolution occasionally fails on a network blip (run 44579062916:
+      # "Plugin com.google.devtools.ksp:2.3.5 was not found"). Resolve once with retries first.
+      - name: Resolve Gradle plugins and dependencies (with retry)
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do
+            ./gradlew help --no-daemon -q && exit 0
+            echo "Gradle resolution attempt $i failed, retrying in 20s..."; sleep 20
+          done
+          exit 1
 
       - name: Run Unit Tests & Build Official Release APK
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           chmod +x gradlew
-          # تست و بیلد ریلیز پشت سر هم (نه موازی): هم‌زمانی JVM تست (4g) و کامپایل ریلیز با heap 10g رانر ۱۶ گیگی را از کار می‌انداخت.
-          ./gradlew testDebugUnitTest --no-daemon -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
-          ./gradlew assembleRelease --no-daemon -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
-          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Sefr_Ta_Farhangian_v5.0.apk
+          # (main 01439e0) Tests and the release build run one after the other, not in one Gradle call:
+          # compileDebugKotlin + compileReleaseKotlin in parallel inside a 3.5g in-process daemon hit
+          # "Java heap space" (v7 runs since 640ba64). Each call gets a 10g heap; the test JVM has its own 4g.
+          ./gradlew testDebugUnitTest --no-daemon --stacktrace -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
+          ./gradlew assembleRelease --no-daemon --stacktrace -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
+          if [ ! -f my-upload-key.jks ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "::warning::This APK is signed with the fallback debug key (not the upload key). It is a test build, not an official release; use the 'official_release' workflow_dispatch input for a release."
+          fi
+          cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${VERSION_NAME}.apk"
 
-      - name: Clean up previous APK artifacts to save GitHub storage
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          ARTIFACT_IDS=$(gh api --paginate "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq '.artifacts[].id')
-          for ID in $ARTIFACT_IDS; do
-            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$ID" || true
-          done
+      - name: Upload memorization coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memo-coverage-report
+          path: app/build/reports/memo-coverage.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload unit test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/
+          retention-days: 7
 
       - name: Upload Official Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sefr_Ta_Farhangian_v5.0
-          path: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v5.0.apk
+          name: Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}
+          path: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}.apk
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 90
 
-      # Publish official GitHub Release only for builds of main
+      # Publish a GitHub Release only for real pushes to main (never manual re-runs or other branches).
+      # The tag is derived from versionName + run number, so a new build never overwrites an old release.
       - name: Publish Official APK to GitHub Releases
         uses: softprops/action-gh-release@v2
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
-          tag_name: v5.0-b50
-          name: "نسخه ۵.۰ — بازطراحی کامل"
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "نسخه ${{ env.VERSION_NAME }} — بیلد ${{ github.run_number }}"
           body: |
-            ## نسخه ۵.۰ — بازطراحی کامل رابط کاربری صفر تا فرهنگیان
+            ## صفر تا فرهنگیان — نسخه ${{ env.VERSION_NAME }} (بیلد ${{ github.run_number }})
 
-            فایل نصب: Sefr_Ta_Farhangian_v5.0.apk (بیلد ۵۰)
-
-            - طراحی تازه، آرام و کم‌شلوغ بر پایهٔ Material 3 (روشن، تیره و مشکی خالص AMOLED)
-            - نوار ناوبری شناور با آیکون‌های برداری متحرک اختصاصی
-            - کتابخانهٔ بیش از ۲۵ تصویر برداری متحرک (هر درس تصویر و حرکت مخصوص خودش)
-            - صفحهٔ «امروز» بازطراحی‌شده با صحنهٔ روز/شب، هدف روزانه و پیوستگی هفته
-            - صفحهٔ درس یکدست با سلسله‌مراتب خوانا و پیمایش بخش‌ها
-            - ده‌ها گزینهٔ شخصی‌سازی تازه در تنظیمات (سطح انیمیشن، گوشه‌ها، تراکم، پس‌زمینه، چیدمان صفحهٔ امروز و…)
-            - هیچ محتوای درسی حذف نشده است
-
-            ### تازه‌ها (۱۱ آذر ۱۴۰۵)
-            - محتوای کتاب‌محور ۱۴۰۶ با همین ظاهر v5؛ درس‌های پنهان (نگارش، رسانه، خانواده، دفاعی، روش مطالعه و…) هم در مسیر اصلی آمدند
-            - شماره، عنوان و ترتیب درس‌ها مطابق کتاب رسمی (نگارش ۱ تا ۳، ریاضی و آمار ۲ و ۳، روان‌شناسی، فلسفه ۱، جغرافیا)؛ برچسب پایه‌ها درست شد
-            - ۷ درس تازه: فلسفه ۱ درس ۴، سه درس ریاضی و آمار ۲، سه درس ریاضی و آمار ۳ — هر کدام با مثال حل‌شده، دام کنکور و آزمونک ۸تایی
-            - درس‌های تکراری دین ۳ کنار رفتند و پیشرفت ذخیره‌شده به درس کتاب منتقل می‌شود
-            - ممیزی بانک سؤال و رفع چند ایراد متنی
-          files: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v5.0.apk
+            فایل نصب: Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}.apk
+            کامیت: ${{ github.sha }}
+          files: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}.apk
           prerelease: false
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Separate, gated official-release build. Runs only on a manual dispatch with official_release=true.
+  # It NEVER falls back to debug.keystore: missing upload key / STORE_PASSWORD fails the job, and the
+  # signed APK is checked so a debug certificate can't slip through. The everyday build-apk job above
+  # (AI Studio / CI path) is unchanged.
+  official-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.official_release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v5
+
+      - name: Require the upload key (no debug fallback)
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$SIGNING_KEYSTORE_BASE64" ] || missing="$missing SIGNING_KEYSTORE_BASE64"
+          [ -n "$STORE_PASSWORD" ] || missing="$missing STORE_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Official release needs repo secrets:$missing. Refusing to sign with debug.keystore."
+            exit 1
+          fi
+          echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+          test -s my-upload-key.jks
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Setup Android SDK
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          for i in 1 2 3; do
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" && exit 0
+            echo "sdkmanager attempt $i failed, retrying in 15s..."; sleep 15
+          done
+          exit 1
+
+      - name: Set version
+        run: |
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+          echo "VERSION_NAME=${VERSION_NAME:-0.0}" >> $GITHUB_ENV
+
+      - name: Build signed release (fails without the upload key)
+        env:
+          REQUIRE_UPLOAD_KEY: "true"
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest --no-daemon --stacktrace -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
+          ./gradlew assembleRelease --no-daemon --stacktrace -Dorg.gradle.parallel=false -Djava.awt.headless=true -Dorg.gradle.jvmargs="-Xmx10g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Djava.awt.headless=true"
+
+      - name: Verify the APK is not debug-signed
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          CERT=$($ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs "$APK")
+          echo "$CERT" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          if echo "$CERT" | grep -q "CN=Android Debug"; then
+            echo "::error::Release APK is signed with a debug certificate."; exit 1
+          fi
+          cp "$APK" "app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${VERSION_NAME}-official.apk"
+
+      - name: Upload official release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}-official
+          path: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}-official.apk
+          if-no-files-found: error
+          retention-days: 90
