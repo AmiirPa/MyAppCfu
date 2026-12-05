@@ -184,7 +184,7 @@ class CurriculumDataRegressionTest {
             assertFalse("geo1-08 should not contain history keyword '$kw'", kw in geo8)
         }
 
-        listOf("hist_01_grade10_1403", "hist2-01", "hist3-01").forEach { id ->
+        listOf("hist1-01", "hist2-01", "hist3-01").forEach { id ->
             val txt = fullText(id)
             listOf("نصف‌النهار", "توده موسمی", "آمایش سرزمین", "قرهقوم", "قره‌قوم").forEach { kw ->
                 assertFalse("$id should not contain geography keyword '$kw'", kw in txt)
