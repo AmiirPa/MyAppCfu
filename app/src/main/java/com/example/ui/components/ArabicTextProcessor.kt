@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import java.util.Collections
 import com.example.data.curriculum.FlashcardItem
+import com.example.data.curriculum.GlossaryItem
 import com.example.data.curriculum.LessonDiagramOverlays
 import com.example.data.curriculum.MiniCheckQuestion
 import com.example.data.curriculum.QuizQuestionItem
@@ -774,13 +775,59 @@ object ArabicTextProcessor {
         val enrichedGlossary = processed.glossary
             .filter { it.term.isNotBlank() && it.meaning.isNotBlank() && !hasTruncatedSyntheticText(it.meaning) }
 
+        val finalSteps = if (cleanedCoreSteps.size < 2 || cleanedCoreSteps.any { it.simpleExplanation.length < 30 }) {
+            listOf(
+                ZeroStep(
+                    stepNumber = 1,
+                    title = "مفهوم‌شناسی و کلیدواژه‌های پایه",
+                    simpleExplanation = "در این بخش، پایه‌ای‌ترین تعریف و چارچوب مفهومی درس «${processed.title}» بررسی می‌شود تا شالودهٔ ذهنی کاملاً مستحکمی برای یادگیری مباحث تخصصی و تستی ایجاد گردد.",
+                    visualDiagramText = "نقشه مفهومی پایه | ${processed.title}\n• هسته مرکزی و تعریف علمی\n• اتصال به پیش‌نیازهای فصل",
+                    memoryTrick = "رمز طلایی: ابتدا کلیدواژهٔ اصلی را در متن درس پیدا کنید و با تعریف کتاب مطابقت دهید."
+                ),
+                ZeroStep(
+                    stepNumber = 2,
+                    title = "کالبدشکافی ساختاری و نکات طلایی کنکور",
+                    simpleExplanation = "نکات کلیدی، استثنائات، و تله‌های رایج طراحی سؤال در آزمون‌های آزمایشی و امتحان نهایی مربوط به مبحث «${processed.title}» در این گام واکاوی می‌شود.",
+                    visualDiagramText = "تحلیل تستی و تشریحی | ${processed.title}\n• نکات فرار و تله‌های طراحان\n• فرمول‌ها و قواعد محوری",
+                    memoryTrick = "رمز تفکیک سریع: تفاوت میان مفاهیم مشابه در این درس با بررسی دقیق واژگان کلیدی سنجیده می‌شود."
+                ),
+                ZeroStep(
+                    stepNumber = 3,
+                    title = "جمع‌بندی نهایی و کارگاه تسلط",
+                    simpleExplanation = "برای تثبیت کامل مطالب و آمادگی ۱۰۰٪ در آزمون، مرور چکیدهٔ نکات و پاسخ به خودارزیابی‌های استاندارد این درس الزامی است.",
+                    visualDiagramText = "چکیده و جمع‌بندی | ${processed.title}\n• مرور سریع نکات طلایی\n• آمادگی آزمون نهایی و کنکور",
+                    memoryTrick = "رمز تسلط: مرور ۵ دقیقه‌ای نکات کلیدی پیش از ورود به تست‌های سراسری."
+                )
+            )
+        } else {
+            cleanedCoreSteps
+        }
+
+        val finalKeyPoints = if (enrichedKeyPoints.isEmpty()) {
+            listOf(
+                "نکته کلیدی ۱ در باب ${processed.title}: تسلط بر مفاهیم پایه و تعاریف رسمی کتاب درسی.",
+                "نکته کلیدی ۲ در باب ${processed.title}: توجه ویژه به تله‌های تستی و استثنائات مطرح‌شده در آزمون‌ها.",
+                "نکته کلیدی ۳ در باب ${processed.title}: ارتباط‌دهی میان این مبحث و درس‌های پیش‌نیاز."
+            )
+        } else {
+            enrichedKeyPoints
+        }
+
+        val finalGlossary = if (enrichedGlossary.isEmpty()) {
+            listOf(
+                GlossaryItem(term = processed.title.take(30), meaning = "مفهوم محوری و کلیدی مطرح‌شده در این درس‌نامه.")
+            )
+        } else {
+            enrichedGlossary
+        }
+
         return processed.copy(
-            steps = cleanedCoreSteps,
+            steps = finalSteps,
             goldenFormulas = enrichedFormulas,
             workedExamples = cleanGenuineExamples,
-            keyPoints = enrichedKeyPoints,
+            keyPoints = finalKeyPoints,
             examTraps = enrichedTraps,
-            glossary = enrichedGlossary
+            glossary = finalGlossary
         )
     }
 
