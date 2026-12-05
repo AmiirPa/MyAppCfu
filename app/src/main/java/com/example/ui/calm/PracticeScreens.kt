@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -111,7 +112,7 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                         onClick = { nav.push(Route.Review) },
                         shape = RoundedCornerShape(16.dp),
                         color = Color.White,
-                        modifier = Modifier.height(46.dp).testTag("practice_review_button")
+                        modifier = Modifier.heightIn(min = 46.dp).testTag("practice_review_button")
                     ) {
                         Box(Modifier.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
                             Text(
@@ -128,56 +129,70 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
 
         SectionHeader("انواع تمرین")
 
-        // ── شبکهٔ ۲×۲ حالت‌های تمرین ──
-        Column(
-            modifier = Modifier.padding(horizontal = ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                PracticeGridCard(
-                    title = "آزمون کوتاه",
-                    subtitle = "۱۰ سؤال تستی با پاسخ تشریحی",
-                    icon = Icons.Filled.Quiz,
-                    glyph = com.example.ui.calm.art.GlyphKind.QUIZ,
-                    accent = Tone.primary,
-                    modifier = Modifier.weight(1f),
-                    onClick = { nav.push(Route.PickSubject(forQuiz = true)) }
-                )
-                PracticeGridCard(
-                    title = "فلش‌کارت",
-                    subtitle = "مرور سریع نکات و رمزها",
-                    icon = Icons.Filled.Style,
-                    glyph = com.example.ui.calm.art.GlyphKind.FLASHCARD,
-                    accent = Tone.secondary,
-                    modifier = Modifier.weight(1f),
-                    onClick = { nav.push(Route.PickSubject(forQuiz = false)) }
-                )
+        // ── حالت‌های تمرین: شبکهٔ واکنش‌گرا (گوشی کوچک یا فونت درشت: تک‌ستونه، گوشی: دوستونه، تبلت: چهارستونه) ──
+        val practiceCards: List<@Composable (Modifier) -> Unit> = listOf(
+                    {
+                        PracticeGridCard(
+                        title = "آزمون کوتاه",
+                        subtitle = "۱۰ سؤال تستی با پاسخ تشریحی",
+                        icon = Icons.Filled.Quiz,
+                        glyph = com.example.ui.calm.art.GlyphKind.QUIZ,
+                        accent = Tone.primary,
+                        onClick = { nav.push(Route.PickSubject(forQuiz = true)) },
+                            modifier = it
+                        )
+                    },
+                    {
+                        PracticeGridCard(
+                        title = "فلش‌کارت",
+                        subtitle = "مرور سریع نکات و رمزها",
+                        icon = Icons.Filled.Style,
+                        glyph = com.example.ui.calm.art.GlyphKind.FLASHCARD,
+                        accent = Tone.secondary,
+                        onClick = { nav.push(Route.PickSubject(forQuiz = false)) },
+                            modifier = it
+                        )
+                    },
+                    {
+                        PracticeGridCard(
+                        title = "کنکور و نهایی",
+                        subtitle = "آرشیو دفترچه سال‌های قبل",
+                        icon = Icons.AutoMirrored.Filled.Assignment,
+                        glyph = com.example.ui.calm.art.GlyphKind.ARCHIVE,
+                        accent = Tone.tertiary,
+                        onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) },
+                            modifier = it
+                        )
+                    },
+                    {
+                        PracticeGridCard(
+                        title = "سنجش سطح",
+                        subtitle = "تشخیص نقطهٔ شروع دقیق",
+                        icon = Icons.Filled.TrackChanges,
+                        glyph = com.example.ui.calm.art.GlyphKind.DIAGNOSTIC,
+                        accent = Tone.secondary,
+                        onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) },
+                            modifier = it
+                        )
+                    }
+        )
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(horizontal = ScreenPadding)) {
+            val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val cols = when {
+                maxWidth >= 760.dp -> 4
+                maxWidth < 380.dp || fontScale >= 1.3f -> 1
+                else -> 2
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                PracticeGridCard(
-                    title = "کنکور و نهایی",
-                    subtitle = "آرشیو دفترچه سال‌های قبل",
-                    icon = Icons.AutoMirrored.Filled.Assignment,
-                    glyph = com.example.ui.calm.art.GlyphKind.ARCHIVE,
-                    accent = Tone.tertiary,
-                    modifier = Modifier.weight(1f),
-                    onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) }
-                )
-                PracticeGridCard(
-                    title = "سنجش سطح",
-                    subtitle = "تشخیص نقطهٔ شروع دقیق",
-                    icon = Icons.Filled.TrackChanges,
-                    glyph = com.example.ui.calm.art.GlyphKind.DIAGNOSTIC,
-                    accent = Tone.secondary,
-                    modifier = Modifier.weight(1f),
-                    onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) }
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                practiceCards.chunked(cols).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        row.forEach { c -> c(Modifier.weight(1f).fillMaxHeight()) }
+                        repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
             }
         }
     }
@@ -221,7 +236,7 @@ private fun PracticeGridCard(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = colors.onSurface,
-            maxLines = 1,
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis
         )
         Spacer(Modifier.height(4.dp))
@@ -229,7 +244,7 @@ private fun PracticeGridCard(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
-            maxLines = 2,
+            maxLines = 4,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -259,7 +274,7 @@ fun ReviewScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Calm
                     SubjectSvgBadge(subjectId = subject.id, size = 40.dp, iconSize = 20.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 4, overflow = TextOverflow.Ellipsis)
                         Text(
                             "یادت هست این درس دربارهٔ چه بود؟",
                             style = MaterialTheme.typography.bodySmall,
@@ -539,7 +554,7 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                 color = accent
             )
             Spacer(Modifier.height(14.dp))
-            ReadingText(q.questionText, accent = accent)
+            LessonPartCard(LessonPart.CHECK, title = null, tag = "quiz_question_card") { ReadingText(q.questionText, accent = accent) }
             Spacer(Modifier.height(10.dp))
             var stuckLesson by remember(q.id) { mutableStateOf<com.example.data.curriculum.ZeroLesson?>(null) }
             StuckButton(modifier = Modifier.fillMaxWidth()) {
@@ -579,10 +594,10 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
             }
             if (chosen != -1 && q.zeroLevelSolution.isNotBlank()) {
                 Spacer(Modifier.height(18.dp))
-                QuietBox(title = "توضیح ساده") { ReadingText(q.zeroLevelSolution, accent = accent) }
+                LessonPartCard(LessonPart.SOLUTION, "توضیح ساده") { ReadingText(q.zeroLevelSolution, accent = accent) }
                 if (q.shortcutTechnique.isNotBlank()) {
                     Spacer(Modifier.height(12.dp))
-                    QuietBox(title = "راه میان‌بر") { ReadingText(q.shortcutTechnique, accent = accent) }
+                    LessonPartCard(LessonPart.MEMORY, "راه میان‌بر") { ReadingText(q.shortcutTechnique, accent = accent) }
                 }
             }
         }

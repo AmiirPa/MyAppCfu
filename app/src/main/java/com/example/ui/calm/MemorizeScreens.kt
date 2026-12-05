@@ -572,7 +572,7 @@ fun MemorizeBeforeCard(next: ZeroLesson, nav: CalmNavigator, modifier: Modifier 
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text("اول این‌ها را حفظ کن", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface)
-                Text(preview?.title ?: "حفظی‌های ${meta.shortTitle}", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(preview?.title ?: "حفظی‌های ${meta.shortTitle}", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
         }
         val items = preview?.items.orEmpty().take(3)
@@ -586,7 +586,7 @@ fun MemorizeBeforeCard(next: ZeroLesson, nav: CalmNavigator, modifier: Modifier 
                         BidiFormatter.formatMixedPersianText(if (item.detail.isBlank()) item.title else "${item.title}: ${item.detail}"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.onSurface,
-                        maxLines = 2,
+                        maxLines = 4,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
