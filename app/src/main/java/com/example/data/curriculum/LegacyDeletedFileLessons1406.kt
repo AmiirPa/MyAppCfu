@@ -32,6 +32,9 @@ object LegacyDeletedFileLessons1406 {
             addAll(History2Part3Completion1406.lessons) // v7 social: نسخهٔ قبلی hist2-11..16
             addAll(Sociology2Part1Completion1406.lessons) // v7 social: نسخهٔ قبلی soc2-01..07، جایگزین Sociology2Ketab1406 (هم‌شناسه)
             addAll(Sociology2Part2Completion1406.lessons) // v7 social: نسخهٔ قبلی soc2-08..15
+            addAll(History1Part1Completion1406.lessons) // v7 social: نسخهٔ قبلی hist1-01..05، جایگزین History1Ketab1406 (هم‌شناسه)
+            addAll(History1Part2Completion1406.lessons) // v7 social: نسخهٔ قبلی hist1-06..10
+            addAll(History1Part3Completion1406.lessons) // v7 social: نسخهٔ قبلی hist1-11..16
         }
     }
 }
