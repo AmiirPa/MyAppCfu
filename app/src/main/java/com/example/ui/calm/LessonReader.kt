@@ -278,6 +278,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
 
         // ── عنوان بخش فعلی + «مشکل دارم / پیش‌نیازها» + فهرست بخش‌ها، در یک ردیف ──
         var showStuck by remember(lesson.id) { mutableStateOf(false) }
+        val hasPrerequisites = remember(lesson.id, uiState.allLessons) {
+            runCatching { StuckResolver.hasAnyLink(lesson, uiState.allLessons) }.getOrDefault(false)
+        }
         val previousLessonId = nav.stack.getOrNull(nav.stack.lastIndex - 1)?.let { it as? Route.Lesson }?.lessonId
         val previousTitle = remember(previousLessonId) { previousLessonId?.let { lessonById[it]?.title } }
         Row(
@@ -302,7 +305,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             } else {
                 Spacer(Modifier.weight(1f))
             }
-            StuckButton { showStuck = true }
+            // main 80655eb: «مشکل دارم / پیش‌نیازها» فقط وقتی پیش‌نیاز صریح دارد
+            if (hasPrerequisites) StuckButton { showStuck = true }
             if (!finished && sections.size > 1) {
                 IconButton(onClick = { showOutline = true }, modifier = Modifier.testTag("lesson_outline_btn")) {
                     Icon(
