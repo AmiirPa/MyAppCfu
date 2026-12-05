@@ -1044,6 +1044,166 @@ internal object LessonPracticeBank1406Math {
             options = listOf("۸۰ میلیون", "۹۰ میلیون", "۸۱ میلیون", "۷۹ میلیون"),
             correctIndex = 2,
             explanation = "r = ۰٫۹ ⇒ ۱۰۰ × ۰٫۹² = ۸۱."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d3-amal-rooye-tavabe",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۳ اعمال روی توابع",
+            question = "اگر f = {(1, 3), (2, 5), (4, 7)} و g = {(1, 2), (3, 6), (4, −1)} باشد، f + g کدام است؟",
+            options = listOf("{(1, 5), (2, 5), (3, 6), (4, 6)}", "{(1, 5), (2, 11), (4, 6)}", "{(4, 6)}", "{(1, 5), (4, 6)}"),
+            correctIndex = 3,
+            explanation = "f + g فقط روی اشتراک دامنه‌ها {1, 4} تعریف می‌شود: (1, 3+2) و (4, 7+(−1))."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d3-amal-rooye-tavabe",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۳ اعمال روی توابع",
+            question = "دامنهٔ (f · g) برای f(x) = √x و g(x) = 1/(x − 2) کدام است؟",
+            options = listOf("x ≥ 0", "x ≥ 0 و x ≠ 2", "x ≠ 2", "x > 2"),
+            correctIndex = 1,
+            explanation = "دامنهٔ f، x ≥ 0 و دامنهٔ g، x ≠ 2 است؛ دامنهٔ ضرب اشتراک این دو است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d3-amal-rooye-tavabe",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۳ اعمال روی توابع",
+            question = "دامنهٔ (f/g) برای f(x) = x + 1 و g(x) = x² − 9 کدام است؟",
+            options = listOf("ℝ − {−1}", "ℝ", "ℝ − {3, −3}", "ℝ − {3}"),
+            correctIndex = 2,
+            explanation = "دامنهٔ f و g هر دو ℝ است، ولی ریشه‌های مخرج (x = ±3) باید حذف شوند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d3-amal-rooye-tavabe",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۳ اعمال روی توابع",
+            question = "اگر f(x) = 2x + 1 و g(x) = x − 3، مقدار (f − g)(2) کدام است؟",
+            options = listOf("6", "4", "−6", "2"),
+            correctIndex = 0,
+            explanation = "f(2) = 5 و g(2) = −1؛ پس 5 − (−1) = 6."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d3-amal-rooye-tavabe",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۳ اعمال روی توابع",
+            question = "اگر f(x) = x² و g(x) = 3x، آنگاه (g − f)(1) چند است؟",
+            options = listOf("2", "−2", "4", "0"),
+            correctIndex = 0,
+            explanation = "g(1) − f(1) = 3 − 1 = 2؛ دقت کن f − g و g − f یکی نیستند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d3-amal-rooye-tavabe",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۳ اعمال روی توابع",
+            question = "درآمد فروش x کالا R(x) = 50x و هزینهٔ آن C(x) = 20x + 600 است. تابع سود کدام است؟",
+            options = listOf("P(x) = 70x + 600", "P(x) = 30x + 600", "P(x) = 30x − 600", "P(x) = 20x − 50"),
+            correctIndex = 2,
+            explanation = "سود = درآمد − هزینه = 50x − (20x + 600) = 30x − 600."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d3-amal-rooye-tavabe",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۳ اعمال روی توابع",
+            question = "با تابع سود P(x) = 30x − 600، حداقل چند کالا باید فروخته شود تا زیان نکنیم؟",
+            options = listOf("30", "20", "600", "10"),
+            correctIndex = 1,
+            explanation = "P(x) ≥ 0 ⇒ 30x ≥ 600 ⇒ x ≥ 20."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d3-amal-rooye-tavabe",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۳ اعمال روی توابع",
+            question = "برای f(x) = (x² − 4)/(x − 2) و g(x) = x + 2 کدام گزاره درست است؟",
+            options = listOf("f و g برابرند چون کسر ساده می‌شود", "دامنهٔ هر دو ℝ است", "f(2) = 4", "f و g برابر نیستند چون دامنهٔ f شامل 2 نیست"),
+            correctIndex = 3,
+            explanation = "ساده کردن کسر شرط دامنه را حذف نمی‌کند؛ x = 2 در دامنهٔ f نیست."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d2-risheh-nom-tavan-gooya",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۲ ریشهٔ nام و توان گویا",
+            question = "مقدار ³√(−27) کدام است؟",
+            options = listOf("3", "تعریف نشده", "−3", "±3"),
+            correctIndex = 2,
+            explanation = "n فرد است؛ ریشهٔ فرد عدد منفی وجود دارد و (−3)³ = −27."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d2-risheh-nom-tavan-gooya",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۲ ریشهٔ nام و توان گویا",
+            question = "کدام عبارت در اعداد حقیقی تعریف نشده است؟",
+            options = listOf("⁴√(−16)", "³√(−8)", "⁴√16", "⁵√(−32)"),
+            correctIndex = 0,
+            explanation = "ریشهٔ زوج عدد منفی در اعداد حقیقی تعریف نمی‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d2-risheh-nom-tavan-gooya",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۲ ریشهٔ nام و توان گویا",
+            question = "حاصل ⁴√((−3)⁴) کدام است؟",
+            options = listOf("−3", "±3", "81", "3"),
+            correctIndex = 3,
+            explanation = "برای n زوج، ⁿ√(aⁿ) = |a|؛ پس |−3| = 3."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d2-risheh-nom-tavan-gooya",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۲ ریشهٔ nام و توان گویا",
+            question = "حاصل 8^(2/3) کدام است؟",
+            options = listOf("16/3", "4", "2", "64"),
+            correctIndex = 1,
+            explanation = "8^(2/3) = (³√8)² = 2² = 4."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d2-risheh-nom-tavan-gooya",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۲ ریشهٔ nام و توان گویا",
+            question = "حاصل 27^(−1/3) کدام است؟",
+            options = listOf("−3", "1/3", "−9", "3"),
+            correctIndex = 1,
+            explanation = "توان منفی یعنی معکوس: 1/27^(1/3) = 1/3."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d2-risheh-nom-tavan-gooya",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۲ ریشهٔ nام و توان گویا",
+            question = "عبارت a^(1/2) · a^(1/3) برای a > 0 برابر کدام است؟",
+            options = listOf("a^(1/6)", "a^(1/5)", "a^(2/5)", "a^(5/6)"),
+            correctIndex = 3,
+            explanation = "در ضرب پایه‌های برابر، توان‌ها جمع می‌شوند: 1/2 + 1/3 = 5/6."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d2-risheh-nom-tavan-gooya",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۲ ریشهٔ nام و توان گویا",
+            question = "تعداد باکتری‌ها هر ساعت دو برابر می‌شود. اگر اکنون ۱۰۰ باکتری باشد، پس از ۲٫۵ ساعت تقریباً چند باکتری است؟ (√2 ≈ 1٫41)",
+            options = listOf("حدود ۵۶۴", "۳۵۰", "۲۵۰", "۴۰۰"),
+            correctIndex = 0,
+            explanation = "100 × 2^(2.5) = 100 × 4 × √2 ≈ 564؛ رشد ضربی است نه جمعی."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d2-risheh-nom-tavan-gooya",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۲ ریشهٔ nام و توان گویا",
+            question = "کدام نوشتار با تعریف کتاب برای توان گویا سازگار نیست؟",
+            options = listOf("8^(1/3)", "2^(3/2)", "(−8)^(1/3)", "5^(2/5)"),
+            correctIndex = 2,
+            explanation = "کتاب توان گویا را فقط برای پایهٔ مثبت تعریف می‌کند؛ ³√(−8) معنا دارد ولی (−8)^(1/3) تعریف نشده است."
         )
     )
 }
