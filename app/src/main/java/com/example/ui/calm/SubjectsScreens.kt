@@ -332,7 +332,7 @@ private fun SubjectDirectoryRow(
         fraction = summary.fraction,
         accent = summary.meta.color,
         onClick = onOpenSubject,
-        badge = subjectStudyBadge(summary.meta.id).label,
+        badge = studyBadgesText(subjectStudyBadges(summary.meta.id)),
         modifier = modifier
             .padding(horizontal = hPad, vertical = 6.dp)
             .testTag("subject_card_${summary.meta.id}")
@@ -401,7 +401,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             com.example.ui.calm.art.IllustratedHero(
                 title = meta.shortTitle,
                 subtitle = meta.title.takeIf { it != meta.shortTitle },
-                eyebrow = subjectStudyBadge(subjectId).label,
+                eyebrow = studyBadgesText(subjectStudyBadges(subjectId)),
                 accent = meta.color,
                 onBack = { nav.pop() },
                 tag = "subject_hero_$subjectId",
@@ -468,7 +468,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             val only = bookList.first()
             item(key = "single_h", contentType = "section") {
                 SectionHeader(only.title)
-                StudyBadgePill(bookStudyBadge(subjectId, only.grade), Modifier.padding(horizontal = ScreenPadding))
+                StudyBadgePills(bookStudyBadges(subjectId, only.grade), Modifier.padding(horizontal = ScreenPadding))
                 bookEditionLabel(only.grade)?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = ScreenPadding))
                 }
@@ -488,7 +488,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                                 if (bDone > 0) "${faDigits(bDone)} از ${faDigits(bLessons.size)} درس" else "${faDigits(bLessons.size)} درس"
                             ).joinToString(" · "),
                             leading = { BookBadge(b.grade, meta.color) },
-                            trailingText = bookStudyBadge(subjectId, b.grade).label,
+                            trailingText = studyBadgesText(bookStudyBadges(subjectId, b.grade)),
                             onClick = { nav.push(Route.Book(subjectId, b.key)) },
                             modifier = Modifier.testTag("book_${subjectId}_${b.key}")
                         )
@@ -533,7 +533,7 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
                 onBack = { nav.pop() }
             )
             Breadcrumbs(subjectCrumbs(nav, subjectId, meta.shortTitle) + Crumb(book?.title ?: "کتاب", null))
-            book?.let { StudyBadgePill(bookStudyBadge(subjectId, it.grade), Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp)) }
+            book?.let { StudyBadgePills(bookStudyBadges(subjectId, it.grade), Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp)) }
         }
         if (book == null) {
             item { QuietNote("این کتاب پیدا نشد.") }
@@ -984,7 +984,7 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
                 items(list, key = { "pick_${group.name}_${it.meta.id}" }) { s ->
                     CalmRow(
                         title = s.meta.shortTitle,
-                        subtitle = listOf(subjectStudyBadge(s.meta.id).label, s.meta.subtitle).filter { it.isNotBlank() }.joinToString(" · "),
+                        subtitle = listOf(studyBadgesText(subjectStudyBadges(s.meta.id)), s.meta.subtitle).filter { it.isNotBlank() }.joinToString(" · "),
                         leading = { SubjectSvgBadge(subjectId = s.meta.id, size = 42.dp, iconSize = 21.dp) },
                         onClick = { nav.push(if (forQuiz) Route.Quiz(s.meta.id) else Route.Flashcards(s.meta.id)) }
                     )

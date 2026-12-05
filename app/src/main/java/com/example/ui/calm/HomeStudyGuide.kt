@@ -2,6 +2,7 @@ package com.example.ui.calm
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,14 +39,16 @@ import com.example.ui.calm.art.GlyphKind
  *  ۳) پیوند «همهٔ دروس» با توضیح نشان‌ها
  */
 
-/** برچسب کوچک «در کنکور ۱۴۰۶ / فقط امتحان نهایی / اختیاری». */
+/** برچسب کوچک «در کنکور ۱۴۰۶ / سوابق تحصیلی: اثر قطعی / فقط امتحان نهایی / آزمون فرهنگیان / اختیاری». */
 @Composable
 fun StudyBadgePill(badge: StudyBadge, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red + c.background.green + c.background.blue < 1.5f
     val color = when (badge) {
         StudyBadge.KONKOOR -> c.primary
+        StudyBadge.RECORDS -> if (dark) Color(0xFF81C784) else Color(0xFF2E7D32)
         StudyBadge.FINAL_ONLY -> if (dark) Color(0xFFFFB74D) else Color(0xFFB26A00)
+        StudyBadge.FARHANGIAN -> c.tertiary
         StudyBadge.OPTIONAL -> c.onSurfaceVariant
     }
     Surface(
@@ -60,6 +63,14 @@ fun StudyBadgePill(badge: StudyBadge, modifier: Modifier = Modifier) {
             color = color,
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
         )
+    }
+}
+
+/** همهٔ نشان‌های یک کتاب/درس کنار هم (یک کتاب ممکن است دو نشان داشته باشد). */
+@Composable
+fun StudyBadgePills(badges: List<StudyBadge>, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        badges.forEach { StudyBadgePill(it) }
     }
 }
 
@@ -138,14 +149,14 @@ fun KonkoorSubjectsProgress(
     onAllSubjects: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val konkoor = remember(summaries) { summaries.filter { subjectStudyBadge(it.meta.id) == StudyBadge.KONKOOR } }
+    val konkoor = remember(summaries) { summaries.filter { countsInKonkoor1406(it.meta.id) } }
     if (konkoor.isEmpty()) return
     val c = MaterialTheme.colorScheme
     Column(modifier.padding(horizontal = ScreenPadding, vertical = 8.dp).testTag("today_subject_progress")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("پیشرفت دروس کنکور ۱۴۰۶", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onBackground)
-                Text("فقط همین‌ها برای کنکور لازم‌اند؛ بقیه نشان «اختیاری» یا «فقط نهایی» دارند.", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                Text(STUDY_BADGE_LEGEND, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
             TextButton(onClick = onAllSubjects) { Text("همهٔ دروس") }
         }
