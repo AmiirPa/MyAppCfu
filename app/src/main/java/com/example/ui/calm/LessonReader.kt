@@ -261,26 +261,34 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
 
         // ── «مشکل دارم / پیش‌نیازها» و بازگشت به درسی که از آن آمده‌ای ──
         var showStuck by remember(lesson.id) { mutableStateOf(false) }
+        val hasPrerequisites = remember(lesson.id, uiState.allLessons) {
+            runCatching { StuckResolver.hasAnyLink(lesson, uiState.allLessons) }.getOrDefault(false)
+        }
         val previousLessonId = nav.stack.getOrNull(nav.stack.lastIndex - 1)?.let { it as? Route.Lesson }?.lessonId
         val previousTitle = remember(previousLessonId) { previousLessonId?.let { lessonById[it]?.title } }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = ScreenPadding - 8.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            if (previousTitle != null) {
-                TextButton(onClick = { nav.pop() }, modifier = Modifier.weight(1f).testTag("back_to_previous_lesson")) {
-                    Text(
-                        "بازگشت به «$previousTitle»",
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                    )
+        // ادغام: نمایش شرطی (فقط وقتی بازگشت یا پیش‌نیاز صریح هست) از main + فاصله‌گذاری فشردهٔ v7
+        if (previousTitle != null || hasPrerequisites) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ScreenPadding - 8.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (previousTitle != null) {
+                    TextButton(onClick = { nav.pop() }, modifier = Modifier.weight(1f).testTag("back_to_previous_lesson")) {
+                        Text(
+                            "بازگشت به «$previousTitle»",
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                if (hasPrerequisites) {
+                    StuckButton { showStuck = true }
                 }
             }
-            StuckButton { showStuck = true }
         }
         if (showStuck) {
             StuckOnTopicSheet(
