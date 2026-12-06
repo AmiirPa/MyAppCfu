@@ -450,6 +450,13 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             }
             return@LazyColumn
         }
+        item(key = "subject_memorizables", contentType = "memo_entry") {
+            SubjectMemorizablesCard(
+                subjectId = subjectId,
+                lessons = lessons,
+                nav = nav
+            )
+        }
         // ── ۱) پایه از صفر ──
         if (zeroLessons.isNotEmpty()) {
             val zeroDone = zeroLessons.count { progress[it.id]?.isCompleted == true }

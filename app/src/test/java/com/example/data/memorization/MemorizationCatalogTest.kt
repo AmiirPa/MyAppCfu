@@ -30,13 +30,18 @@ class MemorizationCatalogTest {
     }
 
     @Test
-    fun allSpecializedAndGeneralKonkoorSubjectsHaveEssentials() {
-        val required = listOf(
-            "fonoon", "math", "arabic", "philosophy", "sociology", "history",
-            "geography", "psychology", "economics", "farsi", "dini", "english"
-        )
-        for (id in required) {
-            assertTrue("missing essentials for $id", MemorizationCatalog.subjectEssentialCount(id) > 0)
+    fun everyCatalogSubjectHasComprehensiveMemorizables() {
+        for (meta in SubjectCatalog.subjects) {
+            val count = MemorizationCatalog.subjectEssentialCount(meta.id)
+            assertTrue("missing essentials for ${meta.id} (${meta.shortTitle})", count >= 3)
         }
+    }
+
+    @Test
+    fun uniqueItemKeysCountCorrectly() {
+        val sample = MemorizationCatalog.subjectEssentials("math").first().items
+        val scope = "ess:math"
+        val subset = setOf(LessonMemo.itemKey(scope, sample.first()))
+        assertEquals(1, LessonMemo.countMemorized(scope, sample, subset))
     }
 }
