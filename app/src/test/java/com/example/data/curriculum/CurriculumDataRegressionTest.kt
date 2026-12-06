@@ -179,8 +179,11 @@ class CurriculumDataRegressionTest {
             }
         }
 
+        // جغرافیای ایران چاپ ۱۴۰۵ (کد ۱۱۰۲۱۸) درس ۸، ص ۷۹–۸۰: «سیر تاریخی تقسیمات کشوری» خودش هخامنشیان، ساتراپ، سلوکیان و ساسانیان را دارد؛
+        // پس فقط محتوای تاریخی بیرون از این درسِ کتاب نشت حساب می‌شود.
         val geo8 = fullText("geo1-08-taqsimat-keshvari-iran")
-        listOf("هخامنشیان", "سلوکیان", "ساسانیان", "ساتراپ", "شهربی").forEach { kw ->
+        assertTrue("geo1-08 should teach دهستان from the book", "دهستان" in geo8)
+        listOf("مادها", "ایلخانان", "غزنویان", "مشروطه").forEach { kw ->
             assertFalse("geo1-08 should not contain history keyword '$kw'", kw in geo8)
         }
 

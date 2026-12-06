@@ -95,4 +95,17 @@ BY_BOOK = {
         "soc-gap-soc1-15-aristotle-six-systems": "soc1-15",
         "soc-gap-soc1-thinkers-chapter-openings": "soc1-01",
     },
+    "geo1": {
+        # جغرافیای ایران (پایه دهم، چاپ ۱۴۰۵، کد ۱۱۰۲۱۸): جمع‌بندی‌های چنددرسی و تمرین‌های جداگانه → درس کتاب‌محور
+        # (Geography1Part1/2Completion1406 هم‌شناسه‌اند؛ آن‌ها در LegacyDeletedFileLessons1406 ماندند)
+        "geo_01_grade10_1403": "geo1-01-joghrafia-elmi-baraye-zendegi-behtar",
+        "geo_10_ch1_location_topography_climate_rivers": "geo1-03-mogheiyat-joghrafiayi-iran",
+        "geo_10_ch2_iran_population_settlements_economy": "geo1-07-vizhegihaye-jamiyat-iran",
+        "geo_10_ch3_economy_transport_borders": "geo1-10-tavanhaye-eqtesadi-iran",
+        "geo-practice-01-geo1-lesson3": "geo1-03-mogheiyat-joghrafiayi-iran",
+        "geo-practice-02-geo1-lesson6": "geo1-06-manabe-ab-iran",
+        "geo-practice-03-geo1-lesson7": "geo1-07-vizhegihaye-jamiyat-iran",
+        "geo-practice-04-geo1-lesson9": "geo1-09-sokonatgahhaye-iran",
+        "geo-practice-05-geo1-lesson10": "geo1-10-tavanhaye-eqtesadi-iran",
+    },
 }
