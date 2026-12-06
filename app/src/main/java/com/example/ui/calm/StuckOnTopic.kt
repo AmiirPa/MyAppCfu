@@ -173,7 +173,7 @@ fun StuckOnTopicSheet(
                 "«${lesson.title}»",
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.onSurfaceVariant,
-                maxLines = 2,
+                maxLines = 4,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -233,7 +233,7 @@ fun StuckOnTopicSheet(
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = c.onSurface,
-                                    maxLines = 2,
+                                    maxLines = 4,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
@@ -249,7 +249,7 @@ fun StuckOnTopicSheet(
                                         node.note,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = c.onSurfaceVariant,
-                                        maxLines = 2,
+                                        maxLines = 4,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
