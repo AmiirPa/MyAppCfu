@@ -144,6 +144,9 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     }
     // v7 خانهٔ روشن: «برنامهٔ امروز» + «پیشرفت دروس کنکور ۱۴۰۶» زیر «درس بعدی»
     val subjectSummaries = remember(uiState.subjects, all, progress) { buildSubjectSummaries(uiState.subjects, all, progress) }
+    val memoQuick: @Composable () -> Unit = {
+        MemorizablesQuickCard(nextLesson = pick?.lesson, nav = nav)
+    }
     val planItems = remember(plan) { plan?.items.orEmpty() }
     val todayPlan: @Composable () -> Unit = {
         TodayPlanCard(planItems, lessonById, onOpenLesson = { id -> nav.openLesson(id) })
@@ -183,6 +186,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                         Column(Modifier.weight(1.1f).staggerIn(0)) {
                             levelChip()
                             next()
+                            memoQuick()
                         }
                         Column(Modifier.weight(1f).staggerIn(2)) {
                             todayPlan()
@@ -195,6 +199,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             } else {
                 item(key = "level", contentType = "level") { Box(Modifier.staggerIn(0)) { levelChip() } }
                 item(key = "next", contentType = "next") { Box(Modifier.staggerIn(1)) { next() } }
+                item(key = "memo_quick", contentType = "memo_quick") { Box(Modifier.staggerIn(2)) { memoQuick() } }
                 if (planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(2)) { todayPlan() } }
                 if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(2)) { foundation() } }
                 item(key = "subjects", contentType = "subjects") { Column(Modifier.staggerIn(3)) { subjectProgress() } }
