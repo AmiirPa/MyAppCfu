@@ -81,4 +81,18 @@ BY_BOOK = {
         "hist-practice-06-history1-lesson8-dawn-iranian-civilization": "hist1-08",
         "hist-practice-07-history1-lesson11-statecraft": "hist1-11",
     },
+    "soc1": {
+        # جامعه‌شناسی ۱ (چاپ ۱۴۰۵، کد ۱۱۰۲۲۰): جمع‌بندی‌های چنددرسی، تمرین جداگانه و نکته‌های تکی → درس کتاب‌محور
+        # (Sociology1Part1/2/3Completion1406 هم‌شناسه‌اند؛ آن‌ها در LegacyDeletedFileLessons1406 ماندند)
+        "soc_01_grade10_1403_complete": "soc1-01",
+        # «درس ۸ تا ۱۴: هویت، جامعه‌پذیری، تحرک…»؛ گام اول و آزمونک آن (هویت اکتسابی) دربارهٔ درس ۸ است
+        "soc_01b_grade10_identity_mobility_control": "soc1-08",
+        "soc_10_ch1_human_social_action": "soc1-01",
+        "soc_10_ch2_culture_layers_values": "soc1-04",
+        "soc-practice-01-soc1": "soc1-01",
+        "soc-gap-soc1-06-weber-iron-cage": "soc1-06",
+        "soc-gap-soc1-11-cultural-transformation-chain": "soc1-11",
+        "soc-gap-soc1-15-aristotle-six-systems": "soc1-15",
+        "soc-gap-soc1-thinkers-chapter-openings": "soc1-01",
+    },
 }
