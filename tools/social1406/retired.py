@@ -68,4 +68,17 @@ BY_BOOK = {
         "soc-gap-soc2-14-social-revolution-jihad-treatises": "soc2-14",
         "soc-gap-soc2-15-cultural-geography-palestine": "soc2-15",
     },
+    "hist1": {
+        # تاریخ ۱ (چاپ ۱۴۰۵، کد ۱۱۰۲۱۹؛ ساختار ۱۶ درس با چاپ ۱۴۰۳ یکسان): جمع‌بندی‌های چنددرسی و تمرین‌های جداگانهٔ هر درس → درس کتاب‌محور
+        # (History1Part1/2/3Completion1406 هم‌شناسه‌اند؛ آن‌ها در LegacyDeletedFileLessons1406 ماندند)
+        "hist_01_grade10_1403": "hist1-01",
+        "hist_10_ch1_ancient_world_mesopotamia_egypt": "hist1-04",
+        "hist_10_ch2_ancient_iran_medes_achaemenids_parthians_sasanians": "hist1-09",
+        "hist-practice-02-history1-lesson1-history-science": "hist1-01",
+        "hist-practice-03-history1-lesson2-time-place": "hist1-02",
+        "hist-practice-04-history1-lesson3-archaeology": "hist1-03",
+        "hist-practice-05-history1-lesson6-greece-rome": "hist1-06",
+        "hist-practice-06-history1-lesson8-dawn-iranian-civilization": "hist1-08",
+        "hist-practice-07-history1-lesson11-statecraft": "hist1-11",
+    },
 }

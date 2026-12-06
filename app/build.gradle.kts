@@ -13,11 +13,14 @@ android {
     compileSdk = 36
 
     defaultConfig {
+        // applicationId "com.aistudio.konkoorensani.fhkzqp"
         applicationId = "com.aistudio.konkoorensani.fhkzqp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 55
-        versionName = "55.0"
+        // versionCode 58
+        versionCode = 58
+        // versionName "58.0"
+        versionName = "58.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

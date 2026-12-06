@@ -206,7 +206,10 @@ def emit(book,lessons,figs,outdir):
         o.append(f'        bookTitle = BOOK_TITLE,')
         o.append(f'        chapterNumber = {L["chapter"]},')
         o.append(f'        chapterTitle = {kq(L["chapterTitle"])},')
-        o.append(f'        sectionNumber = {n},')
+        # پایهٔ دهم: درس‌های «پایه از صفر» (hist0/soc0/geo0) در همان پوشه‌اند؛ شمارهٔ بخش کتاب دهم بعد از آن‌ها می‌آید
+        # تا مرتب‌سازی (پوشه، sectionNumber) پیش‌نیاز صفر را پیش از درس کتاب نگه دارد. فقط برای مرتب‌سازی است؛ شمارهٔ درس در عنوان و نمایه همان n است.
+        sec=n+100 if (G=='G10' and not book.get('zero')) else n
+        o.append(f'        sectionNumber = {sec},')
         o.append('        keyPoints = listOf(' + ', '.join(kq(x) for x in L['key']) + '),')
         o.append('        examTraps = listOf(' + ', '.join(kq(x) for x in L['trap']) + '),')
         o.append('        glossary = listOf(' + ', '.join(f'GlossaryItem({kq(a)}, {kq(b)})' for a,b in L['gl']) + ')')

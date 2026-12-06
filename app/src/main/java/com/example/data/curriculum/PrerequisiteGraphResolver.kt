@@ -1,5 +1,7 @@
 package com.example.data.curriculum
 
+import com.example.data.LessonIdAliases
+
 /**
  * موتور دقیق تشخیص پیش‌نیازهای مفهومی و آموزشی دروس.
  *
@@ -37,14 +39,16 @@ object PrerequisiteGraphResolver {
     )
 
     /** شناسهٔ پیش‌نیازهای صریح هر درس برای اعمال در مرتب‌سازی توپولوژیک کاتالوگ. */
-    internal fun explicitPrerequisiteIdsFor(lessonId: String): List<String> =
-        BookIndex1406.prerequisites[lessonId]?.map { it.first }
+    internal fun explicitPrerequisiteIdsFor(lessonId: String): List<String> {
+        val raw = BookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: PhiloMathBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: SocialBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: ArabicBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: DiniEnglishBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: (EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty() +
                 PersianZeroPrereqs1406.map[lessonId]?.map { it.first }.orEmpty())
+        return raw.map { LessonIdAliases.resolve(it) }
+    }
 
     /** نقشهٔ دقیق پیش‌نیازهای مفهومی برای درس‌های مشخص متوسطه دوم و کنکور. */
     private val EXPLICIT_PREREQUISITES: Map<String, List<ExplicitRule>> = mapOf(
@@ -567,6 +571,16 @@ object PrerequisiteGraphResolver {
         return overlap.size >= 2 || (tokA.size == 1 && overlap.size == 1)
     }
 
+    private fun matchesKeyword(title: String, keyword: String): Boolean {
+        val normTitle = normalizeForMatch(title)
+        val normKw = normalizeForMatch(keyword)
+        if (' ' in normKw) {
+            return normKw in normTitle
+        }
+        val toks = topicTokens(title)
+        return normKw in toks || normTitle == normKw
+    }
+
     /**
      * برای درس‌های تمرین/خودارزیابی (مثل «تمرین فصل ۲ ریاضی ششم: کسر»)، فقط درس‌نامهٔ متناظر
      * همان فصل در همان پایه را پیدا می‌کند.
@@ -584,13 +598,14 @@ object PrerequisiteGraphResolver {
         val lessonPool = sameGradeEarlier.filter { it.sectionType == SectionType.LESSON }
         if (lessonPool.isEmpty()) return null
 
-        val stem = extractTopicStem(lesson.title)
+        val cleanLessonTitle = lesson.title.replace(Regex("""^(?:درس|فصل|گام|پله|تمرین|خودارزیابی|آزمون|مرور)\s+[۰-۹\d]+\s*[:—\-–]\s*"""), "")
+        val stem = extractTopicStem(cleanLessonTitle)
         val topicMatch = lessonPool.lastOrNull { cand ->
             shareMeaningfulTopic(stem, extractTopicStem(cand.title))
         }
         if (topicMatch != null) return topicMatch
 
-        val chapterNumMatch = Regex("""(?:فصل|درس)\s+([۰-۹\d]+)""").find(lesson.title)?.groupValues?.get(1)
+        val chapterNumMatch = Regex("""(?:فصل|درس)\s+([۰-۹\d]+)""").find(cleanLessonTitle)?.groupValues?.get(1)
         if (chapterNumMatch != null) {
             val byChapter = lessonPool.lastOrNull { cand ->
                 Regex("""(?:فصل|درس)\s+$chapterNumMatch(?![۰-۹\d])""").containsMatchIn(cand.title)
@@ -638,7 +653,7 @@ object PrerequisiteGraphResolver {
         // ۰-الف) فرهنگیان v7: فقط پیش‌نیازهای صریح مجموعهٔ مرتب
         if (FarhangianBookIndex1406.owns(lesson.id)) {
             FarhangianBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
-                addIfValid(candidate = byId[pid], note = note)
+                addIfValid(candidate = byId[LessonIdAliases.resolve(pid)], note = note)
             }
             return results
         }
@@ -651,25 +666,25 @@ object PrerequisiteGraphResolver {
 
         // ۰-ج) درس‌های تازهٔ نمایهٔ کتاب رسمی (BookIndex1406): پیش‌نیاز صریح + روال عادی
         BookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
-            addIfValid(candidate = byId[pid], note = note)
+            addIfValid(candidate = byId[LessonIdAliases.resolve(pid)], note = note)
         }
 
         // ۰) درس‌های کتاب‌محور v7: فقط پیش‌نیازهای صریحی که از روی کتاب تعیین شده‌اند
         if (ArabicBookIndex1406.owns(lesson.id)) {
             ArabicBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
-                addIfValid(candidate = byId[pid], note = note)
+                addIfValid(candidate = byId[LessonIdAliases.resolve(pid)], note = note)
             }
             return results
         }
         if (PhiloMathBookIndex1406.owns(lesson.id)) {
             PhiloMathBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
-                addIfValid(candidate = byId[pid], note = note)
+                addIfValid(candidate = byId[LessonIdAliases.resolve(pid)], note = note)
             }
             return results
         }
         if (SocialBookIndex1406.owns(lesson.id) || SocialBookIndex1406.prerequisites.containsKey(lesson.id)) {
             SocialBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
-                addIfValid(candidate = byId[pid], note = note)
+                addIfValid(candidate = byId[LessonIdAliases.resolve(pid)], note = note)
             }
             return results
         }
@@ -702,7 +717,8 @@ object PrerequisiteGraphResolver {
 
         // ۳) پیش‌نیازهای صریح و دقیق برای درس‌های مشخص متوسطه دوم و کنکور
         EXPLICIT_PREREQUISITES[lesson.id]?.forEach { rule ->
-            addIfValid(candidate = byId[rule.prereqId], note = rule.note)
+            val resolvedPrereqId = LessonIdAliases.resolve(rule.prereqId)
+            addIfValid(candidate = byId[resolvedPrereqId], note = rule.note)
         }
 
         // ۴) پیش‌نیاز ریشه‌ای فلسفه یازدهم و دوازدهم ← منطق دهم / فلسفه یازدهم
@@ -734,13 +750,12 @@ object PrerequisiteGraphResolver {
         // ۵) پیش‌نیازهای مفهومی دقیق برای دروس انباشتی در همهٔ پایه‌ها (اول تا دوازدهم)
         val conceptRules = CONCEPT_RULES_BY_SUBJECT[currentSubjId].orEmpty()
         if (conceptRules.isNotEmpty() && results.size < 2) {
-            val normalizedTitle = normalizeForMatch(lesson.title)
             for (rule in conceptRules) {
                 if (results.size >= 2) break
                 if (lesson.grade.number < rule.minGrade.number) continue
-                val matchesTarget = rule.targetKeywords.any { normalizeForMatch(it) in normalizedTitle }
+                val matchesTarget = rule.targetKeywords.any { matchesKeyword(lesson.title, it) }
                 if (!matchesTarget) continue
-                if (rule.excludeTargetKeywords.any { normalizeForMatch(it) in normalizedTitle }) continue
+                if (rule.excludeTargetKeywords.any { matchesKeyword(lesson.title, it) }) continue
 
                 val candidatePool = buildList {
                     addAll(earlierSameSubject)
@@ -765,7 +780,7 @@ object PrerequisiteGraphResolver {
                         cand.sectionType == SectionType.LESSON &&
                             cand.grade.number >= minAllowedGradeNum &&
                             isAllowedPrerequisiteGrade(lesson.grade, cand.grade) &&
-                            rule.prereqKeywords.any { kw -> normalizeForMatch(kw) in normalizeForMatch(cand.title) }
+                            rule.prereqKeywords.any { kw -> matchesKeyword(cand.title, kw) }
                     }
                     // نزدیک‌ترین درسِ هم‌پایه یا پایهٔ بلافاصله قبل را انتخاب کن
                     .lastOrNull()
@@ -777,3 +792,4 @@ object PrerequisiteGraphResolver {
         return results
     }
 }
+
