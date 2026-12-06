@@ -234,7 +234,7 @@ fun LessonColorMindMapAndCodingSuite(
                     val statChips = listOfNotNull(
                         Triple("${intToPersianDigits(blueprint.branches.size)} شاخه مایندمپ", Color(0xFF2563EB), 0),
                         Triple("${intToPersianDigits(blueprint.completeness.totalLeaves)} زیرشاخه کامل", Color(0xFF0891B2), 0),
-                        if (blueprint.acronyms.isNotEmpty()) Triple("${intToPersianDigits(blueprint.acronyms.size)} سرواژه", Color(0xFF7C3AED), 1) else null,
+                        if (blueprint.acronyms.isNotEmpty()) Triple("${intToPersianDigits(blueprint.acronyms.size)} ${if (blueprint.acronyms.all { it.isAutoLetters }) "فهرست ترتیب" else "سرواژه"}", Color(0xFF7C3AED), 1) else null,
                         if (blueprint.contrastPairs.isNotEmpty()) Triple("${intToPersianDigits(blueprint.contrastPairs.size)} ترازو تفکیک", Color(0xFFE11D48), 1) else null,
                         if (blueprint.formulaCodings.isNotEmpty()) Triple("${intToPersianDigits(blueprint.formulaCodings.size)} فرمول و کلید", Color(0xFFD97706), 1) else null,
                         if (blueprint.exampleCodings.isNotEmpty()) Triple("${intToPersianDigits(blueprint.exampleCodings.size)} مثال حل‌شده", Color(0xFF059669), 1) else null
@@ -314,6 +314,7 @@ fun LessonColorMindMapAndCodingSuite(
 
                 when (activeTab) {
                     0 -> ColorfulMindMapSection(
+                        lesson = lesson,
                         blueprint = blueprint,
                         selectedBranchIndex = selectedBranchIndex.coerceIn(0, (blueprint.branches.size - 1).coerceAtLeast(0)),
                         showAllBranchesExpanded = showAllBranchesExpanded,
@@ -332,9 +333,42 @@ fun LessonColorMindMapAndCodingSuite(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * پیش‌فرض: «نقشهٔ خلاصه» (ConceptMindMap1406: ≤۶ شاخه، برچسب کوتاه، بسته روی گوشی، لمس برگ = متن کامل).
+ * کلید «جزئیات کامل» همان نمودار و شاخه‌های کامل قبلی را نشان می‌دهد (چیزی حذف نشده است).
+ */
 @Composable
 private fun ColorfulMindMapSection(
+    lesson: ZeroLesson,
+    blueprint: LessonMindMapAndCodingBlueprint,
+    selectedBranchIndex: Int,
+    showAllBranchesExpanded: Boolean,
+    onSelectBranch: (Int) -> Unit,
+    onToggleShowAll: () -> Unit
+) {
+    var fullDetail by rememberSaveable(blueprint.lessonId) { mutableStateOf(false) }
+    val concept = remember(lesson.id) {
+        runCatching { com.example.data.curriculum.ConceptMindMap1406.build(lesson) }.getOrNull()
+            ?.takeIf { it.branches.isNotEmpty() }
+    }
+    val rootColor = remember(blueprint.subjectId) {
+        com.example.data.curriculum.SubjectCatalog.getSubjectById(blueprint.subjectId).color.toArgb().toLong() and 0xFFFFFFFFL
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (concept != null) {
+            com.example.ui.components.mindmap.ConceptDetailToggle(fullDetail = fullDetail, onChange = { fullDetail = it })
+        }
+        if (concept != null && !fullDetail) {
+            com.example.ui.components.mindmap.ConceptMindMapView(map = concept, rootColor = rootColor, accent = Color(rootColor))
+        } else {
+            FullDetailMindMapSection(blueprint, selectedBranchIndex, showAllBranchesExpanded, onSelectBranch, onToggleShowAll)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FullDetailMindMapSection(
     blueprint: LessonMindMapAndCodingBlueprint,
     selectedBranchIndex: Int,
     showAllBranchesExpanded: Boolean,
@@ -741,7 +775,7 @@ private fun ColorfulCodingVaultSection(
         // ۱. کارت سرواژه‌های رمزی اختصاصی همین درس (Acronyms)
         if (blueprint.acronyms.isNotEmpty()) {
             Text(
-                text = "🔤 کدهای سرواژه‌ای اختصاصی این درس:",
+                text = if (blueprint.acronyms.all { it.isAutoLetters }) "🔢 فهرست‌های ترتیب‌دار این درس:" else "🔤 کدهای سرواژه‌ای اختصاصی این درس:",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color(0xFF7C3AED)
@@ -993,7 +1027,7 @@ private fun AcronymCodingCard(acronym: LessonAcronymCode) {
             ) {
                 Surface(color = cColor, shape = RoundedCornerShape(8.dp)) {
                     Text(
-                        text = BidiFormatter.formatMixedPersianText(acronym.acronym),
+                        text = BidiFormatter.formatMixedPersianText(if (acronym.isAutoLetters) acronym.displayLabel else acronym.acronym),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White,
@@ -1016,12 +1050,25 @@ private fun AcronymCodingCard(acronym: LessonAcronymCode) {
                 }
             }
 
-            // v7 گرافیکی: هر حرف سرواژه یک کاشی رنگی که با خط رسم‌شونده به واژه‌اش وصل می‌شود
-            com.example.ui.calm.art.MnemonicCodeTiles(
-                letters = com.example.ui.calm.art.CodeLetterParser.fromPairs(acronym.items),
-                base = cColor,
-                tag = "acronym_code_tiles"
-            )
+            if (acronym.isAutoLetters) {
+                // سرواژهٔ خودکار واژهٔ واقعی نیست: به جای کاشی حروف، فهرست شماره‌دار «ترتیب» نشان داده می‌شود.
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.testTag("acronym_ordered_list")) {
+                    acronym.items.forEachIndexed { i, item ->
+                        Text(
+                            text = BidiFormatter.formatMixedPersianText("${intToPersianDigits(i + 1)}) ${item.second}"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            } else {
+                // v7 گرافیکی: هر حرف سرواژه یک کاشی رنگی که با خط رسم‌شونده به واژه‌اش وصل می‌شود
+                com.example.ui.calm.art.MnemonicCodeTiles(
+                    letters = com.example.ui.calm.art.CodeLetterParser.fromPairs(acronym.items),
+                    base = cColor,
+                    tag = "acronym_code_tiles"
+                )
+            }
         }
     }
 }
@@ -1159,7 +1206,7 @@ private fun StepCodingItemCard(card: LessonStepCodingCard) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     BiDiText(
-                        text = "🔤 سرواژه «${ac.acronym}»: ${ac.items.joinToString(" | ") { "${it.first}=${it.second}" }}",
+                        text = if (ac.isAutoLetters) "🔢 ${ac.orderedText}" else "🔤 سرواژه «${ac.acronym}»: ${ac.items.joinToString(" | ") { "${it.first}=${it.second}" }}",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF5B21B6),

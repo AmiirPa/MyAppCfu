@@ -4,7 +4,10 @@ data class AdvancedSpeedMethod(
     val methodTitle: String,
     val mnemonicCode: String,
     val fiveSecondAlgorithm: String,
-    val exampleShortcut: String
+    val exampleShortcut: String,
+    /** رمز قبلی وقتی رمز معنادار/مطابق کتاب جایگزین شده (هیچ رمزی حذف نمی‌شود). */
+    val legacyMnemonicCode: String = "",
+    val legacyFiveSecondAlgorithm: String = ""
 )
 
 /**
@@ -13,7 +16,84 @@ data class AdvancedSpeedMethod(
  */
 object AdvancedMnemonicEngine {
 
+    /**
+     * روش درس: رمز معنادار [CuratedMnemonics1406] (اگر برای این درس هست) رمز اصلی است؛ برای دینی و روان‌شناسی
+     * که رمز قبلی با کتاب ۱۴۰۵ نمی‌خواند، نسخهٔ مطابق کتاب جایگزین می‌شود. رمز قبلی در legacy… می‌ماند.
+     */
     fun getMethodForLesson(lesson: ZeroLesson): AdvancedSpeedMethod {
+        val base = legacyMethodForLesson(lesson)
+        val subj = runCatching { lesson.normalizedSubjectId() }.getOrDefault(lesson.subjectId)
+        val curated = runCatching { CuratedMnemonics1406.forLesson(lesson) }.getOrDefault(emptyList())
+        val fix: Pair<String, String?>? = when {
+            curated.isNotEmpty() -> curated.take(2).joinToString("\n\n") { renderCurated(it) } to
+                (if (subj == "dini" && base.fiveSecondAlgorithm.contains("توحید افعالی")) DINI_TOHID_ALGORITHM else null)
+            subj == "dini" && base.mnemonicCode.startsWith("رمز ۴ مرتبه توحید") -> DINI_TOHID_CODE to DINI_TOHID_ALGORITHM
+            subj == "psychology" -> psychologyCode(lesson) to null
+            else -> null
+        }
+        if (fix == null) return base
+        val (code, algorithm) = fix
+        return base.copy(
+            mnemonicCode = code,
+            legacyMnemonicCode = base.mnemonicCode,
+            fiveSecondAlgorithm = algorithm ?: base.fiveSecondAlgorithm,
+            legacyFiveSecondAlgorithm = if (algorithm != null) base.fiveSecondAlgorithm else ""
+        )
+    }
+
+    internal fun renderCurated(cm: CuratedMnemonic): String = buildString {
+        val code = cm.code.trim().let { if (it.startsWith("«")) it else "«$it»" }
+        append("رمز ").append(code).append(" — ").append(cm.topic)
+        cm.items.forEach { (cue, fact) -> append("\n• ").append(cue).append(" ← ").append(fact) }
+        append("\n").append(cm.howItMaps)
+        append("\n(").append(cm.source).append(")")
+    }
+
+    /** دین و زندگی ۳ (۱۴۰۵)، درس ۲ «یگانهٔ بی‌همتا» و درس ۳ «توحید و سبک زندگی». */
+    internal const val DINI_TOHID_CODE =
+        "رمز مراتب توحید: «آفرید ← مالک است ← ولیّ است ← ربّ است» (دین و زندگی ۳، درس ۲)\n" +
+            "• توحید در خالقیت: خدا تنها آفریدگار جهان است.\n" +
+            "• توحید در مالکیت: چون آفریده، تنها مالک حقیقی جهان است.\n" +
+            "• توحید در ولایت: چون مالک است، تنها او حق سرپرستی و تصرف در جهان را دارد.\n" +
+            "• توحید در ربوبیت: چون سرپرست است، تنها او جهان را تدبیر و پرورش می‌دهد.\n" +
+            "هر مرتبه از مرتبهٔ قبل نتیجه می‌شود؛ پس ترتیب را از «آفرید» شروع کن.\n" +
+            "توحید عملی (درس ۳): پذیرش این چهار مرتبه در زندگی، در دو بُعد فردی و اجتماعی."
+
+    internal const val DINI_TOHID_ALGORITHM =
+        "۱. آیه از «آفریدن» می‌گوید (خالِقُ کُلِّ شَیْءٍ) ⟹ توحید در خالقیت.\n" +
+            "۲. آیه از «از آنِ خدا بودن» آسمان و زمین می‌گوید (لَهُ مُلْکُ السَّماواتِ) ⟹ توحید در مالکیت.\n" +
+            "۳. آیه از «سرپرست و ولیّ نداشتن جز خدا» می‌گوید (ما لَهُمْ مِنْ دونِهِ مِنْ وَلِیٍّ) ⟹ توحید در ولایت.\n" +
+            "۴. آیه از «پروردگار و تدبیر» می‌گوید (قُلْ أَغَیْرَ اللّٰهِ أَبْغی رَبًّا) ⟹ توحید در ربوبیت.\n" +
+            "۵. سخن از بندگی و اطاعت در زندگی فردی یا جامعه است ⟹ توحید عملی (درس ۳)."
+
+    /** روان‌شناسی (یازدهم، ۱۴۰۵): رمز همان درس کتاب؛ برای درس‌های بی‌شمارهٔ کتاب، زنجیرهٔ هشت درس. */
+    internal fun psychologyCode(lesson: ZeroLesson): String {
+        val n = Regex("""psych11-book-0?(\d)""").find(lesson.id)?.groupValues?.get(1)?.toIntOrNull()
+            ?: Regex("""درس\s*([۱-۸1-8])\s*روان""").find(lesson.title)?.groupValues?.get(1)?.let { d ->
+                "۰۱۲۳۴۵۶۷۸۹".indexOf(d[0]).takeIf { it >= 0 } ?: d.toIntOrNull()
+            }
+        return when (n) {
+            1 -> "رمز هدف‌های چهارگانه: «چه؟ چرا؟ کی؟ چطور؟» (روان‌شناسی یازدهم، درس ۱)\n" +
+                "• چه؟ ← توصیف\n• چرا؟ ← تبیین\n• کی؟ ← پیش‌بینی\n• چطور؟ ← کنترل\n" +
+                "روان‌شناسی = مطالعهٔ علمی رفتار (آشکار) و فرایندهای ذهنی (پنهان)."
+            3 -> "رمز «دریافت، انتخاب، تفسیر» (روان‌شناسی یازدهم، درس ۳)\n" +
+                "• احساس ← دریافت محرک با اندام‌های حسی\n• توجه ← انتخاب بخشی از محرک‌ها (مثل نورافکن)\n• ادراک ← سازمان‌دهی و تفسیر اطلاعات حسی"
+            5 -> "رمز موانع حل مسئله (روان‌شناسی یازدهم، درس ۵)\n" +
+                "• آمایهٔ ذهنی ← «همیشه همین‌طور حل کردم»\n• تثبیت کارکردی ← «این وسیله فقط برای همین کار است»\n" +
+                "• الگوریتم ← نقشهٔ کامل و مطمئن | اکتشافی ← میان‌بر سریع و بی‌ضمانت"
+            8 -> "رمز مقابله: «موقعیت را عوض کن؛ اگر نشد، حالت را عوض کن» (روان‌شناسی یازدهم، درس ۸)\n" +
+                "• موقعیت را عوض کن ← مقابلهٔ مسئله‌مدار\n• حالت را عوض کن ← مقابلهٔ هیجان‌مدار\n" +
+                "• فشار روانی به ارزیابی فرد بستگی دارد، نه فقط به خود رویداد."
+            else -> PSYCH_BOOK_CHAIN
+        }
+    }
+
+    internal const val PSYCH_BOOK_CHAIN =
+        "رمز ترتیب هشت درس کتاب روان‌شناسی (یازدهم، چاپ ۱۴۰۵) — یک داستان:\n" +
+            "«روان‌شناسی را تعریف کن؛ کودک رشد می‌کند، جهان را حس و درک می‌کند، به خاطر می‌سپارد، مسئله حل می‌کند، تصمیم می‌گیرد، انگیزه و نگرش پیدا می‌کند و سالم می‌ماند.»\n" +
+            "۱) تعریف و روش  ۲) رشد  ۳) احساس، توجه، ادراک  ۴) حافظه و فراموشی  ۵) تفکر ۱: حل مسئله  ۶) تفکر ۲: تصمیم‌گیری  ۷) انگیزه و نگرش  ۸) روان‌شناسی سلامت"
+
+    private fun legacyMethodForLesson(lesson: ZeroLesson): AdvancedSpeedMethod {
         val subj = lesson.normalizedSubjectId()
         val id = lesson.id
 
@@ -554,7 +634,7 @@ object AdvancedMnemonicEngine {
                 methodTitle = "متد ابداعی «الگوی ۳ ستونی فرهنگیان و مهارت معلمی» (قرائتی، سند تحول و هوش معلمی)",
                 mnemonicCode = "رمز ۶ ساحت سند تحول بنیادین: «اعتقادی-عبادی-اخلاقی (محوری‌ترین) | اجتماعی-سیاسی | زیستی-بدنی | زیباشناختی-هنری | اقتصادی-حرفه‌ای | علمی-فناورانه»",
                 fiveSecondAlgorithm = "۱. در تست‌های مهارت معلمی استاد قرائتی: هر جا سخن از «تکبر علمی، تحقیر شاگرد، تبعیض یا سخن گفتن بالاتر از درک مخاطب» بود = آفت معلمی!\n" +
-                    "۲. مراحل تدریس استاد قرائتی (قـحـب): قبل از تدریس (اخلاص، فیش‌برداری، طرح درس)، حین تدریس (تمثیل، پرسش، تشویق)، بعد از تدریس (ارزشیابی و عمل معلم).\n" +
+                    "۲. مراحل تدریس استاد قرائتی («پیش، میان، پس از کلاس»): قبل از تدریس (اخلاص، فیش‌برداری، طرح درس)، حین تدریس (تمثیل، پرسش، تشویق)، بعد از تدریس (ارزشیابی و عمل معلم).\n" +
                     "۳. در هوش و استعداد معلمی: اولین اقدام در برابر افت تحصیلی یا خطای دانش‌آموز همیشه «گفت‌وگوی خصوصی و همدلانه برای ریشه‌یابی» است.",
                 exampleShortcut = "تست فرهنگیان: «فیش‌برداری و شناخت مخاطب» مربوط به کدام مرحله است؟ ⟵ قبل از تدریس!"
             )
