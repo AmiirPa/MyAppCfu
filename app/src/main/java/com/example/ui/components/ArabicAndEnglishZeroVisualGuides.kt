@@ -288,7 +288,7 @@ fun ArabicZeroToMasterVisualGuide(
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = if (isSelected) Color.White else accentColor,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                         )
                     }
                 }
@@ -324,6 +324,14 @@ fun ArabicZeroToMasterVisualGuide(
                                 )
                             }
                         }
+
+                        // Animated SVG showing 3 root bricks entering Baab molds
+                        InlineAnimatedSvgDiagramCard(
+                            title = "نمودار متحرک ورود ۳ آجر اصلی به قالب‌های باب",
+                            subtitle = "سبز: ۳ حرف ریشه (خ - ر - ج) | قرمز: حروف اضافهٔ قالب",
+                            svg = remember { buildArabicBricksMoldSvg() },
+                            accentColor = accentColor
+                        )
 
                         // Visual Comparison Box: Bare 3 bricks vs Molded bricks
                         Surface(
@@ -544,6 +552,13 @@ fun ArabicZeroToMasterVisualGuide(
                                     modifier = Modifier.padding(12.dp),
                                     verticalArrangement = Arrangement.spacedBy(9.dp)
                                 ) {
+                                    InlineAnimatedSvgDiagramCard(
+                                        title = "نقشه شکلی متحرک ${b.baabName}",
+                                        subtitle = b.persianAnchorWord,
+                                        svg = remember(b.number) { buildArabicBaabSvg(b) },
+                                        accentColor = accentColor
+                                    )
+
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -654,6 +669,12 @@ fun ArabicZeroToMasterVisualGuide(
                 2 -> {
                     // TAB 2: 3-Second Visual Scanner for Maazi vs Mudare vs Amr vs Masdar
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        InlineAnimatedSvgDiagramCard(
+                            title = "اسکنر ۳ ثانیه‌ای تشخیص ماضی، مضارع، امر و مصدر",
+                            subtitle = "مقایسه چشمی حرکت و نشانه‌های ابتدا و انتهای کلمه",
+                            svg = remember { buildArabic3SecondScannerSvg() },
+                            accentColor = accentColor
+                        )
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = accentColor.copy(alpha = 0.08f),
@@ -700,6 +721,12 @@ fun ArabicZeroToMasterVisualGuide(
                 3 -> {
                     // TAB 3: 14 Sighas with 5 Fingers of the Hand
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        InlineAnimatedSvgDiagramCard(
+                            title = "شکل متحرک ۵ انگشت دست برای حفظ ۱۴ صیغه",
+                            subtitle = "هر انگشت = ۳ بند (مفرد، مثنی، جمع) | انگشت شست = ۲ بند (من، ما)",
+                            svg = remember { buildArabic5FingerHandSvg() },
+                            accentColor = accentColor
+                        )
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = accentColor.copy(alpha = 0.08f),
@@ -993,6 +1020,14 @@ fun EnglishZeroToMasterVisualGuide(
                                     }
                                 }
 
+                                // Interactive Animated SVG Diagram for selected slot test
+                                InlineAnimatedSvgDiagramCard(
+                                    title = "مدار تصویری متحرک ضمیر موصولی (بدون نیاز به ترجمه!)",
+                                    subtitle = "کلمه سمت چپ + کلمه سمت راست ➔ پاسخ قطعی",
+                                    svg = remember(selectedSlotTestIdx) { buildEnglishRelativeSlotSvg(slotTest) },
+                                    accentColor = accentColor
+                                )
+
                                 // 3 Visual Boxes (Left -> Middle -> Right)
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -1098,6 +1133,12 @@ fun EnglishZeroToMasterVisualGuide(
                 1 -> {
                     // TAB 1: Tag Questions & Reflexive Pronouns (Mirror Rule)
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        InlineAnimatedSvgDiagramCard(
+                            title = "آینهٔ قطبی متحرک دم‌سؤالی (Tag) و ضمایر انعکاسی",
+                            subtitle = "جمله مثبت (+ ) ↔ دم منفی (- ) | جمله منفی (- ) ↔ دم مثبت (+ )",
+                            svg = remember { buildEnglishTagMirrorSvg() },
+                            accentColor = accentColor
+                        )
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = accentColor.copy(alpha = 0.07f),
@@ -1142,6 +1183,12 @@ fun EnglishZeroToMasterVisualGuide(
                 2 -> {
                     // TAB 2: Passive Voice & Conditionals (Scale Rule)
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        InlineAnimatedSvgDiagramCard(
+                            title = "نمودار متحرک مجهول (پرش مفعول) و ترازوی شرطی ۱ و ۲",
+                            subtitle = "مجهول = Be + P.P. | شرطی ۱ = V1 ➔ will | شرطی ۲ = V2 ➔ would",
+                            svg = remember { buildEnglishPassiveAndIfSvg() },
+                            accentColor = accentColor
+                        )
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = accentColor.copy(alpha = 0.07f),
@@ -1182,6 +1229,12 @@ fun EnglishZeroToMasterVisualGuide(
                 3 -> {
                     // TAB 3: Gerund (ing) vs Infinitive (to) & Conjunctions (and/but/or/so)
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        InlineAnimatedSvgDiagramCard(
+                            title = "دروازه تصمیم متحرک V-ing در برابر to + V1 و حروف ربط",
+                            subtitle = "حروف اضافه / enjoy ➔ ing | صفت / want ➔ to + ساده",
+                            svg = remember { buildEnglishGerundConjunctionSvg() },
+                            accentColor = accentColor
+                        )
                         SmartDiagramAndFormulaBlock(
                             rawText = "کلمهٔ قبل از جای خالی (پایه یازدهم و دوازدهم) | فرمول قطعی بعد از جای خالی | مثال امتحانی و کنکوری\n" +
                                 "حروف اضافه (in, on, of, for, at, about, without, by, before, after) | 👉 ۱۰۰٪ فعل با ing | interested in learning / tired of waiting\n" +
@@ -1199,3 +1252,331 @@ fun EnglishZeroToMasterVisualGuide(
         }
     }
 }
+
+private fun escapeSvgXml(raw: String): String =
+    raw.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+        .replace("'", "&apos;")
+
+private fun buildArabicBricksMoldSvg(): String = """
+<svg viewBox="0 0 360 156" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="144" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25" stroke-width="1"/>
+  <text x="180" y="24" text-anchor="middle" font-size="11" font-weight="bold" fill="accent">قالب‌گیری ۳ آجر ریشه (خ - ر - ج) در ثلاثی مجرد و مزید</text>
+
+  <!-- Row 1: Mujarrad -->
+  <rect x="16" y="34" width="328" height="32" rx="8" fill="good" fill-opacity="0.08" stroke="good" stroke-opacity="0.4"/>
+  <text x="334" y="54" text-anchor="end" font-size="10" font-weight="bold" fill="good">ثلاثی مجرد:</text>
+  <rect x="234" y="40" width="28" height="20" rx="5" fill="good" fill-opacity="0.2" stroke="good"/>
+  <text x="248" y="54" text-anchor="middle" font-size="11" font-weight="bold" fill="good">خَ</text>
+  <rect x="200" y="40" width="28" height="20" rx="5" fill="good" fill-opacity="0.2" stroke="good"/>
+  <text x="214" y="54" text-anchor="middle" font-size="11" font-weight="bold" fill="good">رَ</text>
+  <rect x="166" y="40" width="28" height="20" rx="5" fill="good" fill-opacity="0.2" stroke="good"/>
+  <text x="180" y="54" text-anchor="middle" font-size="11" font-weight="bold" fill="good">جَ</text>
+  <text x="148" y="54" text-anchor="middle" font-size="12" font-weight="bold" fill="ink">←</text>
+  <rect x="24" y="40" width="110" height="20" rx="6" fill="good"/>
+  <text x="79" y="54" text-anchor="middle" font-size="10" font-weight="bold" fill="on-accent">خَرَجَ (بیرون رفت)</text>
+
+  <!-- Row 2: Mazid Efaal -->
+  <rect x="16" y="72" width="328" height="34" rx="8" fill="accent" fill-opacity="0.08" stroke="accent" stroke-opacity="0.4"/>
+  <text x="334" y="93" text-anchor="end" font-size="10" font-weight="bold" fill="accent">قالب إفعال:</text>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="10,0;0,0;10,0" dur="2.6s" repeatCount="indefinite"/>
+    <rect x="254" y="79" width="28" height="20" rx="5" fill="bad"/>
+    <text x="268" y="93" text-anchor="middle" font-size="11" font-weight="bold" fill="on-accent">أَ</text>
+  </g>
+  <rect x="218" y="79" width="28" height="20" rx="5" fill="good" fill-opacity="0.2" stroke="good"/>
+  <text x="232" y="93" text-anchor="middle" font-size="11" font-weight="bold" fill="good">خْـرَجَ</text>
+  <line x1="168" y1="89" x2="210" y2="89" stroke="bad" stroke-width="1.8" stroke-dasharray="4 3">
+    <animate attributeName="stroke-dashoffset" from="0" to="14" dur="1.4s" repeatCount="indefinite"/>
+  </line>
+  <rect x="24" y="79" width="136" height="20" rx="6" fill="bad"/>
+  <text x="92" y="93" text-anchor="middle" font-size="10" font-weight="bold" fill="on-accent">أَخْرَجَ (اخراج کرد)</text>
+
+  <!-- Row 3: Mazid Estefaal -->
+  <rect x="16" y="112" width="328" height="32" rx="8" fill="info" fill-opacity="0.08" stroke="info" stroke-opacity="0.4"/>
+  <text x="334" y="132" text-anchor="end" font-size="9.5" font-weight="bold" fill="info">استفعال:</text>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="8,0;0,0;8,0" dur="3.0s" repeatCount="indefinite"/>
+    <rect x="252" y="118" width="44" height="20" rx="5" fill="bad"/>
+    <text x="274" y="132" text-anchor="middle" font-size="10.5" font-weight="bold" fill="on-accent">اِسْتَـ</text>
+  </g>
+  <rect x="200" y="118" width="46" height="20" rx="5" fill="good" fill-opacity="0.2" stroke="good"/>
+  <text x="223" y="132" text-anchor="middle" font-size="10.5" font-weight="bold" fill="good">خْرَجَ</text>
+  <rect x="24" y="118" width="166" height="20" rx="6" fill="info"/>
+  <text x="107" y="132" text-anchor="middle" font-size="10" font-weight="bold" fill="on-accent">اِسْتَخْرَجَ (استخراج کرد)</text>
+</svg>
+""".trimIndent()
+
+private fun buildArabicBaabSvg(b: ArabicBaabVisualModel): String {
+    val name = escapeSvgXml(b.baabName)
+    val maazi = escapeSvgXml(b.maaziExample)
+    val mudare = escapeSvgXml(b.mudareExample)
+    val amr = escapeSvgXml(b.amrExample)
+    val masdar = escapeSvgXml(b.masdarExample)
+    return """
+<svg viewBox="0 0 360 164" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="152" rx="12" fill="surface" stroke="accent" stroke-opacity="0.28" stroke-width="1"/>
+  <rect x="14" y="12" width="332" height="24" rx="7" fill="accent"/>
+  <text x="180" y="28" text-anchor="middle" font-size="11.5" font-weight="bold" fill="on-accent">$name — الگوی ۴ زمان و اسم</text>
+
+  <!-- Animated scanner highlight sweeping across 4 rows -->
+  <rect x="14" y="42" width="332" height="24" rx="7" fill="accent" fill-opacity="0.14" stroke="accent" stroke-width="1.2">
+    <animate attributeName="y" values="42;42;70;70;98;98;126;126;42" dur="6s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- Row 1: Maazi -->
+  <rect x="252" y="45" width="88" height="18" rx="5" fill="warn" fill-opacity="0.18"/>
+  <text x="296" y="58" text-anchor="middle" font-size="10" font-weight="bold" fill="warn">۱. ماضی</text>
+  <text x="134" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="ink">$maazi</text>
+  <circle cx="28" cy="54" r="4" fill="warn"/>
+
+  <!-- Row 2: Mudare -->
+  <rect x="252" y="73" width="88" height="18" rx="5" fill="info" fill-opacity="0.18"/>
+  <text x="296" y="86" text-anchor="middle" font-size="10" font-weight="bold" fill="info">۲. مضارع</text>
+  <text x="134" y="86" text-anchor="middle" font-size="11" font-weight="bold" fill="ink">$mudare</text>
+  <circle cx="28" cy="82" r="4" fill="info"/>
+
+  <!-- Row 3: Amr -->
+  <rect x="252" y="101" width="88" height="18" rx="5" fill="good" fill-opacity="0.18"/>
+  <text x="296" y="114" text-anchor="middle" font-size="10" font-weight="bold" fill="good">۳. امر</text>
+  <text x="134" y="114" text-anchor="middle" font-size="11" font-weight="bold" fill="ink">$amr</text>
+  <circle cx="28" cy="110" r="4" fill="good"/>
+
+  <!-- Row 4: Masdar -->
+  <rect x="252" y="129" width="88" height="18" rx="5" fill="bad" fill-opacity="0.18"/>
+  <text x="296" y="142" text-anchor="middle" font-size="10" font-weight="bold" fill="bad">۴. مصدر (اسم)</text>
+  <text x="134" y="142" text-anchor="middle" font-size="11" font-weight="bold" fill="ink">$masdar</text>
+  <circle cx="28" cy="138" r="4" fill="bad"/>
+</svg>
+""".trimIndent()
+}
+
+private fun buildArabic3SecondScannerSvg(): String = """
+<svg viewBox="0 0 360 156" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="144" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="11" font-weight="bold" fill="accent">رادار تشخیص ۳ ثانیه‌ای نوع کلمه در باب‌ها</text>
+
+  <!-- Sweeping scanner beam -->
+  <rect x="14" y="32" width="332" height="25" rx="7" fill="accent" fill-opacity="0.14" stroke="accent" stroke-width="1.2">
+    <animate attributeName="y" values="32;32;61;61;90;90;119;119;32" dur="4.8s" repeatCount="indefinite"/>
+  </rect>
+
+  <rect x="260" y="35" width="80" height="19" rx="5" fill="warn"/>
+  <text x="300" y="48" text-anchor="middle" font-size="10" font-weight="bold" fill="on-accent">فعل ماضی</text>
+  <text x="140" y="48" text-anchor="middle" font-size="10.5" font-weight="bold" fill="ink">همه حرکات فتحه (ـَ) ← أَکْرَمَ / تَعَلَّمَ</text>
+
+  <rect x="260" y="64" width="80" height="19" rx="5" fill="info"/>
+  <text x="300" y="77" text-anchor="middle" font-size="10" font-weight="bold" fill="on-accent">فعل مضارع</text>
+  <text x="140" y="77" text-anchor="middle" font-size="10.5" font-weight="bold" fill="ink">آغاز یُـ / یَـ و پایان ـُ ← یُکْرِمُ / یَحْتَرِمُ</text>
+
+  <rect x="260" y="93" width="80" height="19" rx="5" fill="good"/>
+  <text x="300" y="106" text-anchor="middle" font-size="10" font-weight="bold" fill="on-accent">فعل امر</text>
+  <text x="140" y="106" text-anchor="middle" font-size="10.5" font-weight="bold" fill="ink">انتهای ساکن (ـْ) ← أَکْرِمْ / اِسْتَخْرِجْ</text>
+
+  <rect x="260" y="122" width="80" height="19" rx="5" fill="bad"/>
+  <text x="300" y="135" text-anchor="middle" font-size="10" font-weight="bold" fill="on-accent">مصدر (اسم)</text>
+  <text x="140" y="135" text-anchor="middle" font-size="10.5" font-weight="bold" fill="ink">قبل آخر ا / ی / ـُ ← إِکْرام / تَعَلُّم</text>
+</svg>
+""".trimIndent()
+
+private fun buildArabic5FingerHandSvg(): String = """
+<svg viewBox="0 0 360 198" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="186" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="11" font-weight="bold" fill="accent">نقشه ۵ انگشت دست — حفظ ۱۴ صیغه عربی در ۳۰ ثانیه</text>
+
+  <!-- Palm base -->
+  <rect x="68" y="128" width="236" height="54" rx="18" fill="soft" stroke="accent" stroke-opacity="0.5" stroke-width="1.3"/>
+  <text x="186" y="150" text-anchor="middle" font-size="10.5" font-weight="bold" fill="ink">کف دست: کل ۱۴ صیغه (۶ غایب + ۶ مخاطب + ۲ متکلم)</text>
+  <text x="186" y="168" text-anchor="middle" font-size="9.5" fill="muted">از راست به چپ: بند پایین = مفرد | بند وسط = مثنی | بند بالا = جمع</text>
+
+  <!-- 5 Fingers right-to-left (x=270, 214, 158, 102, 34) -->
+  <!-- Finger 1: Small (Ghayeb Mozakkar) -->
+  <rect x="256" y="54" width="44" height="78" rx="14" fill="info" fill-opacity="0.14" stroke="info" stroke-width="1.3"/>
+  <line x1="258" y1="80" x2="298" y2="80" stroke="info" stroke-opacity="0.45"/>
+  <line x1="258" y1="106" x2="298" y2="106" stroke="info" stroke-opacity="0.45"/>
+  <text x="278" y="45" text-anchor="middle" font-size="9" font-weight="bold" fill="info">۱ غایب♂</text>
+  <text x="278" y="71" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">هُمْ</text>
+  <text x="278" y="97" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">هُما</text>
+  <text x="278" y="122" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">هُوَ</text>
+
+  <!-- Finger 2: Ring (Ghayeb Moannas) -->
+  <rect x="200" y="44" width="44" height="88" rx="14" fill="info" fill-opacity="0.14" stroke="info" stroke-width="1.3"/>
+  <line x1="202" y1="73" x2="242" y2="73" stroke="info" stroke-opacity="0.45"/>
+  <line x1="202" y1="102" x2="242" y2="102" stroke="info" stroke-opacity="0.45"/>
+  <text x="222" y="38" text-anchor="middle" font-size="9" font-weight="bold" fill="info">۲ غایب♀</text>
+  <text x="222" y="63" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">هُنَّ</text>
+  <text x="222" y="92" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">هُما</text>
+  <text x="222" y="121" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">هِیَ</text>
+
+  <!-- Finger 3: Middle (Mokhatab Mozakkar) -->
+  <rect x="144" y="38" width="44" height="94" rx="14" fill="good" fill-opacity="0.14" stroke="good" stroke-width="1.3"/>
+  <line x1="146" y1="70" x2="186" y2="70" stroke="good" stroke-opacity="0.45"/>
+  <line x1="146" y1="102" x2="186" y2="102" stroke="good" stroke-opacity="0.45"/>
+  <text x="166" y="33" text-anchor="middle" font-size="9" font-weight="bold" fill="good">۳ مخاطب♂</text>
+  <text x="166" y="58" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">أَنْتُمْ</text>
+  <text x="166" y="90" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">أَنْتُما</text>
+  <text x="166" y="121" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">أَنْتَ</text>
+
+  <!-- Finger 4: Index (Mokhatab Moannas) -->
+  <rect x="88" y="48" width="44" height="84" rx="14" fill="good" fill-opacity="0.14" stroke="good" stroke-width="1.3"/>
+  <line x1="90" y1="76" x2="130" y2="76" stroke="good" stroke-opacity="0.45"/>
+  <line x1="90" y1="104" x2="130" y2="104" stroke="good" stroke-opacity="0.45"/>
+  <text x="110" y="41" text-anchor="middle" font-size="9" font-weight="bold" fill="good">۴ مخاطب♀</text>
+  <text x="110" y="66" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">أَنْتُنَّ</text>
+  <text x="110" y="94" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">أَنْتُما</text>
+  <text x="110" y="122" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">أَنْتِ</text>
+
+  <!-- Finger 5: Thumb (Motakallem 2 forms) -->
+  <rect x="20" y="96" width="44" height="68" rx="16" fill="warn" fill-opacity="0.18" stroke="warn" stroke-width="1.4"/>
+  <line x1="22" y1="130" x2="62" y2="130" stroke="warn" stroke-opacity="0.5"/>
+  <text x="42" y="88" text-anchor="middle" font-size="9" font-weight="bold" fill="warn">۵ متکلم</text>
+  <text x="42" y="117" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">نَحْنُ</text>
+  <text x="42" y="150" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">أَنَا</text>
+
+  <!-- Animated active finger ring hopping right-to-left -->
+  <circle cx="278" cy="64" r="9" fill="none" stroke="accent" stroke-width="2.2">
+    <animate attributeName="cx" values="278;278;222;222;166;166;110;110;42;42;278" dur="6.5s" repeatCount="indefinite"/>
+    <animate attributeName="cy" values="64;64;56;56;50;50;58;58;112;112;64" dur="6.5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.9;0.45;0.9;0.45;0.9" dur="1.3s" repeatCount="indefinite"/>
+  </circle>
+</svg>
+""".trimIndent()
+
+private fun buildEnglishRelativeSlotSvg(slot: RelativePronounSlotTest): String {
+    val leftLabel = escapeSvgXml(slot.leftMeaning)
+    val ans = escapeSvgXml(slot.answerPronoun)
+    val rightLabel = escapeSvgXml(slot.rightMeaning)
+    return """
+<svg viewBox="0 0 360 128" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="116" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">فرمول ۳ جعبه‌ای: چپ (مرجع) ➔ پل وسط ➔ راست (بعد جای خالی)</text>
+
+  <!-- Animated signal dashes connecting Left -> Center -> Right -->
+  <line x1="112" y1="68" x2="144" y2="68" stroke="good" stroke-width="2.4" stroke-dasharray="5 4">
+    <animate attributeName="stroke-dashoffset" from="18" to="0" dur="1.2s" repeatCount="indefinite"/>
+  </line>
+  <line x1="216" y1="68" x2="248" y2="68" stroke="accent" stroke-width="2.4" stroke-dasharray="5 4">
+    <animate attributeName="stroke-dashoffset" from="18" to="0" dur="1.2s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Left Box -->
+  <rect x="16" y="40" width="96" height="56" rx="10" fill="good" fill-opacity="0.14" stroke="good" stroke-width="1.3"/>
+  <text x="64" y="57" text-anchor="middle" font-size="9" font-weight="bold" fill="good">۱. مرجع قبل</text>
+  <text x="64" y="77" text-anchor="middle" font-size="10" font-weight="bold" fill="ink">$leftLabel</text>
+
+  <!-- Center Pulsing Answer Bridge -->
+  <rect x="142" y="36" width="76" height="64" rx="12" fill="bad">
+    <animate attributeName="opacity" values="1;0.84;1" dur="1.8s" repeatCount="indefinite"/>
+  </rect>
+  <text x="180" y="55" text-anchor="middle" font-size="9" font-weight="bold" fill="on-accent">پاسخ قطعی</text>
+  <text x="180" y="80" text-anchor="middle" font-size="15" font-weight="bold" fill="on-accent">$ans</text>
+
+  <!-- Right Box -->
+  <rect x="248" y="40" width="96" height="56" rx="10" fill="info" fill-opacity="0.14" stroke="info" stroke-width="1.3"/>
+  <text x="296" y="57" text-anchor="middle" font-size="9" font-weight="bold" fill="info">۲. بعد جای خالی</text>
+  <text x="296" y="77" text-anchor="middle" font-size="10" font-weight="bold" fill="ink">$rightLabel</text>
+
+  <text x="180" y="114" text-anchor="middle" font-size="9.5" fill="muted">انسان + فعل = who | انسان + فاعل = whom | شیء/حیوان = which | مالکیت + اسم = whose</text>
+</svg>
+""".trimIndent()
+}
+
+private fun buildEnglishTagMirrorSvg(): String = """
+<svg viewBox="0 0 360 144" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="132" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="11" font-weight="bold" fill="accent">قانون آینه برعکس در Tag Question و آینه مستقیم در انعکاسی</text>
+
+  <!-- Center Mirror Line -->
+  <line x1="180" y1="34" x2="180" y2="128" stroke="accent" stroke-width="2.2" stroke-dasharray="4 4">
+    <animate attributeName="stroke-opacity" values="1;0.4;1" dur="1.8s" repeatCount="indefinite"/>
+  </line>
+  <rect x="158" y="68" width="44" height="20" rx="6" fill="accent"/>
+  <text x="180" y="82" text-anchor="middle" font-size="9.5" font-weight="bold" fill="on-accent">آینه 🪞</text>
+
+  <!-- Top Row: + -> - -->
+  <rect x="18" y="36" width="132" height="36" rx="8" fill="good" fill-opacity="0.15" stroke="good"/>
+  <text x="84" y="51" text-anchor="middle" font-size="10" font-weight="bold" fill="good">+ جمله مثبت</text>
+  <text x="84" y="65" text-anchor="middle" font-size="9.5" fill="ink">Ali is clever,</text>
+
+  <rect x="210" y="36" width="132" height="36" rx="8" fill="bad" fill-opacity="0.15" stroke="bad"/>
+  <text x="276" y="51" text-anchor="middle" font-size="10" font-weight="bold" fill="bad">− دمِ منفی</text>
+  <text x="276" y="65" text-anchor="middle" font-size="10" font-weight="bold" fill="ink">isn't he?</text>
+
+  <!-- Bottom Row: - -> + -->
+  <rect x="18" y="88" width="132" height="36" rx="8" fill="bad" fill-opacity="0.14" stroke="bad"/>
+  <text x="84" y="103" text-anchor="middle" font-size="10" font-weight="bold" fill="bad">− جمله منفی / never</text>
+  <text x="84" y="117" text-anchor="middle" font-size="9.5" fill="ink">She never lies,</text>
+
+  <rect x="210" y="88" width="132" height="36" rx="8" fill="good" fill-opacity="0.15" stroke="good"/>
+  <text x="276" y="103" text-anchor="middle" font-size="10" font-weight="bold" fill="good">+ دمِ مثبت</text>
+  <text x="276" y="117" text-anchor="middle" font-size="10" font-weight="bold" fill="ink">does she?</text>
+</svg>
+""".trimIndent()
+
+private fun buildEnglishPassiveAndIfSvg(): String = """
+<svg viewBox="0 0 360 152" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="140" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">مجهول (پرش مفعول به اول جمله) + شرطی نوع ۱ و ۲</text>
+
+  <!-- Top Section: Passive Jump -->
+  <rect x="16" y="34" width="328" height="52" rx="9" fill="info" fill-opacity="0.08" stroke="info" stroke-opacity="0.35"/>
+  <text x="26" y="51" font-size="9.5" font-weight="bold" fill="muted">Active: Ali  built  [The bridge]</text>
+  <path d="M 164 46 Q 94 28 42 64" fill="none" stroke="accent" stroke-width="1.8" stroke-dasharray="4 3">
+    <animate attributeName="stroke-dashoffset" from="14" to="0" dur="1.5s" repeatCount="indefinite"/>
+  </path>
+  <rect x="22" y="60" width="92" height="20" rx="6" fill="info"/>
+  <text x="68" y="74" text-anchor="middle" font-size="9.5" font-weight="bold" fill="on-accent">The bridge (شیء)</text>
+  <text x="130" y="74" font-size="11" font-weight="bold" fill="ink">+</text>
+  <rect x="142" y="60" width="92" height="20" rx="6" fill="good"/>
+  <text x="188" y="74" text-anchor="middle" font-size="9.5" font-weight="bold" fill="on-accent">was built (Be+P.P.)</text>
+  <text x="242" y="74" font-size="9.5" font-weight="bold" fill="warn">(by Ali)</text>
+
+  <!-- Bottom Section: Conditionals Type 1 vs Type 2 -->
+  <rect x="16" y="94" width="158" height="44" rx="9" fill="good" fill-opacity="0.12" stroke="good"/>
+  <text x="95" y="111" text-anchor="middle" font-size="10" font-weight="bold" fill="good">شرطی نوع ۱ (ممکن)</text>
+  <text x="95" y="128" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">If + V1 (s) ➔ will + V1</text>
+
+  <rect x="186" y="94" width="158" height="44" rx="9" fill="warn" fill-opacity="0.12" stroke="warn"/>
+  <text x="265" y="111" text-anchor="middle" font-size="10" font-weight="bold" fill="warn">شرطی نوع ۲ (خیالی)</text>
+  <text x="265" y="128" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">If + V2 / were ➔ would + V1</text>
+
+  <circle cx="95" cy="94" r="4" fill="good">
+    <animate attributeName="cx" values="95;265;95" dur="3.6s" repeatCount="indefinite"/>
+  </circle>
+</svg>
+""".trimIndent()
+
+private fun buildEnglishGerundConjunctionSvg(): String = """
+<svg viewBox="0 0 360 144" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="132" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">دروازه تصمیم: V-ing در برابر to + V1 و حروف ربط</text>
+
+  <!-- Left Gate: V-ing -->
+  <rect x="16" y="34" width="158" height="52" rx="9" fill="info" fill-opacity="0.13" stroke="info"/>
+  <text x="95" y="51" text-anchor="middle" font-size="9.5" font-weight="bold" fill="info">حرف اضافه (in/of/for) / enjoy</text>
+  <rect x="44" y="58" width="102" height="20" rx="6" fill="info"/>
+  <text x="95" y="72" text-anchor="middle" font-size="10" font-weight="bold" fill="on-accent">➔ فعل + ing (Gerund)</text>
+
+  <!-- Right Gate: to + V1 -->
+  <rect x="186" y="34" width="158" height="52" rx="9" fill="good" fill-opacity="0.13" stroke="good"/>
+  <text x="265" y="51" text-anchor="middle" font-size="9.5" font-weight="bold" fill="good">صفت (easy/hard) / want / decide</text>
+  <rect x="214" y="58" width="102" height="20" rx="6" fill="good"/>
+  <text x="265" y="72" text-anchor="middle" font-size="10" font-weight="bold" fill="on-accent">➔ to + فعل ساده</text>
+
+  <!-- Conjunction Bar -->
+  <rect x="16" y="94" width="328" height="36" rx="9" fill="soft" stroke="accent" stroke-opacity="0.3"/>
+  <rect x="24" y="102" width="96" height="20" rx="6" fill="good" fill-opacity="0.2" stroke="good"/>
+  <text x="72" y="116" text-anchor="middle" font-size="9.5" font-weight="bold" fill="good">so = نتیجه</text>
+  <rect x="132" y="102" width="96" height="20" rx="6" fill="bad" fill-opacity="0.2" stroke="bad"/>
+  <text x="180" y="116" text-anchor="middle" font-size="9.5" font-weight="bold" fill="bad">but = تضاد</text>
+  <rect x="240" y="102" width="96" height="20" rx="6" fill="warn" fill-opacity="0.2" stroke="warn"/>
+  <text x="288" y="116" text-anchor="middle" font-size="9.5" font-weight="bold" fill="warn">or = وگرنه</text>
+
+  <circle cx="72" cy="94" r="3.5" fill="accent">
+    <animate attributeName="cx" values="72;180;288;72" dur="4.2s" repeatCount="indefinite"/>
+  </circle>
+</svg>
+""".trimIndent()
+

@@ -212,6 +212,130 @@ private fun FigureBadge(a: Color, b: Color) {
     }
 }
 
+/**
+ * نمایشگر مستقیم یک SVG متحرک (MiniSvg) داخل کارت‌های تعاملی و راهنماهای تصویری درس.
+ */
+@Composable
+fun InlineAnimatedSvgDiagram(
+    svg: String,
+    modifier: Modifier = Modifier
+) {
+    val doc = remember(svg) { runCatching { MiniSvg.parse(svg) }.getOrNull() }
+    val cs = MaterialTheme.colorScheme
+    if (doc != null) {
+        MiniSvgImage(doc = doc, modifier = modifier.fillMaxWidth())
+    } else {
+        Text(
+            text = "نمودار قابل نمایش نیست.",
+            style = MaterialTheme.typography.bodySmall,
+            color = cs.error,
+            modifier = modifier
+        )
+    }
+}
+
+/**
+ * کارت زیبای SVG متحرک با قاب گرادیانی، بوم شطرنجی نقطه‌ای و برچسب بخش برای استفاده درون‌خطی در تب‌ها و جدول‌ها.
+ */
+@Composable
+fun InlineAnimatedSvgDiagramCard(
+    title: String,
+    subtitle: String = "",
+    svg: String,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+    modifier: Modifier = Modifier
+) {
+    val cs = MaterialTheme.colorScheme
+    val dark = cs.surface.luminanceApprox() < 0.5f
+    val doc = remember(svg) { runCatching { MiniSvg.parse(svg) }.getOrNull() }
+    val outer = RoundedCornerShape(16.dp)
+    val inner = RoundedCornerShape(12.dp)
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .border(
+                1.2.dp,
+                Brush.linearGradient(
+                    listOf(
+                        accentColor.copy(alpha = 0.7f),
+                        cs.tertiary.copy(alpha = 0.45f),
+                        accentColor.copy(alpha = 0.2f)
+                    )
+                ),
+                outer
+            ),
+        shape = outer,
+        color = if (dark) cs.surfaceContainerHigh else cs.surfaceContainerLowest
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (title.isNotBlank()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FigureBadge(accentColor, cs.tertiary)
+                    Spacer(Modifier.width(8.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = accentColor
+                        )
+                        if (subtitle.isNotBlank()) {
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = cs.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(inner)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                accentColor.copy(alpha = if (dark) 0.10f else 0.06f),
+                                cs.surfaceVariant.copy(alpha = if (dark) 0.30f else 0.42f)
+                            )
+                        )
+                    )
+                    .drawBehind {
+                        val step = 16.dp.toPx()
+                        val r = 0.85.dp.toPx()
+                        val dot = accentColor.copy(alpha = if (dark) 0.16f else 0.11f)
+                        var y = step / 2f
+                        while (y < size.height) {
+                            var x = step / 2f
+                            while (x < size.width) {
+                                drawCircle(dot, r, Offset(x, y))
+                                x += step
+                            }
+                            y += step
+                        }
+                    }
+                    .border(0.9.dp, accentColor.copy(alpha = if (dark) 0.28f else 0.18f), inner)
+                    .padding(8.dp)
+            ) {
+                if (doc != null) {
+                    MiniSvgImage(doc = doc, modifier = Modifier.fillMaxWidth())
+                } else {
+                    Text(
+                        text = "نمودار قابل نمایش نیست.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.error
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** رسم یک سند MiniSvg با Compose Canvas؛ انیمیشن‌های SMIL ساده با ساعت قاب اجرا می‌شوند (در «کاهش حرکت» ثابت). */
 @Composable
 fun MiniSvgImage(doc: MiniSvg.Doc, modifier: Modifier = Modifier) {
