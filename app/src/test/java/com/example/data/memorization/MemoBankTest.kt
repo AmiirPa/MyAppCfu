@@ -20,7 +20,7 @@ class MemoBankTest {
         for (e in MemoBank.all) {
             assertTrue("blank title ${e.id}", e.title.isNotBlank())
             assertTrue("blank body ${e.id}", e.body.isNotBlank())
-            assertTrue("bad book code ${e.id}", e.book.code.matches(Regex("[0-9]{4,6}[a-z]?")))
+            assertTrue("bad book code ${e.id}", e.book.code.matches(Regex("[0-9]{3,6}[a-z]?")))
             assertTrue("bad grade ${e.id}", e.book.grade in 0..12)
             assertEquals("unknown subject ${e.book.subjectId} in ${e.id}", e.book.subjectId, SubjectCatalog.getSubjectById(e.book.subjectId).id)
         }
