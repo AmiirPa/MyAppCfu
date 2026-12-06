@@ -127,7 +127,7 @@ object CompleteTextbookChaptersCurriculum {
                 )
             ),
             miniCheck = MiniCheckQuestion(
-                question = "در بیت «ای منوّر به تو نجوم جمال / وی مقوّر به تو رسوم کمال» کدام آرایه لفظی برجسته‌تر است؟",
+                question = "در بیت «ای منوّر به تو نجوم جمال / وی مقرّر به تو رسوم کمال» کدام آرایه لفظی برجسته‌تر است؟",
                 options = listOf(
                     "ترصیع",
                     "قلب",
