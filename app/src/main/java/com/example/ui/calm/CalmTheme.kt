@@ -177,22 +177,26 @@ private fun calmTypography(
             textDirection = textDirection
         )
     }
+    // Graphics Pro: همهٔ اندازه‌ها از مقیاس حروف فارسی سیستم طراحی (ds.TypeScale) می‌آیند.
+    val T = com.example.ui.calm.ds.TypeScale
+    fun st(step: com.example.ui.calm.ds.TypeScale.Step, w: FontWeight = FontWeight.Normal, isUiChrome: Boolean = false) =
+        s(step.size, step.line, w, isUiChrome)
     return Typography(
-        displayLarge = s(40, 52, FontWeight.Bold, isUiChrome = true),
-        displayMedium = s(34, 44, FontWeight.Bold, isUiChrome = true),
-        displaySmall = s(28, 38, FontWeight.Bold, isUiChrome = true),
-        headlineLarge = s(26, 36, FontWeight.Bold, isUiChrome = true),
-        headlineMedium = s(22, 32, FontWeight.Bold, isUiChrome = true),
-        headlineSmall = s(19, 28, FontWeight.Bold, isUiChrome = true),
-        titleLarge = s(18, 26, FontWeight.Bold, isUiChrome = true),
-        titleMedium = s(15, 23, FontWeight.Medium, isUiChrome = true),
-        titleSmall = s(13, 20, FontWeight.Medium, isUiChrome = true),
-        bodyLarge = s(16, 28),
-        bodyMedium = s(14, 23),
-        bodySmall = s(12, 19, isUiChrome = true),
-        labelLarge = s(13, 19, FontWeight.Medium, isUiChrome = true),
-        labelMedium = s(12, 17, FontWeight.Medium, isUiChrome = true),
-        labelSmall = s(11, 15, FontWeight.Medium, isUiChrome = true)
+        displayLarge = st(T.displayLarge, FontWeight.Bold, isUiChrome = true),
+        displayMedium = st(T.displayMedium, FontWeight.Bold, isUiChrome = true),
+        displaySmall = st(T.displaySmall, FontWeight.Bold, isUiChrome = true),
+        headlineLarge = st(T.headlineLarge, FontWeight.Bold, isUiChrome = true),
+        headlineMedium = st(T.headlineMedium, FontWeight.Bold, isUiChrome = true),
+        headlineSmall = st(T.headlineSmall, FontWeight.Bold, isUiChrome = true),
+        titleLarge = st(T.titleLarge, FontWeight.Bold, isUiChrome = true),
+        titleMedium = st(T.titleMedium, FontWeight.Medium, isUiChrome = true),
+        titleSmall = st(T.titleSmall, FontWeight.Medium, isUiChrome = true),
+        bodyLarge = st(T.bodyLarge),
+        bodyMedium = st(T.bodyMedium),
+        bodySmall = st(T.bodySmall, isUiChrome = true),
+        labelLarge = st(T.labelLarge, FontWeight.Medium, isUiChrome = true),
+        labelMedium = st(T.labelMedium, FontWeight.Medium, isUiChrome = true),
+        labelSmall = st(T.labelSmall, FontWeight.Medium, isUiChrome = true)
     )
 }
 
