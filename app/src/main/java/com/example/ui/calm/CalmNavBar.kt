@@ -70,7 +70,16 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
         shape = if (floating) RoundedCornerShape(28.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
         color = if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest,
         shadowElevation = if (floating && !dark) 10.dp else 0.dp,
-        border = androidx.compose.foundation.BorderStroke(0.6.dp, c.outlineVariant.copy(alpha = if (dark) 0.35f else 0.5f)),
+        // Graphics Pro: در حالت تیره لبهٔ بالایی نورانی (گرادیان) برای عمق؛ روز همان خط مویی آرام.
+        border = if (dark) androidx.compose.foundation.BorderStroke(
+            0.8.dp,
+            androidx.compose.ui.graphics.Brush.verticalGradient(
+                listOf(
+                    androidx.compose.ui.graphics.Color.White.copy(alpha = com.example.ui.calm.ds.Tint.edgeLightDark + 0.04f),
+                    c.outlineVariant.copy(alpha = 0.2f)
+                )
+            )
+        ) else androidx.compose.foundation.BorderStroke(0.6.dp, c.outlineVariant.copy(alpha = 0.5f)),
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()

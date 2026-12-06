@@ -83,6 +83,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.ui.calm.art.rememberLoop
 import com.example.ui.theme.LocalAppThemeController
@@ -96,7 +98,7 @@ import com.example.ui.theme.rememberUiPrefs
  */
 
 /** فاصلهٔ افقی استاندارد همهٔ صفحه‌ها (حاشیهٔ جادار و یکدست نسخهٔ ۶). */
-val ScreenPadding = 20.dp
+val ScreenPadding = com.example.ui.calm.ds.Space.screen
 
 /** ضریب تراکم فعلی (فشرده/راحت/جادار). */
 @Composable
@@ -244,7 +246,21 @@ fun CalmCard(
             else -> colors.surfaceContainerLowest
         },
         shadowElevation = 0.dp,
-        border = if (tonal || isDark) null else BorderStroke(0.6.dp, borderColor)
+        // Graphics Pro: در حالت تیره «نور لبه» — یک خط مویی گرادیانی روشن بالای کارت که عمق می‌دهد
+        // (سایه روی زمینهٔ تیره دیده نمی‌شود). حالت روز همان خط مویی آرام.
+        border = when {
+            tonal -> null
+            isDark -> BorderStroke(
+                0.8.dp,
+                Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = com.example.ui.calm.ds.Tint.edgeLightDark),
+                        Color.White.copy(alpha = com.example.ui.calm.ds.Tint.edgeLightDarkEnd)
+                    )
+                )
+            )
+            else -> BorderStroke(0.6.dp, borderColor)
+        }
     ) {
         Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
     }
@@ -259,18 +275,19 @@ fun Modifier.softShadow(isDark: Boolean, tonal: Boolean = false): Modifier {
     // v7 واقع‌گرا (امیر ۱۴۰۵/۰۹/۱۳): سایهٔ دولایهٔ نرم (محیطی + تماسی) فقط در حالت روز.
     if (isDark || tonal) return this
     val shape = MaterialTheme.shapes.large
-    return this.layeredShadow(shape, Color(0xFF1E293B).copy(alpha = 0.45f), elevation = 6.dp)
+    return this.layeredShadow(shape, Color(0xFF1E293B).copy(alpha = 0.45f), elevation = com.example.ui.calm.ds.Elevation.card)
 }
 
 /** فاصله‌گذاری یکدست نسخهٔ ۶ (همهٔ صفحه‌ها از همین مقادیر استفاده می‌کنند). */
 object Gap {
-    val xs = 4.dp
-    val s = 8.dp
-    val m = 12.dp
-    val l = 16.dp
-    val xl = 24.dp
+    // Graphics Pro: همه از توکن‌های ds.Space (شبکهٔ ۴dp) خوانده می‌شوند؛ مقدارها همان قبلی‌اند.
+    val xs = com.example.ui.calm.ds.Space.xs
+    val s = com.example.ui.calm.ds.Space.s
+    val m = com.example.ui.calm.ds.Space.m
+    val l = com.example.ui.calm.ds.Space.l
+    val xl = com.example.ui.calm.ds.Space.l + com.example.ui.calm.ds.Space.s
     /** فاصلهٔ عمودی بین کارت‌های پشت‌سرهم. */
-    val between = 12.dp
+    val between = com.example.ui.calm.ds.Space.m
 }
 
 /** عنوان بخش با دکمهٔ متنی اختیاری در انتها («همه»، «ویرایش»…). */
@@ -288,6 +305,9 @@ fun SectionHeader(
             .padding(start = ScreenPadding, end = if (action != null) 8.dp else ScreenPadding, top = 26.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // Graphics Pro: نشانهٔ کوچک گرادیانی کنار هر سرتیتر بخش (ریتم بصری یکدست در همهٔ صفحه‌ها)
+        SectionAccentTick()
+        Spacer(Modifier.width(10.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -305,6 +325,45 @@ fun SectionHeader(
             ) {
                 Text(action, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+/** نشانهٔ عمودی گرادیانی (اصلی ← سوم) کنار سرتیتر بخش. */
+@Composable
+fun SectionAccentTick(modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .width(4.dp)
+            .height(18.dp)
+            .clip(RoundedCornerShape(2.dp))
+            .background(Brush.verticalGradient(listOf(c.primary, androidx.compose.ui.graphics.lerp(c.primary, c.tertiary, 0.7f))))
+    )
+}
+
+/** اسکلت کارت (بارگذاری): نوار تصویر + دو خط متن + دکمه؛ با درخشش اسکلتی. */
+@Composable
+fun SkeletonCard(modifier: Modifier = Modifier, imageHeight: Dp = 120.dp) {
+    val c = MaterialTheme.colorScheme
+    val dark = c.background.red < 0.5f
+    Surface(
+        shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.xl),
+        color = if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest,
+        modifier = modifier.fillMaxWidth().semantics { contentDescription = "در حال بارگذاری" }
+    ) {
+        Column {
+            Box(Modifier.fillMaxWidth().height(imageHeight).shimmer())
+            Column(Modifier.padding(com.example.ui.calm.ds.Space.xl), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SkeletonBlock(Modifier.fillMaxWidth(0.7f), height = 20.dp)
+                SkeletonBlock(Modifier.fillMaxWidth(0.95f), height = 14.dp)
+                SkeletonBlock(Modifier.fillMaxWidth(0.55f), height = 14.dp)
+                Spacer(Modifier.height(4.dp))
+                Row {
+                    Spacer(Modifier.weight(1f))
+                    Box(Modifier.width(110.dp).height(44.dp).clip(RoundedCornerShape(16.dp)).shimmer())
+                }
             }
         }
     }

@@ -111,8 +111,22 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     val daysLeft = remember { daysUntilKonkoor1406() }
 
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
+    val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val header: @Composable () -> Unit = {
-        TodayHeader(daysLeft = daysLeft, fraction = path.fraction, night = dark, onRing = { nav.push(Route.Tool(ToolId.PATH_100)) })
+        // Graphics Pro: قاب قهرمانی تازهٔ خانه (همان داده‌ها؛ همان حلقهٔ پیشرفت و همان مقصد لمس)
+        TodayHeroPro(
+            daysLeft = daysLeft,
+            fraction = path.fraction,
+            minutes = focusMinutes,
+            goal = controller.dailyStudyGoalMinutes,
+            streak = streak,
+            done = path.doneLessons,
+            total = path.totalLessons,
+            night = dark,
+            hour = hour,
+            onRing = { nav.push(Route.Tool(ToolId.PATH_100)) },
+            modifier = Modifier.padding(start = Space.screen, end = Space.screen, top = Space.l, bottom = Space.s)
+        )
     }
     val levelChip: @Composable () -> Unit = {
         StartLevelChip(level = prefs.startLevel, onChange = { prefs.updateStartLevel(it) })
@@ -120,7 +134,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     val next: @Composable () -> Unit = {
         when {
             all.isEmpty() -> Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
-                SkeletonBlock(height = 150.dp)
+                SkeletonCard()
             }
             pick == null -> FinishedCard(onPractice = { nav.push(Route.Practice) })
             else -> NextLessonCard(
@@ -158,6 +172,13 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             onAllSubjects = { nav.goToSubjectsRoot() }
         )
     }
+    val insights: @Composable () -> Unit = {
+        StudyInsightsCard(
+            summaries = subjectSummaries,
+            studyDays = uiState.completedStudyDays,
+            today = remember { StreakCalculator.todayEpochDay() }
+        )
+    }
     val week: @Composable () -> Unit = {
         WeekCard(
             days = uiState.completedStudyDays,
@@ -191,6 +212,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                         Column(Modifier.weight(1f).staggerIn(2)) {
                             todayPlan()
                             foundation()
+                            insights()
                             subjectProgress()
                             week()
                         }
@@ -202,6 +224,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                 item(key = "memo_quick", contentType = "memo_quick") { Box(Modifier.staggerIn(2)) { memoQuick() } }
                 if (planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(2)) { todayPlan() } }
                 if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(2)) { foundation() } }
+                item(key = "insights", contentType = "insights") { Column(Modifier.staggerIn(3)) { insights() } }
                 item(key = "subjects", contentType = "subjects") { Column(Modifier.staggerIn(3)) { subjectProgress() } }
                 item(key = "week", contentType = "week") { Column(Modifier.staggerIn(3)) { week() } }
             }
@@ -212,63 +235,6 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
 /** اختلاف منظر سرصفحه؛ مقدار پیمایش فقط در مرحلهٔ لایه خوانده می‌شود. */
 private fun Modifier.todayParallax(state: androidx.compose.foundation.lazy.LazyListState): Modifier =
     this.parallax(0.35f) { if (state.firstVisibleItemIndex == 0) state.firstVisibleItemScrollOffset.toFloat() else 0f }
-
-private fun greetingFor(hour: Int): String = when (hour) {
-    in 5..11 -> "صبح بخیر"
-    in 12..16 -> "ظهر بخیر"
-    in 17..19 -> "عصر بخیر"
-    else -> "شب بخیر"
-}
-
-@Composable
-private fun TodayHeader(daysLeft: Int, fraction: Float, night: Boolean, onRing: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
-    val pct = "${faDigits((fraction * 100).toInt())}٪"
-    val isNight = night || hour >= 19 || hour < 5
-    IllustratedHero(
-        title = "امروز",
-        eyebrow = greetingFor(hour),
-        subtitle = "یک قدم کوچک، هر روز.",
-        accent = c.primary,
-        art = { m -> StudyDeskScene(m, night = isNight) },
-        artSize = 124.dp,
-        tag = "today_hero",
-        modifier = Modifier.padding(start = Space.screen, end = Space.screen, top = Space.l, bottom = Space.s),
-        footer = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    GlassChip(
-                        "${faDigits(daysLeft)} روز تا کنکور ۱۴۰۶",
-                        strong = true,
-                        modifier = Modifier
-                            .semantics { contentDescription = "${faDigits(daysLeft)} روز تا کنکور ۱۴۰۶، تاریخ تخمینی" }
-                            .testTag("today_countdown")
-                    )
-                    if (KONKOOR_1406_IS_ESTIMATE) {
-                        Spacer(Modifier.height(Space.xs))
-                        Text(
-                            "تاریخ تخمینی · $KONKOOR_1406_LABEL",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.75f)
-                        )
-                    }
-                }
-                Spacer(Modifier.width(Space.m))
-                Surface(
-                    onClick = onRing,
-                    shape = CircleShape,
-                    color = Color.Transparent,
-                    modifier = Modifier
-                        .semantics { contentDescription = "پیشرفت کلی $pct؛ مسیر ۱ تا ۱۰۰" }
-                        .testTag("today_header_progress_ring")
-                ) {
-                    HeroRing(fraction = fraction, size = 62.dp, stroke = 6.dp, label = pct)
-                }
-            }
-        }
-    )
-}
 
 /** سطح شروع (از صفر / بلدم) — یک تراشهٔ کوچک برای تغییر سریع؛ انتخاب اولیه در صفحهٔ خوش‌آمد اولین اجراست. */
 @Composable
