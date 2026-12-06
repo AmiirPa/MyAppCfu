@@ -1336,7 +1336,8 @@ object BidiFormatter {
                 title = formatMixedPersianText(convertCaretsToSuperscripts(step.title), persianDigitsMode),
                 simpleExplanation = formatMixedPersianText(convertCaretsToSuperscripts(step.simpleExplanation), persianDigitsMode),
                 visualDiagramText = formatMixedPersianText(convertCaretsToSuperscripts(step.visualDiagramText), persianDigitsMode),
-                memoryTrick = formatMixedPersianText(convertCaretsToSuperscripts(step.memoryTrick), persianDigitsMode)
+                memoryTrick = formatMixedPersianText(convertCaretsToSuperscripts(step.memoryTrick), persianDigitsMode),
+                legacyMemoryTrick = step.legacyMemoryTrick
             )
         },
         goldenFormulas = lesson.goldenFormulas.map { formatMixedPersianText(convertCaretsToSuperscripts(it), persianDigitsMode) },

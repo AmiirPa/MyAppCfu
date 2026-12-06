@@ -35,7 +35,9 @@ data class MindNode(
     val detail: String = "",
     val colorArgb: Long,
     val icon: MindNodeIcon = MindNodeIcon.LEAF,
-    val children: List<MindNode> = emptyList()
+    val children: List<MindNode> = emptyList(),
+    /** متن کامل که روی گره رسم نمی‌شود و با لمس برگ نشان داده می‌شود (نقشهٔ مفهومی). */
+    val note: String = ""
 )
 
 /** جعبهٔ نهایی یک گره (مختصات LTR؛ هنگام رسم در RTL آینه می‌شود). */

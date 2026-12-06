@@ -268,7 +268,8 @@ object FlashcardAndQuizBank {
     fun getEnrichedLesson(lesson: ZeroLesson): ZeroLesson {
         return enrichedLessonCache.getOrPut(lesson.id) {
             // پر کردن نمودار/رمز حفظِ خالیِ گام‌ها (فقط فیلد خالی؛ متن موجود دست نمی‌خورد)
-            ArabicTextProcessor.enrichLessonContent(LessonStepFills1406.apply(lesson))
+            // رمزهای قالبیِ بی‌ربط ← رمز معنادار/نشانه‌های خود گام (MnemonicQuality1406)؛ متن قبلی در legacyMemoryTrick می‌ماند
+            ArabicTextProcessor.enrichLessonContent(MnemonicQuality1406.apply(LessonStepFills1406.apply(lesson)))
         }
     }
 
@@ -947,8 +948,8 @@ object FlashcardAndQuizBank {
             subjectId = "fonoon",
             categoryTag = "تاریخ ادبیات - سبک‌ها",
             frontQuestion = "رمز تشخیص فوری شاعران ۳ سبک «خراسانی»، «عراقی» و «هندی» چیست؟",
-            backAnswer = "به زبان ساده با ۳ کلمه رمزی:\n• خراسانی (قرن ۴ و ۵) = رمز «رُفَفَم»: رودکی، فردوسی، فرخی سیستانی، منوچهری دامغانی.\n• عراقی (قرن ۶ تا ۹) = رمز «سَمَحَع»: سعدی، مولوی، حافظ، عطار و نظامی.\n• هندی (قرن ۱۰ تا ۱۲) = رمز «صَکَبَع»: صائب تبریزی، کلیم کاشانی، بیدل دهلوی، عرفی شیرازی.",
-            memoryHook = "رُفَفَم = خراسانی | سَمَحَع = عراقی | صَکَبَع = هندی!"
+            backAnswer = "به زبان ساده با ۳ کلمه رمزی:\n• خراسانی (قرن ۴ و ۵) = رمز «رودِ فرّخ»: رودکی، فردوسی، فرخی سیستانی، منوچهری دامغانی.\n• عراقی (قرن ۷ تا ۹) = رمز «مسح»: مولوی، سعدی، حافظ (عطار و نظامی پیش از آن، قرن ۶).\n• هندی (قرن ۱۰ تا ۱۲) = رمز «صائبِ کلیم، بیدل شد»: صائب تبریزی، کلیم کاشانی، بیدل دهلوی، عرفی شیرازی.",
+            memoryHook = "رودِ فرّخ = خراسانی | مسح = عراقی | صائبِ کلیم، بیدل شد = هندی!"
         ),
         FlashcardItem(
             id = "fc_fonoon_6",
