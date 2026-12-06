@@ -80,7 +80,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 8,
             sourceTag = "عربی ۱ · درس ۱ مرور صیغه، ضمیر و اسم اشاره",
-            question = "در «أُنْظُرْ إلَى الْغَيْمِ فَمَنْ أَنْزَلَ مِنْهُ مَطَرَهْ» فعل امر کدام است؟",
+            question = "در «أُنْظُرْ إِلَى الْغَيْمِ فَمَنْ أَنْزَلَ مِنْهُ مَطَرَهْ» فعل امر کدام است؟",
             options = listOf("أَنْزَلَ", "مِنْهُ", "أُنْظُرْ", "مَطَرَهْ"),
             correctIndex = 2,
             explanation = "«أُنْظُرْ» امر مخاطب است (بنگر)؛ «أَنْزَلَ» ماضی است."
@@ -261,9 +261,9 @@ internal object LessonPracticeBank1406Arabic {
             number = 2,
             sourceTag = "عربی ۱ · درس ۴ ثلاثی مزید (۲)",
             question = "مصدرِ «أَجْلَسَ» کدام است؟",
-            options = listOf("جُلوس", "إجْلاس", "تَجْليس", "مُجالَسَة"),
+            options = listOf("جُلوس", "إِجْلاس", "تَجْليس", "مُجالَسَة"),
             correctIndex = 1,
-            explanation = "أَفْعَلَ ← إفْعال."
+            explanation = "أَفْعَلَ ← إِفْعال."
         ),
         LessonPracticeQuestion(
             lessonId = "ar1406-04-mazeed-2",
@@ -301,7 +301,7 @@ internal object LessonPracticeBank1406Arabic {
             number = 6,
             sourceTag = "عربی ۱ · درس ۴ ثلاثی مزید (۲)",
             question = "مصدرِ «ساعَدَ» کدام است؟",
-            options = listOf("تَساعُد", "إسْعاد", "مُساعَدَة", "سَعادَة"),
+            options = listOf("تَساعُد", "إِسْعاد", "مُساعَدَة", "سَعادَة"),
             correctIndex = 2,
             explanation = "فاعَلَ ← مُفاعَلَة."
         ),
@@ -313,7 +313,7 @@ internal object LessonPracticeBank1406Arabic {
             question = "در «وَأَنْزَلَ مِنَ السَّماءِ ماءً» باب فعل کدام است؟",
             options = listOf("تفعیل", "إفعال", "انفعال", "تفاعل"),
             correctIndex = 1,
-            explanation = "أَنْزَلَ / يُنْزِلُ / إنْزال."
+            explanation = "أَنْزَلَ / يُنْزِلُ / إِنْزال."
         ),
         LessonPracticeQuestion(
             lessonId = "ar1406-04-mazeed-2",
@@ -401,7 +401,7 @@ internal object LessonPracticeBank1406Arabic {
             number = 8,
             sourceTag = "عربی ۱ · درس ۵ جملهٔ فعلیه و اسمیه",
             question = "کدام جمله فعلیه است؟",
-            options = listOf("إضاعَةُ الْفُرْصَةِ غُصَّةٌ", "ثَمَرَةُ الْعِلْمِ إخْلاصُ الْعَمَلِ", "يَضْرِبُ اللّٰهُ الْأَمْثالَ لِلنّاسِ", "اَلصَّلاةُ مِفْتاحُ كُلِّ خَيْرٍ"),
+            options = listOf("إِضاعَةُ الْفُرْصَةِ غُصَّةٌ", "ثَمَرَةُ الْعِلْمِ إِخْلاصُ الْعَمَلِ", "يَضْرِبُ اللّٰهُ الْأَمْثالَ لِلنّاسِ", "اَلصَّلاةُ مِفْتاحُ كُلِّ خَيْرٍ"),
             correctIndex = 2,
             explanation = "جملهٔ فعلیه با فعل شروع می‌شود."
         ),
@@ -470,8 +470,8 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 7,
             sourceTag = "عربی ۱ · درس ۶ اعراب اجزای جمله",
-            question = "در «ثَمَرَةُ الْعِلْمِ إخْلاصُ الْعَمَلِ» کدام مرفوع است؟",
-            options = listOf("الْعِلْمِ و الْعَمَلِ", "ثَمَرَةُ و إخْلاصُ", "فقط ثَمَرَةُ", "فقط الْعَمَلِ"),
+            question = "در «ثَمَرَةُ الْعِلْمِ إِخْلاصُ الْعَمَلِ» کدام مرفوع است؟",
+            options = listOf("الْعِلْمِ و الْعَمَلِ", "ثَمَرَةُ و إِخْلاصُ", "فقط ثَمَرَةُ", "فقط الْعَمَلِ"),
             correctIndex = 1,
             explanation = "مبتدا و خبر مرفوع‌اند؛ مضاف‌الیه‌ها مجرور."
         ),
@@ -483,7 +483,7 @@ internal object LessonPracticeBank1406Arabic {
             question = "نقش «الْمُؤْمِنونَ» در «لَمّا رَأَى الْمُؤْمِنونَ الْأَحْزابَ» چیست؟",
             options = listOf("مفعول منصوب", "مبتدا مرفوع", "مضاف‌الیه مجرور", "فاعل مرفوع"),
             correctIndex = 3,
-            explanation = "پس از فعل «رَأى» آمده و «ـونَ» علامت رفع است."
+            explanation = "پس از فعل «رَأَى» آمده و «ـونَ» علامت رفع است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar10-07-lesson7-moshtaghat",
@@ -550,8 +550,8 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 7,
             sourceTag = "عربی ۱ · درس ۷ فعل مجهول و نائب فاعل",
-            question = "مجهولِ «خَلَقَ اللّٰهُ الْإنْسانَ» کدام است؟",
-            options = listOf("خُلِقَ الْإنْسانُ", "خَلَقَ الْإنْسانُ", "خُلِقَ الْإنْسانَ", "يَخْلُقُ الْإنْسانُ"),
+            question = "مجهولِ «خَلَقَ اللّٰهُ الْإِنْسانَ» کدام است؟",
+            options = listOf("خُلِقَ الْإِنْسانُ", "خَلَقَ الْإِنْسانُ", "خُلِقَ الْإِنْسانَ", "يَخْلُقُ الْإِنْسانُ"),
             correctIndex = 0,
             explanation = "فاعل حذف و مفعول نائب فاعلِ مرفوع می‌شود."
         ),
@@ -573,7 +573,7 @@ internal object LessonPracticeBank1406Arabic {
             question = "ترجمهٔ «يَوْمٌ لَكَ وَيَوْمٌ عَلَيْكَ» کدام است؟",
             options = listOf("روزی برای تو و روزی بالای تو", "روزی از تو و روزی با تو", "روزی مال تو و روزی مال ما", "روزی به سود تو و روزی به زیان تو"),
             correctIndex = 3,
-            explanation = "«لِـ» به سودِ و «عَلى» به زیانِ."
+            explanation = "«لِـ» به سودِ و «عَلَى» به زیانِ."
         ),
         LessonPracticeQuestion(
             lessonId = "gap-ar-01",
@@ -611,7 +611,7 @@ internal object LessonPracticeBank1406Arabic {
             number = 5,
             sourceTag = "عربی ۱ · درس ۸ جارّ و مجرور و نون وقایه",
             question = "کدام حرف جرّ نیست؟",
-            options = listOf("لَنْ", "عَنْ", "مِنْ", "عَلى"),
+            options = listOf("لَنْ", "عَنْ", "مِنْ", "عَلَى"),
             correctIndex = 0,
             explanation = "«لَنْ» بر سر فعل مضارع می‌آید و حرف جرّ نیست."
         ),
@@ -633,7 +633,7 @@ internal object LessonPracticeBank1406Arabic {
             question = "در «وَانْصُرْنا عَلَى الْقَوْمِ الْكافِرينَ» اعراب «الْكافِرينَ» چیست؟",
             options = listOf("منصوب (مفعول)", "مجرور (صفت)", "مرفوع (فاعل)", "منصوب (حال)"),
             correctIndex = 1,
-            explanation = "صفتِ «الْقَوْمِ» است که مجرور به «عَلى» است."
+            explanation = "صفتِ «الْقَوْمِ» است که مجرور به «عَلَى» است."
         ),
         LessonPracticeQuestion(
             lessonId = "gap-ar-01",
@@ -650,7 +650,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 1,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
-            question = "ترجمهٔ «آسيا أَكْبَرُ مِنْ أوروبّا» کدام است؟",
+            question = "ترجمهٔ «آسيا أَكْبَرُ مِنْ أُوروبّا» کدام است؟",
             options = listOf("آسیا بزرگ‌ترین قارهٔ اروپاست", "آسیا و اروپا بزرگ‌اند", "آسیا از اروپا بزرگ‌تر است", "آسیا از اروپا بزرگ است"),
             correctIndex = 2,
             explanation = "اسم تفضیل همراه «مِنْ» = «-تر»."
@@ -671,9 +671,9 @@ internal object LessonPracticeBank1406Arabic {
             number = 3,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
             question = "مؤنث «أَكْبَر» در «فاطِمَةُ الْ…» کدام است؟",
-            options = listOf("الْكَبيرَة", "الْأَكْبَرَة", "الْكِبار", "الْكُبْرى"),
+            options = listOf("الْكَبيرَة", "الْأَكْبَرَة", "الْكِبار", "الْكُبْرَى"),
             correctIndex = 3,
-            explanation = "مؤنث اسم تفضیل گاهی بر وزن «فُعْلى» است: فاطمةُ الکبری."
+            explanation = "مؤنث اسم تفضیل گاهی بر وزن «فُعْلَى» است: فاطمةُ الکبری."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-01-tafzil-makan",
@@ -681,7 +681,7 @@ internal object LessonPracticeBank1406Arabic {
             number = 4,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
             question = "در کدام عبارت «خَيْر» به معنای «بهتر» است؟",
-            options = listOf("وَأَنْتَ خَيْرُ الرّاحِمينَ", "لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ أَلْفِ شَهْرٍ", "خَيْرُ إخْوانِكُمْ مَنْ أَهْدى إلَيْكُمْ عُيوبَكُمْ", "حَيَّ عَلى خَيْرِ الْعَمَلِ"),
+            options = listOf("وَأَنْتَ خَيْرُ الرّاحِمينَ", "لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ أَلْفِ شَهْرٍ", "خَيْرُ إِخْوانِكُمْ مَنْ أَهْدَى إِلَيْكُمْ عُيوبَكُمْ", "حَيَّ عَلَى خَيْرِ الْعَمَلِ"),
             correctIndex = 1,
             explanation = "«خَيْرٌ» با «مِنْ» ← بهتر؛ در بقیه مضاف است ← بهترین."
         ),
@@ -730,7 +730,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 9,
             sourceTag = "عربی ۲ · درس ۱ اسم تفضیل و اسم مکان",
-            question = "«أَعْلَمُ» در «إنَّ رَبَّكَ هُوَ أَعْلَمُ بِمَنْ ضَلَّ» چیست؟",
+            question = "«أَعْلَمُ» در «إِنَّ رَبَّكَ هُوَ أَعْلَمُ بِمَنْ ضَلَّ» چیست؟",
             options = listOf("فعل مضارع (می‌دانم)", "اسم فاعل", "فعل ماضی", "اسم تفضیل (داناتر)"),
             correctIndex = 3,
             explanation = "این‌جا خبرِ «هُوَ» است و معنای مقایسه دارد ← اسم تفضیل."
@@ -840,7 +840,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 2,
             sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
-            question = "ترجمهٔ «إنْ تَزْرَعْ خَيْرًا تَحْصُدْ سُرورًا» کدام است؟",
+            question = "ترجمهٔ «إِنْ تَزْرَعْ خَيْرًا تَحْصُدْ سُرورًا» کدام است؟",
             options = listOf("اگر نیکی کاشتی، شادی درو کردی", "اگر نیکی بکاری، شادی درو می‌کنی", "نیکی بکار تا شادی درو کنی", "نیکی می‌کاری و شادی درو می‌کنی"),
             correctIndex = 1,
             explanation = "فعل شرط ← مضارع التزامی؛ جواب ← مضارع اخباری."
@@ -890,7 +890,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 7,
             sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
-            question = "در «وَإذا خاطَبَهُمُ الْجاهِلونَ قالوا سَلامًا» فعل شرط کدام است؟",
+            question = "در «وَإِذا خاطَبَهُمُ الْجاهِلونَ قالوا سَلامًا» فعل شرط کدام است؟",
             options = listOf("قالوا", "الْجاهِلونَ", "سَلامًا", "خاطَبَ"),
             correctIndex = 3,
             explanation = "إذا ادات، خاطَبَ فعل شرط، قالوا جواب."
@@ -910,10 +910,10 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 9,
             sourceTag = "عربی ۲ · درس ۳ اسلوب شرط",
-            question = "در «إنْ تَنْصُرُوا اللّٰهَ يَنْصُرْكُمْ» کدام درست است؟",
-            options = listOf("يَنْصُرْ فعل شرط است", "إنْ حرف تأکید است", "تَنْصُروا فعل شرط و يَنْصُرْ جواب شرط است", "اللّٰهَ جواب شرط است"),
+            question = "در «إِنْ تَنْصُرُوا اللّٰهَ يَنْصُرْكُمْ» کدام درست است؟",
+            options = listOf("يَنْصُرْ فعل شرط است", "إِنْ حرف تأکید است", "تَنْصُروا فعل شرط و يَنْصُرْ جواب شرط است", "اللّٰهَ جواب شرط است"),
             correctIndex = 2,
-            explanation = "«إنْ» (بدون تشدید) = اگر؛ با «إنَّ» تأکید فرق دارد."
+            explanation = "«إِنْ» (بدون تشدید) = اگر؛ با «إِنَّ» تأکید فرق دارد."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-l4-marefeh-nakereh-mozare",
@@ -960,10 +960,10 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 5,
             sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
-            question = "ترجمهٔ «حَتّى يَحْكُمَ اللّٰهُ بَيْنَنا» کدام است؟",
+            question = "ترجمهٔ «حَتَّى يَحْكُمَ اللّٰهُ بَيْنَنا» کدام است؟",
             options = listOf("تا خدا میان ما داوری می‌کند", "خدا میان ما داوری کرد", "خدا میان ما داوری نخواهد کرد", "تا خدا میان ما داوری کند"),
             correctIndex = 3,
-            explanation = "«حَتّى» + مضارع ← مضارع التزامی."
+            explanation = "«حَتَّى» + مضارع ← مضارع التزامی."
         ),
         LessonPracticeQuestion(
             lessonId = "arabi2-l4-marefeh-nakereh-mozare",
@@ -981,7 +981,7 @@ internal object LessonPracticeBank1406Arabic {
             number = 7,
             sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
             question = "در کدام گزینه حرفی آمده که مضارع را التزامی می‌کند؟",
-            options = listOf("يُريدونَ أَنْ يُبَدِّلوا كَلامَ اللّٰهِ", "قالَ أَعْلَمُ أَنَّ اللّٰهَ عَلى كُلِّ شَيْءٍ قَديرٌ", "إنْ تَنْصُرُوا اللّٰهَ يَنْصُرْكُمْ", "لا يَذْهَبُ الطّالِبُ"),
+            options = listOf("يُريدونَ أَنْ يُبَدِّلوا كَلامَ اللّٰهِ", "قالَ أَعْلَمُ أَنَّ اللّٰهَ عَلَى كُلِّ شَيْءٍ قَديرٌ", "إِنْ تَنْصُرُوا اللّٰهَ يَنْصُرْكُمْ", "لا يَذْهَبُ الطّالِبُ"),
             correctIndex = 0,
             explanation = "«أَنْ» (بدون تشدید) بر سر مضارع ← التزامی؛ «أَنَّ» مشدّد بر سر اسم است."
         ),
@@ -990,7 +990,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 8,
             sourceTag = "عربی ۲ · درس ۴ معرفه و نکره، ترجمهٔ مضارع (۱)",
-            question = "ترجمهٔ «لِكَيْلا تَحْزَنوا عَلى ما فاتَكُمْ» کدام است؟",
+            question = "ترجمهٔ «لِكَيْلا تَحْزَنوا عَلَى ما فاتَكُمْ» کدام است؟",
             options = listOf("اندوهگین نشوید بر آنچه از دستتان رفت", "اندوهگین نشدید بر آنچه از دستتان رفته بود", "تا بر آنچه از دست می‌دهید اندوهگین نمی‌شوید", "تا بر آنچه از دستتان رفت اندوهگین نشوید"),
             correctIndex = 3,
             explanation = "لِكَيْ + لا ← «تا … نشوید» (التزامیِ منفی)."
@@ -1040,7 +1040,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 4,
             sourceTag = "عربی ۲ · درس ۵ جملهٔ بعد از نکره",
-            question = "ترجمهٔ «إرْضاءُ النّاسِ غايَةٌ لا تُدْرَكُ» کدام است؟",
+            question = "ترجمهٔ «إِرْضاءُ النّاسِ غايَةٌ لا تُدْرَكُ» کدام است؟",
             options = listOf("راضی کردن مردم هدف نیست", "مردم راضی نمی‌شوند و هدفی ندارند", "راضی ساختن مردم هدفی است که به دست آورده نمی‌شود", "هدفِ راضی کردن مردم را درک نمی‌کنی"),
             correctIndex = 2,
             explanation = "«غايَةٌ» نکره است و «لا تُدْرَكُ» (مجهول) وصف آن."
@@ -1051,7 +1051,7 @@ internal object LessonPracticeBank1406Arabic {
             number = 5,
             sourceTag = "عربی ۲ · درس ۵ جملهٔ بعد از نکره",
             question = "در کدام عبارت بعد از اسم نکره جمله‌ای در وصف آن آمده است؟",
-            options = listOf("رَأَيْتُ الطّالِبَ يَكْتُبُ", "ذَهَبَ الْمُعَلِّمُ إلَى الصَّفِّ", "اَلطّالِبُ يَكْتُبُ دَرْسَهُ", "اَلْكِتابُ صَديقٌ يُنْقِذُكَ مِنْ مُصيبَةِ الْجَهْلِ"),
+            options = listOf("رَأَيْتُ الطّالِبَ يَكْتُبُ", "ذَهَبَ الْمُعَلِّمُ إِلَى الصَّفِّ", "اَلطّالِبُ يَكْتُبُ دَرْسَهُ", "اَلْكِتابُ صَديقٌ يُنْقِذُكَ مِنْ مُصيبَةِ الْجَهْلِ"),
             correctIndex = 3,
             explanation = "«صَديقٌ» نکره است و «يُنْقِذُكَ» آن را وصف می‌کند ← دوستی که …"
         ),
@@ -1161,7 +1161,7 @@ internal object LessonPracticeBank1406Arabic {
             number = 8,
             sourceTag = "عربی ۲ · درس ۶ ترجمهٔ مضارع (۲): لَمْ، لِـ، لا",
             question = "کدام گزینه «لا»ی نفی دارد (نه نهی)؟",
-            options = listOf("لا تَحْزَنْ إنَّ اللّٰهَ مَعَنا", "إنَّ اللّٰهَ لا يُغَيِّرُ ما بِقَوْمٍ", "وَلا يَحْزُنْكَ قَوْلُهُمْ", "لا تَظْلِمْ كَما لا تُحِبُّ أَنْ تُظْلَمَ"),
+            options = listOf("لا تَحْزَنْ إِنَّ اللّٰهَ مَعَنا", "إِنَّ اللّٰهَ لا يُغَيِّرُ ما بِقَوْمٍ", "وَلا يَحْزُنْكَ قَوْلُهُمْ", "لا تَظْلِمْ كَما لا تُحِبُّ أَنْ تُظْلَمَ"),
             correctIndex = 1,
             explanation = "«لا يُغَيِّرُ» با ضمهٔ آخر ← نفی (تغییر نمی‌دهد)."
         ),
@@ -1190,7 +1190,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 2,
             sourceTag = "عربی ۲ · درس ۷ افعال ناقصه",
-            question = "ترجمهٔ «إنَّ اللّٰهَ كانَ غَفورًا رَحيمًا» کدام است؟",
+            question = "ترجمهٔ «إِنَّ اللّٰهَ كانَ غَفورًا رَحيمًا» کدام است؟",
             options = listOf("بی‌گمان خدا آمرزنده و مهربان است", "بی‌گمان خدا آمرزنده و مهربان بود", "خدا آمرزنده و مهربان شد", "خدا آمرزنده و مهربان نیست"),
             correctIndex = 0,
             explanation = "«كانَ» در صفات خدا «است» ترجمه می‌شود."
@@ -1230,7 +1230,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 6,
             sourceTag = "عربی ۲ · درس ۷ افعال ناقصه",
-            question = "معنای «أَصْبَحَ» در «فَأَصْبَحْتُمْ بِنِعْمَتِهِ إخْوانًا» چیست؟",
+            question = "معنای «أَصْبَحَ» در «فَأَصْبَحْتُمْ بِنِعْمَتِهِ إِخْوانًا» چیست؟",
             options = listOf("صبح کرد", "بود", "شد", "نیست"),
             correctIndex = 2,
             explanation = "صارَ و أَصْبَحَ = شد."
@@ -1311,7 +1311,7 @@ internal object LessonPracticeBank1406Arabic {
             number = 5,
             sourceTag = "عربی ۳ · درس ۱ حروف مشبّهه و لای نفی جنس",
             question = "در کدام عبارت «لا» نفی جنس است؟",
-            options = listOf("لا تَحْزَنْ إنَّ اللّٰهَ مَعَنا", "الَّذينَ لا يَعْلَمونَ", "أَ أَنْتَ مِنْ بيرْجَنْدَ؟ لا", "ذٰلِكَ الْكِتابُ لا رَيْبَ فيهِ"),
+            options = listOf("لا تَحْزَنْ إِنَّ اللّٰهَ مَعَنا", "الَّذينَ لا يَعْلَمونَ", "أَ أَنْتَ مِنْ بيرْجَنْدَ؟ لا", "ذٰلِكَ الْكِتابُ لا رَيْبَ فيهِ"),
             correctIndex = 3,
             explanation = "«لا» بر سر اسم بی‌الـ با فتحه ← هیچ … نیست."
         ),
@@ -1340,7 +1340,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 8,
             sourceTag = "عربی ۳ · درس ۱ حروف مشبّهه و لای نفی جنس",
-            question = "ترجمهٔ «لا إكْراهَ فِي الدّينِ» کدام است؟",
+            question = "ترجمهٔ «لا إِكْراهَ فِي الدّينِ» کدام است؟",
             options = listOf("در دین اجبار نکنید", "اجبار در دین نبود", "دین را اجبار نکن", "هیچ اجباری در دین نیست"),
             correctIndex = 3,
             explanation = "«لا» بر سر اسم آمده (نفی جنس)، نه بر سر فعل (نهی)."
@@ -1353,7 +1353,7 @@ internal object LessonPracticeBank1406Arabic {
             question = "کدام گزینه معنای «لٰكِنَّ» را درست آورده است؟",
             options = listOf("ولی (کامل کردن پیام و رفع ابهام)", "همانا (تأکید)", "که (پیوند)", "کاش (آرزو)"),
             correctIndex = 0,
-            explanation = "لٰكِنَّ = ولی: إنَّ اللّٰهَ لَذو فَضْلٍ عَلَى النّاسِ وَلٰكِنَّ أَكْثَرَ النّاسِ لا يَشْكُرونَ."
+            explanation = "لٰكِنَّ = ولی: إِنَّ اللّٰهَ لَذو فَضْلٍ عَلَى النّاسِ وَلٰكِنَّ أَكْثَرَ النّاسِ لا يَشْكُرونَ."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-02-lesson2-hal",
@@ -1390,7 +1390,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 4,
             sourceTag = "عربی ۳ · درس ۲ حال",
-            question = "ترجمهٔ «وَخُلِقَ الْإنْسانُ ضَعيفًا» کدام است؟",
+            question = "ترجمهٔ «وَخُلِقَ الْإِنْسانُ ضَعيفًا» کدام است؟",
             options = listOf("و انسانِ ناتوان را آفرید", "و انسان ناتوانی آفرید", "و انسان ناتوان آفریده شد", "و انسان ضعف را آفرید"),
             correctIndex = 2,
             explanation = "ضَعيفًا حال است؛ «خُلِقَ» مجهول."
@@ -1450,7 +1450,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 1,
             sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
-            question = "در «حَضَرَ الزُّمَلاءُ في صالَةِ الِامْتِحانِ إلّا حامِدًا» مستثنى منه کدام است؟",
+            question = "در «حَضَرَ الزُّمَلاءُ في صالَةِ الِامْتِحانِ إِلّا حامِدًا» مستثنى منه کدام است؟",
             options = listOf("حامِدًا", "صالَةِ", "الزُّمَلاءُ", "الِامْتِحانِ"),
             correctIndex = 2,
             explanation = "مستثنى از «الزُّمَلاءُ» جدا شده است."
@@ -1460,7 +1460,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 2,
             sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
-            question = "در «اَلزُّمَلاءُ حَضَروا إلّا حامِدًا» مستثنى منه چیست؟",
+            question = "در «اَلزُّمَلاءُ حَضَروا إِلّا حامِدًا» مستثنى منه چیست؟",
             options = listOf("الزُّمَلاءُ (مرجع واو)", "واو در حَضَروا", "حامِدًا", "مستثنى منه ندارد"),
             correctIndex = 0,
             explanation = "طبق پانویس کتاب، مستثنى منه مرجع واو است، نه خود واو."
@@ -1470,38 +1470,38 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 3,
             sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
-            question = "ترجمهٔ «ما شاهَدْتُ فِي الْمَكْتَبَةِ إلّا كاظِمًا» کدام است؟",
+            question = "ترجمهٔ «ما شاهَدْتُ فِي الْمَكْتَبَةِ إِلّا كاظِمًا» کدام است؟",
             options = listOf("در کتابخانه کاظم را ندیدم", "در کتابخانه همه را جز کاظم دیدم", "کاظم را در کتابخانه دیدم و کسی دیگر را هم", "در کتابخانه فقط کاظم را دیدم"),
             correctIndex = 3,
-            explanation = "جملهٔ منفی + إلّا بدون مستثنى منه ← ترجمهٔ مثبت با «فقط»."
+            explanation = "جملهٔ منفی + إِلّا بدون مستثنى منه ← ترجمهٔ مثبت با «فقط»."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 4,
             sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
-            question = "ترجمهٔ «وَمَا الْحَياةُ الدُّنْيا إلّا لَعِبٌ وَلَهْوٌ» کدام است؟",
+            question = "ترجمهٔ «وَمَا الْحَياةُ الدُّنْيا إِلّا لَعِبٌ وَلَهْوٌ» کدام است؟",
             options = listOf("زندگی دنیا بازی و سرگرمی نیست", "زندگی دنیا فقط بازی و سرگرمی است", "زندگی دنیا جز بازی است", "بازی و سرگرمی زندگی دنیا نیست"),
             correctIndex = 1,
-            explanation = "ما … إلّا ← فقط."
+            explanation = "ما … إِلّا ← فقط."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 5,
             sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
-            question = "در «كُلُّ شَيْءٍ هالِكٌ إلّا وَجْهَهُ» مستثنى کدام است؟",
+            question = "در «كُلُّ شَيْءٍ هالِكٌ إِلّا وَجْهَهُ» مستثنى کدام است؟",
             options = listOf("كُلُّ شَيْءٍ", "وَجْهَ", "هالِكٌ", "ضمیر ـهُ"),
             correctIndex = 1,
-            explanation = "مستثنى بعد از «إلّا» آمده و منصوب است."
+            explanation = "مستثنى بعد از «إِلّا» آمده و منصوب است."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 6,
             sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
-            question = "در «فَسَجَدَ الْمَلائِكَةُ كُلُّهُمْ أَجْمَعونَ إلّا إبْليسَ» مستثنى منه کدام است؟",
-            options = listOf("إبْليسَ", "أَجْمَعونَ", "سَجَدَ", "الْمَلائِكَةُ"),
+            question = "در «فَسَجَدَ الْمَلائِكَةُ كُلُّهُمْ أَجْمَعونَ إِلّا إِبْليسَ» مستثنى منه کدام است؟",
+            options = listOf("إِبْليسَ", "أَجْمَعونَ", "سَجَدَ", "الْمَلائِكَةُ"),
             correctIndex = 3,
             explanation = "ابلیس از فرشتگان جدا شده؛ کلّهم و أجمعون تأکیدند."
         ),
@@ -1510,20 +1510,20 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 7,
             sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
-            question = "ترجمهٔ «لا يَيْأَسُ مِنْ رَوْحِ اللّٰهِ إلَّا الْقَوْمُ الْكافِرونَ» کدام است؟",
+            question = "ترجمهٔ «لا يَيْأَسُ مِنْ رَوْحِ اللّٰهِ إِلَّا الْقَوْمُ الْكافِرونَ» کدام است؟",
             options = listOf("فقط گروه کافران از رحمت خدا ناامید می‌شوند", "گروه کافران از رحمت خدا ناامید نمی‌شوند", "از رحمت خدا ناامید نشوید ای کافران", "جز کافران همه ناامید می‌شوند"),
             correctIndex = 0,
-            explanation = "منفی + إلّا بدون مستثنى منه ← «فقط»."
+            explanation = "منفی + إِلّا بدون مستثنى منه ← «فقط»."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
             subjectId = "arabic",
             number = 8,
             sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
-            question = "در «اِشْتَرَيْتُ أَنْواعَ الْفاكِهَةِ إلَّا الْأَناناسَ» ترجمهٔ درست کدام است؟",
+            question = "در «اِشْتَرَيْتُ أَنْواعَ الْفاكِهَةِ إِلَّا الْأَناناسَ» ترجمهٔ درست کدام است؟",
             options = listOf("فقط آناناس خریدم", "آناناس را از انواع میوه نخریدم و میوه نخریدم", "انواع میوه را خریدم جز آناناس", "انواع میوه و آناناس را خریدم"),
             correctIndex = 2,
-            explanation = "جملهٔ مثبت + إلّا ← «جز»."
+            explanation = "جملهٔ مثبت + إِلّا ← «جز»."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-03-lesson3-istithna-tamyiz",
@@ -1531,9 +1531,9 @@ internal object LessonPracticeBank1406Arabic {
             number = 9,
             sourceTag = "عربی ۳ · درس ۳ اسلوب استثنا",
             question = "کدام عبارت استثنا ندارد؟",
-            options = listOf("كُلُّ وِعاءٍ يَضيقُ بِما جُعِلَ فيهِ إلّا وِعاءَ الْعِلْمِ", "كُلُّ شَيْءٍ يَرْخُصُ إذا كَثُرَ إلَّا الْأَدَبَ", "حَلَّ الطُّلّابُ مَسائِلَ الرِّياضِيّاتِ إلّا مَسْأَلَةً", "إنَّ الْإنْسانَ لَفي خُسْرٍ"),
+            options = listOf("كُلُّ وِعاءٍ يَضيقُ بِما جُعِلَ فيهِ إِلّا وِعاءَ الْعِلْمِ", "كُلُّ شَيْءٍ يَرْخُصُ إذا كَثُرَ إِلَّا الْأَدَبَ", "حَلَّ الطُّلّابُ مَسائِلَ الرِّياضِيّاتِ إِلّا مَسْأَلَةً", "إِنَّ الْإِنْسانَ لَفي خُسْرٍ"),
             correctIndex = 3,
-            explanation = "عبارت «إنَّ الْإنْسانَ لَفي خُسْرٍ» به‌تنهایی «إلّا» ندارد؛ استثنا در آیهٔ بعد می‌آید."
+            explanation = "عبارت «إِنَّ الْإِنْسانَ لَفي خُسْرٍ» به‌تنهایی «إِلّا» ندارد؛ استثنا در آیهٔ بعد می‌آید."
         ),
         LessonPracticeQuestion(
             lessonId = "ar12-04-lesson4-5-monada-mafoul-ialal",
@@ -1640,7 +1640,7 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 2,
             sourceTag = "عربی ۳ · درس ۵ اسلوب ندا",
-            question = "ترجمهٔ «يا أَيُّهَا الْإنْسانُ» کدام است؟",
+            question = "ترجمهٔ «يا أَيُّهَا الْإِنْسانُ» کدام است؟",
             options = listOf("ای آن انسان", "ای انسان", "آن انسان", "ای کسی که انسان است"),
             correctIndex = 1,
             explanation = "«أَيُّها» ترجمه نمی‌شود."
@@ -1661,7 +1661,7 @@ internal object LessonPracticeBank1406Arabic {
             number = 4,
             sourceTag = "عربی ۳ · درس ۵ اسلوب ندا",
             question = "«اَللّٰهُمَّ» با کدام هم‌معناست؟",
-            options = listOf("لِلّٰهِ", "بِاللّٰهِ", "إنَّ اللّٰهَ", "يا أَللّٰهُ"),
+            options = listOf("لِلّٰهِ", "بِاللّٰهِ", "إِنَّ اللّٰهَ", "يا أَللّٰهُ"),
             correctIndex = 3,
             explanation = "لفظ جلاله دو گونه منادا می‌شود: يا أَللّٰهُ و اَللّٰهُمَّ."
         ),
@@ -1680,8 +1680,8 @@ internal object LessonPracticeBank1406Arabic {
             subjectId = "arabic",
             number = 6,
             sourceTag = "عربی ۳ · درس ۵ اسلوب ندا",
-            question = "در «رَبَّنا إنَّنا سَمِعْنا مُنادِيًا يُنادي لِلْإيمانِ» منادا کدام است؟",
-            options = listOf("مُنادِيًا", "الْإيمانِ", "رَبَّنا", "إنَّنا"),
+            question = "در «رَبَّنا إِنَّنا سَمِعْنا مُنادِيًا يُنادي لِلْإِيمانِ» منادا کدام است؟",
+            options = listOf("مُنادِيًا", "الْإِيمانِ", "رَبَّنا", "إِنَّنا"),
             correctIndex = 2,
             explanation = "«رَبَّنا» = يا رَبَّنا؛ «مُنادِيًا» (ندادهنده) مفعول است، نه منادا."
         ),
@@ -1704,6 +1704,966 @@ internal object LessonPracticeBank1406Arabic {
             options = listOf("الدَّعَواتِ", "مُجيبَ", "يا", "منادا ندارد"),
             correctIndex = 1,
             explanation = "مُجيبَ منادای مضاف است و الدَّعَواتِ مضاف‌الیه."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-01-horoof-harakat",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۱: حروف و حرکت‌ها (پایه — تألیفی)",
+            question = "کدام حرف در الفبای عربی نیست؟",
+            options = listOf("غ", "ق", "گ", "ض"),
+            correctIndex = 2,
+            explanation = "الفبای عربی همان الفبای فارسی است بدون چهار حرف «پ، چ، ژ، گ»."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-01-horoof-harakat",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۱: حروف و حرکت‌ها (پایه — تألیفی)",
+            question = "در «رَبّ» علامت روی «ب» چه می‌گوید؟",
+            options = listOf("حرف دو بار خوانده می‌شود (رَبْ‌ب)", "حرف خوانده نمی‌شود", "صدای «اَن» می‌دهد", "حرف ساکن است و یک بار خوانده می‌شود"),
+            correctIndex = 0,
+            explanation = "«ـّ» تشدید است: حرف یک بار ساکن و یک بار با حرکت خوانده می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-01-horoof-harakat",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۱: حروف و حرکت‌ها (پایه — تألیفی)",
+            question = "«كِتابٌ» چگونه خوانده می‌شود؟",
+            options = listOf("کِتابُن", "کِتابُ", "کُتُب", "کَتَبَ"),
+            correctIndex = 0,
+            explanation = "تنوین ضمه «ـٌ» یعنی «ـُ» + «ن» نانوشته: کِتابُن."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-01-horoof-harakat",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۱: حروف و حرکت‌ها (پایه — تألیفی)",
+            question = "کدام گزینه سه حرکت کوتاه عربی را درست نام برده است؟",
+            options = listOf("فتحه، سکون، تشدید", "تنوین، سکون، مدّ", "فتحه، کسره، ضمه", "کسره، تشدید، تنوین"),
+            correctIndex = 2,
+            explanation = "سه حرکت کوتاه: فتحه (اَ)، کسره (اِ)، ضمه (اُ). سکون یعنی بی‌حرکت؛ تشدید یعنی دو بار."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-01-horoof-harakat",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۱: حروف و حرکت‌ها (پایه — تألیفی)",
+            question = "در «قالَ» حرف «ا» چه نقشی دارد؟",
+            options = listOf("همزه است و جدا خوانده می‌شود", "حرف مدّ است و صدای «آ» را می‌کشد", "نشانهٔ مؤنث است", "تنوین است"),
+            correctIndex = 1,
+            explanation = "«ا، و، ي» بعد از حرکتِ هم‌جنس، حرف مدّ‌اند: قالَ = قا‌لَ."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-01-horoof-harakat",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۱: حروف و حرکت‌ها (پایه — تألیفی)",
+            question = "«ة» در «مَدْرَسَةٌ كَبيرَةٌ في قَرْيَتِنا» (وسط جمله) چگونه خوانده می‌شود؟",
+            options = listOf("مثل «ه»: مَدْرَسِه کَبیرِه", "خوانده نمی‌شود", "مثل «ا»: مَدْرَسا کَبیرا", "مثل «ت»: مَدْرَسَتُن کَبیرَتُن"),
+            correctIndex = 3,
+            explanation = "تاء گرد (ة) وسط کلام «ت» خوانده می‌شود؛ فقط هنگام وقف «ه»."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-01-horoof-harakat",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۱: حروف و حرکت‌ها (پایه — تألیفی)",
+            question = "فرق «عَلِمَ» و «عَلَّمَ» در چیست؟",
+            options = listOf("هیچ فرقی ندارند", "اولی اسم و دومی فعل است", "در تشدید و حرکت «ل»: دانست / آموخت", "در حرف اول: عین / الف"),
+            correctIndex = 2,
+            explanation = "حروف یکسان‌اند؛ تشدید و حرکت معنا را عوض کرده: عَلِمَ = دانست، عَلَّمَ = یاد داد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-01-horoof-harakat",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۱: حروف و حرکت‌ها (پایه — تألیفی)",
+            question = "در کدام کلمه «الـ» و تنوین درست به کار رفته است؟",
+            options = listOf("الْكِتابُ", "الْكِتابٌ", "الْكِتابًا", "الْكِتابٍ"),
+            correctIndex = 0,
+            explanation = "«الـ» و تنوین هرگز با هم نمی‌آیند: الْكِتابُ یا كِتابٌ."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-02-khandan-ravan",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۲: خواندن روان (پایه — تألیفی)",
+            question = "در کدام کلمه «ل»ی «الـ» خوانده نمی‌شود؟",
+            options = listOf("الْقَمَر", "الْكِتاب", "الْبَيْت", "الشَّمْس"),
+            correctIndex = 3,
+            explanation = "«ش» حرف شمسی است: «ل» خوانده نمی‌شود و «ش» مشدّد است (اَش‌شَمس)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-02-khandan-ravan",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۲: خواندن روان (پایه — تألیفی)",
+            question = "در «الْقَمَرُ» چرا روی «ل» سکون آمده است؟",
+            options = listOf("چون «ق» شمسی است", "چون «ق» قمری است و «ل» خوانده می‌شود", "چون «ل» حرف مدّ است", "چون کلمه نکره است"),
+            correctIndex = 1,
+            explanation = "در «الـ» قمری، «ل» ساکن و خوانده می‌شود: اَل‌قَمَر."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-02-khandan-ravan",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۲: خواندن روان (پایه — تألیفی)",
+            question = "«بِسْمِ اللّٰهِ» چگونه خوانده می‌شود؟",
+            options = listOf("بِسْمِ اَلّاه", "بِسْمِ‌لّاه (همزهٔ «الله» وسط کلام خوانده نمی‌شود)", "بِسْمُ اللّاه", "بِسْ مِلاه با تنوین"),
+            correctIndex = 1,
+            explanation = "همزهٔ «ال» همزهٔ وصل است و وسط گفتار نمی‌آید."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-02-khandan-ravan",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۲: خواندن روان (پایه — تألیفی)",
+            question = "در «ذَهَبوا» الفِ آخر چیست؟",
+            options = listOf("الف تنوین است", "حرف مدّ است و «آ» خوانده می‌شود", "نشانهٔ مثنی است", "الف جمع است و خوانده نمی‌شود"),
+            correctIndex = 3,
+            explanation = "الفِ بعد از واو جمع فقط نوشته می‌شود: ذَهَبو."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-02-khandan-ravan",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۲: خواندن روان (پایه — تألیفی)",
+            question = "هنگام وقف بر «رَأَيْتُ كِتابًا» آخر کلمه چگونه خوانده می‌شود؟",
+            options = listOf("کِتابا", "کِتابَن", "کِتابْ", "کِتابِه"),
+            correctIndex = 0,
+            explanation = "در وقف، تنوین نصب «ـً» به «ا» تبدیل می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-02-khandan-ravan",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۲: خواندن روان (پایه — تألیفی)",
+            question = "کدام همزه همیشه خوانده می‌شود، حتی وسط جمله؟",
+            options = listOf("همزهٔ «اِذْهَبْ» (همزهٔ وصل)", "همزهٔ «الْبَيْت»", "همزهٔ «أَنا» (همزهٔ قطع)", "همزهٔ «اِسْم» وسط جمله"),
+            correctIndex = 2,
+            explanation = "همزهٔ قطع (أ، إ) نمی‌افتد؛ همزهٔ وصل (ا) وسط کلام حذف می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-02-khandan-ravan",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۲: خواندن روان (پایه — تألیفی)",
+            question = "«فِي الْبَيْتِ» چگونه خوانده می‌شود؟",
+            options = listOf("فی اَل‌بَیْتِ", "فی‌بَیْتِ", "فِیَل‌بَیْتِ", "فِل‌بَیْتِ (یای «في» کوتاه می‌شود)"),
+            correctIndex = 3,
+            explanation = "حرف مدّ پیش از ساکنِ «الـ» کوتاه می‌شود و همزهٔ وصل می‌افتد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-02-khandan-ravan",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۲: خواندن روان (پایه — تألیفی)",
+            question = "در «اللَّيْل» حرف «ل» دوم چه حکمی دارد؟",
+            options = listOf("«ل» قمری است و ساکن است", "«ل» شمسی است؛ تشدید دارد: اَل‌لَیل", "هر دو «ل» حذف می‌شوند", "«ل» اول با کسره خوانده می‌شود"),
+            correctIndex = 1,
+            explanation = "خود «ل» از حروف شمسی است؛ پس «اللَّيْل» با تشدید خوانده می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-03-risheh-vazn",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۳: ریشه و وزن (پایه — تألیفی)",
+            question = "حروف اصلی «مَكْتوب» کدام‌اند؟",
+            options = listOf("م ك ت", "ك ت و", "ك ت ب", "م ت ب"),
+            correctIndex = 2,
+            explanation = "«مَـ» و «و» زائدند؛ ریشه همان «ك ت ب» است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-03-risheh-vazn",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۳: ریشه و وزن (پایه — تألیفی)",
+            question = "وزن «عالِم» کدام است؟",
+            options = listOf("فاعِل", "مَفْعول", "فَعّال", "فَعيل"),
+            correctIndex = 0,
+            explanation = "عالِم: ع = ف، ا زائد، ل = ع، م = ل ← فاعِل (انجام‌دهنده)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-03-risheh-vazn",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۳: ریشه و وزن (پایه — تألیفی)",
+            question = "کدام کلمه بر وزن «مَفْعَل» و به معنای «جای کار» است؟",
+            options = listOf("مَلْعَب", "لاعِب", "مَلْعوب", "لَعّاب"),
+            correctIndex = 0,
+            explanation = "مَفْعَل معمولاً اسم مکان است: مَلْعَب = ورزشگاه."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-03-risheh-vazn",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۳: ریشه و وزن (پایه — تألیفی)",
+            question = "ریشهٔ «عَلَّمَ» چند حرف دارد و کدام است؟",
+            options = listOf("چهار حرف: ع ل ل م", "دو حرف: ع ل", "سه حرف: ع ل م", "پنج حرف: ع ل ل م ا"),
+            correctIndex = 2,
+            explanation = "حرف مشدّد یک حرف است که دو بار آمده؛ در ریشه یک بار شمرده می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-03-risheh-vazn",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۳: ریشه و وزن (پایه — تألیفی)",
+            question = "در «عِلْم» کدام حرف زائد است؟",
+            options = listOf("م", "هیچ‌کدام؛ هر سه حرف اصلی‌اند", "ع", "ل"),
+            correctIndex = 1,
+            explanation = "هر «م» زائد نیست؛ «عِلْم» از ریشهٔ «ع ل م» است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-03-risheh-vazn",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۳: ریشه و وزن (پایه — تألیفی)",
+            question = "«غَفّار» بر چه معنایی دلالت دارد؟",
+            options = listOf("آمرزیده‌شده", "آمرزش", "جای آمرزش", "بسیار آمرزنده"),
+            correctIndex = 3,
+            explanation = "وزن «فَعّال» بر بسیاری (مبالغه) دلالت دارد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-03-risheh-vazn",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۳: ریشه و وزن (پایه — تألیفی)",
+            question = "«مَصْدَر» یعنی چه؟",
+            options = listOf("انجام‌دهندهٔ کار", "زمان گذشتهٔ فعل", "نامِ کار، مثل «نوشتن»", "جای انجام کار"),
+            correctIndex = 2,
+            explanation = "مصدر نامِ خودِ کار است: كِتابَة = نوشتن."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-03-risheh-vazn",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۳: ریشه و وزن (پایه — تألیفی)",
+            question = "کدام گزینه همگی از یک ریشه‌اند؟",
+            options = listOf("كاتِب، مَكْتَبَة، كُتُب", "كاتِب، كَلْب، كَبير", "مَكْتَبَة، مَلْعَب، مَطْبَخ", "كَتَبَ، قَرَأَ، دَرَسَ"),
+            correctIndex = 0,
+            explanation = "هر سه حرف اصلی «ك ت ب» دارند؛ گزینه‌های دیگر فقط وزن یا حرف اول مشترک دارند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-04-esm-feal-harf",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۴: اسم، فعل، حرف و جنس (پایه — تألیفی)",
+            question = "در «ذَهَبَ الطّالِبُ إِلَى الْمَدْرَسَةِ» کدام کلمه حرف است؟",
+            options = listOf("ذَهَبَ", "الطّالِبُ", "الْمَدْرَسَةِ", "إلى"),
+            correctIndex = 3,
+            explanation = "«إلى» حرف جرّ است؛ ذَهَبَ فعل و دو کلمهٔ دیگر اسم‌اند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-04-esm-feal-harf",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۴: اسم، فعل، حرف و جنس (پایه — تألیفی)",
+            question = "کدام کلمه اسم است؟",
+            options = listOf("يَكْتُبُ", "هٰذا", "مِنْ", "لَمْ"),
+            correctIndex = 1,
+            explanation = "اسم اشاره، ضمیر و «مَنْ / ما» پرسشی اسم‌اند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-04-esm-feal-harf",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۴: اسم، فعل، حرف و جنس (پایه — تألیفی)",
+            question = "کدام نشانه مخصوص فعل است؟",
+            options = listOf("داشتن «الـ»", "آمدنِ «سَـ» یا «لَمْ» بر سر آن", "داشتن تنوین", "داشتن «ة» در آخر"),
+            correctIndex = 1,
+            explanation = "«الـ»، تنوین و «ة» نشانهٔ اسم‌اند؛ «سَـ، سَوْفَ، لَمْ، قَدْ» بر سر فعل می‌آیند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-04-esm-feal-harf",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۴: اسم، فعل، حرف و جنس (پایه — تألیفی)",
+            question = "کدام اسم با وجود نداشتن «ة» مؤنث است؟",
+            options = listOf("قَمَر", "كِتاب", "بَيْت", "شَمْس"),
+            correctIndex = 3,
+            explanation = "شَمْس، أَرْض، نار، نَفْس، يَد، عَيْن مؤنث سماعی‌اند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-04-esm-feal-harf",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۴: اسم، فعل، حرف و جنس (پایه — تألیفی)",
+            question = "«حَمْزَة» از نظر جنس چیست؟",
+            options = listOf("مذکر (نام مرد)", "مؤنث چون «ة» دارد", "هم مذکر هم مؤنث", "جمع است"),
+            correctIndex = 0,
+            explanation = "«ة» در نام مرد نشانهٔ مؤنث نیست."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-04-esm-feal-harf",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۴: اسم، فعل، حرف و جنس (پایه — تألیفی)",
+            question = "صفت مناسب برای «الْبِنْتُ» کدام است؟",
+            options = listOf("الْمُؤَدَّبُ", "مُؤَدَّبَةٌ", "الْمُؤَدَّبَةُ", "الْمُؤَدَّبونَ"),
+            correctIndex = 2,
+            explanation = "صفت در جنس، عدد و معرفه بودن از موصوف پیروی می‌کند: الْبِنْتُ الْمُؤَدَّبَةُ."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-04-esm-feal-harf",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۴: اسم، فعل، حرف و جنس (پایه — تألیفی)",
+            question = "کدام کلمه به‌خاطر «ـاء» پایانی مؤنث است؟",
+            options = listOf("صَدْر", "صَديق", "صَباح", "صَحْراء"),
+            correctIndex = 3,
+            explanation = "«ـاء» زائد پایان کلمه (صَحْراء) از نشانه‌های مؤنث است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-04-esm-feal-harf",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۴: اسم، فعل، حرف و جنس (پایه — تألیفی)",
+            question = "در «مَنْ كَتَبَ؟» نوع کلمهٔ «مَنْ» چیست؟",
+            options = listOf("حرف جرّ", "اسم (پرسشی)", "فعل", "حرف پرسش"),
+            correctIndex = 1,
+            explanation = "«مَنْ» و «ما» پرسشی اسم‌اند؛ «مِنْ» (با کسره) حرف جرّ است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-05-mofrad-mosanna-jam",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۵: مفرد، مثنی، جمع و اسم اشاره (پایه — تألیفی)",
+            question = "«الْمُعَلِّمَيْنِ» چیست؟",
+            options = listOf("جمع مذکر سالم", "جمع مؤنث سالم", "مثنی (دو معلم)", "مفرد"),
+            correctIndex = 2,
+            explanation = "ـَيْنِ (فتحه پیش از ی) نشانهٔ مثنی است؛ جمع «ـِينَ» است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-05-mofrad-mosanna-jam",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۵: مفرد، مثنی، جمع و اسم اشاره (پایه — تألیفی)",
+            question = "جمع مؤنث سالمِ «طالِبَة» کدام است؟",
+            options = listOf("طالِبات", "طالِبونَ", "طُلّاب", "طالِبَتانِ"),
+            correctIndex = 0,
+            explanation = "جمع مؤنث سالم با «ـات» ساخته می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-05-mofrad-mosanna-jam",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۵: مفرد، مثنی، جمع و اسم اشاره (پایه — تألیفی)",
+            question = "«أَشْجار» چه نوع جمعی است؟",
+            options = listOf("جمع مکسر «شَجَرَة»", "جمع مؤنث سالم", "مثنی", "جمع مذکر سالم"),
+            correctIndex = 0,
+            explanation = "شکل کلمه شکسته شده و نشانهٔ «ـون / ـات» ندارد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-05-mofrad-mosanna-jam",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۵: مفرد، مثنی، جمع و اسم اشاره (پایه — تألیفی)",
+            question = "کدام کلمه جمع نیست؟",
+            options = listOf("مُسْلِمونَ", "أَوْلاد", "إِنْسان", "كَلِمات"),
+            correctIndex = 2,
+            explanation = "«إِنْسان» مفرد است؛ «ـان» در آن نشانهٔ مثنی نیست."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-05-mofrad-mosanna-jam",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۵: مفرد، مثنی، جمع و اسم اشاره (پایه — تألیفی)",
+            question = "اسم اشارهٔ مناسب «… الطّالِبانِ» (نزدیک) کدام است؟",
+            options = listOf("هٰذا", "هٰذانِ", "هٰؤُلاءِ", "هاتانِ"),
+            correctIndex = 1,
+            explanation = "برای مثنای مذکر نزدیک «هٰذانِ / هٰذَيْنِ» به کار می‌رود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-05-mofrad-mosanna-jam",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۵: مفرد، مثنی، جمع و اسم اشاره (پایه — تألیفی)",
+            question = "ترجمهٔ «تِلْكَ الشَّجَرَةُ» کدام است؟",
+            options = listOf("آن درخت‌ها", "این درخت", "آن یک درخت است", "آن درخت"),
+            correctIndex = 3,
+            explanation = "اسم اشاره پیش از اسمِ «الـ»دار، مفرد و بی «است» ترجمه می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-05-mofrad-mosanna-jam",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۵: مفرد، مثنی، جمع و اسم اشاره (پایه — تألیفی)",
+            question = "کدام گزینه برای جمعِ غیرانسان درست است؟",
+            options = listOf("الْأَشْجارُ جَميلونَ", "الْأَشْجارُ جَميلانِ", "الْأَشْجارُ جَميلَةٌ", "الْأَشْجارُ جَميلٌ"),
+            correctIndex = 2,
+            explanation = "جمع غیرانسان در حکم مفرد مؤنث است: صفت و خبرش مفرد مؤنث می‌آید."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-05-mofrad-mosanna-jam",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۵: مفرد، مثنی، جمع و اسم اشاره (پایه — تألیفی)",
+            question = "ترجمهٔ «هٰؤُلاءِ مُعَلِّمونَ» کدام است؟",
+            options = listOf("این‌ها معلم‌اند", "این معلمان", "آن‌ها معلم بودند", "این دو معلم‌اند"),
+            correctIndex = 0,
+            explanation = "اسم اشاره پیش از اسم بی‌الـ، جمله می‌سازد: این‌ها … هستند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-06-zamir",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۶: ضمیرهای منفصل و متصل (پایه — تألیفی)",
+            question = "ضمیر متصلِ «هُما» کدام است؟",
+            options = listOf("ـهُمْ", "ـكُما", "ـها", "ـهُما"),
+            correctIndex = 3,
+            explanation = "هر ضمیر منفصل یک شکل متصل دارد: هُما ← ـهُما."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-06-zamir",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۶: ضمیرهای منفصل و متصل (پایه — تألیفی)",
+            question = "ترجمهٔ «كِتابُكُمْ» کدام است؟",
+            options = listOf("کتابشان", "کتابتان", "کتابت", "کتاب‌هایمان"),
+            correctIndex = 1,
+            explanation = "«ـكُمْ» ضمیر متصلِ «أَنْتُمْ» است: ـتان."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-06-zamir",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۶: ضمیرهای منفصل و متصل (پایه — تألیفی)",
+            question = "در «نَصَرَهُ اللّٰهُ» نقش «ـهُ» چیست؟",
+            options = listOf("فاعل", "مفعول («او را»)", "مضاف‌الیه", "مبتدا"),
+            correctIndex = 1,
+            explanation = "ضمیر متصل به فعل مفعول است؛ فاعل «اللّٰهُ» بعد از آن آمده: خدا او را یاری کرد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-06-zamir",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۶: ضمیرهای منفصل و متصل (پایه — تألیفی)",
+            question = "ضمیر منفصلِ «ـنا» در «رَبُّنا» کدام است؟",
+            options = listOf("أَنا", "هُنَّ", "أَنْتُما", "نَحْنُ"),
+            correctIndex = 3,
+            explanation = "«ـنا» ضمیر متصلِ «نَحْنُ» (ما) است: پروردگارمان."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-06-zamir",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۶: ضمیرهای منفصل و متصل (پایه — تألیفی)",
+            question = "ضمیر مناسب برای «الْكُتُبُ» در «… مُفيدَةٌ» کدام است؟",
+            options = listOf("هِيَ", "هُمْ", "هُوَ", "هُما"),
+            correctIndex = 0,
+            explanation = "جمع غیرانسان با ضمیر مفرد مؤنث (هِيَ / ـها) می‌آید."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-06-zamir",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۶: ضمیرهای منفصل و متصل (پایه — تألیفی)",
+            question = "در «مَعَكِ» ضمیر به چه کسی برمی‌گردد؟",
+            options = listOf("تو (مرد)", "شما (مردان)", "تو (زن)", "او (زن)"),
+            correctIndex = 2,
+            explanation = "«ـكِ» با کسره برای مخاطب مؤنث است؛ «ـكَ» برای مذکر."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-06-zamir",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۶: ضمیرهای منفصل و متصل (پایه — تألیفی)",
+            question = "«ـني» در «يَنْصُرُني» چیست؟",
+            options = listOf("ضمیر «نا» (ما را)", "نون جمع مؤنث", "نشانهٔ مثنی", "نون وقایه + ضمیر «ي» (مرا)"),
+            correctIndex = 3,
+            explanation = "پیش از «ي»ی متکلم که به فعل بچسبد «ن» وقایه می‌آید: یاری‌ام می‌کند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-06-zamir",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۶: ضمیرهای منفصل و متصل (پایه — تألیفی)",
+            question = "کدام ضمیر منفصل برای جمع مؤنث غایب است؟",
+            options = listOf("هُمْ", "هُنَّ", "أَنْتُنَّ", "هِيَ"),
+            correctIndex = 1,
+            explanation = "هُنَّ = آن زنان؛ أَنْتُنَّ = شما زنان."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-07-mazi",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۷: فعل ماضی (پایه — تألیفی)",
+            question = "«ذَهَبْتِ» برای کدام شخص است؟",
+            options = listOf("أَنا (رفتم)", "هِيَ (او رفت)", "أَنْتِ (تو زن رفتی)", "أَنْتَ (تو مرد رفتی)"),
+            correctIndex = 2,
+            explanation = "شناسهٔ «ـتِ» با کسره برای مخاطب مؤنث است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-07-mazi",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۷: فعل ماضی (پایه — تألیفی)",
+            question = "ترجمهٔ «كَتَبْنا» کدام است؟",
+            options = listOf("نوشتیم", "نوشتند (آن زنان)", "نوشت", "می‌نویسیم"),
+            correctIndex = 0,
+            explanation = "«ـنا» با فتحه پیش از آن (كَتَبْنا) = ما؛ «ـْنَ» (كَتَبْنَ) = آن زنان."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-07-mazi",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۷: فعل ماضی (پایه — تألیفی)",
+            question = "فرق «ذَهَبَتْ» و «ذَهَبْتَ» چیست؟",
+            options = listOf("او (زن) رفت / تو (مرد) رفتی", "هر دو «رفتی» است", "رفتم / رفتیم", "او رفت / آن‌ها رفتند"),
+            correctIndex = 0,
+            explanation = "«ـَتْ» ساکن نشانهٔ غایب مؤنث، «ـْتَ» مفتوح نشانهٔ مخاطب مذکر."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-07-mazi",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۷: فعل ماضی (پایه — تألیفی)",
+            question = "ترجمهٔ «ما ذَهَبوا» کدام است؟",
+            options = listOf("نروید", "چه رفتند؟", "نرفتند", "رفتند"),
+            correctIndex = 2,
+            explanation = "«ما» + ماضی = ماضی منفی."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-07-mazi",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۷: فعل ماضی (پایه — تألیفی)",
+            question = "ترجمهٔ «قَدْ نَجَحَ الطّالِبُ» کدام دقیق‌تر است؟",
+            options = listOf("دانش‌آموز موفق می‌شود", "دانش‌آموز موفق شده است", "دانش‌آموز موفق نشد", "دانش‌آموز موفق شود"),
+            correctIndex = 1,
+            explanation = "«قَدْ» + ماضی معمولاً به ماضی نقلی ترجمه می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-07-mazi",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۷: فعل ماضی (پایه — تألیفی)",
+            question = "در «ذَهَبَ الطُّلّابُ» چرا فعل مفرد است؟",
+            options = listOf("چون «الطُّلّابُ» مفرد است", "چون فعل مؤنث است", "اشتباه چاپی است", "فعلِ پیش از فاعلِ اسم ظاهر مفرد می‌آید"),
+            correctIndex = 3,
+            explanation = "فعل پیش از فاعلِ جمع مفرد می‌آید؛ در فارسی «رفتند» ترجمه کن."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-07-mazi",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۷: فعل ماضی (پایه — تألیفی)",
+            question = "ماضیِ «أَنْتُما» از «ذَهَبَ» کدام است؟",
+            options = listOf("ذَهَبا", "ذَهَبْتُمْ", "ذَهَبْتُما", "ذَهَبْتُنَّ"),
+            correctIndex = 2,
+            explanation = "ـتُما = شما دو نفر؛ ذَهَبا = آن دو رفتند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-07-mazi",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۷: فعل ماضی (پایه — تألیفی)",
+            question = "پایهٔ (صیغهٔ اول) فعل ماضی کدام است؟",
+            options = listOf("سوم‌شخص مفرد مذکر: ذَهَبَ", "اول‌شخص مفرد: ذَهَبْتُ", "دوم‌شخص مفرد: ذَهَبْتَ", "سوم‌شخص جمع: ذَهَبوا"),
+            correctIndex = 0,
+            explanation = "ماضی ساده‌ترین شکل را در «هُوَ» دارد و بقیهٔ صیغه‌ها با افزودن شناسه ساخته می‌شوند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-08-mozare",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۸: فعل مضارع (پایه — تألیفی)",
+            question = "«نَكْتُبُ» برای کدام شخص است؟",
+            options = listOf("أَنا (می‌نویسم)", "هُمْ (می‌نویسند)", "أَنْتَ (می‌نویسی)", "نَحْنُ (می‌نویسیم)"),
+            correctIndex = 3,
+            explanation = "حرف «نَـ» در آغاز مضارع نشانهٔ «ما» است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-08-mozare",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۸: فعل مضارع (پایه — تألیفی)",
+            question = "«تَذْهَبُ» برای کدام دو شخص به کار می‌رود؟",
+            options = listOf("أَنا و نَحْنُ", "أَنْتَ و هِيَ", "هُوَ و هُمْ", "أَنْتِ و أَنْتُنَّ"),
+            correctIndex = 1,
+            explanation = "تَذْهَبُ هم «تو (مرد) می‌روی» است و هم «او (زن) می‌رود»؛ از جمله تشخیص بده."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-08-mozare",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۸: فعل مضارع (پایه — تألیفی)",
+            question = "ترجمهٔ «سَيَرْجِعُ» کدام است؟",
+            options = listOf("برگشت", "برخواهد گشت", "برنمی‌گردد", "برنخواهد گشت"),
+            correctIndex = 1,
+            explanation = "«سَـ» و «سَوْفَ» بر سر مضارع معنای آینده می‌دهند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-08-mozare",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۸: فعل مضارع (پایه — تألیفی)",
+            question = "ترجمهٔ «لَنْ نَنْسَى» کدام است؟",
+            options = listOf("فراموش نمی‌کنیم", "فراموش نکردیم", "فراموش کنیم", "فراموش نخواهیم کرد"),
+            correctIndex = 3,
+            explanation = "«لَنْ» + مضارع = آیندهٔ منفی."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-08-mozare",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۸: فعل مضارع (پایه — تألیفی)",
+            question = "«تَذْهَبينَ» چیست؟",
+            options = listOf("مضارعِ مفرد مؤنث مخاطب (تو زن می‌روی)", "مضارعِ جمع مذکر", "مضارعِ جمع مؤنث غایب", "ماضیِ مفرد مؤنث"),
+            correctIndex = 0,
+            explanation = "«ـينَ» در تَذْهَبينَ نشانهٔ جمع نیست؛ برای «أَنْتِ» است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-08-mozare",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۸: فعل مضارع (پایه — تألیفی)",
+            question = "کدام فعل مضارع نیست؟",
+            options = listOf("يَتَعَلَّمُ", "أَتَعَلَّمُ", "تَعَلَّمَ", "نَتَعَلَّمُ"),
+            correctIndex = 2,
+            explanation = "«تَعَلَّمَ» با «تَـ» شروع شده ولی آخرش فتحه دارد و ماضی است (یاد گرفت)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-08-mozare",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۸: فعل مضارع (پایه — تألیفی)",
+            question = "ترجمهٔ «لا يَكْذِبُ الْمُؤْمِنُ» کدام است؟",
+            options = listOf("مؤمن نباید دروغ بگوید", "مؤمن دروغ نگفت", "ای مؤمن دروغ نگو", "مؤمن دروغ نمی‌گوید"),
+            correctIndex = 3,
+            explanation = "«لا» + مضارعِ مرفوع (با ضمه) نفی است: نمی‌…"
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-08-mozare",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۸: فعل مضارع (پایه — تألیفی)",
+            question = "مضارعِ «هُنَّ» از «كَتَبَ» کدام است؟",
+            options = listOf("تَكْتُبْنَ", "يَكْتُبْنَ", "يَكْتُبونَ", "كَتَبْنَ"),
+            correctIndex = 1,
+            explanation = "يَـ … ـْنَ = آن زنان می‌نویسند؛ تَكْتُبْنَ برای «أَنْتُنَّ» است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-09-amr-nahy",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۹: امر و نهی (پایه — تألیفی)",
+            question = "امرِ «تَكْتُبُ» کدام است؟",
+            options = listOf("اِكْتُبْ", "لا تَكْتُبْ", "اُكْتُبْ", "كَتَبَ"),
+            correctIndex = 2,
+            explanation = "حرف وسطِ «تَكْتُبُ» ضمه دارد، پس همزهٔ امر «اُ» است: اُكْتُبْ."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-09-amr-nahy",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۹: امر و نهی (پایه — تألیفی)",
+            question = "امرِ «تَجْلِسُ» کدام است؟",
+            options = listOf("اِجْلِسْ", "اُجْلُسْ", "تَجْلِسْ", "لا تَجْلِسْ"),
+            correctIndex = 0,
+            explanation = "حرف وسط کسره دارد، پس همزهٔ امر «اِ» است: اِجْلِسْ."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-09-amr-nahy",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۹: امر و نهی (پایه — تألیفی)",
+            question = "نهیِ «تَذْهَبونَ» کدام است؟",
+            options = listOf("لا تَذْهَبوا", "لا تَذْهَبونَ", "اِذْهَبوا", "لا يَذْهَبوا"),
+            correctIndex = 0,
+            explanation = "نهی: «لا» + مضارع مخاطب، با حذف نونِ آخر: لا تَذْهَبوا (نروید)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-09-amr-nahy",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۹: امر و نهی (پایه — تألیفی)",
+            question = "فرق «لا تَكْتُبُ» و «لا تَكْتُبْ» چیست؟",
+            options = listOf("هر دو نهی‌اند", "ننوشتی / نمی‌نویسی", "نمی‌نویسی (نفی) / ننویس (نهی)", "هر دو نفی‌اند"),
+            correctIndex = 2,
+            explanation = "آخرِ مرفوع (ـُ) نشانهٔ نفی و آخرِ ساکن (ـْ) نشانهٔ نهی است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-09-amr-nahy",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۹: امر و نهی (پایه — تألیفی)",
+            question = "امرِ «تَكْتُبْنَ» کدام است؟",
+            options = listOf("اُكْتُبْ", "اُكْتُبْنَ", "اُكْتُبوا", "اُكْتُبي"),
+            correctIndex = 1,
+            explanation = "نونِ جمع مؤنث در امر و نهی حذف نمی‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-09-amr-nahy",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۹: امر و نهی (پایه — تألیفی)",
+            question = "در «اِذْهَبي» حرف «ي» چیست؟",
+            options = listOf("ضمیر مفعولی «مرا»", "نشانهٔ جمع", "حرف مضارع", "ضمیر فاعلِ مؤنث (تو زن برو)"),
+            correctIndex = 3,
+            explanation = "اِذْهَبي امرِ «أَنْتِ» است؛ «ي» ضمیر فاعل است، نه «مرا»."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-09-amr-nahy",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۹: امر و نهی (پایه — تألیفی)",
+            question = "ترجمهٔ «لا تَيْأَسوا» کدام است؟",
+            options = listOf("ناامید نمی‌شوید", "ناامید نشدند", "ناامید نشوید", "ناامید شوید"),
+            correctIndex = 2,
+            explanation = "«لا» + مضارعِ بی‌نون (تَيْأَسوا) = نهی."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-09-amr-nahy",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۹: امر و نهی (پایه — تألیفی)",
+            question = "در نهی کدام حرف مضارع حذف نمی‌شود؟",
+            options = listOf("«تَـ» در اول فعل", "«ـونَ» در آخر جمع مذکر", "«ـينَ» در مفرد مؤنث", "«ـانِ» در مثنی"),
+            correctIndex = 0,
+            explanation = "در امر «تَـ» می‌افتد ولی در نهی می‌ماند: لا تَذْهَبْ."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-10-marefe-nakare-jar",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۰: معرفه و نکره، اضافه و حروف جرّ (پایه — تألیفی)",
+            question = "ترجمهٔ «رَأَيْتُ طائِرًا» کدام است؟",
+            options = listOf("پرنده را دیدم", "پرندگان را دیدم", "آن پرنده را دیدم", "پرنده‌ای دیدم"),
+            correctIndex = 3,
+            explanation = "اسم نکره (با تنوین) در فارسی با «ـی» یا «یک» ترجمه می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-10-marefe-nakare-jar",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۰: معرفه و نکره، اضافه و حروف جرّ (پایه — تألیفی)",
+            question = "در «بابُ الْبَيْتِ» نقش «الْبَيْتِ» چیست؟",
+            options = listOf("صفت و مرفوع", "مضاف‌الیه و مجرور", "مفعول و منصوب", "خبر و مرفوع"),
+            correctIndex = 1,
+            explanation = "بابُ مضاف (بی الـ و تنوین) و الْبَيْتِ مضاف‌الیه (مجرور) است: درِ خانه."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-10-marefe-nakare-jar",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۰: معرفه و نکره، اضافه و حروف جرّ (پایه — تألیفی)",
+            question = "کدام ترکیب درست است؟",
+            options = listOf("الْكِتابُ الطّالِبِ", "كِتابُ الطّالِبِ", "كِتابٌ الطّالِبِ", "كِتابُ الطّالِبُ"),
+            correctIndex = 1,
+            explanation = "مضاف «الـ» و تنوین نمی‌گیرد و مضاف‌الیه مجرور است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-10-marefe-nakare-jar",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۰: معرفه و نکره، اضافه و حروف جرّ (پایه — تألیفی)",
+            question = "ترجمهٔ «لي أَخٌ» کدام است؟",
+            options = listOf("برادرم هستم", "برای برادرم", "برادر من آمد", "برادری دارم"),
+            correctIndex = 3,
+            explanation = "«لِـ / عِنْدَ» + اسم یا ضمیر در آغاز جمله معنای «داشتن» می‌دهد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-10-marefe-nakare-jar",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۰: معرفه و نکره، اضافه و حروف جرّ (پایه — تألیفی)",
+            question = "معنای «عَلَى» در «الْكِتابُ عَلَى الْمِنْضَدَةِ» چیست؟",
+            options = listOf("روی", "از", "مانند", "درباره"),
+            correctIndex = 0,
+            explanation = "عَلَى = بر، روی: کتاب روی میز است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-10-marefe-nakare-jar",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۰: معرفه و نکره، اضافه و حروف جرّ (پایه — تألیفی)",
+            question = "کدام کلمه با وجود تنوین معرفه است؟",
+            options = listOf("رَجُلٌ", "كِتابٌ", "مُحَمَّدٌ", "طالِبٌ"),
+            correctIndex = 2,
+            explanation = "اسم خاص (عَلَم) معرفه است، حتی اگر تنوین بگیرد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-10-marefe-nakare-jar",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۰: معرفه و نکره، اضافه و حروف جرّ (پایه — تألیفی)",
+            question = "علامت جرّ در «مِنَ الْمُسْلِمينَ» چیست؟",
+            options = listOf("ـِ", "ـونَ", "ـَيْنِ", "ـينَ (جمع مذکر سالم)"),
+            correctIndex = 3,
+            explanation = "اسمِ بعد از حرف جرّ مجرور است؛ جمع مذکر سالم در جرّ «ـينَ» می‌گیرد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-10-marefe-nakare-jar",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۰: معرفه و نکره، اضافه و حروف جرّ (پایه — تألیفی)",
+            question = "ترجمهٔ «اَلْعِلْمُ نورٌ» کدام است؟",
+            options = listOf("علم نوری است که", "علم نور است", "دانشی، نور است", "نورِ علم"),
+            correctIndex = 1,
+            explanation = "خبرِ نکره لازم نیست «ـی» بگیرد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-11-adad",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۱: عددها، روزها و ساعت (پایه — تألیفی)",
+            question = "«سِتّونَ» کدام عدد است؟",
+            options = listOf("۶", "۱۶", "۶۰", "۶۰۰"),
+            correctIndex = 2,
+            explanation = "عقود با «ـونَ / ـينَ»: سِتّونَ = شصت؛ سِتَّة = شش؛ سِتَّةَ عَشَرَ = شانزده."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-11-adad",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۱: عددها، روزها و ساعت (پایه — تألیفی)",
+            question = "«الْأَحَد» کدام روز هفته است؟",
+            options = listOf("یکشنبه", "شنبه", "جمعه", "دوشنبه"),
+            correctIndex = 0,
+            explanation = "روزها از عدد ساخته شده‌اند: الْأَحَد (یک) = یکشنبه؛ السَّبْت = شنبه."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-11-adad",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۱: عددها، روزها و ساعت (پایه — تألیفی)",
+            question = "عدد ترتیبیِ «ثَلاثَة» کدام است؟",
+            options = listOf("الثّالِث", "الثَّلاثون", "الثُّلُث", "ثَلاث"),
+            correctIndex = 0,
+            explanation = "ترتیبی بر وزن «فاعِل» ساخته می‌شود: الثّالِث = سوم."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-11-adad",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۱: عددها، روزها و ساعت (پایه — تألیفی)",
+            question = "«السّاعَةُ الْعاشِرَةُ وَالنِّصْفُ» یعنی ساعت چند؟",
+            options = listOf("ده و ربع", "ده ربع کم", "ده و نیم", "نُه و نیم"),
+            correctIndex = 2,
+            explanation = "النِّصْف = نیم؛ ساعت با عدد ترتیبی مؤنث (الْعاشِرَة) گفته می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-11-adad",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۱: عددها، روزها و ساعت (پایه — تألیفی)",
+            question = "معدودِ «خَمْسَة» در «خَمْسَةُ …» کدام است؟",
+            options = listOf("كِتابٍ", "كُتُبٍ", "كِتابًا", "كِتابانِ"),
+            correctIndex = 1,
+            explanation = "معدودِ ۳ تا ۱۰ جمع و مجرور (مضاف‌الیه) است: خَمْسَةُ كُتُبٍ."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-11-adad",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۱: عددها، روزها و ساعت (پایه — تألیفی)",
+            question = "«أَرْبَعَةَ عَشَرَ» کدام عدد است؟",
+            options = listOf("۴۰", "۴", "۲۴", "۱۴"),
+            correctIndex = 3,
+            explanation = "عدد مرکب ۱۱ تا ۱۹: یکان + «عَشَرَ»."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-11-adad",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۱: عددها، روزها و ساعت (پایه — تألیفی)",
+            question = "حاصل «عَشَرَةٌ زائِدُ عَشَرَةٍ» کدام است؟",
+            options = listOf("عَشَرَةٌ", "مِئَةٌ", "عِشْرونَ", "ثَلاثونَ"),
+            correctIndex = 2,
+            explanation = "«زائِد» یعنی به‌علاوه: ۱۰ + ۱۰ = ۲۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-11-adad",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۱: عددها، روزها و ساعت (پایه — تألیفی)",
+            question = "«السّاعَةُ الثّانِيَةُ إِلّا رُبْعًا» یعنی ساعت چند؟",
+            options = listOf("یک‌ربع به دو (۱:۴۵)", "دو و ربع", "دو و نیم", "ساعت دوم"),
+            correctIndex = 0,
+            explanation = "«إِلّا رُبْعًا» یعنی یک ربع کم: ۲ منهای ۱۵ دقیقه."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-12-jomle-tarjome",
+            subjectId = "arabic",
+            number = 1,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۲: جملهٔ ساده و روش ترجمه (پایه — تألیفی)",
+            question = "کدام جمله با فعل شروع شده و فعلیه است؟",
+            options = listOf("الْمَطَرُ نازِلٌ", "الْمَطَرُ يَنْزِلُ", "هٰذا مَطَرٌ", "نَزَلَ الْمَطَرُ"),
+            correctIndex = 3,
+            explanation = "جملهٔ فعلیه با فعل شروع می‌شود؛ بقیه با اسم شروع شده‌اند و اسمیه‌اند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-12-jomle-tarjome",
+            subjectId = "arabic",
+            number = 2,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۲: جملهٔ ساده و روش ترجمه (پایه — تألیفی)",
+            question = "در «الطّالِبُ مُجْتَهِدٌ» نقش «مُجْتَهِدٌ» چیست؟",
+            options = listOf("مبتدا و مرفوع", "خبر و مرفوع", "صفت و مرفوع", "مفعول و منصوب"),
+            correctIndex = 1,
+            explanation = "جملهٔ اسمیه: مبتدا (الطّالِبُ) + خبر (مُجْتَهِدٌ)؛ «است» را در فارسی خودت می‌افزایی."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-12-jomle-tarjome",
+            subjectId = "arabic",
+            number = 3,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۲: جملهٔ ساده و روش ترجمه (پایه — تألیفی)",
+            question = "در «قَرَأَ الْوَلَدُ قِصَّةً» مفعول کدام است؟",
+            options = listOf("الْوَلَدُ", "قِصَّةً", "قَرَأَ", "مفعول ندارد"),
+            correctIndex = 1,
+            explanation = "مفعول منصوب است (ـً)؛ الْوَلَدُ فاعل و مرفوع است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-12-jomle-tarjome",
+            subjectId = "arabic",
+            number = 4,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۲: جملهٔ ساده و روش ترجمه (پایه — تألیفی)",
+            question = "در «جَلَسْتُ فِي الصَّفِّ» نقش «الصَّفِّ» چیست؟",
+            options = listOf("مفعول", "فاعل", "خبر", "مجرور به حرف جرّ"),
+            correctIndex = 3,
+            explanation = "اسمِ بعد از حرف جرّ مجرور است، نه مفعول."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-12-jomle-tarjome",
+            subjectId = "arabic",
+            number = 5,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۲: جملهٔ ساده و روش ترجمه (پایه — تألیفی)",
+            question = "ترجمهٔ «كانَ الْفَلّاحُ يَزْرَعُ» کدام است؟",
+            options = listOf("کشاورز می‌کاشت", "کشاورز کاشت", "کشاورز می‌کارد", "کشاورز کاشته بود"),
+            correctIndex = 0,
+            explanation = "«كانَ» + مضارع = ماضی استمراری."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-12-jomle-tarjome",
+            subjectId = "arabic",
+            number = 6,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۲: جملهٔ ساده و روش ترجمه (پایه — تألیفی)",
+            question = "در روش ترجمهٔ پنج‌قدمی، قدم اول چیست؟",
+            options = listOf("ترجمهٔ کلمه‌به‌کلمه از اول", "پیدا کردن صفت‌ها", "پیدا کردن فعل و زمانش", "خواندن گزینه‌ها از آخر"),
+            correctIndex = 2,
+            explanation = "فعل و زمانش اسکلت ترجمه است؛ بعد فاعل، مفعول، متمم و قیدها."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-12-jomle-tarjome",
+            subjectId = "arabic",
+            number = 7,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۲: جملهٔ ساده و روش ترجمه (پایه — تألیفی)",
+            question = "در تست «مفهوم»، معیار درستی گزینه چیست؟",
+            options = listOf("تکرار واژه‌های عبارت", "طولانی‌تر بودن گزینه", "هم‌قافیه بودن", "یکی بودن پیام دو عبارت"),
+            correctIndex = 3,
+            explanation = "شباهت واژه‌ها دام است؛ پیامِ عبارت عربی را با پیامِ بیت یا جمله بسنج."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "arabic0-00-paye-12-jomle-tarjome",
+            subjectId = "arabic",
+            number = 8,
+            sourceTag = "🔰 پایه از صفر — عربی ۱۲: جملهٔ ساده و روش ترجمه (پایه — تألیفی)",
+            question = "ترجمهٔ «يُحِبُّ اللّٰهُ الصّابِرينَ» کدام است؟",
+            options = listOf("صبرکنندگان خدا را دوست دارند", "خدا صبرکنندگان را دوست دارد", "خدا صبرکننده را دوست داشت", "خدا صابران را دوست خواهد داشت"),
+            correctIndex = 1,
+            explanation = "فعل + فاعل (اللّٰهُ مرفوع) + مفعول (الصّابِرينَ منصوب با ـينَ)."
         )
     )
 }

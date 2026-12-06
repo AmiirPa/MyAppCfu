@@ -1,9 +1,5 @@
 package com.example.ui.calm
 
-import com.example.ui.calm.art.IconMotion
-import com.example.ui.calm.art.iconLoop
-import androidx.compose.ui.graphics.Color
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -56,7 +52,6 @@ import com.example.ui.theme.rememberUiPrefs
 fun CalmTab.glyph(): NavGlyph = when (this) {
     CalmTab.TODAY -> NavGlyph.TODAY
     CalmTab.SUBJECTS -> NavGlyph.SUBJECTS
-    CalmTab.PRACTICE -> NavGlyph.PRACTICE
     CalmTab.TOOLS -> NavGlyph.TOOLS
     CalmTab.ME -> NavGlyph.ME
 }
@@ -73,18 +68,19 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     val floating = prefs.floatingNavBar
     Surface(
         shape = if (floating) RoundedCornerShape(28.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
-        color = if (dark) c.surfaceContainerHigh else c.surface,
-        shadowElevation = if (floating) 8.dp else 3.dp,
+        color = if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest,
+        shadowElevation = if (floating && !dark) 10.dp else 0.dp,
+        border = androidx.compose.foundation.BorderStroke(0.6.dp, c.outlineVariant.copy(alpha = if (dark) 0.35f else 0.5f)),
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .then(if (floating) Modifier.padding(horizontal = 14.dp, vertical = 8.dp) else Modifier)
+            .then(if (floating) Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp) else Modifier)
             .testTag("app_bottom_nav_bar")
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 60.dp else 68.dp)
+                .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 58.dp else 66.dp)
                 .padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -124,16 +120,30 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        val tabColors = remember(tab) { com.example.ui.calm.art.Vivid.forGlyph(tab.glyph()) }
-        val tabColor = if (c.background.red < 0.5f) androidx.compose.ui.graphics.lerp(tabColors[0], Color.White, 0.25f) else tabColors[0]
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.width(64.dp).height(34.dp)) {
-            // نشانگر کپسولی رنگی (گرادیان هر تب) که با فنر باز می‌شود
-            Canvas(Modifier.width(64.dp).height(34.dp)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.width(64.dp).height(32.dp)) {
+            // نشانگر کپسولی که با فنر باز می‌شود
+            // v7 فوق‌گرافیکی: کپسول گرادیانی با هالهٔ نرم زیرش
+            // v7 گرافیکی: هر تب کپسول گرادیانی رنگ خودش را دارد (امروز نارنجی، دروس آبی، …)
+            val dark = c.background.red < 0.5f
+            val tabColors = remember(tab) { com.example.ui.calm.art.Vivid.forGlyph(tab.glyph()) }
+            val capA = if (dark) 0.34f else 0.22f
+            val indicator = tabColors[0].copy(alpha = capA)
+            val indicator2 = tabColors[1].copy(alpha = capA)
+            val glow = tabColors[0]
+            Canvas(Modifier.width(64.dp).height(32.dp)) {
                 val w = size.width * (0.45f + 0.55f * p)
                 if (p > 0.01f) {
+                    val a = p.coerceIn(0f, 1f)
+                    drawCircle(
+                        androidx.compose.ui.graphics.Brush.radialGradient(
+                            listOf(glow.copy(alpha = 0.22f * a), androidx.compose.ui.graphics.Color.Transparent),
+                            center = center, radius = size.width * 0.6f
+                        ),
+                        radius = size.width * 0.6f, center = center
+                    )
                     drawRoundRect(
-                        brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            tabColors.map { it.copy(alpha = 0.22f * p.coerceIn(0f, 1f)) }
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(indicator.copy(alpha = indicator.alpha * a), indicator2.copy(alpha = indicator2.alpha * a))
                         ),
                         topLeft = Offset((size.width - w) / 2f, 0f),
                         size = Size(w, size.height),
@@ -144,24 +154,17 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
             NavGlyphIcon(
                 glyph = tab.glyph(),
                 progress = p.coerceIn(0f, 1f),
-                color = androidx.compose.ui.graphics.lerp(c.onSurfaceVariant, tabColor, p.coerceIn(0f, 1f)),
-                accent = tabColors.last().copy(alpha = 0.45f),
+                color = androidx.compose.ui.graphics.lerp(
+                    c.onSurfaceVariant,
+                    if (dark) androidx.compose.ui.graphics.lerp(tabColors[0], androidx.compose.ui.graphics.Color.White, 0.30f)
+                    else androidx.compose.ui.graphics.lerp(tabColors[0], androidx.compose.ui.graphics.Color.Black, 0.38f),
+                    p.coerceIn(0f, 1f)
+                ),
+                accent = tabColors[1].copy(alpha = 0.30f),
                 modifier = Modifier
-                    .size(25.dp)
-                    .then(
-                        if (selected) Modifier.iconLoop(
-                            when (tab) {
-                                CalmTab.TODAY -> IconMotion.ROTATE
-                                CalmTab.SUBJECTS -> IconMotion.BOUNCE
-                                CalmTab.PRACTICE -> IconMotion.WIGGLE
-                                CalmTab.TOOLS -> IconMotion.PULSE
-                                CalmTab.ME -> IconMotion.BOUNCE
-                            },
-                            seed = tab.ordinal
-                        ) else Modifier
-                    )
+                    .size(24.dp)
                     .graphicsLayer {
-                        val s = 1f + 0.10f * p
+                        val s = 1f + 0.08f * p
                         scaleX = s; scaleY = s
                     }
             )
@@ -182,7 +185,7 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
                     text = tab.label,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (selected) tabColor else c.onSurfaceVariant,
+                    color = if (selected) c.primary else c.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false
                 )

@@ -44,7 +44,9 @@ object PrerequisiteGraphResolver {
             ?: PhiloMathBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: SocialBookIndex1406.prerequisites[lessonId]?.map { it.first }
             ?: ArabicBookIndex1406.prerequisites[lessonId]?.map { it.first }
-            ?: EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty()
+            ?: DiniEnglishBookIndex1406.prerequisites[lessonId]?.map { it.first }
+            ?: (EXPLICIT_PREREQUISITES[lessonId]?.map { it.prereqId }.orEmpty() +
+                PersianZeroPrereqs1406.map[lessonId]?.map { it.first }.orEmpty())
         return raw.map { LessonIdAliases.resolve(it) }
     }
 
@@ -174,7 +176,7 @@ object PrerequisiteGraphResolver {
             ExplicitRule("phil_02_logic_propositions_square", "قیاس شرطی و استثنایی بر پایهٔ شناخت قضایای شرطی است.")
         ),
         "phil_05_grade12_existence_quiddity" to listOf(
-            ExplicitRule("phil_11_ch2_epistemology_knowledge", "مباحث وجود و ماهیت فلسفه دوازدهم ادامهٔ مبانی فلسفه یازدهم است.")
+            ExplicitRule("phil1-06-emkan-shenakht", "مباحث وجود و ماهیت فلسفه دوازدهم ادامهٔ مبانی فلسفه یازدهم است.")
         ),
         "phil_06_grade12_causality_motion_schools" to listOf(
             ExplicitRule("phil_05_grade12_existence_quiddity", "بحث علیت و حرکت جوهری بر پایهٔ اصالت وجود در درس اول دوازدهم بنا شده است.")
@@ -656,7 +658,13 @@ object PrerequisiteGraphResolver {
             return results
         }
 
-        // ۰-ب) درس‌های تازهٔ نمایهٔ کتاب رسمی (BookIndex1406): پیش‌نیاز صریح + روال عادی
+        // ۰-ب) دین و انگلیسی v7: پیش‌نیازهای صریح (درس‌های «پایه از صفر» و زنجیرهٔ کتاب)
+        DiniEnglishBookIndex1406.prerequisites[lesson.id]?.let { pre ->
+            pre.forEach { (pid, note) -> addIfValid(candidate = byId[pid], note = note) }
+            if (DiniEnglishBookIndex1406.owns(lesson.id)) return results
+        }
+
+        // ۰-ج) درس‌های تازهٔ نمایهٔ کتاب رسمی (BookIndex1406): پیش‌نیاز صریح + روال عادی
         BookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
             addIfValid(candidate = byId[LessonIdAliases.resolve(pid)], note = note)
         }
@@ -674,10 +682,18 @@ object PrerequisiteGraphResolver {
             }
             return results
         }
-        if (SocialBookIndex1406.owns(lesson.id)) {
+        if (SocialBookIndex1406.owns(lesson.id) || SocialBookIndex1406.prerequisites.containsKey(lesson.id)) {
             SocialBookIndex1406.prerequisites[lesson.id]?.forEach { (pid, note) ->
                 addIfValid(candidate = byId[LessonIdAliases.resolve(pid)], note = note)
             }
+            return results
+        }
+
+        // ۰-ب) فارسی و فنون v7: «پایه از صفر» (far0-NN) بر پایهٔ اصطلاح‌های درس + پیش‌نیاز صریح کتاب
+        PersianZeroPrereqs1406.map[lesson.id]?.let { zero ->
+            zero.firstOrNull()?.let { (pid, note) -> addIfValid(candidate = byId[pid], note = note, badgeOverride = "پایه از صفر") }
+            EXPLICIT_PREREQUISITES[lesson.id]?.forEach { rule -> addIfValid(candidate = byId[rule.prereqId], note = rule.note) }
+            zero.drop(1).forEach { (pid, note) -> addIfValid(candidate = byId[pid], note = note, badgeOverride = "پایه از صفر") }
             return results
         }
 
@@ -715,7 +731,7 @@ object PrerequisiteGraphResolver {
             }
             if (lesson.grade == Grade.G12 && results.isEmpty()) {
                 val phil11 = philPool.firstOrNull {
-                    it.id == "phil_11_ch2_epistemology_knowledge" || it.id == "phil_11_ch1_what_is_philosophy_greeks"
+                    it.id == "phil1-08-tarikhche-marefat" || it.id == "phil1-06-emkan-shenakht" || it.id == "phil_11_ch2_epistemology_knowledge"
                 } ?: philPool.firstOrNull { !it.isLogicLesson() && it.grade == Grade.G11 && it.sectionType == SectionType.LESSON }
                 addIfValid(
                     candidate = phil11,

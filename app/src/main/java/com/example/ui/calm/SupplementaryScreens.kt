@@ -1,0 +1,186 @@
+package com.example.ui.calm
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.ChildCare
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.data.catalog.OptionalLibrary1406
+import com.example.ui.KonkoorUiState
+
+/**
+ * «کتابخانهٔ اختیاری» (v7): همهٔ درس‌های بازگردانده‌شده که برای کنکور ۱۴۰۶ انسانی و امتحان نهایی لازم نیستند.
+ * تنها ورودی: پایین تب «دروس». این درس‌ها در مسیر کتاب، پیشنهادهای امروز و درصد پیشرفت شمرده نمی‌شوند.
+ */
+@Composable
+fun OptionalLibraryHubScreen(nav: CalmNavigator) {
+    val sections = remember { OptionalLibrary1406.sections }
+    LazyColumn(Modifier.fillMaxSize().testTag("optional_library_hub"), contentPadding = PaddingValues(bottom = 32.dp)) {
+        item(key = "hdr") {
+            com.example.ui.calm.art.IllustratedHero(
+                title = OptionalLibrary1406.TITLE,
+                subtitle = "${faDigits(OptionalLibrary1406.totalCount)} درس اختیاری در ${faDigits(sections.size)} بخش",
+                eyebrow = "اختیاری · خارج از مسیر کنکور و نهایی",
+                accent = LibraryViolet,
+                onBack = { nav.pop() },
+                tag = "optional_library_hero",
+                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
+                art = { m -> com.example.ui.calm.art.PageFlipBookArt(m, accent = LibraryViolet) }
+            )
+        }
+        item(key = "note") {
+            QuietNote("این‌جا درس‌های دبستان و متوسطهٔ اول، پایه‌ها و مسیر صفر، درس‌های خارج از کنکور انسانی و نسخه‌های قبلی درس‌های رسمی نگه داشته شده‌اند. در مسیر کتاب، «امروز» و درصد پیشرفت حساب نمی‌شوند.")
+        }
+        items(sections.size, key = { "optsec_" + sections[it].id }) { i ->
+            val s = sections[i]
+            val (icon, color) = sectionLook(s.id)
+            CalmRow(
+                title = s.title,
+                subtitle = s.subtitle,
+                leading = { SvgIconBox(icon = icon, tint = readableAccent(color), size = 44.dp, iconSize = 22.dp) },
+                trailingText = "${faDigits(s.lessons.size)} درس",
+                onClick = { nav.push(Route.OptionalLibrary(s.id)) }
+            )
+        }
+    }
+}
+
+/** یک بخش: پایه ← درس‌ها (همان کارت‌های درس صفحهٔ فصل). */
+@Composable
+fun OptionalLibrarySectionScreen(sectionId: String, uiState: KonkoorUiState, nav: CalmNavigator) {
+    val section = remember(sectionId) { OptionalLibrary1406.sections.firstOrNull { it.id == sectionId } }
+    if (section == null) {
+        LazyColumn(Modifier.fillMaxSize()) {
+            item { BackHeader(OptionalLibrary1406.TITLE, onBack = { nav.pop() }) }
+            item { QuietNote("این بخش پیدا نشد.") }
+        }
+        return
+    }
+    val groups = remember(sectionId) { section.lessons.groupBy { it.grade }.toSortedMap(compareBy { it.number }) }
+    val accent = readableAccent(sectionLook(sectionId).second)
+    LazyColumn(Modifier.fillMaxSize().testTag("optional_library_section"), contentPadding = PaddingValues(bottom = 32.dp)) {
+        item(key = "hdr") {
+            BackHeader(section.title, subtitle = "${OptionalLibrary1406.TITLE} › ${faDigits(section.lessons.size)} درس", onBack = { nav.pop() })
+        }
+        item(key = "badge") { OptionalBadge(Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp)) }
+        groups.forEach { (grade, lessons) ->
+            item(key = "g_" + grade.name) { SectionLabel(gradeCaption(grade)) }
+            lessonItems(lessons, uiState, nav, accent)
+        }
+    }
+}
+
+/** نشان دیدنی «اختیاری» (در فهرست‌ها و بالای هر درس اختیاری). */
+@Composable
+fun OptionalBadge(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.testTag("optional_badge"),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+    ) {
+        Text(
+            OptionalLibrary1406.BADGE,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+        )
+    }
+}
+
+private val LibraryViolet = Color(0xFF6D5BD0)
+
+/** ورودی یگانهٔ کتابخانهٔ اختیاری در پایین تب «دروس» (کارت مصوّر قفسهٔ کتاب). */
+@Composable
+fun OptionalLibraryEntryRow(onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val dark = c.background.red < 0.5f
+    val accent = readableAccent(LibraryViolet)
+    Spacer(Modifier.height(12.dp))
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(24.dp),
+        color = LibraryViolet.copy(alpha = if (dark) 0.20f else 0.09f).compositeOver(c.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("optional_library_entry")
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(c.surface.copy(alpha = 0.85f)),
+                contentAlignment = Alignment.Center
+            ) { com.example.ui.calm.art.PageFlipBookArt(Modifier.size(56.dp), accent = accent) }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(OptionalLibrary1406.TITLE, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = c.onSurface, modifier = Modifier.weight(1f, fill = false))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "اختیاری",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = accent,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(accent.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "دبستان، متوسطهٔ اول، نگارش، دفاعی، رسانه و نسخه‌های قبلی؛ خارج از مسیر کنکور و نهایی",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/** هر بخش رنگ و آیکون جدای خودش را دارد. */
+private fun sectionLook(id: String): Pair<ImageVector, Color> = when (id) {
+    "elementary" -> Icons.Filled.ChildCare to Color(0xFFE08A1E)
+    "middle" -> Icons.Filled.School to Color(0xFF2F6FDB)
+    "foundations" -> Icons.Filled.AutoStories to Color(0xFF0E8F6F)
+    "negaresh" -> Icons.Filled.EditNote to Color(0xFFD9485F)
+    "media_environment", "social_studies", "social_identity" -> Icons.Filled.Public to Color(0xFF0B9A8C)
+    "honar" -> Icons.Filled.Palette to Color(0xFFB0529E)
+    "karfan" -> Icons.Filled.Build to Color(0xFFD97706)
+    "defa" -> Icons.Filled.Shield to Color(0xFF16A06A)
+    "science" -> Icons.Filled.Science to Color(0xFF1C8FB5)
+    "study_methods" -> Icons.Filled.School to Color(0xFF2F6FDB)
+    "legacy" -> Icons.Filled.History to Color(0xFF7A6F9B)
+    else -> Icons.AutoMirrored.Filled.LibraryBooks to Color(0xFF6D5BD0)
+}

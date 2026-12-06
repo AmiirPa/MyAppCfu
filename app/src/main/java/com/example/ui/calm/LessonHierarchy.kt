@@ -1,0 +1,112 @@
+package com.example.ui.calm
+
+import com.example.data.curriculum.Grade
+import com.example.data.curriculum.SubjectCatalog
+import com.example.data.curriculum.ZeroLesson
+import java.util.concurrent.ConcurrentHashMap
+
+/*
+ * سلسله‌مراتب دروس نسخهٔ ۶:  درس ← کتاب/پایه ← فصل ← درس
+ * «کتاب» از پایهٔ هر درس ساخته می‌شود و برای متوسطهٔ دوم نام رسمی کتاب را می‌گیرد
+ * (مثل «ریاضی و آمار ۱»، «عربی، زبان قرآن ۲»، «منطق»). هیچ متنی از درس‌ها تغییر نمی‌کند.
+ */
+
+/** v7: برنامه فقط متوسطهٔ دوم انسانی (دهم تا دوازدهم)، کنکور ۱۴۰۶ و فرهنگیان را پوشش می‌دهد. */
+enum class SchoolStage(val title: String) {
+    HIGH("متوسطهٔ دوم (دهم تا دوازدهم)")
+}
+
+@Suppress("UnusedReceiverParameter")
+fun Grade.stage(): SchoolStage = SchoolStage.HIGH
+
+data class BookGroup(
+    val key: String,
+    val title: String,
+    val caption: String,
+    val grade: Grade,
+    val chapters: List<ChapterGroup>,
+    val lessons: List<ZeroLesson>
+) {
+    val stage: SchoolStage get() = grade.stage()
+}
+
+private val faNum = listOf("۱", "۲", "۳")
+
+/** نام رسمی کتاب درسی متوسطهٔ دوم برای هر درس و پایه. */
+fun officialBookTitle(subjectId: String, grade: Grade): String? {
+    val idx = when (grade) {
+        Grade.G10 -> 0
+        Grade.G11 -> 1
+        Grade.G12 -> 2
+        else -> return null
+    }
+    val n = faNum[idx]
+    return when (subjectId) {
+        "math" -> "ریاضی و آمار $n"
+        "arabic" -> "عربی، زبان قرآن $n"
+        "fonoon" -> "علوم و فنون ادبی $n"
+        "farsi" -> "فارسی $n و نگارش $n"
+        "dini" -> "دین و زندگی $n"
+        "english" -> "زبان انگلیسی $n (Vision $n)"
+        "sociology" -> "جامعه‌شناسی $n"
+        "history" -> "تاریخ $n"
+        "geography" -> "جغرافیا $n"
+        "philosophy" -> when (grade) {
+            Grade.G10 -> "منطق (دهم)"
+            Grade.G11 -> "فلسفه ۱ (یازدهم)"
+            else -> "فلسفه ۲ (دوازدهم)"
+        }
+        "psychology" -> "روان‌شناسی (${grade.label})"
+        "economics" -> "اقتصاد (${grade.label})"
+        "social_identity" -> "هویت اجتماعی (${grade.label})"
+        "general_humanities" -> "سلامت و بهداشت (${grade.label})"
+        else -> null
+    }
+}
+
+/** پایه و چاپ کتابی که امیر خوانده (و کنکور ۱۴۰۶ از آن سؤال می‌دهد): «دوازدهم · چاپ ۱۴۰۵». */
+fun bookEditionLabel(grade: Grade): String? = when (grade) {
+    Grade.G10 -> "دهم · چاپ ۱۴۰۳"
+    Grade.G11 -> "یازدهم · چاپ ۱۴۰۴"
+    Grade.G12 -> "دوازدهم · چاپ ۱۴۰۵"
+    else -> null
+}
+
+fun bookTitleFor(subjectId: String, grade: Grade): String {
+    officialBookTitle(subjectId, grade)?.let { return it }
+    val subject = SubjectCatalog.getSubjectById(subjectId).shortTitle.substringBefore(" (")
+    return if (grade == Grade.SUB_ZERO) "پایه از صفر" else "$subject پایهٔ ${grade.label}"
+}
+
+private val bookCache = ConcurrentHashMap<String, List<BookGroup>>()
+
+/** کتاب‌های یک درس به ترتیب پایه (درس‌ها از قبل به ترتیب آموزشی مرتب‌اند). */
+fun buildBooks(subjectId: String, orderedLessons: List<ZeroLesson>, cacheable: Boolean = true): List<BookGroup> {
+    val build = {
+        orderedLessons.groupBy { it.grade }
+            .toSortedMap(compareBy { it.number })
+            .map { (grade, lessons) ->
+                val chapters = buildChapters(lessons, alreadySorted = true)
+                BookGroup(
+                    key = grade.name,
+                    title = bookTitleFor(subjectId, grade),
+                    caption = listOfNotNull(
+                        bookEditionLabel(grade),
+                        "${faDigits(chapters.size)} فصل • ${faDigits(lessons.size)} درس"
+                    ).joinToString(" • "),
+                    grade = grade,
+                    chapters = chapters,
+                    lessons = lessons
+                )
+            }
+    }
+    return if (cacheable) bookCache.getOrPut("$subjectId#${orderedLessons.size}") { build() } else build()
+}
+
+/** مسیر راهنما (breadcrumb) یک درس: درس › کتاب › فصل */
+fun lessonBreadcrumb(lesson: ZeroLesson, subjectId: String): String {
+    val subject = SubjectCatalog.getSubjectById(subjectId).shortTitle
+    val book = bookTitleFor(subjectId, lesson.grade)
+    val edition = bookEditionLabel(lesson.grade)
+    return if (edition != null) "$subject › $book ($edition)" else "$subject › $book"
+}

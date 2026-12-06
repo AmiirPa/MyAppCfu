@@ -7,7 +7,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f0() = LessonFigure(
         id = "soc3-l1-stock",
         lessonId = "soc3-01",
-        afterStep = 3,
+        afterStep = 4,
         title = "ذخیرهٔ دانشی و دو بخش آن",
         caption = "پیوند دانش عمومی و دانش علمی",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۲ تا ۶",
@@ -37,7 +37,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f1() = LessonFigure(
         id = "soc3-l2-sciences",
         lessonId = "soc3-02",
-        afterStep = 2,
+        afterStep = 3,
         title = "جایگاه علوم",
         caption = "موضوع هر دسته از علوم طبق کتاب",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۱۱ تا ۱۲",
@@ -66,7 +66,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f2() = LessonFigure(
         id = "soc3-l2-benefits",
         lessonId = "soc3-02",
-        afterStep = 3,
+        afterStep = 4,
         title = "فواید علوم طبیعی و علوم اجتماعی",
         caption = "جدول مقایسهٔ کتاب",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۱۳",
@@ -90,7 +90,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f3() = LessonFigure(
         id = "soc3-l3-system",
         lessonId = "soc3-03",
-        afterStep = 2,
+        afterStep = 3,
         title = "ساختار و نظام اجتماعی",
         caption = "تشبیه خودرو در کتاب",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۲۳ تا ۲۴",
@@ -120,7 +120,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f4() = LessonFigure(
         id = "soc3-l3-explanatory",
         lessonId = "soc3-03",
-        afterStep = 5,
+        afterStep = 6,
         title = "جامعه‌شناسی تبیینی در یک نگاه",
         caption = "موضوع، روش، هدف و نقد",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۲۵ تا ۳۰",
@@ -150,7 +150,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f5() = LessonFigure(
         id = "soc3-l4-three",
         lessonId = "soc3-04",
-        afterStep = 3,
+        afterStep = 4,
         title = "سه پیامد نادیده گرفتن کنش",
         caption = "ویژگی کنش و پیامد متناظر",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۳۶ تا ۳۹",
@@ -176,7 +176,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f6() = LessonFigure(
         id = "soc3-l5-meanings",
         lessonId = "soc3-05",
-        afterStep = 2,
+        afterStep = 3,
         title = "سه پدیده، سه معنا",
         caption = "شباهت ظاهری و تفاوت معنایی",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۴۴ تا ۴۶",
@@ -202,7 +202,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f7() = LessonFigure(
         id = "soc3-l5-compare",
         lessonId = "soc3-05",
-        afterStep = 5,
+        afterStep = 6,
         title = "تبیینی در برابر تفسیری",
         caption = "جدول‌های کتاب کنار هم",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۲۶ و ۵۱",
@@ -226,7 +226,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f8() = LessonFigure(
         id = "soc3-l6-tools",
         lessonId = "soc3-06",
-        afterStep = 4,
+        afterStep = 5,
         title = "ابزار و منبع قدرت",
         caption = "جدول «تشریح کنید» کتاب و روند تاریخی",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۵۸ تا ۶۱",
@@ -254,7 +254,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f9() = LessonFigure(
         id = "soc3-l6-realms",
         lessonId = "soc3-06",
-        afterStep = 6,
+        afterStep = 7,
         title = "ظرفیت رویکردها در سه قلمرو",
         caption = "جدول «تفسیر کنید» کتاب",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۶۶",
@@ -290,7 +290,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f10() = LessonFigure(
         id = "soc3-l7-diff",
         lessonId = "soc3-07",
-        afterStep = 2,
+        afterStep = 3,
         title = "سه نوع تفاوت",
         caption = "نمودار کتاب: اسمی و رتبه‌ای",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۷۰",
@@ -316,7 +316,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f11() = LessonFigure(
         id = "soc3-l7-models",
         lessonId = "soc3-07",
-        afterStep = 6,
+        afterStep = 7,
         title = "سه رویکرد به نابرابری",
         caption = "آغاز و پایان رقابت در هر رویکرد",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۷۲ تا ۷۶",
@@ -347,7 +347,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f12() = LessonFigure(
         id = "soc3-l7-critical",
         lessonId = "soc3-07",
-        afterStep = 8,
+        afterStep = 9,
         title = "جامعه‌شناسی انتقادی در یک نگاه",
         caption = "جدول کتاب: موضوع، روش، هدف",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۸۰",
@@ -376,7 +376,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f13() = LessonFigure(
         id = "soc3-l8-models",
         lessonId = "soc3-08",
-        afterStep = 5,
+        afterStep = 6,
         title = "سه الگوی سیاست‌گذاری هویتی",
         caption = "تنازع در برابر تعارف",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۸۳ تا ۸۸",
@@ -402,7 +402,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f14() = LessonFigure(
         id = "soc3-l8-timeline",
         lessonId = "soc3-08",
-        afterStep = 3,
+        afterStep = 4,
         title = "از هویت دینی تا سیاستِ هویت",
         caption = "سیر تاریخی هویت در درس",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۸۳ تا ۸۶",
@@ -434,7 +434,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f15() = LessonFigure(
         id = "soc3-l8-three",
         lessonId = "soc3-08",
-        afterStep = 7,
+        afterStep = 8,
         title = "سه جامعه‌شناسی کنار هم",
         caption = "جدول «مقایسه کنید» ص ۹۱",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، درس‌های ۳، ۵، ۷ و ۸",
@@ -462,7 +462,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f16() = LessonFigure(
         id = "soc3-l9-farabi",
         lessonId = "soc3-09",
-        afterStep = 4,
+        afterStep = 5,
         title = "جامعه‌های فارابی",
         caption = "مدینهٔ فاضله و جوامع غیرفاضله",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۹۷ تا ۹۸",
@@ -492,7 +492,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f17() = LessonFigure(
         id = "soc3-l9-thinkers",
         lessonId = "soc3-09",
-        afterStep = 6,
+        afterStep = 7,
         title = "اندیشمندان اجتماعی مسلمان",
         caption = "ترتیب زمانی تقریبی و روش هر کدام",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۹۷ تا ۱۰۱ (سده‌ها از دانش عمومی؛ تأیید نشده با کتاب)",
@@ -524,7 +524,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f18() = LessonFigure(
         id = "soc3-l9-reason",
         lessonId = "soc3-09",
-        afterStep = 7,
+        afterStep = 8,
         title = "سه معنای عقل",
         caption = "هر عقل با کدام جامعه‌شناسی",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۱۰۲ تا ۱۰۳",
@@ -552,7 +552,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f19() = LessonFigure(
         id = "soc3-l10-revolutions",
         lessonId = "soc3-10",
-        afterStep = 3,
+        afterStep = 4,
         title = "دو انقلاب در یک قرن",
         caption = "دو ویژگی جامعهٔ مطلوب و نهادهای هر کدام",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۱۰۸ تا ۱۱۰",
@@ -583,7 +583,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f20() = LessonFigure(
         id = "soc3-l10-reason",
         lessonId = "soc3-10",
-        afterStep = 5,
+        afterStep = 6,
         title = "عقل در معنای خاص",
         caption = "عقل نظری و عملی و اعتباریات",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۱۱۱ و ۱۱۳ تا ۱۱۴",
@@ -611,7 +611,7 @@ object Sociology3Ketab1406Figures : LessonFigureSet {
     private fun f21() = LessonFigure(
         id = "soc3-l10-functions",
         lessonId = "soc3-10",
-        afterStep = 5,
+        afterStep = 6,
         title = "پنج کارکرد علوم اجتماعی جهان اسلام",
         caption = "از توصیف تا راه برون‌رفت",
         source = "طراحی آموزشی بر اساس جامعه‌شناسی ۳ چاپ ۱۴۰۵، ص ۱۱۳",

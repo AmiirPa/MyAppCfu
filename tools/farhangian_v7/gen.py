@@ -3,6 +3,7 @@ import sys, os, importlib, re, xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kt import emit_object, ks, check
 import layout
+from glossary import terms_for, box
 
 REPO = sys.argv[1]
 PARTS = sys.argv[2:]
@@ -13,8 +14,8 @@ FIG = os.path.join(REPO, 'app/src/main/java/com/example/data/figures')
 OBJS = {  # part -> (object name, content modules, figure modules)
     'admission': ('FarhangianAdmissionDini1406', ['c_admission', 'c_dini'], ['f_part1']),
     'qaraati': ('FarhangianQaraati1406', ['c_qaraati'], ['f_qaraati']),
-    'housh': ('FarhangianHoush1406', ['c_housh'], ['f_housh']),
-    'assessment': ('FarhangianAssessment1406', ['c_asmt', 'c_plan'], ['f_asmt']),
+    'housh': ('FarhangianHoush1406', ['c_housh', 'c_iqsets'], ['f_housh']),
+    'assessment': ('FarhangianAssessment1406', ['c_asmt', 'c_plan', 'c_extra', 'c_zero'], ['f_asmt']),
 }
 ALLOWED = {'svg','g','rect','circle','ellipse','line','polyline','polygon','path','text','tspan','title','desc','animate','animateTransform'}
 
@@ -31,6 +32,14 @@ for part in PARTS:
     for m in cms:
         lessons += importlib.import_module(m).lessons
     for L in lessons:
+        # «اول این‌ها رو بلد باش»: plain definitions of every technical term used in the lesson (Amir, 2026-12-01)
+        text = L['title'] + L['why'] + ' '.join(' '.join(st) for st in L['steps']) + ' '.join(' '.join(e) for e in L['examples'])
+        tl = [t for t in terms_for(text) if t[0] not in L.get('glossSkip', ())]
+        if tl and L['steps'][0][0] != 'اول این‌ها رو بلد باش':
+            L['steps'] = [('اول این‌ها رو بلد باش', box(tl), '', '')] + list(L['steps'])
+            shown = {t for t, _, _ in tl}
+            L['glossary'] = [(t, d + ' مثال: ' + ex) for t, d, ex in tl] + [g for g in (L.get('glossary') or []) if g[0] not in shown]
+            L['_shift'] = 1
         e = check(L)
         assert not e, (L['id'], e)
         assert L['mini'][2] in range(4)
@@ -46,6 +55,7 @@ for f in all_figs:
     svg_ok(f['svg'])
     L = ids.get(f['lessonId'])
     if L is not None:
+        f['afterStep'] += L.get('_shift', 0)
         assert 0 <= f['afterStep'] <= len(L['steps']), f['id']
 
 # figures

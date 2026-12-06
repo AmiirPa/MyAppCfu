@@ -32,6 +32,10 @@ import com.example.data.firebase.CloudExamResult
 import com.example.data.firebase.CloudFlashcardProgress
 import com.example.data.firebase.CloudLessonProgress
 import com.example.data.firebase.CloudStudyTask
+import com.example.data.firebase.CloudOutboxQueue
+import com.example.data.firebase.CloudWriteKind
+import com.example.data.firebase.CloudWriteOutbox
+import com.example.data.firebase.PendingCloudWrite
 import com.example.data.firebase.CloudSyncTransition
 import com.example.data.firebase.KonkoorCloudRepository
 import com.example.data.firebase.resolveCloudSyncTransition
@@ -40,7 +44,12 @@ import com.example.data.focus.FocusSessionStore
 import com.example.data.local.LocalKonkoorStore
 import com.example.ui.components.BidiFormatter
 import com.example.util.StreakCalculator
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -92,8 +101,9 @@ data class KonkoorUiState(
     val allFlashcards: List<FlashcardItem> = emptyList(),
     val allQuizQuestions: List<QuizQuestionItem> = emptyList()
 ) {
+    /** فقط درس‌های مسیر اصلی؛ درس‌های «کتابخانهٔ اختیاری» در پیشرفت شمرده نمی‌شوند. */
     val completedLessonsCount: Int
-        get() = lessonProgressMap.values.count { it.isCompleted }
+        get() = lessonProgressMap.values.count { it.isCompleted && !com.example.data.catalog.OptionalLibrary1406.isOptional(it.lessonId) }
 
     val totalLessonsCount: Int
         get() = allLessons.size
@@ -135,7 +145,9 @@ class KonkoorViewModel(
     /** موتور تطبیقی؛ `null` یعنی اتصال انجام نشده و صفحه‌های تطبیقی «داده کافی نیست» نشان می‌دهند. */
     private val adaptiveEngine: AdaptiveEngine? = null,
     /** فروشگاه جلسه‌های تمرکز (§۸)؛ `null` یعنی تایمر وصل نیست و دقیقه‌های تمرکز «داده کافی نیست» می‌مانند. */
-    private val focusStore: FocusSessionStore? = null
+    private val focusStore: FocusSessionStore? = null,
+    /** صف محلی نوشتن‌های ابری (ارسال دوباره پس از قطعی)؛ `null` = نوشتن مستقیم بدون صف. */
+    private val cloudOutbox: CloudWriteOutbox? = null
 ) : ViewModel() {
 
     private data class CloudSession(val repository: KonkoorCloudRepository, val userId: String)
@@ -160,6 +172,16 @@ class KonkoorViewModel(
      * below) and falls back to the local store; NONE leaves everything untouched.
      */
     fun onAuthChanged(userId: String?, repository: KonkoorCloudRepository?) {
+        // داده‌های محلی هر حساب جداست (نه یک انبار مشترک local_offline_user برای همه).
+        // همین کار برای تاریخچهٔ تطبیقی، جلسه‌های تمرکز، «حفظ شد»ها و نکته‌های درس (بدون ازدست‌رفتن داده).
+        adaptiveEngine?.switchAccount(userId)
+        focusStore?.switchAccount(userId)
+        com.example.data.local.ActiveAccount.set(userId)
+        localStore?.let { store ->
+            val before = store.accountId
+            store.switchAccount(userId)
+            if (store.accountId != before) _completedRoadmapSteps.value = store.getCompletedRoadmapSteps()
+        }
         val previous = _cloudSession.value
         when (
             resolveCloudSyncTransition(
@@ -180,6 +202,7 @@ class KonkoorViewModel(
                 val session = CloudSession(repo, uid)
                 _cloudSession.value = session
                 seedCloudRoadmapIfNeeded(session)
+                flushCloudOutbox()
             }
         }
     }
@@ -194,17 +217,95 @@ class KonkoorViewModel(
     }
 
     /**
-     * Runs a cloud write against the *current* session (read at call time, never the
-     * frozen constructor values). A failure — including signing out mid-write, where
-     * the repository throws from `requireUserId()` — is logged, never crashed.
+     * Sends one cloud write for the *current* session (read at call time, never the frozen
+     * constructor values). The repository's [Result] is checked: with an outbox the write is
+     * stored first and only leaves the outbox when Firestore reports success; failures stay
+     * queued and are retried with backoff and on the next sign-in. Without an outbox a failed
+     * Result is logged (it used to be silently ignored).
      */
-    private fun launchCloudWrite(block: suspend KonkoorCloudRepository.() -> Unit) {
+    private fun launchCloudWrite(op: PendingCloudWrite) {
         val session = _cloudSession.value ?: return
+        val bound = op.copy(uid = session.userId)
+        val outbox = cloudOutbox
+        if (outbox == null) {
+            viewModelScope.launch {
+                executeCloudWrite(session.repository, bound)
+                    .onFailure { Log.w(TAG, "Cloud write ${bound.kind} failed (no outbox)", it) }
+            }
+            return
+        }
+        outbox.enqueue(bound)
+        flushCloudOutbox()
+    }
+
+    private val cloudFlushMutex = Mutex()
+    private var cloudRetryJob: Job? = null
+
+    /** Number of cloud writes still waiting in the outbox (0 when there is no outbox). */
+    val pendingCloudWrites: StateFlow<Int> = cloudOutbox?.size ?: MutableStateFlow(0).asStateFlow()
+
+    /** Replays the current account's queued writes in order; stops at the first transient failure. */
+    private fun flushCloudOutbox() {
+        val session = _cloudSession.value ?: return
+        val outbox = cloudOutbox ?: return
         viewModelScope.launch {
-            runCatching { session.repository.block() }
-                .onFailure { Log.w(TAG, "Cloud write failed", it) }
+            cloudFlushMutex.withLock {
+                // Never replay one account's writes while Firebase is signed in as another.
+                if (session.repository.currentUserIdOrNull() != session.userId) return@withLock
+                for (op in outbox.pending(session.userId)) {
+                    if (_cloudSession.value?.userId != session.userId) return@withLock
+                    val result = executeCloudWrite(session.repository, op)
+                    if (result.isSuccess) {
+                        outbox.markSucceeded(op.id)
+                    } else {
+                        val attempts = outbox.attemptsOf(op.id)
+                        val dropped = outbox.markFailed(op.id)
+                        Log.w(TAG, "Cloud write ${op.kind} failed (try ${attempts + 1}, dropped=$dropped)", result.exceptionOrNull())
+                        if (!dropped) {
+                            scheduleCloudRetry(attempts + 1)
+                            return@withLock
+                        }
+                    }
+                }
+            }
         }
     }
+
+    private fun scheduleCloudRetry(attempts: Int) {
+        if (cloudRetryJob?.isActive == true) return
+        cloudRetryJob = viewModelScope.launch {
+            delay(CloudOutboxQueue.backoffMillis(attempts))
+            flushCloudOutbox()
+        }
+    }
+
+    private suspend fun executeCloudWrite(repo: KonkoorCloudRepository, op: PendingCloudWrite): Result<Any> =
+        try {
+            when (op.kind) {
+                CloudWriteKind.SAVE_LESSON -> repo.saveLessonProgress(
+                    lessonId = op.lessonId, subjectId = op.subjectId, isCompleted = op.isCompleted,
+                    isBookmarked = op.isBookmarked, userNote = op.userNote, masteryPercent = op.masteryPercent
+                )
+                CloudWriteKind.UPDATE_FLASHCARD -> repo.updateFlashcardBox(
+                    cardId = op.cardId, subjectId = op.subjectId, newBox = op.newBox, currentReviews = op.currentReviews
+                )
+                CloudWriteKind.CREATE_TASK -> repo.createStudyTask(
+                    title = op.title, subjectId = op.subjectId, stageTag = op.stageTag,
+                    durationMinutes = op.durationMinutes, taskId = op.docId
+                )
+                CloudWriteKind.TOGGLE_TASK -> repo.toggleStudyTask(op.docId, op.isCompleted)
+                CloudWriteKind.DELETE_TASK -> repo.deleteStudyTask(op.docId)
+                CloudWriteKind.RECORD_EXAM -> repo.recordExamResult(
+                    subjectId = op.subjectId, subjectTitle = op.subjectTitle, correctCount = op.correctCount,
+                    totalCount = op.totalCount, resultId = op.docId
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // e.g. requireUserId() throws when the user signed out mid-write.
+            Result.failure(e)
+        }
 
     private val _selectedSubjectId = MutableStateFlow("all")
     private val _activeLessonId = MutableStateFlow<String?>(null)
@@ -397,8 +498,10 @@ class KonkoorViewModel(
 
     private fun buildReportInput(today: Long): ProgressReport.ReportInput {
         val state = uiState.value
-        val evidenceList = state.lessonProgressMap.values.map { lessonEvidenceOf(it) }
-        val completedToday = state.lessonProgressMap.values
+        // درس‌های «کتابخانهٔ اختیاری» در گزارش پیشرفت و درصدها شمرده نمی‌شوند.
+        val coreProgress = state.lessonProgressMap.values.filter { !com.example.data.catalog.OptionalLibrary1406.isOptional(it.lessonId) }
+        val evidenceList = coreProgress.map { lessonEvidenceOf(it) }
+        val completedToday = coreProgress
             .filter { it.isCompleted }
             .filter { it.updatedAt?.let { ts -> StreakCalculator.epochDayFromMillis(ts.seconds * 1000L) } == today }
             .map { it.lessonId }
@@ -537,14 +640,16 @@ class KonkoorViewModel(
             correctCount = correct,
             totalCount = attempt.questions.size
         )
-        launchCloudWrite {
-            recordExamResult(
+        launchCloudWrite(
+            PendingCloudWrite(
+                kind = CloudWriteKind.RECORD_EXAM,
                 subjectId = attempt.subjectId,
                 subjectTitle = attempt.title,
                 correctCount = correct,
-                totalCount = attempt.questions.size
+                totalCount = attempt.questions.size,
+                docId = PendingCloudWrite.newDocId("exam_")
             )
-        }
+        )
         adaptiveEngine?.recordExamResult(attempt)
         scheduleAdaptiveRefresh()
     }
@@ -846,8 +951,9 @@ class KonkoorViewModel(
             userNote = userNote,
             masteryPercent = masteryPercent
         )
-        launchCloudWrite {
-            saveLessonProgress(
+        launchCloudWrite(
+            PendingCloudWrite(
+                kind = CloudWriteKind.SAVE_LESSON,
                 lessonId = lesson.id,
                 subjectId = lesson.subjectId,
                 isCompleted = isCompleted,
@@ -855,7 +961,7 @@ class KonkoorViewModel(
                 userNote = userNote,
                 masteryPercent = masteryPercent
             )
-        }
+        )
         // تکمیل درس به‌تنهایی «تلاش سؤال» نیست؛ هیچ تلاشی ساخته نمی‌شود،
         // فقط وضعیت تطبیقی با شواهد تازه در پس‌زمینه بازخوانی می‌شود.
         scheduleAdaptiveRefresh()
@@ -877,8 +983,9 @@ class KonkoorViewModel(
             userNote = note,
             masteryPercent = mastery
         )
-        launchCloudWrite {
-            saveLessonProgress(
+        launchCloudWrite(
+            PendingCloudWrite(
+                kind = CloudWriteKind.SAVE_LESSON,
                 lessonId = lesson.id,
                 subjectId = lesson.subjectId,
                 isCompleted = isDone,
@@ -886,7 +993,7 @@ class KonkoorViewModel(
                 userNote = note,
                 masteryPercent = mastery
             )
-        }
+        )
         _statusMessage.value = if (newBookmarked) "درس به نشان‌شده‌ها و علاقه‌مندی‌ها افزوده شد ⭐" else "درس از نشان‌شده‌ها حذف شد."
     }
 
@@ -902,14 +1009,15 @@ class KonkoorViewModel(
             newBox = nextBox,
             currentReviews = currentReviews
         )
-        launchCloudWrite {
-            updateFlashcardBox(
+        launchCloudWrite(
+            PendingCloudWrite(
+                kind = CloudWriteKind.UPDATE_FLASHCARD,
                 cardId = card.id,
                 subjectId = card.subjectId,
                 newBox = nextBox,
                 currentReviews = currentReviews
             )
-        }
+        )
         // ثبت تلاش واقعی فلش‌کارت در موتور تطبیقی (مبحث = درس فلش‌کارت؛
         // زمان اندازه‌گیری نشده است، پس 0 می‌ماند).
         adaptiveEngine?.recordQuestionAttempt(
@@ -935,26 +1043,28 @@ class KonkoorViewModel(
             stageTag = stageTag,
             durationMinutes = durationMinutes
         )
-        launchCloudWrite {
-            createStudyTask(
+        launchCloudWrite(
+            PendingCloudWrite(
+                kind = CloudWriteKind.CREATE_TASK,
                 title = title.trim(),
                 subjectId = subjectId,
                 stageTag = stageTag,
-                durationMinutes = durationMinutes
+                durationMinutes = durationMinutes,
+                docId = PendingCloudWrite.newDocId("task_")
             )
-        }
+        )
     }
 
     fun toggleStudyTask(task: CloudStudyTask) {
         if (task.id.isBlank()) return
         localStore?.toggleStudyTask(task.id, task.isCompleted)
-        launchCloudWrite { toggleStudyTask(task.id, task.isCompleted) }
+        launchCloudWrite(PendingCloudWrite(kind = CloudWriteKind.TOGGLE_TASK, docId = task.id, isCompleted = task.isCompleted))
     }
 
     fun deleteStudyTask(taskId: String) {
         if (taskId.isBlank()) return
         localStore?.deleteStudyTask(taskId)
-        launchCloudWrite { deleteStudyTask(taskId) }
+        launchCloudWrite(PendingCloudWrite(kind = CloudWriteKind.DELETE_TASK, docId = taskId))
     }
 
     fun submitExamResult(subjectId: String, subjectTitle: String, correctCount: Int, totalCount: Int) {
@@ -964,17 +1074,24 @@ class KonkoorViewModel(
             correctCount = correctCount,
             totalCount = totalCount
         )
-        launchCloudWrite {
-            recordExamResult(
+        launchCloudWrite(
+            PendingCloudWrite(
+                kind = CloudWriteKind.RECORD_EXAM,
                 subjectId = subjectId,
                 subjectTitle = subjectTitle,
                 correctCount = correctCount,
-                totalCount = totalCount
+                totalCount = totalCount,
+                docId = PendingCloudWrite.newDocId("exam_")
             )
-        }
+        )
         // نتیجه تجمیعی، داده هر سؤال ندارد؛ در موتور ثبت نمی‌شود (ثبت آن
         // با سؤال‌های ساختگی، تحلیل را آلوده می‌کرد). فقط گزارش بازخوانی می‌شود.
         scheduleAdaptiveRefresh()
+    }
+
+    // Last in the class body so every property above is initialised before the first replay.
+    init {
+        flushCloudOutbox()
     }
 
     private data class Quadruple<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)

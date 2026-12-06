@@ -37,7 +37,17 @@ object LessonPracticeBank1406 {
             LessonPracticeBank1406Fonoon1.entries,
             LessonPracticeBank1406Fonoon2.entries,
             LessonPracticeBank1406Fonoon3.entries,
-            BookGapLessons1406.practice
+            LessonPracticeBank1406Farsi3.entries,
+            LessonPracticeBank1406Farsi2.entries,
+            LessonPracticeBank1406Farsi1.entries,
+            LessonPracticeBank1406Dini.entries,
+            LessonPracticeBank1406History.entries,
+            LessonPracticeBank1406Sociology.entries,
+            LessonPracticeBank1406Geography.entries,
+            LessonPracticeBank1406Health12.entries,
+            LessonPracticeBank1406Identity12.entries,
+            // آزمونک درس جامانده فقط وقتی v7 همان درس را کتاب‌محور ننوشته (وگرنه آزمونک خود درس v7؛ بدون تداخل)
+            BookGapLessons1406.practice.filterNot { PhiloMathBookIndex1406.owns(it.lessonId) }
         ).flatten()
     }
 

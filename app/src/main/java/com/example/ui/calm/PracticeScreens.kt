@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -28,11 +29,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Quiz
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.Button
@@ -59,6 +58,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -73,190 +73,129 @@ import com.example.ui.theme.LocalAppThemeController
 import kotlin.random.Random
 
 @Composable
-fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
+fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator, asPage: Boolean = false) {
     val queue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
     val colors = MaterialTheme.colorScheme
-    val isDark = colors.background.red < 0.5f
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 36.dp)
+    androidx.compose.foundation.lazy.LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 36.dp)
     ) {
-        ScreenTitle(
+        item(key = "practice_content") {
+            Column(Modifier.fillMaxWidth()) {
+        com.example.ui.calm.art.IllustratedHero(
             title = "تمرین و آزمون",
-            subtitle = "تثبیت درس‌ها با مرور هوشمند، تست و فلش‌کارت",
-            art = { m -> com.example.ui.calm.art.PracticeTargetArt(m) }
-        )
-        Spacer(Modifier.height(6.dp))
-
-        // ── کارت ویژهٔ مرور امروز ──
-        val reviewStart = if (isDark) Color(0xFF1E3A5F) else Color(0xFF0F766E)
-        val reviewEnd = if (isDark) Color(0xFF111D35) else Color(0xFF134E4A)
-        Surface(
-            onClick = { nav.push(Route.Review) },
-            shape = RoundedCornerShape(24.dp),
-            color = Color.Transparent,
-            shadowElevation = if (isDark) 0.dp else 6.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = ScreenPadding)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Brush.linearGradient(listOf(reviewStart, reviewEnd)))
-                    .drawBehind {
-                        drawCircle(
-                            color = Color.White.copy(alpha = 0.08f),
-                            radius = size.maxDimension * 0.35f,
-                            center = Offset(size.width * 0.1f, size.height * 0.15f)
+            subtitle = "مرور هوشمند، تست، فلش‌کارت و آزمون‌های واقعی",
+            accent = colors.primary,
+            onBack = if (asPage) fun() { nav.pop() } else null,
+            tag = "practice_hero",
+            modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
+            art = { m -> com.example.ui.calm.art.PracticeTargetArt(m) },
+            footer = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "مرور هوشمند امروز",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White
+                        )
+                        Text(
+                            if (queue.isEmpty()) "یادآوری فاصله‌دار (جعبهٔ لایتنر) · امروز خالی"
+                            else "یادآوری فاصله‌دار (جعبهٔ لایتنر) · ${faDigits(queue.size)} مورد",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.82f)
                         )
                     }
-                    .padding(20.dp)
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Spacer(Modifier.width(12.dp))
+                    Surface(
+                        onClick = { nav.push(Route.Review) },
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.White,
+                        modifier = Modifier.heightIn(min = 46.dp).testTag("practice_review_button")
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = Color.White.copy(alpha = 0.16f),
-                                modifier = Modifier.size(40.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Autorenew,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = "مرور هوشمند امروز",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White
-                                )
-                                Text(
-                                    text = "یادآوری فاصله‌دار (جعبه لایتنر)",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.82f)
-                                )
-                            }
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(999.dp),
-                            color = Color.White.copy(alpha = 0.18f)
-                        ) {
+                        Box(Modifier.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
                             Text(
-                                text = if (queue.isEmpty()) "خالی" else "${faDigits(queue.size)} مورد",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                text = if (queue.isEmpty()) "وضعیت مرور" else "شروع مرور",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = com.example.ui.calm.art.rememberHeroGradient(colors.primary)[1]
                             )
                         }
                     }
-                    Spacer(Modifier.height(16.dp))
-                    Button(
-                        onClick = { nav.push(Route.Review) },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
-                            contentColor = reviewEnd
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(46.dp)
-                    ) {
-                        Text(
-                            text = if (queue.isEmpty()) "مشاهدهٔ وضعیت مرور" else "شروع مرور امروز",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.ExtraBold
+                }
+            }
+        )
+
+        SectionHeader("انواع تمرین")
+
+        // ── حالت‌های تمرین: شبکهٔ واکنش‌گرا (گوشی کوچک یا فونت درشت: تک‌ستونه، گوشی: دوستونه، تبلت: چهارستونه) ──
+        val practiceCards: List<@Composable (Modifier) -> Unit> = listOf(
+                    {
+                        PracticeGridCard(
+                        title = "آزمون کوتاه",
+                        subtitle = "۱۰ سؤال تستی با پاسخ تشریحی",
+                        icon = Icons.Filled.Quiz,
+                        glyph = com.example.ui.calm.art.GlyphKind.QUIZ,
+                        accent = Tone.primary,
+                        onClick = { nav.push(Route.PickSubject(forQuiz = true)) },
+                            modifier = it
                         )
+                    },
+                    {
+                        PracticeGridCard(
+                        title = "فلش‌کارت",
+                        subtitle = "مرور سریع نکات و رمزها",
+                        icon = Icons.Filled.Style,
+                        glyph = com.example.ui.calm.art.GlyphKind.FLASHCARD,
+                        accent = Tone.secondary,
+                        onClick = { nav.push(Route.PickSubject(forQuiz = false)) },
+                            modifier = it
+                        )
+                    },
+                    {
+                        PracticeGridCard(
+                        title = "کنکور و نهایی",
+                        subtitle = "آرشیو دفترچه سال‌های قبل",
+                        icon = Icons.AutoMirrored.Filled.Assignment,
+                        glyph = com.example.ui.calm.art.GlyphKind.ARCHIVE,
+                        accent = Tone.tertiary,
+                        onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) },
+                            modifier = it
+                        )
+                    },
+                    {
+                        PracticeGridCard(
+                        title = "سنجش سطح",
+                        subtitle = "تشخیص نقطهٔ شروع دقیق",
+                        icon = Icons.Filled.TrackChanges,
+                        glyph = com.example.ui.calm.art.GlyphKind.DIAGNOSTIC,
+                        accent = Tone.secondary,
+                        onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) },
+                            modifier = it
+                        )
+                    }
+        )
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(horizontal = ScreenPadding)) {
+            val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val cols = when {
+                maxWidth >= 760.dp -> 4
+                maxWidth < 380.dp || fontScale >= 1.3f -> 1
+                else -> 2
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                practiceCards.chunked(cols).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        row.forEach { c -> c(Modifier.weight(1f).fillMaxHeight()) }
+                        repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
         }
-
-        SectionLabel("انواع تمرین")
-
-        // ── شبکهٔ ۲×۲ حالت‌های تمرین ──
-        Column(
-            modifier = Modifier.padding(horizontal = ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                PracticeGridCard(
-                    title = "آزمون کوتاه",
-                    subtitle = "۱۰ سؤال تستی با پاسخ تشریحی",
-                    icon = Icons.Filled.Quiz,
-                    accent = Color(0xFF2563EB),
-                    modifier = Modifier.weight(1f),
-                    onClick = { nav.push(Route.PickSubject(forQuiz = true)) }
-                )
-                PracticeGridCard(
-                    title = "فلش‌کارت",
-                    subtitle = "مرور سریع نکات و رمزها",
-                    icon = Icons.Filled.Style,
-                    accent = Color(0xFF7C3AED),
-                    modifier = Modifier.weight(1f),
-                    onClick = { nav.push(Route.PickSubject(forQuiz = false)) }
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                PracticeGridCard(
-                    title = "کنکور و فرهنگیان",
-                    subtitle = "آرشیو دفترچه ۹۸ تا ۱۴۰۶",
-                    icon = Icons.AutoMirrored.Filled.Assignment,
-                    accent = Color(0xFFD97706),
-                    modifier = Modifier.weight(1f),
-                    onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE, "konkoor")) }
-                )
-                PracticeGridCard(
-                    title = "امتحانات نهایی",
-                    subtitle = "دفترچه ۲۰ نمره و تراز ۶۰٪",
-                    icon = Icons.Filled.School,
-                    accent = Color(0xFF0891B2),
-                    modifier = Modifier.weight(1f),
-                    onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE, "nahaee")) }
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                PracticeGridCard(
-                    title = "سنجش سطح",
-                    subtitle = "تشخیص نقطهٔ شروع دقیق",
-                    icon = Icons.Filled.TrackChanges,
-                    accent = Color(0xFF059669),
-                    modifier = Modifier.weight(1f),
-                    onClick = { nav.push(Route.Tool(ToolId.DIAGNOSTIC)) }
-                )
-                PracticeGridCard(
-                    title = "آزمایشگاه یادگیری",
-                    subtitle = "تمرین تعاملی عروض و عربی",
-                    icon = Icons.Filled.Science,
-                    accent = Color(0xFFDB2777),
-                    modifier = Modifier.weight(1f),
-                    onClick = { nav.push(Route.Tool(ToolId.LABS)) }
-                )
-            }
+    }
         }
     }
 }
@@ -268,23 +207,24 @@ private fun PracticeGridCard(
     icon: ImageVector,
     accent: Color,
     modifier: Modifier = Modifier,
+    glyph: com.example.ui.calm.art.GlyphKind? = null,
     onClick: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     CalmCard(
         modifier = modifier,
         onClick = onClick,
-        accentBorder = accent,
-        contentPadding = PaddingValues(15.dp)
+        contentPadding = PaddingValues(16.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SvgIconBox(icon = icon, tint = accent, size = 44.dp, iconSize = 23.dp)
+            if (glyph != null) com.example.ui.calm.art.GlyphTile(glyph, accent, size = 54.dp)
+            else SvgIconBox(icon = icon, tint = accent, size = 50.dp, iconSize = 26.dp)
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = null,
                 tint = colors.onSurfaceVariant.copy(alpha = 0.65f),
                 modifier = Modifier.size(18.dp)
@@ -296,7 +236,7 @@ private fun PracticeGridCard(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = colors.onSurface,
-            maxLines = 1,
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis
         )
         Spacer(Modifier.height(4.dp))
@@ -304,7 +244,7 @@ private fun PracticeGridCard(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
-            maxLines = 2,
+            maxLines = 4,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -334,7 +274,7 @@ fun ReviewScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Calm
                     SubjectSvgBadge(subjectId = subject.id, size = 40.dp, iconSize = 20.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 4, overflow = TextOverflow.Ellipsis)
                         Text(
                             "یادت هست این درس دربارهٔ چه بود؟",
                             style = MaterialTheme.typography.bodySmall,
@@ -393,9 +333,14 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
                     .padding(ScreenPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(Modifier.height(28.dp))
-                ProgressRing(1f, size = 104.dp, stroke = 9.dp, label = "۱۰۰٪", barColor = CalmSuccess)
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(12.dp))
+                com.example.ui.calm.art.ResultCelebration(
+                    fraction = 1f,
+                    label = "${faDigits(deck.size)} کارت",
+                    accent = accent,
+                    height = 240.dp
+                )
+                Spacer(Modifier.height(12.dp))
                 Text("این دسته تمام شد!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(18.dp))
                 PrimaryAction("بازگشت", modifier = Modifier.fillMaxWidth()) { nav.pop() }
@@ -568,14 +513,13 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        ProgressRing(
+                        // v7 فوق‌گرافیکی ۲: صحنهٔ نتیجه (پرتو، هاله، حلقهٔ متحرک، ستاره، کاغذ رنگی)
+                        com.example.ui.calm.art.ResultCelebration(
                             fraction = correct.toFloat() / questions.size,
-                            size = 124.dp,
-                            stroke = 10.dp,
                             label = "${faDigits(correct)} از ${faDigits(questions.size)}",
-                            barColor = if (correct * 2 >= questions.size) CalmSuccess else accent
+                            accent = accent
                         )
-                        Spacer(Modifier.height(20.dp))
+                        Spacer(Modifier.height(12.dp))
                         Text(
                             if (correct * 2 >= questions.size) "عالی بود! همین‌طور ادامه بده." else "اشکالی ندارد؛ با مرور درس‌ها بهتر می‌شود.",
                             style = MaterialTheme.typography.titleLarge,
@@ -610,7 +554,7 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                 color = accent
             )
             Spacer(Modifier.height(14.dp))
-            ReadingText(q.questionText, accent = accent)
+            LessonPartCard(LessonPart.CHECK, title = null, tag = "quiz_question_card") { ReadingText(q.questionText, accent = accent) }
             Spacer(Modifier.height(10.dp))
             var stuckLesson by remember(q.id) { mutableStateOf<com.example.data.curriculum.ZeroLesson?>(null) }
             StuckButton(modifier = Modifier.fillMaxWidth()) {
@@ -650,10 +594,10 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
             }
             if (chosen != -1 && q.zeroLevelSolution.isNotBlank()) {
                 Spacer(Modifier.height(18.dp))
-                QuietBox(title = "توضیح ساده") { ReadingText(q.zeroLevelSolution, accent = accent) }
+                LessonPartCard(LessonPart.SOLUTION, "توضیح ساده") { ReadingText(q.zeroLevelSolution, accent = accent) }
                 if (q.shortcutTechnique.isNotBlank()) {
                     Spacer(Modifier.height(12.dp))
-                    QuietBox(title = "راه میان‌بر") { ReadingText(q.shortcutTechnique, accent = accent) }
+                    LessonPartCard(LessonPart.MEMORY, "راه میان‌بر") { ReadingText(q.shortcutTechnique, accent = accent) }
                 }
             }
         }

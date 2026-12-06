@@ -38,16 +38,23 @@ class ExampleUnitTest {
         assertEquals(mnemonics.size, mnemonics.map { it.id }.toSet().size)
 
         // Ensure every lesson maps to a specific textbook folder
+        // v7: درس‌های دبستان تا نهم و دروس عمومی بیرون از مسیر کتاب در «کتابخانهٔ اختیاری»‌اند؛ هر درس فهرست باید
+        // جایی درس داشته باشد (مسیر اصلی یا اختیاری)، ولی قواعد پوشه فقط برای درس‌های مسیر اصلی است.
+        val written = com.example.data.curriculum.WrittenContent.allWrittenLessons
         SubjectCatalog.subjects.forEach { subject ->
+            assertTrue("Subject ${subject.id} must have lessons", written.any { it.subjectId == subject.id })
             val subLessons = lessons.filter { it.subjectId == subject.id }
-            assertTrue("Subject ${subject.id} must have lessons", subLessons.isNotEmpty())
             subLessons.forEach { lesson ->
                 assertTrue("Lesson ${lesson.id} must have steps", lesson.steps.isNotEmpty())
                 assertNotEquals("Lesson ${lesson.id} fell into fallback folder", 99, lesson.subcategoryFolder().first)
             }
-            val groupedByPair = subLessons.groupBy { it.subcategoryFolder() }.keys.toList()
-            val uniqueOrders = groupedByPair.map { it.first }.toSet()
-            assertEquals("Duplicate folder order in subject ${subject.id}", groupedByPair.size, uniqueOrders.size)
+            // v7: پوشه‌ها کتاب‌محورند و شماره‌شان در هر پایه از نو شروع می‌شود (درس ۱ فنون دهم و درس ۱ فنون یازدهم)؛
+            // پس یکتایی شمارهٔ پوشه در هر (درس، پایه) سنجیده می‌شود. NoOverlapContentGuardTest هم عنوان تکراری بین پایه‌ها را می‌گیرد.
+            subLessons.groupBy { it.grade }.forEach { (grade, gradeLessons) ->
+                val groupedByPair = gradeLessons.groupBy { it.subcategoryFolder() }.keys.toList()
+                val uniqueOrders = groupedByPair.map { it.first }.toSet()
+                assertEquals("Duplicate folder order in subject ${subject.id} grade $grade: $groupedByPair", groupedByPair.size, uniqueOrders.size)
+            }
         }
     }
 
@@ -193,10 +200,13 @@ class ExampleUnitTest {
     @Test
     fun non_exam_family_lesson_is_removed_and_bidi_formula_is_valid() {
         val lessons = FlashcardAndQuizBank.allLessons
-        val familyLesson = lessons.firstOrNull { it.id == "family_12_management_lifestyle_complete" }
+        // ۱۴۰۵/۰۹/۱۰ (امیر): درس‌های غیرکنکوری (خانواده، رسانه، …) در مسیر اصلی می‌مانند، ولی فقط زیر موضوع خودشان؛
+        // نباید در یکی از درس‌های کنکور انسانی بیفتند. هم حضور درس و هم موضوع «همهٔ» نسخه‌هایش بررسی می‌شود.
+        val family = lessons.filter { it.id == "family_12_management_lifestyle_complete" }
+        assertTrue("Family management lesson must be in the main path (Amir 1405/09/10)", family.isNotEmpty())
         assertTrue(
-            "Family management lesson must reside under general subject media_environment",
-            familyLesson?.subjectId == "media_environment"
+            "Non-Konkoor family management lesson must stay under media_environment only",
+            family.all { it.subjectId == "media_environment" }
         )
         val formattedBidi = com.example.ui.components.BidiFormatter.formatMixedPersianText("فرمول x^2 + 3x - 4 = 0 در گام 1")
         assertTrue(formattedBidi.isNotBlank())

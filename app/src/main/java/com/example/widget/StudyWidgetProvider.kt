@@ -18,10 +18,13 @@ import com.example.MainActivity
 import com.example.R
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.focus.FocusSessionStore
+import com.example.data.local.ActiveAccount
 import com.example.data.local.LocalKonkoorStore
 import com.example.data.local.PlannerProfileStore
 import com.example.ui.PomodoroState
 import com.example.ui.components.BidiFormatter
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import com.example.ui.sharedPomodoroTimer
 import com.example.util.StreakCalculator
 import kotlin.math.roundToInt
@@ -81,7 +84,7 @@ class StudyWidgetProvider : AppWidgetProvider() {
                 val taskId = intent.getStringExtra(EXTRA_TASK_ID)
                 if (!taskId.isNullOrBlank()) {
                     runCatching {
-                        val store = LocalKonkoorStore(context)
+                        val store = LocalKonkoorStore(context, widgetAccountId())
                         val match = store.studyTasks.value.firstOrNull { it.id == taskId }
                         if (match != null && !match.isCompleted) {
                             store.toggleStudyTask(match.id, match.isCompleted)
@@ -112,6 +115,15 @@ class StudyWidgetProvider : AppWidgetProvider() {
             val activeTaskId: String?,
             val hasPendingTask: Boolean
         )
+
+        /**
+         * v7 per-account safety: the widget shows (and completes tasks in) the data of the account
+         * signed in to the app, never another account's or the guest file. ActiveAccount is set by
+         * MainActivity; when the app process was not started by the UI it falls back to Firebase's
+         * current user (null = guest, same as the app when signed out).
+         */
+        fun widgetAccountId(): String? =
+            ActiveAccount.uid ?: runCatching { Firebase.auth.currentUser?.uid }.getOrNull()
 
         data class WidgetSizeDp(
             val widthDp: Int,
@@ -163,7 +175,7 @@ class StudyWidgetProvider : AppWidgetProvider() {
         fun buildSnapshot(context: Context, config: StudyWidgetConfig): WidgetSnapshot {
             val today = StreakCalculator.todayEpochDay()
             val focusMinutes = runCatching {
-                FocusSessionStore(context).netFocusMinutes(today)
+                FocusSessionStore(context, accountId = widgetAccountId()).netFocusMinutes(today)
             }.getOrDefault(0)
 
             val profile = runCatching {
@@ -176,7 +188,7 @@ class StudyWidgetProvider : AppWidgetProvider() {
                 config.dailyGoalMinutes.coerceIn(30, 600)
             }
 
-            val store = runCatching { LocalKonkoorStore(context) }.getOrNull()
+            val store = runCatching { LocalKonkoorStore(context, widgetAccountId()) }.getOrNull()
             val pendingTask = store?.studyTasks?.value?.firstOrNull { !it.isCompleted }
             val completedLessons = store?.lessonProgress?.value?.count { it.isCompleted } ?: 0
             val streak = store?.completedDays?.value?.let {

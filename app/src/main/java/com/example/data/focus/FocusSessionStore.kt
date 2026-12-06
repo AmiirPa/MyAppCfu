@@ -2,6 +2,7 @@ package com.example.data.focus
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.data.local.AccountScopedPrefs
 import com.example.util.StreakCalculator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,13 +26,37 @@ import org.json.JSONObject
  * سازنده ساخت — تست قبلی همین‌جا در CI خراب شد)؛ سازنده دوم همان مسیر
  * عادی برنامه است (MainActivity هنوز `Context` می‌دهد).
  */
-class FocusSessionStore(
-    private val prefs: SharedPreferences,
+class FocusSessionStore private constructor(
+    initialPrefs: SharedPreferences,
+    /** Opens the file of an account (`null` = guest); `null` for a fixed prefs (tests). */
+    private val opener: ((String?) -> SharedPreferences)?,
+    accountId: String?,
 ) : FocusSessionRecorder {
 
-    constructor(context: Context, prefsName: String = PREFS_NAME) : this(
-        context.applicationContext.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+    constructor(prefs: SharedPreferences) : this(prefs, null, null)
+
+    /** Per-account sessions (AccountScopedPrefs, same pattern as LocalKonkoorStore); guest = `null`. */
+    constructor(context: Context, prefsName: String = PREFS_NAME, accountId: String? = null) : this(
+        AccountScopedPrefs.open(context, prefsName, accountId),
+        { account -> AccountScopedPrefs.open(context, prefsName, account) },
+        accountId
     )
+
+    private var prefs: SharedPreferences = initialPrefs
+
+    var accountId: String? = accountId?.takeIf { it.isNotBlank() }
+        private set
+
+    /** Points the store at [newAccountId]'s own sessions and reloads [sessions] in place. */
+    @Synchronized
+    fun switchAccount(newAccountId: String?) {
+        val target = newAccountId?.takeIf { it.isNotBlank() }
+        val open = opener ?: return
+        if (target == accountId) return
+        accountId = target
+        prefs = open(target)
+        _sessions.value = loadSessions()
+    }
 
     private val _sessions = MutableStateFlow(loadSessions())
     val sessions: StateFlow<List<FocusSession>> = _sessions.asStateFlow()
