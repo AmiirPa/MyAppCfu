@@ -124,8 +124,8 @@ fun ToolsHubScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boole
                     art = { m -> com.example.ui.calm.art.PracticeTargetArt(m) }
                 )
                 com.example.ui.calm.art.ArtTile(
-                    title = "قسمت‌های حفظی",
-                    subtitle = "چیزهایی که قبل از هر درس باید حفظ باشی",
+                    title = "حفظ‌کردنی‌ها",
+                    subtitle = "همهٔ فرمول‌ها، آیه‌ها، واژه‌ها، تاریخ‌ها و قواعد هر درس",
                     accent = MaterialTheme.colorScheme.tertiary,
                     onClick = { nav.push(Route.Memorize(null)) },
                     tag = "hub_memorize",

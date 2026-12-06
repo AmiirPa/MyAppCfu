@@ -946,7 +946,8 @@ object NahaeeExamsAndTarmimArchive {
         NahaeeGrade10And11AllSessions1406.descriptiveQuestions +
         NahaeeDescriptiveAndNightBeforeG10G11Complete1406.extraDescriptiveQuestions +
         NahaeeDescriptiveDepthCompletion1406.questions +
-        NahaeeDescriptivePracticeG10G11_1406.questions // تمرینی (تألیفی): هر بانک دهم/یازدهم ≥ ۱۰ سؤال
+        NahaeeDescriptivePracticeG10G11_1406.questions + // تمرینی (تألیفی): هر بانک دهم/یازدهم ≥ ۱۰ سؤال
+        NahaeeDescriptivePracticeG12_1406.questions // تمرینی (تألیفی): بانک‌های دوازدهمِ زیر ۱۰ سؤال به ≥ ۱۰ رسیدند
     )
         .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.officialExamSubjectIds }
         .map { q ->

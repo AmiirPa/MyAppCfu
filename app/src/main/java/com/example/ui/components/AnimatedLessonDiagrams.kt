@@ -1710,7 +1710,8 @@ private fun InteractiveArabicVisualAnimator(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .clickable { selectedRoom = rIdx },
+                                    .clickable { selectedRoom = rIdx }
+                                    .testTag("arabic_room_tab_$rIdx"),
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (isRoomSelected) accentColor.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                                 border = BorderStroke(if (isRoomSelected) 1.2.dp else 0.5.dp, if (isRoomSelected) accentColor else MaterialTheme.colorScheme.outlineVariant)
@@ -1721,11 +1722,18 @@ private fun InteractiveArabicVisualAnimator(
                                     fontWeight = if (isRoomSelected) FontWeight.Black else FontWeight.Medium,
                                     color = if (isRoomSelected) accentColor else MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(vertical = 7.dp, horizontal = 2.dp),
+                                    modifier = Modifier.padding(vertical = 9.dp, horizontal = 2.dp),
                                 )
                             }
                         }
                     }
+
+                    InlineAnimatedSvgDiagramCard(
+                        title = "نقشه کاخ ۳ اتاق ۱۴ صیغه (برجسته‌سازی اتاق فعال)",
+                        subtitle = "غایب (۶ صیغه) | مخاطب (۶ صیغه) | متکلم (۲ صیغه)",
+                        svg = remember(selectedRoom) { buildArabicPalaceRoomsSvg(selectedRoom) },
+                        accentColor = accentColor
+                    )
 
                     // Room Content Diagram
                     val roomData = when (selectedRoom) {
@@ -1848,7 +1856,8 @@ private fun InteractiveArabicVisualAnimator(
                             Surface(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .clickable { selectedFinger = fIdx },
+                                    .clickable { selectedFinger = fIdx }
+                                    .testTag("arabic_finger_chip_$fIdx"),
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (isFSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                                 border = BorderStroke(0.6.dp, if (isFSelected) accentColor else MaterialTheme.colorScheme.outlineVariant)
@@ -1858,11 +1867,18 @@ private fun InteractiveArabicVisualAnimator(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isFSelected) Color.White else MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp)
                                 )
                             }
                         }
                     }
+
+                    InlineAnimatedSvgDiagramCard(
+                        title = "شکل هندسی تعاملی ۵ انگشت دست (۱۴ صیغه)",
+                        subtitle = "انگشت انتخاب‌شده به صورت زنده روشن و علامت‌گذاری می‌شود",
+                        svg = remember(selectedFinger) { buildArabicInteractiveHandSvg(selectedFinger) },
+                        accentColor = accentColor
+                    )
 
                     // 3-Phalanx Structure Card
                     val curDetails = fingerDetails[selectedFinger]
@@ -1954,6 +1970,19 @@ private fun InteractiveArabicVisualAnimator(
                 val current = samples[activeStep.coerceIn(0, 3)]
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    InlineAnimatedSvgDiagramCard(
+                        title = "نمودار متحرک ترکیب سر + ریشه + دم فعل",
+                        subtitle = "${current.stepTitle} ← ${current.fullWord}",
+                        svg = remember(activeStep) {
+                            buildArabicVerbAnatomySvg(
+                                prefix = current.prefix,
+                                root = current.root,
+                                suffix = current.suffix,
+                                fullWord = current.fullWord
+                            )
+                        },
+                        accentColor = accentColor
+                    )
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -2235,7 +2264,8 @@ private fun InteractiveEnglishVisualAnimator(
                             Surface(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .clickable { selectedTenseIndex = tIdx },
+                                    .clickable { selectedTenseIndex = tIdx }
+                                    .testTag("english_tense_chip_$tIdx"),
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (isTSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                                 border = BorderStroke(0.6.dp, if (isTSelected) accentColor else MaterialTheme.colorScheme.outlineVariant)
@@ -2245,13 +2275,13 @@ private fun InteractiveEnglishVisualAnimator(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isTSelected) Color.White else MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp)
                                 )
                             }
                         }
                     }
 
-                    // Visual Canvas Timeline
+                    // Visual SVG Timeline Card
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surface,
@@ -2262,89 +2292,18 @@ private fun InteractiveEnglishVisualAnimator(
                             modifier = Modifier.padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(
-                                text = "⏳ موقعیت زمانی: ${curTense.name}",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Black,
-                                color = accentColor
+                            InlineAnimatedSvgDiagramCard(
+                                title = "محور زمان متحرک: ${curTense.name}",
+                                subtitle = "فرمول: ${curTense.formula}",
+                                svg = remember(selectedTenseIndex) {
+                                    buildEnglishTimelineSvg(
+                                        tenseTitle = curTense.name,
+                                        fraction = curTense.timelinePositionFraction,
+                                        formula = curTense.formula
+                                    )
+                                },
+                                accentColor = accentColor
                             )
-
-                            // Canvas Timeline Drawing
-                            Canvas(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(44.dp)
-                            ) {
-                                val w = size.width
-                                val y = size.height / 2f
-
-                                // Main Horizontal Axis Line
-                                drawLine(
-                                    color = Color.LightGray.copy(alpha = 0.8f),
-                                    start = Offset(16f, y),
-                                    end = Offset(w - 16f, y),
-                                    strokeWidth = 4f,
-                                    cap = StrokeCap.Round
-                                )
-
-                                // Past marker
-                                drawCircle(
-                                    color = Color(0xFFD97706),
-                                    radius = 6f,
-                                    center = Offset(w * 0.18f, y)
-                                )
-
-                                // Present (NOW) central landmark
-                                drawCircle(
-                                    color = Color(0xFFE11D48),
-                                    radius = 8f,
-                                    center = Offset(w * 0.52f, y)
-                                )
-
-                                // Future marker
-                                drawCircle(
-                                    color = Color(0xFF059669),
-                                    radius = 6f,
-                                    center = Offset(w * 0.84f, y)
-                                )
-
-                                // Highlighted active node with pulse circle
-                                val activeX = w * curTense.timelinePositionFraction
-                                drawCircle(
-                                    color = accentColor.copy(alpha = 0.35f),
-                                    radius = 16f,
-                                    center = Offset(activeX, y)
-                                )
-                                drawCircle(
-                                    color = accentColor,
-                                    radius = 8f,
-                                    center = Offset(activeX, y)
-                                )
-                            }
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = "⏪ Past (گذشته)",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFD97706)
-                                )
-                                Text(
-                                    text = "🔴 Now (اکنون)",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color(0xFFE11D48)
-                                )
-                                Text(
-                                    text = "Future (آینده) ⏩",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF059669)
-                                )
-                            }
 
                             HorizontalDivider(thickness = 0.6.dp, color = accentColor.copy(alpha = 0.25f))
 
@@ -2442,11 +2401,18 @@ private fun InteractiveEnglishVisualAnimator(
                 val curSentence = sentenceSamples[trainIndex]
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "🚂 ${curSentence.title}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Black,
-                        color = accentColor
+                    InlineAnimatedSvgDiagramCard(
+                        title = "قطار متحرک ۴ واگنِ جمله انگلیسی",
+                        subtitle = curSentence.title,
+                        svg = remember(trainIndex) {
+                            buildEnglishTrainSvg(
+                                w1 = curSentence.w1,
+                                w2 = curSentence.w2,
+                                w3 = curSentence.w3,
+                                w4 = curSentence.w4
+                            )
+                        },
+                        accentColor = accentColor
                     )
 
                     // 4 Wagons in LTR
@@ -2522,7 +2488,13 @@ private fun InteractiveEnglishVisualAnimator(
                     Triple("قبل از جای خالی شیء / حیوان است؟", "بدون ترجمه which (یا that) بزن!", "The car which was sold.")
                 )
 
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    InlineAnimatedSvgDiagramCard(
+                        title = "رادار ۱ ثانیه‌ای شکار کلیدهای گرامر انگلیسی",
+                        subtitle = "تشخیص فوری since/for، مجهول by، شرطی If و موصول who/which",
+                        svg = remember { buildEnglishClueRadarSvg() },
+                        accentColor = accentColor
+                    )
                     clueCards.forEach { (trigger, action, ex) ->
                         Surface(
                             shape = RoundedCornerShape(10.dp),
@@ -3850,6 +3822,16 @@ fun SubjectGraphicalMasterTable(
                 color = accentColor
             )
 
+            val subjectSvg = remember(subjectId) { buildSubjectSummarySvgOrNull(subjectId) }
+            if (subjectSvg != null) {
+                InlineAnimatedSvgDiagramCard(
+                    title = "نقشه شکلی متحرک مبحث",
+                    subtitle = tableTitle,
+                    svg = subjectSvg,
+                    accentColor = accentColor
+                )
+            }
+
             if (!isCompact) {
                 // Wide screen: 4-column table header
                 Row(
@@ -4021,6 +4003,8 @@ fun SubjectGraphicalMasterTable(
 @Composable
 fun Arabic14SighaGraphicalTable(accentColor: Color) {
     var selectedRootIdx by remember { mutableIntStateOf(0) }
+    var selectedRoomFilter by remember { mutableIntStateOf(0) } // 0=همه، 1=غایب، 2=مخاطب، 3=متکلم
+    var compactGridView by remember { mutableStateOf(true) }
     data class ArabicRootSpec(
         val label: String,
         val maziStem: String,
@@ -4039,6 +4023,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
 
     data class SighaRow(
         val num: String,
+        val roomIdx: Int,
         val roomName: String,
         val pronoun: String,
         val mazi: String,
@@ -4054,23 +4039,27 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
 
     val sighaRows = remember(selectedRootIdx) {
         listOf(
-            SighaRow("۱", "غایب مذکر (۱ نفر)", "هُوَ (او مرد)", "${maziStem}َ", "یَ${mozareStem}ُ", "—", "ماضی بدون پسوند | مضارع: یـ ... ُ", ghayebColor),
-            SighaRow("۲", "غایب مذکر (۲ نفر)", "هُما (آن دو مرد)", "${maziStem}ا", "یَ${mozareStem}انِ", "—", "پسوند ۲ نفر: ا / انِ", ghayebColor),
-            SighaRow("۳", "غایب مذکر (جمع)", "هُمْ (آن مردان)", "${maziStem}وا", "یَ${mozareStem}ونَ", "—", "پسوند جمع مردان: وا / ونَ", ghayebColor),
-            SighaRow("۴", "غایب مؤنث (۱ نفر)", "هِیَ (او زن)", "${maziStem}َتْ", "تَ${mozareStem}ُ", "—", "ماضی: تْ ساکن | مضارع: تـ ... ُ", ghayebColor),
-            SighaRow("۵", "غایب مؤنث (۲ نفر)", "هُما (آن دو زن)", "${maziStem}َتا", "تَ${mozareStem}انِ", "—", "ماضی: تا | مضارع: تـ ... انِ", ghayebColor),
-            SighaRow("۶", "غایب مؤنث (جمع)", "هُنَّ (آن زنان)", "${maziStem}ْنَ", "یَ${mozareStem}ْنَ", "—", "نون نسوه (نَ) در آخر!", ghayebColor),
+            SighaRow("۱", 1, "غایب مذکر (۱ نفر)", "هُوَ (او مرد)", "${maziStem}َ", "یَ${mozareStem}ُ", "—", "ماضی بدون پسوند | مضارع: یـ ... ُ", ghayebColor),
+            SighaRow("۲", 1, "غایب مذکر (۲ نفر)", "هُما (آن دو مرد)", "${maziStem}ا", "یَ${mozareStem}انِ", "—", "پسوند ۲ نفر: ا / انِ", ghayebColor),
+            SighaRow("۳", 1, "غایب مذکر (جمع)", "هُمْ (آن مردان)", "${maziStem}وا", "یَ${mozareStem}ونَ", "—", "پسوند جمع مردان: وا / ونَ", ghayebColor),
+            SighaRow("۴", 1, "غایب مؤنث (۱ نفر)", "هِیَ (او زن)", "${maziStem}َتْ", "تَ${mozareStem}ُ", "—", "ماضی: تْ ساکن | مضارع: تـ ... ُ", ghayebColor),
+            SighaRow("۵", 1, "غایب مؤنث (۲ نفر)", "هُما (آن دو زن)", "${maziStem}َتا", "تَ${mozareStem}انِ", "—", "ماضی: تا | مضارع: تـ ... انِ", ghayebColor),
+            SighaRow("۶", 1, "غایب مؤنث (جمع)", "هُنَّ (آن زنان)", "${maziStem}ْنَ", "یَ${mozareStem}ْنَ", "—", "نون نسوه (نَ) در آخر!", ghayebColor),
 
-            SighaRow("۷", "مخاطب مذکر (۱ نفر)", "أَنتَ (تو مرد)", "${maziStem}ْتَ", "تَ${mozareStem}ُ", "${amrPrefix}${mozareStem}ْ", "ماضی: تَ | مضارع: تـ | امر بدون پسوند", mokhatabColor),
-            SighaRow("۸", "مخاطب مذکر (۲ نفر)", "أَنتُما (شما دو نفر)", "${maziStem}ْتُما", "تَ${mozareStem}انِ", "${amrPrefix}${mozareStem}ا", "ماضی: تُما | مضارع: تـ ... انِ", mokhatabColor),
-            SighaRow("۹", "مخاطب مذکر (جمع)", "أَنتُمْ (شما مردان)", "${maziStem}ْتُمْ", "تَ${mozareStem}ونَ", "${amrPrefix}${mozareStem}وا", "ماضی: تُم | مضارع: تـ ... ونَ | امر: وا", mokhatabColor),
-            SighaRow("۱۰", "مخاطب مؤنث (۱ نفر)", "أَنتِ (تو زن)", "${maziStem}ْتِ", "تَ${mozareStem}ینَ", "${amrPrefix}${mozareStem}ی", "ماضی: تِ | مضارع: تـ ... ینَ | امر: ی", mokhatabColor),
-            SighaRow("۱۱", "مخاطب مؤنث (۲ نفر)", "أَنتُما (شما دو زن)", "${maziStem}ْتُما", "تَ${mozareStem}انِ", "${amrPrefix}${mozareStem}ا", "مشترک با مثنای مذکر (تُما / انِ)", mokhatabColor),
-            SighaRow("۱۲", "مخاطب مؤنث (جمع)", "أَنتُنَّ (شما زنان)", "${maziStem}ْتُنَّ", "تَ${mozareStem}ْنَ", "${amrPrefix}${mozareStem}ْنَ", "ماضی: تُنَّ | مضارع: تـ ... نَ", mokhatabColor),
+            SighaRow("۷", 2, "مخاطب مذکر (۱ نفر)", "أَنتَ (تو مرد)", "${maziStem}ْتَ", "تَ${mozareStem}ُ", "${amrPrefix}${mozareStem}ْ", "ماضی: تَ | مضارع: تـ | امر بدون پسوند", mokhatabColor),
+            SighaRow("۸", 2, "مخاطب مذکر (۲ نفر)", "أَنتُما (شما دو نفر)", "${maziStem}ْتُما", "تَ${mozareStem}انِ", "${amrPrefix}${mozareStem}ا", "ماضی: تُما | مضارع: تـ ... انِ", mokhatabColor),
+            SighaRow("۹", 2, "مخاطب مذکر (جمع)", "أَنتُمْ (شما مردان)", "${maziStem}ْتُمْ", "تَ${mozareStem}ونَ", "${amrPrefix}${mozareStem}وا", "ماضی: تُم | مضارع: تـ ... ونَ | امر: وا", mokhatabColor),
+            SighaRow("۱۰", 2, "مخاطب مؤنث (۱ نفر)", "أَنتِ (تو زن)", "${maziStem}ْتِ", "تَ${mozareStem}ینَ", "${amrPrefix}${mozareStem}ی", "ماضی: تِ | مضارع: تـ ... ینَ | امر: ی", mokhatabColor),
+            SighaRow("۱۱", 2, "مخاطب مؤنث (۲ نفر)", "أَنتُما (شما دو زن)", "${maziStem}ْتُما", "تَ${mozareStem}انِ", "${amrPrefix}${mozareStem}ا", "مشترک با مثنای مذکر (تُما / انِ)", mokhatabColor),
+            SighaRow("۱۲", 2, "مخاطب مؤنث (جمع)", "أَنتُنَّ (شما زنان)", "${maziStem}ْتُنَّ", "تَ${mozareStem}ْنَ", "${amrPrefix}${mozareStem}ْنَ", "ماضی: تُنَّ | مضارع: تـ ... نَ", mokhatabColor),
 
-            SighaRow("۱۳", "متکلم وحده (من)", "أَنا (من)", "${maziStem}ْتُ", "أَ${mozareStem}ُ", "—", "ماضی: تُ (من) | مضارع: أ اول کلمه!", motakallemColor),
-            SighaRow("۱۴", "متکلم مع‌الغیر (ما)", "نَحنُ (ما)", "${maziStem}ْنا", "نَ${mozareStem}ُ", "—", "ماضی: نا (ما) | مضارع: نـ اول کلمه!", motakallemColor)
+            SighaRow("۱۳", 3, "متکلم وحده (من)", "أَنا (من)", "${maziStem}ْتُ", "أَ${mozareStem}ُ", "—", "ماضی: تُ (من) | مضارع: أ اول کلمه!", motakallemColor),
+            SighaRow("۱۴", 3, "متکلم مع‌الغیر (ما)", "نَحنُ (ما)", "${maziStem}ْنا", "نَ${mozareStem}ُ", "—", "ماضی: نا (ما) | مضارع: نـ اول کلمه!", motakallemColor)
         )
+    }
+
+    val filteredRows = remember(sighaRows, selectedRoomFilter) {
+        if (selectedRoomFilter == 0) sighaRows else sighaRows.filter { it.roomIdx == selectedRoomFilter }
     }
 
     Surface(
@@ -4079,39 +4068,80 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
         modifier = Modifier
             .fillMaxWidth()
             .border(1.dp, accentColor.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
+            .testTag("arabic_14_sigha_master_table")
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = BidiFormatter.formatMixedPersianText("جدول گرافیکی ۳ اتاق ۱۴ صیغه عربی (ماضی + مضارع + امر + رمز سر و دم)"),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = accentColor
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = BidiFormatter.formatMixedPersianText("جدول منظم ۳ اتاق ۱۴ صیغه عربی (ماضی + مضارع + امر)"),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = accentColor,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Surface(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(9.dp))
+                        .clickable { compactGridView = !compactGridView }
+                        .testTag("arabic_table_view_mode"),
+                    shape = RoundedCornerShape(9.dp),
+                    color = accentColor.copy(alpha = 0.14f),
+                    border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.45f))
+                ) {
+                    Text(
+                        text = if (compactGridView) "کارت با رمزها" else "جدول منظم",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = accentColor,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                    )
+                }
+            }
+
+            InlineAnimatedSvgDiagramCard(
+                title = "نقشه شکلی و ریشه‌ای ۱۴ صیغه برای فعل «${selectedRoot.label}»",
+                subtitle = "اسکن متحرک ۳ اتاق غایب، مخاطب و متکلم + نمونه صرف زنده",
+                svg = remember(selectedRootIdx) {
+                    buildArabicRootSummarySvg(
+                        rootLabel = selectedRoot.label,
+                        maziStem = maziStem,
+                        mozareStem = mozareStem,
+                        amrPrefix = amrPrefix
+                    )
+                },
+                accentColor = accentColor
             )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                roots.forEachIndexed { idx, (title, _, _) ->
+                roots.forEachIndexed { idx, rootSpec ->
                     val selected = idx == selectedRootIdx
                     Surface(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable { selectedRootIdx = idx },
+                            .clickable { selectedRootIdx = idx }
+                            .testTag("arabic_table_root_$idx"),
                         shape = RoundedCornerShape(10.dp),
                         color = if (selected) accentColor else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                     ) {
                         Text(
-                            text = title,
+                            text = rootSpec.label,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(vertical = 7.dp, horizontal = 4.dp)
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
                         )
                     }
                 }
@@ -4119,142 +4149,246 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 listOf(
-                    "اتاق ۱: غایب" to ghayebColor,
-                    "اتاق ۲: مخاطب" to mokhatabColor,
-                    "اتاق ۳: متکلم" to motakallemColor
-                ).forEach { (txt, col) ->
+                    Triple(0, "همه (۱۴)", accentColor),
+                    Triple(1, "غایب (۶)", ghayebColor),
+                    Triple(2, "مخاطب (۶)", mokhatabColor),
+                    Triple(3, "متکلم (۲)", motakallemColor)
+                ).forEach { (filterIdx, txt, col) ->
+                    val active = selectedRoomFilter == filterIdx
                     Surface(
-                        color = col.copy(alpha = 0.15f),
+                        color = if (active) col else col.copy(alpha = 0.12f),
                         shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.weight(1f)
+                        border = BorderStroke(0.8.dp, col.copy(alpha = if (active) 1f else 0.4f)),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { selectedRoomFilter = filterIdx }
+                            .testTag("arabic_table_room_filter_$filterIdx")
                     ) {
                         Text(
                             text = BidiFormatter.formatMixedPersianText(txt),
                             style = MaterialTheme.typography.labelSmall,
-                            color = col,
+                            color = if (active) Color.White else col,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(vertical = 5.dp, horizontal = 4.dp)
+                            modifier = Modifier.padding(vertical = 7.dp, horizontal = 2.dp)
                         )
                     }
                 }
             }
 
-            sighaRows.forEach { r ->
+            if (compactGridView) {
+                // Clean Aligned Multi-Column Table View (صیغه | ضمیر | ماضی | مضارع | امر)
                 Surface(
-                    color = r.roomColor.copy(alpha = 0.08f),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, r.roomColor.copy(alpha = 0.28f)),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(0.9.dp, accentColor.copy(alpha = 0.25f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(
-                        modifier = Modifier.padding(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        // Top Row: Sigha Number + Pronoun + Room Name + Key Hint
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        // Table Header
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(accentColor.copy(alpha = 0.16f))
+                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Surface(
-                                    color = r.roomColor,
-                                    shape = CircleShape,
-                                    modifier = Modifier.size(22.dp)
+                            Text("#", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = accentColor, textAlign = TextAlign.Center, modifier = Modifier.weight(0.38f))
+                            Text("ضمیر و صیغه", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = accentColor, modifier = Modifier.weight(1.25f))
+                            Text("ماضی", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = Color(0xFFB45309), textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
+                            Text("مضارع", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = Color(0xFF1D4ED8), textAlign = TextAlign.Center, modifier = Modifier.weight(1.0f))
+                            Text("امر", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = accentColor, textAlign = TextAlign.Center, modifier = Modifier.weight(0.8f))
+                        }
+
+                        filteredRows.forEachIndexed { idx, r ->
+                            if (idx > 0) {
+                                HorizontalDivider(thickness = 0.6.dp, color = r.roomColor.copy(alpha = 0.2f))
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(r.roomColor.copy(alpha = if (idx % 2 == 0) 0.05f else 0.10f))
+                                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier.weight(0.38f),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = BidiFormatter.applyPreferredDigits(r.num),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold
-                                        )
+                                    Surface(
+                                        color = r.roomColor,
+                                        shape = CircleShape,
+                                        modifier = Modifier.size(20.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                text = BidiFormatter.applyPreferredDigits(r.num),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = Color.White,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
                                     }
                                 }
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Column(modifier = Modifier.weight(1.25f)) {
+                                    Text(
+                                        text = r.pronoun,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = r.roomColor
+                                    )
+                                    Text(
+                                        text = BidiFormatter.formatMixedPersianText(r.roomName),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                                 Text(
-                                    text = "${r.pronoun} — ${BidiFormatter.formatMixedPersianText(r.roomName)}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = r.roomColor
+                                    text = r.mazi,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFB45309),
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.weight(0.9f)
+                                )
+                                Text(
+                                    text = r.mozare,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF1D4ED8),
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.weight(1.0f)
+                                )
+                                Text(
+                                    text = r.amr,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = r.roomColor,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.weight(0.8f)
                                 )
                             }
                         }
-
-                        // Middle Row: Mazi | Mozare | Amr in 3 spacious pills
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    }
+                }
+            } else {
+                filteredRows.forEach { r ->
+                    Surface(
+                        color = r.roomColor.copy(alpha = 0.08f),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, r.roomColor.copy(alpha = 0.28f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Surface(
-                                color = Color(0xFFD97706).copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.weight(1f)
+                            // Top Row: Sigha Number + Pronoun + Room Name
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(vertical = 5.dp, horizontal = 4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text("ماضی", style = MaterialTheme.typography.labelSmall, color = Color(0xFFB45309))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Surface(
+                                        color = r.roomColor,
+                                        shape = CircleShape,
+                                        modifier = Modifier.size(22.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                text = BidiFormatter.applyPreferredDigits(r.num),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = Color.White,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = r.mazi,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFFB45309)
-                                    )
-                                }
-                            }
-
-                            Surface(
-                                color = Color(0xFF2563EB).copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(vertical = 5.dp, horizontal = 4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text("مضارع", style = MaterialTheme.typography.labelSmall, color = Color(0xFF1D4ED8))
-                                    Text(
-                                        text = r.mozare,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFF1D4ED8)
-                                    )
-                                }
-                            }
-
-                            Surface(
-                                color = r.roomColor.copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(vertical = 5.dp, horizontal = 4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text("امر", style = MaterialTheme.typography.labelSmall, color = r.roomColor)
-                                    Text(
-                                        text = r.amr,
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        text = "${r.pronoun} — ${BidiFormatter.formatMixedPersianText(r.roomName)}",
+                                        style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = r.roomColor
                                     )
                                 }
                             }
-                        }
 
-                        // Footer Hint
-                        BiDiText(
-                            text = "🔑 رمز تشخیص سریع: ${r.keyHint}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                            // Middle Row: Mazi | Mozare | Amr in 3 spacious pills
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Surface(
+                                    color = Color(0xFFD97706).copy(alpha = 0.15f),
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(vertical = 5.dp, horizontal = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text("ماضی", style = MaterialTheme.typography.labelSmall, color = Color(0xFFB45309))
+                                        Text(
+                                            text = r.mazi,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color(0xFFB45309)
+                                        )
+                                    }
+                                }
+
+                                Surface(
+                                    color = Color(0xFF2563EB).copy(alpha = 0.15f),
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(vertical = 5.dp, horizontal = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text("مضارع", style = MaterialTheme.typography.labelSmall, color = Color(0xFF1D4ED8))
+                                        Text(
+                                            text = r.mozare,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color(0xFF1D4ED8)
+                                        )
+                                    }
+                                }
+
+                                Surface(
+                                    color = r.roomColor.copy(alpha = 0.15f),
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(vertical = 5.dp, horizontal = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text("امر", style = MaterialTheme.typography.labelSmall, color = r.roomColor)
+                                        Text(
+                                            text = r.amr,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = r.roomColor
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Footer Hint
+                            BiDiText(
+                                text = "🔑 رمز تشخیص سریع: ${r.keyHint}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
             }
@@ -6557,5 +6691,350 @@ fun FifteenChartFamiliesGalleryCard(
         }
     }
 }
+
+private fun escapeDiagramSvgXml(raw: String): String =
+    raw.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+        .replace("'", "&apos;")
+
+private fun buildArabicPalaceRoomsSvg(selectedRoom: Int): String {
+    val r0Fill = if (selectedRoom == 0) "0.24" else "0.08"
+    val r1Fill = if (selectedRoom == 1) "0.24" else "0.08"
+    val r2Fill = if (selectedRoom == 2) "0.24" else "0.08"
+    val spotX = when (selectedRoom) {
+        0 -> 282
+        1 -> 180
+        else -> 78
+    }
+    return """
+<svg viewBox="0 0 360 128" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="116" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">کاخ ۳ اتاق ۱۴ صیغه عربی (اتاق فعال با حلقه روشن مشخص است)</text>
+
+  <!-- Room 1 (Right): Ghayeb 6 -->
+  <rect x="238" y="34" width="106" height="76" rx="10" fill="info" fill-opacity="$r0Fill" stroke="info" stroke-width="${if (selectedRoom == 0) "2" else "1"}"/>
+  <text x="291" y="52" text-anchor="middle" font-size="10" font-weight="bold" fill="info">۱. اتاق غایب (۶)</text>
+  <text x="291" y="70" text-anchor="middle" font-size="9.5" fill="ink">هُوَ / هُما / هُمْ</text>
+  <text x="291" y="85" text-anchor="middle" font-size="9.5" fill="ink">هِیَ / هُما / هُنَّ</text>
+  <text x="291" y="101" text-anchor="middle" font-size="8.5" fill="muted">آغاز مضارع: یـ / تـ</text>
+
+  <!-- Room 2 (Center): Mokhatab 6 -->
+  <rect x="127" y="34" width="106" height="76" rx="10" fill="good" fill-opacity="$r1Fill" stroke="good" stroke-width="${if (selectedRoom == 1) "2" else "1"}"/>
+  <text x="180" y="52" text-anchor="middle" font-size="10" font-weight="bold" fill="good">۲. اتاق مخاطب (۶)</text>
+  <text x="180" y="70" text-anchor="middle" font-size="9.5" fill="ink">أَنْتَ / أَنْتُما / أَنْتُمْ</text>
+  <text x="180" y="85" text-anchor="middle" font-size="9.5" fill="ink">أَنْتِ / أَنْتُما / أَنْتُنَّ</text>
+  <text x="180" y="101" text-anchor="middle" font-size="8.5" fill="muted">امر فقط از این ۶ صیغه</text>
+
+  <!-- Room 3 (Left): Motakallem 2 -->
+  <rect x="16" y="34" width="106" height="76" rx="10" fill="warn" fill-opacity="$r2Fill" stroke="warn" stroke-width="${if (selectedRoom == 2) "2" else "1"}"/>
+  <text x="69" y="52" text-anchor="middle" font-size="10" font-weight="bold" fill="warn">۳. اتاق متکلم (۲)</text>
+  <text x="69" y="72" text-anchor="middle" font-size="10" font-weight="bold" fill="ink">أَنَا (من)</text>
+  <text x="69" y="88" text-anchor="middle" font-size="10" font-weight="bold" fill="ink">نَحْنُ (ما)</text>
+  <text x="69" y="102" text-anchor="middle" font-size="8.5" fill="muted">ماضی: تُ / نا</text>
+
+  <!-- Animated Spotlight Badge -->
+  <circle cx="$spotX" cy="34" r="6" fill="accent">
+    <animate attributeName="r" values="5;8;5" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+</svg>
+""".trimIndent()
+}
+
+private fun buildArabicInteractiveHandSvg(selectedFinger: Int): String {
+    val activeCx = listOf(278, 222, 166, 110, 42)[selectedFinger.coerceIn(0, 4)]
+    val activeCy = listOf(58, 48, 42, 52, 100)[selectedFinger.coerceIn(0, 4)]
+    fun fingerStyle(idx: Int, col: String): String =
+        if (selectedFinger == idx) "fill=\"$col\" fill-opacity=\"0.30\" stroke=\"accent\" stroke-width=\"2.2\""
+        else "fill=\"$col\" fill-opacity=\"0.12\" stroke=\"$col\" stroke-width=\"1.1\""
+
+    return """
+<svg viewBox="0 0 360 184" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="172" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="22" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">شکل دست ۵ انگشت — انگشت فعال با حلقهٔ تپنده علامت‌گذاری شده</text>
+
+  <rect x="74" y="122" width="226" height="46" rx="16" fill="soft" stroke="accent" stroke-opacity="0.45"/>
+  <text x="187" y="143" text-anchor="middle" font-size="10" font-weight="bold" fill="ink">بند پایین = مفرد | بند وسط = مثنی | بند بالا = جمع</text>
+  <text x="187" y="159" text-anchor="middle" font-size="9" fill="muted">انگشت شست = متکلم (فقط ۲ بند: أَنَا و نَحْنُ)</text>
+
+  <rect x="256" y="48" width="44" height="78" rx="14" ${fingerStyle(0, "info")}/>
+  <text x="278" y="40" text-anchor="middle" font-size="9" font-weight="bold" fill="info">۱ غایب♂</text>
+  <text x="278" y="68" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">هُمْ</text>
+  <text x="278" y="92" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">هُما</text>
+  <text x="278" y="116" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">هُوَ</text>
+
+  <rect x="200" y="38" width="44" height="88" rx="14" ${fingerStyle(1, "info")}/>
+  <text x="222" y="33" text-anchor="middle" font-size="9" font-weight="bold" fill="info">۲ غایب♀</text>
+  <text x="222" y="60" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">هُنَّ</text>
+  <text x="222" y="88" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">هُما</text>
+  <text x="222" y="116" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">هِیَ</text>
+
+  <rect x="144" y="32" width="44" height="94" rx="14" ${fingerStyle(2, "good")}/>
+  <text x="166" y="28" text-anchor="middle" font-size="9" font-weight="bold" fill="good">۳ مخاطب♂</text>
+  <text x="166" y="54" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">أَنْتُمْ</text>
+  <text x="166" y="85" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">أَنْتُما</text>
+  <text x="166" y="116" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">أَنْتَ</text>
+
+  <rect x="88" y="42" width="44" height="84" rx="14" ${fingerStyle(3, "good")}/>
+  <text x="110" y="36" text-anchor="middle" font-size="9" font-weight="bold" fill="good">۴ مخاطب♀</text>
+  <text x="110" y="64" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">أَنْتُنَّ</text>
+  <text x="110" y="90" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">أَنْتُما</text>
+  <text x="110" y="116" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">أَنْتِ</text>
+
+  <rect x="20" y="90" width="44" height="66" rx="16" ${fingerStyle(4, "warn")}/>
+  <text x="42" y="83" text-anchor="middle" font-size="9" font-weight="bold" fill="warn">۵ متکلم</text>
+  <text x="42" y="114" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">نَحْنُ</text>
+  <text x="42" y="142" text-anchor="middle" font-size="9" font-weight="bold" fill="ink">أَنَا</text>
+
+  <circle cx="$activeCx" cy="$activeCy" r="10" fill="none" stroke="accent" stroke-width="2.4">
+    <animate attributeName="r" values="8;13;8" dur="1.5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;0.45;1" dur="1.5s" repeatCount="indefinite"/>
+  </circle>
+</svg>
+""".trimIndent()
+}
+
+private fun buildArabicVerbAnatomySvg(
+    prefix: String,
+    root: String,
+    suffix: String,
+    fullWord: String
+): String {
+    val p = escapeDiagramSvgXml(prefix)
+    val r = escapeDiagramSvgXml(root)
+    val s = escapeDiagramSvgXml(suffix)
+    val w = escapeDiagramSvgXml(fullWord)
+    return """
+<svg viewBox="0 0 360 124" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="112" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">فرمول ترکیب از راست به چپ: سرِ فعل + ریشه + دمِ فعل ➔ کلمه کامل</text>
+
+  <!-- Connecting flow -->
+  <line x1="256" y1="54" x2="104" y2="54" stroke="accent" stroke-width="2" stroke-dasharray="5 3">
+    <animate attributeName="stroke-dashoffset" from="0" to="16" dur="1.3s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Right: Prefix -->
+  <rect x="256" y="34" width="88" height="40" rx="8" fill="info" fill-opacity="0.16" stroke="info"/>
+  <text x="300" y="48" text-anchor="middle" font-size="8.5" font-weight="bold" fill="info">۱. سرِ فعل</text>
+  <text x="300" y="66" text-anchor="middle" font-size="10.5" font-weight="bold" fill="ink">$p</text>
+
+  <!-- Center: Root -->
+  <rect x="136" y="32" width="88" height="44" rx="9" fill="accent" fill-opacity="0.18" stroke="accent" stroke-width="1.5"/>
+  <text x="180" y="47" text-anchor="middle" font-size="8.5" font-weight="bold" fill="accent">۲. ریشه ۳ حرفی</text>
+  <text x="180" y="67" text-anchor="middle" font-size="12" font-weight="bold" fill="accent">$r</text>
+
+  <!-- Left: Suffix -->
+  <rect x="16" y="34" width="88" height="40" rx="8" fill="warn" fill-opacity="0.16" stroke="warn"/>
+  <text x="60" y="48" text-anchor="middle" font-size="8.5" font-weight="bold" fill="warn">۳. دمِ فعل</text>
+  <text x="60" y="66" text-anchor="middle" font-size="10.5" font-weight="bold" fill="ink">$s</text>
+
+  <!-- Result Pill -->
+  <rect x="108" y="84" width="144" height="26" rx="8" fill="accent">
+    <animate attributeName="opacity" values="1;0.86;1" dur="2s" repeatCount="indefinite"/>
+  </rect>
+  <text x="180" y="101" text-anchor="middle" font-size="12" font-weight="bold" fill="on-accent">نتیجه: $w</text>
+</svg>
+""".trimIndent()
+}
+
+private fun buildArabicRootSummarySvg(
+    rootLabel: String,
+    maziStem: String,
+    mozareStem: String,
+    amrPrefix: String
+): String {
+    val label = escapeDiagramSvgXml(rootLabel)
+    val exMazi = escapeDiagramSvgXml("${maziStem}َ / ${maziStem}وا / ${maziStem}ْتُمْ")
+    val exMozare = escapeDiagramSvgXml("یَ${mozareStem}ُ / تَ${mozareStem}ونَ / أَ${mozareStem}ُ")
+    val exAmr = escapeDiagramSvgXml("${amrPrefix}${mozareStem}ْ / ${amrPrefix}${mozareStem}وا / ${amrPrefix}${mozareStem}ی")
+    return """
+<svg viewBox="0 0 360 128" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="116" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">الگوی صرفی ریشه «$label» در ۳ زمان اصلی</text>
+
+  <rect x="14" y="33" width="332" height="24" rx="7" fill="accent" fill-opacity="0.12" stroke="accent" stroke-width="1">
+    <animate attributeName="y" values="33;33;61;61;89;89;33" dur="4.5s" repeatCount="indefinite"/>
+  </rect>
+
+  <rect x="264" y="36" width="76" height="18" rx="5" fill="warn"/>
+  <text x="302" y="49" text-anchor="middle" font-size="9.5" font-weight="bold" fill="on-accent">فعل ماضی</text>
+  <text x="136" y="49" text-anchor="middle" font-size="10.5" font-weight="bold" fill="ink">$exMazi</text>
+
+  <rect x="264" y="64" width="76" height="18" rx="5" fill="info"/>
+  <text x="302" y="77" text-anchor="middle" font-size="9.5" font-weight="bold" fill="on-accent">فعل مضارع</text>
+  <text x="136" y="77" text-anchor="middle" font-size="10.5" font-weight="bold" fill="ink">$exMozare</text>
+
+  <rect x="264" y="92" width="76" height="18" rx="5" fill="good"/>
+  <text x="302" y="105" text-anchor="middle" font-size="9.5" font-weight="bold" fill="on-accent">فعل امر (مخاطب)</text>
+  <text x="136" y="105" text-anchor="middle" font-size="10.5" font-weight="bold" fill="ink">$exAmr</text>
+</svg>
+""".trimIndent()
+}
+
+private fun buildEnglishTimelineSvg(
+    tenseTitle: String,
+    fraction: Float,
+    formula: String
+): String {
+    val activeX = (36f + 288f * fraction.coerceIn(0f, 1f)).toInt()
+    val safeTitle = escapeDiagramSvgXml(tenseTitle)
+    val safeFormula = escapeDiagramSvgXml(formula)
+    return """
+<svg viewBox="0 0 360 122" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="110" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">$safeTitle</text>
+
+  <!-- Timeline Axis -->
+  <line x1="28" y1="62" x2="332" y2="62" stroke="muted" stroke-opacity="0.45" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="28" y1="62" x2="$activeX" y2="62" stroke="accent" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 4">
+    <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.4s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Landmarks: Past, Now, Future -->
+  <circle cx="72" cy="62" r="5" fill="warn"/>
+  <text x="72" y="84" text-anchor="middle" font-size="9" font-weight="bold" fill="warn">Past (گذشته)</text>
+
+  <circle cx="180" cy="62" r="6" fill="bad"/>
+  <text x="180" y="84" text-anchor="middle" font-size="9" font-weight="bold" fill="bad">Now (اکنون)</text>
+
+  <circle cx="288" cy="62" r="5" fill="good"/>
+  <text x="288" y="84" text-anchor="middle" font-size="9" font-weight="bold" fill="good">Future (آینده)</text>
+
+  <!-- Active pulsing marker -->
+  <circle cx="$activeX" cy="62" r="14" fill="accent" fill-opacity="0.22">
+    <animate attributeName="r" values="10;16;10" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="$activeX" cy="62" r="7" fill="accent"/>
+
+  <text x="180" y="106" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">$safeFormula</text>
+</svg>
+""".trimIndent()
+}
+
+private fun buildEnglishTrainSvg(w1: String, w2: String, w3: String, w4: String): String {
+    val s1 = escapeDiagramSvgXml(w1)
+    val s2 = escapeDiagramSvgXml(w2)
+    val s3 = escapeDiagramSvgXml(w3)
+    val s4 = escapeDiagramSvgXml(w4)
+    return """
+<svg viewBox="0 0 360 112" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="100" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <!-- Track -->
+  <line x1="16" y1="88" x2="344" y2="88" stroke="muted" stroke-width="2.5" stroke-dasharray="8 5">
+    <animate attributeName="stroke-dashoffset" from="26" to="0" dur="1.2s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Wagons -->
+  <rect x="16" y="24" width="76" height="44" rx="8" fill="info" fill-opacity="0.16" stroke="info"/>
+  <text x="54" y="42" text-anchor="middle" font-size="9" font-weight="bold" fill="info">1. Subject</text>
+  <text x="54" y="59" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">$s1</text>
+
+  <rect x="100" y="24" width="76" height="44" rx="8" fill="warn" fill-opacity="0.16" stroke="warn"/>
+  <text x="138" y="42" text-anchor="middle" font-size="9" font-weight="bold" fill="warn">2. Aux / Modal</text>
+  <text x="138" y="59" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">$s2</text>
+
+  <rect x="184" y="24" width="76" height="44" rx="8" fill="accent" fill-opacity="0.18" stroke="accent"/>
+  <text x="222" y="42" text-anchor="middle" font-size="9" font-weight="bold" fill="accent">3. Main Verb</text>
+  <text x="222" y="59" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">$s3</text>
+
+  <rect x="268" y="24" width="76" height="44" rx="8" fill="good" fill-opacity="0.16" stroke="good"/>
+  <text x="306" y="42" text-anchor="middle" font-size="9" font-weight="bold" fill="good">4. Object / Time</text>
+  <text x="306" y="59" text-anchor="middle" font-size="9.5" font-weight="bold" fill="ink">$s4</text>
+
+  <!-- Couplers & Animated Wheels -->
+  <line x1="92" y1="46" x2="100" y2="46" stroke="ink" stroke-width="2"/>
+  <line x1="176" y1="46" x2="184" y2="46" stroke="ink" stroke-width="2"/>
+  <line x1="260" y1="46" x2="268" y2="46" stroke="ink" stroke-width="2"/>
+  <circle cx="36" cy="76" r="5" fill="info"/>
+  <circle cx="72" cy="76" r="5" fill="info"/>
+  <circle cx="120" cy="76" r="5" fill="warn"/>
+  <circle cx="156" cy="76" r="5" fill="warn"/>
+  <circle cx="204" cy="76" r="5" fill="accent"/>
+  <circle cx="240" cy="76" r="5" fill="accent"/>
+  <circle cx="288" cy="76" r="5" fill="good"/>
+  <circle cx="324" cy="76" r="5" fill="good"/>
+</svg>
+""".trimIndent()
+}
+
+private fun buildEnglishClueRadarSvg(): String = """
+<svg viewBox="0 0 360 132" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="120" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="22" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">۴ قفل طلایی شکار سریع تست‌های گرامر انگلیسی</text>
+
+  <rect x="14" y="30" width="332" height="20" rx="6" fill="accent" fill-opacity="0.14" stroke="accent">
+    <animate attributeName="y" values="30;30;53;53;76;76;99;99;30" dur="5.2s" repeatCount="indefinite"/>
+  </rect>
+
+  <text x="24" y="44" font-size="9.5" font-weight="bold" fill="good">1. since / for  ➔  have / has + P.P.</text>
+  <text x="24" y="67" font-size="9.5" font-weight="bold" fill="info">2. Object + ... + by  ➔  am/is/are/was/were + P.P.</text>
+  <text x="24" y="90" font-size="9.5" font-weight="bold" fill="warn">3. If + V2 / were  ➔  would / could + V1</text>
+  <text x="24" y="113" font-size="9.5" font-weight="bold" fill="bad">4. Person + ___ + Verb ➔ who  |  Thing ➔ which</text>
+</svg>
+""".trimIndent()
+
+private fun buildSubjectSummarySvgOrNull(subjectId: String): String? = when (subjectId) {
+    "english" -> """
+<svg viewBox="0 0 360 124" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="112" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">نقشه جامع گرامر انگلیسی: ترتیب جمله (S+V+O) و ساختارها</text>
+  <rect x="14" y="34" width="104" height="30" rx="7" fill="info" fill-opacity="0.15" stroke="info"/>
+  <text x="66" y="53" text-anchor="middle" font-size="10" font-weight="bold" fill="info">Subject (فاعل)</text>
+  <rect x="128" y="34" width="104" height="30" rx="7" fill="accent" fill-opacity="0.16" stroke="accent"/>
+  <text x="180" y="53" text-anchor="middle" font-size="10" font-weight="bold" fill="accent">Verb (زمان فعل)</text>
+  <rect x="242" y="34" width="104" height="30" rx="7" fill="good" fill-opacity="0.15" stroke="good"/>
+  <text x="294" y="53" text-anchor="middle" font-size="10" font-weight="bold" fill="good">Object (مفعول)</text>
+  <line x1="118" y1="49" x2="128" y2="49" stroke="accent" stroke-width="2"/>
+  <line x1="232" y1="49" x2="242" y2="49" stroke="accent" stroke-width="2"/>
+  <rect x="14" y="74" width="160" height="32" rx="7" fill="warn" fill-opacity="0.13" stroke="warn"/>
+  <text x="94" y="94" text-anchor="middle" font-size="9.5" font-weight="bold" fill="warn">Passive: Obj + Be + P.P.</text>
+  <rect x="186" y="74" width="160" height="32" rx="7" fill="bad" fill-opacity="0.13" stroke="bad"/>
+  <text x="266" y="94" text-anchor="middle" font-size="9.5" font-weight="bold" fill="bad">Tag: + 🪞 −  |  − 🪞 +</text>
+  <circle cx="66" cy="34" r="4" fill="accent">
+    <animate attributeName="cx" values="66;180;294;66" dur="3.6s" repeatCount="indefinite"/>
+  </circle>
+</svg>
+""".trimIndent()
+    "arooz" -> """
+<svg viewBox="0 0 360 116" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="104" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">بارکد متحرک ۴ هجای اول برای کشف فوری وزن عروضی</text>
+  <rect x="18" y="34" width="74" height="30" rx="7" fill="info" fill-opacity="0.16" stroke="info"/>
+  <text x="55" y="53" text-anchor="middle" font-size="10" font-weight="bold" fill="info">U – – –</text>
+  <rect x="102" y="34" width="74" height="30" rx="7" fill="good" fill-opacity="0.16" stroke="good"/>
+  <text x="139" y="53" text-anchor="middle" font-size="10" font-weight="bold" fill="good">– U – –</text>
+  <rect x="186" y="34" width="74" height="30" rx="7" fill="warn" fill-opacity="0.16" stroke="warn"/>
+  <text x="223" y="53" text-anchor="middle" font-size="10" font-weight="bold" fill="warn">– – U –</text>
+  <rect x="270" y="34" width="74" height="30" rx="7" fill="bad" fill-opacity="0.16" stroke="bad"/>
+  <text x="307" y="53" text-anchor="middle" font-size="10" font-weight="bold" fill="bad">U – –</text>
+  <text x="180" y="92" text-anchor="middle" font-size="9.5" fill="muted">هزج (مفاعیلن) | رمل (فاعلاتن) | رجز (مستفعلن) | متقارب (فعولن)</text>
+  <circle cx="55" cy="34" r="4" fill="accent">
+    <animate attributeName="cx" values="55;139;223;307;55" dur="4s" repeatCount="indefinite"/>
+  </circle>
+</svg>
+""".trimIndent()
+    "farsi", "negaresh" -> """
+<svg viewBox="0 0 360 116" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="6" width="348" height="104" rx="12" fill="surface" stroke="accent" stroke-opacity="0.25"/>
+  <text x="180" y="23" text-anchor="middle" font-size="10.5" font-weight="bold" fill="accent">الگوی مهندسی جمله فارسی: نهاد + مفعول/متمم + مسند + فعل</text>
+  <rect x="262" y="38" width="80" height="30" rx="7" fill="info" fill-opacity="0.16" stroke="info"/>
+  <text x="302" y="57" text-anchor="middle" font-size="10" font-weight="bold" fill="info">۱. نهاد</text>
+  <rect x="176" y="38" width="80" height="30" rx="7" fill="good" fill-opacity="0.16" stroke="good"/>
+  <text x="216" y="57" text-anchor="middle" font-size="10" font-weight="bold" fill="good">۲. مفعول (+را)</text>
+  <rect x="92" y="38" width="78" height="30" rx="7" fill="warn" fill-opacity="0.16" stroke="warn"/>
+  <text x="131" y="57" text-anchor="middle" font-size="10" font-weight="bold" fill="warn">۳. متمم/مسند</text>
+  <rect x="16" y="38" width="70" height="30" rx="7" fill="accent"/>
+  <text x="51" y="57" text-anchor="middle" font-size="10" font-weight="bold" fill="on-accent">۴. فعل</text>
+  <line x1="302" y1="84" x2="51" y2="84" stroke="accent" stroke-width="2" stroke-dasharray="5 4">
+    <animate attributeName="stroke-dashoffset" from="0" to="18" dur="1.6s" repeatCount="indefinite"/>
+  </line>
+  <text x="180" y="100" text-anchor="middle" font-size="9" fill="muted">ترتیب استاندارد اجزای جمله ساده و مرکب از راست به چپ</text>
+</svg>
+""".trimIndent()
+    else -> null
+}
+
 
 
