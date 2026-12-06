@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.example.ui.exam
 
 import androidx.compose.foundation.clickable
@@ -56,7 +58,7 @@ fun ExamResultScreen(
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 40.dp)) {
         item {
             ExamTopBar("کارنامهٔ جلسه", set.title, onBack)
-            PaperCard {
+            PaperCard(wash = t.accent, strip = true) {
                 Column {
                     Text("درصد کل (با نمرهٔ منفی)", style = MaterialTheme.typography.labelLarge, color = t.inkSoft)
                     Text(
@@ -64,7 +66,11 @@ fun ExamResultScreen(
                         style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = t.ink
                     )
                     Gap(6)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Gap(4)
+                    // Graphics Pro (2): سهم درست / غلط / نزده در یک نوار ترکیبی
+                    com.example.ui.calm.CompositionBar(listOf(totalC to t.positive, totalW to t.warning, totalB to t.inkFaint))
+                    Gap(8)
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Pill("درست ${fa(totalC)}", t.positive)
                         Pill("غلط ${fa(totalW)}", t.warning)
                         Pill("نزده ${fa(totalB)}", t.inkSoft)
@@ -175,7 +181,7 @@ fun ExamReviewScreen(
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 40.dp)) {
         item {
             ExamTopBar("مرور پاسخ‌ها", set.title, onBack)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("همه", "غلط", "نزده", "علامت‌خورده").forEachIndexed { i, label ->
                     Pill(label, if (filter == i) t.accent else t.inkSoft, Modifier.clickable { filter = i }, filled = filter == i)
                 }
