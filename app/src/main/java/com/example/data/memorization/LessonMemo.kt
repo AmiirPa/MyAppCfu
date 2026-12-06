@@ -115,6 +115,51 @@ object LessonMemo {
 
     /** کلید پایدار یک مورد برای ذخیرهٔ وضعیت «حفظ شد». */
     fun itemKey(scope: String, item: MemoItem): String = scope + "#" + normalizeKey(item).hashCode().toString(36)
+
+    private val lessonKeysCache = ConcurrentHashMap<String, List<String>>()
+
+    fun lessonItemKeys(lesson: ZeroLesson): List<String> = lessonKeysCache.getOrPut(lesson.id) {
+        groupsFor(lesson, enrich = false).flatMap { g -> g.items.map { itemKey(lesson.id, it) } }
+    }
+
+    fun essentialItemKeys(subjectId: String): List<String> {
+        val essScope = "ess:$subjectId"
+        val groups = MemorizationCatalog.subjectEssentials(subjectId)
+        val golden = goldenCodes(subjectId)?.items.orEmpty()
+        return buildList {
+            groups.forEach { g -> g.items.forEach { add(itemKey(essScope, it)) } }
+            golden.forEach { add(itemKey(essScope, it)) }
+        }
+    }
+
+    fun flashcardItemKeys(subjectId: String): List<String> {
+        val flashScope = "flash:$subjectId"
+        return flashcardItems(subjectId).map { itemKey(flashScope, it) }
+    }
+
+    fun subjectAllKeys(subjectId: String, lessons: List<ZeroLesson>): List<String> = buildList {
+        addAll(essentialItemKeys(subjectId))
+        addAll(flashcardItemKeys(subjectId))
+        lessons.forEach { addAll(lessonItemKeys(it)) }
+    }
+
+    fun countMemorized(scope: String, items: List<MemoItem>, memorizedKeys: Set<String>): Int {
+        if (memorizedKeys.isEmpty() || items.isEmpty()) return 0
+        var c = 0
+        for (item in items) {
+            if (itemKey(scope, item) in memorizedKeys) c++
+        }
+        return c
+    }
+
+    fun countMemorizedKeys(targetKeys: Collection<String>, memorizedKeys: Set<String>): Int {
+        if (memorizedKeys.isEmpty() || targetKeys.isEmpty()) return 0
+        var c = 0
+        for (k in targetKeys) {
+            if (k in memorizedKeys) c++
+        }
+        return c
+    }
 }
 
 /** وضعیت «حفظ شد» موارد (روی دستگاه ذخیره می‌شود و با هر تغییر بی‌درنگ دیده می‌شود). */
@@ -144,6 +189,12 @@ class MemorizedStore internal constructor(context: Context, accountId: String? =
 
     fun toggle(key: String) {
         keys = if (key in keys) keys - key else keys + key
+        prefs.edit().putStringSet(KEY, keys).apply()
+    }
+
+    fun setBatch(targetKeys: Collection<String>, memorized: Boolean) {
+        if (targetKeys.isEmpty()) return
+        keys = if (memorized) keys + targetKeys else keys - targetKeys.toSet()
         prefs.edit().putStringSet(KEY, keys).apply()
     }
 
