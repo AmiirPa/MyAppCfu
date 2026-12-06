@@ -242,14 +242,14 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 )
                 // سطر دوم (فصل/کتاب) حذف شد: همین اطلاعات زیر عنوان درس آمده و سربرگ شلوغ می‌شد.
             }
-            // قسمت‌های حفظی همین درس (پیش از مطالعه)
+            // حفظ‌کردنی‌های همین درس (پیش از مطالعه)
             IconButton(
                 onClick = { nav.push(Route.LessonMemorize(lesson.id)) },
                 modifier = Modifier.testTag("lesson_memorize_btn")
             ) {
                 Icon(
                     androidx.compose.material.icons.Icons.Outlined.Lightbulb,
-                    contentDescription = "قسمت‌های حفظی این درس",
+                    contentDescription = "حفظ‌کردنی‌های این درس",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
