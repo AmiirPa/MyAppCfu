@@ -227,7 +227,7 @@ private fun light(
     surface = mix(bg, 0xFFFFFFFF, 0.7f),
     onSurface = Color(0xFF1C1F1E),
     surfaceVariant = mix(bg, tint, 0.08f),
-    onSurfaceVariant = Color(0xFF545A57) // Graphics Pro: کنتراست بهتر متن ثانویه,
+    onSurfaceVariant = Color(0xFF545A57), // Graphics Pro: کنتراست بهتر متن ثانویه
     surfaceTint = Color.Transparent,
     outline = Color(0xFF8D9390),
     outlineVariant = mix(bg, 0xFF000000, 0.09f),
@@ -269,7 +269,7 @@ private fun dark(
     surface = mix(bg, tint, 0.05f),
     onSurface = Color(0xFFE4E6E4),
     surfaceVariant = mix(bg, tint, 0.12f),
-    onSurfaceVariant = Color(0xFFB3B9B6) // Graphics Pro: کنتراست بهتر متن ثانویه روی سطح تیره,
+    onSurfaceVariant = Color(0xFFB3B9B6), // Graphics Pro: کنتراست بهتر متن ثانویه روی سطح تیره
     surfaceTint = Color.Transparent,
     outline = Color(0xFF757B78),
     outlineVariant = mix(bg, 0xFFFFFFFF, 0.12f),
