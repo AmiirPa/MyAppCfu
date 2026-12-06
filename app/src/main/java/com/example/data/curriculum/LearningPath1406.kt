@@ -292,14 +292,13 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 15,
             title = "جامعه شناسی دهم بخش یک",
-            subtitle = "کنش انسانی و فرهنگ، درس یک تا پنج",
+            subtitle = "کنش، پدیده و جهان اجتماعی و لایه‌های آن، درس یک تا پنج",
             lessonIds = listOf(
                 "soc1-01",
                 "soc1-02",
                 "soc1-03",
                 "soc1-04",
-                "soc1-05",
-                "soc_10_ch1_human_social_action"
+                "soc1-05"
             ),
             checkLessonId = "soc1-01",
             status = LearningPathStatus.READY,
@@ -308,14 +307,13 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 16,
             title = "جامعه شناسی دهم بخش دو",
-            subtitle = "لایه های فرهنگ و ارزش ها، درس شش تا ده",
+            subtitle = "پیامدها و ارزیابی جهان اجتماعی، هویت و تحرک، درس شش تا ده",
             lessonIds = listOf(
                 "soc1-06",
                 "soc1-07",
                 "soc1-08",
                 "soc1-09",
-                "soc1-10",
-                "soc_10_ch2_culture_layers_values"
+                "soc1-10"
             ),
             checkLessonId = "soc1-06",
             status = LearningPathStatus.READY,
@@ -324,7 +322,7 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 17,
             title = "جامعه شناسی دهم بخش سه",
-            subtitle = "پایان کتاب دهم و جمع بندی، درس یازده تا شانزده",
+            subtitle = "تحولات هویتی جهان اجتماعی و هویت ایرانی، درس یازده تا شانزده",
             lessonIds = listOf(
                 "soc1-11",
                 "soc1-12",
