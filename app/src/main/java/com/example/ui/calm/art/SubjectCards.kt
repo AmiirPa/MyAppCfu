@@ -171,7 +171,7 @@ fun IllustratedSubjectCard(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = c.onSurface,
-                        maxLines = 2,
+                        maxLines = 4,
                         overflow = TextOverflow.Ellipsis
                     )
                     Spacer(Modifier.height(3.dp))
@@ -179,7 +179,7 @@ fun IllustratedSubjectCard(
                         caption,
                         style = MaterialTheme.typography.bodySmall,
                         color = c.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
                     if (badge != null) {
