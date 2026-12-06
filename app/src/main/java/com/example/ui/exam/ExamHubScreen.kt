@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.example.ui.exam
 
 import androidx.activity.compose.BackHandler
@@ -133,7 +135,7 @@ private fun HubList(
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 40.dp)) {
         item {
             ExamTopBar(title = "سالن آزمون", subtitle = "کنکور سراسری، فرهنگیان و امتحان نهایی", onBack = onBack)
-            PaperCard {
+            PaperCard(wash = t.accent, strip = true) {
                 Column {
                     Text("مثل روز کنکور", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = t.ink)
                     Gap(6)
@@ -175,7 +177,7 @@ private fun HubList(
 private fun SetRow(set: ExamCatalog1406.ExamSet, onClick: () -> Unit) {
     val t = appTokens
     val complete = set.totalQuestions == set.officialQuestions
-    PaperCard(Modifier.padding(bottom = 10.dp).clickable(onClick = onClick)) {
+    PaperCard(Modifier.padding(bottom = 10.dp).clickable(onClick = onClick), wash = if (set.kind == ExamCatalog1406.Kind.KONKOOR) t.accent else t.positive) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -185,7 +187,7 @@ private fun SetRow(set: ExamCatalog1406.ExamSet, onClick: () -> Unit) {
                 if (ExamSessionStore.isActive(set.id)) Pill("ادامه", t.accent)
             }
             Gap(8)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Pill("${fa(set.totalQuestions)} از ${fa(set.officialQuestions)} سؤال", if (complete) t.positive else t.warning)
                 set.booklets.forEach { b -> Pill("دفترچهٔ ${fa(b.booklet.number)} · ${fa(b.minutes)}′", t.inkSoft) }
             }

@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -260,41 +261,61 @@ private fun SettingDivider() {
     )
 }
 
-/** کنترل چندگزینه‌ای یک‌خطی (همهٔ گزینه‌ها هم‌عرض، بدون شکستن متن). */
+/**
+ * کنترل چندگزینه‌ای (همهٔ گزینه‌ها هم‌عرض).
+ * Graphics Pro (2): گزینهٔ انتخاب‌شده سایهٔ نرم و رنگ تأکیدی کم‌رنگ دارد؛ در فونت خیلی درشت (≥۱٫۳)
+ * یا عرض خیلی کم، گزینه‌های ۴تایی دوردیفه چیده می‌شوند تا هیچ برچسبی بریده نشود.
+ */
 @Composable
 fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect: (Int) -> Unit) {
     val c = MaterialTheme.colorScheme
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.m))
-            .background(c.surfaceContainerHighest)
-            .padding(Space.xs),
-        horizontalArrangement = Arrangement.spacedBy(Space.xs)
-    ) {
-        options.forEachIndexed { i, label ->
-            val sel = i == selected
-            Box(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 40.dp)
-                    .clip(RoundedCornerShape(Radius.s))
-                    .background(if (sel) c.surface else androidx.compose.ui.graphics.Color.Transparent)
-                    .clickable(role = Role.RadioButton) { onSelect(i) }
-                    .semantics { contentDescription = label + if (sel) "، انتخاب‌شده" else "" }
-                    .testTag("${tagPrefix}_$i"),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                    color = if (sel) c.primary else c.onSurfaceVariant,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = Space.xs)
-                )
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val perOption = maxWidth / options.size.coerceAtLeast(1)
+        val twoRows = options.size >= 4 && (fontScale >= 1.3f || perOption < 76.dp)
+        val rows = if (twoRows) options.indices.chunked((options.size + 1) / 2) else listOf(options.indices.toList())
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(Radius.m))
+                .background(c.surfaceContainerHighest)
+                .padding(Space.xs),
+            verticalArrangement = Arrangement.spacedBy(Space.xs)
+        ) {
+            rows.forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                    row.forEach { i ->
+                        val label = options[i]
+                        val sel = i == selected
+                        val shape = RoundedCornerShape(Radius.s)
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = 40.dp)
+                                .then(if (sel) Modifier.shadow(1.5.dp, shape, clip = false) else Modifier)
+                                .clip(shape)
+                                .background(
+                                    if (sel) androidx.compose.ui.graphics.lerp(c.surface, c.primary, 0.08f)
+                                    else androidx.compose.ui.graphics.Color.Transparent
+                                )
+                                .clickable(role = Role.RadioButton) { onSelect(i) }
+                                .semantics { contentDescription = label + if (sel) "، انتخاب‌شده" else "" }
+                                .testTag("${tagPrefix}_$i"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                                color = if (sel) c.primary else c.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = Space.xs)
+                            )
+                        }
+                    }
+                }
             }
         }
     }
