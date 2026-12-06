@@ -13,7 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -1316,7 +1320,7 @@ object CalmSvgIcons {
         SubjectGroup.GENERAL -> CategoryGeneral
         SubjectGroup.FINAL_EXAM -> CategoryFinalExam
         SubjectGroup.FARHANGIAN -> CategoryFarhangian
-        SubjectGroup.FOUNDATION -> CategoryFoundation
+        SubjectGroup.FOUNDATION -> CategoryGeneral
     }
 
     /** رنگ متمایز هر دسته‌بندی اصلی دروس */
@@ -1325,7 +1329,7 @@ object CalmSvgIcons {
         SubjectGroup.GENERAL -> Color(0xFF2563EB)
         SubjectGroup.FINAL_EXAM -> Color(0xFFD97706)
         SubjectGroup.FARHANGIAN -> Color(0xFF7C3AED)
-        SubjectGroup.FOUNDATION -> Color(0xFF059669)
+        SubjectGroup.FOUNDATION -> Color(0xFF10B981)
     }
 
     /** بازگرداندن آیکون SVG اختصاصی هر درس بر اساس شناسه */
@@ -1357,35 +1361,65 @@ object CalmSvgIcons {
 }
 
 /**
- * کاشی آیکون رنگی هر درس: گرادیان اشباع‌شدهٔ اختصاصی درس، آیکون سفید با حرکت حلقه‌ای ملایم.
+ * قاب آیکون SVG رنگی برای هر درس با پس‌زمینهٔ ملایم و کادر ظریف هم‌رنگ درس.
  */
 @Composable
 fun SubjectSvgBadge(
     subjectId: String,
     size: Dp = 44.dp,
     iconSize: Dp = 24.dp,
-    modifier: Modifier = Modifier,
-    motion: com.example.ui.calm.art.IconMotion = com.example.ui.calm.art.IconMotion.BOUNCE
+    modifier: Modifier = Modifier
 ) {
-    val meta = SubjectCatalog.getSubjectById(subjectId)
-    val colors = androidx.compose.runtime.remember(subjectId, meta.color) {
-        com.example.ui.calm.art.Vivid.subject(subjectId, meta.color)
+    val meta = androidx.compose.runtime.remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
+    val accent = readableAccent(meta.color)
+    // v7 فوق‌گرافیکی: کاشی «جواهری» با گرادیان رنگ درس، برق ملایم بالای کاشی و آیکون سفید.
+    GemTile(accent = meta.color, size = size, shape = RoundedCornerShape(size * 0.32f), modifier = modifier) {
+        Icon(
+            imageVector = CalmSvgIcons.forSubject(subjectId),
+            contentDescription = meta.shortTitle,
+            tint = Color.White,
+            modifier = Modifier.size(iconSize)
+        )
     }
-    com.example.ui.calm.art.AnimatedIconTile(
-        icon = CalmSvgIcons.forSubject(subjectId),
-        colors = colors,
-        modifier = modifier,
-        size = size,
-        iconSize = iconSize,
-        motion = motion,
-        seed = subjectId.hashCode(),
-        contentDescription = meta.shortTitle
-    )
+}
+
+/** کاشی گرادیانی براق (پایهٔ همهٔ آیکون‌های رنگی). */
+@Composable
+fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    // رنگ‌های روشن (پالت‌های تیره) کمی تیره می‌شوند تا آیکون سفید همیشه خوانا باشد.
+    val lum = accent.luminance()
+    val base = if (lum > 0.40f) androidx.compose.ui.graphics.lerp(accent, Color.Black, ((lum - 0.40f) * 1.6f + 0.25f).coerceAtMost(0.6f)) else accent
+    val top = androidx.compose.ui.graphics.lerp(base, Color.White, 0.18f)
+    // v7 گرافیکی: گرادیان دورنگ (فام چرخیده) + سایهٔ رنگی نرم + لبهٔ نوری
+    val bottom = androidx.compose.ui.graphics.lerp(com.example.ui.calm.art.Vivid.hueShift(base, 26f), Color.Black, 0.24f)
+    Box(
+        modifier = modifier
+            .size(size)
+            .shadow(size * 0.14f, shape, ambientColor = base.copy(alpha = 0.55f), spotColor = base.copy(alpha = 0.55f))
+            .clip(shape)
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(top, bottom)))
+            .border(
+                0.8.dp,
+                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.50f), Color.White.copy(alpha = 0.04f))),
+                shape
+            )
+            .drawBehind {
+                drawCircle(
+                    androidx.compose.ui.graphics.Brush.radialGradient(
+                        listOf(Color.White.copy(alpha = 0.32f), Color.Transparent),
+                        center = androidx.compose.ui.geometry.Offset(this.size.width * 0.75f, this.size.height * 0.1f),
+                        radius = this.size.maxDimension * 0.7f
+                    ),
+                    radius = this.size.maxDimension * 0.7f,
+                    center = androidx.compose.ui.geometry.Offset(this.size.width * 0.75f, this.size.height * 0.1f)
+                )
+            },
+        contentAlignment = Alignment.Center
+    ) { content() }
 }
 
 /**
- * کاشی آیکون عمومی رنگی (ابزارها، پروفایل، کارت‌های سریع): گرادیان از رنگ داده‌شده و آیکون سفید متحرک.
- * اگر [colors] داده شود همان گرادیان استفاده می‌شود.
+ * قاب آیکون SVG عمومی با رنگ دلخواه برای دسته‌بندی‌ها، کارت‌های پروفایل و ابزارها.
  */
 @Composable
 fun SvgIconBox(
@@ -1394,20 +1428,15 @@ fun SvgIconBox(
     size: Dp = 42.dp,
     iconSize: Dp = 22.dp,
     circular: Boolean = false,
-    modifier: Modifier = Modifier,
-    colors: List<Color>? = null,
-    motion: com.example.ui.calm.art.IconMotion = com.example.ui.calm.art.IconMotion.PULSE
+    modifier: Modifier = Modifier
 ) {
     val shape = if (circular) CircleShape else RoundedCornerShape(size * 0.3f)
-    val grad = androidx.compose.runtime.remember(tint, colors) { colors ?: com.example.ui.calm.art.Vivid.gradientFrom(tint) }
-    com.example.ui.calm.art.AnimatedIconTile(
-        icon = icon,
-        colors = grad,
-        modifier = modifier,
-        size = size,
-        iconSize = iconSize,
-        motion = motion,
-        shape = shape,
-        seed = icon.name.hashCode()
-    )
+    GemTile(accent = tint, size = size, shape = shape, modifier = modifier) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(iconSize)
+        )
+    }
 }

@@ -8,7 +8,7 @@ MATH2 = dict(subject="math", grade="G11", book="ریاضی و آمار ۲ (کد 
 MATH3 = dict(subject="math", grade="G12", book="ریاضی و آمار ۳ (کد ۱۱۲۲۱۲)", chapterNumber=4)
 
 LESSONS = [
-dict(meta=PHIL1, id="phil1-04-aghaz-tarikhi-falsafeh", section=4,
+dict(meta=PHIL1, id="phil1-04-aghaz-tarikhi-falsafeh", section=4, retiredInto="phil1-04-aghaz-tarikhi",  # v7 درس ۴ کتاب‌محور (Book1406Phil1) همین درس است
  badge="فلسفه ۱ · بخش ۱: فلسفه چیست؟",
  chapter="بخش ۱: فلسفه چیست؟",
  title="درس ۴: آغاز تاریخی فلسفه",

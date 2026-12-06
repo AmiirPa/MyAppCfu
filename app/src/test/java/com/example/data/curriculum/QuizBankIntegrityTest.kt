@@ -14,7 +14,10 @@ class QuizBankIntegrityTest {
 
     @Test
     fun bankKeepsItsSize() {
-        assertTrue("bank shrank to ${quizzes.size}", quizzes.size >= 4100)
+        // v7: سؤال‌های درس‌های بیرون از مسیر کتاب در کتابخانهٔ اختیاری‌اند؛ «کوچک نشدن بانک» همهٔ محتوای نوشته‌شده را می‌شمارد.
+        val written = WrittenContent.allWrittenQuestions.size
+        println("QUIZ_BANK main=${quizzes.size} mainPlusOptional=$written")
+        assertTrue("bank shrank to $written (main path ${quizzes.size})", written >= 4100)
     }
 
     @Test

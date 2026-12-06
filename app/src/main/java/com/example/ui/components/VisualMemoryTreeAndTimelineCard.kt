@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.components.gestures.canvasPanZoom
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -178,7 +180,7 @@ fun VisualMemoryTreeAndTimelineCard(
     }
     var selectedMainTab by remember(lesson?.id, normalizedSub) { mutableIntStateOf(defaultTab) }
     // گیت کاهش حرکت: وقتی reduceMotion روشن است، اصلاً انیمیشن بی‌پایان اجرا نمی‌شود
-    val reduceMotionEnabled = LocalAppThemeController.current.reduceMotionEnabled
+    val reduceMotionEnabled = com.example.ui.calm.art.reduceMotion()
     val pulseFraction = if (reduceMotionEnabled) {
         0f
     } else {
@@ -575,14 +577,15 @@ private fun InteractiveZoomPanTreeExplorer(
                     color = activeTree.rootColor.copy(alpha = 0.4f),
                     shape = RoundedCornerShape(16.dp)
                 )
-                .pointerInput(activeTree.id) {
-                    detectTransformGestures { _, pan, zoomChange, _ ->
-                        val newZoom = (targetZoom * zoomChange).coerceIn(0.65f, 2.25f)
-                        targetZoom = newZoom
+                // v7: یک انگشت عمودی = پیمایش صفحه (قفل نمی‌شود)؛ افقی = جابه‌جایی درخت؛ دو انگشت = بزرگ‌نمایی
+                .canvasPanZoom(
+                    key = activeTree.id,
+                    onZoom = { z -> targetZoom = (targetZoom * z).coerceIn(0.65f, 2.25f) },
+                    onPan = { pan ->
                         panOffsetX = (panOffsetX + pan.x).coerceIn(-360f, 360f)
                         panOffsetY = (panOffsetY + pan.y).coerceIn(-220f, 220f)
                     }
-                }
+                )
                 .testTag("zoom_pan_tree_canvas_box"),
             contentAlignment = Alignment.TopCenter
         ) {

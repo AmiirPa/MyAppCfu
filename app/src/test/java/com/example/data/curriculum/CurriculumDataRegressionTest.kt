@@ -15,11 +15,11 @@ class CurriculumDataRegressionTest {
     fun realMathBookLessons_areNotFiledUnderZeroTrack() {
         val expected = mapOf(
             "math1-f1-d2-hal-moadele-daraje2" to Grade.G10, // v7: جانشین math_02_equations
-            "math_05d_sequences_arithmetic_deep" to Grade.G12,
-            "math_05e_sequences_geometric_deep" to Grade.G12,
-            "math_07_combinatorics_probability" to Grade.G12,
-            "math_07_grade12_regression_time_series" to Grade.G11,
-            "math_08_logic_propositions" to Grade.G11,
+            "math3-f2-d2-donbale-hesabi" to Grade.G12, // v7: جانشین math_05d_sequences_arithmetic_deep
+            "math3-f3-d1-donbale-hendesi" to Grade.G12, // v7: جانشین math_05e_sequences_geometric_deep
+            "math3-f1-d1-shomaresh" to Grade.G12, // v7: جانشین math_07_combinatorics_probability
+            "math2-f3-d2-seri-zamani" to Grade.G11, // v7: جانشین math_07_grade12_regression_time_series
+            "math2-f1-d1-gozare-tarkib" to Grade.G11, // v7: جانشین math_08_logic_propositions
         )
         expected.forEach { (id, grade) ->
             assertEquals(id, grade, lesson(id).hierarchyGrade())
@@ -36,8 +36,8 @@ class CurriculumDataRegressionTest {
             assertFalse(paper.id, paper.questions.any { it.difficultyTag.contains("شبیه‌ساز") })
         }
         val y1405 = yearly.first { it.year == 1405 }
-        // دفترچه اول (۷۸) + دفترچه دوم (۸۰) مرداد ۱۴۰۵
-        assertEquals(158, y1405.questions.size)
+        // دفترچه اول (۸۰، با سؤال ۹ و ۱۹ ریاضی) + دفترچه دوم (۸۰) مرداد ۱۴۰۵
+        assertEquals(160, y1405.questions.size)
     }
 
     @Test
@@ -184,7 +184,7 @@ class CurriculumDataRegressionTest {
             assertFalse("geo1-08 should not contain history keyword '$kw'", kw in geo8)
         }
 
-        listOf("hist_01_grade10_1403", "hist_02_grade11_1404", "hist3-01").forEach { id ->
+        listOf("hist1-01", "hist2-01", "hist3-01").forEach { id ->
             val txt = fullText(id)
             listOf("نصف‌النهار", "توده موسمی", "آمایش سرزمین", "قرهقوم", "قره‌قوم").forEach { kw ->
                 assertFalse("$id should not contain geography keyword '$kw'", kw in txt)
@@ -341,7 +341,8 @@ class CurriculumDataRegressionTest {
         val generalHighSchool = setOf("negaresh", "media_environment", "karfan", "defa", "honar", "study_methods", "social_identity")
         val removed = emptySet<String>()
 
-        val presentGrades = FlashcardAndQuizBank.allLessons.map { it.grade }.toSet()
+        // v7: پایه‌های اول تا نهم فقط در «کتابخانهٔ اختیاری»‌اند؛ هیچ پایه‌ای نباید از محتوای نوشته‌شده گم شود.
+        val presentGrades = WrittenContent.allWrittenLessons.map { it.grade }.toSet()
         Grade.entries.forEach { g ->
             assertTrue("Expected grade $g to be present in curriculum", g in presentGrades)
         }
@@ -528,6 +529,7 @@ class CurriculumDataRegressionTest {
         val baremList = NahaeeExamsAndTarmimArchive.baremBandiList
         assertEquals(11, baremList.count { isGrade10(it.gradeLevel) })
         assertEquals(11, baremList.count { "یازدهم" in it.gradeLevel })
+        // main (۱۴۰۵/۰۹/۱۰): هویت اجتماعی دوازدهم دوباره درس رسمی و دیده‌شونده است، پس بارمش در فهرست می‌ماند (۱۱ + ۱۱ + ۱۲ = ۳۴).
         assertEquals(12, baremList.count { "دوازدهم" in it.gradeLevel })
         assertEquals(34, baremList.size)
         baremList.forEach { item ->

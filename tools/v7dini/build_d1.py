@@ -19,5 +19,8 @@ for L in lessons:
 doc=''' * دین و زندگی ۱ (پایهٔ دهم، رشتهٔ ادبیات و علوم انسانی) — چاپ نهم ۱۴۰۳، کد کتاب ۱۱۰۲۰۵ (۱۴ درس)
  * منبع کنکور ۱۴۰۶ (سال تحصیلی ۱۴۰۳-۱۴۰۴ دهم)؛ درس‌های ۹ تا ۱۴ منبع دین اختصاصی فرهنگیان نیز هست.
  * منبع: chap.sch.ir — سامانهٔ کتاب‌های درسی، دفتر تألیف کتاب‌های درسی عمومی و متوسطه نظری.'''
+from retro import retrofit
+from terms_dini import TERMS
+print('terms boxed',retrofit(lessons,TERMS,'dini'))
 write_book(R+'curriculum/Dini1Book1403.kt','Dini1Book1403',doc,lessons,'Dini1Figures1403',figs,R+'figures/Dini1Figures1403.kt')
 print(len(lessons),'lessons',len(figs),'figures',sum(len(L['ex']) for L in lessons),'examples')

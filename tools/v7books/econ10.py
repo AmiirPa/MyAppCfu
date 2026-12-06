@@ -157,7 +157,8 @@ SVG_SAVE = """<svg viewBox="0 0 320 200">
 <line x1="70" y1="150" x2="260" y2="40" stroke="accent" stroke-dasharray="4 3"><animate attributeName="stroke-opacity" values="0.2;1;0.2" dur="3s" repeatCount="indefinite"/></line>
 </svg>"""
 
-LESSONS = [
+from zero_econ import ZERO_ECON
+LESSONS = ZERO_ECON + [
 dict(id="eco-new-01-kasbokar-karafarini", n=1, part=F1, title="درس ۱: کسب‌وکار و کارآفرینی",
  sub="فراز و فرود کسب‌وکارها، نقش کارآفرینان، ویژگی‌های مشترک کارآفرینان موفق، هزینهٔ تولید، درآمد و سود، مسئولیت اخلاقی و درآمد حلال",
  why="سؤال‌های این درس بیشتر دربارهٔ «ویژگی‌های کارآفرین موفق» و فرمول «سود = درآمد − هزینه‌ها» است. خطای رایج: سود را با درآمد یکی گرفتن یا فراموش کردن اینکه این سود، «سود حسابداری» است.",

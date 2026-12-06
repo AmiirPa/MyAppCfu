@@ -43,7 +43,48 @@ object BookIndex1406 {
     private fun geo1(l: Int, s: Int = 0, title: String? = null) = Slot(2, GEO1, l, s, title)
     private fun geo3(l: Int, s: Int = 0, title: String? = null) = Slot(4, GEO3, l, s, title)
 
+    /**
+     * ادغام main ← v7 (۱۴۰۵/۰۹/۱۲): هر درس فقط یک صاحب نمایه دارد. درسی که یکی از نمایه‌های کتاب‌محور v7
+     * (فلسفه/منطق/ریاضی/روان‌شناسی، عربی، علوم اجتماعی، فارسی، دین و انگلیسی، فرهنگیان) صاحبش است یا آن را
+     * بازنشسته کرده، شماره، پوشه و عنوانش را از همان نمایه می‌گیرد؛ این نمایه فقط جای خالی‌ها را پر می‌کند.
+     */
     val slots: Map<String, Slot> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val out = HashMap<String, Slot>()
+        for ((id, slot) in rawSlots) {
+            if (ownedByV7Index(id) || id in aliases) continue
+            if (subjectOfFolder[slot.folderTitle] + "#" + slot.folderNum in v7Folders) continue // کتاب را نمایهٔ v7 دارد
+            out[id] = slot
+        }
+        out
+    }
+
+    /** درس#شمارهٔ پوشه‌هایی که یک نمایهٔ کتاب‌محور v7 دارد: کتاب همان‌جا شماره و عنوان می‌گیرد، نه این‌جا (بدون پوشهٔ تکراری). */
+    private val v7Folders: Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val out = HashSet<String>()
+        for (l in PhiloMathBookIndex1406.lessons) PhiloMathBookIndex1406.folder(l.id)?.let { out += l.normalizedSubjectId() + "#" + it.first }
+        for (l in ArabicBookIndex1406.lessons) ArabicBookIndex1406.folder(l.id)?.let { out += l.normalizedSubjectId() + "#" + it.first }
+        for (l in SocialBookIndex1406.lessons) SocialBookIndex1406.folder(l.id)?.let { out += l.normalizedSubjectId() + "#" + it.first }
+        for (l in FarhangianBookIndex1406.lessons) FarhangianBookIndex1406.folder(l.id)?.let { out += l.normalizedSubjectId() + "#" + it.first }
+        out
+    }
+
+    private val subjectOfFolder: Map<String, String> = mapOf(
+        NEG1 to "negaresh", NEG2 to "negaresh", NEG3 to "negaresh",
+        MATH2 to "math", MATH3 to "math", PSY to "psychology", PHIL1 to "philosophy",
+        GEO1 to "geography", GEO3 to "geography"
+    )
+
+    fun ownedByV7Index(id: String): Boolean =
+        PhiloMathBookIndex1406.owns(id) || PhiloMathBookIndex1406.isRetired(id) ||
+            ArabicBookIndex1406.owns(id) || ArabicBookIndex1406.isRetired(id) ||
+            SocialBookIndex1406.owns(id) || SocialBookIndex1406.isRetired(id) ||
+            FarhangianBookIndex1406.owns(id) || FarhangianBookIndex1406.isRetired(id) ||
+            DiniEnglishBookIndex1406.owns(id) || DiniEnglishBookIndex1406.isRetired(id) ||
+            PersianBookIndex1406.isRetired(id) ||
+            com.example.data.catalog.OptionalLibrary1406.isPrunedFromCore(id) ||
+            com.example.data.LessonIdAliases.STRUCTURE.containsKey(id)
+
+    private val rawSlots: Map<String, Slot> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         hashMapOf(
             // ── نگارش ۱ (دهم): درس‌های کتاب ۱۴۰۳ که برچسب یازدهم خورده بودند ──
             "neg2b-01" to neg1(1), // پرورش موضوع
@@ -240,7 +281,7 @@ object BookIndex1406 {
         "dini3-03-towbe" to "dini3-08-bazgasht",
         "dini3-04-donyaye-emruz" to "dini3-09-zendegi-dar-donyaye-emruz-va-amal-be-ahkam-elahi",
         "philo_07_mnemonics_final20" to "phil2-09-aghaz-falsafeh"
-    )
+    ) + BookGapLessons1406.retiredInto // قاعدهٔ «بدون تداخل»: درس جامانده‌ای که v7 همان درس کتاب را دارد
 
     fun isRetired(id: String): Boolean = id in aliases
     fun slot(id: String): Slot? = slots[id]
@@ -263,6 +304,7 @@ object BookIndex1406 {
                 if (anchor != null) return anchor
             }
         }
+        if ("$subject#${computed.first}" in v7Folders) return null // عنوان پوشه از نمایهٔ v7 (v7CanonicalFolderTitles)
         canonicalFolderTitles["$subject#${computed.first}"]?.let { t ->
             if (t != computed.second) return computed.first to t
         }

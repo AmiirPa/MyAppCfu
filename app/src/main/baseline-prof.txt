@@ -1,0 +1,24 @@
+# Baseline profile (human-readable rules). Compiled ahead-of-time by ProfileInstaller on install.
+# Hot paths: app start, the 4-tab pager, lists, lesson reader and memorization screens.
+HSPLcom/example/MainActivity;->**(**)**
+Lcom/example/MainActivity;
+HSPLcom/example/ui/KonkoorViewModel**;->**(**)**
+Lcom/example/ui/KonkoorViewModel**;
+HSPLcom/example/ui/calm/**;->**(**)**
+Lcom/example/ui/calm/**;
+HSPLcom/example/ui/theme/**;->**(**)**
+Lcom/example/ui/theme/**;
+HSPLcom/example/data/curriculum/FlashcardAndQuizBank**;->**(**)**
+HSPLcom/example/data/curriculum/CurriculumModelsKt;->**(**)**
+HSPLcom/example/data/memorization/**;->**(**)**
+Lcom/example/data/memorization/**;
+HSPLandroidx/compose/foundation/lazy/**;->**(**)**
+HSPLandroidx/compose/foundation/pager/**;->**(**)**
+HSPLandroidx/compose/runtime/**;->**(**)**
+HSPLandroidx/compose/ui/**;->**(**)**
+HSPLandroidx/compose/material3/**;->**(**)**
+# v7 فوق‌گرافیکی: قاب‌های مصوّر و تصاویر Canvas (art/**) در اولین فریم «امروز» و گذار صفحه‌ها
+HSPLandroidx/compose/animation/**;->**(**)**
+HSPLandroidx/compose/animation/core/**;->**(**)**
+HSPLandroidx/compose/foundation/**;->**(**)**
+HSPLandroidx/compose/ui/graphics/**;->**(**)**

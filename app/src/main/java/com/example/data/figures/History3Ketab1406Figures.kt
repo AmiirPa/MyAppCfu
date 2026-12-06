@@ -7,7 +7,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f0() = LessonFigure(
         id = "hist3-l1-sources",
         lessonId = "hist3-01",
-        afterStep = 7,
+        afterStep = 8,
         title = "گونه‌های منابع تاریخی دورهٔ معاصر",
         caption = "پنج گونهٔ منبع در کتاب: کتاب‌ها، نشریات، اسناد و آرشیو، تاریخ شفاهی، بناها و اشیا",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۷ تا ۱۴",
@@ -40,7 +40,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f1() = LessonFigure(
         id = "hist3-l2-timeline",
         lessonId = "hist3-02",
-        afterStep = 1,
+        afterStep = 2,
         title = "خط زمان: از سقوط اصفهان تا پایان زندیه",
         caption = "ترتیب رویدادهای ایران در فاصلهٔ صفویه تا قاجار",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۶ تا ۲۱",
@@ -79,7 +79,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f2() = LessonFigure(
         id = "hist3-l2-europe",
         lessonId = "hist3-02",
-        afterStep = 7,
+        afterStep = 8,
         title = "انقلاب‌های اروپا و آمریکا",
         caption = "چهار تحول بزرگ غرب در آستانهٔ دوران معاصر",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۲۶ تا ۳۱",
@@ -119,7 +119,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f3() = LessonFigure(
         id = "hist3-l3-kings",
         lessonId = "hist3-03",
-        afterStep = 2,
+        afterStep = 3,
         title = "خط زمان شاهان قاجار تا ناصرالدین‌شاه",
         caption = "سال‌ها هجری شمسی، طبق کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۳۳ تا ۳۶",
@@ -155,7 +155,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f4() = LessonFigure(
         id = "hist3-l3-treaties",
         lessonId = "hist3-03",
-        afterStep = 6,
+        afterStep = 7,
         title = "معاهده‌ها و سرزمین‌های جداشده",
         caption = "هر معاهده: طرف قرارداد و پیامد",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۴۲ تا ۴۵",
@@ -188,7 +188,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f5() = LessonFigure(
         id = "hist3-l4-production",
         lessonId = "hist3-04",
-        afterStep = 2,
+        afterStep = 3,
         title = "سه شیوهٔ تولید در عصر قاجار",
         caption = "پیوند شیوهٔ زندگی با شیوهٔ تولید",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۴۸ تا ۵۰",
@@ -214,7 +214,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f6() = LessonFigure(
         id = "hist3-l4-handicraft",
         lessonId = "hist3-04",
-        afterStep = 3,
+        afterStep = 4,
         title = "چرخهٔ صنایع دستی",
         caption = "از رونق تا انحطاط",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۵۰ تا ۵۱",
@@ -245,7 +245,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f7() = LessonFigure(
         id = "hist3-l5-timeline",
         lessonId = "hist3-05",
-        afterStep = 3,
+        afterStep = 4,
         title = "خط زمان پیروزی و افول مشروطه",
         caption = "تاریخ‌ها هجری شمسی طبق کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۶۴ تا ۷۷",
@@ -279,7 +279,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f8() = LessonFigure(
         id = "hist3-l5-causes",
         lessonId = "hist3-05",
-        afterStep = 1,
+        afterStep = 2,
         title = "زمینه‌های نهضت مشروطه",
         caption = "پنج زمینه به ترتیب کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۶۲ تا ۶۴",
@@ -313,7 +313,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f9() = LessonFigure(
         id = "hist3-l6-blocs",
         lessonId = "hist3-06",
-        afterStep = 3,
+        afterStep = 4,
         title = "دو اردوگاه جنگ جهانی اول",
         caption = "اعضا طبق متن و پانوشت کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۸۳ تا ۸۶",
@@ -340,7 +340,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f10() = LessonFigure(
         id = "hist3-l6-timeline",
         lessonId = "hist3-06",
-        afterStep = 7,
+        afterStep = 8,
         title = "ایران و جهان در جنگ جهانی اول",
         caption = "میلادی و شمسی طبق کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۸۴ تا ۹۱",
@@ -374,7 +374,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f11() = LessonFigure(
         id = "hist3-l7-timeline",
         lessonId = "hist3-07",
-        afterStep = 3,
+        afterStep = 4,
         title = "از کودتا تا شهادت مدرس",
         caption = "تاریخ‌ها هجری شمسی طبق کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۹۲ تا ۹۷",
@@ -405,7 +405,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f12() = LessonFigure(
         id = "hist3-l7-reforms",
         lessonId = "hist3-07",
-        afterStep = 4,
+        afterStep = 5,
         title = "اقدامات رضاشاه از نگاه کتاب",
         caption = "هر اقدام و پیامد آن",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۹۵ تا ۹۷",
@@ -439,7 +439,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f13() = LessonFigure(
         id = "hist3-l8-timeline",
         lessonId = "hist3-08",
-        afterStep = 4,
+        afterStep = 5,
         title = "خط زمان جنگ جهانی دوم",
         caption = "میلادی، با معادل شمسی کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۰۵ تا ۱۰۹",
@@ -475,7 +475,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f14() = LessonFigure(
         id = "hist3-l8-dictators",
         lessonId = "hist3-08",
-        afterStep = 2,
+        afterStep = 3,
         title = "سه دیکتاتوری میان دو جنگ",
         caption = "کشور، حزب و سال قدرت‌گیری",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۰۱ تا ۱۰۴",
@@ -507,7 +507,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f15() = LessonFigure(
         id = "hist3-l9-timeline",
         lessonId = "hist3-09",
-        afterStep = 6,
+        afterStep = 7,
         title = "خط زمان نهضت ملی شدن نفت",
         caption = "تاریخ‌ها دقیقاً طبق تاریخ ۳ چاپ ۱۴۰۵",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۱۹ تا ۱۲۷",
@@ -541,7 +541,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f16() = LessonFigure(
         id = "hist3-l9-oil",
         lessonId = "hist3-09",
-        afterStep = 1,
+        afterStep = 2,
         title = "از امتیاز دارسی تا قرارداد ۱۳۱۲",
         caption = "گام‌های سلطهٔ انگلیس بر نفت ایران",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۱۷ تا ۱۱۸",
@@ -573,7 +573,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f17() = LessonFigure(
         id = "hist3-l10-1340s",
         lessonId = "hist3-10",
-        afterStep = 4,
+        afterStep = 5,
         title = "آغاز نهضت امام خمینی",
         caption = "از انجمن‌ها تا تبعید",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۲۹ تا ۱۳۳",
@@ -601,7 +601,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f18() = LessonFigure(
         id = "hist3-l10-victory",
         lessonId = "hist3-10",
-        afterStep = 8,
+        afterStep = 9,
         title = "از ۱۹ دی تا ۲۲ بهمن",
         caption = "روزشمار پیروزی انقلاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۳۸ تا ۱۴۱",
@@ -638,7 +638,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f19() = LessonFigure(
         id = "hist3-l11-timeline",
         lessonId = "hist3-11",
-        afterStep = 2,
+        afterStep = 3,
         title = "استقرار نظام جمهوری اسلامی",
         caption = "تاریخ‌ها طبق کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۴۳ تا ۱۴۴",
@@ -672,7 +672,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f20() = LessonFigure(
         id = "hist3-l11-plots",
         lessonId = "hist3-11",
-        afterStep = 3,
+        afterStep = 4,
         title = "توطئه‌های دشمنان",
         caption = "پنج توطئه به ترتیب کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۴۵ تا ۱۴۸",
@@ -704,7 +704,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f21() = LessonFigure(
         id = "hist3-l12-timeline",
         lessonId = "hist3-12",
-        afterStep = 5,
+        afterStep = 6,
         title = "روزشمار جنگ تحمیلی",
         caption = "تاریخ‌ها طبق کتاب",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۵۴ تا ۱۶۶",
@@ -738,7 +738,7 @@ object History3Ketab1406Figures : LessonFigureSet {
     private fun f22() = LessonFigure(
         id = "hist3-l12-gains",
         lessonId = "hist3-12",
-        afterStep = 7,
+        afterStep = 8,
         title = "دستاوردهای دفاع مقدس",
         caption = "نظامی و فرهنگی‌ـ‌معنوی",
         source = "طراحی آموزشی بر اساس تاریخ ۳ چاپ ۱۴۰۵، ص ۱۶۸ تا ۱۶۹",

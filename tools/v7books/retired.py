@@ -89,10 +89,61 @@ BY_BOOK = {
         "math-practice-01-math10": "math1-f1-d1-moadele-masael-tosifi",
         # پایه‌های قدیمی ریاضی → «مرور پیش‌نیازها»ی همین کتاب (نسخهٔ قدیمی در کتابخانهٔ اختیاری می‌ماند)
         "math_03_radicals_powers": "math1-r2-alamat-tavan-radikal",
-        "math_000_bismillah_mastery": "math1-r1-adad-kasr-darsad",
+        "math_000_bismillah_mastery": "math1-z01-shomaresh-arzesh-makani",
         "math_01b_powers_radicals_identities": "math1-r3-jabr-ettehad-tajzie",
-        "math_02b_sets_venn_intervals": "math1-r4-moadele1-mokhtasat-majmooe",
+        "math_02b_sets_venn_intervals": "math1-z12-mokhtasat-majmooe",
         "math_01_signs_fractions": "math1-r1-adad-kasr-darsad",
+    },
+    "math2": {
+        # درس‌های قدیمی ریاضی و آمار ۲ (یازدهم) → درس کتاب‌محور (نسخهٔ قدیمی در کتابخانهٔ اختیاری)
+        "math2-11-ch1-logic-propositions": "math2-f1-d1-gozare-tarkib",
+        "math_08_logic_propositions": "math2-f1-d1-gozare-tarkib",
+        "math-practice-02-math11": "math2-f1-d1-gozare-tarkib",
+        "math_11_grade11_functions_exponential": "math2-f2-d1-tavabe-sabet-chandzabete-hamani",
+        "math2-11-ch2-step-abs-functions": "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
+        "math_05c_grade11_functions_indices": "math2-f2-d2-tavabe-pellekani-ghadrmotlagh",
+        "math11-ch2-function-operations": "math2-f2-d3-amal-rooye-tavabe",
+        "math2-11-ch3-indices-interpolation": "math2-f3-d1-shakhes-amari",
+        "math11-ch3-interpolation": "math2-f3-d2-seri-zamani",
+        "math_07_grade12_regression_time_series": "math2-f3-d2-seri-zamani",
+    },
+    "math3": {
+        # درس‌های قدیمی ریاضی و آمار ۳ (دوازدهم) → درس کتاب‌محور چاپ ۱۴۰۵
+        "math_07_combinatorics_probability": "math3-f1-d1-shomaresh",
+        "math-practice-03-math12": "math3-f1-d1-shomaresh",
+        # احتمال شرطی/پیشامد مستقل در چاپ ۱۴۰۵ نیست؛ نزدیک‌ترین درس کتاب (نسخهٔ قدیمی در کتابخانهٔ اختیاری)
+        "math3-12-ch1-independent-events": "math3-f1-d2-ehtemal",
+        "math_10_conditional_probability": "math3-f1-d2-ehtemal",
+        # رگرسیون خطی در این چاپ نیست؛ نزدیک‌ترین درس: الگوی خطی
+        "math12-ch2-linear-regression": "math3-f2-d2-donbale-hesabi",
+        "math_05_sequences_arithmetic": "math3-f2-d2-donbale-hesabi",
+        "math_05d_sequences_arithmetic_deep": "math3-f2-d2-donbale-hesabi",
+        "math_05e_sequences_geometric_deep": "math3-f3-d1-donbale-hendesi",
+        "math12-ch3-nth-root-rational-power": "math3-f3-d2-risheh-nom-tavan-gooya",
+        "math-gap-12-exponential-radical-equations": "math3-f3-d3-tabe-nemayi",
+    },
+    "phil1": {
+        # فلسفه ۱ یازدهم: شناسه‌های قدیمی که درس کتاب‌محورشان شناسهٔ دیگری دارد (نسخهٔ قدیمی در کتابخانهٔ اختیاری)
+        "phil1-02-rishehaye-falsafeh": "phil1-02-rishe-va-shakheha",
+        # درس شکاف «آغاز تاریخی فلسفه» شاخهٔ main (BookGapLessons1406) همان درس ۴ کتاب است؛ پس از ادغام نسخهٔ main به کتابخانهٔ اختیاری می‌رود
+        "phil1-04-aghaz-tarikhi-falsafeh": "phil1-04-aghaz-tarikhi",
+        "phil1-04-abzarhaye-shenakht": "phil1-07-abzar-shenakht",
+        "phil1-06-jahan-va-saraghaz": "phil1-06-emkan-shenakht",
+        "phil1-07-zibayi-va-honar": None,  # در کتاب چاپ ۱۴۰۴ نیست
+        "phil1-08-javedanegi-rooh": "phil1-10-chisti-ensan-2",
+        "phil1-12-azadi-ekhtiyar-saadat": None,  # در کتاب چاپ ۱۴۰۴ نیست
+        "phil1-11-ch1-socrates-plato-aristotle": "phil1-05-zendegi-bar-asas-andishe",
+        "phil1-11-ch2-farabi-ibnsina-suhrawardi": "phil1-08-tarikhche-marefat",
+        "phil_11_ch1_what_is_philosophy_greeks": "phil1-01-ashnayi-ba-falsafeh",
+        "phil_11_ch2_epistemology_knowledge": "phil1-06-emkan-shenakht",
+        "phil_04_grade11_history_epistemology": "phil1-08-tarikhche-marefat",
+        "philo_04_grade11_history_epistemology": "phil1-08-tarikhche-marefat",
+        "phil-logic-practice-01-phil1-dars1-chisti-falsafe": "phil1-01-ashnayi-ba-falsafeh",
+        "phil-logic-practice-02-phil1-dars2-rishe-shakhe": "phil1-02-rishe-va-shakheha",
+        "phil-logic-practice-03-phil1-dars4-aghaz-tarikhi": "phil1-04-aghaz-tarikhi",
+        "phil-logic-practice-04-phil1-dars6-emkan-shenakht": "phil1-06-emkan-shenakht",
+        "phil-logic-practice-05-phil1-dars7-abzar-shenakht": "phil1-07-abzar-shenakht",
+        "phil-logic-practice-06-phil1-dars8-tarikhche-marefat": "phil1-08-tarikhche-marefat",
     },
     "phil2": {
         # درس‌های تکمیلی/جمع‌بندی قدیمی فلسفهٔ دوازدهم؛ هر کدام در یک درس کتاب‌محور ادغام شد
@@ -105,6 +156,37 @@ BY_BOOK = {
         "phil_11_ch3_islamic_philosophy_ethics": "phil2-09-aghaz-falsafeh",
         "phil-logic-practice-10-phil2-l1-6": "phil2-01-hasti-va-chisti",
         "phil-logic-practice-11-phil2-l7-12": "phil2-07-aghl-1",
+    },
+    "psych11": {
+        # روان‌شناسی یازدهم (چاپ ۱۴۰۴): درس‌نامه‌های قدیمی/چنددرسی → درس کتاب‌محور (نسخهٔ قدیمی در کتابخانهٔ اختیاری)
+        "psych_00_zero_khodemoni": "psych-z01-vazhehaye-paye",
+        "psych_01_grade11_1404_complete": "psych11-book-01",
+        "psych_02_sensation_memory_forgetting": "psych11-book-03",
+        "psych_03_perception_attention_gestalt": "psych11-book-03",
+        "psych_04_memory_forgetting_strategies": "psych11-book-04",
+        "psych_11_ch1_schools_and_development": "psych11-book-01",
+        "psych_11_ch3_thinking_problem_solving": "psych11-book-05",
+        "psych_11_ch4_stress_mental_health": "psych11-book-08",
+        "psych11-ch01-definition-methods": "psych11-book-01",
+        "psych11-ch02-developmental": "psych11-book-02",
+        "psych11-ch05-thinking-problem-solving": "psych11-book-05",
+        "psych11-ch06-decision-cognitive-biases": "psych11-book-06",
+        "psy1406-02-emotion-needs": "psych11-book-07",
+        "psy1406-04-mental-health": "psych11-book-08",
+        "psych1406-07-negaresh": "psych11-book-07",
+        "psych1406-08-sabk-zendegi-salem": "psych11-book-08",
+        "psych-tip-01": "psych11-book-01",
+        # «بحران هویت و سردرگمی نقش» در درس ۲ کتاب آمده؛ مراحل هشت‌گانهٔ اریکسون نه — نسخهٔ قدیمی در کتابخانهٔ اختیاری
+        "psych1406-erikson-stages": "psych11-book-02",
+        "psych-practice-01-ch1-4": "psych11-book-01",
+        "psych-practice-02-ch5-8": "psych11-book-05",
+        "site-sub-09": "psych11-book-01",
+        # خارج از کتاب چاپ ۱۴۰۴ (یادگیری/شرطی‌شدن، نظریه‌های شخصیت، روان‌شناسی تربیتی): بدون جانشین؛ با همان شناسه
+        # فقط در کتابخانهٔ اختیاری می‌مانند (پیوند سؤال‌های ۱۳۹۷ به psy1406-03-personality معتبر می‌ماند)
+        "psy1406-01-learning": None,
+        "psy1406-03-personality": None,
+        "psych1406-edu-bloom-taxonomy": None,
+        "psych1406-edu-vygotsky-zpd": None,
     },
 }
 

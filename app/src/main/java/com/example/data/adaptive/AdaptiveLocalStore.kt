@@ -1,6 +1,7 @@
 package com.example.data.adaptive
 
 import android.content.Context
+import com.example.data.local.AccountScopedPrefs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,8 +16,14 @@ import org.json.JSONObject
  * خود موتور را نگه می‌دارد. بدون Room (کد مرده است)، بدون migration؛
  * داده‌ها نسخه‌دارند (`schemaVersion = 1`) تا تغییر بعدی سازگار بماند.
  */
-class AdaptiveLocalStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+class AdaptiveLocalStore(context: Context, accountId: String? = null) {
+    private val appContext = context.applicationContext
+
+    /** Per-account data (AccountScopedPrefs, same pattern as LocalKonkoorStore); `null` = guest. */
+    var accountId: String? = accountId?.takeIf { it.isNotBlank() }
+        private set
+
+    private var prefs = AccountScopedPrefs.open(appContext, PREFS_NAME, this.accountId)
 
     private val _examAttempts = MutableStateFlow(loadExamAttempts())
     val examAttempts: StateFlow<List<ExamAttempt>> = _examAttempts.asStateFlow()
@@ -29,6 +36,19 @@ class AdaptiveLocalStore(context: Context) {
 
     private val _dailyPlans = MutableStateFlow(loadDailyPlans())
     val dailyPlans: StateFlow<List<DailyPlan>> = _dailyPlans.asStateFlow()
+
+    /** Points the store at [newAccountId]'s own data and reloads every flow in place. */
+    @Synchronized
+    fun switchAccount(newAccountId: String?) {
+        val target = newAccountId?.takeIf { it.isNotBlank() }
+        if (target == accountId) return
+        accountId = target
+        prefs = AccountScopedPrefs.open(appContext, PREFS_NAME, target)
+        _examAttempts.value = loadExamAttempts()
+        _reviewCards.value = loadReviewCards()
+        _diagnosticSessions.value = loadDiagnosticSessions()
+        _dailyPlans.value = loadDailyPlans()
+    }
 
     // ---------- Exam attempts ----------
 
@@ -109,7 +129,8 @@ class AdaptiveLocalStore(context: Context) {
     }
 
     private fun questionAttemptFromJson(obj: JSONObject): QuestionAttempt = QuestionAttempt(
-        questionId = obj.optString("questionId"),
+        // شناسهٔ سؤالِ تکراریِ برداشته‌شده به سؤال زندهٔ همان کنکور می‌رسد (QuizIdAliases1406)
+        questionId = com.example.data.exam.QuizIdAliases1406.resolve(obj.optString("questionId")),
         topicId = obj.optString("topicId"),
         subjectId = obj.optString("subjectId"),
         level = runCatching { QuestionLevel.valueOf(obj.optString("level", "CONCEPT")) }
@@ -335,7 +356,7 @@ class AdaptiveLocalStore(context: Context) {
     companion object {
         const val SCHEMA_VERSION = 1
         const val PRACTICE_TITLE = "تمرین روزانه"
-        private const val PREFS_NAME = "adaptive_local_store"
+        const val PREFS_NAME = "adaptive_local_store"
         private const val KEY_EXAM_ATTEMPTS = "exam_attempts_json"
         private const val KEY_REVIEW_CARDS = "review_cards_json"
         private const val KEY_DIAGNOSTICS = "diagnostics_json"
