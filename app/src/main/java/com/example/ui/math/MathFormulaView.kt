@@ -434,10 +434,13 @@ private fun IntegralView(op: MathNode.BigOperator, symbolStyle: MathStyle, st: M
         var i = 1
         val up = if (op.upper != null) ms[i++].measure(Constraints()) else null
         val low = if (op.lower != null) ms[i].measure(Constraints()) else null
-        val upX = sym.width + (em * 0.06f).roundToInt()
-        val lowX = max(0, sym.width - (em * 0.18f).roundToInt())
+        // the sign's ink overhangs its advance width (top hook to the right), so the upper limit starts past it;
+        // the lower limit sits just below and right of the bottom hook (a Persian zero «۰» is a dot and must not
+        // touch the stem, or it reads as punctuation)
+        val upX = sym.width + (em * 0.16f).roundToInt()
+        val lowX = sym.width + (em * 0.02f).roundToInt()
         val upY = -(em * 0.12f).roundToInt()
-        val lowY = sym.height - (low?.height ?: 0) + (em * 0.12f).roundToInt()
+        val lowY = sym.height - (low?.height ?: 0) + (em * 0.3f).roundToInt()
         val top = minOf(0, upY)
         val bottom = maxOf(sym.height, low?.let { lowY + it.height } ?: 0)
         val w = maxOf(sym.width, up?.let { upX + it.width } ?: 0, low?.let { lowX + it.width } ?: 0) + (em * 0.12f).roundToInt()
