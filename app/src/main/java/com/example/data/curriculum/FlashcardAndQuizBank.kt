@@ -287,7 +287,7 @@ object FlashcardAndQuizBank {
     fun getEnrichedLesson(lesson: ZeroLesson): ZeroLesson {
         return enrichedLessonCache.getOrPut(lesson.id) {
             // پر کردن نمودار/رمز حفظِ خالیِ گام‌ها (فقط فیلد خالی؛ متن موجود دست نمی‌خورد)
-            ArabicTextProcessor.enrichLessonContent(LessonStepFills1406.apply(lesson))
+            ArabicTextProcessor.enrichLessonContent(LessonStepDepth1406.apply(LessonStepFills1406.apply(lesson)))
         }
     }
 
