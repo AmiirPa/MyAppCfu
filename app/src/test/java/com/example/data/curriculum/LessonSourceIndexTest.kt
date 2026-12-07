@@ -156,7 +156,7 @@ class LessonSourceIndexTest {
         val urls = System.getProperty("java.class.path").orEmpty()
             .split(File.pathSeparator).filter { it.isNotBlank() }.map { File(it).toURI().toURL() }
         fun fresh(): ClassLoader? = runCatching {
-            val cl = URLClassLoader(urls.toTypedArray(), ClassLoader.getPlatformClassLoader())
+            val cl = URLClassLoader(urls.toTypedArray(), ClassLoader.getSystemClassLoader().parent)
             cl.loadClass(StartupTimingProbe::class.java.name); cl
         }.getOrNull()
         val runs = listOf("legacyFullBuild", "perSubjectColdThenIndexedCatalog", "indexedCatalogOnly")
