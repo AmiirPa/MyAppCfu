@@ -5,6 +5,7 @@ import com.example.ui.calm.art.lessonArtKey
 
 import com.example.ui.calm.reading.applyMarks
 import com.example.ui.calm.reading.markerTints
+import com.example.ui.calm.reading.importantUnderlines
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -740,6 +741,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                         modifier = Modifier
                             .fillMaxWidth()
                             .markerTints(styled, { layoutHolder[0] }, markPalette)
+                            .importantUnderlines(styled, { layoutHolder[0] }, markPalette.underlineOn)
                             .then(
                                 Modifier.pointerInput(block.line, markScope?.lessonId, styled) {
                                     detectTapGestures(
@@ -788,7 +790,7 @@ private fun pureLessonTable(raw: String): com.example.ui.calm.reading.LessonTabl
     return com.example.ui.calm.reading.LessonTableModel.parse(raw)
 }
 
-/** خطی که با این نشانه‌ها شروع شود «نکتهٔ مهم» است و زمینهٔ ملایم می‌گیرد. */
+/** خطی که با این نشانه‌ها شروع شود «نکتهٔ مهم» است. */
 private val IMPORTANT_LINE_PREFIXES = listOf("نکته", "📌", "⭐", "⚠", "❗", "مهم", "دام", "🔑", "💡")
 
 private fun isImportantLine(clean: String): Boolean {
@@ -818,10 +820,18 @@ private fun buildEmphasizedAnnotatedString(
         return s to e
     }
 
-    // «نکتهٔ من» (لمس طولانی): انتخاب خود کاربر است؛ کل بند با زمینهٔ ملایم گرد (بدون زیرخط).
+    // «نکتهٔ من» (لمس طولانی): انتخاب خود کاربر است و «مهم» است. با «خط زیر نکته‌های مهم» روشن:
+    // یک خط صاف زیر کل بند و بدون زمینه؛ خاموش: زمینهٔ ملایم گرد. (کادر یا خط، نه هر دو.)
     if (marked && cleanText.isNotEmpty()) {
         if (palette == null) addStyle(SpanStyle(background = decor.markBackground), 0, cleanText.length)
         addStringAnnotation(KEY_POINT_UNDERLINE_TAG, com.example.ui.calm.reading.MarkKind.EMPHASIS.name, 0, cleanText.length)
+        if (palette != null && palette.underlineOn) {
+            addStringAnnotation(
+                com.example.ui.calm.reading.IMPORTANT_LINE_TAG,
+                com.example.ui.calm.reading.ImportantUnderline.encode(palette.lineFor(com.example.ui.calm.reading.AnnotationCategory.EMPHASIS)),
+                0, cleanText.length
+            )
+        }
     }
     if (palette != null && !marked) {
         applyMarks(parsed.spans, palette, cleanText) { s0, e0 -> safeRange(s0, e0) }
@@ -951,8 +961,8 @@ private fun IntroSection(
     // راهنمای معنای رنگ‌ها: تاشو تا بالای درس خلوت بماند
     CollapsiblePartCard(
         part = LessonPart.NOTE,
-        title = "راهنمای رنگ‌ها",
-        subtitle = "هر رنگ زمینه یک معنا دارد",
+        title = "راهنمای رنگ‌ها و خط زیر",
+        subtitle = "هر رنگ یک معنا دارد؛ خط صاف یعنی خیلی مهم",
         key = "legend_${lesson.id}",
         tag = "lesson_legend_card"
     ) {
