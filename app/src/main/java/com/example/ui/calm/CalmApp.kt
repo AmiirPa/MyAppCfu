@@ -522,11 +522,22 @@ fun CalmAppRoot(
                                             .fillMaxSize()
                                             .testTag("main_tabs_pager")
                                     ) { page ->
-                                        when (CalmTab.entries[page]) {
-                                            CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
-                                            CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
-                                            CalmTab.TOOLS -> ToolsHubScreen(viewModel, nav, asTab = true)
-                                            CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
+                                        // perf: فقط صفحهٔ دیده‌شده (یا در حال کشیدن به سمتش) تصاویر متحرکش را اجرا می‌کند؛
+                                        // صفحهٔ کناریِ از پیش ساخته‌شده حلقه‌های تزئینی را متوقف نگه می‌دارد.
+                                        val pageVisible by remember(page) {
+                                            androidx.compose.runtime.derivedStateOf {
+                                                page == pagerState.currentPage || page == pagerState.targetPage
+                                            }
+                                        }
+                                        androidx.compose.runtime.CompositionLocalProvider(
+                                            com.example.ui.calm.art.LocalArtMotionActive provides pageVisible
+                                        ) {
+                                            when (CalmTab.entries[page]) {
+                                                CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
+                                                CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
+                                                CalmTab.TOOLS -> ToolsHubScreen(viewModel, nav, asTab = true)
+                                                CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
+                                            }
                                         }
                                     }
                                 }
