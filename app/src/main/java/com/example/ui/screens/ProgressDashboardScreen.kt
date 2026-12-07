@@ -384,7 +384,7 @@ fun ProgressDashboardScreen(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
             ) {
-                items(rows) { row ->
+                items(rows, key = { it.name }, contentType = { "adaptive_report_row" }) { row ->
                     val value = report?.let { AdaptiveUiLabels.metricValueOrInsufficient(it, row) }
                     Card(
                         shape = RoundedCornerShape(16.dp),

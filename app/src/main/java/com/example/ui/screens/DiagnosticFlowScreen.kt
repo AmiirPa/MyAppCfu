@@ -277,7 +277,7 @@ private fun DiagnosticLessonPicker(
     )
     Spacer(modifier = Modifier.height(8.dp))
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(subjects) { subjectId ->
+        items(subjects, key = { "diag_subject_$it" }, contentType = { "diag_subject_chip" }) { subjectId ->
             FilterChip(
                 selected = subjectId == activeSubject,
                 onClick = { onSelectSubject(subjectId) },
