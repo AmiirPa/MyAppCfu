@@ -99,7 +99,12 @@ data class KonkoorUiState(
     val completedRoadmapSteps: Set<String> = emptySet(),
     val allLessons: List<ZeroLesson> = emptyList(),
     val allFlashcards: List<FlashcardItem> = emptyList(),
-    val allQuizQuestions: List<QuizQuestionItem> = emptyList()
+    val allQuizQuestions: List<QuizQuestionItem> = emptyList(),
+    /**
+     * fast-startup: کتابخانهٔ اختیاری (که همهٔ منبع‌ها را می‌خواهد) در پس‌زمینه پس از فهرست اصلی ساخته می‌شود؛
+     * این پرچم وضعیت را تازه می‌کند تا [completedLessonsCount] (بدون ساخت روی ترد اصلی) دقیق شود.
+     */
+    val optionalLibraryReady: Boolean = false
 ) {
     /** فقط درس‌های مسیر اصلی؛ درس‌های «کتابخانهٔ اختیاری» در پیشرفت شمرده نمی‌شوند. */
     val completedLessonsCount: Int
@@ -312,6 +317,7 @@ class KonkoorViewModel(
     private val _activeTab = MutableStateFlow(AppTab.HOME)
     private val _statusMessage = MutableStateFlow<String?>(null)
     private val _completedRoadmapSteps = MutableStateFlow(localStore?.getCompletedRoadmapSteps() ?: emptySet())
+    private val _optionalLibraryReady = MutableStateFlow(com.example.data.catalog.OptionalLibrary1406.isBuilt)
     private val _curriculumDataFlow = MutableStateFlow(
         if (FlashcardAndQuizBank.isLessonsLoaded) {
             Triple(FlashcardAndQuizBank.allLessons, emptyList<FlashcardItem>(), emptyList<QuizQuestionItem>())
@@ -456,7 +462,7 @@ class KonkoorViewModel(
     private fun adaptiveTopicStatuses(): Map<String, TopicStatusResult> {
         val engine = adaptiveEngine ?: return emptyMap()
         val state = uiState.value
-        val lessonsById = if (state.allLessons === FlashcardAndQuizBank.allLessons) {
+        val lessonsById = if (FlashcardAndQuizBank.isGlobalCatalog(state.allLessons)) {
             FlashcardAndQuizBank.lessonsById
         } else {
             state.allLessons.associateBy { it.id }
@@ -695,23 +701,37 @@ class KonkoorViewModel(
         viewModelScope.launch(Dispatchers.Default) {
             // بارگذاری برنامه درسی هرگز نباید برنامه را بکشد؛ اگر درسی خراب
             // باشد، برنامه با فهرست خالی بالا می‌آید و خطا ثبت می‌شود.
+            // fast-startup: فهرست را خودِ ViewModel نمی‌سازد؛ گرم‌کنندهٔ کم‌اولویت (پس از اولین قاب، از
+            // MainActivity) آن را تکه‌تکه می‌سازد و اینجا فقط منتظر می‌مانیم. اگر کسی گرم‌کننده را شروع
+            // نکرد (مثلاً ورود از مسیر دیگر)، پس از کمی صبر خودمان شروعش می‌کنیم.
             val lessons = runCatching {
-                FlashcardAndQuizBank.allLessons.also {
-                    // گرم‌کردن اندیس‌های O(1) در پس‌زمینه پیش از نمایش به UI
-                    FlashcardAndQuizBank.lessonsById
-                    FlashcardAndQuizBank.lessonsBySubjectSorted
-                }
+                kotlinx.coroutines.withTimeoutOrNull(WARMUP_KICK_DELAY_MS) { FlashcardAndQuizBank.awaitCatalog() }
+                    ?: run {
+                        FlashcardAndQuizBank.warmUpAsync()
+                        FlashcardAndQuizBank.awaitCatalog()
+                    }
             }.onFailure { Log.w(TAG, "Curriculum lessons load failed", it) }
                 .getOrDefault(emptyList())
             if (lessons.isNotEmpty()) {
+                // crash-jank-fix: مرتب‌سازی‌ها/نقشه‌هایی که صفحه‌ها در اولین ورود روی ترد UI می‌ساختند، همین‌جا در پس‌زمینه.
+                runCatching { com.example.ui.calm.warmUiCaches(lessons) }
+                    .onFailure { Log.w(TAG, "UI cache warm-up failed", it) }
                 _curriculumDataFlow.value = Triple(lessons, emptyList(), emptyList())
             }
             refreshAdaptiveState()
             runCatching {
-                val cards = FlashcardAndQuizBank.flashcards.also { FlashcardAndQuizBank.flashcardsBySubject }
-                val quizzes = FlashcardAndQuizBank.quizQuestions.also { FlashcardAndQuizBank.quizQuestionsBySubject }
+                val (cards, quizzes) = FlashcardAndQuizBank.onWarmUpThread {
+                    FlashcardAndQuizBank.flashcards.also { FlashcardAndQuizBank.flashcardsBySubject } to
+                        FlashcardAndQuizBank.quizQuestions.also { FlashcardAndQuizBank.quizQuestionsBySubject }
+                }
                 _curriculumDataFlow.value = Triple(lessons, cards, quizzes)
             }.onFailure { Log.w(TAG, "Flashcards/quizzes load failed", it) }
+            // کتابخانهٔ اختیاری روی ترد کم‌اولویت؛ سپس شمارش پیشرفت و گزارش با آن دقیق می‌شوند.
+            runCatching {
+                FlashcardAndQuizBank.onWarmUpThread { com.example.data.catalog.OptionalLibrary1406.isBuilt || com.example.data.catalog.OptionalLibrary1406.lessons.isNotEmpty() }
+                _optionalLibraryReady.value = true
+                refreshAdaptiveState()
+            }.onFailure { Log.w(TAG, "Optional library warm-up failed", it) }
         }
         // جلسه‌های تمرکز (§۸): هر جلسه تازه ثبت‌شده، فلوهای تمرکز و گزارش را
         // زنده به‌روز می‌کند؛ بدون فروشگاه، این اشتراک اصلاً ساخته نمی‌شود.
@@ -877,8 +897,9 @@ class KonkoorViewModel(
     val uiState: StateFlow<KonkoorUiState> = combine(
         processedDataFlow,
         uiSettingsFlow,
-        _curriculumDataFlow
-    ) { data, settings, curriculum ->
+        _curriculumDataFlow,
+        _optionalLibraryReady
+    ) { data, settings, curriculum, optionalReady ->
         KonkoorUiState(
             lessonProgressMap = data.lessonProgressMap,
             completedStudyDays = data.completedStudyDays,
@@ -892,7 +913,8 @@ class KonkoorViewModel(
             completedRoadmapSteps = settings.roadmapSteps,
             allLessons = curriculum.first,
             allFlashcards = curriculum.second,
-            allQuizQuestions = curriculum.third
+            allQuizQuestions = curriculum.third,
+            optionalLibraryReady = optionalReady
         )
     }.stateIn(
         scope = viewModelScope,
@@ -1101,5 +1123,8 @@ class KonkoorViewModel(
 
         /** سقف نمایش صف مرور امروز در ViewModel. */
         const val MAX_ADAPTIVE_QUEUE_ITEMS = 50
+
+        /** اگر تا این مدت کسی گرم‌کنندهٔ فهرست را شروع نکرد، ViewModel خودش شروعش می‌کند. */
+        const val WARMUP_KICK_DELAY_MS = 1500L
     }
 }

@@ -2,6 +2,12 @@ package com.example.data.curriculum
 
 import java.util.concurrent.ConcurrentHashMap
 
+// perf (fast-startup): Regex‌هایی که پیش‌تر در هر فراخوانی از نو کامپایل می‌شدند.
+private val HOISTED_RE_1_UniversalLessonMindMapAndCodingEngine = Regex("""^(?:گام|بخش|مرحله|پله)\s*[۰-۹0-9]+\s*[:：\-—]?\s*""")
+private val HOISTED_RE_2_UniversalLessonMindMapAndCodingEngine = Regex("""^[۰-۹0-9]+\s*[.)\-]\s*""")
+private val HOISTED_RE_3_UniversalLessonMindMapAndCodingEngine = Regex("""[\s،.!؟؛:()«»\-/|]+""")
+private val HOISTED_RE_4_UniversalLessonMindMapAndCodingEngine = Regex("""(?<=[.!؟؛])\s+""")
+
 data class MindMapLeafNode(
     val label: String,
     val detail: String,
@@ -788,7 +794,7 @@ object UniversalLessonMindMapAndCodingEngine {
     ): String {
         val stepKeywords = stepCodings.map { card ->
             card.stepTitle
-                .replace(Regex("""^(?:گام|بخش|مرحله|پله)\s*[۰-۹0-9]+\s*[:：\-—]?\s*"""), "")
+                .replace(HOISTED_RE_1_UniversalLessonMindMapAndCodingEngine, "")
                 .trim()
                 .takeIf { it.isNotBlank() }
                 ?: card.codeBadge
@@ -984,7 +990,7 @@ object UniversalLessonMindMapAndCodingEngine {
         return normalized.split('،')
             .map { item ->
                 item.trim()
-                    .replace(Regex("""^[۰-۹0-9]+\s*[.)\-]\s*"""), "")
+                    .replace(HOISTED_RE_2_UniversalLessonMindMapAndCodingEngine, "")
                     .substringBefore('(')
                     .substringBefore(':')
                     .trim()
@@ -1120,13 +1126,13 @@ object UniversalLessonMindMapAndCodingEngine {
         val lessonCorpus = (lesson.title + " " + lesson.chapterTitle + " " +
             lesson.steps.joinToString(" ") { it.title + " " + it.simpleExplanation.take(180) })
         val lessonTokens = lessonCorpus
-            .split(Regex("""[\s،.!؟؛:()«»\-/|]+"""))
+            .split(HOISTED_RE_3_UniversalLessonMindMapAndCodingEngine)
             .filter { it.length >= 3 && it !in acronymStopWords }
             .toSet()
 
         val scored = subjectCandidates.map { mn ->
             val mnTokens = (mn.topicTitle + " " + mn.acronymCode + " " + mn.badge)
-                .split(Regex("""[\s،.!؟؛:()«»\-/|]+"""))
+                .split(HOISTED_RE_3_UniversalLessonMindMapAndCodingEngine)
                 .filter { it.length >= 3 && it !in acronymStopWords }
             val overlap = mnTokens.count { it in lessonTokens }
             mn to overlap
@@ -1199,7 +1205,7 @@ object UniversalLessonMindMapAndCodingEngine {
                 if (cleaned.length <= 210) {
                     result.add(cleaned)
                 } else {
-                    cleaned.split(Regex("""(?<=[.!؟؛])\s+"""))
+                    cleaned.split(HOISTED_RE_4_UniversalLessonMindMapAndCodingEngine)
                         .map { it.trim() }
                         .filter { it.length >= 8 }
                         .forEach { result.add(it) }

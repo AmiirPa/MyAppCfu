@@ -54,6 +54,10 @@ object Elevation {
     val none = 0.dp
     val low = 1.dp
     val mid = 3.dp
+    /** کارت‌های روز: سایهٔ دولایهٔ نرم (فقط حالت روشن). */
+    val card = 6.dp
+    /** دکمهٔ اصلی: هالهٔ رنگی ملایم زیر دکمه. */
+    val button = 8.dp
     val nav = 6.dp
 }
 
@@ -73,6 +77,8 @@ object Motion {
     fun <T> enter() = tween<T>(MEDIUM, easing = Emphasized)
     fun <T> exit() = tween<T>(SHORT, easing = Exit)
     fun <T> gentleSpring() = spring<T>(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
+    /** فنر کمی کشسان برای نشانگرها و بازخورد لمس (بدون لرزش اضافه). */
+    fun <T> snappySpring() = spring<T>(dampingRatio = 0.78f, stiffness = 420f)
 }
 
 /**
@@ -229,7 +235,7 @@ private fun dark(
     surface = mix(bg, tint, 0.05f),
     onSurface = Color(0xFFE4E6E4),
     surfaceVariant = mix(bg, tint, 0.12f),
-    onSurfaceVariant = Color(0xFFA9AFAC),
+    onSurfaceVariant = Color(0xFFB1B7B4),
     surfaceTint = Color.Transparent,
     outline = Color(0xFF757B78),
     outlineVariant = mix(bg, 0xFFFFFFFF, 0.12f),
@@ -242,10 +248,11 @@ private fun dark(
     inversePrimary = mix(primary, 0xFF000000, 0.45f),
     scrim = Color.Black,
     surfaceContainerLowest = mix(bg, 0xFF000000, 0.35f),
-    surfaceContainerLow = mix(bg, tint, 0.03f),
-    surfaceContainer = mix(bg, tint, 0.06f),
-    surfaceContainerHigh = mix(bg, tint, 0.09f),
-    surfaceContainerHighest = mix(bg, tint, 0.13f)
+    // ui-beauty: پله‌های تُنال کمی بازتر تا کارت‌ها در شب لایه‌لایه و خوانا از زمینه جدا شوند.
+    surfaceContainerLow = mix(bg, tint, 0.04f),
+    surfaceContainer = mix(bg, tint, 0.07f),
+    surfaceContainerHigh = mix(bg, tint, 0.105f),
+    surfaceContainerHighest = mix(bg, tint, 0.15f)
 )
 
 /** نسخهٔ مشکی خالص (AMOLED). */

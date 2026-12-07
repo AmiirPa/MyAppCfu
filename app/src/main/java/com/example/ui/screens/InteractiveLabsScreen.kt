@@ -267,7 +267,7 @@ fun InteractiveLabsScreen(initialLab: Int = -1, initialMode: Int = 0) {
                 item(key = "all_subjects_mindmap_and_coding_atlas") {
                     AllSubjectsMindMapAndCodingExplorerCard()
                 }
-                items(labTabs.size) { index ->
+                items(labTabs.size, key = { "lab_tab_$it" }, contentType = { "lab_tab" }) { index ->
                     val (title, subtitle, _) = labTabs[index]
                     Surface(
                         modifier = Modifier
@@ -1422,7 +1422,7 @@ private fun ArabicPatternAnalyzerView() {
 
                     // Room Selector
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(rooms.size) { rIdx ->
+                        items(rooms.size, key = { "lab_room_$it" }, contentType = { "lab_room_chip" }) { rIdx ->
                             FilterChip(
                                 selected = selectedRoomIndex == rIdx,
                                 onClick = {

@@ -649,7 +649,8 @@ fun TopRankersAndSocialTricksHub(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(vertical = 2.dp)
             ) {
-                itemsIndexed(filteredPlaybooks) { idx, pb ->
+                val playbookKeys = com.example.ui.calm.uniqueLazyKeys(filteredPlaybooks, "playbook_") { it.subjectId }
+                itemsIndexed(filteredPlaybooks, key = { i, _ -> playbookKeys[i] }, contentType = { _, _ -> "playbook_pill" }) { idx, pb ->
                     val isSelected = pb.subjectId == currentPlaybook.subjectId
                     Surface(
                         modifier = Modifier
