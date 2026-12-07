@@ -178,7 +178,7 @@ fun LearningPathScreen(
     }
     val progress = uiState.lessonProgressMap
     val lessonById = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) FlashcardAndQuizBank.lessonsById
         else uiState.allLessons.associateBy { it.id }
     }
     val currentStep = remember(progress, selectedSection, steps) {

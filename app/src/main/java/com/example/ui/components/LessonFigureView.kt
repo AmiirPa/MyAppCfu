@@ -344,7 +344,9 @@ fun MiniSvgImage(doc: MiniSvg.Doc, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
     val reduceMotion = com.example.ui.calm.art.reduceMotion()
     var timeSec by remember(doc) { mutableFloatStateOf(0f) }
-    if (doc.hasAnimation && !reduceMotion) {
+    // perf: شکل متحرک فقط وقتی صفحه‌اش دیده می‌شود جلو می‌رود (تب کناری صفحه‌گردان متوقف است).
+    val motionActive = com.example.ui.calm.art.LocalArtMotionActive.current
+    if (doc.hasAnimation && !reduceMotion && motionActive) {
         LaunchedEffect(doc) {
             val start = withFrameNanos { it }
             while (true) {

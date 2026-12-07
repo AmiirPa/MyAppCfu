@@ -16,6 +16,9 @@ import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import java.util.concurrent.ConcurrentHashMap
 
+// perf (fast-startup): Regex‌هایی که پیش‌تر در هر فراخوانی از نو کامپایل می‌شدند.
+private val HOISTED_RE_1_LessonMemo = Regex("[\\s:：،.؛]+")
+
 /*
  * ساخت «قسمت‌های حفظی» از دادهٔ خودِ درس‌ها (بدون تغییر هیچ فایل درسی):
  * برای هر درس همهٔ فرمول‌های طلایی، همهٔ واژه‌ها و تعریف‌ها، همهٔ نکته‌های کلیدی و همهٔ رمزهای حفظ.
@@ -37,7 +40,7 @@ object LessonMemo {
     }
 
     private fun normalizeKey(item: MemoItem): String =
-        (item.title + "|" + item.detail).replace(Regex("[\\s:：،.؛]+"), "")
+        (item.title + "|" + item.detail).replace(HOISTED_RE_1_LessonMemo, "")
 
     /** همهٔ گروه‌های حفظیِ یک درس. [enrich] = متن پردازش‌شدهٔ عربی + رمز سرعتی تست. */
     fun groupsFor(raw: ZeroLesson, enrich: Boolean = true): List<MemoGroup> {

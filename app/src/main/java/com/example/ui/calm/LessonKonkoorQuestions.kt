@@ -60,7 +60,7 @@ private fun KonkoorQuestionRow(lq: KonkoorQuestionLessonMap1406.LinkedQuestion) 
         ReadingText(q.questionText)
         q.options.forEachIndexed { idx, opt ->
             val correct = reveal && idx == q.correctOptionIndex
-            Text(
+            com.example.ui.math.MathAwareText(
                 "${faDigits(idx + 1)}) $opt",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (correct) FontWeight.Bold else FontWeight.Normal,
