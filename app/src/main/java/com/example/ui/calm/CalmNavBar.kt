@@ -78,7 +78,9 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     val floating = prefs.floatingNavBar
     val anim = transitionsEnabled()
     val tabs = CalmTab.entries
-    val indicatorPos by animateFloatAsState(
+    // perf: خود State نگه داشته می‌شود و فقط داخل drawBehind خوانده می‌شود؛
+    // پس هر فریم انیمیشن فقط رسم را باطل می‌کند و CalmBottomBar دوباره ترکیب (recompose) نمی‌شود.
+    val indicatorPos = animateFloatAsState(
         targetValue = selected.ordinal.toFloat(),
         animationSpec = if (anim) spring(dampingRatio = 0.78f, stiffness = 420f) else snap(),
         label = "navIndicator"
@@ -111,7 +113,7 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
                 .padding(horizontal = 6.dp)
                 .onGloballyPositioned { rowOrigin.value = it.positionInRoot() }
                 .drawBehind {
-                    val pos = indicatorPos.coerceIn(0f, (tabs.size - 1).toFloat())
+                    val pos = indicatorPos.value.coerceIn(0f, (tabs.size - 1).toFloat())
                     val i0 = kotlin.math.floor(pos).toInt().coerceIn(0, tabs.size - 1)
                     val i1 = (i0 + 1).coerceAtMost(tabs.size - 1)
                     val f = pos - i0
