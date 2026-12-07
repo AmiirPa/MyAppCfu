@@ -64,7 +64,8 @@ class ConceptMindMapTest {
     fun concept_tree_draws_only_short_labels_and_keeps_full_text_for_tap() {
         val lesson = FlashcardAndQuizBank.getEnrichedLesson(WrittenContent.allWrittenLessons.first { it.id == "psych11-book-02" })
         val map = ConceptMindMap1406.build(lesson)
-        assertTrue(map.branches.any { it.isMnemonic })
+        // پس از پاک‌سازی، شاخهٔ «رمز حفظ» فقط وقتی هست که درس رمز گزیدهٔ معنادار دارد (پیاژه = جملهٔ رمز ← پنهان)
+        assertEquals(MnemonicPurge1406.visibleCurated(lesson).isNotEmpty(), map.branches.any { it.isMnemonic })
         val root = map.toMindNode(0xFF2563EBL)
         assertEquals(map.branches.size, root.children.size)
         root.children.forEach { b ->

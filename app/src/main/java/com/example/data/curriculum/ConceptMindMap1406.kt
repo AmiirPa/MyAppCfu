@@ -56,7 +56,7 @@ object ConceptMindMap1406 {
     fun build(lesson: ZeroLesson): ConceptMap {
         val all = lesson.steps.filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }
         val concept = all.filter { isConceptStep(it) }.ifEmpty { all }
-        val curated = runCatching { CuratedMnemonics1406.forLesson(lesson) }.getOrDefault(emptyList()).firstOrNull()
+        val curated = MnemonicPurge1406.visibleCurated(lesson).firstOrNull()
 
         val stepBudget = if (curated != null && concept.size < MAX_BRANCHES) MAX_BRANCHES - 1 else MAX_BRANCHES
         val branches = ArrayList<ConceptBranch>()

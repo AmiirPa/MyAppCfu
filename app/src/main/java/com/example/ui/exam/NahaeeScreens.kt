@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.example.ui.exam
 
 import androidx.compose.foundation.background
@@ -49,7 +51,7 @@ fun NahaeeHubScreen(onBack: () -> Unit, onOpenPaper: (String) -> Unit) {
                     }
                     Text(p.session, style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
                     Gap(6)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Pill("${fa(p.questions.size)} سؤال", t.inkSoft)
                         Pill("${fa1(p.total)} نمره", t.inkSoft)
                         Pill("${fa(p.minutes)} دقیقه", t.inkSoft)
@@ -153,7 +155,7 @@ fun NahaeePaperScreen(paper: NahaeePaper, onBack: () -> Unit, onOpenLesson: (Str
                             Gap(4)
                             val key = "${q.number}/$i"
                             val g = grades[key]
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text("نمرهٔ من (${fa1(p.score)}):", style = MaterialTheme.typography.labelMedium, color = t.inkSoft)
                                 listOf(0.0 to "۰", 0.5 to "نیمه", 1.0 to "کامل").forEach { (v, lbl) ->
                                     Pill(lbl, if (g == v) t.accent else t.inkSoft, Modifier.clickable { grades[key] = v }, filled = g == v)

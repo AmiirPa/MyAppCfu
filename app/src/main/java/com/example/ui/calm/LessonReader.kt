@@ -116,7 +116,7 @@ private fun buildSections(lesson: ZeroLesson): List<LessonSection> = buildList {
     // v7 درس مصوّر: «فرمول‌های طلایی» جدا از نکته‌ها و با کارت طلایی؛ کلید «حفظ شد» همان قبلی می‌ماند.
     val formulas = lesson.goldenFormulas.map { it.trim() }.filter { it.isNotBlank() }.distinct()
     val points = lesson.keyPoints.map { it.trim() }.filter { it.isNotBlank() && it !in formulas }.distinct()
-    val memoryHooks = lesson.steps.map { it.memoryTrick.trim() }.filter { it.isNotBlank() }.distinct()
+    val memoryHooks = lesson.steps.map { com.example.data.curriculum.MnemonicPurge1406.display(it.memoryTrick) }.filter { it.isNotBlank() }.distinct()
     val traps = (lesson.examTraps + lesson.workedExamples.map { it.commonTrapAlert })
         .map { it.trim() }
         .filter { it.isNotBlank() }
@@ -1102,10 +1102,10 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         LessonDiagramCard(s.step.visualDiagramText)
     }
     LessonFiguresAt(lesson.id, s.index + 1)
-    if (controller.showMnemonicsAndMemoryTricks && s.step.memoryTrick.isNotBlank()) {
+    if (controller.showMnemonicsAndMemoryTricks && com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick).isNotBlank()) {
         Spacer(Modifier.height(18.dp))
         LessonPartCard(LessonPart.MEMORY, "برای اینکه یادت بماند", tag = "lesson_memory_card") {
-            ReadingText(s.step.memoryTrick, lessonPartAccent(LessonPart.MEMORY))
+            ReadingText(com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick), lessonPartAccent(LessonPart.MEMORY))
         }
     }
     if (detailText.isNotBlank()) {
