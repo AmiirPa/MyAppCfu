@@ -189,13 +189,26 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     var chosenOption by rememberSaveable(lesson.id) { mutableIntStateOf(-1) }
 
     val prefs = LocalCalmPrefs.current
-    val prerequisiteLinks = remember(lesson.id, uiState.allLessons) {
-        runCatching { lesson.getPrerequisiteLinks(uiState.allLessons) }.getOrDefault(emptyList())
+    // crash-jank-fix: پیش‌نیازها و «مسیر» (پیمایش کل فهرست درس‌ها) دیگر در اولین فریمِ گذار روی ترد UI ساخته
+    // نمی‌شوند؛ روی Dispatchers.Default محاسبه و پس از آماده شدن نشان داده می‌شوند (تا آن لحظه: درس بعدیِ همان کتاب).
+    val prerequisiteLinks by androidx.compose.runtime.produceState(
+        emptyList<com.example.data.curriculum.LessonPrerequisiteLink>(), lesson.id, uiState.allLessons
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { lesson.getPrerequisiteLinks(uiState.allLessons) }.getOrDefault(emptyList())
+        }
     }
-    val path = remember(prefs.startStage, uiState.allLessons, uiState.lessonProgressMap) {
-        buildPathState(prefs.startStage, uiState.allLessons, lessonById, uiState.lessonProgressMap)
+    val pathInfo by androidx.compose.runtime.produceState<Pair<Boolean, ZeroLesson?>?>(
+        null, lesson.id, prefs.startStage, uiState.allLessons, uiState.lessonProgressMap
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching {
+                val path = buildPathState(prefs.startStage, uiState.allLessons, lessonById, uiState.lessonProgressMap)
+                path.steps.any { s -> s.lessons.any { it.id == lesson.id } } to path.nextLesson
+            }.getOrNull()
+        }
     }
-    val inPath = remember(path.steps, lesson.id) { path.steps.any { s -> s.lessons.any { it.id == lesson.id } } }
+    val inPath = pathInfo?.first == true
     val siblingSource = rememberSubjectLessonsSource(raw.normalizedSubjectId(), uiState.allLessons)
     val siblings = remember(lesson.id, siblingSource) {
         if (isOptional) com.example.data.catalog.OptionalLibrary1406.siblingsOf(raw.id) else orderedSiblings(raw, siblingSource)
@@ -204,7 +217,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         val i = siblings.indexOfFirst { it.id == lesson.id }
         if (i >= 0) siblings.getOrNull(i + 1) else null
     }
-    val nextLesson = if (inPath) path.nextLesson?.takeIf { it.id != lesson.id } ?: siblingNext else siblingNext
+    val nextLesson = if (inPath) pathInfo?.second?.takeIf { it.id != lesson.id } ?: siblingNext else siblingNext
     // پیش‌ساخت درس‌های همسایه تا «بعدی/قبلی» بی‌درنگ باز شوند.
     androidx.compose.runtime.LaunchedEffect(lesson.id, siblings, nextLesson?.id) {
         val i = siblings.indexOfFirst { it.id == lesson.id }
