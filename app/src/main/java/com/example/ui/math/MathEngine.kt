@@ -161,6 +161,91 @@ object MathEngine {
         return out.toString()
     }
 
+    /**
+     * The ONE prose entry point for every screen (question, option, answer sheet, card, memo, table cell, search
+     * result…): LaTeX formulas become isolated LTR islands, undelimited math inside Persian prose (`A ∩ (B ∪ C)`,
+     * `۵۰۰ − ۳۵۰ = ۱۵۰`, `TR = P × Q`, `۱۲۰۰۰ / ۴۰`) is found by [ProseMathTokenizer] and isolated, minus signs get
+     * their mathematical glyph, digits follow the app's digit setting — the same pipeline the lesson reader uses.
+     */
+    fun formatProse(raw: String, persianDigits: Boolean = com.example.ui.components.BidiFormatter.usePersianDigits): String {
+        if (raw.isEmpty()) return raw
+        // links and e-mail addresses are never math: kept byte-for-byte (no Persian digits, no minus) as LTR isolates
+        val urls = ArrayList<String>()
+        val protectedRaw = if (raw.contains("://") || raw.contains("www.")) protectUrls(raw, urls) else raw
+        val formatted = runCatching { com.example.ui.components.BidiFormatter.formatMixedPersianText(protectedRaw, persianDigits) }
+            .getOrElse { isolateInline(protectedRaw, persianDigits) }
+        val lines = formatted.split('\n').joinToString("\n") { isolateLtrLine(it) }
+        if (urls.isEmpty()) return lines
+        val out = StringBuilder(lines.length + urls.sumOf { it.length + 2 })
+        for (ch in lines) {
+            val k = ch - URL_PLACEHOLDER_BASE
+            if (k in urls.indices) out.append(LRI).append(urls[k]).append(PDI) else out.append(ch)
+        }
+        return out.toString()
+    }
+
+    private const val URL_PLACEHOLDER_BASE = '\uEF00'
+
+    /** Replaces each `scheme://…` or `www.…` run (up to a space, a Persian letter or a closing bracket/quote) by a placeholder. */
+    private fun protectUrls(raw: String, urls: MutableList<String>): String {
+        val sb = StringBuilder(raw.length)
+        var i = 0
+        while (i < raw.length) {
+            val atUrl = raw.startsWith("http://", i) || raw.startsWith("https://", i) || raw.startsWith("www.", i)
+            if (!atUrl || urls.size >= 0xF0) { sb.append(raw[i]); i++; continue }
+            var j = i
+            while (j < raw.length && !raw[j].isWhitespace() && !LatexParser.isRtlLetter(raw[j]) && raw[j] !in "()[]«»\"'،؛") j++
+            while (j > i && raw[j - 1] in ".,;:!?") j-- // sentence punctuation after a link stays prose
+            urls.add(raw.substring(i, j))
+            sb.append(URL_PLACEHOLDER_BASE + (urls.size - 1))
+            i = j
+        }
+        return sb.toString()
+    }
+
+    /**
+     * A line with no right-to-left letter at all (an option `(A ∩ B) ∪ (A ∩ C)`, `TR = P × Q`, an English sentence) is
+     * drawn inside right-to-left screens, whose paragraph direction is RTL: unisolated, the bracket-pair rule of the
+     * BiDi algorithm makes `) ∪ (` right-to-left and the two halves trade places. Such a line becomes one LTR isolate.
+     */
+    fun isolateLtrLine(line: String): String {
+        if (line.isBlank() || line.indexOf(LRI) >= 0 || line.indexOf('\u202D') >= 0) return line
+        if (line.any { LatexParser.isRtlLetter(it) }) return line
+        if (line.none { it.isLetterOrDigit() }) return line
+        val lead = line.length - line.trimStart().length
+        val trail = line.trimEnd().length
+        return line.substring(0, lead) + LRI + line.substring(lead, trail) + PDI + line.substring(trail)
+    }
+
+    /**
+     * Light variant of [formatProse] for text that must keep every other character as written (Arabic with harakat,
+     * memo cards, glossary): only formulas are isolated (LaTeX → linear island, plain math → `LRI … PDI`) and minus
+     * signs inside detected formulas become U+2212. No digit, honorific or Arabic processing.
+     */
+    fun isolateInline(raw: String, persianDigits: Boolean = com.example.ui.components.BidiFormatter.usePersianDigits): String =
+        if (raw.isEmpty()) raw else formatPlain(raw, persianDigits) { prose ->
+            prose.split('\n').joinToString("\n") { com.example.ui.components.MathRunIsolator.isolate(it, normalizeMinus = true) }
+        }
+
+    /**
+     * A line that is nothing but one formula (an option such as `(A − (A ∩ B)) ∩ (A ∩ C)`): drawn as one LTR unit
+     * that scrolls horizontally inside its own box when it is wider than the screen, instead of wrapping mid-formula.
+     */
+    fun isStandaloneFormulaLine(formatted: String): Boolean {
+        if (formatted.indexOf(LRI) < 0 || formatted.indexOf('\n') >= 0) return false
+        val first = formatted.indexOf(LRI)
+        if (formatted.lastIndexOf(LRI) != first) return false
+        val last = formatted.lastIndexOf(PDI)
+        if (last < first) return false
+        val outside = formatted.substring(0, first) + formatted.substring(last + 1)
+        if (!outside.all { it.isWhitespace() || it == '.' || it == '،' || it == '\u200E' || it == '\u200F' }) return false
+        // only a formula, never an English sentence (that one must keep wrapping)
+        val inner = formatted.substring(first + 1, last).filter { it != WJ && it != MathSegmenter.RENDERED_MARK && it !in '\u2066'..'\u2069' && it !in '\u202A'..'\u202E' }
+        if (formatted.indexOf(MathSegmenter.RENDERED_MARK) >= 0) return true
+        val kind = ProseMathTokenizer.analyze(inner, 0, inner.length)
+        return kind == ProseMathTokenizer.Kind.FORMULA || kind == ProseMathTokenizer.Kind.COORDINATES
+    }
+
     /** Applies [transform] to prose segments only, leaving every formula segment byte-for-byte intact. */
     fun mapProse(raw: String, transform: (String) -> String): String {
         if (!MathSegmenter.mayContainMath(raw)) return transform(raw)

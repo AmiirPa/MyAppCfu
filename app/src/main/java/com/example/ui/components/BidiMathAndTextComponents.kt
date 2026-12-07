@@ -1263,9 +1263,9 @@ object BidiFormatter {
 
         val hasPersianGloss = base.any { isPersianOrArabicLetterOrPunct(it) }
         if (!hasPersianGloss) {
-            base = base
-                .replace('-', MATH_MINUS)
-                .replace('–', MATH_MINUS)
+            // only real minus signs (unary/binary, from the math tokenizer) become U+2212; hyphens in English words
+            // (well-known, Wh-question), ranges (1990–1995) and prose dashes keep their character
+            base = com.example.ui.math.ProseMathTokenizer.normalizeMinus(base)
         } else {
             // Isolate Persian glosses inside RLI...PDI so outer English grammar structure flows strictly Left-to-Right!
             val sb = StringBuilder(base.length + 16)
