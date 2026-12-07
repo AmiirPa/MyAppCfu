@@ -260,4 +260,15 @@ class MathEngineTest {
         assertEquals("کسر a بر b", MathEngine.speak("\\frac{a}{b}"))
         assertEquals("x به توان دو منها ۱", MathEngine.speak("x^{2}-1"))
     }
+
+    @Test fun persian_thousands_separator_stays_inside_one_number() {
+        val node = ok("۲۴۰٬۰۰۰\\div ۴۰٬۰۰۰=۶")
+        val numbers = (node as MathNode.Row).children.filterIsInstance<MathNode.Atom>()
+            .filter { it.kind == MathNode.AtomKind.NUMBER }.map { it.text }
+        assertEquals(listOf("۲۴۰٬۰۰۰", "۴۰٬۰۰۰", "۶"), numbers)
+        assertEquals("240,000÷40,000=6", lin("۲۴۰٬۰۰۰\\div ۴۰٬۰۰۰=۶").replace(" ", ""))
+        assertEquals("۲۴۰٬۰۰۰÷۴۰٬۰۰۰=۶", lin("240,000\\div 40,000=6", persian = true).replace(" ", "").replace(",", "٬"))
+        // real return 18% − 25% is negative: the minus stays in front of 7, never «7−%»
+        assertTrue(lin("۱۸٪-۲۵٪=-۷٪").replace(" ", "").contains("=−7"))
+    }
 }

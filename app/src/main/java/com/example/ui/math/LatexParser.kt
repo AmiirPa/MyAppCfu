@@ -282,6 +282,9 @@ object LatexParser {
         private fun atomFor(c: Char): MathNode.Atom = when {
             c.isDigit() || c in "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩" -> MathNode.Atom(c.toString(), AtomKind.NUMBER)
             c == '.' || c == '٫' -> MathNode.Atom(c.toString(), AtomKind.NUMBER)
+            // Persian/Arabic thousands separator (U+066C) is unambiguous, so «۲۴۰٬۰۰۰» stays one number and
+            // MathNumerals maps it to «240,000» in Western-digit mode. (ASCII ',' stays punctuation: f(1,2).)
+            c == '٬' -> MathNode.Atom(c.toString(), AtomKind.NUMBER)
             c == '-' || c == '−' || c == '–' -> MathNode.Atom("−", AtomKind.OPERATOR)
             c in "+*/" -> MathNode.Atom(if (c == '*') "∗" else c.toString(), AtomKind.OPERATOR)
             c in "×÷±·" -> MathNode.Atom(c.toString(), AtomKind.OPERATOR)
