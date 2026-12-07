@@ -390,9 +390,9 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
                 ) { f ->
                     Column {
                         ReadingText(if (f) card.backAnswer else card.frontQuestion, accent = if (f) CalmSuccess else accent)
-                        if (f && themeController.showMnemonicsAndMemoryTricks && card.memoryHook.isNotBlank()) {
+                        if (f && themeController.showMnemonicsAndMemoryTricks && com.example.data.curriculum.MnemonicPurge1406.display(card.memoryHook).isNotBlank()) {
                             Spacer(Modifier.height(16.dp))
-                            QuietBox(title = "قلاب حافظه") { ReadingText(card.memoryHook, accent = accent) }
+                            QuietBox(title = "قلاب حافظه") { ReadingText(com.example.data.curriculum.MnemonicPurge1406.display(card.memoryHook), accent = accent) }
                         }
                         if (!f) {
                             Spacer(Modifier.height(20.dp))

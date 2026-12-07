@@ -6051,8 +6051,8 @@ fun SlowLearnerSuperMethodCard(
                                         color = stepCol
                                     )
                                     val summaryLine = remember(step.memoryTrick, step.simpleExplanation) {
-                                        if (step.memoryTrick.isNotBlank()) {
-                                            "🎯 خلاصه ۱ خطی: ${step.memoryTrick}"
+                                        if (com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick).isNotBlank()) {
+                                            "🎯 خلاصه ۱ خطی: ${com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick)}"
                                         } else {
                                             val raw = step.simpleExplanation.trim()
                                             var depth = 0
@@ -6132,14 +6132,14 @@ fun SlowLearnerSuperMethodCard(
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.Medium
                                     )
-                                    if (step.memoryTrick.isNotBlank()) {
+                                    if (com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick).isNotBlank()) {
                                         Surface(
                                             color = Color(0xFFD97706).copy(alpha = 0.14f),
                                             shape = RoundedCornerShape(8.dp),
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             BiDiText(
-                                                text = "🔑 رمز تصویری: ${step.memoryTrick}",
+                                                text = "🔑 رمز تصویری: ${com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick)}",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 color = Color(0xFFB45309),
