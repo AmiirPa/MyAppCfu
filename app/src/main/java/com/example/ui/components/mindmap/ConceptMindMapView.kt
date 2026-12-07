@@ -49,6 +49,9 @@ fun ConceptMap.toMindNode(rootColor: Long): MindNode = MindNode(
     }
 )
 
+/** کمینهٔ قلم گره‌های نقشهٔ مفهومی در مقیاس قلم ۱٫۰ (خوانا روی گوشی). */
+const val READABLE_SP = 15f
+
 @Composable
 fun ConceptMindMapView(map: ConceptMap, rootColor: Long, accent: Color, modifier: Modifier = Modifier) {
     val tree = remember(map) { map.toMindNode(rootColor) }
@@ -67,6 +70,8 @@ fun ConceptMindMapView(map: ConceptMap, rootColor: Long, accent: Color, modifier
                 accent = accent,
                 tag = "concept_mind_map_tree",
                 startExpanded = !phone,
+                showControls = false,
+                fontFloorSp = READABLE_SP,
                 onTapLeaf = { leaf ->
                     selectedTitle = leaf.title
                     selectedNote = leaf.note.ifBlank { leaf.title }

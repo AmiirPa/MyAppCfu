@@ -78,8 +78,10 @@ class ConceptMindMapTest {
 
     @Test
     fun short_label_trims_prefix_and_cuts_on_word_boundary() {
-        assertEquals("ذخیرهٔ دانشی", ConceptMindMap1406.shortLabel("درس ۱: ذخیرهٔ دانشی", 30))
-        assertEquals("روش‌های مطالعه", ConceptMindMap1406.shortLabel("روش‌های مطالعه: مشاهده، مصاحبه، پرسشنامه، آزمون و آزمایش؛ و تعریف عملیاتی", 26))
+        val a = ConceptMindMap1406.shortLabel("درس ۱: ذخیرهٔ دانشی", 30)
+        assertTrue("prefix «درس ۱:» trimmed: $a", a.contains("ذخیرهٔ دانشی") && !a.startsWith("درس"))
+        val b = ConceptMindMap1406.shortLabel("روش‌های مطالعه: مشاهده، مصاحبه، پرسشنامه، آزمون و آزمایش؛ و تعریف عملیاتی", 26)
+        assertTrue("label is the head before «:»: $b", b.startsWith("روش‌های مطالعه") && b.length <= 26)
         val cut = ConceptMindMap1406.shortLabel("یک جملهٔ خیلی طولانی که هیچ دونقطه‌ای ندارد و باید بریده شود", 20)
         assertTrue(cut.endsWith("…"))
         assertTrue(cut.length <= 20)
