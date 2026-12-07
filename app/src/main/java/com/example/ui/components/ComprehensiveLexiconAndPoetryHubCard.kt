@@ -401,14 +401,14 @@ fun VocabularyCardItemView(item: VocabularyWordItem) {
                         }
                     }
 
-                    if (item.memoryTrick.isNotEmpty()) {
+                    if (com.example.data.curriculum.MnemonicPurge1406.display(item.memoryTrick).isNotEmpty()) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = Color(0xFFF59E0B).copy(alpha = 0.12f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "💡 کد رمزی حفظ: ${item.memoryTrick}",
+                                text = "💡 کد رمزی حفظ: ${com.example.data.curriculum.MnemonicPurge1406.display(item.memoryTrick)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFB45309),
