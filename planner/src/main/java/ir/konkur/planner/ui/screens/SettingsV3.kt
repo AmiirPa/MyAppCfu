@@ -215,32 +215,11 @@ fun AppearanceScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
         }
         Spacer(Modifier.height(12.dp))
-        SectionCard(title = "رنگ‌ها از والپیپر", icon = Icons.Filled.AutoAwesome) {
-            val supported = Build.VERSION.SDK_INT >= 31
-            SwitchRow("رنگ‌ها از والپیپر گوشی", if (supported) "روشن: رنگ‌های سیستم؛ خاموش: رنگ اصلی دلخواه" else "نیاز به اندروید ۱۲ به بالا", a.dynamicColor && supported) { on ->
-                if (supported) vm.updateApp { it.copy(dynamicColor = on) }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        SectionCard(title = "تم", icon = Icons.Filled.DarkMode) {
-            // v10: six themes as preview tiles (two colourful ones: «رنگارنگ» and «شفق»)
-            ThemeTiles(a.theme, a.accent) { t -> vm.updateApp { it.copy(theme = t) } }
-        }
-        if (!a.dynamicColor || Build.VERSION.SDK_INT < 31) {
-            Spacer(Modifier.height(12.dp))
-            SectionCard(title = "رنگ اصلی", icon = Icons.Filled.ColorLens) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Accents.forEach { ac ->
-                        // the whole item is clipped to a rounded shape: no square long-press highlight
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.tap(RoundedCornerShape(18.dp)) { vm.updateApp { it.copy(accent = ac.id) } }.padding(6.dp)) {
-                            Box(Modifier.size(46.dp).clip(CircleShape).background(Brush.linearGradient(listOf(ac.c1, ac.c2))), contentAlignment = Alignment.Center) {
-                                if (a.accent == ac.id) Icon(Icons.Filled.Check, null, tint = Color.White)
-                            }
-                            AutoText(ac.title, style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
-            }
+        // integration (MyAppCfu): theme, dark mode, wallpaper colours, accent, app font, text size and digits are the host
+        // app's own appearance settings (one app, one set of settings); the planner follows them
+        SectionCard(title = "تم، رنگ و فونت", icon = Icons.Filled.DarkMode) {
+            AutoText("تم روشن/تیره، رنگ‌ها، فونت و اندازه‌ی نوشته‌ی برنامه‌ریز همان تنظیمات «ظاهر» برنامه‌ی اصلی است. رنگ درس‌ها و وضعیت‌ها این‌جا تنظیم می‌شود؛ فونت ویجت‌ها و اعلان‌ها در «قلم ویجت و اعلان».",
+                style = MaterialTheme.typography.bodyMedium)
         }
         Spacer(Modifier.height(12.dp))
         SectionCard(title = "رنگ وضعیت‌ها", icon = Icons.Filled.Circle) {
@@ -253,24 +232,6 @@ fun AppearanceScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }
             }
             TextButton({ vm.updateApp { it.copy(statusColors = AppPrefs.DEFAULT_STATUS) } }) { AutoText("رنگ‌های پیش‌فرض") }
-        }
-        Spacer(Modifier.height(12.dp))
-        SectionCard(title = "فونت", icon = Icons.Filled.FontDownload) {
-            // v9: each font chip is drawn in its own font
-            FontChips(if (a.customFontPath != null) null else a.appFont) { f -> vm.resetFont(); vm.updateApp { it.copy(appFont = f) } }
-            Spacer(Modifier.height(10.dp))
-            AutoText("اعداد", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(4.dp))
-            DigitsChoice(a.englishDigits) { e -> vm.updateApp { it.copy(englishDigits = e) } }
-            AutoText(DIGITS_HINT, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton({ picker.launch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/octet-stream", "*/*")) }, Modifier.weight(1f)) { AutoText("فایل فونت خودم") }
-                if (a.customFontPath != null) TextButton({ vm.resetFont() }) { AutoText("حذف فونت") }
-            }
-            a.customFontName?.let { AutoText("فعلی: $it", style = MaterialTheme.typography.bodySmall) }
-            AutoText("اندازه‌ی نوشته: ${ir.konkur.planner.ui.components.Pct.of(a.fontScale.toDouble())}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-            Slider(a.fontScale, { v -> vm.updateApp { it.copy(fontScale = (Math.round(v * 20) / 20f)) } }, valueRange = 0.85f..1.35f, steps = 9)
         }
         Spacer(Modifier.height(12.dp))
         SectionCard(title = "نمای برنامه و ثبت", icon = Icons.Filled.ViewQuilt) {

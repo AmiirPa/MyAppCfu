@@ -324,7 +324,7 @@ object FocusState {
     private fun sp(ctx: Context) = ctx.getSharedPreferences(ir.konkur.planner.PlannerNs.sp(NAME), Context.MODE_PRIVATE)
 
     fun mirror(ctx: Context, a: AppPrefs) {
-        ir.konkur.engine.Fa.englishDigits = a.englishDigits
+        ir.konkur.engine.Fa.englishDigits = false   // integration: Persian digits like the host app
         sp(ctx).edit()
             .putBoolean("enabled", a.focusEnabled)
             .putBoolean("dnd", a.focusDnd)
