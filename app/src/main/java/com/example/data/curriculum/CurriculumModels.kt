@@ -132,7 +132,9 @@ data class ZeroLesson(
     val sectionType: SectionType = SectionType.LESSON,
     val keyPoints: List<String> = emptyList(),
     val examTraps: List<String> = emptyList(),
-    val glossary: List<GlossaryItem> = emptyList()
+    val glossary: List<GlossaryItem> = emptyList(),
+    /** کدهای حفظیِ نکته‌ها/فرمول‌ها که MnemonicPurge1406 از نمایش کنار گذاشته (متن نگه داشته می‌شود، حذف نمی‌شود). */
+    val legacyHiddenCodes: List<String> = emptyList()
 ) {
     @Transient internal var cachedNormalizedSubjectId: String? = null
     @Transient internal var cachedSubcategoryFolder: Pair<Int, String>? = null
