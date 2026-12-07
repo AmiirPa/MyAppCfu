@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -131,7 +132,7 @@ fun ExamResultScreen(
                         )
                     }
                     Gap(4)
-                    Text(remember(q.item.questionText) { com.example.ui.math.MathEngine.formatPlain(q.item.questionText, com.example.ui.components.BidiFormatter.usePersianDigits) { it } }, style = MaterialTheme.typography.bodySmall, color = t.inkSoft, maxLines = 2)
+                    Text(remember(q.item.questionText) { com.example.ui.math.MathEngine.formatPlain(com.example.data.exam.QuestionDisplayText.forQuestion(q.item.id, q.item.questionText).text, com.example.ui.components.BidiFormatter.usePersianDigits) { it } }, style = MaterialTheme.typography.bodySmall, color = t.inkSoft, maxLines = 2)
                     Gap(6)
                     if (link != null) {
                         Text(
@@ -195,36 +196,24 @@ fun ExamReviewScreen(
                             else -> Pill("غلط", t.warning)
                         }
                     }
-                    Gap(6)
-                    com.example.ui.math.MathAwareText(q.item.questionText, style = MaterialTheme.typography.bodyLarge, color = t.ink)
+                    Gap(8)
+                    com.example.ui.answers.QuestionStem(q.item.id, q.item.questionText, style = MaterialTheme.typography.bodyLarge, color = t.ink)
                     ExamQuestionFigure(q.item.id)
                     Gap(8)
-                    q.item.options.forEachIndexed { i, opt ->
-                        val isCorrect = i == q.item.correctOptionIndex
-                        val isMine = i == a
-                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Bubble(OPTION_DIGITS[i], filled = isMine, size = 24)
-                            Spacer(Modifier.width(8.dp))
-                            com.example.ui.math.MathAwareText(
-                                opt,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = if (isCorrect) FontWeight.Bold else FontWeight.Normal,
-                                color = when {
-                                    isCorrect -> t.positive
-                                    isMine -> t.warning
-                                    else -> t.ink
-                                },
-                                modifier = Modifier.weight(1f)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        q.item.options.forEachIndexed { i, opt ->
+                            com.example.ui.answers.ReviewOptionRow(
+                                number = i + 1,
+                                text = opt,
+                                isCorrect = i == q.item.correctOptionIndex,
+                                isMine = i == a && a != q.item.correctOptionIndex
                             )
                         }
                     }
                     Gap(8)
-                    Text("پاسخ تشریحی", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = t.inkSoft)
-                    com.example.ui.math.MathAwareText(q.item.zeroLevelSolution, style = MaterialTheme.typography.bodyMedium, color = t.ink)
-                    if (q.item.shortcutTechnique.isNotBlank()) {
-                        Gap(4)
-                        com.example.ui.math.MathAwareText("نکتهٔ سریع: ${q.item.shortcutTechnique}", style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
-                    }
+                    HorizontalDivider(color = t.hairline)
+                    Gap(8)
+                    com.example.ui.answers.AnswerSheetBlock(q.item.zeroLevelSolution, q.item.shortcutTechnique, q.item.correctOptionIndex)
                     if (link != null) {
                         Gap(6)
                         Text(
