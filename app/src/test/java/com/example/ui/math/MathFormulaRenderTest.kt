@@ -1,6 +1,7 @@
 package com.example.ui.math
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,16 +13,14 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,7 +44,7 @@ import java.io.File
 class MathFormulaRenderTest {
 
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val formulas = listOf(
         "x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}",
@@ -86,7 +85,15 @@ class MathFormulaRenderTest {
             }
         }
         rule.waitForIdle()
-        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        // Draw the window's view tree straight into a bitmap (software canvas, Robolectric NATIVE graphics).
+        // captureToImage() is not used: in compose-ui-test 1.7 (BOM 2024.09) it first calls forceRedraw(), which
+        // waits for a FrameCommitCallback/OnDrawListener that Robolectric never fires (no RenderThread/VSYNC), so it
+        // always times out after 2 s whatever is on screen. Newer ui-test skips forceRedraw on Robolectric for this
+        // reason. waitForIdle() above passing proves the formulas themselves settle (no recomposition loop).
+        val bmp = rule.runOnUiThread {
+            val root = rule.activity.window.decorView
+            Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
+        }
         System.getProperty("user.dir")?.let { File(it, "build/math-shots") }?.let { dir ->
             dir.mkdirs()
             File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
