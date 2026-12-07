@@ -195,6 +195,7 @@ fun IllustratedHero(
     artModifier: Modifier = Modifier,
     motifSubjectId: String? = null,
     art: (@Composable (Modifier) -> Unit)? = null,
+    backdrop: (@Composable (Modifier) -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val gradient = rememberHeroGradient(accent)
@@ -216,9 +217,14 @@ fun IllustratedHero(
         base.clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick)
     } else base
     Box(clickable.heightIn(min = minHeight)) {
-        HeroTexture(Modifier.matchParentSize(), strong = dark)
-        // v7 فوق‌گرافیکی ۶: نقش‌مایهٔ شناور مخصوص هر درس پشت متن
-        if (motifSubjectId != null) SubjectMotifLayer(motifSubjectId, Modifier.matchParentSize())
+        if (backdrop != null) {
+            // v8: هنر اختصاصی (مثلاً تصویر یکتای هر درس) جای بافت عمومی را می‌گیرد
+            backdrop(Modifier.matchParentSize())
+        } else {
+            HeroTexture(Modifier.matchParentSize(), strong = dark)
+            // v7 فوق‌گرافیکی ۶: نقش‌مایهٔ شناور مخصوص هر درس پشت متن
+            if (motifSubjectId != null) SubjectMotifLayer(motifSubjectId, Modifier.matchParentSize())
+        }
         TwinkleStars(Modifier.matchParentSize(), color = Color.White, count = if (dark) 10 else 6)
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
             if (onBack != null) {
