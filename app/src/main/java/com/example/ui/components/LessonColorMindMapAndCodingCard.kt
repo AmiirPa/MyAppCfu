@@ -195,8 +195,10 @@ fun LessonColorMindMapAndCodingSuite(
                         onSelectBranch = { selectedBranchIndex = it },
                         onToggleShowAll = { showAllBranchesExpanded = !showAllBranchesExpanded }
                     )
-                    1 -> ColorfulCodingVaultSection(
-                        blueprint = blueprint
+                    // پاک‌سازی ۱۴۰۵/۰۹/۱۶: فقط کدهای معنادار؛ کدهای قالبیِ موتور (سرواژهٔ خودکار، زنجیرهٔ کلیدواژه، کد گام) دیگر نمایش داده نمی‌شوند.
+                    1 -> MeaningfulCodesSection(
+                        lesson = lesson,
+                        accent = accentColor
                     )
                     else -> ReflexSeeAndPickRadarSection(
                         blueprint = blueprint
@@ -529,7 +531,8 @@ private fun MindMapBranchTreeCard(
                 )
             }
 
-            if (branch.summaryCode.isNotBlank()) {
+            // «کد عصاره شاخه» ساخت موتور است (قالبی) — دیگر نمایش داده نمی‌شود.
+            if (false && branch.summaryCode.isNotBlank()) {
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(10.dp),
@@ -1832,6 +1835,79 @@ internal fun LessonToolsSegmentedBar(activeTab: Int, accent: Color, onSelect: (I
                             )
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+
+/**
+ * «کد حفظی» پس از پاک‌سازی (MnemonicPurge1406): فقط رمزهایی که مطلبِ سخت را فشرده می‌کنند —
+ * ترازوی تفکیکِ جفت‌های اشتباه‌شدنی (به شکل جدول)، فهرست‌های بلندِ ترتیب‌دار، تاریخ و عدد، استثنا.
+ * اگر درس چنین کدی ندارد، صادقانه همین را می‌گوید (کدی ساخته نمی‌شود).
+ */
+@Composable
+private fun MeaningfulCodesSection(lesson: ZeroLesson, accent: Color) {
+    val curated = remember(lesson.id) { com.example.data.curriculum.MnemonicPurge1406.visibleCurated(lesson) }
+    val stepCodes = remember(lesson.id) {
+        lesson.steps.mapNotNull { s ->
+            val shown = com.example.data.curriculum.MnemonicPurge1406.display(s.memoryTrick)
+            if (shown.isBlank()) null else s.title to shown
+        }.distinctBy { it.second }.filter { (_, code) -> curated.none { code.contains(it.code.trim('«', '»')) } }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().testTag("meaningful_codes")) {
+        if (curated.isEmpty() && stepCodes.isEmpty()) {
+            Text(
+                text = "این درس کد حفظی لازم ندارد؛ نکته‌ها را از خودِ درس و نقشه مرور کن.",
+                fontSize = 15.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().testTag("meaningful_codes_empty")
+            )
+            return@Column
+        }
+        curated.forEach { cm ->
+            Surface(
+                color = accent.copy(alpha = 0.07f),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(cm.topic, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    if (cm.kind == com.example.data.curriculum.MnemonicKind.CONTRAST && cm.items.size >= 2) {
+                        // جدول تفکیک: ستون راست = نشانه، ستون چپ = حکم
+                        cm.items.forEach { (left, right) ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                                Text(
+                                    BidiFormatter.formatMixedPersianText(left),
+                                    fontSize = 15.sp, fontWeight = FontWeight.Bold, color = accent,
+                                    modifier = Modifier.weight(0.38f)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    BidiFormatter.formatMixedPersianText(right),
+                                    fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(0.62f)
+                                )
+                            }
+                        }
+                    } else {
+                        Text(BidiFormatter.formatMixedPersianText(cm.code), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = accent)
+                        Text(BidiFormatter.formatMixedPersianText(cm.howItMaps), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                    Text("منبع: ${cm.source}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        stepCodes.forEach { (title, code) ->
+            Surface(
+                color = accent.copy(alpha = 0.05f),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(BidiFormatter.formatMixedPersianText(code), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }

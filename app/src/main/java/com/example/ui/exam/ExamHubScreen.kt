@@ -270,7 +270,7 @@ private fun ExamIntroScreen(
                         Text("• $line", style = MaterialTheme.typography.bodyMedium, color = t.inkSoft, modifier = Modifier.padding(vertical = 2.dp))
                     }
                     Gap(6)
-                    Text("منبع: ${set.sourceNote}", style = MaterialTheme.typography.labelSmall, color = t.inkFaint)
+                    Text("منبع: ${com.example.data.exam.SourceText.strip(set.sourceNote)}", style = MaterialTheme.typography.labelSmall, color = t.inkFaint)
                 }
             }
             Gap(16)

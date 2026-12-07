@@ -397,9 +397,9 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
                 ) { f ->
                     Column {
                         ReadingText(if (f) card.backAnswer else card.frontQuestion, accent = if (f) CalmSuccess else accent)
-                        if (f && themeController.showMnemonicsAndMemoryTricks && card.memoryHook.isNotBlank()) {
+                        if (f && themeController.showMnemonicsAndMemoryTricks && com.example.data.curriculum.MnemonicPurge1406.display(card.memoryHook).isNotBlank()) {
                             Spacer(Modifier.height(16.dp))
-                            QuietBox(title = "قلاب حافظه") { ReadingText(card.memoryHook, accent = accent) }
+                            QuietBox(title = "قلاب حافظه") { ReadingText(com.example.data.curriculum.MnemonicPurge1406.display(card.memoryHook), accent = accent) }
                         }
                         if (!f) {
                             Spacer(Modifier.height(20.dp))
@@ -586,7 +586,11 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                 color = accent
             )
             Spacer(Modifier.height(14.dp))
-            LessonPartCard(LessonPart.CHECK, title = null, tag = "quiz_question_card") { ReadingText(q.questionText, accent = accent) }
+            LessonPartCard(LessonPart.CHECK, title = null, tag = "quiz_question_card") {
+                val stem = remember(q.id, q.questionText) { com.example.data.exam.QuestionDisplayText.forQuestion(q.id, q.questionText) }
+                ReadingText(stem.text, accent = accent)
+                com.example.ui.answers.QuestionFigure(q.id, stem.figureDescription)
+            }
             Spacer(Modifier.height(10.dp))
             var stuckLesson by remember(q.id) { mutableStateOf<com.example.data.curriculum.ZeroLesson?>(null) }
             StuckButton(modifier = Modifier.fillMaxWidth()) {
@@ -624,12 +628,11 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                     )
                 }
             }
-            if (chosen != -1 && q.zeroLevelSolution.isNotBlank()) {
+            if (chosen != -1 && (q.zeroLevelSolution.isNotBlank() || q.shortcutTechnique.isNotBlank())) {
                 Spacer(Modifier.height(18.dp))
-                LessonPartCard(LessonPart.SOLUTION, "توضیح ساده") { ReadingText(q.zeroLevelSolution, accent = accent) }
-                if (q.shortcutTechnique.isNotBlank()) {
-                    Spacer(Modifier.height(12.dp))
-                    LessonPartCard(LessonPart.MEMORY, "راه میان‌بر") { ReadingText(q.shortcutTechnique, accent = accent) }
+                // پاسخ‌نامهٔ تمیز: تراشهٔ پاسخ درست، گام‌های راه حل، یک نکته، منبع کوچک (بدون پیوند خام و بدون زیرخط)
+                LessonPartCard(LessonPart.SOLUTION, title = null) {
+                    com.example.ui.answers.AnswerSheetBlock(q.zeroLevelSolution, q.shortcutTechnique, q.correctOptionIndex)
                 }
             }
         }
