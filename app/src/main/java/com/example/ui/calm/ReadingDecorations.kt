@@ -121,14 +121,14 @@ fun AnnotatedString.Builder.applyArabicDecor(text: String, decor: ReadingDecor) 
     }
 }
 
-/** نام برچسب بازه‌هایی که زیرشان خط رنگی کشیده می‌شود. */
+/** نام برچسب بازه‌های «نکتهٔ من» (نام قدیمی برای سازگاری؛ دیگر هیچ خطی زیرشان کشیده نمی‌شود). */
 const val KEY_POINT_UNDERLINE_TAG = "kp_underline"
 
 /**
- * زیرخط رنگی زیر بازه‌های برچسب‌خورده با [KEY_POINT_UNDERLINE_TAG]. برای هر سطر، از اولین تا آخرین
- * نویسهٔ بازه در آن سطر یک خط نازک زیر خط پایه کشیده می‌شود (RTL و LTR هر دو).
+ * زمینهٔ ملایم گرد پشت بازه‌های برچسب‌خورده با [KEY_POINT_UNDERLINE_TAG]، در هر سطر جدا (RTL و LTR).
+ * امیر هیچ زیرخطی نمی‌خواهد؛ پس به‌جای خط، یک تهِ رنگ نرم با گوشه‌های گرد.
  */
-fun Modifier.keyPointUnderlines(
+fun Modifier.keyPointTints(
     text: AnnotatedString,
     layout: () -> TextLayoutResult?,
     color: Color?
@@ -138,8 +138,8 @@ fun Modifier.keyPointUnderlines(
     if (ranges.isEmpty()) return this
     return drawBehind {
         val l = layout() ?: return@drawBehind
-        val stroke = 1.6.dp.toPx()
         val maxOffset = l.layoutInput.text.length
+        val pad = 3.dp.toPx()
         for (a in ranges) {
             val start = a.start.coerceIn(0, maxOffset)
             val end = a.end.coerceIn(0, maxOffset)
@@ -159,8 +159,14 @@ fun Modifier.keyPointUnderlines(
                     if (b.right > maxX) maxX = b.right
                 }
                 if (minX >= maxX) continue
-                val y = l.getLineBaseline(line) + stroke * 2.2f
-                drawLine(color, Offset(minX, y), Offset(maxX, y), strokeWidth = stroke)
+                val top = l.getLineTop(line)
+                val h = l.getLineBottom(line) - top
+                drawRoundRect(
+                    color.copy(alpha = color.alpha * 0.16f),
+                    topLeft = androidx.compose.ui.geometry.Offset(minX - pad, top + h * 0.12f),
+                    size = androidx.compose.ui.geometry.Size(maxX - minX + pad * 2, h * 0.76f),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())
+                )
             }
         }
     }

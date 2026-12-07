@@ -2,26 +2,21 @@ package com.example.ui.calm.reading
 
 /*
  * ─────────────────────────────────────────────────────────────────────────────
- *  سبک‌های معنایی زیرخط و هایلایت متن درس (منطق خالص، قابل آزمون روی JVM)
+ *  سبک‌های معنایی نشانه‌های متن درس (منطق خالص، قابل آزمون روی JVM)
  * ─────────────────────────────────────────────────────────────────────────────
- *  درخواست امیر ۱۴۰۵/۰۹/۱۶: «همهٔ زیرخط‌ها یک‌جور سبزند». حالا هر «معنا» یک شکل ثابت دارد:
- *   شکل زیرخط (ساده، دوخطی، خط‌چین، نقطه‌چین، موج‌دار، ماژیک ضخیم) + رنگ + زمینهٔ اختیاری (کپسول/ماژیک).
- *  تنوع از معنا می‌آید نه از تصادف؛ اما اگر چند اصطلاح هم‌معنا پشت‌سرهم در یک بند بیایند،
- *  هر دومی با «گونهٔ دوم» همان معنا (همان رنگ، شکل خط متفاوت) کشیده می‌شود تا یک‌شکل دیده نشوند.
+ *  درخواست امیر ۱۴۰۵/۰۹/۱۶: «هیچ خطی زیر کلمه‌ها نکشید». هیچ زیرخطی (ساده، دوخطی، خط‌چین،
+ *  نقطه‌چین، موج‌دار) در کار نیست. هر «معنا» یک زمینهٔ ملایم گرد (کپسولی یا گوشه‌نرم) با رنگ خودش
+ *  دارد، یا فقط پررنگ + رنگی (اصطلاح کلیدی). اگر چند نشانهٔ هم‌معنا پشت‌سرهم بیایند، دومی
+ *  «گونهٔ دوم» همان معنا (همان رنگ، زمینهٔ کمی پررنگ‌تر و شکل گوشهٔ دیگر) می‌گیرد.
  *  رنگ متن روی زمینه همیشه کنتراست ≥ ۴٫۵ دارد (WCAG AA) — در روشن و تیره.
  */
 
-enum class UnderlineShape(val label: String) {
-    NONE("بدون زیرخط"),
-    SOLID("خط ساده"),
-    DOUBLE("دوخطی"),
-    DASHED("خط‌چین"),
-    DOTTED("نقطه‌چین"),
-    WAVY("موج‌دار"),
-    MARKER("ماژیک ضخیم")
+/** شکل زمینهٔ ملایم: بدون زمینه (فقط پررنگ و رنگی)، کپسول کاملاً گرد، یا ماژیک گوشه‌نرم. */
+enum class HighlightShape(val label: String) {
+    NONE("پررنگ و رنگی"),
+    PILL("زمینهٔ کپسولی"),
+    SOFT("زمینهٔ ماژیکی نرم")
 }
-
-enum class HighlightShape { NONE, PILL, MARKER }
 
 /** دسته‌های معنایی نشانه‌ها؛ ترتیب همین ترتیب راهنمای رنگ‌هاست. */
 enum class AnnotationCategory(val label: String, val meaning: String) {
@@ -37,10 +32,9 @@ enum class AnnotationCategory(val label: String, val meaning: String) {
     EMPHASIS("تأکید نویسنده", "بخشی که خود درس پررنگ کرده")
 }
 
-/** یک سبک کامل: رنگ پایه (ARGB) برای روشن و تیره، شکل زیرخط، و زمینه. */
+/** یک سبک کامل: رنگ پایه (ARGB) برای روشن و تیره و زمینهٔ ملایم. */
 data class AnnotationStyle(
     val category: AnnotationCategory,
-    val underline: UnderlineShape,
     val highlight: HighlightShape,
     val lightArgb: Int,
     val darkArgb: Int,
@@ -70,34 +64,29 @@ object AnnotationStyles {
 
     private fun argb(hex: Long): Int = hex.toInt()
 
-    /** جدول ثابت سبک‌ها (هر معنا یک شکل؛ هیچ دو دسته‌ای هم شکل و هم رنگ یکسان ندارند). */
+    /** جدول ثابت سبک‌ها (هیچ دو دسته‌ای هم شکل و هم رنگ یکسان ندارند؛ هیچ زیرخطی ندارند). */
     val all: Map<AnnotationCategory, AnnotationStyle> = linkedMapOf(
-        AnnotationCategory.KEY_TERM to AnnotationStyle(AnnotationCategory.KEY_TERM, UnderlineShape.SOLID, HighlightShape.NONE, argb(0xFF00796BL), argb(0xFF4DD0C0L), 0f, 0f),
-        AnnotationCategory.DEFINITION to AnnotationStyle(AnnotationCategory.DEFINITION, UnderlineShape.DOUBLE, HighlightShape.PILL, argb(0xFF1E5BB8L), argb(0xFF8AB4F8L), 0.12f, 0.22f),
-        AnnotationCategory.RULE to AnnotationStyle(AnnotationCategory.RULE, UnderlineShape.MARKER, HighlightShape.NONE, argb(0xFF2E7D32L), argb(0xFF81C995L), 0f, 0f),
-        AnnotationCategory.TRAP to AnnotationStyle(AnnotationCategory.TRAP, UnderlineShape.WAVY, HighlightShape.PILL, argb(0xFFC62828L), argb(0xFFFF8A80L), 0.10f, 0.20f),
-        AnnotationCategory.EXAMPLE to AnnotationStyle(AnnotationCategory.EXAMPLE, UnderlineShape.DASHED, HighlightShape.NONE, argb(0xFF6A1B9AL), argb(0xFFCE93D8L), 0f, 0f),
-        AnnotationCategory.DATE_NAME to AnnotationStyle(AnnotationCategory.DATE_NAME, UnderlineShape.NONE, HighlightShape.MARKER, argb(0xFFB26A00L), argb(0xFFFFC266L), 0.30f, 0.32f),
-        AnnotationCategory.KONKOOR to AnnotationStyle(AnnotationCategory.KONKOOR, UnderlineShape.DOUBLE, HighlightShape.MARKER, argb(0xFFAD1457L), argb(0xFFF48FB1L), 0.16f, 0.24f),
-        AnnotationCategory.ARABIC_WORD to AnnotationStyle(AnnotationCategory.ARABIC_WORD, UnderlineShape.DOTTED, HighlightShape.PILL, argb(0xFF00695CL), argb(0xFF64D8CBL), 0.10f, 0.18f),
-        AnnotationCategory.VERSE to AnnotationStyle(AnnotationCategory.VERSE, UnderlineShape.NONE, HighlightShape.PILL, argb(0xFF8D6E00L), argb(0xFFE6C35CL), 0.14f, 0.20f),
-        AnnotationCategory.EMPHASIS to AnnotationStyle(AnnotationCategory.EMPHASIS, UnderlineShape.MARKER, HighlightShape.MARKER, argb(0xFF3949ABL), argb(0xFF9FA8DAL), 0.14f, 0.22f)
+        AnnotationCategory.KEY_TERM to AnnotationStyle(AnnotationCategory.KEY_TERM, HighlightShape.NONE, argb(0xFF00796BL), argb(0xFF4DD0C0L), 0f, 0f),
+        AnnotationCategory.DEFINITION to AnnotationStyle(AnnotationCategory.DEFINITION, HighlightShape.PILL, argb(0xFF1E5BB8L), argb(0xFF8AB4F8L), 0.12f, 0.22f),
+        AnnotationCategory.RULE to AnnotationStyle(AnnotationCategory.RULE, HighlightShape.SOFT, argb(0xFF2E7D32L), argb(0xFF81C995L), 0.14f, 0.22f),
+        AnnotationCategory.TRAP to AnnotationStyle(AnnotationCategory.TRAP, HighlightShape.PILL, argb(0xFFC62828L), argb(0xFFFF8A80L), 0.12f, 0.22f),
+        AnnotationCategory.EXAMPLE to AnnotationStyle(AnnotationCategory.EXAMPLE, HighlightShape.SOFT, argb(0xFF6A1B9AL), argb(0xFFCE93D8L), 0.10f, 0.20f),
+        AnnotationCategory.DATE_NAME to AnnotationStyle(AnnotationCategory.DATE_NAME, HighlightShape.SOFT, argb(0xFFB26A00L), argb(0xFFFFC266L), 0.24f, 0.28f),
+        AnnotationCategory.KONKOOR to AnnotationStyle(AnnotationCategory.KONKOOR, HighlightShape.PILL, argb(0xFFAD1457L), argb(0xFFF48FB1L), 0.14f, 0.24f),
+        AnnotationCategory.ARABIC_WORD to AnnotationStyle(AnnotationCategory.ARABIC_WORD, HighlightShape.SOFT, argb(0xFF00695CL), argb(0xFF64D8CBL), 0.10f, 0.18f),
+        AnnotationCategory.VERSE to AnnotationStyle(AnnotationCategory.VERSE, HighlightShape.PILL, argb(0xFF8D6E00L), argb(0xFFE6C35CL), 0.14f, 0.20f),
+        AnnotationCategory.EMPHASIS to AnnotationStyle(AnnotationCategory.EMPHASIS, HighlightShape.SOFT, argb(0xFF3949ABL), argb(0xFF9FA8DAL), 0.12f, 0.22f)
     )
 
-    /** گونهٔ دوم هر دسته (برای نشانهٔ هم‌دستهٔ پشت‌سرهم): همان رنگ، شکل خط متفاوت. */
-    private val alternate: Map<UnderlineShape, UnderlineShape> = mapOf(
-        UnderlineShape.SOLID to UnderlineShape.DOTTED,
-        UnderlineShape.DOUBLE to UnderlineShape.SOLID,
-        UnderlineShape.MARKER to UnderlineShape.DASHED,
-        UnderlineShape.WAVY to UnderlineShape.DOUBLE,
-        UnderlineShape.DASHED to UnderlineShape.SOLID,
-        UnderlineShape.DOTTED to UnderlineShape.DASHED,
-        UnderlineShape.NONE to UnderlineShape.DOTTED
-    )
-
+    /** گونهٔ دوم هر دسته (برای نشانهٔ هم‌دستهٔ پشت‌سرهم): همان رنگ، زمینه با شکل دیگر و کمی پررنگ‌تر. */
     fun styleFor(category: AnnotationCategory, variant: Int = 0): AnnotationStyle {
         val base = all.getValue(category)
-        return if (variant % 2 == 0) base else base.copy(underline = alternate.getValue(base.underline))
+        if (variant % 2 == 0) return base
+        return when (base.highlight) {
+            HighlightShape.NONE -> base.copy(highlight = HighlightShape.PILL, lightBgAlpha = 0.10f, darkBgAlpha = 0.18f)
+            HighlightShape.PILL -> base.copy(highlight = HighlightShape.SOFT, lightBgAlpha = base.lightBgAlpha + 0.06f, darkBgAlpha = base.darkBgAlpha + 0.06f)
+            HighlightShape.SOFT -> base.copy(highlight = HighlightShape.PILL, lightBgAlpha = base.lightBgAlpha + 0.06f, darkBgAlpha = base.darkBgAlpha + 0.06f)
+        }
     }
 
     // ── تشخیص دسته از نشانه‌های موجود (بدون دست زدن به محتوا) ──
@@ -207,9 +196,15 @@ object AnnotationStyles {
     /** رنگ نهایی متن نشانه روی زمینهٔ خودش (و روی سطح کارت). */
     fun textArgb(category: AnnotationCategory, surfaceArgb: Int, onSurfaceArgb: Int, dark: Boolean, highlightOn: Boolean): Int {
         val st = all.getValue(category)
-        val bg = if (highlightOn && st.bgAlpha(dark) > 0f) blend(surfaceArgb, st.baseArgb(dark), st.bgAlpha(dark)) else surfaceArgb
-        // تاریخ/عدد روی ماژیک کهربایی: متن به رنگ متن عادی تا خواناتر باشد
+        // هر دو گونه (اصلی و دوم) را در نظر می‌گیرد تا متن روی هر دو زمینه خوانا بماند
+        val bgs = ArrayList<Int>(3)
+        bgs.add(surfaceArgb)
+        if (highlightOn) for (v in 0..1) {
+            val sv = styleFor(category, v)
+            if (sv.bgAlpha(dark) > 0f) bgs.add(0, blend(surfaceArgb, sv.baseArgb(dark), sv.bgAlpha(dark)))
+        }
+        // تاریخ/عدد روی زمینهٔ کهربایی: متن به رنگ متن عادی تا خواناتر باشد
         val ink = if (category == AnnotationCategory.DATE_NAME) onSurfaceArgb else st.baseArgb(dark)
-        return readableOn(ink, listOf(bg, surfaceArgb), 4.5)
+        return readableOn(ink, bgs, 4.5)
     }
 }

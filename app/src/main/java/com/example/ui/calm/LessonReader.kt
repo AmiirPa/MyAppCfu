@@ -4,7 +4,7 @@ import com.example.ui.calm.art.sharedArt
 import com.example.ui.calm.art.lessonArtKey
 
 import com.example.ui.calm.reading.applyMarks
-import com.example.ui.calm.reading.markerUnderlines
+import com.example.ui.calm.reading.markerTints
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -737,7 +737,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                         text = styled,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .markerUnderlines(styled, { layoutHolder[0] }, markPalette)
+                            .markerTints(styled, { layoutHolder[0] }, markPalette)
                             .then(
                                 Modifier.pointerInput(block.line, markScope?.lessonId, styled) {
                                     detectTapGestures(
@@ -777,7 +777,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
     }
 }
 
-/** خطی که با این نشانه‌ها شروع شود «نکتهٔ مهم» است و هایلایت/زیرخط می‌گیرد. */
+/** خطی که با این نشانه‌ها شروع شود «نکتهٔ مهم» است و زمینهٔ ملایم می‌گیرد. */
 private val IMPORTANT_LINE_PREFIXES = listOf("نکته", "📌", "⭐", "⚠", "❗", "مهم", "دام", "🔑", "💡")
 
 private fun isImportantLine(clean: String): Boolean {
@@ -807,9 +807,9 @@ private fun buildEmphasizedAnnotatedString(
         return s to e
     }
 
-    // «نکتهٔ من» (لمس طولانی): انتخاب خود کاربر است؛ کل بند با رنگ نشان و زیرخط.
+    // «نکتهٔ من» (لمس طولانی): انتخاب خود کاربر است؛ کل بند با زمینهٔ ملایم گرد (بدون زیرخط).
     if (marked && cleanText.isNotEmpty()) {
-        addStyle(SpanStyle(background = decor.markBackground), 0, cleanText.length)
+        if (palette == null) addStyle(SpanStyle(background = decor.markBackground), 0, cleanText.length)
         addStringAnnotation(KEY_POINT_UNDERLINE_TAG, com.example.ui.calm.reading.MarkKind.EMPHASIS.name, 0, cleanText.length)
     }
     if (palette != null && !marked) {
@@ -937,11 +937,11 @@ private fun IntroSection(
         }
     )
     Spacer(Modifier.height(12.dp))
-    // راهنمای معنای رنگ‌ها و زیرخط‌ها: تاشو تا بالای درس خلوت بماند
+    // راهنمای معنای رنگ‌ها: تاشو تا بالای درس خلوت بماند
     CollapsiblePartCard(
         part = LessonPart.NOTE,
-        title = "راهنمای رنگ‌ها و زیرخط‌ها",
-        subtitle = "هر رنگ و شکل زیرخط یک معنا دارد",
+        title = "راهنمای رنگ‌ها",
+        subtitle = "هر رنگ زمینه یک معنا دارد",
         key = "legend_${lesson.id}",
         tag = "lesson_legend_card"
     ) {

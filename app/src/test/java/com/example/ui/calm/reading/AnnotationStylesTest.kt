@@ -6,18 +6,22 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** نگاشت معنا ← سبک زیرخط/هایلایت، ضدتکرار پشت‌سرهم‌ها، و کنتراست WCAG در روشن و تیره. */
+/** نگاشت معنا ← زمینهٔ ملایم (بدون هیچ زیرخطی)، ضدتکرار پشت‌سرهم‌ها، و کنتراست WCAG در روشن و تیره. */
 class AnnotationStylesTest {
 
     @Test
     fun every_category_has_a_style_and_no_two_share_shape_and_color() {
         val styles = AnnotationCategory.entries.map { AnnotationStyles.styleFor(it) }
         assertEquals(AnnotationCategory.entries.size, styles.size)
-        val keys = styles.map { Triple(it.underline, it.highlight, it.lightArgb) }
+        val keys = styles.map { it.highlight to it.lightArgb }
         assertEquals("duplicate visual identity", keys.size, keys.toSet().size)
-        // تنوع واقعی: دست‌کم ۵ شکل زیرخط و هر دو نوع زمینه به کار رفته‌اند
-        assertTrue(styles.map { it.underline }.filter { it != UnderlineShape.NONE }.toSet().size >= 5)
-        assertTrue(styles.any { it.highlight == HighlightShape.PILL } && styles.any { it.highlight == HighlightShape.MARKER })
+        // هر دو شکل زمینهٔ گرد به کار رفته و اصطلاح کلیدی فقط پررنگ و رنگی است
+        assertTrue(styles.any { it.highlight == HighlightShape.PILL } && styles.any { it.highlight == HighlightShape.SOFT })
+        assertEquals(HighlightShape.NONE, AnnotationStyles.styleFor(AnnotationCategory.KEY_TERM).highlight)
+        // همهٔ دسته‌های دیگر زمینهٔ ملایم واقعی دارند (نه خط)
+        styles.filter { it.highlight != HighlightShape.NONE }.forEach {
+            assertTrue(it.category.name, it.lightBgAlpha in 0.05f..0.35f && it.darkBgAlpha in 0.05f..0.4f)
+        }
     }
 
     @Test
@@ -46,7 +50,9 @@ class AnnotationStylesTest {
         val v = AnnotationStyles.assignVariants(spans).map { it.variant }
         assertEquals(listOf(0, 1, 0, 0, 0), v)
         for (cat in AnnotationCategory.entries) {
-            assertNotEquals(cat.name, AnnotationStyles.styleFor(cat, 0).underline, AnnotationStyles.styleFor(cat, 1).underline)
+            val a = AnnotationStyles.styleFor(cat, 0)
+            val b = AnnotationStyles.styleFor(cat, 1)
+            assertNotEquals(cat.name, a.highlight to a.lightBgAlpha, b.highlight to b.lightBgAlpha)
         }
     }
 
@@ -67,8 +73,8 @@ class AnnotationStylesTest {
             Triple(0xFF000000.toInt(), 0xFFFFFFFF.toInt(), true),
             Triple(0xFF1A2420.toInt(), 0xFFDDE5E0.toInt(), true)
         )
-        for ((surface, on, dark) in surfaces) for (cat in AnnotationCategory.entries) {
-            val st = AnnotationStyles.styleFor(cat)
+        for ((surface, on, dark) in surfaces) for (cat in AnnotationCategory.entries) for (variant in 0..1) {
+            val st = AnnotationStyles.styleFor(cat, variant)
             val text = AnnotationStyles.textArgb(cat, surface, on, dark, highlightOn = true)
             val bg = if (st.bgAlpha(dark) > 0f) AnnotationStyles.blend(surface, st.baseArgb(dark), st.bgAlpha(dark)) else surface
             val c1 = AnnotationStyles.contrast(text, bg)

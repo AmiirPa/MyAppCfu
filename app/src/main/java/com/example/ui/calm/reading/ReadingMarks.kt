@@ -1,8 +1,5 @@
 package com.example.ui.calm.reading
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,23 +12,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -45,14 +34,11 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.calm.KEY_POINT_UNDERLINE_TAG
 import com.example.ui.calm.ds.Space
 import com.example.ui.theme.LocalAppThemeController
-import kotlin.math.PI
-import kotlin.math.sin
 
 /*
- * سبک‌های معنایی نشانه‌های متن درس (AnnotationStyles) روی متن: رنگ متن خوانا (≥ ۴٫۵)، زمینهٔ کپسولی یا
- * ماژیکی، و زیرخط با شش شکل (ساده، دوخطی، خط‌چین، نقطه‌چین، موج‌دار، ماژیک) که دقیقاً زیر همان گلیف‌ها
- * (از TextLayoutResult) و در هر سطر جدا کشیده می‌شود، پس با شکستن سطرهای راست‌به‌چپ همراه است.
- * در اولین نمایش زیرخط‌ها به ترتیب خواندن رسم می‌شوند (کاهش حرکت ← ایستا).
+ * سبک‌های معنایی نشانه‌های متن درس (AnnotationStyles) روی متن: رنگ متن خوانا (≥ ۴٫۵) و زمینهٔ ملایم
+ * گرد (کپسولی یا ماژیکی نرم) دقیقاً پشت همان گلیف‌ها (از TextLayoutResult) و در هر سطر جدا، پس با
+ * شکستن سطرهای راست‌به‌چپ همراه است. هیچ خطی زیر کلمه‌ها کشیده نمی‌شود (درخواست امیر).
  */
 
 /** برچسب بازه‌های سبک‌دار در AnnotatedString (مقدار = نام AnnotationCategory). */
@@ -63,12 +49,11 @@ data class MarkPalette(
     val dark: Boolean,
     /** رنگ متن هر دسته (خوانا روی زمینهٔ خودش و روی سطح). */
     val text: Map<AnnotationCategory, Color>,
-    /** رنگ زمینهٔ هر دسته (با شفافیت)، فقط وقتی هایلایت روشن است. */
+    /** رنگ پایهٔ زمینهٔ هر دسته (بدون شفافیت؛ شفافیت از سبک و گونه می‌آید)، فقط وقتی هایلایت روشن است. */
     val background: Map<AnnotationCategory, Color>,
-    /** رنگ خط زیر هر دسته (کنتراست ≥ ۳ با سطح). */
-    val underline: Map<AnnotationCategory, Color>,
     val highlightOn: Boolean,
-    val underlineOn: Boolean
+    /** «نکته‌های من» (لمس طولانی) با زمینهٔ ملایم نشان داده شوند. */
+    val keyPointsOn: Boolean
 ) {
     fun textFor(kind: MarkKind, spanText: String = "", line: String = ""): Color =
         AnnotationStyles.categorize(kind, spanText, line)?.let { text[it] } ?: Color.Unspecified
@@ -81,22 +66,20 @@ fun rememberMarkPalette(@Suppress("UNUSED_PARAMETER") accent: Color): MarkPalett
     val onSurface = MaterialTheme.colorScheme.onSurface
     val dark = surface.red + surface.green + surface.blue < 1.2f
     val hl = controller.isHighlighterEnabled
-    val ul = controller.isUnderlineKeyPointsEnabled
-    return remember(surface, onSurface, hl, ul) { buildMarkPalette(surface, onSurface, dark, hl, ul) }
+    val kp = controller.isUnderlineKeyPointsEnabled
+    return remember(surface, onSurface, hl, kp) { buildMarkPalette(surface, onSurface, dark, hl, kp) }
 }
 
-fun buildMarkPalette(surface: Color, onSurface: Color, dark: Boolean, highlightOn: Boolean, underlineOn: Boolean): MarkPalette {
+fun buildMarkPalette(surface: Color, onSurface: Color, dark: Boolean, highlightOn: Boolean, keyPointsOn: Boolean): MarkPalette {
     val s = surface.toArgb()
     val text = HashMap<AnnotationCategory, Color>()
     val bg = HashMap<AnnotationCategory, Color>()
-    val under = HashMap<AnnotationCategory, Color>()
     for (cat in AnnotationCategory.entries) {
         val st = AnnotationStyles.styleFor(cat)
         text[cat] = Color(AnnotationStyles.textArgb(cat, s, onSurface.toArgb(), dark, highlightOn))
-        if (highlightOn && st.bgAlpha(dark) > 0f) bg[cat] = Color(st.baseArgb(dark)).copy(alpha = st.bgAlpha(dark))
-        under[cat] = Color(AnnotationStyles.readable(st.baseArgb(dark), s, 3.0))
+        if (highlightOn) bg[cat] = Color(st.baseArgb(dark))
     }
-    return MarkPalette(dark, text, bg, under, highlightOn, underlineOn)
+    return MarkPalette(dark, text, bg, highlightOn, keyPointsOn)
 }
 
 /** اعمال بازه‌ها روی سازندهٔ متن (متن تمیز باید قبلاً اضافه شده باشد). */
@@ -134,44 +117,30 @@ fun styledSpansOf(text: AnnotatedString): List<StyledSpan> {
 }
 
 /**
- * زمینه‌های کپسولی/ماژیکی و زیرخط‌های شکل‌دار زیر بازه‌های سبک‌دار.
- * «نکتهٔ من» (لمس طولانی، [KEY_POINT_UNDERLINE_TAG]) هم زیرخط ماژیکی ساده می‌گیرد.
+ * زمینه‌های ملایم گرد (کپسولی/ماژیکی نرم) پشت بازه‌های سبک‌دار. «نکتهٔ من» (لمس طولانی،
+ * [KEY_POINT_UNDERLINE_TAG]) هم زمینهٔ ملایم «تأکید» می‌گیرد. هیچ زیرخطی کشیده نمی‌شود.
  */
-fun Modifier.markerUnderlines(text: AnnotatedString, layout: () -> TextLayoutResult?, palette: MarkPalette): Modifier {
-    val styled = styledSpansOf(text)
-    val marked = if (palette.underlineOn) text.getStringAnnotations(KEY_POINT_UNDERLINE_TAG, 0, text.length)
-        .map { StyledSpan(it.start, it.end, AnnotationCategory.EMPHASIS) } else emptyList()
+fun Modifier.markerTints(text: AnnotatedString, layout: () -> TextLayoutResult?, palette: MarkPalette): Modifier {
+    val styled = if (palette.highlightOn) styledSpansOf(text) else emptyList()
+    // «نکتهٔ من» انتخاب خود کاربر است و همیشه نشان داده می‌شود
+    val marked = text.getStringAnnotations(KEY_POINT_UNDERLINE_TAG, 0, text.length)
+        .map { StyledSpan(it.start, it.end, AnnotationCategory.EMPHASIS) }
     if (styled.isEmpty() && marked.isEmpty()) return this
-    if (!palette.underlineOn && !palette.highlightOn) return this
-    return composed {
-        val reduce = com.example.ui.calm.art.reduceMotion()
-        val progress = remember(text) { Animatable(if (reduce) 1f else 0f) }
-        LaunchedEffect(text, reduce) {
-            if (reduce) progress.snapTo(1f) else progress.animateTo(1f, tween(700, delayMillis = 150, easing = FastOutSlowInEasing))
+    val dark = palette.dark
+    return drawBehind {
+        val l = layout() ?: return@drawBehind
+        val len = l.layoutInput.text.length
+        // نکته‌های من: یک زمینهٔ بسیار ملایم پشت کل بند
+        segmentsFor(marked, l, len).forEach { (seg, box) ->
+            val st = AnnotationStyles.styleFor(seg.category)
+            drawTint(HighlightShape.SOFT, Color(st.baseArgb(dark)).copy(alpha = if (dark) 0.16f else 0.10f), box)
         }
-        drawBehind {
-            val l = layout() ?: return@drawBehind
-            val len = l.layoutInput.text.length
-            val segs = segmentsFor(styled, l, len)
-            // ۱) زمینه‌ها (بی‌حرکت، زیر همه)
-            if (palette.highlightOn) segs.forEach { (seg, box) ->
-                val bg = palette.background[seg.category] ?: return@forEach
-                drawHighlight(AnnotationStyles.styleFor(seg.category).highlight, bg, box)
-            }
-            // ۲) زیرخط‌ها، به ترتیب خواندن
-            if (palette.underlineOn) {
-                val all = segs.map { it.first to it.second } + segmentsFor(marked, l, len).map { (s, b) -> s.copy(variant = 0) to b }
-                val p = progress.value
-                all.forEachIndexed { i, (seg, box) ->
-                    val st = AnnotationStyles.styleFor(seg.category, seg.variant)
-                    if (st.underline == UnderlineShape.NONE) return@forEachIndexed
-                    val local = ((p * (all.size + 1)) - i).coerceIn(0f, 1f)
-                    if (local > 0f) {
-                        val y = l.getLineBottom(box.line) - 3.2f * density
-                        drawUnderline(st.underline, palette.underline[seg.category] ?: Color.Gray, box.left, box.right, y, box.rtl, local)
-                    }
-                }
-            }
+        segmentsFor(styled, l, len).forEach { (seg, box) ->
+            val st = AnnotationStyles.styleFor(seg.category, seg.variant)
+            val a = st.bgAlpha(dark)
+            if (a <= 0f) return@forEach
+            val base = palette.background[seg.category] ?: return@forEach
+            drawTint(st.highlight, base.copy(alpha = a), box)
         }
     }
 }
@@ -211,70 +180,28 @@ private fun segmentsFor(spans: List<StyledSpan>, l: TextLayoutResult, len: Int):
     return out
 }
 
-private fun DrawScope.drawHighlight(shape: HighlightShape, color: Color, b: SegBox) {
+private fun DrawScope.drawTint(shape: HighlightShape, color: Color, b: SegBox) {
     val h = b.bottom - b.top
     val padX = 3f * density
     when (shape) {
         HighlightShape.PILL -> drawRoundRect(
             color,
-            topLeft = Offset(b.left - padX, b.top + h * 0.12f),
-            size = Size(b.right - b.left + padX * 2, h * 0.76f),
-            cornerRadius = CornerRadius(h * 0.38f)
+            topLeft = Offset(b.left - padX, b.top + h * 0.10f),
+            size = Size(b.right - b.left + padX * 2, h * 0.80f),
+            cornerRadius = CornerRadius(h * 0.40f)
         )
-        HighlightShape.MARKER -> drawRoundRect(
+        HighlightShape.SOFT -> drawRoundRect(
             color,
-            topLeft = Offset(b.left - padX, b.top + h * 0.46f),
-            size = Size(b.right - b.left + padX * 2, h * 0.40f),
-            cornerRadius = CornerRadius(3f * density)
+            topLeft = Offset(b.left - padX, b.top + h * 0.14f),
+            size = Size(b.right - b.left + padX * 2, h * 0.74f),
+            cornerRadius = CornerRadius(6f * density)
         )
         HighlightShape.NONE -> Unit
     }
 }
 
-private fun DrawScope.drawUnderline(shape: UnderlineShape, color: Color, left: Float, right: Float, y: Float, rtl: Boolean, fraction: Float) {
-    // رسم تدریجی: در RTL از راست به چپ آشکار می‌شود
-    val w = (right - left) * fraction
-    val clipL = if (rtl) right - w else left
-    val clipR = if (rtl) right else left + w
-    clipRect(left = clipL - 4f * density, top = y - 10f * density, right = clipR + 4f * density, bottom = y + 10f * density) {
-        val d = density
-        when (shape) {
-            UnderlineShape.SOLID -> drawLine(color, Offset(left, y), Offset(right, y), 1.8f * d, StrokeCap.Round)
-            UnderlineShape.DOUBLE -> {
-                drawLine(color, Offset(left, y - 1.6f * d), Offset(right, y - 1.6f * d), 1.2f * d, StrokeCap.Round)
-                drawLine(color, Offset(left, y + 1.6f * d), Offset(right, y + 1.6f * d), 1.2f * d, StrokeCap.Round)
-            }
-            UnderlineShape.DASHED -> drawLine(
-                color, Offset(left, y), Offset(right, y), 1.8f * d, StrokeCap.Butt,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f * d, 3.5f * d))
-            )
-            UnderlineShape.DOTTED -> drawLine(
-                color, Offset(left, y), Offset(right, y), 2.4f * d, StrokeCap.Round,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, 4.2f * d))
-            )
-            UnderlineShape.WAVY -> {
-                val path = Path()
-                val wave = 7f * d
-                val amp = 1.7f * d
-                var x = left
-                path.moveTo(x, y)
-                while (x <= right) {
-                    path.lineTo(x, y + amp * sin(((x - left) / wave) * 2f * PI.toFloat()))
-                    x += 1.2f * d
-                }
-                drawPath(path, color, style = Stroke(1.5f * d, cap = StrokeCap.Round, join = StrokeJoin.Round))
-            }
-            UnderlineShape.MARKER -> {
-                drawLine(color.copy(alpha = color.alpha * 0.35f), Offset(left, y), Offset(right, y), 4.8f * d, StrokeCap.Round)
-                drawLine(color, Offset(left, y), Offset(right, y), 2.0f * d, StrokeCap.Round)
-            }
-            UnderlineShape.NONE -> Unit
-        }
-    }
-}
-
 /**
- * راهنمای کامل رنگ‌ها و زیرخط‌ها: هر دسته یک نمونهٔ واقعیِ کشیده‌شده با همان سبک + معنایش.
+ * راهنمای رنگ‌ها: هر دسته یک نمونهٔ واقعی با همان زمینهٔ ملایم (یا پررنگ و رنگی) + معنایش. بدون خط.
  */
 @Composable
 fun HighlightLegend(palette: MarkPalette, modifier: Modifier = Modifier) {
@@ -283,7 +210,7 @@ fun HighlightLegend(palette: MarkPalette, modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .testTag("highlight_legend")
-            .semantics { contentDescription = "راهنمای رنگ‌ها و زیرخط‌ها: " + cats.joinToString("، ") { it.label + " — " + AnnotationStyles.styleFor(it).underline.label } },
+            .semantics { contentDescription = "راهنمای رنگ‌ها: " + cats.joinToString("، ") { it.label + " — " + AnnotationStyles.styleFor(it).highlight.label } },
         verticalArrangement = Arrangement.spacedBy(Space.s)
     ) {
         cats.forEach { cat -> LegendRow(cat, palette) }
@@ -300,7 +227,7 @@ private fun LegendRow(cat: AnnotationCategory, palette: MarkPalette) {
         }.toAnnotatedString()
     }
     val holder = remember { arrayOfNulls<TextLayoutResult>(1) }
-    val forced = palette.copy(underlineOn = true, highlightOn = true,
+    val forced = palette.copy(highlightOn = true, keyPointsOn = false,
         background = if (palette.background.isEmpty()) buildBgFallback(palette) else palette.background)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -309,12 +236,12 @@ private fun LegendRow(cat: AnnotationCategory, palette: MarkPalette) {
             modifier = Modifier
                 .widthIn(min = 112.dp)
                 .padding(vertical = 2.dp)
-                .markerUnderlines(sample, { holder[0] }, forced),
+                .markerTints(sample, { holder[0] }, forced),
             onTextLayout = { holder[0] = it }
         )
         Spacer(Modifier.width(Space.s))
         Text(
-            cat.meaning + " · " + AnnotationStyles.styleFor(cat).underline.label,
+            cat.meaning,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
@@ -323,7 +250,4 @@ private fun LegendRow(cat: AnnotationCategory, palette: MarkPalette) {
 }
 
 private fun buildBgFallback(p: MarkPalette): Map<AnnotationCategory, Color> =
-    AnnotationCategory.entries.mapNotNull { c ->
-        val st = AnnotationStyles.styleFor(c)
-        if (st.bgAlpha(p.dark) > 0f) c to Color(st.baseArgb(p.dark)).copy(alpha = st.bgAlpha(p.dark)) else null
-    }.toMap()
+    AnnotationCategory.entries.associateWith { c -> Color(AnnotationStyles.styleFor(c).baseArgb(p.dark)) }
