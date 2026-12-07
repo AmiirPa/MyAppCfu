@@ -138,7 +138,7 @@ fun ExamResultScreen(
                         )
                     }
                     Gap(4)
-                    Text(remember(q.item.questionText) { com.example.ui.math.MathEngine.formatPlain(com.example.data.exam.QuestionDisplayText.forQuestion(q.item.id, q.item.questionText).text, com.example.ui.components.BidiFormatter.usePersianDigits) { it } }, style = MaterialTheme.typography.bodySmall, color = t.inkSoft, maxLines = 2)
+                    Text(remember(q.item.questionText) { com.example.ui.math.MathEngine.formatProse(com.example.data.exam.QuestionDisplayText.forQuestion(q.item.id, q.item.questionText).text) }, style = MaterialTheme.typography.bodySmall, color = t.inkSoft, maxLines = 2)
                     Gap(6)
                     if (link != null) {
                         Text(

@@ -134,6 +134,12 @@ object LatexParser {
                     while (i < src.length && (src[i] == ' ' || src[i] == '\t' || src[i] == '\n' || src[i] == '\r' || src[i] == '\u00A0')) i++
                     out.add(Tok.Space(i - 1))
                 }
+                // «1,234.56»: an ASCII comma between a digit and exactly three digits is a thousands separator
+                // (kept inside the number, never spaced like the comma of f(1, 2)); written as U+066C internally,
+                // which MathNumerals shows as «,» with Western digits and «٬» with Persian digits.
+                c == ',' && i > 0 && ProseMathTokenizer.isDigit(src[i - 1]) && i + 3 < src.length + 0 &&
+                    (1..3).all { i + it < src.length && ProseMathTokenizer.isDigit(src[i + it]) } &&
+                    (i + 4 >= src.length || !ProseMathTokenizer.isDigit(src[i + 4])) -> { out.add(Tok.Ch('٬', i)); i++ }
                 else -> { out.add(Tok.Ch(c, i)); i++ }
             }
         }
