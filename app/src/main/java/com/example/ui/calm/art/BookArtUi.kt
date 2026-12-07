@@ -1,0 +1,158 @@
+package com.example.ui.calm.art
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.example.data.curriculum.Grade
+import com.example.data.curriculum.ZeroLesson
+
+/*
+ * اجزای نمایشی هنر کتاب/درس.
+ *  • BookArt: لایهٔ رسم کش‌شده (drawWithCache + LruCache)؛ نسخهٔ متحرک فقط مقدار حلقهٔ مشترک
+ *    (rememberLoop: در پس‌زمینه/تب نادیده می‌ایستد و «کاهش حرکت» را رعایت می‌کند) را در مرحلهٔ رسم می‌خواند.
+ *  • تصویرک‌های فهرست هرگز متحرک نیستند تا LazyColumnهای بلند روان بمانند.
+ */
+
+@Composable
+private fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+/** رسم هنر یک کتاب یا درس با اندازهٔ Modifier. */
+@Composable
+fun BookArt(spec: BookArtSpec, mode: ArtMode, modifier: Modifier = Modifier, animated: Boolean = false) {
+    val dark = isDarkTheme()
+    val loop: State<Float>? = if (animated) rememberLoop(16000, still = 0.32f) else null
+    val draw = remember(spec, mode, dark, loop) {
+        Modifier.drawWithCache {
+            val art = builtArt(spec, mode, size, layoutDirection == LayoutDirection.Rtl, dark, density)
+            onDrawBehind {
+                drawBookArt(art)
+                // perf: مقدار انیمیشن فقط اینجا (مرحلهٔ رسم) خوانده می‌شود؛ ترکیب و چیدمان دوباره اجرا نمی‌شوند.
+                if (loop != null) drawBookArtAccent(art, loop.value)
+            }
+        }
+    }
+    Box(modifier.then(draw))
+}
+
+/** جلد اختصاصی یک کتاب (درس × پایه). */
+@Composable
+fun BookCover(subjectId: String, grade: Grade, modifier: Modifier = Modifier, animated: Boolean = false) {
+    val spec = remember(subjectId, grade) { bookArtSpec(subjectId, grade) }
+    BookArt(spec, ArtMode.COVER, modifier, animated)
+}
+
+/** تصویرک ایستای یکتای یک درس برای فهرست‌ها. */
+@Composable
+fun LessonThumb(lesson: ZeroLesson, modifier: Modifier = Modifier) {
+    val spec = remember(lesson.id) { lessonArtSpec(lesson) }
+    BookArt(spec, ArtMode.THUMB, modifier)
+}
+
+/** پس‌زمینهٔ متحرک قاب بالای درس (خواننده). */
+@Composable
+fun LessonHeroArt(lesson: ZeroLesson, modifier: Modifier = Modifier) {
+    val spec = remember(lesson.id) { lessonArtSpec(lesson) }
+    BookArt(spec, ArtMode.LESSON_HERO, modifier, animated = rememberUiPrefs0())
+}
+
+@Composable
+private fun rememberUiPrefs0(): Boolean = com.example.ui.theme.rememberUiPrefs().showIllustrations
+
+/** جلد کوچک با سایهٔ نرم (برای قاب‌ها و تراشه‌ها). */
+@Composable
+fun BookCoverObject(subjectId: String, grade: Grade, width: Dp, modifier: Modifier = Modifier, corner: Dp = 10.dp) {
+    val shape = RoundedCornerShape(corner)
+    BookCover(
+        subjectId, grade,
+        modifier
+            .width(width)
+            .aspectRatio(0.74f)
+            .shadow(if (width > 40.dp) 12.dp else 3.dp, shape, clip = false)
+            .clip(shape)
+    )
+}
+
+/**
+ * قاب بالای صفحهٔ کتاب: هنر پهن متحرک همان کتاب + جلد سه‌بعدی‌نما در سمت پایان،
+ * عنوان، چاپ، پیشرفت. متن سفید روی پرده‌ی تیرهٔ سمت شروع (RTL) همیشه خوانا می‌ماند.
+ */
+@Composable
+fun BookHero(
+    subjectId: String,
+    grade: Grade,
+    eyebrow: String,
+    title: String,
+    subtitle: String?,
+    fraction: Float,
+    progressLabel: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    footer: (@Composable () -> Unit)? = null
+) {
+    val shape = RoundedCornerShape(28.dp)
+    val dark = isDarkTheme()
+    val spec = remember(subjectId, grade) { bookArtSpec(subjectId, grade) }
+    Box(
+        modifier
+            .fillMaxWidth()
+            .darkGlow(lerp(spec.c1, Color.White, 0.25f), dark, radius = 28.dp, spread = 12.dp)
+            .shadow(if (dark) 0.dp else 14.dp, shape, clip = false, ambientColor = spec.c0, spotColor = spec.c0)
+            .clip(shape)
+            .heightIn(min = 208.dp)
+            .testTag("book_hero_${subjectId}_${grade.name}")
+    ) {
+        BookArt(spec, ArtMode.HERO, Modifier.matchParentSize(), animated = com.example.ui.theme.rememberUiPrefs().showIllustrations)
+        Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                GlassIconButton(onClick = onBack, description = "بازگشت")
+                Spacer(Modifier.height(12.dp))
+                Text(eyebrow, style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.84f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(2.dp))
+                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                if (!subtitle.isNullOrBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.88f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                Spacer(Modifier.height(14.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    HeroBar(fraction, Modifier.weight(1f))
+                    Spacer(Modifier.width(10.dp))
+                    Text(progressLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+                if (footer != null) {
+                    Spacer(Modifier.height(10.dp))
+                    footer()
+                }
+            }
+            Spacer(Modifier.width(16.dp))
+            BookCoverObject(subjectId, grade, width = 92.dp)
+        }
+    }
+}
