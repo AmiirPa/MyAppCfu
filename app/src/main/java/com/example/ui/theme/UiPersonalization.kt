@@ -42,6 +42,12 @@ enum class BackgroundStyle(val label: String) {
     PARTICLES("ذرات شناور")
 }
 
+/** سبک گرافیکی تصاویر کتاب‌ها، درس‌ها و قاب‌ها. پیش‌فرض: «گرافیکی با جزییات». */
+enum class ArtStyle(val label: String) {
+    DETAILED("گرافیکی با جزییات"),
+    MINIMAL("مینیمال")
+}
+
 enum class NavLabelMode(val label: String) {
     ALWAYS("همیشه"),
     SELECTED("فقط تب فعال"),
@@ -62,6 +68,7 @@ class UiPersonalization private constructor(context: Context) {
     var navLabelMode by mutableStateOf(enumOr(K_NAV_LABEL, NavLabelMode.ALWAYS)); private set
     var hapticsEnabled by mutableStateOf(prefs.getBoolean(K_HAPTICS, true)); private set
     var showIllustrations by mutableStateOf(prefs.getBoolean(K_ART, true)); private set
+    var artStyle by mutableStateOf(enumOr(K_ART_STYLE, ArtStyle.DETAILED)); private set
     var gradientAccents by mutableStateOf(prefs.getBoolean(K_GRADIENT, true)); private set
     var floatingNavBar by mutableStateOf(prefs.getBoolean(K_FLOAT_NAV, true)); private set
 
@@ -88,6 +95,7 @@ class UiPersonalization private constructor(context: Context) {
     fun updateNavLabelMode(v: NavLabelMode) { navLabelMode = v; prefs.edit().putString(K_NAV_LABEL, v.name).apply() }
     fun updateHaptics(v: Boolean) { hapticsEnabled = v; prefs.edit().putBoolean(K_HAPTICS, v).apply() }
     fun updateShowIllustrations(v: Boolean) { showIllustrations = v; prefs.edit().putBoolean(K_ART, v).apply() }
+    fun updateArtStyle(v: ArtStyle) { artStyle = v; prefs.edit().putString(K_ART_STYLE, v.name).apply() }
     fun updateGradientAccents(v: Boolean) { gradientAccents = v; prefs.edit().putBoolean(K_GRADIENT, v).apply() }
     fun updateFloatingNavBar(v: Boolean) { floatingNavBar = v; prefs.edit().putBoolean(K_FLOAT_NAV, v).apply() }
 
@@ -101,6 +109,7 @@ class UiPersonalization private constructor(context: Context) {
         navLabelMode = NavLabelMode.ALWAYS
         hapticsEnabled = true
         showIllustrations = true
+        artStyle = ArtStyle.DETAILED
         gradientAccents = true
         floatingNavBar = true
     }
@@ -114,6 +123,7 @@ class UiPersonalization private constructor(context: Context) {
         private const val K_NAV_LABEL = "nav_label_mode"
         private const val K_HAPTICS = "haptics"
         private const val K_ART = "illustrations"
+        private const val K_ART_STYLE = "art_style"
         private const val K_GRADIENT = "gradient_accents"
         private const val K_FLOAT_NAV = "floating_nav"
 

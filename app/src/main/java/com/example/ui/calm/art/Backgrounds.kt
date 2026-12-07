@@ -209,6 +209,7 @@ fun WaveLines(modifier: Modifier = Modifier, lines: Int = 5) {
 /** ستاره‌های چهارپر چشمک‌زن برای قاب‌های قهرمانی. */
 @Composable
 fun TwinkleStars(modifier: Modifier = Modifier, color: Color = Color.White, count: Int = 9) {
+    if (minimalArtOn()) return
     val t = rememberLoop(3200)
     val seeds = remember(count) {
         val rnd = java.util.Random(7)
