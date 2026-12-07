@@ -446,7 +446,8 @@ object LatexParser {
     }
 
     internal fun isRtlLetter(c: Char): Boolean {
-        if (c in '\u06F0'..'\u06F9' || c in '\u0660'..'\u0669') return false
+        // digits and the Arabic-script number signs (٪ U+066A, decimal ٫ U+066B, thousands ٬ U+066C) are not letters
+        if (c in '\u06F0'..'\u06F9' || c in '\u0660'..'\u066C') return false
         return c in '\u0600'..'\u06FF' || c in '\u0750'..'\u077F' || c in '\uFB50'..'\uFDFF' || c in '\uFE70'..'\uFEFF'
     }
 }

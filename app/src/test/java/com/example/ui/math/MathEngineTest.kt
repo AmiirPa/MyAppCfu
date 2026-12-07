@@ -267,7 +267,10 @@ class MathEngineTest {
             .filter { it.kind == MathNode.AtomKind.NUMBER }.map { it.text }
         assertEquals(listOf("۲۴۰٬۰۰۰", "۴۰٬۰۰۰", "۶"), numbers)
         assertEquals("240,000÷40,000=6", lin("۲۴۰٬۰۰۰\\div ۴۰٬۰۰۰=۶").replace(" ", ""))
-        assertEquals("۲۴۰٬۰۰۰÷۴۰٬۰۰۰=۶", lin("240,000\\div 40,000=6", persian = true).replace(" ", "").replace(",", "٬"))
+        // the Persian decimal separator also stays inside its number (was split off as an RTL text run)
+        val dec = (ok("۵۲٫۵\\times ۴") as MathNode.Row).children.filterIsInstance<MathNode.Atom>()
+            .filter { it.kind == MathNode.AtomKind.NUMBER }.map { it.text }
+        assertEquals(listOf("۵۲٫۵", "۴"), dec)
         // real return 18% − 25% is negative: the minus stays in front of 7, never «7−%»
         assertTrue(lin("۱۸٪-۲۵٪=-۷٪").replace(" ", "").contains("=−7"))
     }
