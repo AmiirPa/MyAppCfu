@@ -5,14 +5,14 @@
 # Settings › «خط زیر نکته‌های مهم», an exam review with set formulas), then the full visual tour
 # (phone portrait light/dark/AMOLED/dynamic, landscape, tablet).
 #
-# Why it is built this way (runs 47866342384, 47701824241, 47700204980, 47332430170): the emulator process
-# vanished a few minutes after the app started («device offline» → «device 'emulator-5554' not found»), every
+# Why it is built this way (runs 47866342384, 47701824241, 47700204980, 47332430170, 47880442245): the emulator
+# process crashed (host «Segmentation fault» in the SwiftShader/gfxstream renderer, seen in 47880442245) soon after
+# the app started, so the workflow now boots it with `-gpu guest` (rendering inside the guest). Before that it («device offline» → «device 'emulator-5554' not found»), every
 # later `screencap` wrote a 0-byte PNG, `adb logcat -d` then waited for the device until the step timed out, and
 # the step was continue-on-error, so the run still looked green. Now:
 #   * every adb call has a timeout, logcat streams to a file from the start;
 #   * before each section the device is health-checked; if it is gone, host diagnostics are saved and the
-#     emulator is started again (first with the same GPU mode, then with guest-side rendering) and the
-#     section is retried once;
+#     emulator is started again (guest-side rendering) and the section is retried once;
 #   * a PNG is only kept if it is a real PNG; at the end the script FAILS (exit 1) when a key shot is missing
 #     or most shots are empty.
 set -x
@@ -70,8 +70,8 @@ prepare_device() {
   adb shell settings put global anr_show_background 0 || true
 }
 
-# Start the emulator again after it died. Attempt 1 keeps the runner's GPU mode; later attempts render inside
-# the guest (no host gfxstream/SwiftShader renderer, which is where the earlier runs most likely crashed).
+# Start the emulator again after it died, rendering inside the guest (no host gfxstream/SwiftShader renderer,
+# which segfaulted in run 47880442245).
 relaunch_emulator() {
   RELAUNCHES=$((RELAUNCHES + 1))
   host_diag "before relaunch $RELAUNCHES"
@@ -81,10 +81,10 @@ relaunch_emulator() {
   sleep 3
   pkill -f qemu-system > /dev/null 2>&1 || true
   sleep 2
-  local gpu=swiftshader_indirect
-  [ "$RELAUNCHES" -ge 2 ] && gpu=guest
-  nohup "$EMU_BIN" -port 5554 -avd test -no-window -gpu "$gpu" -noaudio -no-boot-anim -camera-back none -no-snapshot \
-    > "$OUT/emulator-relaunch-$RELAUNCHES.txt" 2>&1 &
+  local gpu=guest
+  # Started in a subshell so it is not a child of this script: a later bare `wait` must never wait for it.
+  ( nohup "$EMU_BIN" -port 5554 -avd test -no-window -gpu "$gpu" -noaudio -no-boot-anim -camera-back none -no-snapshot \
+    > "$OUT/emulator-relaunch-$RELAUNCHES.txt" 2>&1 & )
   timeout 60 "$ADB_BIN" wait-for-device || true
   for i in $(seq 1 90); do
     alive && break
@@ -146,6 +146,14 @@ launch() {
   adb shell am start -W -n $PKG/com.example.MainActivity
   sleep 9
   dismiss_dialogs
+  [ "${KEEP_ONBOARDING:-0}" = 1 ] || skip_onboarding
+}
+# «از کجا شروع کنیم؟» stays up until a choice is made; every section except key_onboarding gets past it.
+skip_onboarding() {
+  if on_screen "از کجا شروع کنیم" > /dev/null; then
+    $TAP "از صفر شروع می‌کنم" --contains; sleep 2
+    on_screen "از کجا شروع کنیم" > /dev/null && { $TAP "بعداً"; sleep 2; }
+  fi
 }
 
 # on_screen "A|B|C": prints the first label (of the |-separated list) whose text/content-desc is visible
@@ -234,9 +242,10 @@ run_section() {
 key_onboarding() {
   reset_display
   adb shell cmd uimode night no
-  launch
+  KEEP_ONBOARDING=1 launch
   shot 00_onboarding 2
-  $TAP "شروع می‌کنم" --contains; sleep 1
+  $TAP "از صفر شروع می‌کنم" --contains; sleep 2
+  skip_onboarding
   shot 01_today 2
 }
 
@@ -262,7 +271,7 @@ lesson_underline() {
   open_arabic10_lesson
   shot "K1_lesson_reader_${tag}_top" 2
   local hit found=""
-  for page in 1 2 3 4 5 6; do
+  for page in 1 2 3 4 5; do
     if hit=$(scroll_find "$IMPORTANT" 9); then
       found="$hit"; break
     fi
@@ -285,7 +294,7 @@ lesson_underline() {
     scroll_small; sleep 1
     shot "K1_lesson_underline_${tag}_2" 2
   else
-    echo "$tag: no very-important line found in the first 6 reader pages" | tee -a "$OUT/K_found.txt"
+    echo "$tag: no very-important line found in the first 5 reader pages" | tee -a "$OUT/K_found.txt"
   fi
 }
 key_lesson_light_360() {
@@ -378,7 +387,7 @@ pick_bg() {
 tour_light() {
 # ---------------- Phone, portrait, light ----------------
 adb shell cmd uimode night no
-launch
+KEEP_ONBOARDING=1 launch
 # First launch: «از کجا شروع کنیم؟» (v7-ui). The default path for new users is «از صفر».
 shot 00_onboarding 2
 $TAP "شروع می‌کنم" --contains; sleep 1
@@ -389,9 +398,10 @@ scroll_down; shot 01c_today_bottom 2
 # Horizontal swipe between main tabs. RTL: next tab lives to the LEFT, so the finger moves left -> right.
 launch
 adb shell input swipe 150 1500 750 1500 1600 &
+SWIPE_PID=$!
 sleep 0.8
 adb exec-out screencap -p > "$OUT/05a_swipe_midway.png"
-wait
+wait "$SWIPE_PID"
 shot 05b_swipe_to_subjects 2
 adb shell input swipe 150 1500 900 1500 500; shot 05c_swipe_to_tools 2
 adb shell input swipe 150 1500 900 1500 500; shot 05d_swipe_to_me 2
