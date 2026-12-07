@@ -164,7 +164,8 @@ class CuratedMnemonicsTest {
         val step = enriched.steps.first { it.title == oldStep.title }
         println("ENRICHED_EXAMPLE ${lesson.id} | ${oldStep.memoryTrick.take(60)} ⟹ ${step.memoryTrick.take(160)}")
         assertTrue("${lesson.id}: templated code still shown: ${step.memoryTrick}", MnemonicQuality1406.templateKind(step.memoryTrick) == null)
-        assertTrue(step.memoryTrick.isNotBlank())
+        // پس از پاک‌سازی (MnemonicPurge1406) فقط کد معنادار دیده می‌شود؛ بقیه خالی و در legacy
+        assertTrue(step.memoryTrick.isBlank() || MnemonicPurge1406.isMeaningful(step.memoryTrick))
         assertTrue("${lesson.id}: legacy text kept", step.legacyMemoryTrick.isNotBlank())
     }
 
