@@ -132,7 +132,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 )
                 SwitchRow(
                     title = "نمایش تصاویر",
-                    subtitle = "خاموش: جلد کتاب‌ها و تصاویر درس‌ها پنهان می‌شوند",
+                    subtitle = "خاموش: هیچ تصویری رسم نمی‌شود؛ جلدها و قاب‌ها سطح سادهٔ هم‌رنگ می‌شوند",
                     checked = ui.showIllustrations,
                     tag = "switch_illustrations"
                 ) { ui.updateShowIllustrations(it) }

@@ -49,6 +49,13 @@ private fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.background.lumina
 /** رسم هنر یک کتاب یا درس با اندازهٔ Modifier. */
 @Composable
 fun BookArt(spec: BookArtSpec, mode: ArtMode, modifier: Modifier = Modifier, animated: Boolean = false) {
+    // «نمایش تصاویر» خاموش (دروازهٔ مرکزی برای همهٔ جلدها و تصویرک‌ها): فقط سطح تخت هم‌رنگ کتاب، بدون هیچ تصویری
+    if (!illustrationsOn()) {
+        val dark = isDarkTheme()
+        val plain = remember(spec, dark) { minimalSurface(spec, dark) }
+        Box(modifier.background(plain))
+        return
+    }
     // سبک «مینیمال»: سطح تخت + یک نشانهٔ ساده، کاملاً ایستا (بدون حلقهٔ انیمیشن)
     if (minimalArtOn()) {
         MinimalBookArt(spec, mode, minimalGlyphForMotif(spec.motif), modifier)
