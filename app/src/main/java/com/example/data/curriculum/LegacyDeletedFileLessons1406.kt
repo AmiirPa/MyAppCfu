@@ -40,6 +40,9 @@ object LegacyDeletedFileLessons1406 {
             addAll(Sociology1Part3Completion1406.lessons) // v7 social: نسخهٔ قبلی soc1-11..16
             addAll(Geography1Part1Completion1406.lessons) // v7 social: نسخهٔ قبلی geo1-01..05، جایگزین Geography1Ketab1406 (هم‌شناسه)
             addAll(Geography1Part2Completion1406.lessons) // v7 social: نسخهٔ قبلی geo1-06..10
+            addAll(Geography2Part1Completion1406.lessons) // v7 social: نسخهٔ قبلی geo2-01..05، جایگزین Geography2Ketab1406 (هم‌شناسه)
+            addAll(Geography2Part2Completion1406.lessons) // v7 social: نسخهٔ قبلی geo2-06..09
+            addAll(Geography2Part3Completion1406.lessons) // v7 social: نسخهٔ قبلی geo2-10..11
         }
     }
 }
