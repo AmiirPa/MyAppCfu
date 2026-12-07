@@ -529,7 +529,7 @@ private fun IntegralView(op: MathNode.BigOperator, symbolStyle: MathStyle, st: M
         // touch the stem, or it reads as punctuation)
         // (the sign's box is its ink: limits hang at its top-right and bottom-right corners)
         val upX = sym.width + (em * 0.06f).roundToInt()
-        val lowX = sym.width - (em * 0.08f).roundToInt()
+        val lowX = sym.width + (em * 0.02f).roundToInt() // clear of the bottom hook: a Persian «۰» must not touch it
         val upY = -((up?.height ?: 0) * 0.35f).roundToInt()
         val lowY = sym.height - ((low?.height ?: 0) * 0.6f).roundToInt()
         val top = minOf(0, upY)
