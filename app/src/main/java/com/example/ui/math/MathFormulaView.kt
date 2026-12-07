@@ -304,7 +304,7 @@ private fun FractionView(f: MathNode.Fraction, st: MathStyle) {
         val num = ms[0].measure(Constraints())
         val den = ms[1].measure(Constraints())
         val pad = (em * 0.12f).roundToInt()
-        val gap = (em * 0.16f).roundToInt()
+        val gap = (em * 0.18f).roundToInt()
         val thick = max(1, (em * 0.06f).roundToInt())
         val w = max(num.width, den.width) + 2 * pad
         val bar = ms[2].measure(Constraints.fixed(w, thick))
@@ -556,7 +556,7 @@ private fun GridView(rows: List<List<MathNode>>, st: MathStyle, leftAlign: Boole
     }) { ms, _ ->
         val ps = ms.map { it.measure(Constraints()) }
         val colGap = (em * if (leftAlign) 1.0f else 0.8f).roundToInt()
-        val rowGap = (em * 0.3f).roundToInt()
+        val rowGap = (em * 0.42f).roundToInt()
         val colW = IntArray(cols)
         // strut per row (digit height / small depth) so rows of short cells are evenly spaced
         val rowAsc = IntArray(rows.size) { (em * 0.74f).roundToInt() }
