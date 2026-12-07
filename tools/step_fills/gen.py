@@ -86,6 +86,28 @@ def steps_of(path):
         res.setdefault(lid, {}).update(st)
     return res
 
+_LIST_MARK = re.compile(r'(?:^|[\s:;،.«\-*•\d]|^)(?:[۰-۹\d]{1,3}|[a-zA-Z]|الف|ب|پ|ت|ث|ج|چ|ح|خ|د|ذ|ر|ز|ژ|س|ش|ص|ض|ط|ظ|ع|غ|ف|ق|ک|گ|ل|م|ن|ه|هـ|و|ی|یک|دو|سه|چهار|پنج|شش|هفت|یکم|دوم|سوم|چهارم|پنجم|ششم|هفتم|[۰-۹\d]+-[۰-۹\d]+)\)$')
+_HALF_OPEN = re.compile(r'\[[^\]\n]+\)')
+_INVERTED = re.compile(r'(?:^|\s)(?:الف|ب|ج|د)\(')
+_DOUBLE_DOT = re.compile(r'(?<!\.)\.\.(?!\.)')
+def clean_text(t):
+    """Python port of ExampleUnitTest.all_lessons_and_quizzes_have_balanced_parens_guillemets_and_clean_punctuation."""
+    if '؟؛' in t or '،،' in t or _INVERTED.search(t) or _DOUBLE_DOT.search(t.replace('...', '')): return False
+    c = _HALF_OPEN.sub(lambda m: '[' + ' ' * (len(m.group(0)) - 2) + ']', t)
+    pd = gd = 0
+    for i, ch in enumerate(c):
+        if ch == '(': pd += 1
+        elif ch == ')':
+            if pd > 0: pd -= 1
+            else:
+                ls = c.rfind('\n', 0, i) + 1
+                if not _LIST_MARK.search(c[ls:i + 1]): return False
+        elif ch == '«': gd += 1
+        elif ch == '»':
+            if gd <= 0: return False
+            gd -= 1
+    return pd == 0 and gd == 0
+
 def kq(s): return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n') + '"'
 
 def main():
@@ -113,7 +135,7 @@ def main():
                 trick = trick.strip() if not mt0 else ''
                 if not dia and not trick: print('NOTHING TO FILL', lid, title); bad += 1; continue
                 for txt in (dia, trick):
-                    if txt.count('(') != txt.count(')') or txt.count('«') != txt.count('»') or '..' in txt.replace('...', '') or '؟؛' in txt or '،،' in txt:
+                    if not clean_text(txt):
                         print('UNBALANCED/GLITCH', lid, title, txt[:60]); bad += 1
                 filled_vd += bool(dia); filled_mt += bool(trick); total += 1
                 ent.append(f'            {kq(title)} to ({kq(dia)} to {kq(trick)})')

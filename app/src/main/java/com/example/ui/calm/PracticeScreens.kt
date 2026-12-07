@@ -254,7 +254,7 @@ private fun PracticeGridCard(
 fun ReviewScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val queue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
     val lessonById = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) FlashcardAndQuizBank.lessonsById
         else uiState.allLessons.associateBy { it.id }
     }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
@@ -303,7 +303,7 @@ private fun matchesSubject(raw: String, target: String?): Boolean =
 @Composable
 fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val deck = remember(subjectId, uiState.allFlashcards) {
-        val pool = if (subjectId != null && uiState.allFlashcards === FlashcardAndQuizBank.flashcards) {
+        val pool = if (subjectId != null && FlashcardAndQuizBank.isGlobalFlashcards(uiState.allFlashcards)) {
             FlashcardAndQuizBank.flashcardsBySubject[subjectId].orEmpty()
         } else if (subjectId == null) {
             uiState.allFlashcards
@@ -429,7 +429,7 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
 fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val quizSeed = rememberSaveable(subjectId) { Random.nextInt() }
     val questions = remember(subjectId, quizSeed, uiState.allQuizQuestions) {
-        val pool = if (subjectId != null && uiState.allQuizQuestions === FlashcardAndQuizBank.quizQuestions) {
+        val pool = if (subjectId != null && FlashcardAndQuizBank.isGlobalQuizzes(uiState.allQuizQuestions)) {
             FlashcardAndQuizBank.quizQuestionsBySubject[subjectId].orEmpty()
         } else if (subjectId == null) {
             uiState.allQuizQuestions

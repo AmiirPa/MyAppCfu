@@ -169,7 +169,7 @@ fun HistoryDynastyMemoryVault(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                items(HistoryDynastyRepository.size) { idx ->
+                items(HistoryDynastyRepository.size, key = { "dynasty_$it" }, contentType = { "dynasty_chip" }) { idx ->
                     val dyn = HistoryDynastyRepository[idx]
                     val isSelected = selectedIndex == idx
                     Surface(

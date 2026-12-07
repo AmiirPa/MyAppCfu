@@ -241,4 +241,5 @@ fun toolTitle(id: ToolId): String = when (id) {
     ToolId.EXAM_ARCHIVE -> "آزمون‌های کنکور و نهایی"
     ToolId.ADVANCED_SETTINGS -> "تنظیمات"
     ToolId.JARGON -> "واژه‌نامهٔ ساده"
+    ToolId.STAGED_PATH -> "مسیر مرحله‌ای کنکور ۱۴۰۶"
 }

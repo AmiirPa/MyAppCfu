@@ -208,6 +208,10 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 )
             }
         }
+        // عیب‌یابی بدون adb: متن آخرین خرابی/هنگ ذخیره‌شده روی دستگاه، با دکمهٔ کپی.
+        item(key = "crash_report") {
+            CrashReportSection()
+        }
         item(key = "ver") {
             Text(
                 "صفر تا فرهنگیان • نسخهٔ ${faDigits(BuildConfig.VERSION_NAME)}",
