@@ -9,6 +9,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -63,21 +65,51 @@ fun rememberLoop(
     still: Float = 0.35f,
     delayMillis: Int = 0
 ): State<Float> {
-    return if (artMotionEnabled()) {
-        val t = rememberInfiniteTransition(label = "artLoop")
-        t.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis, delayMillis = delayMillis, easing = easing),
-                repeatMode = if (reverse) RepeatMode.Reverse else RepeatMode.Restart
-            ),
-            label = "artLoopValue"
-        )
-    } else {
-        remember(still) { mutableFloatStateOf(still) }
+    // perf: به‌جای InfiniteTransition یک حلقهٔ سبک روی ساعت فریم:
+    //  • وقتی صفحه دیده نمی‌شود (تب کناری صفحه‌گردان، برنامه در پس‌زمینه) کاملاً می‌ایستد و
+    //    هنگام بازگشت از همان فاز ادامه می‌دهد؛
+    //  • مقدار فقط در State نوشته می‌شود و مصرف‌کننده‌ها آن را در مرحلهٔ رسم می‌خوانند.
+    val motion = artMotionEnabled()
+    val active = motion && LocalArtMotionActive.current
+    val value = remember { mutableFloatStateOf(still) }
+    val elapsedHolder = remember { longArrayOf(0L) }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(active, motion, durationMillis, reverse, easing, delayMillis, lifecycleOwner) {
+        if (!active) {
+            // حرکت خاموش: قاب ایستای زیبا؛ صفحهٔ دیده‌نشده: همان فاز فعلی نگه داشته می‌شود.
+            if (!motion) value.floatValue = still
+            return@LaunchedEffect
+        }
+        lifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            val total = durationMillis.coerceAtLeast(1).toLong() * 1_000_000L
+            val delayN = delayMillis.coerceAtLeast(0).toLong() * 1_000_000L
+            var origin = -1L
+            while (true) {
+                androidx.compose.animation.core.withInfiniteAnimationFrameNanos { now ->
+                    if (origin < 0L) origin = now - elapsedHolder[0]
+                    val elapsed = now - origin
+                    elapsedHolder[0] = elapsed
+                    val e = elapsed - delayN
+                    value.floatValue = if (e <= 0L) {
+                        easing.transform(0f)
+                    } else {
+                        val cycle = e / total
+                        val frac = (e % total).toFloat() / total.toFloat()
+                        val raw = if (reverse && cycle % 2L == 1L) 1f - frac else frac
+                        easing.transform(raw)
+                    }
+                }
+            }
+        }
     }
+    return value
 }
+
+/**
+ * آیا تصاویر متحرکِ این بخش از درخت دیده می‌شوند؟ صفحه‌گردان تب‌ها برای صفحه‌های کناری
+ * (که از پیش ساخته شده‌اند ولی دیده نمی‌شوند) false می‌دهد تا حلقه‌های تزئینی‌شان بایستند.
+ */
+val LocalArtMotionActive = androidx.compose.runtime.compositionLocalOf { true }
 
 /** حلقهٔ رفت‌وبرگشتی نرم (برای شناوری و تپش). */
 @Composable

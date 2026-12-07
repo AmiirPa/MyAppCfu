@@ -471,7 +471,7 @@ private fun ColorfulMindMapSection(
             spacing = 6.dp,
             tag = "mindmap_branch_chips"
         ) {
-            items(branches.size) { idx ->
+            items(branches.size, key = { "mm_branch_$it" }, contentType = { "mm_branch_chip" }) { idx ->
                 val branch = branches[idx]
                 val bColor = Color(branch.colorHex)
                 val isSelected = idx == selectedBranchIndex

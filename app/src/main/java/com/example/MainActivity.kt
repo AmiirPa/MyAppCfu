@@ -100,6 +100,26 @@ class MainActivity : ComponentActivity() {
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
 
+        // ui-beauty: خروج نرم از صفحهٔ آغازین (Android 12+): نشان کمی بزرگ می‌شود و کل لایه
+        // در ۲۸۰ میلی‌ثانیه محو می‌شود، به‌جای پرش ناگهانی به اولین قاب برنامه.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching {
+                splashScreen.setOnExitAnimationListener { splashView ->
+                    val interpolator = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
+                    splashView.iconView?.animate()
+                        ?.scaleX(1.12f)?.scaleY(1.12f)?.alpha(0f)
+                        ?.setDuration(240L)?.setInterpolator(interpolator)?.start()
+                    splashView.animate()
+                        .alpha(0f)
+                        .setStartDelay(40L)
+                        .setDuration(280L)
+                        .setInterpolator(interpolator)
+                        .withEndAction { splashView.remove() }
+                        .start()
+                }
+            }
+        }
+
         // Android 15 / 16 / 17 Edge-to-Edge: transparent system bars with system-managed contrast
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

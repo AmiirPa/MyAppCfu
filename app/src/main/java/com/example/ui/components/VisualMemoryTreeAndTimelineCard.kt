@@ -181,20 +181,14 @@ fun VisualMemoryTreeAndTimelineCard(
     var selectedMainTab by remember(lesson?.id, normalizedSub) { mutableIntStateOf(defaultTab) }
     // گیت کاهش حرکت: وقتی reduceMotion روشن است، اصلاً انیمیشن بی‌پایان اجرا نمی‌شود
     val reduceMotionEnabled = com.example.ui.calm.art.reduceMotion()
-    val pulseFraction = if (reduceMotionEnabled) {
-        0f
+    // perf: تپش به‌صورت State نگه داشته و فقط در مرحلهٔ رسم/جای‌گذاری خوانده می‌شود
+    // (قبلاً `.value` در ترکیب خوانده می‌شد و کل این کارت بزرگ ۶۰ بار در ثانیه دوباره ترکیب می‌شد).
+    val pulseState: androidx.compose.runtime.State<Float> = if (reduceMotionEnabled) {
+        remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     } else {
-        val infiniteTransition = rememberInfiniteTransition(label = "visual_tree_pulse")
-        infiniteTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 2000, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "pulse_fraction"
-        ).value
+        com.example.ui.calm.art.rememberLoop(2000, reverse = true, easing = FastOutSlowInEasing, still = 0f)
     }
+    val pulseFraction: () -> Float = remember(pulseState) { { pulseState.value } }
 
     val subjectSpecificTrees = remember(normalizedSub) {
         when (normalizedSub) {
@@ -433,7 +427,7 @@ fun VisualMemoryTreeAndTimelineCard(
 @Composable
 private fun InteractiveZoomPanTreeExplorer(
     trees: List<ZoomPanTreeModel>,
-    pulseFraction: Float
+    pulseFraction: () -> Float
 ) {
     var selectedTreeIdx by remember(trees) { mutableIntStateOf(0) }
     val activeTree = trees[selectedTreeIdx.coerceIn(0, trees.lastIndex)]
@@ -652,7 +646,7 @@ private fun InteractiveZoomPanTreeExplorer(
                             style = Stroke(
                                 width = if (isChosen) 5f else 2.5f,
                                 pathEffect = if (isChosen) {
-                                    PathEffect.dashPathEffect(floatArrayOf(16f, 8f), phase = -pulseFraction * 24f)
+                                    PathEffect.dashPathEffect(floatArrayOf(16f, 8f), phase = -pulseFraction() * 24f)
                                 } else null
                             )
                         )
@@ -668,7 +662,7 @@ private fun InteractiveZoomPanTreeExplorer(
                             style = Stroke(
                                 width = if (isChosen) 3.5f else 2f,
                                 pathEffect = if (isChosen) {
-                                    PathEffect.dashPathEffect(floatArrayOf(12f, 6f), phase = -pulseFraction * 18f)
+                                    PathEffect.dashPathEffect(floatArrayOf(12f, 6f), phase = -pulseFraction() * 18f)
                                 } else null
                             )
                         )
@@ -900,7 +894,7 @@ private fun InteractiveZoomPanTreeExplorer(
 @Composable
 private fun StepByStepComposeGrammarAnimator(
     scenarios: List<StepByStepGrammarScenario> = remember { buildStepByStepGrammarScenarios() },
-    pulseFraction: Float
+    pulseFraction: () -> Float
 ) {
     var selectedScenarioIdx by remember(scenarios) { mutableIntStateOf(0) }
     val activeScenario = scenarios[selectedScenarioIdx.coerceIn(0, scenarios.lastIndex)]
@@ -1116,7 +1110,6 @@ private fun StepByStepComposeGrammarAnimator(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             frame.tokens.forEach { token ->
-                                val bounceOffset = if (token.isHighlighted) (-3f * pulseFraction).roundToInt() else 0
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
                                     color = if (token.isHighlighted) token.color else token.color.copy(alpha = 0.14f),
@@ -1125,7 +1118,9 @@ private fun StepByStepComposeGrammarAnimator(
                                         color = token.color
                                     ),
                                     shadowElevation = if (token.isHighlighted) 4.dp else 0.dp,
-                                    modifier = Modifier.offset { IntOffset(0, bounceOffset) }
+                                    modifier = Modifier.offset {
+                                        IntOffset(0, if (token.isHighlighted) (-3f * pulseFraction()).roundToInt() else 0)
+                                    }
                                 ) {
                                     Column(
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),

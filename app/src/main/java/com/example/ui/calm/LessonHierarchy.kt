@@ -19,6 +19,8 @@ enum class SchoolStage(val title: String) {
 @Suppress("UnusedReceiverParameter")
 fun Grade.stage(): SchoolStage = SchoolStage.HIGH
 
+/** perf: نمونه‌ها پس از ساخت هرگز تغییر نمی‌کنند؛ Compose می‌تواند ترکیب را رد کند. */
+@androidx.compose.runtime.Immutable
 data class BookGroup(
     val key: String,
     val title: String,
