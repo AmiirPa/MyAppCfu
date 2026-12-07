@@ -47,6 +47,20 @@ object PlannerLaunch {
         return true
     }
 
+    /**
+     * The exam target is set once, in this app's planner profile, and handed to the Konkur planner:
+     * فرهنگیان → FARHANGIAN, رتبهٔ کنکور → KONKUR, نهایی ۲۰ / از صفر تا قبولی → BOTH (both need نهایی and کنکور).
+     */
+    fun applyGoal(context: Context, goal: com.example.data.adaptive.StudyGoalTrack) {
+        if (!available) return
+        val t = when (goal) {
+            com.example.data.adaptive.StudyGoalTrack.FARHANGIAN_TOP -> ir.konkur.engine.Target.FARHANGIAN
+            com.example.data.adaptive.StudyGoalTrack.HUMANITIES_TOP_RANK -> ir.konkur.engine.Target.KONKUR
+            else -> ir.konkur.engine.Target.BOTH
+        }
+        runCatching { ir.konkur.planner.bridge.PlannerSync.applyHostTarget(context.applicationContext, t) }
+    }
+
     /** the app's lesson progress may have changed (called from MainActivity.onStop) */
     fun onProgressMaybeChanged(context: Context) {
         if (!available) return
