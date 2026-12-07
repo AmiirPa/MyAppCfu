@@ -268,7 +268,7 @@ fun prerequisitesFor(
     progress: Map<String, CloudLessonProgress>,
     explicit: List<com.example.data.curriculum.LessonPrerequisiteLink>
 ): List<PrereqItem> {
-    val byId = if (all === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
+    val byId = if (FlashcardAndQuizBank.isGlobalCatalog(all)) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
     val out = LinkedHashMap<String, PrereqItem>()
     if (!lesson.isFromZeroFoundation()) {
         fromZeroLessonsOf(lesson.normalizedSubjectId(), all)

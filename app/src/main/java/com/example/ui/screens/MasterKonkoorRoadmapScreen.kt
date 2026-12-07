@@ -178,7 +178,7 @@ fun MasterKonkoorRoadmapScreen(
     val roadSteps = LearningPath1406.steps
     val roadProgress = uiState.lessonProgressMap
     val roadLessonById = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) FlashcardAndQuizBank.lessonsById
         else uiState.allLessons.associateBy { it.id }
     }
     val roadCurrent = remember(roadProgress, roadLessonById) {
