@@ -1474,11 +1474,11 @@ object NativeTextbookPdfGenerator {
                         ribbonColorRgb = AndroidColor.rgb(5, 150, 105)
                     )
                 }
-                if (step.memoryTrick.isNotBlank()) {
+                if (com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick).isNotBlank()) {
                     ensureSpace(50f)
                     y = drawFramedBox(
                         canvas,
-                        "💡 رمز و تکنیک سریع: ${step.memoryTrick}",
+                        "💡 رمز و تکنیک سریع: ${com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick)}",
                         subtitlePaint,
                         y
                     )
@@ -2232,7 +2232,7 @@ fun InAppTextbookPdfViewerDialog(
                                                             )
                                                         }
 
-                                                        if (step.memoryTrick.isNotBlank()) {
+                                                        if (com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick).isNotBlank()) {
                                                             Surface(
                                                                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
                                                                 shape = RoundedCornerShape(14.dp),
@@ -2240,7 +2240,7 @@ fun InAppTextbookPdfViewerDialog(
                                                                 modifier = Modifier.fillMaxWidth()
                                                             ) {
                                                                 BiDiText(
-                                                                    text = "💡 رمز طلایی کتاب: ${step.memoryTrick}",
+                                                                    text = "💡 رمز طلایی کتاب: ${com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick)}",
                                                                     style = MaterialTheme.typography.bodySmall,
                                                                     fontWeight = FontWeight.Bold,
                                                                     color = MaterialTheme.colorScheme.onSecondaryContainer,

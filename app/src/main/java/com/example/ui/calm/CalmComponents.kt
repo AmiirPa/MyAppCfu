@@ -308,6 +308,9 @@ fun SectionHeader(
             .padding(start = ScreenPadding, end = if (action != null) 8.dp else ScreenPadding, top = 26.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // Graphics Pro: نشانهٔ کوچک عمودی گرادیانی کنار هر سرتیتر بخش (ریتم بصری یکدست؛ زیرخط نیست)
+        SectionAccentTick()
+        Spacer(Modifier.width(10.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -328,6 +331,19 @@ fun SectionHeader(
             }
         }
     }
+}
+
+/** نشانهٔ عمودی گرادیانی (اصلی ← سوم) کنار سرتیتر بخش. */
+@Composable
+fun SectionAccentTick(modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .width(4.dp)
+            .height(18.dp)
+            .clip(RoundedCornerShape(2.dp))
+            .background(Brush.verticalGradient(listOf(c.primary, androidx.compose.ui.graphics.lerp(c.primary, c.tertiary, 0.7f))))
+    )
 }
 
 /** کارت گروهی: چند ردیف هم‌خانواده زیر هم با جداکنندهٔ ظریف (الگوی تنظیمات iOS/Material). */
