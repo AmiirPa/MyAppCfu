@@ -137,6 +137,9 @@ object KeyPhraseMarkup {
 
     /** عدد/تاریخ مهم: سال‌ها و عددهای ≥ ۳ رقم، تاریخ با «/»، یا عددی که پیش/پس از آن واژهٔ تاریخ است. */
     private fun numbersAndDates(t: String): List<MarkSpan> = NUMBER.findAll(t).mapNotNull { m ->
+        // a number inside a formula (LTR isolate LRI…PDI) is part of the formula: highlighting it drew one digit
+        // group of the formula bold on a coloured background, so the formula no longer looked like one piece
+        if (insideIsolate(t, m.range.first)) return@mapNotNull null
         val digits = m.value.count { it.isDigit() }
         var end = m.range.last + 1
         val after = t.substring(end).trimStart()
@@ -148,6 +151,15 @@ object KeyPhraseMarkup {
         if (listIndex) return@mapNotNull null
         if (digits >= 3 || m.value.contains('/') || dateWord != null || yearCue) MarkSpan(m.range.first, end, MarkKind.NUMBER_DATE) else null
     }.toList()
+
+    private fun insideIsolate(t: String, at: Int): Boolean {
+        var depth = 0
+        for (k in 0 until at) when (t[k]) {
+            '\u2066', '\u2067', '\u2068' -> depth++
+            '\u2069' -> if (depth > 0) depth--
+        }
+        return depth > 0
+    }
 
     /** بدون هم‌پوشانی، بدون هایلایت کل جمله، با سقف تعداد. */
     fun resolve(text: String, candidates: List<MarkSpan>): List<MarkSpan> {

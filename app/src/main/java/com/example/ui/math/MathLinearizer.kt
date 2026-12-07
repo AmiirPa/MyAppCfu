@@ -13,12 +13,12 @@ object MathLinearizer {
     private const val RLI = '\u2067'
     private const val PDI = '\u2069'
 
-    private val SUP = mapOf(
+    internal val SUP = mapOf(
         '0' to '⁰', '1' to '¹', '2' to '²', '3' to '³', '4' to '⁴', '5' to '⁵', '6' to '⁶', '7' to '⁷', '8' to '⁸', '9' to '⁹',
         '+' to '⁺', '−' to '⁻', '-' to '⁻', '=' to '⁼', '(' to '⁽', ')' to '⁾', 'n' to 'ⁿ', 'i' to 'ⁱ', 'x' to 'ˣ', 'y' to 'ʸ',
         '∘' to '°', '°' to '°', '′' to '′', 'm' to 'ᵐ', 'k' to 'ᵏ', 'a' to 'ᵃ', 'b' to 'ᵇ', 'c' to 'ᶜ', 'd' to 'ᵈ', 'e' to 'ᵉ', 't' to 'ᵗ', 'r' to 'ʳ', 'p' to 'ᵖ'
     )
-    private val SUB = mapOf(
+    internal val SUB = mapOf(
         '0' to '₀', '1' to '₁', '2' to '₂', '3' to '₃', '4' to '₄', '5' to '₅', '6' to '₆', '7' to '₇', '8' to '₈', '9' to '₉',
         '+' to '₊', '−' to '₋', '-' to '₋', '=' to '₌', '(' to '₍', ')' to '₎', 'n' to 'ₙ', 'i' to 'ᵢ', 'j' to 'ⱼ', 'x' to 'ₓ',
         'm' to 'ₘ', 'k' to 'ₖ', 'a' to 'ₐ', 'e' to 'ₑ', 'o' to 'ₒ', 't' to 'ₜ', 'r' to 'ᵣ', 'p' to 'ₚ', 's' to 'ₛ', 'h' to 'ₕ', 'l' to 'ₗ'

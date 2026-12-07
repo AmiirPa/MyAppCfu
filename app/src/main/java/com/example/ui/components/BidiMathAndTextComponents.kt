@@ -91,7 +91,9 @@ object BidiFormatter {
     private const val LRM = "\u200E" // Left-to-Right Mark
     private const val RLM = "\u200F" // Right-to-Left Mark
     private const val MATH_MINUS = '−' // U+2212 true mathematical minus
-    private val BIDI_CONTROL_REGEX = Regex("[\u2066\u2067\u2068\u2069\u202A-\u202E\u200E\u200F]")
+    // U+2060 (word joiner) is added by MathEngine.glue to keep a formula on one line; it is stripped with the
+    // isolates and put back by MathRunIsolator, so re-formatting formatted text stays idempotent.
+    private val BIDI_CONTROL_REGEX = Regex("[\u2066\u2067\u2068\u2069\u202A-\u202E\u200E\u200F\u2060]")
 
     private val persianDigits = charArrayOf('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹')
     private val memoCache: MutableMap<String, String> = Collections.synchronizedMap(
@@ -179,7 +181,7 @@ object BidiFormatter {
     fun isProsodyScansionOrLine(s: String): Boolean {
         if (s.isBlank()) return false
         val clean = if (s.any {
-                it == '\u200E' || it == '\u200F' || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069'
+                it == '\u200E' || it == '\u200F' || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069' || it == '\u2060'
             }
         ) {
             s.replace(BIDI_CONTROL_REGEX, "").trim()
@@ -437,7 +439,7 @@ object BidiFormatter {
     private fun formatProseWithoutLatex(raw: String, persianDigitsMode: Boolean): String {
 
         val stripBidiControls = if (raw.any {
-                it == '\u200E' || it == '\u200F' || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069'
+                it == '\u200E' || it == '\u200F' || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069' || it == '\u2060'
             }
         ) {
             raw.replace(BIDI_CONTROL_REGEX, "")
@@ -1749,7 +1751,8 @@ fun BiDiText(
                         source = b.source,
                         fontSize = style.fontSize,
                         color = if (color == Color.Unspecified) MaterialTheme.colorScheme.onSurface else color,
-                        persianDigits = themeController.usePersianDigits
+                        persianDigits = themeController.usePersianDigits,
+                        fontFamily = style.fontFamily
                     )
                     is com.example.ui.math.MathEngine.MathBlock.Prose -> BiDiProseBlock(
                         rawText = b.text,

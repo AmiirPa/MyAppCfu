@@ -13,15 +13,15 @@ import org.junit.Test
  */
 class MathEngineIntegrationTest {
 
-    private val controls = Regex("[\u2066-\u2069\u202A-\u202E\u200E\u200F\u2063]")
+    private val controls = Regex("[\u2066-\u2069\u202A-\u202E\u200E\u200F\u2063\u2060]")
 
     @Test
     fun bidi_formatter_renders_latex_as_isolated_islands_and_is_idempotent() {
         val raw = "درآمد کل از رابطهٔ \\(TR=P\\times Q\\) به دست می‌آید و سود \\(\\text{Profit}=TR-TC\\) است."
         val once = BidiFormatter.formatMixedPersianText(raw, true)
         assertFalse("raw LaTeX must never reach the screen: $once", once.contains('\\'))
-        assertTrue(once.contains("\u2066\u2063TR = P × Q\u2063\u2069"))
-        assertTrue(once.contains("\u2066\u2063Profit = TR − TC\u2063\u2069"))
+        assertTrue(MathEngine.unglue(once).contains("\u2066\u2063TR = P × Q\u2063\u2069"))
+        assertTrue(MathEngine.unglue(once).contains("\u2066\u2063Profit = TR − TC\u2063\u2069"))
         assertEquals(once, BidiFormatter.formatMixedPersianText(once, true))
         // display formula becomes its own line
         val disp = BidiFormatter.formatMixedPersianText("تراکم:\n\\[D=\\frac{P}{A}\\]", true)

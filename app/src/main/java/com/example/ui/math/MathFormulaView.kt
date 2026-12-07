@@ -29,6 +29,9 @@ import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -64,12 +67,18 @@ fun MathFormula(
     display: Boolean = true,
     fontSize: TextUnit = 19.sp,
     color: Color = Color.Unspecified,
-    persianDigits: Boolean = BidiFormatter.usePersianDigits
+    persianDigits: Boolean = BidiFormatter.usePersianDigits,
+    fontFamily: FontFamily? = null
 ) {
     val result = remember(source) { MathEngine.parse(source) }
     val ink = if (color == Color.Unspecified) MaterialTheme.colorScheme.onSurface else color
     val spoken = remember(source) { MathEngine.speak(source) }
-    val family = MaterialTheme.typography.bodyLarge.fontFamily
+    // the app's font: the caller's text style first (MathAwareText passes its prose style), then the surrounding
+    // text style, then the theme's body font — never the platform default typeface
+    val family = fontFamily ?: LocalTextStyle.current.fontFamily ?: MaterialTheme.typography.bodyLarge.fontFamily
+    // every glyph box is cut to its ink (see Glyph), so the formula itself gets a little air above and below: its
+    // ink can then never touch, or be clipped by, a card/option shape around it, at any font scale
+    val air = with(LocalDensity.current) { (fontSize.toPx() * if (display) 0.3f else 0.12f).toDp() }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         BoxWithConstraints(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }) {
             val scroll = rememberScrollState()
@@ -77,7 +86,7 @@ fun MathFormula(
                 Modifier
                     .horizontalScroll(scroll)
                     .widthIn(min = maxWidth)
-                    .padding(vertical = if (display) 6.dp else 0.dp),
+                    .padding(vertical = air),
                 contentAlignment = if (display) Alignment.Center else Alignment.CenterStart
             ) {
                 when (result) {
@@ -158,21 +167,94 @@ private fun AtomView(a: MathNode.Atom, st: MathStyle, unary: Boolean) {
     }
 }
 
+/**
+ * One run of text inside a formula, measured by its INK, not by the font's line box.
+ *
+ * The app font (Vazirmatn) has a very tall line box (ascent 1.03 em + descent 0.54 em, made for Persian dots and
+ * descenders) while digits and Latin letters only use 0…0.72 em. Built from those boxes, a fraction put ~0.6 em of
+ * empty space between its numerator and the bar and ~0.5 em under it, so on the phone a fraction looked torn in
+ * two halves (one high above the line, one far below), radicals and brackets were far too tall, and scripts and
+ * limits drifted. Every glyph box is now its real ink bounds (from the resolved app typeface) plus a hairline, so
+ * the layout is the same for any font; the text itself is drawn unchanged at its own baseline.
+ */
 @Composable
 private fun Glyph(text: String, st: MathStyle, italic: Boolean, rtl: Boolean, weight: FontWeight? = null) {
-    Text(
-        text = text,
-        style = TextStyle(
-            fontSize = st.fontSize,
-            color = st.color,
-            fontFamily = st.fontFamily,
-            fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
-            fontWeight = weight,
-            textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr
-        ),
-        softWrap = false,
-        maxLines = 1
-    )
+    val resolver = LocalFontFamilyResolver.current
+    val px = with(LocalDensity.current) { st.fontSize.toPx() }
+    val ink = remember(text, st.fontFamily, weight, italic, px, resolver) {
+        MathInk.bounds(resolver, st.fontFamily, weight, italic, text, px)
+    }
+    Layout(content = {
+        Text(
+            text = text,
+            style = TextStyle(
+                fontSize = st.fontSize,
+                color = st.color,
+                fontFamily = st.fontFamily,
+                fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+                fontWeight = weight,
+                textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr,
+                platformStyle = PlatformTextStyle(includeFontPadding = false)
+            ),
+            softWrap = false,
+            maxLines = 1
+        )
+    }) { ms, _ ->
+        val p = ms[0].measure(Constraints())
+        val base = p.baselineOr()
+        if (ink == null) return@Layout layout(p.width, p.height, mapOf(FirstBaseline to base, LastBaseline to base)) { p.placeRelative(0, 0) }
+        val hair = max(1, (px * 0.04f).roundToInt())
+        val asc = ink.ascent + hair
+        val desc = ink.descent + hair
+        layout(p.width, asc + desc, mapOf(FirstBaseline to asc, LastBaseline to asc)) { p.placeRelative(0, asc - base) }
+    }
+}
+
+/** Ink extent of a text run above/below its baseline, in px, read from the same typeface Compose draws with. */
+internal object MathInk {
+    data class Ink(val ascent: Int, val descent: Int)
+
+    fun bounds(
+        resolver: androidx.compose.ui.text.font.FontFamily.Resolver,
+        family: FontFamily?,
+        weight: FontWeight?,
+        italic: Boolean,
+        text: String,
+        px: Float
+    ): Ink? = try {
+        val tf = resolver.resolve(family, weight ?: FontWeight.Normal, if (italic) FontStyle.Italic else FontStyle.Normal).value
+            as? android.graphics.Typeface
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        if (tf != null) paint.typeface = tf
+        paint.textSize = px
+        val r = android.graphics.Rect()
+        paint.getTextBounds(text, 0, text.length, r)
+        if (r.isEmpty) Ink(0, 0) else Ink(max(0, -r.top), max(0, r.bottom))
+    } catch (_: Throwable) {
+        null
+    }
+
+    /** Height of the centre of «−» above the baseline (the math axis), or null when the font cannot be read. */
+    fun axis(resolver: androidx.compose.ui.text.font.FontFamily.Resolver, family: FontFamily?, px: Float): Int? = try {
+        val tf = resolver.resolve(family, FontWeight.Normal, FontStyle.Normal).value as? android.graphics.Typeface
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        if (tf != null) paint.typeface = tf
+        paint.textSize = px
+        val r = android.graphics.Rect()
+        paint.getTextBounds("\u2212", 0, 1, r)
+        val a = -(r.top + r.bottom) / 2
+        if (r.isEmpty || a <= 0 || a > px * 0.5f) null else a
+    } catch (_: Throwable) {
+        null
+    }
+}
+
+/** Math axis (centre of the minus sign) above the baseline, in px, for the given style's font. */
+@Composable
+private fun rememberAxis(st: MathStyle): Int {
+    val resolver = LocalFontFamilyResolver.current
+    val px = with(LocalDensity.current) { st.fontSize.toPx() }
+    return remember(st.fontFamily, px, resolver) { MathInk.axis(resolver, st.fontFamily, px) ?: (px * 0.26f).roundToInt() }
 }
 
 @Composable
@@ -213,6 +295,7 @@ private fun FractionView(f: MathNode.Fraction, st: MathStyle) {
     val part = st.fractionPart()
     val density = LocalDensity.current
     val em = with(density) { st.fontSize.toPx() }
+    val axis = rememberAxis(st)
     Layout(content = {
         MathNodeView(f.numerator, part)
         MathNodeView(f.denominator, part)
@@ -221,13 +304,14 @@ private fun FractionView(f: MathNode.Fraction, st: MathStyle) {
         val num = ms[0].measure(Constraints())
         val den = ms[1].measure(Constraints())
         val pad = (em * 0.12f).roundToInt()
-        val gap = (em * 0.14f).roundToInt()
+        val gap = (em * 0.16f).roundToInt()
         val thick = max(1, (em * 0.06f).roundToInt())
         val w = max(num.width, den.width) + 2 * pad
         val bar = ms[2].measure(Constraints.fixed(w, thick))
         val barY = num.height + gap
         val h = barY + thick + gap + den.height
-        val baseline = barY + thick / 2 + (em * 0.27f).roundToInt()
+        // the bar sits on the math axis (centre of − and =), wherever the font puts it
+        val baseline = barY + thick / 2 + axis
         layout(w, h, mapOf(FirstBaseline to baseline, LastBaseline to baseline)) {
             num.placeRelative((w - num.width) / 2, 0)
             bar.placeRelative(0, barY)
@@ -254,7 +338,8 @@ private fun ScriptsView(
         val supP = if (sup != null) ms[idx++].measure(Constraints()) else null
         val subP = if (sub != null) ms[idx].measure(Constraints()) else null
         val bBase = b.baselineOr()
-        val tall = b.height > em * 1.6f
+        // a base taller than a bracket (fraction, matrix, big operator) takes its scripts at its corners
+        val tall = b.height > em * 1.3f
         val supBaseline = supP?.let { if (tall) (it.baselineOr() * 0.55f).roundToInt() else bBase - (em * 0.42f).roundToInt() }
         val subBaseline = subP?.let { if (tall) b.height - (it.height - it.baselineOr()) + (em * 0.1f).roundToInt() else bBase + (em * 0.24f).roundToInt() }
         val supTop = if (supP != null && supBaseline != null) supBaseline - supP.baselineOr() else 0
@@ -287,14 +372,17 @@ private fun RootView(r: MathNode.Root, st: MathStyle) {
         val rad = ms[0].measure(Constraints())
         val idx = if (ms.size > 1) ms[1].measure(Constraints()) else null
         val lead = (em * 0.62f).roundToInt()
-        val topGap = (em * 0.18f).roundToInt()
+        val topGap = (em * 0.14f).roundToInt()
         val idxShift = idx?.let { max(0, it.width - (lead * 0.45f).roundToInt()) } ?: 0
         val w = idxShift + lead + rad.width + (em * 0.08f).roundToInt()
-        val h = rad.height + topGap
+        // strut: √x and √b get the same bar height (digit height), and the hook reaches just below the baseline
+        val radAsc = max(rad.baselineOr(), (em * 0.76f).roundToInt())
+        val radDesc = max(rad.height - rad.baselineOr(), (em * 0.08f).roundToInt())
+        val h = topGap + radAsc + radDesc
         geometry[0] = idxShift.toFloat()
-        val baseline = rad.baselineOr() + topGap
+        val baseline = topGap + radAsc
         layout(w, h, mapOf(FirstBaseline to baseline, LastBaseline to baseline)) {
-            rad.placeRelative(idxShift + lead, topGap)
+            rad.placeRelative(idxShift + lead, baseline - rad.baselineOr())
             idx?.placeRelative(0, (h * 0.5f).roundToInt() - idx.height)
         }
     }
@@ -331,11 +419,14 @@ private fun FencedBox(open: String, close: String, st: MathStyle, content: @Comp
         }
     ) { ms, _ ->
         val body = ms[0].measure(Constraints())
-        val vpad = (em * 0.08f).roundToInt()
-        val h = body.height + 2 * vpad
-        val baseline = body.baselineOr() + vpad
+        val vpad = (em * 0.06f).roundToInt()
+        // strut: a bracket is never shorter than a text parenthesis of the font (~0.80 em up, ~0.22 em down)
+        val asc = max(body.baselineOr(), (em * 0.80f).roundToInt())
+        val desc = max(body.height - body.baselineOr(), (em * 0.22f).roundToInt())
+        val h = asc + desc + 2 * vpad
+        val baseline = asc + vpad
         layout(lw + body.width + rw, h, mapOf(FirstBaseline to baseline, LastBaseline to baseline)) {
-            body.placeRelative(lw, vpad)
+            body.placeRelative(lw, baseline - body.baselineOr())
         }
     }
 }
@@ -403,11 +494,10 @@ private fun BigOperatorView(op: MathNode.BigOperator, st: MathStyle) {
         var i = 1
         val up = if (op.upper != null) ms[i++].measure(Constraints()) else null
         val low = if (op.lower != null) ms[i].measure(Constraints()) else null
-        val gap = (em * 0.06f).roundToInt()
-        // the sign's text box has empty ascent/descent around the glyph: pull the limits onto the sign itself
-        // (word operators such as lim have no empty space above, so only their lower limit is pulled).
-        val pullUp = if (isWord) 0 else (sym.height * 0.14f).roundToInt()
-        val pullLow = (sym.height * if (isWord) 0.06f else 0.12f).roundToInt()
+        val gap = (em * 0.1f).roundToInt()
+        // glyph boxes are ink-tight, so limits simply sit a small gap above/below the sign
+        val pullUp = 0
+        val pullLow = 0
         val w = maxOf(sym.width, up?.width ?: 0, low?.width ?: 0)
         val upH = up?.let { max(0, it.height + gap - pullUp) } ?: 0
         val lowTop = upH + sym.height + gap - (if (low != null) pullLow else 0)
@@ -437,10 +527,11 @@ private fun IntegralView(op: MathNode.BigOperator, symbolStyle: MathStyle, st: M
         // the sign's ink overhangs its advance width (top hook to the right), so the upper limit starts past it;
         // the lower limit sits just below and right of the bottom hook (a Persian zero «۰» is a dot and must not
         // touch the stem, or it reads as punctuation)
-        val upX = sym.width + (em * 0.16f).roundToInt()
-        val lowX = sym.width + (em * 0.02f).roundToInt()
-        val upY = -(em * 0.12f).roundToInt()
-        val lowY = sym.height - (low?.height ?: 0) + (em * 0.3f).roundToInt()
+        // (the sign's box is its ink: limits hang at its top-right and bottom-right corners)
+        val upX = sym.width + (em * 0.06f).roundToInt()
+        val lowX = sym.width - (em * 0.08f).roundToInt()
+        val upY = -((up?.height ?: 0) * 0.35f).roundToInt()
+        val lowY = sym.height - ((low?.height ?: 0) * 0.6f).roundToInt()
         val top = minOf(0, upY)
         val bottom = maxOf(sym.height, low?.let { lowY + it.height } ?: 0)
         val w = maxOf(sym.width, up?.let { upX + it.width } ?: 0, low?.let { lowX + it.width } ?: 0) + (em * 0.12f).roundToInt()
@@ -458,6 +549,7 @@ private fun IntegralView(op: MathNode.BigOperator, symbolStyle: MathStyle, st: M
 @Composable
 private fun GridView(rows: List<List<MathNode>>, st: MathStyle, leftAlign: Boolean) {
     val em = with(LocalDensity.current) { st.fontSize.toPx() }
+    val axis = rememberAxis(st)
     val cols = rows.maxOfOrNull { it.size } ?: 0
     Layout(content = {
         rows.forEach { r -> for (c in 0 until cols) { val n = r.getOrNull(c); if (n != null) MathNodeView(n, st) else Box(Modifier) } }
@@ -466,8 +558,9 @@ private fun GridView(rows: List<List<MathNode>>, st: MathStyle, leftAlign: Boole
         val colGap = (em * if (leftAlign) 1.0f else 0.8f).roundToInt()
         val rowGap = (em * 0.3f).roundToInt()
         val colW = IntArray(cols)
-        val rowAsc = IntArray(rows.size)
-        val rowDesc = IntArray(rows.size)
+        // strut per row (digit height / small depth) so rows of short cells are evenly spaced
+        val rowAsc = IntArray(rows.size) { (em * 0.74f).roundToInt() }
+        val rowDesc = IntArray(rows.size) { (em * 0.06f).roundToInt() }
         rows.indices.forEach { r ->
             for (c in 0 until cols) {
                 val p = ps[r * cols + c]
@@ -480,7 +573,7 @@ private fun GridView(rows: List<List<MathNode>>, st: MathStyle, leftAlign: Boole
         val pad = (em * 0.15f).roundToInt()
         val w = colW.sum() + colGap * max(0, cols - 1) + 2 * pad
         val h = rows.indices.sumOf { rowAsc[it] + rowDesc[it] } + rowGap * max(0, rows.size - 1)
-        val baseline = h / 2 + (em * 0.27f).roundToInt()
+        val baseline = h / 2 + axis
         layout(w, h, mapOf(FirstBaseline to baseline, LastBaseline to baseline)) {
             var y = 0
             rows.indices.forEach { r ->
@@ -533,8 +626,8 @@ private fun AccentView(a: MathNode.Accent, st: MathStyle) {
             val baseline = b.baselineOr()
             return@Layout layout(b.width, h, mapOf(FirstBaseline to baseline, LastBaseline to baseline)) { b.placeRelative(0, 0) }
         }
-        // top of the ink: x-height for a lone short letter (x̄, ā), cap height otherwise
-        val inkTop = b.baselineOr() - em * (if (isXHeightAtom(a.base)) 0.56f else 0.76f)
+        // glyph boxes are ink-tight, so the top of the base's box is the top of its ink (x̄ low, Ā high)
+        val inkTop = 0f
         val extent = when (a.accent) { "^" -> markH * 0.8f; "→" -> em * 0.2f + stroke * 2; else -> stroke * 2 }
         val wantTop = inkTop - em * 0.08f - extent
         val pad = if (wantTop < 0f) kotlin.math.ceil(-wantTop).toInt() else 0
@@ -545,6 +638,3 @@ private fun AccentView(a: MathNode.Accent, st: MathStyle) {
         }
     }
 }
-
-private fun isXHeightAtom(n: MathNode): Boolean =
-    n is MathNode.Atom && n.text.length == 1 && n.text[0] in "acegmnopqrsuvwxyzαγεηικμνοπρστυχω"
