@@ -475,43 +475,46 @@ fun CalmAppRoot(
                             )
                             .fillMaxSize()
                     ) {
-                        // v7 فوق‌گرافیکی ۲: لایهٔ گذار «عنصر مشترک» (مدال تصویر درس از کارت تا قاب صفحهٔ درس).
-                        androidx.compose.animation.SharedTransitionLayout(Modifier.fillMaxSize()) {
-                        val sharedScope = this
+                        // crash-jank-fix: لایهٔ «عنصر مشترک» (SharedTransitionLayout) برداشته شد. کل درخت ناوبری را
+                        // در هر فریم گذار دوبار اندازه‌گیری می‌کرد (lookahead) و کلید یکسان مدال درس در صفحه‌های
+                        // پیش‌ساختهٔ صفحه‌گردان (Compose 1.7) خطرِ خرابی داشت. گذار حالا ارزان است: محوشدن + لغزش کوتاه
+                        // (۲۲۰ میلی‌ثانیه، بدون scale که لایهٔ تمام‌صفحه می‌خواست) و بدون انیمیشن اندازه.
                         AnimatedContent(
                             targetState = screen,
                             contentKey = { it.key },
                             transitionSpec = {
                                 if (reduceMotion) {
-                                    EnterTransition.None togetherWith ExitTransition.None
+                                    (EnterTransition.None togetherWith ExitTransition.None).using(null)
                                 } else {
-                                    val enterSpec = tween<Float>(300, easing = com.example.ui.calm.ds.Motion.Emphasized)
-                                    val exitSpec = tween<Float>(180, easing = com.example.ui.calm.ds.Motion.Exit)
+                                    val inSpec = tween<Float>(NAV_ENTER_MS, easing = com.example.ui.calm.ds.Motion.Emphasized)
+                                    val outSpec = tween<Float>(NAV_EXIT_MS, easing = com.example.ui.calm.ds.Motion.Exit)
+                                    val slideSpec = tween<androidx.compose.ui.unit.IntOffset>(NAV_ENTER_MS, easing = com.example.ui.calm.ds.Motion.Emphasized)
                                     val targetImmersive = targetState.route.isImmersive()
                                     val initialImmersive = initialState.route.isImmersive()
                                     when {
                                         targetState.depth > initialState.depth && targetImmersive ->
-                                            (slideInVertically(tween(340, easing = com.example.ui.calm.ds.Motion.Emphasized)) { it / 12 } + scaleIn(enterSpec, initialScale = 0.97f) + fadeIn(enterSpec)) togetherWith
-                                                (fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 0.985f))
+                                            (slideInVertically(slideSpec) { it / 20 } + fadeIn(inSpec)) togetherWith fadeOut(outSpec)
                                         targetState.depth < initialState.depth && initialImmersive ->
-                                            (fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.985f)) togetherWith
-                                                (slideOutVertically(tween(260)) { it / 10 } + fadeOut(exitSpec))
-                                        // جلو رفتن در RTL: صفحهٔ تازه از سمت چپ می‌آید (حرکت فنری نرم + کمی بزرگ‌نمایی برای عمق).
+                                            fadeIn(inSpec) togetherWith
+                                                (slideOutVertically(tween(NAV_EXIT_MS)) { it / 20 } + fadeOut(outSpec))
+                                        // جلو رفتن در RTL: صفحهٔ تازه کمی از سمت چپ می‌آید.
                                         targetState.depth > initialState.depth ->
-                                            (slideInHorizontally(navSpring) { -it / 5 } + fadeIn(enterSpec) + scaleIn(navScaleSpring, initialScale = 0.96f)) togetherWith
-                                                (slideOutHorizontally(tween(260)) { it / 12 } + fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 0.97f))
+                                            (slideInHorizontally(slideSpec) { -it / 12 } + fadeIn(inSpec)) togetherWith fadeOut(outSpec)
                                         targetState.depth < initialState.depth ->
-                                            (slideInHorizontally(navSpring) { it / 5 } + fadeIn(enterSpec) + scaleIn(navScaleSpring, initialScale = 0.98f)) togetherWith
-                                                (slideOutHorizontally(tween(260)) { -it / 12 } + fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 1.02f))
-                                        else -> fadeIn(tween(220)) togetherWith fadeOut(tween(160))
-                                    }
+                                            (slideInHorizontally(slideSpec) { it / 12 } + fadeIn(inSpec)) togetherWith fadeOut(outSpec)
+                                        else -> fadeIn(tween(180)) togetherWith fadeOut(tween(NAV_EXIT_MS))
+                                    }.using(null)
                                 }
                             },
                             label = "calmNav"
                         ) { s ->
+                          // crash-jank-fix: حلقه‌های تزئینی (صحنه‌ها، هنر متحرک) در طول گذار متوقف می‌مانند تا
+                          // فریم‌های گذار فقط صرف جابه‌جایی صفحه شوند؛ پس از نشستن صفحه از همان فاز ادامه می‌دهند.
+                          val navSettled = transition.currentState == transition.targetState &&
+                              transition.targetState == androidx.compose.animation.EnterExitState.Visible
                           androidx.compose.runtime.CompositionLocalProvider(
-                            com.example.ui.calm.art.LocalSharedTransitionScope provides sharedScope,
-                            com.example.ui.calm.art.LocalNavAnimatedScope provides this
+                            com.example.ui.calm.art.LocalNavAnimatedScope provides this,
+                            com.example.ui.calm.art.LocalArtMotionActive provides navSettled
                           ) {
                             val route = s.route
                             if (route == null) {
@@ -532,7 +535,7 @@ fun CalmAppRoot(
                                             }
                                         }
                                         androidx.compose.runtime.CompositionLocalProvider(
-                                            com.example.ui.calm.art.LocalArtMotionActive provides pageVisible
+                                            com.example.ui.calm.art.LocalArtMotionActive provides (pageVisible && navSettled)
                                         ) {
                                             when (CalmTab.entries[page]) {
                                                 CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
@@ -558,7 +561,6 @@ fun CalmAppRoot(
                                 }
                             }
                           }
-                        }
                         }
                     }
                 }
@@ -597,7 +599,8 @@ private fun RouteContent(
         is Route.Chapter -> ChapterScreen(route.subjectId, route.chapterKey, uiState, nav)
         is Route.Book -> BookScreen(route.subjectId, route.bookKey, uiState, nav)
         is Route.Lesson -> {
-            val linkTitles = androidx.compose.runtime.remember(uiState.allLessons) { uiState.allLessons.associate { it.id to it.title } }
+            // crash-jank-fix: نقشهٔ عنوان‌ها یک بار برای کل فهرست (کش + گرم‌شده در پس‌زمینه)، نه با هر باز شدن درس.
+            val linkTitles = androidx.compose.runtime.remember(uiState.allLessons) { lessonTitleMap(uiState.allLessons) }
             val linker = androidx.compose.runtime.remember(linkTitles, nav) { LessonLinker(linkTitles) { id -> nav.push(Route.Lesson(id)) } }
             androidx.compose.runtime.CompositionLocalProvider(LocalLessonLinker provides linker) {
                 LessonReaderScreen(route.lessonId, viewModel, uiState, nav)
@@ -619,13 +622,6 @@ private fun RouteContent(
     }
 }
 
-/** فنرهای گذار صفحه‌ها (نرم، بدون لرزش زیاد). */
-private val navSpring = androidx.compose.animation.core.spring(
-    dampingRatio = 0.86f,
-    stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
-    visibilityThreshold = androidx.compose.ui.unit.IntOffset.VisibilityThreshold
-)
-private val navScaleSpring = androidx.compose.animation.core.spring<Float>(
-    dampingRatio = 0.8f,
-    stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow
-)
+/** گذار ناوبری: کوتاه و ارزان (crash-jank-fix). */
+private const val NAV_ENTER_MS = 220
+private const val NAV_EXIT_MS = 120

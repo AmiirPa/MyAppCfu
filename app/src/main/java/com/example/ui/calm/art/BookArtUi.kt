@@ -20,7 +20,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -37,7 +42,7 @@ import com.example.data.curriculum.ZeroLesson
 
 /*
  * اجزای نمایشی هنر کتاب/درس.
- *  • BookArt: لایهٔ رسم کش‌شده (drawWithCache + LruCache)؛ نسخهٔ متحرک فقط مقدار حلقهٔ مشترک
+ *  • BookArt: تصویر کش‌شده که در پس‌زمینه ساخته می‌شود (ArtRasters)؛ نسخهٔ متحرک فقط مقدار حلقهٔ مشترک
  *    (rememberLoop: در پس‌زمینه/تب نادیده می‌ایستد و «کاهش حرکت» را رعایت می‌کند) را در مرحلهٔ رسم می‌خواند.
  *  • تصویرک‌های فهرست هرگز متحرک نیستند تا LazyColumnهای بلند روان بمانند.
  */
@@ -45,22 +50,54 @@ import com.example.data.curriculum.ZeroLesson
 @Composable
 private fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
-/** رسم هنر یک کتاب یا درس با اندازهٔ Modifier. */
+/**
+ * رسم هنر یک کتاب یا درس با اندازهٔ Modifier.
+ * crash-jank-fix: هنر ایستا یک بار در پس‌زمینه به تصویر تبدیل می‌شود (ArtRasters) و تا آماده شدنش
+ * گرادیان سادهٔ همان رنگ‌ها رسم می‌شود؛ پس ترد UI در اولین فریم گذار هیچ مسیری نمی‌سازد. نسخهٔ متحرک
+ * لایهٔ خودش را دارد (graphicsLayer) تا حرکت هر فریم فقط همین قاب را دوباره رسم کند، نه کل صفحه را.
+ */
 @Composable
 fun BookArt(spec: BookArtSpec, mode: ArtMode, modifier: Modifier = Modifier, animated: Boolean = false) {
     val dark = isDarkTheme()
     val loop: State<Float>? = if (animated) rememberLoop(16000, still = 0.32f) else null
-    val draw = remember(spec, mode, dark, loop) {
-        Modifier.drawWithCache {
-            val art = builtArt(spec, mode, size, layoutDirection == LayoutDirection.Rtl, dark, density)
-            onDrawBehind {
-                drawBookArt(art)
-                // perf: مقدار انیمیشن فقط اینجا (مرحلهٔ رسم) خوانده می‌شود؛ ترکیب و چیدمان دوباره اجرا نمی‌شوند.
-                if (loop != null) drawBookArtAccent(art, loop.value)
-            }
-        }
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    var px by remember(spec, mode, rtl, dark) {
+        androidx.compose.runtime.mutableStateOf(ArtRasters.lastKnownSize(spec, mode, rtl, dark))
     }
-    Box(modifier.then(draw))
+    val raster = androidx.compose.runtime.produceState(ArtRasters.peek(spec, mode, px, rtl, dark), spec, mode, px, rtl, dark, density) {
+        val ready = ArtRasters.peek(spec, mode, px, rtl, dark)
+        value = ready ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { ArtRasters.getOrBuild(spec, mode, px, rtl, dark, density) }.getOrNull()
+        } ?: value
+    }
+    val placeholder = remember(spec, dark) {
+        val deep = Color(0xFF070A12)
+        if (dark) Brush.linearGradient(listOf(lerp(spec.c0, deep, 0.28f), lerp(spec.c1, deep, 0.2f), lerp(spec.c2, deep, 0.12f)))
+        else Brush.linearGradient(listOf(spec.c0, spec.c1, spec.c2))
+    }
+    Box(
+        modifier
+            .onSizeChanged { if (it.width > 0 && it.height > 0) px = it }
+            .then(if (loop != null) Modifier.graphicsLayer() else Modifier)
+            .drawBehind {
+                val r = raster.value
+                if (r == null) {
+                    drawRect(placeholder)
+                } else {
+                    val img = r.image
+                    val sameSize = img.width == size.width.toInt() && img.height == size.height.toInt()
+                    drawImage(img, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)))
+                    // perf: مقدار انیمیشن فقط اینجا (مرحلهٔ رسم) خوانده می‌شود؛ ترکیب و چیدمان دوباره اجرا نمی‌شوند.
+                    if (loop != null) {
+                        if (sameSize) drawBookArtAccent(r.art, loop.value)
+                        else scale(size.width / img.width, size.height / img.height, pivot = androidx.compose.ui.geometry.Offset.Zero) {
+                            drawBookArtAccent(r.art, loop.value)
+                        }
+                    }
+                }
+            }
+    )
 }
 
 /** جلد اختصاصی یک کتاب (درس × پایه). */

@@ -75,6 +75,8 @@ import java.util.Calendar
  *   ۴) هفتهٔ من (هدف دقیقه‌ای امروز + پیوستگی)
  * حفظی‌ها، مرور، تمرین و ابزارها فقط در تب «ابزارها» و داخل درس‌اند (بدون تکرار اینجا).
  */
+private val EMPTY_TODAY_PATH = PathState(emptyList(), null, null, 0, 0)
+
 @Composable
 fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val prefs = LocalCalmPrefs.current
@@ -87,20 +89,26 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     val lessonById = remember(all) {
         if (FlashcardAndQuizBank.isGlobalCatalog(all)) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
     }
-    val path = remember(prefs.startStage, all, progress) { buildPathState(prefs.startStage, all, lessonById, progress) }
-    val planLearn = remember(plan) {
-        plan?.items.orEmpty().filter { it.kind == PlanItemKind.LEARN }.map { it.lessonId to it.reason }
-    }
-    val weakSubjects = remember(plan) { plan?.items.orEmpty().map { it.subjectId }.distinct() }
-    val pick = remember(all, progress, prefs.fromZero, planLearn, weakSubjects, path.nextLesson) {
-        pickTodayLesson(all, progress, prefs.fromZero, weakSubjects, planLearn, path.nextLesson)
-    }
-    val foundationHint = remember(all, progress, prefs.fromZero, pick) {
-        if (prefs.fromZero || all.isEmpty()) null
+    // crash-jank-fix: مسیر، «درس امروز» و پیشنهاد پایه (هر سه پیمایش کل فهرست درس‌ها، به‌علاوهٔ ساخت گراف
+    // پیش‌نیازها) پیش‌تر در هر بار ساخته شدن «امروز» — یعنی پس از هر بازگشت از یک صفحه — روی ترد UI اجرا
+    // می‌شدند. اکنون در پس‌زمینه حساب می‌شوند و نتیجهٔ قبلی تا آن لحظه بی‌درنگ نشان داده می‌شود.
+    val startStage = prefs.startStage
+    val fromZero = prefs.fromZero
+    val planNow = plan
+    val today = rememberComputedOffMain("today", startStage, all, progress, fromZero, planNow) {
+        val path = buildPathState(startStage, all, lessonById, progress)
+        val planLearn = planNow?.items.orEmpty().filter { it.kind == PlanItemKind.LEARN }.map { it.lessonId to it.reason }
+        val weakSubjects = planNow?.items.orEmpty().map { it.subjectId }.distinct()
+        val pick = pickTodayLesson(all, progress, fromZero, weakSubjects, planLearn, path.nextLesson)
+        val foundationHint = if (fromZero || all.isEmpty()) null
         else runCatching {
             LessonPrerequisites.nextFoundation(LessonPrerequisites.build(all), progress, weakSubjects)
         }.getOrNull()?.takeIf { it.isKey && it.lesson.id != pick?.lesson?.id }
+        Triple(path, pick, foundationHint)
     }
+    val path = today?.first ?: EMPTY_TODAY_PATH
+    val pick = today?.second
+    val foundationHint = today?.third
     val streak = remember(uiState.completedStudyDays) { StreakCalculator.currentStreak(uiState.completedStudyDays) }
     val daysLeft = remember { daysUntilKonkoor1406() }
 
@@ -113,7 +121,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     }
     val next: @Composable () -> Unit = {
         when {
-            all.isEmpty() -> Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
+            all.isEmpty() || today == null -> Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
                 SkeletonBlock(height = 150.dp)
             }
             pick == null -> FinishedCard(onPractice = { nav.push(Route.Practice) })
