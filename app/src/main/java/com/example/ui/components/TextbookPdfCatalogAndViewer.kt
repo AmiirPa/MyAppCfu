@@ -2732,7 +2732,9 @@ fun LibraryAndResourcesCatalogView(
     var activeBookForViewer by remember { mutableStateOf<OfficialTextbookPdf?>(null) }
 
     activeBookForViewer?.let { book ->
-        val bookLessons = remember(book.bookId, allLessons) {
+        // fast-startup: فهرست درس‌های کتاب روی Dispatchers.Default؛ کتاب دبستان/متوسطهٔ اول کتابخانهٔ اختیاری را
+        // (در صورت نیاز) همان‌جا می‌سازد و فهرست پس از آماده شدن تازه می‌شود (نه فهرست خالیِ کش‌شده).
+        val bookLessons = androidx.compose.runtime.produceState(emptyList<ZeroLesson>(), book.bookId, allLessons) { value = withContext(Dispatchers.Default) { runCatching {
             val targetGrade: Grade? = when (book.gradeLevel) {
                 101 -> Grade.G1
                 102 -> Grade.G2
@@ -2760,8 +2762,8 @@ fun LibraryAndResourcesCatalogView(
                     else -> lesson.normalizedSubjectId() == normalizedBookSubject || lesson.subjectId == book.subjectId
                 }
             }
-            // دبستان و متوسطهٔ اول: درس‌ها در کتابخانهٔ اختیاری‌اند (فقط اگر از قبل در پس‌زمینه ساخته شده باشد).
-            val lowerGradeLessons = if (targetGrade != null && targetGrade.number in 1..9 && com.example.data.catalog.OptionalLibrary1406.isBuilt) {
+            // دبستان و متوسطهٔ اول: درس‌ها در کتابخانهٔ اختیاری‌اند.
+            val lowerGradeLessons = if (targetGrade != null && targetGrade.number in 1..9) {
                 com.example.data.catalog.OptionalLibrary1406.lessons.filter { l ->
                     l.grade == targetGrade && (l.normalizedSubjectId() == normalizedBookSubject || l.subjectId == book.subjectId)
                 }
@@ -2773,7 +2775,7 @@ fun LibraryAndResourcesCatalogView(
                 else -> subjectMatches.filter { it.subcategoryFolder().first == book.gradeLevel }
             }
             gradeFiltered.ifEmpty { subjectMatches }
-        }
+        }.getOrDefault(emptyList()) } }.value
         InAppTextbookPdfViewerDialog(
             book = book,
             lessons = bookLessons,
