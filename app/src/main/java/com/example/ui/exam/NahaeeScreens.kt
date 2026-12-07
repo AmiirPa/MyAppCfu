@@ -114,7 +114,7 @@ fun NahaeePaperScreen(paper: NahaeePaper, onBack: () -> Unit, onOpenLesson: (Str
                     Text("${fa1(earned)} از ${fa1(paper.total)}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = t.ink)
                     Text("بندهای نمره‌داده‌شده: ${fa(graded)} از ${fa(totalParts)} · کد درس ${paper.courseCode} · ${fa(paper.minutes)} دقیقه", style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
                     Gap(4)
-                    Text("منبع: ${paper.sourceNote}\n${paper.sourceUrl}", style = MaterialTheme.typography.labelSmall, color = t.inkFaint)
+                    Text("منبع: ${com.example.data.exam.SourceText.strip(paper.sourceNote)}", style = MaterialTheme.typography.labelSmall, color = t.inkFaint)
                 }
             }
             Gap(8)
@@ -148,7 +148,7 @@ fun NahaeePaperScreen(paper: NahaeePaper, onBack: () -> Unit, onOpenLesson: (Str
                         }
                         if (shown) {
                             Gap(4)
-                            com.example.ui.math.MathAwareText("پاسخ نمونه: ${p.modelAnswer}", style = MaterialTheme.typography.bodyMedium, color = t.positive, fontWeight = FontWeight.SemiBold)
+                            com.example.ui.math.MathAwareText("پاسخ نمونه: ${com.example.data.exam.SourceText.strip(p.modelAnswer)}", style = MaterialTheme.typography.bodyLarge, color = t.positive, fontWeight = FontWeight.SemiBold)
                             if (p.rubric.isNotBlank()) com.example.ui.math.MathAwareText("معیار: ${p.rubric}", style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
                             Gap(4)
                             val key = "${q.number}/$i"
