@@ -13,9 +13,9 @@ class LessonStepDepth1406Test {
         var count = 0
         for ((lessonId, steps) in LessonStepDepth1406.depth) {
             val lesson = byId[lessonId] ?: error("depth for unknown lesson $lessonId")
-            val titles = lesson.steps.map { it.title.trim() }.toSet()
+            val titles = lesson.steps.map { LessonStepDepth1406.titleKey(it.title) }.toSet()
             for (title in steps.keys) {
-                assertTrue("$lessonId has no step «$title»", title in titles)
+                assertTrue("$lessonId has no step «$title» (has: $titles)", LessonStepDepth1406.titleKey(title) in titles)
                 count++
             }
         }
