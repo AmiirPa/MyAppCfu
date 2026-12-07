@@ -109,6 +109,7 @@ fun backgroundSubjectOf(route: Route?): String? = when (route) {
     is Route.Book -> route.subjectId
     is Route.SubjectTools -> route.subjectId
     is Route.Memorize -> route.subjectId
+    is Route.MemoBook -> route.subjectId
     is Route.Flashcards -> route.subjectId
     is Route.Quiz -> route.subjectId
     else -> null
