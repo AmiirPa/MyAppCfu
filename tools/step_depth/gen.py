@@ -26,7 +26,8 @@ def block(d):
     txt = (f"توضیح بیشتر\n{d['explain']}\n\nراه حل\n{steps}\n\nنکته کنکوری (الگوی پرتکرار)\n{d['tip']}\n\n"
            f"تمرینی\n{d['q']}\nپاسخ نمونه (تألیفی، نه کلید رسمی): {d['a']}")
     assert 'http' not in txt and '<u>' not in txt, d['prefix']
-    return txt
+    # همان یکسان‌سازی کاتالوگ (FlashcardAndQuizBank.fastNormalizeYehKaf): ي/ى ← ی، ك ← ک
+    return txt.replace('ي', 'ی').replace('ى', 'ی').replace('ك', 'ک')
 out = {}
 n = 0
 for b in BOOKS:
@@ -53,11 +54,18 @@ for lid, items in out.items():
         L.append(f'                {kq(t)} to {kq(txt)},')
     L.append('            ),')
 L += ['        )', '    }', '',
+      '    /** کلید مقایسهٔ عنوان: کاتالوگ ممکن است ي/ك/ى عربیِ عنوان را به ی/ک فارسی برگرداند؛ مقایسه به آن حساس نیست. */',
+      '    fun titleKey(title: String): String = title.trim().replace(\'ي\', \'ی\').replace(\'ى\', \'ی\').replace(\'ك\', \'ک\')',
+      '',
+      '    private val byKey: Map<String, Map<String, String>> by lazy(LazyThreadSafetyMode.PUBLICATION) {',
+      '        depth.mapValues { (_, m) -> m.mapKeys { titleKey(it.key) } }',
+      '    }',
+      '',
       '    fun apply(lesson: ZeroLesson): ZeroLesson {',
-      '        val byTitle = depth[lesson.id] ?: return lesson',
+      '        val byTitle = byKey[lesson.id] ?: return lesson',
       '        var changed = false',
       '        val steps = lesson.steps.map { s ->',
-      '            val add = byTitle[s.title.trim()] ?: return@map s',
+      '            val add = byTitle[titleKey(s.title)] ?: return@map s',
       '            if (s.simpleExplanation.contains(MARKER)) return@map s',
       '            changed = true',
       '            s.copy(simpleExplanation = s.simpleExplanation.trimEnd() + "\\n\\n" + add)',
