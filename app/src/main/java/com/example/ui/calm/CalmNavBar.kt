@@ -4,6 +4,12 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -57,8 +63,12 @@ fun CalmTab.glyph(): NavGlyph = when (this) {
 }
 
 /**
- * نوار ناوبری پایین نسخهٔ ۵: شناور با گوشه‌های گرد، نشانگر کپسولی متحرک و
- * آیکون‌های برداری اختصاصی که هنگام انتخاب جان می‌گیرند.
+ * نوار ناوبری پایین: شناور با گوشه‌های گرد و یک نشانگر کپسولیِ واحد که با فنر بین تب‌ها
+ * «می‌لغزد» و هنگام حرکت کمی کش می‌آید (حس مایع)؛ رنگ کپسول هم بین رنگ دو تب نرم عوض می‌شود.
+ *
+ * perf: موقعیت و رنگ نشانگر فقط در مرحلهٔ رسم (drawBehind) خوانده می‌شوند؛ جابه‌جایی تب‌ها
+ * هیچ recomposition فریم‌به‌فریمی برای نوار نمی‌سازد. مرکز هر آیکون از چیدمان واقعی خوانده
+ * می‌شود، پس RTL/LTR، حالت برچسب و اندازهٔ فونت همیشه درست‌اند.
  */
 @Composable
 fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
@@ -66,30 +76,83 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     val floating = prefs.floatingNavBar
+    val anim = transitionsEnabled()
+    val tabs = CalmTab.entries
+    val indicatorPos by animateFloatAsState(
+        targetValue = selected.ordinal.toFloat(),
+        animationSpec = if (anim) spring(dampingRatio = 0.78f, stiffness = 420f) else snap(),
+        label = "navIndicator"
+    )
+    // مرکز آیکون هر تب نسبت به ردیف (پیکسل)؛ با هر چیدمان به‌روز می‌شود.
+    val centers = remember { List(tabs.size) { mutableStateOf(Offset.Unspecified) } }
+    val rowOrigin = remember { mutableStateOf(Offset.Zero) }
+    val tabColors = remember { tabs.map { com.example.ui.calm.art.Vivid.forGlyph(it.glyph()) } }
+    val capA = if (dark) 0.34f else 0.20f
     Surface(
-        shape = if (floating) RoundedCornerShape(28.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+        shape = if (floating) RoundedCornerShape(30.dp) else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         color = if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest,
-        shadowElevation = if (floating && !dark) 10.dp else 0.dp,
-        border = androidx.compose.foundation.BorderStroke(0.6.dp, c.outlineVariant.copy(alpha = if (dark) 0.35f else 0.5f)),
+        shadowElevation = if (floating && !dark) 12.dp else 0.dp,
+        border = androidx.compose.foundation.BorderStroke(
+            0.7.dp,
+            if (dark) androidx.compose.ui.graphics.Brush.verticalGradient(
+                listOf(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f), androidx.compose.ui.graphics.Color.White.copy(alpha = 0.02f))
+            ) else androidx.compose.ui.graphics.SolidColor(c.outlineVariant.copy(alpha = 0.5f))
+        ),
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .then(if (floating) Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp) else Modifier)
+            .then(if (floating) Modifier.padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 10.dp) else Modifier)
             .testTag("app_bottom_nav_bar")
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 58.dp else 66.dp)
-                .padding(horizontal = 6.dp),
+                .padding(horizontal = 6.dp)
+                .onGloballyPositioned { rowOrigin.value = it.positionInRoot() }
+                .drawBehind {
+                    val pos = indicatorPos.coerceIn(0f, (tabs.size - 1).toFloat())
+                    val i0 = kotlin.math.floor(pos).toInt().coerceIn(0, tabs.size - 1)
+                    val i1 = (i0 + 1).coerceAtMost(tabs.size - 1)
+                    val f = pos - i0
+                    val a = centers[i0].value
+                    val b = centers[i1].value
+                    if (!a.isSpecified || !b.isSpecified) return@drawBehind
+                    val origin = rowOrigin.value
+                    val center = androidx.compose.ui.geometry.lerp(a, b, f) - origin
+                    // کشیدگی: وسط حرکت کپسول تا ۴۰٪ پهن‌تر می‌شود و در مقصد جمع می‌شود.
+                    val stretch = 1f + 0.4f * kotlin.math.sin(f * Math.PI.toFloat())
+                    val h = 32.dp.toPx()
+                    val w = 62.dp.toPx() * stretch
+                    val col0 = androidx.compose.ui.graphics.lerp(tabColors[i0][0], tabColors[i1][0], f)
+                    val col1 = androidx.compose.ui.graphics.lerp(tabColors[i0][1], tabColors[i1][1], f)
+                    // هالهٔ نرم زیر کپسول
+                    drawCircle(
+                        androidx.compose.ui.graphics.Brush.radialGradient(
+                            listOf(col0.copy(alpha = if (dark) 0.22f else 0.16f), androidx.compose.ui.graphics.Color.Transparent),
+                            center = center, radius = w * 0.62f
+                        ),
+                        radius = w * 0.62f, center = center
+                    )
+                    drawRoundRect(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(col0.copy(alpha = capA), col1.copy(alpha = capA)),
+                            startX = center.x - w / 2f, endX = center.x + w / 2f
+                        ),
+                        topLeft = Offset(center.x - w / 2f, center.y - h / 2f),
+                        size = Size(w, h),
+                        cornerRadius = CornerRadius(h / 2f)
+                    )
+                },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            CalmTab.entries.forEach { t ->
+            tabs.forEachIndexed { idx, t ->
                 NavItem(
                     tab = t,
                     selected = t == selected,
                     labelMode = prefs.navLabelMode,
                     onClick = { onSelect(t) },
+                    onIconCenter = { centers[idx].value = it },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -98,7 +161,14 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
 }
 
 @Composable
-private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, onClick: () -> Unit, modifier: Modifier) {
+private fun NavItem(
+    tab: CalmTab,
+    selected: Boolean,
+    labelMode: NavLabelMode,
+    onClick: () -> Unit,
+    onIconCenter: (Offset) -> Unit,
+    modifier: Modifier
+) {
     val c = MaterialTheme.colorScheme
     val anim = transitionsEnabled()
     val haptic = rememberHaptic()
@@ -115,42 +185,25 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
                 if (!selected) haptic()
                 onClick()
             }
+            .pressScale(interaction, 0.92f)
             .semantics { this.selected = selected; contentDescription = tab.label }
             .testTag("nav_tab_${tab.name.lowercase()}"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.width(64.dp).height(32.dp)) {
-            // نشانگر کپسولی که با فنر باز می‌شود
-            // v7 فوق‌گرافیکی: کپسول گرادیانی با هالهٔ نرم زیرش
-            // v7 گرافیکی: هر تب کپسول گرادیانی رنگ خودش را دارد (امروز نارنجی، دروس آبی، …)
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .width(64.dp)
+                .height(32.dp)
+                .onGloballyPositioned { coords ->
+                    val pos = coords.positionInRoot()
+                    onIconCenter(Offset(pos.x + coords.size.width / 2f, pos.y + coords.size.height / 2f))
+                }
+        ) {
+            // نشانگر کپسولی را خود نوار (CalmBottomBar) با یک کپسول لغزان رسم می‌کند.
             val dark = c.background.red < 0.5f
             val tabColors = remember(tab) { com.example.ui.calm.art.Vivid.forGlyph(tab.glyph()) }
-            val capA = if (dark) 0.34f else 0.22f
-            val indicator = tabColors[0].copy(alpha = capA)
-            val indicator2 = tabColors[1].copy(alpha = capA)
-            val glow = tabColors[0]
-            Canvas(Modifier.width(64.dp).height(32.dp)) {
-                val w = size.width * (0.45f + 0.55f * p)
-                if (p > 0.01f) {
-                    val a = p.coerceIn(0f, 1f)
-                    drawCircle(
-                        androidx.compose.ui.graphics.Brush.radialGradient(
-                            listOf(glow.copy(alpha = 0.22f * a), androidx.compose.ui.graphics.Color.Transparent),
-                            center = center, radius = size.width * 0.6f
-                        ),
-                        radius = size.width * 0.6f, center = center
-                    )
-                    drawRoundRect(
-                        androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            listOf(indicator.copy(alpha = indicator.alpha * a), indicator2.copy(alpha = indicator2.alpha * a))
-                        ),
-                        topLeft = Offset((size.width - w) / 2f, 0f),
-                        size = Size(w, size.height),
-                        cornerRadius = CornerRadius(size.height / 2f)
-                    )
-                }
-            }
             NavGlyphIcon(
                 glyph = tab.glyph(),
                 progress = p.coerceIn(0f, 1f),
@@ -166,6 +219,8 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
                     .graphicsLayer {
                         val s = 1f + 0.08f * p
                         scaleX = s; scaleY = s
+                        // پرش کوچک رو به بالا هنگام انتخاب
+                        translationY = -1.5.dp.toPx() * p
                     }
             )
         }
@@ -185,7 +240,7 @@ private fun NavItem(tab: CalmTab, selected: Boolean, labelMode: NavLabelMode, on
                     text = tab.label,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (selected) c.primary else c.onSurfaceVariant,
+                    color = androidx.compose.ui.graphics.lerp(c.onSurfaceVariant, c.primary, p.coerceIn(0f, 1f)),
                     maxLines = 1,
                     softWrap = false
                 )
