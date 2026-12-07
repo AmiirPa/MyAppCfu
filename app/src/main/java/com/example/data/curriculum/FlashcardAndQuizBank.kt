@@ -375,8 +375,6 @@ object FlashcardAndQuizBank {
         LessonSource("Dini1Book1403.lessons") { Dini1Book1403.lessons }, // v7 دین ۱ کتاب‌محور، چاپ ۱۴۰۳ (۱۴ درس، tools/v7dini)
         LessonSource("Dini2Book1404.lessons") { Dini2Book1404.lessons }, // v7 دین ۲ کتاب‌محور، چاپ ۱۴۰۴ (۱۸ درس، tools/v7dini؛ نسخهٔ قبلی Dini2Part1..4 در کتابخانهٔ اختیاری)
         LessonSource("Dini3Book1405.lessons") { Dini3Book1405.lessons }, // v7 دین ۳ کتاب‌محور، چاپ ۱۴۰۵ (۱۳ درس، tools/v7dini)
-        LessonSource("Geography1Part1Completion1406.lessons") { Geography1Part1Completion1406.lessons },
-        LessonSource("Geography1Part2Completion1406.lessons") { Geography1Part2Completion1406.lessons },
         LessonSource("Geography2Part1Completion1406.lessons") { Geography2Part1Completion1406.lessons },
         LessonSource("Geography2Part2Completion1406.lessons") { Geography2Part2Completion1406.lessons },
         LessonSource("Geography2Part3Completion1406.lessons") { Geography2Part3Completion1406.lessons },
