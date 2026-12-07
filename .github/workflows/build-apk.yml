@@ -157,6 +157,16 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      # Native math renderer images (light/dark, 360dp/840dp) from MathFormulaRenderTest, for visual review.
+      - name: Upload math rendering screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: math-shots
+          path: app/build/math-shots/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Upload unit test reports
         if: failure()
         uses: actions/upload-artifact@v4
