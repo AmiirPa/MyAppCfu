@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.Grade
 import com.example.data.curriculum.ZeroLesson
+import com.example.data.curriculum.normalizedSubjectId
 
 /*
  * اجزای نمایشی هنر کتاب/درس.
@@ -48,6 +49,11 @@ private fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.background.lumina
 /** رسم هنر یک کتاب یا درس با اندازهٔ Modifier. */
 @Composable
 fun BookArt(spec: BookArtSpec, mode: ArtMode, modifier: Modifier = Modifier, animated: Boolean = false) {
+    // سبک «مینیمال»: سطح تخت + یک نشانهٔ ساده، کاملاً ایستا (بدون حلقهٔ انیمیشن)
+    if (minimalArtOn()) {
+        MinimalBookArt(spec, mode, minimalGlyphForMotif(spec.motif), modifier)
+        return
+    }
     val dark = isDarkTheme()
     val loop: State<Float>? = if (animated) rememberLoop(16000, still = 0.32f) else null
     val draw = remember(spec, mode, dark, loop) {
@@ -73,6 +79,10 @@ fun BookCover(subjectId: String, grade: Grade, modifier: Modifier = Modifier, an
 /** تصویرک ایستای یکتای یک درس برای فهرست‌ها. */
 @Composable
 fun LessonThumb(lesson: ZeroLesson, modifier: Modifier = Modifier) {
+    if (minimalArtOn()) {
+        MinimalLessonArt(lesson, ArtMode.THUMB, modifier)
+        return
+    }
     val spec = remember(lesson.id) { lessonArtSpec(lesson) }
     BookArt(spec, ArtMode.THUMB, modifier)
 }
@@ -85,8 +95,20 @@ fun LessonThumb(lesson: ZeroLesson, modifier: Modifier = Modifier) {
 @Composable
 fun LessonHeroArt(lesson: ZeroLesson, modifier: Modifier = Modifier) {
     if (!illustrationsOn()) return
+    if (minimalArtOn()) {
+        MinimalLessonArt(lesson, ArtMode.LESSON_HERO, modifier)
+        return
+    }
     val spec = remember(lesson.id) { lessonArtSpec(lesson) }
     BookArt(spec, ArtMode.LESSON_HERO, modifier, animated = true)
+}
+
+/** هنر مینیمال یک درس: رنگ تخت کتابش (یکسان برای همهٔ درس‌های یک کتاب) + نشانهٔ خود درس. */
+@Composable
+private fun MinimalLessonArt(lesson: ZeroLesson, mode: ArtMode, modifier: Modifier) {
+    val spec = remember(lesson.id) { bookArtSpec(lesson.normalizedSubjectId(), lesson.grade) }
+    val glyph = remember(lesson.id) { minimalGlyphForLesson(lesson) }
+    MinimalBookArt(spec, mode, glyph, modifier)
 }
 
 /** آیا کاربر «نمایش تصاویر» را روشن گذاشته است؟ دروازهٔ خودِ هنر (نه فقط حرکتش). */

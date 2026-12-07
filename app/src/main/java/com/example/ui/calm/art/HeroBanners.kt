@@ -113,6 +113,7 @@ fun Modifier.springIn(delayMs: Int = 0): Modifier {
 /** بافت عمق: هالهٔ نور، دو موج نرم و گره‌چینی بسیار کم‌رنگ، همه سفید و شفاف. */
 @Composable
 fun HeroTexture(modifier: Modifier = Modifier, strong: Boolean = false) {
+    if (minimalArtOn()) return
     val t = rememberLoop(22000, reverse = true, still = 0.5f)
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
     val star = remember {
@@ -200,6 +201,7 @@ fun IllustratedHero(
 ) {
     val gradient = rememberHeroGradient(accent)
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
+    val minimal = minimalArtOn()
     val shape = RoundedCornerShape(28.dp)
     val base = modifier
         .fillMaxWidth()
@@ -208,16 +210,20 @@ fun IllustratedHero(
         // v7 واقع‌گرا: سایهٔ دولایه (محیطی + تماسی) به‌جای یک سایهٔ تخت
         .layeredShadow(shape, gradient[0], elevation = 16.dp, enabled = !dark)
         .clip(shape)
-        .background(Brush.linearGradient(gradient))
-        .specular(28.dp, if (dark) 0.6f else 1f)
-        .grain(if (dark) 0.45f else 0.6f)
+        // مینیمال: سطح تخت یک‌رنگ، بدون براق‌کاری و دانه
+        .then(
+            if (minimal) Modifier.background(gradient[0])
+            else Modifier.background(Brush.linearGradient(gradient)).specular(28.dp, if (dark) 0.6f else 1f).grain(if (dark) 0.45f else 0.6f)
+        )
         .let { m -> if (tag != null) m.testTag(tag) else m }
     val clickable = if (onClick != null) {
         val interaction = remember { MutableInteractionSource() }
         base.clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick)
     } else base
     Box(clickable.heightIn(min = minHeight)) {
-        if (backdrop != null) {
+        if (minimal) {
+            // مینیمال: نشانهٔ درس فقط در مدال است؛ پس‌زمینه تخت می‌ماند
+        } else if (backdrop != null) {
             // v8: هنر اختصاصی (مثلاً تصویر یکتای هر درس) جای بافت عمومی را می‌گیرد
             backdrop(Modifier.matchParentSize())
         } else {
@@ -294,6 +300,14 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.medallionLighting()
 @Composable
 fun ArtMedallion(size: Dp, modifier: Modifier = Modifier, art: @Composable (Modifier) -> Unit) {
     val c = MaterialTheme.colorScheme
+    if (minimalArtOn()) {
+        // مینیمال: دایرهٔ تخت روشن + نشانه؛ بدون حلقهٔ چرخان، نور کره‌ای، شناوری و ورود فنری
+        Box(
+            modifier.size(size).clip(CircleShape).background(c.surface.copy(alpha = 0.96f)),
+            contentAlignment = Alignment.Center
+        ) { art(Modifier.size(size * 0.60f)) }
+        return
+    }
     val spin = rememberLoop(24000, still = 0.1f)
     Box(modifier.size(size).springIn(80), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
@@ -564,7 +578,11 @@ fun ArtTile(
             .darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 26.dp, spread = 8.dp)
             .let { if (tag != null) it.testTag(tag) else it }
     ) {
-        Box(Modifier.background(Brush.linearGradient(gradient)).specular(26.dp).grain(0.5f).heightIn(min = 196.dp)) {
+        val minimal = minimalArtOn()
+        Box(
+            (if (minimal) Modifier.background(gradient[0]) else Modifier.background(Brush.linearGradient(gradient)).specular(26.dp).grain(0.5f))
+                .heightIn(min = 196.dp)
+        ) {
             HeroTexture(Modifier.matchParentSize())
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
                 Row(verticalAlignment = Alignment.Top) {

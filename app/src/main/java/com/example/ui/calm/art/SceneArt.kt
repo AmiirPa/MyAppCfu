@@ -35,6 +35,10 @@ import kotlin.math.sin
 /** صحنهٔ قهرمانی میز مطالعه؛ در شب ماه و ستاره، در روز خورشید و ابر. */
 @Composable
 fun StudyDeskScene(modifier: Modifier = Modifier, night: Boolean = false) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(MinimalGlyph.BOOK, MaterialTheme.colorScheme.primary, modifier)
+        return
+    }
     val p = rememberArtPalette()
     val drift = rememberLoop(12000, still = 0.3f)
     val steam = rememberLoop(2600)
@@ -122,6 +126,10 @@ private fun abs1(k: Int): Float = if (k == 0) 0f else 1f
 /** شعلهٔ پیوستگی با لرزش و تغییر شکل (morph) لایه‌ای. */
 @Composable
 fun StreakFlame(modifier: Modifier = Modifier, lit: Boolean = true) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(MinimalGlyph.STREAK, if (lit) Color(0xFFEA580C) else Color(0xFF94A3B8).copy(alpha = 0.6f), modifier)
+        return
+    }
     val f = rememberLoop(900, reverse = true, easing = FastOutSlowInEasing, still = 0.5f)
     val g = rememberLoop(1300, reverse = true, still = 0.5f)
     Canvas(modifier) {
@@ -155,6 +163,10 @@ fun StreakFlame(modifier: Modifier = Modifier, lit: Boolean = true) {
 /** نشان افتخار شش‌ضلعی با درخشش لغزان و روبان. */
 @Composable
 fun AchievementBadge(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.tertiary, earned: Boolean = true) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(MinimalGlyph.COMPLETE, if (earned) color else color.copy(alpha = 0.35f), modifier)
+        return
+    }
     val shine = rememberLoop(2800, still = 0.5f, delayMillis = 400)
     Canvas(modifier) {
         val u = size.minDimension
@@ -203,6 +215,10 @@ fun AchievementBadge(modifier: Modifier = Modifier, color: Color = MaterialTheme
 /** جام قهرمانی با پرش آرام و جرقه. */
 @Composable
 fun TrophyArt(modifier: Modifier = Modifier) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(MinimalGlyph.COMPLETE, Color(0xFFD97706), modifier)
+        return
+    }
     val bounce = rememberBreath(1500)
     val tw = rememberLoop(2000)
     val gold = Color(0xFFF5B301)
@@ -235,6 +251,10 @@ fun TrophyArt(modifier: Modifier = Modifier) {
 /** حالت خالی: ذره‌بین که روی برگه‌ها می‌گردد. */
 @Composable
 fun EmptySearchArt(modifier: Modifier = Modifier) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(MinimalGlyph.EMPTY, MaterialTheme.colorScheme.onSurfaceVariant, modifier)
+        return
+    }
     val p = rememberArtPalette()
     val t = rememberLoop(4000, still = 0.25f)
     Canvas(modifier) {
@@ -260,6 +280,10 @@ fun EmptySearchArt(modifier: Modifier = Modifier) {
 /** حالت خالی آرام: جعبهٔ باز با ستاره‌ای که از آن بالا می‌آید. */
 @Composable
 fun EmptyBoxArt(modifier: Modifier = Modifier) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(MinimalGlyph.EMPTY, MaterialTheme.colorScheme.onSurfaceVariant, modifier)
+        return
+    }
     val p = rememberArtPalette()
     val rise = rememberLoop(3000, easing = LinearOutSlowInEasing, still = 0.6f)
     Canvas(modifier) {
@@ -280,6 +304,10 @@ fun EmptyBoxArt(modifier: Modifier = Modifier) {
 /** هدف تمرین: پیکان که در حلقه به سیبل می‌نشیند و موج ضربه می‌دهد. */
 @Composable
 fun PracticeTargetArt(modifier: Modifier = Modifier) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(MinimalGlyph.QUIZ, MaterialTheme.colorScheme.primary, modifier)
+        return
+    }
     val p = rememberArtPalette()
     val t = rememberLoop(2600, still = 1f)
     Canvas(modifier) {
@@ -309,6 +337,10 @@ fun PracticeTargetArt(modifier: Modifier = Modifier) {
 /** کتاب باز با صفحه‌ای که ورق می‌خورد. */
 @Composable
 fun PageFlipBookArt(modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(MinimalGlyph.BOOK, accent, modifier)
+        return
+    }
     val p = rememberArtPalette(accent)
     val flip = rememberLoop(3200, easing = FastOutSlowInEasing, still = 0.0f)
     Canvas(modifier) {
@@ -338,6 +370,10 @@ fun PageFlipBookArt(modifier: Modifier = Modifier, accent: Color = MaterialTheme
 /** تقویم برنامه با تیکی که خودش کشیده می‌شود. */
 @Composable
 fun PlannerCalendarArt(modifier: Modifier = Modifier) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(MinimalGlyph.STREAK, MaterialTheme.colorScheme.primary, modifier)
+        return
+    }
     val p = rememberArtPalette()
     val t = rememberLoop(2800, easing = FastOutSlowInEasing, still = 1f)
     Canvas(modifier) {
@@ -365,6 +401,10 @@ fun PlannerCalendarArt(modifier: Modifier = Modifier) {
 /** دو چرخ‌دندهٔ درگیر که در خلاف جهت هم می‌چرخند. */
 @Composable
 fun GearsArt(modifier: Modifier = Modifier) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(MinimalGlyph.BOOK, MaterialTheme.colorScheme.primary, modifier)
+        return
+    }
     val p = rememberArtPalette()
     val r = rememberLoop(8000, still = 0.1f)
     Canvas(modifier) {
@@ -394,6 +434,10 @@ fun GearsArt(modifier: Modifier = Modifier) {
 /** نشانک ذخیره با قلب تپنده. */
 @Composable
 fun BookmarkHeartArt(modifier: Modifier = Modifier) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(MinimalGlyph.BOOK, MaterialTheme.colorScheme.primary, modifier)
+        return
+    }
     val p = rememberArtPalette()
     val beat = rememberLoop(1200, still = 0.3f)
     val bob = rememberBreath(2600)
@@ -428,6 +472,7 @@ fun BookmarkHeartArt(modifier: Modifier = Modifier) {
 /** کاغذ رنگی جشن که آرام فرو می‌ریزد و می‌چرخد. */
 @Composable
 fun ConfettiArt(modifier: Modifier = Modifier, count: Int = 22) {
+    if (minimalArtOn()) return
     val p = rememberArtPalette()
     val t = rememberLoop(5000)
     val seeds = remember(count) {
@@ -450,6 +495,17 @@ fun ConfettiArt(modifier: Modifier = Modifier, count: Int = 22) {
 /** آواتار با حلقه‌های مداری و هالهٔ تپنده. */
 @Composable
 fun AvatarOrbitArt(initial: String, modifier: Modifier = Modifier) {
+    if (minimalArtOn()) {
+        // مینیمال: فقط حرف اول روی سطح تخت، بدون مدار و هاله
+        Box(modifier, contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Text(
+                text = initial,
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        return
+    }
     val c = MaterialTheme.colorScheme
     val pulse = rememberBreath(2400)
     Box(modifier, contentAlignment = Alignment.Center) {

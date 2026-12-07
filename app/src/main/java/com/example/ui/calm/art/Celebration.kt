@@ -60,6 +60,7 @@ private val confettiColors = listOf(
 /** انفجار یک‌بارهٔ کاغذ رنگی از مرکز (بالای) کادر. */
 @Composable
 fun ConfettiBurst(modifier: Modifier = Modifier, count: Int = 46, seed: Int = 7, originY: Float = 0.42f) {
+    if (minimalArtOn()) return
     val reduce = com.example.ui.calm.art.reduceMotion()
     val t = remember { Animatable(if (reduce) 0.55f else 0f) }
     LaunchedEffect(reduce) {
@@ -247,6 +248,11 @@ fun StarGlyph(lit: Boolean, modifier: Modifier = Modifier) {
  */
 @Composable
 fun ArtStage(modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary, art: @Composable (Modifier) -> Unit) {
+    if (minimalArtOn()) {
+        // مینیمال: بدون هاله، مدار و شناوری؛ فقط خود نشانه
+        Box(modifier, contentAlignment = Alignment.Center) { art(Modifier.fillMaxSize(0.56f)) }
+        return
+    }
     val float = rememberBreath(3200)
     val orbit = rememberLoop(14000, still = 0.15f)
     val dark = MaterialTheme.colorScheme.background.red < 0.5f

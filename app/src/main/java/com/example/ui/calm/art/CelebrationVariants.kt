@@ -45,6 +45,7 @@ object CelebrationRotation {
 
 @Composable
 fun CelebrationBurst(variant: CelebrationVariant, modifier: Modifier = Modifier, intensity: Int = 1) {
+    if (minimalArtOn()) return
     when (variant) {
         CelebrationVariant.CONFETTI -> ConfettiBurst(modifier, count = 38 + intensity * 20)
         else -> OneShotCanvas(modifier, if (variant == CelebrationVariant.RIBBONS) 3000 else 2800) { p ->

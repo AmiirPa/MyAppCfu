@@ -118,6 +118,7 @@ fun IllustratedSubjectCard(
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     val showArt = rememberUiPrefs().showIllustrations
+    val minimal = minimalArtOn()
     // perf: کارت‌های فهرست هیچ حلقهٔ انیمیشنی ندارند (LazyColumn بلند، اسکرول روان).
     val tint = remember(accent, dark) { if (dark) lerp(accent, Color.White, 0.35f) else lerp(accent, Color(0xFF3A4140), 0.15f) }
     val shape = RoundedCornerShape(26.dp)
@@ -132,7 +133,8 @@ fun IllustratedSubjectCard(
         Box(Modifier.fillMaxWidth().heightIn(min = 104.dp)) {
             // موج رنگی درس در سمت شروع (راست در RTL) + دایره‌های عمق
             // perf: گرادیان‌ها یک بار برای هر اندازه/جهت ساخته می‌شوند (drawWithCache)؛ هر رسم بدون تخصیص.
-            Box(
+            // مینیمال: بدون موج رنگی و دایره‌های تزئینی؛ کارت ساده با جلد مینیمال
+            if (!minimal) Box(
                 Modifier.matchParentSize().drawWithCache {
                     val rtl = layoutDirection == LayoutDirection.Rtl
                     val sx = if (rtl) size.width else 0f

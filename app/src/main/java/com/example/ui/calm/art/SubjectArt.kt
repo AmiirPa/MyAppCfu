@@ -81,11 +81,19 @@ fun subjectArtKind(subjectId: String): SubjectArtKind = when (subjectId) {
 @Composable
 fun SubjectIllustration(subjectId: String, modifier: Modifier = Modifier, accent: Color? = null) {
     val color = accent ?: remember(subjectId) { SubjectCatalog.getSubjectById(subjectId).color }
+    if (minimalArtOn()) {
+        MinimalGlyphArt(minimalGlyphForSubject(subjectId), color, modifier)
+        return
+    }
     SubjectKindIllustration(subjectArtKind(subjectId), modifier, color)
 }
 
 @Composable
 fun SubjectKindIllustration(kind: SubjectArtKind, modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary) {
+    if (minimalArtOn()) {
+        MinimalGlyphArt(minimalGlyphForKind(kind), accent, modifier)
+        return
+    }
     val p = rememberArtPalette(accent)
     when (kind) {
         SubjectArtKind.LITERATURE -> LiteratureArt(modifier, p)

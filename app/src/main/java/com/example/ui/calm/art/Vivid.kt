@@ -219,6 +219,7 @@ fun AnimatedIconTile(
  */
 @Composable
 fun ConfettiBurst(modifier: Modifier = Modifier, key: Any = Unit, pieces: Int = 46) {
+    if (minimalArtOn()) return
     if (!artMotionEnabled()) return
     val progress = remember(key) { Animatable(0f) }
     LaunchedEffect(key) { progress.animateTo(1f, tween(1800, easing = LinearEasing)) }
