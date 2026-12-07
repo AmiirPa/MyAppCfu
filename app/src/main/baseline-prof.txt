@@ -22,3 +22,23 @@ HSPLandroidx/compose/animation/**;->**(**)**
 HSPLandroidx/compose/animation/core/**;->**(**)**
 HSPLandroidx/compose/foundation/**;->**(**)**
 HSPLandroidx/compose/ui/graphics/**;->**(**)**
+# ui-beauty-performance: startup data path (ViewModel factory, local stores, adaptive engine) and
+# the framework code every frame/scroll touches (lifecycle, activity, coroutines dispatch).
+HSPLcom/example/data/local/**;->**(**)**
+Lcom/example/data/local/**;
+HSPLcom/example/data/adaptive/**;->**(**)**
+HSPLcom/example/data/focus/**;->**(**)**
+HSPLcom/example/util/**;->**(**)**
+HSPLcom/example/widget/WidgetPrefs**;->**(**)**
+HSPLandroidx/activity/**;->**(**)**
+HSPLandroidx/lifecycle/**;->**(**)**
+HSPLkotlinx/coroutines/**;->**(**)**
+HSPLandroidx/compose/foundation/text/**;->**(**)**
+HSPLandroidx/compose/ui/text/**;->**(**)**
+HSPLandroidx/compose/material/ripple/**;->**(**)**
+# Main scrolling screens outside ui/calm (practice lists, settings, tool screens hosted in ToolHost)
+HSPLcom/example/ui/screens/PracticeAndPlannerScreen**;->**(**)**
+HSPLcom/example/ui/screens/SettingsScreen**;->**(**)**
+HSPLcom/example/ui/components/LessonFigureView**;->**(**)**
+HSPLcom/example/ui/components/BidiMathAndTextComponents**;->**(**)**
+HSPLcom/example/ui/exam/**;->**(**)**
