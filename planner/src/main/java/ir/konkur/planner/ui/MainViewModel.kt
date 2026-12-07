@@ -228,7 +228,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         runCatching { ir.konkur.planner.notify.Notifications.repostShown(ctx) }
         // v9.2: «اعداد فارسی / انگلیسی» changed → the notification on screen follows at once (minute text ⇄ Chronometer)
         if (ir.konkur.planner.data.FocusState.app(ctx).englishDigits != digitsBefore) {
-            ir.konkur.engine.Fa.englishDigits = ir.konkur.planner.data.FocusState.app(ctx).englishDigits
+            ir.konkur.engine.Fa.englishDigits = false   // integration: Persian digits like the host app
             runCatching { ir.konkur.planner.notify.Notifications.onDigitsChanged(ctx) }
         }
     }

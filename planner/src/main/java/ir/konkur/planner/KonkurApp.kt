@@ -52,7 +52,8 @@ object KonkurApp {
         if (!started.compareAndSet(false, true)) return
         val app = instance
         // v9: digit mode before anything formats a number (widgets / receivers start the process too)
-        ir.konkur.engine.Fa.englishDigits = runCatching { ir.konkur.planner.data.FocusState.app(app).englishDigits }.getOrDefault(false)
+        // integration: Persian digits everywhere, like the host app (the digit choice is the host's)
+        ir.konkur.engine.Fa.englishDigits = false
         runCatching { Notifications.createChannels(app) }
         // warm up content data off the main thread (v6: also tips, quotes, the v5 summary and the exam dates, parsed once
         // per process, so no screen parses them when it opens)
