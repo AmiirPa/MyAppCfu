@@ -11,9 +11,9 @@ import org.junit.Test
 /** فرمول‌ها و عبارت‌های لاتین داخل متن فارسی باید در جزیرهٔ LRI…PDI قرار بگیرند (فقط نمایش). */
 class MathBidiRenderingTest {
 
-    private val controls = Regex("[\u2066-\u2069\u202A-\u202E\u200E\u200F]")
+    private val controls = Regex("[\u2066-\u2069\u202A-\u202E\u200E\u200F\u2060]")
 
-    private fun isolated(s: String) = MathRunIsolator.isolate(s)
+    private fun isolated(s: String) = com.example.ui.math.MathEngine.unglue(MathRunIsolator.isolate(s))
 
     @Test
     fun isolates_equations_sets_and_functions() {

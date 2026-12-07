@@ -8,7 +8,7 @@ import org.junit.Test
 
 /** فرمول‌های درس‌های جامانده با MathRunIsolator در جزیرهٔ LRI…PDI قرار می‌گیرند و هیچ نویسه‌ای گم نمی‌شود. */
 class BookGapMathIsolationTest {
-    private val controls = Regex("[\u2066-\u2069]")
+    private val controls = Regex("[\u2066-\u2069\u2060]")
 
     private fun lines(): List<String> = BookGapLessons1406.lessons.filter { it.subjectId == "math" }.flatMap { l ->
         l.steps.flatMap { (it.simpleExplanation + "\n" + it.visualDiagramText).split('\n') } +
