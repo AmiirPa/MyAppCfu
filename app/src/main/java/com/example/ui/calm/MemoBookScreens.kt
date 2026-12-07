@@ -335,6 +335,19 @@ private fun AnswerBlock(e: MemoEntry, accent: Color) {
                 Text(arabicAware("مثال: " + e.example), style = MaterialTheme.typography.bodySmall, color = cs.onSurface)
             }
         }
+        if (e.mnemonic.isNotBlank()) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                    .padding(10.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Text("رمز یادسپاری: ", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = accent)
+                Text(arabicAware(e.mnemonic), style = MaterialTheme.typography.bodySmall, color = cs.onSurface)
+            }
+        }
         e.figure?.let { MemoFigureView(it) }
         if (e.ref.isNotBlank()) {
             Text("منبع: " + e.ref, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant.copy(alpha = 0.85f))

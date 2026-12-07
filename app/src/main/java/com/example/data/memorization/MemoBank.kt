@@ -42,7 +42,9 @@ data class MemoEntry(
     /** نشانی صفحه یا بخش کتاب (اختیاری)، مثل «ص ۲۳» یا «قواعد درس ۲». */
     val ref: String = "",
     /** متن عربی است (برای قلم نسخ). */
-    val arabic: Boolean = false
+    val arabic: Boolean = false,
+    /** رمز یادسپاری معنادار (جملهٔ واقعی فارسی، داستان کوتاه یا نشانه → واقعیت)؛ اختیاری. هرگز سرواژهٔ ساختگی. */
+    val mnemonic: String = ""
 ) {
     val grade: Int get() = book.grade
     val storeKey: String get() = "memo:$id"
@@ -112,7 +114,8 @@ object MemoBank {
         val q = normalize(query)
         return q.split(' ').all { term ->
             normalize(e.title).contains(term) || normalize(e.body).contains(term) || normalize(e.example).contains(term) ||
-                normalize(e.lessonTitle).contains(term) || normalize(e.book.shortTitle).contains(term)
+                normalize(e.lessonTitle).contains(term) || normalize(e.book.shortTitle).contains(term) ||
+                normalize(e.mnemonic).contains(term)
         }
     }
 
@@ -161,21 +164,22 @@ class MemoBuilder(private val book: MemoBook) {
         figure: MemoFigure? = null,
         ref: String = "",
         arabic: Boolean = false,
-        n: Int? = null
+        n: Int? = null,
+        mnemonic: String = ""
     ) {
         counter = n ?: (counter + 1)
         val id = "${book.code}-${lesson.toString().padStart(2, '0')}-${counter.toString().padStart(2, '0')}"
-        out += MemoEntry(id, book, lesson, lessonTitle, kind, title, body, example, figure, ref, arabic)
+        out += MemoEntry(id, book, lesson, lessonTitle, kind, title, body, example, figure, ref, arabic, mnemonic)
     }
 
-    fun rule(title: String, body: String, example: String = "", figure: MemoFigure? = null, arabic: Boolean = false) = item(MemoKind.RULE, title, body, example, figure, arabic = arabic)
-    fun def(title: String, body: String, example: String = "", figure: MemoFigure? = null) = item(MemoKind.DEFINITION, title, body, example, figure)
-    fun formula(title: String, body: String, example: String = "", figure: MemoFigure? = null) = item(MemoKind.FORMULA, title, body, example, figure)
-    fun list(title: String, body: String, example: String = "", figure: MemoFigure? = null) = item(MemoKind.LIST, title, body, example, figure)
-    fun date(title: String, body: String, example: String = "", figure: MemoFigure? = null) = item(MemoKind.DATE, title, body, example, figure)
-    fun words(title: String, body: String, example: String = "", figure: MemoFigure? = null, arabic: Boolean = false) = item(MemoKind.WORDS, title, body, example, figure, arabic = arabic)
-    fun meter(title: String, body: String, example: String = "", figure: MemoFigure? = null) = item(MemoKind.METER, title, body, example, figure)
-    fun verse(title: String, body: String, example: String = "", figure: MemoFigure? = null) = item(MemoKind.VERSE, title, body, example, figure, arabic = true)
+    fun rule(title: String, body: String, example: String = "", figure: MemoFigure? = null, arabic: Boolean = false, mnemonic: String = "") = item(MemoKind.RULE, title, body, example, figure, arabic = arabic, mnemonic = mnemonic)
+    fun def(title: String, body: String, example: String = "", figure: MemoFigure? = null, mnemonic: String = "") = item(MemoKind.DEFINITION, title, body, example, figure, mnemonic = mnemonic)
+    fun formula(title: String, body: String, example: String = "", figure: MemoFigure? = null, mnemonic: String = "") = item(MemoKind.FORMULA, title, body, example, figure, mnemonic = mnemonic)
+    fun list(title: String, body: String, example: String = "", figure: MemoFigure? = null, mnemonic: String = "") = item(MemoKind.LIST, title, body, example, figure, mnemonic = mnemonic)
+    fun date(title: String, body: String, example: String = "", figure: MemoFigure? = null, mnemonic: String = "") = item(MemoKind.DATE, title, body, example, figure, mnemonic = mnemonic)
+    fun words(title: String, body: String, example: String = "", figure: MemoFigure? = null, arabic: Boolean = false, mnemonic: String = "") = item(MemoKind.WORDS, title, body, example, figure, arabic = arabic, mnemonic = mnemonic)
+    fun meter(title: String, body: String, example: String = "", figure: MemoFigure? = null, mnemonic: String = "") = item(MemoKind.METER, title, body, example, figure, mnemonic = mnemonic)
+    fun verse(title: String, body: String, example: String = "", figure: MemoFigure? = null, mnemonic: String = "") = item(MemoKind.VERSE, title, body, example, figure, arabic = true, mnemonic = mnemonic)
 }
 
 fun memoBook(book: MemoBook, block: MemoBuilder.() -> Unit): List<MemoEntry> = MemoBuilder(book).apply(block).out
