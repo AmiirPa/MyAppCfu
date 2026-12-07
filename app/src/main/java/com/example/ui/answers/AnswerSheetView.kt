@@ -62,17 +62,10 @@ private fun answerGreen(): Color =
 private fun answerRed(): Color =
     if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFFE08A63) else Color(0xFFB04A3D)
 
-/** متن نثر با موتور ریاضی و جداسازی دوجهتی (فرمول‌ها مثل «A ∩ C» جزیرهٔ چپ‌به‌راست می‌شوند). */
+/** فقط پوشش نازکی روی موتور ریاضی اپ (MathAwareText)؛ رندر فرمول و BiDi مال همان موتور است، نه این فایل. */
 @Composable
 fun AnswerText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, fontWeight: FontWeight? = null) {
     val persian = BidiFormatter.usePersianDigits
-    val hasLatex = remember(text) { com.example.ui.math.MathEngine.containsMath(text) }
-    if (!hasLatex) {
-        // متن ساده: همان مسیر استاندارد اپ (جزیرهٔ LRI…PDI برای هر فرمول ساده، ارقام فارسی، فلش‌ها)
-        val shown = remember(text, persian) { runCatching { BidiFormatter.formatMixedPersianText(text, persian) }.getOrDefault(text) }
-        Text(shown, modifier = modifier, style = style, color = color, fontWeight = fontWeight)
-        return
-    }
     com.example.ui.math.MathAwareText(
         text,
         modifier = modifier,
