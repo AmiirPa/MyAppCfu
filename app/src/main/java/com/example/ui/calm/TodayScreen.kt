@@ -161,6 +161,14 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
             onAllSubjects = { nav.goToSubjectsRoot() }
         )
     }
+    val insights: @Composable () -> Unit = {
+        // Graphics Pro: کارت «نمای پیشرفت» (نمودار Canvas درس‌ها + ۲۸ روز فعالیت)
+        StudyInsightsCard(
+            summaries = subjectSummaries,
+            studyDays = uiState.completedStudyDays,
+            today = remember { StreakCalculator.todayEpochDay() }
+        )
+    }
     val week: @Composable () -> Unit = {
         WeekCard(
             days = uiState.completedStudyDays,
@@ -194,6 +202,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                         Column(Modifier.weight(1f).staggerIn(2)) {
                             todayPlan()
                             foundation()
+                            insights()
                             subjectProgress()
                             week()
                         }
@@ -205,6 +214,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                 item(key = "memo_quick", contentType = "memo_quick") { Box(Modifier.staggerIn(2)) { memoQuick() } }
                 if (planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(2)) { todayPlan() } }
                 if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(2)) { foundation() } }
+                item(key = "insights", contentType = "insights") { Column(Modifier.staggerIn(3)) { insights() } }
                 item(key = "subjects", contentType = "subjects") { Column(Modifier.staggerIn(3)) { subjectProgress() } }
                 item(key = "week", contentType = "week") { Column(Modifier.staggerIn(3)) { week() } }
             }
