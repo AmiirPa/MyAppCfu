@@ -28,8 +28,28 @@ data class LessonAcronymCode(
     val acronym: String,
     val title: String,
     val items: List<Pair<String, String>>,
-    val colorHex: Long
-)
+    val colorHex: Long,
+    /**
+     * true یعنی «سرواژه» را موتور خودکار از حرف اول قلم‌ها ساخته و واژهٔ واقعی نیست (مثل «قـحـب»).
+     * چنین رمزی نمایش داده نمی‌شود؛ به جایش فهرست شماره‌دار «ترتیب» ([orderedText]) نشان داده می‌شود.
+     * [acronym] برای سازگاری نگه داشته می‌شود.
+     */
+    val isAutoLetters: Boolean = false
+) {
+    /** فهرست شماره‌دار قلم‌ها: «ترتیب: ۱) … ۲) …». */
+    val orderedText: String
+        get() = "ترتیب: " + items.mapIndexed { i, p -> "${toFaDigits(i + 1)}) ${p.second}" }.joinToString("  ")
+
+    /** برچسب نمایشی: برای سرواژهٔ خودکار «ترتیب N‌تایی»، وگرنه خود رمز در گیومه. */
+    val displayLabel: String
+        get() = if (isAutoLetters) "ترتیب ${toFaDigits(items.size)}‌تایی" else "«$acronym»"
+
+    /** متن کامل نمایشی (برچسب + قلم‌ها). */
+    val displayText: String
+        get() = if (isAutoLetters) orderedText else "رمز «$acronym»: " + items.joinToString(" | ") { "${it.first} = ${it.second}" }
+}
+
+private fun toFaDigits(n: Int): String = n.toString().map { c -> if (c in '0'..'9') "۰۱۲۳۴۵۶۷۸۹"[c - '0'] else c }.joinToString("")
 
 data class LessonContrastCode(
     val badge: String,
@@ -176,8 +196,7 @@ object UniversalLessonMindMapAndCodingEngine {
 
         // ۲. اگر فهرست شمارش‌پذیر ۳ تا ۶ تایی دارد، رمز سرواژه بساز
         extractAcronymsFromText(cleanTitle, cleanExp, 0xFF7C3AED).firstOrNull()?.let { ac ->
-            val pairsText = ac.items.joinToString(" | ") { "${it.first} = ${it.second}" }
-            return balancePunctuation("رمز «${ac.acronym}»: $pairsText")
+            return balancePunctuation(ac.displayText)
         }
 
         // ۳. اگر علامت فلش یا مساوی (فرمول/علت‌ومعلول) دارد، زنجیره علیت بساز
@@ -245,7 +264,7 @@ object UniversalLessonMindMapAndCodingEngine {
 
             val stepAcronym = extractAcronymsFromText(cleanTitle, cleanExp, colorHex).firstOrNull()
             if (stepAcronym != null) {
-                allAcronyms.add(stepAcronym.copy(badge = "سرواژه گام ${intToPersianDigits(idx + 1)}"))
+                allAcronyms.add(stepAcronym.copy(badge = (if (stepAcronym.isAutoLetters) "ترتیب گام " else "سرواژه گام ") + "${intToPersianDigits(idx + 1)}"))
             }
 
             val stepContrasts = extractContrastPairsFromText(cleanExp, colorHex)
@@ -483,9 +502,9 @@ object UniversalLessonMindMapAndCodingEngine {
             coding?.stepAcronym?.let { ac ->
                 leaves.add(
                     MindMapLeafNode(
-                        label = "سرواژه «${ac.acronym}»",
-                        detail = balancePunctuation(ac.items.joinToString(" | ") { "${it.first}: ${it.second}" }),
-                        tag = "سرواژه"
+                        label = if (ac.isAutoLetters) ac.displayLabel else "سرواژه «${ac.acronym}»",
+                        detail = balancePunctuation(if (ac.isAutoLetters) ac.orderedText else ac.items.joinToString(" | ") { "${it.first}: ${it.second}" }),
+                        tag = if (ac.isAutoLetters) "ترتیب" else "سرواژه"
                     )
                 )
             }
@@ -526,9 +545,9 @@ object UniversalLessonMindMapAndCodingEngine {
         acronyms.forEach { ac ->
             codingLeaves.add(
                 MindMapLeafNode(
-                    label = "رمز سرواژه‌ای «${ac.acronym}»",
-                    detail = balancePunctuation("${ac.title}: ${ac.items.joinToString(" | ") { "${it.first} = ${it.second}" }}"),
-                    tag = "سرواژه"
+                    label = if (ac.isAutoLetters) "${ac.displayLabel}: ${ac.title}" else "رمز سرواژه‌ای «${ac.acronym}»",
+                    detail = balancePunctuation(if (ac.isAutoLetters) ac.orderedText else "${ac.title}: ${ac.items.joinToString(" | ") { "${it.first} = ${it.second}" }}"),
+                    tag = if (ac.isAutoLetters) "ترتیب" else "سرواژه"
                 )
             )
         }
@@ -574,7 +593,7 @@ object UniversalLessonMindMapAndCodingEngine {
                 title = "کدینگ، سرواژه و رمزنگاری ۵ ثانیه‌ای ($subjectShortTitle)",
                 badge = "کدینگ کامل",
                 colorHex = 0xFF7C3AED,
-                summaryCode = acronyms.firstOrNull()?.let { "سرواژه «${it.acronym}» — ${it.title}" }
+                summaryCode = acronyms.firstOrNull()?.let { if (it.isAutoLetters) "${it.displayLabel} — ${it.title}" else "سرواژه «${it.acronym}» — ${it.title}" }
                     ?: balancePunctuation(cleanPersianText(speedMethod.methodTitle)),
                 leaves = codingLeaves.distinctBy { it.detail }
             )
@@ -785,7 +804,7 @@ object UniversalLessonMindMapAndCodingEngine {
         } else {
             cleanPersianText(lesson.title)
         }
-        val acronymHighlight = acronyms.firstOrNull()?.let { "رمز سرواژه‌ای «${it.acronym}» (${it.title})" }
+        val acronymHighlight = acronyms.firstOrNull()?.let { if (it.isAutoLetters) "${it.title}: ${it.orderedText}" else "رمز سرواژه‌ای «${it.acronym}» (${it.title})" }
         val firstCodeLine = speedMethod.mnemonicCode.lines().firstOrNull { it.isNotBlank() }.orEmpty()
         return buildString {
             append("مسیر ذهنی گام‌ها: «$chain»")
@@ -1003,11 +1022,12 @@ object UniversalLessonMindMapAndCodingEngine {
         if (letterPairs.size < 3) return null
         val acronym = letterPairs.joinToString("ـ") { it.first }
         return LessonAcronymCode(
-            badge = "کد سرواژه‌ای",
+            badge = "ترتیب",
             acronym = acronym,
             title = balancePunctuation(cleanPersianText(title.take(60))),
             items = letterPairs,
-            colorHex = colorHex
+            colorHex = colorHex,
+            isAutoLetters = true
         )
     }
 
@@ -1476,7 +1496,7 @@ object UniversalLessonMindMapAndCodingEngine {
             title = "نقشهٔ کلان کدینگ اختصاصی دانشگاه فرهنگیان ۱۴۰۶",
             badge = "کدینگ فرهنگیان",
             colorHex = 0xFF2563EB,
-            summaryCode = "مهارت معلمی قرائتی (قـحـب: قبل، حین، بعد از تدریس) | سند تحول بنیادین (۶ ساحت تربیتی) | هوش و استعداد معلمی",
+            summaryCode = "مهارت معلمی قرائتی («پیش، میان، پس از کلاس») | سند تحول بنیادین (۶ ساحت تربیتی) | هوش و استعداد معلمی",
             leaves = listOf(
                 MindMapLeafNode("مهارت معلمی استاد قرائتی", "قبل از تدریس (اخلاص، فیش‌برداری، شناخت مخاطب) | حین تدریس (تمثیل، پرسش، تشویق) | بعد از تدریس (عمل معلم و ارزشیابی)", "قرائتی"),
                 MindMapLeafNode("سند تحول بنیادین", "۶ ساحت: ۱. اعتقادی، عبادی و اخلاقی (محوری) ۲. اجتماعی-سیاسی ۳. زیستی-بدنی ۴. زیباشناختی-هنری ۵. اقتصادی-حرفه‌ای ۶. علمی-فناورانه", "تعلیم و تربیت"),

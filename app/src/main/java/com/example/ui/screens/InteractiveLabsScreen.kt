@@ -2094,14 +2094,14 @@ private fun MnemonicAcronymVaultLabView() {
     val filterOptions = listOf(
         "all" to "همه دروس ($totalMnemonicsCount رمز طلایی)",
         "math" to "ریاضی (پـ تـ ضـ ج)",
-        "arabic" to "عربی (بِـلِـکَـمِـنْ / کَصامَل)",
+        "arabic" to "عربی (حروف جر / بود، شد، شد، نیست)",
         "english" to "زبان انگلیسی (قواعد to + V و V-ing)",
         "arooz" to "عروض (کد ۴ هجایی)",
-        "fonoon" to "فنون (رُفَفَم / سَمَحَع / صَکَبَع)",
+        "fonoon" to "فنون (رودِ فرّخ / مسح / صائبِ کلیم)",
         "philosophy" to "فلسفه و منطق (طالاب / صَقَبَع)",
         "history_geo" to "تاریخ و جغرافیا (قرن / ساعت / اقلیم)",
         "social_psych_econ" to "اقتصاد، روان‌شناسی و جامعه‌شناسی",
-        "farhangian" to "فرهنگیان (اعـاجـز / قـحـب)"
+        "farhangian" to "فرهنگیان (۶ ساحت / پیش، میان، پس از کلاس)"
     )
 
     val filteredCodes = remember(selectedSubjectFilter, searchQuery, persianDigitsMode) {

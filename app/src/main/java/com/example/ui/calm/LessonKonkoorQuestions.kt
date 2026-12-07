@@ -57,23 +57,27 @@ private fun KonkoorQuestionRow(lq: KonkoorQuestionLessonMap1406.LinkedQuestion) 
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary
         )
-        ReadingText(q.questionText)
+        val stem = remember(q.id, q.questionText) { com.example.data.exam.QuestionDisplayText.forQuestion(q.id, q.questionText) }
+        ReadingText(stem.text)
+        com.example.ui.answers.QuestionFigure(q.id, stem.figureDescription)
         q.options.forEachIndexed { idx, opt ->
-            val correct = reveal && idx == q.correctOptionIndex
-            com.example.ui.math.MathAwareText(
-                "${faDigits(idx + 1)}) $opt",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (correct) FontWeight.Bold else FontWeight.Normal,
-                color = if (correct) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            com.example.ui.answers.ReviewOptionRow(
+                number = idx + 1,
+                text = opt,
+                isCorrect = reveal && idx == q.correctOptionIndex,
+                isMine = false,
                 modifier = Modifier.padding(vertical = 2.dp)
             )
         }
         Text(
-            if (reveal) "پاسخ: گزینهٔ ${faDigits(q.correctOptionIndex + 1)}" else "نمایش پاسخ",
+            if (reveal) "پنهان کردن پاسخ" else "نمایش پاسخ",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(top = 6.dp).clickable { reveal = !reveal }
         )
-        if (reveal && q.zeroLevelSolution.isNotBlank()) ReadingText(q.zeroLevelSolution)
+        if (reveal) {
+            Spacer(Modifier.height(8.dp))
+            com.example.ui.answers.AnswerSheetBlock(q.zeroLevelSolution, q.shortcutTechnique, q.correctOptionIndex)
+        }
     }
 }
