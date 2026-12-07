@@ -11,6 +11,7 @@ import com.example.data.curriculum.AdvancedMnemonicEngine
 import com.example.data.curriculum.BismillahAndMnemonicsCurriculum
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.FlashcardItem
+import com.example.data.curriculum.MnemonicPurge1406
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
@@ -44,7 +45,7 @@ object LessonMemo {
 
     /** همهٔ گروه‌های حفظیِ یک درس. [enrich] = متن پردازش‌شدهٔ عربی + رمز سرعتی تست. */
     fun groupsFor(raw: ZeroLesson, enrich: Boolean = true): List<MemoGroup> {
-        val lesson = if (enrich) runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw) else raw
+        val lesson = if (enrich) runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw) else MnemonicPurge1406.apply(raw)
         val groups = ArrayList<MemoGroup>(5)
         val formulas = lesson.goldenFormulas.filter { it.isNotBlank() }
         if (formulas.isNotEmpty()) groups += MemoGroup("فرمول‌ها و قاعده‌های طلایی", MemoKind.FORMULA, formulas.map(::splitHeadline))
@@ -53,13 +54,9 @@ object LessonMemo {
         }
         val keys = lesson.keyPoints.filter { it.isNotBlank() }
         if (keys.isNotEmpty()) groups += MemoGroup("نکته‌های کلیدی برای حفظ", MemoKind.RULE, keys.map(::splitHeadline))
-        val tricks = lesson.steps.filter { it.memoryTrick.isNotBlank() }
-        if (tricks.isNotEmpty()) groups += MemoGroup("رمزهای حفظ", MemoKind.LIST, tricks.map { MemoItem(it.title, it.memoryTrick) })
-        if (enrich) {
-            runCatching { AdvancedMnemonicEngine.getMethodForLesson(lesson) }.getOrNull()?.let { m ->
-                if (m.mnemonicCode.isNotBlank()) groups += MemoGroup("رمز سرعتی تست", MemoKind.RULE, listOf(MemoItem(m.methodTitle, m.mnemonicCode)))
-            }
-        }
+        // فقط کدهای معنادار (MnemonicPurge1406)؛ «رمز سرعتی تست»ِ ساخت موتور دیگر نمایش داده نمی‌شود (قالبی).
+        val tricks = lesson.steps.mapNotNull { s -> MnemonicPurge1406.display(s.memoryTrick).takeIf { it.isNotBlank() }?.let { MemoItem(s.title, it) } }
+        if (tricks.isNotEmpty()) groups += MemoGroup("رمزهای حفظ", MemoKind.LIST, tricks)
         val seen = HashSet<String>()
         return groups.mapNotNull { g ->
             val unique = g.items.filter { seen.add(normalizeKey(it)) }
@@ -75,7 +72,7 @@ object LessonMemo {
     /** رمزهای طلایی یک درس (عروض زیر فنون، منطق زیر فلسفه). */
     fun goldenCodes(subjectId: String): MemoGroup? {
         val codes = BismillahAndMnemonicsCurriculum.allMnemonicCodes
-            .filter { SubjectCatalog.getSubjectById(it.subjectId).id == subjectId }
+            .filter { SubjectCatalog.getSubjectById(it.subjectId).id == subjectId && MnemonicPurge1406.isBankCodeVisible(it) }
         if (codes.isEmpty()) return null
         return MemoGroup("رمزهای طلایی", MemoKind.RULE, codes.map { MemoItem("${it.acronymCode} — ${it.topicTitle}", it.decodedMeaning) })
     }
@@ -83,7 +80,8 @@ object LessonMemo {
     fun flashcards(subjectId: String): List<FlashcardItem> = FlashcardAndQuizBank.flashcardsBySubject[subjectId].orEmpty()
 
     fun flashcardItems(subjectId: String): List<MemoItem> = flashcards(subjectId).map {
-        MemoItem(it.frontQuestion, if (it.memoryHook.isNotBlank()) "${it.backAnswer}\nرمز: ${it.memoryHook}" else it.backAnswer)
+        val hook = MnemonicPurge1406.display(it.memoryHook)
+        MemoItem(it.frontQuestion, if (hook.isNotBlank()) "${it.backAnswer}\nرمز: $hook" else it.backAnswer)
     }
 
     data class SubjectCount(
