@@ -359,11 +359,12 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                         Spacer(Modifier.height(Space.s))
                         // تراشهٔ جلد کتابِ همین درس
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("today_next_lesson_book")) {
-                            com.example.ui.calm.art.BookCoverObject(subjectId, lesson.grade, width = 22.dp, corner = 4.dp)
-                            Spacer(Modifier.width(Space.s))
                             if (showArt) {
+                                com.example.ui.calm.art.BookCoverObject(subjectId, lesson.grade, width = 22.dp, corner = 4.dp)
+                                Spacer(Modifier.width(Space.s))
                                 GlassChip(caption)
                             } else {
+                                // «نمایش تصاویر» خاموش: بدون جلد مصوّر، فقط متن
                                 Text(caption, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
                             }
                         }
