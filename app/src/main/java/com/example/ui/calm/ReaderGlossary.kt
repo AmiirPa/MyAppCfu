@@ -40,7 +40,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.FlashcardAndQuizBank
@@ -131,14 +130,21 @@ const val GLOSSARY_TAG = "glossary_term"
 
 /**
  * اصطلاح‌ها را در یک خط متن علامت می‌زند (فقط اولین وقوع هر اصطلاح در هر خط، بدون هم‌پوشانی):
- * رنگ تأکیدی + زیرخط نقطه‌ای ملایم و یک برچسب رشته‌ای برای تشخیص لمس.
+ * رنگ تأکیدی + پررنگ (بدون هیچ زیرخطی) و یک برچسب رشته‌ای برای تشخیص لمس.
  */
-fun AnnotatedString.withGlossaryTerms(lookup: GlossaryLookup?, color: Color): AnnotatedString {
+fun AnnotatedString.withGlossaryTerms(
+    lookup: GlossaryLookup?,
+    color: Color,
+    palette: com.example.ui.calm.reading.MarkPalette? = null
+): AnnotatedString {
     if (lookup == null || lookup.terms.isEmpty()) return this
     val src = text
+    // بازه‌هایی که از قبل سبک معنایی دارند (تعریف، دام، …) دوباره سبک اصطلاح نمی‌گیرند
+    val styledTaken = getStringAnnotations(com.example.ui.calm.reading.ANNOTATION_STYLE_TAG, 0, length).map { it.start until it.end }
     val taken = ArrayList<IntRange>()
     val hits = ArrayList<Pair<IntRange, String>>()
     for (term in lookup.terms) {
+        if (com.example.ui.calm.reading.KeyPhraseMarkup.isMetaLabel(term)) continue
         var from = 0
         while (true) {
             val i = src.indexOf(term, from)
@@ -148,7 +154,8 @@ fun AnnotatedString.withGlossaryTerms(lookup: GlossaryLookup?, color: Color): An
             val beforeOk = i == 0 || !src[i - 1].isLetter()
             val afterIdx = i + term.length
             val afterOk = afterIdx >= src.length || !src[afterIdx].isLetter() || src[afterIdx] == '\u200C'
-            if (beforeOk && afterOk && taken.none { it.first <= r.last && r.first <= it.last }) {
+            if (beforeOk && afterOk && taken.none { it.first <= r.last && r.first <= it.last } &&
+                styledTaken.none { it.first <= r.last && r.first <= it.last }) {
                 taken += r
                 hits += r to term
                 break
@@ -162,10 +169,42 @@ fun AnnotatedString.withGlossaryTerms(lookup: GlossaryLookup?, color: Color): An
     return buildAnnotatedString {
         append(base)
         hits.forEach { (r, term) ->
-            addStyle(SpanStyle(color = color, textDecoration = TextDecoration.Underline), r.first, r.last + 1)
+            if (palette == null) {
+                addStyle(SpanStyle(color = color, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), r.first, r.last + 1)
+            } else {
+                // سبک معنایی: اصطلاح فارسی = «اصطلاح کلیدی»، کلمهٔ عربی حرکت‌دار = «واژهٔ عربی»
+                val cat = if (com.example.ui.calm.reading.AnnotationStyles.looksArabic(term))
+                    com.example.ui.calm.reading.AnnotationCategory.ARABIC_WORD else com.example.ui.calm.reading.AnnotationCategory.KEY_TERM
+                addStyle(SpanStyle(color = palette.text[cat] ?: color), r.first, r.last + 1)
+                addStringAnnotation(com.example.ui.calm.reading.ANNOTATION_STYLE_TAG, cat.name, r.first, r.last + 1)
+            }
             addStringAnnotation(GLOSSARY_TAG, term, r.first, r.last + 1)
         }
     }
+}
+
+/** اصطلاح بدون حرکات و کشیده، برای یکی دانستن «تَنْوین» و «تنوین» در نمایش. */
+fun termDisplayKey(term: String): String = GlossaryIndex.normalizeTerm(term)
+    .filterNot { com.example.ui.calm.reading.ArabicScript.isHarakat(it) || it == '\u0640' }
+    .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ة', 'ه')
+    .replace(Regex("\\s+"), " ").trim()
+
+/**
+ * تراشه‌های «اصطلاح‌های این درس»: بدون برچسب‌های فراداده (مثل «تألیفی») و بدون تکرار
+ * (نسخهٔ حرکت‌دار اولویت دارد؛ داده دست نمی‌خورد، فقط نمایش).
+ */
+fun dedupeKeyTerms(terms: List<GlossaryEntry>): List<GlossaryEntry> {
+    val out = LinkedHashMap<String, GlossaryEntry>()
+    for (t in terms) {
+        if (com.example.ui.calm.reading.KeyPhraseMarkup.isMetaLabel(t.term)) continue
+        val k = termDisplayKey(t.term)
+        if (k.isEmpty()) continue
+        val prev = out[k]
+        val hasMarks = t.term.any { com.example.ui.calm.reading.ArabicScript.isHarakat(it) }
+        if (prev == null) out[k] = t
+        else if (hasMarks && prev.term.none { com.example.ui.calm.reading.ArabicScript.isHarakat(it) }) out[k] = t
+    }
+    return out.values.toList()
 }
 
 /** برگهٔ پایینی تعریف ساده یک اصطلاح. */
@@ -299,11 +338,17 @@ fun PrerequisiteBox(
                 Spacer(Modifier.height(Space.m))
                 Text("اصطلاح‌های این درس (لمس کن تا معنی ساده‌اش را ببینی):", style = MaterialTheme.typography.labelMedium, color = c.onTertiaryContainer.copy(alpha = 0.85f))
                 Spacer(Modifier.height(Space.xs))
+                val arabicFonts = com.example.ui.calm.reading.rememberArabicFontStore()
+                val arabicFamily = arabicFonts.family(arabicFonts.config)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                     keyTerms.take(10).forEach { t ->
+                        // اصطلاح عربی (مثل «حَرَكَة») با فونت عربی انتخابی؛ فارسی با قلم برنامه
+                        val isArabic = com.example.ui.calm.reading.ArabicScript.hasArabic(t.term)
                         Text(
                             t.term,
-                            style = MaterialTheme.typography.labelLarge.merge(TextStyle(fontWeight = FontWeight.SemiBold)),
+                            style = MaterialTheme.typography.labelLarge.merge(
+                                TextStyle(fontWeight = FontWeight.SemiBold, fontFamily = if (isArabic) arabicFamily else null)
+                            ),
                             color = c.onSurface,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(Radius.xs))

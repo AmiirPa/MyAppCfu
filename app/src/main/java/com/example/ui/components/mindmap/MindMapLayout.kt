@@ -35,7 +35,9 @@ data class MindNode(
     val detail: String = "",
     val colorArgb: Long,
     val icon: MindNodeIcon = MindNodeIcon.LEAF,
-    val children: List<MindNode> = emptyList()
+    val children: List<MindNode> = emptyList(),
+    /** متن کامل که روی گره رسم نمی‌شود و با لمس برگ نشان داده می‌شود (نقشهٔ مفهومی). */
+    val note: String = ""
 )
 
 /** جعبهٔ نهایی یک گره (مختصات LTR؛ هنگام رسم در RTL آینه می‌شود). */
@@ -92,13 +94,14 @@ object MindMapLayout {
      * کوچک‌ترین تغییر لازم تا متن در [textMaxWidth] جا شود: اول قلم کوچک‌تر (تا کمینه)، بعد سطر بیشتر.
      * هرگز متن کوتاه نمی‌شود.
      */
-    fun fit(text: String, kind: MindNodeKind, textMaxWidth: Float, measurer: LabelMeasurer): Fit {
+    fun fit(text: String, kind: MindNodeKind, textMaxWidth: Float, measurer: LabelMeasurer, fontFloorSp: Float = 0f): Fit {
         val bold = kind != MindNodeKind.LEAF
-        var sp = maxFontSp(kind)
+        val minSp = max(MIN_FONT_SP, fontFloorSp)
+        var sp = max(maxFontSp(kind), fontFloorSp)
         while (true) {
             val m = measurer.measure(text, sp, textMaxWidth, bold)
-            if (m.lineCount <= preferredLines(kind) || sp <= MIN_FONT_SP) return Fit(sp, m)
-            sp = max(MIN_FONT_SP, sp - 0.5f)
+            if (m.lineCount <= preferredLines(kind) || sp <= minSp) return Fit(sp, m)
+            sp = max(minSp, sp - 0.5f)
         }
     }
 
@@ -108,9 +111,9 @@ object MindMapLayout {
      * @param dp تعداد پیکسل هر dp
      * @param expanded شاخه‌هایی که برگ‌هایشان باز است
      */
-    fun layout(root: MindNode, availableWidth: Float, dp: Float, measurer: LabelMeasurer, expanded: Set<Int>): MindLayout {
+    fun layout(root: MindNode, availableWidth: Float, dp: Float, measurer: LabelMeasurer, expanded: Set<Int>, fontFloorSp: Float = 0f): MindLayout {
         val horizontal = horizontalWidth(root, dp, measurer, expanded) <= availableWidth
-        return if (horizontal) layoutHorizontal(root, dp, measurer, expanded) else layoutVertical(root, availableWidth, dp, measurer, expanded)
+        return if (horizontal) layoutHorizontal(root, dp, measurer, expanded, fontFloorSp) else layoutVertical(root, availableWidth, dp, measurer, expanded, fontFloorSp)
     }
 
     private fun pads(kind: MindNodeKind, dp: Float): Pair<Float, Float> = when (kind) {
@@ -127,13 +130,13 @@ object MindMapLayout {
 
     private fun place(
         n: MindNode, kind: MindNodeKind, branch: Int, parent: Int, x: Float, y: Float,
-        boxMaxW: Float, dp: Float, measurer: LabelMeasurer, fillWidth: Boolean
+        boxMaxW: Float, dp: Float, measurer: LabelMeasurer, fillWidth: Boolean, fontFloorSp: Float = 0f
     ): PlacedNode {
         val (ph, pv) = pads(kind, dp)
         val icon = iconSize(kind, dp)
         val gap = 8f * dp
         val textMax = max(40f * dp, boxMaxW - 2 * ph - icon - gap)
-        val f = fit(labelText(n), kind, textMax, measurer)
+        val f = fit(labelText(n), kind, textMax, measurer, fontFloorSp)
         val w = if (fillWidth) boxMaxW else min(boxMaxW, f.metrics.width + 2 * ph + icon + gap)
         val h = max(f.metrics.height, icon) + 2 * pv
         return PlacedNode(n, kind, branch, parent, x, y, w, h, f.fontSp, f.metrics.width, f.metrics.height, textMax, ph, pv, icon)
@@ -149,7 +152,7 @@ object MindMapLayout {
         return 2 * 12f * dp + ROOT_MAX_DP * dp + gapX + BRANCH_MAX_DP * dp + if (anyLeaves) gapX + LEAF_MAX_DP * dp else 0f
     }
 
-    private fun layoutHorizontal(root: MindNode, dp: Float, measurer: LabelMeasurer, expanded: Set<Int>): MindLayout {
+    private fun layoutHorizontal(root: MindNode, dp: Float, measurer: LabelMeasurer, expanded: Set<Int>, fontFloorSp: Float = 0f): MindLayout {
         val pad = 12f * dp
         val gapX = 44f * dp
         val gapY = 12f * dp
@@ -157,11 +160,11 @@ object MindMapLayout {
         val rootX = pad
         val branchX = rootX + ROOT_MAX_DP * dp + gapX
         val leafX = branchX + BRANCH_MAX_DP * dp + gapX
-        out.add(place(root, MindNodeKind.ROOT, -1, -1, rootX, 0f, ROOT_MAX_DP * dp, dp, measurer, false))
+        out.add(place(root, MindNodeKind.ROOT, -1, -1, rootX, 0f, ROOT_MAX_DP * dp, dp, measurer, false, fontFloorSp))
         var cursor = pad
         root.children.forEachIndexed { bi, b ->
-            val bNode = place(b, MindNodeKind.BRANCH, bi, 0, branchX, 0f, BRANCH_MAX_DP * dp, dp, measurer, false)
-            val leaves = if (bi in expanded) b.children.map { place(it, MindNodeKind.LEAF, bi, -1, leafX, 0f, LEAF_MAX_DP * dp, dp, measurer, false) } else emptyList()
+            val bNode = place(b, MindNodeKind.BRANCH, bi, 0, branchX, 0f, BRANCH_MAX_DP * dp, dp, measurer, false, fontFloorSp)
+            val leaves = if (bi in expanded) b.children.map { place(it, MindNodeKind.LEAF, bi, -1, leafX, 0f, LEAF_MAX_DP * dp, dp, measurer, false, fontFloorSp) } else emptyList()
             val leavesH = if (leaves.isEmpty()) 0f else leaves.sumOf { it.h.toDouble() }.toFloat() + gapY * (leaves.size - 1)
             val blockH = max(bNode.h, leavesH)
             val bIndex = out.size
@@ -184,7 +187,7 @@ object MindMapLayout {
      * هم‌پوشانی ندارد چون هر طرف ستونی است و بلوک هر شاخه زیر بلوک قبلی چیده می‌شود؛ متن هرگز کوتاه نمی‌شود.
      * گره‌های سمت چپ به لبهٔ داخلی ستون‌شان چسبیده‌اند تا اتصال‌ها کوتاه و متقارن باشند.
      */
-    fun layoutBalanced(root: MindNode, dp: Float, measurer: LabelMeasurer, expanded: Set<Int>): MindLayout {
+    fun layoutBalanced(root: MindNode, dp: Float, measurer: LabelMeasurer, expanded: Set<Int>, fontFloorSp: Float = 0f): MindLayout {
         val pad = 14f * dp
         val gapX = 40f * dp
         val gapY = 12f * dp
@@ -194,8 +197,8 @@ object MindMapLayout {
 
         class Block(val index: Int, val branch: PlacedNode, val leaves: List<PlacedNode>, val height: Float)
         val blocks = root.children.mapIndexed { bi, b ->
-            val bn = place(b, MindNodeKind.BRANCH, bi, 0, 0f, 0f, branchW, dp, measurer, false)
-            val leaves = if (bi in expanded) b.children.map { place(it, MindNodeKind.LEAF, bi, -1, 0f, 0f, leafW, dp, measurer, false) } else emptyList()
+            val bn = place(b, MindNodeKind.BRANCH, bi, 0, 0f, 0f, branchW, dp, measurer, false, fontFloorSp)
+            val leaves = if (bi in expanded) b.children.map { place(it, MindNodeKind.LEAF, bi, -1, 0f, 0f, leafW, dp, measurer, false, fontFloorSp) } else emptyList()
             val leavesH = if (leaves.isEmpty()) 0f else leaves.sumOf { it.h.toDouble() }.toFloat() + gapY * (leaves.size - 1)
             Block(bi, bn, leaves, max(bn.h, leavesH))
         }
@@ -214,7 +217,7 @@ object MindMapLayout {
         val rightBranchX = rootX + rootW + gapX
         val rightLeafX = rightBranchX + branchW + gapX
 
-        val rootNode = place(root, MindNodeKind.ROOT, -1, -1, rootX, 0f, rootW, dp, measurer, false)
+        val rootNode = place(root, MindNodeKind.ROOT, -1, -1, rootX, 0f, rootW, dp, measurer, false, fontFloorSp)
         fun sideHeight(side: List<Block>) = if (side.isEmpty()) 0f else side.sumOf { it.height.toDouble() }.toFloat() + gapY * 2 * (side.size - 1)
         val contentH = maxOf(sideHeight(right), sideHeight(left), rootNode.h) + 2 * pad
 
@@ -251,7 +254,7 @@ object MindMapLayout {
         return MindLayout(out, width, contentH, horizontal = true, balanced = true)
     }
 
-    private fun layoutVertical(root: MindNode, availableWidth: Float, dp: Float, measurer: LabelMeasurer, expanded: Set<Int>): MindLayout {
+    private fun layoutVertical(root: MindNode, availableWidth: Float, dp: Float, measurer: LabelMeasurer, expanded: Set<Int>, fontFloorSp: Float = 0f): MindLayout {
         val pad = 8f * dp
         val branchIndent = 22f * dp
         val leafIndent = 46f * dp
@@ -259,17 +262,17 @@ object MindMapLayout {
         val out = ArrayList<PlacedNode>()
         val full = availableWidth - 2 * pad
         var y = pad
-        val r = place(root, MindNodeKind.ROOT, -1, -1, pad, y, full, dp, measurer, true)
+        val r = place(root, MindNodeKind.ROOT, -1, -1, pad, y, full, dp, measurer, true, fontFloorSp)
         out.add(r)
         y += r.h + gapY * 1.6f
         root.children.forEachIndexed { bi, b ->
-            val bn = place(b, MindNodeKind.BRANCH, bi, 0, pad + branchIndent, y, full - branchIndent, dp, measurer, true)
+            val bn = place(b, MindNodeKind.BRANCH, bi, 0, pad + branchIndent, y, full - branchIndent, dp, measurer, true, fontFloorSp)
             val bIndex = out.size
             out.add(bn)
             y += bn.h + gapY
             if (bi in expanded) {
                 b.children.forEach { leaf ->
-                    val ln = place(leaf, MindNodeKind.LEAF, bi, bIndex, pad + leafIndent, y, full - leafIndent, dp, measurer, true)
+                    val ln = place(leaf, MindNodeKind.LEAF, bi, bIndex, pad + leafIndent, y, full - leafIndent, dp, measurer, true, fontFloorSp)
                     out.add(ln)
                     y += ln.h + gapY
                 }
