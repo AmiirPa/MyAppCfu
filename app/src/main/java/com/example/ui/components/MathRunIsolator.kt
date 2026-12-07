@@ -19,7 +19,7 @@ object MathRunIsolator {
     const val LRI = '\u2066'
     const val PDI = '\u2069'
 
-    private const val OPERATORS = "=+−-–×÷*/^√∛≤≥<>≠≈≅≡±∓∈∉∋⊂⊆⊃⊇⊄∪∩∖∅∞⟹⟺⇔⇒→↔∑∏∫∂∆Δ∇%‰|_'′″°·∘•⋅…~¬∧∨∀∃!"
+    private const val OPERATORS = "=+−-–×÷*/^√∛≤≥<>≠≈≅≡±∓∈∉∋⊂⊆⊃⊇⊄∪∩∖∅∞⟹⟺⇔⇒→↔∑∏∫∂∆Δ∇%٪‰|_'′″°·∘•⋅…~¬∧∨∀∃!"
     private const val STRONG_MATH_OPS = "=+−×÷*/^√∛≤≥<>≠≈≅≡±∓∈∉∋⊂⊆⊃⊇⊄∪∩∖∅∞⟹⟺⇔⇒∑∏∫|_'′"
     private const val SUPER_SUB = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻ₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₕₖₗₘₙₚₛₜ"
     private const val OPEN = "([{"
@@ -48,9 +48,14 @@ object MathRunIsolator {
     /** کاراکترهای شروع‌کننده (فاصله و نقطه‌گذاری دنباله را شروع نمی‌کنند). */
     private fun isRunStart(c: Char): Boolean = isLatinLike(c) || isDigit(c) || isOperator(c) || c in OPEN
 
-    fun isolate(line: String): String {
+    /**
+     * [normalizeMinus]: also writes every unary/binary minus inside a detected formula as U+2212 (from the token roles
+     * of [com.example.ui.math.ProseMathTokenizer]); hyphens, ranges and prose dashes are never touched. Off by default,
+     * because the full prose pipeline (BidiFormatter) does its own minus pass.
+     */
+    fun isolate(line: String, normalizeMinus: Boolean = false): String {
         if (line.isEmpty()) return line
-        if (line.none { isLatinLike(it) || it in STRONG_MATH_OPS }) return line
+        if (line.none { isLatinLike(it) || it in STRONG_MATH_OPS || it == '-' || it == '–' }) return line
         // اگر خط از قبل جزیره دارد، دست نمی‌زنیم.
         if (line.any { it == LRI || it == PDI || it == '\u202D' || it == '\u202E' }) return line
         val sb = StringBuilder(line.length + 16)
@@ -74,8 +79,10 @@ object MathRunIsolator {
                 continue
             }
             sb.append(line, i, s)
-            val run = line.substring(s, e)
-            sb.append(LRI).append(if (isFormula(run)) com.example.ui.math.MathEngine.glue(run) else run).append(PDI)
+            val kind = com.example.ui.math.ProseMathTokenizer.analyze(line, s, e)
+            val run = if (normalizeMinus && kind == com.example.ui.math.ProseMathTokenizer.Kind.FORMULA)
+                com.example.ui.math.ProseMathTokenizer.normalizeMinus(line, s, e) else line.substring(s, e)
+            sb.append(LRI).append(if (isFormula(run, kind)) com.example.ui.math.MathEngine.glue(run) else run).append(PDI)
             i = e
         }
         return sb.toString()
@@ -86,10 +93,10 @@ object MathRunIsolator {
      * و نیمهٔ دومش ابتدای راست خط بعد می‌افتد. A formula run (has a math operator or a super/subscript, or is a short
      * coordinate pair) is glued into one unbreakable unit; English words and phrases keep their normal wrapping.
      */
-    private fun isFormula(run: String): Boolean {
-        if (run.length > 60) return false
-        if (run.any { it in STRONG_MATH_OPS || it in SUPER_SUB || it in "−±∓≤≥≈≠√∛" }) return true
-        return run.length <= 24 && run.any { it in OPEN } && run.contains(',') && run.any { isDigit(it) || isLatinLike(it) }
+    private fun isFormula(run: String, kind: com.example.ui.math.ProseMathTokenizer.Kind): Boolean = when (kind) {
+        com.example.ui.math.ProseMathTokenizer.Kind.FORMULA -> run.length <= 60
+        com.example.ui.math.ProseMathTokenizer.Kind.COORDINATES -> run.length <= 24
+        else -> false
     }
 
     /** دو سر دنبالهٔ [start, end) را مرتب می‌کند و بازهٔ نهایی را برمی‌گرداند. */
@@ -133,7 +140,8 @@ object MathRunIsolator {
             val keepTail = when {
                 z in CLOSE || isLatinLike(z) || isDigit(z) -> true
                 z == '|' && countChar(line, s, e, '|') % 2 == 0 -> true
-                z in "′″'°%∞∅" -> true
+                z in "′″'°%٪∞∅" -> true
+                z == '!' && (isDigit(prev) || isLatinLike(prev)) && countChar(line, s, e - 1, '!') >= 1 -> true // فاکتوریل: ۸!/۶! (نه «!» پایان جمله)
                 z == '.' && e - 3 >= s && line[e - 2] == '.' && line[e - 3] == '.' && e < line.length && line[e] in CLOSE -> true
                 else -> false
             }
@@ -173,33 +181,10 @@ object MathRunIsolator {
         return n
     }
 
-    /** آیا این دنباله ارزش جداسازی چپ‌به‌راست دارد؟ */
-    private fun qualifies(line: String, s: Int, e: Int): Boolean {
-        var hasLatin = false
-        var hasStrongOp = false
-        var hasDigit = false
-        var hasComma = false
-        var hasBracket = false
-        for (k in s until e) {
-            val ch = line[k]
-            when {
-                isLatinLike(ch) -> hasLatin = true
-                isDigit(ch) -> hasDigit = true
-                ch in STRONG_MATH_OPS -> hasStrongOp = true
-                ch == ',' -> hasComma = true
-                ch in OPEN -> hasBracket = true
-            }
-        }
-        if (hasLatin) return true
-        // «۳/۴» یا «۲۰۲۴/۵» تنها: ارقام خودشان چپ‌به‌راست‌اند؛ نیازی به جزیره نیست مگر عملگر دیگری هم باشد
-        if (hasStrongOp && hasDigit) {
-            val ops = (s until e).count { line[it] in STRONG_MATH_OPS }
-            val onlySlash = (s until e).all { line[it] !in STRONG_MATH_OPS || line[it] == '/' }
-            return !(onlySlash && ops == 1 && !hasBracket)
-        }
-        if (hasBracket && hasComma && hasDigit) return true // مختصات/مجموعه: (۲, ۱)، {۱, ۲}
-        if (hasDigit && (s until e).any { line[it] == '{' }) return true // مجموعهٔ عددی: {۳}
-        if (hasStrongOp) return true
-        return false
-    }
+    /**
+     * آیا این دنباله ارزش جداسازی چپ‌به‌راست دارد؟ تصمیم با توکن‌ساز موتور ریاضی است: فرمول، واژهٔ لاتین یا مختصات بله؛
+     * عدد تنها، سال، بازهٔ صفحه/سؤال، تاریخ و شناسه نه.
+     */
+    private fun qualifies(line: String, s: Int, e: Int): Boolean =
+        com.example.ui.math.ProseMathTokenizer.analyze(line, s, e) != com.example.ui.math.ProseMathTokenizer.Kind.PLAIN
 }

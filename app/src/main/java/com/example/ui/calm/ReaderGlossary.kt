@@ -186,7 +186,7 @@ fun GlossarySheet(entry: GlossaryEntry, currentLessonId: String?, onOpenLesson: 
             Spacer(Modifier.height(Space.xs))
             Text(entry.term, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = c.onSurface)
             Spacer(Modifier.height(Space.m))
-            Text(
+            com.example.ui.math.MathAwareText(
                 entry.meaning,
                 style = MaterialTheme.typography.bodyLarge,
                 color = c.onSurface
