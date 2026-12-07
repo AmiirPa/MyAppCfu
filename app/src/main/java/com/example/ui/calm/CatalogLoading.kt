@@ -68,6 +68,9 @@ fun Modifier.prefetchSubjectOnPress(subjectId: String): Modifier = pointerInput(
 @Composable
 fun rememberFlashCount(subjectId: String): Int {
     val count by produceState(initialValue = 0, subjectId) {
+        // crash-jank-fix: اول (بدون بستن هیچ تردی) منتظر فهرست می‌مانیم؛ پیش‌تر هر کارت درس یک ترد
+        // Dispatchers.Default را با runBlocking داخل allLessons قفل می‌کرد تا گرم‌کننده تمام شود.
+        runCatching { FlashcardAndQuizBank.warmUpAsync(); FlashcardAndQuizBank.awaitCatalog() }
         value = withContext(Dispatchers.Default) { runCatching { LessonMemo.flashcards(subjectId).size }.getOrDefault(0) }
     }
     return count
@@ -116,4 +119,85 @@ fun CatalogLoadingSkeleton(modifier: Modifier = Modifier, blocks: Int = 4) {
     ) {
         repeat(blocks) { i -> SkeletonBlock(height = if (i == 0) 120.dp else 64.dp) }
     }
+}
+
+// ───────────── crash-jank-fix: کش‌های UI که پیش‌تر در اولین ورود به صفحه روی ترد UI ساخته می‌شدند ─────────────
+
+private class TitleMapCache(val source: List<ZeroLesson>, val map: Map<String, String>)
+
+@Volatile
+private var titleMapCache: TitleMapCache? = null
+
+/**
+ * شناسه → عنوان همهٔ درس‌ها (برای پیوندهای درون متن درس). پیش‌تر با هر بار باز شدن یک درس
+ * `allLessons.associate { … }` روی ترد UI (هزاران درس، وسط گذار صفحه) ساخته می‌شد؛ اکنون یک بار
+ * برای هر فهرست ساخته و نگه داشته می‌شود و ViewModel آن را در پس‌زمینه از پیش می‌سازد.
+ */
+fun lessonTitleMap(all: List<ZeroLesson>): Map<String, String> {
+    titleMapCache?.let { if (it.source === all) return it.map }
+    val m = HashMap<String, String>(all.size * 2)
+    for (l in all) m[l.id] = l.title
+    titleMapCache = TitleMapCache(all, m)
+    return m
+}
+
+/**
+ * گرم‌کردن کش‌های صفحه‌ها روی ترد پس‌زمینه، درست پس از آماده شدن فهرست درس‌ها (پیش از آن‌که UI آن را ببیند):
+ * فهرست مرتب هر درس، ترتیب پیش‌نیازی هر درس، فصل‌های هر درس و نقشهٔ عنوان‌ها. همه با کلید همان فهرست
+ * سراسری کش می‌شوند، پس اولین ورود به «دروس»، صفحهٔ یک درس یا خوانندهٔ درس دیگر مرتب‌سازی سنگینی روی ترد UI ندارد.
+ * هرگز خطا نمی‌دهد (هر بخش جدا runCatching).
+ */
+fun warmUiCaches(all: List<ZeroLesson>) {
+    if (all.isEmpty()) return
+    runCatching { lessonTitleMap(all) }
+    if (!FlashcardAndQuizBank.isGlobalCatalog(all)) return
+    runCatching { FlashcardAndQuizBank.lessonsBySubjectSorted }
+    runCatching { buildSubjectSummaries(com.example.data.curriculum.SubjectCatalog.subjects, all, emptyMap()) }
+    for (meta in com.example.data.curriculum.SubjectCatalog.subjects) {
+        runCatching { buildBooks(meta.id, subjectLessonsInOrder(meta.id, all), cacheable = true) }
+    }
+}
+
+private val offMainMemo = java.util.concurrent.ConcurrentHashMap<String, Pair<Array<out Any?>, Any?>>()
+
+private fun sameKeys(a: Array<out Any?>, b: Array<out Any?>): Boolean {
+    if (a.size != b.size) return false
+    for (i in a.indices) {
+        val x = a[i]; val y = b[i]
+        if (x === y) continue
+        // فهرست‌ها/نقشه‌های بزرگ (کل درس‌ها، پیشرفت) فقط با «همان نمونه» برابرند؛ مقایسهٔ عمیقشان خودش سنگین است.
+        if (x is Collection<*> || x is Map<*, *> || y is Collection<*> || y is Map<*, *>) return false
+        if (x != y) return false
+    }
+    return true
+}
+
+/**
+ * crash-jank-fix: نتیجهٔ یک محاسبهٔ سنگین صفحه (پیمایش کل فهرست درس‌ها) روی Dispatchers.Default، با حافظهٔ
+ * سراسری «آخرین نتیجه» برای [memoKey]. وقتی کاربر به صفحه برمی‌گردد (صفحه‌ها پس از ناوبری از نو ساخته می‌شوند)
+ * نتیجهٔ قبلی بی‌درنگ نشان داده می‌شود و اگر ورودی‌ها عوض شده باشند، در پس‌زمینه تازه می‌شود؛
+ * پس هیچ‌کدام از این محاسبه‌ها دیگر در اولین فریم گذار روی ترد UI اجرا نمی‌شوند.
+ * null یعنی هنوز هیچ نتیجه‌ای (حتی قدیمی) نیست.
+ */
+@Composable
+fun <T> rememberComputedOffMain(memoKey: String, vararg keys: Any?, compute: () -> T): T? {
+    val cached = offMainMemo[memoKey]
+    val fresh = cached != null && sameKeys(cached.first, keys)
+    @Suppress("UNCHECKED_CAST")
+    val state = produceState(cached?.second as T?, memoKey, *keys) {
+        if (fresh) {
+            @Suppress("UNCHECKED_CAST")
+            value = cached!!.second as T
+            return@produceState
+        }
+        val result = withContext(Dispatchers.Default) { runCatching { compute() } }
+        result.onSuccess {
+            offMainMemo[memoKey] = keys.copyOf() to it
+            value = it
+        }.onFailure { e ->
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            android.util.Log.w("CatalogLoading", "off-main compute failed: $memoKey", e)
+        }
+    }
+    return state.value
 }

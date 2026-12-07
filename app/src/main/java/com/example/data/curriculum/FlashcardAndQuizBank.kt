@@ -553,8 +553,13 @@ object FlashcardAndQuizBank {
         LessonSource("SupplementaryLibrary.unwiredSources") { com.example.data.catalog.SupplementaryLibrary.unwiredSources },
     )
 
-    /** همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود). */
-    val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    /**
+     * همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود).
+     * crash-jank-fix: این lazyها (و کارت‌ها/تست‌ها و نمایه‌هایشان) SYNCHRONIZED شدند. با PUBLICATION چند ترد
+     * (گرم‌کننده، Dispatchers.Default صفحه‌ها، آرشیو آزمون) می‌توانستند هم‌زمان هر کدام یک نسخهٔ کامل
+     * — ده‌ها مگابایت — بسازند: جهش حافظه (خطر OutOfMemory روی گوشی) و کار تکراری. ساختشان هیچ قفل دیگری نمی‌گیرد.
+     */
+    val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         val out = ArrayList<ZeroLesson>(16384)
         for (source in lessonSources) out.addAll(source.load())
         out
@@ -935,7 +940,7 @@ object FlashcardAndQuizBank {
     }
 
     val flashcards: List<FlashcardItem> get() = flashcardsLazy.value
-    private val flashcardsLazy: Lazy<List<FlashcardItem>> = lazy(LazyThreadSafetyMode.PUBLICATION) { (listOf(
+    private val flashcardsLazy: Lazy<List<FlashcardItem>> = lazy(LazyThreadSafetyMode.SYNCHRONIZED) { (listOf(
         // Math
         FlashcardItem(
             id = "fc_math_1",
@@ -1434,7 +1439,7 @@ object FlashcardAndQuizBank {
 
     /** بانک نهایی: سؤال‌های درس‌های پنهان بیرون، و هر سؤال (شناسه و [quizIdentityKey]) یک بار. */
     val quizQuestions: List<QuizQuestionItem> get() = quizQuestionsLazy.value
-    private val quizQuestionsLazy: Lazy<List<QuizQuestionItem>> = lazy(LazyThreadSafetyMode.PUBLICATION) {
+    private val quizQuestionsLazy: Lazy<List<QuizQuestionItem>> = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         rawQuizQuestions
             .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
             .distinctBy { it.id }
@@ -2182,16 +2187,16 @@ object FlashcardAndQuizBank {
     val lessonsById: Map<String, ZeroLesson>
         get() = catalogById ?: run { allLessons; catalogById ?: allLessons.associateBy { it.id } }
 
-    val lessonsBySubjectSorted: Map<String, List<ZeroLesson>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    val lessonsBySubjectSorted: Map<String, List<ZeroLesson>> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         allLessons.groupBy { it.normalizedSubjectId() }
             .mapValues { (_, list) -> list.sortedWith(LESSON_TEACHING_COMPARATOR) }
     }
 
-    val flashcardsBySubject: Map<String, List<FlashcardItem>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    val flashcardsBySubject: Map<String, List<FlashcardItem>> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         flashcards.groupBy { SubjectCatalog.getSubjectById(it.subjectId).id }
     }
 
-    val quizQuestionsBySubject: Map<String, List<QuizQuestionItem>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    val quizQuestionsBySubject: Map<String, List<QuizQuestionItem>> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         quizQuestions.groupBy { SubjectCatalog.getSubjectById(it.subjectId).id }
     }
 }
