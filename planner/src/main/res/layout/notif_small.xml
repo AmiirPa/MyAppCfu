@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/n_root" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:gravity="right">
+    <LinearLayout android:id="@+id/n_title_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center_vertical|right">
+        <ImageView android:id="@+id/n_title" android:layout_width="wrap_content" android:layout_height="24dp"
+            android:adjustViewBounds="true" android:scaleType="fitCenter" />
+        <Chronometer android:fontFamily="@font/vazirmatn_fd_bold" android:id="@+id/n_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="15sp" android:textStyle="bold"
+            android:visibility="gone" /><Chronometer android:visibility="gone" android:fontFamily="@font/kp_vazirmatn_bold" android:id="@+id/n_chrono_lat" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="15sp" android:textStyle="bold"
+             /><TextView android:visibility="gone" android:fontFamily="@font/kp_vazirmatn_bold" android:id="@+id/n_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="15sp" android:textStyle="bold"
+             />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/n_l1_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="right">
+        <ImageView android:id="@+id/n_l1" android:layout_width="wrap_content" android:layout_height="21dp"
+            android:adjustViewBounds="true" android:scaleType="fitCenter" />
+    </LinearLayout>
+</LinearLayout>

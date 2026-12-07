@@ -1,0 +1,55 @@
+package com.example.planner.bridge
+
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * Glue between the app's MainActivity / planner screen and the Konkur planner module (:planner).
+ * - The planner has no screen of its own: its UI is the «برنامهٔ امروز» section of SmartPlannerAndRoadmapScreen.
+ * - Its notifications / widgets / tile open MainActivity with a planner route; [handleIntent] keeps it in [pendingRoute]
+ *   and asks the caller to open the planner screen, which hands the route to the section.
+ * - «درس‌نامه‌ی این جلسه» in the planner opens a lesson here ([EXTRA_OPEN_LESSON]).
+ */
+object PlannerLaunch {
+    /** extra on com.example.MainActivity: open this lesson (sent by the planner) */
+    const val EXTRA_OPEN_LESSON = "com.example.planner.OPEN_LESSON"
+
+    /** the Konkur planner needs Android 8.0 (API 26); below it the planner screen keeps its classic sections only */
+    val available: Boolean get() = Build.VERSION.SDK_INT >= 26
+
+    data class PendingRoute(val route: String, val trusted: Boolean)
+
+    private val _pendingRoute = MutableStateFlow<PendingRoute?>(null)
+    val pendingRoute: StateFlow<PendingRoute?> = _pendingRoute.asStateFlow()
+
+    fun consumeRoute() { _pendingRoute.value = null }
+
+    /** the lesson id a launch intent asks to open, consumed once */
+    fun takeLessonId(intent: Intent?): String? {
+        val id = intent?.getStringExtra(EXTRA_OPEN_LESSON)?.takeIf { it.isNotBlank() } ?: return null
+        intent.removeExtra(EXTRA_OPEN_LESSON)
+        return id
+    }
+
+    /** a planner deep link in [intent]: stores the route and returns true when the planner screen should open */
+    fun takePlannerRoute(context: Context, intent: Intent?): Boolean {
+        if (!available || intent == null) return false
+        val route = ir.konkur.planner.PlannerEntry.routeOf(intent)?.takeIf { it.isNotBlank() }
+        val trusted = ir.konkur.planner.PlannerEntry.isTrusted(context, intent)
+        intent.removeExtra(ir.konkur.planner.PlannerEntry.EXTRA_ROUTE)
+        intent.removeExtra(ir.konkur.planner.PlannerEntry.EXTRA_TOKEN)
+        if (route == null) return trusted   // a bare planner intent (e.g. alarm-clock info) still opens the planner
+        _pendingRoute.value = PendingRoute(route, trusted)
+        return true
+    }
+
+    /** the app's lesson progress may have changed (called from MainActivity.onStop) */
+    fun onProgressMaybeChanged(context: Context) {
+        if (!available) return
+        runCatching { ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(context.applicationContext) }
+    }
+}
