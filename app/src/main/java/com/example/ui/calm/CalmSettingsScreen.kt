@@ -172,12 +172,15 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 ) { controller.updateDailyStudyGoalMinutes((it / 15f).roundToInt() * 15) }
                 SwitchRow("اعراب رنگی", "فتحه، کسره، ضمه و … هر کدام یک رنگ (عربی و قرآن)", controller.isColoredDiacriticsEnabled, "switch_colored_harakat") { controller.updateColoredDiacritics(it) }
                 SwitchRow("هایلایت نکته‌های مهم", "پس‌زمینهٔ ملایم برای خط‌های «نکته»", controller.isHighlighterEnabled, "switch_highlighter") { controller.updateHighlighter(it) }
-                SwitchRow("زیرخط نکتهٔ مهم", "خط ملایم زیر نکته‌های کلیدی", controller.isUnderlineKeyPointsEnabled, "switch_underline") { controller.updateUnderlineKeyPoints(it) }
+                SwitchRow("رنگ نکتهٔ مهم", "رنگ و پررنگی ملایم برای نکته‌های کلیدی (بدون زیرخط)", controller.isUnderlineKeyPointsEnabled, "switch_underline") { controller.updateUnderlineKeyPoints(it) }
                 SwitchRow("«اول این‌ها رو بلد باش» بالای درس", "پیش‌نیازها و اصطلاح‌های لازم پیش از شروع", controller.showPrerequisitesBeforeLesson, "switch_prereq") { controller.updateShowPrerequisitesBeforeLesson(it) }
                 SwitchRow("رمزهای حفظ", "قلاب‌های حافظه داخل متن درس", controller.showMnemonicsAndMemoryTricks, "switch_mnemonics") { controller.updateShowMnemonicsAndMemoryTricks(it) }
                 SettingHint("نکته‌های من: روی هر خط درس انگشت را نگه دار تا علامت بخورد و ذخیره شود.")
             }
         }
+
+        // ───────── فونت عربی (فقط متن عربی؛ reading/ArabicFontSettings.kt) ─────────
+        item(key = "arabic_font") { com.example.ui.calm.reading.ArabicFontSettingsCard() }
 
         // ───────── حرکت و لمس ─────────
         item(key = "motion") {

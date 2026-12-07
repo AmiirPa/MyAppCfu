@@ -6493,7 +6493,7 @@ object LearningPathElementary1406 {
         ),
         LearningPathStep(
             stepNumber = 590,
-            title = "قرآن ششم درس ۳: سوره حجرات ۱ — از صفر",
+            title = "قرآن ششم درس ۳: سوره حجرات (آیه‌های ۱ تا ۱۱) — از صفر",
             subtitle = "پایه ششم دبستان — قرآن",
             lessonIds = listOf(
                 "elem6-quran-03-sureh-hojorat-1"
@@ -6504,7 +6504,7 @@ object LearningPathElementary1406 {
         ),
         LearningPathStep(
             stepNumber = 591,
-            title = "قرآن ششم درس ۴: سوره حجرات ۲ و سوره ق — از صفر",
+            title = "قرآن ششم درس ۴: سوره حجرات (آیه‌های ۱۲ تا ۱۸) و سوره ق — از صفر",
             subtitle = "پایه ششم دبستان — قرآن",
             lessonIds = listOf(
                 "elem6-quran-04-sureh-hojorat-2"
