@@ -64,11 +64,16 @@ fun officialBookTitle(subjectId: String, grade: Grade): String? {
     }
 }
 
-/** پایه و چاپ کتابی که امیر خوانده (و کنکور ۱۴۰۶ از آن سؤال می‌دهد): «دوازدهم · چاپ ۱۴۰۵». */
+/**
+ * پایه و چاپ کتابی که کنکور ۱۴۰۶ از آن سؤال می‌دهد. هر سه پایه برای کنکور ۱۴۰۶ با «چاپ ۱۴۰۵»
+ * (کتاب‌های سال تحصیلی ۱۴۰۵–۱۴۰۶، chap.sch.ir/lbooks/1405-1406) سنجیده می‌شوند؛ فقط برچسب است.
+ */
+const val KONKOOR_BOOK_PRINT = "چاپ ۱۴۰۵"
+
 fun bookEditionLabel(grade: Grade): String? = when (grade) {
-    Grade.G10 -> "دهم · چاپ ۱۴۰۳"
-    Grade.G11 -> "یازدهم · چاپ ۱۴۰۴"
-    Grade.G12 -> "دوازدهم · چاپ ۱۴۰۵"
+    Grade.G10 -> "دهم · $KONKOOR_BOOK_PRINT"
+    Grade.G11 -> "یازدهم · $KONKOOR_BOOK_PRINT"
+    Grade.G12 -> "دوازدهم · $KONKOOR_BOOK_PRINT"
     else -> null
 }
 

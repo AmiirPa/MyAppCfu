@@ -56,6 +56,22 @@ object KeyPhraseMarkup {
         return if (cp in LEAD_TRIM) Character.charCount(cp) else 0
     }
 
+    /**
+     * برچسب‌های فراداده (نه اصطلاح): «پایه»، «تألیفی»، «تمرینی»… — نه نشانه می‌گیرند نه تراشهٔ اصطلاح می‌شوند.
+     * مثلاً «پایه – تألیفی» در آغاز معرفی درس فقط برچسب منبع است.
+     */
+    val NON_TERM_TAGS: Set<String> = setOf(
+        "پایه", "تألیفی", "تالیفی", "تمرینی", "پایه از صفر", "تکمیلی", "نمونه", "کتاب درسی", "کتاب", "پاسخ نمونه", "مرور", "خلاصه"
+    )
+
+    /** آیا [raw] فقط از برچسب‌های فراداده و خط تیره/ویرگول ساخته شده است؟ */
+    fun isMetaLabel(raw: String): Boolean {
+        val t = raw.trim().trim('«', '»', '"', '(', ')', '[', ']', ' ')
+        if (t.isEmpty()) return false
+        val parts = t.split('–', '-', '—', '،', ',', '|', '·', '/').map { it.trim().trim('«', '»') }.filter { it.isNotEmpty() }
+        return parts.isNotEmpty() && parts.all { it in NON_TERM_TAGS }
+    }
+
     fun maxSpansFor(length: Int): Int = (1 + length / 70).coerceIn(1, 4)
 
     /** خط خام (با نشانه‌های احتمالی) ← متن نمایشی + بازه‌های نشانه‌گذاری بی‌هم‌پوشانی. */
@@ -104,7 +120,7 @@ object KeyPhraseMarkup {
             while (e > s && t[e - 1] == ' ') e--
             val head = t.substring(s, e)
             val words = head.split(' ').count { it.isNotBlank() }
-            if (e - s >= 2 && words in 1..6 && head.any { it in '\u0600'..'\u06FF' } && !head.contains("http")) {
+            if (e - s >= 2 && words in 1..6 && head.any { it in '\u0600'..'\u06FF' } && !head.contains("http") && !isMetaLabel(head)) {
                 val kind = when {
                     TRAP_WORDS.any { head.contains(it) } -> MarkKind.TRAP
                     RULE_WORDS.any { head.contains(it) } -> MarkKind.RULE
@@ -129,7 +145,7 @@ object KeyPhraseMarkup {
             if (o < 0) break
             val c = t.indexOf('»', o + 1)
             if (c < 0) break
-            if (c - o - 1 in 2..40) out.add(MarkSpan(o + 1, c, MarkKind.TERM))
+            if (c - o - 1 in 2..40 && !isMetaLabel(t.substring(o + 1, c))) out.add(MarkSpan(o + 1, c, MarkKind.TERM))
             i = c + 1
         }
         return out
