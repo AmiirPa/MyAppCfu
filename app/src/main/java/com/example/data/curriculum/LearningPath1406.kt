@@ -249,13 +249,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 12,
             title = "جغرافیا دهم بخش یک",
-            subtitle = "جغرافیا برای زندگی بهتر و موقعیت ایران، درس یک تا چهار",
+            subtitle = "جغرافیا و روش پژوهش، موقعیت و ناهمواری‌های ایران، درس یک تا چهار",
             lessonIds = listOf(
                 "geo1-01-joghrafia-elmi-baraye-zendegi-behtar",
                 "geo1-02-ravesh-motalee-va-pazhuhesh",
                 "geo1-03-mogheiyat-joghrafiayi-iran",
-                "geo1-04-nahamvarihaye-iran",
-                "geo_10_ch1_location_topography_climate_rivers"
+                "geo1-04-nahamvarihaye-iran"
             ),
             checkLessonId = "geo1-01-joghrafia-elmi-baraye-zendegi-behtar",
             status = LearningPathStatus.READY,
@@ -264,13 +263,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 13,
             title = "جغرافیا دهم بخش دو",
-            subtitle = "آب و هوای ایران و منابع آب و جمعیت، درس پنج تا هشت",
+            subtitle = "آب‌وهوا، منابع آب، جمعیت و تقسیمات کشوری، درس پنج تا هشت",
             lessonIds = listOf(
                 "geo1-05-ab-va-havaye-iran",
                 "geo1-06-manabe-ab-iran",
                 "geo1-07-vizhegihaye-jamiyat-iran",
-                "geo1-08-taqsimat-keshvari-iran",
-                "geo_10_ch2_iran_population_settlements_economy"
+                "geo1-08-taqsimat-keshvari-iran"
             ),
             checkLessonId = "geo1-05-ab-va-havaye-iran",
             status = LearningPathStatus.READY,
@@ -279,11 +277,10 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 14,
             title = "جغرافیا دهم بخش سه",
-            subtitle = "سکونتگاه ها و توان های اقتصادی و حمل و نقل، درس نه و ده",
+            subtitle = "سکونتگاه‌ها و توان‌های اقتصادی ایران، درس نه و ده",
             lessonIds = listOf(
                 "geo1-09-sokonatgahhaye-iran",
-                "geo1-10-tavanhaye-eqtesadi-iran",
-                "geo_10_ch3_economy_transport_borders"
+                "geo1-10-tavanhaye-eqtesadi-iran"
             ),
             checkLessonId = "geo1-09-sokonatgahhaye-iran",
             status = LearningPathStatus.READY,
