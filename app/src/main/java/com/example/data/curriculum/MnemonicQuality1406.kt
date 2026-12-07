@@ -269,7 +269,7 @@ object MnemonicQuality1406 {
         if (items.size < 2) return null
         val note = tail.substringAfter('؛', "").trim()
         val fa = "۰۱۲۳۴۵۶۷۸۹"
-        val numbered = items.mapIndexed { i, s -> "${(i + 1).toString().map { fa[it - '0'] }.joinToString("")}) $s" }
+        val numbered = items.mapIndexed { i, s -> "${(i + 1).toString().map { fa[it - '0'] }.joinToString("")}. $s" }
         return ORDER_PREFIX + numbered.joinToString("  ") + (if (note.isNotBlank()) " — $note" else "")
     }
 }
