@@ -2090,22 +2090,24 @@ private fun MnemonicAcronymVaultLabView() {
     var searchQuery by remember { mutableStateOf("") }
     val persianDigitsMode = BidiFormatter.usePersianDigits
 
-    val totalMnemonicsCount = BismillahAndMnemonicsCurriculum.allMnemonicCodes.size
+    // فقط رمزهای معنادار (MnemonicPurge1406)؛ سرواژه و رشتهٔ حروف از نمایش کنار رفته‌اند (داده دست‌نخورده).
+    val visibleCodes = remember { BismillahAndMnemonicsCurriculum.allMnemonicCodes.filter { com.example.data.curriculum.MnemonicPurge1406.isBankCodeVisible(it) } }
+    val totalMnemonicsCount = visibleCodes.size
     val filterOptions = listOf(
-        "all" to "همه دروس ($totalMnemonicsCount رمز طلایی)",
-        "math" to "ریاضی (پـ تـ ضـ ج)",
-        "arabic" to "عربی (حروف جر / بود، شد، شد، نیست)",
-        "english" to "زبان انگلیسی (قواعد to + V و V-ing)",
-        "arooz" to "عروض (کد ۴ هجایی)",
-        "fonoon" to "فنون (رودِ فرّخ / مسح / صائبِ کلیم)",
-        "philosophy" to "فلسفه و منطق (طالاب / صَقَبَع)",
-        "history_geo" to "تاریخ و جغرافیا (قرن / ساعت / اقلیم)",
+        "all" to "همه دروس ($totalMnemonicsCount رمز)",
+        "math" to "ریاضی",
+        "arabic" to "عربی",
+        "english" to "زبان انگلیسی",
+        "arooz" to "عروض",
+        "fonoon" to "فنون",
+        "philosophy" to "فلسفه و منطق",
+        "history_geo" to "تاریخ و جغرافیا",
         "social_psych_econ" to "اقتصاد، روان‌شناسی و جامعه‌شناسی",
-        "farhangian" to "فرهنگیان (۶ ساحت / پیش، میان، پس از کلاس)"
+        "farhangian" to "فرهنگیان"
     )
 
     val filteredCodes = remember(selectedSubjectFilter, searchQuery, persianDigitsMode) {
-        BismillahAndMnemonicsCurriculum.allMnemonicCodes.filter { item ->
+        visibleCodes.filter { item ->
             val matchesSubject = selectedSubjectFilter == "all" || item.subjectId == selectedSubjectFilter
             val q = searchQuery.trim()
             val matchesQuery = q.isEmpty() ||
