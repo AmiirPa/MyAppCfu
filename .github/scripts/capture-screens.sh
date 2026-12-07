@@ -1,40 +1,146 @@
 #!/usr/bin/env bash
-# Installs the MINIFIED RELEASE APK on the running emulator and captures the main screens
-# on phone (portrait + landscape) and tablet (1600x2560 @ 320dpi), light / dark / AMOLED / dynamic color.
+# Installs the MINIFIED RELEASE APK on the running emulator and captures screenshots.
+#
+# Order: the KEY shots come first (lesson reader with very-important underlines, light + dark at 360dp,
+# Settings › «خط زیر نکته‌های مهم», an exam review with set formulas), then the full visual tour
+# (phone portrait light/dark/AMOLED/dynamic, landscape, tablet).
+#
+# Why it is built this way (runs 47866342384, 47701824241, 47700204980, 47332430170): the emulator process
+# vanished a few minutes after the app started («device offline» → «device 'emulator-5554' not found»), every
+# later `screencap` wrote a 0-byte PNG, `adb logcat -d` then waited for the device until the step timed out, and
+# the step was continue-on-error, so the run still looked green. Now:
+#   * every adb call has a timeout, logcat streams to a file from the start;
+#   * before each section the device is health-checked; if it is gone, host diagnostics are saved and the
+#     emulator is started again (first with the same GPU mode, then with guest-side rendering) and the
+#     section is retried once;
+#   * a PNG is only kept if it is a real PNG; at the end the script FAILS (exit 1) when a key shot is missing
+#     or most shots are empty.
 set -x
 OUT=screens
 mkdir -p "$OUT"
+export ANDROID_SERIAL=emulator-5554
 PKG=com.aistudio.konkoorensani.fhkzqp
 APK=app/build/outputs/apk/release/app-release.apk
 TAP="python3 .github/scripts/tap.py"
+HS="python3 .github/scripts/hswipe.py"
+ADB_BIN=$(command -v adb)
+EMU_BIN="${ANDROID_HOME:-/usr/local/lib/android/sdk}/emulator/emulator"
+RELAUNCHES=0
+MAX_RELAUNCHES=3
+LOGCAT_PID=""
 
-adb wait-for-device
-adb shell settings put system screen_off_timeout 1800000
-adb shell svc power stayon true
-adb shell input keyevent KEYCODE_WAKEUP
-adb shell wm dismiss-keyguard || true
-adb install -r -g "$APK" || adb install -r "$APK"
-adb shell pm list packages | grep -q "$PKG" && echo "INSTALLED_RELEASE_OK" | tee "$OUT/install.txt"
-adb logcat -c
-adb logcat -b crash -c || true
-# The emulator's Pixel Launcher sometimes raises an ANR dialog over the app; hide/dismiss it so it never covers a shot.
-adb shell settings put global hide_error_dialogs 1 || true
-adb shell settings put global anr_show_background 0 || true
+# Every adb call is bounded: a dead emulator must never hang the run («- waiting for device -»).
+adb() { timeout 90 "$ADB_BIN" "$@"; }
+
+host_diag() {
+  {
+    echo "=== host diagnostics $(date -u +%FT%TZ) ($1) ==="
+    free -m || true
+    uptime || true
+    pgrep -a qemu || echo "no qemu process"
+    pgrep -a -f emulator | head -5 || true
+    "$ADB_BIN" devices -l || true
+    sudo dmesg 2>/dev/null | tail -40 || true
+    ls -la /tmp/android-runner/ 2>/dev/null || true
+    ls -la /tmp/android-*/ 2>/dev/null | head -20 || true
+  } >> "$OUT/host-diag.txt" 2>&1
+}
+
+alive() {
+  [ "$(timeout 15 "$ADB_BIN" get-state 2>/dev/null)" = "device" ] &&
+    [ "$(timeout 15 "$ADB_BIN" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]
+}
+
+start_logcat() {
+  [ -n "$LOGCAT_PID" ] && kill "$LOGCAT_PID" 2>/dev/null
+  ( "$ADB_BIN" logcat -v time >> "$OUT/logcat.txt" 2>&1 & echo $! > /tmp/logcat.pid )
+  LOGCAT_PID=$(cat /tmp/logcat.pid)
+}
+
+prepare_device() {
+  adb shell settings put system screen_off_timeout 1800000
+  adb shell svc power stayon true
+  adb shell input keyevent KEYCODE_WAKEUP
+  adb shell wm dismiss-keyguard || true
+  adb shell settings put global window_animation_scale 0.0 || true
+  adb shell settings put global transition_animation_scale 0.0 || true
+  adb shell settings put global animator_duration_scale 0.0 || true
+  # The emulator's Pixel Launcher sometimes raises an ANR dialog over the app; hide/dismiss it so it never covers a shot.
+  adb shell settings put global hide_error_dialogs 1 || true
+  adb shell settings put global anr_show_background 0 || true
+}
+
+# Start the emulator again after it died. Attempt 1 keeps the runner's GPU mode; later attempts render inside
+# the guest (no host gfxstream/SwiftShader renderer, which is where the earlier runs most likely crashed).
+relaunch_emulator() {
+  RELAUNCHES=$((RELAUNCHES + 1))
+  host_diag "before relaunch $RELAUNCHES"
+  echo "EMULATOR LOST — relaunch $RELAUNCHES/$MAX_RELAUNCHES" | tee -a "$OUT/emulator-events.txt"
+  [ "$RELAUNCHES" -gt "$MAX_RELAUNCHES" ] && return 1
+  "$ADB_BIN" emu kill > /dev/null 2>&1 || true
+  sleep 3
+  pkill -f qemu-system > /dev/null 2>&1 || true
+  sleep 2
+  local gpu=swiftshader_indirect
+  [ "$RELAUNCHES" -ge 2 ] && gpu=guest
+  nohup "$EMU_BIN" -port 5554 -avd test -no-window -gpu "$gpu" -noaudio -no-boot-anim -camera-back none -no-snapshot \
+    > "$OUT/emulator-relaunch-$RELAUNCHES.txt" 2>&1 &
+  timeout 60 "$ADB_BIN" wait-for-device || true
+  for i in $(seq 1 90); do
+    alive && break
+    sleep 4
+  done
+  if ! alive; then
+    echo "relaunch $RELAUNCHES did not boot" | tee -a "$OUT/emulator-events.txt"
+    return 1
+  fi
+  echo "relaunch $RELAUNCHES booted (gpu=$gpu)" | tee -a "$OUT/emulator-events.txt"
+  prepare_device
+  start_logcat
+  # The app stays installed on the AVD's userdata; reinstall only if it is missing.
+  adb shell pm list packages | grep -q "$PKG" || adb install -r -g "$APK"
+  return 0
+}
+
+ensure_alive() {
+  alive && return 0
+  relaunch_emulator
+}
+
 dismiss_dialogs() {
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
-  $TAP "Wait" > /dev/null 2>&1 || true
+  timeout 60 $TAP "Wait" > /dev/null 2>&1 || true
 }
 
 W=1080; H=2400
+EMPTY_SHOTS=0
 shot() {
   sleep "${2:-2}"
   dismiss_dialogs
-  adb exec-out screencap -p > "$OUT/$1.png"
+  local f="$OUT/$1.png"
+  for attempt in 1 2 3; do
+    adb exec-out screencap -p > "$f.tmp" 2>/dev/null
+    # A real PNG starts with \x89PNG and is never tiny.
+    if [ "$(head -c 4 "$f.tmp" | od -An -c | tr -d ' ')" = "211PNG" ] && [ "$(wc -c < "$f.tmp")" -gt 2000 ]; then
+      mv "$f.tmp" "$f"
+      break
+    fi
+    sleep 2
+  done
+  if [ -f "$f.tmp" ]; then
+    rm -f "$f.tmp"
+    echo "EMPTY $1" | tee -a "$OUT/empty-shots.txt"
+    EMPTY_SHOTS=$((EMPTY_SHOTS + 1))
+    return 1
+  fi
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb exec-out cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null
+  [ -s "$OUT/$1.xml" ] || rm -f "$OUT/$1.xml"
+  return 0
 }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1.5; }
 scroll_down() { adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*3/10)) 400; }
+scroll_small() { adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*4/10)) 300; }
 launch() {
   adb shell am force-stop $PKG
   adb shell am start -W -n $PKG/com.example.MainActivity
@@ -42,6 +148,234 @@ launch() {
   dismiss_dialogs
 }
 
+# on_screen "A|B|C": prints the first label (of the |-separated list) whose text/content-desc is visible
+# on screen, with its centre, e.g. «رابطهٔ کلیدی 540 1210». Exit 1 when none is visible.
+on_screen() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import re, sys, xml.etree.ElementTree as ET
+labels = sys.argv[1].split("|")
+raw = sys.stdin.buffer.read().decode("utf-8", "ignore")
+try:
+    root = ET.fromstring(raw or "<hierarchy/>")
+except Exception:
+    sys.exit(1)
+for lab in labels:
+    for n in root.iter("node"):
+        t = (n.get("text") or "") + " " + (n.get("content-desc") or "")
+        if lab in t:
+            m = re.findall(r"\d+", n.get("bounds") or "")
+            if len(m) == 4:
+                x1, y1, x2, y2 = map(int, m)
+                if x2 > x1 and y2 > y1:
+                    print(lab, (x1 + x2) // 2, (y1 + y2) // 2)
+                    sys.exit(0)
+sys.exit(1)
+' "$1"
+}
+
+# scroll_find "A|B" N: scrolls down (small steps) up to N times until one of the labels is visible.
+scroll_find() {
+  local hit
+  for i in $(seq 0 "${2:-10}"); do
+    if hit=$(on_screen "$1"); then echo "$hit"; return 0; fi
+    scroll_small; sleep 1.2
+  done
+  return 1
+}
+
+# Brings the found label to the upper third of the screen so the content under it is in view.
+bring_up() {
+  local y=$1
+  if [ -n "$y" ] && [ "$y" -gt $((H / 3)) ]; then
+    adb shell input swipe $((W/2)) "$y" $((W/2)) $((H / 4)) 700
+    sleep 1.5
+  fi
+}
+
+reset_display() {
+  adb shell settings put system accelerometer_rotation 0
+  adb shell settings put system user_rotation 0
+  adb shell wm size reset
+  adb shell wm density reset
+  W=1080; H=2400
+}
+
+# 360dp phone: 1080 px / (480 / 160) = 360 dp.
+phone_360dp() {
+  reset_display
+  adb shell wm density 480
+}
+
+FAILED_SECTIONS=""
+run_section() {
+  local name=$1
+  echo "##### section $name #####"
+  if ! ensure_alive; then
+    echo "SKIP $name: no emulator" | tee -a "$OUT/emulator-events.txt"
+    FAILED_SECTIONS="$FAILED_SECTIONS $name"
+    return 1
+  fi
+  "$name"
+  if ! alive; then
+    echo "emulator lost during $name — retrying the section once" | tee -a "$OUT/emulator-events.txt"
+    if ensure_alive; then
+      "$name"
+    fi
+    alive || FAILED_SECTIONS="$FAILED_SECTIONS $name"
+  fi
+}
+
+# ======================================================================================================
+# KEY SHOTS
+# ======================================================================================================
+
+# First launch: «از کجا شروع کنیم؟» (v7-ui). The default path for new users is «از صفر».
+key_onboarding() {
+  reset_display
+  adb shell cmd uimode night no
+  launch
+  shot 00_onboarding 2
+  $TAP "شروع می‌کنم" --contains; sleep 1
+  shot 01_today 2
+}
+
+# Arabic 10 («عربی، زبان قرآن ۱») › «پایه از صفر ۱: حروف و حرکت‌ها …» (has «رابطهٔ کلیدی (حرف‌های مدّ)»).
+# Walks the reader page by page (scrolling, then «متوجه شدم» to the next step) until a very-important line
+# (straight solid underline) is on screen.
+IMPORTANT="رابطهٔ کلیدی|نکتهٔ مهم|قاعدهٔ طلایی"
+open_arabic10_lesson() {
+  launch
+  $TAP "دروس"; sleep 1.5
+  $TAP "عربی"; sleep 2
+  $TAP "عربی، زبان قرآن ۱" --contains; sleep 2
+  local hit
+  if hit=$(scroll_find "پایه از صفر ۱" 6); then
+    adb shell input tap "$(echo "$hit" | awk '{print $(NF-1)}')" "$(echo "$hit" | awk '{print $NF}')"
+  else
+    $TAP "درس" --contains --index 1
+  fi
+  sleep 3
+}
+lesson_underline() {
+  local tag=$1
+  open_arabic10_lesson
+  shot "K1_lesson_reader_${tag}_top" 2
+  local hit found=""
+  for page in 1 2 3 4 5 6; do
+    if hit=$(scroll_find "$IMPORTANT" 9); then
+      found="$hit"; break
+    fi
+    # Next step of the lesson.
+    if nx=$(on_screen "متوجه شدم"); then
+      adb shell input tap "$(echo "$nx" | awk '{print $(NF-1)}')" "$(echo "$nx" | awk '{print $NF}')"
+      sleep 3
+    else
+      scroll_down; sleep 1
+      if nx=$(on_screen "متوجه شدم"); then
+        adb shell input tap "$(echo "$nx" | awk '{print $(NF-1)}')" "$(echo "$nx" | awk '{print $NF}')"
+        sleep 3
+      fi
+    fi
+  done
+  if [ -n "$found" ]; then
+    echo "$tag: found «$found»" | tee -a "$OUT/K_found.txt"
+    bring_up "$(echo "$found" | awk '{print $NF}')"
+    shot "K1_lesson_underline_${tag}" 2
+    scroll_small; sleep 1
+    shot "K1_lesson_underline_${tag}_2" 2
+  else
+    echo "$tag: no very-important line found in the first 6 reader pages" | tee -a "$OUT/K_found.txt"
+  fi
+}
+key_lesson_light_360() {
+  phone_360dp
+  adb shell cmd uimode night no
+  lesson_underline light_360dp
+}
+key_lesson_dark_360() {
+  phone_360dp
+  adb shell cmd uimode night yes
+  lesson_underline dark_360dp
+  adb shell cmd uimode night no
+}
+
+# Settings › «خط زیر نکته‌های مهم» (straight solid underline under very-important text; default on).
+settings_underline() {
+  local tag=$1
+  launch
+  $TAP "من"; sleep 1.5
+  $TAP "تنظیمات"; sleep 2
+  local hit
+  if hit=$(scroll_find "خط زیر نکته‌های مهم" 14); then
+    bring_up "$(echo "$hit" | awk '{print $NF}')"
+    shot "K2_settings_underline_${tag}" 2
+  else
+    echo "settings $tag: «خط زیر نکته‌های مهم» not found" | tee -a "$OUT/K_found.txt"
+    shot "K2_settings_underline_${tag}_notfound" 2
+  fi
+}
+key_settings_360() {
+  phone_360dp
+  adb shell cmd uimode night no
+  settings_underline light_360dp
+  adb shell cmd uimode night yes
+  settings_underline dark_360dp
+  adb shell cmd uimode night no
+}
+
+# Exam hall › «کنکور سراسری ۱۴۰۵» › hand in both booklets blank › «مرور همهٔ سؤال‌ها با پاسخ تشریحی».
+# Question 1 (ریاضی و آمار) is a Venn/set question with options like «A' ∩ B' ≠ B'».
+tap_label() {   # tap_label "label" [scroll_steps]
+  local hit
+  if hit=$(scroll_find "$1" "${2:-0}"); then
+    adb shell input tap "$(echo "$hit" | awk '{print $(NF-1)}')" "$(echo "$hit" | awk '{print $NF}')"
+    return 0
+  fi
+  echo "WARN tap_label: '$1' not found"
+  return 1
+}
+hand_in_booklet() {
+  tap_label "پاسخنامه"; sleep 2
+  tap_label "تحویل دفترچه"; sleep 2
+  $TAP "تحویل"; sleep 3
+}
+key_exam_review() {
+  phone_360dp
+  adb shell cmd uimode night no
+  launch
+  $TAP "ابزارها"; sleep 1.5
+  $TAP "تمرین و آزمون"; sleep 2
+  tap_label "کنکور و نهایی" 4; sleep 3
+  shot K3_exam_hall 2
+  tap_label "کنکور سراسری ۱۴۰۵" 4; sleep 3
+  tap_label "شروع دوباره از اول|شروع جلسه" 8; sleep 3
+  shot K3_exam_session_q1_sets 2
+  hand_in_booklet
+  shot K3_exam_booklet2 2
+  hand_in_booklet
+  shot K3_exam_result 3
+  tap_label "مرور همهٔ سؤال‌ها با پاسخ تشریحی" 12; sleep 3
+  shot K3_exam_review_sets 2
+  scroll_small; sleep 1
+  shot K3_exam_review_sets_2 2
+  scroll_small; sleep 1
+  shot K3_exam_review_sets_3 2
+  reset_display
+}
+
+pick_bg() {
+  launch
+  $TAP "من"; sleep 1
+  $TAP "تنظیمات"; sleep 1
+  for i in 1 2 3 4 5 6 7; do
+    if $TAP "$1" | grep -q "^tap"; then sleep 1; return 0; fi
+    adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*4/10)) 300; sleep 1
+  done
+  echo "WARN background tile '$1' not found"
+}
+
+tour_light() {
 # ---------------- Phone, portrait, light ----------------
 adb shell cmd uimode night no
 launch
@@ -86,7 +420,6 @@ $TAP "درس" --contains --index 1; shot 08j_lesson_prereq_box 3
 scroll_down; shot 08k_lesson_prereq_box_scrolled 2
 
 # v7-structure: هایلایت/زیرخط ماژیکی در ۳ درس (عربی، فارسی، جامعه‌شناسی) — مقدمه (راهنمای رنگ) + گام ۱
-HS="python3 .github/scripts/hswipe.py"
 for SUBJ in "عربی|عربی، زبان قرآن ۱|ar" "فارسی|فارسی ۱|fa" "جامعه‌شناسی|جامعه‌شناسی ۱|soc"; do
   S=${SUBJ%%|*}; R=${SUBJ#*|}; B=${R%%|*}; K=${R#*|}
   launch
@@ -160,16 +493,6 @@ scroll_down; shot 06d_settings_bottom 2
 
 # Background library (ui/calm/art/backgrounds): picker grid + several scenes on Today.
 # The picker is a grid inside Settings, so scroll in small steps until the tile label is on screen.
-pick_bg() {
-  launch
-  $TAP "من"; sleep 1
-  $TAP "تنظیمات"; sleep 1
-  for i in 1 2 3 4 5 6 7; do
-    if $TAP "$1" | grep -q "^tap"; then sleep 1; return 0; fi
-    adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*4/10)) 300; sleep 1
-  done
-  echo "WARN background tile '$1' not found"
-}
 launch
 $TAP "من"; sleep 1
 $TAP "تنظیمات"; sleep 1
@@ -194,7 +517,9 @@ $TAP "ابزارها"; sleep 1
 $TAP "قسمت‌های حفظی"; sleep 1
 $TAP "عربی" --contains; shot 07b_memorize_subject 2
 scroll_down; shot 07c_memorize_subject_scrolled 2
+}
 
+tour_dark() {
 # ---------------- Dark ----------------
 adb shell cmd uimode night yes
 launch
@@ -242,7 +567,9 @@ launch
 $TAP "من"; sleep 1
 $TAP "تنظیمات"; sleep 1
 $TAP "رنگ پویا" --contains; sleep 1
+}
 
+tour_landscape() {
 # ---------------- Landscape phone ----------------
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
@@ -255,7 +582,9 @@ $TAP "علوم و فنون ادبی"; shot 14c_landscape_subject 2
 launch
 $TAP "شروع"; $TAP "ادامه"; shot 14d_landscape_lesson 3
 adb shell settings put system user_rotation 0
+}
 
+tour_tablet() {
 # ---------------- Tablet (1600x2560 @ 320dpi) ----------------
 adb shell wm size 1600x2560
 adb shell wm density 320
@@ -277,9 +606,72 @@ $TAP "دروس"; shot 16b_tablet_landscape_subjects 2
 adb shell settings put system user_rotation 0
 adb shell wm size reset
 adb shell wm density reset
+}
 
-adb logcat -d -t 4000 > "$OUT/logcat.txt" || true
-adb logcat -d -b crash > "$OUT/crash.txt" || true
+# ======================================================================================================
+# RUN
+# ======================================================================================================
+timeout 120 "$ADB_BIN" wait-for-device
+host_diag "start"
+prepare_device
+adb install -r -g "$APK" || adb install -r "$APK"
+adb shell pm list packages | grep -q "$PKG" && echo "INSTALLED_RELEASE_OK" | tee "$OUT/install.txt"
+adb logcat -c
+adb logcat -b crash -c || true
+start_logcat
+
+run_section key_onboarding
+run_section key_lesson_light_360
+run_section key_lesson_dark_360
+run_section key_settings_360
+run_section key_exam_review
+
+run_section tour_light
+run_section tour_dark
+run_section tour_landscape
+run_section tour_tablet
+
+# ======================================================================================================
+# COLLECT + VERIFY
+# ======================================================================================================
+[ -n "$LOGCAT_PID" ] && kill "$LOGCAT_PID" 2>/dev/null
+if alive; then
+  adb logcat -d -b crash > "$OUT/crash.txt" 2>&1 || true
+  reset_display
+fi
+host_diag "end"
+touch "$OUT/crash.txt" "$OUT/logcat.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $PKG" "$OUT/logcat.txt" > "$OUT/fatal.txt" || true
-echo "crash.txt bytes: $(wc -c < "$OUT/crash.txt")  fatal lines: $(wc -l < "$OUT/fatal.txt")"
+echo "crash.txt bytes: $(wc -c < "$OUT/crash.txt")  logcat.txt bytes: $(wc -c < "$OUT/logcat.txt")  fatal lines: $(wc -l < "$OUT/fatal.txt")"
+
+set +x
+OK_PNG=$(find "$OUT" -name '*.png' -size +2k | wc -l)
+ZERO_PNG=$(find "$OUT" -name '*.png' ! -size +2k | wc -l)
+{
+  echo "relaunches: $RELAUNCHES"
+  echo "failed sections:${FAILED_SECTIONS:- none}"
+  echo "good PNGs: $OK_PNG   empty/tiny PNGs: $ZERO_PNG   empty shot attempts: $EMPTY_SHOTS"
+} | tee "$OUT/summary.txt"
 ls -la "$OUT"
+
+FAIL=0
+# Key shots that must exist as real images.
+for k in 01_today K1_lesson_reader_light_360dp_top K1_lesson_reader_dark_360dp_top K2_settings_underline_light_360dp K3_exam_review_sets; do
+  f="$OUT/$k.png"
+  if [ ! -s "$f" ] || [ "$(wc -c < "$f")" -lt 2000 ]; then
+    echo "::error::key screenshot missing or empty: $k.png" | tee -a "$OUT/summary.txt"
+    FAIL=1
+  fi
+done
+for k in K1_lesson_underline_light_360dp K1_lesson_underline_dark_360dp; do
+  [ -s "$OUT/$k.png" ] || echo "::warning::no very-important underline found on screen for $k (see K_found.txt)" | tee -a "$OUT/summary.txt"
+done
+if [ "$OK_PNG" -lt 20 ] || [ "$ZERO_PNG" -gt "$OK_PNG" ]; then
+  echo "::error::too few real screenshots (good=$OK_PNG empty=$ZERO_PNG)" | tee -a "$OUT/summary.txt"
+  FAIL=1
+fi
+if [ ! -s "$OUT/logcat.txt" ]; then
+  echo "::error::logcat.txt is empty" | tee -a "$OUT/summary.txt"
+  FAIL=1
+fi
+exit $FAIL

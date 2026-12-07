@@ -1,6 +1,6 @@
 name: Emulator screenshots
 
-# Visual QA only: runs on redesign branches and on demand, never on main.
+# Visual QA only: runs on redesign branches and on demand (workflow_dispatch also works on main).
 on:
   push:
     branches: [ "redesign/**", "v7/**" ]
@@ -20,11 +20,13 @@ env:
 
 jobs:
   screenshots:
-    if: github.ref != 'refs/heads/main'
+    # Pushes to main never run it; a manual run (workflow_dispatch) may run on main.
+    if: github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    # Screenshot QA must never mark a commit red or send "Run failed" e-mails/notifications.
-    continue-on-error: true
+    timeout-minutes: 80
+    # No continue-on-error: an emulator run that produced empty screenshots must show as failed
+    # (run 47866342384 was green with every PNG at 0 bytes). This workflow is separate from build-apk,
+    # so it never affects the APK build/release checks.
     steps:
       - name: Checkout project
         uses: actions/checkout@v5
@@ -103,9 +105,17 @@ jobs:
           path: app/build/outputs/apk/release/app-release.apk
           retention-days: 14
 
+      # Gradle/Kotlin daemons can hold several GB after the R8 build; give the emulator the memory.
+      - name: Stop build daemons before the emulator
+        run: |
+          ./gradlew --stop || true
+          pkill -f KotlinCompileDaemon || true
+          pkill -f GradleDaemon || true
+          free -m
+
+      # Fails when a key screenshot is missing/empty or most screenshots are empty (see capture-screens.sh).
       - name: Run emulator and capture screenshots
-        continue-on-error: true
-        timeout-minutes: 45
+        timeout-minutes: 65
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
