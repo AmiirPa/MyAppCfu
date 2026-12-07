@@ -161,6 +161,14 @@ class MathEngineGlobalSuiteTest {
         assertEquals(listOf("A − (A − B) = A ∩ B"), islands(MathEngine.formatProse("A − (A − B) = A ∩ B", true)))
     }
 
+    // ---------- Links are not math ----------
+    @Test fun urls_are_kept_exactly() {
+        val url = "https://dl.aligebra.com/PACKAGES/31/558/3.pdf"
+        val out = MathEngine.formatProse("پاسخ: گزینهٔ ۴ (کلید اولیهٔ رسمی — $url).", persianDigits = true)
+        assertTrue(out, out.contains("\u2066$url\u2069"))
+        assertTrue(out.endsWith(")."))
+    }
+
     // ---------- Part 7: unary vs binary minus, hyphens in prose ----------
     @Test fun minus_roles_from_tokens() {
         fun roles(s: String): List<ProseMathTokenizer.DashRole> {
