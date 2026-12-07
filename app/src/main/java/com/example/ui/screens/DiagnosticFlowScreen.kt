@@ -366,7 +366,7 @@ private fun DiagnosticQuestionView(
             fontWeight = FontWeight.Bold
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Text(
+        com.example.ui.math.MathAwareText(
             text = question.questionText,
             style = MaterialTheme.typography.bodyLarge
         )
@@ -387,7 +387,7 @@ private fun DiagnosticQuestionView(
                 shape = RoundedCornerShape(10.dp),
                 colors = CardDefaults.cardColors(containerColor = containerColor)
             ) {
-                Text(
+                com.example.ui.math.MathAwareText(
                     text = option,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(12.dp)
