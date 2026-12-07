@@ -103,7 +103,7 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     val store = rememberMemorizedStore()
     val allLessons = uiState.allLessons
     val lessonById = remember(allLessons) {
-        if (allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else allLessons.associateBy { it.id }
+        if (FlashcardAndQuizBank.isGlobalCatalog(allLessons)) FlashcardAndQuizBank.lessonsById else allLessons.associateBy { it.id }
     }
     val next = remember(prefs.startStage, allLessons, uiState.lessonProgressMap) {
         buildPathState(prefs.startStage, allLessons, lessonById, uiState.lessonProgressMap).nextLesson
@@ -111,7 +111,7 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
 
     val rows by produceState<List<SubjectMemoRow>?>(null, allLessons) {
         value = withContext(Dispatchers.Default) {
-            val bySubject = if (allLessons === FlashcardAndQuizBank.allLessons) {
+            val bySubject = if (FlashcardAndQuizBank.isGlobalCatalog(allLessons)) {
                 FlashcardAndQuizBank.lessonsBySubjectSorted
             } else {
                 allLessons.groupBy { it.normalizedSubjectId() }
@@ -321,12 +321,12 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
     val store = rememberMemorizedStore()
     val essentials = remember(subjectId) { MemorizationCatalog.subjectEssentials(subjectId) }
     val golden = remember(subjectId) { LessonMemo.goldenCodes(subjectId) }
-    val flashCount = remember(subjectId) { LessonMemo.flashcards(subjectId).size }
+    val flashCount = rememberFlashCount(subjectId)
     val subjectLessons = remember(subjectId, uiState.allLessons) { subjectLessonsInOrder(subjectId, uiState.allLessons) }
 
     val books by produceState<List<Pair<BookGroup, List<Pair<ChapterGroup, List<Pair<ZeroLesson, Int>>>>>>?>(null, subjectId, subjectLessons) {
         value = withContext(Dispatchers.Default) {
-            buildBooks(subjectId, subjectLessons, cacheable = uiState.allLessons === FlashcardAndQuizBank.allLessons).map { b ->
+            buildBooks(subjectId, subjectLessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)).map { b ->
                 b to b.chapters.map { ch -> ch to ch.lessons.map { it to LessonMemo.countFor(it) }.filter { it.second > 0 } }.filter { it.second.isNotEmpty() }
             }.filter { it.second.isNotEmpty() }
         }
@@ -532,13 +532,15 @@ fun LessonMemorizeScreen(lessonId: String, uiState: KonkoorUiState, nav: CalmNav
     }
     val store = rememberMemorizedStore()
     val lessonById = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else uiState.allLessons.associateBy { it.id }
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) FlashcardAndQuizBank.lessonsById else uiState.allLessons.associateBy { it.id }
     }
-    val raw = lessonById[com.example.data.LessonIdAliases.resolve(lessonId)] ?: com.example.data.catalog.OptionalLibrary1406.byId[lessonId]
+    // fast-startup: جست‌وجوی درس (و در صورت نیاز ساختش) روی Dispatchers.Default، نه ترد UI.
+    val lookup = rememberLessonLookup(lessonId, lessonById)
+    val raw = lookup.lesson
     if (raw == null) {
         Column(Modifier.fillMaxSize()) {
             BackHeader("حفظ‌کردنی‌ها", onBack = { nav.pop() })
-            QuietNote("این درس پیدا نشد.")
+            if (lookup.loading) CatalogLoadingSkeleton() else QuietNote("این درس پیدا نشد.")
         }
         return
     }

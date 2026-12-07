@@ -990,7 +990,9 @@ object TextbookPdfCatalog {
                 "بخش ۲: اقتصاد خانواده، انتخاب همسر، تربیت فرزند و سبک زندگی متعادل"
             )
         )
-    )).filter {
+    ) + ElementaryMiddlePdfCatalog1406.books) // کتاب‌های رسمی دبستان و متوسطهٔ اول (فیلترهای «دبستان» و «متوسطه اول»)
+        .distinctBy { it.bookId }
+        .filter {
         com.example.data.curriculum.SubjectCatalog.getSubjectById(it.subjectId).id in
             com.example.data.curriculum.SubjectCatalog.allowedCatalogSubjectIds
     }
@@ -2758,7 +2760,14 @@ fun LibraryAndResourcesCatalogView(
                     else -> lesson.normalizedSubjectId() == normalizedBookSubject || lesson.subjectId == book.subjectId
                 }
             }
+            // دبستان و متوسطهٔ اول: درس‌ها در کتابخانهٔ اختیاری‌اند (فقط اگر از قبل در پس‌زمینه ساخته شده باشد).
+            val lowerGradeLessons = if (targetGrade != null && targetGrade.number in 1..9 && com.example.data.catalog.OptionalLibrary1406.isBuilt) {
+                com.example.data.catalog.OptionalLibrary1406.lessons.filter { l ->
+                    l.grade == targetGrade && (l.normalizedSubjectId() == normalizedBookSubject || l.subjectId == book.subjectId)
+                }
+            } else emptyList()
             val gradeFiltered = when {
+                lowerGradeLessons.isNotEmpty() -> lowerGradeLessons
                 book.subjectId == "farhangian" -> subjectMatches
                 targetGrade != null -> subjectMatches.filter { it.grade == targetGrade }
                 else -> subjectMatches.filter { it.subcategoryFolder().first == book.gradeLevel }

@@ -809,7 +809,7 @@ fun StudyPlannerAndFarhangianScreen(
     val reviewCards = reviewCardsState?.value.orEmpty()
     val reviewCardsByTopic = remember(reviewCards) { reviewCards.associateBy { it.topicId } }
     val lessonById = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) FlashcardAndQuizBank.lessonsById
         else uiState.allLessons.associateBy { it.id }
     }
     val today = StreakCalculator.todayEpochDay()

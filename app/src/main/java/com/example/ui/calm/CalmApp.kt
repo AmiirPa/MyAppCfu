@@ -105,7 +105,9 @@ enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: I
 /** ابزارهایی که از صفحهٔ اصلی بیرون آمده‌اند و فقط از «ابزارها» در دسترس‌اند. */
 enum class ToolId {
     PLANNER, DAILY_PLAN, ROADMAP, PATH_100, LABS, LEXICON, LIBRARY, COUNSELING,
-    ALL_LESSONS, HISTORY_VAULT, PROGRESS_REPORT, DIAGNOSTIC, EXAM_ARCHIVE, ADVANCED_SETTINGS, JARGON
+    ALL_LESSONS, HISTORY_VAULT, PROGRESS_REPORT, DIAGNOSTIC, EXAM_ARCHIVE, ADVANCED_SETTINGS, JARGON,
+    /** مسیر مرحله‌ای کنکور ۱۴۰۶ (ایستگاه‌ها) برای ۵ درس کلیدی. */
+    STAGED_PATH
 }
 
 sealed interface Route {

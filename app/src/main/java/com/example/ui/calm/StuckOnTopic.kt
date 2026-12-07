@@ -65,7 +65,7 @@ object StuckResolver {
 
     /** پیش‌نیازهای مستقیم: فقط پیوندهای واقعی و هم‌تراز از گراف پیش‌نیاز. */
     fun directLinks(lesson: ZeroLesson, allLessons: List<ZeroLesson>): List<Pair<ZeroLesson, String>> {
-        val global = allLessons === FlashcardAndQuizBank.allLessons
+        val global = FlashcardAndQuizBank.isGlobalCatalog(allLessons)
         if (global) directCache[lesson.id]?.let { return it }
         val byId = if (global) FlashcardAndQuizBank.lessonsById else allLessons.associateBy { it.id }
         val isSchoolGrade = lesson.grade.number in Grade.G1.number..Grade.G9.number

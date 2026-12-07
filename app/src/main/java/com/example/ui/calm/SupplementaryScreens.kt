@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,12 +50,27 @@ import com.example.ui.KonkoorUiState
  */
 @Composable
 fun OptionalLibraryHubScreen(nav: CalmNavigator) {
-    val sections = remember { OptionalLibrary1406.sections }
+    // fast-startup: کتابخانهٔ اختیاری همهٔ منبع‌ها را می‌خواهد؛ روی Dispatchers.Default ساخته می‌شود، نه ترد UI.
+    val sectionsOrNull by androidx.compose.runtime.produceState(
+        if (OptionalLibrary1406.isBuilt) OptionalLibrary1406.sections else null
+    ) {
+        if (value == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { OptionalLibrary1406.sections }.getOrDefault(emptyList())
+        }
+    }
+    val sections = sectionsOrNull
+    if (sections == null) {
+        Column(Modifier.fillMaxSize()) {
+            BackHeader(OptionalLibrary1406.TITLE, onBack = { nav.pop() })
+            CatalogLoadingSkeleton()
+        }
+        return
+    }
     LazyColumn(Modifier.fillMaxSize().testTag("optional_library_hub"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "hdr") {
             com.example.ui.calm.art.IllustratedHero(
                 title = OptionalLibrary1406.TITLE,
-                subtitle = "${faDigits(OptionalLibrary1406.totalCount)} درس اختیاری در ${faDigits(sections.size)} بخش",
+                subtitle = "${faDigits(sections.sumOf { it.lessons.size })} درس اختیاری در ${faDigits(sections.size)} بخش",
                 eyebrow = "اختیاری · خارج از مسیر کنکور و نهایی",
                 accent = LibraryViolet,
                 onBack = { nav.pop() },
@@ -83,7 +99,20 @@ fun OptionalLibraryHubScreen(nav: CalmNavigator) {
 /** یک بخش: پایه ← درس‌ها (همان کارت‌های درس صفحهٔ فصل). */
 @Composable
 fun OptionalLibrarySectionScreen(sectionId: String, uiState: KonkoorUiState, nav: CalmNavigator) {
-    val section = remember(sectionId) { OptionalLibrary1406.sections.firstOrNull { it.id == sectionId } }
+    val loaded by androidx.compose.runtime.produceState(OptionalLibrary1406.isBuilt, sectionId) {
+        if (!value) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { OptionalLibrary1406.sections } }
+            value = true
+        }
+    }
+    if (!loaded) {
+        Column(Modifier.fillMaxSize()) {
+            BackHeader(OptionalLibrary1406.TITLE, onBack = { nav.pop() })
+            CatalogLoadingSkeleton()
+        }
+        return
+    }
+    val section = remember(sectionId) { runCatching { OptionalLibrary1406.sections.firstOrNull { it.id == sectionId } }.getOrNull() }
     if (section == null) {
         LazyColumn(Modifier.fillMaxSize()) {
             item { BackHeader(OptionalLibrary1406.TITLE, onBack = { nav.pop() }) }
