@@ -34,6 +34,7 @@ import kotlin.math.sin
 /** لایهٔ نقش‌مایهٔ درس؛ مقدار حلقه فقط در مرحلهٔ رسم خوانده می‌شود. */
 @Composable
 fun SubjectMotifLayer(subjectId: String, modifier: Modifier = Modifier, tint: Color = Color.White) {
+    if (minimalArtOn()) return
     val kind = remember(subjectId) { subjectArtKind(subjectId) }
     val t = rememberLoop(18000, still = 0.3f)
     Canvas(modifier) {

@@ -118,6 +118,24 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 SettingLabel("پس‌زمینه")
                 com.example.ui.calm.art.backgrounds.AppBackgroundPicker()
                 SettingHint("حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود.")
+                SettingDivider()
+                SettingLabel("سبک گرافیکی")
+                ArtStylePicker(
+                    selected = ui.artStyle,
+                    enabled = ui.showIllustrations,
+                    onSelect = { ui.updateArtStyle(it) }
+                )
+                SettingHint(
+                    if (!ui.showIllustrations) "تصاویر خاموش است؛ برای دیدن سبک گرافیکی «نمایش تصاویر» را روشن کن."
+                    else if (ui.artStyle == com.example.ui.theme.ArtStyle.MINIMAL) "مینیمال: سطح ساده و یک نشانهٔ کوچک برای هر درس؛ بی‌حرکت و سبک‌ترین حالت."
+                    else "با جزییات: جلد و تصویر اختصاصی هر کتاب و درس."
+                )
+                SwitchRow(
+                    title = "نمایش تصاویر",
+                    subtitle = "خاموش: جلد کتاب‌ها و تصاویر درس‌ها پنهان می‌شوند",
+                    checked = ui.showIllustrations,
+                    tag = "switch_illustrations"
+                ) { ui.updateShowIllustrations(it) }
             }
         }
 
@@ -320,6 +338,63 @@ private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, tag: S
         }
         Spacer(Modifier.width(Space.m))
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/**
+ * انتخاب سبک گرافیکی با پیش‌نمایش زندهٔ کوچک (سه جلد ایستا در همان سبک).
+ * پیش‌نمایش‌ها با LocalArtStyleOverride رسم می‌شوند و به تنظیم فعلی کاربر وابسته نیستند.
+ */
+@Composable
+private fun ArtStylePicker(
+    selected: com.example.ui.theme.ArtStyle,
+    enabled: Boolean,
+    onSelect: (com.example.ui.theme.ArtStyle) -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        com.example.ui.theme.ArtStyle.entries.forEach { style ->
+            val sel = style == selected
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(Radius.m))
+                    .background(if (sel) c.primaryContainer.copy(alpha = 0.45f) else c.surfaceContainerHighest)
+                    .border(
+                        BorderStroke(if (sel) 2.dp else 0.5.dp, if (sel) c.primary else c.outlineVariant),
+                        RoundedCornerShape(Radius.m)
+                    )
+                    .clickable(enabled = enabled, role = Role.RadioButton) { onSelect(style) }
+                    .semantics { contentDescription = style.label + if (sel) "، انتخاب‌شده" else "" }
+                    .padding(Space.s)
+                    .testTag("art_style_${style.name}"),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.example.ui.calm.art.LocalArtStyleOverride provides style
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                        listOf("farsi", "math", "history").forEach { id ->
+                            com.example.ui.calm.art.BookCoverObject(
+                                id,
+                                com.example.data.curriculum.Grade.G10,
+                                width = 30.dp,
+                                corner = 5.dp
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(Space.s))
+                Text(
+                    style.label,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                    color = if (!enabled) c.onSurfaceVariant.copy(alpha = 0.6f) else if (sel) c.primary else c.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
     }
 }
 
