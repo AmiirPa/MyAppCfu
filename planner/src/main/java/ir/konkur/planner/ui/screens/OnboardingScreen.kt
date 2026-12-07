@@ -79,7 +79,9 @@ fun OnboardingScreen(vm: MainViewModel, onDone: () -> Unit) {
             if (step > 0) OutlinedButton({ step-- }, Modifier.height(56.dp)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null); Spacer(Modifier.width(6.dp)); AutoText("قبلی") }
             if (step < STEPS.lastIndex) GradientButton("بعدی", Modifier.weight(1f), Icons.AutoMirrored.Filled.ArrowForward) { step++ }
             else GradientButton(if (vm.busy) "در حال چیدن برنامه…" else "بساز برنامه‌ام را", Modifier.weight(1f), Icons.Filled.AutoAwesome, enabled = !vm.busy) {
-                vm.finishOnboarding(p.copy(target = Goal.BOTH, gpaImprovement = true), settings, vm.draftMastery) { vm.draft = null; onDone() }
+                // integration: the exam target (کنکور / فرهنگیان / هر دو) comes from the host app's planner profile
+                // ([ir.konkur.planner.bridge.PlannerSync.applyHostTarget]); BOTH only when the host has none
+                vm.finishOnboarding(p.copy(gpaImprovement = true), settings, vm.draftMastery) { vm.draft = null; onDone() }
             }
         }
     }
@@ -95,7 +97,7 @@ private fun WelcomeStep(p: UserProfile, set: (UserProfile) -> Unit) {
         Text("برنامه‌ریز هوشمند کنکور انسانی و فرهنگیان", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text("همه‌چیز خودکار است: برنامه‌ی کنکور انسانی و دفترچه‌ی فرهنگیان، با چرخه‌ی سرباز معلم، ترمیم معدل خرداد، صفحه‌به‌صفحه و با تعداد تست. فقط سطحت را در هر درس با یک لمس بگو؛ بعداً هم هر چیزی را می‌توانی عوض کنی.",
             style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp))
-        OutlinedTextField(p.name, { set(p.copy(name = it)) }, Modifier.fillMaxWidth(), label = { AutoText("اسمت (اختیاری)") }, singleLine = true, shape = RoundedCornerShape(18.dp))
+        // integration: no name question — the host app already knows the student
     }
 }
 
@@ -425,7 +427,7 @@ fun StudyStyleScreen(vm: MainViewModel, onBack: () -> Unit) {
 /** One tap per subject; Amir's known levels are pre-selected. */
 @Composable
 private fun QuickMastery(vm: MainViewModel, p: UserProfile, answers: Map<String, MasteryAnswers>, set: (Map<String, MasteryAnswers>) -> Unit) {
-    val subjects = remember(p.target, p.gpaImprovement) { vm.engine.activeSubjects(p.copy(target = Goal.BOTH)) }
+    val subjects = remember(p.target, p.gpaImprovement) { vm.engine.activeSubjects(p) }
     Text("حدس اولیه از قبل انتخاب شده؛ اگر درست نیست فقط یک لمس عوضش کن.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(8.dp))
     val keys = subjects.map { it.id to Fa.text(it.title) }.toMutableList()
