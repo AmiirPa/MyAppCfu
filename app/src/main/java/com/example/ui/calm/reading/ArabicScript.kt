@@ -1,0 +1,99 @@
+package com.example.ui.calm.reading
+
+/*
+ * تشخیص «تکه‌های عربی» داخل متن (منطق خالص، قابل آزمون روی JVM).
+ * فارسی و عربی یک خط مشترک دارند؛ برای اینکه فونت عربی فقط روی عربی بنشیند و قلم فارسی
+ * برنامه هرگز عوض نشود، یک کلمه «عربی» است اگر:
+ *   • حرکت (فتحه، کسره، ضمه، تنوین، سکون، تشدید، الف خنجری) داشته باشد، یا
+ *   • حرف مخصوص عربی داشته باشد (ة ي ك ى أ إ ؤ ئ ٱ) — و در هر دو حالت حرف ویژهٔ فارسی (پ چ ژ گ) نداشته باشد.
+ * کلمه‌های عربیِ پشت‌سرهم (با فاصله یا نشانهٔ کوتاه) یک تکه می‌شوند؛ یک کلمهٔ کوتاه بی‌نشانه
+ * (مثل «في»، «و»، «من») که بین دو کلمهٔ عربی افتاده هم جزو همان عبارت حساب می‌شود.
+ * تکهٔ داخل ﴿ … ﴾ «آیه» است تا بتوان قلم قرآنی را رویش گذاشت.
+ */
+
+data class ArabicRun(val start: Int, val end: Int, val isVerse: Boolean) {
+    val range: IntRange get() = start until end
+}
+
+object ArabicScript {
+
+    fun isHarakat(c: Char): Boolean = c in '\u064B'..'\u0652' || c == '\u0670'
+
+    /** حرف خط عربی/فارسی (بدون حرکات). */
+    fun isArabicScriptLetter(c: Char): Boolean =
+        c in '\u0621'..'\u064A' || c in '\u0671'..'\u06D3' || c == '\u0640' || c in '\u06FA'..'\u06FF'
+
+    private const val ARABIC_ONLY = "ةيكىأإؤئٱ"
+    private const val PERSIAN_ONLY = "پچژگ"
+    private const val GAP = " \u00A0،؛؟.!:«»()[]-–\u200F\u200E"
+
+    private fun isWordChar(c: Char) = isArabicScriptLetter(c) || isHarakat(c) || c == '\u200C'
+
+    /** کلمه حرف مخصوص عربی دارد و حرف ویژهٔ فارسی ندارد. */
+    fun isArabicOnlyWord(w: String): Boolean =
+        w.any { it in ARABIC_ONLY } && w.none { it in PERSIAN_ONLY }
+
+    private fun isArabicWord(w: String): Boolean {
+        if (w.any { it in PERSIAN_ONLY }) return false
+        val letters = w.count { isArabicScriptLetter(it) }
+        if (letters == 0) return false
+        return w.any { isHarakat(it) } || w.any { it in ARABIC_ONLY }
+    }
+
+    /** تکه‌های عربی [text]، مرتب و بی‌هم‌پوشانی. */
+    fun runs(text: String): List<ArabicRun> {
+        data class W(val s: Int, val e: Int, val arabic: Boolean)
+        val words = ArrayList<W>()
+        var i = 0
+        val n = text.length
+        while (i < n) {
+            if (isWordChar(text[i]) && text[i] != '\u200C') {
+                val s = i
+                while (i < n && isWordChar(text[i])) i++
+                words.add(W(s, i, isArabicWord(text.substring(s, i))))
+            } else i++
+        }
+        if (words.isEmpty()) return emptyList()
+        // پل: کلمهٔ کوتاه بی‌نشانه (≤ ۳ حرف، بدون حرف فارسی) بین دو کلمهٔ عربی
+        val arabic = BooleanArray(words.size) { words[it].arabic }
+        for (k in 1 until words.size - 1) {
+            if (!arabic[k] && arabic[k - 1] && arabic[k + 1]) {
+                val w = text.substring(words[k].s, words[k].e)
+                if (w.length <= 3 && w.none { it in PERSIAN_ONLY } && gapOk(text, words[k - 1].e, words[k].s) && gapOk(text, words[k].e, words[k + 1].s)) arabic[k] = true
+            }
+        }
+        val out = ArrayList<ArabicRun>()
+        var curS = -1
+        var curE = -1
+        for (k in words.indices) {
+            if (!arabic[k]) continue
+            val w = words[k]
+            if (curS >= 0 && gapOk(text, curE, w.s)) {
+                curE = w.e
+            } else {
+                if (curS >= 0) out.add(ArabicRun(curS, curE, insideVerse(text, curS, curE)))
+                curS = w.s; curE = w.e
+            }
+        }
+        if (curS >= 0) out.add(ArabicRun(curS, curE, insideVerse(text, curS, curE)))
+        return out
+    }
+
+    private fun gapOk(text: String, from: Int, to: Int): Boolean {
+        if (to < from) return false
+        val gap = text.substring(from, to)
+        return gap.length <= 3 && gap.all { it in GAP }
+    }
+
+    private fun insideVerse(text: String, s: Int, e: Int): Boolean {
+        val open = text.lastIndexOf('﴿', s)
+        if (open < 0) return false
+        val closeBefore = text.lastIndexOf('﴾', s)
+        if (closeBefore > open) return false
+        val close = text.indexOf('﴾', e)
+        return close >= 0
+    }
+
+    /** آیا متن دست‌کم یک تکهٔ عربی دارد؟ */
+    fun hasArabic(text: String): Boolean = runs(text).isNotEmpty()
+}

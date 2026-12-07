@@ -1593,7 +1593,7 @@ private fun buildRichHighlightedPersianText(
                     fontWeight = FontWeight.Bold,
                     color = if (effectiveHighlightActive) textOnMarker else effectiveUnderlineOrKeyColor,
                     background = if (effectiveHighlightActive) markerPrimaryBg else Color.Transparent,
-                    textDecoration = if (isUnderlineMode) TextDecoration.Underline else TextDecoration.None
+                    textDecoration = TextDecoration.None
                 ),
                 rawStart = range.first,
                 rawEnd = range.last + 1
@@ -1606,7 +1606,7 @@ private fun buildRichHighlightedPersianText(
                 style = SpanStyle(
                     fontWeight = FontWeight.Bold,
                     color = if (effectiveHighlightActive) textOnMarker else underlineAccentColor,
-                    textDecoration = TextDecoration.Underline,
+                    textDecoration = TextDecoration.None,
                     background = if (effectiveHighlightActive) markerPrimaryBg else Color.Transparent
                 ),
                 rawStart = range.first,
@@ -1643,7 +1643,7 @@ private fun buildRichHighlightedPersianText(
                                     style = SpanStyle(
                                         fontWeight = FontWeight.Bold,
                                         color = effectiveUnderlineOrKeyColor,
-                                        textDecoration = if (isUnderlineMode) TextDecoration.Underline else TextDecoration.None
+                                        textDecoration = TextDecoration.None
                                     ),
                                     rawStart = lineStart,
                                     rawEnd = colonIdx + 1
@@ -1666,7 +1666,7 @@ private fun buildRichHighlightedPersianText(
                     val inside = strippedText.substring(openG + 1, closeG)
                     val isArabicWithDiacritics = inside.any { isArabicDiacriticMark(it) } ||
                         inside.contains("الله") || inside.contains("اللَّه") || inside.contains("اللَّه")
-                    val spanDecoration = if (isUnderlineMode && !isArabicWithDiacritics) TextDecoration.Underline else TextDecoration.None
+                    val spanDecoration = TextDecoration.None // امیر: هیچ زیرخطی زیر کلمه‌ها؛ فقط پررنگ و رنگ
                     val spanBg = if (effectiveHighlightActive && !isArabicWithDiacritics) markerPrimaryBg else Color.Transparent
                     val spanColor = if (isArabicWithDiacritics) {
                         if (isDarkTheme) Color(0xFF34D399) else Color(0xFF047857)
@@ -2691,17 +2691,7 @@ private fun SvgMathTermVectorCapsule(
                 style = Stroke(width = if (term.isFinalResult) 3.0f else 1.8f)
             )
 
-            // Bottom geometric vector indicator bar for numbers & final results
-            if (term.isNumeric || term.isFinalResult) {
-                val barMargin = w * 0.22f
-                drawLine(
-                    color = capsuleTint.copy(alpha = if (term.isFinalResult) 0.9f else 0.55f),
-                    start = Offset(barMargin, h - 3.2f),
-                    end = Offset(w - barMargin, h - 3.2f),
-                    strokeWidth = if (term.isFinalResult) 3.2f else 2.2f,
-                    cap = StrokeCap.Round
-                )
-            }
+            // (نوار زیر عدد/پاسخ نهایی حذف شد: امیر هیچ خطی زیر کلمه‌ها نمی‌خواهد؛ قاب و زمینهٔ کپسول کافی است)
 
             // True SVG Vector Radical (√) Path with Overbar when hasSquareRoot == true
             if (term.hasSquareRoot) {
@@ -3248,8 +3238,9 @@ fun SmartDiagramAndFormulaBlock(
             val isProsodyPipeLine = !hasBoxVerticalBorders && BidiFormatter.isProsodyScansionOrLine(line)
             val isTableLine = line.contains("|") && !line.contains("|k|") && !line.contains("P(A|B)") && !isMathLine && !isProsodyPipeLine
             if (isTableLine) {
-                val cells = line.split("|").map { it.trim() }.filter { it.isNotEmpty() }
-                if (cells.size >= 2) {
+                // خانه‌های خالی سر جایشان می‌مانند تا هر متن روبه‌روی جفتش بماند
+                val cells = com.example.ui.calm.reading.LessonTableModel.splitRow(line)
+                if (cells.count { it.isNotEmpty() } >= 2) {
                     pendingTableRows.add(cells)
                 } else {
                     flushTable()
@@ -3313,10 +3304,15 @@ fun SmartDiagramAndFormulaBlock(
         segments.forEach { segment ->
             when (segment) {
                 is DiagramBlockSegment.TableSegment -> {
-                    EducationalStructuredTable(
-                        rows = segment.rows,
-                        accentColor = accentColor
-                    )
+                    val model = remember(segment.rows) { com.example.ui.calm.reading.LessonTableModel.from(segment.rows) }
+                    if (model != null) {
+                        com.example.ui.calm.reading.LessonTable(model, accentColor)
+                    } else {
+                        EducationalStructuredTable(
+                            rows = segment.rows,
+                            accentColor = accentColor
+                        )
+                    }
                 }
 
                 is DiagramBlockSegment.LineSegment -> {
