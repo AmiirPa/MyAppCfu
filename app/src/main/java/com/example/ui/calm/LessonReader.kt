@@ -668,7 +668,8 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                             fontSize = style.fontSize,
                             color = onSurface,
-                            persianDigits = persianDigitsMode
+                            persianDigits = persianDigitsMode,
+                            fontFamily = style.fontFamily
                         )
                     }
                 }

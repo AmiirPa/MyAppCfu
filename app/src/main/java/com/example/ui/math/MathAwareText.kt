@@ -54,7 +54,8 @@ fun MathAwareText(
                     source = b.source,
                     fontSize = formulaSize,
                     color = ink,
-                    persianDigits = persianDigits
+                    persianDigits = persianDigits,
+                    fontFamily = style.fontFamily
                 )
             }
         }

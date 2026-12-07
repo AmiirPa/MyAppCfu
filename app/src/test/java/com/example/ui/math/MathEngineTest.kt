@@ -157,7 +157,9 @@ class MathEngineTest {
         // prose untouched; formula is an LTR isolate with its order preserved
         assertTrue(out.startsWith("جمعیت یک منطقه ۱۲۰۰۰ نفر"))
         val island = out.substring(out.indexOf(MathEngine.LRI), out.indexOf(MathEngine.PDI) + 1)
-        assertEquals("\u2066\u2063D = ۱۲۰۰۰/۴۰ = ۳۰۰\u2063\u2069", island)
+        // the island is one unbreakable unit (word joiners), otherwise exactly the linear formula
+        assertEquals("\u2066\u2063D = ۱۲۰۰۰/۴۰ = ۳۰۰\u2063\u2069", MathEngine.unglue(island))
+        assertEquals("\u2066\u2063D \u2060=\u2060 \u2060۱۲۰۰۰/\u2060۴۰ \u2060=\u2060 \u2060۳۰۰\u2063\u2069", island)
         assertFalse("no raw LaTeX", out.contains("\\frac"))
         // never an RTL isolate/override around the formula
         assertFalse(island.contains('\u2067') || island.contains('\u202E'))
