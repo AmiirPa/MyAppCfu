@@ -104,6 +104,25 @@ object PlannerSync {
         }
     }
 
+    /**
+     * The host app's exam target (its planner profile: کنکور / فرهنگیان / هر دو) is the planner's target — the student
+     * sets it once, in the host. Re-plans in the background when it changed and the plan exists.
+     */
+    fun applyHostTarget(ctx: Context, target: ir.konkur.engine.Target) {
+        if (Build.VERSION.SDK_INT < 26) return
+        val app = ctx.applicationContext
+        KonkurApp.attach(app)
+        scope.launch {
+            runCatching {
+                val repo = KonkurApp.repo
+                val p = repo.prefs.profileNow()
+                if (p.target == target) return@runCatching
+                repo.prefs.setProfile(p.copy(target = target))
+                if (p.onboardingDone) repo.replanInBackground(false)
+            }
+        }
+    }
+
     /** the textbook lesson a planner portion is about, in the host's terms */
     fun refOf(p: Portion): TextbookLessonRef? {
         val (bookId, n) = PlannerLinkRules.textbookKey(p.itemId) ?: return null
