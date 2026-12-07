@@ -268,7 +268,8 @@ fun IllustratedHero(
                         )
                     }
                 }
-                if (art != null) {
+                // «نمایش تصاویر» خاموش ← بدون مدال تصویر (دروازهٔ مرکزی همهٔ قاب‌ها)
+                if (art != null && illustrationsOn()) {
                     Spacer(Modifier.width(12.dp))
                     ArtMedallion(size = artSize, modifier = artModifier, art = art)
                 }
@@ -586,7 +587,7 @@ fun ArtTile(
             HeroTexture(Modifier.matchParentSize())
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
-                    ArtMedallion(size = 84.dp, art = art)
+                    if (illustrationsOn()) ArtMedallion(size = 84.dp, art = art)
                     Spacer(Modifier.weight(1f))
                     if (badge != null) GlassChip(badge, strong = true)
                 }
