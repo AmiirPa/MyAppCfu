@@ -111,7 +111,13 @@ fun GraphicalMindMapTree(
     accent: Color,
     modifier: Modifier = Modifier,
     tag: String = "graphical_mind_map",
-    startExpanded: Boolean = true
+    startExpanded: Boolean = true,
+    /** لمس برگ (اگر داده شود): برای نمایش متن کامل برگ در نقشهٔ مفهومی. */
+    onTapLeaf: ((MindNode) -> Unit)? = null,
+    /** false: بدون نوار «درختی/شعاعی» و دکمه‌های بزرگ‌نمایی (نقشهٔ مفهومی جمع‌وجور). */
+    showControls: Boolean = true,
+    /** کمینهٔ اندازهٔ قلم گره‌ها (sp، پیش از مقیاس قلم سیستم)؛ ۰ = کمینهٔ پیش‌فرض. */
+    fontFloorSp: Float = 0f
 ) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
@@ -125,37 +131,41 @@ fun GraphicalMindMapTree(
     }
     var zoom by remember { mutableFloatStateOf(1f) }
     // نمای «شعاعی» (مایندمپ دوطرفه با ریشه در مرکز) یا «درختی» (پیش‌فرض قبلی)
-    var radial by rememberSaveable(root.title) { mutableStateOf(false) }
+    var radialChoice by rememberSaveable(root.title) { mutableStateOf(false) }
     val density = LocalDensity.current
     BoxWithConstraints(modifier.fillMaxWidth().testTag(tag)) {
         val avail = with(density) { maxWidth.toPx() }
+        // نمای شعاعی فقط روی صفحهٔ پهن (≥۶۰۰dp)؛ روی گوشی همیشه درخت عمودی خوانا
+        val wide = maxWidth >= 600.dp
+        val radial = radialChoice && wide && showControls
         val measurer = remember(tm, base) {
             LabelMeasurer { text, sp, maxW, _ ->
                 val r = measureNode(tm, base, text, sp, maxW, Color.Black, Color.Black)
                 LabelMetrics(r.size.width.toFloat(), r.size.height.toFloat(), r.lineCount)
             }
         }
-        val layout = remember(root, avail, expanded, density.density, density.fontScale, measurer, radial) {
-            if (radial) MindMapLayout.layoutBalanced(root, density.density, measurer, expanded.toSet())
-            else MindMapLayout.layout(root, avail, density.density, measurer, expanded.toSet())
+        val layout = remember(root, avail, expanded, density.density, density.fontScale, measurer, radial, fontFloorSp) {
+            if (radial) MindMapLayout.layoutBalanced(root, density.density, measurer, expanded.toSet(), fontFloorSp)
+            else MindMapLayout.layout(root, avail, density.density, measurer, expanded.toSet(), fontFloorSp)
         }
         val minZoom = if (radial) 0.35f else 0.6f
         Column {
-            MindMapModeBar(radial = radial, accent = accent, onRadial = { r ->
+            if (showControls && wide) MindMapModeBar(radial = radial, accent = accent, onRadial = { r ->
                 if (r != radial) {
-                    radial = r
+                    radialChoice = r
                     // نمای شعاعی پهن است: در ابتدا کل نقشه در عرض صفحه جا می‌شود؛ با دو انگشت بزرگ کنید.
                     zoom = if (r) {
-                        val w = MindMapLayout.layoutBalanced(root, density.density, measurer, expanded.toSet()).width
+                        val w = MindMapLayout.layoutBalanced(root, density.density, measurer, expanded.toSet(), fontFloorSp).width
                         (avail / w).coerceIn(0.35f, 1f)
                     } else 1f
                 }
             })
-            MindMapZoomBar(zoom, onZoom = { zoom = it.coerceIn(minZoom, 2.2f) }, accent = accent)
+            if (showControls) MindMapZoomBar(zoom, onZoom = { zoom = it.coerceIn(minZoom, 2.2f) }, accent = accent)
             MindMapCanvas(
                 layout = layout, tm = tm, base = base, rtl = rtl, dark = dark, surface = surface, onSurface = onSurface,
-                accent = accent, zoom = zoom, availWidth = avail,
-                onZoom = { zoom = (zoom * it).coerceIn(minZoom, 2.2f) },
+                accent = accent, zoom = if (showControls) zoom else 1f, availWidth = avail,
+                onZoom = { if (showControls) zoom = (zoom * it).coerceIn(minZoom, 2.2f) },
+                onTapLeaf = onTapLeaf,
                 onTapBranch = { bi ->
                     expanded = if (bi < 0) {
                         if (expanded.size == root.children.size) emptyList() else root.children.indices.toList()
@@ -263,6 +273,7 @@ private fun MindMapCanvas(
     zoom: Float,
     availWidth: Float,
     onZoom: (Float) -> Unit,
+    onTapLeaf: ((MindNode) -> Unit)? = null,
     onTapBranch: (Int) -> Unit
 ) {
     val reduce = com.example.ui.calm.art.reduceMotion()
@@ -294,15 +305,18 @@ private fun MindMapCanvas(
             Modifier
                 .size(wDp, hDp)
                 .semantics { contentDescription = "نمودار درختی: $description" }
-                .pointerInput(layout, zoom, rtl) {
+                .pointerInput(layout, zoom, rtl, onTapLeaf) {
                     detectTapGestures { pos ->
                         val x = pos.x / zoom
                         val y = pos.y / zoom
                         val hit = layout.nodes.indexOfFirst { p ->
                             val left = if (rtl) layout.width - p.x - p.w else p.x
-                            p.kind != MindNodeKind.LEAF && x in left..(left + p.w) && y in p.y..(p.y + p.h)
+                            (p.kind != MindNodeKind.LEAF || onTapLeaf != null) && x in left..(left + p.w) && y in p.y..(p.y + p.h)
                         }
-                        if (hit >= 0) onTapBranch(layout.nodes[hit].branchIndex)
+                        if (hit >= 0) {
+                            val p = layout.nodes[hit]
+                            if (p.kind == MindNodeKind.LEAF) onTapLeaf?.invoke(p.node) else onTapBranch(p.branchIndex)
+                        }
                     }
                 }
         ) {

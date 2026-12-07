@@ -37,7 +37,8 @@ fun leafIcon(label: String, tag: String): MindNodeIcon {
 /** درخت کامل یک درس: ریشه = عنوان درس، شاخه‌ها = گام‌ها/کلیدها/کدینگ/دام/واژه‌نامه. */
 fun LessonMindMapAndCodingBlueprint.toMindNode(rootColor: Long): MindNode = MindNode(
     title = clean(rootTitle),
-    detail = clean(rootSubtitle),
+    // مسیر «پایه • کتاب • …» روی ریشه رسم نمی‌شود (شلوغی)؛ با لمس در note در دسترس است
+    note = clean(rootSubtitle),
     colorArgb = rootColor,
     icon = MindNodeIcon.TARGET,
     children = branches.map { b ->
