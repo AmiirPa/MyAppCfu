@@ -108,4 +108,14 @@ BY_BOOK = {
         "geo-practice-04-geo1-lesson9": "geo1-09-sokonatgahhaye-iran",
         "geo-practice-05-geo1-lesson10": "geo1-10-tavanhaye-eqtesadi-iran",
     },
+    "geo2": {
+        # جغرافیا ۲ (ناحیه‌ای جهان، پایه یازدهم، چاپ ۱۴۰۵، کد ۱۱۱۲۱۸): جمع‌بندی‌های چنددرسی و تمرین‌های جداگانه → درس کتاب‌محور
+        # (Geography2Part1/2/3Completion1406 هم‌شناسه‌اند؛ آن‌ها در LegacyDeletedFileLessons1406 ماندند)
+        "geo_02_grade11_1404": "geo2-01-mana-va-mafhum-nahiye",
+        "geo_11_ch1_regions_biomes_culture": "geo2-01-mana-va-mafhum-nahiye",
+        "geo_11_ch2_economic_political_regions_seas": "geo2-07-navahi-eqtesadi-keshavarzi-va-sanati",
+        "geo_11_ch3_case_studies_sw_asia_europe": "geo2-11-geopolitik",
+        "geo-practice-10-geo2-l1-6": "geo2-01-mana-va-mafhum-nahiye",
+        "geo-practice-11-geo2-l7-11": "geo2-07-navahi-eqtesadi-keshavarzi-va-sanati",
+    },
 }

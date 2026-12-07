@@ -287,7 +287,9 @@ object FlashcardAndQuizBank {
     fun getEnrichedLesson(lesson: ZeroLesson): ZeroLesson {
         return enrichedLessonCache.getOrPut(lesson.id) {
             // پر کردن نمودار/رمز حفظِ خالیِ گام‌ها (فقط فیلد خالی؛ متن موجود دست نمی‌خورد)
-            ArabicTextProcessor.enrichLessonContent(LessonStepDepth1406.apply(LessonStepFills1406.apply(lesson)))
+            // رمزهای قالبیِ بی‌ربط ← رمز معنادار/نشانه‌های خود گام (MnemonicQuality1406)؛ متن قبلی در legacyMemoryTrick می‌ماند
+            // عمق گام (LessonStepDepth1406): توضیح بیشتر، راه حل، نکته کنکوری و تمرینی — فقط افزودنی
+            ArabicTextProcessor.enrichLessonContent(MnemonicQuality1406.apply(LessonStepDepth1406.apply(LessonStepFills1406.apply(lesson))))
         }
     }
 
@@ -375,9 +377,6 @@ object FlashcardAndQuizBank {
         LessonSource("Dini1Book1403.lessons") { Dini1Book1403.lessons }, // v7 دین ۱ کتاب‌محور، چاپ ۱۴۰۳ (۱۴ درس، tools/v7dini)
         LessonSource("Dini2Book1404.lessons") { Dini2Book1404.lessons }, // v7 دین ۲ کتاب‌محور، چاپ ۱۴۰۴ (۱۸ درس، tools/v7dini؛ نسخهٔ قبلی Dini2Part1..4 در کتابخانهٔ اختیاری)
         LessonSource("Dini3Book1405.lessons") { Dini3Book1405.lessons }, // v7 دین ۳ کتاب‌محور، چاپ ۱۴۰۵ (۱۳ درس، tools/v7dini)
-        LessonSource("Geography2Part1Completion1406.lessons") { Geography2Part1Completion1406.lessons },
-        LessonSource("Geography2Part2Completion1406.lessons") { Geography2Part2Completion1406.lessons },
-        LessonSource("Geography2Part3Completion1406.lessons") { Geography2Part3Completion1406.lessons },
         LessonSource("Arooz12Completion1406.lessons") { Arooz12Completion1406.lessons },
         LessonSource("AroozFonoon2LessonsCompletion1406.lessons") { AroozFonoon2LessonsCompletion1406.lessons },
         LessonSource("AroozQuickMethodsCompletion1406.lessons") { AroozQuickMethodsCompletion1406.lessons },
@@ -1157,8 +1156,8 @@ object FlashcardAndQuizBank {
             subjectId = "fonoon",
             categoryTag = "تاریخ ادبیات - سبک‌ها",
             frontQuestion = "رمز تشخیص فوری شاعران ۳ سبک «خراسانی»، «عراقی» و «هندی» چیست؟",
-            backAnswer = "به زبان ساده با ۳ کلمه رمزی:\n• خراسانی (قرن ۴ و ۵) = رمز «رُفَفَم»: رودکی، فردوسی، فرخی سیستانی، منوچهری دامغانی.\n• عراقی (قرن ۶ تا ۹) = رمز «سَمَحَع»: سعدی، مولوی، حافظ، عطار و نظامی.\n• هندی (قرن ۱۰ تا ۱۲) = رمز «صَکَبَع»: صائب تبریزی، کلیم کاشانی، بیدل دهلوی، عرفی شیرازی.",
-            memoryHook = "رُفَفَم = خراسانی | سَمَحَع = عراقی | صَکَبَع = هندی!"
+            backAnswer = "به زبان ساده با ۳ کلمه رمزی:\n• خراسانی (قرن ۴ و ۵) = رمز «رودِ فرّخ»: رودکی، فردوسی، فرخی سیستانی، منوچهری دامغانی.\n• عراقی (قرن ۷ تا ۹) = رمز «مسح»: مولوی، سعدی، حافظ (عطار و نظامی پیش از آن، قرن ۶).\n• هندی (قرن ۱۰ تا ۱۲) = رمز «صائبِ کلیم، بیدل شد»: صائب تبریزی، کلیم کاشانی، بیدل دهلوی، عرفی شیرازی.",
+            memoryHook = "رودِ فرّخ = خراسانی | مسح = عراقی | صائبِ کلیم، بیدل شد = هندی!"
         ),
         FlashcardItem(
             id = "fc_fonoon_6",

@@ -1366,7 +1366,8 @@ object BidiFormatter {
                 title = formatMixedPersianText(convertCaretsToSuperscripts(step.title), persianDigitsMode),
                 simpleExplanation = formatMixedPersianText(convertCaretsToSuperscripts(step.simpleExplanation), persianDigitsMode),
                 visualDiagramText = formatMixedPersianText(convertCaretsToSuperscripts(step.visualDiagramText), persianDigitsMode),
-                memoryTrick = formatMixedPersianText(convertCaretsToSuperscripts(step.memoryTrick), persianDigitsMode)
+                memoryTrick = formatMixedPersianText(convertCaretsToSuperscripts(step.memoryTrick), persianDigitsMode),
+                legacyMemoryTrick = step.legacyMemoryTrick
             )
         },
         goldenFormulas = lesson.goldenFormulas.map { formatMixedPersianText(convertCaretsToSuperscripts(it), persianDigitsMode) },
@@ -3237,8 +3238,9 @@ fun SmartDiagramAndFormulaBlock(
             val isProsodyPipeLine = !hasBoxVerticalBorders && BidiFormatter.isProsodyScansionOrLine(line)
             val isTableLine = line.contains("|") && !line.contains("|k|") && !line.contains("P(A|B)") && !isMathLine && !isProsodyPipeLine
             if (isTableLine) {
-                val cells = line.split("|").map { it.trim() }.filter { it.isNotEmpty() }
-                if (cells.size >= 2) {
+                // خانه‌های خالی سر جایشان می‌مانند تا هر متن روبه‌روی جفتش بماند
+                val cells = com.example.ui.calm.reading.LessonTableModel.splitRow(line)
+                if (cells.count { it.isNotEmpty() } >= 2) {
                     pendingTableRows.add(cells)
                 } else {
                     flushTable()
@@ -3302,10 +3304,15 @@ fun SmartDiagramAndFormulaBlock(
         segments.forEach { segment ->
             when (segment) {
                 is DiagramBlockSegment.TableSegment -> {
-                    EducationalStructuredTable(
-                        rows = segment.rows,
-                        accentColor = accentColor
-                    )
+                    val model = remember(segment.rows) { com.example.ui.calm.reading.LessonTableModel.from(segment.rows) }
+                    if (model != null) {
+                        com.example.ui.calm.reading.LessonTable(model, accentColor)
+                    } else {
+                        EducationalStructuredTable(
+                            rows = segment.rows,
+                            accentColor = accentColor
+                        )
+                    }
                 }
 
                 is DiagramBlockSegment.LineSegment -> {

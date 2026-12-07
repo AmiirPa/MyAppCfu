@@ -554,13 +554,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 30,
             title = "جغرافیا یازدهم بخش یک",
-            subtitle = "ناحیه یعنی چه و انسان و ناحیه، درس یک تا چهار",
+            subtitle = "ناحیه، انسان و ناحیه، نواحی آب‌وهوایی و ناهمواری‌ها، درس یک تا چهار",
             lessonIds = listOf(
                 "geo2-01-mana-va-mafhum-nahiye",
                 "geo2-02-ensan-va-nahiye",
                 "geo2-03-navahi-ab-va-havayi",
-                "geo2-04-nahamvariha-va-ashkal-zamin",
-                "geo_11_ch1_regions_biomes_culture"
+                "geo2-04-nahamvariha-va-ashkal-zamin"
             ),
             checkLessonId = "geo2-01-mana-va-mafhum-nahiye",
             status = LearningPathStatus.READY,
@@ -574,8 +573,7 @@ object LearningPath1406 {
                 "geo2-05-navahi-zisti",
                 "geo2-06-navahi-farhangi",
                 "geo2-07-navahi-eqtesadi-keshavarzi-va-sanati",
-                "geo2-08-navahi-eqtesadi-tejarat-va-eqtesad-jahani",
-                "geo_11_ch2_economic_political_regions_seas"
+                "geo2-08-navahi-eqtesadi-tejarat-va-eqtesad-jahani"
             ),
             checkLessonId = "geo2-05-navahi-zisti",
             status = LearningPathStatus.READY,
@@ -584,12 +582,11 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 32,
             title = "جغرافیا یازدهم بخش سه",
-            subtitle = "ناحیه سیاسی و ژئوپلیتیک و مطالعه موردی، درس نه تا یازده",
+            subtitle = "ناحیهٔ سیاسی، کشور و ژئوپلیتیک، درس نه تا یازده",
             lessonIds = listOf(
                 "geo2-09-mana-va-mafhum-nahiye-siyasi",
                 "geo2-10-keshvar-yek-nahiye-siyasi",
-                "geo2-11-geopolitik",
-                "geo_11_ch3_case_studies_sw_asia_europe"
+                "geo2-11-geopolitik"
             ),
             checkLessonId = "geo2-09-mana-va-mafhum-nahiye-siyasi",
             status = LearningPathStatus.READY,
