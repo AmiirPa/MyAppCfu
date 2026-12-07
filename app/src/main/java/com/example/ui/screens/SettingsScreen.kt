@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.rememberScrollState
@@ -531,7 +532,7 @@ private fun DiagnosticsPage(
 
         if (themeController.bugLogs.isNotEmpty()) {
             item { MinimalDivider(modifier = Modifier.padding(horizontal = 0.dp)) }
-            items(themeController.bugLogs.take(10)) { entry ->
+            itemsIndexed(themeController.bugLogs.take(10), key = { i, _ -> "buglog_$i" }, contentType = { _, _ -> "bug_log" }) { _, entry ->
                 Text(
                     text = BidiFormatter.formatMixedPersianText(
                         "${entry.category}: ${entry.description}"

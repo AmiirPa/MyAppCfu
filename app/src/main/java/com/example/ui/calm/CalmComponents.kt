@@ -16,6 +16,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -138,7 +139,12 @@ fun Modifier.pressScale(interaction: MutableInteractionSource, amount: Float = 0
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
         label = "pressScale"
     )
-    this.scale(s)
+    // perf: مقدار فنری فقط در مرحلهٔ رسم (graphicsLayer) خوانده می‌شود، نه در ترکیب؛
+    // پس لمس هر کارت هیچ recomposition اضافه‌ای نمی‌سازد.
+    this.graphicsLayer {
+        scaleX = s
+        scaleY = s
+    }
 }
 
 /** ورود پلکانی: هر آیتم با کمی تأخیر از پایین و با محوشدگی ظاهر می‌شود (فقط بار اول). */
@@ -149,14 +155,14 @@ fun Modifier.staggerIn(index: Int): Modifier = composed {
         if (progress.value < 1f) {
             progress.animateTo(
                 1f,
-                tween(durationMillis = 420, delayMillis = (index.coerceAtMost(8)) * 55, easing = FastOutSlowInEasing)
+                tween(durationMillis = 340, delayMillis = (index.coerceAtMost(8)) * 40, easing = com.example.ui.calm.ds.Motion.Emphasized)
             )
         }
     }
     this.graphicsLayer {
         val p = progress.value
         alpha = p
-        translationY = (1f - p) * 28.dp.toPx()
+        translationY = (1f - p) * 18.dp.toPx()
     }
 }
 
@@ -234,7 +240,21 @@ fun CalmCard(
             .clip(MaterialTheme.shapes.large)
     }
     // v7-ui: سطح تُنال آرام؛ بدون سایه و بدون کادر رنگی. جدایی از زمینه فقط با یک پلهٔ رنگ و خط مویی.
-    val borderColor = colors.outlineVariant.copy(alpha = if (isDark) 0.0f else 0.55f)
+    // ui-beauty: در شب لبهٔ بالایی کارت یک «نور لبه» بسیار ظریف می‌گیرد (گرادیان سفید شفاف ← هیچ)
+    // تا کارت‌ها مثل لایه‌های شیشه‌ای روی زمینه بنشینند؛ در روز خط مویی ملایم می‌ماند.
+    val border = remember(isDark, tonal, colors.outlineVariant, accentBorder) {
+        when {
+            accentBorder != null -> BorderStroke(0.9.dp, accentBorder.copy(alpha = if (isDark) 0.38f else 0.32f))
+            isDark -> BorderStroke(
+                0.8.dp,
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = if (tonal) 0.10f else 0.085f), Color.White.copy(alpha = 0.015f))
+                )
+            )
+            tonal -> null
+            else -> BorderStroke(0.6.dp, colors.outlineVariant.copy(alpha = 0.5f))
+        }
+    }
     Surface(
         modifier = interactiveModifier,
         shape = MaterialTheme.shapes.large,
@@ -244,7 +264,7 @@ fun CalmCard(
             else -> colors.surfaceContainerLowest
         },
         shadowElevation = 0.dp,
-        border = if (tonal || isDark) null else BorderStroke(0.6.dp, borderColor)
+        border = border
     ) {
         Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
     }
@@ -668,7 +688,8 @@ fun BackHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trai
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(colors.surfaceContainerHigh),
+                    .background(colors.surfaceContainerHigh)
+                    .border(0.6.dp, colors.outlineVariant.copy(alpha = 0.45f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -749,7 +770,7 @@ fun ExpandableSection(
                 Icons.Filled.KeyboardArrowDown,
                 contentDescription = if (expanded) "بستن" else "باز کردن",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.rotate(rotation)
+                modifier = Modifier.graphicsLayer { rotationZ = rotation }
             )
         }
         AnimatedVisibility(
@@ -777,7 +798,7 @@ fun ThinProgress(
         label = "thinProgress"
     )
     val track = MaterialTheme.colorScheme.surfaceVariant
-    val gradient = false // v7-ui: نوار و حلقهٔ پیشرفت تک‌رنگ
+    val gradient = true // ui-beauty: گرادیان بسیار ملایم (رنگ اصلی ← کمی به‌سوی رنگ سوم) برای عمق
     val end = MaterialTheme.colorScheme.tertiary
     Canvas(
         modifier = modifier
@@ -794,7 +815,10 @@ fun ThinProgress(
             val left = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f
             if (gradient) {
                 drawRoundRect(
-                    brush = Brush.horizontalGradient(listOf(barColor, barColor.copy(alpha = 0.75f).compositeMix(end)), left, left + w),
+                    // در RTL رنگ پررنگ‌تر در سرِ نوار (سمت چپ) می‌نشیند.
+                    brush = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl)
+                        Brush.horizontalGradient(listOf(barColor.softMix(end), barColor), left, left + w)
+                    else Brush.horizontalGradient(listOf(barColor, barColor.softMix(end)), left, left + w),
                     topLeft = Offset(left, 0f), size = fillSize, cornerRadius = radius
                 )
             } else {
@@ -805,6 +829,7 @@ fun ThinProgress(
 }
 
 private fun Color.compositeMix(other: Color): Color = androidx.compose.ui.graphics.lerp(this, other, 0.35f)
+private fun Color.softMix(other: Color): Color = androidx.compose.ui.graphics.lerp(this, other, 0.22f)
 
 /** حلقهٔ پیشرفت مدرن با گرادیان دوار و نقطهٔ نورانی سر قوس. */
 @Composable
@@ -1015,10 +1040,18 @@ fun PrimaryAction(
     onClick: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    val gradient = false // v7-ui: دکمهٔ اصلی تک‌رنگ و آرام (بدون گرادیان)
+    // ui-beauty: دکمهٔ اصلی تک‌رنگ می‌ماند اما با «نور بالایی» ملایم (گرادیان عمودی از رنگ کمی روشن‌تر)
+    // و در روز یک هالهٔ رنگی نرم زیرش؛ حالت غیرفعال همان ظاهر استاندارد Material است.
+    val gradient = enabled
+    val dark = c.background.red < 0.5f
     val haptic = rememberHaptic()
     val interaction = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(18.dp)
+    val sheen = remember(c.primary) {
+        Brush.verticalGradient(
+            listOf(androidx.compose.ui.graphics.lerp(c.primary, Color.White, 0.14f), c.primary)
+        )
+    }
     androidx.compose.material3.Button(
         onClick = { haptic(); onClick() },
         enabled = enabled,
@@ -1027,10 +1060,15 @@ fun PrimaryAction(
             .height(52.dp)
             .pressScale(interaction)
             .then(
-                if (gradient) Modifier.background(
-                    Brush.horizontalGradient(listOf(c.primary, androidx.compose.ui.graphics.lerp(c.primary, c.tertiary, 0.45f))),
-                    shape
-                ) else Modifier
+                if (gradient) Modifier
+                    .then(
+                        if (!dark) Modifier.shadow(
+                            com.example.ui.calm.ds.Elevation.button, shape, clip = false,
+                            ambientColor = c.primary.copy(alpha = 0.35f), spotColor = c.primary.copy(alpha = 0.45f)
+                        ) else Modifier
+                    )
+                    .background(sheen, shape)
+                else Modifier
             ),
         shape = shape,
         colors = if (gradient) ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = c.onPrimary) else ButtonDefaults.buttonColors(),
@@ -1061,11 +1099,13 @@ fun SecondaryAction(
     onClick: () -> Unit
 ) {
     val haptic = rememberHaptic()
+    val interaction = remember { MutableInteractionSource() }
     androidx.compose.material3.FilledTonalButton(
         onClick = { haptic(); onClick() },
         enabled = enabled,
-        modifier = modifier.height(52.dp),
-        shape = RoundedCornerShape(16.dp),
+        interactionSource = interaction,
+        modifier = modifier.height(52.dp).pressScale(interaction),
+        shape = RoundedCornerShape(18.dp),
         contentPadding = PaddingValues(horizontal = 18.dp)
     ) {
         if (icon != null) {

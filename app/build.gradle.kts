@@ -21,6 +21,12 @@ android {
         versionCode = 58
         // versionName "58.0"
         versionName = "58.0"
+        // CI build number: every CI build gets a higher versionCode and a visible build tag,
+        // so a newly installed APK is never mistaken for (or silently kept as) an older one.
+        System.getenv("BUILD_NUMBER")?.toIntOrNull()?.let { build ->
+            versionCode = 580000 + build
+            versionName = "58.0-b$build"
+        }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
