@@ -73,6 +73,13 @@ object MemoBank {
             MemoDini1406,
             MemoEnglish1406,
             // ── اول تا نهم (cfu-memo-paye): خط مجموعهٔ خودتان را زیر همین خط اضافه کنید ──
+            MemoPaye7Math,
+            MemoPaye8Math,
+            MemoPaye9Math,
+            MemoPaye7Farsi,
+            MemoPaye8Farsi,
+            MemoPaye9Farsi,
+            MemoPaye7to9Negaresh,
         )
     }
 

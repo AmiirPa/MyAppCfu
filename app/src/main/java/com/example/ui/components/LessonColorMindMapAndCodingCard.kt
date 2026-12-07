@@ -45,6 +45,9 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -158,162 +161,34 @@ fun LessonColorMindMapAndCodingSuite(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // ── هدر رنگی استودیو + شمارنده پوشش کامل ۱۰۰٪ ──
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                // ── سرتیتر ساده (آمار و نشان «۱۰۰٪» حذف شد: شلوغی بی‌فایده) ──
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Icon(
+                        imageVector = Icons.Default.AccountTree,
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "نقشه و کد حفظی درس",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(13.dp))
-                                .background(
-                                    Brush.linearGradient(
-                                        listOf(
-                                            Color(0xFF2563EB),
-                                            Color(0xFF7C3AED),
-                                            Color(0xFF059669)
-                                        )
-                                    )
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.AccountTree,
-                                contentDescription = "آیکون مایندمپ و کدینگ",
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText("🧠 مایندمپ گرافیکی و کدینگ کامل درس"),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText(
-                                    "${intToPersianDigits(blueprint.completeness.branchCount)} شاخه • ${intToPersianDigits(blueprint.completeness.totalLeaves)} گره و نکته • ${intToPersianDigits(blueprint.stepCodings.size)} کد گام • ${intToPersianDigits(blueprint.reflexPairs.size)} رادار"
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-
-                    Surface(
-                        color = Color(0xFF059669).copy(alpha = 0.14f),
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, Color(0xFF059669).copy(alpha = 0.45f))
-                    ) {
-                        Text(
-                            text = BidiFormatter.formatMixedPersianText(
-                                "۱۰۰٪ (${intToPersianDigits(blueprint.completeness.coveredSteps)}/${intToPersianDigits(blueprint.completeness.totalSteps)} گام)"
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = readableInk(Color(0xFF7C3AED)),
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
-                        )
-                    }
-                }
-
-                // ── نوار آمار سریع اجزای تولیدشده برای این درس ──
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    val statChips = listOfNotNull(
-                        Triple("${intToPersianDigits(blueprint.branches.size)} شاخه مایندمپ", Color(0xFF2563EB), 0),
-                        Triple("${intToPersianDigits(blueprint.completeness.totalLeaves)} زیرشاخه کامل", Color(0xFF0891B2), 0),
-                        if (blueprint.acronyms.isNotEmpty()) Triple("${intToPersianDigits(blueprint.acronyms.size)} سرواژه", Color(0xFF7C3AED), 1) else null,
-                        if (blueprint.contrastPairs.isNotEmpty()) Triple("${intToPersianDigits(blueprint.contrastPairs.size)} ترازو تفکیک", Color(0xFFE11D48), 1) else null,
-                        if (blueprint.formulaCodings.isNotEmpty()) Triple("${intToPersianDigits(blueprint.formulaCodings.size)} فرمول و کلید", Color(0xFFD97706), 1) else null,
-                        if (blueprint.exampleCodings.isNotEmpty()) Triple("${intToPersianDigits(blueprint.exampleCodings.size)} مثال حل‌شده", Color(0xFF059669), 1) else null
                     )
-                    statChips.forEach { (label, col, targetTab) ->
-                        Surface(
-                            color = col.copy(alpha = 0.10f),
-                            shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, col.copy(alpha = 0.28f)),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { activeTab = targetTab }
-                        ) {
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText(label),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = col,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
-                        }
-                    }
                 }
 
-                // ── نوار تب‌های ۳ حالته ──
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    val tabs = listOf(
-                        Triple(0, "مایندمپ گرافیکی", Color(0xFF2563EB)),
-                        Triple(1, "کدینگ و سرواژه", Color(0xFF7C3AED)),
-                        Triple(2, "دیدن = زدن", Color(0xFF059669))
-                    )
-                    tabs.forEach { (idx, title, tabColor) ->
-                        val selected = activeTab == idx
-                        Surface(
-                            color = if (selected) solidFill(tabColor) else tabColor.copy(alpha = 0.08f),
-                            shape = RoundedCornerShape(11.dp),
-                            border = BorderStroke(
-                                width = if (selected) 1.5.dp else 1.dp,
-                                color = if (selected) tabColor else tabColor.copy(alpha = 0.32f)
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(11.dp))
-                                .clickable { activeTab = idx }
-                                .testTag("mindmap_coding_tab_$idx")
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(vertical = 9.dp, horizontal = 6.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = when (idx) {
-                                        0 -> Icons.Default.AccountTree
-                                        1 -> Icons.Default.Key
-                                        else -> Icons.Default.Bolt
-                                    },
-                                    contentDescription = title,
-                                    tint = if (selected) Color.White else tabColor,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = title,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = if (selected) Color.White else readableInk(tabColor),
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-                }
+                // ── یک نوار بخش‌بندی‌شده (۳ بخش): نقشه | کد حفظی | بیشتر ⋯ («دیدن = زدن» در منوی بیشتر) ──
+                LessonToolsSegmentedBar(
+                    activeTab = activeTab,
+                    accent = accentColor,
+                    onSelect = { activeTab = it }
+                )
 
                 when (activeTab) {
                     0 -> ColorfulMindMapSection(
+                        lesson = lesson,
                         blueprint = blueprint,
                         selectedBranchIndex = selectedBranchIndex.coerceIn(0, (blueprint.branches.size - 1).coerceAtLeast(0)),
                         showAllBranchesExpanded = showAllBranchesExpanded,
@@ -332,9 +207,42 @@ fun LessonColorMindMapAndCodingSuite(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * پیش‌فرض: «نقشهٔ خلاصه» (ConceptMindMap1406: ≤۶ شاخه، برچسب کوتاه، بسته روی گوشی، لمس برگ = متن کامل).
+ * کلید «جزئیات کامل» همان نمودار و شاخه‌های کامل قبلی را نشان می‌دهد (چیزی حذف نشده است).
+ */
 @Composable
 private fun ColorfulMindMapSection(
+    lesson: ZeroLesson,
+    blueprint: LessonMindMapAndCodingBlueprint,
+    selectedBranchIndex: Int,
+    showAllBranchesExpanded: Boolean,
+    onSelectBranch: (Int) -> Unit,
+    onToggleShowAll: () -> Unit
+) {
+    var fullDetail by rememberSaveable(blueprint.lessonId) { mutableStateOf(false) }
+    val concept = remember(lesson.id) {
+        runCatching { com.example.data.curriculum.ConceptMindMap1406.build(lesson) }.getOrNull()
+            ?.takeIf { it.branches.isNotEmpty() }
+    }
+    val rootColor = remember(blueprint.subjectId) {
+        com.example.data.curriculum.SubjectCatalog.getSubjectById(blueprint.subjectId).color.toArgb().toLong() and 0xFFFFFFFFL
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (concept != null) {
+            com.example.ui.components.mindmap.ConceptDetailToggle(fullDetail = fullDetail, onChange = { fullDetail = it })
+        }
+        if (concept != null && !fullDetail) {
+            com.example.ui.components.mindmap.ConceptMindMapView(map = concept, rootColor = rootColor, accent = Color(rootColor))
+        } else {
+            FullDetailMindMapSection(blueprint, selectedBranchIndex, showAllBranchesExpanded, onSelectBranch, onToggleShowAll)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FullDetailMindMapSection(
     blueprint: LessonMindMapAndCodingBlueprint,
     selectedBranchIndex: Int,
     showAllBranchesExpanded: Boolean,
@@ -741,7 +649,7 @@ private fun ColorfulCodingVaultSection(
         // ۱. کارت سرواژه‌های رمزی اختصاصی همین درس (Acronyms)
         if (blueprint.acronyms.isNotEmpty()) {
             Text(
-                text = "🔤 کدهای سرواژه‌ای اختصاصی این درس:",
+                text = if (blueprint.acronyms.all { it.isAutoLetters }) "🔢 فهرست‌های ترتیب‌دار این درس:" else "🔤 کدهای سرواژه‌ای اختصاصی این درس:",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color(0xFF7C3AED)
@@ -993,7 +901,7 @@ private fun AcronymCodingCard(acronym: LessonAcronymCode) {
             ) {
                 Surface(color = cColor, shape = RoundedCornerShape(8.dp)) {
                     Text(
-                        text = BidiFormatter.formatMixedPersianText(acronym.acronym),
+                        text = BidiFormatter.formatMixedPersianText(if (acronym.isAutoLetters) acronym.displayLabel else acronym.acronym),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White,
@@ -1016,12 +924,25 @@ private fun AcronymCodingCard(acronym: LessonAcronymCode) {
                 }
             }
 
-            // v7 گرافیکی: هر حرف سرواژه یک کاشی رنگی که با خط رسم‌شونده به واژه‌اش وصل می‌شود
-            com.example.ui.calm.art.MnemonicCodeTiles(
-                letters = com.example.ui.calm.art.CodeLetterParser.fromPairs(acronym.items),
-                base = cColor,
-                tag = "acronym_code_tiles"
-            )
+            if (acronym.isAutoLetters) {
+                // سرواژهٔ خودکار واژهٔ واقعی نیست: به جای کاشی حروف، فهرست شماره‌دار «ترتیب» نشان داده می‌شود.
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.testTag("acronym_ordered_list")) {
+                    acronym.items.forEachIndexed { i, item ->
+                        Text(
+                            text = BidiFormatter.formatMixedPersianText("${intToPersianDigits(i + 1)}) ${item.second}"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            } else {
+                // v7 گرافیکی: هر حرف سرواژه یک کاشی رنگی که با خط رسم‌شونده به واژه‌اش وصل می‌شود
+                com.example.ui.calm.art.MnemonicCodeTiles(
+                    letters = com.example.ui.calm.art.CodeLetterParser.fromPairs(acronym.items),
+                    base = cColor,
+                    tag = "acronym_code_tiles"
+                )
+            }
         }
     }
 }
@@ -1159,7 +1080,7 @@ private fun StepCodingItemCard(card: LessonStepCodingCard) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     BiDiText(
-                        text = "🔤 سرواژه «${ac.acronym}»: ${ac.items.joinToString(" | ") { "${it.first}=${it.second}" }}",
+                        text = if (ac.isAutoLetters) "🔢 ${ac.orderedText}" else "🔤 سرواژه «${ac.acronym}»: ${ac.items.joinToString(" | ") { "${it.first}=${it.second}" }}",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF5B21B6),
@@ -1841,3 +1762,78 @@ private fun readableInk(c: Color): Color {
 /** رنگ پر برای نشان‌هایی که متن سفید دارند (کنتراست سفید ≥ ۴٫۵). */
 private fun solidFill(c: Color): Color =
     Color(MindContrast.darkFillForWhiteText(c.toArgb().toLong() and 0xFFFFFFFFL))
+
+
+/**
+ * نوار ابزار درس: یک ردیف بخش‌بندی‌شده با حداکثر ۳ بخش هم‌عرض (بدون شکستن به چند ردیف).
+ * ۰ = نقشهٔ مفهومی، ۱ = کد حفظی (سرواژه، تفکیک، فرمول و مثال‌ها)، ۲ = «دیدن = زدن» از منوی «بیشتر».
+ * متن هر بخش تا ۲ سطر می‌شکند تا در ۳۶۰dp و مقیاس قلم ۱٫۶ بریده نشود.
+ */
+@Composable
+internal fun LessonToolsSegmentedBar(activeTab: Int, accent: Color, onSelect: (Int) -> Unit) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val fill = Color(MindContrast.darkFillForWhiteText(accent.toArgb().toLong() and 0xFFFFFFFFL))
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        modifier = Modifier.fillMaxWidth().testTag("lesson_tools_segmented")
+    ) {
+        Row(
+            modifier = Modifier.padding(4.dp).height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            val segs = listOf(
+                Triple(0, "نقشه", Icons.Default.AccountTree),
+                Triple(1, "کد حفظی", Icons.Default.Key),
+                Triple(2, if (activeTab == 2) "دیدن = زدن" else "بیشتر ⋯", Icons.Default.Bolt)
+            )
+            segs.forEach { (idx, label, icon) ->
+                val selected = activeTab == idx
+                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    Surface(
+                        onClick = { if (idx == 2) menuOpen = true else onSelect(idx) },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (selected) fill else Color.Transparent,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .heightIn(min = 48.dp)
+                            .testTag("mindmap_coding_tab_$idx")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (idx != 2 || selected) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                            }
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2
+                            )
+                        }
+                    }
+                    if (idx == 2) {
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text("⚡ دیدن = زدن (رادار ۵ ثانیه‌ای)") },
+                                onClick = { menuOpen = false; onSelect(2) },
+                                modifier = Modifier.testTag("mindmap_coding_overflow_reflex")
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
