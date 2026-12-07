@@ -1,5 +1,6 @@
 package com.example.ui.exam
 
+import com.example.ui.calm.accentWash
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,17 +51,36 @@ internal fun clock(seconds: Int): String {
 internal val OPTION_DIGITS = listOf("۱", "۲", "۳", "۴")
 
 @Composable
-internal fun PaperCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun PaperCard(
+    modifier: Modifier = Modifier,
+    wash: Color? = null,
+    strip: Boolean = false,
+    content: @Composable () -> Unit
+) {
     val t = appTokens
+    // Graphics Pro (2): هالهٔ رنگی اختیاری گوشهٔ کارت و نوار گرادیانی بالای کارت‌های اصلی
     Box(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(t.surface)
+            .let { if (wash != null) it.accentWash(wash) else it }
             .border(1.dp, t.hairline, RoundedCornerShape(18.dp))
-            .padding(18.dp)
-    ) { content() }
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            if (strip && wash != null) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(wash, wash.copy(alpha = 0.35f))))
+                )
+            }
+            Box(Modifier.padding(18.dp)) { content() }
+        }
+    }
 }
+
 
 @Composable
 internal fun Pill(text: String, color: Color, modifier: Modifier = Modifier, filled: Boolean = false) {
@@ -151,7 +171,11 @@ internal fun KeyValueRow(key: String, value: String, valueColor: Color? = null) 
 internal fun SectionTitle(text: String, trailing: String? = null) {
     val t = appTokens
     Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(6.dp).clip(CircleShape).background(t.accent))
+        // Graphics Pro (2): نشانهٔ گرادیانی هم‌خانوادهٔ سرتیترهای بخش‌های دیگر
+        Box(
+            Modifier.width(4.dp).height(16.dp).clip(RoundedCornerShape(2.dp))
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(t.accent, t.accent.copy(alpha = 0.45f))))
+        )
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.inkSoft, modifier = Modifier.weight(1f))
         if (trailing != null) Text(trailing, style = MaterialTheme.typography.labelMedium, color = t.inkFaint)

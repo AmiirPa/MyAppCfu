@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.example.ui.exam
 
 import androidx.activity.compose.BackHandler
@@ -157,7 +159,7 @@ fun ExamSessionScreen(
                 }
                 Gap(10)
                 val isMarked = store.marked[q.number] == true
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Pill(if (isMarked) "علامت خورده — برمی‌گردم" else "علامت «برمی‌گردم»", if (isMarked) t.warning else t.inkSoft,
                         Modifier.clickable { store.toggleMark(q.number) })
                     if (store.answers.containsKey(q.number)) Pill("پاک کردن پاسخ", t.inkSoft, Modifier.clickable { store.answers.remove(q.number); Unit })
