@@ -245,7 +245,7 @@ fun StuckOnTopicSheet(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 if (node.note.isNotBlank()) {
-                                    Text(
+                                    com.example.ui.math.MathAwareText(
                                         node.note,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = c.onSurfaceVariant,
