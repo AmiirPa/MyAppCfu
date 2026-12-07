@@ -38,7 +38,8 @@ import com.example.ui.theme.LocalAppThemeController
 /*
  * سبک‌های معنایی نشانه‌های متن درس (AnnotationStyles) روی متن: رنگ متن خوانا (≥ ۴٫۵) و زمینهٔ ملایم
  * گرد (کپسولی یا ماژیکی نرم) دقیقاً پشت همان گلیف‌ها (از TextLayoutResult) و در هر سطر جدا، پس با
- * شکستن سطرهای راست‌به‌چپ همراه است. هیچ خطی زیر کلمه‌ها کشیده نمی‌شود (درخواست امیر).
+ * شکستن سطرهای راست‌به‌چپ همراه است. مطالب «خیلی مهم» به‌جای زمینه یک خط صاف زیرشان می‌گیرند
+ * (ImportantUnderline) — کادر یا خط، هرگز هر دو (درخواست امیر).
  */
 
 /** برچسب بازه‌های سبک‌دار در AnnotatedString (مقدار = نام AnnotationCategory). */
@@ -52,9 +53,16 @@ data class MarkPalette(
     /** رنگ پایهٔ زمینهٔ هر دسته (بدون شفافیت؛ شفافیت از سبک و گونه می‌آید)، فقط وقتی هایلایت روشن است. */
     val background: Map<AnnotationCategory, Color>,
     val highlightOn: Boolean,
-    /** «نکته‌های من» (لمس طولانی) با زمینهٔ ملایم نشان داده شوند. */
-    val keyPointsOn: Boolean
+    /** «خط زیر نکته‌های مهم» (تنظیمات): مطالب خیلی مهم و «نکته‌های من» خط صاف می‌گیرند، بدون زمینه. */
+    val underlineOn: Boolean,
+    /** رنگ خط صاف هر دسته (کنتراست ≥ ۳ روی سطح). */
+    val line: Map<AnnotationCategory, Color> = emptyMap()
 ) {
+    /** آیا این دسته در این پالت خط صاف می‌گیرد (و در نتیجه بدون زمینه است)؟ */
+    fun underlines(cat: AnnotationCategory): Boolean = AnnotationStyles.underlined(cat, underlineOn)
+
+    fun lineFor(cat: AnnotationCategory): Color = line[cat] ?: text[cat] ?: Color.Gray
+
     fun textFor(kind: MarkKind, spanText: String = "", line: String = ""): Color =
         AnnotationStyles.categorize(kind, spanText, line)?.let { text[it] } ?: Color.Unspecified
 }
@@ -66,20 +74,22 @@ fun rememberMarkPalette(@Suppress("UNUSED_PARAMETER") accent: Color): MarkPalett
     val onSurface = MaterialTheme.colorScheme.onSurface
     val dark = surface.red + surface.green + surface.blue < 1.2f
     val hl = controller.isHighlighterEnabled
-    val kp = controller.isUnderlineKeyPointsEnabled
-    return remember(surface, onSurface, hl, kp) { buildMarkPalette(surface, onSurface, dark, hl, kp) }
+    val ul = controller.isUnderlineKeyPointsEnabled
+    return remember(surface, onSurface, hl, ul) { buildMarkPalette(surface, onSurface, dark, hl, ul) }
 }
 
-fun buildMarkPalette(surface: Color, onSurface: Color, dark: Boolean, highlightOn: Boolean, keyPointsOn: Boolean): MarkPalette {
+fun buildMarkPalette(surface: Color, onSurface: Color, dark: Boolean, highlightOn: Boolean, underlineOn: Boolean): MarkPalette {
     val s = surface.toArgb()
     val text = HashMap<AnnotationCategory, Color>()
     val bg = HashMap<AnnotationCategory, Color>()
+    val line = HashMap<AnnotationCategory, Color>()
     for (cat in AnnotationCategory.entries) {
         val st = AnnotationStyles.styleFor(cat)
         text[cat] = Color(AnnotationStyles.textArgb(cat, s, onSurface.toArgb(), dark, highlightOn))
         if (highlightOn) bg[cat] = Color(st.baseArgb(dark))
+        line[cat] = Color(AnnotationStyles.readable(st.baseArgb(dark), s, 3.0))
     }
-    return MarkPalette(dark, text, bg, highlightOn, keyPointsOn)
+    return MarkPalette(dark, text, bg, highlightOn, underlineOn, line)
 }
 
 /** اعمال بازه‌ها روی سازندهٔ متن (متن تمیز باید قبلاً اضافه شده باشد). */
@@ -104,8 +114,14 @@ fun AnnotatedString.Builder.applyMarks(
         }
         addStyle(SpanStyle(color = palette.text[cat] ?: Color.Unspecified, fontWeight = weight), s, e)
         addStringAnnotation(ANNOTATION_STYLE_TAG, cat.name, s, e)
+        // خیلی مهم: خط صاف زیرش (و markerTints زمینه‌ای پشتش نمی‌کشد)
+        if (palette.underlines(cat)) addStringAnnotation(IMPORTANT_LINE_TAG, ImportantUnderline.encode(palette.lineFor(cat)), s, e)
     }
 }
+
+/** بازه‌هایی که خط صاف «خیلی مهم» دارند (برای کنار گذاشتن زمینه پشت آن‌ها). */
+fun importantLineRanges(text: AnnotatedString): List<IntRange> =
+    text.getStringAnnotations(IMPORTANT_LINE_TAG, 0, text.length).map { it.start until it.end }
 
 /** بازه‌های سبک‌دار یک متن، به ترتیب، با گونهٔ ضدتکرار. */
 fun styledSpansOf(text: AnnotatedString): List<StyledSpan> {
@@ -121,10 +137,14 @@ fun styledSpansOf(text: AnnotatedString): List<StyledSpan> {
  * [KEY_POINT_UNDERLINE_TAG]) هم زمینهٔ ملایم «تأکید» می‌گیرد. هیچ زیرخطی کشیده نمی‌شود.
  */
 fun Modifier.markerTints(text: AnnotatedString, layout: () -> TextLayoutResult?, palette: MarkPalette): Modifier {
-    val styled = if (palette.highlightOn) styledSpansOf(text) else emptyList()
-    // «نکتهٔ من» انتخاب خود کاربر است و همیشه نشان داده می‌شود
+    // کادر یا خط، نه هر دو: هر بازه‌ای که خط صاف «خیلی مهم» دارد زمینه نمی‌گیرد
+    val lined = importantLineRanges(text)
+    fun hasLine(sp: StyledSpan) = lined.any { it.first < sp.end && sp.start <= it.last }
+    val styled = if (palette.highlightOn) styledSpansOf(text).filterNot { hasLine(it) } else emptyList()
+    // «نکتهٔ من» انتخاب خود کاربر است و همیشه نشان داده می‌شود (با خط اگر زیرخط روشن است، وگرنه زمینه)
     val marked = text.getStringAnnotations(KEY_POINT_UNDERLINE_TAG, 0, text.length)
         .map { StyledSpan(it.start, it.end, AnnotationCategory.EMPHASIS) }
+        .filterNot { hasLine(it) }
     if (styled.isEmpty() && marked.isEmpty()) return this
     val dark = palette.dark
     return drawBehind {
@@ -201,7 +221,8 @@ private fun DrawScope.drawTint(shape: HighlightShape, color: Color, b: SegBox) {
 }
 
 /**
- * راهنمای رنگ‌ها: هر دسته یک نمونهٔ واقعی با همان زمینهٔ ملایم (یا پررنگ و رنگی) + معنایش. بدون خط.
+ * راهنمای رنگ‌ها: هر دسته یک نمونهٔ واقعی با همان زمینهٔ ملایم (یا پررنگ و رنگی، یا خط صاف برای
+ * «خیلی مهم» وقتی زیرخط روشن است) + معنایش.
  */
 @Composable
 fun HighlightLegend(palette: MarkPalette, modifier: Modifier = Modifier) {
@@ -210,12 +231,16 @@ fun HighlightLegend(palette: MarkPalette, modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .testTag("highlight_legend")
-            .semantics { contentDescription = "راهنمای رنگ‌ها: " + cats.joinToString("، ") { it.label + " — " + AnnotationStyles.styleFor(it).highlight.label } },
+            .semantics { contentDescription = "راهنمای رنگ‌ها: " + cats.joinToString("، ") { it.label + " — " + if (legendUnderlined(it, palette)) "خط صاف زیرش" else AnnotationStyles.styleFor(it).highlight.label } },
         verticalArrangement = Arrangement.spacedBy(Space.s)
     ) {
         cats.forEach { cat -> LegendRow(cat, palette) }
     }
 }
+
+/** در راهنما: خیلی مهم‌ها و اصطلاح‌های واژه‌نامه (اصطلاح کلیدی) با خط صاف، وقتی زیرخط روشن است. */
+private fun legendUnderlined(cat: AnnotationCategory, palette: MarkPalette): Boolean =
+    palette.underlines(cat) || (cat == AnnotationCategory.KEY_TERM && palette.underlineOn)
 
 @Composable
 private fun LegendRow(cat: AnnotationCategory, palette: MarkPalette) {
@@ -224,10 +249,11 @@ private fun LegendRow(cat: AnnotationCategory, palette: MarkPalette) {
             append(cat.label)
             addStyle(SpanStyle(color = palette.text[cat] ?: Color.Unspecified, fontWeight = FontWeight.Bold), 0, cat.label.length)
             addStringAnnotation(ANNOTATION_STYLE_TAG, cat.name, 0, cat.label.length)
+            if (legendUnderlined(cat, palette)) addStringAnnotation(IMPORTANT_LINE_TAG, ImportantUnderline.encode(palette.lineFor(cat)), 0, cat.label.length)
         }.toAnnotatedString()
     }
     val holder = remember { arrayOfNulls<TextLayoutResult>(1) }
-    val forced = palette.copy(highlightOn = true, keyPointsOn = false,
+    val forced = palette.copy(highlightOn = true,
         background = if (palette.background.isEmpty()) buildBgFallback(palette) else palette.background)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -236,7 +262,8 @@ private fun LegendRow(cat: AnnotationCategory, palette: MarkPalette) {
             modifier = Modifier
                 .widthIn(min = 112.dp)
                 .padding(vertical = 2.dp)
-                .markerTints(sample, { holder[0] }, forced),
+                .markerTints(sample, { holder[0] }, forced)
+                .importantUnderlines(sample, { holder[0] }),
             onTextLayout = { holder[0] = it }
         )
         Spacer(Modifier.width(Space.s))

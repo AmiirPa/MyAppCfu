@@ -4,10 +4,13 @@ package com.example.ui.calm.reading
  * ─────────────────────────────────────────────────────────────────────────────
  *  سبک‌های معنایی نشانه‌های متن درس (منطق خالص، قابل آزمون روی JVM)
  * ─────────────────────────────────────────────────────────────────────────────
- *  درخواست امیر ۱۴۰۵/۰۹/۱۶: «هیچ خطی زیر کلمه‌ها نکشید». هیچ زیرخطی (ساده، دوخطی، خط‌چین،
- *  نقطه‌چین، موج‌دار) در کار نیست. هر «معنا» یک زمینهٔ ملایم گرد (کپسولی یا گوشه‌نرم) با رنگ خودش
- *  دارد، یا فقط پررنگ + رنگی (اصطلاح کلیدی). اگر چند نشانهٔ هم‌معنا پشت‌سرهم بیایند، دومی
- *  «گونهٔ دوم» همان معنا (همان رنگ، زمینهٔ کمی پررنگ‌تر و شکل گوشهٔ دیگر) می‌گیرد.
+ *  درخواست امیر ۱۴۰۵/۰۹/۱۶ (اصلاح‌شده): مطالب «خیلی مهم» (نکتهٔ کلیدی، رابطه و قاعدهٔ طلایی، دام،
+ *  پرتکرار کنکور، تأکید نویسنده) یک خط صاف و یکدست زیرشان می‌گیرند (ImportantUnderline) و هیچ
+ *  زمینه‌ای پشتشان نیست: کادر یا خط، نه هر دو؛ هیچ خط موج‌دار/خط‌چین/نقطه‌چینی در کار نیست.
+ *  دسته‌های کم‌اهمیت‌تر یک زمینهٔ ملایم گرد (کپسولی یا گوشه‌نرم) با رنگ خودشان دارند، یا فقط
+ *  پررنگ + رنگی (اصطلاح کلیدی). اگر زیرخط در تنظیمات خاموش باشد، دسته‌های خیلی مهم هم همان
+ *  زمینهٔ ملایم را می‌گیرند. اگر چند نشانهٔ هم‌معنا پشت‌سرهم بیایند، دومی «گونهٔ دوم» همان معنا
+ *  (همان رنگ، زمینهٔ کمی پررنگ‌تر و شکل گوشهٔ دیگر) می‌گیرد.
  *  رنگ متن روی زمینه همیشه کنتراست ≥ ۴٫۵ دارد (WCAG AA) — در روشن و تیره.
  */
 
@@ -19,17 +22,18 @@ enum class HighlightShape(val label: String) {
 }
 
 /** دسته‌های معنایی نشانه‌ها؛ ترتیب همین ترتیب راهنمای رنگ‌هاست. */
-enum class AnnotationCategory(val label: String, val meaning: String) {
-    KEY_TERM("اصطلاح کلیدی", "واژهٔ فنی درس؛ لمس کن تا معنی ساده‌اش بیاید"),
+enum class AnnotationCategory(val label: String, val meaning: String, val veryImportant: Boolean = false) {
+    KEY_POINT("خیلی مهم", "نکتهٔ کلیدی یا رابطهٔ طلایی؛ یک خط صاف زیرش", true),
+    KEY_TERM("اصطلاح کلیدی", "واژهٔ فنی درس؛ اگر خط زیرش است لمس کن تا معنی ساده‌اش بیاید"),
     DEFINITION("تعریف", "عنوانِ پیش از «:» که بعدش تعریف می‌آید"),
-    RULE("قاعده و فرمول", "حکم یا فرمولی که باید دقیق حفظ شود"),
-    TRAP("استثنا و دام", "جایی که طراح تست گولت می‌زند"),
+    RULE("قاعده و فرمول", "حکم یا فرمولی که باید دقیق حفظ شود", true),
+    TRAP("استثنا و دام", "جایی که طراح تست گولت می‌زند", true),
     EXAMPLE("مثال", "نمونه برای فهمیدن قاعده"),
     DATE_NAME("تاریخ، عدد و نام", "سال، عدد مهم یا نام خاص"),
-    KONKOOR("پرتکرار کنکور", "نکته‌ای که زیاد در کنکور آمده"),
+    KONKOOR("پرتکرار کنکور", "نکته‌ای که زیاد در کنکور آمده", true),
     ARABIC_WORD("واژهٔ عربی", "کلمهٔ عربی حرکت‌دار داخل متن فارسی"),
     VERSE("آیه و شعر", "آیه، حدیث یا بیت شعر"),
-    EMPHASIS("تأکید نویسنده", "بخشی که خود درس پررنگ کرده")
+    EMPHASIS("تأکید نویسنده", "بخشی که خود درس پررنگ کرده", true)
 }
 
 /** یک سبک کامل: رنگ پایه (ARGB) برای روشن و تیره و زمینهٔ ملایم. */
@@ -64,8 +68,12 @@ object AnnotationStyles {
 
     private fun argb(hex: Long): Int = hex.toInt()
 
-    /** جدول ثابت سبک‌ها (هیچ دو دسته‌ای هم شکل و هم رنگ یکسان ندارند؛ هیچ زیرخطی ندارند). */
+    /**
+     * جدول ثابت سبک‌ها (هیچ دو دسته‌ای هم شکل و هم رنگ یکسان ندارند). شکل زمینه برای دسته‌های
+     * [AnnotationCategory.veryImportant] فقط وقتی به کار می‌رود که زیرخط در تنظیمات خاموش باشد.
+     */
     val all: Map<AnnotationCategory, AnnotationStyle> = linkedMapOf(
+        AnnotationCategory.KEY_POINT to AnnotationStyle(AnnotationCategory.KEY_POINT, HighlightShape.SOFT, argb(0xFF4527A0L), argb(0xFFB39DDBL), 0.12f, 0.22f),
         AnnotationCategory.KEY_TERM to AnnotationStyle(AnnotationCategory.KEY_TERM, HighlightShape.NONE, argb(0xFF00796BL), argb(0xFF4DD0C0L), 0f, 0f),
         AnnotationCategory.DEFINITION to AnnotationStyle(AnnotationCategory.DEFINITION, HighlightShape.PILL, argb(0xFF1E5BB8L), argb(0xFF8AB4F8L), 0.12f, 0.22f),
         AnnotationCategory.RULE to AnnotationStyle(AnnotationCategory.RULE, HighlightShape.SOFT, argb(0xFF2E7D32L), argb(0xFF81C995L), 0.14f, 0.22f),
@@ -88,6 +96,9 @@ object AnnotationStyles {
             HighlightShape.SOFT -> base.copy(highlight = HighlightShape.PILL, lightBgAlpha = base.lightBgAlpha + 0.06f, darkBgAlpha = base.darkBgAlpha + 0.06f)
         }
     }
+
+    /** آیا این دسته (با زیرخط روشن) خط صاف می‌گیرد و هیچ زمینه‌ای پشتش نیست؟ */
+    fun underlined(category: AnnotationCategory, underlineOn: Boolean): Boolean = underlineOn && category.veryImportant
 
     // ── تشخیص دسته از نشانه‌های موجود (بدون دست زدن به محتوا) ──
 
@@ -116,6 +127,8 @@ object AnnotationStyles {
         MarkKind.DEFINITION -> when {
             EXAMPLE_WORDS.any { spanText.trimStart().startsWith(it) } -> AnnotationCategory.EXAMPLE
             KONKOOR_WORDS.any { spanText.contains(it) } -> AnnotationCategory.KONKOOR
+            // «رابطهٔ کلیدی: …»، «نکتهٔ مهم: …»، «رمز …: …»، «قاعدهٔ طلایی: …» ← خیلی مهم (خط صاف)
+            ImportantUnderline.isVeryImportantHead(spanText) -> AnnotationCategory.KEY_POINT
             else -> AnnotationCategory.DEFINITION
         }
         MarkKind.TERM -> when {
