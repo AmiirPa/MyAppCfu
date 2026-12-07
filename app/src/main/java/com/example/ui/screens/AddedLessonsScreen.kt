@@ -80,7 +80,7 @@ fun AddedLessonsScreen(
 
     // استفاده از اندیس ازپیش‌مرتب‌شده برای سرعت فوری
     val baseGrouped: List<Pair<String, List<ZeroLesson>>> = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) {
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) {
             FlashcardAndQuizBank.lessonsBySubjectSorted.entries
                 .map { it.key to it.value }
                 .sortedWith(

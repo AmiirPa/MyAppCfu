@@ -61,7 +61,7 @@ fun pickTodayLesson(
 ): TodayPick? {
     if (all.isEmpty()) return null
     fun open(l: ZeroLesson) = progress[l.id]?.isCompleted != true
-    val byId = if (all === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
+    val byId = if (FlashcardAndQuizBank.isGlobalCatalog(all)) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
 
     if (fromZero) {
         val order = (weakSubjects + LessonPrerequisites.SUBJECT_ORDER).distinct()

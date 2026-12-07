@@ -85,7 +85,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     val progress = uiState.lessonProgressMap
 
     val lessonById = remember(all) {
-        if (all === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
+        if (FlashcardAndQuizBank.isGlobalCatalog(all)) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
     }
     val path = remember(prefs.startStage, all, progress) { buildPathState(prefs.startStage, all, lessonById, progress) }
     val planLearn = remember(plan) {

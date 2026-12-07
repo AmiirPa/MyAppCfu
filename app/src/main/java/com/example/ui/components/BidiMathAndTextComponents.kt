@@ -74,6 +74,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 
+// perf (fast-startup): Regex‌هایی که پیش‌تر در هر فراخوانی از نو کامپایل می‌شدند.
+private val HOISTED_RE_1_BidiMathAndTextComponents = Regex("[0-9۰-۹a-zA-Z]\\s*[+\\-*/=]\\s*[0-9۰-۹a-zA-Z(√]")
+
 /**
  * Universal BiDi & Persian/Math/English Typography Formatter with O(1) LRU Memoization
  * and live Persian (`۱۲۳`) / English (`123`) digit switching.
@@ -1934,7 +1937,7 @@ internal fun isRenderableMathEquationLine(rawLine: String): Boolean {
         clean.contains("±") || clean.contains("√") || clean.contains("Δ") ||
         clean.contains("²") || clean.contains("³") || clean.contains("ⁿ") ||
         clean.contains("₁") || clean.contains("₂") ||
-        Regex("[0-9۰-۹a-zA-Z]\\s*[+\\-*/=]\\s*[0-9۰-۹a-zA-Z(√]").containsMatchIn(clean)
+        HOISTED_RE_1_BidiMathAndTextComponents.containsMatchIn(clean)
 
     if (!hasMathOp) return false
 

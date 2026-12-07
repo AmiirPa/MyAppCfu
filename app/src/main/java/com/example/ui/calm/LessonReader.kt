@@ -148,21 +148,37 @@ private fun sectionPart(section: LessonSection): LessonPart = when (section) {
 @Composable
 fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val lessonById = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) FlashcardAndQuizBank.lessonsById
         else uiState.allLessons.associateBy { it.id }
     }
-    val raw = remember(lessonId, lessonById) {
-        lessonById[com.example.data.LessonIdAliases.resolve(lessonId)] ?: com.example.data.catalog.OptionalLibrary1406.byId[lessonId]
-    }
+    // fast-startup: درس از فهرست آماده یا درسِ بارگذاری‌شده؛ در غیر این صورت روی Dispatchers.Default پیدا/ساخته می‌شود.
+    val lookup = rememberLessonLookup(lessonId, lessonById)
+    val raw = lookup.lesson
     val isOptional = remember(raw?.id) { raw != null && com.example.data.catalog.OptionalLibrary1406.isOptional(raw.id) }
     if (raw == null) {
         Column(Modifier.fillMaxSize()) {
             BackHeader("درس", onBack = { nav.pop() })
-            QuietNote("این درس پیدا نشد.")
+            if (lookup.loading) CatalogLoadingSkeleton() else QuietNote("این درس پیدا نشد.")
         }
         return
     }
-    val lesson = remember(raw.id) { runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw) }
+    // بدنهٔ غنی‌شدهٔ درس (پردازش عربی و پر کردن گام‌ها) روی Dispatchers.Default؛ بار دوم از کش، بی‌درنگ.
+    val enriched by androidx.compose.runtime.produceState(FlashcardAndQuizBank.enrichedLessonIfReady(raw.id), raw.id) {
+        if (value == null) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw)
+            }
+        }
+    }
+    val enrichedNow = enriched
+    if (enrichedNow == null) {
+        Column(Modifier.fillMaxSize()) {
+            BackHeader(raw.title, onBack = { nav.pop() })
+            CatalogLoadingSkeleton()
+        }
+        return
+    }
+    val lesson: ZeroLesson = enrichedNow
     val sections = remember(lesson.id) { buildSections(lesson) }
     val subject = remember(lesson.id) { SubjectCatalog.getSubjectById(lesson.normalizedSubjectId()) }
     val progress = uiState.lessonProgressMap[lesson.id]
@@ -180,14 +196,22 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         buildPathState(prefs.startStage, uiState.allLessons, lessonById, uiState.lessonProgressMap)
     }
     val inPath = remember(path.steps, lesson.id) { path.steps.any { s -> s.lessons.any { it.id == lesson.id } } }
-    val siblings = remember(lesson.id, uiState.allLessons) {
-        if (isOptional) com.example.data.catalog.OptionalLibrary1406.siblingsOf(raw.id) else orderedSiblings(raw, uiState.allLessons)
+    val siblingSource = rememberSubjectLessonsSource(raw.normalizedSubjectId(), uiState.allLessons)
+    val siblings = remember(lesson.id, siblingSource) {
+        if (isOptional) com.example.data.catalog.OptionalLibrary1406.siblingsOf(raw.id) else orderedSiblings(raw, siblingSource)
     }
     val siblingNext = remember(siblings, lesson.id) {
         val i = siblings.indexOfFirst { it.id == lesson.id }
         if (i >= 0) siblings.getOrNull(i + 1) else null
     }
     val nextLesson = if (inPath) path.nextLesson?.takeIf { it.id != lesson.id } ?: siblingNext else siblingNext
+    // پیش‌ساخت درس‌های همسایه تا «بعدی/قبلی» بی‌درنگ باز شوند.
+    androidx.compose.runtime.LaunchedEffect(lesson.id, siblings, nextLesson?.id) {
+        val i = siblings.indexOfFirst { it.id == lesson.id }
+        FlashcardAndQuizBank.prefetchEnriched(
+            listOfNotNull(nextLesson, siblings.getOrNull(i + 1), if (i > 0) siblings.getOrNull(i - 1) else null).distinctBy { it.id }
+        )
+    }
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val marksStore = remember(appContext) { lessonMarksStoreFor(appContext) }
     val markScope = remember(lesson.id, marksStore) { LessonMarkScope(lesson.id, marksStore) }
