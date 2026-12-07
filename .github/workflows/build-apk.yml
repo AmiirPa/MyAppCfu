@@ -146,7 +146,7 @@ jobs:
           if [ ! -f my-upload-key.jks ] || [ -z "$STORE_PASSWORD" ]; then
             echo "::warning::This APK is signed with the fallback debug key (not the upload key). It is a test build, not an official release; use the 'official_release' workflow_dispatch input for a release."
           fi
-          cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${VERSION_NAME}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${VERSION_NAME}-b${BUILD_NUMBER}.apk"
 
       - name: Upload memorization coverage report
         if: always()
@@ -179,7 +179,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}
-          path: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}.apk
+          path: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}-b${{ env.BUILD_NUMBER }}.apk
           if-no-files-found: error
           retention-days: 90
 
@@ -194,9 +194,9 @@ jobs:
           body: |
             ## صفر تا فرهنگیان — نسخه ${{ env.VERSION_NAME }} (بیلد ${{ github.run_number }})
 
-            فایل نصب: Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}.apk
+            فایل نصب: Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}-b${{ env.BUILD_NUMBER }}.apk
             کامیت: ${{ github.sha }}
-          files: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}.apk
+          files: app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${{ env.VERSION_NAME }}-b${{ env.BUILD_NUMBER }}.apk
           prerelease: false
           make_latest: true
         env:
