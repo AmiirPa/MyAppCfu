@@ -138,7 +138,12 @@ fun Modifier.pressScale(interaction: MutableInteractionSource, amount: Float = 0
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
         label = "pressScale"
     )
-    this.scale(s)
+    // perf: مقدار فنری فقط در مرحلهٔ رسم (graphicsLayer) خوانده می‌شود، نه در ترکیب؛
+    // پس لمس هر کارت هیچ recomposition اضافه‌ای نمی‌سازد.
+    this.graphicsLayer {
+        scaleX = s
+        scaleY = s
+    }
 }
 
 /** ورود پلکانی: هر آیتم با کمی تأخیر از پایین و با محوشدگی ظاهر می‌شود (فقط بار اول). */
@@ -149,14 +154,14 @@ fun Modifier.staggerIn(index: Int): Modifier = composed {
         if (progress.value < 1f) {
             progress.animateTo(
                 1f,
-                tween(durationMillis = 420, delayMillis = (index.coerceAtMost(8)) * 55, easing = FastOutSlowInEasing)
+                tween(durationMillis = 340, delayMillis = (index.coerceAtMost(8)) * 40, easing = com.example.ui.calm.ds.Motion.Emphasized)
             )
         }
     }
     this.graphicsLayer {
         val p = progress.value
         alpha = p
-        translationY = (1f - p) * 28.dp.toPx()
+        translationY = (1f - p) * 18.dp.toPx()
     }
 }
 
@@ -749,7 +754,7 @@ fun ExpandableSection(
                 Icons.Filled.KeyboardArrowDown,
                 contentDescription = if (expanded) "بستن" else "باز کردن",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.rotate(rotation)
+                modifier = Modifier.graphicsLayer { rotationZ = rotation }
             )
         }
         AnimatedVisibility(

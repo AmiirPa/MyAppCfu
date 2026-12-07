@@ -25,9 +25,9 @@
 -keep class androidx.room.** { *; }
 -dontwarn androidx.room.**
 
--keepclassmembers class ** {
-    @androidx.compose.runtime.Composable <methods>;
-}
+# perf (ui-beauty-performance): the old rule kept EVERY @Composable method of every library
+# (`class **`), which stopped R8 from inlining/removing Compose code. Compose does not look up
+# composables by reflection, so R8 may now optimise them like any other code.
 
 -dontwarn **
 

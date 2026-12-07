@@ -443,23 +443,26 @@ fun CalmAppRoot(
                     VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 }
 
-                val activeBackProgress = if (reduceMotion) 0f else backProgress
-                val cornerRadius = (activeBackProgress * 24f).dp
-
+                // perf: پیشرفت «بازگشت پیش‌بینانه» فقط داخل graphicsLayer خوانده می‌شود (مرحلهٔ رسم)،
+                // پس کشیدن انگشت دیگر کل درخت صفحه را در هر فریم دوباره ترکیب (recompose) نمی‌کند.
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                         .graphicsLayer {
+                            val activeBackProgress = if (reduceMotion) 0f else backProgress
                             if (activeBackProgress > 0f) {
                                 val scale = 1f - (activeBackProgress * 0.08f)
                                 scaleX = scale
                                 scaleY = scale
                                 val direction = if (backSwipeEdge == BackEventCompat.EDGE_LEFT) 1f else -1f
                                 translationX = direction * activeBackProgress * 36.dp.toPx()
+                                shape = RoundedCornerShape((activeBackProgress * 28f).dp)
+                                clip = true
+                            } else {
+                                clip = false
                             }
-                        }
-                        .clip(RoundedCornerShape(cornerRadius)),
+                        },
                     contentAlignment = Alignment.TopCenter
                 ) {
                     Box(
@@ -480,13 +483,13 @@ fun CalmAppRoot(
                                 if (reduceMotion) {
                                     EnterTransition.None togetherWith ExitTransition.None
                                 } else {
-                                    val enterSpec = tween<Float>(320, easing = FastOutSlowInEasing)
-                                    val exitSpec = tween<Float>(200)
+                                    val enterSpec = tween<Float>(300, easing = com.example.ui.calm.ds.Motion.Emphasized)
+                                    val exitSpec = tween<Float>(180, easing = com.example.ui.calm.ds.Motion.Exit)
                                     val targetImmersive = targetState.route.isImmersive()
                                     val initialImmersive = initialState.route.isImmersive()
                                     when {
                                         targetState.depth > initialState.depth && targetImmersive ->
-                                            (slideInVertically(tween(360, easing = FastOutSlowInEasing)) { it / 10 } + scaleIn(enterSpec, initialScale = 0.97f) + fadeIn(enterSpec)) togetherWith
+                                            (slideInVertically(tween(340, easing = com.example.ui.calm.ds.Motion.Emphasized)) { it / 12 } + scaleIn(enterSpec, initialScale = 0.97f) + fadeIn(enterSpec)) togetherWith
                                                 (fadeOut(exitSpec) + scaleOut(exitSpec, targetScale = 0.985f))
                                         targetState.depth < initialState.depth && initialImmersive ->
                                             (fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.985f)) togetherWith

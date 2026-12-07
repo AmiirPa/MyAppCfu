@@ -441,15 +441,17 @@ fun HeroStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) 
 fun NightAmbience(modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     if (c.background.red >= 0.5f) return
-    val t = rememberLoop(26000, still = 0.4f)
+    // perf: زمانِ با نرخ محدود (۲۴ فریم) و توقف خودکار در پس‌زمینه/صرفه‌جویی باتری،
+    // به‌جای بازرسم تمام‌صفحه در هر vsync (۶۰/۱۲۰Hz) پشت همهٔ صفحه‌ها.
+    val time = com.example.ui.calm.art.backgrounds.rememberBgTime(fps = 24)
     val seeds = remember {
         val rnd = java.util.Random(1406)
         List(18) { floatArrayOf(rnd.nextFloat(), rnd.nextFloat(), 0.3f + rnd.nextFloat() * 0.7f, rnd.nextFloat()) }
     }
     val glow = c.primary
     val glow2 = c.tertiary
-    Canvas(modifier) {
-        val p = t.value
+    Canvas(modifier.graphicsLayer()) {
+        val p = (time.value / 26f) % 1f
         val top = Offset(size.width * (0.7f - 0.2f * sin(p * TAU)), -size.height * 0.04f)
         drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.16f), Color.Transparent), top, size.maxDimension * 0.55f), size.maxDimension * 0.55f, top)
         val bottom = Offset(size.width * (0.2f + 0.1f * cos(p * TAU)), size.height * 1.02f)
