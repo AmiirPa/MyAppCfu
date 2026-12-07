@@ -96,6 +96,8 @@ class MathEngineTest {
         val f = ok("\\frac{\\frac{1}{2}}{3}")
         assertTrue(f is MathNode.Fraction && f.numerator is MathNode.Fraction)
         assertEquals("3.5 × 10⁶", lin("3.5\\times10^{6}"))
+        // a fraction glued to the next factor keeps its meaning in linear text
+        assertEquals("1 + (1/18)π", lin("1+\\frac{1}{18}\\pi"))
     }
 
     // ───── Group D: roots ─────
