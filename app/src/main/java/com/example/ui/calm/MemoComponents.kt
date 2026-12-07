@@ -440,7 +440,7 @@ fun SubjectMemorizablesCard(
     val essCount = remember(subjectId) {
         MemorizationCatalog.subjectEssentialCount(subjectId) + (LessonMemo.goldenCodes(subjectId)?.items?.size ?: 0)
     }
-    val flashCount = remember(subjectId) { LessonMemo.flashcards(subjectId).size }
+    val flashCount = rememberFlashCount(subjectId)
     val allKeys by produceState<List<String>?>(null, subjectId, lessons) {
         value = withContext(Dispatchers.Default) { LessonMemo.subjectAllKeys(subjectId, lessons) }
     }
