@@ -1994,7 +1994,7 @@ fun InAppTextbookPdfViewerDialog(
                                             )
                                         }
 
-                                        itemsIndexed(book.officialChapters) { idx, chapterTitle ->
+                                        itemsIndexed(book.officialChapters, key = { i, _ -> "official_ch_$i" }, contentType = { _, _ -> "official_chapter" }) { idx, chapterTitle ->
                                             Surface(
                                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                                                 shape = RoundedCornerShape(16.dp),
@@ -2041,7 +2041,7 @@ fun InAppTextbookPdfViewerDialog(
                                                 )
                                             }
 
-                                            itemsIndexed(lessons) { idx, lesson ->
+                                            itemsIndexed(lessons, key = { i, _ -> "book_lesson_$i" }, contentType = { _, _ -> "book_lesson" }) { idx, lesson ->
                                                 Surface(
                                                     onClick = {
                                                         scope.launch {
@@ -2179,7 +2179,7 @@ fun InAppTextbookPdfViewerDialog(
                                             }
 
                                             // ۴. گام‌های کادربندی‌شده درس با نمودار و فرمول استاندارد
-                                            itemsIndexed(lesson.steps) { _, step ->
+                                            itemsIndexed(lesson.steps, key = { i, _ -> "lesson_step_$i" }, contentType = { _, _ -> "lesson_step" }) { _, step ->
                                                 Surface(
                                                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                                                     shape = RoundedCornerShape(20.dp),
@@ -2323,7 +2323,7 @@ fun InAppTextbookPdfViewerDialog(
                                                         color = accentColor
                                                     )
                                                 }
-                                                itemsIndexed(lesson.workedExamples) { exIdx, ex ->
+                                                itemsIndexed(lesson.workedExamples, key = { i, _ -> "worked_ex_$i" }, contentType = { _, _ -> "worked_example" }) { exIdx, ex ->
                                                     Surface(
                                                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                         shape = RoundedCornerShape(18.dp),
