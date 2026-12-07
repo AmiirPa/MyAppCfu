@@ -89,18 +89,59 @@ object CrashReporter {
         }
     }
 
+    /**
+     * آخرین رکورد «هنگ» (ANR) ثبت‌شده توسط دیده‌بان، اگر باشد (فقط آخرین رکورد، نه کل فایل).
+     * روی ترد اصلی صدا نزنید (خواندن فایل)؛ تنظیمات آن را روی Dispatchers.IO می‌خواند.
+     */
+    fun lastAnrReport(context: Context): String? = try {
+        val f = File(context.applicationContext.filesDir, ANR_FILE_NAME)
+        if (!f.exists()) null else {
+            val text = f.readText(Charsets.UTF_8)
+            val start = text.lastIndexOf("Zero to Farhangian — ANR report")
+            (if (start >= 0) text.substring(start) else text).takeIf { it.isNotBlank() }
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    /** پاک کردن همهٔ گزارش‌های خرابی و هنگ (پس از ارسال/کپی). */
+    fun clearAll(context: Context) {
+        clearLastCrashReport(context)
+        val app = context.applicationContext
+        runCatching { File(app.filesDir, FILE_NAME).delete() }
+        runCatching { File(app.filesDir, ANR_FILE_NAME).delete() }
+        runCatching { app.getExternalFilesDir(null)?.let { File(it, FILE_NAME).delete(); File(it, ANR_FILE_NAME).delete() } }
+    }
+
+    /** نسخهٔ برنامه و دستگاه: بدون این‌ها یک ردپای پشته برای گوشی ناشناس قابل‌تحلیل نیست. */
+    private fun appendEnvironment(sb: StringBuilder) {
+        runCatching {
+            sb.append("app: ").append(com.example.BuildConfig.VERSION_NAME)
+                .append(" (").append(com.example.BuildConfig.VERSION_CODE).append(") ")
+                .append(com.example.BuildConfig.BUILD_TYPE).append('\n')
+            sb.append("device: ").append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL)
+                .append(" / Android ").append(android.os.Build.VERSION.RELEASE)
+                .append(" (API ").append(android.os.Build.VERSION.SDK_INT).append(")\n")
+            val rt = Runtime.getRuntime()
+            sb.append("heap: used ").append((rt.totalMemory() - rt.freeMemory()) / (1024 * 1024))
+                .append(" MB / max ").append(rt.maxMemory() / (1024 * 1024)).append(" MB\n")
+        }
+    }
+
     private fun buildReport(thread: Thread, throwable: Throwable): String {
         val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         val sb = StringBuilder()
         sb.append("Zero to Farhangian — crash report\n")
         sb.append("time: ").append(time).append('\n')
+        appendEnvironment(sb)
         sb.append("thread: ").append(thread.name).append('\n')
         sb.append("exception: ").append(throwable.javaClass.name).append('\n')
         sb.append("message: ").append(throwable.message).append('\n')
         var cause: Throwable? = throwable
         var depth = 0
         while (cause != null && depth < 10) {
-            sb.append("--- cause level ").append(depth).append(" ---\n")
+            sb.append("--- cause level ").append(depth).append(": ")
+                .append(cause.javaClass.name).append(": ").append(cause.message).append(" ---\n")
             for (el in cause.stackTrace) {
                 sb.append("    at ").append(el.toString()).append('\n')
             }
@@ -120,9 +161,11 @@ object CrashReporter {
             Log.w(TAG, "Could not write internal crash report", e)
         }
         // ۲) SharedPreferences (برای نمایش در تنظیمات در اجرای بعدی).
+        // commit() (همگام) نه apply(): پردازه درست پس از این هندلر کشته می‌شود و apply() ناهمگام
+        // ممکن بود پیش از نوشتن روی دیسک از بین برود — یعنی گزارش هرگز به تنظیمات نمی‌رسید.
         try {
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit().putString(KEY_LAST_CRASH, report).apply()
+                .edit().putString(KEY_LAST_CRASH, report).commit()
         } catch (e: Exception) {
             Log.w(TAG, "Could not save crash report to prefs", e)
         }
@@ -217,6 +260,7 @@ object CrashReporter {
             val sb = StringBuilder()
             sb.append("Zero to Farhangian — ANR report\n")
             sb.append("time: ").append(time).append('\n')
+            appendEnvironment(sb)
             sb.append("note: main thread was unresponsive for more than ")
                 .append(THRESHOLD_MS / 1000).append(" seconds\n")
             sb.append("main thread stack trace:\n")

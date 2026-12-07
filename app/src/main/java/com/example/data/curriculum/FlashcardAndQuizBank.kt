@@ -4,10 +4,15 @@ import com.example.ui.components.ArabicTextProcessor
 import java.util.PriorityQueue
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 
 object FlashcardAndQuizBank {
     private val enrichedLessonCache = ConcurrentHashMap<String, ZeroLesson>()
@@ -27,20 +32,37 @@ object FlashcardAndQuizBank {
         "full_persian_mastery", "full_vocab", "full_package", "micro_notes"
     )
     private val warmUpStarted = AtomicBoolean(false)
-    private val warmUpScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private const val WARMUP_THREAD_NAME = "catalog-warmup"
+
+    /**
+     * ترد کم‌اولویت (Java 4 ≈ THREAD_PRIORITY_BACKGROUND روی اندروید) برای گرم‌کردن فهرست کامل:
+     * ترد UI و بارگذاری‌های درخواستی (Dispatchers.Default) همیشه جلوترند.
+     */
+    private val warmUpDispatcher by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, WARMUP_THREAD_NAME).apply {
+                isDaemon = true
+                priority = Thread.NORM_PRIORITY - 1
+            }
+        }.asCoroutineDispatcher()
+    }
 
     @Volatile
     var isLessonsLoaded: Boolean = false
         private set
 
+    /**
+     * گرم‌کردن فهرست کامل در پس‌زمینه، تکه‌تکه (هر منبع / هر درس) با yield بین تکه‌ها.
+     * پس از اولین قاب صدا زده می‌شود؛ صدا زدن دوباره بی‌اثر است.
+     */
     fun warmUpAsync() {
         if (isLessonsLoaded || !warmUpStarted.compareAndSet(false, true)) return
-        warmUpScope.launch {
-            runCatching {
-                allLessons
-                lessonsById
-                lessonsBySubjectSorted
-            }
+        CoroutineScope(SupervisorJob() + warmUpDispatcher).launch {
+            runCatching { buildCatalogChunked() }
+                .onFailure {
+                    // نمایه کار نکرد؟ مرجع حقیقت (همهٔ منابع) را بساز تا برنامه هرگز بی‌درس نماند.
+                    runCatching { allLessons }.onFailure { e -> catalogReady.completeExceptionally(e) }
+                }
         }
     }
 
@@ -111,18 +133,15 @@ object FlashcardAndQuizBank {
         }
     }
 
-    private fun extractOrdinalFromTitle(title: String): Int? = when {
-        Regex("""(?:درس|فصل|بخش)\s+(?:اول|یکم)""").containsMatchIn(title) -> 1
-        Regex("""(?:درس|فصل|بخش)\s+دوم""").containsMatchIn(title) -> 2
-        Regex("""(?:درس|فصل|بخش)\s+سوم""").containsMatchIn(title) -> 3
-        Regex("""(?:درس|فصل|بخش)\s+چهارم""").containsMatchIn(title) -> 4
-        Regex("""(?:درس|فصل|بخش)\s+پنجم""").containsMatchIn(title) -> 5
-        Regex("""(?:درس|فصل|بخش)\s+ششم""").containsMatchIn(title) -> 6
-        Regex("""(?:درس|فصل|بخش)\s+هفتم""").containsMatchIn(title) -> 7
-        Regex("""(?:درس|فصل|بخش)\s+هشتم""").containsMatchIn(title) -> 8
-        Regex("""(?:درس|فصل|بخش)\s+نهم""").containsMatchIn(title) -> 9
-        Regex("""(?:درس|فصل|بخش)\s+دهم""").containsMatchIn(title) -> 10
-        else -> null
+    // perf: پیش‌تر هر فراخوانی ۱۰ Regex تازه می‌ساخت (برای هر درس)؛ اکنون یک بار کامپایل می‌شوند.
+    private val ORDINAL_TITLE_RES: List<Pair<Regex, Int>> = listOf(
+        "(?:اول|یکم)" to 1, "دوم" to 2, "سوم" to 3, "چهارم" to 4, "پنجم" to 5,
+        "ششم" to 6, "هفتم" to 7, "هشتم" to 8, "نهم" to 9, "دهم" to 10
+    ).map { (word, n) -> Regex("""(?:درس|فصل|بخش)\s+""" + word) to n }
+
+    private fun extractOrdinalFromTitle(title: String): Int? {
+        for ((re, n) in ORDINAL_TITLE_RES) if (re.containsMatchIn(title)) return n
+        return null
     }
 
     private fun classifyLessonSortFields(
@@ -273,265 +292,278 @@ object FlashcardAndQuizBank {
         }
     }
 
-    /** همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود). */
-    val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        buildList {
-            addAll(BookGapLessons1406.retiredLessons) // بازنشسته (درس v7 همان درس کتاب): فقط در کتابخانهٔ اختیاری، نگاشت در BookIndex1406.aliases
-            addAll(FarhangianBookIndex1406.lessons) // v7 فرهنگیان: مجموعهٔ مرتب (پیش از درس‌های قدیمی هم‌شناسه)
-            addAll(ArabicBookIndex1406.lessons) // v7 کتاب‌محور عربی زبان قرآن ۱ تا ۳ (پیش از درس‌های قدیمی هم‌شناسه)
-            addAll(PhiloMathBookIndex1406.lessons) // v7 کتاب‌محور: منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (پیش از درس‌های قدیمی هم‌شناسه)
-            // ۶ درس جاافتادهٔ کتاب رسمی (ریاضی ۲ و ۳) پس از نمایهٔ v7: اگر v7 همان شناسه را کتاب‌محور نوشته باشد، درس v7 می‌ماند
-            // و نسخهٔ main خودکار به کتابخانهٔ اختیاری («نسخه‌های قبلی») می‌رود (قاعدهٔ «بدون تداخل»).
-            addAll(BookGapLessons1406.lessons)
-            addAll(ZeroToHundredMasterCurriculum1405.lessons)
-            addAll(BismillahAndMnemonicsCurriculum.lessons)
-            addAll(MathAndStatsCurriculum.lessons)
-            addAll(MathStatsGapsCompletion1406.lessons)
-            addAll(MathSequencesSplitCompletion1406.lessons)
-            // Arooz zero-to-mastery chain (rhythm-first) — must come before existing arooz lessons
-            addAll(AroozZeroCompletion1406.lessons)
-            addAll(FonoonAndAroozCurriculum.aroozLessons)
-            addAll(FonoonAndAroozCurriculum.fonoonLessons)
-            addAll(ArabicAndEnglishCurriculum.arabicLessons)
-            addAll(ArabicAndEnglishCurriculum.englishLessons)
-            addAll(PhilosophyAndLogicCurriculum.lessons)
-            addAll(FarhangianAndGeneralCurriculum.lessons)
-            addAll(ExpandedHumanitiesCurriculum.lessons)
-            addAll(CompleteTextbookChaptersCurriculum.lessons)
-            addAll(MasteryEncyclopedia1405.lessons)
-            addAll(GrandComprehensiveCurriculum1405.lessons)
-            addAll(CentPercentMasteryCurriculum1406.lessons)
-            addAll(CentPercentFullCurriculum1406.lessons)
-            addAll(UltraFastTechniquesEncyclopedia1406.lessons)
-            addAll(PsychologyCompletion1406.lessons)
-            addAll(PsychologyGapsCompletion1406.lessons)
-            addAll(EduPsychGapCompletion1406.lessons)
-            addAll(PsychologyBook111224Lessons1406.lessons)
-            addAll(FarsiZero1406.lessons) // v7 «پایه از صفر» فارسی، آرایه و عروض (far0-01…23، تألیفی)
-            addAll(Farsi3Ketab1406.lessons) // v7 کتاب‌محور: فارسی ۳ چاپ ۱۴۰۵ (پیش از درس‌های قدیمی هم‌شناسه)
-            addAll(FarsiCompletion1406.lessons)
-            addAll(Farsi3Part1Completion1406.lessons)
-            addAll(Farsi3Part2Completion1406.lessons)
-            addAll(Farsi3Part3Completion1406.lessons)
-            addAll(Farsi1Ketab1406.lessons) // v7 کتاب‌محور: فارسی ۱ چاپ ۱۴۰۳ (پیش از درس‌های قدیمی هم‌شناسه)
-            addAll(Farsi1Part1Completion1406.lessons)
-            addAll(Farsi1Part2Completion1406.lessons)
-            addAll(Farsi1Part3Completion1406.lessons)
-            addAll(Farsi1Part4Completion1406.lessons)
-            addAll(Farsi1Part5Completion1406.lessons)
-            addAll(Farsi2Ketab1406.lessons) // v7 کتاب‌محور: فارسی ۲ چاپ ۱۴۰۴ (پیش از درس‌های قدیمی هم‌شناسه)
-            addAll(Farsi2Part1Completion1406.lessons)
-            addAll(Farsi2Part2Completion1406.lessons)
-            addAll(Farsi2Part3Completion1406.lessons)
-            addAll(Farsi2Part4Completion1406.lessons)
-            addAll(Farsi2Part5Completion1406.lessons)
-            addAll(FarhangianCompletion1406.lessons)
-            addAll(FarhangianSourcesCompletion1406.lessons)
-            addAll(FarhangianAuthoredLessons1406.lessons)
-            addAll(Farhangian1406GuideCompletion1406.lessons)
-            addAll(Farhangian1406OtherGroupsCompletion1406.lessons)
-            addAll(EconomicsRebuildPart1Completion1406.lessons)
-            addAll(EconomicsRebuildPart2Completion1406.lessons)
-            addAll(EconQuickMethodsCompletion1406.lessons)
-            addAll(LogicCompletion1406.lessons)
-            addAll(LogicGapsCompletion1406.lessons)
-            addAll(Philosophy2Part1Completion1406.lessons)
-            addAll(Philosophy2Part2Completion1406.lessons)
-            addAll(PhilosophyGapsPart1Completion1406.lessons)
-            addAll(PhilosophyGapsPart2Completion1406.lessons)
-            addAll(HealthMediaEnvironmentCompletion1406.lessons)
-            addAll(Arabic12Completion1406.lessons)
-            addAll(Arabic5AndGdpCompletion1406.lessons)
-            addAll(ArabicCompletion1406.lessons)
-            addAll(ArabicGapsCompletion1406.lessons)
-            addAll(EnglishCompletion1406.lessons)
-            addAll(EnglishZeroFinalCompletion1406.lessons)
-            addAll(AroozAndLogicMethods1406.lessons)
-            addAll(Sociology1Part1Completion1406.lessons)
-            addAll(Sociology1Part2Completion1406.lessons)
-            addAll(Sociology1Part3Completion1406.lessons)
-            addAll(SociologyGapsCompletion1406.lessons)
-            addAll(SocialBookIndex1406.lessons) // v7 کتاب‌محور: تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406)
-            addAll(Dini0Paye1406.lessons) // v7 پایه از صفر دین (۵ درس، پایه — تألیفی، tools/v7dini)
-            addAll(English0Paye1406.lessons) // v7 پایه از صفر انگلیسی (۹ درس، پایه — تألیفی، tools/v7dini)
-            addAll(EnglishVisionBook1406.lessons) // v7 انگلیسی Vision 1–3 کتاب‌محور (۱۰ درس، tools/v7dini/build_en.py؛ درس‌های تکراری قبلی با نگاشت شناسه در کتابخانهٔ اختیاری)
-            addAll(Dini1Book1403.lessons) // v7 دین ۱ کتاب‌محور، چاپ ۱۴۰۳ (۱۴ درس، tools/v7dini)
-            addAll(Dini2Book1404.lessons) // v7 دین ۲ کتاب‌محور، چاپ ۱۴۰۴ (۱۸ درس، tools/v7dini؛ نسخهٔ قبلی Dini2Part1..4 در کتابخانهٔ اختیاری)
-            addAll(Dini3Book1405.lessons) // v7 دین ۳ کتاب‌محور، چاپ ۱۴۰۵ (۱۳ درس، tools/v7dini)
-            addAll(Geography1Part1Completion1406.lessons)
-            addAll(Geography1Part2Completion1406.lessons)
-            addAll(Geography2Part1Completion1406.lessons)
-            addAll(Geography2Part2Completion1406.lessons)
-            addAll(Geography2Part3Completion1406.lessons)
-            addAll(Arooz12Completion1406.lessons)
-            addAll(AroozFonoon2LessonsCompletion1406.lessons)
-            addAll(AroozQuickMethodsCompletion1406.lessons)
-            addAll(SocialArabicTipsCompletion1406.lessons)
-            addAll(Fonoon12Completion1406.lessons)
-            addAll(Fonoon3Ketab1406.lessons) // v7 کتاب‌محور: علوم و فنون ادبی ۳، درس ۱ تا ۱۲ (پیش از درس‌های قدیمی هم‌شناسه)
-            addAll(Fonoon3HistoryCompletion1406.lessons)
-            addAll(Fonoon3MusicCompletion1406.lessons)
-            addAll(Fonoon3FiguresCompletion1406.lessons)
-            addAll(Fonoon1Ketab1406.lessons) // v7 کتاب‌محور: علوم و فنون ادبی ۱، درس ۱ تا ۱۲
-            addAll(Fonoon2Ketab1406.lessons) // v7 کتاب‌محور: علوم و فنون ادبی ۲، درس ۱ تا ۱۲ (پیش از درس‌های قدیمی هم‌شناسه)
-            addAll(FoundationsMathPersian1406.lessons)
-            addAll(FoundationsArabicEnglish1406.lessons)
-            addAll(ArabicZeroTrackCompletion1406.lessons)
-            addAll(FoundationsF1Completion1406.lessons)
-            addAll(FoundationsF7Completion1406.lessons)
-            addAll(FoundationsF8Completion1406.lessons)
-            addAll(FoundationsF3Completion1406.lessons)
-            addAll(FoundationsF4Completion1406.lessons)
-            addAll(FoundationsF5Completion1406.lessons)
-            addAll(FoundationsF6Completion1406.lessons)
-            addAll(FoundationsF2Completion1406.lessons)
-            addAll(FoundationsF9Completion1406.lessons)
-            addAll(GeographyGapsCompletion1406.lessons)
-            addAll(ArabicPracticeCompletion1406.lessons)
-            addAll(DiniPracticeCompletion1406.lessons)
-            addAll(EnglishGeneralPracticeCompletion1406.lessons)
-            addAll(FarsiPracticeCompletion1406.lessons)
-            addAll(FonoonPracticeCompletion1406.lessons)
-            addAll(GeographyPracticeCompletion1406.lessons)
-            addAll(HealthEnvironmentPracticeCompletion1406.lessons)
-            addAll(HistoryPracticeCompletion1406.lessons)
-            addAll(PhilosophyLogicPracticeCompletion1406.lessons)
-            addAll(PsychologyEconomicsPracticeCompletion1406.lessons)
-            addAll(SocialHumanitiesTipsCompletion1406.lessons)
-            addAll(SiteSubjectMethods1Completion1406.lessons)
-            addAll(SiteSubjectMethods2Completion1406.lessons)
-            addAll(GapArabicLesson8Completion1406.lessons)
-            addAll(HighSchoolCoreCompletion1406.lessons)
-            addAll(HighSchoolFinalAndMiddleQuranCompletion1406.lessons)
-            addAll(Grade12HealthAndIdentityFull1406.lessons)
-            addAll(HighSchoolMissingChaptersComplete1406.lessons)
-            addAll(HighSchoolMissingPracticesPart1_1406.lessons)
-            addAll(HighSchoolMissingPracticesPart2_1406.lessons)
-            addAll(HighSchoolFinalStandalone100Percent1406.lessons)
-            addAll(FarsiFreeLessonsAndPracticalActivities1406.lessons)
-            addAll(Full100PercentCoverage1406.lessons)
-            // دروس پایه اول تا ششم ابتدایی (فقط دروس مجاز؛ نگارش و سایر دروس غیرمرتبط به‌صورت خودکار حذف می‌شوند)
-            addAll(ElementaryE1Completion1406.lessons)
-            addAll(ElementaryE2Completion1406.lessons)
-            addAll(ElementaryE3Completion1406.lessons)
-            addAll(ElementaryE4Completion1406.lessons)
-            addAll(ElementaryE5Completion1406.lessons)
-            addAll(ElementaryE6Completion1406.lessons)
-            addAll(ElementaryE7Completion1406.lessons)
-            addAll(ElementaryE8Completion1406.lessons)
-            addAll(ElementaryE9Completion1406.lessons)
-            addAll(ElementaryE10Completion1406.lessons)
-            addAll(ElementaryE11Completion1406.lessons)
-            addAll(ElementaryE12Completion1406.lessons)
-            addAll(ElementaryE13Completion1406.lessons)
-            addAll(ElementaryE14Completion1406.lessons)
-            addAll(ElementaryE15Completion1406.lessons)
-            addAll(ElementaryE16Completion1406.lessons)
-            addAll(ElementaryE17Completion1406.lessons)
-            addAll(ElementaryE18Completion1406.lessons)
-            addAll(ElementaryE19Completion1406.lessons)
-            addAll(ElementaryE20Completion1406.lessons)
-            addAll(ElementaryE21Completion1406.lessons)
-            addAll(ElementaryE22Completion1406.lessons)
-            addAll(ElementaryE23Completion1406.lessons)
-            addAll(ElementaryE24Completion1406.lessons)
-            addAll(ElementaryE25Completion1406.lessons)
-            addAll(ElementaryE26Completion1406.lessons)
-            addAll(ElementaryE27Completion1406.lessons)
-            addAll(ElementaryE28Completion1406.lessons)
-            addAll(ElementaryE29Completion1406.lessons)
-            addAll(ElementaryE30Completion1406.lessons)
-            addAll(ElementaryE31Completion1406.lessons)
-            addAll(ElementaryE32Completion1406.lessons)
-            addAll(ElementaryE33Completion1406.lessons)
-            addAll(ElementaryE34Completion1406.lessons)
-            addAll(ElementaryE35Completion1406.lessons)
-            addAll(ElementaryE36Completion1406.lessons)
-            addAll(ElementaryE37Completion1406.lessons)
-            addAll(ElementaryE38Completion1406.lessons)
-            addAll(ElementaryE39Completion1406.lessons)
-            addAll(ElementaryE40Completion1406.lessons)
-            addAll(ElementaryE41Completion1406.lessons)
-            addAll(ElementaryE42Completion1406.lessons)
-            addAll(ElementaryE43Completion1406.lessons)
-            addAll(ElementaryE44Completion1406.lessons)
-            addAll(ElementaryE45Completion1406.lessons)
-            addAll(ElementaryE46Completion1406.lessons)
-            addAll(ElementaryE47Completion1406.lessons)
-            addAll(ElementaryE48Completion1406.lessons)
-            addAll(ElementaryE49Completion1406.lessons)
-            addAll(ElementaryE50Completion1406.lessons)
-            addAll(ElementaryE51Completion1406.lessons)
-            addAll(ElementaryE52Completion1406.lessons)
-            addAll(ElementaryE53Completion1406.lessons)
-            addAll(ElementaryE54Completion1406.lessons)
-            addAll(ElementaryE55Completion1406.lessons)
-            addAll(ElementaryE56Completion1406.lessons)
-            addAll(ElementaryE57Completion1406.lessons)
-            addAll(ElementaryE58Completion1406.lessons)
-            addAll(ElementaryGrade1PracticeCompletion1406.lessons)
-            addAll(ElementaryGrade2PracticeCompletion1406.lessons)
-            addAll(ElementaryGrade3PracticeCompletion1406.lessons)
-            addAll(ElementaryGrade4PracticeCompletion1406.lessons)
-            addAll(ElementaryGrade5PracticeCompletion1406.lessons)
-            addAll(ElementaryGrade6PracticeCompletion1406.lessons)
-            // دروس متوسطه اول (پایه‌های هفتم تا نهم؛ آمادگی دفاعی، کاروفناوری، فرهنگ‌وهنر و نگارش حذف می‌شوند)
-            addAll(MiddleM1Completion1406.lessons)
-            addAll(MiddleM2Completion1406.lessons)
-            addAll(MiddleM3Completion1406.lessons)
-            addAll(MiddleM4Completion1406.lessons)
-            addAll(MiddleM5Completion1406.lessons)
-            addAll(MiddleM6Completion1406.lessons)
-            addAll(MiddleM7Completion1406.lessons)
-            addAll(MiddleM8Completion1406.lessons)
-            addAll(MiddleM9Completion1406.lessons)
-            addAll(MiddleM10Completion1406.lessons)
-            addAll(MiddleM11Completion1406.lessons)
-            addAll(MiddleM12Completion1406.lessons)
-            addAll(MiddleM13Completion1406.lessons)
-            addAll(MiddleM14Completion1406.lessons)
-            addAll(MiddleM15Completion1406.lessons)
-            addAll(MiddleM16Completion1406.lessons)
-            addAll(MiddleM17Completion1406.lessons)
-            addAll(MiddleM18Completion1406.lessons)
-            addAll(MiddleM19Completion1406.lessons)
-            addAll(MiddleM20Completion1406.lessons)
-            addAll(MiddleM21Completion1406.lessons)
-            addAll(MiddleM22Completion1406.lessons)
-            addAll(MiddleM23Completion1406.lessons)
-            addAll(MiddleM24Completion1406.lessons)
-            addAll(MiddleM25Completion1406.lessons)
-            addAll(MiddleM26Completion1406.lessons)
-            addAll(MiddleM27Completion1406.lessons)
-            addAll(MiddleM28Completion1406.lessons)
-            addAll(MiddleM29Completion1406.lessons)
-            addAll(MiddleM30Completion1406.lessons)
-            addAll(MiddleM31Completion1406.lessons)
-            addAll(MiddleM32Completion1406.lessons)
-            addAll(MiddleM33Completion1406.lessons)
-            addAll(MiddleM33Part2Completion1406.lessons)
-            addAll(MiddleM34Completion1406.lessons)
-            addAll(MiddleM35Completion1406.lessons)
-            addAll(MiddleM36Completion1406.lessons)
-            addAll(MiddleM37Completion1406.lessons)
-            addAll(MiddleM38Completion1406.lessons)
-            addAll(MiddleM39Completion1406.lessons)
-            addAll(MiddleM40Completion1406.lessons)
-            addAll(MiddleM41Completion1406.lessons)
-            addAll(MiddleM42Completion1406.lessons)
-            addAll(MiddleM43Completion1406.lessons)
-            addAll(MiddleM44Completion1406.lessons)
-            addAll(MiddleM45Completion1406.lessons)
-            addAll(MiddleM46Completion1406.lessons)
-            addAll(MiddleM46Part2Completion1406.lessons)
-            addAll(MiddleGrade7PracticeCompletion1406.lessons)
-            addAll(MiddleGrade8PracticeCompletion1406.lessons)
-            addAll(MiddleGrade9PracticeCompletion1406.lessons)
-            addAll(MiddleSchoolQuranFull1406.lessons)
-            addAll(ElementaryMiddleMissingPractices1406.lessons)
-            // ۳۰ فهرستی که پیش‌تر هیچ‌جا ثبت نشده بودند (نگارش، کارآفرینی، رسانه، خانواده، دفاعی، روش مطالعه، دین ۳ و اقتصاد تکمیلی)
-            addAll(com.example.data.catalog.SupplementaryLibrary.unwiredSources)
-        }
+    /**
+     * perf (fast-startup): هر منبع درس یک lambda است تا شیء Kotlin آن (و رشته‌های عظیمش) فقط وقتی ساخته شود
+     * که واقعاً لازم است. ترتیب این فهرست همان ترتیب قبلی addAll است (اولین شناسهٔ دیده‌شده برنده است).
+     */
+    internal val lessonSources: List<LessonSource> = listOf(
+        LessonSource("BookGapLessons1406.retiredLessons") { BookGapLessons1406.retiredLessons }, // بازنشسته (درس v7 همان درس کتاب): فقط در کتابخانهٔ اختیاری، نگاشت در BookIndex1406.aliases
+        LessonSource("FarhangianBookIndex1406.lessons") { FarhangianBookIndex1406.lessons }, // v7 فرهنگیان: مجموعهٔ مرتب (پیش از درس‌های قدیمی هم‌شناسه)
+        LessonSource("ArabicBookIndex1406.lessons") { ArabicBookIndex1406.lessons }, // v7 کتاب‌محور عربی زبان قرآن ۱ تا ۳ (پیش از درس‌های قدیمی هم‌شناسه)
+        LessonSource("PhiloMathBookIndex1406.lessons") { PhiloMathBookIndex1406.lessons }, // v7 کتاب‌محور: منطق، فلسفه، روان‌شناسی، اقتصاد، ریاضی و آمار (پیش از درس‌های قدیمی هم‌شناسه)
+        // ۶ درس جاافتادهٔ کتاب رسمی (ریاضی ۲ و ۳) پس از نمایهٔ v7: اگر v7 همان شناسه را کتاب‌محور نوشته باشد، درس v7 می‌ماند
+        // و نسخهٔ main خودکار به کتابخانهٔ اختیاری («نسخه‌های قبلی») می‌رود (قاعدهٔ «بدون تداخل»).
+        LessonSource("BookGapLessons1406.lessons") { BookGapLessons1406.lessons },
+        LessonSource("ZeroToHundredMasterCurriculum1405.lessons") { ZeroToHundredMasterCurriculum1405.lessons },
+        LessonSource("BismillahAndMnemonicsCurriculum.lessons") { BismillahAndMnemonicsCurriculum.lessons },
+        LessonSource("MathAndStatsCurriculum.lessons") { MathAndStatsCurriculum.lessons },
+        LessonSource("MathStatsGapsCompletion1406.lessons") { MathStatsGapsCompletion1406.lessons },
+        LessonSource("MathSequencesSplitCompletion1406.lessons") { MathSequencesSplitCompletion1406.lessons },
+        // Arooz zero-to-mastery chain (rhythm-first) — must come before existing arooz lessons
+        LessonSource("AroozZeroCompletion1406.lessons") { AroozZeroCompletion1406.lessons },
+        LessonSource("FonoonAndAroozCurriculum.aroozLessons") { FonoonAndAroozCurriculum.aroozLessons },
+        LessonSource("FonoonAndAroozCurriculum.fonoonLessons") { FonoonAndAroozCurriculum.fonoonLessons },
+        LessonSource("ArabicAndEnglishCurriculum.arabicLessons") { ArabicAndEnglishCurriculum.arabicLessons },
+        LessonSource("ArabicAndEnglishCurriculum.englishLessons") { ArabicAndEnglishCurriculum.englishLessons },
+        LessonSource("PhilosophyAndLogicCurriculum.lessons") { PhilosophyAndLogicCurriculum.lessons },
+        LessonSource("FarhangianAndGeneralCurriculum.lessons") { FarhangianAndGeneralCurriculum.lessons },
+        LessonSource("ExpandedHumanitiesCurriculum.lessons") { ExpandedHumanitiesCurriculum.lessons },
+        LessonSource("CompleteTextbookChaptersCurriculum.lessons") { CompleteTextbookChaptersCurriculum.lessons },
+        LessonSource("MasteryEncyclopedia1405.lessons") { MasteryEncyclopedia1405.lessons },
+        LessonSource("GrandComprehensiveCurriculum1405.lessons") { GrandComprehensiveCurriculum1405.lessons },
+        LessonSource("CentPercentMasteryCurriculum1406.lessons") { CentPercentMasteryCurriculum1406.lessons },
+        LessonSource("CentPercentFullCurriculum1406.lessons") { CentPercentFullCurriculum1406.lessons },
+        LessonSource("UltraFastTechniquesEncyclopedia1406.lessons") { UltraFastTechniquesEncyclopedia1406.lessons },
+        LessonSource("PsychologyCompletion1406.lessons") { PsychologyCompletion1406.lessons },
+        LessonSource("PsychologyGapsCompletion1406.lessons") { PsychologyGapsCompletion1406.lessons },
+        LessonSource("EduPsychGapCompletion1406.lessons") { EduPsychGapCompletion1406.lessons },
+        LessonSource("PsychologyBook111224Lessons1406.lessons") { PsychologyBook111224Lessons1406.lessons },
+        LessonSource("FarsiZero1406.lessons") { FarsiZero1406.lessons }, // v7 «پایه از صفر» فارسی، آرایه و عروض (far0-01…23، تألیفی)
+        LessonSource("Farsi3Ketab1406.lessons") { Farsi3Ketab1406.lessons }, // v7 کتاب‌محور: فارسی ۳ چاپ ۱۴۰۵ (پیش از درس‌های قدیمی هم‌شناسه)
+        LessonSource("FarsiCompletion1406.lessons") { FarsiCompletion1406.lessons },
+        LessonSource("Farsi3Part1Completion1406.lessons") { Farsi3Part1Completion1406.lessons },
+        LessonSource("Farsi3Part2Completion1406.lessons") { Farsi3Part2Completion1406.lessons },
+        LessonSource("Farsi3Part3Completion1406.lessons") { Farsi3Part3Completion1406.lessons },
+        LessonSource("Farsi1Ketab1406.lessons") { Farsi1Ketab1406.lessons }, // v7 کتاب‌محور: فارسی ۱ چاپ ۱۴۰۳ (پیش از درس‌های قدیمی هم‌شناسه)
+        LessonSource("Farsi1Part1Completion1406.lessons") { Farsi1Part1Completion1406.lessons },
+        LessonSource("Farsi1Part2Completion1406.lessons") { Farsi1Part2Completion1406.lessons },
+        LessonSource("Farsi1Part3Completion1406.lessons") { Farsi1Part3Completion1406.lessons },
+        LessonSource("Farsi1Part4Completion1406.lessons") { Farsi1Part4Completion1406.lessons },
+        LessonSource("Farsi1Part5Completion1406.lessons") { Farsi1Part5Completion1406.lessons },
+        LessonSource("Farsi2Ketab1406.lessons") { Farsi2Ketab1406.lessons }, // v7 کتاب‌محور: فارسی ۲ چاپ ۱۴۰۴ (پیش از درس‌های قدیمی هم‌شناسه)
+        LessonSource("Farsi2Part1Completion1406.lessons") { Farsi2Part1Completion1406.lessons },
+        LessonSource("Farsi2Part2Completion1406.lessons") { Farsi2Part2Completion1406.lessons },
+        LessonSource("Farsi2Part3Completion1406.lessons") { Farsi2Part3Completion1406.lessons },
+        LessonSource("Farsi2Part4Completion1406.lessons") { Farsi2Part4Completion1406.lessons },
+        LessonSource("Farsi2Part5Completion1406.lessons") { Farsi2Part5Completion1406.lessons },
+        LessonSource("FarhangianCompletion1406.lessons") { FarhangianCompletion1406.lessons },
+        LessonSource("FarhangianSourcesCompletion1406.lessons") { FarhangianSourcesCompletion1406.lessons },
+        LessonSource("FarhangianAuthoredLessons1406.lessons") { FarhangianAuthoredLessons1406.lessons },
+        LessonSource("Farhangian1406GuideCompletion1406.lessons") { Farhangian1406GuideCompletion1406.lessons },
+        LessonSource("Farhangian1406OtherGroupsCompletion1406.lessons") { Farhangian1406OtherGroupsCompletion1406.lessons },
+        LessonSource("EconomicsRebuildPart1Completion1406.lessons") { EconomicsRebuildPart1Completion1406.lessons },
+        LessonSource("EconomicsRebuildPart2Completion1406.lessons") { EconomicsRebuildPart2Completion1406.lessons },
+        LessonSource("EconQuickMethodsCompletion1406.lessons") { EconQuickMethodsCompletion1406.lessons },
+        LessonSource("LogicCompletion1406.lessons") { LogicCompletion1406.lessons },
+        LessonSource("LogicGapsCompletion1406.lessons") { LogicGapsCompletion1406.lessons },
+        LessonSource("Philosophy2Part1Completion1406.lessons") { Philosophy2Part1Completion1406.lessons },
+        LessonSource("Philosophy2Part2Completion1406.lessons") { Philosophy2Part2Completion1406.lessons },
+        LessonSource("PhilosophyGapsPart1Completion1406.lessons") { PhilosophyGapsPart1Completion1406.lessons },
+        LessonSource("PhilosophyGapsPart2Completion1406.lessons") { PhilosophyGapsPart2Completion1406.lessons },
+        LessonSource("HealthMediaEnvironmentCompletion1406.lessons") { HealthMediaEnvironmentCompletion1406.lessons },
+        LessonSource("Arabic12Completion1406.lessons") { Arabic12Completion1406.lessons },
+        LessonSource("Arabic5AndGdpCompletion1406.lessons") { Arabic5AndGdpCompletion1406.lessons },
+        LessonSource("ArabicCompletion1406.lessons") { ArabicCompletion1406.lessons },
+        LessonSource("ArabicGapsCompletion1406.lessons") { ArabicGapsCompletion1406.lessons },
+        LessonSource("EnglishCompletion1406.lessons") { EnglishCompletion1406.lessons },
+        LessonSource("EnglishZeroFinalCompletion1406.lessons") { EnglishZeroFinalCompletion1406.lessons },
+        LessonSource("AroozAndLogicMethods1406.lessons") { AroozAndLogicMethods1406.lessons },
+        LessonSource("Sociology1Part1Completion1406.lessons") { Sociology1Part1Completion1406.lessons },
+        LessonSource("Sociology1Part2Completion1406.lessons") { Sociology1Part2Completion1406.lessons },
+        LessonSource("Sociology1Part3Completion1406.lessons") { Sociology1Part3Completion1406.lessons },
+        LessonSource("SociologyGapsCompletion1406.lessons") { SociologyGapsCompletion1406.lessons },
+        LessonSource("SocialBookIndex1406.lessons") { SocialBookIndex1406.lessons }, // v7 کتاب‌محور: تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406)
+        LessonSource("Dini0Paye1406.lessons") { Dini0Paye1406.lessons }, // v7 پایه از صفر دین (۵ درس، پایه — تألیفی، tools/v7dini)
+        LessonSource("English0Paye1406.lessons") { English0Paye1406.lessons }, // v7 پایه از صفر انگلیسی (۹ درس، پایه — تألیفی، tools/v7dini)
+        LessonSource("EnglishVisionBook1406.lessons") { EnglishVisionBook1406.lessons }, // v7 انگلیسی Vision 1–3 کتاب‌محور (۱۰ درس، tools/v7dini/build_en.py؛ درس‌های تکراری قبلی با نگاشت شناسه در کتابخانهٔ اختیاری)
+        LessonSource("Dini1Book1403.lessons") { Dini1Book1403.lessons }, // v7 دین ۱ کتاب‌محور، چاپ ۱۴۰۳ (۱۴ درس، tools/v7dini)
+        LessonSource("Dini2Book1404.lessons") { Dini2Book1404.lessons }, // v7 دین ۲ کتاب‌محور، چاپ ۱۴۰۴ (۱۸ درس، tools/v7dini؛ نسخهٔ قبلی Dini2Part1..4 در کتابخانهٔ اختیاری)
+        LessonSource("Dini3Book1405.lessons") { Dini3Book1405.lessons }, // v7 دین ۳ کتاب‌محور، چاپ ۱۴۰۵ (۱۳ درس، tools/v7dini)
+        LessonSource("Geography1Part1Completion1406.lessons") { Geography1Part1Completion1406.lessons },
+        LessonSource("Geography1Part2Completion1406.lessons") { Geography1Part2Completion1406.lessons },
+        LessonSource("Geography2Part1Completion1406.lessons") { Geography2Part1Completion1406.lessons },
+        LessonSource("Geography2Part2Completion1406.lessons") { Geography2Part2Completion1406.lessons },
+        LessonSource("Geography2Part3Completion1406.lessons") { Geography2Part3Completion1406.lessons },
+        LessonSource("Arooz12Completion1406.lessons") { Arooz12Completion1406.lessons },
+        LessonSource("AroozFonoon2LessonsCompletion1406.lessons") { AroozFonoon2LessonsCompletion1406.lessons },
+        LessonSource("AroozQuickMethodsCompletion1406.lessons") { AroozQuickMethodsCompletion1406.lessons },
+        LessonSource("SocialArabicTipsCompletion1406.lessons") { SocialArabicTipsCompletion1406.lessons },
+        LessonSource("Fonoon12Completion1406.lessons") { Fonoon12Completion1406.lessons },
+        LessonSource("Fonoon3Ketab1406.lessons") { Fonoon3Ketab1406.lessons }, // v7 کتاب‌محور: علوم و فنون ادبی ۳، درس ۱ تا ۱۲ (پیش از درس‌های قدیمی هم‌شناسه)
+        LessonSource("Fonoon3HistoryCompletion1406.lessons") { Fonoon3HistoryCompletion1406.lessons },
+        LessonSource("Fonoon3MusicCompletion1406.lessons") { Fonoon3MusicCompletion1406.lessons },
+        LessonSource("Fonoon3FiguresCompletion1406.lessons") { Fonoon3FiguresCompletion1406.lessons },
+        LessonSource("Fonoon1Ketab1406.lessons") { Fonoon1Ketab1406.lessons }, // v7 کتاب‌محور: علوم و فنون ادبی ۱، درس ۱ تا ۱۲
+        LessonSource("Fonoon2Ketab1406.lessons") { Fonoon2Ketab1406.lessons }, // v7 کتاب‌محور: علوم و فنون ادبی ۲، درس ۱ تا ۱۲ (پیش از درس‌های قدیمی هم‌شناسه)
+        LessonSource("FoundationsMathPersian1406.lessons") { FoundationsMathPersian1406.lessons },
+        LessonSource("FoundationsArabicEnglish1406.lessons") { FoundationsArabicEnglish1406.lessons },
+        LessonSource("ArabicZeroTrackCompletion1406.lessons") { ArabicZeroTrackCompletion1406.lessons },
+        LessonSource("FoundationsF1Completion1406.lessons") { FoundationsF1Completion1406.lessons },
+        LessonSource("FoundationsF7Completion1406.lessons") { FoundationsF7Completion1406.lessons },
+        LessonSource("FoundationsF8Completion1406.lessons") { FoundationsF8Completion1406.lessons },
+        LessonSource("FoundationsF3Completion1406.lessons") { FoundationsF3Completion1406.lessons },
+        LessonSource("FoundationsF4Completion1406.lessons") { FoundationsF4Completion1406.lessons },
+        LessonSource("FoundationsF5Completion1406.lessons") { FoundationsF5Completion1406.lessons },
+        LessonSource("FoundationsF6Completion1406.lessons") { FoundationsF6Completion1406.lessons },
+        LessonSource("FoundationsF2Completion1406.lessons") { FoundationsF2Completion1406.lessons },
+        LessonSource("FoundationsF9Completion1406.lessons") { FoundationsF9Completion1406.lessons },
+        LessonSource("GeographyGapsCompletion1406.lessons") { GeographyGapsCompletion1406.lessons },
+        LessonSource("ArabicPracticeCompletion1406.lessons") { ArabicPracticeCompletion1406.lessons },
+        LessonSource("DiniPracticeCompletion1406.lessons") { DiniPracticeCompletion1406.lessons },
+        LessonSource("EnglishGeneralPracticeCompletion1406.lessons") { EnglishGeneralPracticeCompletion1406.lessons },
+        LessonSource("FarsiPracticeCompletion1406.lessons") { FarsiPracticeCompletion1406.lessons },
+        LessonSource("FonoonPracticeCompletion1406.lessons") { FonoonPracticeCompletion1406.lessons },
+        LessonSource("GeographyPracticeCompletion1406.lessons") { GeographyPracticeCompletion1406.lessons },
+        LessonSource("HealthEnvironmentPracticeCompletion1406.lessons") { HealthEnvironmentPracticeCompletion1406.lessons },
+        LessonSource("HistoryPracticeCompletion1406.lessons") { HistoryPracticeCompletion1406.lessons },
+        LessonSource("PhilosophyLogicPracticeCompletion1406.lessons") { PhilosophyLogicPracticeCompletion1406.lessons },
+        LessonSource("PsychologyEconomicsPracticeCompletion1406.lessons") { PsychologyEconomicsPracticeCompletion1406.lessons },
+        LessonSource("SocialHumanitiesTipsCompletion1406.lessons") { SocialHumanitiesTipsCompletion1406.lessons },
+        LessonSource("SiteSubjectMethods1Completion1406.lessons") { SiteSubjectMethods1Completion1406.lessons },
+        LessonSource("SiteSubjectMethods2Completion1406.lessons") { SiteSubjectMethods2Completion1406.lessons },
+        LessonSource("GapArabicLesson8Completion1406.lessons") { GapArabicLesson8Completion1406.lessons },
+        LessonSource("HighSchoolCoreCompletion1406.lessons") { HighSchoolCoreCompletion1406.lessons },
+        LessonSource("HighSchoolFinalAndMiddleQuranCompletion1406.lessons") { HighSchoolFinalAndMiddleQuranCompletion1406.lessons },
+        LessonSource("Grade12HealthAndIdentityFull1406.lessons") { Grade12HealthAndIdentityFull1406.lessons },
+        LessonSource("HighSchoolMissingChaptersComplete1406.lessons") { HighSchoolMissingChaptersComplete1406.lessons },
+        LessonSource("HighSchoolMissingPracticesPart1_1406.lessons") { HighSchoolMissingPracticesPart1_1406.lessons },
+        LessonSource("HighSchoolMissingPracticesPart2_1406.lessons") { HighSchoolMissingPracticesPart2_1406.lessons },
+        LessonSource("HighSchoolFinalStandalone100Percent1406.lessons") { HighSchoolFinalStandalone100Percent1406.lessons },
+        LessonSource("FarsiFreeLessonsAndPracticalActivities1406.lessons") { FarsiFreeLessonsAndPracticalActivities1406.lessons },
+        LessonSource("Full100PercentCoverage1406.lessons") { Full100PercentCoverage1406.lessons },
+        // دروس پایه اول تا ششم ابتدایی (فقط دروس مجاز؛ نگارش و سایر دروس غیرمرتبط به‌صورت خودکار حذف می‌شوند)
+        LessonSource("ElementaryE1Completion1406.lessons") { ElementaryE1Completion1406.lessons },
+        LessonSource("ElementaryE2Completion1406.lessons") { ElementaryE2Completion1406.lessons },
+        LessonSource("ElementaryE3Completion1406.lessons") { ElementaryE3Completion1406.lessons },
+        LessonSource("ElementaryE4Completion1406.lessons") { ElementaryE4Completion1406.lessons },
+        LessonSource("ElementaryE5Completion1406.lessons") { ElementaryE5Completion1406.lessons },
+        LessonSource("ElementaryE6Completion1406.lessons") { ElementaryE6Completion1406.lessons },
+        LessonSource("ElementaryE7Completion1406.lessons") { ElementaryE7Completion1406.lessons },
+        LessonSource("ElementaryE8Completion1406.lessons") { ElementaryE8Completion1406.lessons },
+        LessonSource("ElementaryE9Completion1406.lessons") { ElementaryE9Completion1406.lessons },
+        LessonSource("ElementaryE10Completion1406.lessons") { ElementaryE10Completion1406.lessons },
+        LessonSource("ElementaryE11Completion1406.lessons") { ElementaryE11Completion1406.lessons },
+        LessonSource("ElementaryE12Completion1406.lessons") { ElementaryE12Completion1406.lessons },
+        LessonSource("ElementaryE13Completion1406.lessons") { ElementaryE13Completion1406.lessons },
+        LessonSource("ElementaryE14Completion1406.lessons") { ElementaryE14Completion1406.lessons },
+        LessonSource("ElementaryE15Completion1406.lessons") { ElementaryE15Completion1406.lessons },
+        LessonSource("ElementaryE16Completion1406.lessons") { ElementaryE16Completion1406.lessons },
+        LessonSource("ElementaryE17Completion1406.lessons") { ElementaryE17Completion1406.lessons },
+        LessonSource("ElementaryE18Completion1406.lessons") { ElementaryE18Completion1406.lessons },
+        LessonSource("ElementaryE19Completion1406.lessons") { ElementaryE19Completion1406.lessons },
+        LessonSource("ElementaryE20Completion1406.lessons") { ElementaryE20Completion1406.lessons },
+        LessonSource("ElementaryE21Completion1406.lessons") { ElementaryE21Completion1406.lessons },
+        LessonSource("ElementaryE22Completion1406.lessons") { ElementaryE22Completion1406.lessons },
+        LessonSource("ElementaryE23Completion1406.lessons") { ElementaryE23Completion1406.lessons },
+        LessonSource("ElementaryE24Completion1406.lessons") { ElementaryE24Completion1406.lessons },
+        LessonSource("ElementaryE25Completion1406.lessons") { ElementaryE25Completion1406.lessons },
+        LessonSource("ElementaryE26Completion1406.lessons") { ElementaryE26Completion1406.lessons },
+        LessonSource("ElementaryE27Completion1406.lessons") { ElementaryE27Completion1406.lessons },
+        LessonSource("ElementaryE28Completion1406.lessons") { ElementaryE28Completion1406.lessons },
+        LessonSource("ElementaryE29Completion1406.lessons") { ElementaryE29Completion1406.lessons },
+        LessonSource("ElementaryE30Completion1406.lessons") { ElementaryE30Completion1406.lessons },
+        LessonSource("ElementaryE31Completion1406.lessons") { ElementaryE31Completion1406.lessons },
+        LessonSource("ElementaryE32Completion1406.lessons") { ElementaryE32Completion1406.lessons },
+        LessonSource("ElementaryE33Completion1406.lessons") { ElementaryE33Completion1406.lessons },
+        LessonSource("ElementaryE34Completion1406.lessons") { ElementaryE34Completion1406.lessons },
+        LessonSource("ElementaryE35Completion1406.lessons") { ElementaryE35Completion1406.lessons },
+        LessonSource("ElementaryE36Completion1406.lessons") { ElementaryE36Completion1406.lessons },
+        LessonSource("ElementaryE37Completion1406.lessons") { ElementaryE37Completion1406.lessons },
+        LessonSource("ElementaryE38Completion1406.lessons") { ElementaryE38Completion1406.lessons },
+        LessonSource("ElementaryE39Completion1406.lessons") { ElementaryE39Completion1406.lessons },
+        LessonSource("ElementaryE40Completion1406.lessons") { ElementaryE40Completion1406.lessons },
+        LessonSource("ElementaryE41Completion1406.lessons") { ElementaryE41Completion1406.lessons },
+        LessonSource("ElementaryE42Completion1406.lessons") { ElementaryE42Completion1406.lessons },
+        LessonSource("ElementaryE43Completion1406.lessons") { ElementaryE43Completion1406.lessons },
+        LessonSource("ElementaryE44Completion1406.lessons") { ElementaryE44Completion1406.lessons },
+        LessonSource("ElementaryE45Completion1406.lessons") { ElementaryE45Completion1406.lessons },
+        LessonSource("ElementaryE46Completion1406.lessons") { ElementaryE46Completion1406.lessons },
+        LessonSource("ElementaryE47Completion1406.lessons") { ElementaryE47Completion1406.lessons },
+        LessonSource("ElementaryE48Completion1406.lessons") { ElementaryE48Completion1406.lessons },
+        LessonSource("ElementaryE49Completion1406.lessons") { ElementaryE49Completion1406.lessons },
+        LessonSource("ElementaryE50Completion1406.lessons") { ElementaryE50Completion1406.lessons },
+        LessonSource("ElementaryE51Completion1406.lessons") { ElementaryE51Completion1406.lessons },
+        LessonSource("ElementaryE52Completion1406.lessons") { ElementaryE52Completion1406.lessons },
+        LessonSource("ElementaryE53Completion1406.lessons") { ElementaryE53Completion1406.lessons },
+        LessonSource("ElementaryE54Completion1406.lessons") { ElementaryE54Completion1406.lessons },
+        LessonSource("ElementaryE55Completion1406.lessons") { ElementaryE55Completion1406.lessons },
+        LessonSource("ElementaryE56Completion1406.lessons") { ElementaryE56Completion1406.lessons },
+        LessonSource("ElementaryE57Completion1406.lessons") { ElementaryE57Completion1406.lessons },
+        LessonSource("ElementaryE58Completion1406.lessons") { ElementaryE58Completion1406.lessons },
+        LessonSource("ElementaryGrade1PracticeCompletion1406.lessons") { ElementaryGrade1PracticeCompletion1406.lessons },
+        LessonSource("ElementaryGrade2PracticeCompletion1406.lessons") { ElementaryGrade2PracticeCompletion1406.lessons },
+        LessonSource("ElementaryGrade3PracticeCompletion1406.lessons") { ElementaryGrade3PracticeCompletion1406.lessons },
+        LessonSource("ElementaryGrade4PracticeCompletion1406.lessons") { ElementaryGrade4PracticeCompletion1406.lessons },
+        LessonSource("ElementaryGrade5PracticeCompletion1406.lessons") { ElementaryGrade5PracticeCompletion1406.lessons },
+        LessonSource("ElementaryGrade6PracticeCompletion1406.lessons") { ElementaryGrade6PracticeCompletion1406.lessons },
+        // دروس متوسطه اول (پایه‌های هفتم تا نهم؛ آمادگی دفاعی، کاروفناوری، فرهنگ‌وهنر و نگارش حذف می‌شوند)
+        LessonSource("MiddleM1Completion1406.lessons") { MiddleM1Completion1406.lessons },
+        LessonSource("MiddleM2Completion1406.lessons") { MiddleM2Completion1406.lessons },
+        LessonSource("MiddleM3Completion1406.lessons") { MiddleM3Completion1406.lessons },
+        LessonSource("MiddleM4Completion1406.lessons") { MiddleM4Completion1406.lessons },
+        LessonSource("MiddleM5Completion1406.lessons") { MiddleM5Completion1406.lessons },
+        LessonSource("MiddleM6Completion1406.lessons") { MiddleM6Completion1406.lessons },
+        LessonSource("MiddleM7Completion1406.lessons") { MiddleM7Completion1406.lessons },
+        LessonSource("MiddleM8Completion1406.lessons") { MiddleM8Completion1406.lessons },
+        LessonSource("MiddleM9Completion1406.lessons") { MiddleM9Completion1406.lessons },
+        LessonSource("MiddleM10Completion1406.lessons") { MiddleM10Completion1406.lessons },
+        LessonSource("MiddleM11Completion1406.lessons") { MiddleM11Completion1406.lessons },
+        LessonSource("MiddleM12Completion1406.lessons") { MiddleM12Completion1406.lessons },
+        LessonSource("MiddleM13Completion1406.lessons") { MiddleM13Completion1406.lessons },
+        LessonSource("MiddleM14Completion1406.lessons") { MiddleM14Completion1406.lessons },
+        LessonSource("MiddleM15Completion1406.lessons") { MiddleM15Completion1406.lessons },
+        LessonSource("MiddleM16Completion1406.lessons") { MiddleM16Completion1406.lessons },
+        LessonSource("MiddleM17Completion1406.lessons") { MiddleM17Completion1406.lessons },
+        LessonSource("MiddleM18Completion1406.lessons") { MiddleM18Completion1406.lessons },
+        LessonSource("MiddleM19Completion1406.lessons") { MiddleM19Completion1406.lessons },
+        LessonSource("MiddleM20Completion1406.lessons") { MiddleM20Completion1406.lessons },
+        LessonSource("MiddleM21Completion1406.lessons") { MiddleM21Completion1406.lessons },
+        LessonSource("MiddleM22Completion1406.lessons") { MiddleM22Completion1406.lessons },
+        LessonSource("MiddleM23Completion1406.lessons") { MiddleM23Completion1406.lessons },
+        LessonSource("MiddleM24Completion1406.lessons") { MiddleM24Completion1406.lessons },
+        LessonSource("MiddleM25Completion1406.lessons") { MiddleM25Completion1406.lessons },
+        LessonSource("MiddleM26Completion1406.lessons") { MiddleM26Completion1406.lessons },
+        LessonSource("MiddleM27Completion1406.lessons") { MiddleM27Completion1406.lessons },
+        LessonSource("MiddleM28Completion1406.lessons") { MiddleM28Completion1406.lessons },
+        LessonSource("MiddleM29Completion1406.lessons") { MiddleM29Completion1406.lessons },
+        LessonSource("MiddleM30Completion1406.lessons") { MiddleM30Completion1406.lessons },
+        LessonSource("MiddleM31Completion1406.lessons") { MiddleM31Completion1406.lessons },
+        LessonSource("MiddleM32Completion1406.lessons") { MiddleM32Completion1406.lessons },
+        LessonSource("MiddleM33Completion1406.lessons") { MiddleM33Completion1406.lessons },
+        LessonSource("MiddleM33Part2Completion1406.lessons") { MiddleM33Part2Completion1406.lessons },
+        LessonSource("MiddleM34Completion1406.lessons") { MiddleM34Completion1406.lessons },
+        LessonSource("MiddleM35Completion1406.lessons") { MiddleM35Completion1406.lessons },
+        LessonSource("MiddleM36Completion1406.lessons") { MiddleM36Completion1406.lessons },
+        LessonSource("MiddleM37Completion1406.lessons") { MiddleM37Completion1406.lessons },
+        LessonSource("MiddleM38Completion1406.lessons") { MiddleM38Completion1406.lessons },
+        LessonSource("MiddleM39Completion1406.lessons") { MiddleM39Completion1406.lessons },
+        LessonSource("MiddleM40Completion1406.lessons") { MiddleM40Completion1406.lessons },
+        LessonSource("MiddleM41Completion1406.lessons") { MiddleM41Completion1406.lessons },
+        LessonSource("MiddleM42Completion1406.lessons") { MiddleM42Completion1406.lessons },
+        LessonSource("MiddleM43Completion1406.lessons") { MiddleM43Completion1406.lessons },
+        LessonSource("MiddleM44Completion1406.lessons") { MiddleM44Completion1406.lessons },
+        LessonSource("MiddleM45Completion1406.lessons") { MiddleM45Completion1406.lessons },
+        LessonSource("MiddleM46Completion1406.lessons") { MiddleM46Completion1406.lessons },
+        LessonSource("MiddleM46Part2Completion1406.lessons") { MiddleM46Part2Completion1406.lessons },
+        LessonSource("MiddleGrade7PracticeCompletion1406.lessons") { MiddleGrade7PracticeCompletion1406.lessons },
+        LessonSource("MiddleGrade8PracticeCompletion1406.lessons") { MiddleGrade8PracticeCompletion1406.lessons },
+        LessonSource("MiddleGrade9PracticeCompletion1406.lessons") { MiddleGrade9PracticeCompletion1406.lessons },
+        LessonSource("MiddleSchoolQuranFull1406.lessons") { MiddleSchoolQuranFull1406.lessons },
+        LessonSource("ElementaryMiddleMissingPractices1406.lessons") { ElementaryMiddleMissingPractices1406.lessons },
+        // ۳۰ فهرستی که پیش‌تر هیچ‌جا ثبت نشده بودند (نگارش، کارآفرینی، رسانه، خانواده، دفاعی، روش مطالعه، دین ۳ و اقتصاد تکمیلی)
+        LessonSource("SupplementaryLibrary.unwiredSources") { com.example.data.catalog.SupplementaryLibrary.unwiredSources },
+    )
+
+    /**
+     * همهٔ درس‌های ثبت‌شده پیش از فیلتر درس (برای «کتابخانهٔ تکمیلی» هم استفاده می‌شود).
+     * crash-jank-fix: این lazyها (و کارت‌ها/تست‌ها و نمایه‌هایشان) SYNCHRONIZED شدند. با PUBLICATION چند ترد
+     * (گرم‌کننده، Dispatchers.Default صفحه‌ها، آرشیو آزمون) می‌توانستند هم‌زمان هر کدام یک نسخهٔ کامل
+     * — ده‌ها مگابایت — بسازند: جهش حافظه (خطر OutOfMemory روی گوشی) و کار تکراری. ساختشان هیچ قفل دیگری نمی‌گیرد.
+     */
+    val rawWiredLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        val out = ArrayList<ZeroLesson>(16384)
+        for (source in lessonSources) out.addAll(source.load())
+        out
     }
 
     /**
@@ -543,190 +575,373 @@ object FlashcardAndQuizBank {
     private fun gradeScopedFolderTitle(title: String, grade: Grade): String =
         if (title == PRACTICE_FOLDER_TITLE) "📝 تمرین‌های کتاب درسی ${grade.label} (خودکفایی)" else title
 
-    val allLessons: List<ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        rawWiredLessons
-            .let { rawList ->
-                val allowedSubjects = SubjectCatalog.allowedCatalogSubjectIds
-                val seenIds = HashSet<String>(rawList.size)
-                val bySubject = LinkedHashMap<String, ArrayList<PreparedLessonMeta>>(24)
-                for (lesson in rawList) {
-                    if (!seenIds.add(lesson.id)) continue
-                    if (com.example.data.catalog.OptionalLibrary1406.isPrunedFromCore(lesson.id)) continue // v7: فقط در کتابخانهٔ اختیاری
-                    if (BookIndex1406.isRetired(lesson.id)) continue
-                    // نگاشت‌شده = ادغام‌شده در درس دیگر: هیچ کلید LessonIdAliases درس زنده نیست (متنش در کتابخانهٔ اختیاری، بخش «نسخه‌های قبلی»).
-                    if (com.example.data.LessonIdAliases.all.containsKey(lesson.id)) continue
-                    if (PhiloMathBookIndex1406.isRetired(lesson.id)) continue
-                    if (ArabicBookIndex1406.isRetired(lesson.id)) continue
-                    if (PersianBookIndex1406.isRetired(lesson.id)) continue
-                    if (SocialBookIndex1406.isRetired(lesson.id)) continue
-                    if (FarhangianBookIndex1406.isRetired(lesson.id)) continue
-                    if (DiniEnglishBookIndex1406.isRetired(lesson.id)) continue
-                    val normSubjectId = lesson.normalizedSubjectId()
-                    if (normSubjectId !in allowedSubjects) continue
-                    val folder = lesson.subcategoryFolder()
-                    val grade = lesson.hierarchyGrade(normSubjectId, folder)
-                    // v7: پایه‌های ۱ تا ۹ (مثلاً Prospect 3 نهم) فقط در «کتابخانهٔ اختیاری» — نه مسیر کتاب ۱۰ تا ۱۲.
-                    if (grade.number in 1..9) continue
-                    val prereqOrder = lesson.prerequisiteStepOrder()
-                    val (contentTier, sourceTrack, bookLessonNum) = classifyLessonSortFields(
-                        lesson = lesson,
-                        folderNum = folder.first,
-                        prereqOrder = prereqOrder
-                    )
-                    val meta = PreparedLessonMeta(
-                        lesson = lesson,
-                        normSubjectId = normSubjectId,
-                        folderNum = folder.first,
-                        folderTitle = gradeScopedFolderTitle(folder.second, grade),
-                        grade = grade,
-                        prereqOrder = prereqOrder,
-                        contentTier = contentTier,
-                        sourceTrack = sourceTrack,
-                        bookLessonNum = bookLessonNum,
-                        partNum = extractPartNumber(lesson.title, lesson.id)
-                    )
-                    bySubject.getOrPut(normSubjectId) { ArrayList() }.add(meta)
-                }
+    // ───────────────────────── fast-startup: ساخت فهرست درس‌ها ─────────────────────────
+    //
+    // پیش‌تر allLessons یک lazy بزرگ بود که در یک‌جا همهٔ ~۲۵۰ شیء محتوا (~۸۰ مگابایت سورس) را می‌ساخت؛
+    // و چون صفحه‌ها در حین composition می‌نوشتند `x === FlashcardAndQuizBank.allLessons`، همین مقایسه روی
+    // ترد اصلی کل فهرست را از نو می‌ساخت (هم‌زمان با دو ساخت پس‌زمینه، چون PUBLICATION بود) ← یخ‌زدگی شروع.
+    // اکنون: (۱) هیچ مقایسه‌ای فهرست را نمی‌سازد (isGlobalCatalog)، (۲) ساخت پس‌زمینه تکه‌تکه (هر منبع/هر درس)
+    // با yield و اولویت پایین است و فقط منابعی را می‌سازد که در LessonSourceIndex برای مسیر اصلی لازم‌اند،
+    // (۳) هر درس (subject) جدا و روی Dispatchers.Default قابل‌بارگذاری و کش است.
 
-                val metaComparator = compareBy<PreparedLessonMeta>(
-                    { it.grade.number },
-                    { it.folderNum },
-                    { it.contentTier },
-                    { it.sourceTrack },
-                    { it.bookLessonNum },
-                    { it.partNum },
-                    { it.prereqOrder },
-                    { it.lesson.orderIndex },
-                    { it.lesson.id }
-                )
-
-                val result = ArrayList<ZeroLesson>(seenIds.size)
-                // چینش نهایی بر اساس ترتیب رسمی ۱۵ درس کنکور و نهایی در SubjectCatalog
-                val orderedSubjectIds = SubjectCatalog.subjects.map { it.id }
-                for (subjectId in orderedSubjectIds) {
-                    val subjectGroup = bySubject[subjectId] ?: continue
-                    subjectGroup.sortWith(metaComparator)
-                    val topoOrdered = enforceTopologicalPrerequisiteOrder(subjectGroup)
-                    val perFolderCounter = HashMap<Int, Int>()
-                    for (globalIdx in topoOrdered.indices) {
-                        val meta = topoOrdered[globalIdx]
-                        val lesson = meta.lesson
-                        val folderNum = meta.folderNum
-                        val bookLessonNum = (perFolderCounter[folderNum] ?: 0) + 1
-                        perFolderCounter[folderNum] = bookLessonNum
-
-                        val bookSlot = BookIndex1406.slot(lesson.id)
-                        val effectiveLessonNum = if (bookSlot != null && bookSlot.isBookLesson) bookSlot.lesson else bookLessonNum
-                        val persianStep = intToPersianDigits(effectiveLessonNum)
-                        val cleanBadge = LEADING_BADGE_REGEX.replace(lesson.levelBadge, "").trim()
-                        val v7Book = PhiloMathBookIndex1406.owns(lesson.id) || SocialBookIndex1406.owns(lesson.id) || DiniEnglishBookIndex1406.owns(lesson.id) || ArabicBookIndex1406.owns(lesson.id)
-                        val normalizedTitle = fastNormalizeYehKaf(
-                            when {
-                                bookSlot != null -> BookIndex1406.displayTitle(lesson.title, bookSlot)
-                                v7Book -> lesson.title
-                                else -> normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
-                            }
-                        )
-                        val normalizedSubtitle = fastNormalizeYehKaf(lesson.subtitle)
-                        val needsStepNorm = lesson.steps.any {
-                            needsFastNormalization(it.title) ||
-                                needsFastNormalization(it.simpleExplanation) ||
-                                needsFastNormalization(it.visualDiagramText) ||
-                                needsFastNormalization(it.memoryTrick)
-                        }
-                        val normalizedSteps = if (needsStepNorm) {
-                            lesson.steps.map { step ->
-                                if (
-                                    needsFastNormalization(step.title) ||
-                                    needsFastNormalization(step.simpleExplanation) ||
-                                    needsFastNormalization(step.visualDiagramText) ||
-                                    needsFastNormalization(step.memoryTrick)
-                                ) {
-                                    step.copy(
-                                        title = fastNormalizeYehKaf(step.title),
-                                        simpleExplanation = fastNormalizeYehKaf(step.simpleExplanation),
-                                        visualDiagramText = fastNormalizeYehKaf(step.visualDiagramText),
-                                        memoryTrick = fastNormalizeYehKaf(step.memoryTrick)
-                                    )
-                                } else {
-                                    step
-                                }
-                            }
-                        } else {
-                            lesson.steps
-                        }
-                        val normalizedFormulas = if (lesson.goldenFormulas.any { needsFastNormalization(it) }) {
-                            lesson.goldenFormulas.map { fastNormalizeYehKaf(it) }
-                        } else {
-                            lesson.goldenFormulas
-                        }
-                        val needsExampleNorm = lesson.workedExamples.any {
-                            needsFastNormalization(it.question) ||
-                                needsFastNormalization(it.stepByStepSolution) ||
-                                needsFastNormalization(it.commonTrapAlert)
-                        }
-                        val normalizedExamples = if (needsExampleNorm) {
-                            lesson.workedExamples.map { ex ->
-                                if (
-                                    needsFastNormalization(ex.question) ||
-                                    needsFastNormalization(ex.stepByStepSolution) ||
-                                    needsFastNormalization(ex.commonTrapAlert)
-                                ) {
-                                    ex.copy(
-                                        question = fastNormalizeYehKaf(ex.question),
-                                        stepByStepSolution = fastNormalizeYehKaf(ex.stepByStepSolution),
-                                        commonTrapAlert = fastNormalizeYehKaf(ex.commonTrapAlert)
-                                    )
-                                } else {
-                                    ex
-                                }
-                            }
-                        } else {
-                            lesson.workedExamples
-                        }
-
-                        val copied = lesson.copy(
-                            subjectId = meta.normSubjectId,
-                            grade = meta.grade,
-                            bookTitle = lesson.hierarchyBookTitle(
-                                meta.normSubjectId,
-                                meta.folderTitle,
-                                meta.grade
-                            ),
-                            chapterNumber = folderNum,
-                            chapterTitle = meta.folderTitle,
-                            sectionType = lesson.hierarchySectionType(folderNum),
-                            orderIndex = globalIdx + 1,
-                            // شمارهٔ رسمی کتاب از جایگاه BookIndex1406 (60fe515)؛ درس‌های نمایه‌های v7 شمارهٔ خودشان را دارند.
-                            sectionNumber = when {
-                                bookSlot != null -> bookSlot.lesson
-                                v7Book -> lesson.sectionNumber
-                                else -> bookLessonNum
-                            },
-                            title = normalizedTitle,
-                            subtitle = normalizedSubtitle,
-                            levelBadge = when {
-                                bookSlot != null && bookSlot.isBookLesson -> "درس ${intToPersianDigits(bookSlot.lesson)} کتاب • $cleanBadge"
-                                bookSlot != null -> "تکمیلی • $cleanBadge"
-                                v7Book -> lesson.levelBadge
-                                else -> "درس $persianStep • $cleanBadge"
-                            },
-                            steps = normalizedSteps,
-                            goldenFormulas = normalizedFormulas,
-                            workedExamples = normalizedExamples
-                        )
-                        copied.cachedNormalizedSubjectId = meta.normSubjectId
-                        copied.cachedSubcategoryFolder = meta.folderNum to meta.folderTitle
-                        copied.cachedPrerequisiteStepOrder = meta.prereqOrder
-                        result.add(copied)
-                    }
-                }
-                isLessonsLoaded = true
-                result
+    private class CatalogCollector(private val onlySubject: String? = null) {
+        val allowedSubjects = SubjectCatalog.allowedCatalogSubjectIds
+        val seenIds = HashSet<String>(16384)
+        val bySubject = LinkedHashMap<String, ArrayList<PreparedLessonMeta>>(24)
+        fun add(lessons: List<ZeroLesson>) {
+            for (lesson in lessons) {
+                if (!seenIds.add(lesson.id)) continue
+                val meta = prepareLessonMeta(lesson, allowedSubjects, onlySubject) ?: continue
+                bySubject.getOrPut(meta.normSubjectId) { ArrayList() }.add(meta)
             }
+        }
     }
 
-    val flashcards: List<FlashcardItem> by lazy(LazyThreadSafetyMode.PUBLICATION) { (listOf(
+    /** فیلترهای مسیر اصلی + فیلدهای مرتب‌سازی یک درس خام (همان منطق قبلی allLessons؛ null = بیرون از مسیر اصلی). */
+    private fun prepareLessonMeta(
+        lesson: ZeroLesson,
+        allowedSubjects: Set<String>,
+        onlySubject: String?
+    ): PreparedLessonMeta? {
+        if (com.example.data.catalog.OptionalLibrary1406.isPrunedFromCore(lesson.id)) return null // v7: فقط در کتابخانهٔ اختیاری
+        if (BookIndex1406.isRetired(lesson.id)) return null
+        // نگاشت‌شده = ادغام‌شده در درس دیگر: هیچ کلید LessonIdAliases درس زنده نیست (متنش در کتابخانهٔ اختیاری، بخش «نسخه‌های قبلی»).
+        if (com.example.data.LessonIdAliases.all.containsKey(lesson.id)) return null
+        if (PhiloMathBookIndex1406.isRetired(lesson.id)) return null
+        if (ArabicBookIndex1406.isRetired(lesson.id)) return null
+        if (PersianBookIndex1406.isRetired(lesson.id)) return null
+        if (SocialBookIndex1406.isRetired(lesson.id)) return null
+        if (FarhangianBookIndex1406.isRetired(lesson.id)) return null
+        if (DiniEnglishBookIndex1406.isRetired(lesson.id)) return null
+        val normSubjectId = lesson.normalizedSubjectId()
+        if (normSubjectId !in allowedSubjects) return null
+        if (onlySubject != null && normSubjectId != onlySubject) return null
+        val folder = lesson.subcategoryFolder()
+        val grade = lesson.hierarchyGrade(normSubjectId, folder)
+        // v7: پایه‌های ۱ تا ۹ (مثلاً Prospect 3 نهم) فقط در «کتابخانهٔ اختیاری» — نه مسیر کتاب ۱۰ تا ۱۲.
+        if (grade.number in 1..9) return null
+        val prereqOrder = lesson.prerequisiteStepOrder()
+        val (contentTier, sourceTrack, bookLessonNum) = classifyLessonSortFields(
+            lesson = lesson,
+            folderNum = folder.first,
+            prereqOrder = prereqOrder
+        )
+        return PreparedLessonMeta(
+            lesson = lesson,
+            normSubjectId = normSubjectId,
+            folderNum = folder.first,
+            folderTitle = gradeScopedFolderTitle(folder.second, grade),
+            grade = grade,
+            prereqOrder = prereqOrder,
+            contentTier = contentTier,
+            sourceTrack = sourceTrack,
+            bookLessonNum = bookLessonNum,
+            partNum = extractPartNumber(lesson.title, lesson.id)
+        )
+    }
+
+    private val LESSON_META_COMPARATOR = compareBy<PreparedLessonMeta>(
+        { it.grade.number },
+        { it.folderNum },
+        { it.contentTier },
+        { it.sourceTrack },
+        { it.bookLessonNum },
+        { it.partNum },
+        { it.prereqOrder },
+        { it.lesson.orderIndex },
+        { it.lesson.id }
+    )
+
+    /** چینش، ترتیب پیش‌نیازی و نرمال‌سازی درس‌های یک درس (subject)؛ کاملاً مستقل از درس‌های دیگر. */
+    private fun buildSubjectLessons(subjectGroup: ArrayList<PreparedLessonMeta>): List<ZeroLesson> {
+        val result = ArrayList<ZeroLesson>(subjectGroup.size)
+        subjectGroup.sortWith(LESSON_META_COMPARATOR)
+        val topoOrdered = enforceTopologicalPrerequisiteOrder(subjectGroup)
+        val perFolderCounter = HashMap<Int, Int>()
+        for (globalIdx in topoOrdered.indices) {
+            val meta = topoOrdered[globalIdx]
+            val lesson = meta.lesson
+            val folderNum = meta.folderNum
+            val bookLessonNum = (perFolderCounter[folderNum] ?: 0) + 1
+            perFolderCounter[folderNum] = bookLessonNum
+
+            val bookSlot = BookIndex1406.slot(lesson.id)
+            val effectiveLessonNum = if (bookSlot != null && bookSlot.isBookLesson) bookSlot.lesson else bookLessonNum
+            val persianStep = intToPersianDigits(effectiveLessonNum)
+            val cleanBadge = LEADING_BADGE_REGEX.replace(lesson.levelBadge, "").trim()
+            val v7Book = PhiloMathBookIndex1406.owns(lesson.id) || SocialBookIndex1406.owns(lesson.id) || DiniEnglishBookIndex1406.owns(lesson.id) || ArabicBookIndex1406.owns(lesson.id)
+            val normalizedTitle = fastNormalizeYehKaf(
+                when {
+                    bookSlot != null -> BookIndex1406.displayTitle(lesson.title, bookSlot)
+                    v7Book -> lesson.title
+                    else -> normalizeSequentialLessonTitle(lesson.title, bookLessonNum)
+                }
+            )
+            val normalizedSubtitle = fastNormalizeYehKaf(lesson.subtitle)
+            val needsStepNorm = lesson.steps.any {
+                needsFastNormalization(it.title) ||
+                    needsFastNormalization(it.simpleExplanation) ||
+                    needsFastNormalization(it.visualDiagramText) ||
+                    needsFastNormalization(it.memoryTrick)
+            }
+            val normalizedSteps = if (needsStepNorm) {
+                lesson.steps.map { step ->
+                    if (
+                        needsFastNormalization(step.title) ||
+                        needsFastNormalization(step.simpleExplanation) ||
+                        needsFastNormalization(step.visualDiagramText) ||
+                        needsFastNormalization(step.memoryTrick)
+                    ) {
+                        step.copy(
+                            title = fastNormalizeYehKaf(step.title),
+                            simpleExplanation = fastNormalizeYehKaf(step.simpleExplanation),
+                            visualDiagramText = fastNormalizeYehKaf(step.visualDiagramText),
+                            memoryTrick = fastNormalizeYehKaf(step.memoryTrick)
+                        )
+                    } else {
+                        step
+                    }
+                }
+            } else {
+                lesson.steps
+            }
+            val normalizedFormulas = if (lesson.goldenFormulas.any { needsFastNormalization(it) }) {
+                lesson.goldenFormulas.map { fastNormalizeYehKaf(it) }
+            } else {
+                lesson.goldenFormulas
+            }
+            val needsExampleNorm = lesson.workedExamples.any {
+                needsFastNormalization(it.question) ||
+                    needsFastNormalization(it.stepByStepSolution) ||
+                    needsFastNormalization(it.commonTrapAlert)
+            }
+            val normalizedExamples = if (needsExampleNorm) {
+                lesson.workedExamples.map { ex ->
+                    if (
+                        needsFastNormalization(ex.question) ||
+                        needsFastNormalization(ex.stepByStepSolution) ||
+                        needsFastNormalization(ex.commonTrapAlert)
+                    ) {
+                        ex.copy(
+                            question = fastNormalizeYehKaf(ex.question),
+                            stepByStepSolution = fastNormalizeYehKaf(ex.stepByStepSolution),
+                            commonTrapAlert = fastNormalizeYehKaf(ex.commonTrapAlert)
+                        )
+                    } else {
+                        ex
+                    }
+                }
+            } else {
+                lesson.workedExamples
+            }
+
+            val copied = lesson.copy(
+                subjectId = meta.normSubjectId,
+                grade = meta.grade,
+                bookTitle = lesson.hierarchyBookTitle(
+                    meta.normSubjectId,
+                    meta.folderTitle,
+                    meta.grade
+                ),
+                chapterNumber = folderNum,
+                chapterTitle = meta.folderTitle,
+                sectionType = lesson.hierarchySectionType(folderNum),
+                orderIndex = globalIdx + 1,
+                // شمارهٔ رسمی کتاب از جایگاه BookIndex1406 (60fe515)؛ درس‌های نمایه‌های v7 شمارهٔ خودشان را دارند.
+                sectionNumber = when {
+                    bookSlot != null -> bookSlot.lesson
+                    v7Book -> lesson.sectionNumber
+                    else -> bookLessonNum
+                },
+                title = normalizedTitle,
+                subtitle = normalizedSubtitle,
+                levelBadge = when {
+                    bookSlot != null && bookSlot.isBookLesson -> "درس ${intToPersianDigits(bookSlot.lesson)} کتاب • $cleanBadge"
+                    bookSlot != null -> "تکمیلی • $cleanBadge"
+                    v7Book -> lesson.levelBadge
+                    else -> "درس $persianStep • $cleanBadge"
+                },
+                steps = normalizedSteps,
+                goldenFormulas = normalizedFormulas,
+                workedExamples = normalizedExamples
+            )
+            copied.cachedNormalizedSubjectId = meta.normSubjectId
+            copied.cachedSubcategoryFolder = meta.folderNum to meta.folderTitle
+            copied.cachedPrerequisiteStepOrder = meta.prereqOrder
+            result.add(copied)
+        }
+        return result
+    }
+
+    private fun assembleCatalog(collector: CatalogCollector): List<ZeroLesson> {
+        val result = ArrayList<ZeroLesson>(collector.seenIds.size)
+        // چینش نهایی بر اساس ترتیب رسمی ۱۵ درس کنکور و نهایی در SubjectCatalog
+        for (subject in SubjectCatalog.subjects) {
+            val group = collector.bySubject[subject.id] ?: continue
+            result.addAll(buildSubjectLessons(group))
+        }
+        return result
+    }
+
+    @Volatile
+    private var catalog: List<ZeroLesson>? = null
+    @Volatile
+    private var catalogById: Map<String, ZeroLesson>? = null
+    @Volatile
+    private var catalogBySubject: Map<String, List<ZeroLesson>>? = null
+    private val catalogLock = Any()
+    private val catalogReady = CompletableDeferred<List<ZeroLesson>>()
+
+    private fun publishCatalog(list: List<ZeroLesson>): List<ZeroLesson> = synchronized(catalogLock) {
+        catalog?.let { return it }
+        val byId = HashMap<String, ZeroLesson>(list.size * 2)
+        val bySubject = LinkedHashMap<String, ArrayList<ZeroLesson>>(32)
+        for (l in list) {
+            byId.putIfAbsent(l.id, l)
+            bySubject.getOrPut(l.subjectId) { ArrayList() }.add(l)
+        }
+        catalogById = byId
+        catalogBySubject = bySubject
+        catalog = list
+        isLessonsLoaded = true
+        catalogReady.complete(list)
+        list
+    }
+
+    /**
+     * کل مسیر اصلی (مرجع حقیقت: همهٔ منابع، بدون نمایه). روی ترد اصلی صدا نزنید؛ UI از
+     * [isGlobalCatalog] / [lessonsForSubjectIfReady] / [loadSubjectLessons] استفاده می‌کند.
+     */
+    val allLessons: List<ZeroLesson>
+        get() {
+            catalog?.let { return it }
+            // گرم‌کننده در حال ساخت است؟ منتظرش بمان به‌جای ساخت دوباره (پیش‌تر تا سه ساخت هم‌زمان رخ می‌داد).
+            if (warmUpStarted.get() && Thread.currentThread().name != WARMUP_THREAD_NAME) {
+                return kotlinx.coroutines.runBlocking { catalogReady.await() }
+            }
+            return synchronized(catalogLock) {
+                catalog ?: publishCatalog(assembleCatalog(CatalogCollector().also { it.add(rawWiredLessons) }))
+            }
+        }
+
+    /** آیا [list] همان فهرست سراسریِ ساخته‌شده است؟ هرگز چیزی نمی‌سازد (امن برای composition). */
+    fun isGlobalCatalog(list: List<ZeroLesson>): Boolean {
+        val c = catalog ?: return false
+        return list === c
+    }
+
+    /** مثل [isGlobalCatalog] برای کارت‌ها: اگر هنوز ساخته نشده‌اند، false (هرگز روی ترد صدا‌زننده نمی‌سازد). */
+    fun isGlobalFlashcards(list: List<FlashcardItem>): Boolean =
+        list.isNotEmpty() && flashcardsLazy.isInitialized() && list === flashcardsLazy.value
+    fun isGlobalQuizzes(list: List<QuizQuestionItem>): Boolean =
+        list.isNotEmpty() && quizQuestionsLazy.isInitialized() && list === quizQuestionsLazy.value
+
+    /** منبع‌هایی که مسیر اصلی (یا یک درس) به آن‌ها نیاز دارد؛ منبعِ تازهٔ بی‌نمایه همیشه بارگذاری می‌شود (ایمن). */
+    private fun sourceNeeded(source: LessonSource, subjectId: String?): Boolean {
+        if (!LessonSourceIndex.isUsable) return true
+        if (source.name !in LessonSourceIndex.indexedSourceNames) return true
+        return if (subjectId == null) source.name in LessonSourceIndex.coreSourceNames
+        else source.name in LessonSourceIndex.sourcesForSubject(subjectId)
+    }
+
+    /** مسیر اصلی فقط از منابع لازم (نمایهٔ LessonSourceIndex)؛ آزمون واحد برابری کامل آن را با [allLessons] می‌سنجد. */
+    internal fun buildCatalogFromIndex(): List<ZeroLesson> {
+        val collector = CatalogCollector()
+        for (source in lessonSources) if (sourceNeeded(source, null)) collector.add(source.load())
+        return assembleCatalog(collector)
+    }
+
+    /** فقط یک درس (subject)، فقط از منابعی که نمایه برای آن درس نام می‌برد. */
+    internal fun buildSubjectFromIndex(subjectId: String): List<ZeroLesson> =
+        buildSubjectFromSources(subjectId) { sourceNeeded(it, subjectId) }
+
+    internal fun buildSubjectFromSources(subjectId: String, include: (LessonSource) -> Boolean): List<ZeroLesson> {
+        val collector = CatalogCollector(onlySubject = subjectId)
+        for (source in lessonSources) if (include(source)) collector.add(source.load())
+        val group = collector.bySubject[subjectId] ?: return emptyList()
+        return buildSubjectLessons(group)
+    }
+
+    /** ساخت تکه‌تکهٔ پس‌زمینه: پس از هر منبع و هر درس yield، تا ترد UI و بارگذاری‌های درخواستی جلو بیفتند. */
+    private suspend fun buildCatalogChunked(): List<ZeroLesson> {
+        catalog?.let { return it }
+        val collector = CatalogCollector()
+        for (source in lessonSources) {
+            if (sourceNeeded(source, null)) collector.add(source.load())
+            yield()
+        }
+        val result = ArrayList<ZeroLesson>(collector.seenIds.size)
+        for (subject in SubjectCatalog.subjects) {
+            val group = collector.bySubject[subject.id] ?: continue
+            result.addAll(buildSubjectLessons(group))
+            yield()
+        }
+        return publishCatalog(result)
+    }
+
+    // ── بارگذاری درخواستی هر درس (subject) ──
+    private val subjectCache = ConcurrentHashMap<String, List<ZeroLesson>>()
+    private val subjectInFlight = ConcurrentHashMap<String, Deferred<List<ZeroLesson>>>()
+    private val partialById = ConcurrentHashMap<String, ZeroLesson>()
+    private val onDemandScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** درس‌های یک درس به ترتیب مسیر اصلی، اگر همین حالا آماده باشد (بدون هیچ ساختی؛ امن روی ترد اصلی). */
+    fun lessonsForSubjectIfReady(subjectId: String): List<ZeroLesson>? =
+        catalogBySubject?.let { it[subjectId].orEmpty() } ?: subjectCache[subjectId]
+
+    /** یک درس با شناسه، اگر ساخته شده باشد (فهرست کامل یا درسِ بارگذاری‌شده)؛ هرگز نمی‌سازد. */
+    fun lessonByIdIfReady(id: String): ZeroLesson? = catalogById?.get(id) ?: partialById[id]
+
+    /** نقشهٔ شناسه→درس اگر فهرست کامل آماده باشد، وگرنه درس‌های تاکنون بارگذاری‌شده؛ هرگز نمی‌سازد. */
+    fun lessonsByIdIfReady(): Map<String, ZeroLesson> = catalogById ?: partialById
+
+    /** بارگذاری یک درس روی Dispatchers.Default (هم‌زمان‌ها یکی می‌شوند، نتیجه کش می‌شود). */
+    suspend fun loadSubjectLessons(subjectId: String): List<ZeroLesson> {
+        lessonsForSubjectIfReady(subjectId)?.let { return it }
+        return subjectDeferred(subjectId).await()
+    }
+
+    /** پیش‌بارگذاری یک درس (کارت دیده شد / انگشت پایین آمد)؛ بلافاصله برمی‌گردد. */
+    fun prefetchSubject(subjectId: String) {
+        if (lessonsForSubjectIfReady(subjectId) != null) return
+        subjectDeferred(subjectId)
+    }
+
+    private fun subjectDeferred(subjectId: String): Deferred<List<ZeroLesson>> =
+        subjectInFlight.computeIfAbsent(subjectId) { sid ->
+            onDemandScope.async {
+                catalogBySubject?.let { return@async it[sid].orEmpty() }
+                val list = runCatching { buildSubjectFromIndex(sid) }.getOrElse {
+                    // آخرین راه: منتظر فهرست کامل بمان (هرگز خالیِ نادرست نشان نده)
+                    warmUpAsync(); catalogReady.await().filter { l -> l.subjectId == sid }
+                }
+                for (l in list) partialById.putIfAbsent(l.id, l)
+                subjectCache[sid] = list
+                list
+            }
+        }
+
+    /** کار سنگین پس‌زمینه (کارت‌ها، کتابخانهٔ اختیاری) روی همان ترد کم‌اولویت گرم‌کننده. */
+    suspend fun <T> onWarmUpThread(block: () -> T): T = kotlinx.coroutines.withContext(warmUpDispatcher) { block() }
+
+    /** درس غنی‌شده اگر از قبل ساخته شده (برای نمایش بی‌درنگ در بازگشایی دوم). */
+    fun enrichedLessonIfReady(lessonId: String): ZeroLesson? = enrichedLessonCache[lessonId]
+
+    /** پیش‌ساخت بدنهٔ درس‌های همسایه (قبلی/بعدی) روی Dispatchers.Default. */
+    fun prefetchEnriched(lessons: List<ZeroLesson>) {
+        val todo = lessons.filter { !enrichedLessonCache.containsKey(it.id) }
+        if (todo.isEmpty()) return
+        onDemandScope.launch { for (l in todo) runCatching { getEnrichedLesson(l) } }
+    }
+
+    /** منتظر فهرست کامل می‌ماند (بدون ساخت روی ترد صدا‌زننده). */
+    suspend fun awaitCatalog(): List<ZeroLesson> {
+        catalog?.let { return it }
+        return catalogReady.await()
+    }
+
+    val flashcards: List<FlashcardItem> get() = flashcardsLazy.value
+    private val flashcardsLazy: Lazy<List<FlashcardItem>> = lazy(LazyThreadSafetyMode.SYNCHRONIZED) { (listOf(
         // Math
         FlashcardItem(
             id = "fc_math_1",
@@ -1224,7 +1439,8 @@ object FlashcardAndQuizBank {
     )
 
     /** بانک نهایی: سؤال‌های درس‌های پنهان بیرون، و هر سؤال (شناسه و [quizIdentityKey]) یک بار. */
-    val quizQuestions: List<QuizQuestionItem> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    val quizQuestions: List<QuizQuestionItem> get() = quizQuestionsLazy.value
+    private val quizQuestionsLazy: Lazy<List<QuizQuestionItem>> = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         rawQuizQuestions
             .filter { SubjectCatalog.getSubjectById(it.subjectId).id in SubjectCatalog.allowedCatalogSubjectIds }
             .distinctBy { it.id }
@@ -1969,20 +2185,22 @@ object FlashcardAndQuizBank {
     private val LESSON_TEACHING_COMPARATOR: Comparator<ZeroLesson> =
         compareBy({ it.grade.number }, { it.chapterNumber }, { it.sectionNumber }, { it.sectionType.ordinal }, { it.orderIndex })
 
-    val lessonsById: Map<String, ZeroLesson> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        allLessons.associateBy { it.id }
-    }
+    val lessonsById: Map<String, ZeroLesson>
+        get() = catalogById ?: run { allLessons; catalogById ?: allLessons.associateBy { it.id } }
 
-    val lessonsBySubjectSorted: Map<String, List<ZeroLesson>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    val lessonsBySubjectSorted: Map<String, List<ZeroLesson>> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         allLessons.groupBy { it.normalizedSubjectId() }
             .mapValues { (_, list) -> list.sortedWith(LESSON_TEACHING_COMPARATOR) }
     }
 
-    val flashcardsBySubject: Map<String, List<FlashcardItem>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    val flashcardsBySubject: Map<String, List<FlashcardItem>> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         flashcards.groupBy { SubjectCatalog.getSubjectById(it.subjectId).id }
     }
 
-    val quizQuestionsBySubject: Map<String, List<QuizQuestionItem>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    val quizQuestionsBySubject: Map<String, List<QuizQuestionItem>> by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         quizQuestions.groupBy { SubjectCatalog.getSubjectById(it.subjectId).id }
     }
 }
+
+/** یک منبع درس (یک شیء محتوا) که فقط با [load] ساخته می‌شود؛ [name] کلید آن در [LessonSourceIndex] است. */
+internal class LessonSource(val name: String, val load: () -> List<ZeroLesson>)

@@ -75,7 +75,7 @@ object LessonPrerequisites {
     /** پیش‌نیازهای پایهٔ دهمِ یک درس یازدهم/دوازدهم (برای نشان «پایه‌های لازم» در صفحهٔ درس). */
     fun tenthGradeFoundationsFor(lesson: ZeroLesson, allLessons: List<ZeroLesson>): List<ZeroLesson> {
         if (lesson.grade != Grade.G11 && lesson.grade != Grade.G12) return emptyList()
-        val byId = if (allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        val byId = if (FlashcardAndQuizBank.isGlobalCatalog(allLessons)) FlashcardAndQuizBank.lessonsById
         else allLessons.associateBy { it.id }
         val ids = LinkedHashSet<String>()
         ids += PrerequisiteGraphResolver.explicitPrerequisiteIdsFor(lesson.id)

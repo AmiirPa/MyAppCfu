@@ -379,7 +379,7 @@ private fun FullDetailMindMapSection(
             spacing = 6.dp,
             tag = "mindmap_branch_chips"
         ) {
-            items(branches.size) { idx ->
+            items(branches.size, key = { "mm_branch_$it" }, contentType = { "mm_branch_chip" }) { idx ->
                 val branch = branches[idx]
                 val bColor = Color(branch.colorHex)
                 val isSelected = idx == selectedBranchIndex
@@ -1438,7 +1438,12 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
     modifier: Modifier = Modifier
 ) {
     val subjects = remember { SubjectCatalog.subjects }
-    val allLessons = remember { FlashcardAndQuizBank.allLessons }
+    // fast-startup: فهرست کامل روی Dispatchers.Default (پیش‌تر روی ترد UI ساخته می‌شد).
+    val allLessons by androidx.compose.runtime.produceState(initialValue = emptyList<com.example.data.curriculum.ZeroLesson>()) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { FlashcardAndQuizBank.warmUpAsync(); FlashcardAndQuizBank.awaitCatalog() }.getOrDefault(emptyList())
+        }
+    }
     var selectedSubjectId by rememberSaveable { mutableStateOf(subjects.firstOrNull()?.id ?: "fonoon") }
     var selectedChapterFilter by rememberSaveable(selectedSubjectId) { mutableStateOf("همه") }
     var lessonSearchQuery by rememberSaveable(selectedSubjectId) { mutableStateOf("") }
