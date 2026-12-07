@@ -367,9 +367,6 @@ object FlashcardAndQuizBank {
         LessonSource("EnglishCompletion1406.lessons") { EnglishCompletion1406.lessons },
         LessonSource("EnglishZeroFinalCompletion1406.lessons") { EnglishZeroFinalCompletion1406.lessons },
         LessonSource("AroozAndLogicMethods1406.lessons") { AroozAndLogicMethods1406.lessons },
-        LessonSource("Sociology1Part1Completion1406.lessons") { Sociology1Part1Completion1406.lessons },
-        LessonSource("Sociology1Part2Completion1406.lessons") { Sociology1Part2Completion1406.lessons },
-        LessonSource("Sociology1Part3Completion1406.lessons") { Sociology1Part3Completion1406.lessons },
         LessonSource("SociologyGapsCompletion1406.lessons") { SociologyGapsCompletion1406.lessons },
         LessonSource("SocialBookIndex1406.lessons") { SocialBookIndex1406.lessons }, // v7 کتاب‌محور: تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406)
         LessonSource("Dini0Paye1406.lessons") { Dini0Paye1406.lessons }, // v7 پایه از صفر دین (۵ درس، پایه — تألیفی، tools/v7dini)
