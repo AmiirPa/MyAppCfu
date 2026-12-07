@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Konkur planner (library :planner, integrated into MyAppCfu).
+  - No <application android:name>, no launcher activity / activity-alias, no backup or locale config: the host app owns those.
+  - Every component is enabled only on API 26+ (@bool/kp_planner_enabled, values-v26), so the host can keep minSdk 24.
+  - Play-policy-sensitive features (overlay island, usage stats, device admin, accessibility, notification listener, call
+    screening, full-screen intent, promoted notifications) stay OFF until the student turns each one on inside the planner;
+    the planner then sends the student to the matching system screen. USE_EXACT_ALARM is not requested: exact alarms use
+    SCHEDULE_EXACT_ALARM with a canScheduleExactAlarms() check and an inexact fallback.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application>
+
+        <provider
+            android:name="ir.konkur.planner.PlannerInitProvider"
+            android:authorities="${applicationId}.konkurplanner.init"
+            android:exported="false"
+            android:enabled="@bool/kp_planner_enabled"
+            android:initOrder="50" />
+
+        <activity
+            android:name="ir.konkur.planner.notify.AlarmActivity"
+            android:exported="false"
+            android:enabled="@bool/kp_planner_enabled"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.Konkur" />
+
+        <activity
+            android:name="ir.konkur.planner.notify.WakeActivity"
+            android:exported="false"
+            android:enabled="@bool/kp_planner_enabled"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.Konkur" />
+
+        <!-- opt-in: activated only from the planner's focus settings (ACTION_ADD_DEVICE_ADMIN) -->
+        <receiver android:name="ir.konkur.planner.focus.GuardAdmin" android:exported="true" android:enabled="@bool/kp_planner_enabled"
+            android:label="@string/device_admin_label"
+            android:description="@string/device_admin_desc" android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin" />
+            <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter>
+        </receiver>
+        <receiver android:name="ir.konkur.planner.notify.WakeBedReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled" />
+        <receiver android:name="ir.konkur.planner.notify.AlarmReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled" />
+        <receiver android:name="ir.konkur.planner.notify.ActionReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled" />
+        <receiver android:name="ir.konkur.planner.widget.WidgetActionReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled" />
+        <receiver android:name="ir.konkur.planner.widget.ClockTickReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled" />
+        <!-- boot / app update / time change: re-arms every planner alarm (only after the planner was opened once) -->
+        <receiver android:name="ir.konkur.planner.notify.BootReceiver" android:exported="false" android:enabled="@bool/kp_planner_enabled">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- planner home-screen widgets (class names ir.konkur.planner.widget.W*; the host's StudyWidgetProvider is untouched) -->
+        <receiver android:name="ir.konkur.planner.widget.WSchedule" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_today">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_today" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WNext" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_next">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_next" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WClock" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_clock">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_clock" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WRing" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_ring">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_ring" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WWeek" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_week">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_week" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WQuick" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_quick">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_quick" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WReviews" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_reviews">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_reviews" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WTests" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_tests">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_tests" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WStreak" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_streak">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_streak" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WMonth" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_month">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_month" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WQuote" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_quote">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_quote" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WTimer" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_timer">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_timer" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WSubjects" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_subjects">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_subjects" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WOverall" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_overall">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_overall" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WKonkur" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_konkur">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_konkur" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WNahaei" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_nahaei">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_nahaei" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WFeedback" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_feedback">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_feedback" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WTomorrow" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_tomorrow">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_tomorrow" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WDayProg" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_dayprog">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_dayprog" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WHeat" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_heat">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_heat" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WReport" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_report">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_report" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WSarbaz" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_sarbaz">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_sarbaz" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WSarbazQuick" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_sarbaz_quick">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_sarbaz_quick" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WTip" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_tip">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_tip" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WBars" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_bars">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_bars" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WTimeline" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_timeline">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_timeline" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WNext3" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_next3">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_next3" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WDate" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_date">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_date" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WPass" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_pass">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_pass" />
+        </receiver>
+        <receiver android:name="ir.konkur.planner.widget.WBook" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/w4_book">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_book" />
+        </receiver>
+
+        <activity
+            android:name="ir.konkur.planner.widget.WidgetConfigActivity"
+            android:exported="true"
+            android:enabled="@bool/kp_planner_enabled"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.Konkur">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+
+        <provider
+            android:name="ir.konkur.planner.PlannerFileProvider"
+            android:authorities="${applicationId}.konkurplanner.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
+
+        <service
+            android:name="ir.konkur.planner.focus.FocusService"
+            android:exported="false"
+            android:enabled="@bool/kp_planner_enabled"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Study focus timer: keeps the study session timer visible and warns when distracting apps are opened during a scheduled study block." />
+        </service>
+
+        <!-- opt-in floating session island (needs «display over other apps», asked only when the student turns it on) -->
+        <service
+            android:name="ir.konkur.planner.island.IslandService"
+            android:exported="false"
+            android:enabled="@bool/kp_planner_enabled"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Floating study-session island: shows the running session's remaining time over other apps, opt-in, only while a session is active." />
+        </service>
+
+        <service android:name="ir.konkur.planner.v14.QuickTile" android:exported="true" android:enabled="@bool/kp_planner_enabled" android:label="@string/tile_label"
+            android:icon="@drawable/ic_tile_session" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="false" />
+        </service>
+
+        <service
+            android:name="ir.konkur.planner.focus.FocusAccessibility"
+            android:exported="true"
+            android:enabled="@bool/kp_planner_enabled"
+            android:label="@string/focus_access_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/focus_accessibility" />
+        </service>
+        <service
+            android:name="ir.konkur.planner.focus.NotifListener"
+            android:exported="true"
+            android:enabled="@bool/kp_planner_enabled"
+            android:label="@string/kp_planner_title"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="ir.konkur.planner.focus.CallScreener"
+            android:exported="true"
+            android:enabled="@bool/kp_planner_enabled"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
+    </application>
+</manifest>

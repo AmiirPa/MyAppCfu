@@ -1,0 +1,767 @@
+{
+ "schema_version": 1,
+ "generated": "1405/09/07",
+ "konkur_1405_held": {
+  "jalali": "1405/05/30",
+  "gregorian": "2026-08-21",
+  "weekday_fa": "جمعه",
+  "time": "صبح، شروع ۸:۰۰ (حضور ۷:۳۰)",
+  "note_fa": "کنکور ۱۴۰۵ ابتدا برای ۱۱-۱۲ تیر ۱۴۰۵ برنامه‌ریزی شده بود اما به ۲۹-۳۰ مرداد منتقل شد؛ گروه انسانی صبح جمعه ۳۰ مرداد.",
+  "sources": [
+   "https://ana.ir/fa/news/1076547/",
+   "https://khabaraani.ir/fa/news/578273/",
+   "https://konkur.in/117202/"
+  ]
+ },
+ "konkur_date_estimate_jalali": "1406/05/30",
+ "konkur_date_estimate_gregorian": "2027-08-21",
+ "konkur_date_estimate_note_fa": "تاریخ رسمی کنکور ۱۴۰۶ تا ۷ آذر ۱۴۰۵ اعلام نشده. طبق خواست کاربر، مبنا تاریخ برگزاری ۱۴۰۵ (۳۰ مرداد) گرفته شد؛ ۳۰ مرداد ۱۴۰۶ شنبه است و جمعهٔ نزدیک (۲۹ مرداد) تعطیل رسمی است. پیشنهاد: اپ امکان تغییر تاریخ را بدهد و یک «تاریخ محافظه‌کارانه» هم نگه دارد.",
+ "konkur_date_conservative_jalali": "1406/04/11",
+ "konkur_date_conservative_gregorian": "2027-07-02",
+ "konkur_date_conservative_note_fa": "برنامهٔ اولیهٔ سنجش برای ۱۴۰۵ اوایل تیر (۱۱-۱۲ تیر) بود؛ اگر ۱۴۰۶ به روال عادی برگردد کنکور حدود اوایل تیر خواهد بود. ۱۱ تیر ۱۴۰۶ جمعه است.",
+ "source_urls": [
+  "https://www.yjc.ir/fa/news/9132127/%D8%B6%D8%B1%D8%A7%DB%8C%D8%A8-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%DB%B1%DB%B4%DB%B0%DB%B6-%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D8%B4%D8%AF",
+  "https://www.tasnimnews.ir/fa/news/1405/07/22/3722464/",
+  "https://ana.ir/fa/news/1076547/",
+  "https://khabaraani.ir/fa/news/578273/",
+  "https://iranestekhdam.ir/storage/medias/2026-05-18/1779078392_NOTESar1405_v1.pdf",
+  "https://p30konkor.com/tedad-solat-konkur-ensani/",
+  "https://notruphil.com/daftarche-konkor-ensani/",
+  "https://drdars.ir/number-questions",
+  "https://www.tahsilico.com/web/articles/view/1868/"
+ ],
+ "booklets": [
+  {
+   "n": 1,
+   "title_fa": "دفترچه ۱: ریاضی، زبان و ادبیات فارسی، علوم اجتماعی، روان‌شناسی",
+   "questions": 80,
+   "minutes": 85
+  },
+  {
+   "n": 2,
+   "title_fa": "دفترچه ۲: عربی، تاریخ و جغرافیا، فلسفه و منطق، اقتصاد",
+   "questions": 80,
+   "minutes": 75
+  },
+  {
+   "n": 3,
+   "title_fa": "ویژه دیپلم علوم و معارف اسلامی (جایگزین دفترچه ۲)",
+   "questions": 80,
+   "minutes": 75
+  },
+  {
+   "n": 4,
+   "title_fa": "ویژه متقاضیان دانشگاه فرهنگیان و شهید رجایی",
+   "questions": 40,
+   "minutes": 60
+  }
+ ],
+ "total_questions": 160,
+ "total_minutes": 160,
+ "negative_marking_note_fa": null,
+ "per_subject_note_fa": "تعداد سؤال هر درس از دفترچه‌های ۱۴۰۵ (منابع غیررسمی متعدد، هم‌خوان با مجموع رسمی ۸۰+۸۰). زمان هر درس «پیشنهادی» و غیررسمی است؛ سنجش فقط زمان کل هر دفترچه را اعلام می‌کند.",
+ "coefficients_total": 38,
+ "subjects": [
+  {
+   "id": "math",
+   "title_fa": "ریاضی و آمار",
+   "booklet": 1,
+   "books": [
+    {
+     "id": "riazi10",
+     "code": "110212",
+     "title_fa": "ریاضی و آمار (۱)",
+     "grade": 10
+    },
+    {
+     "id": "riazi11",
+     "code": "111212",
+     "title_fa": "ریاضی و آمار (۲)",
+     "grade": 11
+    },
+    {
+     "id": "riazi12",
+     "code": "112212",
+     "title_fa": "ریاضی و آمار (۳)",
+     "grade": 12
+    }
+   ],
+   "konkur_questions": 20,
+   "konkur_minutes": 30,
+   "coefficient_ensani": 6,
+   "coefficient_farhangian_or_null": 6,
+   "final_exam_weight_note_fa": "ریاضی و آمار (۳) امتحان نهایی دوازدهم با ضریب ۷٫۷۱ در سابقه تحصیلی؛ ریاضی و آمار (۲) در سوابق یازدهمِ کنکور ۱۴۰۶ نیست."
+  },
+  {
+   "id": "economy",
+   "title_fa": "اقتصاد",
+   "booklet": 2,
+   "books": [
+    {
+     "id": "eqtesad10",
+     "code": "110221",
+     "title_fa": "اقتصاد",
+     "grade": 10
+    }
+   ],
+   "konkur_questions": 15,
+   "konkur_minutes": 15,
+   "coefficient_ensani": 2,
+   "coefficient_farhangian_or_null": 2,
+   "final_exam_weight_note_fa": "اقتصاد (پایه دهم) امتحان نهایی مؤثر در سوابق ندارد؛ فقط در کنکور."
+  },
+  {
+   "id": "literature",
+   "title_fa": "زبان و ادبیات فارسی (علوم و فنون ادبی)",
+   "booklet": 1,
+   "books": [
+    {
+     "id": "fonoon10",
+     "code": "110203",
+     "title_fa": "علوم و فنون ادبی (۱)",
+     "grade": 10
+    },
+    {
+     "id": "fonoon11",
+     "code": "111203",
+     "title_fa": "علوم و فنون ادبی (۲)",
+     "grade": 11
+    },
+    {
+     "id": "fonoon12",
+     "code": "112203",
+     "title_fa": "علوم و فنون ادبی (۳)",
+     "grade": 12
+    }
+   ],
+   "konkur_questions": 30,
+   "konkur_minutes": 30,
+   "coefficient_ensani": 8,
+   "coefficient_farhangian_or_null": 8,
+   "final_exam_weight_note_fa": "علوم و فنون ادبی (۳) نهایی دوازدهم با ضریب ۸٫۶۸. (فارسی ۳ عمومی جدا با ضریب ۱۱٫۰۹ و فارسی ۲ با ۵٫۹۵ فقط در سوابق‌اند و در کنکور سؤال ندارند.)"
+  },
+  {
+   "id": "arabic",
+   "title_fa": "عربی تخصصی",
+   "booklet": 2,
+   "books": [
+    {
+     "id": "arabi10",
+     "code": "110207",
+     "title_fa": "عربی، زبان قرآن (۱) انسانی",
+     "grade": 10
+    },
+    {
+     "id": "arabi11",
+     "code": "111207",
+     "title_fa": "عربی، زبان قرآن (۲) انسانی",
+     "grade": 11
+    },
+    {
+     "id": "arabi12",
+     "code": "112207",
+     "title_fa": "عربی، زبان قرآن (۳) انسانی",
+     "grade": 12
+    }
+   ],
+   "konkur_questions": 20,
+   "konkur_minutes": 20,
+   "coefficient_ensani": 5,
+   "coefficient_farhangian_or_null": 5,
+   "final_exam_weight_note_fa": "عربی ۳ (زبان تخصصی رشته) نهایی دوازدهم ضریب ۴٫۳۰؛ عربی ۲ نهایی یازدهم ضریب ۴٫۲۳."
+  },
+  {
+   "id": "history",
+   "title_fa": "تاریخ",
+   "booklet": 2,
+   "books": [
+    {
+     "id": "tarikh10",
+     "code": "110219",
+     "title_fa": "تاریخ (۱) ایران و جهان باستان",
+     "grade": 10
+    },
+    {
+     "id": "tarikh11",
+     "code": "111219",
+     "title_fa": "تاریخ (۲) از بعثت تا پایان صفویه",
+     "grade": 11
+    },
+    {
+     "id": "tarikh12",
+     "code": "112219",
+     "title_fa": "تاریخ (۳) ایران و جهان معاصر",
+     "grade": 12
+    }
+   ],
+   "konkur_questions": 13,
+   "konkur_minutes": 10,
+   "coefficient_ensani": 2.6,
+   "coefficient_farhangian_or_null": 2.6,
+   "final_exam_weight_note_fa": "تاریخ ۳ نهایی دوازدهم ضریب ۵٫۳۸؛ تاریخ ۲ نهایی یازدهم ضریب ۵٫۲۴. ضریب کنکور ۵ مشترکِ «تاریخ و جغرافیا» است.",
+   "note_fa": "زمان پیشنهادی ۲۰ دقیقه برای تاریخ+جغرافیا با هم است؛ تقسیم ۱۰/۱۰ تقریبی است.",
+   "coefficient_shared_group": "history_geography",
+   "coefficient_shared_total": 5,
+   "coefficient_split_note_fa": "ضریب ۵ کنکور برای «تاریخ و جغرافیا» با هم است؛ برای برنامه‌ریزی به نسبت تعداد سؤال (۱۳ و ۱۲ از ۲۵) تقسیم شد: تاریخ ۲٫۶ و جغرافیا ۲٫۴. جمع ضرایب = ۳۸ (coefficients_total)."
+  },
+  {
+   "id": "geography",
+   "title_fa": "جغرافیا",
+   "booklet": 2,
+   "books": [
+    {
+     "id": "joghrafi10",
+     "code": "110218",
+     "title_fa": "جغرافیای ایران",
+     "grade": 10
+    },
+    {
+     "id": "joghrafi11",
+     "code": "111218",
+     "title_fa": "جغرافیا (۲) ناحیه‌ای",
+     "grade": 11
+    },
+    {
+     "id": "joghrafi12",
+     "code": "112218",
+     "title_fa": "جغرافیا (۳) کاربردی",
+     "grade": 12
+    }
+   ],
+   "konkur_questions": 12,
+   "konkur_minutes": 10,
+   "coefficient_ensani": 2.4,
+   "coefficient_farhangian_or_null": 2.4,
+   "final_exam_weight_note_fa": "جغرافیا ۳ نهایی دوازدهم ضریب ۷٫۷۱؛ جغرافیا ۲ در سوابق یازدهمِ ۱۴۰۶ نیست. ضریب کنکور ۵ مشترکِ «تاریخ و جغرافیا».",
+   "coefficient_shared_group": "history_geography",
+   "coefficient_shared_total": 5,
+   "coefficient_split_note_fa": "ضریب ۵ کنکور برای «تاریخ و جغرافیا» با هم است؛ برای برنامه‌ریزی به نسبت تعداد سؤال (۱۳ و ۱۲ از ۲۵) تقسیم شد: تاریخ ۲٫۶ و جغرافیا ۲٫۴. جمع ضرایب = ۳۸ (coefficients_total)."
+  },
+  {
+   "id": "sociology",
+   "title_fa": "علوم اجتماعی (جامعه‌شناسی)",
+   "booklet": 1,
+   "books": [
+    {
+     "id": "jameeh10",
+     "code": "110220",
+     "title_fa": "جامعه‌شناسی (۱)",
+     "grade": 10
+    },
+    {
+     "id": "jameeh11",
+     "code": "111222",
+     "title_fa": "جامعه‌شناسی (۲)",
+     "grade": 11
+    },
+    {
+     "id": "jameeh12",
+     "code": "112222",
+     "title_fa": "جامعه‌شناسی (۳)",
+     "grade": 12
+    }
+   ],
+   "konkur_questions": 15,
+   "konkur_minutes": 13,
+   "coefficient_ensani": 5,
+   "coefficient_farhangian_or_null": 5,
+   "final_exam_weight_note_fa": "جامعه‌شناسی ۳ نهایی دوازدهم ضریب ۴٫۹۶؛ جامعه‌شناسی ۲ نهایی یازدهم ضریب ۴٫۸۲.",
+   "note_fa": "زمان پیشنهادی ۲۵ دقیقه برای علوم اجتماعی+روان‌شناسی با هم است؛ تقسیم ۱۳/۱۲ تقریبی است."
+  },
+  {
+   "id": "philosophy_logic",
+   "title_fa": "فلسفه و منطق",
+   "booklet": 2,
+   "books": [
+    {
+     "id": "mantegh10",
+     "code": "110223",
+     "title_fa": "منطق",
+     "grade": 10
+    },
+    {
+     "id": "falsafe11",
+     "code": "111226",
+     "title_fa": "فلسفه (۱)",
+     "grade": 11
+    },
+    {
+     "id": "falsafe12",
+     "code": "112226",
+     "title_fa": "فلسفه (۲)",
+     "grade": 12
+    }
+   ],
+   "konkur_questions": 20,
+   "konkur_minutes": 20,
+   "coefficient_ensani": 5,
+   "coefficient_farhangian_or_null": 5,
+   "final_exam_weight_note_fa": "فلسفه ۲ (پایه دوازدهم) نهایی با ضریب ۵٫۵۵؛ منطق و فلسفه ۱ نهایی مؤثر ندارند.",
+   "note_fa": "تفکیک رسمی تعداد سؤال منطق و فلسفه اعلام نشده (null)."
+  },
+  {
+   "id": "psychology",
+   "title_fa": "روان‌شناسی",
+   "booklet": 1,
+   "books": [
+    {
+     "id": "ravan11",
+     "code": "111224",
+     "title_fa": "روان‌شناسی",
+     "grade": 11
+    }
+   ],
+   "konkur_questions": 15,
+   "konkur_minutes": 12,
+   "coefficient_ensani": 2,
+   "coefficient_farhangian_or_null": 2,
+   "final_exam_weight_note_fa": "روان‌شناسی (یازدهم) در سوابق تحصیلی کنکور ۱۴۰۶ نیست (فهرست ۶ درس یازدهم)."
+  }
+ ],
+ "rules_1406": {
+  "share_konkur_percent": 40,
+  "share_sabeghe_percent": 60,
+  "share_grade11_percent": 17,
+  "share_grade12_percent": 43,
+  "effect": "قطعی (هم یازدهم هم دوازدهم)",
+  "general_subjects_in_konkur": false,
+  "general_subjects_note_fa": "دروس عمومی (فارسی، دینی، زبان، عربی عمومی) در دفترچه تستی کنکور نیستند و فقط از طریق امتحان نهایی در سوابق اثر دارند.",
+  "konkur_once_per_year": true,
+  "konkur_1405_valid_for_1406": false,
+  "sabeghe_grade12_ensani": [
+   {
+    "course": "فارسی ۳",
+    "coef": 11.09,
+    "type": "عمومی"
+   },
+   {
+    "course": "تعلیمات دینی ۳",
+    "coef": 8.47,
+    "type": "عمومی"
+   },
+   {
+    "course": "زبان خارجی ۳",
+    "coef": 6.05,
+    "type": "عمومی"
+   },
+   {
+    "course": "سلامت و بهداشت",
+    "coef": 1.76,
+    "type": "عمومی"
+   },
+   {
+    "course": "ریاضی و آمار ۳",
+    "coef": 7.71,
+    "type": "تخصصی"
+   },
+   {
+    "course": "علوم و فنون ادبی ۳",
+    "coef": 8.68,
+    "type": "تخصصی"
+   },
+   {
+    "course": "عربی ۳ (زبان تخصصی رشته)",
+    "coef": 4.3,
+    "type": "تخصصی"
+   },
+   {
+    "course": "تاریخ ۳",
+    "coef": 5.38,
+    "type": "تخصصی"
+   },
+   {
+    "course": "جغرافیا ۳",
+    "coef": 7.71,
+    "type": "تخصصی"
+   },
+   {
+    "course": "جامعه‌شناسی ۳",
+    "coef": 4.96,
+    "type": "تخصصی"
+   },
+   {
+    "course": "فلسفه ۲",
+    "coef": 5.55,
+    "type": "تخصصی"
+   }
+  ],
+  "sabeghe_grade11_ensani": [
+   {
+    "course": "فارسی ۲",
+    "coef": 5.95,
+    "type": "عمومی"
+   },
+   {
+    "course": "تعلیمات دینی ۲",
+    "coef": 4.78,
+    "type": "عمومی"
+   },
+   {
+    "course": "زبان خارجی ۲",
+    "coef": 3.32,
+    "type": "عمومی"
+   },
+   {
+    "course": "عربی ۲ (زبان تخصصی رشته)",
+    "coef": 4.23,
+    "type": "تخصصی"
+   },
+   {
+    "course": "تاریخ ۲",
+    "coef": 5.24,
+    "type": "تخصصی"
+   },
+   {
+    "course": "جامعه‌شناسی ۲",
+    "coef": 4.82,
+    "type": "تخصصی"
+   }
+  ],
+  "sabeghe_note_fa": "ضرایب از دفترچه راهنمای ۱۴۰۵ سنجش (صفحات ۴۸-۴۹)؛ اطلاعیه ۱ مهر ۱۴۰۵ سنجش تصریح می‌کند ضرایب سوابق ۱۴۰۶ «همانند ۱۴۰۴ و ۱۴۰۵» است و دروس یازدهم همان ۶ درس است.",
+  "sources": [
+   "https://www.yjc.ir/fa/news/9132127/%D8%B6%D8%B1%D8%A7%DB%8C%D8%A8-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%DB%B1%DB%B4%DB%B0%DB%B6-%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D8%B4%D8%AF",
+   "https://www.tasnimnews.ir/fa/news/1405/07/22/3722464/",
+   "https://iranestekhdam.ir/storage/medias/2026-05-18/1779078392_NOTESar1405_v1.pdf"
+  ]
+ },
+ "final_exams": {
+  "khordad_1405_actual_grade12_ensani": [
+   {
+    "jalali": "1405/04/21",
+    "course": "تعلیمات دینی ۳"
+   },
+   {
+    "jalali": "1405/04/23",
+    "course": "فارسی ۳"
+   },
+   {
+    "jalali": "1405/04/25",
+    "course": "جغرافیا ۳"
+   },
+   {
+    "jalali": "1405/04/28",
+    "course": "ریاضی و آمار ۳"
+   },
+   {
+    "jalali": "1405/04/30",
+    "course": "عربی ۳"
+   },
+   {
+    "jalali": "1405/05/01",
+    "course": "زبان خارجی ۳"
+   },
+   {
+    "jalali": "1405/05/04",
+    "course": "فلسفه ۲"
+   },
+   {
+    "jalali": "1405/05/06",
+    "course": "جامعه‌شناسی ۳"
+   },
+   {
+    "jalali": "1405/05/08",
+    "course": "سلامت و بهداشت"
+   },
+   {
+    "jalali": "1405/05/10",
+    "course": "تاریخ ۳"
+   },
+   {
+    "jalali": "1405/05/12",
+    "course": "علوم و فنون ادبی ۳"
+   }
+  ],
+  "khordad_1405_actual_grade11_ensani": [
+   {
+    "jalali": "1405/04/22",
+    "course": "فارسی ۲"
+   },
+   {
+    "jalali": "1405/04/27",
+    "course": "تاریخ ۲"
+   },
+   {
+    "jalali": "1405/04/29",
+    "course": "عربی ۲"
+   },
+   {
+    "jalali": "1405/04/31",
+    "course": "زبان خارجی ۲"
+   },
+   {
+    "jalali": "1405/05/03",
+    "course": "جامعه‌شناسی ۲"
+   },
+   {
+    "jalali": "1405/05/05",
+    "course": "دین و زندگی ۲"
+   }
+  ],
+  "khordad_1405_original_plan_grade12_ensani": {
+   "start": "1405/03/03",
+   "end": "1405/03/31",
+   "note_fa": "برنامه اولیه (اعلام ۱۸ اسفند ۱۴۰۴) پیش از تعویق به تیر/مرداد."
+  },
+  "dates_estimate": {
+   "grade12_start_jalali": "1406/03/02",
+   "grade12_end_jalali": "1406/03/31",
+   "estimate": true,
+   "note_fa": "برنامه خرداد ۱۴۰۶ هنوز منتشر نشده؛ برآورد بر اساس برنامه اولیهٔ ۱۴۰۵ (۳ تا ۳۱ خرداد) است. ۱۴۰۵ به‌دلیل شرایط خاص به ۲۱ تیر–۱۲ مرداد منتقل شد."
+  },
+  "sabeghe_weight_note_fa": "سوابق ۶۰٪ (یازدهم ۱۷٪ + دوازدهم ۴۳٪) با تأثیر قطعی. فقط نمرات آزمون‌های نهایی خرداد سابقه محسوب می‌شوند؛ امتحانات شهریور و دی در سوابق اثر ندارند. ترمیم/ایجاد سابقه فقط در نوبت خرداد. از سال تحصیلی ۱۴۰۴-۱۴۰۵ ترمیم اولی می‌تواند تک‌درس یا همه دروس باشد؛ ترمیم مجدد (کسانی که از خرداد ۱۴۰۳ به بعد ترمیم کرده‌اند) بدون محدودیت دفعات ولی با انتخاب همهٔ دروس نهایی آن پایه؛ نمرهٔ ترمیم (نه بالاترین نمره) ملاک است و غیبت در یک درس، کل آن نوبت ترمیم را بی‌اثر می‌کند. ثبت‌نام ترمیم ۱۴۰۵: ۲ تا ۲۰ تیر در my.medu.ir / my.sanjesh.org؛ هزینه هر درس ۹۵۰ هزار ریال.",
+  "sources": [
+   "https://ino.school/blog/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A2%DB%8C-%D9%86%D9%88-507/",
+   "https://kanoon.shop/emtehan-nahaei/",
+   "https://www.khabaronline.ir/news/2268392/",
+   "http://www.tasnimnews.ir/fa/news/1405/04/23/3647285/",
+   "https://www.mehrnews.com/news/6838466/",
+   "https://khabarfarsi.com/u/250187381"
+  ]
+ },
+ "farhangian": {
+  "booklet_subjects": [
+   {
+    "id": "hoosh_moallemi",
+    "title_fa": "هوش و استعداد معلمی",
+    "questions": 20,
+    "minutes": 40,
+    "coefficient": 3,
+    "sources_fa": "فاقد منبع (درک متن، استدلال منطقی، طبقه‌بندی، مقایسه کمّی، مسائل عددی)"
+   },
+   {
+    "id": "talim_tarbiat",
+    "title_fa": "تعلیم و تربیت اسلامی",
+    "questions": 20,
+    "minutes": 20,
+    "coefficient": 2,
+    "sources_fa": "سه فصل اول «مهارت معلمی» (محسن قرائتی) + دین و زندگی ۱ انسانی (کد ۱۱۰۲۰۵، بخش دوم درس ۹ تا ۱۴، ص ۹۶-۱۵۸) + دین و زندگی ۲ انسانی (کد ۱۱۱۲۰۵، درس ۱۶ تا ۱۸، ص ۱۹۶-۲۳۰)"
+   }
+  ],
+  "uses_konkur_booklet": true,
+  "final_shares_percent": {
+   "konkur_ensani": 15,
+   "teacher_test": 10,
+   "sabeghe": 50,
+   "shayestegi_interview": 25
+  },
+  "interview_invite_rule_fa": "معرفی چندبرابر ظرفیت به ارزیابی شایستگی منحصراً بر اساس نمره کل کنکور + آزمون تربیت معلم؛ حداقل تراز ۵۰۰۰ در هر دو و حداقل ۵۰٪ نمره ارزیابی شایستگی الزامی.",
+  "extra_stages_fa": [
+   "ارزیابی شایستگی معلمی (عمومی و تخصصی؛ مصاحبه/کانون ارزیابی) توسط آموزش‌وپرورش",
+   "بررسی صلاحیت عمومی (گزینش)",
+   "معاینات/سلامت جسمانی و روانی",
+   "آزمون عملی برای برخی رشته‌ها (تربیت‌بدنی، هنر)"
+  ],
+  "notes_fa": "اطلاعات از دفترچه راهنمای ۱۴۰۵ (آزمون سراسری و دانشجو-معلم). دفترچه ۱۴۰۶ هنوز منتشر نشده. داوطلب فرهنگیان همان دفترچه‌های اختصاصی انسانی (۱۶۰ سؤال) را می‌زند و دفترچه ۴ (۴۰ سؤال/۶۰ دقیقه) را هم پاسخ می‌دهد. ضرایب دروس کنکور برای رتبه فرهنگیان همان ضرایب گروه انسانی است.",
+  "sources": [
+   "https://iranestekhdam.ir/storage/medias/2026-05-18/1779078392_NOTESar1405_v1.pdf",
+   "https://8meduct.cfu.ac.ir/data/cnf1777373317/uploads/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87_%D8%B1%DB%8C%D8%B2%DB%8C_%D8%AF%D8%B1_%D8%B1%D9%88%D8%B2%D9%87%D8%A7%DB%8C_%D9%86%D8%B2%D8%AF%DB%8C%DA%A9_%D8%A2%D8%B2%D9%85%D9%88%D9%86_%D8%B3%D8%B1%D8%A7%D8%B3%D8%B1%DB%8C.pdf",
+   "https://ana.ir/fa/news/1076547/"
+  ]
+ },
+ "past_konkur_booklets": [
+  {
+   "year": 1398,
+   "label": "سراسری داخل 1398",
+   "type": "dakhel",
+   "structure": "1 دفترچه اختصاصی",
+   "specialized_questions": 180,
+   "minutes": null,
+   "general_section_included": true,
+   "note_fa": "ساختار پیش از ۱۴۰۲: یک دفترچه عمومی (۱۰۰ سؤال) + اختصاصی؛ بخش عمومی را برای کنکور ۱۴۰۶ نزنید. بر اساس کتاب‌های چاپ‌های قدیمی‌تر؛ برخی سؤال‌ها ممکن است با کتاب فعلی منطبق نباشند.",
+   "id": "k1398_dakhel_0"
+  },
+  {
+   "year": 1398,
+   "label": "خارج از کشور 1398",
+   "type": "kharej",
+   "structure": "1 دفترچه اختصاصی",
+   "specialized_questions": 180,
+   "minutes": null,
+   "general_section_included": true,
+   "note_fa": "ساختار پیش از ۱۴۰۲: یک دفترچه عمومی (۱۰۰ سؤال) + اختصاصی؛ بخش عمومی را برای کنکور ۱۴۰۶ نزنید. بر اساس کتاب‌های چاپ‌های قدیمی‌تر؛ برخی سؤال‌ها ممکن است با کتاب فعلی منطبق نباشند.",
+   "id": "k1398_kharej_1"
+  },
+  {
+   "year": 1399,
+   "label": "سراسری داخل 1399",
+   "type": "dakhel",
+   "structure": "1 دفترچه اختصاصی",
+   "specialized_questions": 180,
+   "minutes": null,
+   "general_section_included": true,
+   "note_fa": "ساختار پیش از ۱۴۰۲: یک دفترچه عمومی (۱۰۰ سؤال) + اختصاصی؛ بخش عمومی را برای کنکور ۱۴۰۶ نزنید. بر اساس کتاب‌های چاپ‌های قدیمی‌تر؛ برخی سؤال‌ها ممکن است با کتاب فعلی منطبق نباشند.",
+   "id": "k1399_dakhel_2"
+  },
+  {
+   "year": 1399,
+   "label": "خارج از کشور 1399",
+   "type": "kharej",
+   "structure": "1 دفترچه اختصاصی",
+   "specialized_questions": 180,
+   "minutes": null,
+   "general_section_included": true,
+   "note_fa": "ساختار پیش از ۱۴۰۲: یک دفترچه عمومی (۱۰۰ سؤال) + اختصاصی؛ بخش عمومی را برای کنکور ۱۴۰۶ نزنید. بر اساس کتاب‌های چاپ‌های قدیمی‌تر؛ برخی سؤال‌ها ممکن است با کتاب فعلی منطبق نباشند.",
+   "id": "k1399_kharej_3"
+  },
+  {
+   "year": 1400,
+   "label": "سراسری داخل 1400",
+   "type": "dakhel",
+   "structure": "1 دفترچه اختصاصی",
+   "specialized_questions": 180,
+   "minutes": null,
+   "general_section_included": true,
+   "note_fa": "ساختار پیش از ۱۴۰۲: یک دفترچه عمومی (۱۰۰ سؤال) + اختصاصی؛ بخش عمومی را برای کنکور ۱۴۰۶ نزنید. بر اساس کتاب‌های چاپ‌های قدیمی‌تر؛ برخی سؤال‌ها ممکن است با کتاب فعلی منطبق نباشند.",
+   "id": "k1400_dakhel_4"
+  },
+  {
+   "year": 1400,
+   "label": "خارج از کشور 1400",
+   "type": "kharej",
+   "structure": "1 دفترچه اختصاصی",
+   "specialized_questions": 180,
+   "minutes": null,
+   "general_section_included": true,
+   "note_fa": "ساختار پیش از ۱۴۰۲: یک دفترچه عمومی (۱۰۰ سؤال) + اختصاصی؛ بخش عمومی را برای کنکور ۱۴۰۶ نزنید. بر اساس کتاب‌های چاپ‌های قدیمی‌تر؛ برخی سؤال‌ها ممکن است با کتاب فعلی منطبق نباشند.",
+   "id": "k1400_kharej_5"
+  },
+  {
+   "year": 1401,
+   "label": "سراسری داخل ۱۴۰۱ (تیر)",
+   "type": "dakhel",
+   "structure": "2 دفترچه اختصاصی",
+   "specialized_questions": 175,
+   "minutes": null,
+   "general_section_included": true,
+   "note_fa": "ساختار پیش از ۱۴۰۲: یک دفترچه عمومی (۱۰۰ سؤال) + اختصاصی؛ بخش عمومی را برای کنکور ۱۴۰۶ نزنید. بر اساس کتاب‌های چاپ‌های قدیمی‌تر؛ برخی سؤال‌ها ممکن است با کتاب فعلی منطبق نباشند.",
+   "id": "k1401_dakhel_6"
+  },
+  {
+   "year": 1401,
+   "label": "خارج از کشور ۱۴۰۱",
+   "type": "kharej",
+   "structure": "2 دفترچه اختصاصی",
+   "specialized_questions": 175,
+   "minutes": null,
+   "general_section_included": true,
+   "note_fa": "ساختار پیش از ۱۴۰۲: یک دفترچه عمومی (۱۰۰ سؤال) + اختصاصی؛ بخش عمومی را برای کنکور ۱۴۰۶ نزنید. بر اساس کتاب‌های چاپ‌های قدیمی‌تر؛ برخی سؤال‌ها ممکن است با کتاب فعلی منطبق نباشند.",
+   "id": "k1401_kharej_7"
+  },
+  {
+   "year": 1402,
+   "label": "نوبت اول ۱۴۰۲ (دی ۱۴۰۱)",
+   "type": "dakhel",
+   "structure": "2 دفترچه",
+   "specialized_questions": 160,
+   "minutes": 160,
+   "general_section_included": false,
+   "note_fa": "ساختار جدید: فقط اختصاصی، ۲ دفترچه، ۱۶۰ سؤال/۱۶۰ دقیقه (ترتیب دروس در دفترچه‌ها در برخی سال‌ها کمی متفاوت است).",
+   "id": "k1402_dakhel_8"
+  },
+  {
+   "year": 1402,
+   "label": "نوبت دوم ۱۴۰۲ (تیر)",
+   "type": "dakhel",
+   "structure": "2 دفترچه",
+   "specialized_questions": 160,
+   "minutes": 160,
+   "general_section_included": false,
+   "note_fa": "ساختار جدید: فقط اختصاصی، ۲ دفترچه، ۱۶۰ سؤال/۱۶۰ دقیقه (ترتیب دروس در دفترچه‌ها در برخی سال‌ها کمی متفاوت است).",
+   "id": "k1402_dakhel_9"
+  },
+  {
+   "year": 1402,
+   "label": "خارج از کشور ۱۴۰۲",
+   "type": "kharej",
+   "structure": "2 دفترچه",
+   "specialized_questions": 160,
+   "minutes": 160,
+   "general_section_included": false,
+   "note_fa": "ساختار جدید: فقط اختصاصی، ۲ دفترچه، ۱۶۰ سؤال/۱۶۰ دقیقه (ترتیب دروس در دفترچه‌ها در برخی سال‌ها کمی متفاوت است).",
+   "id": "k1402_kharej_10"
+  },
+  {
+   "year": 1403,
+   "label": "نوبت اول ۱۴۰۳ (اردیبهشت)",
+   "type": "dakhel",
+   "structure": "2 دفترچه",
+   "specialized_questions": 160,
+   "minutes": 160,
+   "general_section_included": false,
+   "note_fa": "ساختار جدید: فقط اختصاصی، ۲ دفترچه، ۱۶۰ سؤال/۱۶۰ دقیقه (ترتیب دروس در دفترچه‌ها در برخی سال‌ها کمی متفاوت است).",
+   "id": "k1403_dakhel_11"
+  },
+  {
+   "year": 1403,
+   "label": "نوبت دوم ۱۴۰۳ (تیر)",
+   "type": "dakhel",
+   "structure": "2 دفترچه",
+   "specialized_questions": 160,
+   "minutes": 160,
+   "general_section_included": false,
+   "note_fa": "ساختار جدید: فقط اختصاصی، ۲ دفترچه، ۱۶۰ سؤال/۱۶۰ دقیقه (ترتیب دروس در دفترچه‌ها در برخی سال‌ها کمی متفاوت است).",
+   "id": "k1403_dakhel_12"
+  },
+  {
+   "year": 1403,
+   "label": "خارج از کشور ۱۴۰۳",
+   "type": "kharej",
+   "structure": "2 دفترچه",
+   "specialized_questions": 160,
+   "minutes": 160,
+   "general_section_included": false,
+   "note_fa": "ساختار جدید: فقط اختصاصی، ۲ دفترچه، ۱۶۰ سؤال/۱۶۰ دقیقه (ترتیب دروس در دفترچه‌ها در برخی سال‌ها کمی متفاوت است).",
+   "id": "k1403_kharej_13"
+  },
+  {
+   "year": 1404,
+   "label": "نوبت اول ۱۴۰۴ (اردیبهشت)",
+   "type": "dakhel",
+   "structure": "2 دفترچه",
+   "specialized_questions": 160,
+   "minutes": 160,
+   "general_section_included": false,
+   "note_fa": "ساختار جدید: فقط اختصاصی، ۲ دفترچه، ۱۶۰ سؤال/۱۶۰ دقیقه (ترتیب دروس در دفترچه‌ها در برخی سال‌ها کمی متفاوت است).",
+   "id": "k1404_dakhel_14"
+  },
+  {
+   "year": 1404,
+   "label": "نوبت دوم ۱۴۰۴ (تیر)",
+   "type": "dakhel",
+   "structure": "2 دفترچه",
+   "specialized_questions": 160,
+   "minutes": 160,
+   "general_section_included": false,
+   "note_fa": "ساختار جدید: فقط اختصاصی، ۲ دفترچه، ۱۶۰ سؤال/۱۶۰ دقیقه (ترتیب دروس در دفترچه‌ها در برخی سال‌ها کمی متفاوت است).",
+   "id": "k1404_dakhel_15"
+  },
+  {
+   "year": 1404,
+   "label": "خارج از کشور ۱۴۰۴",
+   "type": "kharej",
+   "structure": "2 دفترچه",
+   "specialized_questions": 160,
+   "minutes": 160,
+   "general_section_included": false,
+   "note_fa": "ساختار جدید: فقط اختصاصی، ۲ دفترچه، ۱۶۰ سؤال/۱۶۰ دقیقه (ترتیب دروس در دفترچه‌ها در برخی سال‌ها کمی متفاوت است).",
+   "id": "k1404_kharej_16"
+  },
+  {
+   "year": 1405,
+   "label": "سراسری ۱۴۰۵ (مرداد، تک‌نوبتی)",
+   "type": "dakhel",
+   "structure": "2 دفترچه",
+   "specialized_questions": 160,
+   "minutes": 160,
+   "general_section_included": false,
+   "note_fa": "ساختار جدید: فقط اختصاصی، ۲ دفترچه، ۱۶۰ سؤال/۱۶۰ دقیقه (ترتیب دروس در دفترچه‌ها در برخی سال‌ها کمی متفاوت است). نزدیک‌ترین به کنکور ۱۴۰۶؛ برای آزمون جامع پایانی نگه دارید.",
+   "id": "k1405_dakhel_17"
+  }
+ ],
+ "past_konkur_booklets_note_fa": "کنکور خارج از کشور ۱۴۰۵ در منابع یافت نشد (null). کنکورهای ۱۴۰۰ و قبل ۱۸۰ سؤال اختصاصی داشتند (ترکیب دروس قدیمی). منبع دانلود: sanjesh.org و آرشیوها.",
+ "past_konkur_booklets_sources": [
+  "https://www.aligebra.com/konkur/ensani/",
+  "https://www.bargdanesh.ir/konkur",
+  "https://abolfazlfatemi.ir/arshiv-soalat.html"
+ ]
+}

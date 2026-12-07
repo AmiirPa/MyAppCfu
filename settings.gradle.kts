@@ -25,3 +25,5 @@ dependencyResolutionManagement {
 rootProject.name = "Sefr Ta Farhangian"
 
 include(":app")
+// Konkur planner v15.1 (library: screens, widgets, notifications, alarms, planning engine)
+include(":planner")

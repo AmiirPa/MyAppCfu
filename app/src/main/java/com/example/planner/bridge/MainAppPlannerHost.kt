@@ -1,0 +1,103 @@
+package com.example.planner.bridge
+
+import android.content.Context
+import android.content.Intent
+import com.example.MainActivity
+import com.example.data.adaptive.AdaptiveEngine
+import com.example.data.adaptive.ReviewScheduler
+import com.example.data.curriculum.ArabicBookIndex1406
+import com.example.data.curriculum.BookIndex1406
+import com.example.data.curriculum.DiniEnglishBookIndex1406
+import com.example.data.curriculum.FarhangianBookIndex1406
+import com.example.data.curriculum.FlashcardAndQuizBank
+import com.example.data.curriculum.Grade
+import com.example.data.curriculum.PhiloMathBookIndex1406
+import com.example.data.curriculum.SocialBookIndex1406
+import com.example.data.curriculum.SubjectCatalog
+import com.example.data.curriculum.ZeroLesson
+import com.example.data.curriculum.normalizedSubjectId
+import com.example.data.local.ActiveAccount
+import com.example.data.local.LocalKonkoorStore
+import ir.konkur.planner.bridge.HostCompletedLesson
+import ir.konkur.planner.bridge.HostLesson
+import ir.konkur.planner.bridge.HostReview
+import ir.konkur.planner.bridge.PlannerHost
+import ir.konkur.planner.bridge.TextbookLessonRef
+
+/**
+ * The main app's side of the planner bridge (see ir.konkur.planner.bridge.PlannerHost). Named in the app manifest as
+ * meta-data «ir.konkur.planner.HOST» and created by reflection, so the planner library never depends on app classes.
+ * Read-only: it reads the lesson catalog, the lesson progress (LocalKonkoorStore) and the review cards (AdaptiveEngine)
+ * and never writes them. Called off the main thread.
+ */
+class MainAppPlannerHost : PlannerHost {
+
+    override fun findLesson(context: Context, ref: TextbookLessonRef): HostLesson? = runCatching {
+        val grade = Grade.entries.getOrNull(ref.grade) ?: return null
+        val candidates = FlashcardAndQuizBank.allLessons.filter { it.grade == grade && it.normalizedSubjectId() == ref.hostSubjectId }
+        val byNumber = candidates.filter { PlannerLessonNumbers.bookLessonNo(it) == ref.lessonNo }.minByOrNull { it.sortKey }
+        val lesson = byNumber ?: PlannerLessonNumbers.byTitle(candidates, ref.title)
+        lesson?.let { HostLesson(it.id, it.normalizedSubjectId(), it.title) }
+    }.getOrNull()
+
+    override fun completedLessons(context: Context): List<HostCompletedLesson> = runCatching {
+        val store = LocalKonkoorStore(context.applicationContext, currentAccount())
+        val done = store.lessonProgress.value.filter { it.isCompleted }
+        if (done.isEmpty()) return emptyList()
+        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        done.mapNotNull { p ->
+            val l = byId[p.lessonId] ?: return@mapNotNull null
+            HostCompletedLesson(l.id, l.normalizedSubjectId(), l.grade.number.takeIf { it in 10..12 }, PlannerLessonNumbers.bookLessonNo(l))
+        }
+    }.getOrDefault(emptyList())
+
+    override fun dueReviews(context: Context, epochDay: Long): List<HostReview> = runCatching {
+        val cards = AdaptiveEngine.create(context.applicationContext, currentAccount()).reviewCards.value
+        val due = ReviewScheduler.buildReviewQueue(cards, epochDay, 40)
+        if (due.isEmpty()) return emptyList()
+        val byId = if (FlashcardAndQuizBank.isLessonsLoaded) FlashcardAndQuizBank.allLessons.associateBy { it.id } else emptyMap()
+        due.map { c ->
+            val lesson = byId[c.topicId]
+            val title = lesson?.title ?: "مرور ${SubjectCatalog.getSubjectById(c.subjectId).shortTitle}"
+            HostReview(c.itemId, lesson?.id, lesson?.normalizedSubjectId() ?: c.subjectId, title, c.nextReviewEpochDay)
+        }
+    }.getOrDefault(emptyList())
+
+    override fun openLesson(context: Context, lessonId: String): Boolean = runCatching {
+        context.startActivity(Intent(context, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(PlannerLaunch.EXTRA_OPEN_LESSON, lessonId)
+        })
+        true
+    }.getOrDefault(false)
+
+    override fun plannerIntent(context: Context): Intent =
+        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+    private fun currentAccount(): String? =
+        ActiveAccount.uid ?: runCatching { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid }.getOrNull()
+}
+
+/** official textbook lesson numbers of the app's lessons, from its own book indexes (null for supplementary / zero lessons) */
+internal object PlannerLessonNumbers {
+    private val LEADING = Regex("^\\s*درس\\s*([0-9۰-۹]+)")
+
+    fun bookLessonNo(l: ZeroLesson): Int? {
+        BookIndex1406.slot(l.id)?.let { s -> return if (s.isBookLesson) s.lesson else null }
+        val n = PhiloMathBookIndex1406.bookLessonNum(l.id) ?: SocialBookIndex1406.bookLessonNum(l.id)
+            ?: DiniEnglishBookIndex1406.bookLessonNum(l.id) ?: ArabicBookIndex1406.bookLessonNum(l.id)
+            ?: FarhangianBookIndex1406.bookLessonNum(l.id)
+        if (n != null) return n.takeIf { it in 1..98 }
+        return LEADING.find(l.title)?.groupValues?.get(1)?.let(::digits)
+    }
+
+    fun byTitle(candidates: List<ZeroLesson>, title: String): ZeroLesson? {
+        val t = norm(title)
+        if (t.length < 3) return null
+        return candidates.filter { norm(it.title).contains(t) }.minByOrNull { it.sortKey }
+    }
+
+    private fun norm(s: String) = s.replace('ي', 'ی').replace('ك', 'ک').replace("\u200c", " ").replace(Regex("\\s+"), " ").trim()
+
+    private fun digits(s: String): Int? = s.map { c -> if (c in '۰'..'۹') '0' + (c - '۰') else c }.joinToString("").toIntOrNull()
+}
