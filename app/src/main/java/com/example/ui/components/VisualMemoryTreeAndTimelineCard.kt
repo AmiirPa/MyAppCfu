@@ -1157,8 +1157,9 @@ private fun StepByStepComposeGrammarAnimator(
                                     text = "💡 توضیح مرحله ${frame.stepNumber}: ${frame.explanation}",
                                     style = MaterialTheme.typography.bodySmall
                                 )
-                                BiDiText(
-                                    text = "🔑 رمز کنکوری: ${frame.memoryTrick}",
+                                val shownTrick = com.example.data.curriculum.MnemonicPurge1406.display(frame.memoryTrick)
+                                if (shownTrick.isNotBlank()) BiDiText(
+                                    text = "🔑 رمز کنکوری: $shownTrick",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
                                     color = activeScenario.accentColor
