@@ -25,7 +25,9 @@ data class ZeroStep(
     val title: String,
     val simpleExplanation: String,
     val visualDiagramText: String = "",
-    val memoryTrick: String = ""
+    val memoryTrick: String = "",
+    /** رمز قبلی وقتی MnemonicQuality1406 رمز عمومی/تکراری را با رمز مرتبط عوض کرده (هیچ رمزی حذف نمی‌شود). */
+    val legacyMemoryTrick: String = ""
 ) {
     constructor(
         stepNumber: Int,

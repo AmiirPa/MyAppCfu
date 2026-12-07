@@ -525,7 +525,8 @@ object ArabicTextProcessor {
                 title = processArabicText(step.title),
                 simpleExplanation = processArabicText(step.simpleExplanation),
                 visualDiagramText = processArabicText(step.visualDiagramText),
-                memoryTrick = processArabicText(step.memoryTrick)
+                memoryTrick = processArabicText(step.memoryTrick),
+                legacyMemoryTrick = step.legacyMemoryTrick
             )
         },
         goldenFormulas = lesson.goldenFormulas.map { processArabicText(it) },
