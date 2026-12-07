@@ -148,6 +148,19 @@ class MathEngineGlobalSuiteTest {
         assertEquals(listOf("A − (A − C) = A ∩ C"), islands(MathEngine.isolateInline("چون A - (A - C) = A ∩ C است")))
     }
 
+    // ---------- Answer sheets (cfu-answers report): options, primes, step chains ----------
+    @Test fun answer_sheet_options_primes_and_steps_keep_order() {
+        listOf("(A∪B)′", "(A′∩B′)′", "(A∪B′)∩(A′∪B)", "[(B−A)−C]∪[(C−B)−A]", "[B−(A∩C)]∪[C−(A∩B)]").forEach { opt ->
+            val out = MathEngine.formatProse(opt, persianDigits = true)
+            assertEquals("option must be ONE LTR island in written order (prime on the right): $out", listOf(opt), islands(out))
+        }
+        val step = "هاشور دو تکه است: تکه‌ای از B که نه در A است و نه در C، یعنی (B−A)−C، و تکه‌ای از C که نه در A است و نه در B، یعنی (C−B)−A."
+        assertTrue(islands(MathEngine.formatProse(step, true)).containsAll(listOf("(B−A)−C", "(C−B)−A")))
+        val chain = "۲. چون A − (A − B) = A ∩ B، گزینهٔ ۳ هم همان است."
+        assertTrue(islands(MathEngine.formatProse(chain, true)).contains("A − (A − B) = A ∩ B"))
+        assertEquals(listOf("A − (A − B) = A ∩ B"), islands(MathEngine.formatProse("A − (A − B) = A ∩ B", true)))
+    }
+
     // ---------- Part 7: unary vs binary minus, hyphens in prose ----------
     @Test fun minus_roles_from_tokens() {
         fun roles(s: String): List<ProseMathTokenizer.DashRole> {
