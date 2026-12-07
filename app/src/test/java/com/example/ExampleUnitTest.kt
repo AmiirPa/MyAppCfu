@@ -342,30 +342,7 @@ class ExampleUnitTest {
         val roundedScore = Math.round(score).toInt()
         assertEquals(61, roundedScore) // (60 - 5) / 90 * 100 = 55/90 * 100 = 61.11 -> 61%
 
-        // Verify LessonProgressEntity instantiation
-        val progress = com.example.data.local.LessonProgressEntity(
-            lessonId = "lesson_funoon_1",
-            subjectId = "funoon",
-            isCompleted = true,
-            isBookmarked = true,
-            userNote = "نکته عروض",
-            masteryPercent = 85
-        )
-        assertEquals("lesson_funoon_1", progress.lessonId)
-        assertTrue(progress.isCompleted)
-        assertTrue(progress.isBookmarked)
-        assertEquals(85, progress.masteryPercent)
-
-        // Verify ExamResultEntity instantiation
-        val examResult = com.example.data.local.ExamResultEntity(
-            subjectId = "arabi",
-            subjectTitle = "عربی تخصصی",
-            correctCount = correct,
-            totalCount = total,
-            scorePercent = roundedScore
-        )
-        assertEquals("arabi", examResult.subjectId)
-        assertEquals(61, examResult.scorePercent)
+        // (KonkoorDatabase/Room entities were never instantiated by the app and were removed in fast-startup.)
     }
 
     @Test

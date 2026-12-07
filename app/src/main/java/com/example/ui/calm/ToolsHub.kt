@@ -173,7 +173,8 @@ fun StudyResourcesScreen(nav: CalmNavigator) {
     )
     val books = listOf(
         HubEntry("کتاب‌های درسی (PDF)", "منابع رسمی آموزش‌وپرورش", Icons.AutoMirrored.Filled.LibraryBooks, ToolGreen, Route.Tool(ToolId.LIBRARY), "res_library"),
-        HubEntry("آرشیو همهٔ درس‌ها", "جستجوی کامل در همهٔ درس‌ها", Icons.AutoMirrored.Filled.MenuBook, ToolTeal, Route.Tool(ToolId.ALL_LESSONS), "res_all_lessons")
+        HubEntry("آرشیو همهٔ درس‌ها", "جستجوی کامل در همهٔ درس‌ها", Icons.AutoMirrored.Filled.MenuBook, ToolTeal, Route.Tool(ToolId.ALL_LESSONS), "res_all_lessons"),
+        HubEntry("مسیر مرحله‌ای کنکور ۱۴۰۶", "ایستگاه‌به‌ایستگاه: ادبیات، عربی، دین، روان‌شناسی، جامعه‌شناسی", Icons.Filled.School, ToolAmber, Route.Tool(ToolId.STAGED_PATH), "res_staged_path")
     )
     val labs = listOf(
         HubEntry("آزمایشگاه یادگیری", "۸ کارگاه تعاملی، نمودارها و نکات رتبه‌ها", Icons.Filled.Science, ToolSky, Route.Tool(ToolId.LABS), "res_labs"),
