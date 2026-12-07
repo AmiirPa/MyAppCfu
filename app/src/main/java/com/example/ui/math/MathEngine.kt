@@ -169,9 +169,38 @@ object MathEngine {
      */
     fun formatProse(raw: String, persianDigits: Boolean = com.example.ui.components.BidiFormatter.usePersianDigits): String {
         if (raw.isEmpty()) return raw
-        val formatted = runCatching { com.example.ui.components.BidiFormatter.formatMixedPersianText(raw, persianDigits) }
-            .getOrElse { isolateInline(raw, persianDigits) }
-        return formatted.split('\n').joinToString("\n") { isolateLtrLine(it) }
+        // links and e-mail addresses are never math: kept byte-for-byte (no Persian digits, no minus) as LTR isolates
+        val urls = ArrayList<String>()
+        val protectedRaw = if (raw.contains("://") || raw.contains("www.")) protectUrls(raw, urls) else raw
+        val formatted = runCatching { com.example.ui.components.BidiFormatter.formatMixedPersianText(protectedRaw, persianDigits) }
+            .getOrElse { isolateInline(protectedRaw, persianDigits) }
+        val lines = formatted.split('\n').joinToString("\n") { isolateLtrLine(it) }
+        if (urls.isEmpty()) return lines
+        val out = StringBuilder(lines.length + urls.sumOf { it.length + 2 })
+        for (ch in lines) {
+            val k = ch - URL_PLACEHOLDER_BASE
+            if (k in urls.indices) out.append(LRI).append(urls[k]).append(PDI) else out.append(ch)
+        }
+        return out.toString()
+    }
+
+    private const val URL_PLACEHOLDER_BASE = '\uEF00'
+
+    /** Replaces each `scheme://…` or `www.…` run (up to a space, a Persian letter or a closing bracket/quote) by a placeholder. */
+    private fun protectUrls(raw: String, urls: MutableList<String>): String {
+        val sb = StringBuilder(raw.length)
+        var i = 0
+        while (i < raw.length) {
+            val atUrl = raw.startsWith("http://", i) || raw.startsWith("https://", i) || raw.startsWith("www.", i)
+            if (!atUrl || urls.size >= 0xF0) { sb.append(raw[i]); i++; continue }
+            var j = i
+            while (j < raw.length && !raw[j].isWhitespace() && !LatexParser.isRtlLetter(raw[j]) && raw[j] !in "()[]«»\"'،؛") j++
+            while (j > i && raw[j - 1] in ".,;:!?") j-- // sentence punctuation after a link stays prose
+            urls.add(raw.substring(i, j))
+            sb.append(URL_PLACEHOLDER_BASE + (urls.size - 1))
+            i = j
+        }
+        return sb.toString()
     }
 
     /**
