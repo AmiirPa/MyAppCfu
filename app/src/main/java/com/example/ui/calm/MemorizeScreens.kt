@@ -152,8 +152,8 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                     if (!kindOk) return@filter false
                     val unlearnedOk = !onlyUnlearned || !store.isMemorized(LessonMemo.itemKey(h.scope, h.item))
                     if (!unlearnedOk) return@filter false
-                    q.length < 2 || h.item.title.contains(q, ignoreCase = true) ||
-                        h.item.detail.contains(q, ignoreCase = true) ||
+                    q.length < 2 || com.example.ui.math.MathEngine.matches(h.item.title, q) ||
+                        com.example.ui.math.MathEngine.matches(h.item.detail, q) ||
                         h.source.contains(q, ignoreCase = true)
                 }
                 .take(80)
@@ -357,8 +357,8 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
             if (q.isEmpty()) g
             else {
                 val matchedItems = g.items.filter {
-                    it.title.contains(q, ignoreCase = true) ||
-                        it.detail.contains(q, ignoreCase = true) ||
+                    com.example.ui.math.MathEngine.matches(it.title, q) ||
+                        com.example.ui.math.MathEngine.matches(it.detail, q) ||
                         g.title.contains(q, ignoreCase = true)
                 }
                 if (matchedItems.isEmpty()) null else g.copy(items = matchedItems)
@@ -649,7 +649,7 @@ private fun FlashcardMemoList(subjectId: String, nav: CalmNavigator) {
     val filtered = remember(items, query, onlyUnlearned, store.keys) {
         val q = query.trim()
         items.filter { item ->
-            val qOk = q.isEmpty() || item.title.contains(q, true) || item.detail.contains(q, true)
+            val qOk = q.isEmpty() || com.example.ui.math.MathEngine.matches(item.title, q) || com.example.ui.math.MathEngine.matches(item.detail, q)
             val uOk = !onlyUnlearned || !store.isMemorized(LessonMemo.itemKey(scope, item))
             qOk && uOk
         }

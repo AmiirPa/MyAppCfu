@@ -33,7 +33,7 @@ internal object LessonPracticeBank1406Economics {
             question = "درآمد کل یک کارگاه ۵۰۰ میلیون و هزینه‌های آن ۳۸۰ میلیون تومان است. سود چند میلیون تومان است؟",
             options = listOf("۸۸۰", "۳۸۰", "۵۰۰", "۱۲۰"),
             correctIndex = 3,
-            explanation = "سود = درآمد کل − هزینهٔ کل = ۵۰۰ − ۳۸۰ = ۱۲۰."
+            explanation = "سود = درآمد کل − هزینهٔ کل = \\(۵۰۰-۳۸۰=۱۲۰\\)."
         ),
         LessonPracticeQuestion(
             lessonId = "eco-new-01-kasbokar-karafarini",
@@ -313,7 +313,7 @@ internal object LessonPracticeBank1406Economics {
             question = "کارگاهی روی مرز، با تغییر از ۱۰۰ میز و ۵۰ صندلی به ۸۰ میز و ۹۰ صندلی می‌رسد. هزینهٔ فرصت ۴۰ صندلی اضافه چیست؟",
             options = listOf("۸۰ میز", "۲۰ میز", "۴۰ میز", "۱۰ میز"),
             correctIndex = 1,
-            explanation = "برای ۴۰ صندلی بیشتر، ۱۰۰ − ۸۰ = ۲۰ میز از دست رفته است."
+            explanation = "برای ۴۰ صندلی بیشتر، \\(۱۰۰-۸۰=۲۰\\) میز از دست رفته است."
         ),
         LessonPracticeQuestion(
             lessonId = "eco-new-04-marz-emkanat-tolid",
@@ -443,7 +443,7 @@ internal object LessonPracticeBank1406Economics {
             question = "در مثال کتاب با VAT ده درصد، پارچه‌باف پارچه را ۵٬۰۰۰ تومان می‌فروشد و پنبه را ۱٬۰۰۰ تومان خریده است. پرداخت خالص او چقدر است؟",
             options = listOf("۴۰۰ تومان", "۵۰۰ تومان", "۱۰۰ تومان", "۶۰۰ تومان"),
             correctIndex = 0,
-            explanation = "مالیات هر مرحله ۱۰٪ ارزش افزوده است: ۱۰٪ × (۵٬۰۰۰ − ۱٬۰۰۰) = ۴۰۰ تومان."
+            explanation = "مالیات هر مرحله ۱۰٪ ارزش افزوده است: \\(۱۰٪\\times (۵٬۰۰۰-۱٬۰۰۰)=۴۰۰\\) تومان."
         ),
         LessonPracticeQuestion(
             lessonId = "eco-new-06-naghsh-dolat",
@@ -573,7 +573,7 @@ internal object LessonPracticeBank1406Economics {
             question = "در کشوری جمعیت فعال ۲۰ میلیون و تعداد بیکاران ۲ میلیون نفر است. نرخ بیکاری چند است؟",
             options = listOf("۲۰٪", "۹٪", "۱۱٪", "۱۰٪"),
             correctIndex = 3,
-            explanation = "نرخ بیکاری = بیکاران ÷ جمعیت فعال = ۲ ÷ ۲۰ = ۱۰٪."
+            explanation = "نرخ بیکاری = بیکاران ÷ جمعیت فعال × ۱۰۰ = \\(\\frac{۲}{۲۰}\\times ۱۰۰=۱۰٪\\)."
         ),
         LessonPracticeQuestion(
             lessonId = "eco-new-08-rokud-bikari-faqr",
@@ -663,7 +663,7 @@ internal object LessonPracticeBank1406Economics {
             question = "شاخص قیمت از ۲۰۰ به ۲۵۰ رسیده است. نرخ تورم کدام است؟",
             options = listOf("۲۵٪", "۵۰٪", "۲۰٪", "۱۲۵٪"),
             correctIndex = 0,
-            explanation = "(۲۵۰ − ۲۰۰) ÷ ۲۰۰ = ۲۵٪."
+            explanation = "\\(\\frac{۲۵۰-۲۰۰}{۲۰۰}\\times ۱۰۰=۲۵٪\\)."
         ),
         LessonPracticeQuestion(
             lessonId = "eco-new-09-tavarom",
@@ -833,7 +833,7 @@ internal object LessonPracticeBank1406Economics {
             question = "GDP کشوری از ۱۰۰۰ به ۱۰۵۰ (به قیمت ثابت) رسیده است. رشد اقتصادی چند درصد است؟",
             options = listOf("۵۰٪", "۱۰٫۵٪", "۱٪", "۵٪"),
             correctIndex = 3,
-            explanation = "(۱۰۵۰ − ۱۰۰۰) ÷ ۱۰۰۰ = ۵٪."
+            explanation = "\\(\\frac{۱۰۵۰-۱۰۰۰}{۱۰۰۰}\\times ۱۰۰=۵٪\\)."
         ),
         LessonPracticeQuestion(
             lessonId = "eco-new-11-roshd-pishraft",
@@ -903,7 +903,7 @@ internal object LessonPracticeBank1406Economics {
             question = "درآمد ماهانهٔ خانواده‌ای ۲۰ میلیون و مخارجش ۱۷ میلیون تومان است. پس‌انداز ماهانه چند است؟",
             options = listOf("۳۷ میلیون", "۳ میلیون", "۱۷ میلیون", "۱٫۵ میلیون"),
             correctIndex = 1,
-            explanation = "پس‌انداز = درآمد − مخارج = ۲۰ − ۱۷ = ۳."
+            explanation = "پس‌انداز = درآمد − مخارج = \\(۲۰-۱۷=۳\\)."
         ),
         LessonPracticeQuestion(
             lessonId = "eco-new-12-budjebandi",
@@ -993,7 +993,7 @@ internal object LessonPracticeBank1406Economics {
             question = "کالایی ۴ میلیون تومان قیمت دارد و با ۲۵٪ تخفیف فروخته می‌شود. قیمت پس از تخفیف چند است؟",
             options = listOf("۱ میلیون", "۳٫۷۵ میلیون", "۲٫۵ میلیون", "۳ میلیون"),
             correctIndex = 3,
-            explanation = "۲۵٪ × ۴ = ۱ میلیون تخفیف؛ ۴ − ۱ = ۳ میلیون."
+            explanation = "\\(۲۵٪\\times ۴=۱\\) میلیون تخفیف؛ \\(۴-۱=۳\\) میلیون."
         ),
         LessonPracticeQuestion(
             lessonId = "eco-new-13-tasmimgiri-makharej",
@@ -1013,7 +1013,7 @@ internal object LessonPracticeBank1406Economics {
             question = "کالای «الف» ۳۰۰ هزار تومان و ۳ سال عمر و کالای «ب» ۵۰۰ هزار تومان و ۱۰ سال عمر دارد. هزینهٔ سالانهٔ کدام کمتر است؟",
             options = listOf("الف (۱۰۰ هزار در سال)", "ب (۵۰ هزار در سال)", "برابرند", "نمی‌توان مقایسه کرد"),
             correctIndex = 1,
-            explanation = "الف: ۳۰۰ ÷ ۳ = ۱۰۰ هزار؛ ب: ۵۰۰ ÷ ۱۰ = ۵۰ هزار در سال."
+            explanation = "الف: \\(۳۰۰\\div ۳=۱۰۰\\) هزار؛ ب: \\(۵۰۰\\div ۱۰=۵۰\\) هزار در سال."
         ),
         LessonPracticeQuestion(
             lessonId = "eco-new-13-tasmimgiri-makharej",
@@ -1103,7 +1103,7 @@ internal object LessonPracticeBank1406Economics {
             question = "اگر نرخ سود سپرده ۱۸٪ و تورم ۲۵٪ باشد، بازده واقعی سپرده تقریباً چگونه است؟",
             options = listOf("مثبت (حدود ۷٪)", "۴۳٪", "منفی (حدود ۷٪−)", "صفر"),
             correctIndex = 2,
-            explanation = "بازده واقعی ≈ نرخ سود اسمی − تورم = ۱۸ − ۲۵ = ۷−٪."
+            explanation = "بازده واقعی ≈ نرخ سود اسمی − تورم = \\(۱۸٪-۲۵٪=-۷٪\\)."
         ),
         LessonPracticeQuestion(
             lessonId = "eco-new-14-pasandaz-sarmayegozari",
