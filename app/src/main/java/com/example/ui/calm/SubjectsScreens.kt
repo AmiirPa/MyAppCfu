@@ -336,6 +336,7 @@ private fun SubjectDirectoryRow(
         onClick = onOpenSubject,
         badge = studyBadgesText(subjectStudyBadges(summary.meta.id)),
         modifier = modifier
+            .prefetchSubjectOnPress(summary.meta.id)
             .padding(horizontal = hPad, vertical = 6.dp)
             .testTag("subject_card_${summary.meta.id}")
     )
@@ -349,12 +350,16 @@ private fun androidx.compose.foundation.lazy.LazyListScope.subjectRows(
     onOpen: (SubjectSummary) -> Unit
 ) {
     if (columns <= 1) {
-        items(list, key = { keyPrefix + it.meta.id }) { s -> SubjectDirectoryRow(s, onOpenSubject = { onOpen(s) }) }
+        items(list, key = { keyPrefix + it.meta.id }) { s ->
+            PrefetchSubjectWhenVisible(s.meta.id)
+            SubjectDirectoryRow(s, onOpenSubject = { onOpen(s) })
+        }
     } else {
         val rows = list.chunked(columns)
         items(rows, key = { r -> keyPrefix + r.joinToString("+") { it.meta.id } }) { r ->
             Row(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding / 2)) {
                 r.forEach { s ->
+                    PrefetchSubjectWhenVisible(s.meta.id)
                     Box(Modifier.weight(1f)) {
                         SubjectDirectoryRow(s, onOpenSubject = { onOpen(s) }, hPad = ScreenPadding / 2)
                     }
@@ -373,8 +378,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.subjectRows(
 @Composable
 fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val lessons = remember(subjectId, uiState.allLessons) { subjectLessonsInOrder(subjectId, uiState.allLessons) }
-    val books = remember(subjectId, lessons) { buildBooks(subjectId, lessons, cacheable = uiState.allLessons === FlashcardAndQuizBank.allLessons) }
+    // fast-startup: تا فهرست کامل آماده نیست، فقط همین درس روی Dispatchers.Default ساخته می‌شود (کش‌شده).
+    val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)
+    val loadingLessons = isSubjectLoading(subjectId, source)
+    val lessons = remember(subjectId, source) { subjectLessonsInOrder(subjectId, source) }
+    val books = remember(subjectId, lessons) { buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source)) }
     // «پایه از صفر» همیشه اول (کتاب SUB_ZERO یا درس‌های علامت‌خورده)، بعد کتاب‌های دهم/یازدهم/دوازدهم.
     val zeroLessons = remember(lessons) { lessons.filter { it.isFromZeroFoundation() } }
     val bookList = remember(books) {
@@ -450,6 +458,10 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             } else {
                 lessonItems(matches, uiState, nav, meta.color)
             }
+            return@LazyColumn
+        }
+        if (loadingLessons) {
+            item(key = "subject_loading", contentType = "loading") { CatalogLoadingSkeleton() }
             return@LazyColumn
         }
         item(key = "subject_memorizables", contentType = "memo_entry") {
@@ -620,9 +632,10 @@ private fun BookFeatureCard(
 @Composable
 fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val book = remember(subjectId, bookKey, uiState.allLessons) {
-        val lessons = subjectLessonsInOrder(subjectId, uiState.allLessons)
-        buildBooks(subjectId, lessons, cacheable = uiState.allLessons === FlashcardAndQuizBank.allLessons).firstOrNull { it.key == bookKey }
+    val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)
+    val book = remember(subjectId, bookKey, source) {
+        val lessons = subjectLessonsInOrder(subjectId, source)
+        buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source)).firstOrNull { it.key == bookKey }
     }
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("book_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "hdr", contentType = "hdr") {
@@ -650,7 +663,8 @@ fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav:
             book?.let { StudyBadgePills(bookStudyBadges(subjectId, it.grade), Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp)) }
         }
         if (book == null) {
-            item { QuietNote("این کتاب پیدا نشد.") }
+            if (isSubjectLoading(subjectId, source)) item(key = "book_loading") { CatalogLoadingSkeleton() }
+            else item { QuietNote("این کتاب پیدا نشد.") }
             return@LazyColumn
         }
         bookLessonItems(book, uiState, nav, meta.color)
@@ -811,8 +825,9 @@ private fun SubjectViewModePill(
 @Composable
 fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val chapter = remember(subjectId, chapterKey, uiState.allLessons) {
-        val lessons = subjectLessonsInOrder(subjectId, uiState.allLessons)
+    val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)
+    val chapter = remember(subjectId, chapterKey, source) {
+        val lessons = subjectLessonsInOrder(subjectId, source)
         buildChapters(lessons, alreadySorted = true).firstOrNull { it.key == chapterKey }
     }
     var searchQuery by rememberSaveable(subjectId, chapterKey) { mutableStateOf("") }
@@ -847,6 +862,9 @@ fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState
                     modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
                 )
             }
+        }
+        if (chapter == null && isSubjectLoading(subjectId, source)) {
+            item(key = "chapter_loading") { CatalogLoadingSkeleton() }
         }
         lessonItems(filteredLessons, uiState, nav, meta.color)
     }
@@ -1015,13 +1033,13 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
     var selectedCategory by rememberSaveable { mutableStateOf("ALL") }
     val available = remember(forQuiz, summaries, uiState.allQuizQuestions, uiState.allFlashcards) {
         val ids = if (forQuiz) {
-            if (uiState.allQuizQuestions === FlashcardAndQuizBank.quizQuestions) {
+            if (FlashcardAndQuizBank.isGlobalQuizzes(uiState.allQuizQuestions)) {
                 FlashcardAndQuizBank.quizQuestionsBySubject.keys
             } else {
                 uiState.allQuizQuestions.mapTo(HashSet()) { SubjectCatalog.getSubjectById(it.subjectId).id }
             }
         } else {
-            if (uiState.allFlashcards === FlashcardAndQuizBank.flashcards) {
+            if (FlashcardAndQuizBank.isGlobalFlashcards(uiState.allFlashcards)) {
                 FlashcardAndQuizBank.flashcardsBySubject.keys
             } else {
                 uiState.allFlashcards.mapTo(HashSet()) { SubjectCatalog.getSubjectById(it.subjectId).id }

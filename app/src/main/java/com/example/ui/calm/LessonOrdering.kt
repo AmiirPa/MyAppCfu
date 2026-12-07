@@ -19,7 +19,7 @@ private val orderedCache = ConcurrentHashMap<String, List<ZeroLesson>>()
 
 /** درس‌های یک درس (subject) به ترتیب کتاب درسی و با رعایت پیش‌نیازها. */
 fun subjectLessonsInOrder(subjectId: String, allLessons: List<ZeroLesson>): List<ZeroLesson> {
-    val global = allLessons === FlashcardAndQuizBank.allLessons
+    val global = FlashcardAndQuizBank.isGlobalCatalog(allLessons)
     if (global) orderedCache[subjectId]?.let { return it }
     val base = if (global) {
         FlashcardAndQuizBank.lessonsBySubjectSorted[subjectId].orEmpty()
@@ -76,7 +76,7 @@ fun pendingPrerequisites(
 ): List<ZeroLesson> {
     val ids = runCatching { PrerequisiteGraphResolver.explicitPrerequisiteIdsFor(lesson.id) }.getOrDefault(emptyList())
     if (ids.isEmpty()) return emptyList()
-    val byId = FlashcardAndQuizBank.lessonsById
+    val byId = FlashcardAndQuizBank.lessonsByIdIfReady() // fast-startup: هرگز روی ترد UI نمی‌سازد
     return ids.mapNotNull { byId[it] }.filter { !isCompleted(it.id) }
 }
 
@@ -85,7 +85,7 @@ fun pendingPrerequisites(
  * با دنبال کردن اولین پیش‌نیاز صریح در هر مرحله.
  */
 fun prerequisiteChain(lesson: ZeroLesson, maxDepth: Int = 5): List<ZeroLesson> {
-    val byId = FlashcardAndQuizBank.lessonsById
+    val byId = FlashcardAndQuizBank.lessonsByIdIfReady() // fast-startup: هرگز روی ترد UI نمی‌سازد
     val chain = ArrayList<ZeroLesson>()
     val seen = HashSet<String>()
     var current: ZeroLesson? = lesson

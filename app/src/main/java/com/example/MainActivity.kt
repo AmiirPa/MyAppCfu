@@ -25,6 +25,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.example.data.adaptive.AdaptiveEngine
 import com.example.data.firebase.KonkoorCloudRepository
 import com.example.data.firebase.CloudWriteOutbox
@@ -43,59 +47,72 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 
 /**
+ * وابستگی‌های ViewModel (خواندن SharedPreferences/JSON، Firebase Auth، موتور تطبیقی) — fast-startup:
+ * روی Dispatchers.IO ساخته می‌شوند تا ترد UI در onCreate درگیر دیسک نشود. معنای داده همان قبلی است.
+ */
+private class KonkoorDeps(
+    val userId: String?,
+    val store: LocalKonkoorStore?,
+    val outbox: CloudWriteOutbox?,
+    val repo: KonkoorCloudRepository?,
+    val adaptiveEngine: AdaptiveEngine?,
+    val focusStore: FocusSessionStore?
+) {
+    companion object {
+        fun build(appContext: Context): KonkoorDeps {
+            val user = try { Firebase.auth.currentUser } catch (_: Exception) { null }
+            // Per-account local data: the signed-in uid gets its own store (guest = null).
+            // App-wide singletons (memorised items, lesson marks) read the active account too.
+            ActiveAccount.set(user?.uid)
+            val store = try { LocalKonkoorStore(appContext, user?.uid) } catch (_: Exception) { null }
+            val outbox = try { CloudWriteOutbox(appContext) } catch (_: Exception) { null }
+            val repo = if (user != null) {
+                try { KonkoorCloudRepository(appContext) } catch (_: Exception) { null }
+            } else null
+            val adaptiveEngine = try { AdaptiveEngine.create(appContext, user?.uid) } catch (_: Exception) { null }
+            val focusStore = try { FocusSessionStore(appContext, accountId = user?.uid) } catch (_: Exception) { null }
+            return KonkoorDeps(user?.uid, store, outbox, repo, adaptiveEngine, focusStore)
+        }
+    }
+}
+
+/**
  * Factory owned by [MainActivity]'s [androidx.lifecycle.ViewModelStore] so
  * [KonkoorViewModel] survives every Android 16 / 17 configuration change
  * (rotation, foldable fold/unfold, split-screen, desktop windowing resize,
  * dark mode toggle, and font-scale change) without losing UI state or leaking
- * Firestore listeners.
+ * Firestore listeners. [deps] is null only when the ViewModel already exists
+ * (configuration change), in which case [create] is never called.
  */
 private class KonkoorViewModelFactory(
-    private val appContext: Context
+    private val deps: KonkoorDeps?
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (!modelClass.isAssignableFrom(KonkoorViewModel::class.java)) {
             throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
-        val user = try { Firebase.auth.currentUser } catch (_: Exception) { null }
-        // Per-account local data: the signed-in uid gets its own store (guest = null).
-        // App-wide singletons (memorised items, lesson marks) read the active account too.
-        ActiveAccount.set(user?.uid)
-        val store = try {
-            LocalKonkoorStore(appContext, user?.uid)
-        } catch (_: Exception) { null }
-        val outbox = try {
-            CloudWriteOutbox(appContext)
-        } catch (_: Exception) { null }
-        val repo = if (user != null) {
-            try { KonkoorCloudRepository(appContext) } catch (_: Exception) { null }
-        } else null
-        val adaptiveEngine = try {
-            AdaptiveEngine.create(appContext, user?.uid)
-        } catch (_: Exception) { null }
-        val focusStore = try {
-            FocusSessionStore(appContext, accountId = user?.uid)
-        } catch (_: Exception) { null }
-        if (focusStore != null) {
-            sharedPomodoroTimer.sessionRecorder = focusStore
+        val d = deps ?: throw MissingDeps()
+        if (d.focusStore != null) {
+            sharedPomodoroTimer.sessionRecorder = d.focusStore
         }
-        return KonkoorViewModel(repo, user?.uid, store, adaptiveEngine, focusStore, outbox) as T
+        return KonkoorViewModel(d.repo, d.userId, d.store, d.adaptiveEngine, d.focusStore, d.outbox) as T
     }
 }
 
+private class MissingDeps : RuntimeException()
+
 class MainActivity : ComponentActivity() {
 
-    private val viewModel: KonkoorViewModel by lazy(LazyThreadSafetyMode.NONE) {
-        ViewModelProvider(
-            this,
-            KonkoorViewModelFactory(applicationContext)
-        )[KonkoorViewModel::class.java]
+    /** ViewModel موجود (تغییر پیکربندی) بدون ساخت وابستگی‌ها؛ null اگر هنوز ساخته نشده. */
+    private fun existingViewModelOrNull(): KonkoorViewModel? = try {
+        ViewModelProvider(this, KonkoorViewModelFactory(null))[KonkoorViewModel::class.java]
+    } catch (_: MissingDeps) {
+        null
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // پیش‌بارگذاری فوری درس‌ها روی ترد پس‌زمینه در لحظهٔ ورود به برنامه
-        com.example.data.curriculum.FlashcardAndQuizBank.warmUpAsync()
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
@@ -126,9 +143,28 @@ class MainActivity : ComponentActivity() {
             window.isNavigationBarContrastEnforced = false
         }
 
-        val activityViewModel = viewModel
+        // fast-startup: ViewModel موجود بی‌درنگ؛ وگرنه وابستگی‌ها روی IO ساخته می‌شوند و تا آن لحظه
+        // (معمولاً چند ده میلی‌ثانیه) صفحهٔ آغازین/پس‌زمینهٔ پنجره دیده می‌شود — نه کل فهرست درس‌ها.
+        val existing = existingViewModelOrNull()
+        if (existing != null) {
+            showContent(existing)
+        } else {
+            val appContext = applicationContext
+            lifecycleScope.launch {
+                val deps = withContext(Dispatchers.IO) { KonkoorDeps.build(appContext) }
+                val vm = ViewModelProvider(this@MainActivity, KonkoorViewModelFactory(deps))[KonkoorViewModel::class.java]
+                showContent(vm)
+            }
+        }
+    }
 
+    private fun showContent(activityViewModel: KonkoorViewModel) {
         setContent {
+            // fast-startup: گرم‌کردن کم‌اولویت و تکه‌تکهٔ فهرست درس‌ها درست پس از اولین قاب.
+            LaunchedEffect(Unit) {
+                androidx.compose.runtime.withFrameNanos { }
+                com.example.data.curriculum.FlashcardAndQuizBank.warmUpAsync()
+            }
             val context = LocalContext.current
             val themeController = remember { AppThemeController(context) }
             val uiState by activityViewModel.uiState.collectAsStateWithLifecycle()
