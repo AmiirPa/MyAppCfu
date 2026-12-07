@@ -40,4 +40,31 @@ class BookArtSpecTest {
         val distinct = specs.map { it.seed }.toSet().size
         assertTrue("lesson seeds should be nearly unique ($distinct of ${specs.size})", distinct >= specs.size * 0.95)
     }
+
+    /**
+     * crash-jank-fix: کتابخانهٔ اختیاری و فهرست PDF پایه‌های اول تا نهم (و «زیر صفر») را هم نشان می‌دهند؛
+     * هیچ جست‌وجوی نقش‌مایه/پالتی برای هیچ درس × پایه‌ای نباید خطا بدهد یا رنگ نامعتبر بسازد.
+     */
+    @Test
+    fun every_subject_and_every_grade_has_a_valid_spec() {
+        val ids = SubjectCatalog.subjects.map { it.id } + listOf(
+            "science", "quran", "honar", "karfan", "tafakkor", "payam", "hedyeh", "negaresh", "defa",
+            "media_environment", "social_identity", "study_methods", "social_studies", "history_geo",
+            "social_psych_econ", "general_humanities", "farhangian", "", "unknown_subject_xyz"
+        )
+        for (id in ids.distinct()) {
+            val perGrade = Grade.entries.map { g ->
+                val spec = bookArtSpec(id, g)
+                assertTrue("variant for $id/$g", spec.variant in 0..2)
+                for (c in listOf(spec.c0, spec.c1, spec.c2, spec.ink)) {
+                    for (v in listOf(c.red, c.green, c.blue, c.alpha)) {
+                        assertTrue("color channel for $id/$g = $v", !v.isNaN() && v in 0f..1f)
+                    }
+                }
+                assertEquals("cache returns the same spec", spec, bookArtSpec(id, g))
+                spec
+            }
+            assertEquals(Grade.entries.size, perGrade.size)
+        }
+    }
 }

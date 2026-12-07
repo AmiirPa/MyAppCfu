@@ -713,6 +713,9 @@ class KonkoorViewModel(
             }.onFailure { Log.w(TAG, "Curriculum lessons load failed", it) }
                 .getOrDefault(emptyList())
             if (lessons.isNotEmpty()) {
+                // crash-jank-fix: مرتب‌سازی‌ها/نقشه‌هایی که صفحه‌ها در اولین ورود روی ترد UI می‌ساختند، همین‌جا در پس‌زمینه.
+                runCatching { com.example.ui.calm.warmUiCaches(lessons) }
+                    .onFailure { Log.w(TAG, "UI cache warm-up failed", it) }
                 _curriculumDataFlow.value = Triple(lessons, emptyList(), emptyList())
             }
             refreshAdaptiveState()
