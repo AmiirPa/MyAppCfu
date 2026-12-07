@@ -134,6 +134,8 @@ sealed interface Route {
     data class Memorize(val subjectId: String?) : Route { override val key get() = "memo/$subjectId" }
     /** قسمت‌های حفظی یک درسِ مشخص (پیش از مطالعه). */
     data class LessonMemorize(val lessonId: String) : Route { override val key get() = "lmemo/$lessonId" }
+    /** دفترچهٔ حفظی کتاب‌محور (null = همهٔ دروس). */
+    data class MemoBook(val subjectId: String?) : Route { override val key get() = "memobook/$subjectId" }
     /** «پایه‌های لازم»: درس‌های دهمِ پیش‌نیاز یازدهم و دوازدهم (فقط از تب دروس). */
     data object Foundations : Route { override val key get() = "foundations" }
     /** «کتابخانهٔ اختیاری»: null = فهرست بخش‌ها، در غیر این صورت یک بخش (درس‌های غیرضروری برای کنکور/نهایی). */
@@ -166,6 +168,7 @@ sealed interface Route {
             is SubjectTools -> listOf("subjtools", route.subjectId).joinToString(SEP)
             is Memorize -> listOf("memo", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
             is LessonMemorize -> listOf("lmemo", route.lessonId).joinToString(SEP)
+            is MemoBook -> listOf("memobook", route.subjectId ?: NULL_TOKEN).joinToString(SEP)
         }
 
         fun decode(raw: String): Route? {
@@ -201,6 +204,7 @@ sealed interface Route {
                 "subjtools" -> parts.getOrNull(1)?.let { SubjectTools(it) }
                 "memo" -> Memorize(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 "lmemo" -> parts.getOrNull(1)?.let { LessonMemorize(it) }
+                "memobook" -> MemoBook(parts.getOrNull(1)?.takeUnless { it == NULL_TOKEN })
                 else -> null
             }
         }
@@ -617,6 +621,7 @@ private fun RouteContent(
         is Route.SubjectTools -> StudyResourcesScreen(nav) // مسیر قدیمی؛ ورودی جدا ندارد
         is Route.Memorize -> if (route.subjectId == null) MemorizeHubScreen(uiState, nav) else SubjectMemorizeScreen(route.subjectId, uiState, nav)
         is Route.LessonMemorize -> LessonMemorizeScreen(route.lessonId, uiState, nav)
+        is Route.MemoBook -> MemoBookScreen(route.subjectId, nav)
         is Route.Foundations -> FoundationsScreen(uiState, nav)
         is Route.OptionalLibrary -> if (route.sectionId == null) OptionalLibraryHubScreen(nav) else OptionalLibrarySectionScreen(route.sectionId, uiState, nav)
     }

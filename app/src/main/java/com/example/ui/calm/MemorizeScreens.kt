@@ -256,6 +256,10 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             }
             return@LazyColumn
         }
+        item(key = "memo_book") {
+            SectionHeader("دفترچهٔ کتاب‌محور")
+            MemoBookEntryCard(subjectId = null, nav = nav)
+        }
         if (next != null) {
             item(key = "next") {
                 SectionHeader("پیش از درس بعدی‌ات")
@@ -403,6 +407,9 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
                     }
                 }
             )
+        }
+        item(key = "memo_book") {
+            MemoBookEntryCard(subjectId = subjectId, nav = nav, modifier = Modifier.padding(top = 8.dp))
         }
         item(key = "controls") {
             MemoStudyControlsRow(
