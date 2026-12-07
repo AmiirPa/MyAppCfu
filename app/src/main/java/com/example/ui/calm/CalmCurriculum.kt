@@ -117,7 +117,7 @@ fun buildSubjectSummaries(
     progress: Map<String, CloudLessonProgress>
 ): List<SubjectSummary> {
     if (allLessons.isEmpty()) return emptyList()
-    val useGlobalIndex = allLessons === FlashcardAndQuizBank.allLessons
+    val useGlobalIndex = FlashcardAndQuizBank.isGlobalCatalog(allLessons)
     val bySubject = if (useGlobalIndex) null else allLessons.groupBy { it.normalizedSubjectId() }
     return subjects.mapNotNull { meta ->
         val lessons = if (useGlobalIndex) {
@@ -368,7 +368,7 @@ fun buildPathState(
     if (allLessons.isEmpty()) {
         return PathState(emptyList(), null, null, 0, 0)
     }
-    val isGlobalCatalog = allLessons === FlashcardAndQuizBank.allLessons
+    val isGlobalCatalog = FlashcardAndQuizBank.isGlobalCatalog(allLessons)
     val views = resolvePathViews(start, lessonById, isGlobalCatalog)
     if (views.isEmpty()) {
         val ordered = if (isGlobalCatalog) allLessons else allLessons.sortedWith(lessonTeachingOrder)

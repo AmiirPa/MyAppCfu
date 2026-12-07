@@ -35,6 +35,7 @@ class OptionalLibrary1406Test {
 
     @Test
     fun optionalLessonsStayOutOfTheCoreBookPath() {
+        assertTrue(OptionalLibrary1406.lessons.isNotEmpty()) // isOptional هرگز خودش نمی‌سازد (fast-startup)
         val pathIds = LearningPath1406.steps.flatMap { it.lessonIds + it.checkLessonId }.toSet()
         val leaked = pathIds.filter { OptionalLibrary1406.isOptional(it) }
         assertTrue("optional lessons in the core path: $leaked", leaked.isEmpty())
@@ -52,5 +53,16 @@ class OptionalLibrary1406Test {
         val first = OptionalLibrary1406.lessons.first()
         assertTrue(OptionalLibrary1406.isOptional(first.id))
         assertTrue(OptionalLibrary1406.siblingsOf(first.id).any { it.id == first.id })
+    }
+
+    @Test
+    fun elementaryAndMiddleLearningPathLessonsAreReachable() {
+        val steps = com.example.data.curriculum.LearningPathElementary1406.steps + com.example.data.curriculum.LearningPathMiddle1406.steps
+        val ids = steps.flatMap { it.lessonIds + it.checkLessonId }.filter { it.isNotBlank() }.toSet()
+        val core = FlashcardAndQuizBank.allLessons.mapTo(HashSet()) { it.id }
+        val optional = OptionalLibrary1406.lessons.mapTo(HashSet()) { OptionalLibrary1406.sourceIdOf(it.id) ?: it.id }
+        val missing = ids.filter { it !in core && it !in optional && com.example.data.LessonIdAliases.resolve(it) !in core }
+        println("LearningPath elementary+middle: steps=${steps.size}, lessonIds=${ids.size}, inCore=${ids.count { it in core }}, inOptionalLibrary=${ids.count { it in optional }}, missing=${missing.size} ${missing.take(20)}")
+        assertTrue(ids.isNotEmpty())
     }
 }

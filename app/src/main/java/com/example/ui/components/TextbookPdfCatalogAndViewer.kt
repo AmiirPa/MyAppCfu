@@ -990,7 +990,9 @@ object TextbookPdfCatalog {
                 "بخش ۲: اقتصاد خانواده، انتخاب همسر، تربیت فرزند و سبک زندگی متعادل"
             )
         )
-    )).filter {
+    ) + ElementaryMiddlePdfCatalog1406.books) // کتاب‌های رسمی دبستان و متوسطهٔ اول (فیلترهای «دبستان» و «متوسطه اول»)
+        .distinctBy { it.bookId }
+        .filter {
         com.example.data.curriculum.SubjectCatalog.getSubjectById(it.subjectId).id in
             com.example.data.curriculum.SubjectCatalog.allowedCatalogSubjectIds
     }
@@ -2730,7 +2732,9 @@ fun LibraryAndResourcesCatalogView(
     var activeBookForViewer by remember { mutableStateOf<OfficialTextbookPdf?>(null) }
 
     activeBookForViewer?.let { book ->
-        val bookLessons = remember(book.bookId, allLessons) {
+        // fast-startup: فهرست درس‌های کتاب روی Dispatchers.Default؛ کتاب دبستان/متوسطهٔ اول کتابخانهٔ اختیاری را
+        // (در صورت نیاز) همان‌جا می‌سازد و فهرست پس از آماده شدن تازه می‌شود (نه فهرست خالیِ کش‌شده).
+        val bookLessons = androidx.compose.runtime.produceState(emptyList<ZeroLesson>(), book.bookId, allLessons) { value = withContext(Dispatchers.Default) { runCatching {
             val targetGrade: Grade? = when (book.gradeLevel) {
                 101 -> Grade.G1
                 102 -> Grade.G2
@@ -2758,13 +2762,20 @@ fun LibraryAndResourcesCatalogView(
                     else -> lesson.normalizedSubjectId() == normalizedBookSubject || lesson.subjectId == book.subjectId
                 }
             }
+            // دبستان و متوسطهٔ اول: درس‌ها در کتابخانهٔ اختیاری‌اند.
+            val lowerGradeLessons = if (targetGrade != null && targetGrade.number in 1..9) {
+                com.example.data.catalog.OptionalLibrary1406.lessons.filter { l ->
+                    l.grade == targetGrade && (l.normalizedSubjectId() == normalizedBookSubject || l.subjectId == book.subjectId)
+                }
+            } else emptyList()
             val gradeFiltered = when {
+                lowerGradeLessons.isNotEmpty() -> lowerGradeLessons
                 book.subjectId == "farhangian" -> subjectMatches
                 targetGrade != null -> subjectMatches.filter { it.grade == targetGrade }
                 else -> subjectMatches.filter { it.subcategoryFolder().first == book.gradeLevel }
             }
             gradeFiltered.ifEmpty { subjectMatches }
-        }
+        }.getOrDefault(emptyList()) } }.value
         InAppTextbookPdfViewerDialog(
             book = book,
             lessons = bookLessons,
