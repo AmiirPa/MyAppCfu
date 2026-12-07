@@ -101,7 +101,7 @@ class CuratedMnemonicsTest {
         assertFalse("letter code not shown: $ordered", ordered.contains("ر-ا-ب"))
         val withNote = MnemonicQuality1406.orderedList("«ش‌م‌س» = شخصیت، مالکیت، سازمان؛ امروز «س» برنده است.")
         assertNotNull(withNote)
-        assertTrue(withNote!!.startsWith("ترتیب: ۱) شخصیت"))
+        assertTrue(withNote!!.startsWith("ترتیب: ۱. شخصیت"))
     }
 
     @Test
