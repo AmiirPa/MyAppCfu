@@ -91,7 +91,9 @@ object BidiFormatter {
     private const val LRM = "\u200E" // Left-to-Right Mark
     private const val RLM = "\u200F" // Right-to-Left Mark
     private const val MATH_MINUS = '−' // U+2212 true mathematical minus
-    private val BIDI_CONTROL_REGEX = Regex("[\u2066\u2067\u2068\u2069\u202A-\u202E\u200E\u200F]")
+    // U+2060 (word joiner) is added by MathEngine.glue to keep a formula on one line; it is stripped with the
+    // isolates and put back by MathRunIsolator, so re-formatting formatted text stays idempotent.
+    private val BIDI_CONTROL_REGEX = Regex("[\u2066\u2067\u2068\u2069\u202A-\u202E\u200E\u200F\u2060]")
 
     private val persianDigits = charArrayOf('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹')
     private val memoCache: MutableMap<String, String> = Collections.synchronizedMap(
@@ -179,7 +181,7 @@ object BidiFormatter {
     fun isProsodyScansionOrLine(s: String): Boolean {
         if (s.isBlank()) return false
         val clean = if (s.any {
-                it == '\u200E' || it == '\u200F' || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069'
+                it == '\u200E' || it == '\u200F' || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069' || it == '\u2060'
             }
         ) {
             s.replace(BIDI_CONTROL_REGEX, "").trim()
@@ -420,9 +422,24 @@ object BidiFormatter {
         if (raw.isEmpty()) return raw
         val cacheKey = "${if (persianDigitsMode) 'P' else 'E'}:$raw"
         memoCache[cacheKey]?.let { return it }
+        // LaTeX (\( \) \[ \] $$ … $$ \begin…\end) goes through the central math engine: each formula is protected
+        // from the prose pipeline below (no backslash/brace is ever touched) and comes back as an isolated LTR island.
+        if (com.example.ui.math.MathSegmenter.mayContainMath(raw) && com.example.ui.math.MathEngine.containsMath(raw)) {
+            val result = com.example.ui.math.MathEngine.formatPlain(raw, persianDigitsMode) { prose ->
+                if (prose.isBlank()) prose else formatProseWithoutLatex(prose, persianDigitsMode)
+            }
+            memoCache[cacheKey] = result
+            return result
+        }
+        val result = formatProseWithoutLatex(raw, persianDigitsMode)
+        memoCache[cacheKey] = result
+        return result
+    }
+
+    private fun formatProseWithoutLatex(raw: String, persianDigitsMode: Boolean): String {
 
         val stripBidiControls = if (raw.any {
-                it == '\u200E' || it == '\u200F' || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069'
+                it == '\u200E' || it == '\u200F' || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069' || it == '\u2060'
             }
         ) {
             raw.replace(BIDI_CONTROL_REGEX, "")
@@ -457,11 +474,9 @@ object BidiFormatter {
 
         val separated = splitChainedFormulasIntoCleanLines(cleaned)
 
-        val result = separated.lines().joinToString("\n") { line ->
+        return separated.lines().joinToString("\n") { line ->
             formatSingleMixedLine(line, persianDigitsMode)
         }
-        memoCache[cacheKey] = result
-        return result
     }
 
     private fun formatSingleMixedLine(line: String, persianDigitsMode: Boolean): String {
@@ -1032,7 +1047,11 @@ object BidiFormatter {
                     nextNonSpace in "([{" &&
                     isPureLtrBracketGroup(input, nextNonSpaceIdx) != -1
 
-                val isMathMinus = !isProsodyLongSign && !isBullet && !isEnglishHyphenatedWord && (
+                // سال/صفحه/تاریخ/شناسه (۱۳۹۴–۱۳۹۵، صفحات ۱۲-۱۵، 978-964-…) تفریق نیست: خط تیره همان می‌ماند.
+                val isNonMathNumberDash = c != '−' && prevNonSpaceIdx >= 0 && nextNonSpaceIdx < chars.size &&
+                    com.example.ui.math.MinusClassifier.isNonMathNumberDash(input, i, prevNonSpaceIdx, nextNonSpaceIdx)
+
+                val isMathMinus = !isNonMathNumberDash && !isProsodyLongSign && !isBullet && !isEnglishHyphenatedWord && (
                     nextNonSpace != null && (
                         nextNonSpace in '0'..'9' ||
                             nextNonSpace in '۰'..'۹' ||
@@ -1153,6 +1172,14 @@ object BidiFormatter {
      * into real Unicode superscripts (`a²`, `aᵐ⁺ⁿ`, `qⁿ⁻¹`) and subscripts (`aₙ`, `a₁`, `Sₙ`, `a₂₀`).
      */
     fun convertCaretsToSuperscripts(input: String): String {
+        if (!input.contains('^') && !input.contains('_')) return input
+        if (com.example.ui.math.MathSegmenter.mayContainMath(input) && com.example.ui.math.MathEngine.containsMath(input)) {
+            return com.example.ui.math.MathEngine.mapProse(input) { convertCaretsToSuperscriptsInProse(it) }
+        }
+        return convertCaretsToSuperscriptsInProse(input)
+    }
+
+    private fun convertCaretsToSuperscriptsInProse(input: String): String {
         if (!input.contains('^') && !input.contains('_')) return input
         val sb = StringBuilder(input.length)
         var i = 0
@@ -1712,6 +1739,38 @@ fun BiDiText(
         themeController.customFontFamily ?: themeController.selectedFontPreset.toFontFamily(forceBold = isBoldMode)
     }
 
+    // موتور مرکزی ریاضی: اگر متن فرمول نمایشی دارد، نثر با همین BiDiProseBlock و فرمول با رندر بومی رسم می‌شود.
+    val mathBlocks = remember(text) {
+        if (com.example.ui.math.MathSegmenter.mayContainMath(text)) com.example.ui.math.MathEngine.blocks(text) else null
+    }
+    if (mathBlocks != null && mathBlocks.any { it is com.example.ui.math.MathEngine.MathBlock.Display }) {
+        Column(modifier) {
+            mathBlocks.forEach { b ->
+                when (b) {
+                    is com.example.ui.math.MathEngine.MathBlock.Display -> com.example.ui.math.MathFormula(
+                        source = b.source,
+                        fontSize = style.fontSize,
+                        color = if (color == Color.Unspecified) MaterialTheme.colorScheme.onSurface else color,
+                        persianDigits = themeController.usePersianDigits,
+                        fontFamily = style.fontFamily
+                    )
+                    is com.example.ui.math.MathEngine.MathBlock.Prose -> BiDiProseBlock(
+                        rawText = b.text,
+                        color = color,
+                        style = style,
+                        fontWeight = fontWeight,
+                        textAlign = textAlign,
+                        maxLines = maxLines,
+                        isUnderlineMode = isUnderlineMode,
+                        isHighlighterMode = isHighlighterMode,
+                        activeFontFamily = activeFontFamily
+                    )
+                }
+            }
+        }
+        return
+    }
+
     BiDiProseBlock(
         rawText = text,
         modifier = modifier,
@@ -1908,6 +1967,7 @@ private fun BiDiProseBlock(
  * that should be rendered with [SvgVectorMathFormulaDiagram] instead of plain text.
  */
 internal fun isRenderableMathEquationLine(rawLine: String): Boolean {
+    if (com.example.ui.math.MathSegmenter.mayContainMath(rawLine) && com.example.ui.math.MathEngine.containsMath(rawLine)) return false
     val clean = rawLine
         .replace("\u2066", "")
         .replace("\u2069", "")

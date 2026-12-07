@@ -11,9 +11,11 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import com.example.data.curriculum.Grade
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
@@ -840,6 +842,10 @@ internal class BuiltArt(
     val glow: Brush,
     val vignette: Brush,
     val scrim: Brush?,
+    /** ناحیهٔ اختصاصی نشان در قاب‌های پهن (سمت پایان)؛ نشان، هاله و حرکت بیرون از آن رسم نمی‌شوند. */
+    val artZone: Rect?,
+    val fieldSoft: Path,
+    val fieldFill: Path,
     val soft: Path,
     val main: Path,
     val fill: Path,
@@ -896,15 +902,20 @@ private fun buildArt(spec: BookArtSpec, mode: ArtMode, size: Size, rtl: Boolean,
     val spineX1 = spineX0 + spineW
     val bodyCx = if (isCover) (if (rtl) (w - spineW) / 2f else spineW + (w - spineW) / 2f) else w / 2f
     val endSide = { k: Float -> if (rtl) w * (1f - k) else w * k }
+    // خوانایی: در قاب‌های پهن (کتاب/درس) نشان فقط در یک نوار باریک سمت پایان زندگی می‌کند تا هرگز زیر متن نیفتد.
+    val hero = mode == ArtMode.HERO || mode == ArtMode.LESSON_HERO
+    val zoneW = heroArtZoneWidthPx(w, density)
+    val artZone = if (hero) (if (rtl) Rect(0f, 0f, zoneW, h) else Rect(w - zoneW, 0f, w, h)) else null
+    val zoneCx = if (rtl) zoneW / 2f else w - zoneW / 2f
     val ecx: Float; val ecy: Float; val es: Float; var erot = spec.rotation
     when (mode) {
         ArtMode.COVER -> { ecx = bodyCx; ecy = h * 0.43f; es = min(w - spineW, h) * 0.92f; erot = 0f }
-        ArtMode.HERO -> { ecx = endSide(0.8f); ecy = h * 0.52f; es = h * 1.08f; erot = 0f }
+        ArtMode.HERO -> { ecx = zoneCx; ecy = h * 0.5f; es = zoneW * 1.1f; erot = 0f }
         ArtMode.LESSON_HERO -> when (comp) {
-            0 -> { ecx = endSide(0.8f); ecy = h * 0.5f; es = h * 1.0f }
-            1 -> { ecx = endSide(0.88f); ecy = h * 0.78f; es = h * 1.5f }
-            2 -> { ecx = endSide(0.74f); ecy = h * 0.36f; es = h * 0.9f; erot -= 12f }
-            else -> { ecx = endSide(0.62f); ecy = h * 0.55f; es = h * 1.25f; erot += 14f }
+            0 -> { ecx = zoneCx; ecy = h * 0.5f; es = zoneW * 1.05f }
+            1 -> { ecx = zoneCx; ecy = h * 0.68f; es = zoneW * 1.3f }
+            2 -> { ecx = zoneCx; ecy = h * 0.34f; es = zoneW * 0.95f; erot -= 12f }
+            else -> { ecx = zoneCx; ecy = h * 0.55f; es = zoneW * 1.2f; erot += 14f }
         }
         ArtMode.THUMB -> when (comp) {
             0 -> { ecx = w * 0.5f; ecy = h * 0.5f; es = u * 1.02f }
@@ -914,6 +925,7 @@ private fun buildArt(spec: BookArtSpec, mode: ArtMode, size: Size, rtl: Boolean,
         }
     }
     val soft = Path(); val main = Path(); val fill = Path(); val acc = Path(); val trailPath = Path()
+    val fieldSoft = Path(); val fieldFillPath = Path()
     // نمودار، بازار و زبان انگلیسی چپ‌به‌راست‌اند و آینه نمی‌شوند؛ بقیه با جهت RTL قرینه می‌شوند.
     val mirror = rtl && spec.motif != BookMotif.GRAPH && spec.motif != BookMotif.MARKET && spec.motif != BookMotif.DIALOG
     val ef = Frame(ecx, ecy, es, erot, mirror)
@@ -927,7 +939,7 @@ private fun buildArt(spec: BookArtSpec, mode: ArtMode, size: Size, rtl: Boolean,
     }.coerceAtLeast(8f)
     val fieldRot = if (mode == ArtMode.COVER || mode == ArtMode.HERO) 0f else ((spec.seed ushr 11) % 31) - 15f
     val nx = min(8, ceil(w / tile).toInt() + 1); val ny = min(6, ceil(h / tile).toInt() + 1)
-    val fieldPen = Pen(soft, ef); val fieldFill = Pen(fill, ef)
+    val fieldPen = Pen(fieldSoft, ef); val fieldFill = Pen(fieldFillPath, ef)
     for (ix in 0 until nx) for (iy in 0 until ny) {
         val tf = Frame(ix * tile + tile / 2f - (nx * tile - w) / 2f, iy * tile + tile / 2f - (ny * tile - h) / 2f, tile, fieldRot, mirror)
         fieldPen.f = tf; fieldFill.f = tf
@@ -960,9 +972,10 @@ private fun buildArt(spec: BookArtSpec, mode: ArtMode, size: Size, rtl: Boolean,
             listOf(Color.Transparent, Color.Transparent, Color.Black.copy(alpha = if (dark) 0.34f else 0.22f)),
             Offset(w / 2f, h / 2f), max(w, h) * 0.78f
         ),
-        scrim = if (mode == ArtMode.HERO || mode == ArtMode.LESSON_HERO)
-            Brush.horizontalGradient(listOf(c0.copy(alpha = 0.72f), c0.copy(alpha = 0.32f), Color.Transparent), startX = if (rtl) w else 0f, endX = if (rtl) w * 0.3f else w * 0.7f)
-        else null,
+        scrim = if (hero) heroTextScrim(c0, c1, c2, w, zoneW, rtl, density) else null,
+        artZone = artZone,
+        fieldSoft = fieldSoft,
+        fieldFill = fieldFillPath,
         soft = soft, main = main, fill = fill, acc = acc,
         softStroke = Stroke(softW, cap = StrokeCap.Round, join = StrokeJoin.Round),
         mainStroke = Stroke(mainW, cap = StrokeCap.Round, join = StrokeJoin.Round),
@@ -996,12 +1009,22 @@ private fun buildArt(spec: BookArtSpec, mode: ArtMode, size: Size, rtl: Boolean,
 /** رسم ایستای کامل هنر (زمینه، نشان، جزئیات جلد). بدون هیچ تخصیص. */
 internal fun DrawScope.drawBookArt(a: BuiltArt) {
     drawRect(a.bg)
-    drawCircle(a.glow, a.emblemR, a.emblemCenter)
-    drawPath(a.soft, a.softColor, style = a.softStroke)
-    drawPath(a.fill, a.fillColor)
-    drawPath(a.main, a.mainColor, style = a.mainStroke)
-    drawPath(a.acc, a.accColor, style = a.accStroke)
-    a.scrim?.let { drawRect(it) }
+    val zone = a.artZone
+    if (zone == null) {
+        drawCircle(a.glow, a.emblemR, a.emblemCenter)
+        drawPath(a.fieldSoft, a.softColor, style = a.softStroke)
+        drawPath(a.fieldFill, a.fillColor)
+        drawEmblemPaths(a)
+    } else {
+        // قاب پهن: بافت زمینه → پردهٔ خوانایی سمت متن → نشان فقط داخل ناحیهٔ خودش (سمت پایان).
+        drawPath(a.fieldSoft, a.softColor, style = a.softStroke)
+        drawPath(a.fieldFill, a.fillColor)
+        a.scrim?.let { drawRect(it) }
+        clipRect(zone.left, zone.top, zone.right, zone.bottom) {
+            drawCircle(a.glow, a.emblemR, a.emblemCenter)
+            drawEmblemPaths(a)
+        }
+    }
     if (a.cover) {
         val w = size.width; val h = size.height
         a.spineBrush?.let { drawRect(it, topLeft = Offset(a.spineX0, 0f), size = Size(a.spineX1 - a.spineX0, h)) }
@@ -1021,11 +1044,74 @@ internal fun DrawScope.drawBookArt(a: BuiltArt) {
     drawRect(a.vignette)
 }
 
+private fun DrawScope.drawEmblemPaths(a: BuiltArt) {
+    drawPath(a.soft, a.softColor, style = a.softStroke)
+    drawPath(a.fill, a.fillColor)
+    drawPath(a.main, a.mainColor, style = a.mainStroke)
+    drawPath(a.acc, a.accColor, style = a.accStroke)
+}
+
+// ───────────────────────── خوانایی قاب‌های پهن ─────────────────────────
+
+/** پهنای ناحیهٔ هنر در قاب‌های پهن (dp)؛ متن قاب‌ها دست‌کم همین‌قدر از لبهٔ پایان فاصله می‌گیرد. */
+const val HERO_ART_ZONE_DP = 120f
+
+/** پهنای ناحیهٔ هنر به پیکسل: ۱۲۰dp ولی در صفحه‌های خیلی باریک حداکثر ۴۰٪ پهنا. */
+internal fun heroArtZoneWidthPx(w: Float, density: Float): Float = min(HERO_ART_ZONE_DP * density, w * 0.4f)
+
+/** بیشینهٔ روشنایی نسبی زیر متن سفید (≈ کنتراست ۴٫۵:۱ حتی برای متن با آلفای ۰٫۸۲). */
+internal const val HERO_TEXT_MAX_LUMINANCE = 0.11f
+
+/** روشن‌ترین رنگی که ممکن است زیر متن بیفتد: روشن‌ترین رنگ گرادیان + بافت سفید زمینه (۲۲٪). */
+internal fun heroWorstBackground(c0: Color, c1: Color, c2: Color): Color {
+    val brightest = listOf(c0, c1, c2).maxByOrNull { it.luminance() } ?: c0
+    return lerp(brightest, Color.White, 0.22f)
+}
+
+/** رنگ پرده: تیره‌ترین رنگ همان پالت، تیره‌تر شده تا فام کتاب حفظ شود. */
+internal fun heroScrimColor(c0: Color, c1: Color, c2: Color): Color {
+    val darkest = listOf(c0, c1, c2).minByOrNull { it.luminance() } ?: c0
+    return lerp(darkest, Color.Black, 0.62f)
+}
+
+/** کمینهٔ آلفای پرده تا روشنایی زیر متن از [HERO_TEXT_MAX_LUMINANCE] بیشتر نشود (یک بار هنگام ساخت). */
+internal fun heroScrimAlpha(c0: Color, c1: Color, c2: Color): Float {
+    val worst = heroWorstBackground(c0, c1, c2)
+    val scrim = heroScrimColor(c0, c1, c2)
+    var a = 0.30f
+    while (a < 0.94f && lerp(worst, scrim, a).luminance() > HERO_TEXT_MAX_LUMINANCE) a += 0.02f
+    return a.coerceAtMost(0.94f)
+}
+
+/**
+ * پردهٔ خوانایی: از لبهٔ شروع (سمت متن) تا نزدیک ناحیهٔ هنر با آلفای کافی ثابت می‌ماند،
+ * سپس نرم داخل ناحیهٔ هنر محو می‌شود تا نشان روشن و زنده بماند.
+ */
+private fun heroTextScrim(c0: Color, c1: Color, c2: Color, w: Float, zoneW: Float, rtl: Boolean, density: Float): Brush {
+    val color = heroScrimColor(c0, c1, c2)
+    val a = heroScrimAlpha(c0, c1, c2)
+    val hold = ((w - zoneW + 4f * density) / w).coerceIn(0.3f, 0.95f)
+    val fade = ((w - zoneW * 0.35f) / w).coerceIn(hold + 0.01f, 1f)
+    return Brush.horizontalGradient(
+        0f to color.copy(alpha = a),
+        hold to color.copy(alpha = a),
+        fade to color.copy(alpha = 0f),
+        1f to color.copy(alpha = 0f),
+        startX = if (rtl) w else 0f,
+        endX = if (rtl) 0f else w
+    )
+}
+
 /**
  * لایهٔ متحرک ظریف: ستارهٔ دنباله‌دار روی مسیر نقش‌مایه، تپش هاله و درخشش لغزان.
  * [t] از حلقهٔ مشترک rememberLoop می‌آید و فقط در مرحلهٔ رسم خوانده می‌شود؛ بدون تخصیص در هر فریم.
  */
 internal fun DrawScope.drawBookArtAccent(a: BuiltArt, t: Float) {
+    val zone = a.artZone
+    if (zone != null) clipRect(zone.left, zone.top, zone.right, zone.bottom) { drawAccentLayer(a, t) } else drawAccentLayer(a, t)
+}
+
+private fun DrawScope.drawAccentLayer(a: BuiltArt, t: Float) {
     val pulse = 0.5f + 0.5f * sin(t * 2f * PI.toFloat())
     drawCircle(a.glowColor.copy(alpha = 0.05f + 0.07f * pulse), a.emblemR * 0.55f, a.emblemCenter)
     if (a.trailLen > 1f) {

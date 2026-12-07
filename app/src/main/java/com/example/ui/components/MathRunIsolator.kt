@@ -43,7 +43,7 @@ object MathRunIsolator {
     /** کاراکترهایی که می‌توانند داخل دنباله بیایند. */
     private fun isRunChar(c: Char): Boolean =
         isLatinLike(c) || isDigit(c) || isOperator(c) || c in OPEN || c in CLOSE ||
-            c == ' ' || c == '\u00A0' || c == ',' || c == '.' || c == '٫' || c == ';'
+            c == ' ' || c == '\u00A0' || c == '\u2060' || c == ',' || c == '.' || c == '٫' || c == ';'
 
     /** کاراکترهای شروع‌کننده (فاصله و نقطه‌گذاری دنباله را شروع نمی‌کنند). */
     private fun isRunStart(c: Char): Boolean = isLatinLike(c) || isDigit(c) || isOperator(c) || c in OPEN
@@ -74,10 +74,22 @@ object MathRunIsolator {
                 continue
             }
             sb.append(line, i, s)
-            sb.append(LRI).append(line, s, e).append(PDI)
+            val run = line.substring(s, e)
+            sb.append(LRI).append(if (isFormula(run)) com.example.ui.math.MathEngine.glue(run) else run).append(PDI)
             i = e
         }
         return sb.toString()
+    }
+
+    /**
+     * یک فرمول (نه عبارت انگلیسی) در پاراگراف راست‌به‌چپ نباید بین دو خط بشکند؛ وگرنه نیمهٔ اولش انتهای چپ یک خط
+     * و نیمهٔ دومش ابتدای راست خط بعد می‌افتد. A formula run (has a math operator or a super/subscript, or is a short
+     * coordinate pair) is glued into one unbreakable unit; English words and phrases keep their normal wrapping.
+     */
+    private fun isFormula(run: String): Boolean {
+        if (run.length > 60) return false
+        if (run.any { it in STRONG_MATH_OPS || it in SUPER_SUB || it in "−±∓≤≥≈≠√∛" }) return true
+        return run.length <= 24 && run.any { it in OPEN } && run.contains(',') && run.any { isDigit(it) || isLatinLike(it) }
     }
 
     /** دو سر دنبالهٔ [start, end) را مرتب می‌کند و بازهٔ نهایی را برمی‌گرداند. */

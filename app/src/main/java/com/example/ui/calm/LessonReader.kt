@@ -550,6 +550,8 @@ private sealed interface ReadingBlock {
     data class LtrFormulaLine(val line: String) : ReadingBlock
     data class RtlTextLine(val line: String) : ReadingBlock
     data class LessonLinks(val ids: List<String>) : ReadingBlock
+    /** فرمول نمایشی LaTeX که با موتور مرکزی ریاضی به‌صورت بومی (کسر واقعی، رادیکال، ماتریس…) رسم می‌شود. */
+    data class MathDisplay(val source: String) : ReadingBlock
 }
 
 /** شناسهٔ درس‌ها داخل متن، مثل (arozero-03-rokn-rhythm) — به‌جای نمایش انگلیسی، به دکمهٔ رفتن به همان درس تبدیل می‌شود. */
@@ -573,7 +575,14 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
             for (p0 in rawParagraphs) {
                 val linkIds = LESSON_ID_REF_REGEX.findAll(p0).map { it.groupValues[1] }
                     .filter { linker?.titles?.containsKey(it) == true }.distinct().toList()
-                val p = if (linkIds.isEmpty()) p0 else LESSON_ID_REF_REGEX.replace(p0) { m -> if (m.groupValues[1] in linkIds) "" else m.value }
+                val pAll = if (linkIds.isEmpty()) p0 else LESSON_ID_REF_REGEX.replace(p0) { m -> if (m.groupValues[1] in linkIds) "" else m.value }
+                // موتور مرکزی ریاضی: فرمول‌های نمایشی جدا می‌شوند؛ بقیهٔ متن (با فرمول‌های درون‌خطی) مثل قبل پردازش می‌شود.
+                for (mathBlock in com.example.ui.math.MathEngine.blocks(pAll)) {
+                if (mathBlock is com.example.ui.math.MathEngine.MathBlock.Display) {
+                    add(ReadingBlock.MathDisplay(mathBlock.source))
+                    continue
+                }
+                val p = (mathBlock as com.example.ui.math.MathEngine.MathBlock.Prose).text
                 val isTableOrDiagram = p.any { it in "│┌┐└┘├┤┬┴┼═║╔╗╚╝─" } ||
                     (p.contains("|") && p.lines().count { it.contains("|") } >= 2 && !BidiFormatter.isProsodyScansionOrLine(p))
                 if (isTableOrDiagram) {
@@ -594,6 +603,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                             add(ReadingBlock.RtlTextLine(line))
                         }
                     }
+                }
                 }
                 if (linkIds.isNotEmpty()) add(ReadingBlock.LessonLinks(linkIds))
             }
@@ -657,6 +667,23 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                                 textAlign = TextAlign.Left
                             )
                         }
+                    }
+                }
+                is ReadingBlock.MathDisplay -> {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = accent.copy(alpha = 0.08f),
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
+                    ) {
+                        com.example.ui.math.MathFormula(
+                            source = block.source,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            fontSize = style.fontSize,
+                            color = onSurface,
+                            persianDigits = persianDigitsMode,
+                            fontFamily = style.fontFamily
+                        )
                     }
                 }
                 is ReadingBlock.LessonLinks -> {
@@ -1365,6 +1392,18 @@ fun OptionCard(
                     }
                 }
             }
+            val formulaOnly = remember(text) {
+                com.example.ui.math.MathEngine.blocks(text).singleOrNull() as? com.example.ui.math.MathEngine.MathBlock.Display
+            }
+            if (formulaOnly != null) {
+                com.example.ui.math.MathFormula(
+                    source = formulaOnly.source,
+                    modifier = Modifier.weight(1f),
+                    display = false,
+                    fontSize = MaterialTheme.typography.bodyLarge.fontSize,
+                    color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
+                )
+            } else
             Text(
                 formatted,
                 modifier = Modifier.weight(1f),
