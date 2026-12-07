@@ -1,5 +1,7 @@
 package com.example.ui.calm
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -308,7 +310,7 @@ fun CategorySectionHeader(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -512,7 +514,10 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
 private fun BookBadge(grade: com.example.data.curriculum.Grade, rawColor: Color) {
     val accent = readableAccent(rawColor)
     Box(
-        modifier = Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(rawColor.copy(alpha = 0.12f)),
+        // Graphics Pro (2): نشان پایهٔ کتاب با گرادیان نرم همان رنگ درس و خط مویی
+        modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
+            .background(Brush.linearGradient(listOf(rawColor.copy(alpha = 0.22f), rawColor.copy(alpha = 0.07f))))
+            .border(0.8.dp, rawColor.copy(alpha = 0.28f), RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center
     ) {
         Text(
