@@ -278,51 +278,6 @@ adb shell settings put system user_rotation 0
 adb shell wm size reset
 adb shell wm density reset
 
-# ---------------- Graphics Pro QA: 360dp, 411dp @ font 1.6, 840dp (practice / quiz / flashcard / review / exam hub / settings) ----------------
-qa_pass() {
-  P=$1
-  launch
-  shot "${P}_01_today" 3
-  scroll_down; shot "${P}_01b_today_scrolled" 2
-  launch
-  $TAP "ابزارها"; sleep 1
-  $TAP "تمرین و آزمون"; shot "${P}_02_practice" 2
-  scroll_down; shot "${P}_02b_practice_scrolled" 2
-  $TAP "آزمون کوتاه"; shot "${P}_03_pick_subject" 2
-  $TAP "تاریخ" --contains; shot "${P}_04_quiz" 3
-  $TAP "۱"; shot "${P}_04b_quiz_answered" 2
-  scroll_down; shot "${P}_04c_quiz_solution" 2
-  for i in 1 2 3 4 5 6 7 8 9 10; do $TAP "سؤال بعدی" > /dev/null 2>&1 || true; $TAP "رد شو" > /dev/null 2>&1 || true; $TAP "دیدن نتیجه" > /dev/null 2>&1 || true; done
-  shot "${P}_05_quiz_result" 4
-  launch
-  $TAP "ابزارها"; sleep 1
-  $TAP "تمرین و آزمون"; sleep 2
-  $TAP "فلش‌کارت"; sleep 2
-  $TAP "تاریخ" --contains; shot "${P}_06_flashcard" 3
-  $TAP "نمایش پاسخ"; shot "${P}_06b_flashcard_answer" 2
-  back; back
-  $TAP "شروع مرور"; $TAP "وضعیت مرور"; shot "${P}_07_review" 2
-  back
-  $TAP "کنکور و نهایی"; shot "${P}_08_exam_hub" 3
-  scroll_down; shot "${P}_08b_exam_hub_scrolled" 2
-  launch
-  $TAP "دروس"; shot "${P}_09_subjects" 2
-  $TAP "علوم و فنون ادبی"; shot "${P}_09b_subject_books" 2
-  launch
-  $TAP "من"; sleep 1
-  $TAP "تنظیمات"; shot "${P}_10_settings" 2
-  scroll_down; shot "${P}_10b_settings_scrolled" 2
-}
-adb shell wm size 1080x2400; adb shell wm density 480; W=1080; H=2400
-qa_pass gp360
-adb shell wm size reset; adb shell wm density reset
-adb shell settings put system font_scale 1.6
-qa_pass gp411f16
-adb shell settings put system font_scale 1.0
-adb shell wm size 1680x2400; adb shell wm density 320; W=1680; H=2400
-qa_pass gp840
-adb shell wm size reset; adb shell wm density reset; W=1080; H=2400
-
 adb logcat -d -t 4000 > "$OUT/logcat.txt" || true
 adb logcat -d -b crash > "$OUT/crash.txt" || true
 grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $PKG" "$OUT/logcat.txt" > "$OUT/fatal.txt" || true
