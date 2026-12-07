@@ -61,6 +61,12 @@ object Elevation {
     val nav = 6.dp
 }
 
+/** Graphics Pro: شفافیت‌های مشترک نمودارها (فقط تزئینی؛ از رنگ‌های تم ساخته می‌شوند). */
+object Tint {
+    /** شفافیت خط شبکهٔ نمودار. */
+    const val chartGrid = 0.35f
+}
+
 /** حرکت: مدت‌ها و منحنی‌های استاندارد. */
 object Motion {
     const val SHORT = 160
