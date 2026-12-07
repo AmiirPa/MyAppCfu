@@ -77,7 +77,44 @@ object MathEngine {
     }
 
     /** One formula as an isolated LTR island inside RTL prose: `LRI ⁣linear⁣ PDI` (the ⁣ marks keep re-formatting idempotent). */
-    fun island(linear: String): String = "$LRI${MathSegmenter.RENDERED_MARK}$linear${MathSegmenter.RENDERED_MARK}$PDI"
+    fun island(linear: String, unbreakable: Boolean = true): String =
+        "$LRI${MathSegmenter.RENDERED_MARK}${if (unbreakable) glue(linear) else linear}${MathSegmenter.RENDERED_MARK}$PDI"
+
+    /** A display formula on its own line longer than this may still wrap at its spaces (never mid-token). */
+    private const val DISPLAY_GLUE_MAX = 40
+
+    /** U+2060 WORD JOINER: forbids a line break at its position (UAX #14 class WJ), invisible, zero width. */
+    const val WJ = '\u2060'
+
+    /**
+     * Makes one formula a single unbreakable unit for the line breaker, without changing what is drawn.
+     *
+     * Inside a wrapping RTL paragraph an LTR formula that breaks at one of its spaces is split over two lines: its
+     * first half is drawn at the LEFT end of one line and its second half at the RIGHT start of the next, which is
+     * what users saw as "half the formula on top, half below". A WORD JOINER after every non-letter/non-digit (space,
+     * operator, slash, bracket, bar…) removes every break opportunity inside the formula (letters/digits next to
+     * each other never break). Marks and format controls (LRI/PDI, ZWNJ, harakat) get nothing, so Persian \text
+     * keeps its joining. Idempotent: an existing joiner is never doubled.
+     */
+    fun glue(s: String): String {
+        if (s.length < 2) return s
+        val sb = StringBuilder(s.length + 8)
+        for (i in s.indices) {
+            val c = s[i]
+            sb.append(c)
+            if (i == s.lastIndex || c == WJ || s[i + 1] == WJ) continue
+            if (c.isLetterOrDigit()) continue
+            when (Character.getType(c)) {
+                Character.NON_SPACING_MARK.toInt(), Character.ENCLOSING_MARK.toInt(), Character.COMBINING_SPACING_MARK.toInt(),
+                Character.FORMAT.toInt() -> continue
+            }
+            sb.append(WJ)
+        }
+        return sb.toString()
+    }
+
+    /** Removes the line-break joiners [glue] added (for search, share and string comparisons). */
+    fun unglue(s: String): String = if (s.indexOf(WJ) < 0) s else s.replace(WJ.toString(), "")
 
     /**
      * For every plain-string pipeline: replaces each formula by a placeholder, runs [transformText] on the
@@ -104,7 +141,7 @@ object MathEngine {
                     val linear = if (seg.delimiter == MathSegmenter.Delimiter.RENDERED) MathNumerals.localize(seg.source, persianDigits)
                     else linearize(seg.source, persianDigits)
                     val ph = PLACEHOLDER_BASE + islands.size
-                    islands.add(island(linear))
+                    islands.add(island(linear, unbreakable = !seg.display || unglue(linear).length <= DISPLAY_GLUE_MAX))
                     // a display formula is its own line in plain text
                     if (seg.display) {
                         if (sb.isNotEmpty() && sb.last() != '\n') sb.append('\n')
@@ -183,7 +220,7 @@ object MathEngine {
 
     /** Text used by search and share: formulas become their linear form so a query like "x²" or "√" matches. */
     fun searchableText(raw: String): String = formatPlain(raw, persianDigits = false) { it }
-        .replace(LRI.toString(), "").replace(PDI.toString(), "").replace(MathSegmenter.RENDERED_MARK.toString(), "")
+        .replace(LRI.toString(), "").replace(PDI.toString(), "").replace(MathSegmenter.RENDERED_MARK.toString(), "").replace(WJ.toString(), "")
 
     /** Search match that also finds formulas by their visible form (`x²`, `√`, `π`), not only by LaTeX source. */
     fun matches(text: String, query: String, ignoreCase: Boolean = true): Boolean {
