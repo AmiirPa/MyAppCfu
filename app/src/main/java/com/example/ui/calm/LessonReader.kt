@@ -854,8 +854,11 @@ private fun IntroSection(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.testTag("lesson_hero_book")
                 ) {
-                    com.example.ui.calm.art.BookCoverObject(subjectId, lesson.grade, width = 20.dp, corner = 4.dp)
-                    Spacer(Modifier.width(6.dp))
+                    // «نمایش تصاویر» خاموش ← بدون جلد مصوّر (همان قاعدهٔ پس‌زمینهٔ درس)
+                    if (com.example.ui.calm.art.illustrationsOn()) {
+                        com.example.ui.calm.art.BookCoverObject(subjectId, lesson.grade, width = 20.dp, corner = 4.dp)
+                        Spacer(Modifier.width(6.dp))
+                    }
                     com.example.ui.calm.art.GlassChip(bookName)
                 }
                 com.example.ui.calm.art.GlassChip("${faDigits(sectionCount)} بخش", strong = true)

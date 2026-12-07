@@ -43,13 +43,7 @@ import com.example.ui.calm.art.IllustratedHero
 import com.example.ui.calm.art.PageFlipBookArt
 import com.example.ui.calm.art.StreakFlame
 import com.example.ui.calm.art.StudyDeskScene
-import com.example.ui.calm.art.SubjectIllustration
-import com.example.ui.calm.art.TwinkleStars
-import com.example.ui.calm.art.springIn
-import com.example.ui.calm.art.floatBob
-import com.example.ui.calm.art.lessonArtKey
 import com.example.ui.calm.art.parallax
-import com.example.ui.calm.art.sharedArt
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -135,6 +129,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
         val f = foundationHint
         if (f != null) {
             FoundationHintRow(
+                lesson = f.lesson,
                 title = displayLessonTitle(f.lesson),
                 neededBy = f.neededBy.size,
                 onOpen = { nav.openLesson(f.lesson.id) },
@@ -307,6 +302,7 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val accent = readableAccent(meta.color)
     val dark = c.background.red < 0.5f
+    val showArt = com.example.ui.calm.art.illustrationsOn()
     val caption = remember(lesson.id) {
         if (lesson.isFromZeroFoundation()) "پایه از صفر"
         else listOfNotNull(bookTitleFor(subjectId, lesson.grade), bookEditionLabel(lesson.grade)).joinToString(" · ")
@@ -328,25 +324,50 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
             modifier = Modifier.fillMaxWidth().testTag("today_next_lesson_card")
         ) {
             Column {
-                // نوار تصویر: هالهٔ رنگ درس + تصویر متحرک بزرگ
+                // v8: قاب قهرمانی با هنر یکتا و قطعی همین درس (نقش‌مایهٔ کتاب + هش درس) و درخشش ظریف
+                // روی حلقهٔ مشترک (بیرون از صفحه/پس‌زمینه می‌ایستد، «کاهش حرکت» ← ایستا).
+                // «نمایش تصاویر» خاموش ← سطح سادهٔ هم‌رنگ درس بدون هیچ هنری.
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 132.dp)
-                        .background(
-                            Brush.linearGradient(
-                                listOf(meta.color.copy(alpha = if (dark) 0.34f else 0.22f), meta.color.copy(alpha = 0.04f))
+                        .heightIn(min = 140.dp)
+                        .then(
+                            if (showArt) Modifier
+                            else Modifier.background(
+                                Brush.linearGradient(
+                                    listOf(meta.color.copy(alpha = if (dark) 0.34f else 0.22f), meta.color.copy(alpha = 0.04f))
+                                )
                             )
                         )
+                        .testTag("today_next_lesson_hero")
                 ) {
-                    com.example.ui.calm.art.SubjectMotifLayer(subjectId, Modifier.matchParentSize(), tint = accent)
-                    TwinkleStars(Modifier.matchParentSize(), color = accent, count = 7)
-                    Row(Modifier.fillMaxSize().padding(horizontal = Space.xl), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(meta.shortTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                            Text(caption, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                    if (showArt) com.example.ui.calm.art.LessonHeroArt(lesson, Modifier.matchParentSize())
+                    Column(
+                        Modifier
+                            .align(Alignment.CenterStart)
+                            .fillMaxWidth(if (showArt) 0.74f else 1f)
+                            .padding(horizontal = Space.xl, vertical = Space.l)
+                    ) {
+                        Text(
+                            meta.shortTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (showArt) Color.White else accent,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(Space.s))
+                        // تراشهٔ جلد کتابِ همین درس
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("today_next_lesson_book")) {
+                            if (showArt) {
+                                com.example.ui.calm.art.BookCoverObject(subjectId, lesson.grade, width = 22.dp, corner = 4.dp)
+                                Spacer(Modifier.width(Space.s))
+                                GlassChip(caption)
+                            } else {
+                                // «نمایش تصاویر» خاموش: بدون جلد مصوّر، فقط متن
+                                Text(caption, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            }
                         }
-                        SubjectIllustration(subjectId, Modifier.size(118.dp).sharedArt(lessonArtKey(lesson.id)).springIn().floatBob(4.dp))
                     }
                 }
                 Column(Modifier.padding(Space.xl)) {
@@ -420,7 +441,7 @@ private fun FinishedCard(onPractice: () -> Unit) {
 }
 
 @Composable
-private fun FoundationHintRow(title: String, neededBy: Int, onOpen: () -> Unit, onAll: () -> Unit) {
+private fun FoundationHintRow(lesson: com.example.data.curriculum.ZeroLesson, title: String, neededBy: Int, onOpen: () -> Unit, onAll: () -> Unit) {
     val c = MaterialTheme.colorScheme
     SectionHeader("پایهٔ لازم", action = "همهٔ پایه‌ها", onAction = onAll)
     CalmCard(
@@ -429,10 +450,15 @@ private fun FoundationHintRow(title: String, neededBy: Int, onOpen: () -> Unit, 
         contentPadding = PaddingValues(horizontal = Space.l, vertical = Space.m)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(52.dp).clip(RoundedCornerShape(Radius.m)).background(c.tertiaryContainer.copy(alpha = 0.7f)),
-                contentAlignment = Alignment.Center
-            ) { PageFlipBookArt(Modifier.size(46.dp), accent = c.tertiary) }
+            if (com.example.ui.calm.art.illustrationsOn()) {
+                // v8: تصویرک ایستا و یکتای همان درس پایه (کش‌شده، بدون حرکت)
+                com.example.ui.calm.art.LessonThumb(lesson, Modifier.size(52.dp).clip(RoundedCornerShape(Radius.m)))
+            } else {
+                Box(
+                    Modifier.size(52.dp).clip(RoundedCornerShape(Radius.m)).background(c.tertiaryContainer.copy(alpha = 0.7f)),
+                    contentAlignment = Alignment.Center
+                ) { PageFlipBookArt(Modifier.size(46.dp), accent = c.tertiary) }
+            }
             Spacer(Modifier.width(Space.m))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 4, overflow = TextOverflow.Ellipsis)

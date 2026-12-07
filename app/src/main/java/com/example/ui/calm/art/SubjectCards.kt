@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -117,7 +118,7 @@ fun IllustratedSubjectCard(
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     val showArt = rememberUiPrefs().showIllustrations
-    val wave = rememberLoop(9000, reverse = true, still = 0.5f)
+    // perf: کارت‌های فهرست هیچ حلقهٔ انیمیشنی ندارند (LazyColumn بلند، اسکرول روان).
     val tint = remember(accent, dark) { if (dark) lerp(accent, Color.White, 0.35f) else lerp(accent, Color(0xFF3A4140), 0.15f) }
     val shape = RoundedCornerShape(26.dp)
     Surface(
@@ -130,38 +131,46 @@ fun IllustratedSubjectCard(
     ) {
         Box(Modifier.fillMaxWidth().heightIn(min = 104.dp)) {
             // موج رنگی درس در سمت شروع (راست در RTL) + دایره‌های عمق
-            Canvas(Modifier.matchParentSize()) {
-                val rtl = layoutDirection == LayoutDirection.Rtl
-                val sx = if (rtl) size.width else 0f
-                val ex = if (rtl) size.width * 0.35f else size.width * 0.65f
-                drawRect(Brush.horizontalGradient(listOf(tint.copy(alpha = if (dark) 0.26f else 0.16f), Color.Transparent), startX = sx, endX = ex))
-                val bx = if (rtl) size.width - size.height * 0.55f else size.height * 0.55f
-                val by = size.height * (0.45f + 0.06f * wave.value)
-                drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = if (dark) 0.34f else 0.20f), Color.Transparent), Offset(bx, by), size.height * 0.9f), size.height * 0.9f, Offset(bx, by))
-                val ox = if (rtl) size.width * 0.06f else size.width * 0.94f
-                drawCircle(tint.copy(alpha = 0.06f), size.height * 0.5f, Offset(ox, size.height * 1.05f))
-                drawCircle(tint.copy(alpha = 0.05f), size.height * 0.28f, Offset(ox, -size.height * 0.05f))
-            }
+            // perf: گرادیان‌ها یک بار برای هر اندازه/جهت ساخته می‌شوند (drawWithCache)؛ هر رسم بدون تخصیص.
+            Box(
+                Modifier.matchParentSize().drawWithCache {
+                    val rtl = layoutDirection == LayoutDirection.Rtl
+                    val sx = if (rtl) size.width else 0f
+                    val ex = if (rtl) size.width * 0.35f else size.width * 0.65f
+                    val band = Brush.horizontalGradient(listOf(tint.copy(alpha = if (dark) 0.26f else 0.16f), Color.Transparent), startX = sx, endX = ex)
+                    val bc = Offset(if (rtl) size.width - size.height * 0.55f else size.height * 0.55f, size.height * 0.48f)
+                    val br = size.height * 0.9f
+                    val blob = Brush.radialGradient(listOf(tint.copy(alpha = if (dark) 0.34f else 0.20f), Color.Transparent), bc, br)
+                    val ox = if (rtl) size.width * 0.06f else size.width * 0.94f
+                    val d1 = tint.copy(alpha = 0.06f); val d2 = tint.copy(alpha = 0.05f)
+                    onDrawBehind {
+                        drawRect(band)
+                        drawCircle(blob, br, bc)
+                        drawCircle(d1, size.height * 0.5f, Offset(ox, size.height * 1.05f))
+                        drawCircle(d2, size.height * 0.28f, Offset(ox, -size.height * 0.05f))
+                    }
+                }
+            )
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // v8: جلد اختصاصی همان درس (نقش‌مایهٔ BookArt، ایستا و کش‌شده) به‌جای تصویر قدیمی
                 Box(
-                    Modifier.size(76.dp).sharedArt(subjectArtKey(subjectId)),
+                    Modifier.size(width = 64.dp, height = 82.dp).sharedArt(subjectArtKey(subjectId)),
                     contentAlignment = Alignment.Center
                 ) {
-                    // v7 گرافیکی: حلقهٔ گرادیانی رنگ درس دور تصویر + هالهٔ داخلی
-                    val ring = remember(subjectId, accent) { Vivid.subject(subjectId, accent) }
-                    Box(
-                        Modifier
-                            .size(72.dp)
-                            .clip(CircleShape)
-                            .background(Brush.radialGradient(listOf(c.surface, tint.copy(alpha = if (dark) 0.30f else 0.16f))))
-                            .border(2.dp, Brush.sweepGradient(ring + ring.first()), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (showArt) SubjectIllustration(subjectId, Modifier.size(62.dp), accent = tint)
-                        else com.example.ui.calm.SubjectSvgBadge(subjectId = subjectId, size = 46.dp, iconSize = 23.dp)
+                    if (showArt) {
+                        SubjectCoverObject(subjectId, width = 58.dp, corner = 8.dp, modifier = Modifier.testTag("subject_cover_$subjectId"))
+                    } else {
+                        Box(
+                            Modifier
+                                .size(60.dp)
+                                .clip(CircleShape)
+                                .background(tint.copy(alpha = if (dark) 0.22f else 0.12f))
+                                .border(1.dp, tint.copy(alpha = 0.35f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) { com.example.ui.calm.SubjectSvgBadge(subjectId = subjectId, size = 46.dp, iconSize = 23.dp) }
                     }
                 }
                 Spacer(Modifier.width(14.dp))

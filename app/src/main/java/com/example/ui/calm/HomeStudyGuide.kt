@@ -152,6 +152,7 @@ fun KonkoorSubjectsProgress(
     val konkoor = remember(summaries) { summaries.filter { countsInKonkoor1406(it.meta.id) } }
     if (konkoor.isEmpty()) return
     val c = MaterialTheme.colorScheme
+    val showArt = com.example.ui.calm.art.illustrationsOn()
     Column(modifier.padding(horizontal = ScreenPadding, vertical = 8.dp).testTag("today_subject_progress")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -172,7 +173,14 @@ fun KonkoorSubjectsProgress(
                             .padding(horizontal = 14.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SubjectSvgBadge(subjectId = s.meta.id, size = 34.dp, iconSize = 18.dp)
+                        if (showArt) {
+                            // v8: جلد ایستای نمایندهٔ همان درس (هم‌خانواده با فهرست دروس)
+                            Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
+                                com.example.ui.calm.art.SubjectCoverObject(s.meta.id, width = 25.dp, corner = 4.dp)
+                            }
+                        } else {
+                            SubjectSvgBadge(subjectId = s.meta.id, size = 34.dp, iconSize = 18.dp)
+                        }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(s.meta.shortTitle, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = c.onSurface)

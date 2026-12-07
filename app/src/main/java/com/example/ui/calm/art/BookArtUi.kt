@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -75,15 +77,34 @@ fun LessonThumb(lesson: ZeroLesson, modifier: Modifier = Modifier) {
     BookArt(spec, ArtMode.THUMB, modifier)
 }
 
-/** پس‌زمینهٔ متحرک قاب بالای درس (خواننده). */
+/**
+ * پس‌زمینهٔ متحرک قاب بالای درس (خواننده و کارت «درس بعدی» امروز).
+ * • «نمایش تصاویر» خاموش ← هیچ هنری رسم نمی‌شود و میزبان سطح سادهٔ خودش را نشان می‌دهد.
+ * • «کاهش حرکت» (یا حذف پویانمایی سیستم) ← هنر ایستا می‌ماند، پنهان نمی‌شود (rememberLoop مقدار ثابت می‌دهد).
+ */
 @Composable
 fun LessonHeroArt(lesson: ZeroLesson, modifier: Modifier = Modifier) {
+    if (!illustrationsOn()) return
     val spec = remember(lesson.id) { lessonArtSpec(lesson) }
-    BookArt(spec, ArtMode.LESSON_HERO, modifier, animated = rememberUiPrefs0())
+    BookArt(spec, ArtMode.LESSON_HERO, modifier, animated = true)
 }
 
+/** آیا کاربر «نمایش تصاویر» را روشن گذاشته است؟ دروازهٔ خودِ هنر (نه فقط حرکتش). */
 @Composable
-private fun rememberUiPrefs0(): Boolean = com.example.ui.theme.rememberUiPrefs().showIllustrations
+fun illustrationsOn(): Boolean = com.example.ui.theme.rememberUiPrefs().showIllustrations
+
+/**
+ * پایهٔ نمایندهٔ یک درس برای جلد سطح‌درس (فهرست دروس، پیشرفت امروز):
+ * پایهٔ دهم پالت پایهٔ بی‌جابه‌جایی را دارد؛ فلسفه از یازدهم تا نقش‌مایهٔ «کیهان» خودش را بگیرد
+ * (فلسفهٔ دهم «منطق» است و با درس منطق یکی می‌شد).
+ */
+fun subjectCoverGrade(subjectId: String): Grade = if (subjectId == "philosophy") Grade.G11 else Grade.G10
+
+/** جلد ایستای نمایندهٔ یک درس (موضوع) برای فهرست‌ها؛ هرگز متحرک نیست. */
+@Composable
+fun SubjectCoverObject(subjectId: String, width: Dp, modifier: Modifier = Modifier, corner: Dp = 8.dp) {
+    BookCoverObject(subjectId, subjectCoverGrade(subjectId), width, modifier, corner)
+}
 
 /** جلد کوچک با سایهٔ نرم (برای قاب‌ها و تراشه‌ها). */
 @Composable
@@ -128,7 +149,16 @@ fun BookHero(
             .heightIn(min = 208.dp)
             .testTag("book_hero_${subjectId}_${grade.name}")
     ) {
-        BookArt(spec, ArtMode.HERO, Modifier.matchParentSize(), animated = com.example.ui.theme.rememberUiPrefs().showIllustrations)
+        if (illustrationsOn()) {
+            BookArt(spec, ArtMode.HERO, Modifier.matchParentSize(), animated = true)
+        } else {
+            // «نمایش تصاویر» خاموش: سطح سادهٔ هم‌رنگ کتاب (متن سفید همچنان خوانا)
+            val plain = remember(spec, dark) {
+                val k = if (dark) 0.3f else 0f
+                Brush.linearGradient(listOf(lerp(spec.c0, Color.Black, k), lerp(spec.c1, Color.Black, k)))
+            }
+            Box(Modifier.matchParentSize().background(plain))
+        }
         Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 GlassIconButton(onClick = onBack, description = "بازگشت")
