@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '../..')
 SRC = os.path.join(ROOT, 'app/src/main/java/com/example/data/curriculum')
 OUT = os.path.join(SRC, 'LessonStepDepth1406.kt')
-BOOKS = ['ar10', 'ar11', 'ar12', 'logic10', 'econ10']
+BOOKS = ['ar10', 'ar11', 'ar12', 'logic10', 'econ10', 'arooz']
 FA = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
 def kq(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n') + '"'
@@ -19,7 +19,8 @@ def titles(lid):
         if not m: continue
         end = t.find('ZeroLesson(', m.end())
         body = t[m.end(): end if end > 0 else len(t)]
-        return [x for x in re.findall(r'ZeroStep\(\d+, "((?:[^"\\]|\\.)*)"', body)]
+        # هر دو شکل سازندهٔ گام: ZeroStep(1, "عنوان", …) و ZeroStep(stepNumber = 1, title = "عنوان", …)
+        return re.findall(r'ZeroStep\(\s*(?:stepNumber\s*=\s*)?\d+,\s*(?:title\s*=\s*)?"((?:[^"\\]|\\.)*)"', body)
     raise SystemExit('lesson not found: ' + lid)
 def block(d):
     steps = '\n'.join(f'{str(i+1).translate(FA)}) {s}' for i, s in enumerate(d['steps']))
