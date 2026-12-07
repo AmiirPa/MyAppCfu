@@ -40,7 +40,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.FlashcardAndQuizBank
@@ -131,7 +130,7 @@ const val GLOSSARY_TAG = "glossary_term"
 
 /**
  * اصطلاح‌ها را در یک خط متن علامت می‌زند (فقط اولین وقوع هر اصطلاح در هر خط، بدون هم‌پوشانی):
- * رنگ تأکیدی + زیرخط نقطه‌ای ملایم و یک برچسب رشته‌ای برای تشخیص لمس.
+ * رنگ تأکیدی + پررنگ (بدون هیچ زیرخطی) و یک برچسب رشته‌ای برای تشخیص لمس.
  */
 fun AnnotatedString.withGlossaryTerms(
     lookup: GlossaryLookup?,
@@ -140,7 +139,7 @@ fun AnnotatedString.withGlossaryTerms(
 ): AnnotatedString {
     if (lookup == null || lookup.terms.isEmpty()) return this
     val src = text
-    // بازه‌هایی که از قبل سبک معنایی دارند (تعریف، دام، …) دوباره زیرخط اصطلاح نمی‌گیرند
+    // بازه‌هایی که از قبل سبک معنایی دارند (تعریف، دام، …) دوباره سبک اصطلاح نمی‌گیرند
     val styledTaken = getStringAnnotations(com.example.ui.calm.reading.ANNOTATION_STYLE_TAG, 0, length).map { it.start until it.end }
     val taken = ArrayList<IntRange>()
     val hits = ArrayList<Pair<IntRange, String>>()
@@ -171,7 +170,7 @@ fun AnnotatedString.withGlossaryTerms(
         append(base)
         hits.forEach { (r, term) ->
             if (palette == null) {
-                addStyle(SpanStyle(color = color, textDecoration = TextDecoration.Underline), r.first, r.last + 1)
+                addStyle(SpanStyle(color = color, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), r.first, r.last + 1)
             } else {
                 // سبک معنایی: اصطلاح فارسی = «اصطلاح کلیدی»، کلمهٔ عربی حرکت‌دار = «واژهٔ عربی»
                 val cat = if (com.example.ui.calm.reading.AnnotationStyles.looksArabic(term))

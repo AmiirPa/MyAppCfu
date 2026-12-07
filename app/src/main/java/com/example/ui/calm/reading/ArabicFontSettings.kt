@@ -1,5 +1,6 @@
 package com.example.ui.calm.reading
 
+import androidx.compose.ui.unit.dp
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -83,7 +84,7 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
     ) {
         Column(Modifier.padding(Space.l)) {
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp_()).clickable(role = Role.Button) { open = !open }
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { open = !open }
                     .semantics { contentDescription = "فونت عربی، ${chosenTitle(cfg)}" },
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -97,7 +98,7 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
             Surface(
                 shape = RoundedCornerShape(Radius.m),
                 color = c.surface,
-                border = BorderStroke(1.dp_(), c.outlineVariant),
+                border = BorderStroke(1.dp, c.outlineVariant),
                 modifier = Modifier.fillMaxWidth().padding(top = Space.s).testTag("arabic_font_preview")
             ) {
                 Column(Modifier.padding(horizontal = Space.l, vertical = Space.m), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
@@ -145,7 +146,7 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
                     modifier = Modifier.testTag("arabic_text_scale")
                 )
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp_()).clickable(role = Role.Switch) { store.setQuranForVerses(!cfg.quranFontForVerses) },
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Switch) { store.setQuranForVerses(!cfg.quranFontForVerses) },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -166,7 +167,7 @@ private fun chosenTitle(cfg: ArabicFontConfig): String =
 private fun ChoiceRow(title: String, note: String, selected: Boolean, tag: String, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp_()).clickable(role = Role.RadioButton, onClick = onClick).testTag(tag),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.RadioButton, onClick = onClick).testTag(tag),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(selected = selected, onClick = null)
@@ -178,4 +179,3 @@ private fun ChoiceRow(title: String, note: String, selected: Boolean, tag: Strin
     }
 }
 
-private fun Int.dp_() = androidx.compose.ui.unit.Dp(this.toFloat())
