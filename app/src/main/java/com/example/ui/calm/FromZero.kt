@@ -33,6 +33,8 @@ fun fromZeroLessonsOf(subjectId: String, all: List<ZeroLesson>): List<ZeroLesson
 fun hasAnyFromZero(all: List<ZeroLesson>): Boolean = all.any { it.isFromZeroFoundation() }
 
 /** پیشنهاد امروز به همراه دلیلش. */
+/** perf: نمونه‌ها پس از ساخت هرگز تغییر نمی‌کنند؛ Compose می‌تواند ترکیب را رد کند. */
+@androidx.compose.runtime.Immutable
 data class TodayPick(
     val lesson: ZeroLesson,
     /** چرا این درس؟ (یک جملهٔ کوتاه) */
@@ -59,7 +61,7 @@ fun pickTodayLesson(
 ): TodayPick? {
     if (all.isEmpty()) return null
     fun open(l: ZeroLesson) = progress[l.id]?.isCompleted != true
-    val byId = if (all === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
+    val byId = if (FlashcardAndQuizBank.isGlobalCatalog(all)) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
 
     if (fromZero) {
         val order = (weakSubjects + LessonPrerequisites.SUBJECT_ORDER).distinct()

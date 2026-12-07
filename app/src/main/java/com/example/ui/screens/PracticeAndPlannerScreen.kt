@@ -809,7 +809,7 @@ fun StudyPlannerAndFarhangianScreen(
     val reviewCards = reviewCardsState?.value.orEmpty()
     val reviewCardsByTopic = remember(reviewCards) { reviewCards.associateBy { it.topicId } }
     val lessonById = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) FlashcardAndQuizBank.lessonsById
         else uiState.allLessons.associateBy { it.id }
     }
     val today = StreakCalculator.todayEpochDay()
@@ -1876,7 +1876,8 @@ private fun KonkoorPastExamsArchiveView(
 
             if (activeExamMode == 0 || activeExamMode == 2) {
                 // MODE 0 (تمرین عادی) & MODE 2 (فهرست کامل)
-                items(questions.size) { idx ->
+                val questionKeys = com.example.ui.calm.uniqueLazyKeys(questions, "pq_") { it.id.toString() }
+                items(questions.size, key = { questionKeys[it] }, contentType = { "practice_question" }) { idx ->
                     val q = questions[idx]
                     val prevSubjectId = if (idx > 0) questions[idx - 1].subjectId else null
                     val isNewSubjectSection = prevSubjectId != q.subjectId
@@ -2181,7 +2182,7 @@ private fun KonkoorPastExamsArchiveView(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            items(questions.size) { qNumIdx ->
+                            items(questions.size, key = { "qnum_$it" }, contentType = { "question_number" }) { qNumIdx ->
                                 val isCurr = qNumIdx == safeIdx
                                 val isAns = answeredOptionsMap[questions[qNumIdx].id] != null
                                 Surface(

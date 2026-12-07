@@ -347,7 +347,8 @@ fun GoldenKeyPointCalloutCard(
                                             appendLine("توضیح: $explanation")
                                         }
                                     }
-                                    clipboardManager.setText(AnnotatedString(fullTextToCopy))
+                                    // فرمول‌ها به شکل خوانای یونیکد کپی می‌شوند (نه کد خام LaTeX)
+                                    clipboardManager.setText(AnnotatedString(com.example.ui.math.MathEngine.searchableText(fullTextToCopy)))
                                     isCopied = true
                                 },
                                 modifier = Modifier

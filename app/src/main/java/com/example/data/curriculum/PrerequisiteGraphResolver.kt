@@ -2,6 +2,9 @@ package com.example.data.curriculum
 
 import com.example.data.LessonIdAliases
 
+// perf (fast-startup): Regex‌هایی که پیش‌تر در هر فراخوانی از نو کامپایل می‌شدند.
+private val HOISTED_RE_1_PrerequisiteGraphResolver = Regex("""[\s،,:؛\-—()«»؟?!.۰-۹\d]+""")
+
 /**
  * موتور دقیق تشخیص پیش‌نیازهای مفهومی و آموزشی دروس.
  *
@@ -556,7 +559,7 @@ object PrerequisiteGraphResolver {
     )
 
     private fun topicTokens(stem: String): Set<String> =
-        stem.split(Regex("""[\s،,:؛\-—()«»؟?!.۰-۹\d]+"""))
+        stem.split(HOISTED_RE_1_PrerequisiteGraphResolver)
             .map { it.trim() }
             .filter { it.length >= 3 && it !in STOP_WORDS }
             .toSet()
@@ -619,7 +622,7 @@ object PrerequisiteGraphResolver {
         val results = mutableListOf<LessonPrerequisiteLink>()
         val addedIds = HashSet<String>()
         val currentSubjId = lesson.normalizedSubjectId()
-        val useGlobalIndex = allLessons === FlashcardAndQuizBank.allLessons
+        val useGlobalIndex = FlashcardAndQuizBank.isGlobalCatalog(allLessons)
 
         val byId = if (useGlobalIndex) FlashcardAndQuizBank.lessonsById else allLessons.associateBy { it.id }
         val sameSubjectPool = if (useGlobalIndex) {

@@ -43,13 +43,7 @@ import com.example.ui.calm.art.IllustratedHero
 import com.example.ui.calm.art.PageFlipBookArt
 import com.example.ui.calm.art.StreakFlame
 import com.example.ui.calm.art.StudyDeskScene
-import com.example.ui.calm.art.SubjectIllustration
-import com.example.ui.calm.art.TwinkleStars
-import com.example.ui.calm.art.springIn
-import com.example.ui.calm.art.floatBob
-import com.example.ui.calm.art.lessonArtKey
 import com.example.ui.calm.art.parallax
-import com.example.ui.calm.art.sharedArt
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -81,6 +75,8 @@ import java.util.Calendar
  *   ۴) هفتهٔ من (هدف دقیقه‌ای امروز + پیوستگی)
  * حفظی‌ها، مرور، تمرین و ابزارها فقط در تب «ابزارها» و داخل درس‌اند (بدون تکرار اینجا).
  */
+private val EMPTY_TODAY_PATH = PathState(emptyList(), null, null, 0, 0)
+
 @Composable
 fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val prefs = LocalCalmPrefs.current
@@ -91,50 +87,42 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     val progress = uiState.lessonProgressMap
 
     val lessonById = remember(all) {
-        if (all === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
+        if (FlashcardAndQuizBank.isGlobalCatalog(all)) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
     }
-    val path = remember(prefs.startStage, all, progress) { buildPathState(prefs.startStage, all, lessonById, progress) }
-    val planLearn = remember(plan) {
-        plan?.items.orEmpty().filter { it.kind == PlanItemKind.LEARN }.map { it.lessonId to it.reason }
-    }
-    val weakSubjects = remember(plan) { plan?.items.orEmpty().map { it.subjectId }.distinct() }
-    val pick = remember(all, progress, prefs.fromZero, planLearn, weakSubjects, path.nextLesson) {
-        pickTodayLesson(all, progress, prefs.fromZero, weakSubjects, planLearn, path.nextLesson)
-    }
-    val foundationHint = remember(all, progress, prefs.fromZero, pick) {
-        if (prefs.fromZero || all.isEmpty()) null
+    // crash-jank-fix: مسیر، «درس امروز» و پیشنهاد پایه (هر سه پیمایش کل فهرست درس‌ها، به‌علاوهٔ ساخت گراف
+    // پیش‌نیازها) پیش‌تر در هر بار ساخته شدن «امروز» — یعنی پس از هر بازگشت از یک صفحه — روی ترد UI اجرا
+    // می‌شدند. اکنون در پس‌زمینه حساب می‌شوند و نتیجهٔ قبلی تا آن لحظه بی‌درنگ نشان داده می‌شود.
+    val startStage = prefs.startStage
+    val fromZero = prefs.fromZero
+    val planNow = plan
+    val today = rememberComputedOffMain("today", startStage, all, progress, fromZero, planNow) {
+        val path = buildPathState(startStage, all, lessonById, progress)
+        val planLearn = planNow?.items.orEmpty().filter { it.kind == PlanItemKind.LEARN }.map { it.lessonId to it.reason }
+        val weakSubjects = planNow?.items.orEmpty().map { it.subjectId }.distinct()
+        val pick = pickTodayLesson(all, progress, fromZero, weakSubjects, planLearn, path.nextLesson)
+        val foundationHint = if (fromZero || all.isEmpty()) null
         else runCatching {
             LessonPrerequisites.nextFoundation(LessonPrerequisites.build(all), progress, weakSubjects)
         }.getOrNull()?.takeIf { it.isKey && it.lesson.id != pick?.lesson?.id }
+        Triple(path, pick, foundationHint)
     }
+    val path = today?.first ?: EMPTY_TODAY_PATH
+    val pick = today?.second
+    val foundationHint = today?.third
     val streak = remember(uiState.completedStudyDays) { StreakCalculator.currentStreak(uiState.completedStudyDays) }
     val daysLeft = remember { daysUntilKonkoor1406() }
 
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
-    val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val header: @Composable () -> Unit = {
-        // Graphics Pro: قاب قهرمانی تازهٔ خانه (همان داده‌ها؛ همان حلقهٔ پیشرفت و همان مقصد لمس)
-        TodayHeroPro(
-            daysLeft = daysLeft,
-            fraction = path.fraction,
-            minutes = focusMinutes,
-            goal = controller.dailyStudyGoalMinutes,
-            streak = streak,
-            done = path.doneLessons,
-            total = path.totalLessons,
-            night = dark,
-            hour = hour,
-            onRing = { nav.push(Route.Tool(ToolId.PATH_100)) },
-            modifier = Modifier.padding(start = Space.screen, end = Space.screen, top = Space.l, bottom = Space.s)
-        )
+        TodayHeader(daysLeft = daysLeft, fraction = path.fraction, night = dark, onRing = { nav.push(Route.Tool(ToolId.PATH_100)) })
     }
     val levelChip: @Composable () -> Unit = {
         StartLevelChip(level = prefs.startLevel, onChange = { prefs.updateStartLevel(it) })
     }
     val next: @Composable () -> Unit = {
         when {
-            all.isEmpty() -> Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
-                SkeletonCard()
+            all.isEmpty() || today == null -> Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
+                SkeletonBlock(height = 150.dp)
             }
             pick == null -> FinishedCard(onPractice = { nav.push(Route.Practice) })
             else -> NextLessonCard(
@@ -149,6 +137,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
         val f = foundationHint
         if (f != null) {
             FoundationHintRow(
+                lesson = f.lesson,
                 title = displayLessonTitle(f.lesson),
                 neededBy = f.neededBy.size,
                 onOpen = { nav.openLesson(f.lesson.id) },
@@ -173,6 +162,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
         )
     }
     val insights: @Composable () -> Unit = {
+        // Graphics Pro: کارت «نمای پیشرفت» (نمودار Canvas درس‌ها + ۲۸ روز فعالیت)
         StudyInsightsCard(
             summaries = subjectSummaries,
             studyDays = uiState.completedStudyDays,
@@ -236,6 +226,63 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
 private fun Modifier.todayParallax(state: androidx.compose.foundation.lazy.LazyListState): Modifier =
     this.parallax(0.35f) { if (state.firstVisibleItemIndex == 0) state.firstVisibleItemScrollOffset.toFloat() else 0f }
 
+private fun greetingFor(hour: Int): String = when (hour) {
+    in 5..11 -> "صبح بخیر"
+    in 12..16 -> "ظهر بخیر"
+    in 17..19 -> "عصر بخیر"
+    else -> "شب بخیر"
+}
+
+@Composable
+private fun TodayHeader(daysLeft: Int, fraction: Float, night: Boolean, onRing: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
+    val pct = "${faDigits((fraction * 100).toInt())}٪"
+    val isNight = night || hour >= 19 || hour < 5
+    IllustratedHero(
+        title = "امروز",
+        eyebrow = greetingFor(hour),
+        subtitle = "یک قدم کوچک، هر روز.",
+        accent = c.primary,
+        art = { m -> StudyDeskScene(m, night = isNight) },
+        artSize = 124.dp,
+        tag = "today_hero",
+        modifier = Modifier.padding(start = Space.screen, end = Space.screen, top = Space.l, bottom = Space.s),
+        footer = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    GlassChip(
+                        "${faDigits(daysLeft)} روز تا کنکور ۱۴۰۶",
+                        strong = true,
+                        modifier = Modifier
+                            .semantics { contentDescription = "${faDigits(daysLeft)} روز تا کنکور ۱۴۰۶، تاریخ تخمینی" }
+                            .testTag("today_countdown")
+                    )
+                    if (KONKOOR_1406_IS_ESTIMATE) {
+                        Spacer(Modifier.height(Space.xs))
+                        Text(
+                            "تاریخ تخمینی · $KONKOOR_1406_LABEL",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.75f)
+                        )
+                    }
+                }
+                Spacer(Modifier.width(Space.m))
+                Surface(
+                    onClick = onRing,
+                    shape = CircleShape,
+                    color = Color.Transparent,
+                    modifier = Modifier
+                        .semantics { contentDescription = "پیشرفت کلی $pct؛ مسیر ۱ تا ۱۰۰" }
+                        .testTag("today_header_progress_ring")
+                ) {
+                    HeroRing(fraction = fraction, size = 62.dp, stroke = 6.dp, label = pct)
+                }
+            }
+        }
+    )
+}
+
 /** سطح شروع (از صفر / بلدم) — یک تراشهٔ کوچک برای تغییر سریع؛ انتخاب اولیه در صفحهٔ خوش‌آمد اولین اجراست. */
 @Composable
 private fun StartLevelChip(level: StartLevel?, onChange: (StartLevel) -> Unit) {
@@ -273,6 +320,7 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val accent = readableAccent(meta.color)
     val dark = c.background.red < 0.5f
+    val showArt = com.example.ui.calm.art.illustrationsOn()
     val caption = remember(lesson.id) {
         if (lesson.isFromZeroFoundation()) "پایه از صفر"
         else listOfNotNull(bookTitleFor(subjectId, lesson.grade), bookEditionLabel(lesson.grade)).joinToString(" · ")
@@ -294,25 +342,57 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
             modifier = Modifier.fillMaxWidth().testTag("today_next_lesson_card")
         ) {
             Column {
-                // نوار تصویر: هالهٔ رنگ درس + تصویر متحرک بزرگ
+                // v8: قاب قهرمانی با هنر یکتا و قطعی همین درس (نقش‌مایهٔ کتاب + هش درس) و درخشش ظریف
+                // روی حلقهٔ مشترک (بیرون از صفحه/پس‌زمینه می‌ایستد، «کاهش حرکت» ← ایستا).
+                // «نمایش تصاویر» خاموش ← سطح سادهٔ هم‌رنگ درس بدون هیچ هنری.
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 132.dp)
-                        .background(
-                            Brush.linearGradient(
-                                listOf(meta.color.copy(alpha = if (dark) 0.34f else 0.22f), meta.color.copy(alpha = 0.04f))
+                        .heightIn(min = 140.dp)
+                        .then(
+                            if (showArt) Modifier
+                            else Modifier.background(
+                                Brush.linearGradient(
+                                    listOf(meta.color.copy(alpha = if (dark) 0.34f else 0.22f), meta.color.copy(alpha = 0.04f))
+                                )
                             )
                         )
+                        .testTag("today_next_lesson_hero")
                 ) {
-                    com.example.ui.calm.art.SubjectMotifLayer(subjectId, Modifier.matchParentSize(), tint = accent)
-                    TwinkleStars(Modifier.matchParentSize(), color = accent, count = 7)
-                    Row(Modifier.fillMaxSize().padding(horizontal = Space.xl), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(meta.shortTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                            Text(caption, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                    if (showArt) com.example.ui.calm.art.LessonHeroArt(lesson, Modifier.matchParentSize())
+                    // خوانایی: متن هرگز وارد نوار هنر سمت پایان نمی‌شود (نشان فقط در HeroArtZone رسم می‌شود
+                    // و پردهٔ تیرهٔ سمت متن کنتراست متن سفید را تضمین می‌کند).
+                    Column(
+                        Modifier
+                            .align(Alignment.CenterStart)
+                            .fillMaxWidth()
+                            .padding(
+                                start = Space.xl,
+                                end = if (showArt) com.example.ui.calm.art.HeroArtZone + Space.s else Space.xl,
+                                top = Space.l,
+                                bottom = Space.l
+                            )
+                    ) {
+                        Text(
+                            meta.shortTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (showArt) Color.White else accent,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(Space.s))
+                        // تراشهٔ جلد کتابِ همین درس
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("today_next_lesson_book")) {
+                            if (showArt) {
+                                com.example.ui.calm.art.BookCoverObject(subjectId, lesson.grade, width = 22.dp, corner = 4.dp)
+                                Spacer(Modifier.width(Space.s))
+                                GlassChip(caption)
+                            } else {
+                                // «نمایش تصاویر» خاموش: بدون جلد مصوّر، فقط متن
+                                Text(caption, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            }
                         }
-                        SubjectIllustration(subjectId, Modifier.size(118.dp).sharedArt(lessonArtKey(lesson.id)).springIn().floatBob(4.dp))
                     }
                 }
                 Column(Modifier.padding(Space.xl)) {
@@ -386,7 +466,7 @@ private fun FinishedCard(onPractice: () -> Unit) {
 }
 
 @Composable
-private fun FoundationHintRow(title: String, neededBy: Int, onOpen: () -> Unit, onAll: () -> Unit) {
+private fun FoundationHintRow(lesson: com.example.data.curriculum.ZeroLesson, title: String, neededBy: Int, onOpen: () -> Unit, onAll: () -> Unit) {
     val c = MaterialTheme.colorScheme
     SectionHeader("پایهٔ لازم", action = "همهٔ پایه‌ها", onAction = onAll)
     CalmCard(
@@ -395,10 +475,15 @@ private fun FoundationHintRow(title: String, neededBy: Int, onOpen: () -> Unit, 
         contentPadding = PaddingValues(horizontal = Space.l, vertical = Space.m)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(52.dp).clip(RoundedCornerShape(Radius.m)).background(c.tertiaryContainer.copy(alpha = 0.7f)),
-                contentAlignment = Alignment.Center
-            ) { PageFlipBookArt(Modifier.size(46.dp), accent = c.tertiary) }
+            if (com.example.ui.calm.art.illustrationsOn()) {
+                // v8: تصویرک ایستا و یکتای همان درس پایه (کش‌شده، بدون حرکت)
+                com.example.ui.calm.art.LessonThumb(lesson, Modifier.size(52.dp).clip(RoundedCornerShape(Radius.m)))
+            } else {
+                Box(
+                    Modifier.size(52.dp).clip(RoundedCornerShape(Radius.m)).background(c.tertiaryContainer.copy(alpha = 0.7f)),
+                    contentAlignment = Alignment.Center
+                ) { PageFlipBookArt(Modifier.size(46.dp), accent = c.tertiary) }
+            }
             Spacer(Modifier.width(Space.m))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 4, overflow = TextOverflow.Ellipsis)

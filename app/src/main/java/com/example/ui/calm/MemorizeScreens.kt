@@ -103,7 +103,7 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     val store = rememberMemorizedStore()
     val allLessons = uiState.allLessons
     val lessonById = remember(allLessons) {
-        if (allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else allLessons.associateBy { it.id }
+        if (FlashcardAndQuizBank.isGlobalCatalog(allLessons)) FlashcardAndQuizBank.lessonsById else allLessons.associateBy { it.id }
     }
     val next = remember(prefs.startStage, allLessons, uiState.lessonProgressMap) {
         buildPathState(prefs.startStage, allLessons, lessonById, uiState.lessonProgressMap).nextLesson
@@ -111,7 +111,7 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
 
     val rows by produceState<List<SubjectMemoRow>?>(null, allLessons) {
         value = withContext(Dispatchers.Default) {
-            val bySubject = if (allLessons === FlashcardAndQuizBank.allLessons) {
+            val bySubject = if (FlashcardAndQuizBank.isGlobalCatalog(allLessons)) {
                 FlashcardAndQuizBank.lessonsBySubjectSorted
             } else {
                 allLessons.groupBy { it.normalizedSubjectId() }
@@ -152,8 +152,8 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                     if (!kindOk) return@filter false
                     val unlearnedOk = !onlyUnlearned || !store.isMemorized(LessonMemo.itemKey(h.scope, h.item))
                     if (!unlearnedOk) return@filter false
-                    q.length < 2 || h.item.title.contains(q, ignoreCase = true) ||
-                        h.item.detail.contains(q, ignoreCase = true) ||
+                    q.length < 2 || com.example.ui.math.MathEngine.matches(h.item.title, q) ||
+                        com.example.ui.math.MathEngine.matches(h.item.detail, q) ||
                         h.source.contains(q, ignoreCase = true)
                 }
                 .take(80)
@@ -256,6 +256,10 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
             }
             return@LazyColumn
         }
+        item(key = "memo_book") {
+            SectionHeader("دفترچهٔ کتاب‌محور")
+            MemoBookEntryCard(subjectId = null, nav = nav)
+        }
         if (next != null) {
             item(key = "next") {
                 SectionHeader("پیش از درس بعدی‌ات")
@@ -321,12 +325,12 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
     val store = rememberMemorizedStore()
     val essentials = remember(subjectId) { MemorizationCatalog.subjectEssentials(subjectId) }
     val golden = remember(subjectId) { LessonMemo.goldenCodes(subjectId) }
-    val flashCount = remember(subjectId) { LessonMemo.flashcards(subjectId).size }
+    val flashCount = rememberFlashCount(subjectId)
     val subjectLessons = remember(subjectId, uiState.allLessons) { subjectLessonsInOrder(subjectId, uiState.allLessons) }
 
     val books by produceState<List<Pair<BookGroup, List<Pair<ChapterGroup, List<Pair<ZeroLesson, Int>>>>>>?>(null, subjectId, subjectLessons) {
         value = withContext(Dispatchers.Default) {
-            buildBooks(subjectId, subjectLessons, cacheable = uiState.allLessons === FlashcardAndQuizBank.allLessons).map { b ->
+            buildBooks(subjectId, subjectLessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)).map { b ->
                 b to b.chapters.map { ch -> ch to ch.lessons.map { it to LessonMemo.countFor(it) }.filter { it.second > 0 } }.filter { it.second.isNotEmpty() }
             }.filter { it.second.isNotEmpty() }
         }
@@ -357,8 +361,8 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
             if (q.isEmpty()) g
             else {
                 val matchedItems = g.items.filter {
-                    it.title.contains(q, ignoreCase = true) ||
-                        it.detail.contains(q, ignoreCase = true) ||
+                    com.example.ui.math.MathEngine.matches(it.title, q) ||
+                        com.example.ui.math.MathEngine.matches(it.detail, q) ||
                         g.title.contains(q, ignoreCase = true)
                 }
                 if (matchedItems.isEmpty()) null else g.copy(items = matchedItems)
@@ -403,6 +407,9 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
                     }
                 }
             )
+        }
+        item(key = "memo_book") {
+            MemoBookEntryCard(subjectId = subjectId, nav = nav, modifier = Modifier.padding(top = 8.dp))
         }
         item(key = "controls") {
             MemoStudyControlsRow(
@@ -532,13 +539,15 @@ fun LessonMemorizeScreen(lessonId: String, uiState: KonkoorUiState, nav: CalmNav
     }
     val store = rememberMemorizedStore()
     val lessonById = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById else uiState.allLessons.associateBy { it.id }
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) FlashcardAndQuizBank.lessonsById else uiState.allLessons.associateBy { it.id }
     }
-    val raw = lessonById[com.example.data.LessonIdAliases.resolve(lessonId)] ?: com.example.data.catalog.OptionalLibrary1406.byId[lessonId]
+    // fast-startup: جست‌وجوی درس (و در صورت نیاز ساختش) روی Dispatchers.Default، نه ترد UI.
+    val lookup = rememberLessonLookup(lessonId, lessonById)
+    val raw = lookup.lesson
     if (raw == null) {
         Column(Modifier.fillMaxSize()) {
             BackHeader("حفظ‌کردنی‌ها", onBack = { nav.pop() })
-            QuietNote("این درس پیدا نشد.")
+            if (lookup.loading) CatalogLoadingSkeleton() else QuietNote("این درس پیدا نشد.")
         }
         return
     }
@@ -647,7 +656,7 @@ private fun FlashcardMemoList(subjectId: String, nav: CalmNavigator) {
     val filtered = remember(items, query, onlyUnlearned, store.keys) {
         val q = query.trim()
         items.filter { item ->
-            val qOk = q.isEmpty() || item.title.contains(q, true) || item.detail.contains(q, true)
+            val qOk = q.isEmpty() || com.example.ui.math.MathEngine.matches(item.title, q) || com.example.ui.math.MathEngine.matches(item.detail, q)
             val uOk = !onlyUnlearned || !store.isMemorized(LessonMemo.itemKey(scope, item))
             qOk && uOk
         }

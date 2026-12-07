@@ -858,7 +858,7 @@ fun SimpleJargonDictionaryCard(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             contentPadding = PaddingValues(vertical = 2.dp)
                         ) {
-                            items(subCategories.size) { index ->
+                            items(subCategories.size, key = { "jargon_subcat_$it" }, contentType = { "jargon_subcat_chip" }) { index ->
                                 val selected = selectedSubCategoryIndex == index
                                 FilterChip(
                                     selected = selected,

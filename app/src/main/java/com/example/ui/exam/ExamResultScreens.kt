@@ -137,7 +137,7 @@ fun ExamResultScreen(
                         )
                     }
                     Gap(4)
-                    Text(q.item.questionText, style = MaterialTheme.typography.bodySmall, color = t.inkSoft, maxLines = 2)
+                    Text(remember(q.item.questionText) { com.example.ui.math.MathEngine.formatPlain(q.item.questionText, com.example.ui.components.BidiFormatter.usePersianDigits) { it } }, style = MaterialTheme.typography.bodySmall, color = t.inkSoft, maxLines = 2)
                     Gap(6)
                     if (link != null) {
                         Text(
@@ -202,7 +202,7 @@ fun ExamReviewScreen(
                         }
                     }
                     Gap(6)
-                    Text(q.item.questionText, style = MaterialTheme.typography.bodyLarge, color = t.ink)
+                    com.example.ui.math.MathAwareText(q.item.questionText, style = MaterialTheme.typography.bodyLarge, color = t.ink)
                     ExamQuestionFigure(q.item.id)
                     Gap(8)
                     q.item.options.forEachIndexed { i, opt ->
@@ -211,7 +211,7 @@ fun ExamReviewScreen(
                         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                             Bubble(OPTION_DIGITS[i], filled = isMine, size = 24)
                             Spacer(Modifier.width(8.dp))
-                            Text(
+                            com.example.ui.math.MathAwareText(
                                 opt,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (isCorrect) FontWeight.Bold else FontWeight.Normal,
@@ -226,10 +226,10 @@ fun ExamReviewScreen(
                     }
                     Gap(8)
                     Text("پاسخ تشریحی", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = t.inkSoft)
-                    Text(q.item.zeroLevelSolution, style = MaterialTheme.typography.bodyMedium, color = t.ink)
+                    com.example.ui.math.MathAwareText(q.item.zeroLevelSolution, style = MaterialTheme.typography.bodyMedium, color = t.ink)
                     if (q.item.shortcutTechnique.isNotBlank()) {
                         Gap(4)
-                        Text("نکتهٔ سریع: ${q.item.shortcutTechnique}", style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
+                        com.example.ui.math.MathAwareText("نکتهٔ سریع: ${q.item.shortcutTechnique}", style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
                     }
                     if (link != null) {
                         Gap(6)
