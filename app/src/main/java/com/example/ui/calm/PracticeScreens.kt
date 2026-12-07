@@ -214,8 +214,10 @@ private fun PracticeGridCard(
     CalmCard(
         modifier = modifier,
         onClick = onClick,
-        contentPadding = PaddingValues(16.dp)
+        contentPadding = PaddingValues(0.dp)
     ) {
+      // Graphics Pro (2): هالهٔ رنگی گوشهٔ کارت با رنگ همان نوع تمرین
+      Column(Modifier.fillMaxWidth().accentWash(accent).padding(16.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -234,7 +236,7 @@ private fun PracticeGridCard(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.ExtraBold,
             color = colors.onSurface,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis
@@ -247,6 +249,7 @@ private fun PracticeGridCard(
             maxLines = 4,
             overflow = TextOverflow.Ellipsis
         )
+      }
     }
 }
 
@@ -268,8 +271,10 @@ fun ReviewScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Calm
             val title = lesson?.title ?: subject.shortTitle
             CalmCard(
                 modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
-                accentBorder = subject.color
+                accentBorder = subject.color,
+                contentPadding = PaddingValues(0.dp)
             ) {
+              Column(Modifier.fillMaxWidth().accentWash(subject.color, 0.8f).padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SubjectSvgBadge(subjectId = subject.id, size = 40.dp, iconSize = 20.dp)
                     Spacer(Modifier.width(12.dp))
@@ -292,6 +297,7 @@ fun ReviewScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Calm
                         Text("دوباره خواندن درس")
                     }
                 }
+              }
             }
         }
     }
@@ -374,9 +380,10 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
             CalmCard(
                 onClick = { flipped = !flipped },
                 accentBorder = if (flipped) CalmSuccess else accent,
-                contentPadding = PaddingValues(24.dp),
+                contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.heightIn(min = 240.dp)
             ) {
+              Box(Modifier.fillMaxWidth().heightIn(min = 240.dp).accentWash(if (flipped) CalmSuccess else accent, 1.2f).padding(24.dp)) {
                 AnimatedContent(
                     targetState = flipped,
                     transitionSpec = {
@@ -404,6 +411,7 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
                         }
                     }
                 }
+              }
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -526,8 +534,14 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )
+                        Spacer(Modifier.height(16.dp))
+                        ResultStatRow(
+                            correct = correct,
+                            wrong = questions.count { answers[it.id] != null && answers[it.id] != it.correctOptionIndex },
+                            skipped = questions.count { answers[it.id] == null }
+                        )
                         if (avgSeconds > 0) {
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(12.dp))
                             StatusPill(
                                 text = "میانگین سرعت پاسخ: ${faDigits(avgSeconds)} ثانیه به ازای هر سؤال",
                                 color = accent
@@ -540,7 +554,25 @@ fun QuizScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Konkoor
             }
             return@Column
         }
-        ThinProgress((index + 1f) / questions.size, modifier = Modifier.padding(horizontal = ScreenPadding), height = 5.dp, barColor = accent)
+        // Graphics Pro (2): نوار قطعه‌ای — هر سؤال یک قطعه با رنگ نتیجه‌اش (۱۶ سؤال یا کمتر)
+        if (questions.size <= 16) {
+            SegmentedProgress(
+                states = questions.mapIndexed { qi, qq ->
+                    val a = answers[qq.id]
+                    when {
+                        a != null && a == qq.correctOptionIndex -> SegmentState.CORRECT
+                        a != null -> SegmentState.WRONG
+                        qi == index -> SegmentState.CURRENT
+                        qi < index -> SegmentState.SKIPPED
+                        else -> SegmentState.PENDING
+                    }
+                },
+                accent = accent,
+                modifier = Modifier.padding(horizontal = ScreenPadding)
+            )
+        } else {
+            ThinProgress((index + 1f) / questions.size, modifier = Modifier.padding(horizontal = ScreenPadding), height = 5.dp, barColor = accent)
+        }
         val q = questions[index]
         val chosen = answers[q.id] ?: -1
         Column(
