@@ -82,7 +82,8 @@ object BookIndex1406 {
             DiniEnglishBookIndex1406.owns(id) || DiniEnglishBookIndex1406.isRetired(id) ||
             PersianBookIndex1406.isRetired(id) ||
             com.example.data.catalog.OptionalLibrary1406.isPrunedFromCore(id) ||
-            com.example.data.LessonIdAliases.STRUCTURE.containsKey(id)
+            com.example.data.LessonIdAliases.STRUCTURE.containsKey(id) ||
+            com.example.data.LessonIdAliases.DEDUPE.containsKey(id)
 
     private val rawSlots: Map<String, Slot> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         hashMapOf(

@@ -2058,7 +2058,8 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "farh-src-08-kanoon-writing" -> 4 to "📕 هوش و استعداد معلمی + سوالات کانون ارزیابی و مصاحبه حضوری فرهنگیان ۱۴۰۶"
 
     // 17. Social Identity 12 (هویت اجتماعی دوازدهم چاپ ۱۴۰۵)
-    "hoviyat_master_grade12_final20" -> 5 to "📙 بانک سوالات پرتکرار و جداول مقایسه‌ای هویت اجتماعی دوازدهم (نمره ۲۰ قطعی نهایی)"
+    // پوشهٔ تک‌درسی ۵ («بانک سوالات پرتکرار…») در پوشهٔ همان کتاب ادغام شد (hark/dedupe-clutter)
+    "hoviyat_master_grade12_final20",
     "hoviyat_01_action_phenomena",
     "hoviyat_02_society_culture",
     "hoviyat_03_reproduction_changes",
@@ -2067,7 +2068,8 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "gen_02_hoviyat_family_grade12_1405" -> 4 to "📕 پایه دوازدهم انسانی (چاپ ۱۴۰۵ ویژه نهایی) — صفحه ۰ تا آخر کتاب هویت اجتماعی دوازدهم"
 
     // 18. Health & Hygiene 12 (سلامت و بهداشت دوازدهم چاپ ۱۴۰۵)
-    "salamat_master_grade12_final20" -> 5 to "📙 جداول طلایی، تغذیه، بیماری‌ها و سوالات قطعی امتحان نهایی سلامت و بهداشت دوازدهم"
+    // پوشهٔ تک‌درسی ۵ («جداول طلایی…») در پوشهٔ همان کتاب ادغام شد (hark/dedupe-clutter)
+    "salamat_master_grade12_final20",
     "salamat_01_health_dimensions_nutrition_bmi",
     "gen_01_salamat_grade12_1405",
     "salamat_02_diseases_communicable_non",
@@ -2186,9 +2188,10 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "sm-tip-03",
     "sm-tip-04",
     "sm-tip-05",
-    "methods1406-10-sleep-energy" -> 1 to "📘 روش‌های علمی یادگیری جهانی — تکنیک فاینمن، بازیابی فعال (Active Recall) و مرور فاصله‌دار لایتنر"
+    "methods1406-10-sleep-energy",
+    // پوشهٔ دو‌درسی ۲ («خلاصه‌نویسی و تندخوانی») در پوشهٔ ۱ ادغام شد؛ methods1406-09-summary-mindmap همین موضوع را همان‌جا دارد (hark/dedupe-clutter)
     "study_02_cornell_mindmap_speed_reading",
-    "sm-tip-01" -> 2 to "📗 خلاصه‌نویسی و تندخوانی — روش کرنل (Cornell)، نقشه ذهنی (Mind Map)، رمزگردانی دوگانه و تندخوانی"
+    "sm-tip-01" -> 1 to "📘 روش‌های علمی یادگیری جهانی — تکنیک فاینمن، بازیابی فعال (Active Recall) و مرور فاصله‌دار لایتنر"
     "study_03_konkoor_test_strategy_final20",
     "site-res-01",
     "site-res-02",
