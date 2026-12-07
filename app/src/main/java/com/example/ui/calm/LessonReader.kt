@@ -841,11 +841,23 @@ private fun IntroSection(
         motifSubjectId = subjectId,
         artModifier = Modifier.sharedArt(lessonArtKey(lesson.id)),
         art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
+        // v8: پس‌زمینهٔ یکتای همین درس (نقش‌مایهٔ کتاب + هش درس) با حرکت ظریف حلقهٔ مشترک
+        backdrop = { m -> com.example.ui.calm.art.LessonHeroArt(lesson, m) },
         footer = {
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                // جلد کوچک کتابِ همین درس، تا هویت کتاب بالای خواننده هم دیده شود
+                val bookName = remember(lesson.id) { bookTitleFor(subjectId, lesson.grade) }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.testTag("lesson_hero_book")
+                ) {
+                    com.example.ui.calm.art.BookCoverObject(subjectId, lesson.grade, width = 20.dp, corner = 4.dp)
+                    Spacer(Modifier.width(6.dp))
+                    com.example.ui.calm.art.GlassChip(bookName)
+                }
                 com.example.ui.calm.art.GlassChip("${faDigits(sectionCount)} بخش", strong = true)
                 com.example.ui.calm.art.GlassChip("حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه")
                 com.example.ui.calm.art.GlassChip(gradeCaption(lesson.grade))
