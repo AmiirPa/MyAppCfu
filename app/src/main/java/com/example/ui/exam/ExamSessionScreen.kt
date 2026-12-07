@@ -134,7 +134,7 @@ fun ExamSessionScreen(
                         Row(verticalAlignment = Alignment.Top) {
                             Text("${fa(q.number)}ـ", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = t.ink)
                             Spacer(Modifier.width(6.dp))
-                            com.example.ui.math.MathAwareText(q.item.questionText, style = MaterialTheme.typography.bodyLarge, color = t.ink, modifier = Modifier.weight(1f))
+                            com.example.ui.answers.QuestionStem(q.item.id, q.item.questionText, style = MaterialTheme.typography.bodyLarge, color = t.ink, modifier = Modifier.weight(1f))
                         }
                         ExamQuestionFigure(q.item.id)
                         Gap(14)
@@ -150,7 +150,7 @@ fun ExamSessionScreen(
                             ) {
                                 Bubble(OPTION_DIGITS[i], filled = chosen, size = 26)
                                 Spacer(Modifier.width(10.dp))
-                                com.example.ui.math.MathAwareText(opt, style = MaterialTheme.typography.bodyLarge, color = t.ink, modifier = Modifier.weight(1f))
+                                com.example.ui.answers.AnswerText(com.example.data.exam.SourceText.strip(opt), style = MaterialTheme.typography.bodyLarge, color = t.ink, modifier = Modifier.weight(1f))
                             }
                         }
                     }
