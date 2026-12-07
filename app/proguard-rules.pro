@@ -1,8 +1,15 @@
 # ProGuard rules for Jetpack Compose, Firebase, Room, and Coroutines
-# v6: obfuscation is ON (smaller dex). Everything reached by reflection is kept explicitly below:
-# Firestore DTOs (data.firebase), Room entities/DAOs (data.local), and all members of com.example.data.**.
--repackageclasses ''
+# crash-jank-fix: shrinking + R8 optimisation stay ON, but class/method NAMES are no longer obfuscated
+# (and classes are no longer repackaged). Reasons:
+#  1) the in-app «گزارش آخرین خطا» (Settings) shows a stack trace a person can read without adb or a
+#     mapping file — an obfuscated `a.b.c(Unknown Source)` trace was undiagnosable on users' phones;
+#  2) nothing reached by reflection/name (Firestore DTOs, enum valueOf, saved route strings) can break
+#     only in release builds because of renaming;
+#  3) baseline-prof.txt rules (com/example/ui/calm/** …) keep matching the real class names.
+# Dex size cost is small; R8 still removes unused code and inlines.
+-dontobfuscate
 -allowaccessmodification
+-keepattributes SourceFile,LineNumberTable
 -keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
 
 # Keep data models, Firestore DTOs, and Room entities for reflection & serialization
@@ -25,9 +32,9 @@
 -keep class androidx.room.** { *; }
 -dontwarn androidx.room.**
 
--keepclassmembers class ** {
-    @androidx.compose.runtime.Composable <methods>;
-}
+# perf (ui-beauty-performance): the old rule kept EVERY @Composable method of every library
+# (`class **`), which stopped R8 from inlining/removing Compose code. Compose does not look up
+# composables by reflection, so R8 may now optimise them like any other code.
 
 -dontwarn **
 

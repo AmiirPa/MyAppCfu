@@ -148,21 +148,37 @@ private fun sectionPart(section: LessonSection): LessonPart = when (section) {
 @Composable
 fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmNavigator) {
     val lessonById = remember(uiState.allLessons) {
-        if (uiState.allLessons === FlashcardAndQuizBank.allLessons) FlashcardAndQuizBank.lessonsById
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) FlashcardAndQuizBank.lessonsById
         else uiState.allLessons.associateBy { it.id }
     }
-    val raw = remember(lessonId, lessonById) {
-        lessonById[com.example.data.LessonIdAliases.resolve(lessonId)] ?: com.example.data.catalog.OptionalLibrary1406.byId[lessonId]
-    }
+    // fast-startup: درس از فهرست آماده یا درسِ بارگذاری‌شده؛ در غیر این صورت روی Dispatchers.Default پیدا/ساخته می‌شود.
+    val lookup = rememberLessonLookup(lessonId, lessonById)
+    val raw = lookup.lesson
     val isOptional = remember(raw?.id) { raw != null && com.example.data.catalog.OptionalLibrary1406.isOptional(raw.id) }
     if (raw == null) {
         Column(Modifier.fillMaxSize()) {
             BackHeader("درس", onBack = { nav.pop() })
-            QuietNote("این درس پیدا نشد.")
+            if (lookup.loading) CatalogLoadingSkeleton() else QuietNote("این درس پیدا نشد.")
         }
         return
     }
-    val lesson = remember(raw.id) { runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw) }
+    // بدنهٔ غنی‌شدهٔ درس (پردازش عربی و پر کردن گام‌ها) روی Dispatchers.Default؛ بار دوم از کش، بی‌درنگ.
+    val enriched by androidx.compose.runtime.produceState(FlashcardAndQuizBank.enrichedLessonIfReady(raw.id), raw.id) {
+        if (value == null) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw)
+            }
+        }
+    }
+    val enrichedNow = enriched
+    if (enrichedNow == null) {
+        Column(Modifier.fillMaxSize()) {
+            BackHeader(raw.title, onBack = { nav.pop() })
+            CatalogLoadingSkeleton()
+        }
+        return
+    }
+    val lesson: ZeroLesson = enrichedNow
     val sections = remember(lesson.id) { buildSections(lesson) }
     val subject = remember(lesson.id) { SubjectCatalog.getSubjectById(lesson.normalizedSubjectId()) }
     val progress = uiState.lessonProgressMap[lesson.id]
@@ -173,21 +189,42 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     var chosenOption by rememberSaveable(lesson.id) { mutableIntStateOf(-1) }
 
     val prefs = LocalCalmPrefs.current
-    val prerequisiteLinks = remember(lesson.id, uiState.allLessons) {
-        runCatching { lesson.getPrerequisiteLinks(uiState.allLessons) }.getOrDefault(emptyList())
+    // crash-jank-fix: پیش‌نیازها و «مسیر» (پیمایش کل فهرست درس‌ها) دیگر در اولین فریمِ گذار روی ترد UI ساخته
+    // نمی‌شوند؛ روی Dispatchers.Default محاسبه و پس از آماده شدن نشان داده می‌شوند (تا آن لحظه: درس بعدیِ همان کتاب).
+    val prerequisiteLinks by androidx.compose.runtime.produceState(
+        emptyList<com.example.data.curriculum.LessonPrerequisiteLink>(), lesson.id, uiState.allLessons
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { lesson.getPrerequisiteLinks(uiState.allLessons) }.getOrDefault(emptyList())
+        }
     }
-    val path = remember(prefs.startStage, uiState.allLessons, uiState.lessonProgressMap) {
-        buildPathState(prefs.startStage, uiState.allLessons, lessonById, uiState.lessonProgressMap)
+    val pathInfo by androidx.compose.runtime.produceState<Pair<Boolean, ZeroLesson?>?>(
+        null, lesson.id, prefs.startStage, uiState.allLessons, uiState.lessonProgressMap
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching {
+                val path = buildPathState(prefs.startStage, uiState.allLessons, lessonById, uiState.lessonProgressMap)
+                path.steps.any { s -> s.lessons.any { it.id == lesson.id } } to path.nextLesson
+            }.getOrNull()
+        }
     }
-    val inPath = remember(path.steps, lesson.id) { path.steps.any { s -> s.lessons.any { it.id == lesson.id } } }
-    val siblings = remember(lesson.id, uiState.allLessons) {
-        if (isOptional) com.example.data.catalog.OptionalLibrary1406.siblingsOf(raw.id) else orderedSiblings(raw, uiState.allLessons)
+    val inPath = pathInfo?.first == true
+    val siblingSource = rememberSubjectLessonsSource(raw.normalizedSubjectId(), uiState.allLessons)
+    val siblings = remember(lesson.id, siblingSource) {
+        if (isOptional) com.example.data.catalog.OptionalLibrary1406.siblingsOf(raw.id) else orderedSiblings(raw, siblingSource)
     }
     val siblingNext = remember(siblings, lesson.id) {
         val i = siblings.indexOfFirst { it.id == lesson.id }
         if (i >= 0) siblings.getOrNull(i + 1) else null
     }
-    val nextLesson = if (inPath) path.nextLesson?.takeIf { it.id != lesson.id } ?: siblingNext else siblingNext
+    val nextLesson = if (inPath) pathInfo?.second?.takeIf { it.id != lesson.id } ?: siblingNext else siblingNext
+    // پیش‌ساخت درس‌های همسایه تا «بعدی/قبلی» بی‌درنگ باز شوند.
+    androidx.compose.runtime.LaunchedEffect(lesson.id, siblings, nextLesson?.id) {
+        val i = siblings.indexOfFirst { it.id == lesson.id }
+        FlashcardAndQuizBank.prefetchEnriched(
+            listOfNotNull(nextLesson, siblings.getOrNull(i + 1), if (i > 0) siblings.getOrNull(i - 1) else null).distinctBy { it.id }
+        )
+    }
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val marksStore = remember(appContext) { lessonMarksStoreFor(appContext) }
     val markScope = remember(lesson.id, marksStore) { LessonMarkScope(lesson.id, marksStore) }
@@ -351,13 +388,17 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
                 )
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(bottom = 24.dp)
+                // perf: فهرست بخش‌ها (گاهی ده‌ها بخش) تنبل (Lazy) ساخته می‌شود و از بخش فعلی باز می‌شود.
+                val outlineState = androidx.compose.foundation.lazy.rememberLazyListState(
+                    initialFirstVisibleItemIndex = (index - 2).coerceAtLeast(0)
+                )
+                androidx.compose.foundation.lazy.LazyColumn(
+                    state = outlineState,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(bottom = 24.dp)
                 ) {
-                    sections.forEachIndexed { secIdx, sec ->
+                    items(sections.size, key = { "outline_$it" }, contentType = { "outline_row" }) { secIdx ->
+                        val sec = sections[secIdx]
                         val isSelected = secIdx == index
                         val isPassed = secIdx < index
                         val part = parts[secIdx]
@@ -509,6 +550,8 @@ private sealed interface ReadingBlock {
     data class LtrFormulaLine(val line: String) : ReadingBlock
     data class RtlTextLine(val line: String) : ReadingBlock
     data class LessonLinks(val ids: List<String>) : ReadingBlock
+    /** فرمول نمایشی LaTeX که با موتور مرکزی ریاضی به‌صورت بومی (کسر واقعی، رادیکال، ماتریس…) رسم می‌شود. */
+    data class MathDisplay(val source: String) : ReadingBlock
 }
 
 /** شناسهٔ درس‌ها داخل متن، مثل (arozero-03-rokn-rhythm) — به‌جای نمایش انگلیسی، به دکمهٔ رفتن به همان درس تبدیل می‌شود. */
@@ -532,7 +575,14 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
             for (p0 in rawParagraphs) {
                 val linkIds = LESSON_ID_REF_REGEX.findAll(p0).map { it.groupValues[1] }
                     .filter { linker?.titles?.containsKey(it) == true }.distinct().toList()
-                val p = if (linkIds.isEmpty()) p0 else LESSON_ID_REF_REGEX.replace(p0) { m -> if (m.groupValues[1] in linkIds) "" else m.value }
+                val pAll = if (linkIds.isEmpty()) p0 else LESSON_ID_REF_REGEX.replace(p0) { m -> if (m.groupValues[1] in linkIds) "" else m.value }
+                // موتور مرکزی ریاضی: فرمول‌های نمایشی جدا می‌شوند؛ بقیهٔ متن (با فرمول‌های درون‌خطی) مثل قبل پردازش می‌شود.
+                for (mathBlock in com.example.ui.math.MathEngine.blocks(pAll)) {
+                if (mathBlock is com.example.ui.math.MathEngine.MathBlock.Display) {
+                    add(ReadingBlock.MathDisplay(mathBlock.source))
+                    continue
+                }
+                val p = (mathBlock as com.example.ui.math.MathEngine.MathBlock.Prose).text
                 val isTableOrDiagram = p.any { it in "│┌┐└┘├┤┬┴┼═║╔╗╚╝─" } ||
                     (p.contains("|") && p.lines().count { it.contains("|") } >= 2 && !BidiFormatter.isProsodyScansionOrLine(p))
                 if (isTableOrDiagram) {
@@ -553,6 +603,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                             add(ReadingBlock.RtlTextLine(line))
                         }
                     }
+                }
                 }
                 if (linkIds.isNotEmpty()) add(ReadingBlock.LessonLinks(linkIds))
             }
@@ -621,6 +672,23 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                                 textAlign = TextAlign.Left
                             )
                         }
+                    }
+                }
+                is ReadingBlock.MathDisplay -> {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = accent.copy(alpha = 0.08f),
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
+                    ) {
+                        com.example.ui.math.MathFormula(
+                            source = block.source,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            fontSize = style.fontSize,
+                            color = onSurface,
+                            persianDigits = persianDigitsMode,
+                            fontFamily = style.fontFamily
+                        )
                     }
                 }
                 is ReadingBlock.LessonLinks -> {
@@ -842,11 +910,26 @@ private fun IntroSection(
         motifSubjectId = subjectId,
         artModifier = Modifier.sharedArt(lessonArtKey(lesson.id)),
         art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
+        // v8: پس‌زمینهٔ یکتای همین درس (نقش‌مایهٔ کتاب + هش درس) با حرکت ظریف حلقهٔ مشترک
+        backdrop = { m -> com.example.ui.calm.art.LessonHeroArt(lesson, m) },
         footer = {
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                // جلد کوچک کتابِ همین درس، تا هویت کتاب بالای خواننده هم دیده شود
+                val bookName = remember(lesson.id) { bookTitleFor(subjectId, lesson.grade) }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.testTag("lesson_hero_book")
+                ) {
+                    // «نمایش تصاویر» خاموش ← بدون جلد مصوّر (همان قاعدهٔ پس‌زمینهٔ درس)
+                    if (com.example.ui.calm.art.illustrationsOn()) {
+                        com.example.ui.calm.art.BookCoverObject(subjectId, lesson.grade, width = 20.dp, corner = 4.dp)
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    com.example.ui.calm.art.GlassChip(bookName)
+                }
                 com.example.ui.calm.art.GlassChip("${faDigits(sectionCount)} بخش", strong = true)
                 com.example.ui.calm.art.GlassChip("حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه")
                 com.example.ui.calm.art.GlassChip(gradeCaption(lesson.grade))
@@ -1314,6 +1397,18 @@ fun OptionCard(
                     }
                 }
             }
+            val formulaOnly = remember(text) {
+                com.example.ui.math.MathEngine.blocks(text).singleOrNull() as? com.example.ui.math.MathEngine.MathBlock.Display
+            }
+            if (formulaOnly != null) {
+                com.example.ui.math.MathFormula(
+                    source = formulaOnly.source,
+                    modifier = Modifier.weight(1f),
+                    display = false,
+                    fontSize = MaterialTheme.typography.bodyLarge.fontSize,
+                    color = if (state == OptionState.DIM) c.onSurfaceVariant else c.onSurface
+                )
+            } else
             Text(
                 formatted,
                 modifier = Modifier.weight(1f),
