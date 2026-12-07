@@ -82,4 +82,39 @@ class MathEngineIntegrationTest {
         println("MathEngine curriculum scan: ${texts.size} strings, $formulas LaTeX formulas")
         assertTrue("invalid formulas:\n" + bad.take(40).joinToString("\n"), bad.isEmpty())
     }
+
+    /**
+     * Source-level guarantee: every explicit LaTeX formula (\( \) or \[ \]) written in any curriculum data file is
+     * valid, whether or not the lesson that holds it is reachable through FlashcardAndQuizBank (some banks are
+     * merged or overridden at runtime, so the runtime scan above cannot see every string).
+     */
+    @Test
+    fun every_latex_formula_in_curriculum_source_files_is_valid() {
+        val dir = listOf("src/main/java/com/example/data/curriculum", "app/src/main/java/com/example/data/curriculum")
+            .map { java.io.File(it) }.firstOrNull { it.isDirectory } ?: error("curriculum source dir not found from ${java.io.File(".").absolutePath}")
+        val literal = Regex("\"((?:[^\"\\\\\n]|\\\\.)*)\"")
+        val bad = ArrayList<String>()
+        val perFile = sortedMapOf<String, Int>()
+        dir.listFiles { f -> f.extension == "kt" }!!.forEach { f ->
+            val src = f.readText()
+            for (m in literal.findAll(src)) {
+                // regex patterns in code (Regex("\\(…")) are not content
+                if (src.substring(maxOf(0, m.range.first - 6), m.range.first).endsWith("Regex(")) continue
+                val raw = m.groupValues[1]
+                if (!raw.contains("\\\\(") && !raw.contains("\\\\[")) continue
+                val t = raw.replace("\\\\", "\u0000").replace("\\n", "\n").replace("\\\"", "\"").replace("\\$", "$").replace("\u0000", "\\")
+                for (seg in MathSegmenter.split(t)) {
+                    if (seg !is MathSegmenter.Segment.Math) continue
+                    if (seg.delimiter != MathSegmenter.Delimiter.PAREN && seg.delimiter != MathSegmenter.Delimiter.BRACKET) continue
+                    perFile[f.name] = (perFile[f.name] ?: 0) + 1
+                    if (!seg.closed) bad.add("${f.name}: unclosed delimiter in «${seg.source.take(60)}»")
+                    val r = MathEngine.parse(seg.source)
+                    if (r is MathEngine.ParseResult.Failure) bad.add("${f.name}: ${r.error} in «${seg.source.take(80)}»")
+                }
+            }
+        }
+        println("MathEngine source scan: ${perFile.values.sum()} LaTeX formulas in ${perFile.size} files: $perFile")
+        assertTrue("no LaTeX formulas found in curriculum sources", perFile.isNotEmpty())
+        assertTrue("invalid formulas:\n" + bad.take(40).joinToString("\n"), bad.isEmpty())
+    }
 }
