@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v13 picker preview: the PNG is laid out by the widget's own fitter (WidgetLayoutFitter / HeaderFit / TextFit) at the default
+     size with sample data (V13PickerPreviewTest.writePreviews); it carries its own rounded card, so no frame here. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:adjustViewBounds="true"
+        android:src="@drawable/w4prev_clock" android:contentDescription="@string/w4d_clock" />
+</FrameLayout>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="w4_radius">24dp</dimen>
+    <dimen name="w4_pad">14dp</dimen>
+    <dimen name="w4_pad_v">10dp</dimen>
+    <color name="w4_preview_bg">#FFF7F8FC</color>
+</resources>

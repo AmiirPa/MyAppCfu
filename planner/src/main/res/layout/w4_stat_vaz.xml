@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+    android:orientation="vertical" android:gravity="center" android:paddingStart="2dp" android:paddingEnd="2dp">
+    <TextView android:id="@+id/s_value" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp"
+        android:autoSizeMaxTextSize="30sp" android:autoSizeStepGranularity="1sp" android:fontFamily="@font/kp_vazirmatn_bold" android:includeFontPadding="false" android:textDirection="anyRtl" />
+    <ImageView android:id="@+id/s_value_img" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/s_label" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:singleLine="true" android:ellipsize="end" android:textSize="11sp" android:fontFamily="@font/vazirmatn_regular" android:includeFontPadding="false" android:textDirection="anyRtl" />
+    <ImageView android:id="@+id/s_label_img" android:layout_width="match_parent" android:layout_height="wrap_content"  android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+</LinearLayout>

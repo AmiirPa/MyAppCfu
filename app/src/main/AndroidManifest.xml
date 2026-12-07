@@ -53,6 +53,11 @@
                 android:resource="@xml/study_widget_info" />
         </receiver>
 
+        <!-- Konkur planner bridge (module :planner): the planner reads lessons / progress / reviews through this class -->
+        <meta-data
+            android:name="ir.konkur.planner.HOST"
+            android:value="com.example.planner.bridge.MainAppPlannerHost" />
+
     </application>
 
 </manifest>

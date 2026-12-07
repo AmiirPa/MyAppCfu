@@ -60,6 +60,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -171,6 +172,32 @@ fun SmartPlannerAndRoadmapScreen(
                 nav.push(Route.Tool(ToolId.EXAM_ARCHIVE))
             else -> nav.push(Route.PickSubject(forQuiz = true))
         }
+    }
+
+    // ── برنامه‌ریز کنکور (ماژول :planner): بخش «برنامهٔ امروز» همان برنامهٔ کتاب‌محور است (کتاب‌ها، صفحه‌ها، تاریخ‌های
+    // رسمی، مرور فاصله‌دار، زنگ‌ها، ویجت‌ها و همهٔ تنظیمات). تایم‌لاین قدیمی فقط روی اندروید کمتر از ۸ می‌ماند. ──
+    val plannerRoute by com.example.planner.bridge.PlannerLaunch.pendingRoute.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(plannerRoute) { if (plannerRoute != null) selectedSection = 0 }
+    if (selectedSection == 0 && com.example.planner.bridge.PlannerLaunch.available) {
+        androidx.compose.foundation.layout.Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("smart_planner_roadmap_screen")
+        ) {
+            Spacer(Modifier.height(8.dp))
+            PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it })
+            Spacer(Modifier.height(8.dp))
+            ir.konkur.planner.ui.KonkurPlannerSection(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .testTag("konkur_planner_section"),
+                route = plannerRoute?.route,
+                trusted = plannerRoute?.trusted == true,
+                onRouteConsumed = { com.example.planner.bridge.PlannerLaunch.consumeRoute() }
+            )
+        }
+        return
     }
 
     LazyColumn(

@@ -1,0 +1,737 @@
+{
+ "schema_version": 1,
+ "generated": "2026-11-30",
+ "valid_for": "کنکور سراسری ۱۴۰۶ + دانشگاه فرهنگیان، گروه علوم انسانی",
+ "candidate": {
+  "note_fa": "نمونه‌ی مسیر تحصیلی؛ اطلاعات شخصی از فایل داده حذف شده و در تنظیمات خود کاربر وارد می‌شود."
+ },
+ "shares": {
+  "konkur_1406": {
+   "system_336": {
+    "grade11": 17,
+    "grade12": 43,
+    "konkur": 40
+   },
+   "system_salivahedi": {
+    "grade11_new_system": 17,
+    "diploma": 32.25,
+    "preuni": 10.75,
+    "konkur": 40
+   },
+   "effect": "قطعی",
+   "grade10_counts": false,
+   "multiple_diplomas_rule": "max_of_records",
+   "source": [
+    "ilna_sanjesh_1406",
+    "konkurstudy_share",
+    "shivename_tabnak"
+   ]
+  },
+  "farhangian_1406_assumed_same_as_1405": {
+   "sabeqe": 50,
+   "konkur_group": 15,
+   "teacher_test": 10,
+   "shayestegi": 25,
+   "interview_invite_basis": "konkur+teacher_test only, min taraz 5000 each",
+   "source": [
+    "konkoorsalam_farhangian"
+   ]
+  }
+ },
+ "subjects": {
+  "grade12_ensani": [
+   {
+    "id": "farsi3",
+    "title_fa": "فارسی ۳",
+    "code": "12031",
+    "coef_1406": 11.09,
+    "type": "عمومی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "snippet",
+    "barm_fa": "زبانی ۷ (واژه ۱، املا ۲، دستور ۴)، ادبی ۵، فکری ۸",
+    "also_repairs_old_system": [
+     "diploma:زبان فارسی",
+     "diploma:ادبیات فارسی",
+     "preuni:زبان فارسی"
+    ],
+    "source": [
+     "sanjesh_tables_pdf",
+     "farsi_90min",
+     "farsi_barm"
+    ]
+   },
+   {
+    "id": "dini3",
+    "title_fa": "تعلیمات دینی ۳ (انسانی)",
+    "code": "12171",
+    "coef_1406": 8.47,
+    "type": "عمومی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": "نیم‌سال اول ۷ + نیم‌سال دوم ۱۳ (شامل قرائت)",
+    "also_repairs_old_system": [
+     "diploma:تعلیمات دینی و قرآن ۳",
+     "preuni:معارف اسلامی"
+    ],
+    "source": [
+     "sanjesh_tables_pdf"
+    ]
+   },
+   {
+    "id": "zaban3",
+    "title_fa": "زبان خارجی ۳",
+    "code": "12081",
+    "coef_1406": 6.05,
+    "type": "عمومی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": "برگه از ۴۰: شنیداری ۷، واژه ۸، دستور ۸، درک مطلب ۱۰، نوشتن ۷ (تبدیل به ۲۰)",
+    "also_repairs_old_system": [
+     "diploma:زبان خارجی ۳"
+    ],
+    "source": [
+     "sanjesh_tables_pdf"
+    ]
+   },
+   {
+    "id": "salamat",
+    "title_fa": "سلامت و بهداشت",
+    "code": "12121",
+    "coef_1406": 1.76,
+    "type": "عمومی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": null,
+    "also_repairs_old_system": [],
+    "source": [
+     "sanjesh_tables_pdf"
+    ]
+   },
+   {
+    "id": "riazi_amar3",
+    "title_fa": "ریاضی و آمار ۳",
+    "code": "12201",
+    "coef_1406": 7.71,
+    "type": "تخصصی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": null,
+    "also_repairs_old_system": [
+     "diploma:ریاضی"
+    ],
+    "source": [
+     "sanjesh_tables_pdf"
+    ]
+   },
+   {
+    "id": "fonun3",
+    "title_fa": "علوم و فنون ادبی ۳",
+    "code": "12191",
+    "coef_1406": 8.68,
+    "type": "تخصصی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": "تاریخ ادبیات و سبک ۴، موسیقی شعر ۶، زیبایی‌شناسی ۶، نقد ۴",
+    "also_repairs_old_system": [
+     "diploma:آرایه‌های ادبی",
+     "preuni:ادبیات فارسی"
+    ],
+    "source": [
+     "sanjesh_tables_pdf",
+     "alvand_barm"
+    ]
+   },
+   {
+    "id": "arabi3",
+    "title_fa": "عربی ۳ (زبان تخصصی رشته)",
+    "code": "12181",
+    "coef_1406": 4.3,
+    "type": "تخصصی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "snippet",
+    "barm_fa": null,
+    "also_repairs_old_system": [
+     "diploma:عربی ۳ ویژه انسانی",
+     "preuni:عربی"
+    ],
+    "source": [
+     "sanjesh_tables_pdf",
+     "arabi_90min"
+    ]
+   },
+   {
+    "id": "tarikh3",
+    "title_fa": "تاریخ ۳",
+    "code": "12221",
+    "coef_1406": 5.38,
+    "type": "تخصصی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": null,
+    "also_repairs_old_system": [
+     "diploma:تاریخ ایران و جهان ۲"
+    ],
+    "source": [
+     "sanjesh_tables_pdf"
+    ]
+   },
+   {
+    "id": "joghrafia3",
+    "title_fa": "جغرافیا ۳",
+    "code": "12211",
+    "coef_1406": 7.71,
+    "type": "تخصصی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": null,
+    "also_repairs_old_system": [
+     "diploma:جغرافیا ۲"
+    ],
+    "source": [
+     "sanjesh_tables_pdf"
+    ]
+   },
+   {
+    "id": "jameh3",
+    "title_fa": "جامعه‌شناسی ۳",
+    "code": "12231",
+    "coef_1406": 4.96,
+    "type": "تخصصی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": "درس ۱-۵: ۵؛ درس‌های ۶ تا ۱۰ هر کدام ۳",
+    "also_repairs_old_system": [
+     "diploma:جامعه‌شناسی ۲"
+    ],
+    "source": [
+     "sanjesh_tables_pdf",
+     "alvand_barm"
+    ]
+   },
+   {
+    "id": "falsafe2",
+    "title_fa": "فلسفه ۲",
+    "code": "12251",
+    "coef_1406": 5.55,
+    "type": "تخصصی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": "درس‌به‌درس (عقل ۱ و ۲ هر کدام ۲٫۵)",
+    "also_repairs_old_system": [
+     "diploma:فلسفه و منطق"
+    ],
+    "source": [
+     "sanjesh_tables_pdf",
+     "alvand_barm"
+    ]
+   }
+  ],
+  "grade11_ensani": [
+   {
+    "id": "farsi2",
+    "title_fa": "فارسی ۲",
+    "code": "11031",
+    "coef_1406": 5.95,
+    "type": "عمومی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": null,
+    "also_repairs_old_system": [],
+    "source": [
+     "sanjesh_tables_pdf"
+    ],
+    "note_fa": "برای نظام قدیم هم لازم (۱۷٪)؛ نبود سابقه = صفر"
+   },
+   {
+    "id": "dini2",
+    "title_fa": "تعلیمات دینی ۲ (انسانی)",
+    "code": "11181",
+    "coef_1406": 4.78,
+    "type": "عمومی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": null,
+    "also_repairs_old_system": [],
+    "source": [
+     "sanjesh_tables_pdf"
+    ],
+    "note_fa": "برای نظام قدیم هم لازم (۱۷٪)؛ نبود سابقه = صفر"
+   },
+   {
+    "id": "zaban2",
+    "title_fa": "زبان خارجی ۲",
+    "code": "11081",
+    "coef_1406": 3.32,
+    "type": "عمومی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": null,
+    "also_repairs_old_system": [],
+    "source": [
+     "sanjesh_tables_pdf"
+    ],
+    "note_fa": "برای نظام قدیم هم لازم (۱۷٪)؛ نبود سابقه = صفر"
+   },
+   {
+    "id": "arabi2",
+    "title_fa": "عربی ۲ (زبان تخصصی رشته)",
+    "code": "11191",
+    "coef_1406": 4.23,
+    "type": "تخصصی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": null,
+    "also_repairs_old_system": [],
+    "source": [
+     "sanjesh_tables_pdf"
+    ],
+    "note_fa": "برای نظام قدیم هم لازم (۱۷٪)؛ نبود سابقه = صفر"
+   },
+   {
+    "id": "tarikh2",
+    "title_fa": "تاریخ ۲",
+    "code": "11231",
+    "coef_1406": 5.24,
+    "type": "تخصصی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": null,
+    "also_repairs_old_system": [],
+    "source": [
+     "sanjesh_tables_pdf"
+    ],
+    "note_fa": "برای نظام قدیم هم لازم (۱۷٪)؛ نبود سابقه = صفر"
+   },
+   {
+    "id": "jameh2",
+    "title_fa": "جامعه‌شناسی ۲",
+    "code": "11241",
+    "coef_1406": 4.82,
+    "type": "تخصصی",
+    "counts_in_sabeqe": true,
+    "format": "تشریحی",
+    "score_max": 20,
+    "exam_minutes": 90,
+    "exam_minutes_status": "default_estimate_editable",
+    "barm_fa": null,
+    "also_repairs_old_system": [],
+    "source": [
+     "sanjesh_tables_pdf"
+    ],
+    "note_fa": "برای نظام قدیم هم لازم (۱۷٪)؛ نبود سابقه = صفر"
+   }
+  ],
+  "not_in_sabeqe_1406": [
+   "اقتصاد",
+   "منطق",
+   "روان‌شناسی",
+   "فلسفه ۱",
+   "ریاضی و آمار ۲",
+   "علوم و فنون ادبی ۲",
+   "جغرافیا ۲",
+   "نگارش"
+  ]
+ },
+ "old_system_ensani_tables": {
+  "status": "extracted_from_reversed_pdf_text_verify_order",
+  "source": [
+   "sanjesh_tables_pdf"
+  ],
+  "diploma": [
+   {
+    "title_fa": "زبان فارسی (تخصصی)",
+    "coef": 10.81,
+    "replacement_exam": "farsi3"
+   },
+   {
+    "title_fa": "تعلیمات دینی و قرآن ۳",
+    "coef": 9.85,
+    "replacement_exam": "dini3"
+   },
+   {
+    "title_fa": "زبان خارجی ۳",
+    "coef": 7.99,
+    "replacement_exam": "zaban3"
+   },
+   {
+    "title_fa": "ریاضی",
+    "coef": 6.82,
+    "replacement_exam": "riazi_amar3"
+   },
+   {
+    "title_fa": "ادبیات فارسی (تخصصی)",
+    "coef": 3.32,
+    "replacement_exam": "farsi3"
+   },
+   {
+    "title_fa": "آرایه‌های ادبی",
+    "coef": 3.32,
+    "replacement_exam": "fonun3"
+   },
+   {
+    "title_fa": "عربی ۳ ویژه انسانی",
+    "coef": 4.35,
+    "replacement_exam": "arabi3"
+   },
+   {
+    "title_fa": "تاریخ ایران و جهان ۲",
+    "coef": 7.96,
+    "replacement_exam": "tarikh3"
+   },
+   {
+    "title_fa": "جغرافیا ۲",
+    "coef": 6.82,
+    "replacement_exam": "joghrafia3"
+   },
+   {
+    "title_fa": "جامعه‌شناسی ۲",
+    "coef": 7.96,
+    "replacement_exam": "jameh3"
+   },
+   {
+    "title_fa": "فلسفه و منطق",
+    "coef": 5.8,
+    "replacement_exam": "falsafe2"
+   }
+  ],
+  "preuni": [
+   {
+    "title_fa": "زبان فارسی",
+    "coef": 5.0,
+    "replacement_exam": "farsi3"
+   },
+   {
+    "title_fa": "معارف اسلامی",
+    "coef": 4.5,
+    "replacement_exam": "dini3"
+   },
+   {
+    "title_fa": "ادبیات فارسی",
+    "coef": 9.39,
+    "replacement_exam": "fonun3"
+   },
+   {
+    "title_fa": "عربی",
+    "coef": 6.11,
+    "replacement_exam": "arabi3"
+   }
+  ],
+  "validity_rule": "دیپلم خرداد ۱۳۸۴ به بعد و پیش‌دانشگاهی ۱۳۹۱ به بعد (صریح تا ۱۴۰۵؛ ۱۴۰۶ نامعلوم)"
+ },
+ "tarmim_rules": {
+  "only_khordad_counts": true,
+  "dey_counts": false,
+  "shahrivar_counts": false,
+  "first_tarmim": {
+   "selection": "any_subset",
+   "score_rule": "unclear",
+   "app_assumption": "new_score_counts"
+  },
+  "repeat_tarmim": {
+   "selection": "all_nahaei_subjects_of_grade",
+   "score_rule": "new_score_counts",
+   "times": "unlimited"
+  },
+  "ijad_sabeqe": {
+   "selection": "any_subset",
+   "absence": "raw_zero"
+  },
+  "absence_in_tarmim": "همهٔ نمره‌های آن نوبت بی‌اثر؛ سابقهٔ قبلی می‌ماند",
+  "exam_books": "نظام ۶-۳-۳ (کتاب‌های فعلی) حتی برای نظام قدیم",
+  "affects_diploma_gpa": false,
+  "portal": "https://my.medu.ir",
+  "age_limit": null,
+  "source": [
+   "shivename_tabnak",
+   "rando_tarmim",
+   "medicalstus_tarmim",
+   "irib_no_shahrivar",
+   "sce_amendment_pdf"
+  ]
+ },
+ "dates": {
+  "editable": true,
+  "khordad_1406_grade12_start": {
+   "value": "1406/03/02",
+   "status": "estimate"
+  },
+  "khordad_1406_grade12_end": {
+   "value": "1406/03/31",
+   "status": "estimate"
+  },
+  "khordad_1406_grade11_start": {
+   "value": null,
+   "status": "unknown"
+  },
+  "per_subject_exam_dates": {
+   "farsi3": null,
+   "dini3": null,
+   "zaban3": null,
+   "salamat": null,
+   "riazi_amar3": null,
+   "fonun3": null,
+   "arabi3": null,
+   "tarikh3": null,
+   "joghrafia3": null,
+   "jameh3": null,
+   "falsafe2": null,
+   "farsi2": null,
+   "dini2": null,
+   "zaban2": null,
+   "arabi2": null,
+   "tarikh2": null,
+   "jameh2": null
+  },
+  "exam_start_time": {
+   "value": "07:30",
+   "status": "1405_precedent"
+  },
+  "registration_start": {
+   "value": null,
+   "status": "unknown"
+  },
+  "registration_end": {
+   "value": null,
+   "status": "unknown"
+  },
+  "registration_rule_fa": "حداکثر تا ۲ هفته قبل از امتحانات و در بازهٔ حداکثر ۱۰ روزه (شیوه‌نامه)",
+  "registration_reminder_days_before_exams": 30,
+  "precedent_1405": {
+   "registration": "از ۲ تیر ۱۴۰۵ با چند تمدید",
+   "exams_grade12": "1405/04/21–1405/05/12 (منتقل‌شده از ۳–۳۱ خرداد)"
+  },
+  "konkur_1406_default": "1406/05/30",
+  "konkur_1406_conservative": "1406/04/11"
+ },
+ "fees": {
+  "per_subject_toman": {
+   "value": 150000,
+   "status": "snippet_unverified",
+   "source": "p30_fee_1406"
+  },
+  "precedent_1405_per_subject_toman": 95000,
+  "amir_estimate_17_subjects_toman": 2550000
+ },
+ "options": [
+  {
+   "id": "full_both",
+   "title_fa": "همهٔ ۱۱ درس دوازدهم + ۶ درس یازدهم در خرداد ۱۴۰۶",
+   "default": true,
+   "subjects": [
+    "farsi3",
+    "dini3",
+    "zaban3",
+    "salamat",
+    "riazi_amar3",
+    "fonun3",
+    "arabi3",
+    "tarikh3",
+    "joghrafia3",
+    "jameh3",
+    "falsafe2",
+    "farsi2",
+    "dini2",
+    "zaban2",
+    "arabi2",
+    "tarikh2",
+    "jameh2"
+   ],
+   "why_fa": "معدل کتبی ۱۰٫۳۹؛ هم پروندهٔ نظام جدید و هم دیپلم/پیش قدیم را پوشش می‌دهد؛ ۱۷٪ یازدهم را تضمین می‌کند."
+  },
+  {
+   "id": "grade12_all_only",
+   "title_fa": "فقط همهٔ دروس دوازدهم",
+   "default": false,
+   "requires": "سابقهٔ معتبر نهایی خرداد برای ۶ درس یازدهم",
+   "subjects": [
+    "farsi3",
+    "dini3",
+    "zaban3",
+    "salamat",
+    "riazi_amar3",
+    "fonun3",
+    "arabi3",
+    "tarikh3",
+    "joghrafia3",
+    "jameh3",
+    "falsafe2"
+   ]
+  },
+  {
+   "id": "selective_first_tarmim",
+   "title_fa": "ترمیم انتخابی (فقط ترمیم بار اول)",
+   "default": false,
+   "requires": "prior_tarmim_done=false و داشتن سابقه برای بقیهٔ دروس",
+   "subjects": []
+  },
+  {
+   "id": "grade11_only",
+   "title_fa": "فقط ایجاد سابقهٔ ۶ درس یازدهم",
+   "default": false,
+   "subjects": [
+    "farsi2",
+    "dini2",
+    "zaban2",
+    "arabi2",
+    "tarikh2",
+    "jameh2"
+   ]
+  }
+ ],
+ "farhangian": {
+  "age_max_1405": 30,
+  "age_rule_1405": "متولدان ۱ مهر ۱۳۷۵ به بعد",
+  "amir_age_ok_if_rule_repeats": true,
+  "gpa_condition_1406": "policy_announced_details_unknown",
+  "old_system_eligible": true,
+  "bomi": "بر اساس سه سال آخر دبیرستان",
+  "military": "نداشتن منع قانونی ادامهٔ تحصیل؛ تکلیف سرباز در حال خدمت نامعلوم",
+  "source": [
+   "konkoorsalam_farhangian",
+   "tamsad_farhangian"
+  ]
+ },
+ "unresolved": [
+  "مسیر دقیق نظام جدید دانش‌آموز (دیپلم ۳-۳-۶؟ سال و نوبت امتحان‌ها؟ تطبیق یا آزاد؟)",
+  "رشتهٔ دیپلم قدیم (اگر انسانی نیست ← گروه غیرمتناظر، ایجاد سابقه)",
+  "آیا ۶ درس یازدهم را به‌صورت نهایی خرداد داده است؟",
+  "آیا قبلاً ترمیم کرده؟ (اول یا مجدد)",
+  "قاعدهٔ نمره در ترمیم بار اول (جدید یا بالاتر)",
+  "اعتبار سوابق ۱۳۸۴/۱۳۹۱ برای ۱۴۰۶",
+  "ترتیب ضرایب جدول سالی‌واحدی (استخراج از PDF وارونه)",
+  "مدت امتحان‌ها به‌جز فارسی ۳ و عربی ۳",
+  "تاریخ امتحانات، ثبت‌نام و هزینهٔ ۱۴۰۶",
+  "فرهنگیان ۱۴۰۶: شرط معدل، سن، سرباز در حال خدمت، بومی‌گزینی"
+ ],
+ "sources": {
+  "ilna_sanjesh_1406": {
+   "url": "https://www.ilna.ir/%D8%A8%D8%AE%D8%B4-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%DB%8C-5/1842977",
+   "status": "fetched",
+   "note": "متن اطلاعیه ۱ مهر ۱۴۰۵ سنجش"
+  },
+  "sanjesh_tables_pdf": {
+   "url": "https://media.imna.ir/d/2026/09/23/0/2469050.pdf?ts=1790149492000",
+   "status": "fetched",
+   "note": "جداول رسمی ضرایب سوابق ۱۴۰۶ (متن وارونه استخراج شد)"
+  },
+  "shivename_tabnak": {
+   "url": "https://tabnak.ir/fa/news/1301590/",
+   "status": "fetched",
+   "note": "شیوه‌نامه اجرایی ایجاد و ترمیم سابقه"
+  },
+  "konkurstudy_share": {
+   "url": "https://konkurstudy.ir/school/news/konkur-1406-academic-record-share",
+   "status": "fetched"
+  },
+  "medicalstus_tarmim": {
+   "url": "https://medicalstus.ir/news/tarmim_moadel_konkur",
+   "status": "fetched"
+  },
+  "medicalstus_old": {
+   "url": "https://medicalstus.ir/news/bakhshname-tarmim-moadel",
+   "status": "fetched"
+  },
+  "rando_tarmim": {
+   "url": "https://www.randoteam.com/tarmim-moadel-konkur-1406",
+   "status": "fetched",
+   "note": "نقل اصلاحیه ماده ۳ (جلسه ۱۰۷۷)"
+  },
+  "sce_amendment_pdf": {
+   "url": "https://www.sce.ir/media/approvals_file/947388d3-fa08-44f8-90c8-4aac498f8f29.pdf",
+   "status": "not_opened"
+  },
+  "irib_no_shahrivar": {
+   "url": "https://www.irib-news.ir/fa/news/5898891/",
+   "status": "snippet"
+  },
+  "irib_dey_moadel": {
+   "url": "https://www.irib-news.ir/fa/news/5970104/",
+   "status": "snippet"
+  },
+  "p30_fee_1406": {
+   "url": "https://p30konkor.com/hazineh-tarmim-moadel/",
+   "status": "snippet"
+  },
+  "konkoorsalam_farhangian": {
+   "url": "https://konkoorsalam.ir/shart-moadel-konkor-farhangian1406/",
+   "status": "fetched"
+  },
+  "tamsad_farhangian": {
+   "url": "https://tamsad.com/how-to-get-into-farhangian-university/",
+   "status": "snippet"
+  },
+  "farsi_90min": {
+   "url": "https://andishemoaser.ir/%D8%B3%D9%88%D8%A7%D9%84%D8%A7%D8%AA-%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86-%D9%86%D9%87%D8%A7%DB%8C%DB%8C-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%AF%D9%88%D8%A7%D8%B2%D8%AF%D9%87%D9%85/",
+   "status": "snippet"
+  },
+  "arabi_90min": {
+   "url": "https://quantumedu.ir/uploads/konkur/arabi-3-ensani-emtehan-nahayi-tir-1405.pdf",
+   "status": "snippet"
+  },
+  "alvand_barm": {
+   "url": "https://alvandedu.com/grading-of-12th-grade-final-exam-scores",
+   "status": "snippet"
+  },
+  "farsi_barm": {
+   "url": "https://medicalstus.ir/blog/scores-for-finalexam-farsi-ensani",
+   "status": "snippet"
+  },
+  "oerp_guide": {
+   "url": "https://www.oerp.ir/برنامه-درسی/راهنمای-عمل-ارزشیابی",
+   "status": "fetched",
+   "note": "راهنمای رسمی بارم؛ متن PDF درهم"
+  },
+  "isna_structure_fixed": {
+   "url": "https://www.isna.ir/news/1404021913433/",
+   "status": "snippet"
+  }
+ }
+}
