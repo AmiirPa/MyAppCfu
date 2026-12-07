@@ -89,6 +89,12 @@ fun LessonHeroArt(lesson: ZeroLesson, modifier: Modifier = Modifier) {
     BookArt(spec, ArtMode.LESSON_HERO, modifier, animated = true)
 }
 
+/**
+ * فاصلهٔ لازم متن از لبهٔ پایان در قاب‌هایی که هنر پهن درس/کتاب دارند:
+ * نشان هنر فقط در همین نوار رسم می‌شود (نگاه کنید به heroArtZoneWidthPx)، پس متن هرگز روی آن نمی‌افتد.
+ */
+val HeroArtZone: Dp = HERO_ART_ZONE_DP.dp
+
 /** آیا کاربر «نمایش تصاویر» را روشن گذاشته است؟ دروازهٔ خودِ هنر (نه فقط حرکتش). */
 @Composable
 fun illustrationsOn(): Boolean = com.example.ui.theme.rememberUiPrefs().showIllustrations
@@ -152,13 +158,18 @@ fun BookHero(
         if (illustrationsOn()) {
             BookArt(spec, ArtMode.HERO, Modifier.matchParentSize(), animated = true)
         } else {
-            // «نمایش تصاویر» خاموش: سطح سادهٔ هم‌رنگ کتاب (متن سفید همچنان خوانا)
+            // «نمایش تصاویر» خاموش: سطح سادهٔ هم‌رنگ کتاب، با همان پردهٔ خوانایی تا متن سفید خوانا بماند
             val plain = remember(spec, dark) {
                 val k = if (dark) 0.3f else 0f
-                Brush.linearGradient(listOf(lerp(spec.c0, Color.Black, k), lerp(spec.c1, Color.Black, k)))
+                val c0 = lerp(spec.c0, Color.Black, k)
+                val c1 = lerp(spec.c1, Color.Black, k)
+                val scrim = heroScrimColor(c0, c1, c1)
+                val a = heroScrimAlpha(c0, c1, c1)
+                Brush.linearGradient(listOf(lerp(c0, scrim, a), lerp(c1, scrim, a)))
             }
             Box(Modifier.matchParentSize().background(plain))
         }
+        // ستون متن weight(1) است و جلد + فاصله (۹۲+۱۶+۲۰ = ۱۲۸dp ≥ ناحیهٔ هنر) در سمت پایان؛ پس متن هرگز روی نشان نمی‌افتد.
         Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 GlassIconButton(onClick = onBack, description = "بازگشت")

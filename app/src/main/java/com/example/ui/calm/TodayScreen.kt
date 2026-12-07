@@ -342,11 +342,18 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                         .testTag("today_next_lesson_hero")
                 ) {
                     if (showArt) com.example.ui.calm.art.LessonHeroArt(lesson, Modifier.matchParentSize())
+                    // خوانایی: متن هرگز وارد نوار هنر سمت پایان نمی‌شود (نشان فقط در HeroArtZone رسم می‌شود
+                    // و پردهٔ تیرهٔ سمت متن کنتراست متن سفید را تضمین می‌کند).
                     Column(
                         Modifier
                             .align(Alignment.CenterStart)
-                            .fillMaxWidth(if (showArt) 0.74f else 1f)
-                            .padding(horizontal = Space.xl, vertical = Space.l)
+                            .fillMaxWidth()
+                            .padding(
+                                start = Space.xl,
+                                end = if (showArt) com.example.ui.calm.art.HeroArtZone + Space.s else Space.xl,
+                                top = Space.l,
+                                bottom = Space.l
+                            )
                     ) {
                         Text(
                             meta.shortTitle,
