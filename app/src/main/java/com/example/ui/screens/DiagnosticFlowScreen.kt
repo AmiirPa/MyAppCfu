@@ -422,8 +422,9 @@ private fun DiagnosticResultView(
     onOpenLesson: (String) -> Unit,
     onPickAnother: () -> Unit
 ) {
-    val recommendedLesson = result.recommendedLessonId
-        ?.let { id -> uiState.allLessons.firstOrNull { it.id == id } }
+    val recommendedLesson = androidx.compose.runtime.remember(result.recommendedLessonId, uiState.allLessons) {
+        result.recommendedLessonId?.let { id -> uiState.allLessons.firstOrNull { it.id == id } }
+    }
     val resultAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
     Card(
         modifier = Modifier
