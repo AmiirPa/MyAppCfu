@@ -45,12 +45,21 @@ import java.util.Locale
  * section of the host app's single planner screen. Notifications, widgets, the QS tile and the focus service open the
  * host app through [ir.konkur.planner.PlannerEntry] with a route, and the host passes it here as [route].
  *
+ * @param tab the inner section shown: «today», «lessons», «tests» or «settings» — chosen by the host screen's own section
+ *   switcher (the planner draws no tab bar of its own inside the host); [onTab] asks the host to switch
  * @param route a deep-link route («focus/12», «plan/20500», «pause», …) to open once; [onRouteConsumed] clears it
  * @param trusted false for a route that came from outside the app (another app's intent): only the read-only routes of
  *   [PlannerRoutes.EXTERNAL] are opened then (audit M15)
  */
 @Composable
-fun KonkurPlannerSection(modifier: Modifier = Modifier, route: String? = null, trusted: Boolean = false, onRouteConsumed: () -> Unit = {}) {
+fun KonkurPlannerSection(
+    modifier: Modifier = Modifier,
+    tab: String = "today",
+    onTab: (String) -> Unit = {},
+    route: String? = null,
+    trusted: Boolean = false,
+    onRouteConsumed: () -> Unit = {}
+) {
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { ir.konkur.planner.PlannerNs.activate(ctx.applicationContext) }
     val vm: MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
@@ -84,25 +93,29 @@ fun KonkurPlannerSection(modifier: Modifier = Modifier, route: String? = null, t
         }
     }
     CompositionLocalProvider(LocalContext provides faCtx, androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
-        Box(modifier) {
+        // the host screen already sits below the status bar (its header): the planner's own status-bar paddings are 0 here
+        Box(modifier.consumeWindowInsets(WindowInsets.statusBars)) {
             val appState by vm.appPrefs.collectAsStateWithLifecycle()
             val app = appState
             if (app == null) {
-                KonkurTheme { Splash() }
+                ir.konkur.planner.ui.theme.KonkurThemeHosted { Splash() }
                 return@Box
             }
-            ir.konkur.engine.Fa.englishDigits = app.englishDigits
+            // one app: Persian digits like the host app everywhere (the planner's own digit / theme / font choices are
+            // the host's appearance settings now)
+            ir.konkur.engine.Fa.englishDigits = false
             ir.konkur.planner.ui.theme.SubjectColors.overrides = app.subjectColors
-            KonkurTheme(app.theme, app.customFontPath, app.accent, app.fontScale, app.dynamicColor, app.statusColors, app.appFont, app.englishDigits) {
+            ir.konkur.planner.ui.theme.KonkurThemeHosted(app.statusColors) {
                 val profile by vm.profile.collectAsStateWithLifecycle()
                 val p = profile
                 if (p == null) Splash()
                 else {
                     val nav = rememberNavController()
-                    var tab by rememberSaveable { mutableStateOf("today") }
                     val appP by vm.appPrefs.collectAsStateWithLifecycle()
+                    // the host's section switcher picks the inner tab: back to the tab's root screen when it changes
+                    LaunchedEffect(tab) { if (p.onboardingDone) runCatching { nav.popBackStack("main", false) } }
                     if (ir.konkur.planner.data.AutoPopups.mayOpen(appP, ir.konkur.planner.data.AutoPopups.PERMISSION)) NotificationPermissionAsk()
-                    AppNav(nav, vm, if (p.onboardingDone) "main" else "onboarding", tab) { tab = it }
+                    AppNav(nav, vm, if (p.onboardingDone) "main" else "onboarding", tab) { onTab(it) }
                     LaunchedEffect(pendingRoute, p.onboardingDone) {
                         val r = pendingRoute
                         if (r != null && p.onboardingDone) {
@@ -111,7 +124,7 @@ fun KonkurPlannerSection(modifier: Modifier = Modifier, route: String? = null, t
                             val dl = DeepLink.parse(r)
                             if (dl.day != null) vm.planTarget = dl.day
                             val m = routeAlias(dl.route)
-                            if (m in TAB_ROUTES) { tab = m; nav.popBackStack("main", false) }
+                            if (m in TAB_ROUTES) { onTab(m); nav.popBackStack("main", false) }
                             else nav.safeNavigate(m)
                             pendingRoute = null
                         }
@@ -220,13 +233,6 @@ private fun NotificationPermissionAsk() {
     }
 }
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector, val iconSel: ImageVector)
-private val tabs = listOf(
-    Tab("today", "امروز", Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
-    Tab("lessons", "درس‌ها", Icons.Outlined.AutoStories, Icons.Filled.AutoStories),
-    Tab("tests", "آزمون", Icons.Outlined.Quiz, Icons.Filled.Quiz),
-    Tab("settings", "تنظیمات", Icons.Outlined.Settings, Icons.Filled.Settings)
-)
 
 @Composable
 fun AppNav(nav: NavHostController, vm: MainViewModel, start: String, tab: String, onTab: (String) -> Unit) {
@@ -312,76 +318,20 @@ fun AppNav(nav: NavHostController, vm: MainViewModel, start: String, tab: String
 
 @Composable
 fun MainTabs(vm: MainViewModel, nav: NavHostController, tab: String, onTab: (String) -> Unit) {
-    // v13: Material window-size classes + font scale ([WindowSizes]): rail from «medium», short labels when compact
-    val cfg = LocalConfiguration.current
-    val ws = remember(cfg.screenWidthDp, cfg.fontScale) { WindowSizes.of(cfg.screenWidthDp, cfg.fontScale) }
-    val wide = ws.navRail
-    val unseen by vm.unseen.collectAsStateWithLifecycle()
+    // integration (MyAppCfu): no bottom bar / rail / pager of the planner's own — the host planner screen's section
+    // switcher is the one navigation (one app, one navigation style). Each inner tab keeps its own saved state.
     val go: (String) -> Unit = { r -> val m = routeAlias(r); if (m in TAB_ROUTES) onTab(m) else nav.safeNavigate(m) }
-    // v6: tabs switch with a short crossfade, no horizontal slide. v5 used an outer HorizontalPager whose
-    // currentPage fed back into the selected tab: jumping two tabs (خانه → تقویم) passed «برنامه» midway, which
-    // restarted the animation and cancelled it, leaving two tabs half on screen. Each tab keeps its own state.
     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-    // v7: horizontal swipe between tabs restored (HorizontalPager follows the RTL layout: the first tab is on the right).
-    // Taps jump with scrollToPage (no animation through the tabs in between — the v5 bug), and only the SETTLED page
-    // feeds back into the selected tab, so a jump never passes through a middle tab.
-    // v12: the PAGER is the single source of truth for the visible tab. The bar's selected item follows targetPage (the
-    // page a swipe / an animation is heading to: no flicker through middle tabs, no flip back mid-gesture); a tap
-    // animates the pager (a far jump first snaps to the neighbour of the target, so only one page slides); the parent's
-    // [tab] is told only when the pager SETTLES, and an outside change of [tab] (deep link, «go») animates the pager.
-    val routes = tabs.map { it.route }
-    val app by vm.appPrefs.collectAsStateWithLifecycle()
-    val natural = app?.swipeNatural != false
-    val pager = androidx.compose.foundation.pager.rememberPagerState(initialPage = routes.indexOf(tab).coerceAtLeast(0)) { routes.size }
-    val scope = rememberCoroutineScope()
-    val shownTab by remember { derivedStateOf { routes[pager.targetPage.coerceIn(0, routes.size - 1)] } }
-    val goTab: (String) -> Unit = { r ->
-        val i = routes.indexOf(r)
-        if (i >= 0 && i != pager.targetPage) scope.launch {
-            if (kotlin.math.abs(i - pager.currentPage) > 1) pager.scrollToPage(i + if (i > pager.currentPage) -1 else 1)
-            pager.animateScrollToPage(i)
-        }
-    }
-    LaunchedEffect(tab) { val i = routes.indexOf(tab); if (i >= 0 && i != pager.settledPage && !pager.isScrollInProgress) goTab(tab) }
-    LaunchedEffect(pager.settledPage) { val r = routes[pager.settledPage]; if (r != tab) onTab(r) }
-    val content: @Composable (Modifier) -> Unit = { m ->
-        ir.konkur.planner.ui.components.TabsPager(pager, m.fillMaxSize(), natural, key = { routes[it] }) { page ->
-            val t = routes[page]
-            holder.SaveableStateProvider(t) {
-                when (t) {
-                    "today" -> { HomeScreen(vm, go); MethodWalkthrough(vm) }
-                    "lessons" -> LessonsHub(vm, go)
-                    "tests" -> TestsHub(vm, go)
-                    else -> SettingsHub(vm, go)
-                }
+    val t = if (tab in TAB_ROUTES) tab else "today"
+    Box(Modifier.fillMaxSize()) {
+        holder.SaveableStateProvider(t) {
+            when (t) {
+                "today" -> { HomeScreen(vm, go); MethodWalkthrough(vm) }
+                "lessons" -> LessonsHub(vm, go)
+                "tests" -> TestsHub(vm, go)
+                else -> SettingsHub(vm, go)
             }
         }
-    }
-    if (wide) {
-        Row(Modifier.fillMaxSize()) {
-            NavigationRail(Modifier.fillMaxHeight(), header = { AppLogo(44.dp, modifier = Modifier.padding(vertical = 12.dp)) }) {
-                Spacer(Modifier.weight(1f))
-                tabs.forEach { t ->
-                    NavigationRailItem(selected = shownTab == t.route, onClick = { goTab(t.route) },
-                        icon = { BadgedIcon(t, shownTab == t.route, if (t.route == "settings") unseen else 0) }, label = { Text(t.label) })
-                }
-                Spacer(Modifier.weight(1f))
-            }
-            content(Modifier.weight(1f))
-        }
-    } else {
-        Scaffold(
-            contentWindowInsets = WindowInsets(0),
-            bottomBar = {
-                NavigationBar(tonalElevation = 0.dp, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    tabs.forEach { t ->
-                        NavigationBarItem(selected = shownTab == t.route, onClick = { goTab(t.route) },
-                            icon = { BadgedIcon(t, shownTab == t.route, if (t.route == "settings") unseen else 0) },
-                            label = { ir.konkur.planner.ui.components.AutoText(WindowSizes.tabLabel(t.route, t.label, ws.compactLabels), singleLine = true) })
-                    }
-                }
-            }
-        ) { pad -> content(Modifier.padding(pad)) }
     }
 }
 
@@ -392,12 +342,4 @@ fun PushedTab(title: String, onBack: () -> Unit, content: @Composable () -> Unit
         ir.konkur.planner.ui.components.ScreenHeader(title, onBack = onBack)
         Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)) { content() }
     }
-}
-
-@Composable
-private fun BadgedIcon(t: Tab, sel: Boolean, badge: Int) {
-    val icon: @Composable () -> Unit = {
-        androidx.compose.animation.Crossfade(sel, label = "ti") { s -> ir.konkur.planner.ui.components.MotionIcon(if (s) t.iconSel else t.icon, s, contentDescription = t.label) }
-    }
-    if (badge > 0) BadgedBox(badge = { Badge { Text(Fa.digits(badge.coerceAtMost(99))) } }) { icon() } else icon()
 }
