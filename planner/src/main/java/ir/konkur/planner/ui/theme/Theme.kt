@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.theme
 
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -303,6 +304,23 @@ fun KonkurTheme(
     }
 }
 
+
+/**
+ * integration (MyAppCfu): the planner drawn in the HOST app's look — its MaterialTheme colours, typography, shapes, dark
+ * mode and fonts are taken as they are (one app, one theme); only the planner's own extras ([LocalK]: the accent
+ * gradient from the host's primary/tertiary, the student's status colours) are added on top. RTL is forced.
+ */
+@Composable
+fun KonkurThemeHosted(status: Map<String, Int> = ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS, content: @Composable () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val dark = cs.background.luminance() < 0.5f
+    val g1 = Color(ir.konkur.planner.art.Col.fillForWhite(cs.primary.toArgb()))
+    val g2 = Color(ir.konkur.planner.art.Col.fillForWhite(cs.tertiary.toArgb()))
+    fun st(k: String) = Color(status[k] ?: ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS[k] ?: 0xFF888888.toInt())
+    val k = KColors(g1, g2, st("done"), st("partial"), st("missed"), cs.surfaceContainerLow, Color.Transparent, dark, false,
+        st("running"), st("tested"), st("untested"), false)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalK provides k) { content() }
+}
 
 /* v9 contrast helpers — every text/background pair ≥ 4.5:1 in light and dark (ContrastTest) */
 /** this colour as an opaque fill that carries white text (darkened until white reads ≥ 4.6:1) */
