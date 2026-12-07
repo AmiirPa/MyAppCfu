@@ -378,6 +378,10 @@ private fun DrawScope.drawDelimiter(d: String, x: Float, w: Float, em: Float, co
 private fun BigOperatorView(op: MathNode.BigOperator, st: MathStyle) {
     val isWord = op.symbol.any { it in 'a'..'z' }
     val symbolStyle = if (isWord) st else st.scaled(if (st.level == 0) 1.45f else 1.15f)
+    if (!op.limitsUnderOver && (op.upper != null || op.lower != null) && op.symbol.any { it in "∫∬∭∮" }) {
+        IntegralView(op, symbolStyle, st)
+        return
+    }
     if (!op.limitsUnderOver || st.level > 0) {
         val upper = op.upper
         val lower = op.lower
@@ -400,14 +404,49 @@ private fun BigOperatorView(op: MathNode.BigOperator, st: MathStyle) {
         val up = if (op.upper != null) ms[i++].measure(Constraints()) else null
         val low = if (op.lower != null) ms[i].measure(Constraints()) else null
         val gap = (em * 0.06f).roundToInt()
+        // the sign's text box has empty ascent/descent around the glyph: pull the limits onto the sign itself
+        // (word operators such as lim have no empty space above, so only their lower limit is pulled).
+        val pullUp = if (isWord) 0 else (sym.height * 0.14f).roundToInt()
+        val pullLow = (sym.height * if (isWord) 0.06f else 0.12f).roundToInt()
         val w = maxOf(sym.width, up?.width ?: 0, low?.width ?: 0)
-        val upH = up?.let { it.height + gap } ?: 0
-        val h = upH + sym.height + (low?.let { it.height + gap } ?: 0)
+        val upH = up?.let { max(0, it.height + gap - pullUp) } ?: 0
+        val lowTop = upH + sym.height + gap - (if (low != null) pullLow else 0)
+        val h = max(upH + sym.height, low?.let { lowTop + it.height } ?: 0)
         val baseline = upH + sym.baselineOr()
         layout(w, h, mapOf(FirstBaseline to baseline, LastBaseline to baseline)) {
             up?.placeRelative((w - up.width) / 2, 0)
             sym.placeRelative((w - sym.width) / 2, upH)
-            low?.placeRelative((w - low.width) / 2, upH + sym.height + gap)
+            low?.placeRelative((w - low.width) / 2, lowTop)
+        }
+    }
+}
+
+/** ∫ with its limits at the top-right and bottom-right of the (slanted) sign, as in printed textbooks. */
+@Composable
+private fun IntegralView(op: MathNode.BigOperator, symbolStyle: MathStyle, st: MathStyle) {
+    val em = with(LocalDensity.current) { st.fontSize.toPx() }
+    Layout(content = {
+        Glyph(op.symbol, symbolStyle, italic = false, rtl = false)
+        op.upper?.let { MathNodeView(it, st.script()) }
+        op.lower?.let { MathNodeView(it, st.script()) }
+    }) { ms, _ ->
+        val sym = ms[0].measure(Constraints())
+        var i = 1
+        val up = if (op.upper != null) ms[i++].measure(Constraints()) else null
+        val low = if (op.lower != null) ms[i].measure(Constraints()) else null
+        val upX = sym.width + (em * 0.06f).roundToInt()
+        val lowX = max(0, sym.width - (em * 0.18f).roundToInt())
+        val upY = -(em * 0.12f).roundToInt()
+        val lowY = sym.height - (low?.height ?: 0) + (em * 0.12f).roundToInt()
+        val top = minOf(0, upY)
+        val bottom = maxOf(sym.height, low?.let { lowY + it.height } ?: 0)
+        val w = maxOf(sym.width, up?.let { upX + it.width } ?: 0, low?.let { lowX + it.width } ?: 0) + (em * 0.12f).roundToInt()
+        val shift = -top
+        val baseline = sym.baselineOr() + shift
+        layout(w, bottom - top, mapOf(FirstBaseline to baseline, LastBaseline to baseline)) {
+            sym.placeRelative(0, shift)
+            up?.placeRelative(upX, upY + shift)
+            low?.placeRelative(lowX, lowY + shift)
         }
     }
 }
@@ -461,11 +500,13 @@ private fun AccentView(a: MathNode.Accent, st: MathStyle) {
     val em = with(LocalDensity.current) { st.fontSize.toPx() }
     val color = st.color
     val markH = (em * 0.22f).roundToInt()
+    val stroke = max(1f, em * 0.055f)
+    // y (in this box) where the mark is drawn; written during layout, read during draw (no state, no recomposition)
+    val markY = remember { FloatArray(1) }
     Layout(
         content = { MathNodeView(a.base, st) },
         modifier = Modifier.drawBehind {
-            val stroke = max(1f, em * 0.055f)
-            val y = if (a.under) size.height - stroke else stroke
+            val y = markY[0]
             when (a.accent) {
                 "→" -> {
                     drawLine(color, Offset(0f, y + stroke), Offset(size.width, y + stroke), stroke)
@@ -483,11 +524,24 @@ private fun AccentView(a: MathNode.Accent, st: MathStyle) {
         }
     ) { ms, _ ->
         val b = ms[0].measure(Constraints())
-        val top = if (a.under) 0 else markH
-        val h = b.height + markH
-        val baseline = b.baselineOr() + top
-        layout(b.width, h, mapOf(FirstBaseline to baseline, LastBaseline to baseline)) {
-            b.placeRelative(0, top)
+        if (a.under) {
+            val h = b.height + markH
+            markY[0] = h - stroke
+            val baseline = b.baselineOr()
+            return@Layout layout(b.width, h, mapOf(FirstBaseline to baseline, LastBaseline to baseline)) { b.placeRelative(0, 0) }
+        }
+        // top of the ink: x-height for a lone short letter (x̄, ā), cap height otherwise
+        val inkTop = b.baselineOr() - em * (if (isXHeightAtom(a.base)) 0.56f else 0.76f)
+        val extent = when (a.accent) { "^" -> markH * 0.8f; "→" -> em * 0.2f + stroke * 2; else -> stroke * 2 }
+        val wantTop = inkTop - em * 0.08f - extent
+        val pad = if (wantTop < 0f) kotlin.math.ceil(-wantTop).toInt() else 0
+        markY[0] = wantTop + pad + when (a.accent) { "→" -> em * 0.1f; "^" -> 0f; else -> stroke }
+        val baseline = b.baselineOr() + pad
+        layout(b.width, b.height + pad, mapOf(FirstBaseline to baseline, LastBaseline to baseline)) {
+            b.placeRelative(0, pad)
         }
     }
 }
+
+private fun isXHeightAtom(n: MathNode): Boolean =
+    n is MathNode.Atom && n.text.length == 1 && n.text[0] in "acegmnopqrsuvwxyzαγεηικμνοπρστυχω"

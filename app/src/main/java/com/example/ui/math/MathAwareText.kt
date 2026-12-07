@@ -1,12 +1,14 @@
 package com.example.ui.math
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.isSpecified
@@ -37,18 +39,21 @@ fun MathAwareText(
         return
     }
     val blocks = remember(text) { MathEngine.blocks(text) }
+    // same colour resolution as Text (explicit colour → style colour → LocalContentColor), so a display formula
+    // always matches the prose around it (also inside tinted cards whose content colour is not onSurface)
+    val ink = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
     val formulaSize = if (style.fontSize.isSpecified) style.fontSize else 18.sp
     Column(modifier) {
         blocks.forEach { b ->
             when (b) {
                 is MathEngine.MathBlock.Prose -> {
                     val shown = remember(b.text, persianDigits) { MathEngine.formatPlain(b.text, persianDigits, formatProse) }
-                    Text(shown, style = style, color = color, fontWeight = fontWeight)
+                    Text(shown, style = style, color = ink, fontWeight = fontWeight)
                 }
                 is MathEngine.MathBlock.Display -> MathFormula(
                     source = b.source,
                     fontSize = formulaSize,
-                    color = if (color == Color.Unspecified) style.color else color,
+                    color = ink,
                     persianDigits = persianDigits
                 )
             }

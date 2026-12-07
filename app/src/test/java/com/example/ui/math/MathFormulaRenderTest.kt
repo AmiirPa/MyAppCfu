@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
@@ -60,12 +61,17 @@ class MathFormulaRenderTest {
         "r=\\frac{Y_{2}-Y_{1}}{Y_{1}}\\times 100",
         "\\text{تراکم جمعیت}=\\frac{12000}{40}=300",
         "\\left|x-3\\right|\\leq 2",
+        "\\vec{v}+\\hat{a}+\\bar{x}\\approx \\sqrt{\\overline{AB}}",
+        "\\text{شاخص}=\\frac{\\text{قیمت سال جاری}}{\\text{قیمت سال پایه}}\\times ۱۰۰",
+        "۲۴۰٬۰۰۰\\div ۴۰٬۰۰۰=۶,\\quad ۱۸٪-۲۵٪=-۷٪",
         "\\overline{x}=\\frac{x_{1}+x_{2}+x_{3}+x_{4}+x_{5}+x_{6}+x_{7}+x_{8}+x_{9}+x_{10}+x_{11}+x_{12}}{12}"
     )
 
     private fun render(dark: Boolean, name: String) {
         rule.setContent {
             MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+                // like every real screen, content sits on a Surface (sets LocalContentColor for light/dark)
+                Surface(color = MaterialTheme.colorScheme.background) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Column(
                         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(8.dp).testTag("screen"),
@@ -81,6 +87,7 @@ class MathFormulaRenderTest {
                             persianDigits = true
                         )
                     }
+                }
                 }
             }
         }
