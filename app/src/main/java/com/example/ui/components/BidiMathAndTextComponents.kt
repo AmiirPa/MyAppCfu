@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import com.example.ui.calm.reading.importantUnderlines
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextDirection
@@ -1575,6 +1576,20 @@ private fun buildRichHighlightedPersianText(
             }
         }
 
+        // خط صاف «خیلی مهم» (ImportantUnderline): فقط وقتی زیرخط روشن است؛ زیر این بازه‌ها هیچ زمینه‌ای نیست.
+        fun safeImportantLine(lineColor: Color, rawStart: Int, rawEnd: Int) {
+            var s = rawStart.coerceIn(0, strippedText.length)
+            var e = rawEnd.coerceIn(0, strippedText.length)
+            while (s > 0 && isArabicDiacriticMark(strippedText[s])) s--
+            while (e < strippedText.length && isArabicDiacriticMark(strippedText[e])) e++
+            while (e > s && strippedText[e - 1].isWhitespace()) e--
+            if (s < e) addStringAnnotation(
+                com.example.ui.calm.reading.IMPORTANT_LINE_TAG,
+                com.example.ui.calm.reading.ImportantUnderline.encode(lineColor),
+                s, e
+            )
+        }
+
         // 0. If global Medium/Bold weight level is enabled, apply base span weight without changing font size
         if (baseWeight != null && strippedText.isNotEmpty()) {
             addStyle(
@@ -1587,31 +1602,36 @@ private fun buildRichHighlightedPersianText(
         }
 
         // 1. Apply explicit **...** spans (Important Lesson Sections — NEVER apply background when highlighter is OFF)
+        // امیر: مطالب خیلی مهم یک خط صاف زیرشان؛ کادر یا خط، هرگز هر دو ← با زیرخط روشن، زمینه‌ای نیست.
         for (range in explicitBoldRanges) {
+            val lined = isUnderlineMode
             safeSpanAdd(
                 style = SpanStyle(
                     fontWeight = FontWeight.Bold,
-                    color = if (effectiveHighlightActive) textOnMarker else effectiveUnderlineOrKeyColor,
-                    background = if (effectiveHighlightActive) markerPrimaryBg else Color.Transparent,
+                    color = if (effectiveHighlightActive && !lined) textOnMarker else effectiveUnderlineOrKeyColor,
+                    background = if (effectiveHighlightActive && !lined) markerPrimaryBg else Color.Transparent,
                     textDecoration = TextDecoration.None
                 ),
                 rawStart = range.first,
                 rawEnd = range.last + 1
             )
+            if (lined) safeImportantLine(underlineAccentColor, range.first, range.last + 1)
         }
 
-        // 1.5 Apply explicit __...__ underline spans
+        // 1.5 Apply explicit __...__ underline spans (خط صاف رسم‌شده، نه TextDecoration که نقطه‌ها را می‌بُرد)
         for (range in explicitUnderlineRanges) {
+            val lined = isUnderlineMode
             safeSpanAdd(
                 style = SpanStyle(
                     fontWeight = FontWeight.Bold,
-                    color = if (effectiveHighlightActive) textOnMarker else underlineAccentColor,
+                    color = if (effectiveHighlightActive && !lined) textOnMarker else underlineAccentColor,
                     textDecoration = TextDecoration.None,
-                    background = if (effectiveHighlightActive) markerPrimaryBg else Color.Transparent
+                    background = if (effectiveHighlightActive && !lined) markerPrimaryBg else Color.Transparent
                 ),
                 rawStart = range.first,
                 rawEnd = range.last + 1
             )
+            if (lined) safeImportantLine(underlineAccentColor, range.first, range.last + 1)
         }
 
         if (enableSmartHighlights && strippedText.length >= 6) {
@@ -1648,6 +1668,11 @@ private fun buildRichHighlightedPersianText(
                                     rawStart = lineStart,
                                     rawEnd = colonIdx + 1
                                 )
+                                // «رابطهٔ کلیدی:»، «نکتهٔ مهم:»، «رمز …:» ← خیلی مهم: خط صاف (این عنوان‌ها زمینه ندارند)
+                                if (isUnderlineMode && com.example.ui.calm.reading.ImportantUnderline.isVeryImportantHead(prefixSub)) {
+                                    val headStart = (lineStart until colonIdx).firstOrNull { !strippedText[it].isWhitespace() && strippedText[it] != '•' && strippedText[it] != '-' } ?: lineStart
+                                    safeImportantLine(effectiveUnderlineOrKeyColor, headStart, colonIdx)
+                                }
                             }
                         }
                     }
@@ -1666,7 +1691,8 @@ private fun buildRichHighlightedPersianText(
                     val inside = strippedText.substring(openG + 1, closeG)
                     val isArabicWithDiacritics = inside.any { isArabicDiacriticMark(it) } ||
                         inside.contains("الله") || inside.contains("اللَّه") || inside.contains("اللَّه")
-                    val spanDecoration = TextDecoration.None // امیر: هیچ زیرخطی زیر کلمه‌ها؛ فقط پررنگ و رنگ
+                    // اصطلاح داخل «…» کم‌اهمیت‌تر از «خیلی مهم» است: زمینهٔ ملایم یا رنگ، بدون خط
+                    val spanDecoration = TextDecoration.None
                     val spanBg = if (effectiveHighlightActive && !isArabicWithDiacritics) markerPrimaryBg else Color.Transparent
                     val spanColor = if (isArabicWithDiacritics) {
                         if (isDarkTheme) Color(0xFF34D399) else Color(0xFF047857)
@@ -1915,10 +1941,12 @@ private fun BiDiProseBlock(
             )
         }
 
+        val proseLayout = remember { arrayOfNulls<androidx.compose.ui.text.TextLayoutResult>(1) }
         CompositionLocalProvider(LocalLayoutDirection provides effectiveLayoutDir) {
             Text(
                 text = annotated,
-                modifier = spacedModifier,
+                modifier = spacedModifier.importantUnderlines(annotated, { proseLayout[0] }, isUnderlineMode),
+                onTextLayout = { proseLayout[0] = it },
                 color = color,
                 style = style.copy(
                     fontFamily = activeFontFamily,

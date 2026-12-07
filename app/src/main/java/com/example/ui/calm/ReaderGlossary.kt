@@ -130,7 +130,8 @@ const val GLOSSARY_TAG = "glossary_term"
 
 /**
  * اصطلاح‌ها را در یک خط متن علامت می‌زند (فقط اولین وقوع هر اصطلاح در هر خط، بدون هم‌پوشانی):
- * رنگ تأکیدی + پررنگ (بدون هیچ زیرخطی) و یک برچسب رشته‌ای برای تشخیص لمس.
+ * رنگ تأکیدی + پررنگ و یک برچسب رشته‌ای برای تشخیص لمس. با «خط زیر نکته‌های مهم» روشن، اصطلاح کلیدی
+ * فارسی (واژهٔ فنی کنکوری) یک خط صاف زیرش می‌گیرد؛ هیچ زمینه‌ای پشتش نیست (کادر یا خط، نه هر دو).
  */
 fun AnnotatedString.withGlossaryTerms(
     lookup: GlossaryLookup?,
@@ -166,6 +167,8 @@ fun AnnotatedString.withGlossaryTerms(
     }
     if (hits.isEmpty()) return this
     val base = this
+    // بندی که خودش خط دارد («نکتهٔ من») خط دوم روی اصطلاح نمی‌گیرد
+    val lined = com.example.ui.calm.reading.importantLineRanges(this)
     return buildAnnotatedString {
         append(base)
         hits.forEach { (r, term) ->
@@ -177,6 +180,14 @@ fun AnnotatedString.withGlossaryTerms(
                     com.example.ui.calm.reading.AnnotationCategory.ARABIC_WORD else com.example.ui.calm.reading.AnnotationCategory.KEY_TERM
                 addStyle(SpanStyle(color = palette.text[cat] ?: color), r.first, r.last + 1)
                 addStringAnnotation(com.example.ui.calm.reading.ANNOTATION_STYLE_TAG, cat.name, r.first, r.last + 1)
+                if (cat == com.example.ui.calm.reading.AnnotationCategory.KEY_TERM && palette.underlineOn &&
+                    lined.none { it.first <= r.last && r.first <= it.last }) {
+                    addStringAnnotation(
+                        com.example.ui.calm.reading.IMPORTANT_LINE_TAG,
+                        com.example.ui.calm.reading.ImportantUnderline.encode(palette.lineFor(cat)),
+                        r.first, r.last + 1
+                    )
+                }
             }
             addStringAnnotation(GLOSSARY_TAG, term, r.first, r.last + 1)
         }
