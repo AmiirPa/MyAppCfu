@@ -644,7 +644,10 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
         blocks.forEach { block ->
             when (block) {
                 is ReadingBlock.DiagramOrTable -> {
-                    SmartDiagramAndFormulaBlock(rawText = block.rawText, accentColor = accent)
+                    // جدول خالص (همهٔ سطرها خانه‌بندی‌شده) ← جدول شبکه‌ای تمیز، بدون قاب «نمودار» دورش
+                    val table = remember(block.rawText) { pureLessonTable(block.rawText) }
+                    if (table != null) com.example.ui.calm.reading.LessonTable(table, accent)
+                    else SmartDiagramAndFormulaBlock(rawText = block.rawText, accentColor = accent)
                 }
                 is ReadingBlock.LtrFormulaLine -> {
                     val styledFormula = remember(block.line, accent, highlightBg, decor, markPalette) {
@@ -724,11 +727,10 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                     val isBullet = cardBullets && block.line.trimStart().startsWith("•")
                     val isHeading = cardBullets && !isBullet && isInlineHeadingLine(block.line)
                     val lineBox = when {
+                        // گلوله‌ها تخت‌اند: بدون کارت جدا برای هر خط، فقط کمی تورفتگی
                         isBullet -> Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(accent.copy(alpha = 0.06f))
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .padding(start = 4.dp)
                         isHeading -> Modifier.fillMaxWidth().padding(top = 6.dp)
                         else -> Modifier.fillMaxWidth()
                     }
@@ -775,6 +777,15 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
             }
         }
     }
+}
+
+/** متنی که همهٔ سطرهایش خانه‌بندی‌شده‌اند (| یا │) و نمودار جعبه‌ای نیست ← مدل جدول؛ وگرنه null. */
+private fun pureLessonTable(raw: String): com.example.ui.calm.reading.LessonTableModel? {
+    val lines = raw.lines().map { it.trim() }.filter { it.isNotEmpty() }
+    if (lines.size < 2) return null
+    if (raw.any { it in "┌┐└┘├┤┬┴┼═║╔╗╚╝" }) return null
+    if (!lines.all { it.contains('|') || it.contains('│') }) return null
+    return com.example.ui.calm.reading.LessonTableModel.parse(raw)
 }
 
 /** خطی که با این نشانه‌ها شروع شود «نکتهٔ مهم» است و زمینهٔ ملایم می‌گیرد. */
@@ -1189,16 +1200,11 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     if (s.formulas.isNotEmpty()) {
         LessonPartCard(LessonPart.FORMULA, "فرمول‌ها و قاعده‌های طلایی", subtitle = "${faDigits(s.formulas.size)} مورد", tag = "lesson_golden_formulas") {
             val gold = lessonPartAccent(LessonPart.FORMULA)
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                s.formulas.forEach { f ->
+            Column {
+                s.formulas.forEachIndexed { fi, f ->
                     val key = memoKey(f)
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(gold.copy(alpha = 0.08f))
-                            .padding(horizontal = 12.dp, vertical = 10.dp)
-                    ) {
+                    if (fi > 0) FlatDivider()
+                    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
                         ReadingText(f, gold)
                         Spacer(Modifier.height(6.dp))
                         MemorizedChip(memoStore.isMemorized(key)) { memoStore.toggle(key) }
@@ -1210,12 +1216,14 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
     }
     if (s.points.isNotEmpty()) {
         val pAccent = lessonPartAccent(LessonPart.SUMMARY)
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            s.points.forEachIndexed { i, p ->
-                val key = memoKey(p)
-                LessonPartCard(LessonPart.SUMMARY, title = null) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        NumberDot(i + 1, pAccent, size = 26.dp, filled = false)
+        // همهٔ نکته‌ها در یک فهرست تخت و شماره‌دار (نه یک کارت جدا برای هر نکته)
+        LessonPartCard(LessonPart.SUMMARY, title = null, tag = "lesson_notes_list") {
+            Column {
+                s.points.forEachIndexed { i, p ->
+                    val key = memoKey(p)
+                    if (i > 0) FlatDivider()
+                    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top) {
+                        NumberDot(i + 1, pAccent, size = 24.dp, filled = false)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             ReadingText(p, pAccent)
@@ -1231,11 +1239,10 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
         Spacer(Modifier.height(16.dp))
         LessonPartCard(LessonPart.MEMORY, "رمزها و قلاب‌های حافظهٔ این درس", subtitle = "${faDigits(s.memoryHooks.size)} قلاب") {
             val m = lessonPartAccent(LessonPart.MEMORY)
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                s.memoryHooks.forEach { hook ->
-                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(m.copy(alpha = 0.07f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        ReadingText(hook, m)
-                    }
+            Column {
+                s.memoryHooks.forEachIndexed { hi, hook ->
+                    if (hi > 0) FlatDivider()
+                    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { ReadingText(hook, m) }
                 }
             }
         }
@@ -1271,9 +1278,10 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
             tag = "lesson_glossary_card"
         ) {
             val g = lessonPartAccent(LessonPart.GLOSSARY)
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                s.glossary.forEach { item ->
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(g.copy(alpha = 0.07f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Column {
+                s.glossary.forEachIndexed { gi, item ->
+                    if (gi > 0) FlatDivider()
+                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                         Text(item.term, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = g)
                         Spacer(Modifier.height(2.dp))
                         ReadingText(item.meaning)
@@ -1282,6 +1290,17 @@ private fun SummarySection(s: LessonSection.Summary, lessonId: String = "") {
             }
         }
     }
+}
+
+/** جداکنندهٔ نازک بین ردیف‌های یک فهرست تخت. */
+@Composable
+private fun FlatDivider() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+    )
 }
 
 @Composable
