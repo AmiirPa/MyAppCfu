@@ -405,7 +405,7 @@ private fun LeitnerDeckView(
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        if (isFlipped) {
+                        if (isFlipped && com.example.data.curriculum.MnemonicPurge1406.display(currentCard.memoryHook).isNotBlank()) {
                             Surface(
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                                 shape = RoundedCornerShape(9.dp),
@@ -413,7 +413,7 @@ private fun LeitnerDeckView(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 BiDiText(
-                                    text = "رمز حافظه: ${currentCard.memoryHook}",
+                                    text = "رمز حافظه: ${com.example.data.curriculum.MnemonicPurge1406.display(currentCard.memoryHook)}",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
