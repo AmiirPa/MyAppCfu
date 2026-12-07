@@ -179,6 +179,9 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
             }
         }
 
+        // ───────── فونت عربی (فقط متن عربی؛ reading/ArabicFontSettings.kt) ─────────
+        item(key = "arabic_font") { com.example.ui.calm.reading.ArabicFontSettingsCard() }
+
         // ───────── حرکت و لمس ─────────
         item(key = "motion") {
             SettingsGroup("حرکت و لمس") {

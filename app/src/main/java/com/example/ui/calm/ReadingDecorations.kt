@@ -92,16 +92,25 @@ data class ReadingDecor(
     val isDark: Boolean,
     val arabicScale: Float,
     val underlineColor: Color?,
-    val markBackground: Color
+    val markBackground: Color,
+    /** فونت تکه‌های عربی (تنظیمات › فونت عربی)؛ null = شهرزاد جدید. */
+    val arabicFamily: FontFamily? = null,
+    /** فونت آیه‌های داخل ﴿﴾؛ null = همان [arabicFamily]. */
+    val verseFamily: FontFamily? = null,
+    /** اندازهٔ جدای متن عربی نسبت به متن فارسی کنارش. */
+    val arabicTextScale: Float = 1.12f
 )
 
 /** قلم نسخ برای عربیِ حرکت‌دار + رنگ حرکات (اگر «حرکات رنگی» روشن باشد). */
 fun AnnotatedString.Builder.applyArabicDecor(text: String, decor: ReadingDecor) {
-    for (r in arabicVocalizedRanges(text)) {
+    // فقط تکه‌های عربی (حرکت‌دار یا با حروف مخصوص عربی)؛ متن فارسی و قلم برنامه دست نمی‌خورد.
+    val regular = decor.arabicFamily ?: ArabicNaskh.family
+    for (r in com.example.ui.calm.reading.ArabicScript.runs(text)) {
+        val fam = if (r.isVerse) (decor.verseFamily ?: regular) else regular
         addStyle(
-            SpanStyle(fontFamily = ArabicNaskh.family, fontSize = (1.12f * decor.arabicScale).em),
-            r.first,
-            r.last + 1
+            SpanStyle(fontFamily = fam, fontSize = (decor.arabicTextScale * decor.arabicScale).em),
+            r.start,
+            r.end
         )
     }
     if (decor.coloredHarakat) {

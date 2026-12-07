@@ -572,13 +572,18 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
         controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity)
     } else null
     val underline = controller.isUnderlineKeyPointsEnabled
+    val arabicFonts = com.example.ui.calm.reading.rememberArabicFontStore()
+    val arabicCfg = arabicFonts.config
     val decor = ReadingDecor(
         coloredHarakat = controller.isColoredDiacriticsEnabled,
         palette = controller.selectedDiacriticsPalette,
         isDark = isDark,
         arabicScale = controller.arabicDiacriticsScale,
         underlineColor = if (underline) controller.selectedUnderlinePalette.let { if (isDark) it.darkColor else it.lightColor } else null,
-        markBackground = controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity.coerceAtLeast(1))
+        markBackground = controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity.coerceAtLeast(1)),
+        arabicFamily = arabicFonts.family(arabicCfg),
+        verseFamily = arabicFonts.verseFamily(arabicCfg),
+        arabicTextScale = arabicCfg.textScale
     )
     val markScope = LocalLessonMarks.current
     val markPalette = com.example.ui.calm.reading.rememberMarkPalette(accent)
@@ -643,7 +648,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                     val glossary = LocalGlossary.current
                     val styled = remember(block.line, accent, highlightBg, decor, marked, glossary, markPalette) {
                         buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked, markPalette)
-                            .withGlossaryTerms(glossary, accent)
+                            .withGlossaryTerms(glossary, accent, markPalette)
                     }
                     val layoutHolder = remember { arrayOfNulls<androidx.compose.ui.text.TextLayoutResult>(1) }
                     // v7 درس مصوّر: هر گلوله (•) یک کارت کوچک نرم، و خط عنوان‌مانند (📖 …:) برچسب رنگی.
@@ -740,7 +745,7 @@ private fun buildEmphasizedAnnotatedString(
         addStringAnnotation(KEY_POINT_UNDERLINE_TAG, com.example.ui.calm.reading.MarkKind.EMPHASIS.name, 0, cleanText.length)
     }
     if (palette != null && !marked) {
-        applyMarks(parsed.spans, palette) { s0, e0 -> safeRange(s0, e0) }
+        applyMarks(parsed.spans, palette, cleanText) { s0, e0 -> safeRange(s0, e0) }
     } else if (palette == null) {
         for (sp in parsed.spans) {
             val (s0, e0) = safeRange(sp.start, sp.end)
@@ -853,7 +858,7 @@ private fun IntroSection(
     CollapsiblePartCard(
         part = LessonPart.NOTE,
         title = "راهنمای رنگ‌ها و زیرخط‌ها",
-        subtitle = "معنی هایلایت‌های متن درس",
+        subtitle = "هر رنگ و شکل زیرخط یک معنا دارد",
         key = "legend_${lesson.id}",
         tag = "lesson_legend_card"
     ) {
@@ -864,7 +869,7 @@ private fun IntroSection(
     val prereqs = remember(lesson.id, allLessons, progress) { prerequisitesFor(lesson, allLessons, progress, prerequisiteLinks) }
     val keyTerms = remember(lesson.id, glossary) {
         val own = lesson.glossary.mapNotNull { g -> glossary?.entries?.get(GlossaryIndex.normalizeTerm(g.term)) }
-        (own + glossary?.terms.orEmpty().mapNotNull { glossary?.entries?.get(it) }).distinctBy { it.term }.take(10)
+        dedupeKeyTerms(own + glossary?.terms.orEmpty().mapNotNull { glossary?.entries?.get(it) }).take(10)
     }
     if (prereqs.isNotEmpty() || keyTerms.isNotEmpty()) {
         Spacer(Modifier.height(14.dp))
