@@ -20,6 +20,7 @@ from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.boundsPen import BoundsPen
 
 SUP = dict(zip("⁰⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻ", "0456789+−=()niabcdefghjklmoprstuvwxyz"))
 SUB = dict(zip("₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼᵣ", "0123456789+−=()aeoxhklmnpstijr"))
@@ -29,6 +30,7 @@ NOTO_RANGES = [(0x0300, 0x036F), (0x0370, 0x03FF), (0x2010, 0x205E), (0x20D0, 0x
 SCRIPT_SCALE = 0.542   # Vazirmatn's own ¹²³: digit height 1476 → 800
 SUP_SHIFT = 667        # baseline of Vazirmatn's ¹²³
 SUB_SHIFT = -300
+MARK_CENTER = -540     # centre of a combining mark, relative to the pen (Vazirmatn x/a advance ≈ 1016…1114)
 SIDE = 63              # side bearing added to each side (as in Vazirmatn's ²)
 
 
@@ -92,7 +94,15 @@ def build(target_path, noto, script_src):
             pen = TTGlyphPen(None)
             rec = DecomposingRecordingPen(ngs)
             ngs[src].draw(rec)
-            rec.replay(pen)
+            if is_mark(cp):
+                # no GPOS anchors are added, so a combining mark (x̄, v⃗) is drawn back over the previous letter:
+                # zero advance, centred 0.26 em left of the pen (the middle of a lowercase Latin letter)
+                bp = BoundsPen(ngs)
+                ngs[src].draw(bp)
+                dx = MARK_CENTER - (bp.bounds[0] + bp.bounds[2]) / 2 if bp.bounds else 0
+                rec.replay(TransformPen(pen, (1, 0, 0, 1, int(round(dx)), 0)))
+            else:
+                rec.replay(pen)
             glyph = pen.glyph()
             glyph.recalcBounds(font['glyf'])
             adv = noto['hmtx'][src][0]
