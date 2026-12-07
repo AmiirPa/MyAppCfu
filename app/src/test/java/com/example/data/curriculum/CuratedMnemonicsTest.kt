@@ -147,6 +147,7 @@ class CuratedMnemonicsTest {
         println("MNEMONIC_QUALITY templatedBefore=$before templatedAfter=$after curated=$curatedUsed cueFact=$cueUsed ordered=$orderUsed " +
             "byKind=" + byKind.entries.joinToString { "${it.key}:${it.value[0]}→${it.value[1]}" })
         examples.forEach { println("MNEMONIC_QUALITY_EXAMPLE $it") }
+        errors.take(30).forEach { println("MNEMONIC_QUALITY_ERROR $it") }
         assertTrue("errors:\n" + errors.take(20).joinToString("\n"), errors.isEmpty())
         assertTrue("expected templated codes to detect before upgrade, got $before", before >= 1)
         assertTrue("at most 20% templated codes may remain (got $after of $before)", after * 100 <= before * 20)
