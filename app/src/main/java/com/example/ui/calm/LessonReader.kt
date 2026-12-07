@@ -351,13 +351,17 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
                 )
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(bottom = 24.dp)
+                // perf: فهرست بخش‌ها (گاهی ده‌ها بخش) تنبل (Lazy) ساخته می‌شود و از بخش فعلی باز می‌شود.
+                val outlineState = androidx.compose.foundation.lazy.rememberLazyListState(
+                    initialFirstVisibleItemIndex = (index - 2).coerceAtLeast(0)
+                )
+                androidx.compose.foundation.lazy.LazyColumn(
+                    state = outlineState,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(bottom = 24.dp)
                 ) {
-                    sections.forEachIndexed { secIdx, sec ->
+                    items(sections.size, key = { "outline_$it" }, contentType = { "outline_row" }) { secIdx ->
+                        val sec = sections[secIdx]
                         val isSelected = secIdx == index
                         val isPassed = secIdx < index
                         val part = parts[secIdx]

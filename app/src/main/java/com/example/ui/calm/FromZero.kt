@@ -33,6 +33,8 @@ fun fromZeroLessonsOf(subjectId: String, all: List<ZeroLesson>): List<ZeroLesson
 fun hasAnyFromZero(all: List<ZeroLesson>): Boolean = all.any { it.isFromZeroFoundation() }
 
 /** پیشنهاد امروز به همراه دلیلش. */
+/** perf: نمونه‌ها پس از ساخت هرگز تغییر نمی‌کنند؛ Compose می‌تواند ترکیب را رد کند. */
+@androidx.compose.runtime.Immutable
 data class TodayPick(
     val lesson: ZeroLesson,
     /** چرا این درس؟ (یک جملهٔ کوتاه) */
