@@ -288,9 +288,10 @@ object FlashcardAndQuizBank {
         return enrichedLessonCache.getOrPut(lesson.id) {
             // پر کردن نمودار/رمز حفظِ خالیِ گام‌ها (فقط فیلد خالی؛ متن موجود دست نمی‌خورد)
             // رمزهای قالبیِ بی‌ربط ← رمز معنادار/نشانه‌های خود گام (MnemonicQuality1406)؛ متن قبلی در legacyMemoryTrick می‌ماند
+            // عمق گام (LessonStepDepth1406): توضیح بیشتر، راه حل، نکته کنکوری و تمرینی — فقط افزودنی
             // پاک‌سازی نمایشی (MnemonicPurge1406): کد بدیهی/سرواژه/تشبیه/قالبی دیده نمی‌شود؛ متن در legacy می‌ماند
             MnemonicPurge1406.apply(
-                ArabicTextProcessor.enrichLessonContent(MnemonicQuality1406.apply(LessonStepFills1406.apply(lesson)))
+                ArabicTextProcessor.enrichLessonContent(MnemonicQuality1406.apply(LessonStepDepth1406.apply(LessonStepFills1406.apply(lesson))))
             )
         }
     }
