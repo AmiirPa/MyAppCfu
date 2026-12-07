@@ -34,9 +34,14 @@ object MathLinearizer {
     private fun lin(node: MathNode): String = when (node) {
         is MathNode.Row -> buildString {
             var prev: MathNode? = null
-            for (child in node.children) {
+            val kids = node.children
+            for ((idx, child) in kids.withIndex()) {
                 if (child is MathNode.Space) { append(if (child.em >= 0.5f) "  " else if (child.em > 0f) " " else ""); continue }
-                val s = lin(child)
+                // «(1/18)π»: a fraction glued to the next factor is parenthesised so «1/18π» is never read as 1/(18π)
+                val next = kids.getOrNull(idx + 1)
+                val gluedFraction = child is MathNode.Fraction && next != null && next !is MathNode.Space &&
+                    !(next is MathNode.Atom && next.kind in setOf(AtomKind.OPERATOR, AtomKind.RELATION, AtomKind.PUNCT, AtomKind.CLOSE))
+                val s = if (gluedFraction) "(" + lin(child) + ")" else lin(child)
                 if (child is MathNode.Atom) {
                     when (child.kind) {
                         AtomKind.OPERATOR -> if (isUnaryContext(prev) && child.text in setOf("−", "+", "±", "∓")) append(s) else append(' ').append(s).append(' ')
