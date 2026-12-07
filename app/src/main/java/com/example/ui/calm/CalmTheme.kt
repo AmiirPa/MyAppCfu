@@ -123,11 +123,12 @@ val CalmShapes = calmShapes(1f)
 
 /** شکل‌های گوشه‌گرد با ضریب سبک گوشه (تیز/نرم/گرد) از تنظیمات شخصی‌سازی. */
 fun calmShapes(factor: Float): Shapes = Shapes(
-    extraSmall = RoundedCornerShape((10 * factor).dp),
-    small = RoundedCornerShape((14 * factor).dp),
-    medium = RoundedCornerShape((18 * factor).dp),
-    large = RoundedCornerShape((24 * factor).dp),
-    extraLarge = RoundedCornerShape((30 * factor).dp)
+    // ui-beauty: گوشه‌های کمی نرم‌تر و پله‌های منظم‌تر (۱۲/۱۶/۲۰/۲۶/۳۲) برای حس «کارت‌های لایه‌دار».
+    extraSmall = RoundedCornerShape((12 * factor).dp),
+    small = RoundedCornerShape((16 * factor).dp),
+    medium = RoundedCornerShape((20 * factor).dp),
+    large = RoundedCornerShape((26 * factor).dp),
+    extraLarge = RoundedCornerShape((32 * factor).dp)
 )
 
 /** نسخهٔ مشکی خالص (AMOLED) سطح‌های تیره برای صفحه‌های OLED. */
@@ -141,6 +142,12 @@ private fun ColorScheme.amoled(): ColorScheme = copy(
     surfaceContainerHigh = Color(0xFF1A1A22),
     surfaceContainerHighest = Color(0xFF26262F),
     outlineVariant = Color(0xFF34343F)
+)
+
+/** ارتفاع خط متقارن و بدون بریدن (مثل پیش‌فرض Material 3) برای همهٔ سبک‌های متن. */
+private val PersianLineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+    alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
+    trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.None
 )
 
 private fun calmTypography(
@@ -174,29 +181,31 @@ private fun calmTypography(
             fontSize = (size * scale).sp,
             lineHeight = (line * scale * lineScale).sp,
             fontWeight = weight,
+            // خط فارسی پیوسته است: فاصلهٔ حروف همیشه صفر (فاصلهٔ لاتینِ پیش‌فرض Material اتصال حروف را می‌شکند).
+            letterSpacing = 0.sp,
+            // ارتفاع خط به‌طور متقارن پخش می‌شود تا نقطه‌ها و سرکش‌های فارسی در دکمه‌ها و چیپ‌ها وسط بنشینند.
+            lineHeightStyle = PersianLineHeightStyle,
             textDirection = textDirection
         )
     }
-    // Graphics Pro: همهٔ اندازه‌ها از مقیاس حروف فارسی سیستم طراحی (ds.TypeScale) می‌آیند.
-    val T = com.example.ui.calm.ds.TypeScale
-    fun st(step: com.example.ui.calm.ds.TypeScale.Step, w: FontWeight = FontWeight.Normal, isUiChrome: Boolean = false) =
-        s(step.size, step.line, w, isUiChrome)
+    // ui-beauty: مقیاس تایپوگرافی فارسی — عنوان‌ها با پله‌های واضح‌تر، متن بدنه با فاصلهٔ خط
+    // سخاوتمندانه (~۱٫۷۵ برابر) چون حروف فارسی نقطه و دندانه‌های زیاد بالا/پایین خط دارند.
     return Typography(
-        displayLarge = st(T.displayLarge, FontWeight.Bold, isUiChrome = true),
-        displayMedium = st(T.displayMedium, FontWeight.Bold, isUiChrome = true),
-        displaySmall = st(T.displaySmall, FontWeight.Bold, isUiChrome = true),
-        headlineLarge = st(T.headlineLarge, FontWeight.Bold, isUiChrome = true),
-        headlineMedium = st(T.headlineMedium, FontWeight.Bold, isUiChrome = true),
-        headlineSmall = st(T.headlineSmall, FontWeight.Bold, isUiChrome = true),
-        titleLarge = st(T.titleLarge, FontWeight.Bold, isUiChrome = true),
-        titleMedium = st(T.titleMedium, FontWeight.Medium, isUiChrome = true),
-        titleSmall = st(T.titleSmall, FontWeight.Medium, isUiChrome = true),
-        bodyLarge = st(T.bodyLarge),
-        bodyMedium = st(T.bodyMedium),
-        bodySmall = st(T.bodySmall, isUiChrome = true),
-        labelLarge = st(T.labelLarge, FontWeight.Medium, isUiChrome = true),
-        labelMedium = st(T.labelMedium, FontWeight.Medium, isUiChrome = true),
-        labelSmall = st(T.labelSmall, FontWeight.Medium, isUiChrome = true)
+        displayLarge = s(40, 54, FontWeight.Bold, isUiChrome = true),
+        displayMedium = s(34, 46, FontWeight.Bold, isUiChrome = true),
+        displaySmall = s(28, 40, FontWeight.Bold, isUiChrome = true),
+        headlineLarge = s(26, 38, FontWeight.Bold, isUiChrome = true),
+        headlineMedium = s(22, 33, FontWeight.Bold, isUiChrome = true),
+        headlineSmall = s(19, 29, FontWeight.Bold, isUiChrome = true),
+        titleLarge = s(18, 27, FontWeight.Bold, isUiChrome = true),
+        titleMedium = s(15, 24, FontWeight.SemiBold, isUiChrome = true),
+        titleSmall = s(13, 21, FontWeight.Medium, isUiChrome = true),
+        bodyLarge = s(16, 28),
+        bodyMedium = s(14, 24),
+        bodySmall = s(12, 20, isUiChrome = true),
+        labelLarge = s(13, 20, FontWeight.Medium, isUiChrome = true),
+        labelMedium = s(12, 18, FontWeight.Medium, isUiChrome = true),
+        labelSmall = s(11, 16, FontWeight.Medium, isUiChrome = true)
     )
 }
 

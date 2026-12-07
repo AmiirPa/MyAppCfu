@@ -277,7 +277,7 @@ private fun DiagnosticLessonPicker(
     )
     Spacer(modifier = Modifier.height(8.dp))
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(subjects) { subjectId ->
+        items(subjects, key = { "diag_subject_$it" }, contentType = { "diag_subject_chip" }) { subjectId ->
             FilterChip(
                 selected = subjectId == activeSubject,
                 onClick = { onSelectSubject(subjectId) },
@@ -366,7 +366,7 @@ private fun DiagnosticQuestionView(
             fontWeight = FontWeight.Bold
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Text(
+        com.example.ui.math.MathAwareText(
             text = question.questionText,
             style = MaterialTheme.typography.bodyLarge
         )
@@ -387,7 +387,7 @@ private fun DiagnosticQuestionView(
                 shape = RoundedCornerShape(10.dp),
                 colors = CardDefaults.cardColors(containerColor = containerColor)
             ) {
-                Text(
+                com.example.ui.math.MathAwareText(
                     text = option,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(12.dp)
@@ -422,8 +422,9 @@ private fun DiagnosticResultView(
     onOpenLesson: (String) -> Unit,
     onPickAnother: () -> Unit
 ) {
-    val recommendedLesson = result.recommendedLessonId
-        ?.let { id -> uiState.allLessons.firstOrNull { it.id == id } }
+    val recommendedLesson = androidx.compose.runtime.remember(result.recommendedLessonId, uiState.allLessons) {
+        result.recommendedLessonId?.let { id -> uiState.allLessons.firstOrNull { it.id == id } }
+    }
     val resultAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
     Card(
         modifier = Modifier

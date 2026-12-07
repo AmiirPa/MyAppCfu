@@ -249,13 +249,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 12,
             title = "جغرافیا دهم بخش یک",
-            subtitle = "جغرافیا برای زندگی بهتر و موقعیت ایران، درس یک تا چهار",
+            subtitle = "جغرافیا و روش پژوهش، موقعیت و ناهمواری‌های ایران، درس یک تا چهار",
             lessonIds = listOf(
                 "geo1-01-joghrafia-elmi-baraye-zendegi-behtar",
                 "geo1-02-ravesh-motalee-va-pazhuhesh",
                 "geo1-03-mogheiyat-joghrafiayi-iran",
-                "geo1-04-nahamvarihaye-iran",
-                "geo_10_ch1_location_topography_climate_rivers"
+                "geo1-04-nahamvarihaye-iran"
             ),
             checkLessonId = "geo1-01-joghrafia-elmi-baraye-zendegi-behtar",
             status = LearningPathStatus.READY,
@@ -264,13 +263,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 13,
             title = "جغرافیا دهم بخش دو",
-            subtitle = "آب و هوای ایران و منابع آب و جمعیت، درس پنج تا هشت",
+            subtitle = "آب‌وهوا، منابع آب، جمعیت و تقسیمات کشوری، درس پنج تا هشت",
             lessonIds = listOf(
                 "geo1-05-ab-va-havaye-iran",
                 "geo1-06-manabe-ab-iran",
                 "geo1-07-vizhegihaye-jamiyat-iran",
-                "geo1-08-taqsimat-keshvari-iran",
-                "geo_10_ch2_iran_population_settlements_economy"
+                "geo1-08-taqsimat-keshvari-iran"
             ),
             checkLessonId = "geo1-05-ab-va-havaye-iran",
             status = LearningPathStatus.READY,
@@ -279,11 +277,10 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 14,
             title = "جغرافیا دهم بخش سه",
-            subtitle = "سکونتگاه ها و توان های اقتصادی و حمل و نقل، درس نه و ده",
+            subtitle = "سکونتگاه‌ها و توان‌های اقتصادی ایران، درس نه و ده",
             lessonIds = listOf(
                 "geo1-09-sokonatgahhaye-iran",
-                "geo1-10-tavanhaye-eqtesadi-iran",
-                "geo_10_ch3_economy_transport_borders"
+                "geo1-10-tavanhaye-eqtesadi-iran"
             ),
             checkLessonId = "geo1-09-sokonatgahhaye-iran",
             status = LearningPathStatus.READY,
@@ -292,14 +289,13 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 15,
             title = "جامعه شناسی دهم بخش یک",
-            subtitle = "کنش انسانی و فرهنگ، درس یک تا پنج",
+            subtitle = "کنش، پدیده و جهان اجتماعی و لایه‌های آن، درس یک تا پنج",
             lessonIds = listOf(
                 "soc1-01",
                 "soc1-02",
                 "soc1-03",
                 "soc1-04",
-                "soc1-05",
-                "soc_10_ch1_human_social_action"
+                "soc1-05"
             ),
             checkLessonId = "soc1-01",
             status = LearningPathStatus.READY,
@@ -308,14 +304,13 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 16,
             title = "جامعه شناسی دهم بخش دو",
-            subtitle = "لایه های فرهنگ و ارزش ها، درس شش تا ده",
+            subtitle = "پیامدها و ارزیابی جهان اجتماعی، هویت و تحرک، درس شش تا ده",
             lessonIds = listOf(
                 "soc1-06",
                 "soc1-07",
                 "soc1-08",
                 "soc1-09",
-                "soc1-10",
-                "soc_10_ch2_culture_layers_values"
+                "soc1-10"
             ),
             checkLessonId = "soc1-06",
             status = LearningPathStatus.READY,
@@ -324,7 +319,7 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 17,
             title = "جامعه شناسی دهم بخش سه",
-            subtitle = "پایان کتاب دهم و جمع بندی، درس یازده تا شانزده",
+            subtitle = "تحولات هویتی جهان اجتماعی و هویت ایرانی، درس یازده تا شانزده",
             lessonIds = listOf(
                 "soc1-11",
                 "soc1-12",
@@ -559,13 +554,12 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 30,
             title = "جغرافیا یازدهم بخش یک",
-            subtitle = "ناحیه یعنی چه و انسان و ناحیه، درس یک تا چهار",
+            subtitle = "ناحیه، انسان و ناحیه، نواحی آب‌وهوایی و ناهمواری‌ها، درس یک تا چهار",
             lessonIds = listOf(
                 "geo2-01-mana-va-mafhum-nahiye",
                 "geo2-02-ensan-va-nahiye",
                 "geo2-03-navahi-ab-va-havayi",
-                "geo2-04-nahamvariha-va-ashkal-zamin",
-                "geo_11_ch1_regions_biomes_culture"
+                "geo2-04-nahamvariha-va-ashkal-zamin"
             ),
             checkLessonId = "geo2-01-mana-va-mafhum-nahiye",
             status = LearningPathStatus.READY,
@@ -579,8 +573,7 @@ object LearningPath1406 {
                 "geo2-05-navahi-zisti",
                 "geo2-06-navahi-farhangi",
                 "geo2-07-navahi-eqtesadi-keshavarzi-va-sanati",
-                "geo2-08-navahi-eqtesadi-tejarat-va-eqtesad-jahani",
-                "geo_11_ch2_economic_political_regions_seas"
+                "geo2-08-navahi-eqtesadi-tejarat-va-eqtesad-jahani"
             ),
             checkLessonId = "geo2-05-navahi-zisti",
             status = LearningPathStatus.READY,
@@ -589,12 +582,11 @@ object LearningPath1406 {
         LearningPathStep(
             stepNumber = 32,
             title = "جغرافیا یازدهم بخش سه",
-            subtitle = "ناحیه سیاسی و ژئوپلیتیک و مطالعه موردی، درس نه تا یازده",
+            subtitle = "ناحیهٔ سیاسی، کشور و ژئوپلیتیک، درس نه تا یازده",
             lessonIds = listOf(
                 "geo2-09-mana-va-mafhum-nahiye-siyasi",
                 "geo2-10-keshvar-yek-nahiye-siyasi",
-                "geo2-11-geopolitik",
-                "geo_11_ch3_case_studies_sw_asia_europe"
+                "geo2-11-geopolitik"
             ),
             checkLessonId = "geo2-09-mana-va-mafhum-nahiye-siyasi",
             status = LearningPathStatus.READY,

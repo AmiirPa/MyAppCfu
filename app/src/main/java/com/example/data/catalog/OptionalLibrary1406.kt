@@ -75,7 +75,14 @@ object OptionalLibrary1406 {
 
     private class Built(val lessons: List<ZeroLesson>, val byId: Map<String, ZeroLesson>, val sections: List<Section>, val sourceIdOf: Map<String, String>)
 
-    private val built: Built by lazy(LazyThreadSafetyMode.PUBLICATION) { build() }
+    private val builtLazy: Lazy<Built> = lazy(LazyThreadSafetyMode.SYNCHRONIZED) { build() }
+    private val built: Built get() = builtLazy.value
+
+    /** fast-startup: آیا کتابخانه ساخته شده؟ (ساختش همهٔ منبع‌ها را می‌خواهد؛ فقط در پس‌زمینه.) */
+    val isBuilt: Boolean get() = builtLazy.isInitialized()
+
+    /** درس اختیاری با شناسه، فقط اگر کتابخانه از قبل ساخته شده؛ هرگز نمی‌سازد (امن روی ترد اصلی). */
+    fun byIdIfReady(lessonId: String): ZeroLesson? = if (builtLazy.isInitialized()) built.byId[lessonId] else null
 
     /** همهٔ درس‌های کتابخانهٔ اختیاری (با شناسهٔ نهایی و نشان «اختیاری»). */
     val lessons: List<ZeroLesson> get() = built.lessons
@@ -83,7 +90,12 @@ object OptionalLibrary1406 {
     val sections: List<Section> get() = built.sections
     val totalCount: Int get() = built.lessons.size
 
-    fun isOptional(lessonId: String): Boolean = built.byId.containsKey(lessonId)
+    /**
+     * fast-startup: هرگز نمی‌سازد. پیش از ساخته شدن کتابخانه (در پس‌زمینه، پس از فهرست اصلی) false است؛
+     * پیش‌تر این تابع در getter وضعیت UI (completedLessonsCount) روی ترد اصلی کل کتابخانه و همهٔ منبع‌ها را می‌ساخت.
+     */
+    fun isOptional(lessonId: String): Boolean =
+        builtLazy.isInitialized() && built.byId.containsKey(lessonId)
 
     /** شناسهٔ اصلی (پیش از پیشوند opt-) برای ردیابی منبع. */
     fun sourceIdOf(lessonId: String): String? = built.sourceIdOf[lessonId]
@@ -150,13 +162,31 @@ object OptionalLibrary1406 {
         val order = sectionMeta.keys.filter { bySection.containsKey(it) } + bySection.keys.filter { it !in sectionMeta }
         val sections = order.map { id ->
             val (t, st) = sectionMeta[id] ?: (SubjectCatalog.getSubjectById(id).title to "")
-            val ls = bySection.getValue(id).sortedWith(
-                compareBy<ZeroLesson>({ it.grade.number }, { it.subjectId }, { it.chapterNumber }, { it.orderIndex }, { it.id })
-            )
+            val base = compareBy<ZeroLesson>({ it.grade.number }, { it.subjectId }, { it.chapterNumber }, { it.orderIndex }, { it.id })
+            // دبستان و متوسطهٔ اول: ترتیب «مسیر گام‌به‌گام» (LearningPathElementary1406 / LearningPathMiddle1406)؛
+            // درس‌های بیرون از مسیر پس از درس‌های مسیرِ همان پایه، به ترتیب قبلی.
+            val ls = if (id == ELEMENTARY || id == MIDDLE) {
+                bySection.getValue(id).sortedWith(
+                    compareBy<ZeroLesson>({ it.grade.number }, { pathStepOrder[sourceIdOf[it.id] ?: it.id] ?: Int.MAX_VALUE }).then(base)
+                )
+            } else bySection.getValue(id).sortedWith(base)
             Section(id, t, st, ls)
         }
         val all = sections.flatMap { it.lessons }
         return Built(all, all.associateBy { it.id }, sections, sourceIdOf)
+    }
+
+    /**
+     * شناسهٔ درس → جایگاهش در مسیرهای گام‌به‌گام دبستان و متوسطهٔ اول (قدم اول = ۰).
+     * فقط هنگام ساخت کتابخانه (پس‌زمینه) خوانده می‌شود؛ در شروع برنامه بارگذاری نمی‌شود.
+     */
+    private val pathStepOrder: Map<String, Int> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val out = HashMap<String, Int>()
+        var i = 0
+        for (step in com.example.data.curriculum.LearningPathElementary1406.steps + com.example.data.curriculum.LearningPathMiddle1406.steps) {
+            for (lid in step.lessonIds + step.checkLessonId) if (lid.isNotBlank()) out.putIfAbsent(lid, i++)
+        }
+        out
     }
 
     private val coreSubjectIds: Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {

@@ -81,4 +81,41 @@ BY_BOOK = {
         "hist-practice-06-history1-lesson8-dawn-iranian-civilization": "hist1-08",
         "hist-practice-07-history1-lesson11-statecraft": "hist1-11",
     },
+    "soc1": {
+        # جامعه‌شناسی ۱ (چاپ ۱۴۰۵، کد ۱۱۰۲۲۰): جمع‌بندی‌های چنددرسی، تمرین جداگانه و نکته‌های تکی → درس کتاب‌محور
+        # (Sociology1Part1/2/3Completion1406 هم‌شناسه‌اند؛ آن‌ها در LegacyDeletedFileLessons1406 ماندند)
+        "soc_01_grade10_1403_complete": "soc1-01",
+        # «درس ۸ تا ۱۴: هویت، جامعه‌پذیری، تحرک…»؛ گام اول و آزمونک آن (هویت اکتسابی) دربارهٔ درس ۸ است
+        "soc_01b_grade10_identity_mobility_control": "soc1-08",
+        "soc_10_ch1_human_social_action": "soc1-01",
+        "soc_10_ch2_culture_layers_values": "soc1-04",
+        "soc-practice-01-soc1": "soc1-01",
+        "soc-gap-soc1-06-weber-iron-cage": "soc1-06",
+        "soc-gap-soc1-11-cultural-transformation-chain": "soc1-11",
+        "soc-gap-soc1-15-aristotle-six-systems": "soc1-15",
+        "soc-gap-soc1-thinkers-chapter-openings": "soc1-01",
+    },
+    "geo1": {
+        # جغرافیای ایران (پایه دهم، چاپ ۱۴۰۵، کد ۱۱۰۲۱۸): جمع‌بندی‌های چنددرسی و تمرین‌های جداگانه → درس کتاب‌محور
+        # (Geography1Part1/2Completion1406 هم‌شناسه‌اند؛ آن‌ها در LegacyDeletedFileLessons1406 ماندند)
+        "geo_01_grade10_1403": "geo1-01-joghrafia-elmi-baraye-zendegi-behtar",
+        "geo_10_ch1_location_topography_climate_rivers": "geo1-03-mogheiyat-joghrafiayi-iran",
+        "geo_10_ch2_iran_population_settlements_economy": "geo1-07-vizhegihaye-jamiyat-iran",
+        "geo_10_ch3_economy_transport_borders": "geo1-10-tavanhaye-eqtesadi-iran",
+        "geo-practice-01-geo1-lesson3": "geo1-03-mogheiyat-joghrafiayi-iran",
+        "geo-practice-02-geo1-lesson6": "geo1-06-manabe-ab-iran",
+        "geo-practice-03-geo1-lesson7": "geo1-07-vizhegihaye-jamiyat-iran",
+        "geo-practice-04-geo1-lesson9": "geo1-09-sokonatgahhaye-iran",
+        "geo-practice-05-geo1-lesson10": "geo1-10-tavanhaye-eqtesadi-iran",
+    },
+    "geo2": {
+        # جغرافیا ۲ (ناحیه‌ای جهان، پایه یازدهم، چاپ ۱۴۰۵، کد ۱۱۱۲۱۸): جمع‌بندی‌های چنددرسی و تمرین‌های جداگانه → درس کتاب‌محور
+        # (Geography2Part1/2/3Completion1406 هم‌شناسه‌اند؛ آن‌ها در LegacyDeletedFileLessons1406 ماندند)
+        "geo_02_grade11_1404": "geo2-01-mana-va-mafhum-nahiye",
+        "geo_11_ch1_regions_biomes_culture": "geo2-01-mana-va-mafhum-nahiye",
+        "geo_11_ch2_economic_political_regions_seas": "geo2-07-navahi-eqtesadi-keshavarzi-va-sanati",
+        "geo_11_ch3_case_studies_sw_asia_europe": "geo2-11-geopolitik",
+        "geo-practice-10-geo2-l1-6": "geo2-01-mana-va-mafhum-nahiye",
+        "geo-practice-11-geo2-l7-11": "geo2-07-navahi-eqtesadi-keshavarzi-va-sanati",
+    },
 }

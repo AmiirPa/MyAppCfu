@@ -54,45 +54,15 @@ object Elevation {
     val none = 0.dp
     val low = 1.dp
     val mid = 3.dp
-    val nav = 6.dp
-    /** کارت برجسته (سایهٔ دولایهٔ نرم در روز). */
+    /** کارت‌های روز: سایهٔ دولایهٔ نرم (فقط حالت روشن). */
     val card = 6.dp
-    /** قاب قهرمانی صفحه. */
-    val hero = 16.dp
+    /** دکمهٔ اصلی: هالهٔ رنگی ملایم زیر دکمه. */
+    val button = 8.dp
+    val nav = 6.dp
 }
 
-/*
- * مقیاس حروف فارسی (Graphics Pro): اندازه / ارتفاع خط به sp.
- * خط فارسی (وزیرمتن) نقطه‌ها و کشیده‌های بلند دارد؛ پس ارتفاع خط متن بدنه حدود ۱٫۷۵–۱٫۸ برابر
- * اندازه است و سرتیترها ۱٫۳۵–۱٫۴. مقیاس با پلهٔ تقریباً ۱٫۱۵ (Minor Third) بالا می‌رود.
- * calmTypography (CalmTheme.kt) همهٔ سبک‌ها را از همین جدول می‌سازد.
- */
-object TypeScale {
-    data class Step(val size: Int, val line: Int)
-    val displayLarge = Step(40, 54)
-    val displayMedium = Step(34, 46)
-    val displaySmall = Step(28, 39)
-    val headlineLarge = Step(26, 37)
-    val headlineMedium = Step(22, 32)
-    val headlineSmall = Step(19, 28)
-    val titleLarge = Step(18, 27)
-    val titleMedium = Step(15, 23)
-    val titleSmall = Step(13, 20)
-    val bodyLarge = Step(16, 29)
-    val bodyMedium = Step(14, 24)
-    val bodySmall = Step(12, 20)
-    val labelLarge = Step(13, 19)
-    val labelMedium = Step(12, 17)
-    val labelSmall = Step(11, 15)
-}
-
-/** گرادیان‌ها و شفافیت‌های مشترک (فقط تزئینی؛ همه از رنگ‌های تم ساخته می‌شوند). */
+/** Graphics Pro: شفافیت‌های مشترک نمودارها (فقط تزئینی؛ از رنگ‌های تم ساخته می‌شوند). */
 object Tint {
-    /** شفافیت نوار برجستهٔ بالای کارت در حالت تیره (نور لبه). */
-    const val edgeLightDark = 0.10f
-    const val edgeLightDarkEnd = 0.015f
-    /** شفافیت هالهٔ رنگی پشت نمودارها. */
-    const val chartGlow = 0.18f
     /** شفافیت خط شبکهٔ نمودار. */
     const val chartGrid = 0.35f
 }
@@ -113,6 +83,8 @@ object Motion {
     fun <T> enter() = tween<T>(MEDIUM, easing = Emphasized)
     fun <T> exit() = tween<T>(SHORT, easing = Exit)
     fun <T> gentleSpring() = spring<T>(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
+    /** فنر کمی کشسان برای نشانگرها و بازخورد لمس (بدون لرزش اضافه). */
+    fun <T> snappySpring() = spring<T>(dampingRatio = 0.78f, stiffness = 420f)
 }
 
 /**
@@ -227,7 +199,7 @@ private fun light(
     surface = mix(bg, 0xFFFFFFFF, 0.7f),
     onSurface = Color(0xFF1C1F1E),
     surfaceVariant = mix(bg, tint, 0.08f),
-    onSurfaceVariant = Color(0xFF545A57), // Graphics Pro: کنتراست بهتر متن ثانویه
+    onSurfaceVariant = Color(0xFF5A605D),
     surfaceTint = Color.Transparent,
     outline = Color(0xFF8D9390),
     outlineVariant = mix(bg, 0xFF000000, 0.09f),
@@ -269,7 +241,7 @@ private fun dark(
     surface = mix(bg, tint, 0.05f),
     onSurface = Color(0xFFE4E6E4),
     surfaceVariant = mix(bg, tint, 0.12f),
-    onSurfaceVariant = Color(0xFFB3B9B6), // Graphics Pro: کنتراست بهتر متن ثانویه روی سطح تیره
+    onSurfaceVariant = Color(0xFFB1B7B4),
     surfaceTint = Color.Transparent,
     outline = Color(0xFF757B78),
     outlineVariant = mix(bg, 0xFFFFFFFF, 0.12f),
@@ -282,10 +254,11 @@ private fun dark(
     inversePrimary = mix(primary, 0xFF000000, 0.45f),
     scrim = Color.Black,
     surfaceContainerLowest = mix(bg, 0xFF000000, 0.35f),
-    surfaceContainerLow = mix(bg, tint, 0.03f),
-    surfaceContainer = mix(bg, tint, 0.06f),
-    surfaceContainerHigh = mix(bg, tint, 0.09f),
-    surfaceContainerHighest = mix(bg, tint, 0.13f)
+    // ui-beauty: پله‌های تُنال کمی بازتر تا کارت‌ها در شب لایه‌لایه و خوانا از زمینه جدا شوند.
+    surfaceContainerLow = mix(bg, tint, 0.04f),
+    surfaceContainer = mix(bg, tint, 0.07f),
+    surfaceContainerHigh = mix(bg, tint, 0.105f),
+    surfaceContainerHighest = mix(bg, tint, 0.15f)
 )
 
 /** نسخهٔ مشکی خالص (AMOLED). */

@@ -152,6 +152,7 @@ fun ToolHost(
                     onSubmitExamAttempt = { attempt -> viewModel.submitExamAttempt(attempt) }
                 )
                 ToolId.ADVANCED_SETTINGS -> Unit
+                ToolId.STAGED_PATH -> StagedLearningPathScreen(onOpenLesson = openLesson)
                 ToolId.LEXICON, ToolId.HISTORY_VAULT, ToolId.JARGON -> ScrollingToolColumn {
                     when (route.tool) {
                         ToolId.LEXICON -> ComprehensiveLexiconAndPoetryHubCard()

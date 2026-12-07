@@ -1,7 +1,5 @@
 package com.example.ui.calm
 
-import androidx.compose.foundation.border
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,6 +22,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -310,7 +310,7 @@ fun CategorySectionHeader(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -336,6 +336,7 @@ private fun SubjectDirectoryRow(
         onClick = onOpenSubject,
         badge = studyBadgesText(subjectStudyBadges(summary.meta.id)),
         modifier = modifier
+            .prefetchSubjectOnPress(summary.meta.id)
             .padding(horizontal = hPad, vertical = 6.dp)
             .testTag("subject_card_${summary.meta.id}")
     )
@@ -349,12 +350,16 @@ private fun androidx.compose.foundation.lazy.LazyListScope.subjectRows(
     onOpen: (SubjectSummary) -> Unit
 ) {
     if (columns <= 1) {
-        items(list, key = { keyPrefix + it.meta.id }) { s -> SubjectDirectoryRow(s, onOpenSubject = { onOpen(s) }) }
+        items(list, key = { keyPrefix + it.meta.id }) { s ->
+            PrefetchSubjectWhenVisible(s.meta.id)
+            SubjectDirectoryRow(s, onOpenSubject = { onOpen(s) })
+        }
     } else {
         val rows = list.chunked(columns)
         items(rows, key = { r -> keyPrefix + r.joinToString("+") { it.meta.id } }) { r ->
             Row(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding / 2)) {
                 r.forEach { s ->
+                    PrefetchSubjectWhenVisible(s.meta.id)
                     Box(Modifier.weight(1f)) {
                         SubjectDirectoryRow(s, onOpenSubject = { onOpen(s) }, hPad = ScreenPadding / 2)
                     }
@@ -373,8 +378,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.subjectRows(
 @Composable
 fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val lessons = remember(subjectId, uiState.allLessons) { subjectLessonsInOrder(subjectId, uiState.allLessons) }
-    val books = remember(subjectId, lessons) { buildBooks(subjectId, lessons, cacheable = uiState.allLessons === FlashcardAndQuizBank.allLessons) }
+    // fast-startup: تا فهرست کامل آماده نیست، فقط همین درس روی Dispatchers.Default ساخته می‌شود (کش‌شده).
+    val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)
+    val loadingLessons = isSubjectLoading(subjectId, source)
+    val lessons = remember(subjectId, source) { subjectLessonsInOrder(subjectId, source) }
+    val books = remember(subjectId, lessons) { buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source)) }
     // «پایه از صفر» همیشه اول (کتاب SUB_ZERO یا درس‌های علامت‌خورده)، بعد کتاب‌های دهم/یازدهم/دوازدهم.
     val zeroLessons = remember(lessons) { lessons.filter { it.isFromZeroFoundation() } }
     val bookList = remember(books) {
@@ -452,6 +460,10 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
             }
             return@LazyColumn
         }
+        if (loadingLessons) {
+            item(key = "subject_loading", contentType = "loading") { CatalogLoadingSkeleton() }
+            return@LazyColumn
+        }
         item(key = "subject_memorizables", contentType = "memo_entry") {
             SubjectMemorizablesCard(
                 subjectId = subjectId,
@@ -476,32 +488,44 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
         if (bookList.size == 1) {
             val only = bookList.first()
             item(key = "single_h", contentType = "section") {
-                SectionHeader(only.title)
+                // v8: هویت بصری کتاب — جلد اختصاصی همان کتاب کنار عنوانش
+                BookFeatureCard(
+                    subjectId = subjectId,
+                    book = only,
+                    done = remember(only.key, progress) { only.lessons.count { !it.isFromZeroFoundation() && progress[it.id]?.isCompleted == true } },
+                    total = remember(only.key) { only.lessons.count { !it.isFromZeroFoundation() } },
+                    onClick = { nav.push(Route.Book(subjectId, only.key)) },
+                    modifier = Modifier
+                        .padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp)
+                        .testTag("book_${subjectId}_${only.key}")
+                )
+                SectionHeader("درس‌های کتاب")
                 StudyBadgePills(bookStudyBadges(subjectId, only.grade), Modifier.padding(horizontal = ScreenPadding))
-                bookEditionLabel(only.grade)?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = ScreenPadding))
-                }
             }
             bookLessonItems(only, uiState, nav, meta.color)
         } else if (bookList.isNotEmpty()) {
             item(key = "books_h", contentType = "section") { SectionHeader("کتاب‌ها") }
             item(key = "books_g", contentType = "books") {
-                GroupCard {
-                    bookList.forEachIndexed { i, b ->
+                // v8: قفسهٔ کتاب — هر کتاب جلد دست‌ساز و اختصاصی خودش را دارد (ایستا، بدون انیمیشن در فهرست)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = ScreenPadding - 4.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    bookList.forEach { b ->
                         val bLessons = remember(b.key) { b.lessons.filterNot { it.isFromZeroFoundation() } }
                         val bDone = remember(b.key, progress) { bLessons.count { progress[it.id]?.isCompleted == true } }
-                        GroupRow(
-                            title = b.title,
-                            subtitle = listOfNotNull(
-                                bookEditionLabel(b.grade),
-                                if (bDone > 0) "${faDigits(bDone)} از ${faDigits(bLessons.size)} درس" else "${faDigits(bLessons.size)} درس"
-                            ).joinToString(" · "),
-                            leading = { BookBadge(b.grade, meta.color) },
-                            trailingText = studyBadgesText(bookStudyBadges(subjectId, b.grade)),
+                        BookShelfCard(
+                            subjectId = subjectId,
+                            book = b,
+                            done = bDone,
+                            total = bLessons.size,
+                            badge = studyBadgesText(bookStudyBadges(subjectId, b.grade)),
                             onClick = { nav.push(Route.Book(subjectId, b.key)) },
                             modifier = Modifier.testTag("book_${subjectId}_${b.key}")
                         )
-                        if (i < bookList.lastIndex) GroupDivider()
                     }
                 }
             }
@@ -509,23 +533,98 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
     }
 }
 
-/** کارت بالای صفحهٔ درس: تخت و تُنال با رنگ ملایم همان درس. */
+/** عدد پایه روی جلد: «۱۰»، «۱۱»، «۱۲» یا «۰» برای پایه از صفر. */
+private fun gradeNumeral(grade: com.example.data.curriculum.Grade): String =
+    if (grade == com.example.data.curriculum.Grade.SUB_ZERO) "۰" else faDigits(grade.number)
+
+/** یک جلد در قفسهٔ کتاب‌های درس: جلد مصوّر + عنوان + چاپ + پیشرفت. */
 @Composable
-private fun BookBadge(grade: com.example.data.curriculum.Grade, rawColor: Color) {
-    val accent = readableAccent(rawColor)
-    Box(
-        // Graphics Pro (2): نشان پایهٔ کتاب با گرادیان نرم همان رنگ درس و خط مویی
-        modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
-            .background(Brush.linearGradient(listOf(rawColor.copy(alpha = 0.22f), rawColor.copy(alpha = 0.07f))))
-            .border(0.8.dp, rawColor.copy(alpha = 0.28f), RoundedCornerShape(12.dp)),
-        contentAlignment = Alignment.Center
+private fun BookShelfCard(
+    subjectId: String,
+    book: BookGroup,
+    done: Int,
+    total: Int,
+    badge: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = MaterialTheme.colorScheme
+    val spec = remember(subjectId, book.grade) { com.example.ui.calm.art.bookArtSpec(subjectId, book.grade) }
+    val dark = c.background.red < 0.5f
+    val accent = if (dark) androidx.compose.ui.graphics.lerp(spec.c2, Color.White, 0.25f) else spec.c1
+    val coverShape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 16.dp, bottomEnd = 16.dp)
+    Column(
+        modifier
+            .width(132.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick)
+            .padding(6.dp)
     ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(0.74f)
+                .shadow(if (dark) 0.dp else 10.dp, coverShape, clip = false, ambientColor = spec.c0, spotColor = spec.c0)
+                .clip(coverShape)
+        ) {
+            com.example.ui.calm.art.BookCover(subjectId, book.grade, Modifier.matchParentSize())
+            Text(
+                gradeNumeral(book.grade),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Black,
+                color = Color.White,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp)
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(book.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(
-            text = if (grade == com.example.data.curriculum.Grade.SUB_ZERO) "۰" else faDigits(grade.number),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = accent
+            listOfNotNull(bookEditionLabel(book.grade), "${faDigits(total)} درس").joinToString(" · "),
+            style = MaterialTheme.typography.labelSmall,
+            color = c.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
+        if (!badge.isNullOrBlank()) {
+            Text(badge, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.height(6.dp))
+        ThinProgress(if (total == 0) 0f else done.toFloat() / total, height = 4.dp, barColor = accent)
+    }
+}
+
+/** کارت پهن تک‌کتاب (درس‌هایی که فقط یک کتاب دارند): جلد + عنوان + پیشرفت. */
+@Composable
+private fun BookFeatureCard(
+    subjectId: String,
+    book: BookGroup,
+    done: Int,
+    total: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = MaterialTheme.colorScheme
+    val spec = remember(subjectId, book.grade) { com.example.ui.calm.art.bookArtSpec(subjectId, book.grade) }
+    val dark = c.background.red < 0.5f
+    val accent = if (dark) androidx.compose.ui.graphics.lerp(spec.c2, Color.White, 0.25f) else spec.c1
+    CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            com.example.ui.calm.art.BookCoverObject(subjectId, book.grade, width = 64.dp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(book.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    listOfNotNull(bookEditionLabel(book.grade), "${faDigits(done)} از ${faDigits(total)} درس").joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant
+                )
+                Spacer(Modifier.height(8.dp))
+                ThinProgress(if (total == 0) 0f else done.toFloat() / total, height = 5.dp, barColor = accent)
+            }
+            Spacer(Modifier.width(6.dp))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = c.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
+        }
     }
 }
 
@@ -533,22 +632,39 @@ private fun BookBadge(grade: com.example.data.curriculum.Grade, rawColor: Color)
 @Composable
 fun BookScreen(subjectId: String, bookKey: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val book = remember(subjectId, bookKey, uiState.allLessons) {
-        val lessons = subjectLessonsInOrder(subjectId, uiState.allLessons)
-        buildBooks(subjectId, lessons, cacheable = uiState.allLessons === FlashcardAndQuizBank.allLessons).firstOrNull { it.key == bookKey }
+    val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)
+    val book = remember(subjectId, bookKey, source) {
+        val lessons = subjectLessonsInOrder(subjectId, source)
+        buildBooks(subjectId, lessons, cacheable = FlashcardAndQuizBank.isGlobalCatalog(source)).firstOrNull { it.key == bookKey }
     }
     LazyColumn(modifier = Modifier.fillMaxSize().testTag("book_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
         item(key = "hdr", contentType = "hdr") {
-            BackHeader(
-                title = book?.title ?: meta.shortTitle,
-                subtitle = book?.let { b -> listOfNotNull(bookEditionLabel(b.grade), "${faDigits(b.lessons.size)} درس").joinToString(" · ") },
-                onBack = { nav.pop() }
-            )
+            if (book != null) {
+                // v8: قاب اختصاصی کتاب — هنر دست‌ساز همان کتاب و پایه با حرکت ظریف حلقهٔ مشترک
+                val progress = uiState.lessonProgressMap
+                val bookLessons = remember(book.key) { book.lessons.filterNot { it.isFromZeroFoundation() } }
+                val bDone = remember(book.key, progress) { bookLessons.count { progress[it.id]?.isCompleted == true } }
+                val frac = if (bookLessons.isEmpty()) 0f else bDone.toFloat() / bookLessons.size
+                com.example.ui.calm.art.BookHero(
+                    subjectId = subjectId,
+                    grade = book.grade,
+                    eyebrow = meta.shortTitle,
+                    title = book.title,
+                    subtitle = listOfNotNull(bookEditionLabel(book.grade), "${faDigits(bookLessons.size)} درس").joinToString(" · "),
+                    fraction = frac,
+                    progressLabel = "${faDigits((frac * 100).toInt())}٪",
+                    onBack = { nav.pop() },
+                    modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp)
+                )
+            } else {
+                BackHeader(title = meta.shortTitle, onBack = { nav.pop() })
+            }
             Breadcrumbs(subjectCrumbs(nav, subjectId, meta.shortTitle) + Crumb(book?.title ?: "کتاب", null))
             book?.let { StudyBadgePills(bookStudyBadges(subjectId, it.grade), Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp)) }
         }
         if (book == null) {
-            item { QuietNote("این کتاب پیدا نشد.") }
+            if (isSubjectLoading(subjectId, source)) item(key = "book_loading") { CatalogLoadingSkeleton() }
+            else item { QuietNote("این کتاب پیدا نشد.") }
             return@LazyColumn
         }
         bookLessonItems(book, uiState, nav, meta.color)
@@ -709,8 +825,9 @@ private fun SubjectViewModePill(
 @Composable
 fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val chapter = remember(subjectId, chapterKey, uiState.allLessons) {
-        val lessons = subjectLessonsInOrder(subjectId, uiState.allLessons)
+    val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)
+    val chapter = remember(subjectId, chapterKey, source) {
+        val lessons = subjectLessonsInOrder(subjectId, source)
         buildChapters(lessons, alreadySorted = true).firstOrNull { it.key == chapterKey }
     }
     var searchQuery by rememberSaveable(subjectId, chapterKey) { mutableStateOf("") }
@@ -745,6 +862,9 @@ fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState
                     modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp)
                 )
             }
+        }
+        if (chapter == null && isSubjectLoading(subjectId, source)) {
+            item(key = "chapter_loading") { CatalogLoadingSkeleton() }
         }
         lessonItems(filteredLessons, uiState, nav, meta.color)
     }
@@ -796,6 +916,7 @@ internal fun LessonPathRow(
     val success = CalmSuccess
     val lineColor = colors.outlineVariant.copy(alpha = 0.7f)
     val doneLine = success.copy(alpha = 0.55f)
+    val showArt = com.example.ui.theme.rememberUiPrefs().showIllustrations
     Row(
         Modifier
             .fillMaxWidth()
@@ -842,6 +963,11 @@ internal fun LessonPathRow(
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (showArt) {
+                    // v8: تصویرک یکتای هر درس (ایستا و کش‌شده؛ در فهرست انیمیشن ندارد)
+                    com.example.ui.calm.art.LessonThumb(l, Modifier.size(52.dp).clip(RoundedCornerShape(15.dp)))
+                    Spacer(Modifier.width(12.dp))
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     if (isNext) {
                         Text("درس بعدی تو", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = accent)
@@ -907,13 +1033,13 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
     var selectedCategory by rememberSaveable { mutableStateOf("ALL") }
     val available = remember(forQuiz, summaries, uiState.allQuizQuestions, uiState.allFlashcards) {
         val ids = if (forQuiz) {
-            if (uiState.allQuizQuestions === FlashcardAndQuizBank.quizQuestions) {
+            if (FlashcardAndQuizBank.isGlobalQuizzes(uiState.allQuizQuestions)) {
                 FlashcardAndQuizBank.quizQuestionsBySubject.keys
             } else {
                 uiState.allQuizQuestions.mapTo(HashSet()) { SubjectCatalog.getSubjectById(it.subjectId).id }
             }
         } else {
-            if (uiState.allFlashcards === FlashcardAndQuizBank.flashcards) {
+            if (FlashcardAndQuizBank.isGlobalFlashcards(uiState.allFlashcards)) {
                 FlashcardAndQuizBank.flashcardsBySubject.keys
             } else {
                 uiState.allFlashcards.mapTo(HashSet()) { SubjectCatalog.getSubjectById(it.subjectId).id }

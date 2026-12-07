@@ -131,27 +131,27 @@ fun NahaeePaperScreen(paper: NahaeePaper, onBack: () -> Unit, onOpenLesson: (Str
             PaperCard(Modifier.padding(bottom = 10.dp)) {
                 Column {
                     Row(verticalAlignment = Alignment.Top) {
-                        Text("${fa(q.number)}ـ ${q.instruction}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.ink, modifier = Modifier.weight(1f))
+                        com.example.ui.math.MathAwareText("${fa(q.number)}ـ ${q.instruction}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.ink, modifier = Modifier.weight(1f))
                         Pill(fa1(q.score), t.inkSoft)
                     }
                     q.passage?.let {
                         Gap(6)
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = t.inkSoft,
+                        com.example.ui.math.MathAwareText(it, style = MaterialTheme.typography.bodyMedium, color = t.inkSoft,
                             modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(t.surfaceAlt).padding(10.dp))
                     }
                     q.parts.forEachIndexed { i, p ->
                         Gap(8)
-                        Text(
+                        com.example.ui.math.MathAwareText(
                             (if (p.label.isNotBlank()) "${p.label}) " else "") + p.prompt,
                             style = MaterialTheme.typography.bodyLarge, color = t.ink
                         )
                         p.options.forEachIndexed { oi, o ->
-                            Text("${OPTION_DIGITS[oi]}) $o", style = MaterialTheme.typography.bodyMedium, color = t.inkSoft, modifier = Modifier.padding(start = 12.dp, top = 2.dp))
+                            com.example.ui.math.MathAwareText("${OPTION_DIGITS[oi]}) $o", style = MaterialTheme.typography.bodyMedium, color = t.inkSoft, modifier = Modifier.padding(start = 12.dp, top = 2.dp))
                         }
                         if (shown) {
                             Gap(4)
-                            Text("پاسخ نمونه: ${p.modelAnswer}", style = MaterialTheme.typography.bodyMedium, color = t.positive, fontWeight = FontWeight.SemiBold)
-                            if (p.rubric.isNotBlank()) Text("معیار: ${p.rubric}", style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
+                            com.example.ui.math.MathAwareText("پاسخ نمونه: ${p.modelAnswer}", style = MaterialTheme.typography.bodyMedium, color = t.positive, fontWeight = FontWeight.SemiBold)
+                            if (p.rubric.isNotBlank()) com.example.ui.math.MathAwareText("معیار: ${p.rubric}", style = MaterialTheme.typography.bodySmall, color = t.inkSoft)
                             Gap(4)
                             val key = "${q.number}/$i"
                             val g = grades[key]

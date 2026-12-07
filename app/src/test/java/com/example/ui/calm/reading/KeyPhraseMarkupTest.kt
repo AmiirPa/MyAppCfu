@@ -111,6 +111,17 @@ class KeyPhraseMarkupTest {
         assertTrue(lines > 1000)
     }
 
+    @Test
+    fun meta_labels_are_not_terms_or_definitions() {
+        val m = KeyPhraseMarkup.parse("«پایه – تألیفی»: الفبای عربی (همان فارسی منهای پ، چ، ژ، گ)، حرکت‌های کوتاه")
+        assertTrue(m.spans.toString(), m.spans.none { m.text.substring(it.start, it.end).contains("تألیفی") })
+        assertTrue(KeyPhraseMarkup.isMetaLabel("پایه – تألیفی"))
+        assertTrue(KeyPhraseMarkup.isMetaLabel("«تمرینی»"))
+        assertFalse(KeyPhraseMarkup.isMetaLabel("تشدید"))
+        // تعریف واقعی دست نمی‌خورد
+        assertEquals(MarkKind.DEFINITION, KeyPhraseMarkup.parse("تشبیه: مانند کردن").spans.first().kind)
+    }
+
     private fun assertNoOverlap(m: MarkedLine) {
         m.spans.forEach { assertTrue(it.start >= 0 && it.end <= m.text.length && it.start < it.end) }
         for (i in m.spans.indices) for (j in i + 1 until m.spans.size) {

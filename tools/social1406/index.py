@@ -55,8 +55,10 @@ for b in books:
         for a,n in L['pre']: pre.append((L['id'],a,n))
 ret={o:n for b in books for o,n in retired.BY_BOOK.get(b,{}).items()}
 live={i for i,_ in entries}
+have={(a,b_) for a,b_,_ in pre}
 for a,b_,n in EXTRA_PRE:
-    if b_ in live or a in live: pre.append((a,b_,n))
+    # پیوند تکراری (همان درس و همان پیش‌نیاز که در متن کتاب هم آمده) دوباره افزوده نمی‌شود
+    if (b_ in live or a in live) and (a,b_) not in have: pre.append((a,b_,n)); have.add((a,b_))
 assert not (set(ret)&live)
 kq=gen.kq
 o=['package com.example.data.curriculum','',
