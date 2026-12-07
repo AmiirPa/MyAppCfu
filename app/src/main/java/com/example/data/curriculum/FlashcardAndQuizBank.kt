@@ -367,9 +367,6 @@ object FlashcardAndQuizBank {
         LessonSource("EnglishCompletion1406.lessons") { EnglishCompletion1406.lessons },
         LessonSource("EnglishZeroFinalCompletion1406.lessons") { EnglishZeroFinalCompletion1406.lessons },
         LessonSource("AroozAndLogicMethods1406.lessons") { AroozAndLogicMethods1406.lessons },
-        LessonSource("Sociology1Part1Completion1406.lessons") { Sociology1Part1Completion1406.lessons },
-        LessonSource("Sociology1Part2Completion1406.lessons") { Sociology1Part2Completion1406.lessons },
-        LessonSource("Sociology1Part3Completion1406.lessons") { Sociology1Part3Completion1406.lessons },
         LessonSource("SociologyGapsCompletion1406.lessons") { SociologyGapsCompletion1406.lessons },
         LessonSource("SocialBookIndex1406.lessons") { SocialBookIndex1406.lessons }, // v7 کتاب‌محور: تاریخ، جغرافیا، جامعه‌شناسی (tools/social1406)
         LessonSource("Dini0Paye1406.lessons") { Dini0Paye1406.lessons }, // v7 پایه از صفر دین (۵ درس، پایه — تألیفی، tools/v7dini)
@@ -378,8 +375,6 @@ object FlashcardAndQuizBank {
         LessonSource("Dini1Book1403.lessons") { Dini1Book1403.lessons }, // v7 دین ۱ کتاب‌محور، چاپ ۱۴۰۳ (۱۴ درس، tools/v7dini)
         LessonSource("Dini2Book1404.lessons") { Dini2Book1404.lessons }, // v7 دین ۲ کتاب‌محور، چاپ ۱۴۰۴ (۱۸ درس، tools/v7dini؛ نسخهٔ قبلی Dini2Part1..4 در کتابخانهٔ اختیاری)
         LessonSource("Dini3Book1405.lessons") { Dini3Book1405.lessons }, // v7 دین ۳ کتاب‌محور، چاپ ۱۴۰۵ (۱۳ درس، tools/v7dini)
-        LessonSource("Geography1Part1Completion1406.lessons") { Geography1Part1Completion1406.lessons },
-        LessonSource("Geography1Part2Completion1406.lessons") { Geography1Part2Completion1406.lessons },
         LessonSource("Geography2Part1Completion1406.lessons") { Geography2Part1Completion1406.lessons },
         LessonSource("Geography2Part2Completion1406.lessons") { Geography2Part2Completion1406.lessons },
         LessonSource("Geography2Part3Completion1406.lessons") { Geography2Part3Completion1406.lessons },
