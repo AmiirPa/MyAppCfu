@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -129,8 +130,9 @@ fun HeroTexture(modifier: Modifier = Modifier, strong: Boolean = false) {
         val p = t.value
         val w = size.width
         val h = size.height
-        // هالهٔ نور بالای سمت شروع
-        val glowC = Offset(w * (0.85f - 0.15f * p), h * 0.05f)
+        // هالهٔ نور بالای سمت پایان (سمت هنر)، نه پشت متن؛ در RTL پایان = چپ
+        val gx = w * (0.85f - 0.15f * p)
+        val glowC = Offset(if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) w - gx else gx, h * 0.05f)
         drawCircle(
             Brush.radialGradient(listOf(Color.White.copy(alpha = if (strong) 0.30f else 0.22f), Color.Transparent), glowC, size.maxDimension * 0.6f),
             size.maxDimension * 0.6f, glowC
@@ -195,6 +197,7 @@ fun IllustratedHero(
     artModifier: Modifier = Modifier,
     motifSubjectId: String? = null,
     art: (@Composable (Modifier) -> Unit)? = null,
+    backdrop: (@Composable (Modifier) -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val gradient = rememberHeroGradient(accent)
@@ -216,9 +219,16 @@ fun IllustratedHero(
         base.clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick)
     } else base
     Box(clickable.heightIn(min = minHeight)) {
-        HeroTexture(Modifier.matchParentSize(), strong = dark)
-        // v7 فوق‌گرافیکی ۶: نقش‌مایهٔ شناور مخصوص هر درس پشت متن
-        if (motifSubjectId != null) SubjectMotifLayer(motifSubjectId, Modifier.matchParentSize())
+        if (backdrop != null) {
+            // v8: هنر اختصاصی (مثلاً تصویر یکتای هر درس) جای بافت عمومی را می‌گیرد
+            backdrop(Modifier.matchParentSize())
+        } else {
+            HeroTexture(Modifier.matchParentSize(), strong = dark)
+            // v7 فوق‌گرافیکی ۶: نقش‌مایهٔ شناور مخصوص هر درس پشت متن
+            if (motifSubjectId != null) SubjectMotifLayer(motifSubjectId, Modifier.matchParentSize())
+        }
+        // پردهٔ خوانایی سمت متن برای بافت/نقش‌مایهٔ عمومی (هنر اختصاصی درس پردهٔ تطبیقی خودش را دارد).
+        if (backdrop == null || !illustrationsOn()) HeroTextScrim(gradient[0], Modifier.matchParentSize())
         TwinkleStars(Modifier.matchParentSize(), color = Color.White, count = if (dark) 10 else 6)
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
             if (onBack != null) {
@@ -267,6 +277,29 @@ fun IllustratedHero(
             }
         }
     }
+}
+
+/**
+ * پردهٔ ایستای خوانایی: گرادیان تیره از لبهٔ شروع (سمت متن) تا ۷۰٪ پهنا.
+ * drawWithCache ← قلم فقط با تغییر اندازه/جهت ساخته می‌شود؛ هیچ بازترکیب یا تخصیصی در هر فریم.
+ */
+@Composable
+private fun HeroTextScrim(base: Color, modifier: Modifier) {
+    val ink = remember(base) { lerp(base, Color.Black, 0.55f) }
+    Box(
+        modifier.drawWithCache {
+            val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+            val w = size.width
+            val brush = Brush.horizontalGradient(
+                0f to ink.copy(alpha = 0.42f),
+                0.45f to ink.copy(alpha = 0.30f),
+                0.75f to Color.Transparent,
+                startX = if (rtl) w else 0f,
+                endX = if (rtl) 0f else w
+            )
+            onDrawBehind { drawRect(brush) }
+        }
+    )
 }
 
 /** نور کره‌ای مدال: برق بالای چپ، سایهٔ درونی پایین و لبهٔ نور (rim). */
@@ -409,7 +442,9 @@ fun GlassChip(text: String, modifier: Modifier = Modifier, strong: Boolean = fal
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .frosted(12.dp, if (strong) 0.22f else 0.12f)
+            // پایهٔ تیرهٔ نیمه‌مات زیر شیشه: متن سفید روی هر هنر/گرادیان روشنی خوانا می‌ماند
+            .background(Color.Black.copy(alpha = if (strong) 0.30f else 0.34f))
+            .frosted(12.dp, if (strong) 0.16f else 0.08f)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     )
 }
@@ -441,15 +476,17 @@ fun HeroStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) 
 fun NightAmbience(modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     if (c.background.red >= 0.5f) return
-    val t = rememberLoop(26000, still = 0.4f)
+    // perf: زمانِ با نرخ محدود (۲۴ فریم) و توقف خودکار در پس‌زمینه/صرفه‌جویی باتری،
+    // به‌جای بازرسم تمام‌صفحه در هر vsync (۶۰/۱۲۰Hz) پشت همهٔ صفحه‌ها.
+    val time = com.example.ui.calm.art.backgrounds.rememberBgTime(fps = 24)
     val seeds = remember {
         val rnd = java.util.Random(1406)
         List(18) { floatArrayOf(rnd.nextFloat(), rnd.nextFloat(), 0.3f + rnd.nextFloat() * 0.7f, rnd.nextFloat()) }
     }
     val glow = c.primary
     val glow2 = c.tertiary
-    Canvas(modifier) {
-        val p = t.value
+    Canvas(modifier.graphicsLayer()) {
+        val p = (time.value / 26f) % 1f
         val top = Offset(size.width * (0.7f - 0.2f * sin(p * TAU)), -size.height * 0.04f)
         drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.16f), Color.Transparent), top, size.maxDimension * 0.55f), size.maxDimension * 0.55f, top)
         val bottom = Offset(size.width * (0.2f + 0.1f * cos(p * TAU)), size.height * 1.02f)

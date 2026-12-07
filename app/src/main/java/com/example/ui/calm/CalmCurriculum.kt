@@ -95,6 +95,8 @@ val lessonTeachingOrder: Comparator<ZeroLesson> =
         { it.orderIndex }
     )
 
+/** perf: نمونه‌ها پس از ساخت هرگز تغییر نمی‌کنند؛ Compose می‌تواند ترکیب را رد کند. */
+@androidx.compose.runtime.Immutable
 data class SubjectSummary(
     val meta: SubjectMeta,
     val group: SubjectGroup,
@@ -115,7 +117,7 @@ fun buildSubjectSummaries(
     progress: Map<String, CloudLessonProgress>
 ): List<SubjectSummary> {
     if (allLessons.isEmpty()) return emptyList()
-    val useGlobalIndex = allLessons === FlashcardAndQuizBank.allLessons
+    val useGlobalIndex = FlashcardAndQuizBank.isGlobalCatalog(allLessons)
     val bySubject = if (useGlobalIndex) null else allLessons.groupBy { it.normalizedSubjectId() }
     return subjects.mapNotNull { meta ->
         val lessons = if (useGlobalIndex) {
@@ -147,6 +149,8 @@ fun buildSubjectSummaries(
     }.sortedWith(compareBy({ it.group.ordinal }, { groupOrder(it.meta.id) }))
 }
 
+/** perf: نمونه‌ها پس از ساخت هرگز تغییر نمی‌کنند؛ Compose می‌تواند ترکیب را رد کند. */
+@androidx.compose.runtime.Immutable
 data class ChapterGroup(
     val key: String,
     val title: String,
@@ -296,12 +300,16 @@ fun isOverviewLesson(l: ZeroLesson): Boolean {
 }
 
 /** یک قدم از مسیر «صفر تا صد» همراه با درس‌هایی که واقعاً در برنامه هست. */
+/** perf: نمونه‌ها پس از ساخت هرگز تغییر نمی‌کنند؛ Compose می‌تواند ترکیب را رد کند. */
+@androidx.compose.runtime.Immutable
 data class PathStepView(
     val step: LearningPathStep,
     val stageLabel: String,
     val lessons: List<ZeroLesson>
 )
 
+/** perf: نمونه‌ها پس از ساخت هرگز تغییر نمی‌کنند؛ Compose می‌تواند ترکیب را رد کند. */
+@androidx.compose.runtime.Immutable
 data class PathState(
     val steps: List<PathStepView>,
     val nextLesson: ZeroLesson?,
@@ -360,7 +368,7 @@ fun buildPathState(
     if (allLessons.isEmpty()) {
         return PathState(emptyList(), null, null, 0, 0)
     }
-    val isGlobalCatalog = allLessons === FlashcardAndQuizBank.allLessons
+    val isGlobalCatalog = FlashcardAndQuizBank.isGlobalCatalog(allLessons)
     val views = resolvePathViews(start, lessonById, isGlobalCatalog)
     if (views.isEmpty()) {
         val ordered = if (isGlobalCatalog) allLessons else allLessons.sortedWith(lessonTeachingOrder)
