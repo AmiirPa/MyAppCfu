@@ -189,8 +189,8 @@ class MathRealFontRenderTest {
         val r = rule.onNodeWithTag(tag).getBoundsInRoot()
         val x = with(d) { r.left.toPx() }.toInt().coerceAtLeast(0)
         val y = with(d) { r.top.toPx() }.toInt().coerceAtLeast(0)
-        val w = with(d) { r.width.toPx() }.toInt().coerceAtMost(bmp.width - x)
-        val h = with(d) { r.height.toPx() }.toInt().coerceAtMost(bmp.height - y)
+        val w = with(d) { (r.right - r.left).toPx() }.toInt().coerceAtMost(bmp.width - x)
+        val h = with(d) { (r.bottom - r.top).toPx() }.toInt().coerceAtMost(bmp.height - y)
         return Bitmap.createBitmap(bmp, x, y, w, h)
     }
 
