@@ -600,15 +600,18 @@ object FlashcardAndQuizBank {
         onlySubject: String?
     ): PreparedLessonMeta? {
         if (com.example.data.catalog.OptionalLibrary1406.isPrunedFromCore(lesson.id)) return null // v7: فقط در کتابخانهٔ اختیاری
-        if (BookIndex1406.isRetired(lesson.id)) return null
-        // نگاشت‌شده = ادغام‌شده در درس دیگر: هیچ کلید LessonIdAliases درس زنده نیست (متنش در کتابخانهٔ اختیاری، بخش «نسخه‌های قبلی»).
-        if (com.example.data.LessonIdAliases.all.containsKey(lesson.id)) return null
-        if (PhiloMathBookIndex1406.isRetired(lesson.id)) return null
-        if (ArabicBookIndex1406.isRetired(lesson.id)) return null
-        if (PersianBookIndex1406.isRetired(lesson.id)) return null
-        if (SocialBookIndex1406.isRetired(lesson.id)) return null
-        if (FarhangianBookIndex1406.isRetired(lesson.id)) return null
-        if (DiniEnglishBookIndex1406.isRetired(lesson.id)) return null
+        // درس تکمیلی تألیفیِ بازگردانده (RestoredSupplementary1406): نگاشت‌های قدیمی‌اش آن را از مسیر اصلی بیرون نمی‌برند.
+        if (!RestoredSupplementary1406.isRestored(lesson.id)) {
+            if (BookIndex1406.isRetired(lesson.id)) return null
+            // نگاشت‌شده = ادغام‌شده در درس دیگر: هیچ کلید LessonIdAliases درس زنده نیست (متنش در کتابخانهٔ اختیاری، بخش «نسخه‌های قبلی»).
+            if (com.example.data.LessonIdAliases.all.containsKey(lesson.id)) return null
+            if (PhiloMathBookIndex1406.isRetired(lesson.id)) return null
+            if (ArabicBookIndex1406.isRetired(lesson.id)) return null
+            if (PersianBookIndex1406.isRetired(lesson.id)) return null
+            if (SocialBookIndex1406.isRetired(lesson.id)) return null
+            if (FarhangianBookIndex1406.isRetired(lesson.id)) return null
+            if (DiniEnglishBookIndex1406.isRetired(lesson.id)) return null
+        }
         val normSubjectId = lesson.normalizedSubjectId()
         if (normSubjectId !in allowedSubjects) return null
         if (onlySubject != null && normSubjectId != onlySubject) return null
@@ -752,6 +755,7 @@ object FlashcardAndQuizBank {
                 title = normalizedTitle,
                 subtitle = normalizedSubtitle,
                 levelBadge = when {
+                    RestoredSupplementary1406.isRestored(lesson.id) -> "${RestoredSupplementary1406.BADGE} • $cleanBadge"
                     bookSlot != null && bookSlot.isBookLesson -> "درس ${intToPersianDigits(bookSlot.lesson)} کتاب • $cleanBadge"
                     bookSlot != null -> "تکمیلی • $cleanBadge"
                     v7Book -> lesson.levelBadge
