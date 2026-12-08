@@ -25,7 +25,7 @@ object Providers {
         // v9 (audit: outdated model names): current model ids
         Provider("openai", "OpenAI", "https://api.openai.com/v1/chat/completions", listOf("gpt-5-mini", "gpt-5", "gpt-4.1-mini", "gpt-4.1"), keyHint = "sk-…"),
         Provider("anthropic", "Anthropic", "https://api.anthropic.com/v1/messages", listOf("claude-haiku-4-5", "claude-sonnet-4-5"), "anthropic", "sk-ant-…"),
-        Provider("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/models", listOf("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"), "gemini", "AIza…"),
+        Provider("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/models", listOf("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen"), "gemini", "AIza…"),
         Provider("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/chat/completions", listOf("openai/gpt-4o-mini", "anthropic/claude-3.5-haiku", "google/gemini-2.0-flash-001", "deepseek/deepseek-chat"), keyHint = "sk-or-…"),
         Provider("deepseek", "DeepSeek", "https://api.deepseek.com/chat/completions", listOf("deepseek-chat", "deepseek-reasoner")),
         Provider("groq", "Groq", "https://api.groq.com/openai/v1/chat/completions", listOf("llama-3.3-70b-versatile", "llama-3.1-8b-instant")),
