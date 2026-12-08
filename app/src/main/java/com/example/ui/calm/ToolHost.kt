@@ -51,7 +51,7 @@ fun ToolHost(
             AppTab.HOME -> onSelectTab(CalmTab.TODAY)
             AppTab.LESSONS -> onSelectTab(CalmTab.SUBJECTS)
             AppTab.PRACTICE -> nav.push(Route.Practice)
-            AppTab.PLANNER -> if (com.example.planner.bridge.PlannerLaunch.available) onSelectTab(CalmTab.PLAN) else nav.push(Route.Tool(ToolId.PLANNER))
+            AppTab.PLANNER -> onSelectTab(CalmTab.PLAN)
             AppTab.SETTINGS -> nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS))
             AppTab.ROADMAP -> nav.push(Route.Tool(ToolId.ROADMAP))
             AppTab.LAB -> nav.push(Route.Tool(ToolId.LABS))
@@ -59,6 +59,15 @@ fun ToolHost(
         }
     }
 
+    // یک برنامه‌ریز: صفحه‌ی ابزار «برنامه‌ریز هوشمند» و «کارهای روزانه» تکرار تب «برنامه‌ی امروز» بودند. هر جای قدیمی که هنوز
+    // آن‌ها را باز کند، به همان تب می‌رود (زیر اندروید ۸ که برنامه‌ریز کنکور نیست، فهرست کارهای روزانه می‌ماند).
+    if (route.tool == ToolId.PLANNER || (route.tool == ToolId.DAILY_PLAN && com.example.planner.bridge.PlannerLaunch.available)) {
+        androidx.compose.runtime.LaunchedEffect(route) {
+            nav.pop()
+            onSelectTab(CalmTab.PLAN)
+        }
+        return
+    }
     if (route.tool == ToolId.ADVANCED_SETTINGS && route.arg?.startsWith("legacy:") != true) {
         // v7-ui: تنظیمات تازهٔ گروه‌بندی‌شده (یک صفحه، هر تنظیم یک بار).
         CalmSettingsScreen(nav)

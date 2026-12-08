@@ -14,6 +14,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
@@ -118,6 +120,8 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
     LaunchedEffect(vm.planVersion) { vm.refreshDashboard() }
 
     var more by rememberSaveable { mutableStateOf(false) }
+    var lightAsk by remember { mutableStateOf(false) }
+    var customAsk by remember { mutableStateOf(false) }
     val kd = vm.konkurDay()
     val daysLeft = (kd - day).coerceAtLeast(0)
     // the sleep guard waits inside «بیشتر › یادآوری»; the fold row shows a small dot while it does
@@ -140,6 +144,14 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
         // 2 · time to bed (one line; tap → the full card with «از الان شروع کردم»)
         Spacer(Modifier.height(12.dp))
         TimeLeftFold(vm, blocks, minute, profile) { vm.startedNow() }
+        // folded from the old Planner app: «روز سبک» (anti-panic: two short wins) and «جلسه‌ی دستی» (no separate to-do list)
+        if (!loading) {
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                V14Button("روز سبک", Modifier.weight(1f), secondary = true, singleLine = true) { lightAsk = true }
+                V14Button("جلسه‌ی دستی", Modifier.weight(1f), secondary = true, singleLine = true) { customAsk = true }
+            }
+        }
 
         // «برنامه‌ی امروز» — the day as a timeline; v15.1: compact (one line per session, default) or the full rows
         val compact = app?.compactToday ?: true
@@ -259,6 +271,37 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
     }
     logFor?.let { b -> LogSheet(vm, b) { logFor = null } }
     if (adjust) DayAdjustDialog(vm) { adjust = false }
+    if (lightAsk) AlertDialog(
+        onDismissRequest = { lightAsk = false },
+        title = { Text("روز سبک") },
+        text = { Text("باقی امروز فقط حدود دو جلسه‌ی کوتاه می‌ماند و بقیه به روزهای بعد می‌رود. چیزی پاک نمی‌شود و هر وقت خواستی با «تغییر وقت امروز ← برگرداندن امروز به حالت عادی» برمی‌گردد.") },
+        confirmButton = { TextButton({ lightAsk = false; vm.lightDay() }) { Text("سبک کن") } },
+        dismissButton = { TextButton({ lightAsk = false }) { Text("نه") } }
+    )
+    if (customAsk) CustomSessionDialog(onDismiss = { customAsk = false }) { t, m -> customAsk = false; vm.addCustomSession(t, m) }
+}
+
+/** «جلسه‌ی دستی»: title + minutes; placed after today's last session (or tomorrow when today is full). */
+@Composable
+private fun CustomSessionDialog(onDismiss: () -> Unit, onAdd: (String, Int) -> Unit) {
+    var title by remember { mutableStateOf("") }
+    var minutes by remember { mutableIntStateOf(30) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("جلسه‌ی دستی") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(title, { title = it.take(160) }, Modifier.fillMaxWidth(), label = { Text("چه کاری؟") }, singleLine = true)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton({ minutes = (minutes - 5).coerceAtLeast(10) }, Modifier.size(48.dp)) { Icon(Icons.Filled.Remove, "کمتر") }
+                    Text(Fa.duration(minutes), Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    IconButton({ minutes = (minutes + 5).coerceAtMost(240) }, Modifier.size(48.dp)) { Icon(Icons.Filled.Add, "بیشتر") }
+                }
+            }
+        },
+        confirmButton = { TextButton({ if (title.isNotBlank()) onAdd(title, minutes) }, enabled = title.isNotBlank()) { Text("اضافه کن") } },
+        dismissButton = { TextButton(onDismiss) { Text("انصراف") } }
+    )
 }
 
 /* ------------------------------------------------------------------ header */
