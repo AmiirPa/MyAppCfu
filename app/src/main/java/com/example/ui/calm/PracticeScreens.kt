@@ -101,8 +101,8 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                             color = Color.White
                         )
                         Text(
-                            if (queue.isEmpty()) "یادآوری فاصله‌دار (جعبهٔ لایتنر) · امروز خالی"
-                            else "یادآوری فاصله‌دار (جعبهٔ لایتنر) · ${faDigits(queue.size)} مورد",
+                            if (queue.isEmpty()) "مرور با فاصله · امروز خالی"
+                            else "مرور با فاصله · ${faDigits(queue.size)} مورد",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.82f)
                         )
