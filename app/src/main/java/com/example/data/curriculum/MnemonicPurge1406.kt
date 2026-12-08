@@ -29,7 +29,9 @@ object MnemonicPurge1406 {
     private val templateMarkers = listOf(
         "شکار کلیدواژه", "هر اصطلاح بار اول", "یک واژهٔ نامفهوم", "به خاطر بسپار", "فرمول ۲۰", "روش ۲۰",
         MnemonicQuality1406.CUE_PREFIX.trim(), "نشانه ← واقعیت", MnemonicQuality1406.ORDER_PREFIX, "خلاصه ۱ خطی",
-        "یادت بیاید", "یادت بماند"
+        "یادت بیاید", "یادت بماند",
+        // زنجیره‌ها و «قفل»های قالبیِ موتور (۱۴۰۵/۰۹/۱۷): فقط واژه‌های خود گام را پشت هم می‌چینند، چیزی رمز نمی‌کنند
+        "زنجیرهٔ قفلی", "قفل معلمی", "قفل پیام"
     )
 
     private val imperative = Regex(
@@ -122,6 +124,8 @@ object MnemonicPurge1406 {
     fun reason(code: String): Reason {
         val t = code.trim()
         if (t.isEmpty()) return Reason.BLANK
+        // رمز تازهٔ رمزگشایی‌دار (MeaningfulMnemonics1406) همیشه معنادار است
+        if (MeaningfulMnemonics1406.isNewCode(t)) return Reason.KEEP
         curatedFor(t)?.let { cm ->
             return when {
                 isCuratedVisible(cm) -> Reason.KEEP
@@ -144,10 +148,18 @@ object MnemonicPurge1406 {
 
     fun isMeaningful(code: String): Boolean = reason(code) == Reason.KEEP
 
-    /** آنچه روی صفحه می‌آید: متن کد اگر معنادار است، وگرنه رشتهٔ خالی (یعنی «نشان نده»). */
+    /**
+     * آنچه روی صفحه می‌آید (۱۴۰۵/۰۹/۱۷): رمز تازهٔ [MeaningfulMnemonics1406] با رمزگشایی‌اش؛
+     * یا کد قدیمیِ معناداری که خودش نشان می‌دهد چه چیزی را رمز می‌کند ([MeaningfulMnemonics1406.hasDecode])؛
+     * وگرنه رشتهٔ خالی (یعنی «نشان نده»؛ متن در داده می‌ماند).
+     */
     fun display(code: String?): String {
         val c = code?.trim().orEmpty()
-        return if (c.isNotEmpty() && isMeaningful(c)) stripLabel(c).ifBlank { c } else ""
+        if (c.isEmpty()) return ""
+        if (MeaningfulMnemonics1406.isNewCode(c)) return c
+        if (!isMeaningful(c)) return ""
+        val shown = stripLabel(c).ifBlank { c }
+        return if (MeaningfulMnemonics1406.hasDecode(shown)) shown else ""
     }
 
     // ───────────── رمزهای گزیدهٔ CuratedMnemonics1406 ─────────────
@@ -191,8 +203,11 @@ object MnemonicPurge1406 {
 
     // ───────────── اعمال روی درس ─────────────
 
-    fun apply(lesson: ZeroLesson): ZeroLesson {
-        var changed = false
+    fun apply(lesson0: ZeroLesson): ZeroLesson {
+        // رمزهای تازهٔ معنادار (MeaningfulMnemonics1406) اول می‌نشینند؛ رمز قبلی در legacyMemoryTrick می‌ماند
+        val withNew = MeaningfulMnemonics1406.apply(lesson0)
+        val lesson = withNew
+        var changed = withNew !== lesson0
         val hidden = ArrayList<String>()
         val steps = lesson.steps.map { s ->
             val t = s.memoryTrick.trim()
