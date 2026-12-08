@@ -130,7 +130,7 @@ object PlannerSync {
         }
     }
 
-    private fun refreshViews(ctx: Context) {
+    private suspend fun refreshViews(ctx: Context) {
         runCatching { ir.konkur.planner.widget.Widgets.updateAll(ctx) }
         runCatching { ir.konkur.planner.notify.AlarmScheduler.rescheduleAll(ctx) }
     }
@@ -152,7 +152,7 @@ object PlannerSync {
     }
 
     /** reads the host's weak lessons, stores their keys; true when the set changed */
-    private fun refreshWeak(ctx: Context, host: PlannerHost, books: Map<Pair<String, Int>, List<String>>): Boolean {
+    private suspend fun refreshWeak(ctx: Context, host: PlannerHost, books: Map<Pair<String, Int>, List<String>>): Boolean {
         val weak = host.weakLessons(ctx)
         val keys = PlannerLinkRules.weakKeys(weak, books)
         if (keys == weakKeys(ctx)) return false
