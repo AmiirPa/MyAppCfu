@@ -100,9 +100,23 @@ enum class LessonPart(val glyph: GlyphKind) {
 /** رنگ تأکیدی هر نوع بخش، ساخته‌شده از تم فعلی تا با همهٔ تم‌ها هماهنگ بماند. */
 @Composable
 fun lessonPartAccent(part: LessonPart): Color {
-    // minimal-ui: فقط یک رنگ تأکیدی؛ «دام تستی» تنها استثناست و رنگ هشدار (error) می‌گیرد.
     val c = MaterialTheme.colorScheme
-    return if (part == LessonPart.TRAP) c.error else c.primary
+    val dark = c.background.red + c.background.green + c.background.blue < 1.5f
+    val amber = if (dark) Color(0xFFFFB74D) else Color(0xFFB26A00)
+    val gold = if (dark) Color(0xFFFFD54F) else Color(0xFF9A7400)
+    val violet = if (dark) Color(0xFFCE93D8) else Color(0xFF7B3FA0)
+    val green = if (dark) Color(0xFF81C784) else Color(0xFF2E7D32)
+    return when (part) {
+        LessonPart.INTRO, LessonPart.STEP, LessonPart.SUMMARY, LessonPart.NOTE -> c.primary
+        LessonPart.EXAMPLE -> c.tertiary
+        LessonPart.SOLUTION -> lerp(c.tertiary, green, 0.35f)
+        LessonPart.CHECK -> lerp(c.secondary, c.primary, 0.35f)
+        LessonPart.TRAP -> lerp(amber, c.error, 0.35f)
+        LessonPart.MEMORY -> lerp(violet, c.secondary, 0.25f)
+        LessonPart.GLOSSARY -> c.secondary
+        LessonPart.FORMULA -> lerp(gold, c.primary, 0.12f)
+        LessonPart.DIAGRAM -> lerp(c.tertiary, c.primary, 0.4f)
+    }
 }
 
 @Composable
@@ -172,9 +186,9 @@ fun LessonPartCard(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(c.surface)
-            .border(BorderStroke(1.dp, c.outlineVariant), shape)
-            .startAccentBar(accent.copy(alpha = 0.7f))
+            .background(Brush.verticalGradient(listOf(accent.copy(alpha = if (dark) 0.14f else 0.07f), c.surfaceContainerLow)))
+            .border(BorderStroke(1.dp, accent.copy(alpha = if (dark) 0.30f else 0.18f)), shape)
+            .startAccentBar(accent.copy(alpha = 0.85f))
             .let { if (tag != null) it.testTag(tag) else it }
             .padding(start = 18.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)
     ) {

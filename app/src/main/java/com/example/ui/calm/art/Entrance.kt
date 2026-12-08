@@ -118,8 +118,19 @@ fun GradientProgressRing(
             drawArc(track, 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
             val f = anim.value
             if (f > 0.001f) {
-                // minimal-ui: کمان تک‌رنگ، بدون گرادیان و سر درخشان.
-                drawArc(ringColors.first(), -90f, 360f * f, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
+                rotate(-90f) {
+                    drawArc(
+                        Brush.sweepGradient(ringColors + ringColors.first(), center),
+                        0f, 360f * f, false, tl, Size(d, d),
+                        style = Stroke(w, cap = StrokeCap.Round)
+                    )
+                }
+                val a = Math.toRadians((360f * f - 90f).toDouble())
+                val r = d / 2f
+                val head = Offset(center.x + r * kotlin.math.cos(a).toFloat(), center.y + r * kotlin.math.sin(a).toFloat())
+                val headColor = ringColors.last()
+                drawCircle(Brush.radialGradient(listOf(headColor.copy(alpha = 0.55f), Color.Transparent), head, w * 1.9f), w * 1.9f, head)
+                drawCircle(Color.White.copy(alpha = 0.92f), w * 0.32f, head)
             }
         }
         content()

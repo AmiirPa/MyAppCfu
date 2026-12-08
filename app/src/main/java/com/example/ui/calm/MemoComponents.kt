@@ -114,7 +114,7 @@ internal fun MemoStudyControlsRow(
                 shape = RoundedCornerShape(14.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = accent,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedLabelColor = Color.White,
                     selectedLeadingIconColor = Color.White
                 ),
                 modifier = Modifier
@@ -172,7 +172,7 @@ internal fun MemoKindFilterRow(
                 shape = RoundedCornerShape(14.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = accent,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    selectedLabelColor = Color.White
                 ),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
@@ -187,7 +187,7 @@ internal fun MemoKindFilterRow(
                 shape = RoundedCornerShape(14.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = accent,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    selectedLabelColor = Color.White
                 ),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
@@ -382,7 +382,7 @@ internal fun MemoItemRow(
                                 modifier = Modifier.heightIn(min = 36.dp)
                             ) {
                                 Text(
-                                    text = if (done) "حفظ شد" else "بلد بودم؛ تیک بزن",
+                                    text = if (done) "حفظ شد ✓" else "بلد بودم؛ تیک بزن",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = if (done) CalmSuccess else accent,

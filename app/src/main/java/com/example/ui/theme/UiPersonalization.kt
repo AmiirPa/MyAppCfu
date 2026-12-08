@@ -56,21 +56,14 @@ class UiPersonalization private constructor(context: Context) {
 
     var amoledBlack by mutableStateOf(prefs.getBoolean(K_AMOLED, false)); private set
     var animationLevel by mutableStateOf(enumOr(K_ANIM, AnimationLevel.FULL)); private set
-    /** minimal-ui: سبک گوشه ثابت است. */
-    val cornerStyle: CardCornerStyle get() = CardCornerStyle.SOFT
-    /** minimal-ui: تراکم ثابت «راحت» است. */
-    val density: UiDensity get() = UiDensity.COMFORTABLE
-    /** minimal-ui: پس‌زمینهٔ تزئینی وجود ندارد. */
-    val backgroundStyle: BackgroundStyle get() = BackgroundStyle.NONE
-    /** minimal-ui: برچسب تب‌ها همیشه دیده می‌شود. */
-    val navLabelMode: NavLabelMode get() = NavLabelMode.ALWAYS
+    var cornerStyle by mutableStateOf(enumOr(K_CORNER, CardCornerStyle.SOFT)); private set
+    var density by mutableStateOf(enumOr(K_DENSITY, UiDensity.COMFORTABLE)); private set
+    var backgroundStyle by mutableStateOf(enumOr(K_BG, BackgroundStyle.DAWN)); private set
+    var navLabelMode by mutableStateOf(enumOr(K_NAV_LABEL, NavLabelMode.ALWAYS)); private set
     var hapticsEnabled by mutableStateOf(prefs.getBoolean(K_HAPTICS, true)); private set
-    /** minimal-ui: تصاویر برداری تزئینی همیشه خاموش‌اند. */
-    val showIllustrations: Boolean get() = false
-    /** minimal-ui: هیچ گرادیانی وجود ندارد. */
-    val gradientAccents: Boolean get() = false
-    /** minimal-ui: نوار پایین تخت و چسبیده به لبه است. */
-    val floatingNavBar: Boolean get() = false
+    var showIllustrations by mutableStateOf(prefs.getBoolean(K_ART, true)); private set
+    var gradientAccents by mutableStateOf(prefs.getBoolean(K_GRADIENT, true)); private set
+    var floatingNavBar by mutableStateOf(prefs.getBoolean(K_FLOAT_NAV, true)); private set
 
     private inline fun <reified T : Enum<T>> enumOr(key: String, def: T): T {
         val raw = prefs.getString(key, null) ?: return def
@@ -78,7 +71,7 @@ class UiPersonalization private constructor(context: Context) {
     }
 
     /** نمایش انیمیشن‌های تزئینی بی‌پایان (شناوری، چرخش، درخشش). */
-    val decorativeMotion: Boolean get() = false // minimal-ui: هیچ انیمیشن تزئینی بی‌پایانی وجود ندارد.
+    val decorativeMotion: Boolean get() = animationLevel == AnimationLevel.FULL
 
     /** نمایش انیمیشن‌های گذار و ورود (خاموش فقط در سطح «خاموش»). */
     val transitionMotion: Boolean get() = animationLevel != AnimationLevel.OFF
@@ -89,20 +82,27 @@ class UiPersonalization private constructor(context: Context) {
         runCatching { com.example.widget.StudyWidgetProvider.updateAllWidgets(appContext) }
     }
     fun updateAnimationLevel(v: AnimationLevel) { animationLevel = v; prefs.edit().putString(K_ANIM, v.name).apply() }
-    fun updateCornerStyle(v: CardCornerStyle) { prefs.edit().putString(K_CORNER, v.name).apply() }
-    fun updateDensity(v: UiDensity) { prefs.edit().putString(K_DENSITY, v.name).apply() }
-    fun updateBackgroundStyle(v: BackgroundStyle) { prefs.edit().putString(K_BG, v.name).apply() }
-    fun updateNavLabelMode(v: NavLabelMode) { prefs.edit().putString(K_NAV_LABEL, v.name).apply() }
+    fun updateCornerStyle(v: CardCornerStyle) { cornerStyle = v; prefs.edit().putString(K_CORNER, v.name).apply() }
+    fun updateDensity(v: UiDensity) { density = v; prefs.edit().putString(K_DENSITY, v.name).apply() }
+    fun updateBackgroundStyle(v: BackgroundStyle) { backgroundStyle = v; prefs.edit().putString(K_BG, v.name).apply() }
+    fun updateNavLabelMode(v: NavLabelMode) { navLabelMode = v; prefs.edit().putString(K_NAV_LABEL, v.name).apply() }
     fun updateHaptics(v: Boolean) { hapticsEnabled = v; prefs.edit().putBoolean(K_HAPTICS, v).apply() }
-    fun updateShowIllustrations(v: Boolean) { prefs.edit().putBoolean(K_ART, v).apply() }
-    fun updateGradientAccents(v: Boolean) { prefs.edit().putBoolean(K_GRADIENT, v).apply() }
-    fun updateFloatingNavBar(v: Boolean) { prefs.edit().putBoolean(K_FLOAT_NAV, v).apply() }
+    fun updateShowIllustrations(v: Boolean) { showIllustrations = v; prefs.edit().putBoolean(K_ART, v).apply() }
+    fun updateGradientAccents(v: Boolean) { gradientAccents = v; prefs.edit().putBoolean(K_GRADIENT, v).apply() }
+    fun updateFloatingNavBar(v: Boolean) { floatingNavBar = v; prefs.edit().putBoolean(K_FLOAT_NAV, v).apply() }
 
     fun resetAll() {
         prefs.edit().clear().apply()
         amoledBlack = false
         animationLevel = AnimationLevel.FULL
+        cornerStyle = CardCornerStyle.SOFT
+        density = UiDensity.COMFORTABLE
+        backgroundStyle = BackgroundStyle.DAWN
+        navLabelMode = NavLabelMode.ALWAYS
         hapticsEnabled = true
+        showIllustrations = true
+        gradientAccents = true
+        floatingNavBar = true
     }
 
     companion object {

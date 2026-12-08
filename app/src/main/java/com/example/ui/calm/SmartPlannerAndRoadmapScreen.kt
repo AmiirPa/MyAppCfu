@@ -247,7 +247,7 @@ fun SmartPlannerAndRoadmapScreen(
                         Text(
                             text = "برنامهٔ مو به موی ${masterPlan.todaySchedule.dayName}",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             color = colors.onBackground
                         )
                         StatusPill(
@@ -338,15 +338,27 @@ private fun SmartPlannerHeroHeader(
             .padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp)
     ) {
         Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surface,
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            shadowElevation = 0.dp,
+            shape = RoundedCornerShape(26.dp),
+            color = Color.Transparent,
+            shadowElevation = if (isDark) 0.dp else 8.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(Brush.linearGradient(listOf(heroStart, heroEnd)))
+                    .drawBehind {
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.08f),
+                            radius = size.maxDimension * 0.40f,
+                            center = Offset(size.width * 0.12f, size.height * 0.15f)
+                        )
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.05f),
+                            radius = size.maxDimension * 0.30f,
+                            center = Offset(size.width * 0.90f, size.height * 0.92f)
+                        )
+                    }
                     .padding(18.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -359,14 +371,14 @@ private fun SmartPlannerHeroHeader(
                             Text(
                                 text = "برنامه‌ریز هوشمند و نقشهٔ راه",
                                 style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 text = "${plan.profile.goal.shortTitle} • ${plan.profile.level.title} • روزی ${faDigits(plan.profile.dailyHours)} ساعت",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = Color.White.copy(alpha = 0.85f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -377,7 +389,7 @@ private fun SmartPlannerHeroHeader(
                             size = 54.dp,
                             stroke = 5.5.dp,
                             label = "${faDigits((todayFraction * 100).toInt())}٪",
-                            barColor = MaterialTheme.colorScheme.primary
+                            barColor = Color(0xFF34D399)
                         )
                     }
 
@@ -406,7 +418,7 @@ private fun SmartPlannerHeroHeader(
                     Surface(
                         onClick = onToggleConfig,
                         shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        color = Color.White.copy(alpha = if (configExpanded) 0.26f else 0.16f),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("planner_toggle_config_btn")
@@ -425,20 +437,20 @@ private fun SmartPlannerHeroHeader(
                                 Icon(
                                     imageVector = Icons.Filled.Tune,
                                     contentDescription = "تنظیم هوشمند برنامه",
-                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    tint = Color.White,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
                                     text = if (configExpanded) "بستن تنظیمات شخصی‌سازی" else "شخصی‌سازی هدف، ساعت مطالعه و نقاط ضعف",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = Color.White
                                 )
                             }
                             Icon(
                                 imageVector = if (configExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface,
+                                tint = Color.White,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -453,7 +465,7 @@ private fun SmartPlannerHeroHeader(
 private fun HeroMetricPill(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = Color.White.copy(alpha = 0.14f),
         modifier = modifier
     ) {
         Column(
@@ -463,14 +475,14 @@ private fun HeroMetricPill(label: String, value: String, modifier: Modifier = Mo
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White,
                 maxLines = 1
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = Color.White.copy(alpha = 0.80f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -697,7 +709,7 @@ private fun PlannerSectionSwitcher(
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
                             color = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -845,9 +857,14 @@ internal fun TimeBlockedSlotCard(
     }
 
     val kindAccent = when (slot.kind) {
-        // minimal-ui: یک رنگ تأکیدی؛ استراحت خنثی.
+        SmartBlockKind.SPACED_REVIEW -> Color(0xFFD97706)
+        SmartBlockKind.PREREQUISITE_FIX -> Color(0xFFDC2626)
+        SmartBlockKind.DEEP_STUDY -> SubjectCatalog.getSubjectById(slot.subjectId).color
+        SmartBlockKind.TIMED_TEST -> Color(0xFF7C3AED)
+        SmartBlockKind.NAHAEE_WRITING -> Color(0xFF0D9488)
+        SmartBlockKind.FARHANGIAN_SPECIAL -> Color(0xFF2563EB)
+        SmartBlockKind.MOCK_AND_ANALYSIS -> Color(0xFF4F46E5)
         SmartBlockKind.SHORT_BREAK -> colors.outline
-        else -> colors.primary
     }
 
     CalmCard(
@@ -874,7 +891,7 @@ internal fun TimeBlockedSlotCard(
                     Text(
                         text = "${slot.startClock} تا ${slot.endClock}",
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         color = kindAccent,
                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                     )
@@ -912,7 +929,7 @@ internal fun TimeBlockedSlotCard(
                 Text(
                     text = slot.title,
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     color = if (slot.isCompleted) colors.onSurface.copy(alpha = 0.6f) else colors.onSurface,
                     textDecoration = if (slot.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
                     maxLines = 2,
@@ -955,7 +972,7 @@ internal fun TimeBlockedSlotCard(
                 Text(
                     text = "دستورالعمل مو به موی این بلوک:",
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     color = kindAccent
                 )
                 slot.microSteps.forEach { step ->
@@ -978,8 +995,8 @@ internal fun TimeBlockedSlotCard(
                 onClick = onStartSlot,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.primary,
-                    contentColor = colors.onPrimary
+                    containerColor = kindAccent,
+                    contentColor = Color.White
                 ),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 modifier = Modifier
@@ -1046,7 +1063,7 @@ private fun PersonalTasksCompactSection(
             Text(
                 text = "کارهای شخصی ثبت‌شده",
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 color = colors.onBackground
             )
             TextButton(onClick = onOpenCalendar) {
