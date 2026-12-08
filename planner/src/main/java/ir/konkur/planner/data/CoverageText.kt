@@ -32,7 +32,7 @@ object CoverageText {
      */
     fun neededLine(extraMin: Int?, currentMin: Int?, computing: Boolean): String = when {
         computing -> "وقت لازم برای همه‌ی هدف‌ها در حال حساب شدن است…"
-        extraMin == null -> "همه‌ی هدف‌ها حتی با ۸ ساعت بیشتر در روز هم تا کنکور جا نمی‌شود."
+        extraMin == null -> "همه‌ی هدف‌ها حتی با ۱۰ ساعت بیشتر در روز هم تا کنکور جا نمی‌شود."
         extraMin <= 0 -> "با وقت فعلی‌ات همه‌ی هدف‌ها جا می‌شود."
         currentMin != null && currentMin > 0 -> "برای همه‌ی هدف‌ها حدود ${Fa.duration(currentMin + extraMin)} در روز لازم است؛ الان ${Fa.duration(currentMin)} است. فقط برای دانستن؛ برنامه با همان وقت خودت چیده شده."
         else -> "برای همه‌ی هدف‌ها روزی حدود ${Fa.duration(extraMin)} وقت دیگر لازم است. فقط برای دانستن؛ برنامه با همان وقت خودت چیده شده."
