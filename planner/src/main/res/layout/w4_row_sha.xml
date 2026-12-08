@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/r_root" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl" android:paddingTop="3dp" android:paddingBottom="3dp">
+    <ImageView android:id="@+id/r_st" android:layout_width="15dp" android:layout_height="15dp" android:layout_marginEnd="6dp" android:visibility="gone" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/r_dot" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="7dp"
+        android:src="@drawable/w4_dot" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/r_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:singleLine="true" android:ellipsize="end" android:textSize="13sp" android:fontFamily="@font/shabnam_bold" android:includeFontPadding="false" android:textDirection="anyRtl" />
+    <ImageView android:id="@+id/r_title_img" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitEnd" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/r_tail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"
+        android:singleLine="true" android:textSize="11.5sp" android:fontFamily="@font/shabnam_regular" android:includeFontPadding="false" android:textDirection="anyRtl" />
+    <ImageView android:id="@+id/r_tail_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitEnd" android:importantForAccessibility="no" />
+</LinearLayout>

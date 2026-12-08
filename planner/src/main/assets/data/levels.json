@@ -1,0 +1,977 @@
+{
+ "schema": "levels.v1",
+ "generated": "1405-09-09",
+ "owner": "research_levels",
+ "doc": "data/research_levels.md",
+ "notes_fa": [
+  "همهٔ دقیقه‌ها «خالص مطالعه» است (بدون MICRO و زمان مرده).",
+  "target_minutes_working برای سرباز معلم/شاغل است؛ برای داوطلب تمام‌وقت ضریب full_time_multiplier.",
+  "سطح علمی برای هر درس جدا تعیین می‌شود؛ دقیقهٔ روز از «سطح ظرفیت» (میانهٔ دقیقهٔ واقعی ۷ روز اخیر) می‌آید، نسبت آموزش/تست از سطح علمی همان درس.",
+  "با data/rampup.json (audit_v1) هم‌سوست؛ اختلاف‌ها در بخش reconcile."
+ ],
+ "day_types_map": {
+  "school_day": "SCHOOL",
+  "half_day": [
+   "SCHOOL_THEN_HOME",
+   "TRAVEL_TO_SCHOOL"
+  ],
+  "home_day": [
+   "HOME",
+   "HOME_REVIEW"
+  ],
+  "holiday": "HOLIDAY_FULL"
+ },
+ "full_time_multiplier": {
+  "SCHOOL": 1.0,
+  "HOME": 1.15,
+  "HOLIDAY_FULL": 1.15,
+  "note_fa": "دانش‌آموز/پشت‌کنکوری بدون کار؛ سقف روز تعطیل ۷۲۰"
+ },
+ "assessment_bands_pct": {
+  "VERY_WEAK": [
+   0,
+   25
+  ],
+  "WEAK": [
+   25,
+   45
+  ],
+  "MEDIUM": [
+   45,
+   65
+  ],
+  "GOOD": [
+   65,
+   85
+  ],
+  "EXCELLENT": [
+   85,
+   100
+  ],
+  "zero_split": "زیر ۲۵ + ≥۲ غلط در ۴ سؤال پیش‌نیاز = BELOW_ZERO؛ زیر ۲۵ و ندیده = ABSOLUTE_ZERO؛ زیر ۲۵ و دیده = VERY_WEAK"
+ },
+ "capacity_level_from_median_minutes": {
+  "BELOW_ZERO": [
+   0,
+   45
+  ],
+  "ABSOLUTE_ZERO": [
+   45,
+   75
+  ],
+  "VERY_WEAK": [
+   75,
+   120
+  ],
+  "WEAK": [
+   120,
+   180
+  ],
+  "MEDIUM": [
+   180,
+   240
+  ],
+  "GOOD": [
+   240,
+   9999
+  ]
+ },
+ "global_rules": {
+  "increase": {
+   "evaluate": "شنبه صبح روی ۷ روز گذشته",
+   "green_lights_all": [
+    "اجرا ≥۸۰٪ در ≥۵ روز از ۷",
+    "میانهٔ دقیقه ≥۸۵٪ برنامه",
+    "مرورهای سررسید ≥۷۰٪"
+   ],
+   "action": "min(add_min[dayType], pct×current) اضافه شود؛ هر بار فقط یک تغییر",
+   "max_weekly_pct": 20,
+   "hold_if_completion": [
+    0.6,
+    0.8
+   ],
+   "consolidation": "هر consolidation_every_weeks هفته یک هفته تثبیت بدون افزایش",
+   "ceiling": "هرگز بالاتر از target_minutes_working؛ روز پربار اتفاقی ملاک افزایش نیست (میانه)"
+  },
+  "step_down": {
+   "triggers_any": [
+    "۲ روز پیاپی زیر کف",
+    "اجرای هفتگی <۶۰٪",
+    "انرژی ۱ در ۳ روز از ۵",
+    "نشانه‌های فرسودگی: بی‌خوابی به‌خاطر درس، بی‌معنایی، حس ناتوانی ۳ روز"
+   ],
+   "action": "یک پله پایین (فقط یک پله، نه بیشتر)، یک روز سبکِ مرور",
+   "floor_minutes": {
+    "SCHOOL": 20,
+    "SCHOOL_THEN_HOME": 15,
+    "TRAVEL_TO_SCHOOL": 10,
+    "HOME": 45,
+    "HOME_REVIEW": 30,
+    "HOLIDAY_FULL": 60
+   },
+   "never_zero": true,
+   "return": "بعد از یک هفته چراغ سبز به همان پله برگرد",
+   "after_gap_days": {
+    "1": "بدون تغییر",
+    "2-3": "روز اول برگشت = ۲×کف",
+    "4-7": "یک پله پایین",
+    "8+": "دو پله پایین + ۳ روز فقط مرور"
+   }
+  },
+  "breaks": {
+   "min_break": 10,
+   "long_break_after_blocks": 2,
+   "video_block_max": 90,
+   "video_break": 15,
+   "no_breaks_under": 10
+  },
+  "spacing_review": {
+   "offsets_days": [
+    1,
+    3,
+    7,
+    21,
+    60
+   ],
+   "note": "مرور فعال (بازیابی بدون نگاه) نه بازخوانی"
+  },
+  "test_delay_hours": {
+   "memory_subjects": [
+    24,
+    72
+   ],
+   "skill_subjects": [
+    0,
+    24
+   ],
+   "memory_subjects_list": [
+    "tarikh",
+    "joghrafia",
+    "jameeh",
+    "ravan",
+    "eghtesad_mafahim",
+    "tarikh_adabiat"
+   ],
+   "skill_subjects_list": [
+    "riazi",
+    "arabi",
+    "aruz",
+    "mantegh",
+    "eghtesad_masael"
+   ]
+  },
+  "interleaving": {
+   "from_level": "VERY_WEAK",
+   "form": "آزمونک ترکیبی هفتگی روز HOME_REVIEW + در هر جلسهٔ تست ۲۰٪ از مباحث قبلی",
+   "blocked_first_for": [
+    "BELOW_ZERO",
+    "ABSOLUTE_ZERO"
+   ]
+  },
+  "farhangian_booklet_start_week_by_level": {
+   "BELOW_ZERO": 6,
+   "ABSOLUTE_ZERO": 5,
+   "VERY_WEAK": 4,
+   "WEAK": 3,
+   "MEDIUM": 2,
+   "GOOD": 1,
+   "EXCELLENT": 1
+  }
+ },
+ "levels": {
+  "BELOW_ZERO": {
+   "label_fa": "زیر صفر",
+   "definition_fa": "نه عادت مطالعه دارد نه پیش‌نیازهای پایه‌های قبل (کسر، توان، معادله ساده، صرف فعل عربی، خوانش درست بیت). ظرفیت فعلی زیر ۴۵ دقیقه.",
+   "entry_criteria": {
+    "capacity_median_min": [
+     0,
+     45
+    ],
+    "prereq_wrong_of_4": ">=2",
+    "assessment_pct": [
+     0,
+     10
+    ]
+   },
+   "start_minutes": {
+    "SCHOOL": 40,
+    "SCHOOL_THEN_HOME": 25,
+    "TRAVEL_TO_SCHOOL": 20,
+    "HOME": 75,
+    "HOME_REVIEW": 50,
+    "HOLIDAY_FULL": 100
+   },
+   "target_minutes_working": {
+    "SCHOOL": 180,
+    "SCHOOL_THEN_HOME": 120,
+    "TRAVEL_TO_SCHOOL": 90,
+    "HOME": 360,
+    "HOME_REVIEW": 240,
+    "HOLIDAY_FULL": 420
+   },
+   "weekly_increase": {
+    "pct": 15,
+    "add_min": {
+     "SCHOOL": 10,
+     "SCHOOL_THEN_HOME": 10,
+     "TRAVEL_TO_SCHOOL": 5,
+     "HOME": 20,
+     "HOME_REVIEW": 15,
+     "HOLIDAY_FULL": 25
+    },
+    "consolidation_every_weeks": 3
+   },
+   "block_minutes": 30,
+   "break_minutes": 10,
+   "long_break": {
+    "after_blocks": 2,
+    "minutes": 25
+   },
+   "ratio_learn_review_test_pct": {
+    "learn": 60,
+    "review": 20,
+    "test": 15,
+    "prereq": 5
+   },
+   "grade_stream_pct": {
+    "base_10_11": 70,
+    "grade_12": 30
+   },
+   "tests": {
+    "per_session_educational": [
+     5,
+     10
+    ],
+    "per_topic_first_pass": [
+     15,
+     30
+    ],
+    "daily_total_working": [
+     15,
+     40
+    ],
+    "rule": "بعد از هر بخش کوچک ۳ تا ۵ تست ساده، بی‌زمان، با پاسخ‌نامه بعد از هر تست"
+   },
+   "timed_tests_start": {
+    "topical_timed_from_week": 8,
+    "mixed_quiz_from_week": 4,
+    "mixed_quiz_size": 10
+   },
+   "mock_exams": {
+    "full_mock_from_week": 14,
+    "every_weeks": 4
+   },
+   "reading_method": {
+    "tashrihi_first": true,
+    "tashrihi_pct_max": 10,
+    "note": "درسنامه + مثال حل‌شده + تمرین کتاب؛ تست فقط آموزشی"
+   },
+   "move_up_signs": [
+    "۲ هفتهٔ پیاپی ≥۸۰٪ اجرای برنامه در ≥۵ روز از ۷",
+    "آزمونک پیش‌نیاز: حداقل ۳ از ۴ درست",
+    "آزمونک ترکیبی مباحث خوانده‌شده ≥۲۰٪ دوبار پیاپی"
+   ],
+   "common_mistakes_fa": [
+    "برنامهٔ ۸ تا ۱۰ ساعته از روز اول",
+    "شروع از دوازدهم در ریاضی و عربی بدون پیش‌نیاز",
+    "تست زمان‌دار و مقایسه درصد با دیگران",
+    "خرید چند منبع",
+    "حذف کامل ریاضی یا عربی"
+   ],
+   "first_weeks_fa": "هفتهٔ ۱ تا ۲ فقط ساختن ساعت ثابت شروع و یک خروجی کوچک در روز؛ پیش‌نیاز ریاضی (کسر، توان، معادله) و صرف فعل عربی، هم‌زمان یک درس حفظی سبک برای بُرد زود."
+  },
+  "ABSOLUTE_ZERO": {
+   "label_fa": "صفر مطلق",
+   "definition_fa": "پیش‌نیازهای پایه‌های قبل کم‌وبیش هست، اما هیچ مبحث کنکوری خوانده نشده. ظرفیت ۴۵ تا ۷۵ دقیقه.",
+   "entry_criteria": {
+    "capacity_median_min": [
+     45,
+     75
+    ],
+    "prereq_wrong_of_4": "<=1",
+    "assessment_pct": [
+     0,
+     15
+    ]
+   },
+   "start_minutes": {
+    "SCHOOL": 60,
+    "SCHOOL_THEN_HOME": 35,
+    "TRAVEL_TO_SCHOOL": 25,
+    "HOME": 100,
+    "HOME_REVIEW": 70,
+    "HOLIDAY_FULL": 130
+   },
+   "target_minutes_working": {
+    "SCHOOL": 210,
+    "SCHOOL_THEN_HOME": 140,
+    "TRAVEL_TO_SCHOOL": 100,
+    "HOME": 420,
+    "HOME_REVIEW": 270,
+    "HOLIDAY_FULL": 480
+   },
+   "weekly_increase": {
+    "pct": 15,
+    "add_min": {
+     "SCHOOL": 15,
+     "SCHOOL_THEN_HOME": 10,
+     "TRAVEL_TO_SCHOOL": 5,
+     "HOME": 25,
+     "HOME_REVIEW": 15,
+     "HOLIDAY_FULL": 30
+    },
+    "consolidation_every_weeks": 3
+   },
+   "block_minutes": 40,
+   "break_minutes": 10,
+   "long_break": {
+    "after_blocks": 2,
+    "minutes": 25
+   },
+   "ratio_learn_review_test_pct": {
+    "learn": 55,
+    "review": 20,
+    "test": 25,
+    "prereq": 0
+   },
+   "grade_stream_pct": {
+    "base_10_11": 60,
+    "grade_12": 40
+   },
+   "tests": {
+    "per_session_educational": [
+     8,
+     15
+    ],
+    "per_topic_first_pass": [
+     20,
+     40
+    ],
+    "daily_total_working": [
+     25,
+     60
+    ],
+    "rule": "تست آموزشی هم‌روز برای ریاضی/عربی/منطق؛ برای حفظی‌ها ۲۴ تا ۷۲ ساعت بعد"
+   },
+   "timed_tests_start": {
+    "topical_timed_from_week": 6,
+    "mixed_quiz_from_week": 3,
+    "mixed_quiz_size": 15
+   },
+   "mock_exams": {
+    "full_mock_from_week": 12,
+    "every_weeks": 3
+   },
+   "reading_method": {
+    "tashrihi_first": true,
+    "tashrihi_pct_max": 10,
+    "note": "خواندن فعال کتاب درسی + پرسش‌سازی؛ تست آموزشی"
+   },
+   "move_up_signs": [
+    "۲ هفتهٔ پیاپی چراغ سبز ظرفیت",
+    "پایان دور اول زنجیرهٔ پایه در ۳ درس سنگین (فنون، عربی، ریاضی)",
+    "آزمونک ترکیبی ≥۲۵٪ دوبار پیاپی"
+   ],
+   "common_mistakes_fa": [
+    "خواندن همه‌چیز از صفحهٔ اول تا آخر بدون اولویت",
+    "فقط ویدیو دیدن بدون تست",
+    "عقب انداختن کامل دوازدهم تا بهار",
+    "مرور نکردن"
+   ],
+   "first_weeks_fa": "شروع با سه جریان موازی: فنون (قافیه/آرایه/تاریخ ادبیات)، عربی (فعل و ترجمه)، ریاضی (فصل ۱ تا ۳ دهم)؛ یک درس دوازدهمِ حفظی (جامعه یا تاریخ) برای نهایی."
+  },
+  "VERY_WEAK": {
+   "label_fa": "خیلی ضعیف",
+   "definition_fa": "مباحث را دیده ولی درصدها زیر ۲۵ است. ظرفیت ۷۵ تا ۱۲۰ دقیقه.",
+   "entry_criteria": {
+    "capacity_median_min": [
+     75,
+     120
+    ],
+    "assessment_pct": [
+     0,
+     25
+    ]
+   },
+   "start_minutes": {
+    "SCHOOL": 75,
+    "SCHOOL_THEN_HOME": 45,
+    "TRAVEL_TO_SCHOOL": 30,
+    "HOME": 130,
+    "HOME_REVIEW": 90,
+    "HOLIDAY_FULL": 170
+   },
+   "target_minutes_working": {
+    "SCHOOL": 225,
+    "SCHOOL_THEN_HOME": 150,
+    "TRAVEL_TO_SCHOOL": 100,
+    "HOME": 450,
+    "HOME_REVIEW": 285,
+    "HOLIDAY_FULL": 520
+   },
+   "weekly_increase": {
+    "pct": 15,
+    "add_min": {
+     "SCHOOL": 15,
+     "SCHOOL_THEN_HOME": 15,
+     "TRAVEL_TO_SCHOOL": 10,
+     "HOME": 30,
+     "HOME_REVIEW": 20,
+     "HOLIDAY_FULL": 30
+    },
+    "consolidation_every_weeks": 4
+   },
+   "block_minutes": 45,
+   "break_minutes": 10,
+   "long_break": {
+    "after_blocks": 2,
+    "minutes": 20
+   },
+   "ratio_learn_review_test_pct": {
+    "learn": 50,
+    "review": 20,
+    "test": 30,
+    "prereq": 0
+   },
+   "grade_stream_pct": {
+    "base_10_11": 55,
+    "grade_12": 45
+   },
+   "tests": {
+    "per_session_educational": [
+     10,
+     20
+    ],
+    "per_topic_first_pass": [
+     30,
+     50
+    ],
+    "daily_total_working": [
+     40,
+     80
+    ],
+    "rule": "تست آموزشی + تحلیل یک‌به‌یک؛ غلط‌ها به دفتر خطا"
+   },
+   "timed_tests_start": {
+    "topical_timed_from_week": 4,
+    "mixed_quiz_from_week": 2,
+    "mixed_quiz_size": 20
+   },
+   "mock_exams": {
+    "full_mock_from_week": 8,
+    "every_weeks": 3
+   },
+   "reading_method": {
+    "tashrihi_first": true,
+    "tashrihi_pct_max": 15,
+    "note": "درسنامه کوتاه → تست آموزشی؛ تشریحی برای نهایی در درس‌های دوازدهم"
+   },
+   "move_up_signs": [
+    "دو آزمونک پیاپی ≥۲۵٪",
+    "دفتر خطا: نسبت غلطِ «نفهمیدم» به «بی‌دقتی» رو به کاهش",
+    "ظرفیت هدفِ این سطح ۲ هفته پایدار"
+   ],
+   "common_mistakes_fa": [
+    "ماندن طولانی در درسنامه بدون تست",
+    "تعداد تست زیاد بدون تحلیل",
+    "رها کردن عروض و ریاضی به بهانهٔ سختی"
+   ],
+   "first_weeks_fa": "هر روز یک بلوک کوتاه از یک درس تمرینی (عربی/ریاضی/عروض)؛ یک بلوک از درس حفظی؛ مرور ۱۵ دقیقه شب."
+  },
+  "WEAK": {
+   "label_fa": "ضعیف",
+   "definition_fa": "درصدها ۲۵ تا ۴۵. ظرفیت ۲ تا ۳ ساعت.",
+   "entry_criteria": {
+    "capacity_median_min": [
+     120,
+     180
+    ],
+    "assessment_pct": [
+     25,
+     45
+    ]
+   },
+   "start_minutes": {
+    "SCHOOL": 90,
+    "SCHOOL_THEN_HOME": 55,
+    "TRAVEL_TO_SCHOOL": 35,
+    "HOME": 160,
+    "HOME_REVIEW": 110,
+    "HOLIDAY_FULL": 210
+   },
+   "target_minutes_working": {
+    "SCHOOL": 240,
+    "SCHOOL_THEN_HOME": 160,
+    "TRAVEL_TO_SCHOOL": 110,
+    "HOME": 480,
+    "HOME_REVIEW": 300,
+    "HOLIDAY_FULL": 560
+   },
+   "weekly_increase": {
+    "pct": 12,
+    "add_min": {
+     "SCHOOL": 15,
+     "SCHOOL_THEN_HOME": 15,
+     "TRAVEL_TO_SCHOOL": 10,
+     "HOME": 30,
+     "HOME_REVIEW": 20,
+     "HOLIDAY_FULL": 30
+    },
+    "consolidation_every_weeks": 4
+   },
+   "block_minutes": 50,
+   "break_minutes": 10,
+   "long_break": {
+    "after_blocks": 2,
+    "minutes": 20
+   },
+   "ratio_learn_review_test_pct": {
+    "learn": 40,
+    "review": 20,
+    "test": 40,
+    "prereq": 0
+   },
+   "grade_stream_pct": {
+    "base_10_11": 50,
+    "grade_12": 50
+   },
+   "tests": {
+    "per_session_educational": [
+     15,
+     25
+    ],
+    "per_topic_first_pass": [
+     40,
+     70
+    ],
+    "daily_total_working": [
+     60,
+     100
+    ],
+    "rule": "آموزشی → تثبیتی؛ تست زمان‌دار مبحثی"
+   },
+   "timed_tests_start": {
+    "topical_timed_from_week": 3,
+    "mixed_quiz_from_week": 1,
+    "mixed_quiz_size": 25
+   },
+   "mock_exams": {
+    "full_mock_from_week": 6,
+    "every_weeks": 2
+   },
+   "reading_method": {
+    "tashrihi_first": false,
+    "tashrihi_pct_max": 20,
+    "note": "مطالعهٔ تستی-مفهومی؛ تشریحی فقط برای نقطه‌ضعف و نهایی"
+   },
+   "move_up_signs": [
+    "دو آزمونک یا آزمون پیاپی ≥۴۵٪",
+    "سرعت: تست آموزشی در زمان ≤۱٫۵ برابر زمان کنکور"
+   ],
+   "common_mistakes_fa": [
+    "تست‌زنی رگباری بدون تحلیل",
+    "وقت زیاد روی درس محبوب و فرار از درس ضعیف",
+    "تغییر منبع"
+   ],
+   "first_weeks_fa": "دور اول کامل‌کردن زنجیره‌ها + شروع تست زمان‌دار مبحثی."
+  },
+  "MEDIUM": {
+   "label_fa": "متوسط",
+   "definition_fa": "درصدها ۴۵ تا ۶۵. ظرفیت ۳ تا ۴ ساعت.",
+   "entry_criteria": {
+    "capacity_median_min": [
+     180,
+     240
+    ],
+    "assessment_pct": [
+     45,
+     65
+    ]
+   },
+   "start_minutes": {
+    "SCHOOL": 120,
+    "SCHOOL_THEN_HOME": 70,
+    "TRAVEL_TO_SCHOOL": 40,
+    "HOME": 210,
+    "HOME_REVIEW": 140,
+    "HOLIDAY_FULL": 270
+   },
+   "target_minutes_working": {
+    "SCHOOL": 255,
+    "SCHOOL_THEN_HOME": 170,
+    "TRAVEL_TO_SCHOOL": 110,
+    "HOME": 510,
+    "HOME_REVIEW": 320,
+    "HOLIDAY_FULL": 600
+   },
+   "weekly_increase": {
+    "pct": 10,
+    "add_min": {
+     "SCHOOL": 15,
+     "SCHOOL_THEN_HOME": 15,
+     "TRAVEL_TO_SCHOOL": 10,
+     "HOME": 30,
+     "HOME_REVIEW": 20,
+     "HOLIDAY_FULL": 30
+    },
+    "consolidation_every_weeks": 4
+   },
+   "block_minutes": 60,
+   "break_minutes": 10,
+   "long_break": {
+    "after_blocks": 2,
+    "minutes": 20
+   },
+   "ratio_learn_review_test_pct": {
+    "learn": 30,
+    "review": 20,
+    "test": 50,
+    "prereq": 0
+   },
+   "grade_stream_pct": {
+    "base_10_11": 40,
+    "grade_12": 60
+   },
+   "tests": {
+    "per_session_educational": [
+     20,
+     40
+    ],
+    "per_topic_first_pass": [
+     60,
+     100
+    ],
+    "daily_total_working": [
+     80,
+     140
+    ],
+    "rule": "قاعدهٔ حدود ۵۰ تست به ازای هر سؤال کنکور برای کل سال"
+   },
+   "timed_tests_start": {
+    "topical_timed_from_week": 1,
+    "mixed_quiz_from_week": 1,
+    "mixed_quiz_size": 30
+   },
+   "mock_exams": {
+    "full_mock_from_week": 1,
+    "every_weeks": 2
+   },
+   "reading_method": {
+    "tashrihi_first": false,
+    "tashrihi_pct_max": 20,
+    "note": "تستی؛ نیم‌ساعت مرور تشریحی + یک ساعت تست در هر ۱٫۵ ساعت (۵۰/۵۰ پایه)"
+   },
+   "move_up_signs": [
+    "دو آزمون جامع پیاپی ≥۶۵٪ در آن درس"
+   ],
+   "common_mistakes_fa": [
+    "ماندن در تست آسان",
+    "تحلیل نکردن نزده‌ها",
+    "کم‌کردن خواب برای ساعت بیشتر"
+   ],
+   "first_weeks_fa": "تست زمان‌دار مبحثی از ابتدا، آزمون هر دو هفته."
+  },
+  "GOOD": {
+   "label_fa": "خوب",
+   "definition_fa": "درصدها ۶۵ تا ۸۵. ظرفیت ۴ ساعت به بالا.",
+   "entry_criteria": {
+    "capacity_median_min": [
+     240,
+     9999
+    ],
+    "assessment_pct": [
+     65,
+     85
+    ]
+   },
+   "start_minutes": {
+    "SCHOOL": 150,
+    "SCHOOL_THEN_HOME": 85,
+    "TRAVEL_TO_SCHOOL": 45,
+    "HOME": 270,
+    "HOME_REVIEW": 170,
+    "HOLIDAY_FULL": 330
+   },
+   "target_minutes_working": {
+    "SCHOOL": 270,
+    "SCHOOL_THEN_HOME": 180,
+    "TRAVEL_TO_SCHOOL": 120,
+    "HOME": 540,
+    "HOME_REVIEW": 330,
+    "HOLIDAY_FULL": 630
+   },
+   "weekly_increase": {
+    "pct": 10,
+    "add_min": {
+     "SCHOOL": 15,
+     "SCHOOL_THEN_HOME": 15,
+     "TRAVEL_TO_SCHOOL": 10,
+     "HOME": 30,
+     "HOME_REVIEW": 20,
+     "HOLIDAY_FULL": 30
+    },
+    "consolidation_every_weeks": 4
+   },
+   "block_minutes": 75,
+   "break_minutes": 15,
+   "long_break": {
+    "after_blocks": 2,
+    "minutes": 20
+   },
+   "ratio_learn_review_test_pct": {
+    "learn": 20,
+    "review": 20,
+    "test": 60,
+    "prereq": 0
+   },
+   "grade_stream_pct": {
+    "base_10_11": 30,
+    "grade_12": 70
+   },
+   "tests": {
+    "per_session_educational": [
+     30,
+     50
+    ],
+    "per_topic_first_pass": [
+     80,
+     150
+    ],
+    "daily_total_working": [
+     120,
+     180
+    ],
+    "rule": "تست سخت و تألیفی + تست کنکورهای سال‌های اخیر"
+   },
+   "timed_tests_start": {
+    "topical_timed_from_week": 1,
+    "mixed_quiz_from_week": 1,
+    "mixed_quiz_size": 40
+   },
+   "mock_exams": {
+    "full_mock_from_week": 1,
+    "every_weeks": 1
+   },
+   "reading_method": {
+    "tashrihi_first": false,
+    "tashrihi_pct_max": 15,
+    "note": "اول تست، بعد مطالعهٔ هدفمند همان خطا (برعکس سطح‌های پایین)"
+   },
+   "move_up_signs": [
+    "سه آزمون پیاپی ≥۸۵٪"
+   ],
+   "common_mistakes_fa": [
+    "نادیده‌گرفتن نهایی و تشریحی",
+    "تست بیش از حد از یک درس و افت بقیه"
+   ],
+   "first_weeks_fa": "حفظ و صیقل؛ وزن بیشتر به درس‌های ضعیف‌تر."
+  },
+  "EXCELLENT": {
+   "label_fa": "عالی",
+   "definition_fa": "درصدها بالای ۸۵.",
+   "entry_criteria": {
+    "capacity_median_min": [
+     240,
+     9999
+    ],
+    "assessment_pct": [
+     85,
+     100
+    ]
+   },
+   "start_minutes": {
+    "SCHOOL": 150,
+    "SCHOOL_THEN_HOME": 90,
+    "TRAVEL_TO_SCHOOL": 45,
+    "HOME": 300,
+    "HOME_REVIEW": 180,
+    "HOLIDAY_FULL": 360
+   },
+   "target_minutes_working": {
+    "SCHOOL": 270,
+    "SCHOOL_THEN_HOME": 180,
+    "TRAVEL_TO_SCHOOL": 120,
+    "HOME": 540,
+    "HOME_REVIEW": 330,
+    "HOLIDAY_FULL": 660
+   },
+   "weekly_increase": {
+    "pct": 8,
+    "add_min": {
+     "SCHOOL": 10,
+     "SCHOOL_THEN_HOME": 10,
+     "TRAVEL_TO_SCHOOL": 10,
+     "HOME": 20,
+     "HOME_REVIEW": 15,
+     "HOLIDAY_FULL": 30
+    },
+    "consolidation_every_weeks": 4
+   },
+   "block_minutes": 90,
+   "break_minutes": 15,
+   "long_break": {
+    "after_blocks": 2,
+    "minutes": 20
+   },
+   "ratio_learn_review_test_pct": {
+    "learn": 15,
+    "review": 15,
+    "test": 70,
+    "prereq": 0
+   },
+   "grade_stream_pct": {
+    "base_10_11": 30,
+    "grade_12": 70
+   },
+   "tests": {
+    "per_session_educational": [
+     30,
+     60
+    ],
+    "per_topic_first_pass": [
+     100,
+     200
+    ],
+    "daily_total_working": [
+     140,
+     200
+    ],
+    "rule": "نگهداری با تست ترکیبی؛ وقت آزادشده به درس‌های پایین‌تر"
+   },
+   "timed_tests_start": {
+    "topical_timed_from_week": 1,
+    "mixed_quiz_from_week": 1,
+    "mixed_quiz_size": 50
+   },
+   "mock_exams": {
+    "full_mock_from_week": 1,
+    "every_weeks": 1
+   },
+   "reading_method": {
+    "tashrihi_first": false,
+    "tashrihi_pct_max": 15,
+    "note": "تست‌محور، مرور فاصله‌دار سبک"
+   },
+   "move_up_signs": [
+    "—"
+   ],
+   "common_mistakes_fa": [
+    "افزایش ساعت همین درس به‌جای درس‌های ضعیف",
+    "غرور و رها کردن مرور"
+   ],
+   "first_weeks_fa": "نگهداری؛ زمانش را به درس‌های ضعیف بده."
+  }
+ },
+ "subject_start": {
+  "coefficients": {
+   "adabiat_fonun": 8,
+   "riazi": 6,
+   "arabi": 5,
+   "tarikh_joghrafia": 5,
+   "jameeh": 5,
+   "falsafe_mantegh": 5,
+   "eghtesad": 2,
+   "ravan": 2
+  },
+  "streams": {
+   "A_cumulative_base_first": [
+    "riazi",
+    "arabi",
+    "aruz"
+   ],
+   "B_grade12_from_week1": [
+    "jameeh",
+    "tarikh",
+    "joghrafia",
+    "falsafe",
+    "fonun_arayeh_tarikh_adabiat"
+   ],
+   "single_book": [
+    "ravan(11)",
+    "eghtesad(10)"
+   ]
+  },
+  "order": {
+   "fonun": [
+    "قافیه و ردیف دهم",
+    "تفاوت بیان و بدیع (ص۱۸ دهم)",
+    "آرایه‌های دهم → یازدهم → دوازدهم",
+    "تاریخ ادبیات و سبک (حفظی، روزانه کم)",
+    "عروض: هجا و خط عروضی → پایه‌های آوایی همسان دهم/یازدهم",
+    "قرابت معنایی از هفتهٔ ۲ روزی ۵ تا ۱۰ تست",
+    "موسیقی شعر و اختیارات دوازدهم فقط بعد از تسلط"
+   ],
+   "arabi": [
+    "صرف فعل ماضی/مضارع/امر و ضمیرها (مرور دروس ۱–۲ دهم)",
+    "انواع فعل، ثلاثی مزید",
+    "جملهٔ اسمیه و فعلیه",
+    "قواعد یازدهم (اسم تفضیل/مکان، مشتقات...)",
+    "قواعد ترجمه + لغات یازدهم و دوازدهم",
+    "دوازدهم (حروف مشبهه، لای نفی جنس، حال، استثنا، مفعول مطلق)",
+    "درک مطلب آخر"
+   ],
+   "riazi": [
+    "صفر مطلق (فقط BELOW_ZERO): کسر، توان، اتحاد، معادلهٔ درجه یک",
+    "دهم فصل ۱ تا ۳ (معادله درجه دو، تابع، آمار)",
+    "تابع یازدهم",
+    "دهم فصل ۴ (نمایش داده‌ها)",
+    "یازدهم: منطق و استدلال",
+    "یازدهم: آمار",
+    "دوازدهم: شمارش و احتمال، الگوهای خطی",
+    "دوازدهم: الگوهای غیرخطی/دنباله"
+   ],
+   "mantegh": [
+    "دروس ۲، ۴، ۱۰",
+    "دروس ۱، ۳، ۵",
+    "درس ۶",
+    "دروس ۷ تا ۹ برای صفرها آخر"
+   ],
+   "falsafe": [
+    "فلسفه یازدهم دروس ۲، ۳، ۵، ۶",
+    "درس ۸ یازدهم و دروس ۲–۳ دوازدهم",
+    "دروس ۹ تا ۱۱ دوازدهم",
+    "دروس ۵ و ۶ دوازدهم",
+    "بقیه"
+   ],
+   "jameeh": [
+    "یازدهم کامل",
+    "دوازدهم کامل",
+    "دهم گزینشی (هویت)"
+   ],
+   "tarikh_joghrafia": [
+    "تاریخ دوازدهم دروس ۳، ۴، ۷، ۱۰",
+    "جغرافیای یازدهم دروس ۴، ۵، ۷، ۸",
+    "جغرافیای دوازدهم درس ۵",
+    "بقیه به ترتیب کتاب"
+   ],
+   "ravan": [
+    "دروس ۱–۲ (رشد) با جدول",
+    "درس ۳ (احساس، سپس ادراک و توجه)",
+    "دروس ۵–۶",
+    "بقیه"
+   ],
+   "eghtesad": [
+    "بخش ۱ (مفاهیم و نمودار عرضه/تقاضا، تولید ملی)",
+    "بخش ۲ پول و بانک",
+    "بخش ۳ دهک‌ها و فقر",
+    "بخش ۵ (حفظی)",
+    "مسائل بخش ۴ آخر"
+   ]
+  },
+  "lesson_numbers_caveat_fa": "شمارهٔ درس‌ها از منبع ۱۴۰۲–۱۴۰۳ است؛ با books.json و exclusions.json ۱۴۰۶ تطبیق شود."
+ },
+ "reconcile_with_rampup_json": {
+  "agree": [
+   "ورودی سطح ظرفیت از میانهٔ دقیقهٔ واقعی",
+   "چراغ سبز ≥۸۰٪ و ≥۵ روز",
+   "سقف افزایش هفتگی ۲۰٪",
+   "یک پله پایین‌آمدن",
+   "کف هرگز صفر"
+  ],
+  "differ": [
+   "این فایل دو سطح زیر صفر/صفر مطلق را جدا می‌کند",
+   "هفتهٔ تثبیت هر ۳ هفته برای سطوح صفر"
+  ],
+  "engine_should": "اگر هر دو موجود است، دقیقه‌ها از rampup.json و نسبت‌ها/ترتیب درس‌ها/تست‌ها از این فایل"
+ }
+}

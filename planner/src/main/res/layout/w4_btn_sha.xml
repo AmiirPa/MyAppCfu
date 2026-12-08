@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/n_root" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+    android:paddingStart="3dp" android:paddingEnd="3dp" android:minHeight="34dp">
+    <ImageView android:id="@+id/n_bg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/w4_btn" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/n_text" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp"
+        android:autoSizeMaxTextSize="14sp" android:autoSizeStepGranularity="1sp" android:paddingStart="6dp" android:paddingEnd="6dp" android:fontFamily="@font/shabnam_bold" android:includeFontPadding="false" android:textDirection="rtl" android:textAlignment="gravity" android:layoutDirection="rtl" />
+    <ImageView android:id="@+id/n_text_img" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="6dp" android:paddingEnd="6dp" android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+</FrameLayout>
