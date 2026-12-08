@@ -40,6 +40,8 @@ object KonkurApp {
         if (app != null) return
         val a = ctx.applicationContext as? Application ?: return
         app = a
+        // merge: the host app's weak lessons reach every plan input (read lazily from the planner's prefs)
+        ir.konkur.planner.data.EngineBridge.hostWeakLessons = { ir.konkur.planner.bridge.PlannerSync.weakKeys(a) }
         // v14 Phase B: the extra-minutes binary search over full plan runs is skipped on the phone (it took 15–25 s); the capacity
         // plan (0.4–2.6 s) still reports the minutes, shown only as a read-only line in Settings
         System.setProperty("konkur.fitNoSearch", "1")
