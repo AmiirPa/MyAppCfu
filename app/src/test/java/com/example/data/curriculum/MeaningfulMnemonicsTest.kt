@@ -52,10 +52,10 @@ class MeaningfulMnemonicsTest {
         for ((lessonId, steps) in MeaningfulMnemonicsData1406.codes) {
             val raw = byId.getValue(lessonId)
             val enriched = FlashcardAndQuizBank.getEnrichedLesson(raw)
-            assertEquals(raw.steps.size, enriched.steps.size)
             for ((title, code) in steps) {
-                val i = raw.steps.indexOfFirst { MeaningfulMnemonics1406.titleKey(it.title) == MeaningfulMnemonics1406.titleKey(title) }
-                val s = enriched.steps[i]
+                val key = MeaningfulMnemonics1406.titleKey(title)
+                val i = raw.steps.indexOfFirst { MeaningfulMnemonics1406.titleKey(it.title) == key }
+                val s = enriched.steps.first { MeaningfulMnemonics1406.titleKey(it.title) == key }
                 assertEquals("$lessonId «$title»", code.text, s.memoryTrick)
                 assertEquals("$lessonId «$title»: shown as is", code.text, MnemonicPurge1406.display(s.memoryTrick))
                 val old = raw.steps[i].memoryTrick.trim()

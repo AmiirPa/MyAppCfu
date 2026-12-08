@@ -21,6 +21,12 @@ def kq(s):
 def fa(s):
     return s.replace('ي', 'ی').replace('ى', 'ی').replace('ك', 'ک')
 def titles(lid):
+    # عنوان‌های کاتالوگ واقعی (خروجی آزمون محلی، اختیاری) مقدم است؛ وگرنه از فایل Kotlin درس
+    dump = os.environ.get('MNEMO2_DUMP')
+    if dump and os.path.exists(dump):
+        global _DUMP
+        if _DUMP is None: _DUMP = {l['id']: [s['title'] for s in l['steps']] for l in json.load(open(dump, encoding='utf8'))}
+        if lid in _DUMP: return _DUMP[lid]
     for p in sorted(glob.glob(os.path.join(SRC, 'v7', '*.kt'))) + sorted(glob.glob(os.path.join(SRC, '*.kt'))):
         t = open(p, encoding='utf8').read()
         m = re.search(r'id = "' + re.escape(lid) + r'",', t)
@@ -28,12 +34,6 @@ def titles(lid):
         end = t.find('ZeroLesson(', m.end())
         body = t[m.end(): end if end > 0 else len(t)]
         return re.findall(r'ZeroStep\(\s*(?:stepNumber\s*=\s*)?\d+,\s*(?:title\s*=\s*)?"((?:[^"\\]|\\.)*)"', body)
-    # درس‌هایی که گام‌هایشان در کد ساخته می‌شود: عنوان‌ها از خروجی کاتالوگ (اختیاری، MNEMO2_DUMP)
-    dump = os.environ.get('MNEMO2_DUMP')
-    if dump and os.path.exists(dump):
-        global _DUMP
-        if _DUMP is None: _DUMP = {l['id']: [s['title'] for s in l['steps']] for l in json.load(open(dump, encoding='utf8'))}
-        if lid in _DUMP: return _DUMP[lid]
     raise SystemExit('lesson not found: ' + lid)
 _DUMP = None
 # همان قاعده‌های MnemonicPurge1406.isLetterString که آزمون روی هر کدِ نمایشی اجرا می‌کند
@@ -58,7 +58,7 @@ for g in GROUPS:
         assert d['kind'] in KINDS, d
         assert d['dec'] and all(a.strip() and b.strip() for a, b in d['dec']), d['lid']
         if d['kind'] in ('LIST', 'SEQUENCE', 'CONTRAST'): assert len(d['dec']) >= 2, (d['lid'], d['prefix'])
-        ts = [t for t in titles(d['lid']) if t.startswith(d['prefix'])]
+        ts = [t for t in titles(d['lid']) if fa(t).startswith(fa(d['prefix']))]
         assert len(ts) == 1, (d['lid'], d['prefix'], ts)
         key = (d['lid'], ts[0]); assert key not in seen, key; seen.add(key)
         whole = d['code'] + ' ' + ' '.join(a + ' ' + b for a, b in d['dec'])
