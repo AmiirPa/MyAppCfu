@@ -29,6 +29,7 @@ fun Repository.nahaeiDay(st: PlanSettings): Long = engine.planner.nahaeiWindow(s
 
 /** Titles: always subject + grade + lesson, never parentheses («علوم و فنون ادبی ۲ — درس ۱»). */
 object Titles {
+    private val PAGE_TAIL = Regex("\\s*[—–-]\\s*(صفحه|ص)\\s.*$")
     private val gradeParen = Regex("\\s*[(（]\\s*([۰-۹0-9]{1,2})\\s*[)）]")
     private val main = setOf(TaskKind.READ_TEXTBOOK, TaskKind.READ_HELPER, TaskKind.VIDEO, TaskKind.TASHRIHI, TaskKind.REVIEW,
         TaskKind.TEST_TALIFI, TaskKind.TEST_KONKUR, TaskKind.PREREQ)
@@ -37,7 +38,7 @@ object Titles {
     fun unparen(s: String?): String = ShortText.clean((s ?: "").replace(gradeParen) { " " + it.groupValues[1] })
 
     fun portion(p: Portion): String {
-        var t = unparen(p.title).replace(Regex("\\s*[—–-]\\s*(صفحه|ص)\\s.*$"), "")
+        var t = unparen(p.title).replace(PAGE_TAIL, "")
         if (p.lessonN != null && !t.contains("درس")) t += " — درس ${Fa.digits(p.lessonN!!)}"
         return t.trim()
     }
@@ -98,9 +99,18 @@ object Titles {
     }
 
     /** title of a block: what to do with its main portion (action + amount), else the subject name */
+    /** v15.2 (speed): one title per (block, its stored text) — the Today list asked for it on every recomposition */
+    private val blockMemo = object : LinkedHashMap<String, String>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > 512
+    }
     fun block(repo: Repository, b: BlockEntity): String {
         // v7: the engine's one-line title («منطق دهم · درس ۱ · ص ۳ تا ۴») is the single source everywhere
         b.shortTitle?.takeIf { it.isNotBlank() && it.contains(" · ") }?.let { return it }
+        val key = "${b.id}|${b.shortTitle}|${b.subjectId}|${b.title}|${b.portionsJson.hashCode()}|${b.portionsJson.length}|${missingBooks.hashCode()}"
+        synchronized(blockMemo) { blockMemo[key]?.let { return it } }
+        return blockUncached(repo, b).also { r -> synchronized(blockMemo) { blockMemo[key] = r } }
+    }
+    private fun blockUncached(repo: Repository, b: BlockEntity): String {
         val ps = repo.portions(b)
         val p = ps.firstOrNull { it.kind in main && it.kind != TaskKind.REVIEW } ?: ps.firstOrNull { it.kind in main }
             ?: ps.firstOrNull { it.kind == TaskKind.ANALYSIS }
