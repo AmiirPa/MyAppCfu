@@ -40,8 +40,25 @@ object MeaningfulMnemonics1406 {
 
     fun faDigits(n: Int): String = n.toString().map { if (it in '0'..'9') "۰۱۲۳۴۵۶۷۸۹"[it - '0'] else it }.joinToString("")
 
-    /** کلید مقایسهٔ عنوان (کاتالوگ ي/ك/ى عربی را به ی/ک فارسی برمی‌گرداند). */
-    fun titleKey(title: String): String = title.trim().replace('ي', 'ی').replace('ى', 'ی').replace('ك', 'ک')
+    /**
+     * کلید مقایسهٔ عنوان: فقط حروف و رقم‌ها، بی‌اعراب و بی‌فاصله و نشانه، با ی/ک/ا/ه یکسان‌شده؛
+     * چون کاتالوگ و پردازشگر متن عربی (ArabicTextProcessor) اعراب، نیم‌فاصله، فاصله و پرانتزِ عنوان را مرتب می‌کنند.
+     */
+    fun titleKey(title: String): String = buildString(title.length) {
+        for (c in title) {
+            val m = when (c) {
+                'ي', 'ى', 'ئ' -> 'ی'
+                'ك' -> 'ک'
+                'أ', 'إ', 'آ', 'ٱ' -> 'ا'
+                'ة' -> 'ه'
+                'ؤ' -> 'و'
+                in '۰'..'۹' -> '0' + (c - '۰')
+                in '٠'..'٩' -> '0' + (c - '٠')
+                else -> c
+            }
+            if (m.isLetterOrDigit() && m !in '\u064B'..'\u065F' && m != '\u0670' && m != 'ـ') append(m)
+        }
+    }
 
     private val byKey: Map<String, Map<String, MeaningfulCode>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         MeaningfulMnemonicsData1406.codes.mapValues { (_, m) -> m.mapKeys { titleKey(it.key) } }
