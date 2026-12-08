@@ -167,6 +167,7 @@ fun BookCoverObject(subjectId: String, grade: Grade, width: Dp, modifier: Modifi
  * قاب بالای صفحهٔ کتاب: هنر پهن متحرک همان کتاب + جلد سه‌بعدی‌نما در سمت پایان،
  * عنوان، چاپ، پیشرفت. متن سفید روی پرده‌ی تیرهٔ سمت شروع (RTL) همیشه خوانا می‌ماند.
  */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun BookHero(
     subjectId: String,
@@ -180,57 +181,26 @@ fun BookHero(
     modifier: Modifier = Modifier,
     footer: (@Composable () -> Unit)? = null
 ) {
-    val shape = RoundedCornerShape(28.dp)
-    val dark = isDarkTheme()
-    val spec = remember(subjectId, grade) { bookArtSpec(subjectId, grade) }
-    Box(
-        modifier
-            .fillMaxWidth()
-            .darkGlow(lerp(spec.c1, Color.White, 0.25f), dark, radius = 28.dp, spread = 12.dp)
-            .shadow(if (dark) 0.dp else 14.dp, shape, clip = false, ambientColor = spec.c0, spotColor = spec.c0)
-            .clip(shape)
-            .heightIn(min = 208.dp)
-            .testTag("book_hero_${subjectId}_${grade.name}")
-    ) {
-        if (illustrationsOn()) {
-            BookArt(spec, ArtMode.HERO, Modifier.matchParentSize(), animated = true)
-        } else {
-            // «نمایش تصاویر» خاموش: سطح سادهٔ هم‌رنگ کتاب، با همان پردهٔ خوانایی تا متن سفید خوانا بماند
-            val plain = remember(spec, dark) {
-                val k = if (dark) 0.3f else 0f
-                val c0 = lerp(spec.c0, Color.Black, k)
-                val c1 = lerp(spec.c1, Color.Black, k)
-                val scrim = heroScrimColor(c0, c1, c1)
-                val a = heroScrimAlpha(c0, c1, c1)
-                Brush.linearGradient(listOf(lerp(c0, scrim, a), lerp(c1, scrim, a)))
+    // minimal-ui: سرصفحهٔ تخت کتاب (بدون هنر، جلد، گرادیان و سایه).
+    IllustratedHero(
+        title = title,
+        accent = MaterialTheme.colorScheme.primary,
+        eyebrow = eyebrow,
+        subtitle = subtitle,
+        onBack = onBack,
+        titleLarge = true,
+        tag = "book_hero_${subjectId}_${grade.name}",
+        modifier = modifier,
+        footer = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                HeroBar(fraction, Modifier.weight(1f))
+                Spacer(Modifier.width(10.dp))
+                Text(progressLabel, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Box(Modifier.matchParentSize().background(plain))
-        }
-        // ستون متن weight(1) است و جلد + فاصله (۹۲+۱۶+۲۰ = ۱۲۸dp ≥ ناحیهٔ هنر) در سمت پایان؛ پس متن هرگز روی نشان نمی‌افتد.
-        Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                GlassIconButton(onClick = onBack, description = "بازگشت")
-                Spacer(Modifier.height(12.dp))
-                Text(eyebrow, style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.84f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(2.dp))
-                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                if (!subtitle.isNullOrBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.88f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-                Spacer(Modifier.height(14.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    HeroBar(fraction, Modifier.weight(1f))
-                    Spacer(Modifier.width(10.dp))
-                    Text(progressLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color.White)
-                }
-                if (footer != null) {
-                    Spacer(Modifier.height(10.dp))
-                    footer()
-                }
+            if (footer != null) {
+                Spacer(Modifier.height(10.dp))
+                footer()
             }
-            Spacer(Modifier.width(16.dp))
-            BookCoverObject(subjectId, grade, width = 92.dp)
         }
-    }
+    )
 }

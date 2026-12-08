@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.Icon
@@ -53,13 +54,9 @@ fun FoundationsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 onBack = { nav.pop() },
                 tag = "foundations_hero",
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                art = { m -> com.example.ui.calm.art.PageFlipBookArt(m, accent = colors.tertiary) },
                 footer = {
-                    com.example.ui.calm.art.SteppingPathArt(
-                        done = progress.done, total = progress.total, accent = colors.tertiary, onDark = true,
-                        modifier = Modifier.fillMaxWidth().height(64.dp)
-                    )
-                    Spacer(Modifier.height(10.dp))
+                    com.example.ui.calm.art.HeroBar(if (progress.total == 0) 0f else progress.done.toFloat() / progress.total)
+                    Spacer(Modifier.height(12.dp))
                     com.example.ui.calm.art.HeroStats(
                         listOf(
                             "${faDigits(progress.done)}/${faDigits(progress.total)}" to "درس پایه خوانده شده",
@@ -81,16 +78,7 @@ fun FoundationsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                     Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 22.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SubjectSvgBadge(subjectId = s.subjectId, size = 36.dp, iconSize = 18.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text("${meta.shortTitle} دهم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                    ProgressRing(
-                        fraction = if (s.items.isEmpty()) 0f else done.toFloat() / s.items.size,
-                        size = 36.dp, stroke = 4.dp,
-                        label = null,
-                        barColor = readableAccent(meta.color)
-                    )
-                    Spacer(Modifier.width(8.dp))
+                    Text("${meta.shortTitle} دهم", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
                     Text("${faDigits(done)}/${faDigits(s.items.size)}", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
                 }
             }
@@ -122,7 +110,7 @@ private fun FoundationRow(title: String, subtitle: String?, read: Boolean, accen
             Icon(
                 if (read) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
                 contentDescription = if (read) "خوانده شد" else "نخوانده",
-                tint = if (read) CalmSuccess else accent.copy(alpha = 0.55f)
+                tint = if (read) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
             )
         },
         onClick = onClick
@@ -138,13 +126,14 @@ fun FoundationsEntryCard(uiState: KonkoorUiState, onClick: () -> Unit) {
     val dark = c.background.red < 0.5f
     androidx.compose.material3.Surface(
         onClick = onClick,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-        color = c.tertiaryContainer.copy(alpha = if (dark) 0.35f else 0.55f),
+        shape = MaterialTheme.shapes.large,
+        color = c.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant),
         modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("foundations_entry")
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("پایه‌های لازم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = c.onSurface)
+                Text("پایه‌های لازم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface)
                 Spacer(Modifier.height(2.dp))
                 Text(
                     "درس‌های دهم که پیش‌نیاز یازدهم و دوازدهم‌اند",
@@ -154,10 +143,10 @@ fun FoundationsEntryCard(uiState: KonkoorUiState, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("${faDigits(p.done)} از ${faDigits(p.total)}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.tertiary)
+                Text("${faDigits(p.done)} از ${faDigits(p.total)}", style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
             }
             Spacer(Modifier.width(8.dp))
-            com.example.ui.calm.art.SteppingPathArt(done = p.done, total = p.total, accent = c.tertiary, modifier = Modifier.size(width = 112.dp, height = 72.dp))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -172,19 +161,14 @@ fun FarhangianHeroCard(summary: SubjectSummary, onClick: () -> Unit) {
         accent = summary.meta.color,
         onClick = onClick,
         titleLarge = false,
-        artSize = 104.dp,
-        minHeight = 150.dp,
         tag = "farhangian_hero",
         modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 8.dp),
-        motifSubjectId = summary.meta.id,
-        art = { m -> com.example.ui.calm.art.SubjectIllustration(summary.meta.id, m) },
         footer = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "${faDigits(summary.done)} از ${faDigits(summary.total)} درس",
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.width(12.dp))
                 com.example.ui.calm.art.HeroBar(summary.fraction, Modifier.weight(1f))

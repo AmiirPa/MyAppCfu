@@ -123,7 +123,7 @@ fun ResultStatTile(
             Text(
                 value,
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = readableAccent(color),
                 maxLines = 1
             )

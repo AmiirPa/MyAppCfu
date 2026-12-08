@@ -154,7 +154,7 @@ private fun RoadmapOverviewBanner(plan: MasterSmartPlan) {
                 Text(
                     text = "نقشهٔ راه ۵ فازی تا قبولی ۱۴۰۶",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = colors.onSurface
                 )
                 Spacer(Modifier.height(3.dp))
@@ -190,13 +190,7 @@ private fun RoadmapPhaseTimelineCard(
         mutableStateOf(phase.status == RoadmapPhaseStatus.CURRENT)
     }
 
-    val phaseColor = when (phase.phaseIndex) {
-        0 -> Color(0xFFDC2626)
-        1 -> Color(0xFFD97706)
-        2 -> Color(0xFF2563EB)
-        3 -> Color(0xFF0D9488)
-        else -> Color(0xFF7C3AED)
-    }
+    val phaseColor = MaterialTheme.colorScheme.primary // minimal-ui: یک رنگ تأکیدی برای همهٔ فازها
     val statusBadgeText = when (phase.status) {
         RoadmapPhaseStatus.COMPLETED -> "فتح شد"
         RoadmapPhaseStatus.CURRENT -> "ایستگاه فعلی تو"
@@ -245,8 +239,8 @@ private fun RoadmapPhaseTimelineCard(
                     Text(
                         text = faDigits(phase.phaseIndex),
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (phase.status == RoadmapPhaseStatus.CURRENT) Color.White else colors.onSurfaceVariant
+                        fontWeight = FontWeight.Bold,
+                        color = if (phase.status == RoadmapPhaseStatus.CURRENT) colors.onPrimary else colors.onSurfaceVariant
                     )
                 }
             }
@@ -294,7 +288,7 @@ private fun RoadmapPhaseTimelineCard(
             Text(
                 text = phase.title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = colors.onSurface
             )
             Spacer(Modifier.height(3.dp))
@@ -364,7 +358,7 @@ private fun RoadmapPhaseTimelineCard(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = phaseColor,
-                        contentColor = Color.White
+                        contentColor = colors.onPrimary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -458,7 +452,7 @@ private fun RoadmapMilestoneRow(
                             text = faDigits(milestone.stepNumber),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (milestone.isCurrent) Color.White else colors.onSurfaceVariant
+                            color = if (milestone.isCurrent) colors.onPrimary else colors.onSurfaceVariant
                         )
                     }
                 }
@@ -467,7 +461,7 @@ private fun RoadmapMilestoneRow(
                 Text(
                     text = milestone.title,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (milestone.isCurrent) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    fontWeight = if (milestone.isCurrent) FontWeight.Bold else FontWeight.SemiBold,
                     color = colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -521,7 +515,7 @@ internal fun LazyListScope.weeklyAndCoefficientsSectionItems(
             Text(
                 text = "توزیع هوشمند زمان هفتگی بر اساس ضرایب ۱۴۰۶",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(Modifier.height(3.dp))
@@ -615,7 +609,7 @@ private fun WeeklyInteractiveScheduleCard(
                     Text(
                         text = "برنامهٔ ${dayPlan.dayName}",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = colors.onSurface
                     )
                     Text(
@@ -751,7 +745,7 @@ private fun SubjectAllocationBarRow(alloc: SubjectTimeAllocation) {
                     Text(
                         text = "$timeLabel (${faDigits(alloc.sharePercent)}٪)",
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = subColor
                     )
                 }

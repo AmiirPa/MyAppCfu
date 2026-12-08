@@ -93,6 +93,7 @@ fun Modifier.darkGlow(color: Color, enabled: Boolean, radius: Dp = 24.dp, spread
  * کارت مصوّر یک درس در فهرست «دروس».
  * متن روی سطح عادی (onSurface) است، نه روی رنگ؛ پس در هر پالت و حالت تیره خوانا می‌ماند.
  */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun IllustratedSubjectCard(
     subjectId: String,
@@ -104,99 +105,56 @@ fun IllustratedSubjectCard(
     modifier: Modifier = Modifier,
     badge: String? = null
 ) {
+    // minimal-ui: ردیف تخت با خط مویی؛ بدون جلد، موج رنگی، هاله یا سایه.
     val c = MaterialTheme.colorScheme
-    val dark = c.background.red < 0.5f
-    val showArt = rememberUiPrefs().showIllustrations
-    // perf: کارت‌های فهرست هیچ حلقهٔ انیمیشنی ندارند (LazyColumn بلند، اسکرول روان).
-    val tint = remember(accent, dark) { if (dark) lerp(accent, Color.White, 0.35f) else lerp(accent, Color(0xFF3A4140), 0.15f) }
-    val shape = RoundedCornerShape(26.dp)
     Surface(
         onClick = onClick,
-        shape = shape,
-        color = if (dark) c.surfaceContainer else c.surfaceContainerLowest,
-        border = BorderStroke(0.8.dp, tint.copy(alpha = if (dark) 0.40f else 0.22f)),
-        shadowElevation = if (dark) 0.dp else 4.dp,
-        modifier = modifier.darkGlow(tint, dark, radius = 26.dp, spread = 8.dp)
+        shape = MaterialTheme.shapes.large,
+        color = c.surface,
+        border = BorderStroke(1.dp, c.outlineVariant),
+        shadowElevation = 0.dp,
+        modifier = modifier
     ) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 104.dp)) {
-            // موج رنگی درس در سمت شروع (راست در RTL) + دایره‌های عمق
-            // perf: گرادیان‌ها یک بار برای هر اندازه/جهت ساخته می‌شوند (drawWithCache)؛ هر رسم بدون تخصیص.
-            Box(
-                Modifier.matchParentSize().drawWithCache {
-                    val rtl = layoutDirection == LayoutDirection.Rtl
-                    val sx = if (rtl) size.width else 0f
-                    val ex = if (rtl) size.width * 0.35f else size.width * 0.65f
-                    val band = Brush.horizontalGradient(listOf(tint.copy(alpha = if (dark) 0.26f else 0.16f), Color.Transparent), startX = sx, endX = ex)
-                    val bc = Offset(if (rtl) size.width - size.height * 0.55f else size.height * 0.55f, size.height * 0.48f)
-                    val br = size.height * 0.9f
-                    val blob = Brush.radialGradient(listOf(tint.copy(alpha = if (dark) 0.34f else 0.20f), Color.Transparent), bc, br)
-                    val ox = if (rtl) size.width * 0.06f else size.width * 0.94f
-                    val d1 = tint.copy(alpha = 0.06f); val d2 = tint.copy(alpha = 0.05f)
-                    onDrawBehind {
-                        drawRect(band)
-                        drawCircle(blob, br, bc)
-                        drawCircle(d1, size.height * 0.5f, Offset(ox, size.height * 1.05f))
-                        drawCircle(d2, size.height * 0.28f, Offset(ox, -size.height * 0.05f))
-                    }
-                }
-            )
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // v8: جلد اختصاصی همان درس (نقش‌مایهٔ BookArt، ایستا و کش‌شده) به‌جای تصویر قدیمی
-                Box(
-                    Modifier.size(width = 64.dp, height = 82.dp).sharedArt(subjectArtKey(subjectId)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (showArt) {
-                        SubjectCoverObject(subjectId, width = 58.dp, corner = 8.dp, modifier = Modifier.testTag("subject_cover_$subjectId"))
-                    } else {
-                        Box(
-                            Modifier
-                                .size(60.dp)
-                                .clip(CircleShape)
-                                .background(tint.copy(alpha = if (dark) 0.22f else 0.12f))
-                                .border(1.dp, tint.copy(alpha = 0.35f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) { com.example.ui.calm.SubjectSvgBadge(subjectId = subjectId, size = 46.dp, iconSize = 23.dp) }
-                    }
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = c.onSurface,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    caption,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (badge != null) {
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = c.onSurface,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        caption,
-                        style = MaterialTheme.typography.bodySmall,
+                        badge,
+                        style = MaterialTheme.typography.labelSmall,
                         color = c.onSurfaceVariant,
-                        maxLines = 3,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (badge != null) {
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            badge,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = tint,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(tint.copy(alpha = if (dark) 0.18f else 0.10f))
-                                .padding(horizontal = 10.dp, vertical = 3.dp)
-                        )
-                    }
                 }
-                Spacer(Modifier.width(10.dp))
-                MiniProgressRing(fraction, tint, Modifier.size(44.dp))
+                Spacer(Modifier.height(10.dp))
+                com.example.ui.calm.ThinProgress(fraction, height = 3.dp)
             }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                "${com.example.ui.calm.faDigits((fraction.coerceIn(0f, 1f) * 100).toInt())}٪",
+                style = MaterialTheme.typography.labelMedium,
+                color = c.onSurfaceVariant
+            )
         }
     }
 }

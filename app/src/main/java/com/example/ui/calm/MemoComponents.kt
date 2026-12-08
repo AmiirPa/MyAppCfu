@@ -114,7 +114,7 @@ internal fun MemoStudyControlsRow(
                 shape = RoundedCornerShape(14.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = accent,
-                    selectedLabelColor = Color.White,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                     selectedLeadingIconColor = Color.White
                 ),
                 modifier = Modifier
@@ -172,7 +172,7 @@ internal fun MemoKindFilterRow(
                 shape = RoundedCornerShape(14.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = accent,
-                    selectedLabelColor = Color.White
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
@@ -187,7 +187,7 @@ internal fun MemoKindFilterRow(
                 shape = RoundedCornerShape(14.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = accent,
-                    selectedLabelColor = Color.White
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()

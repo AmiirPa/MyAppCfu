@@ -59,8 +59,6 @@ fun StartLevelOnboarding(
             .testTag("start_level_onboarding"),
         contentAlignment = Alignment.TopCenter
     ) {
-        // v7 فوق‌گرافیکی ۲: پس‌زمینهٔ شفق متحرک (با کاهش حرکت ایستا)
-        com.example.ui.calm.art.AuroraBlobs(Modifier.fillMaxSize(), intensity = 0.8f)
         Column(
             Modifier
                 .widthIn(max = 560.dp)
@@ -74,16 +72,7 @@ fun StartLevelOnboarding(
                 eyebrow = "سلام",
                 subtitle = "مسیر مطالعه‌ات را بر اساس همین انتخاب می‌چینم. هر وقت خواستی از «امروز» یا تنظیمات عوضش کن.",
                 accent = c.primary,
-                artSize = 132.dp,
-                minHeight = 220.dp,
-                tag = "onboarding_hero",
-                art = { m -> com.example.ui.calm.art.StudyDeskScene(m, night = c.background.red < 0.5f) },
-                footer = {
-                    com.example.ui.calm.art.SteppingPathArt(
-                        done = 1, total = 7, accent = c.primary, onDark = true,
-                        modifier = Modifier.fillMaxWidth().height(56.dp)
-                    )
-                }
+                tag = "onboarding_hero"
             )
             Spacer(Modifier.height(Space.s))
             ChoiceCard(
@@ -92,7 +81,6 @@ fun StartLevelOnboarding(
                 subtitle = if (hasFromZeroLessons) "هیچ پیش‌زمینه‌ای لازم نیست؛ اول «پایه از صفر» و پایه‌های دهم، بعد کتاب‌ها."
                 else "اول درس‌های کلیدی دهم که بنای یازدهم و دوازدهم‌اند، بعد بقیهٔ کتاب‌ها.",
                 emphasized = true,
-                art = { m -> com.example.ui.calm.art.PageFlipBookArt(m) },
                 tag = "onboarding_from_zero",
                 onClick = { onChoose(StartLevel.FROM_ZERO) }
             )
@@ -101,7 +89,6 @@ fun StartLevelOnboarding(
                 title = StartLevel.KNOWS_BASICS.title,
                 subtitle = StartLevel.KNOWS_BASICS.subtitle,
                 emphasized = false,
-                art = { m -> com.example.ui.calm.art.SubjectKindIllustration(com.example.ui.calm.art.SubjectArtKind.GENERAL, m, c.secondary) },
                 tag = "onboarding_knows_basics",
                 onClick = { onChoose(StartLevel.KNOWS_BASICS) }
             )
@@ -110,7 +97,6 @@ fun StartLevelOnboarding(
                 title = "مطمئن نیستم؛ سطحم را بسنج",
                 subtitle = "چند پرسش کوتاه، بعد پیشنهاد نقطهٔ شروع.",
                 emphasized = false,
-                art = { m -> com.example.ui.calm.art.PracticeTargetArt(m) },
                 tag = "onboarding_level_check",
                 onClick = onLevelCheck
             )
@@ -135,35 +121,26 @@ private fun ChoiceCard(
     val c = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(Radius.l),
-        color = if (emphasized) c.primaryContainer else c.surfaceContainerHigh,
+        shape = RoundedCornerShape(Radius.m),
+        color = c.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (emphasized) c.primary else c.outlineVariant),
         modifier = Modifier.fillMaxWidth().testTag(tag)
     ) {
         Row(Modifier.padding(Space.l), verticalAlignment = Alignment.CenterVertically) {
-            val showArt = art != null && com.example.ui.theme.rememberUiPrefs().showIllustrations
-            Box(
-                Modifier
-                    .size(if (showArt) 64.dp else 44.dp)
-                    .clip(if (showArt) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(Radius.s))
-                    .background(if (emphasized) c.surface.copy(alpha = 0.7f) else c.surface),
-                contentAlignment = Alignment.Center
-            ) {
-                if (showArt) art?.invoke(Modifier.size(56.dp))
-                else Icon(icon, null, tint = if (emphasized) c.onPrimaryContainer else c.primary, modifier = Modifier.size(24.dp))
-            }
+            Icon(icon, null, tint = if (emphasized) c.primary else c.onSurfaceVariant, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(Space.m))
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (emphasized) c.onPrimaryContainer else c.onSurface
+                    fontWeight = FontWeight.SemiBold,
+                    color = c.onSurface
                 )
                 Spacer(Modifier.height(Space.xxs))
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (emphasized) c.onPrimaryContainer.copy(alpha = 0.8f) else c.onSurfaceVariant
+                    color = c.onSurfaceVariant
                 )
             }
         }
