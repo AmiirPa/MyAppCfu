@@ -501,44 +501,77 @@ fun ExclusionsScreen(vm: ir.konkur.planner.ui.MainViewModel, onBack: () -> Unit)
 
 /* ============================ v11 مباحث حذفی من ============================ */
 
-/** v11: lessons the student drops by choice (PlanSettings.droppedLessons). A toggle saves the settings and re-plans; the engine's
- *  dropEffect line («با حذف این مبحث … آزاد شد؛ دور … از … به …») is computed in the background after each change. */
+/** v11: lessons the student drops by choice (PlanSettings.droppedLessons). v15.2: also a single section of a lesson
+ *  (PlanSettings.droppedSections, «bookId:n:sectionIndex»), both reversible (progress is never touched). A toggle saves the settings;
+ *  the (debounced) re-plan gives the freed time back in the plan's order (first read → short reviews → later passes) and the line
+ *  says plainly what changed: «حدود ۲ ساعت آزاد شد؛ خواندن اول از ۸۶٪ به ۸۸٪، ۲ درس دیگر جا شد». No extra plan runs. */
 @Composable
 fun MyDroppedLessons(vm: ir.konkur.planner.ui.MainViewModel) {
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
+    val meta by vm.meta.collectAsStateWithLifecycle()
     var openBook by remember { mutableStateOf<String?>(null) }
+    var openLesson by remember { mutableStateOf<String?>(null) }
     var effect by remember { mutableStateOf<String?>(null) }
     var showAll by remember { mutableStateOf(false) }
+    // the coverage before the change + the minutes it frees, waiting for the re-plan that follows the save
+    var pending by remember { mutableStateOf<Triple<ir.konkur.engine.CoverageReport?, Int, Boolean>?>(null) }
+    val version = vm.planVersion
+    LaunchedEffect(version) {
+        val p = pending ?: return@LaunchedEffect
+        val after = withContext(Dispatchers.Default) { runCatching { vm.repo.meta().stats?.syllabus }.getOrNull() }
+        effect = ir.konkur.engine.Coverage.changeLine(p.first, after, if (p.third) -p.second else p.second, p.third)
+        pending = null
+    }
     val books = remember(vm.data) {
         vm.data.books.filter { b -> b.inKonkur && vm.data.subjectById[b.subjectId]?.let { s -> s.coefficient > 0 && !s.farhangianOnly } == true }
     }
+    fun change(next: ir.konkur.engine.PlanSettings, freed: Int, restored: Boolean) {
+        pending = Triple(meta?.stats?.syllabus ?: runCatching { vm.repo.meta().stats?.syllabus }.getOrNull(), freed, restored)
+        effect = "برنامه دوباره چیده می‌شود…"
+        vm.saveSettings(next)
+    }
     KCard(Modifier.fillMaxWidth()) {
         AutoText("مباحث حذفی من", style = MaterialTheme.typography.titleSmall)
-        Text("درسی را که خودت تصمیم گرفتی برای کنکور نخوانی خاموش کن؛ برنامه دوباره چیده می‌شود و وقتش به مرور و دورهای بعدی درس‌های دیگر می‌رسد. امتحان نهایی آن درس سر جایش می‌ماند.",
+        Text("درس یا بخشی از درس را که خودت تصمیم گرفتی برای کنکور نخوانی خاموش کن؛ وقتش به همان ترتیب برنامه برمی‌گردد: اول خواندن اول بقیه‌ی درس‌ها، بعد مرورهای کوتاه، بعد خواندن‌های بعدی. هر وقت خواستی دوباره روشنش کن؛ چیزی از ثبت‌هایت پاک نمی‌شود. امتحان نهایی آن درس سر جایش می‌ماند.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
         val dropped = settings.droppedLessons
-        if (dropped.isNotEmpty()) Text("${Fa.digits(dropped.size)} درس حذف شده", style = MaterialTheme.typography.labelMedium,
+        val droppedS = settings.droppedSections
+        if (dropped.isNotEmpty() || droppedS.isNotEmpty()) Text(listOfNotNull(dropped.size.takeIf { it > 0 }?.let { "${Fa.digits(it)} درس" },
+            droppedS.size.takeIf { it > 0 }?.let { "${Fa.digits(it)} بخش" }).joinToString(" و ") + " حذف شده", style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
         effect?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp)) }
         if (!showAll) TextButton(onClick = { showAll = true }) { Text("انتخاب درس‌ها") }
         if (showAll) books.forEach { b ->
             val isOpen = openBook == b.id
             val n = b.lessons.count { "${b.id}:${it.n}" in dropped }
-            SettingRow(Titles.unparen(Grades.longLabel(b) ?: Fa.text(b.title)), if (n > 0) "${Fa.digits(n)} درس حذف شده" else null, null,
+            val ns = droppedS.count { it.startsWith(b.id + ":") }
+            SettingRow(Titles.unparen(Grades.longLabel(b) ?: Fa.text(b.title)), listOfNotNull(n.takeIf { it > 0 }?.let { "${Fa.digits(it)} درس حذف شده" },
+                ns.takeIf { it > 0 }?.let { "${Fa.digits(it)} بخش حذف شده" }).joinToString("، ").ifBlank { null }, null,
                 onClick = { openBook = if (isOpen) null else b.id }) { Icon(if (isOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null) }
             if (isOpen) b.lessons.forEach { l ->
                 val key = "${b.id}:${l.n}"
                 val on = key in dropped
                 SwitchRow("درس ${Fa.digits(l.n)}: ${Titles.unparen(Fa.text(l.title))}", if (on) "حذف به انتخاب خودم" else null, on) { v ->
-                    val next = if (v) dropped + key else dropped - key
-                    vm.saveSettings(settings.copy(droppedLessons = next))
-                    effect = "در حال حساب کردن اثر این تغییر"
-                    scope.launch {
-                        effect = withContext(Dispatchers.Default) { runCatching {
-                            val input = vm.repo.todayInput().let { it.copy(settings = it.settings.copy(droppedLessons = dropped)) }
-                            vm.repo.engine.planner.dropEffect(input, setOf(key)).line.let { if (v) it else "این درس به برنامه برگشت" }
-                        }.getOrNull() }
+                    val freed = ir.konkur.planner.data.CoverageText.freedMinutes(meta?.catalog.orEmpty(), key)
+                    change(settings.copy(droppedLessons = if (v) dropped + key else dropped - key), freed, restored = !v)
+                }
+                // v15.2: one section of the lesson (its Konkur pages) — shown when the lesson has two or more sections
+                val secs = l.sections.withIndex().filter { (_, s) -> (s.mustReadKonkur ?: s.mustRead) && l.konkurPages.any { it in s.startPage..maxOf(s.startPage, s.endPage) } }
+                if (!on && secs.size >= 2) {
+                    val lk = key
+                    TextButton(onClick = { openLesson = if (openLesson == lk) null else lk }) {
+                        Text(if (openLesson == lk) "بستن بخش‌ها" else "بخش‌های این درس", style = MaterialTheme.typography.labelMedium)
+                    }
+                    if (openLesson == lk) secs.forEach { (i, s) ->
+                        val sk = ir.konkur.engine.SectionDrops.key(b.id, l.n, i)
+                        val sOn = sk in droppedS
+                        val name = (s.note?.substringBefore(" —")?.trim()?.takeIf { it.isNotBlank() } ?: s.type.fa)
+                        val pages = l.konkurPages.count { it in s.startPage..maxOf(s.startPage, s.endPage) }
+                        SwitchRow("بخش: ${Fa.text(name)} (صفحه‌ی ${Fa.digits(s.startPage)} تا ${Fa.digits(maxOf(s.startPage, s.endPage))})", if (sOn) "حذف به انتخاب خودم" else null, sOn) { v ->
+                            val share = if (l.konkurPages.isEmpty()) 0.0 else pages.toDouble() / l.konkurPages.size
+                            val freed = ir.konkur.planner.data.CoverageText.freedMinutes(meta?.catalog.orEmpty(), key, share)
+                            change(settings.copy(droppedSections = if (v) droppedS + sk else droppedS - sk), freed, restored = !v)
+                        }
                     }
                 }
             }
