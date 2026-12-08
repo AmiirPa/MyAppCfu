@@ -151,8 +151,16 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
         MemorizablesQuickCard(nextLesson = pick?.lesson, nav = nav)
     }
     val planItems = remember(plan) { plan?.items.orEmpty() }
+    // merge «یک امروز»: once the Konkur planner is set up, its sessions are THE daily plan on this screen (the older
+    // adaptive daily card is shown only before that, or below Android 8 where the planner is not available)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val konkurActive = remember { com.example.planner.bridge.PlannerLaunch.available && ir.konkur.planner.bridge.PlannerToday.isActive(ctx) }
+    val konkurSessions = androidx.compose.runtime.produceState<List<ir.konkur.planner.bridge.PlannerToday.Session>?>(null, konkurActive, progress) {
+        if (konkurActive) value = ir.konkur.planner.bridge.PlannerToday.sessions(ctx)
+    }.value
     val todayPlan: @Composable () -> Unit = {
-        TodayPlanCard(planItems, lessonById, onOpenLesson = { id -> nav.openLesson(id) })
+        if (konkurActive) KonkurTodayCard(konkurSessions, onOpenLesson = { id -> nav.openLesson(id) }, onOpenPlan = { nav.selectTab(CalmTab.PLAN) })
+        else TodayPlanCard(planItems, lessonById, onOpenLesson = { id -> nav.openLesson(id) })
     }
     val subjectProgress: @Composable () -> Unit = {
         KonkoorSubjectsProgress(
@@ -212,7 +220,7 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                 item(key = "level", contentType = "level") { Box(Modifier.staggerIn(0)) { levelChip() } }
                 item(key = "next", contentType = "next") { Box(Modifier.staggerIn(1)) { next() } }
                 item(key = "memo_quick", contentType = "memo_quick") { Box(Modifier.staggerIn(2)) { memoQuick() } }
-                if (planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(2)) { todayPlan() } }
+                if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(2)) { todayPlan() } }
                 if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(2)) { foundation() } }
                 item(key = "insights", contentType = "insights") { Column(Modifier.staggerIn(3)) { insights() } }
                 item(key = "subjects", contentType = "subjects") { Column(Modifier.staggerIn(3)) { subjectProgress() } }

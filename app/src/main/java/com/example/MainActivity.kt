@@ -160,6 +160,9 @@ class MainActivity : ComponentActivity() {
 
     private fun showContent(activityViewModel: KonkoorViewModel) {
         shownViewModel = activityViewModel
+        // merge «چفت و سینک»: planner logs write into this ViewModel (one source of truth for lesson progress)
+        com.example.planner.bridge.PlannerLaunch.init(applicationContext)
+        com.example.planner.bridge.PlannerProgressHub.attach(activityViewModel)
         handlePlannerIntent(intent, activityViewModel)
         setContent {
             // fast-startup: گرم‌کردن کم‌اولویت و تکه‌تکهٔ فهرست درس‌ها درست پس از اولین قاب.
@@ -260,5 +263,11 @@ class MainActivity : ComponentActivity() {
         }
         // Konkur planner: lessons completed here close the matching planner sessions and refresh its widgets
         com.example.planner.bridge.PlannerLaunch.onProgressMaybeChanged(applicationContext)
+    }
+
+    override fun onDestroy() {
+        // merge: when the screen really goes away, planner writes go straight to the local store until the next start
+        if (isFinishing) shownViewModel?.let { com.example.planner.bridge.PlannerProgressHub.detach(it) }
+        super.onDestroy()
     }
 }

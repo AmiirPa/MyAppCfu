@@ -31,7 +31,25 @@ interface PlannerHost {
      * extras [ir.konkur.planner.PlannerEntry.EXTRA_ROUTE] and [ir.konkur.planner.PlannerEntry.EXTRA_TOKEN] and its own flags.
      */
     fun plannerIntent(context: Context): android.content.Intent
+
+    /* ---- two-way sync (merge): the planner WRITES back to the host's single source of truth ---- */
+
+    /**
+     * The student logged planner study of host lesson [lesson]: [fraction] 0..1 of its textbook reading is done.
+     * 1.0 → the host marks the lesson complete; less → the host may raise its own «how far» value. Never lowers anything.
+     */
+    fun onPlannerLessonStudied(context: Context, lesson: HostLesson, fraction: Double) {}
+
+    /** The student logged a planner test block with answers: the host stores it as a test result of [hostSubjectId]. */
+    fun onPlannerTestResult(context: Context, hostSubjectId: String, title: String, correct: Int, wrong: Int, blank: Int) {}
+
+    /** lessons the host's own quizzes / diagnostic say are weak (low accuracy or failed reviews), weakest first */
+    fun weakLessons(context: Context): List<HostWeakLesson> = emptyList()
 }
+
+/** a lesson the host thinks is weak: [accuracy] 0..1 over [attempts] answers in the host's own tests */
+data class HostWeakLesson(val lessonId: String, val hostSubjectId: String, val title: String, val grade: Int?, val bookLessonNo: Int?,
+                          val accuracy: Double, val attempts: Int)
 
 /** one textbook lesson as the planner names it: book «arabi11», lesson 3 → grade 11, host subject «arabic» */
 data class TextbookLessonRef(val bookId: String, val lessonNo: Int, val grade: Int, val hostSubjectId: String, val title: String)
