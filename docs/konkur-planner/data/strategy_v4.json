@@ -1,0 +1,1560 @@
+{
+ "schema": "strategy.v4",
+ "generated": "1405/09/08",
+ "extends": "strategy.json (v3) — این فایل جایگزین نیست؛ فقط بخش‌های تازه را اضافه می‌کند. موتور اول v3 را بخواند، بعد v4 را روی آن اعمال کند.",
+ "legend_fa": "status: sourced=عدد از منبع؛ derived=محاسبه یا استنتاج اپ؛ estimate=برآورد؛ null=پیدا نشد. verified: fetched=صفحه باز شد؛ snippet=فقط متن نتیجهٔ جست‌وجو.",
+ "sources": {
+  "osrm_route": {
+   "url": "https://router.project-osrm.org/route/v1/driving/47.0517,37.4676;46.9175,37.6342",
+   "verified": "fetched",
+   "note": "مسیر ماشین خانه → روستا: ۲۶٫۷ کیلومتر، ۳۳ دقیقه"
+  },
+  "nominatim_maskan": {
+   "url": "https://nominatim.openstreetmap.org/search?q=مسکن+مهر+شهر&format=json",
+   "verified": "fetched",
+   "note": "خانه 37.4676,47.0517"
+  },
+  "wiki_sheikhbiglu": {
+   "url": "https://en.wikipedia.org/wiki/Sheykh_Beyglu",
+   "verified": "snippet",
+   "note": "37.634N 46.918E، دهستان عباس غربی، بخش بخش، شهرستان، ۳۱۶ نفر"
+  },
+  "irangaah_sheikhbiglu": {
+   "url": "https://irangaah.ir/villages/bostanabad/abbas-gharbi/sheikh-bigeloo",
+   "verified": "snippet"
+  },
+  "jcstp_soldier_teachers_hashtrud": {
+   "url": "https://www.jcstpicsa.ir/article_192037_2164259aa94e0ac837cb266613ca6c2d.pdf",
+   "verified": "snippet",
+   "note": "پژوهش پدیدارشناسی تجربهٔ زیستهٔ ۱۲ سرباز معلم در شهر و نظرکهریزی (۱۳۹۶-۹۷)"
+  },
+  "hamshahri_soldier_teacher": {
+   "url": "https://www.hamshahrionline.ir/news/506836",
+   "verified": "snippet",
+   "note": "سرباز معلم: ساعت ۶ صبح حرکت، ۸ رسیدن"
+  },
+  "tabnak_soldier_teacher": {
+   "url": "https://tabnak.ir/fa/news/871319",
+   "verified": "snippet",
+   "note": "ماندن در روستا به‌خاطر صعب‌العبور بودن مسیر"
+  },
+  "valdez2019_attention": {
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6430172/",
+   "verified": "snippet",
+   "note": "توجه: ۷-۱۰ پایین، ۱۰-۱۴ بهتر، ۱۴-۱۶ افت بعد ناهار، ۱۶-۲۲ بهتر، بعد از ۲۲ افت"
+  },
+  "chronint2026_postlunch": {
+   "url": "https://www.tandfonline.com/doi/full/10.1080/07420528.2026.2729548",
+   "verified": "snippet",
+   "note": "افت بعد ناهار ۱۳:۴۰-۱۴:۳۰؛ توجه پایدار صبح بهتر، حافظهٔ کاری بعدازظهر بهتر"
+  },
+  "synchrony_review2025": {
+   "url": "https://www.tandfonline.com/doi/full/10.1080/07420528.2025.2490495",
+   "verified": "snippet",
+   "note": "اثر هم‌زمانی در ۲۹ از ۶۴ مطالعهٔ بزرگسالان ۱۸-۴۵"
+  },
+  "collabra2023_no_boost": {
+   "url": "https://online.ucpress.edu/collabra/article/9/1/88337/197502/",
+   "verified": "snippet",
+   "note": "۴۴۶ جوان: اثر عمومی و محکم هم‌زمانی دیده نشد"
+  },
+  "brooks_lack_2006_nap": {
+   "url": "https://doi.org/10.1093/sleep/29.6.831",
+   "verified": "snippet",
+   "note": "چرت ۱۰ دقیقه بهترین سود فوری؛ تا ۱۵۵ دقیقه"
+  },
+  "sleep2023_nap_duration": {
+   "url": "https://academic.oup.com/sleep/article/46/4/zsad025/7034889",
+   "verified": "snippet",
+   "note": "چرت ۱۰-۶۰ دقیقه: خلق و هوشیاری بهتر؛ فقط ۳۰ دقیقه حافظهٔ رمزگذاری را بهتر کرد؛ اینرسی خواب تا ۳۰ دقیقه"
+  },
+  "dutheil2021_nap_meta": {
+   "url": "https://www.mdpi.com/1660-4601/18/19/10212",
+   "verified": "snippet",
+   "note": "چرت: بهبود کلی 0.18، هوشیاری 0.29؛ چرت زود بعدازظهر بهتر"
+  },
+  "nap_meta_smrv2022": {
+   "url": "https://doi.org/10.1016/j.smrv.2022.101666",
+   "verified": "snippet",
+   "note": "d=0.38 کلی؛ هوشیاری 0.61؛ حافظهٔ اخباری 0.38"
+  },
+  "cousins2018_nap_vs_cram": {
+   "url": "https://academic.oup.com/sleep/article-lookup/doi/10.1093/sleep/zsy207",
+   "verified": "snippet"
+  },
+  "sleep2020_factual": {
+   "url": "https://academic.oup.com/sleep/article/44/3/zsaa210/5920204",
+   "verified": "snippet",
+   "note": "خواب بعد از یادگیری: تثبیت دانش واقعی d=0.72"
+  },
+  "gollwitzer_sheeran2006": {
+   "url": "https://kops.uni-konstanz.de/server/api/core/bitstreams/d4f710b4-a505-49ef-a831-5b8d7675100b/content",
+   "verified": "snippet",
+   "note": "قصد اجرایی اگر-آنگاه، ۹۴ آزمون، d=0.65"
+  },
+  "implint_meta2024": {
+   "url": "https://www.tandfonline.com/doi/full/10.1080/10463283.2024.2334563",
+   "verified": "snippet",
+   "note": "۶۴۲ آزمون، d=0.27-0.66؛ قالب اگر-آنگاه و تمرین ذهنی بهتر"
+  },
+  "wohl2010_selfforgiveness": {
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S0191886910000474",
+   "verified": "snippet",
+   "note": "بخشیدن خود بعد از اهمال → اهمال کمتر در امتحان بعد، از راه کاهش احساس منفی"
+  },
+  "sirois2014_selfcompassion": {
+   "url": "https://self-compassion.org/wp-content/uploads/publications/Procrastination.pdf",
+   "verified": "snippet"
+  },
+  "medicalstus_tarmim": {
+   "url": "https://medicalstus.ir/news/tarmim_moadel_konkur",
+   "verified": "fetched",
+   "note": "به‌روزرسانی ۲۶ شهریور ۱۴۰۵"
+  },
+  "darsema_tarmim": {
+   "url": "https://darsema.com/academic-guidance/gpa-remediation-complete-guide-konkur/",
+   "verified": "fetched"
+  },
+  "randoteam_tarmim": {
+   "url": "https://www.randoteam.com/tarmim-moadel-konkur-1406",
+   "verified": "snippet",
+   "note": "اصلاح مادهٔ ۳ مصوبهٔ ۱۰۵۳، جلسهٔ ۱۰۷۷ (۱۸ خرداد ۱۴۰۵)، ابلاغ ۲۲ تیر ۱۴۰۵"
+  },
+  "konkurstudy_sabeghe": {
+   "url": "https://konkurstudy.ir/school/news/konkur-1406-academic-record-share",
+   "verified": "snippet",
+   "note": "۱ مهر ۱۴۰۵ سنجش: ۱۷٪ یازدهم + ۴۳٪ دوازدهم + ۴۰٪ کنکور"
+  },
+  "megop_nahaei1406": {
+   "url": "https://megop.org/%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d8%a7%d9%85%d8%aa%d8%ad%d8%a7%d9%86-%d9%86%d9%87%d8%a7%db%8c%db%8c-%d8%ae%d8%b1%d8%af%d8%a7%d8%af-%d8%af%d9%88%d8%a7%d8%b2%d8%af%d9%87%d9%85/",
+   "verified": "snippet",
+   "note": "برنامهٔ نهایی خرداد ۱۴۰۶ هنوز رسمی نیست"
+  },
+  "parvaz99_percent": {
+   "url": "https://parvaz99.ir/%d8%af%d8%b1%d8%b5%d8%af-%d8%b1%d8%aa%d8%a8%d9%87-%d9%87%d8%a7%db%8c-%d8%a8%d8%b1%d8%aa%d8%b1-%d8%a7%d9%86%d8%b3%d8%a7%d9%86%db%8c/",
+   "verified": "snippet",
+   "note": "جدول درصد بازه‌های رتبه (۱۳۹۸، نظام قدیم با دروس عمومی)"
+  },
+  "p30_rank1_1402": {
+   "url": "https://p30konkor.com/darsad-rotbeh-1-konkur-ensani-1402/",
+   "verified": "snippet",
+   "note": "درصدهای مهدی نیکوکار رتبه ۱ انسانی ۱۴۰۲"
+  },
+  "kdarsi_rank2": {
+   "url": "https://kdarsi.ir/10695/",
+   "verified": "snippet"
+  },
+  "medicalstus_1402_analysis": {
+   "url": "https://medicalstus.ir/blog/Analysis-konkur-ensani-1402",
+   "verified": "snippet",
+   "note": "جامعه‌شناسی آسان تا متوسط؛ برترها >۷۰٪؛ روان‌شناسی ۱۵ سؤال: ۵ آسان، ۵ متوسط، ۵ سخت"
+  },
+  "konkoorsalam_farhangian": {
+   "url": "https://konkoorsalam.ir/farhangian-exam-counseling/",
+   "verified": "fetched"
+  },
+  "blitz_farhangian": {
+   "url": "https://blitzstudy.net/konkur/guides/manabe-konkur-farhangian",
+   "verified": "snippet"
+  },
+  "maktabeno_farhangian": {
+   "url": "https://maktabeno.com/%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%D9%81%D8%B1%D9%87%D9%86%DA%AF%DB%8C%D8%A7%D9%86-%DA%A9%D9%84%D8%A7%D8%B3%DB%8C%D9%86%D9%88",
+   "verified": "snippet",
+   "note": "انسانی: دینی دهم درس ۹-۱۴، دینی یازدهم ۱۶-۱۸ + ۳ فصل اول مهارت معلمی"
+  },
+  "medicalstus_farhangian1405": {
+   "url": "https://medicalstus.ir/blog/thlyl-knkvr-frhngyan",
+   "verified": "snippet",
+   "note": "۱۴۰۵: ۲۰ سؤال تعلیم و تربیت + ۲۰ سؤال هوش"
+  }
+ },
+ "commute": {
+  "status": "derived (OSRM + انتظار گزارش‌شدهٔ کاربر)",
+  "home": {
+   "name_fa": "خانه"
+  },
+  "school": {
+   "name_fa": "مدرسه‌ی روستا"
+  },
+  "air_km": 21,
+  "road_km": 26.7,
+  "drive_min_osrm": 33,
+  "drive_min_realistic": [
+   35,
+   50
+  ],
+  "wait_min_range": [
+   0,
+   120
+  ],
+  "door_to_door_min": {
+   "best": 45,
+   "typical": 75,
+   "worst": 170
+  },
+  "trips_per_week": 2,
+  "trip_days": [
+   "sat_morning",
+   "wed_afternoon"
+  ],
+  "note_fa": "کاربر شنبه صبح می‌رود و چهارشنبه ظهر برمی‌گردد؛ یک‌شنبه تا سه‌شنبه در مدرسه می‌ماند. جادهٔ شهر-شهر (جاده) طبق OSRM. زمستان و برف زمان را بیشتر می‌کند؛ اپ زمان سفر را کشسان بگیرد و دکمهٔ «رسیدم» داشته باشد."
+ },
+ "soldier_teacher_week": {
+  "status": "derived",
+  "principles_fa": [
+   "روزهای مدرسه: کف کم و ثابت، سقف قابل‌افزایش؛ روزهای خانه: روز اصلی مطالعه.",
+   "بعد از تدریس اول غذا و چرت کوتاه، بعد درس تحلیلی؛ درس سنگین در افت بعد ناهار گذاشته نشود.",
+   "زمان سفر و انتظار ماشین فقط «کار مرده» دارد: کوتاه، قطع‌شدنی، بی‌نیاز به میز.",
+   "ساعت بیداری در روزهای خانه حداکثر ۱ ساعت دیرتر از روزهای مدرسه.",
+   "خواب ≥۷ ساعت؛ مطالعه هرگز از خواب کم نمی‌شود."
+  ],
+  "day_kinds": {
+   "sat_commute_day": {
+    "days": [
+     "sat"
+    ],
+    "study_h": {
+     "floor": 1.5,
+     "target": 3.5,
+     "ceiling": 4.5
+    },
+    "slots": [
+     {
+      "start": "05:00",
+      "end": "05:20",
+      "kind": "wake",
+      "label_fa": "بیداری، صبحانهٔ سبک"
+     },
+     {
+      "start": "05:20",
+      "end": "07:00",
+      "kind": "commute",
+      "label_fa": "راه و انتظار ماشین: کارهای مرده",
+      "elastic": true,
+      "dead_time": true
+     },
+     {
+      "start": "07:00",
+      "end": "14:00",
+      "kind": "teaching",
+      "label_fa": "تدریس؛ زنگ تفریح: ۵ دقیقه مرور کارت‌های حفظی",
+      "micro_dead_time": true
+     },
+     {
+      "start": "14:00",
+      "end": "15:00",
+      "kind": "cook_lunch",
+      "label_fa": "آشپزی و ناهار"
+     },
+     {
+      "start": "15:00",
+      "end": "15:25",
+      "kind": "nap",
+      "label_fa": "چرت ۱۰-۲۰ دقیقه، زنگ ۲۵ دقیقه"
+     },
+     {
+      "start": "15:30",
+      "end": "15:45",
+      "kind": "warmup",
+      "label_fa": "گرم‌کردن: مرور سررسید ۱۵ دقیقه",
+      "weight": "light"
+     },
+     {
+      "start": "15:45",
+      "end": "17:00",
+      "kind": "study",
+      "label_fa": "بلوک ۱ تحلیلی: ریاضی/عربی قواعد/منطق",
+      "weight": "heavy"
+     },
+     {
+      "start": "17:00",
+      "end": "17:15",
+      "kind": "break",
+      "label_fa": "استراحت بی‌گوشی"
+     },
+     {
+      "start": "17:15",
+      "end": "18:15",
+      "kind": "study",
+      "label_fa": "بلوک ۲ حفظی-مفهومی با تست",
+      "weight": "light"
+     },
+     {
+      "start": "18:15",
+      "end": "19:15",
+      "kind": "cook_dinner",
+      "label_fa": "شام، تماس با خانواده"
+     },
+     {
+      "start": "19:15",
+      "end": "20:00",
+      "kind": "study",
+      "label_fa": "تشریحی نهایی ۴۵ دقیقه",
+      "weight": "medium"
+     },
+     {
+      "start": "20:00",
+      "end": "20:10",
+      "kind": "break",
+      "label_fa": "استراحت"
+     },
+     {
+      "start": "20:10",
+      "end": "20:40",
+      "kind": "homework",
+      "label_fa": "تکلیف شب",
+      "weight": "light"
+     },
+     {
+      "start": "20:40",
+      "end": "21:00",
+      "kind": "review",
+      "label_fa": "مرور همان روز + برنامهٔ فردا"
+     },
+     {
+      "start": "21:30",
+      "end": "05:00",
+      "kind": "sleep",
+      "label_fa": "خواب؛ شب جمعه زودتر بخواب تا بدهی خواب نماند"
+     }
+    ]
+   },
+   "school_stay_day": {
+    "days": [
+     "sun",
+     "mon",
+     "tue"
+    ],
+    "study_h": {
+     "floor": 2,
+     "target": 4.5,
+     "ceiling": 5.5
+    },
+    "slots": [
+     {
+      "start": "06:00",
+      "end": "06:20",
+      "kind": "wake",
+      "label_fa": "بیداری، صبحانه"
+     },
+     {
+      "start": "06:20",
+      "end": "06:45",
+      "kind": "study",
+      "label_fa": "لغت عربی/انگلیسی با کارت‌های حفظی + آیات دینی",
+      "weight": "light"
+     },
+     {
+      "start": "06:45",
+      "end": "07:00",
+      "kind": "prep",
+      "label_fa": "آماده‌شدن کلاس"
+     },
+     {
+      "start": "07:00",
+      "end": "14:00",
+      "kind": "teaching",
+      "label_fa": "تدریس؛ زنگ تفریح: ۵ دقیقه مرور کارت‌های حفظی",
+      "micro_dead_time": true
+     },
+     {
+      "start": "14:00",
+      "end": "15:00",
+      "kind": "cook_lunch",
+      "label_fa": "آشپزی و ناهار؛ غذای ۲ وعده بپز"
+     },
+     {
+      "start": "15:00",
+      "end": "15:25",
+      "kind": "nap",
+      "label_fa": "چرت ۱۰-۲۰ دقیقه"
+     },
+     {
+      "start": "15:30",
+      "end": "15:45",
+      "kind": "warmup",
+      "label_fa": "مرور سررسید"
+     },
+     {
+      "start": "15:45",
+      "end": "17:00",
+      "kind": "study",
+      "label_fa": "بلوک ۱ تحلیلی",
+      "weight": "heavy"
+     },
+     {
+      "start": "17:00",
+      "end": "17:15",
+      "kind": "break",
+      "label_fa": "استراحت/راه رفتن"
+     },
+     {
+      "start": "17:15",
+      "end": "18:30",
+      "kind": "study",
+      "label_fa": "بلوک ۲ حفظی-مفهومی: مرور + تست + درس جدید",
+      "weight": "light"
+     },
+     {
+      "start": "18:30",
+      "end": "19:15",
+      "kind": "dinner",
+      "label_fa": "شام گرم‌کردنی، شست‌وشو"
+     },
+     {
+      "start": "19:15",
+      "end": "20:15",
+      "kind": "study",
+      "label_fa": "بلوک ۳: درس سوم یا تشریحی",
+      "weight": "medium"
+     },
+     {
+      "start": "20:15",
+      "end": "20:25",
+      "kind": "break",
+      "label_fa": "استراحت"
+     },
+     {
+      "start": "20:25",
+      "end": "21:10",
+      "kind": "study",
+      "label_fa": "تشریحی ۳۰ + تکلیف شب ۱۵",
+      "weight": "light"
+     },
+     {
+      "start": "21:10",
+      "end": "21:30",
+      "kind": "review",
+      "label_fa": "مرور روز + دفتر خطا"
+     },
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "kind": "sleep",
+      "label_fa": "خواب ۸ ساعت"
+     }
+    ]
+   },
+   "wed_half_day": {
+    "days": [
+     "wed"
+    ],
+    "study_h": {
+     "floor": 1.5,
+     "target": 3.5,
+     "ceiling": 4.5
+    },
+    "slots": [
+     {
+      "start": "06:00",
+      "end": "06:45",
+      "kind": "wake_study",
+      "label_fa": "بیداری + مرور کارت‌های حفظی ۲۰ دقیقه"
+     },
+     {
+      "start": "07:00",
+      "end": "12:00",
+      "kind": "teaching",
+      "label_fa": "تدریس"
+     },
+     {
+      "start": "12:00",
+      "end": "14:00",
+      "kind": "commute",
+      "label_fa": "برگشت به خانه، انتظار ماشین: کارهای مرده",
+      "elastic": true,
+      "dead_time": true
+     },
+     {
+      "start": "14:00",
+      "end": "15:00",
+      "kind": "lunch",
+      "label_fa": "ناهار خانه"
+     },
+     {
+      "start": "15:00",
+      "end": "15:25",
+      "kind": "nap",
+      "label_fa": "چرت"
+     },
+     {
+      "start": "15:45",
+      "end": "17:00",
+      "kind": "study",
+      "label_fa": "بلوک ۱",
+      "weight": "heavy"
+     },
+     {
+      "start": "17:15",
+      "end": "18:15",
+      "kind": "study",
+      "label_fa": "بلوک ۲",
+      "weight": "light"
+     },
+     {
+      "start": "19:30",
+      "end": "20:15",
+      "kind": "study",
+      "label_fa": "تشریحی",
+      "weight": "medium"
+     },
+     {
+      "start": "20:15",
+      "end": "20:45",
+      "kind": "review",
+      "label_fa": "مرور هفتگی کوچک ۱ (درس‌های شنبه-سه‌شنبه)"
+     },
+     {
+      "start": "22:30",
+      "end": "07:00",
+      "kind": "sleep",
+      "label_fa": "خواب"
+     }
+    ]
+   },
+   "thu_full_home": {
+    "days": [
+     "thu"
+    ],
+    "study_h": {
+     "floor": 5,
+     "target": 8.5,
+     "ceiling": 9.5
+    },
+    "slots": [
+     {
+      "start": "07:00",
+      "end": "07:30",
+      "kind": "wake",
+      "label_fa": "بیداری، صبحانه"
+     },
+     {
+      "start": "08:00",
+      "end": "09:30",
+      "kind": "study",
+      "label_fa": "بلوک ۱ هم‌ساعت کنکور: درس سنگین یا آزمونک زمان‌دار",
+      "weight": "heavy"
+     },
+     {
+      "start": "09:30",
+      "end": "09:50",
+      "kind": "break",
+      "label_fa": "استراحت"
+     },
+     {
+      "start": "09:50",
+      "end": "11:05",
+      "kind": "study",
+      "label_fa": "بلوک ۲ حفظی",
+      "weight": "light"
+     },
+     {
+      "start": "11:05",
+      "end": "11:20",
+      "kind": "break",
+      "label_fa": "استراحت"
+     },
+     {
+      "start": "11:20",
+      "end": "12:35",
+      "kind": "study",
+      "label_fa": "بلوک ۳ سنگین دوم",
+      "weight": "heavy"
+     },
+     {
+      "start": "12:35",
+      "end": "14:00",
+      "kind": "lunch",
+      "label_fa": "ناهار و استراحت"
+     },
+     {
+      "start": "14:00",
+      "end": "14:25",
+      "kind": "nap",
+      "label_fa": "چرت"
+     },
+     {
+      "start": "14:30",
+      "end": "15:30",
+      "kind": "study",
+      "label_fa": "بلوک ۴ سبک: تست حفظی",
+      "weight": "light"
+     },
+     {
+      "start": "15:30",
+      "end": "15:45",
+      "kind": "break",
+      "label_fa": "استراحت"
+     },
+     {
+      "start": "15:45",
+      "end": "17:00",
+      "kind": "study",
+      "label_fa": "بلوک ۵ تشریحی نهایی ۷۵ دقیقه",
+      "weight": "medium"
+     },
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "kind": "free",
+      "label_fa": "ورزش/بیرون"
+     },
+     {
+      "start": "18:00",
+      "end": "19:15",
+      "kind": "study",
+      "label_fa": "بلوک ۶ فرهنگیان: هوش + تعلیم و تربیت",
+      "weight": "medium"
+     },
+     {
+      "start": "19:15",
+      "end": "20:15",
+      "kind": "dinner",
+      "label_fa": "شام"
+     },
+     {
+      "start": "20:15",
+      "end": "21:15",
+      "kind": "study",
+      "label_fa": "بلوک ۷ سبک: عروض/لغت/تکلیف شب",
+      "weight": "light"
+     },
+     {
+      "start": "21:15",
+      "end": "21:40",
+      "kind": "review",
+      "label_fa": "مرور روز"
+     },
+     {
+      "start": "23:00",
+      "end": "07:00",
+      "kind": "sleep",
+      "label_fa": "خواب"
+     }
+    ]
+   },
+   "fri_home_review": {
+    "days": [
+     "fri"
+    ],
+    "study_h": {
+     "floor": 4,
+     "target": 7,
+     "ceiling": 8.5
+    },
+    "slots": [
+     {
+      "start": "07:30",
+      "end": "08:00",
+      "kind": "wake",
+      "label_fa": "بیداری"
+     },
+     {
+      "start": "08:00",
+      "end": "10:00",
+      "kind": "study",
+      "label_fa": "آزمونک یا آزمون جامع هفته (هم‌ساعت کنکور)",
+      "weight": "heavy"
+     },
+     {
+      "start": "10:00",
+      "end": "10:20",
+      "kind": "break",
+      "label_fa": "استراحت"
+     },
+     {
+      "start": "10:20",
+      "end": "12:00",
+      "kind": "study",
+      "label_fa": "تحلیل آزمون + دفتر خطا",
+      "weight": "medium"
+     },
+     {
+      "start": "12:00",
+      "end": "14:30",
+      "kind": "lunch",
+      "label_fa": "ناهار، خانواده، چرت"
+     },
+     {
+      "start": "14:30",
+      "end": "16:30",
+      "kind": "buffer",
+      "label_fa": "بلوک جبرانی: کارهای جامانده هفته",
+      "weight": "medium",
+      "buffer": true
+     },
+     {
+      "start": "16:30",
+      "end": "17:30",
+      "kind": "study",
+      "label_fa": "مرور هفتگی فاصله‌دار",
+      "weight": "light"
+     },
+     {
+      "start": "17:30",
+      "end": "21:00",
+      "kind": "free",
+      "label_fa": "آزاد"
+     },
+     {
+      "start": "21:00",
+      "end": "21:30",
+      "kind": "plan",
+      "label_fa": "چیدن هفتهٔ بعد خودکار + بستن کوله"
+     },
+     {
+      "start": "22:00",
+      "end": "05:00",
+      "kind": "sleep",
+      "label_fa": "خواب زود برای شنبه"
+     }
+    ]
+   }
+  },
+  "weekly_hours": {
+   "floor": 17,
+   "target": 36,
+   "ceiling": 44,
+   "status": "derived",
+   "note_fa": "بازهٔ روز کاری v3 (۲-۴ سرباز، ۴-۶ شاغل) + ۸-۹ ساعت روز خانه که کاربر گفته"
+  },
+  "cooking": {
+   "status": "estimate",
+   "lunch_min": 60,
+   "dinner_min": 45,
+   "tip_fa": "ناهار را دو برابر بپز: شام فقط گرم‌کردن. شنبه از خانه غذای ۲ وعده ببر. پخت را با کارت‌های حفظی یا فایل صوتی همراه کن."
+  },
+  "nap": {
+   "status": "sourced",
+   "target_min": [
+    10,
+    20
+   ],
+   "alarm_min": 25,
+   "latest_start": "15:30",
+   "note_fa": "۱۰ دقیقه بهترین سود فوری؛ بالای ۳۰ دقیقه اینرسی خواب. دیرتر از ۱۶ نخواب که خواب شب خراب نشود.",
+   "src": [
+    "brooks_lack_2006_nap",
+    "sleep2023_nap_duration",
+    "dutheil2021_nap_meta"
+   ]
+  },
+  "after_teaching_fatigue": {
+   "status": "derived",
+   "rules_fa": [
+    "۲۰-۴۰ دقیقه بعد از کلاس درس نخوان: آشپزی، ناهار، چرت.",
+    "شروع با کار فعال کوتاه (مرور سررسید، ۵ تست) نه خواندن طولانی.",
+    "اگر خیلی خسته بودی: بلوک ۱ را با بلوک سبک جابه‌جا کن، حذف نکن."
+   ]
+  },
+  "presets": {
+   "wake_school": "06:00",
+   "wake_commute": "05:00",
+   "wake_home": "07:00",
+   "teaching": [
+    "07:00",
+    "14:00"
+   ],
+   "wed_teaching_end": "12:00",
+   "editable": true
+  }
+ },
+ "dead_time_tasks": {
+  "status": "derived",
+  "rules_fa": [
+   "هر کار ۵ تا ۱۵ دقیقه و قطع‌شدنی.",
+   "آفلاین، روی گوشی یا کارت کاغذی.",
+   "بدون کار سنگین، بدون کتاب بزرگ، بدون تست طولانی.",
+   "اپ یک صف کارت کار مرده می‌سازد؛ هر وقت ماشین رسید، همان‌جا قطع کن و بعداً ادامه بده."
+  ],
+  "tasks": [
+   {
+    "id": "leitner_arabic",
+    "fa": "مرور کارت‌های لغت عربی",
+    "min": 10,
+    "offline": true
+   },
+   {
+    "id": "leitner_english",
+    "fa": "مرور کارت‌های لغت انگلیسی",
+    "min": 10,
+    "offline": true
+   },
+   {
+    "id": "mistake_notebook",
+    "fa": "خواندن ۵ اشتباه دفتر خطا",
+    "min": 5,
+    "offline": true
+   },
+   {
+    "id": "definitions_cards",
+    "fa": "کارت تعریف‌های اقتصاد و روان‌شناسی",
+    "min": 10,
+    "offline": true
+   },
+   {
+    "id": "sociology_concepts",
+    "fa": "کارت مفهوم‌های جامعه‌شناسی",
+    "min": 10,
+    "offline": true
+   },
+   {
+    "id": "history_dates",
+    "fa": "کارت تاریخ‌ها و رویدادها",
+    "min": 10,
+    "offline": true
+   },
+   {
+    "id": "arayeh_cards",
+    "fa": "کارت آرایه‌های ادبی",
+    "min": 10,
+    "offline": true
+   },
+   {
+    "id": "dini_ayat",
+    "fa": "آیات و ترجمه دینی برای نهایی",
+    "min": 10,
+    "offline": true
+   },
+   {
+    "id": "farsi_hefz",
+    "fa": "حفظ شعر و معنی واژه فارسی",
+    "min": 10,
+    "offline": true
+   },
+   {
+    "id": "voice_summary",
+    "fa": "گوش دادن خلاصهٔ صوتی خودت",
+    "min": 10,
+    "offline": true
+   },
+   {
+    "id": "mental_recall",
+    "fa": "یادآوری ذهنی تیترهای درس دیروز",
+    "min": 5,
+    "offline": true
+   },
+   {
+    "id": "mini_tests_printed",
+    "fa": "۵ تست کوتاه چاپی حفظی",
+    "min": 10,
+    "offline": true,
+    "needs_pen": true
+   }
+  ],
+  "teaching_breaks": {
+   "micro_min": 5,
+   "tasks": [
+    "leitner_arabic",
+    "leitner_english",
+    "mistake_notebook",
+    "mental_recall"
+   ]
+  },
+  "excluded_fa": [
+   "ریاضی و قواعد سنگین عربی",
+   "درس جدید از کتاب",
+   "آزمون زمان‌دار"
+  ]
+ },
+ "chronobiology": {
+  "status": "sourced (curve) + derived (subject mapping)",
+  "attention_curve": [
+   {
+    "from": "07:00",
+    "to": "10:00",
+    "level": "low_rising"
+   },
+   {
+    "from": "10:00",
+    "to": "14:00",
+    "level": "good"
+   },
+   {
+    "from": "14:00",
+    "to": "16:00",
+    "level": "dip"
+   },
+   {
+    "from": "16:00",
+    "to": "22:00",
+    "level": "good"
+   },
+   {
+    "from": "22:00",
+    "to": "04:00",
+    "level": "low"
+   }
+  ],
+  "curve_src": [
+   "valdez2019_attention",
+   "chronint2026_postlunch"
+  ],
+  "caveat_fa": "اثر تیپ صبحی/عصری در جوانان ضعیف و ناپایدار است؛ پس اپ قانون سخت نگذارد و به کاربر اجازهٔ جابه‌جایی بدهد.",
+  "caveat_src": [
+   "synchrony_review2025",
+   "collabra2023_no_boost"
+  ],
+  "subject_weight": {
+   "heavy": [
+    "math",
+    "arabic_grammar",
+    "fonoon_aruz",
+    "logic",
+    "philosophy",
+    "hoosh_farhangian"
+   ],
+   "medium": [
+    "literature_arayeh",
+    "arabic_translation",
+    "tashrihi_nahaei",
+    "history",
+    "geography"
+   ],
+   "light": [
+    "psychology",
+    "economy",
+    "sociology",
+    "dini",
+    "talim_tarbiat",
+    "vocab",
+    "english_nahaei"
+   ]
+  },
+  "placement_rules_fa": [
+   "درس سنگین: اولین بلوک بعد از چرت (۱۵:۴۵-۱۷:۰۰) در روز مدرسه؛ ۸-۹:۳۰ و ۱۱:۲۰-۱۲:۳۵ در روز خانه.",
+   "حفظی‌ها (روان‌شناسی، اقتصاد، جامعه، تاریخ، جغرافیا): بلوک‌های عصر و شب با تست.",
+   "۱۴:۰۰-۱۵:۳۰ افت بعد ناهار: درس سنگین نگذار؛ آشپزی، ناهار، چرت.",
+   "۲۰-۳۰ دقیقه آخر شب: مرور همان روز و لغت؛ خواب بعد از یادگیری تثبیت را بهتر می‌کند.",
+   "هر روز سنگین-سبک یکی‌درمیان؛ دو بلوک سنگین پشت‌سرهم نه.",
+   "دو درس شبیه (تاریخ و جغرافیا، جامعه و روان‌شناسی) پشت‌سرهم نه."
+  ],
+  "evidence_src": [
+   "sleep2020_factual",
+   "cousins2018_nap_vs_cram",
+   "nap_meta_smrv2022"
+  ]
+ },
+ "flex_and_perfectionism": {
+  "status": "sourced (principles) + derived (rules)",
+  "principles": [
+   {
+    "id": "self_compassion",
+    "fa": "بعد از روز بد، خودت را ببخش؛ احساس منفی کمتر یعنی شروع دوباره سریع‌تر.",
+    "src": [
+     "wohl2010_selfforgiveness",
+     "sirois2014_selfcompassion"
+    ]
+   },
+   {
+    "id": "if_then_plans",
+    "fa": "برنامهٔ اگر-آنگاه: اگر ماشین دیر کرد، مرور کارت‌های حفظی؛ اگر بلوک از دست رفت، نسخهٔ کوتاهش.",
+    "src": [
+     "gollwitzer_sheeran2006",
+     "implint_meta2024"
+    ]
+   },
+   {
+    "id": "floor_ceiling",
+    "fa": "هر روز یک کف کوچک و یک سقف؛ رسیدن به کف یعنی روز موفق.",
+    "src": [
+     "konkoorsalam_farhangian"
+    ]
+   },
+   {
+    "id": "buffer",
+    "fa": "هر هفته یک بلوک جبرانی ۲ ساعته در جمعه؛ هیچ کاری گم نمی‌شود، فقط جابه‌جا می‌شود.",
+    "src": []
+   },
+   {
+    "id": "no_whole_day_failure",
+    "fa": "روز به بلوک تقسیم می‌شود؛ از دست رفتن یک بلوک فقط همان بلوک است.",
+    "src": []
+   }
+  ],
+  "minimum_viable_day": {
+   "minutes": 45,
+   "plan": [
+    [
+     "0",
+     "10",
+     "مرور سررسید"
+    ],
+    [
+     "10",
+     "35",
+     "یک درس اولویت‌دار: ۱۵ خواندن + ۸ تست"
+    ],
+    [
+     "35",
+     "45",
+     "۲ سؤال تشریحی یا تکلیف شب"
+    ]
+   ],
+   "note_fa": "وقتی روز خیلی سخت است، اپ همین را پیشنهاد می‌دهد و روز را موفق ثبت می‌کند."
+  },
+  "rescue_the_day": {
+   "trigger": "بلوک از دست رفت یا کاربر دیر شروع کرد",
+   "algorithm_fa": [
+    "۱. بلوک‌های گذشته را «جابه‌جاشده» علامت بزن، نه «از دست رفته».",
+    "۲. باقی‌ماندهٔ روز را از همین الان دوباره بچین: اول مرور سررسید و تکلیف شب، بعد درس اولویت‌دار، بعد بقیه.",
+    "۳. اگر وقت کم است، هر بلوک را به نسخهٔ کوتاهش ببر: خواندن کمتر، همان تست‌ها.",
+    "۴. هرچه جا نماند، خودکار برود به بلوک جبرانی جمعه یا روز خانهٔ بعدی.",
+    "۵. هدف روز را به کف برسان و همان را موفقیت حساب کن.",
+    "۶. پیام فقط تشویقی و یک‌خطی."
+   ],
+   "priority_order": [
+    "due_review",
+    "homework_tonight",
+    "tashrihi",
+    "priority_new_lesson",
+    "tests",
+    "other"
+   ],
+   "shrink_ratio": 0.5
+  },
+  "banned_phrases": [
+   "نمی‌رسی",
+   "نمی‌شه رسوند",
+   "جا نمی‌شود",
+   "جا نمی‌شه",
+   "عقب افتادی",
+   "وقت کم است",
+   "از دست دادی",
+   "شکست"
+  ],
+  "message_style": {
+   "max_chars": 45,
+   "one_line": true,
+   "no_parentheses": true,
+   "no_teacher_names": true,
+   "tone": "گرم، کوتاه، عمل‌محور"
+  },
+  "message_templates_fa": [
+   "یک بلوک جابه‌جا شد؛ بقیهٔ روز آماده است.",
+   "از همین الان شروع کنیم؛ برنامه تازه شد.",
+   "کف امروز ۴۵ دقیقه است؛ همین کافی است.",
+   "این کار رفت به بلوک جبرانی جمعه.",
+   "۱۰ دقیقه مرور، بعد ادامه می‌دهیم.",
+   "امروز هم یک قدم جلو رفتی.",
+   "نسخهٔ کوتاه این درس آماده است.",
+   "ماشین دیر کرد؟ کارت‌های حفظی آماده‌اند.",
+   "خسته‌ای؟ اول چرت، بعد درس.",
+   "یک تست بزن؛ شروع همیشه سخت‌ترین است.",
+   "کف امروز پر شد؛ هرچه بیشتر، جایزه.",
+   "بلوک بعدی سبک است؛ با خیال راحت.",
+   "تکلیف امشب فقط ۱۵ دقیقه است.",
+   "دیروز را بخشیدیم؛ امروز مال توست.",
+   "یک ساعت فقط یک ساعت است؛ روز هنوز مال توست.",
+   "درس جدید فردا، امشب فقط مرور.",
+   "همین ۲ سؤال تشریحی امروز را ارزشمند کرد.",
+   "هفته‌ات مرتب است؛ جمعه همه را جمع می‌کنیم.",
+   "عالی بود؛ فردا ادامه می‌دهیم.",
+   "برنامه با تو تنظیم شد، نه تو با برنامه."
+  ]
+ },
+ "consolidation_session": {
+  "status": "derived (v3 evidence_rules: retrieval, spacing, test_first) + کاربر",
+  "pattern_fa": "هر جلسهٔ یک درس: ۱) مرور فعال درس‌های قبلی همان درس ۲) تست درس‌های قبلی ۳) تحلیل ۴) خواندن درس جدید ۵) تست درس جدید ۶) تحلیل ۷) تشریحی کوتاه اگر درس نهایی دارد.",
+  "example_fa": "اقتصاد امروز: مرور درس ۱ و ۲ + ۱۲ تست + تحلیل؛ خواندن درس ۳ و ۴ + ۱۲ تست + تحلیل.",
+  "rules": {
+   "prev_lessons_back": 2,
+   "prev_window_days": [
+    1,
+    3
+   ],
+   "new_lessons_per_session": {
+    "memorization": 2,
+    "analytic": 1
+   },
+   "analysis_ratio": {
+    "very_weak": 1.0,
+    "weak": 1.0,
+    "medium": 0.75,
+    "good": 0.6,
+    "excellent": 0.5
+   },
+   "max_tests_one_sitting": 40
+  },
+  "by_level": {
+   "very_weak": {
+    "session_min": 90,
+    "review_min": 10,
+    "review_tests": 6,
+    "new_read_min": 40,
+    "new_tests": 8,
+    "tashrihi_min": 10
+   },
+   "weak": {
+    "session_min": 100,
+    "review_min": 10,
+    "review_tests": 10,
+    "new_read_min": 40,
+    "new_tests": 10,
+    "tashrihi_min": 10
+   },
+   "medium": {
+    "session_min": 105,
+    "review_min": 10,
+    "review_tests": 12,
+    "new_read_min": 35,
+    "new_tests": 15,
+    "tashrihi_min": 10
+   },
+   "good": {
+    "session_min": 110,
+    "review_min": 8,
+    "review_tests": 15,
+    "new_read_min": 30,
+    "new_tests": 20,
+    "tashrihi_min": 8
+   },
+   "excellent": {
+    "session_min": 110,
+    "review_min": 8,
+    "review_tests": 20,
+    "new_read_min": 25,
+    "new_tests": 25,
+    "tashrihi_min": 8
+   }
+  },
+  "subject_overrides": {
+   "math": {
+    "new_lessons": 0.5,
+    "tests_factor": 0.6,
+    "note_fa": "نیم درس در جلسه؛ مثال حل کن، بعد تست"
+   },
+   "arabic": {
+    "new_lessons": 0.5,
+    "tests_factor": 0.7,
+    "note_fa": "قواعد نیم درس؛ ترجمه هر جلسه"
+   },
+   "fonoon": {
+    "new_lessons": 1,
+    "tests_factor": 0.8
+   },
+   "psychology": {
+    "new_lessons": 1,
+    "tests_factor": 1.0,
+    "note_fa": "درس‌های روان‌شناسی بلندند: ۱ درس در جلسه"
+   },
+   "economy": {
+    "new_lessons": 2,
+    "tests_factor": 1.0
+   },
+   "sociology": {
+    "new_lessons": 2,
+    "tests_factor": 1.0
+   },
+   "history": {
+    "new_lessons": 2,
+    "tests_factor": 1.0
+   },
+   "geography": {
+    "new_lessons": 2,
+    "tests_factor": 1.0
+   }
+  },
+  "nightly_homework": {
+   "fa": "تکلیف شب: هر درسی که امروز خواندی، شب ۱۵-۲۰ دقیقه بدون کتاب",
+   "items": [
+    {
+     "fa": "۵ سؤال کوتاه از حفظ بنویس",
+     "min": 7
+    },
+    {
+     "fa": "۳ تست غلط امروز را دوباره بزن",
+     "min": 5
+    },
+    {
+     "fa": "خلاصهٔ ۵ خطی درس جدید",
+     "min": 5
+    }
+   ],
+   "min_by_level": {
+    "very_weak": 15,
+    "weak": 20,
+    "medium": 20,
+    "good": 15,
+    "excellent": 15
+   }
+  },
+  "daily_tashrihi": {
+   "fa": "هر روز تشریحی برای ترمیم معدل",
+   "min_school_day": {
+    "very_weak": 40,
+    "weak": 40,
+    "medium": 30,
+    "good": 25,
+    "excellent": 20
+   },
+   "min_home_day": {
+    "very_weak": 75,
+    "weak": 75,
+    "medium": 60,
+    "good": 45,
+    "excellent": 40
+   },
+   "questions_per_30min": {
+    "very_weak": 5,
+    "weak": 6,
+    "medium": 8,
+    "good": 10,
+    "excellent": 12
+   },
+   "rotation_fa": "اول درس نهایی همان روز؛ بعد درس‌های فقط‌نهایی به نوبت: فارسی، دینی، انگلیسی، سلامت و بهداشت.",
+   "method_fa": "جواب را کامل بنویس، با پاسخ‌نامهٔ نهایی سال‌های قبل تصحیح کن، بارم بده."
+  }
+ },
+ "score_yield": {
+  "status": "snippet + derived",
+  "top_student_percent": {
+   "rank1_1402_nikookar": {
+    "math": 38.34,
+    "literature": 67.78,
+    "social_sciences": 91.12,
+    "psychology": 82.23,
+    "arabic": 100,
+    "history_geography": 60,
+    "philosophy_logic": 76.67,
+    "economy": 100,
+    "src": "p30_rank1_1402"
+   },
+   "rank2_1402": {
+    "math": 23,
+    "literature": 80,
+    "social_sciences": 91,
+    "psychology": 91,
+    "arabic": 100,
+    "history_geography": 53,
+    "philosophy_logic": 68,
+    "economy": 82,
+    "src": "kdarsi_rank2"
+   },
+   "bands_1398": {
+    "src": "parvaz99_percent",
+    "note_fa": "قدیمی و با دروس عمومی؛ فقط برای مقایسهٔ نسبی",
+    "rank_1_100": {
+     "economy": [
+      85,
+      90
+     ],
+     "sociology": [
+      80,
+      90
+     ],
+     "psychology": [
+      80,
+      90
+     ],
+     "literature": [
+      80,
+      85
+     ],
+     "arabic": [
+      70,
+      80
+     ],
+     "history_geography": [
+      65,
+      75
+     ],
+     "philosophy_logic": [
+      60,
+      70
+     ],
+     "math": [
+      40,
+      50
+     ]
+    },
+    "rank_500_1000": {
+     "economy": [
+      70,
+      80
+     ],
+     "sociology": [
+      50,
+      60
+     ],
+     "psychology": [
+      55,
+      70
+     ],
+     "literature": [
+      45,
+      55
+     ],
+     "arabic": [
+      40,
+      50
+     ],
+     "history_geography": [
+      40,
+      50
+     ],
+     "philosophy_logic": [
+      40,
+      50
+     ],
+     "math": [
+      25,
+      30
+     ]
+    }
+   }
+  },
+  "easiest_to_score_order": [
+   "economy",
+   "psychology",
+   "sociology",
+   "arabic",
+   "literature",
+   "philosophy_logic",
+   "history_geography",
+   "math"
+  ],
+  "realistic_targets_for_user_fa": {
+   "economy": "۷۰-۹۰٪",
+   "psychology": "۶۰-۸۰٪",
+   "sociology": "۶۰-۸۰٪",
+   "history_geography": "۴۰-۶۰٪",
+   "philosophy_logic": "۳۰-۵۰٪",
+   "literature": "۳۰-۵۰٪",
+   "arabic": "۲۰-۴۰٪",
+   "math": "۱۰-۲۵٪"
+  },
+  "note_fa": "روان‌شناسی ۱۵ سؤال: ۵ آسان، ۵ متوسط، ۵ سخت در ۱۴۰۲؛ پس ۱۰۰٪ ممکن است ولی بخش سخت تست زیاد می‌خواهد. اقتصاد کوتاه و پربازده است. این اعداد برآوردند، نه قول.",
+  "plan_effect": "economy, psychology, sociology زودتر و با تست بیشتر؛ پاس ۱ این سه تا دی تمام شود."
+ },
+ "farhangian_booklet": {
+  "status": "fetched + snippet",
+  "structure": {
+   "hoosh_estedad_moallemi": {
+    "questions": 20,
+    "minutes": 40,
+    "coef": 3
+   },
+   "talim_tarbiat_eslami": {
+    "questions": 20,
+    "minutes": 20,
+    "coef": 2
+   },
+   "total_minutes": 60,
+   "src": [
+    "konkoorsalam_farhangian",
+    "medicalstus_farhangian1405"
+   ],
+   "note_fa": "اعداد ۱۴۰۵؛ دفترچهٔ ۱۴۰۶ هنوز اعلام نشده"
+  },
+  "selection": {
+   "min_taraz_each_booklet": 5000,
+   "interview_invite": {
+    "group_booklet": 0.6,
+    "farhangian_booklet": 0.4
+   },
+   "final": {
+    "sabeghe": 0.5,
+    "interview": 0.25,
+    "group_booklet": 0.15,
+    "farhangian_booklet": 0.1
+   },
+   "src": "konkoorsalam_farhangian"
+  },
+  "hoosh_breakdown": {
+   "reading_comprehension": 4,
+   "logic_reasoning": 3,
+   "analysis": 5,
+   "spatial": 3,
+   "math_iq": 5,
+   "src": "konkoorsalam_farhangian"
+  },
+  "talim_sources_fa": "۳ فصل اول «مهارت معلمی» + دین و زندگی دهم درس ۹-۱۴ و یازدهم درس ۱۶-۱۸ برای انسانی",
+  "talim_src": [
+   "blitz_farhangian",
+   "maktabeno_farhangian"
+  ],
+  "plan": {
+   "status": "derived",
+   "hours_total": {
+    "hoosh": [
+     60,
+     80
+    ],
+    "talim": [
+     25,
+     35
+    ]
+   },
+   "weekly_h_by_phase": [
+    {
+     "from": "1405/09",
+     "to": "1405/10",
+     "hoosh": 1.5,
+     "talim": 0.5
+    },
+    {
+     "from": "1405/11",
+     "to": "1405/12",
+     "hoosh": 2.5,
+     "talim": 1
+    },
+    {
+     "from": "1406/01",
+     "to": "1406/02",
+     "hoosh": 3,
+     "talim": 1.5
+    },
+    {
+     "from": "1406/03",
+     "to": "konkur",
+     "hoosh": 3,
+     "talim": 1.5,
+     "note_fa": "در خرداد نهایی‌ها اولویت دارند؛ فرهنگیان فقط آزمونک"
+    }
+   ],
+   "session_fa": "هوش: ۲۰ تست زمان‌دار ۴۰ دقیقه + ۲۰ دقیقه تحلیل؛ تعلیم و تربیت: ۲۰ دقیقه خواندن + ۲۰ تست ۲۰ دقیقه‌ای",
+   "day_slot": "thu_full_home بلوک ۶ + یک بلوک کوتاه در جمعه"
+  }
+ },
+ "tarmim_moadel": {
+  "status": "fetched + snippet",
+  "rules": {
+   "sabeghe_share": {
+    "grade11": 0.17,
+    "grade12": 0.43,
+    "konkur": 0.4,
+    "src": "konkurstudy_sabeghe"
+   },
+   "grade11_effective_courses_ensani": [
+    "farsi11",
+    "arabi11",
+    "dini11",
+    "english11",
+    "tarikh11",
+    "jameeh11"
+   ],
+   "grade12_effective": "همهٔ دروس نهایی دوازدهم",
+   "grade10": "اثر ندارد",
+   "first_time": "تک‌درس یا چند/همهٔ دروس",
+   "repeat": "باید همهٔ دروس نهایی آن پایه انتخاب شود؛ دفعات نامحدود",
+   "score_rule_conflict_fa": "درس‌ما: همیشه نمرهٔ بالاتر حساب می‌شود؛ مدیکال و راندو: در ترمیم مجدد نمرهٔ جدید ملاک است. تا شیوه‌نامهٔ ۱۴۰۶، اپ فرض محتاط بگیرد: نمرهٔ جدید ملاک است.",
+   "absence": "غیبت در یک آزمون ممکن است کل نوبت ترمیم را بی‌اثر کند",
+   "diploma": "نمرهٔ ترمیم معدل دیپلم را عوض نمی‌کند؛ فقط سابقهٔ کنکور",
+   "registration": {
+    "portal": "my.medu.ir",
+    "window_estimate": "اسفند ۱۴۰۵ تا اردیبهشت ۱۴۰۶",
+    "fee_estimate_toman_per_course": 95000,
+    "status": "estimate"
+   },
+   "src": [
+    "medicalstus_tarmim",
+    "darsema_tarmim",
+    "randoteam_tarmim"
+   ]
+  },
+  "nahaei_1406_schedule": {
+   "published": false,
+   "estimate_start": "1406/03/02",
+   "estimate_end": "1406/03/31",
+   "note_fa": "تا ۸ آذر ۱۴۰۵ رسمی نشده؛ ۱۴۰۵ به تیر-مرداد رفت. اپ تاریخ هر درس را قابل ویرایش بگذارد.",
+   "src": [
+    "megop_nahaei1406"
+   ]
+  },
+  "grade12_nahaei_courses": [
+   "dini12",
+   "farsi12",
+   "joghrafi12",
+   "riazi12",
+   "arabi12",
+   "english12",
+   "falsafe12",
+   "jameeh12",
+   "salamat12",
+   "tarikh12",
+   "fonoon12"
+  ],
+  "data_gaps": [
+   "salamat12 (سلامت و بهداشت) در books.json نیست",
+   "نگارش ۳: بخشی از امتحان فارسی ۳ یا جدا؟ تأیید نشد",
+   "وضعیت گذراندن نهایی یازدهم توسط کاربر (فارغ‌التحصیل چه سالی) نامعلوم؛ اپ یک تیک «نهایی یازدهم را ترمیم می‌کنم» داشته باشد"
+  ],
+  "passes_plan": {
+   "status": "derived",
+   "today": "1405/09/08",
+   "days_to_nahaei_start": 174,
+   "passes": [
+    {
+     "n": 1,
+     "name_fa": "دور اول: فهم + تشریحی درس‌به‌درس",
+     "from": "1405/09/09",
+     "to": "1405/12/15",
+     "weeks": 14,
+     "time_share": 0.55,
+     "content_fa": "همراه برنامهٔ کنکور؛ هر درس نهایی بعد از خواندن، ۱۰-۲۰ دقیقه تشریحی همان درس"
+    },
+    {
+     "n": 2,
+     "name_fa": "دور دوم: سؤال‌های نهایی سال‌های قبل",
+     "from": "1405/12/16",
+     "to": "1406/02/10",
+     "weeks": 8,
+     "time_share": 0.3,
+     "content_fa": "برای هر درس ۳-۴ امتحان نهایی سال‌های قبل، فصل‌به‌فصل؛ نوروز روزهای خانه بیشتر"
+    },
+    {
+     "n": 3,
+     "name_fa": "دور سوم: جمع‌بندی سریع + امتحان کامل",
+     "from": "1406/02/11",
+     "to": "nahaei_exam_day",
+     "weeks": 3,
+     "time_share": 0.15,
+     "content_fa": "هر درس ۲ امتحان کامل زمان‌دار + روز قبل امتحان فقط همان درس"
+    }
+   ],
+   "hours_estimate": {
+    "grade12_pages": 1181,
+    "grade11_six_pages": 865,
+    "min_per_page_pass1": {
+     "memorization": 3,
+     "skill": 6
+    },
+    "pass2_ratio": 0.45,
+    "pass3_ratio": 0.2,
+    "note_fa": "درس‌های مشترک کنکور و نهایی (جامعه، تاریخ، جغرافیا، فلسفه، فنون، عربی، ریاضی) با همان مطالعهٔ کنکور پوشش می‌گیرند؛ فقط تشریحی اضافه دارند."
+   },
+   "shared_konkur_nahaei": [
+    "fonoon12",
+    "arabi12",
+    "riazi12",
+    "joghrafi12",
+    "tarikh12",
+    "jameeh12",
+    "falsafe12",
+    "arabi11",
+    "tarikh11",
+    "jameeh11"
+   ],
+   "nahaei_only": [
+    "farsi12",
+    "dini12",
+    "english12",
+    "salamat12",
+    "farsi11",
+    "dini11",
+    "english11"
+   ],
+   "exam_period_rule_fa": "در دورهٔ امتحان: روز قبل هر امتحان فقط همان درس؛ روز امتحان بعدازظهر استراحت + ۱ بلوک سبک کنکور؛ بین امتحان‌ها اقتصاد/روان‌شناسی سبک ادامه دارد.",
+   "grade11_rule_fa": "اگر تیک ترمیم یازدهم روشن است: ۶ درس یازدهم هم وارد دور ۲ و ۳ شوند؛ تاریخ ۲ و جامعه ۲ و عربی ۲ هم‌زمان کنکورند."
+  }
+ },
+ "gaps": [
+  "برنامهٔ رسمی نهایی خرداد ۱۴۰۶",
+  "تکلیف دقیق نمره در ترمیم مجدد ۱۴۰۶",
+  "تعداد سؤال و زمان دفترچهٔ فرهنگیان ۱۴۰۶",
+  "زمان واقعی ماشین‌های عمومی شهر-روستا (فقط زمان رانندگی و گفتهٔ کاربر)",
+  "آمار رسمی میانگین درصد رتبه‌های زیر ۱۰۰۰ انسانی ۱۴۰۴-۱۴۰۵",
+  "پژوهش مستقیم دربارهٔ خستگی بعد از تدریس و زمان مطالعه"
+ ]
+}

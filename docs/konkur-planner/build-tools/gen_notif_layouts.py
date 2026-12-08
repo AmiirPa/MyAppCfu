@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Generates the v7 notification layouts: 5 families x 3 alignments (big), 3 small + 3 heads-up variants, shared ids."""
+import os
+R = os.path.join(os.path.dirname(__file__), '..', 'app', 'src', 'main', 'res')
+L = os.path.join(R, 'layout'); D = os.path.join(R, 'drawable')
+NS = 'xmlns:android="http://schemas.android.com/apk/res/android"'
+ALIGNS = {'r': ('rtl', 'right'), 'c': ('rtl', 'center_horizontal'), 'l': ('ltr', 'left')}
+
+def tv(id_, size, bold=False, extra=''):
+    return (f'<TextView android:id="@+id/{id_}" android:layout_width="match_parent" android:layout_height="wrap_content" '
+            f'android:textSize="{size}sp" android:maxLines="1" android:ellipsize="end" android:singleLine="true" '
+            f'android:textDirection="rtl" android:fontFamily="{"sans-serif-medium" if bold else "sans-serif"}" '
+            f'{"android:textStyle=\"bold\" " if bold else ""}android:includeFontPadding="false" {extra}/>')
+
+def chrono(size, w='wrap_content'):
+    return (f'<Chronometer android:id="@+id/nv_chrono" android:layout_width="{w}" android:layout_height="wrap_content" '
+            f'android:textSize="{size}sp" android:textStyle="bold" android:fontFamily="sans-serif-condensed" android:includeFontPadding="false" '
+            f'android:layoutDirection="ltr" android:textDirection="ltr" android:singleLine="true" android:visibility="gone" />')
+
+def icon(sz):
+    return (f'<FrameLayout android:id="@+id/nv_icon_box" android:layout_width="{sz}dp" android:layout_height="{sz}dp" android:layout_marginEnd="10dp">'
+            f'<ImageView android:id="@+id/nv_icon_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/nv_circle" android:importantForAccessibility="no"/>'
+            f'<ImageView android:id="@+id/nv_icon" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="{max(5, sz//5)}dp" android:src="@drawable/nv_ic_book" android:importantForAccessibility="no"/>'
+            f'</FrameLayout>')
+
+def strip():
+    return '<ImageView android:id="@+id/nv_strip" android:layout_width="4dp" android:layout_height="match_parent" android:layout_marginEnd="10dp" android:src="@drawable/nv_bar" android:scaleType="fitXY" android:importantForAccessibility="no"/>'
+
+def prog(h, extra=''):
+    return (f'<ProgressBar android:id="@+id/nv_prog" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" '
+            f'android:layout_height="{h}dp" android:layout_marginTop="8dp" android:max="1000" android:progress="0" '
+            f'android:progressDrawable="@drawable/nv_prog_{"thick" if h >= 6 else "thin"}" android:visibility="gone" {extra}/>')
+
+def next_row(g):
+    return (f'<LinearLayout android:id="@+id/nv_next_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" '
+            f'android:gravity="center_vertical|{g}" android:layout_marginTop="7dp" android:visibility="gone">'
+            f'<ImageView android:id="@+id/nv_next_dot" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginEnd="6dp" android:src="@drawable/nv_circle" android:importantForAccessibility="no"/>'
+            f'<TextView android:id="@+id/nv_next" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12.5sp" android:singleLine="true" android:ellipsize="end" android:textDirection="rtl" android:fontFamily="sans-serif-medium"/>'
+            f'</LinearLayout>')
+
+def buttons():
+    def b(i):
+        return (f'<FrameLayout android:id="@+id/nv_b{i}" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" '
+                f'{"android:layout_marginStart=\"6dp\" " if i > 1 else ""}android:visibility="gone">'
+                f'<ImageView android:id="@+id/nv_b{i}_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/nv_pill" android:scaleType="fitXY" android:importantForAccessibility="no"/>'
+                f'<TextView android:id="@+id/nv_b{i}_t" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_gravity="center" android:gravity="center" android:drawablePadding="4dp" '
+                f'android:textSize="13.5sp" android:singleLine="true" android:textDirection="rtl" android:fontFamily="sans-serif-medium" android:textStyle="bold" '
+                f'android:paddingStart="3dp" android:paddingEnd="3dp" android:clickable="true" android:focusable="true"/>'
+                f'</FrameLayout>')
+    return (f'<LinearLayout android:id="@+id/nv_btn_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" '
+            f'android:layoutDirection="rtl" android:layout_marginTop="10dp" android:visibility="gone">{b(1)}{b(2)}{b(3)}</LinearLayout>')
+
+def shell(dirn, inner, pad=12):
+    return (f'<?xml version="1.0" encoding="utf-8"?>\n<!-- generated by tools/gen_notif_layouts.py — edit the script, not this file -->\n'
+            f'<FrameLayout {NS} android:id="@+id/nv_root" android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="{dirn}">'
+            f'<ImageView android:id="@+id/nv_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/nv_round" android:scaleType="fitXY" android:importantForAccessibility="no"/>'
+            f'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="{pad}dp">'
+            f'<ImageView android:id="@+id/nv_topstrip" android:layout_width="40dp" android:layout_height="4dp" android:layout_gravity="center_horizontal" android:layout_marginBottom="8dp" android:src="@drawable/nv_pill" android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no"/>'
+            f'{inner}</LinearLayout></FrameLayout>\n')
+
+def col(g, items, w='0dp', weight='1'):
+    return (f'<LinearLayout android:layout_width="{w}" android:layout_height="wrap_content" {f"android:layout_weight=\"{weight}\" " if weight else ""}'
+            f'android:orientation="vertical" android:gravity="{g}">{"".join(items)}</LinearLayout>')
+
+def family(name, a):
+    dirn, g = ALIGNS[a]
+    T = tv('nv_title', 15.5, True, f'android:gravity="{g}"')
+    M = tv('nv_meta', 13, False, f'android:gravity="{g}" android:layout_marginTop="3dp"')
+    center = a == 'c'
+    if name == 'card':
+        head = (f'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">'
+                f'{"" if center else strip()}{icon(42)}{col(g, [T, M])}<FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp">{chrono(26)}</FrameLayout></LinearLayout>')
+        if center:
+            head = (f'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">'
+                    f'{icon(42)}{T}{M}{chrono(28)}</LinearLayout>')
+        body = head + prog(6) + next_row(g) + buttons()
+    elif name == 'hero':
+        head = (f'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical|{g}">'
+                f'{icon(30)}<TextView android:id="@+id/nv_title" android:layout_width="{"wrap_content" if center else "0dp"}" {"" if center else "android:layout_weight=\"1\" "}android:layout_height="wrap_content" android:textSize="15sp" android:singleLine="true" android:ellipsize="end" android:textDirection="rtl" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:gravity="{g}"/></LinearLayout>')
+        big = f'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="{g}" android:layout_marginTop="4dp">{chrono(44)}</LinearLayout>'
+        body = head + big + prog(8) + M + next_row(g) + buttons()
+    elif name == 'compact':
+        head = (f'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">'
+                f'{icon(28)}{col(g, [T])}<FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp">{chrono(18)}</FrameLayout></LinearLayout>')
+        body = head + M + prog(3) + next_row(g) + buttons()
+    elif name == 'band':
+        band = (f'<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">'
+                f'<ImageView android:id="@+id/nv_band" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/nv_pill" android:scaleType="fitXY" android:importantForAccessibility="no"/>'
+                f'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical|{g}" android:padding="10dp">'
+                f'{icon(32)}{col(g, [T]) if not center else T}<FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp">{chrono(24)}</FrameLayout></LinearLayout></FrameLayout>')
+        body = band + M.replace('android:layout_marginTop="3dp"', 'android:layout_marginTop="8dp"') + prog(6) + next_row(g) + buttons()
+    else:  # split
+        left = col(g, [T, M, next_row(g)])
+        right = (f'<LinearLayout android:layout_width="96dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginStart="10dp">'
+                 f'{icon(30)}{chrono(28)}{prog(5)}</LinearLayout>')
+        row = (f'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">'
+               f'{"" if center else strip()}{left}{right}</LinearLayout>')
+        if center:
+            row = (f'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">'
+                   f'{icon(30)}{T}{chrono(30)}{prog(5)}{M}{next_row(g)}</LinearLayout>')
+        body = row + buttons()
+    return shell(dirn, body)
+
+def small(a, heads_up=False):
+    dirn, g = ALIGNS[a]
+    T = tv('nv_title', 14.5, True, f'android:gravity="{g}"')
+    M = tv('nv_meta', 12.5, False, f'android:gravity="{g}" android:layout_marginTop="2dp"')
+    head = (f'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">'
+            f'{"" if a == "c" else strip()}{icon(34)}{col(g, [T, M])}<FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp">{chrono(20)}</FrameLayout></LinearLayout>')
+    body = head + prog(3) + (buttons() if heads_up else '')
+    return shell(dirn, body, 10)
+
+os.makedirs(L, exist_ok=True)
+n = 0
+for f in ['card', 'hero', 'compact', 'band', 'split']:
+    for a in ALIGNS:
+        open(os.path.join(L, f'nv_{f}_{a}.xml'), 'w').write(family(f, a)); n += 1
+for a in ALIGNS:
+    open(os.path.join(L, f'nv_small_{a}.xml'), 'w').write(small(a)); n += 1
+    open(os.path.join(L, f'nv_hu_{a}.xml'), 'w').write(small(a, True)); n += 1
+
+def shape(name, body):
+    open(os.path.join(D, name + '.xml'), 'w').write(f'<?xml version="1.0" encoding="utf-8"?>\n{body}\n')
+shape('nv_round', f'<shape {NS} android:shape="rectangle"><solid android:color="#FFFFFFFF"/><corners android:radius="20dp"/></shape>')
+shape('nv_pill', f'<shape {NS} android:shape="rectangle"><solid android:color="#FFFFFFFF"/><corners android:radius="14dp"/></shape>')
+shape('nv_sq', f'<shape {NS} android:shape="rectangle"><solid android:color="#FFFFFFFF"/><corners android:radius="10dp"/></shape>')
+shape('nv_circle', f'<shape {NS} android:shape="oval"><solid android:color="#FFFFFFFF"/></shape>')
+shape('nv_bar', f'<shape {NS} android:shape="rectangle"><solid android:color="#FFFFFFFF"/><corners android:radius="2dp"/></shape>')
+for nm, r in [('thick', 4), ('thin', 2)]:
+    shape(f'nv_prog_{nm}', f'<layer-list {NS}><item android:id="@android:id/background"><shape><solid android:color="#33808080"/><corners android:radius="{r}dp"/></shape></item>'
+          f'<item android:id="@android:id/progress"><clip><shape><solid android:color="#FFFFFFFF"/><corners android:radius="{r}dp"/></shape></clip></item></layer-list>')
+print('layouts', n)
+
+# ---- Kotlin table: which optional ids each generated layout has (RemoteViews actions on a missing id break the post) ----
+import re, glob
+rows = []
+for p in sorted(glob.glob(os.path.join(L, 'nv_*.xml'))):
+    name = os.path.basename(p)[:-4]
+    ids = sorted(set(re.findall(r'@\+id/(nv_[a-z0-9_]+)', open(p).read())))
+    rows.append(f'        R.layout.{name} to setOf({", ".join("R.id." + i for i in ids)})')
+kt = ('package ir.konkur.planner.notify\n\nimport ir.konkur.planner.R\n\n'
+      '/** generated by tools/gen_notif_layouts.py: the ids present in each «nv_*» layout */\n'
+      'object NvIds {\n    val BY_LAYOUT: Map<Int, Set<Int>> by lazy { mapOf(\n' + ',\n'.join(rows) + '\n    ) }\n'
+      '    fun has(layout: Int, id: Int) = BY_LAYOUT[layout]?.contains(id) == true\n}\n')
+open(os.path.join(os.path.dirname(__file__), '..', 'app', 'src', 'main', 'java', 'ir', 'konkur', 'planner', 'notify', 'NvIds.kt'), 'w').write(kt)
+print('NvIds.kt', len(rows))

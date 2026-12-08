@@ -3,12 +3,10 @@ import java.time.Duration
 /*
  * Konkur planner v15.1, integrated into MyAppCfu as an Android LIBRARY module.
  *
- * Why a library module (and the engine folded into it under ir.konkur.engine):
+ * Why a library module:
  *  - its own namespace (ir.konkur.planner → its own R class), its own manifest (merged into the app), its own Room
  *    database class + file and its own KSP / Room schema folder, so nothing in the app's build or database changes;
- *  - the source's pure-JVM :engine module is compiled here instead of as a separate kotlin-jvm module because CI runs
- *    `./gradlew testDebugUnitTest`, a task a plain JVM module does not have — its tests would silently never run — and
- *    because AGP 9's built-in Kotlin makes a second Kotlin plugin flavour in the build an avoidable risk.
+ *  - the planning engine is its own module, :engine (ir.konkur.engine), exposed to the app through `api`.
  */
 plugins {
     alias(libs.plugins.android.library)
@@ -65,6 +63,7 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    api(project(":engine"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
