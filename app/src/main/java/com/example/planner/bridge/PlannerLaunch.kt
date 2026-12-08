@@ -61,9 +61,16 @@ object PlannerLaunch {
         runCatching { ir.konkur.planner.bridge.PlannerSync.applyHostTarget(context.applicationContext, t) }
     }
 
-    /** the app's lesson progress may have changed (called from MainActivity.onStop) */
+    @Volatile private var appContext: Context? = null
+
+    /** MainActivity hands the application context once, so the ViewModel can trigger a sync without a Context */
+    fun init(context: Context) { appContext = context.applicationContext }
+
+    /** the app's lesson progress may have changed (MainActivity.onStop, and right after a lesson is completed) */
     fun onProgressMaybeChanged(context: Context) {
         if (!available) return
         runCatching { ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(context.applicationContext) }
     }
+
+    fun onProgressMaybeChanged() { appContext?.let { onProgressMaybeChanged(it) } }
 }
