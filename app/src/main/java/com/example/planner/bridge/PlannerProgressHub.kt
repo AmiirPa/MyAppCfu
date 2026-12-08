@@ -55,6 +55,35 @@ object PlannerProgressHub {
         }
     }
 
+    private const val REVIEW_PREFS = "kp_host_review_by_planner"
+
+    /**
+     * A review logged in the planner: moves the app's review box of [lessonId] once (due cards only, not twice a day) and
+     * remembers that today's move came from the planner, so [reviewedToday] does not send it back.
+     */
+    fun reviewDone(context: Context, lessonId: String) {
+        val app = context.applicationContext
+        val today = com.example.util.StreakCalculator.todayEpochDay()
+        app.getSharedPreferences(REVIEW_PREFS, Context.MODE_PRIVATE).edit().putLong(lessonId, today).apply()
+        val vm = vmRef?.get()
+        if (vm != null) {
+            main.post { runCatching { vm.applyPlannerReview(lessonId) } }
+            return
+        }
+        runCatching { com.example.data.adaptive.AdaptiveEngine.create(app, currentAccount()).recordPlannerReview(lessonId, today) }
+    }
+
+    /** lesson ids whose review card the student moved in this app today (reviews the planner wrote are left out) */
+    fun reviewedToday(context: Context): List<String> {
+        val app = context.applicationContext
+        val today = com.example.util.StreakCalculator.todayEpochDay()
+        val byPlanner = app.getSharedPreferences(REVIEW_PREFS, Context.MODE_PRIVATE)
+        // read from disk: the app's screen writes every review straight to its store
+        val cards = com.example.data.adaptive.AdaptiveEngine.create(app, currentAccount()).reviewCards.value
+        return cards.filter { it.totalReviews > 0 && it.lastReviewEpochDay == today && byPlanner.getLong(it.topicId, -1L) != today }
+            .map { it.topicId }.distinct()
+    }
+
     fun testResult(context: Context, hostSubjectId: String, title: String, correct: Int, total: Int) {
         if (total <= 0) return
         val subjectTitle = runCatching { SubjectCatalog.getSubjectById(hostSubjectId).shortTitle }.getOrNull() ?: title

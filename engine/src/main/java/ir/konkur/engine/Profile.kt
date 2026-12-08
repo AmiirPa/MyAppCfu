@@ -199,6 +199,11 @@ data class UserProfile(
     val examStartMinute: Int = 8 * 60,
     /** lessons found weak by the placement test: "bookId:lessonN" (more time + more tests) */
     val weakLessons: Set<String> = emptySet(),
+    /**
+     * merge (MyAppCfu): lessons the HOST app's own tests / reviews call weak, "bookId:lessonN" (also in [weakLessons]). Each
+     * one raises its subject's share of the pass work ([CapacityFirst.weakShareFactor]); the day's minutes stay the student's.
+     */
+    val hostWeakLessons: Set<String> = emptySet(),
     /* ---------- v3 ---------- */
     /** سرباز معلم routine; used when [role] is SOLDIER_TEACHER */
     val sarbaz: SarbazSettings = SarbazSettings(),

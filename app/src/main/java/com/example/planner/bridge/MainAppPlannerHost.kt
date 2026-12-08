@@ -28,8 +28,9 @@ import ir.konkur.planner.bridge.TextbookLessonRef
 /**
  * The main app's side of the planner bridge (see ir.konkur.planner.bridge.PlannerHost). Named in the app manifest as
  * meta-data «ir.konkur.planner.HOST» and created by reflection, so the planner library never depends on app classes.
- * Read-only: it reads the lesson catalog, the lesson progress (LocalKonkoorStore) and the review cards (AdaptiveEngine)
- * and never writes them. Called off the main thread.
+ * It reads the lesson catalog, the lesson progress (LocalKonkoorStore) and the review cards (AdaptiveEngine); every write
+ * back from the planner (lesson done / partial reading, test result, a review moving a review box) goes through
+ * [PlannerProgressHub]. Called off the main thread.
  */
 class MainAppPlannerHost : PlannerHost {
 
@@ -77,6 +78,10 @@ class MainAppPlannerHost : PlannerHost {
 
     override fun onPlannerTestResult(context: Context, hostSubjectId: String, title: String, correct: Int, wrong: Int, blank: Int) =
         PlannerProgressHub.testResult(context, hostSubjectId, title, correct, correct + wrong + blank)
+
+    override fun onPlannerReviewDone(context: Context, lesson: HostLesson) = PlannerProgressHub.reviewDone(context, lesson.id)
+
+    override fun reviewedToday(context: Context): List<String> = runCatching { PlannerProgressHub.reviewedToday(context) }.getOrDefault(emptyList())
 
     /**
      * Weak lessons from this app's own evidence (AdaptiveEngine): question attempts per lesson (topicId = lesson id) with at
