@@ -73,4 +73,20 @@ object PlannerLaunch {
     }
 
     fun onProgressMaybeChanged() { appContext?.let { onProgressMaybeChanged(it) } }
+
+    /** the application context MainActivity handed over ([init]); null before that (tests) */
+    fun context(): Context? = appContext
+
+    /** opens a planner screen by its route (e.g. «report_week») inside the planner tab */
+    fun openRoute(route: String) {
+        if (!available) return
+        _pendingRoute.value = PendingRoute(route, true)
+    }
+
+    /**
+     * Minutes studied today in the planner (logged sessions): the one focus timer is the planner's, so the app's «today»
+     * minutes read it on Android 8+ (the larger of the two counts is shown, never their sum).
+     */
+    suspend fun plannerMinutesToday(context: Context): Int =
+        if (!available) 0 else runCatching { ir.konkur.planner.bridge.PlannerSync.studiedMinutesToday(context.applicationContext) }.getOrDefault(0)
 }

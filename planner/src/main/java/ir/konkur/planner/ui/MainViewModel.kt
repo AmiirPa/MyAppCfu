@@ -134,6 +134,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // of today + tomorrow is re-armed (no button); a failure is shown in one line instead of silence
             runCatching { withContext(Dispatchers.Default) { repo.ensurePlan() } }.onFailure { message = "خطا در چیدن برنامه: ${it.message ?: it.javaClass.simpleName}" }
             repo.lastPlanError?.let { message = "برنامه چیده نشد: $it" }
+            // one system of each: what moved here from the app's old lists / widget is said once
+            if (message == null) runCatching { ir.konkur.planner.bridge.PlannerSync.takeNotice(ctx) }.getOrNull()?.let { message = it }
             runCatching { AlarmScheduler.rescheduleAll(ctx) }.onFailure { message = "خطا در تنظیم زنگ‌ها: ${it.javaClass.simpleName}" }
             planVersion++
             refreshDashboard()
@@ -197,8 +199,30 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val id = repo.addCustomSession(title, minutes)
         afterPlanChange(null, false)
         val b = repo.db.blocks().byId(id)
-        message = if (b != null && b.epochDay != repo.today()) "امروز جا نداشت؛ «${b.title}» برای فردا ساعت ${ir.konkur.engine.Fa.clock(b.start)} گذاشته شد."
-            else "«${b?.title ?: title}» به برنامه‌ی امروز اضافه شد."
+        message = (if (b != null && b.epochDay != repo.today()) "امروز جا نداشت؛ «${b.title}» برای ${ir.konkur.engine.Fa.date(b.epochDay, false)} ساعت ${ir.konkur.engine.Fa.clock(b.start)} گذاشته شد."
+            else "«${b?.title ?: title}» به برنامه‌ی امروز اضافه شد؛ بقیه‌ی جلسه‌ها دور آن چیده شدند.") + overlapNote(b?.epochDay)
+    }
+
+    /**
+     * folded from the app's old Pomodoro timer: «۲۵ دقیقه تمرکز» — a 25-minute hand-added session from now with a 5-minute break
+     * after it, started at once in the planner's one focus mode (same timer, same report). The rest of today is laid around it.
+     */
+    fun quickFocus(onStarted: (Long) -> Unit) = launchBusy {
+        val id = repo.addCustomSession("تمرکز ۲۵ دقیقه", 25, start = repo.nowMinute(), breakAfter = 5)
+        if (id <= 0) return@launchBusy
+        repo.startBlock(id)
+        val b = repo.db.blocks().byId(id)
+        if (b != null && appPrefs.value?.focusEnabled == true) FocusController.start(ctx, id, System.currentTimeMillis() + b.minutes * 60_000L)
+        afterPlanChange(null, false)
+        overlapNote(repo.today()).takeIf { it.isNotEmpty() }?.let { message = it.trim() }
+        onStarted(id)
+    }
+
+    /** a hand-added session that shares time with another one is said, never silent */
+    private suspend fun overlapNote(day: Long?): String {
+        if (day == null) return ""
+        val o = runCatching { repo.customOverlaps(day) }.getOrDefault(emptyList()).firstOrNull() ?: return ""
+        return " «${o.first.title}» با «${o.second.title}» (${ir.konkur.engine.Fa.clock(o.second.start)}) هم‌زمان است؛ یکی را جابه‌جا کن."
     }
     fun markUnfinished(id: Long) = launchBusy { repo.markUnfinishedNow(id); afterPlanChange(null, false) }
 
