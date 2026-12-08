@@ -131,7 +131,6 @@ fun calmShapes(factor: Float): Shapes = Shapes(
     large = RoundedCornerShape(14.dp),
     extraLarge = RoundedCornerShape(16.dp)
 )
-)
 
 /** نسخهٔ مشکی خالص (AMOLED) سطح‌های تیره برای صفحه‌های OLED. */
 private fun ColorScheme.amoled(): ColorScheme = copy(

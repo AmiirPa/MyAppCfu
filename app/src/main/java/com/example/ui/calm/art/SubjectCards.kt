@@ -204,15 +204,15 @@ fun IllustratedSubjectCard(
 /** حلقهٔ کوچک پیشرفت با درصد. */
 @Composable
 fun MiniProgressRing(fraction: Float, color: Color, modifier: Modifier = Modifier) {
-    val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val track = MaterialTheme.colorScheme.outlineVariant
     val f = fraction.coerceIn(0f, 1f)
-    val colors = remember(color) { listOf(color, Vivid.hueShift(color, 40f)) }
+    val colors = listOf(MaterialTheme.colorScheme.primary)
     Box(modifier, contentAlignment = Alignment.Center) {
-        GradientProgressRing(fraction = f, colors = colors, track = track, stroke = 4.dp, modifier = Modifier.fillMaxSize())
+        GradientProgressRing(fraction = f, colors = colors, track = track, stroke = 3.dp, modifier = Modifier.fillMaxSize())
         Text(
             "${com.example.ui.calm.faDigits((f * 100).toInt())}٪",
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

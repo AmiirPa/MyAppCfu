@@ -98,7 +98,7 @@ fun ProfileScreen(
         // ── قاب مصوّر پروفایل + آمار ۴تایی ──
         com.example.ui.calm.art.IllustratedHero(
             title = "داوطلب فرهنگیان ۱۴۰۶",
-            eyebrow = if (currentUserId != null) "☁ همگام‌سازی ابری فعال" else "ذخیرهٔ امن روی دستگاه",
+            eyebrow = if (currentUserId != null) "همگام‌سازی ابری فعال" else "ذخیرهٔ امن روی دستگاه",
             accent = colors.secondary,
             titleLarge = false,
             artSize = 96.dp,

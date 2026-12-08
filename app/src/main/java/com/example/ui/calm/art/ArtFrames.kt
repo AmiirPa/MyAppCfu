@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,21 +63,16 @@ fun ArtHeaderStrip(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    val gradient = rememberHeroGradient(accent)
-    Box(modifier.fillMaxWidth().background(Brush.linearGradient(gradient)).heightIn(min = 76.dp)) {
-        HeroTexture(Modifier.matchParentSize())
+    // minimal-ui: سربرگ تخت روی سطح، نشانهٔ خطی خنثی و متن با رنگ‌های تم.
+    val c = MaterialTheme.colorScheme
+    Box(modifier.fillMaxWidth().heightIn(min = 64.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.92f)),
-                contentAlignment = Alignment.Center
-            ) {
-                AnimatedGlyph(glyph, gradient[0], Modifier.size(32.dp), color2 = lerp(accent, Color(0xFFFFB300), 0.5f))
-            }
+            GlyphBadge(glyph, accent, size = 28.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrBlank()) {
-                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.86f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (trailing != null) {
@@ -100,13 +96,13 @@ fun ArtSectionFrame(
 ) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
-    val shape = RoundedCornerShape(28.dp)
+    val shape = MaterialTheme.shapes.large
     Column(
         modifier
             .fillMaxWidth()
-            .darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 28.dp, spread = 8.dp)
             .clip(shape)
-            .background(if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest)
+            .background(c.surface)
+            .border(androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant), shape)
             .let { if (tag != null) it.testTag(tag) else it }
     ) {
         ArtHeaderStrip(title, subtitle, accent, glyph)
@@ -134,13 +130,13 @@ fun ExpandableArtEntry(
     val turn by animateFloatAsState(if (open) 180f else 0f, if (reduce) tween(0) else tween(220), label = "artEntryChevron")
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
-    val shape = RoundedCornerShape(26.dp)
+    val shape = MaterialTheme.shapes.large
     Column(
         modifier
             .fillMaxWidth()
-            .darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 26.dp, spread = 8.dp)
             .clip(shape)
-            .background(if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest)
+            .background(c.surface)
+            .border(androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant), shape)
             .let { if (tag != null) it.testTag(tag) else it }
     ) {
         ArtHeaderStrip(
@@ -152,9 +148,7 @@ fun ExpandableArtEntry(
                 .clickable(role = Role.Button) { open = !open }
                 .semantics { stateDescription = if (open) "باز" else "بسته" },
             trailing = {
-                Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = Color.White, modifier = Modifier.rotate(turn))
-                }
+                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.rotate(turn))
             }
         )
         AnimatedVisibility(

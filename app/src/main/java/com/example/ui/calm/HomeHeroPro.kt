@@ -127,16 +127,12 @@ fun StudyInsightsCard(
 private fun InsightChip(value: String, label: String, accent: Color, modifier: Modifier = Modifier) {
     Row(
         modifier
-            .clip(RoundedCornerShape(Radius.m))
-            .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0.05f))))
-            .padding(horizontal = Space.m, vertical = Space.s)
+            .padding(vertical = Space.xs)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(accent))
-        Spacer(Modifier.width(Space.s))
         Column {
-            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -176,15 +172,15 @@ private fun SubjectBarsChart(items: List<SubjectSummary>) {
                     Text(
                         "${faDigits((s.fraction * 100).toInt())}٪",
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = accent,
+                        fontWeight = FontWeight.Medium,
+                        color = c.onSurfaceVariant,
                         maxLines = 1
                     )
                     Spacer(Modifier.height(Space.xs))
                     val track = c.surfaceVariant
                     val grid = c.outlineVariant.copy(alpha = Tint.chartGrid)
-                    Canvas(Modifier.width(22.dp).height(barArea)) {
-                        val cr = CornerRadius(size.width / 2f, size.width / 2f)
+                    Canvas(Modifier.width(14.dp).height(barArea)) {
+                        val cr = CornerRadius(3.dp.toPx(), 3.dp.toPx())
                         // خطوط راهنمای ۲۵/۵۰/۷۵٪
                         for (k in 1..3) {
                             val y = size.height * (1f - k / 4f)
@@ -194,14 +190,7 @@ private fun SubjectBarsChart(items: List<SubjectSummary>) {
                         if (v > 0f) {
                             val h = (size.height * v).coerceAtLeast(size.width)
                             val top = size.height - h
-                            drawRoundRect(
-                                Brush.verticalGradient(listOf(lerp(accent, Color.White, 0.25f), accent), startY = top, endY = size.height),
-                                topLeft = Offset(0f, top),
-                                size = Size(size.width, h),
-                                cornerRadius = cr
-                            )
-                            // سر درخشان
-                            drawCircle(Color.White.copy(alpha = 0.85f), radius = size.width * 0.18f, center = Offset(size.width / 2f, top + size.width / 2f))
+                            drawRoundRect(accent, topLeft = Offset(0f, top), size = Size(size.width, h), cornerRadius = cr)
                         }
                     }
                     Spacer(Modifier.height(Space.xs))
@@ -250,10 +239,7 @@ private fun ActivityStrip(studyDays: Set<Long>, today: Long) {
             val studied = d in studyDays
             val cr = CornerRadius(cell * 0.3f, cell * 0.3f)
             if (studied) {
-                drawRoundRect(
-                    Brush.linearGradient(listOf(fill, lerp(fill, fill2, 0.6f)), start = Offset(x, y), end = Offset(x + cell, y + cell)),
-                    topLeft = Offset(x, y), size = Size(cell, cell), cornerRadius = cr
-                )
+                drawRoundRect(fill, topLeft = Offset(x, y), size = Size(cell, cell), cornerRadius = cr)
             } else {
                 drawRoundRect(track, topLeft = Offset(x, y), size = Size(cell, cell), cornerRadius = cr)
             }
