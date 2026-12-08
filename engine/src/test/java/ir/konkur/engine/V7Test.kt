@@ -11,7 +11,7 @@ import java.time.LocalDate
 object V7 {
     val v = V5
     val font: Font by lazy {
-        val f = listOf("src/main/res/font/kp_vazirmatn_medium.ttf", "planner/src/main/res/font/kp_vazirmatn_medium.ttf").map { File(it) }.first { it.exists() }
+        val f = listOf("../planner/src/main/res/font/kp_vazirmatn_medium.ttf", "src/main/res/font/kp_vazirmatn_medium.ttf", "planner/src/main/res/font/kp_vazirmatn_medium.ttf").map { File(it) }.first { it.exists() }
         Font.createFont(Font.TRUETYPE_FONT, f)
     }
     private val frc = FontRenderContext(null, true, true)
