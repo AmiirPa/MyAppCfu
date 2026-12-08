@@ -217,39 +217,10 @@ fun AnimatedIconTile(
 /**
  * کاغذرنگی جشن (یک‌بار، ~۱٫۸ ثانیه). فقط وقتی انیمیشن تزئینی مجاز است رسم می‌شود.
  */
+/** minimal-ui: کاغذرنگی حذف شد. */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-fun ConfettiBurst(modifier: Modifier = Modifier, key: Any = Unit, pieces: Int = 46) {
-    if (!artMotionEnabled()) return
-    val progress = remember(key) { Animatable(0f) }
-    LaunchedEffect(key) { progress.animateTo(1f, tween(1800, easing = LinearEasing)) }
-    val specs = remember(key) {
-        val rnd = java.util.Random(key.hashCode().toLong())
-        List(pieces) {
-            floatArrayOf(
-                rnd.nextFloat(),                 // x شروع
-                0.55f + rnd.nextFloat() * 0.9f,  // سرعت
-                (rnd.nextFloat() - 0.5f) * 0.6f, // رانش افقی
-                rnd.nextFloat() * 360f,          // چرخش
-                rnd.nextInt(Vivid.gradients.size).toFloat()
-            )
-        }
-    }
-    Canvas(modifier) {
-        val p = progress.value
-        if (p >= 1f) return@Canvas
-        val alpha = if (p > 0.75f) (1f - p) / 0.25f else 1f
-        specs.forEach { s ->
-            val x = size.width * (s[0] + s[2] * p)
-            val y = -20f + size.height * p * s[1] + 0.5f * 900f * p * p
-            val color = Vivid.gradients[s[4].toInt()][0].copy(alpha = alpha)
-            val w = 14f; val h = 8f
-            val ang = Math.toRadians((s[3] + p * 720f).toDouble())
-            val dx = (cos(ang) * w / 2).toFloat()
-            val dy = (sin(ang) * w / 2).toFloat()
-            drawLine(color, Offset(x - dx, y - dy), Offset(x + dx, y + dy), strokeWidth = h)
-        }
-    }
-}
+fun ConfettiBurst(modifier: Modifier = Modifier, key: Any = Unit, pieces: Int = 46) = Unit
 
 /** حلقهٔ پیشرفت گرادیانی چندرنگ با درخشش سر قوس (برای جشن پیشرفت). */
 @Composable

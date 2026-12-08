@@ -85,20 +85,9 @@ fun Modifier.sharedArt(key: String): Modifier {
 }
 
 /** هالهٔ رنگی دور یک سطح گرد در حالت تیره (در حالت روشن کاری نمی‌کند). */
-fun Modifier.darkGlow(color: Color, enabled: Boolean, radius: Dp = 24.dp, spread: Dp = 10.dp): Modifier =
-    if (!enabled) this else this.drawBehind {
-        val steps = 5
-        val sp = spread.toPx()
-        for (i in steps downTo 1) {
-            val e = sp * i / steps
-            drawRoundRect(
-                color = color.copy(alpha = 0.055f * (steps - i + 1) / steps),
-                topLeft = Offset(-e, -e),
-                size = Size(size.width + e * 2, size.height + e * 2),
-                cornerRadius = CornerRadius(radius.toPx() + e)
-            )
-        }
-    }
+// minimal-ui: بدون هالهٔ رنگی (سطح‌ها تخت‌اند).
+@Suppress("UNUSED_PARAMETER")
+fun Modifier.darkGlow(color: Color, enabled: Boolean, radius: Dp = 24.dp, spread: Dp = 10.dp): Modifier = this
 
 /**
  * کارت مصوّر یک درس در فهرست «دروس».
