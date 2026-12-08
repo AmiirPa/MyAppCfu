@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:padding="1.5dp">
+    <ImageView android:id="@+id/k_bg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/w4_cell" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/k_text" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp"
+        android:autoSizeMaxTextSize="14sp" android:autoSizeStepGranularity="1sp" android:fontFamily="@font/samim_regular" android:includeFontPadding="false" android:textDirection="anyRtl" />
+    <ImageView android:id="@+id/k_text_img" android:layout_width="match_parent" android:layout_height="match_parent"  android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+</FrameLayout>

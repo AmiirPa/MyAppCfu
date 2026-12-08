@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/n_root" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <LinearLayout android:id="@+id/n_title_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center_vertical|right">
+        <ImageView android:id="@+id/n_title" android:layout_width="wrap_content" android:layout_height="25dp"
+            android:adjustViewBounds="true" android:scaleType="fitCenter" />
+        <Chronometer android:fontFamily="@font/vazirmatn_fd_bold" android:id="@+id/n_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="16sp" android:textStyle="bold"
+            android:visibility="gone" /><Chronometer android:visibility="gone" android:fontFamily="@font/kp_vazirmatn_bold" android:id="@+id/n_chrono_lat" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="16sp" android:textStyle="bold"
+             /><TextView android:visibility="gone" android:fontFamily="@font/kp_vazirmatn_bold" android:id="@+id/n_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:textSize="16sp" android:textStyle="bold"
+             />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/n_l1_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="right">
+        <ImageView android:id="@+id/n_l1" android:layout_width="wrap_content" android:layout_height="21dp" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/n_l2_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="right" android:visibility="gone">
+        <ImageView android:id="@+id/n_l2" android:layout_width="wrap_content" android:layout_height="21dp" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/n_l3_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="right" android:visibility="gone">
+        <ImageView android:id="@+id/n_l3" android:layout_width="wrap_content" android:layout_height="21dp" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/n_l4_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="right" android:visibility="gone">
+        <ImageView android:id="@+id/n_l4" android:layout_width="wrap_content" android:layout_height="21dp" android:adjustViewBounds="true" android:scaleType="fitCenter" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/n_buttons" android:layout_width="match_parent" android:layout_height="40dp"
+        android:layout_marginTop="10dp" android:orientation="horizontal" android:layoutDirection="rtl" android:visibility="gone">
+        <ImageView android:id="@+id/n_b1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:scaleType="fitCenter" />
+        <ImageView android:id="@+id/n_b2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:scaleType="fitCenter" android:layout_marginStart="6dp" />
+        <ImageView android:id="@+id/n_b3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:scaleType="fitCenter" android:layout_marginStart="6dp" />
+        <ImageView android:id="@+id/n_b4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:scaleType="fitCenter" android:layout_marginStart="6dp" />
+    </LinearLayout>
+</LinearLayout>
