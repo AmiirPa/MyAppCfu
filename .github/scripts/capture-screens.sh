@@ -283,9 +283,12 @@ IMPORTANT="قانون طلایی|یادت باشد|رابطهٔ کلیدی|نک�
 in_reader() { on_screen "بستن درس" > /dev/null; }
 open_arabic10_lesson() {
   # Same path as 09_lesson in the tour, which reliably opened this lesson: «امروز» › «شروع».
+  # At 360dp (density 480) «شروع» sits under the bottom bar, so a tap there hit «دروس» (run 48074171111):
+  # scroll the card up first.
   local try
   for try in 1 2; do
     launch
+    if [ "$try" = 1 ]; then scroll_small; else scroll_down; fi
     $TAP "شروع"; sleep 4
     in_reader && return 0
     $TAP "ادامه"; sleep 4
