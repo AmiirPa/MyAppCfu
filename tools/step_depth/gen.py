@@ -7,13 +7,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '../..')
 SRC = os.path.join(ROOT, 'app/src/main/java/com/example/data/curriculum')
 OUT = os.path.join(SRC, 'LessonStepDepth1406.kt')
-BOOKS = ['ar10', 'ar11', 'ar12', 'logic10', 'econ10', 'arooz', 'soc', 'geo0', 'psych', 'hist', 'phil', 'farsi', 'farsi0']
+BOOKS = ['ar10', 'ar11', 'ar12', 'logic10', 'econ10', 'arooz', 'soc', 'geo0', 'psych', 'hist', 'phil', 'farsi', 'farsi0', 'fonoon']
 FA = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
 def kq(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n') + '"'
-def titles(lid):
-    # درس v7 (پوشهٔ v7) بر درس قدیمی هم‌شناسه مقدم است، چون در کاتالوگ زودتر ثبت می‌شود
-    for p in sorted(glob.glob(os.path.join(SRC, 'v7', '*.kt'))) + sorted(glob.glob(os.path.join(SRC, '*.kt'))):
+def titles(lid, src=None):
+    # درس v7 (پوشهٔ v7) بر درس قدیمی هم‌شناسه مقدم است، چون در کاتالوگ زودتر ثبت می‌شود.
+    # src: نام فایل درسی که در کاتالوگ برنده است، وقتی دو فایل یک شناسه دارند و ترتیب الفبایی فایل‌ها با ترتیب کاتالوگ فرق دارد.
+    paths = [os.path.join(SRC, src)] if src else sorted(glob.glob(os.path.join(SRC, 'v7', '*.kt'))) + sorted(glob.glob(os.path.join(SRC, '*.kt')))
+    for p in paths:
         t = open(p, encoding='utf8').read()
         m = re.search(r'id = "' + re.escape(lid) + r'",', t)
         if not m: continue
@@ -34,7 +36,7 @@ n = 0
 for b in BOOKS:
     sp = importlib.util.spec_from_file_location(b, os.path.join(HERE, b + '.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
     for d in m.D:
-        ts = [t for t in titles(d['lid']) if t.startswith(d['prefix'])]
+        ts = [t for t in titles(d['lid'], d.get('src')) if t.startswith(d['prefix'])]
         assert len(ts) == 1, (d['lid'], d['prefix'], ts)
         out.setdefault(d['lid'], []).append((ts[0], block(d))); n += 1
 L = ['package com.example.data.curriculum', '',
