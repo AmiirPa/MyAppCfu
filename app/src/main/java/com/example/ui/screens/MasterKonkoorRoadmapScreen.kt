@@ -137,6 +137,18 @@ fun MasterKonkoorRoadmapScreen(
     onNavigateTab: (AppTab) -> Unit,
     onToggleStep: (String) -> Unit
 ) {
+    if (com.example.ui.theme.isMinimalUi()) MasterKonkoorRoadmapScreenMinimal(uiState = uiState, onOpenLesson = onOpenLesson, onSelectSubject = onSelectSubject, onNavigateTab = onNavigateTab, onToggleStep = onToggleStep) else MasterKonkoorRoadmapScreenClassic(uiState = uiState, onOpenLesson = onOpenLesson, onSelectSubject = onSelectSubject, onNavigateTab = onNavigateTab, onToggleStep = onToggleStep)
+}
+
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun MasterKonkoorRoadmapScreenClassic(
+    uiState: KonkoorUiState,
+    onOpenLesson: (String) -> Unit,
+    onSelectSubject: (String) -> Unit,
+    onNavigateTab: (AppTab) -> Unit,
+    onToggleStep: (String) -> Unit
+) {
     var selectedMainTab by remember { mutableIntStateOf(0) }
     var selectedStudentLevel by remember { mutableIntStateOf(0) } // 0: همه، 1: منفی صفر، 2: متوسط، 3: فرهنگیان، 4: رتبه برتر
     var diagnosticSearchQuery by remember { mutableStateOf("") }
@@ -452,6 +464,323 @@ fun MasterKonkoorRoadmapScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun MasterKonkoorRoadmapScreenMinimal(
+    uiState: KonkoorUiState,
+    onOpenLesson: (String) -> Unit,
+    onSelectSubject: (String) -> Unit,
+    onNavigateTab: (AppTab) -> Unit,
+    onToggleStep: (String) -> Unit
+) {
+    var selectedMainTab by remember { mutableIntStateOf(0) }
+    var selectedStudentLevel by remember { mutableIntStateOf(0) } // 0: همه، 1: منفی صفر، 2: متوسط، 3: فرهنگیان، 4: رتبه برتر
+    var diagnosticSearchQuery by remember { mutableStateOf("") }
+    var diagnosticSubjectFilter by remember { mutableStateOf("all") }
+
+    val allSteps = remember { buildChronologicalRoadmapSteps() }
+    val allDiagnostics = remember { buildAllDiagnosticTroubles() }
+
+    val completedCount = uiState.completedRoadmapSteps.size
+    val totalSteps = allSteps.size
+    val progressPct = if (totalSteps > 0) (completedCount.toFloat() / totalSteps * 100).toInt() else 0
+    val headerAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
+
+    val filteredSteps = remember(selectedStudentLevel, allSteps) {
+        when (selectedStudentLevel) {
+            1 -> allSteps.filter { it.phaseNumber == 0 } // زیر صفر
+            2 -> allSteps.filter { it.phaseNumber == 1 } // دهم و یازدهم
+            3 -> allSteps.filter { it.phaseNumber == 2 || it.subjectId == "farhangian" } // فرهنگیان
+            4 -> allSteps.filter { it.phaseNumber == 3 } // رتبه برتری
+            else -> allSteps
+        }
+    }
+
+    val filteredDiagnostics = remember(diagnosticSearchQuery, diagnosticSubjectFilter, allDiagnostics) {
+        val q = diagnosticSearchQuery.trim()
+        allDiagnostics.filter { item ->
+            val matchSubject = diagnosticSubjectFilter == "all" || item.subjectId == diagnosticSubjectFilter
+            val matchQuery = q.isEmpty() ||
+                item.symptomProblem.contains(q, ignoreCase = true) ||
+                item.missingPrerequisite.contains(q, ignoreCase = true) ||
+                item.rootCause.contains(q, ignoreCase = true) ||
+                item.subjectTitle.contains(q, ignoreCase = true)
+            matchSubject && matchQuery
+        }
+    }
+
+    // داده‌های جادهٔ روشن (مسیر ۱ تا ۱۰۰) — بیرون از شاخهٔ تب، چون
+    // remember داخل شاخهٔ when در LazyColumn کامپایل نمی‌شود.
+    val roadSteps = LearningPath1406.steps
+    val roadProgress = uiState.lessonProgressMap
+    val roadLessonById = remember(uiState.allLessons) {
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) FlashcardAndQuizBank.lessonsById
+        else uiState.allLessons.associateBy { it.id }
+    }
+    val roadCurrent = remember(roadProgress, roadLessonById) {
+        currentLearningPathStep(uiState, roadSteps)
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("screen_master_roadmap"),
+        contentPadding = PaddingValues(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 90.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // منوی فهرست‌وار عمودی بخش‌های نقشه راه (مرتب و بازشونده بدون شلوغی بالای صفحه)
+        item {
+            var isRoadmapMenuExpanded by remember { mutableStateOf(false) }
+            val roadmapNavItems = remember {
+                listOf(
+                    Triple(0, "۱. جادهٔ روشن — مسیر ۱ تا ۱۰۰", "فهرست دروس به ترتیب، از درس ۱؛ زدن روی هر قدم، درسنامه‌اش را باز می‌کند"),
+                    Triple(1, "۲. درختواره پیش‌نیازها و روابط دروس", "ارتباط درختی دروس دهم، یازدهم و دوازدهم"),
+                    Triple(2, "۳. نقشه ترتیبی و گام‌به‌گام کل دروس", "اول چی بخونیم؟ بعدش چی؟ از زیر صفر تا رتبه‌برتری"),
+                    Triple(3, "۴. رادار عیب‌یاب و درمان ضعف‌ها", "اگر تستی را متوجه نمی‌شوی، کجای پیش‌نیاز لنگ می‌زند؟"),
+                    Triple(4, "۵. فرمول رتبه‌های برتر کنکور", "عادات و استراتژی‌های تست‌زنی تک‌رقمی‌ها و دورقمی‌ها")
+                )
+            }
+            val activeNavItem = roadmapNavItems.firstOrNull { it.first == selectedMainTab } ?: roadmapNavItems[0]
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                roadmapNavItems.forEach { (idx, title, _) ->
+                    val isSelected = selectedMainTab == idx
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { selectedMainTab = idx },
+                        label = {
+                            Text(
+                                text = title,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    )
+                }
+            }
+        }
+
+        // TAB CONTENT
+        when (selectedMainTab) {
+            0 -> {
+                // TAB 0: جادهٔ روشن — فهرست دروس به ترتیب (مسیر ۱ تا ۱۰۰).
+                // مسیر مرحله‌بندی شدهٔ قدیمی برداشته شد: مفاهیم (مثل بحر رمل)
+                // را جدا از درس خودشان نشان می‌داد و لینک درس همهٔ ایستگاه‌هایش
+                // خراب بود؛ حالا هر مفهوم فقط زیرمجموعهٔ درس خودش است و از همین
+                // فهرست باز می‌شود.
+                items(roadSteps, key = { it.stepNumber }) { step ->
+                    val isCurrent = step.stepNumber == roadCurrent.stepNumber
+                    val isDone = step.status == LearningPathStatus.READY &&
+                        step.lessonIds.isNotEmpty() &&
+                        step.lessonIds.all { roadProgress[it]?.isCompleted == true }
+                    val nextId = nextUnfinishedPathLessonId(step, roadProgress, roadLessonById)
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                val target = nextId ?: step.lessonIds.firstOrNull()
+                                if (target != null) onOpenLesson(target)
+                            }
+                            .testTag("roadmap_road_step_${step.stepNumber}"),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (isCurrent) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surface
+                        },
+                        border = BorderStroke(
+                            1.dp,
+                            if (isCurrent) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            }
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            if (isDone) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (isCurrent) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceVariant
+                                            }
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = BidiFormatter.toPersianDigits(step.stepNumber.toString()),
+                                        color = if (isCurrent) {
+                                            MaterialTheme.colorScheme.onPrimary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = "قدم " + BidiFormatter.toPersianDigits(step.stepNumber.toString()) +
+                                        " از " + BidiFormatter.toPersianDigits(roadSteps.size.toString()),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = step.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = BidiFormatter.toPersianDigits(step.lessonIds.size.toString()) + " درس",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            1 -> {
+                // TAB 1: INTERACTIVE TREE NAVIGATION (نمای درختی پیش‌نیازها با لینک مستقیم)
+                item {
+                    InteractiveRoadmapTreeNavigationCard(
+                        completedRoadmapSteps = uiState.completedRoadmapSteps,
+                        onOpenLesson = { lessonId -> onOpenLesson(lessonId) },
+                        onSelectSubject = { subId -> onSelectSubject(subId) },
+                        onNavigateLab = { onNavigateTab(AppTab.LAB) },
+                        onNavigatePractice = { onNavigateTab(AppTab.PRACTICE) }
+                    )
+                }
+            }
+
+            2 -> {
+                // TAB 1: CHRONOLOGICAL ROADMAP (اول چی بخونیم؟ بعدش چی؟)
+                item {
+                    RoadmapGuidanceIntroCard()
+                }
+
+                items(filteredSteps, key = { it.id }) { step ->
+                    val isChecked = uiState.completedRoadmapSteps.contains(step.id)
+                    RoadmapStepCard(
+                        step = step,
+                        isCompleted = isChecked,
+                        onToggle = { onToggleStep(step.id) },
+                        onOpenLesson = { lessonId -> onOpenLesson(lessonId) },
+                        onSelectSubject = { subId -> onSelectSubject(subId) },
+                        onNavigateLab = { onNavigateTab(AppTab.LAB) }
+                    )
+                }
+            }
+
+            3 -> {
+                // TAB 3: DIAGNOSTIC FALLBACK RADAR («اگر بلد نیستی برگرد این پیش‌نیاز رو بخون»)
+                item {
+                    DiagnosticSearchAndFilterCard(
+                        searchQuery = diagnosticSearchQuery,
+                        onQueryChange = { diagnosticSearchQuery = it },
+                        selectedSubject = diagnosticSubjectFilter,
+                        onSubjectSelect = { diagnosticSubjectFilter = it }
+                    )
+                }
+
+                if (filteredDiagnostics.isEmpty()) {
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Icon(
+                                    Icons.Default.Search,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(36.dp)
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "موردی با این جستجو پیدا نشد",
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Text(
+                                    text = "می‌توانید فیلتر درس‌ها را روی «همه درس‌ها» بگذارید یا کلمه دیگری جستجو کنید.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    items(filteredDiagnostics, key = { it.id }) { trouble ->
+                        DiagnosticTroubleCard(
+                            trouble = trouble,
+                            onOpenLesson = { lessonId -> onOpenLesson(lessonId) },
+                            onSelectSubject = { subId -> onSelectSubject(subId) },
+                            onNavigateLab = { onNavigateTab(AppTab.LAB) },
+                            onNavigatePractice = { onNavigateTab(AppTab.PRACTICE) }
+                        )
+                    }
+                }
+            }
+
+            4 -> {
+                // TAB 4: TOP RANKER SECRETS & SCIENTIFIC STUDY FORMULA
+                item {
+                    TopRankerTransformationFormulaCard(
+                        onNavigatePlanner = { onNavigateTab(AppTab.PLANNER) },
+                        onNavigatePractice = { onNavigateTab(AppTab.PRACTICE) }
+                    )
+                }
+            }
+        }
+    }
+}
+
 // ==========================================
 // COMPONENT 1: HERO PROGRESS CARD
 // ==========================================
@@ -680,6 +1009,11 @@ private fun StudentLevelDetectorCard(
 // ==========================================
 @Composable
 private fun RoadmapGuidanceIntroCard() {
+    if (com.example.ui.theme.isMinimalUi()) RoadmapGuidanceIntroCardMinimal() else RoadmapGuidanceIntroCardClassic()
+}
+
+@Composable
+private fun RoadmapGuidanceIntroCardClassic() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -705,11 +1039,52 @@ private fun RoadmapGuidanceIntroCard() {
     }
 }
 
+@Composable
+private fun RoadmapGuidanceIntroCardMinimal() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Default.Lightbulb,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = "قانون طلایی زنجیره: هرگز گام بعدی را نخوان تا وقتی گام قبلی را تیک نزده‌ای! هر گام پیش‌نیاز قطعی گام بعدی است. با لمس دکمه «برو به این درسنامه» مستقیماً وارد مبحث می‌شوی.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
 // ==========================================
 // COMPONENT 4: ROADMAP STEP CARD
 // ==========================================
 @Composable
 private fun RoadmapStepCard(
+    step: RoadmapStepItem,
+    isCompleted: Boolean,
+    onToggle: () -> Unit,
+    onOpenLesson: (String) -> Unit,
+    onSelectSubject: (String) -> Unit,
+    onNavigateLab: () -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) RoadmapStepCardMinimal(step = step, isCompleted = isCompleted, onToggle = onToggle, onOpenLesson = onOpenLesson, onSelectSubject = onSelectSubject, onNavigateLab = onNavigateLab) else RoadmapStepCardClassic(step = step, isCompleted = isCompleted, onToggle = onToggle, onOpenLesson = onOpenLesson, onSelectSubject = onSelectSubject, onNavigateLab = onNavigateLab)
+}
+
+@Composable
+private fun RoadmapStepCardClassic(
     step: RoadmapStepItem,
     isCompleted: Boolean,
     onToggle: () -> Unit,
@@ -939,12 +1314,229 @@ private fun RoadmapStepCard(
     }
 }
 
+@Composable
+private fun RoadmapStepCardMinimal(
+    step: RoadmapStepItem,
+    isCompleted: Boolean,
+    onToggle: () -> Unit,
+    onOpenLesson: (String) -> Unit,
+    onSelectSubject: (String) -> Unit,
+    onNavigateLab: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("step_card_${step.id}"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Header Row: Checkbox + Phase Badge + Step Index
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable { onToggle() }
+                ) {
+                    Icon(
+                        imageVector = if (isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                        contentDescription = if (isCompleted) "انجام شد" else "انجام نشده",
+                        tint = if (isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                    ) {
+                        Text(
+                            text = "گام ${BidiFormatter.toPersianDigits(step.stepIndex.toString())} • ${step.phaseTitle}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Text(
+                        text = step.durationRecommendation,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            // Step Title
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Default.MenuBook,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Text(
+                    text = step.stepTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isCompleted) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // Why First? (چرا اول باید اینو بخونی؟)
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "چرا اول باید اینو بخونی که بعدش بری سراغ بعدی؟",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = step.whyFirst,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            // What to Master?
+            Text(
+                text = "چه چیزهایی رو باید مسلط بشی:\n${step.whatToMaster}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            // Trap Alert
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f), RoundedCornerShape(8.dp))
+                    .padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    Icons.Default.WarningAmber,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "تله اشتباه داوطلبان: ${step.trapAlert}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+            // Action Buttons
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (step.targetLessonId != null) {
+                    Button(
+                        onClick = { onOpenLesson(step.targetLessonId) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
+                    ) {
+                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("ورود به این درسنامه", style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
+                    }
+                } else {
+                    Button(
+                        onClick = { onSelectSubject(step.subjectId) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
+                    ) {
+                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("مشاهده درس‌های ${step.subjectName}", style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
+                    }
+                }
+
+                if (step.hasLab) {
+                    OutlinedButton(
+                        onClick = { onNavigateLab() },
+                        modifier = Modifier.height(48.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Science, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("کارگاه تصویری", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+
+                OutlinedButton(
+                    onClick = { onToggle() },
+                    modifier = Modifier.height(48.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(if (isCompleted) "لغو تیک" else "تیک تکمیل", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+    }
+}
+
 // ==========================================
 // COMPONENT 5: DIAGNOSTIC SEARCH & FILTER
 // ==========================================
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DiagnosticSearchAndFilterCard(
+    searchQuery: String,
+    onQueryChange: (String) -> Unit,
+    selectedSubject: String,
+    onSubjectSelect: (String) -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) DiagnosticSearchAndFilterCardMinimal(searchQuery = searchQuery, onQueryChange = onQueryChange, selectedSubject = selectedSubject, onSubjectSelect = onSubjectSelect) else DiagnosticSearchAndFilterCardClassic(searchQuery = searchQuery, onQueryChange = onQueryChange, selectedSubject = selectedSubject, onSubjectSelect = onSubjectSelect)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DiagnosticSearchAndFilterCardClassic(
     searchQuery: String,
     onQueryChange: (String) -> Unit,
     selectedSubject: String,
@@ -1009,11 +1601,91 @@ private fun DiagnosticSearchAndFilterCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DiagnosticSearchAndFilterCardMinimal(
+    searchQuery: String,
+    onQueryChange: (String) -> Unit,
+    selectedSubject: String,
+    onSubjectSelect: (String) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "رادار عیب‌یاب فوری: «در چی گیر کردی؟»",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = "اگر تستی را غلط می‌زنی یا درسی را نمی‌فهمی، مشکل از هوش تو نیست! فقط ۱ پیش‌نیاز را جا انداخته‌ای. مشکلت را پیدا کن تا مستقیماً به پیش‌نیاز هدایت شوی:",
+                style = MaterialTheme.typography.bodySmall
+            )
+
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = onQueryChange,
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("مثلاً: ترجمه عربی، باب‌های مزید، who و whom، عروض، کسر، منطق...") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                shape = RoundedCornerShape(14.dp),
+                singleLine = true
+            )
+
+            // Subject Filter Chips
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                val chips = listOf(
+                    "all" to "همه درس‌ها",
+                    "arabic" to "عربی",
+                    "english" to "زبان انگلیسی",
+                    "fonoon" to "علوم و فنون / عروض",
+                    "math" to "ریاضی انسانی",
+                    "philosophy" to "فلسفه و منطق",
+                    "economics" to "اقتصاد",
+                    "sociology" to "جامعه‌شناسی",
+                    "history" to "تاریخ و جغرافیا",
+                    "farhangian" to "فرهنگیان"
+                )
+                chips.forEach { (subId, label) ->
+                    FilterChip(
+                        selected = selectedSubject == subId,
+                        onClick = { onSubjectSelect(subId) },
+                        label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                    )
+                }
+            }
+        }
+    }
+}
+
 // ==========================================
 // COMPONENT 6: DIAGNOSTIC TROUBLE CARD
 // ==========================================
 @Composable
 private fun DiagnosticTroubleCard(
+    trouble: DiagnosticTroubleItem,
+    onOpenLesson: (String) -> Unit,
+    onSelectSubject: (String) -> Unit,
+    onNavigateLab: () -> Unit,
+    onNavigatePractice: () -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) DiagnosticTroubleCardMinimal(trouble = trouble, onOpenLesson = onOpenLesson, onSelectSubject = onSelectSubject, onNavigateLab = onNavigateLab, onNavigatePractice = onNavigatePractice) else DiagnosticTroubleCardClassic(trouble = trouble, onOpenLesson = onOpenLesson, onSelectSubject = onSelectSubject, onNavigateLab = onNavigateLab, onNavigatePractice = onNavigatePractice)
+}
+
+@Composable
+private fun DiagnosticTroubleCardClassic(
     trouble: DiagnosticTroubleItem,
     onOpenLesson: (String) -> Unit,
     onSelectSubject: (String) -> Unit,
@@ -1186,11 +1858,185 @@ private fun DiagnosticTroubleCard(
     }
 }
 
+@Composable
+private fun DiagnosticTroubleCardMinimal(
+    trouble: DiagnosticTroubleItem,
+    onOpenLesson: (String) -> Unit,
+    onSelectSubject: (String) -> Unit,
+    onNavigateLab: () -> Unit,
+    onNavigatePractice: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("diagnostic_card_${trouble.id}"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Subject badge
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                ) {
+                    Text(
+                        text = trouble.subjectTitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+                Text(
+                    text = "عیب‌یابی پیش‌نیاز",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            // Symptom / Problem
+            Text(
+                text = trouble.symptomProblem,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.error
+            )
+
+            // Root Cause
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(10.dp)) {
+                    Text(
+                        text = "ریشه مشکل کجاست؟",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = trouble.rootCause,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Missing Prerequisite (پیش‌نیاز واجب)
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(10.dp)) {
+                    Text(
+                        text = "پیش‌نیاز واجبی که جا انداختی و باید بخونی:",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = trouble.missingPrerequisite,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            // Quick 5-min cure
+            Text(
+                text = "درمان ۵ دقیقه‌ای: ${trouble.quickFiveMinuteCure}",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            HorizontalDivider()
+
+            // Direct Links to Lesson / Lab
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (trouble.targetLessonId != null) {
+                    Button(
+                        onClick = { onOpenLesson(trouble.targetLessonId) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
+                    ) {
+                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("رفتن به درسنامه این پیش‌نیاز", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+                    }
+                } else {
+                    Button(
+                        onClick = { onSelectSubject(trouble.subjectId) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
+                    ) {
+                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("درس‌های ${trouble.subjectTitle}", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+                    }
+                }
+
+                if (trouble.targetLabTab) {
+                    OutlinedButton(
+                        onClick = { onNavigateLab() },
+                        modifier = Modifier.height(48.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Science, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("کارگاه تعاملی", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+                    }
+                }
+
+                OutlinedButton(
+                    onClick = { onNavigatePractice() },
+                    modifier = Modifier.height(48.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(Icons.Default.Quiz, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("تست", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+    }
+}
+
 // ==========================================
 // COMPONENT 7: TOP RANKER TRANSFORMATION FORMULA
 // ==========================================
 @Composable
 private fun TopRankerTransformationFormulaCard(
+    onNavigatePlanner: () -> Unit,
+    onNavigatePractice: () -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) TopRankerTransformationFormulaCardMinimal(onNavigatePlanner = onNavigatePlanner, onNavigatePractice = onNavigatePractice) else TopRankerTransformationFormulaCardClassic(onNavigatePlanner = onNavigatePlanner, onNavigatePractice = onNavigatePractice)
+}
+
+@Composable
+private fun TopRankerTransformationFormulaCardClassic(
     onNavigatePlanner: () -> Unit,
     onNavigatePractice: () -> Unit
 ) {
@@ -1318,6 +2164,146 @@ private fun TopRankerTransformationFormulaCard(
                         .weight(1f)
                         .height(48.dp),
                     shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text("جعبه لایتنر ابینگهاوس", maxLines = 1, softWrap = false)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopRankerTransformationFormulaCardMinimal(
+    onNavigatePlanner: () -> Unit,
+    onNavigatePractice: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(
+                text = "چگونه از صفر مطلق به رتبه تک‌رقمی کنکور برسیم؟",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Text(
+                text = "هیچ‌کس با رتبه ۱ به دنیا نیامده است! تفاوت رتبه‌های زیر ۱۰۰ با دیگران فقط در ۴ اصل علمی زیر است که اگر مو به مو پیاده کنی، جهش ترازت حتمی است:",
+                style = MaterialTheme.typography.bodySmall
+            )
+
+            // Secret 1
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "۱. منحنی فراموشی ابینگهاوس (قانون مرور ۲۴ ساعته):",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "اگر درسی را خواندی و تا ۲۴ ساعت بعد مرور نکردی، مغزت ۸۰٪ آن را دور می‌ریزد! اما اگر بعد از ۲۴ ساعت، فقط ۳ دقیقه فلش‌کارت‌های لایتنر همان درس را مرور کنی، تا ۱۰ روز در حافظه بلندمدت قفل می‌شود.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            // Secret 2
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "۲. فرمول طلایی بلوک‌بندی زمان و مطالعهٔ پیوسته روزانه:",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "به جای مطالعه‌های پراکنده و طولانی، روز خود را به پارت‌های استاندارد ۹۰ دقیقه‌ای (۶۰ دقیقه آموزش و درسنامه + ۳۰ دقیقه تست آموزشی) تقسیم کن. پیوستگی روزانه و مرور شبانهٔ لایتنر، کلید اصلی تسلط بر تمام دروس انسانی و فرهنگیان است.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            // Secret 3
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "۳. دفترچه تحلیل آزمون (قتلگاه بی‌دقتی‌ها):",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "آزمون آزمایشی بدون تحلیل مثل تیراندازی در تاریکی است! هر تستی که غلط زدی یا نزدی، به یکی از این ۳ علت است: الف) پیش‌نیاز را بلد نبودم ⬅️ سریع درسنامه را بخوان؛ ب) بی‌دقتی کردم (مثلاً فعل منفی بود) ⬅️ دور فعل خط بکش؛ ج) وقت کم آوردم ⬅️ تکنیک ضربدر-منها بزن.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            // Secret 4
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "۴. استراتژی زمان‌های نقصانی و ضربدر-منها در دفترچه:",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "در کنکور سوالات ۳ نوع هستند: ۱) آب خوردن (در ۲۰ ثانیه بزن)؛ ۲) وقت‌گیر ولی بلد (ضربدر بزن و در دور دوم برگرد)؛ ۳) سخت و ناشناخته (منها بزن و هرگز بهش نگاه نکن!). با این روش ۲۰ دقیقه آخر دفترچه را ذخیره می‌کنی.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Button(
+                    onClick = { onNavigatePlanner() },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
+                ) {
+                    Text("تنظیم برنامه‌ریز هوشمند", maxLines = 1, softWrap = false)
+                }
+                OutlinedButton(
+                    onClick = { onNavigatePractice() },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text("جعبه لایتنر ابینگهاوس", maxLines = 1, softWrap = false)
                 }
@@ -1871,6 +2857,18 @@ fun InteractiveRoadmapTreeNavigationCard(
     onNavigateLab: () -> Unit,
     onNavigatePractice: () -> Unit
 ) {
+    if (com.example.ui.theme.isMinimalUi()) InteractiveRoadmapTreeNavigationCardMinimal(completedRoadmapSteps = completedRoadmapSteps, onOpenLesson = onOpenLesson, onSelectSubject = onSelectSubject, onNavigateLab = onNavigateLab, onNavigatePractice = onNavigatePractice) else InteractiveRoadmapTreeNavigationCardClassic(completedRoadmapSteps = completedRoadmapSteps, onOpenLesson = onOpenLesson, onSelectSubject = onSelectSubject, onNavigateLab = onNavigateLab, onNavigatePractice = onNavigatePractice)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun InteractiveRoadmapTreeNavigationCardClassic(
+    completedRoadmapSteps: Set<String>,
+    onOpenLesson: (String) -> Unit,
+    onSelectSubject: (String) -> Unit,
+    onNavigateLab: () -> Unit,
+    onNavigatePractice: () -> Unit
+) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedSubjectFilter by remember { mutableStateOf("all") }
 
@@ -2005,8 +3003,157 @@ fun InteractiveRoadmapTreeNavigationCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun InteractiveRoadmapTreeNavigationCardMinimal(
+    completedRoadmapSteps: Set<String>,
+    onOpenLesson: (String) -> Unit,
+    onSelectSubject: (String) -> Unit,
+    onNavigateLab: () -> Unit,
+    onNavigatePractice: () -> Unit
+) {
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedSubjectFilter by remember { mutableStateOf("all") }
+
+    val treeRoots = remember { buildRoadmapPrerequisiteTree() }
+
+    val filteredRoots = remember(searchQuery, selectedSubjectFilter, treeRoots) {
+        val q = searchQuery.trim()
+        treeRoots.filter { root ->
+            val matchSubject = selectedSubjectFilter == "all" || root.subjectId == selectedSubjectFilter
+            val matchQuery = q.isEmpty() ||
+                root.title.contains(q, ignoreCase = true) ||
+                root.conceptSummary.contains(q, ignoreCase = true) ||
+                root.children.any { child ->
+                    child.title.contains(q, ignoreCase = true) ||
+                    child.conceptSummary.contains(q, ignoreCase = true) ||
+                    child.children.any { gc -> gc.title.contains(q, ignoreCase = true) }
+                }
+            matchSubject && matchQuery
+        }
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Header
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.AltRoute,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Column {
+                    Text(
+                        text = "نمای درختی تعاملی پیش‌نیازها",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "اگر مبحث پایه‌ای را یاد نگرفته‌ای، مستقیماً روی لینک پرش همان شاخه بزن تا وارد درسنامه یا کارگاه شوی!",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Search input
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("جستجو در درخت پیش‌نیازها (مثلاً: صیغه، ۷، who، عروض، کسر...)") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                shape = RoundedCornerShape(14.dp),
+                singleLine = true
+            )
+
+            // Subject Filter Chips
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                val filters = listOf(
+                    "all" to "همه شاخه‌ها",
+                    "arabic" to "عربی",
+                    "english" to "زبان انگلیسی",
+                    "arooz" to "علوم و فنون / عروض",
+                    "math" to "ریاضی انسانی",
+                    "philosophy" to "منطق و فلسفه",
+                    "history" to "تاریخ و جغرافیا",
+                    "sociology" to "جامعه و روان",
+                    "farhangian" to "فرهنگیان"
+                )
+                filters.forEach { (subId, label) ->
+                    FilterChip(
+                        selected = selectedSubjectFilter == subId,
+                        onClick = { selectedSubjectFilter = subId },
+                        label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                    )
+                }
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            // Tree Nodes Rendering
+            if (filteredRoots.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "موردی یافت نشد! عبارت دیگری جستجو کنید یا فیلتر را روی «همه شاخه‌ها» بگذارید.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    filteredRoots.forEach { rootNode ->
+                        RoadmapTreeNodeBranchItem(
+                            node = rootNode,
+                            depth = 0,
+                            completedSteps = completedRoadmapSteps,
+                            onOpenLesson = onOpenLesson,
+                            onSelectSubject = onSelectSubject,
+                            onNavigateLab = onNavigateLab,
+                            onNavigatePractice = onNavigatePractice
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun RoadmapTreeNodeBranchItem(
+    node: RoadmapPrerequisiteNode,
+    depth: Int,
+    completedSteps: Set<String>,
+    onOpenLesson: (String) -> Unit,
+    onSelectSubject: (String) -> Unit,
+    onNavigateLab: () -> Unit,
+    onNavigatePractice: () -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) RoadmapTreeNodeBranchItemMinimal(node = node, depth = depth, completedSteps = completedSteps, onOpenLesson = onOpenLesson, onSelectSubject = onSelectSubject, onNavigateLab = onNavigateLab, onNavigatePractice = onNavigatePractice) else RoadmapTreeNodeBranchItemClassic(node = node, depth = depth, completedSteps = completedSteps, onOpenLesson = onOpenLesson, onSelectSubject = onSelectSubject, onNavigateLab = onNavigateLab, onNavigatePractice = onNavigatePractice)
+}
+
+@Composable
+private fun RoadmapTreeNodeBranchItemClassic(
     node: RoadmapPrerequisiteNode,
     depth: Int,
     completedSteps: Set<String>,
@@ -2107,6 +3254,163 @@ private fun RoadmapTreeNodeBranchItem(
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = node.badgeColor)
+                        ) {
+                            Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("درس‌های ${node.subjectTitle}", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+
+                    if (node.hasLab) {
+                        OutlinedButton(
+                            onClick = { onNavigateLab() },
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Icon(Icons.Default.Science, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Text("کارگاه", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = { onNavigatePractice() },
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Icon(Icons.Default.Quiz, contentDescription = null, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Text("تست", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+        }
+
+        // Child Nodes
+        if (isExpanded && node.children.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                node.children.forEach { childNode ->
+                    RoadmapTreeNodeBranchItem(
+                        node = childNode,
+                        depth = depth + 1,
+                        completedSteps = completedSteps,
+                        onOpenLesson = onOpenLesson,
+                        onSelectSubject = onSelectSubject,
+                        onNavigateLab = onNavigateLab,
+                        onNavigatePractice = onNavigatePractice
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoadmapTreeNodeBranchItemMinimal(
+    node: RoadmapPrerequisiteNode,
+    depth: Int,
+    completedSteps: Set<String>,
+    onOpenLesson: (String) -> Unit,
+    onSelectSubject: (String) -> Unit,
+    onNavigateLab: () -> Unit,
+    onNavigatePractice: () -> Unit
+) {
+    var isExpanded by remember { mutableStateOf(true) }
+    val isMastered = node.targetLessonId != null && completedSteps.contains(node.id)
+
+    val indentDp = (depth * 14).dp
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = indentDp)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Node Header Row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = if (depth == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                            modifier = Modifier.size(10.dp)
+                        ) {}
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = node.title,
+                            style = if (depth == 0) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (depth == 0) FontWeight.Bold else FontWeight.SemiBold,
+                            color = if (isMastered) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (isMastered) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Text(
+                                text = if (isMastered) "فتح‌شده" else "پیش‌نیاز کلیدی",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isMastered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+
+                    }
+                }
+
+                // Summary
+                Text(
+                    text = node.conceptSummary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                // Direct Hyperlink Action Buttons
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (node.targetLessonId != null) {
+                        Button(
+                            onClick = { onOpenLesson(node.targetLessonId) },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
+                        ) {
+                            Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("پرش به درسنامه", style = MaterialTheme.typography.labelSmall)
+                        }
+                    } else {
+                        Button(
+                            onClick = { onSelectSubject(node.subjectId) },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
                         ) {
                             Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
