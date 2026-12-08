@@ -65,7 +65,7 @@ class JalaliTest {
 
     /** Cross-check against the research holidays file (Jalali + Gregorian pairs) when it is present. */
     @Test fun researchHolidaysAgree() {
-        val f = listOf(File("src/main/assets/data/holidays.json"), File("planner/src/main/assets/data/holidays.json")).firstOrNull { it.exists() } ?: return
+        val f = listOf(File("../planner/src/main/assets/data/holidays.json"), File("src/main/assets/data/holidays.json"), File("planner/src/main/assets/data/holidays.json")).firstOrNull { it.exists() } ?: return
         val txt = f.readText()
         val el = kotlinx.serialization.json.Json.parseToJsonElement(txt)
         val arr = (el as? kotlinx.serialization.json.JsonObject)?.get("holidays") as? kotlinx.serialization.json.JsonArray
