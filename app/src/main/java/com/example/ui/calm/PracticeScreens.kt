@@ -90,36 +90,35 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
             onBack = if (asPage) fun() { nav.pop() } else null,
             tag = "practice_hero",
             modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-            art = { m -> com.example.ui.calm.art.PracticeTargetArt(m) },
             footer = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             "مرور هوشمند امروز",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             if (queue.isEmpty()) "یادآوری فاصله‌دار (جعبهٔ لایتنر) · امروز خالی"
                             else "یادآوری فاصله‌دار (جعبهٔ لایتنر) · ${faDigits(queue.size)} مورد",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.82f)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Spacer(Modifier.width(12.dp))
                     Surface(
                         onClick = { nav.push(Route.Review) },
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color.White,
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.heightIn(min = 46.dp).testTag("practice_review_button")
                     ) {
                         Box(Modifier.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
                             Text(
                                 text = if (queue.isEmpty()) "وضعیت مرور" else "شروع مرور",
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = com.example.ui.calm.art.rememberHeroGradient(colors.primary)[1]
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     }
@@ -236,7 +235,7 @@ private fun PracticeGridCard(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             color = colors.onSurface,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis

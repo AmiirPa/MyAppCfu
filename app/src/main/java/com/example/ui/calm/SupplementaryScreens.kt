@@ -76,7 +76,6 @@ fun OptionalLibraryHubScreen(nav: CalmNavigator) {
                 onBack = { nav.pop() },
                 tag = "optional_library_hero",
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                art = { m -> com.example.ui.calm.art.PageFlipBookArt(m, accent = LibraryViolet) }
             )
         }
         item(key = "note") {
@@ -88,7 +87,7 @@ fun OptionalLibraryHubScreen(nav: CalmNavigator) {
             CalmRow(
                 title = s.title,
                 subtitle = s.subtitle,
-                leading = { SvgIconBox(icon = icon, tint = readableAccent(color), size = 44.dp, iconSize = 22.dp) },
+                leading = { SvgIconBox(icon = icon, tint = readableAccent(color), size = 24.dp, iconSize = 22.dp) },
                 trailingText = "${faDigits(s.lessons.size)} درس",
                 onClick = { nav.push(Route.OptionalLibrary(s.id)) }
             )
@@ -139,15 +138,16 @@ fun OptionalLibrarySectionScreen(sectionId: String, uiState: KonkoorUiState, nav
 fun OptionalBadge(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.testTag("optional_badge"),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+        shape = RoundedCornerShape(999.dp),
+        color = Color.Transparent,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
     ) {
         Text(
             OptionalLibrary1406.BADGE,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
         )
     }
 }
@@ -163,26 +163,20 @@ fun OptionalLibraryEntryRow(onClick: () -> Unit) {
     Spacer(Modifier.height(12.dp))
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
-        color = LibraryViolet.copy(alpha = if (dark) 0.20f else 0.09f).compositeOver(c.surfaceContainerLow),
+        shape = MaterialTheme.shapes.large,
+        color = c.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant),
         modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("optional_library_entry")
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(c.surface.copy(alpha = 0.85f)),
-                contentAlignment = Alignment.Center
-            ) { com.example.ui.calm.art.PageFlipBookArt(Modifier.size(56.dp), accent = accent) }
-            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(OptionalLibrary1406.TITLE, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = c.onSurface, modifier = Modifier.weight(1f, fill = false))
+                    Text(OptionalLibrary1406.TITLE, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "اختیاری",
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = accent,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(accent.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 2.dp)
+                        color = c.onSurfaceVariant
                     )
                 }
                 Spacer(Modifier.height(2.dp))

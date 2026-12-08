@@ -101,11 +101,8 @@ fun ProfileScreen(
             eyebrow = if (currentUserId != null) "همگام‌سازی ابری فعال" else "ذخیرهٔ امن روی دستگاه",
             accent = colors.secondary,
             titleLarge = false,
-            artSize = 96.dp,
-            minHeight = 150.dp,
             tag = "profile_hero",
             modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
-            art = { m -> com.example.ui.calm.art.AvatarOrbitArt(initial = "ف", modifier = m) },
             footer = {
                 com.example.ui.calm.art.HeroStats(
                     listOf(

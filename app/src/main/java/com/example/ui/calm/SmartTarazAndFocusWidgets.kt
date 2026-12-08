@@ -76,11 +76,7 @@ internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
     val clockText = faDigits("%02d:%02d".format(mins, secs))
     val totalForPhase = if (timerState.isBreak) PomodoroState.BREAK_SECONDS else PomodoroState.FOCUS_SECONDS
     val elapsedFraction = (1f - (timerState.secondsLeft.toFloat() / totalForPhase)).coerceIn(0f, 1f)
-    val accent = when {
-        timerState.isBreak -> CalmSuccess
-        timerState.isRunning -> Color(0xFFDC2626)
-        else -> Color(0xFF4F46E5)
-    }
+    val accent = MaterialTheme.colorScheme.primary // minimal-ui
 
     CalmCard(
         modifier = Modifier
@@ -104,7 +100,7 @@ internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
                     Text(
                         text = if (timerState.isBreak) "زمان استراحت پومودورو" else "تایمر تمرکز مطالعه",
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = colors.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -128,7 +124,7 @@ internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
                     Text(
                         text = clockText,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = accent,
                         modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
                     )
@@ -136,7 +132,7 @@ internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
                 Button(
                     onClick = { sharedPomodoroTimer.toggle() },
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = MaterialTheme.colorScheme.onPrimary),
                     contentPadding = PaddingValues(horizontal = 10.dp),
                     modifier = Modifier
                         .height(42.dp)
@@ -226,7 +222,7 @@ internal fun Taraz1406EstimatorCard(examResults: List<CloudExamResult>) {
                     Text(
                         text = "تخمین‌گر هوشمند تراز ۱۴۰۶",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = colors.onSurface
                     )
                     Text(
@@ -401,7 +397,7 @@ private fun TarazStatBox(
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             color = accent,
             maxLines = 1
         )
@@ -441,7 +437,7 @@ private fun SliderMiniRow(
             Text(
                 text = valueText,
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
         }

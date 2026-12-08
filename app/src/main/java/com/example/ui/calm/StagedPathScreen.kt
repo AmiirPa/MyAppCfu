@@ -83,7 +83,7 @@ fun StagedLearningPathScreen(onOpenLesson: (String) -> Unit) {
         }
         item(key = "summary_${selected.subjectId}") {
             CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp)) {
-                Text(selected.subjectName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = c.onSurface)
+                Text(selected.subjectName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface)
                 Spacer(Modifier.height(4.dp))
                 Text(selected.summaryDescription, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 Spacer(Modifier.height(6.dp))

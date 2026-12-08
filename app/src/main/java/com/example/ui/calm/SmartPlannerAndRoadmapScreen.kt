@@ -247,7 +247,7 @@ fun SmartPlannerAndRoadmapScreen(
                         Text(
                             text = "برنامهٔ مو به موی ${masterPlan.todaySchedule.dayName}",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.Bold,
                             color = colors.onBackground
                         )
                         StatusPill(
@@ -697,7 +697,7 @@ private fun PlannerSectionSwitcher(
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                             color = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -845,14 +845,9 @@ internal fun TimeBlockedSlotCard(
     }
 
     val kindAccent = when (slot.kind) {
-        SmartBlockKind.SPACED_REVIEW -> Color(0xFFD97706)
-        SmartBlockKind.PREREQUISITE_FIX -> Color(0xFFDC2626)
-        SmartBlockKind.DEEP_STUDY -> SubjectCatalog.getSubjectById(slot.subjectId).color
-        SmartBlockKind.TIMED_TEST -> Color(0xFF7C3AED)
-        SmartBlockKind.NAHAEE_WRITING -> Color(0xFF0D9488)
-        SmartBlockKind.FARHANGIAN_SPECIAL -> Color(0xFF2563EB)
-        SmartBlockKind.MOCK_AND_ANALYSIS -> Color(0xFF4F46E5)
+        // minimal-ui: یک رنگ تأکیدی؛ استراحت خنثی.
         SmartBlockKind.SHORT_BREAK -> colors.outline
+        else -> colors.primary
     }
 
     CalmCard(
@@ -879,7 +874,7 @@ internal fun TimeBlockedSlotCard(
                     Text(
                         text = "${slot.startClock} تا ${slot.endClock}",
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = kindAccent,
                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                     )
@@ -917,7 +912,7 @@ internal fun TimeBlockedSlotCard(
                 Text(
                     text = slot.title,
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = if (slot.isCompleted) colors.onSurface.copy(alpha = 0.6f) else colors.onSurface,
                     textDecoration = if (slot.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
                     maxLines = 2,
@@ -960,7 +955,7 @@ internal fun TimeBlockedSlotCard(
                 Text(
                     text = "دستورالعمل مو به موی این بلوک:",
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = kindAccent
                 )
                 slot.microSteps.forEach { step ->
@@ -983,8 +978,8 @@ internal fun TimeBlockedSlotCard(
                 onClick = onStartSlot,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = kindAccent,
-                    contentColor = Color.White
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary
                 ),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 modifier = Modifier
@@ -1051,7 +1046,7 @@ private fun PersonalTasksCompactSection(
             Text(
                 text = "کارهای شخصی ثبت‌شده",
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = colors.onBackground
             )
             TextButton(onClick = onOpenCalendar) {

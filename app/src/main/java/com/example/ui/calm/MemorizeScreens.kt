@@ -182,14 +182,13 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 onBack = { nav.pop() },
                 tag = "memorize_hero",
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                art = { m -> com.example.ui.calm.art.PageFlipBookArt(m, accent = heroAccent) },
                 footer = {
                     if (totalAll > 0) {
                         Text(
                             text = "${faDigits(doneAll)} از ${faDigits(totalAll)} مورد حفظ شده",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.Color.White
+                            color = androidx.compose.ui.graphics.MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(8.dp))
                         com.example.ui.calm.art.HeroBar(doneAll.toFloat() / totalAll)
@@ -392,15 +391,13 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
                 titleLarge = false,
                 tag = "memorize_subject_hero",
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                motifSubjectId = subjectId,
-                art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
                 footer = {
                     if (totalAll > 0) {
                         Text(
                             text = "${faDigits(doneAll)} از ${faDigits(totalAll)} مورد حفظ شده",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.Color.White
+                            color = androidx.compose.ui.graphics.MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(8.dp))
                         com.example.ui.calm.art.HeroBar(doneAll.toFloat() / totalAll)
