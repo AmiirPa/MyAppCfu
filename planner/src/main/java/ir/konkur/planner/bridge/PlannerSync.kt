@@ -34,6 +34,11 @@ import java.util.concurrent.ConcurrentHashMap
  *   planner log of a reading / test is written back to the host through [PlannerHost.onPlannerLessonStudied] /
  *   [PlannerHost.onPlannerTestResult] ([onPlannerLogged]). Neither side ever lowers the other's progress.
  * - (e) [hostReviewsFor] also lists the host's weak lessons (its quizzes / diagnostic) as «تقویت» rows in the planner's Today.
+ * - (f) the host's weak lessons also reach the engine ([weakKeys] → EngineBridge.input → UserProfile.hostWeakLessons): their
+ *   subject gets a bigger share of the plan, inside the student's own daily time.
+ * - (g) reviews count once: a planner review logged here moves the host's review box of that lesson
+ *   ([PlannerHost.onPlannerReviewDone], once a day, only when due), and a lesson reviewed in the host today closes today's
+ *   review-only planner blocks of it ([PlannerHost.reviewedToday], which leaves out the boxes the planner itself moved).
  *
  * Without a host (tests, another app) every call is a no-op.
  */
@@ -85,10 +90,18 @@ object PlannerSync {
         mutex.withLock {
             val repo = KonkurApp.repo
             if (!repo.prefs.profileNow().onboardingDone) return@withLock 0
-            val done = runCatching { host.completedLessons(ctx) }.getOrDefault(emptyList())
-            if (done.isEmpty()) return@withLock 0
             val books = repo.data.books.mapNotNull { b -> PlannerLinkRules.bookInfo(b.id)?.let { it to b.id } }
                 .groupBy({ it.first }, { it.second })
+            // (f) the host's weak lessons raise their subject's share: re-plan in the background when the set changed
+            val weakChanged = runCatching { refreshWeak(ctx, host, books) }.getOrDefault(false)
+            // (g) lessons reviewed in the host today close the planner's review-only blocks of today (no second review)
+            val reviewedClosed = runCatching { closeReviewsDoneInHost(ctx, host) }.getOrDefault(0)
+            val done = runCatching { host.completedLessons(ctx) }.getOrDefault(emptyList())
+            if (done.isEmpty()) {
+                if (weakChanged) repo.replanInBackground(false)
+                if (reviewedClosed > 0) refreshViews(ctx)
+                return@withLock reviewedClosed
+            }
             val keys = PlannerLinkRules.completedKeys(done, books)
             if (keys.isEmpty()) return@withLock 0
             val today = repo.today()
@@ -111,13 +124,67 @@ object PlannerSync {
                 runCatching { repo.event("host_sync_done", b.id, source = "host") }
                 closed++
             }
-            if (raise.isNotEmpty()) repo.replanInBackground(false)
-            if (closed > 0) {
-                runCatching { ir.konkur.planner.widget.Widgets.updateAll(ctx) }
-                runCatching { ir.konkur.planner.notify.AlarmScheduler.rescheduleAll(ctx) }
-            }
-            closed
+            if (raise.isNotEmpty() || weakChanged) repo.replanInBackground(false)
+            if (closed > 0 || reviewedClosed > 0) refreshViews(ctx)
+            closed + reviewedClosed
         }
+    }
+
+    private fun refreshViews(ctx: Context) {
+        runCatching { ir.konkur.planner.widget.Widgets.updateAll(ctx) }
+        runCatching { ir.konkur.planner.notify.AlarmScheduler.rescheduleAll(ctx) }
+    }
+
+    /* ---- (f) weak lessons → subject share ---- */
+
+    private const val PREFS = "kp_host_bridge"
+    private const val KEY_WEAK = "weak_keys"
+    @Volatile private var weakCache: Set<String>? = null
+
+    /** the host's weak lessons as planner «bookId:n» keys, as last synced (empty without a host) */
+    fun weakKeys(ctx: Context): Set<String> {
+        weakCache?.let { return it }
+        val s = runCatching {
+            ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY_WEAK, emptySet())?.toSet()
+        }.getOrNull() ?: emptySet()
+        weakCache = s
+        return s
+    }
+
+    /** reads the host's weak lessons, stores their keys; true when the set changed */
+    private fun refreshWeak(ctx: Context, host: PlannerHost, books: Map<Pair<String, Int>, List<String>>): Boolean {
+        val weak = host.weakLessons(ctx)
+        val keys = PlannerLinkRules.weakKeys(weak, books)
+        if (keys == weakKeys(ctx)) return false
+        ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet(KEY_WEAK, HashSet(keys)).apply()
+        weakCache = keys
+        runCatching { KonkurApp.repo.event("host_weak_lessons", null, keys.size, source = "host") }
+        return true
+    }
+
+    /* ---- (g) reviews: one review counts once, on either side ---- */
+
+    /**
+     * Host → planner: a lesson the student reviewed in the host app today (its review card moved today, not by the planner)
+     * closes today's pending planner blocks made only of reviews of that lesson, logged as done ([LOG_MODE], not echoed).
+     */
+    private suspend fun closeReviewsDoneInHost(ctx: Context, host: PlannerHost): Int {
+        val repo = KonkurApp.repo
+        val today = repo.today()
+        val reviewed = host.reviewedToday(ctx).toSet()
+        if (reviewed.isEmpty()) return 0
+        var closed = 0
+        for (b in repo.db.blocks().range(today, today)) {
+            if (b.status != BlockStatus.PENDING || b.actualStart != null) continue
+            val ps = repo.portions(b)
+            if (ps.isEmpty() || ps.any { it.kind != TaskKind.REVIEW }) continue
+            val lessons = ps.map { linkFor(ctx, it)?.id }
+            if (lessons.any { it == null || it !in reviewed }) continue
+            repo.log(b.id, LogInput(ReadStatus.FULL, mode = LOG_MODE))
+            runCatching { repo.event("host_sync_review", b.id, source = "host") }
+            closed++
+        }
+        return closed
     }
 
     /**
@@ -191,6 +258,15 @@ object PlannerSync {
                     if (cur == null || f > cur.second) best[lesson.id] = lesson to f
                 }
                 for ((lesson, f) in best.values) runCatching { host.onPlannerLessonStudied(app, lesson, f) }
+                // (g) planner → host: a review the student did here moves the host's review box of that lesson (once a day)
+                val reviewed = LinkedHashMap<String, HostLesson>()
+                for (p in ps) {
+                    if (p.kind != TaskKind.REVIEW) continue
+                    if ((prog[p.itemId] ?: 0.0) < 0.5) continue
+                    val lesson = linkFor(app, p) ?: continue
+                    reviewed[lesson.id] = lesson
+                }
+                for (lesson in reviewed.values) runCatching { host.onPlannerReviewDone(app, lesson) }
                 val answered = listOfNotNull(inp.correct, inp.wrong, inp.blank).sum()
                 if (answered > 0 && ps.any { it.kind.isTest }) {
                     val hostSubject = PlannerLinkRules.hostSubjectOfPlannerSubject(b.subjectId)

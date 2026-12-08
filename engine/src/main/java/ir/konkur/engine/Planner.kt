@@ -757,7 +757,7 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
                     }
                     if (known) {
                         add(WorkUnit("rd:$key:1", TaskKind.READ_TEXTBOOK, sid, 1, lessonTitle(b, l), book = b, lesson = l, scope = scope,
-                            pages = pages, minPerPage = FitAll.readMpp(settings, mpp(b, l, video) * fastF * (if (key in profile.weakLessons) ReadingConstants.WEAK_LESSON_READ else 1.0) * darsnameFactor(sid, final)), reviewable = true, url = b.pdfUrl,
+                            pages = pages, minPerPage = FitAll.readMpp(settings, mpp(b, l, video) * fastF * (if (key in profile.hostWeakLessons) CapacityFirst.HOST_WEAK_READ else if (key in profile.weakLessons) ReadingConstants.WEAK_LESSON_READ else 1.0) * darsnameFactor(sid, final)), reviewable = true, url = b.pdfUrl,
                             note = if (fast) "fast" else null))
                     } else {
                         val m = (l.minutesByLevel[lv] ?: l.minutesByLevel[Level.VERY_WEAK] ?: ReadingConstants.UNKNOWN_LESSON_MIN.toInt()).toDouble()
@@ -784,7 +784,7 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
                         val readMin = if (known) pages.size * mpp(b, l, video) else 0.0
                         val nShare = share / (1 - share) * readMin / (per1 * (1 + ra))
                         val cap = when (lv) { Level.ZERO, Level.VERY_WEAK -> 25.0; Level.WEAK -> 30.0; else -> 40.0 }
-                        val n = FitAll.userTests(settings, 1) ?: FitAll.tests(settings, round5(max(nBase, min(nShare, cap)) * testAdj * fastF * (if (key in profile.weakLessons) 1.25 else 1.0)))
+                        val n = FitAll.userTests(settings, 1) ?: FitAll.tests(settings, round5(max(nBase, min(nShare, cap)) * testAdj * fastF * (if (key in profile.hostWeakLessons) CapacityFirst.HOST_WEAK_TESTS else if (key in profile.weakLessons) 1.25 else 1.0)))
                         if (n > 0) add(WorkUnit("tt:$key:1", TaskKind.TEST_TALIFI, sid, 1, lessonTitle(b, l), book = b, lesson = l,
                             tests = n, perTest = learnPerTest(sid, lv), source = talifiSource, analysisRatio = anRatio(sid, lv)))
                     } else {
@@ -2888,6 +2888,10 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
         val l = u.lesson ?: return 0.0
         val coef = data.subjectById[u.subjectId]?.coefficient ?: 1.0
         val b = u.book
+        // merge: a lesson the host app's tests call weak is kept before the others when not everything fits
+        if (b != null && "${b.id}:${l.n}" in profile.hostWeakLessons) return CapacityFirst.HOST_WEAK_VALUE_FACTOR *
+            (if (coef <= 0.0) CapacityFirst.generalLessonValue(u.subjectId, b.grade, b.isFinalExam, b.lessons.size, l.difficulty)
+             else CapacityFirst.lessonValue(coef, l.estKonkurQuestions, l.konkurWeight, l.difficulty))
         return if (coef <= 0.0 && b != null) CapacityFirst.generalLessonValue(u.subjectId, b.grade, b.isFinalExam, b.lessons.size, l.difficulty)
         else CapacityFirst.lessonValue(coef, l.estKonkurQuestions, l.konkurWeight, l.difficulty)
     }
@@ -3057,8 +3061,12 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
         // minutes; [cfMainBlocks] gives the next block to the subject furthest behind that share unless a job is urgent
         cfShare.clear(); cfPlaced.clear(); cfPlacedTotal = 0.0
         val bySub = list.groupBy { it.id.substringBefore('|').substringBefore('#') }.mapValues { e -> e.value.sumOf { it.minutes() } }
-        val tot = bySub.values.sum().coerceAtLeast(1.0)
-        bySub.forEach { (k, v) -> cfShare[k] = v / tot }
+        // merge: the host app's weak lessons raise their subject's share (moved from the others; the total stays 1)
+        val weakBySub = profile.hostWeakLessons.mapNotNull { k -> data.books.firstOrNull { it.id == k.substringBefore(':') }?.subjectId }
+            .groupingBy { it }.eachCount()
+        val weighted = bySub.mapValues { (k, v) -> v * CapacityFirst.weakShareFactor(weakBySub[k] ?: 0) }
+        val tot = weighted.values.sum().coerceAtLeast(1.0)
+        weighted.forEach { (k, v) -> cfShare[k] = v / tot }
         for (t in trackList) if (t.id.endsWith("#main")) {
             var lastRd: WorkUnit? = null
             for (u in t.units) { if (u.kind == TaskKind.READ_TEXTBOOK) lastRd = u else if (u.pass >= 2 && u.book == null && lastRd != null && lastRd.pass == u.pass) cfPrevRead[u.id] = lastRd }

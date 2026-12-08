@@ -1018,6 +1018,12 @@ class KonkoorViewModel(
         scheduleAdaptiveRefresh()
     }
 
+    /** Merge (Konkur planner → app): a planner review of [lessonId] moves this lesson's review box once (see AdaptiveEngine.recordPlannerReview). */
+    fun applyPlannerReview(lessonId: String) {
+        val moved = adaptiveEngine?.recordPlannerReview(lessonId) ?: false
+        if (moved) scheduleAdaptiveRefresh()
+    }
+
     /** Merge (Konkur planner → app): a planner test block logged with answers becomes one of this app's test results. */
     fun recordPlannerTestResult(subjectId: String, title: String, correct: Int, total: Int) {
         if (total <= 0) return

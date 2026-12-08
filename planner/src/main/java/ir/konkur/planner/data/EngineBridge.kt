@@ -25,6 +25,9 @@ class EngineBridge(val data: StudyData, val assessment: Assessment = Assessment.
     )
 
     companion object {
+        /** merge: the host app's weak lessons as planner «bookId:n» keys; set by KonkurApp.attach (PlannerSync.weakKeys) */
+        @Volatile var hostWeakLessons: () -> Set<String> = { emptySet() }
+
         /** v14: conservative Konkur date, NOT official (the 1406 date is not announced) */
         const val DEFAULT_KONKUR = "1406/04/11"
 
@@ -56,7 +59,11 @@ class EngineBridge(val data: StudyData, val assessment: Assessment = Assessment.
         // Konkur date defaults to the conservative, UNOFFICIAL 1406/04/11 (editable in «وقت کم و دورها»)
         val st = settings.copy(mockInstitute = null, alignInstitute = false, fitAll = true, capacityFirstBlocks = true,
             konkurDateOverrideJalali = settings.konkurDateOverrideJalali ?: DEFAULT_KONKUR)
-        val base = PlanInput(profile, st, startDay, startMinute, progress, overrides,
+        // merge: the host app's weak lessons (its own tests) — more time inside each lesson and a bigger share for its subject,
+        // inside the student's own daily time (PlannerSync keeps [hostWeakLessons] current)
+        val host = runCatching { hostWeakLessons() }.getOrDefault(emptySet())
+        val prof = if (host.isEmpty()) profile else profile.copy(weakLessons = profile.weakLessons + host, hostWeakLessons = host)
+        val base = PlanInput(prof, st, startDay, startMinute, progress, overrides,
             testResults = testResults, usedToday = usedToday, previous = previous, planStartDay = planStartDay, loadHistory = loadHistory)
         return runCatching { PaceTracker.adapt(base, logs) }.getOrDefault(base)
     }

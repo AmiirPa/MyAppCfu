@@ -45,6 +45,15 @@ interface PlannerHost {
 
     /** lessons the host's own quizzes / diagnostic say are weak (low accuracy or failed reviews), weakest first */
     fun weakLessons(context: Context): List<HostWeakLesson> = emptyList()
+
+    /**
+     * The student did a planner review of host lesson [lesson]: the host may count it as one review of its own card for that
+     * lesson (only when the card is due and was not reviewed today, so one review never counts twice).
+     */
+    fun onPlannerReviewDone(context: Context, lesson: HostLesson) {}
+
+    /** host lesson ids the student reviewed in the HOST today (leaving out reviews the planner wrote through [onPlannerReviewDone]) */
+    fun reviewedToday(context: Context): List<String> = emptyList()
 }
 
 /** a lesson the host thinks is weak: [accuracy] 0..1 over [attempts] answers in the host's own tests */

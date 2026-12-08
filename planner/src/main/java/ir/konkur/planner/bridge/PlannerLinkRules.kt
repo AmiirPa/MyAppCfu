@@ -47,6 +47,21 @@ object PlannerLinkRules {
         return out
     }
 
+    /**
+     * merge: the host's weak lessons → planner «bookId:n» keys (only ones that name grade + book lesson), weakest first, at
+     * most [max] — they raise their subject's share of the plan (engine [ir.konkur.engine.UserProfile.hostWeakLessons]).
+     */
+    fun weakKeys(weak: List<HostWeakLesson>, bookIdsBySubjectGrade: Map<Pair<String, Int>, List<String>>, max: Int = 12): Set<String> {
+        val out = LinkedHashSet<String>()
+        for (w in weak) {
+            val g = w.grade ?: continue
+            val n = w.bookLessonNo ?: continue
+            if (n <= 0) continue
+            for (book in bookIdsBySubjectGrade[w.hostSubjectId to g].orEmpty()) { if (out.size >= max) return out; out += "$book:$n" }
+        }
+        return out
+    }
+
     /** a planner portion as the sync sees it */
     data class PortionView(val itemId: String, val isReading: Boolean, val isTest: Boolean)
 

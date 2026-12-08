@@ -97,6 +97,20 @@ internal object CapacityFirst {
     /** HEURISTIC: the weight of a whole نهایی book's grade on the lesson-value scale */
     const val NAHAEI_POINTS = 40.0
 
+    /**
+     * merge (Amir: «درس‌های ضعیف سهم هفتگی درس را بالا ببرند»): a subject with [weakCount] lessons the host app's tests call
+     * weak gets its share of the pass work × this factor (HEURISTIC: +6 % per weak lesson, at most +30 %), then all shares
+     * are scaled back to 1 — the time is moved from the other subjects, never added.
+     */
+    fun weakShareFactor(weakCount: Int): Double = 1.0 + (WEAK_SHARE_STEP * weakCount.coerceAtLeast(0)).coerceAtMost(WEAK_SHARE_MAX)
+    const val WEAK_SHARE_STEP = 0.06
+    const val WEAK_SHARE_MAX = 0.30
+    /** HEURISTIC (merge): a host-weak lesson's reading takes ×1.3 the minutes and its tests ×1.5 (engine-weak: ×1.15 / ×1.25) */
+    const val HOST_WEAK_READ = 1.3
+    const val HOST_WEAK_TESTS = 1.5
+    /** HEURISTIC (merge): a host-weak lesson's value ×2 in the «what is left out first» order */
+    const val HOST_WEAK_VALUE_FACTOR = 2.0
+
     fun valueOrder(s: PlanSettings): Boolean = s.valueOrder && System.getProperty("konkur.noValueOrder") == null
     /** on unless the -Dkonkur.noShortReviews switch (measurements) or the setting turns it off */
     fun shortReviews(s: PlanSettings): Boolean = s.shortReviews && System.getProperty("konkur.noShortReviews") == null
