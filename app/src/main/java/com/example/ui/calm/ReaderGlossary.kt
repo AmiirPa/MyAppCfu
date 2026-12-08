@@ -349,8 +349,7 @@ fun PrerequisiteBox(
                 Spacer(Modifier.height(Space.m))
                 Text("اصطلاح‌های این درس (لمس کن تا معنی ساده‌اش را ببینی):", style = MaterialTheme.typography.labelMedium, color = c.onTertiaryContainer.copy(alpha = 0.85f))
                 Spacer(Modifier.height(Space.xs))
-                val arabicFonts = com.example.ui.calm.reading.rememberArabicFontStore()
-                val arabicFamily = arabicFonts.family(arabicFonts.config)
+                val arabicFamily = com.example.ui.calm.reading.currentArabicFont().family
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                     keyTerms.take(10).forEach { t ->
                         // اصطلاح عربی (مثل «حَرَكَة») با فونت عربی انتخابی؛ فارسی با قلم برنامه

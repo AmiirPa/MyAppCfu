@@ -336,9 +336,14 @@ fun CalmTheme(content: @Composable () -> Unit) {
             fontScale = baseDensity.fontScale.coerceIn(0.85f, 1.6f)
         )
     }
+    // فونت عبارات عربی (تنظیمات › «فونت عبارات عربی»): یک جای مشترک برای همهٔ صفحه‌ها
+    val arabicFontStore = com.example.ui.calm.reading.rememberArabicFontStore()
+    val arabicFontConfig = arabicFontStore.config
+    val arabicFontSpec = remember(arabicFontConfig) { arabicFontStore.spec(arabicFontConfig) }
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
         LocalCalmPrefs provides prefs,
+        com.example.ui.calm.reading.LocalArabicFont provides arabicFontSpec,
         androidx.compose.ui.platform.LocalDensity provides responsiveDensity,
         com.example.ui.calm.art.backgrounds.LocalAppBackground provides com.example.ui.calm.art.backgrounds.rememberBackgroundPrefs().kind
     ) {

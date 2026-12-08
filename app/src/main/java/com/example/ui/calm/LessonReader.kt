@@ -624,8 +624,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
         controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity)
     } else null
     val underline = controller.isUnderlineKeyPointsEnabled
-    val arabicFonts = com.example.ui.calm.reading.rememberArabicFontStore()
-    val arabicCfg = arabicFonts.config
+    val arabicFont = com.example.ui.calm.reading.currentArabicFont()
     val decor = ReadingDecor(
         coloredHarakat = controller.isColoredDiacriticsEnabled,
         palette = controller.selectedDiacriticsPalette,
@@ -633,9 +632,9 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
         arabicScale = controller.arabicDiacriticsScale,
         underlineColor = if (underline) controller.selectedUnderlinePalette.let { if (isDark) it.darkColor else it.lightColor } else null,
         markBackground = controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity.coerceAtLeast(1)),
-        arabicFamily = arabicFonts.family(arabicCfg),
-        verseFamily = arabicFonts.verseFamily(arabicCfg),
-        arabicTextScale = arabicCfg.textScale
+        arabicFamily = arabicFont.family,
+        verseFamily = arabicFont.verseFamily,
+        arabicTextScale = arabicFont.scale
     )
     val markScope = LocalLessonMarks.current
     val markPalette = com.example.ui.calm.reading.rememberMarkPalette(accent)
@@ -1375,7 +1374,10 @@ fun OptionCard(
         OptionState.WRONG -> c.error.copy(alpha = 0.10f)
         else -> c.surface
     }
-    val formatted = remember(text) { runCatching { BidiFormatter.formatMixedPersianText(text) }.getOrDefault(text) }
+    val arabicFont = com.example.ui.calm.reading.currentArabicFont()
+    val formatted = remember(text, arabicFont) {
+        com.example.ui.calm.reading.arabicStyled(runCatching { BidiFormatter.formatMixedPersianText(text) }.getOrDefault(text), arabicFont)
+    }
     val isLtrOption = remember(text) { BidiFormatter.isPredominantlyLtrFormulaOrEnglish(text) }
     Surface(
         onClick = onClick,
