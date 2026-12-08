@@ -1,7 +1,6 @@
-package com.example.justplanner.data
+package com.example.data.ai
 
 import android.util.Log
-import com.example.justplanner.model.QuizQuestion
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.Schema
@@ -16,14 +15,24 @@ import org.json.JSONObject
 
 private const val TAG = "AiTutorRepository"
 
-data class GeneratedTaskSuggestion(
-    val title: String,
-    val timeSlot: String,
+/** One AI question from the key-less tutor quiz (Firebase AI Logic). Not checked by a person. */
+data class AiQuizQuestion(
+    val id: String,
     val subjectId: String,
-    val category: String,
-    val durationMinutes: Long
+    val topicTitle: String,
+    val prompt: String,
+    val options: List<String>,
+    val correctIndex: Int,
+    val explanation: String,
+    val nahayiDescriptiveAnswer: String? = null
 )
 
+/**
+ * Key-less AI tutor (Firebase AI Logic, Gemini Developer API) — folded in from the old Planner app («یار فرهنگیان»).
+ * Chat + four-question practice quiz. The old app's AI day plan was dropped on purpose: the Konkur planner builds the
+ * day, and an unchecked AI plan would be a second planner. Needs Firebase AI Logic enabled on the project; Google
+ * services may need a VPN in Iran, so every failure returns a plain Persian message.
+ */
 class AiTutorRepository {
 
     // Automatic fallback cascade: if primary model experiences high demand spikes, seamlessly falls back!
@@ -69,37 +78,13 @@ class AiTutorRepository {
         )
     )
 
-    private val scheduleSchema = Schema.obj(
-        properties = mapOf(
-            "tasks" to Schema.array(
-                items = Schema.obj(
-                    properties = mapOf(
-                        "title" to Schema.string(description = "عنوان دقیق همراه با پایه دهم یازدهم یا دوازدهم به فارسی"),
-                        "timeSlot" to Schema.string(description = "بازه زمانی مثل ۱۷:۰۰ تا ۱۷:۴۵"),
-                        "subjectId" to Schema.enumeration(
-                            values = listOf(
-                                "arabic_zero", "math_zero", "fonoon_zero", "farhangian_hoosh",
-                                "psychology", "economics", "philosophy_logic", "sociology",
-                                "history_geo", "nahayi_general"
-                            )
-                        ),
-                        "category" to Schema.enumeration(
-                            values = listOf("walk_review", "zero_bootcamp", "konkoor", "nahayi", "farhangian")
-                        ),
-                        "durationMinutes" to Schema.integer(description = "مدت دقیقه بین 25 تا 75")
-                    )
-                )
-            )
-        )
-    )
-
     private fun friendlyPersianError(e: Exception): String {
         val msg = e.localizedMessage.orEmpty().lowercase()
         return when {
             msg.contains("demand") || msg.contains("overloaded") || msg.contains("503") || msg.contains("429") ->
-                "سرور هوش مصنوعی لحظه‌ای شلوغ است. چند ثانیه صبر کن و دوباره پیام بده (از لینک‌های مستقیم مشاوره هم می‌توانی استفاده کنی)."
+                "سرور هوش مصنوعی لحظه‌ای شلوغ است. چند ثانیه صبر کن و دوباره بفرست."
             msg.contains("network") || msg.contains("unable to resolve") || msg.contains("timeout") ->
-                "اتصال اینترنت یا فیلترشکن ناپایدار است. لطفاً اینترنتت را چک کن و دوباره ارسال بزن."
+                "اتصال اینترنت ناپایدار است یا سرویس گوگل بدون فیلترشکن باز نمی‌شود. اینترنتت را بررسی کن و دوباره بفرست."
             else ->
                 "در ارتباط با مشاور هوشمند خطای موقتی پیش آمد. لطفاً یک بار دیگر تلاش کن."
         }
@@ -141,7 +126,7 @@ class AiTutorRepository {
         subjectId: String,
         subjectTitle: String,
         topicTitle: String
-    ): Result<List<QuizQuestion>> {
+    ): Result<List<AiQuizQuestion>> {
         var lastError: Exception? = null
         val prompt = """
             برای داوطلب کنکور علوم انسانی ۱۴۰۶ و دانشگاه فرهنگیان که از سطح صفر شروع کرده،
@@ -169,7 +154,7 @@ class AiTutorRepository {
                         val options = (0 until optArr.length()).map { optArr.getString(it) }
                         if (options.size >= 4) {
                             add(
-                                QuizQuestion(
+                                AiQuizQuestion(
                                     id = "ai_${subjectId}_${System.currentTimeMillis()}_$i",
                                     subjectId = subjectId,
                                     topicTitle = topicTitle,
@@ -197,65 +182,6 @@ class AiTutorRepository {
             IllegalStateException(
                 if (lastError != null) friendlyPersianError(lastError)
                 else "آزمون تولید نشد. دوباره امتحان کن."
-            )
-        )
-    }
-
-    suspend fun generateAdaptiveDailyTasks(
-        startHour: Int,
-        levelLabel: String,
-        locationLabel: String,
-        summary: String
-    ): Result<List<GeneratedTaskSuggestion>> {
-        var lastError: Exception? = null
-        val prompt = """
-            یک برنامه مطالعاتی دقیق و متعادل ۴ پارتی برای امروز یک سرباز معلم کنکوری انسانی ۱۴۰۶ بساز.
-            - سطح فعلی داوطلب: $levelLabel (اصلاً ساعت سنگین ناگهانی نگذار!)
-            - موقعیت امروز: $locationLabel
-            - ساعت شروع مطالعه: $startHour
-            - وضعیت: $summary
-            در عنوان هر پارت حتماً پایه (دهم / یازدهم / دوازدهم) را بنویس. تعادل بین درس سنگین و سبک را رعایت کن.
-        """.trimIndent()
-
-        for (modelName in modelCascade) {
-            try {
-                val model = Firebase.ai.generativeModel(
-                    modelName = modelName,
-                    generationConfig = generationConfig {
-                        responseMimeType = "application/json"
-                        responseSchema = scheduleSchema
-                    }
-                )
-                val response = withTimeout(45_000L) { model.generateContent(prompt) }
-                val rawJson = response.text ?: continue
-                val root = JSONObject(rawJson)
-                val arr = root.getJSONArray("tasks")
-                val items = buildList {
-                    for (i in 0 until arr.length()) {
-                        val obj = arr.getJSONObject(i)
-                        add(
-                            GeneratedTaskSuggestion(
-                                title = obj.getString("title").take(120),
-                                timeSlot = obj.getString("timeSlot").take(40),
-                                subjectId = obj.getString("subjectId"),
-                                category = obj.getString("category"),
-                                durationMinutes = obj.optLong("durationMinutes", 40L).coerceIn(25L, 75L)
-                            )
-                        )
-                    }
-                }
-                if (items.isNotEmpty()) return Result.success(items)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Schedule model $modelName failed", e)
-                lastError = e
-            }
-        }
-        return Result.failure(
-            IllegalStateException(
-                if (lastError != null) friendlyPersianError(lastError)
-                else "برنامه تولید نشد. دوباره امتحان کن."
             )
         )
     }

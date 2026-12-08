@@ -91,6 +91,11 @@ data class Dashboard(
     val warnings: List<String>
 )
 
+/** phase id of a hand-added session («جلسه‌ی دستی»); re-planning keeps these blocks */
+const val CUSTOM_PHASE = "custom"
+/** «روز سبک»: minutes left for the rest of today (about two short sessions) */
+const val LIGHT_DAY_MINUTES = 50
+
 class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs) {
     val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
     private val mutex = Mutex()
@@ -229,17 +234,21 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
             val startMinute = if (fromTomorrow) 0 else maxOf(now, expectedEnd).coerceAtMost(24 * 60 - 1)
             val startDay = if (fromTomorrow) today + 1 else today
             val keepIds = keep.map { it.id }.toSet()
+            // hand-added sessions («جلسه‌ی دستی», [CUSTOM_PHASE]) are never replaced by a re-plan
             val oldFuture = blocks.filter {
+                it.phaseId != CUSTOM_PHASE &&
                 it.status == BlockStatus.PENDING && it.id !in keepIds && it.actualStart == null &&
                         (it.epochDay > today || (it.epochDay == today && it.end > now))
             }
             val usedToday = if (fromTomorrow) 0 else blocks.filter { it.epochDay == today && it.id !in keepIds && it.status != BlockStatus.PENDING && it.status != BlockStatus.MISSED }
-                .sumOf { UsedMinutes.of(it.actualMinutes, it.minutes, it.donePct) } + keep.sumOf { it.minutes }
+                .sumOf { UsedMinutes.of(it.actualMinutes, it.minutes, it.donePct) } + keep.sumOf { it.minutes } +
+                // pending hand-added sessions of today take their minutes out of today's study budget
+                blocks.filter { it.epochDay == today && it.phaseId == CUSTOM_PHASE && it.status == BlockStatus.PENDING && it.id !in keepIds && it.end > now }.sumOf { it.minutes }
 
             val app = prefs.appNow()
             val fromMinute = if (fromTomorrow) null else db.overrides().get(today)?.startMinute
             val start2 = if (fromMinute != null) maxOf(startMinute, fromMinute) else startMinute
-            val previous = blocks.filter { it.epochDay >= today - 14 && it.status != BlockStatus.DONE && it.id !in keepIds }.map { it.toPlanned() } + moved
+            val previous = blocks.filter { it.epochDay >= today - 14 && it.status != BlockStatus.DONE && it.id !in keepIds && it.phaseId != CUSTOM_PHASE }.map { it.toPlanned() } + moved
             val input = planInput(blocks, settings0, app, startDay, start2, usedToday, previous)
             val result = engine.generate(input)
             lastEngineBlocks = result.blocks
@@ -602,6 +611,49 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
         return replan()
     }
 
+    /* ---------------- folded from the old Planner app («یار فرهنگیان») ---------------- */
+
+    /**
+     * «روز سبک»: the old app's anti-panic rescue («نجات اضطراب») folded into the one planner. The rest of today becomes
+     * about two short sessions (50 minutes in total); everything else moves to the next days the usual way. Uses the
+     * same day override as the «چقدر وقت داری؟» check-in, so nothing is deleted and «پاک کردن» brings the day back.
+     */
+    suspend fun lightDay(): ReplanResult {
+        val today = today()
+        val used = db.blocks().range(today, today)
+            .filter { it.status != BlockStatus.PENDING && it.status != BlockStatus.MISSED }
+            .sumOf { UsedMinutes.of(it.actualMinutes, it.minutes, it.donePct) }
+        return setDayPlan(today, null, used + LIGHT_DAY_MINUTES)
+    }
+
+    /**
+     * A session the student adds by hand («جلسه‌ی دستی»): replaces the old separate «کارهای روزانه» list. It is a normal
+     * block (start, notify, log, report, widgets) with phase [CUSTOM_PHASE]; re-planning keeps it and never moves it.
+     * Placed after the day's last session and before bedtime; when today is full it goes to the next day.
+     */
+    suspend fun addCustomSession(title: String, minutes: Int, subjectId: String? = null, day: Long = today()): Long = withContext(Dispatchers.Default) {
+        mutex.withLock {
+            val m = minutes.coerceIn(10, 240)
+            val prof = prefs.profileNow()
+            val wake = prof.wakeMinute
+            val bedLimit = ir.konkur.engine.SleepRules.bedLimit(prof).coerceAtMost(24 * 60 - 1)
+            fun startOn(d: Long, notBefore: Int): Int? {
+                val tail = db.blocks().range(d, d).maxOfOrNull { it.end + it.breakAfter } ?: 0
+                val st = maxOf(notBefore, tail, wake)
+                return st.takeIf { it + m <= bedLimit }
+            }
+            var d = day
+            var st = startOn(d, if (day == today()) nowMinute() else 0)
+            if (st == null) { d = day + 1; st = startOn(d, 0) ?: wake }
+            val b = BlockEntity(epochDay = d, start = st, end = (st + m).coerceAtMost(24 * 60 - 1), subjectId = subjectId,
+                title = title.trim().take(160).ifBlank { "جلسه‌ی دستی" }, portionsJson = "[]", breakAfter = 0,
+                phaseId = CUSTOM_PHASE, pass = 0, manual = true, shortTitle = title.trim().take(160).ifBlank { "جلسه‌ی دستی" })
+            val id = db.blocks().insertAllIds(listOf(b)).first()
+            event(Ev.REPLAN, id, m, extra = "custom_added")
+            id
+        }
+    }
+
     /** check-in answers: custom windows and/or total minutes for one day */
     suspend fun setDayPlan(day: Long, windows: List<TimeRange>?, totalMinutes: Int?): ReplanResult {
         val cur = db.overrides().get(day) ?: OverrideEntity(day, 0, false)
@@ -856,7 +908,9 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
             }
             if (changed.isNotEmpty()) db.progress().upsertAll(changed)
             val totalMin = ps.sumOf { it.minutes }.coerceAtLeast(1)
-            val pct = (ps.sumOf { it.minutes * (newCredit[it.itemId] ?: 0.0) } / totalMin * 100).roundToInt().coerceIn(0, 100)
+            // a hand-added session has no book portions: its share is simply the reported share
+            val pct = if (ps.isEmpty()) (readShare * 100).roundToInt().coerceIn(0, 100)
+                else (ps.sumOf { it.minutes * (newCredit[it.itemId] ?: 0.0) } / totalMin * 100).roundToInt().coerceIn(0, 100)
             val status = when { pct >= 98 -> BlockStatus.DONE; pct <= 0 -> BlockStatus.MISSED; else -> BlockStatus.PARTIAL }
             val now = System.currentTimeMillis()
             val total = listOfNotNull(inp.correct, inp.wrong, inp.blank).sum().takeIf { inp.correct != null || inp.wrong != null || inp.blank != null }
@@ -871,7 +925,7 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
                 loggedAt = now, logMode = inp.mode,
                 creditJson = json.encodeToString(creditSer, newCredit)
             ))
-            if (status == BlockStatus.PARTIAL) runCatching { reflowUnfinished(b, pct) }.getOrNull()?.let { mv -> replanInBackground(true, mv) }
+            if (status == BlockStatus.PARTIAL && b.phaseId != CUSTOM_PHASE) runCatching { reflowUnfinished(b, pct) }.getOrNull()?.let { mv -> replanInBackground(true, mv) }
         }
         // merge (MyAppCfu): the same log is written back to the app's lesson progress / test results (one source of truth)
         runCatching { ir.konkur.planner.bridge.PlannerSync.onPlannerLogged(ctx, id, inp) }

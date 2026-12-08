@@ -316,9 +316,8 @@ fun CalmAppRoot(
     // (حالا تب «برنامه‌ی امروز» است؛ زیر اندروید ۸ که برنامه‌ریز کنکور نیست، همان صفحه‌ی ابزار قبلی باز می‌شود)
     LaunchedEffect(plannerRoute) {
         if (plannerRoute == null) return@LaunchedEffect
-        if (com.example.planner.bridge.PlannerLaunch.available) {
-            if (nav.stack.isNotEmpty() || tab != CalmTab.PLAN) selectTab(CalmTab.PLAN)
-        } else if ((nav.stack.lastOrNull() as? Route.Tool)?.tool != ToolId.PLANNER) nav.push(Route.Tool(ToolId.PLANNER))
+        // یک برنامه‌ریز: همیشه تب «برنامه‌ی امروز» (صفحه‌ی ابزار تکراری حذف شد)
+        if (nav.stack.isNotEmpty() || tab != CalmTab.PLAN) selectTab(CalmTab.PLAN)
     }
 
     // هر جای قدیمی که درسی را با openLesson باز کند، در ناوبری تازه هم باز می‌شود.

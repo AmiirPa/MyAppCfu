@@ -65,7 +65,7 @@ object TypoResolve {
             "notonastaliq" -> "notonastaliq_regular.ttf"
             "gf_plex" -> if (b) "gf_plex_bold.ttf" else "gf_plex.ttf"
             "gf_mirza" -> if (b) "gf_mirza_bold.ttf" else "gf_mirza.ttf"
-            "gf_notokufi", "gf_notosans", "gf_alexandria", "gf_rubik", "gf_markazi", "gf_lateef", "gf_katibeh", "gf_marhey", "gf_ruqaa", "gf_schnew" -> "$family.ttf"
+            "gf_notokufi", "gf_notosans", "gf_alexandria", "gf_rubik", "gf_markazi", "gf_lateef", "gf_katibeh", "gf_marhey", "gf_ruqaa", "gf_schnew", "gf_gulzar" -> "$family.ttf"
             else -> when (weight) { 3 -> "vazirmatn_black.ttf"; 2 -> "kp_vazirmatn_bold.ttf"; 1 -> "kp_vazirmatn_medium.ttf"; else -> "vazirmatn_regular.ttf" }
         }
     }

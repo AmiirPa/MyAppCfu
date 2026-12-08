@@ -191,6 +191,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun freshStart() = launchBusy { afterPlanChange(repo.freshStart(), false); message = "برنامه از همین لحظه از اول چیده شد؛ ثبت‌های قبلی سر جایشان هستند." }
     fun confirmBag(b: ir.konkur.engine.BagSuggestion) = launchBusy { repo.confirmBag(b); afterPlanChange(null, false); message = "کیف این هفته ثبت شد." }
     fun moveSleepOverflow() = launchBusy { afterPlanChange(repo.moveSleepOverflow(), true); message = "بقیه رفت برای فردا؛ شب خوبی داشته باشی." }
+    /** folded from the old Planner app: «روز سبک» (anti-panic) and «جلسه‌ی دستی» (replaces the separate daily-tasks list) */
+    fun lightDay() = launchBusy { afterPlanChange(repo.lightDay(), false); message = "باقی امروز سبک شد: حدود دو جلسه‌ی کوتاه. بقیه به روزهای بعد رفت؛ چیزی پاک نشد." }
+    fun addCustomSession(title: String, minutes: Int) = launchBusy {
+        val id = repo.addCustomSession(title, minutes)
+        afterPlanChange(null, false)
+        val b = repo.db.blocks().byId(id)
+        message = if (b != null && b.epochDay != repo.today()) "امروز جا نداشت؛ «${b.title}» برای فردا ساعت ${ir.konkur.engine.Fa.clock(b.start)} گذاشته شد."
+            else "«${b?.title ?: title}» به برنامه‌ی امروز اضافه شد."
+    }
     fun markUnfinished(id: Long) = launchBusy { repo.markUnfinishedNow(id); afterPlanChange(null, false) }
 
     fun refreshDashboard() = viewModelScope.launch { dashboard = runCatching { repo.dashboard() }.getOrNull() }
