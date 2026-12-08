@@ -74,6 +74,29 @@ internal object CapacityFirst {
      */
     fun lessonValue(coefficient: Double, estQuestions: Double?, weight: Int, difficulty: Int): Double =
         coefficient * (estQuestions?.takeIf { it > 0 } ?: (weight / 2.0)) * (1.0 + 0.15 * (3 - difficulty.coerceIn(1, 5)))
+    /**
+     * v15.2 (merge fix, Amir): the general books (فارسی، نگارش، دین و زندگی، انگلیسی) and سلامت have no specialist Konkur
+     * coefficient (0 in exam.json), which gave every one of their lessons the value 0 — or kept them out of the ranking —
+     * so their LAST lessons went first. They still count, on the same scale as [lessonValue] (median specialist lesson ≈ 2):
+     *  - the general part of the humanities Konkur: HEURISTIC coefficients فارسی ۴ (نگارش ۱ of it), دینی ۳، زبان ۲, each
+     *    course's [GENERAL_QUESTIONS] questions spread over its three books and their lessons;
+     *  - the نهایی grade (سوابق تحصیلی): a grade-12 final book carries 43 % and a grade-11 one 17 % of [NAHAEI_POINTS], spread
+     *    over its lessons (سلامت has only this part).
+     * × the same ease factor. Lowest = left out first, like every other lesson.
+     */
+    fun generalLessonValue(subjectId: String, grade: Int, finalExam: Boolean, lessonsInBook: Int, difficulty: Int): Double {
+        val n = lessonsInBook.coerceAtLeast(1).toDouble()
+        val konkur = (GENERAL_COEF[subjectId] ?: 0.0) * (GENERAL_QUESTIONS / 3.0) / n
+        val nahaei = if (finalExam) NAHAEI_POINTS * (if (grade >= 12) 0.43 else 0.17) / n else 0.0
+        return (konkur + nahaei) * (1.0 + 0.15 * (3 - difficulty.coerceIn(1, 5)))
+    }
+    /** HEURISTIC general-part coefficients (the humanities general booklet before 1403; نگارش shares فارسی's) */
+    val GENERAL_COEF = mapOf("farsi" to 4.0, "negaresh" to 1.0, "dini" to 3.0, "english" to 2.0, "salamat" to 0.0)
+    /** HEURISTIC questions per general course in the general booklet */
+    const val GENERAL_QUESTIONS = 25.0
+    /** HEURISTIC: the weight of a whole نهایی book's grade on the lesson-value scale */
+    const val NAHAEI_POINTS = 40.0
+
     fun valueOrder(s: PlanSettings): Boolean = s.valueOrder && System.getProperty("konkur.noValueOrder") == null
     /** on unless the -Dkonkur.noShortReviews switch (measurements) or the setting turns it off */
     fun shortReviews(s: PlanSettings): Boolean = s.shortReviews && System.getProperty("konkur.noShortReviews") == null

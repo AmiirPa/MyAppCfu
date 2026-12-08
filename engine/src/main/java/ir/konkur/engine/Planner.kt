@@ -2882,6 +2882,15 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
     private val cfJobOf = HashMap<String, CapacityFirst.Job>()
     private val cfPrevRead = HashMap<String, WorkUnit>()
     private var cfFinalOnly: Set<String> = emptySet()
+
+    /** v15.2 the value of a lesson for the «what is left out when not everything fits» order (see [CapacityFirst.generalLessonValue]) */
+    private fun cfValue(u: WorkUnit): Double {
+        val l = u.lesson ?: return 0.0
+        val coef = data.subjectById[u.subjectId]?.coefficient ?: 1.0
+        val b = u.book
+        return if (coef <= 0.0 && b != null) CapacityFirst.generalLessonValue(u.subjectId, b.grade, b.isFinalExam, b.lessons.size, l.difficulty)
+        else CapacityFirst.lessonValue(coef, l.estKonkurQuestions, l.konkurWeight, l.difficulty)
+    }
     /** share of every day kept for reviews, mocks, homework, drills (the rest is the passes' capacity) */
     private var cfSigma = 0.0
     /** v14 share keeping: each subject's share of the pass work, the block minutes placed so far per subject and in total */
@@ -2972,7 +2981,8 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
         // latest-finish schedule (deadline = after the Konkur → read only on days with nothing else open)
         cfDeferred.clear(); cfDeferredJobs.clear()
         if (CapacityFirst.valueOrder(settings)) {
-            val p1 = list.filter { j -> j.pass == 1 && j.id.substringBefore('|').endsWith("#main") && j.id.substringBefore('|').substringBefore('#') !in cfFinalOnly }
+            // v15.2 (merge fix): نهایی-only books (فارسی، دین، انگلیسی، سلامت) are ranked too, with their real value ([cfValue])
+            val p1 = list.filter { j -> j.pass == 1 && j.id.substringBefore('|').endsWith("#main") }
             val readJobs = p1.filter { j -> j.units.any { it.kind == TaskKind.READ_TEXTBOOK } }
             val needP1 = list.filter { it.pass == 1 }.sumOf { it.minutes() }
             val reviews = if (CapacityFirst.shortReviews(settings)) readJobs.size * CapacityFirst.CHAIN_SHORT.size * CapacityFirst.SHORT_REVIEW_MIN * CapacityFirst.REVIEW_REACH else 0.0
@@ -2983,8 +2993,7 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
                 val protectedJobs = readJobs.filter { j -> j.succs.any { (b, _, _) -> b.pass == 1 && b.id.substringBefore('|') != j.id.substringBefore('|') } }.toSet()
                 fun later(j: CapacityFirst.Job): List<CapacityFirst.Job> { val parts = j.id.split('|'); return (2..6).mapNotNull { k -> jobs["${parts[0]}|${parts[1]}|$k"] } }
                 val ranked = readJobs.filter { it !in protectedJobs }.sortedWith(compareBy<CapacityFirst.Job> { j ->
-                    val u = j.units.first { it.lesson != null }
-                    CapacityFirst.lessonValue(data.subjectById[u.subjectId]?.coefficient ?: 1.0, u.lesson!!.estKonkurQuestions, u.lesson.konkurWeight, u.lesson.difficulty)
+                    cfValue(j.units.first { it.lesson != null })
                 }.thenByDescending { it.minutes() })
                 // a lesson another lesson needs first (data prerequisite or the chain of a sequential subject) is left out only
                 // after every lesson that needs it: sweeps in value order until enough minutes are freed
@@ -3007,7 +3016,7 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
             // pass is left out the same way (its time goes to the earlier passes / reviews that come first in the order)
             val targets = settings.capacityConfig.passTargets
             fun valueOf(j: CapacityFirst.Job): Double { val u = j.units.firstOrNull { it.lesson != null } ?: return 0.0
-                return CapacityFirst.lessonValue(data.subjectById[u.subjectId]?.coefficient ?: 1.0, u.lesson!!.estKonkurQuestions, u.lesson.konkurWeight, u.lesson.difficulty) }
+                return cfValue(u) }
             for (k in 2..4) {
                 val t = targets.getOrNull(k - 1) ?: continue
                 if (t >= 0.999) continue

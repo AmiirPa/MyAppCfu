@@ -34,6 +34,20 @@ object WidgetText {
     /** the widest range form that fits (the start clock when none does — it is the most important part) */
     fun rangeFit(range: String, fits: (String) -> Boolean): String = rangeForms(range).let { f -> f.firstOrNull(fits) ?: f.last() }
 
+    /** v15.2: «اولین جلسه ۰۸:۰۰ تا ۰۹:۲۰» → … → «اولین جلسه ۰۸:۰۰» → «از ۰۸:۰۰» (a narrow cell at a large font keeps the clock) */
+    fun firstSession(range: String, fits: (String) -> Boolean): String {
+        val forms = rangeForms(range)
+        return forms.map { "اولین جلسه $it" }.firstOrNull(fits) ?: "از ${forms.last()}"
+    }
+
+    /** v15.2: a caption under / beside a big number: the full one when it fits, else the short one (never cut mid-word) */
+    fun caption(full: String, short: String, fits: (String) -> Boolean): String = if (full.isBlank() || fits(full)) full else short
+
+    /** v15.2: the first set of button labels in which every label stays readable in its share of the row ([fits] gets the
+     *  label and how many buttons share the row); the last set when none fits. Fewer labels = fewer buttons. */
+    fun buttonSet(sets: List<List<String>>, fits: (String, Int) -> Boolean): List<String> =
+        sets.firstOrNull { set -> set.all { fits(it, set.size) } } ?: sets.last()
+
     /** whole words + «…»; a single word wider than the line is cut by letters (+ «…») — never an empty string */
     fun titleFit(t: String, fits: (String) -> Boolean): String = TextFit.wordEllipsize(t.trim(), fits)
 
@@ -138,7 +152,7 @@ object WidgetText {
 
     /** strings no widget may show (hours push, debt, stats noise); the tests scan every widget text with this */
     object NoPush {
-        val BANNED = listOf("بدهی", "بیشتر بخوان", "ساعت بیشتر", "دقیقه بیشتر لازم", "لایتنر", "پیمانه", "اسلات", "بلوک", "SRS")
+        val BANNED = listOf("بدهی", "بیشتر بخوان", "ساعت بیشتر", "دقیقه بیشتر لازم") + ir.konkur.engine.PlainWords.BANNED_UI
         fun ok(s: String): Boolean = BANNED.none { s.contains(it) }
     }
 }

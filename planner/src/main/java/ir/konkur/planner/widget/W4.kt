@@ -456,6 +456,8 @@ object W4 {
          */
         fun paraFit(full: String, short: String?, sp: Float, availPx: Float, color: Int = l.fg, click: PendingIntent? = null, family: String? = null,
                     verse: Boolean = false, marks: W4Text.Marks? = null, optional: Boolean = false): Boolean {
+            // v15.2: the item is the text + 2dp; fit the text to the room minus those 2dp (a fitted paragraph was dropped by 3px)
+            val availPx = availPx - dp(2f)
             val fam = family ?: l.family
             val tf = W4Text.typeface(ctx, fam, l.weight, false)
             val base = sizePx(sp, fam)
@@ -494,7 +496,11 @@ object W4 {
         fun para(t: CharSequence, sp: Float = 14f, maxLines: Int = 4, color: Int = l.fg, click: PendingIntent? = null, family: String? = null) {
             paraFit(t.toString(), null, sp, remaining(), color, click, family)
         }
-        fun big(value: String, caption: String, color: Int = l.fg, into: RemoteViews? = null) {
+        fun big(value: String, captionFull: String, color: Int = l.fg, into: RemoteViews? = null, short: String = "") {
+            // v15.2: a caption too wide for its room becomes its short form (whole words), never cut
+            val caption = if (short.isBlank()) captionFull else ir.konkur.planner.art.WidgetText.caption(captionFull, short) { c ->
+                if (rows <= 1 && into == null) natural(c, 12f, false) <= (contentPx / 2 - W4Text.dpPx(ctx, 4f)) * 2 - W4Text.dpPx(ctx, 12f)
+                else natural(c, 12f, false) <= contentPx - W4Text.dpPx(ctx, 4f) }
             // v9 (widget sheets 2026-12-03): at one row the value got the few dp left under header + caption and was
             // drawn 5dp tall («۱۹۹», «۲۴») → value and caption side by side, the value gets the full height
             if (rows <= 1 && caption.isNotBlank() && into == null) {
@@ -599,6 +605,11 @@ object W4 {
             tint(v, R.id.k_bg, bg, alpha)
             if (t.isNotEmpty()) text(v, R.id.k_text, t, null, fg) else v.setViewVisibility(R.id.k_text, View.GONE)
             box.addView(R.id.x_box, v)
+        }
+        /** v15.2: [label] stays ≥ 9sp in its share of a row of [n] buttons (6dp gaps, 8dp inner padding) */
+        fun btnFits(label: String, n: Int): Boolean {
+            val bw = (contentPx - W4Text.dpPx(ctx, 6f) * (n - 1)) / n.coerceAtLeast(1)
+            return natural(label, 9f, true) <= bw - W4Text.dpPx(ctx, 8f)
         }
         fun btn(box: RemoteViews, label: String, color: Int, pi: PendingIntent) {
             val v = RemoteViews(pkg, W4Res.BTN[f])
@@ -807,9 +818,9 @@ object W4 {
         if (st == ir.konkur.planner.art.WidgetText.State.SLEEP && n != null) {
             if (!b.oneRow) b.head("وقت خواب", "", R.drawable.w4_ic_clock)
             b.space()
-            val first = ir.konkur.planner.art.WidgetText.rangeFit(n.range) { b.natural("اولین جلسه $it", 13f, false) <= b.contentPx }
+            val firstLine = ir.konkur.planner.art.WidgetText.firstSession(n.range) { b.natural(it, if (b.oneRow) 12f else 13f, false) <= b.contentPx }
             b.line(ir.konkur.planner.art.WidgetText.stateLine(st).let { t -> if (b.natural(t, 14f, true) <= b.contentPx) t else ir.konkur.planner.art.WidgetText.stateShort(st) }, 14f, true)
-            if (!b.oneRow) b.line("اولین جلسه $first", 13f, color = l.fg2) else b.line("اولین جلسه $first", 12f, color = l.fg2, role = ir.konkur.planner.art.WidgetLayoutFitter.Role.OPTIONAL)
+            if (!b.oneRow) b.line(firstLine, 13f, color = l.fg2) else b.line(firstLine, 12f, color = l.fg2, role = ir.konkur.planner.art.WidgetLayoutFitter.Role.OPTIONAL)
             b.space(); return
         }
         if (n == null) {
@@ -906,7 +917,7 @@ object W4 {
         val l = b.l
         val mins = if (l.on("minutes")) "${Fa.durationShort(s.doneMin)} از ${Fa.durationShort(s.plannedMin)}" else ""
         // v9: at one row the label moves into the header so the ring keeps a readable size
-        if (b.oneRow) { b.big(RingFit.pct(s.todayFrac.toDouble()), if (mins.isNotBlank()) "امروز، $mins" else "از برنامه‌ی امروز", l.accent); return }
+        if (b.oneRow) { b.big(RingFit.pct(s.todayFrac.toDouble()), if (mins.isNotBlank()) "امروز، $mins" else "از برنامه‌ی امروز", l.accent, short = if (mins.isNotBlank()) mins else "امروز"); return }
         if (b.rows >= 1) b.head("امروز", if (b.rows == 1) mins else "", R.drawable.w4_ic_target)
         val box = b.hbox()
         b.ring(box, s.todayFrac, ir.konkur.planner.ui.components.Pct.of(s.todayFrac.toDouble()), if (b.rows == 1) "" else mins, l.accent)
@@ -940,9 +951,11 @@ object W4 {
         val box = b.hbox()
         if (b.cols >= 2) b.btn(box, if (q.started) "توقف" else "شروع", if (q.started) Col.mix(l.bg, l.fg, 0.3f) else l.accent,
             actionIntent(b.ctx, if (q.started) "stop" else "start", q.id))
+        // v15.2: «نخواندم» only when all three labels stay readable in their share of the row
+        val three = b.cols >= 1 && ir.konkur.planner.art.WidgetText.buttonSet(listOf(listOf("خواندم", "ناقص", "نخواندم"), listOf("خواندم", "ناقص"))) { t, n -> b.btnFits(t, n + (if (b.cols >= 2) 1 else 0)) }.size == 3
         b.btn(box, "خواندم", l.done, actionIntent(b.ctx, "done", q.id))
         b.btn(box, "ناقص", l.partial, actionIntent(b.ctx, "partial_quick", q.id))
-        if (b.cols >= 1) b.btn(box, "نخواندم", l.missed, actionIntent(b.ctx, "missed", q.id))
+        if (three) b.btn(box, "نخواندم", l.missed, actionIntent(b.ctx, "missed", q.id))
         b.boxAdd(box)
         if (b.rows >= 1 && l.on("extend")) {
             b.gap()
@@ -1002,7 +1015,7 @@ object W4 {
 
     private fun tests(b: B, s: W4Snap) {
         val l = b.l
-        if (b.oneRow) { b.big("${Fa.digits(s.testsDone)} از ${Fa.digits(s.testsPlanned)}", "تست امروز، درست ${Fa.digits(s.correct)}، غلط ${Fa.digits(s.wrong)}", l.accent); return }
+        if (b.oneRow) { b.big("${Fa.digits(s.testsDone)} از ${Fa.digits(s.testsPlanned)}", "تست امروز، درست ${Fa.digits(s.correct)}، غلط ${Fa.digits(s.wrong)}", l.accent, short = "درست ${Fa.digits(s.correct)}"); return }
         b.head("تست‌های امروز", "${Fa.digits(s.testsDone)} از ${Fa.digits(s.testsPlanned)}", R.drawable.w4_ic_target)
         val box = b.hbox()
         if (b.cols == 0) { b.stat(box, Fa.digits(s.testsPlanned), "تست") }
@@ -1134,7 +1147,7 @@ object W4 {
     }
 
     private fun overall(b: B, s: W4Snap) {
-        if (b.oneRow) { b.big(RingFit.pct(s.overall), "از کل کتاب‌ها خوانده‌شده", b.l.accent); return }
+        if (b.oneRow) { b.big(RingFit.pct(s.overall), "از کل کتاب‌ها خوانده‌شده", b.l.accent, short = "خوانده‌شده"); return }
         if (b.rows >= 1) b.head("پیشرفت", "", R.drawable.w4_ic_book)
         val box = b.hbox()
         b.ring(box, s.overall.toFloat(), RingFit.pct(s.overall), if (b.l.on("label") && b.rows != 1) "خوانده‌شده" else "", b.l.accent)
@@ -1165,7 +1178,7 @@ object W4 {
 
     private fun heat(b: B, s: W4Snap) {
         val l = b.l
-        if (b.oneRow) { b.big(Fa.digits(s.heat.count { it >= 0.6f }), "روز خوب، نقشه‌ی تلاش", l.accent); return }
+        if (b.oneRow) { b.big(Fa.digits(s.heat.count { it >= 0.6f }), "روز خوب، نقشه‌ی تلاش", l.accent, short = "روز خوب"); return }
         b.head("نقشه‌ی تلاش", "${Fa.digits(s.heat.count { it >= 0.6f })} روز خوب", R.drawable.w4_ic_flame)
         val weeks = when (b.cols) { 0 -> 4; 1 -> 6; 2 -> 9; else -> 12 }.coerceAtMost(s.heat.size / 7)
         val data = s.heat.takeLast(weeks * 7)
@@ -1202,15 +1215,18 @@ object W4 {
         z.items.forEach { b.row(it.color, it.label, it.time) }
     }
 
+    private val SARBAZ_QUICK_LABELS = listOf(listOf("مدرسه سنگین بود", "خسته‌ام", "دیر شروع کردم"), listOf("مدرسه سنگین", "خسته‌ام", "دیر شروع"),
+        listOf("مدرسه", "خسته", "دیر"), listOf("مدرسه", "خسته"))
     private fun sarbazQuick(b: B, s: W4Snap) {
         val l = b.l
         if (b.rows >= 1) b.head(s.sarbaz?.typeFa ?: "امروز", "", R.drawable.w4_ic_school)
         val box = b.hbox()
         // v9: at 2 cells wide the long labels were scaled to unreadable → short labels (same actions)
-        val short = b.cols <= 1
-        b.btn(box, if (short) "مدرسه" else "مدرسه سنگین بود", l.partial, actionIntent(b.ctx, "sarbaz_heavy", 0))
-        b.btn(box, if (short) "خسته" else "خسته‌ام", l.accent2, actionIntent(b.ctx, "sarbaz_tired", 0))
-        b.btn(box, if (short) "دیر" else "دیر شروع کردم", l.accent, actionIntent(b.ctx, "sarbaz_late", 0))
+        // v15.2: the labels are chosen by what really fits (long → medium → short → two buttons in a narrow cell)
+        val set = ir.konkur.planner.art.WidgetText.buttonSet(SARBAZ_QUICK_LABELS) { t, n -> b.btnFits(t, n) }
+        b.btn(box, set[0], l.partial, actionIntent(b.ctx, "sarbaz_heavy", 0))
+        b.btn(box, set[1], l.accent2, actionIntent(b.ctx, "sarbaz_tired", 0))
+        if (set.size > 2) b.btn(box, set[2], l.accent, actionIntent(b.ctx, "sarbaz_late", 0))
         b.boxAdd(box)
     }
 
@@ -1218,7 +1234,7 @@ object W4 {
         val tiny = b.cols == 0 || b.oneRow   // v13.1: the text gets the room of the header in a tiny cell
         if (!tiny) b.head("نکته‌ی روز", s.tipCategory, R.drawable.w4_ic_bulb)
         if (s.tip.isBlank()) { b.empty("نکته‌ها به‌زودی"); return }
-        b.paraFit(s.tip, null, if (tiny) 11.5f else if (b.rows >= 2) 14f else 13f, if (tiny) b.remaining().coerceAtLeast(b.lineBmp(11.5f) * 2f) else b.remaining(),
+        b.paraFit(s.tip, null, if (tiny) 11.5f else if (b.rows >= 2) 14f else 13f, b.remaining(),
             click = actionIntent(b.ctx, "tip_next", 0), family = b.l.transFont)
     }
 
@@ -1264,7 +1280,7 @@ object W4 {
 
     private fun pass(b: B, s: W4Snap) {
         val l = b.l
-        if (b.oneRow) { b.big("دور ${Fa.digits(s.currentPass)}", "از ${Fa.digits(s.totalPasses)} دور، کل خوانده ${RingFit.pct(s.overall)}", l.accent); return }
+        if (b.oneRow) { b.big("دور ${Fa.digits(s.currentPass)}", "از ${Fa.digits(s.totalPasses)} دور، کل خوانده ${RingFit.pct(s.overall)}", l.accent, short = "کل ${RingFit.pct(s.overall)}"); return }
         b.head("دور مطالعه", s.phase, R.drawable.w4_ic_target)
         val box = b.hbox()
         b.ring(box, s.passFrac, "دور ${Fa.digits(s.currentPass)}", "از ${Fa.digits(s.totalPasses)} دور", l.accent)

@@ -33,6 +33,8 @@ object WidgetLayoutFitter {
         var dropped = 0
         fun used(): Float = keep.sumOf { items[it].need.toDouble() }.toFloat() + (if (dropped > 0) moreRowPx else 0f)
         while (keep.isNotEmpty() && used() > contentPx + 0.5f) {
+            // v15.2: what is left fits and only the «+N» line does not → keep it, omit the line (a one-row «فردا» showed nothing)
+            if (dropped > 0 && keep.sumOf { items[it].need.toDouble() }.toFloat() <= contentPx + 0.5f) break
             val opt = keep.lastOrNull { items[it].role == Role.OPTIONAL }
             if (opt != null) { keep.remove(opt); continue }
             val rows = keep.filter { items[it].role == Role.LIST_ROW }
@@ -49,7 +51,12 @@ object WidgetLayoutFitter {
                 keep.remove(rows.last()); dropped++; continue
             }
             val tail = keep.lastOrNull { items[it].role == Role.PRIMARY || items[it].role == Role.FLEX }
-            if (tail != null) { keep.remove(tail); continue }
+            if (tail != null) {
+                // v15.2: the last piece of content goes after the header (a one-row cell showed nothing: «فردا», «پیام امروز»)
+                val head = keep.firstOrNull { items[it].role == Role.HEAD }
+                if (head != null && keep.count { items[it].role != Role.HEAD } == 1) { keep.remove(head); continue }
+                keep.remove(tail); continue
+            }
             keep.removeAt(keep.size - 1)
         }
         val rowsTotal = items.count { it.role == Role.LIST_ROW }
