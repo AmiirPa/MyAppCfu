@@ -15,13 +15,21 @@
 #     emulator is started again (guest-side rendering) and the section is retried once;
 #   * a PNG is only kept if it is a real PNG; at the end the script FAILS (exit 1) when a key shot is missing
 #     or most shots are empty.
+# Run 47895050840 (gpu guest): all 113 PNGs were real, but the guest renderer draws ~1 frame/s, so a 300–400 ms
+# `input swipe` scrolled only ~100 px (Settings never got past «پس‌زمینه», so «خط زیر نکته‌های مهم» was never
+# reached), and the lesson search used labels this lesson doesn't have. Now scrolling is a slow finger drag
+# (`input motionevent` DOWN/MOVE…/UP spread over several frames, no fling), every UI dump deletes the old
+# /sdcard/ui.xml first (a failed dump must not return the previous screen), and the key lesson is opened from
+# «امروز › شروع» and checked to really be the reader.
 set -x
 OUT=screens
 mkdir -p "$OUT"
 export ANDROID_SERIAL=emulator-5554
 PKG=com.aistudio.konkoorensani.fhkzqp
 APK=app/build/outputs/apk/release/app-release.apk
-TAP="python3 .github/scripts/tap.py"
+# Tap by label; the old dump is removed first so tap.py never reads a stale screen.
+tap_by_label() { timeout 90 "$ADB_BIN" shell rm -f /sdcard/ui.xml > /dev/null 2>&1; timeout 120 python3 .github/scripts/tap.py "$@"; }
+TAP=tap_by_label
 HS="python3 .github/scripts/hswipe.py"
 ADB_BIN=$(command -v adb)
 EMU_BIN="${ANDROID_HOME:-/usr/local/lib/android/sdk}/emulator/emulator"
@@ -109,7 +117,7 @@ ensure_alive() {
 
 dismiss_dialogs() {
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
-  timeout 60 $TAP "Wait" > /dev/null 2>&1 || true
+  timeout 60 python3 .github/scripts/tap.py "Wait" > /dev/null 2>&1 || true
 }
 
 W=1080; H=2400
@@ -133,14 +141,33 @@ shot() {
     EMPTY_SHOTS=$((EMPTY_SHOTS + 1))
     return 1
   fi
+  adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb exec-out cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null
   [ -s "$OUT/$1.xml" ] || rm -f "$OUT/$1.xml"
   return 0
 }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1.5; }
-scroll_down() { adb shell input swipe $((W/2)) $((H*7/10)) $((W/2)) $((H*3/10)) 400; }
-scroll_small() { adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*4/10)) 300; }
+# drag X Y1 Y2 [STEPS]: a slow finger drag. With `-gpu guest` the app draws about one frame per second, and a
+# 300–400 ms `input swipe` arrived inside one or two frames and scrolled only ~100 px. DOWN, several MOVEs with
+# pauses and a short rest before UP spread the gesture over many frames (and leave no fling to cancel).
+drag() {
+  local x=$1 y1=$2 y2=$3 n=${4:-6} i y cmd out
+  cmd="input motionevent DOWN $x $y1"
+  for i in $(seq 1 "$n"); do
+    y=$(( y1 + (y2 - y1) * i / n ))
+    cmd="$cmd; sleep 0.25; input motionevent MOVE $x $y"
+  done
+  cmd="$cmd; sleep 0.8; input motionevent UP $x $y2"
+  out=$(adb shell "$cmd" 2>&1)
+  if echo "$out" | grep -qiE "error|unknown|usage|exception"; then
+    echo "WARN motionevent drag failed, falling back to a slow swipe: $(echo "$out" | head -2)"
+    adb shell input swipe "$x" "$y1" "$x" "$y2" 2000
+  fi
+  sleep 1.5
+}
+scroll_down() { drag $((W/2)) $((H*7/10)) $((H*3/10)); }
+scroll_small() { drag $((W/2)) $((H*6/10)) $((H*4/10)) 4; }
 launch() {
   adb shell am force-stop $PKG
   adb shell am start -W -n $PKG/com.example.MainActivity
@@ -159,6 +186,7 @@ skip_onboarding() {
 # on_screen "A|B|C": prints the first label (of the |-separated list) whose text/content-desc is visible
 # on screen, with its centre, e.g. «رابطهٔ کلیدی 540 1210». Exit 1 when none is visible.
 on_screen() {
+  adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb exec-out cat /sdcard/ui.xml 2>/dev/null | python3 -c '
 import re, sys, xml.etree.ElementTree as ET
@@ -196,8 +224,7 @@ scroll_find() {
 bring_up() {
   local y=$1
   if [ -n "$y" ] && [ "$y" -gt $((H / 3)) ]; then
-    adb shell input swipe $((W/2)) "$y" $((W/2)) $((H / 4)) 700
-    sleep 1.5
+    drag $((W/2)) "$y" $((H / 4))
   fi
 }
 
@@ -249,11 +276,22 @@ key_onboarding() {
   shot 01_today 2
 }
 
-# Arabic 10 («عربی، زبان قرآن ۱») › «پایه از صفر ۱: حروف و حرکت‌ها …» (has «رابطهٔ کلیدی (حرف‌های مدّ)»).
-# Walks the reader page by page (scrolling, then «متوجه شدم» to the next step) until a very-important line
-# (straight solid underline) is on screen.
-IMPORTANT="رابطهٔ کلیدی|نکتهٔ مهم|قاعدهٔ طلایی"
+# Arabic 10 «پایه از صفر ۱: حروف و حرکت‌ها …» (today's first lesson for a new user). Its very-important lines
+# (straight solid underline) are «یادت باشد: …» (step 2) and «قانون طلایی: …» (step 3). Walks the reader page
+# by page (scrolling, then «متوجه شدم» to the next step) until one is on screen.
+IMPORTANT="قانون طلایی|یادت باشد|رابطهٔ کلیدی|نکتهٔ مهم|قاعدهٔ طلایی"
+in_reader() { on_screen "بستن درس" > /dev/null; }
 open_arabic10_lesson() {
+  # Same path as 09_lesson in the tour, which reliably opened this lesson: «امروز» › «شروع».
+  local try
+  for try in 1 2; do
+    launch
+    $TAP "شروع"; sleep 4
+    in_reader && return 0
+    $TAP "ادامه"; sleep 4
+    in_reader && return 0
+  done
+  echo "WARN today › «شروع» did not open the reader; trying دروس › عربی"
   launch
   $TAP "دروس"; sleep 1.5
   $TAP "عربی"; sleep 2
@@ -261,18 +299,17 @@ open_arabic10_lesson() {
   local hit
   if hit=$(scroll_find "پایه از صفر ۱" 6); then
     adb shell input tap "$(echo "$hit" | awk '{print $(NF-1)}')" "$(echo "$hit" | awk '{print $NF}')"
-  else
-    $TAP "درس" --contains --index 1
   fi
-  sleep 3
+  sleep 4
+  in_reader
 }
 lesson_underline() {
   local tag=$1
-  open_arabic10_lesson
+  open_arabic10_lesson || echo "$tag: lesson reader did not open" | tee -a "$OUT/K_found.txt"
   shot "K1_lesson_reader_${tag}_top" 2
   local hit found=""
-  for page in 1 2 3 4 5; do
-    if hit=$(scroll_find "$IMPORTANT" 9); then
+  for page in 1 2 3 4 5 6; do
+    if hit=$(scroll_find "$IMPORTANT" 6); then
       found="$hit"; break
     fi
     # Next step of the lesson.
@@ -294,7 +331,7 @@ lesson_underline() {
     scroll_small; sleep 1
     shot "K1_lesson_underline_${tag}_2" 2
   else
-    echo "$tag: no very-important line found in the first 5 reader pages" | tee -a "$OUT/K_found.txt"
+    echo "$tag: no very-important line found in the first 6 reader pages" | tee -a "$OUT/K_found.txt"
   fi
 }
 key_lesson_light_360() {
@@ -316,7 +353,7 @@ settings_underline() {
   $TAP "من"; sleep 1.5
   $TAP "تنظیمات"; sleep 2
   local hit
-  if hit=$(scroll_find "خط زیر نکته‌های مهم" 14); then
+  if hit=$(scroll_find "خط زیر نکته‌های مهم" 24); then
     bring_up "$(echo "$hit" | awk '{print $NF}')"
     shot "K2_settings_underline_${tag}" 2
   else
@@ -379,7 +416,7 @@ pick_bg() {
   $TAP "تنظیمات"; sleep 1
   for i in 1 2 3 4 5 6 7; do
     if $TAP "$1" | grep -q "^tap"; then sleep 1; return 0; fi
-    adb shell input swipe $((W/2)) $((H*6/10)) $((W/2)) $((H*4/10)) 300; sleep 1
+    scroll_small
   done
   echo "WARN background tile '$1' not found"
 }
