@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.EventNote
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -37,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -46,9 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import android.content.Intent
 import com.example.BuildConfig
-import com.example.justplanner.JustPlannerActivity
 import com.example.ui.calm.ds.CalmPalette
 import com.example.ui.calm.ds.Radius
 import com.example.ui.calm.ds.Space
@@ -192,21 +188,6 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
             SettingsGroup("حرکت و لمس") {
                 SwitchRow("کاهش حرکت", "گذارها و پس‌زمینه‌ها بی‌حرکت می‌شوند", controller.reduceMotionEnabled, "switch_reduce_motion") { controller.updateReduceMotion(it) }
                 SwitchRow("لرزش لمسی", "بازخورد سبک هنگام لمس", ui.hapticsEnabled, "switch_haptics") { ui.updateHaptics(it) }
-            }
-        }
-
-        // ───────── برنامه‌ریز قبلی (یار فرهنگیان، منتقل‌شده از مخزن Planner) ─────────
-        item(key = "just_planner") {
-            val ctx = LocalContext.current
-            SectionHeader("برنامه‌ریز قبلی")
-            GroupCard {
-                GroupRow(
-                    title = "برنامه‌ریز قبلی (یار فرهنگیان)",
-                    subtitle = "همان برنامه‌ریز قبلی با برنامه‌ی روزانه، دروس، مشاوره، آزمون و ویجت‌هایش؛ جدا از برنامه‌ی اصلی",
-                    icon = Icons.Outlined.EventNote,
-                    onClick = { ctx.startActivity(Intent(ctx, JustPlannerActivity::class.java)) },
-                    modifier = Modifier.testTag("settings_just_planner")
-                )
             }
         }
 
