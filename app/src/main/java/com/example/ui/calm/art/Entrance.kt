@@ -102,6 +102,18 @@ fun GradientProgressRing(
     stroke: Dp = 5.dp,
     content: @Composable () -> Unit = {}
 ) {
+    if (com.example.ui.theme.isMinimalUi()) GradientProgressRingMinimal(fraction = fraction, colors = colors, track = track, modifier = modifier, stroke = stroke, content = content) else GradientProgressRingClassic(fraction = fraction, colors = colors, track = track, modifier = modifier, stroke = stroke, content = content)
+}
+
+@Composable
+private fun GradientProgressRingClassic(
+    fraction: Float,
+    colors: List<Color>,
+    track: Color,
+    modifier: Modifier = Modifier,
+    stroke: Dp = 5.dp,
+    content: @Composable () -> Unit = {}
+) {
     val reduce = reduceMotion()
     val target = fraction.coerceIn(0f, 1f)
     val anim = remember { Animatable(if (reduce) target else 0f) }
@@ -131,6 +143,39 @@ fun GradientProgressRing(
                 val headColor = ringColors.last()
                 drawCircle(Brush.radialGradient(listOf(headColor.copy(alpha = 0.55f), Color.Transparent), head, w * 1.9f), w * 1.9f, head)
                 drawCircle(Color.White.copy(alpha = 0.92f), w * 0.32f, head)
+            }
+        }
+        content()
+    }
+}
+
+@Composable
+private fun GradientProgressRingMinimal(
+    fraction: Float,
+    colors: List<Color>,
+    track: Color,
+    modifier: Modifier = Modifier,
+    stroke: Dp = 5.dp,
+    content: @Composable () -> Unit = {}
+) {
+    val reduce = reduceMotion()
+    val target = fraction.coerceIn(0f, 1f)
+    val anim = remember { Animatable(if (reduce) target else 0f) }
+    LaunchedEffect(target, reduce) {
+        if (reduce) anim.snapTo(target)
+        else anim.animateTo(target, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessVeryLow))
+    }
+    val ringColors = if (colors.size >= 2) colors else listOf(colors.firstOrNull() ?: track, colors.firstOrNull() ?: track)
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = stroke.toPx()
+            val d = size.minDimension - w
+            val tl = Offset((size.width - d) / 2f, (size.height - d) / 2f)
+            drawArc(track, 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
+            val f = anim.value
+            if (f > 0.001f) {
+                // minimal-ui: کمان تک‌رنگ، بدون گرادیان و سر درخشان.
+                drawArc(ringColors.first(), -90f, 360f * f, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
             }
         }
         content()

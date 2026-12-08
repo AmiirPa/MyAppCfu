@@ -282,6 +282,9 @@ enum class PathStage(val label: String) {
     HIGH("از دهم تا دوازدهم و کنکور")
 }
 
+/** سبک فعلی در درخت ترکیب (همان مقدار isMinimalUi()؛ برای خواندن ارزان در اجزای عمیق). */
+val LocalMinimalUi = androidx.compose.runtime.compositionLocalOf { true }
+
 val LocalCalmPrefs = staticCompositionLocalOf<CalmPrefs> { error("CalmPrefs not provided") }
 
 /**
@@ -294,14 +297,19 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val dark = controller.resolveIsDarkTheme(isSystemInDarkTheme())
     val context = LocalContext.current
     val prefs = remember { CalmPrefs(context) }
+    // دو سبک رابط کاربری (docs/ui-dual-style-plan.md): مینیمال (پیش‌فرض) یا کلاسیک (= main).
+    val minimalUi = com.example.ui.theme.isMinimalUi()
 
     // رنگ: پایه از پالت انتخابی یا رنگ پویای سیستم می‌آید؛ سطح‌های خنثی آرام ثابت‌اند.
     val dynamicEnabled = controller.useDynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
     val ui = com.example.ui.theme.rememberUiPrefs()
     val amoled = dark && ui.amoledBlack
     val calmPalette = prefs.palette
-    val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled) {
-        val base = if (dynamicEnabled) {
+    val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled, minimalUi) {
+        val base = if (minimalUi) {
+            // مینیمال: یک پالت خنثی با یک رنگ تأکیدی (رنگ پویا و پالت انتخابی فقط در کلاسیک).
+            if (dark) com.example.ui.calm.ds.MinimalScheme.dark else com.example.ui.calm.ds.MinimalScheme.light
+        } else if (dynamicEnabled) {
             // Material You واقعی: همهٔ نقش‌های رنگ از تصویر زمینه می‌آیند.
             (if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
             else androidx.compose.material3.dynamicLightColorScheme(context)).copy(surfaceTint = Color.Transparent)
@@ -345,12 +353,15 @@ fun CalmTheme(content: @Composable () -> Unit) {
         LocalCalmPrefs provides prefs,
         com.example.ui.calm.reading.LocalArabicFont provides arabicFontSpec,
         androidx.compose.ui.platform.LocalDensity provides responsiveDensity,
-        com.example.ui.calm.art.backgrounds.LocalAppBackground provides com.example.ui.calm.art.backgrounds.rememberBackgroundPrefs().kind
+        com.example.ui.calm.art.backgrounds.LocalAppBackground provides com.example.ui.calm.art.backgrounds.rememberBackgroundPrefs().kind,
+        LocalMinimalUi provides minimalUi
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
-            shapes = remember(ui.cornerStyle) { calmShapes(ui.cornerStyle.factor) }
+            shapes = remember(ui.cornerStyle, minimalUi) {
+                if (minimalUi) com.example.ui.calm.ds.MinimalTokens.shapes() else calmShapes(ui.cornerStyle.factor)
+            }
         ) {
             ProvideTextStyle(typography.bodyMedium) { content() }
         }

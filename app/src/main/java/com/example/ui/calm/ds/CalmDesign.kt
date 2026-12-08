@@ -273,3 +273,124 @@ fun ColorScheme.amoledBlack(): ColorScheme = copy(
     surfaceContainerHighest = Color(0xFF1F2022),
     outlineVariant = Color(0xFF2A2B2E)
 )
+
+/**
+ * پالت مینیمال (minimal-ui): زمینهٔ تقریباً سفید/تقریباً مشکی، سطح‌های خنثی، و فقط یک رنگ تأکیدی (آبی جوهری).
+ * رنگ‌های secondary و tertiary عمداً خاکستری‌اند تا هیچ رنگ دومی در رابط کاربری رقابت نکند.
+ */
+object MinimalScheme {
+    private val AccentLight = Color(0xFF3454C8)
+    private val AccentDark = Color(0xFF9DB0F2)
+
+    val light: ColorScheme = lightColorScheme(
+        primary = AccentLight,
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFFEBEEFA),
+        onPrimaryContainer = Color(0xFF16245A),
+        secondary = Color(0xFF5E5E5E),
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFFF0F0F0),
+        onSecondaryContainer = Color(0xFF1F1F1F),
+        tertiary = Color(0xFF5E5E5E),
+        onTertiary = Color.White,
+        tertiaryContainer = Color(0xFFF0F0F0),
+        onTertiaryContainer = Color(0xFF1F1F1F),
+        background = Color(0xFFFAFAFA),
+        onBackground = Color(0xFF141414),
+        surface = Color(0xFFFFFFFF),
+        onSurface = Color(0xFF141414),
+        surfaceVariant = Color(0xFFF0F0F0),
+        onSurfaceVariant = Color(0xFF5E5E5E),
+        surfaceTint = Color.Transparent,
+        outline = Color(0xFFA3A3A3),
+        outlineVariant = Color(0xFFE6E6E6),
+        error = Color(0xFFC0392B),
+        onError = Color.White,
+        errorContainer = Color(0xFFFBEAE8),
+        onErrorContainer = Color(0xFF5A1610),
+        inverseSurface = Color(0xFF242424),
+        inverseOnSurface = Color(0xFFF2F2F2),
+        inversePrimary = AccentDark,
+        scrim = Color.Black,
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = Color(0xFFFFFFFF),
+        surfaceContainer = Color(0xFFF5F5F5),
+        surfaceContainerHigh = Color(0xFFF2F2F2),
+        surfaceContainerHighest = Color(0xFFEDEDED)
+    )
+
+    val dark: ColorScheme = darkColorScheme(
+        primary = AccentDark,
+        onPrimary = Color(0xFF0F1A40),
+        primaryContainer = Color(0xFF1E2747),
+        onPrimaryContainer = Color(0xFFDDE4FB),
+        secondary = Color(0xFFB0B0B0),
+        onSecondary = Color(0xFF141414),
+        secondaryContainer = Color(0xFF262626),
+        onSecondaryContainer = Color(0xFFE6E6E6),
+        tertiary = Color(0xFFB0B0B0),
+        onTertiary = Color(0xFF141414),
+        tertiaryContainer = Color(0xFF262626),
+        onTertiaryContainer = Color(0xFFE6E6E6),
+        background = Color(0xFF121212),
+        onBackground = Color(0xFFEDEDED),
+        surface = Color(0xFF171717),
+        onSurface = Color(0xFFEDEDED),
+        surfaceVariant = Color(0xFF232323),
+        onSurfaceVariant = Color(0xFFA6A6A6),
+        surfaceTint = Color.Transparent,
+        outline = Color(0xFF6E6E6E),
+        outlineVariant = Color(0xFF2B2B2B),
+        error = Color(0xFFF0A49B),
+        onError = Color(0xFF4A120C),
+        errorContainer = Color(0xFF4A1E19),
+        onErrorContainer = Color(0xFFFBEAE8),
+        inverseSurface = Color(0xFFEDEDED),
+        inverseOnSurface = Color(0xFF242424),
+        inversePrimary = AccentLight,
+        scrim = Color.Black,
+        surfaceContainerLowest = Color(0xFF0E0E0E),
+        surfaceContainerLow = Color(0xFF171717),
+        surfaceContainer = Color(0xFF1A1A1A),
+        surfaceContainerHigh = Color(0xFF1E1E1E),
+        surfaceContainerHighest = Color(0xFF252525)
+    )
+}
+
+/**
+ * توکن‌های مشترک سبک مینیمال (docs/ui-dual-style-plan.md §۲). همهٔ مسیرهای «*Minimal» از این‌ها استفاده کنند.
+ */
+object MinimalTokens {
+    /** گوشه‌ها: ۶/۸/۱۲/۱۴/۱۶. */
+    val radiusXs = 6.dp
+    val radiusS = 8.dp
+    val radiusM = 12.dp
+    val radiusL = 14.dp
+    val radiusXl = 16.dp
+    /** ضخامت خط مویی کارت‌ها و جداکننده‌ها. */
+    val hairline = 1.dp
+    /** حاشیهٔ افقی صفحه. */
+    val screenPadding = 20.dp
+    /** فاصلهٔ بالای سرتیتر هر بخش. */
+    val sectionTop = 32.dp
+    /** فاصلهٔ زیر سرتیتر بخش. */
+    val sectionBottom = 10.dp
+    /** پدینگ داخلی کارت. */
+    val cardPadding = 16.dp
+    /** حداقل ارتفاع ردیف‌های لمسی. */
+    val rowMinHeight = 56.dp
+    /** اندازهٔ آیکون خطی ردیف‌ها. */
+    val iconSize = 22.dp
+    /** ارتفاع دکمه‌ها. */
+    val buttonHeight = 48.dp
+    /** ضخامت نوار پیشرفت. */
+    val progressHeight = 4.dp
+
+    fun shapes(): androidx.compose.material3.Shapes = androidx.compose.material3.Shapes(
+        extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(radiusXs),
+        small = androidx.compose.foundation.shape.RoundedCornerShape(radiusS),
+        medium = androidx.compose.foundation.shape.RoundedCornerShape(radiusM),
+        large = androidx.compose.foundation.shape.RoundedCornerShape(radiusL),
+        extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(radiusXl)
+    )
+}
