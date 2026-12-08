@@ -122,13 +122,15 @@ val CalmSuccess: Color @Composable get() =
 val CalmShapes = calmShapes(1f)
 
 /** شکل‌های گوشه‌گرد با ضریب سبک گوشه (تیز/نرم/گرد) از تنظیمات شخصی‌سازی. */
+@Suppress("UNUSED_PARAMETER")
 fun calmShapes(factor: Float): Shapes = Shapes(
-    // ui-beauty: گوشه‌های کمی نرم‌تر و پله‌های منظم‌تر (۱۲/۱۶/۲۰/۲۶/۳۲) برای حس «کارت‌های لایه‌دار».
-    extraSmall = RoundedCornerShape((12 * factor).dp),
-    small = RoundedCornerShape((16 * factor).dp),
-    medium = RoundedCornerShape((20 * factor).dp),
-    large = RoundedCornerShape((26 * factor).dp),
-    extraLarge = RoundedCornerShape((32 * factor).dp)
+    // minimal-ui: گوشه‌های کوچک و ثابت (۶/۸/۱۲/۱۴/۱۶)؛ گزینهٔ «سبک گوشه» دیگر اثری ندارد.
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(16.dp)
+)
 )
 
 /** نسخهٔ مشکی خالص (AMOLED) سطح‌های تیره برای صفحه‌های OLED. */
@@ -296,7 +298,8 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val prefs = remember { CalmPrefs(context) }
 
     // رنگ: پایه از پالت انتخابی یا رنگ پویای سیستم می‌آید؛ سطح‌های خنثی آرام ثابت‌اند.
-    val dynamicEnabled = controller.useDynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    // minimal-ui: رنگ پویای سیستم خاموش است؛ همیشه همان پالت خنثی با یک رنگ تأکیدی.
+    val dynamicEnabled = false
     val ui = com.example.ui.theme.rememberUiPrefs()
     val amoled = dark && ui.amoledBlack
     val calmPalette = prefs.palette
@@ -344,8 +347,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
         LocalLayoutDirection provides layoutDirection,
         LocalCalmPrefs provides prefs,
         com.example.ui.calm.reading.LocalArabicFont provides arabicFontSpec,
-        androidx.compose.ui.platform.LocalDensity provides responsiveDensity,
-        com.example.ui.calm.art.backgrounds.LocalAppBackground provides com.example.ui.calm.art.backgrounds.rememberBackgroundPrefs().kind
+        androidx.compose.ui.platform.LocalDensity provides responsiveDensity
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

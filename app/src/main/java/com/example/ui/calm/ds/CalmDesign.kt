@@ -51,14 +51,13 @@ object Radius {
 
 /** ارتفاع (سایه) — طراحی تقریباً تخت است. */
 object Elevation {
+    // minimal-ui: طراحی کاملاً تخت است؛ هیچ سایه‌ای وجود ندارد.
     val none = 0.dp
-    val low = 1.dp
-    val mid = 3.dp
-    /** کارت‌های روز: سایهٔ دولایهٔ نرم (فقط حالت روشن). */
-    val card = 6.dp
-    /** دکمهٔ اصلی: هالهٔ رنگی ملایم زیر دکمه. */
-    val button = 8.dp
-    val nav = 6.dp
+    val low = 0.dp
+    val mid = 0.dp
+    val card = 0.dp
+    val button = 0.dp
+    val nav = 0.dp
 }
 
 /** Graphics Pro: شفافیت‌های مشترک نمودارها (فقط تزئینی؛ از رنگ‌های تم ساخته می‌شوند). */
@@ -98,7 +97,8 @@ enum class CalmPalette(val title: String, val swatch: Color) {
     SAND("شنی گرم", Color(0xFF9A6B3F)),
     ROSE("گلبهی", Color(0xFFA35866));
 
-    fun scheme(dark: Boolean): ColorScheme = if (dark) darkScheme() else lightScheme()
+    /** minimal-ui: همهٔ پالت‌ها یک پالت خنثی با یک رنگ تأکیدی‌اند (انتخاب قدیمی کاربر بی‌اثر می‌ماند). */
+    fun scheme(dark: Boolean): ColorScheme = if (dark) MinimalScheme.dark else MinimalScheme.light
 
     private fun lightScheme(): ColorScheme = when (this) {
         SAGE -> light(
@@ -273,3 +273,86 @@ fun ColorScheme.amoledBlack(): ColorScheme = copy(
     surfaceContainerHighest = Color(0xFF1F2022),
     outlineVariant = Color(0xFF2A2B2E)
 )
+
+/**
+ * پالت مینیمال (minimal-ui): زمینهٔ تقریباً سفید/تقریباً مشکی، سطح‌های خنثی، و فقط یک رنگ تأکیدی (آبی جوهری).
+ * رنگ‌های secondary و tertiary عمداً خاکستری‌اند تا هیچ رنگ دومی در رابط کاربری رقابت نکند.
+ */
+object MinimalScheme {
+    private val AccentLight = Color(0xFF3454C8)
+    private val AccentDark = Color(0xFF9DB0F2)
+
+    val light: ColorScheme = lightColorScheme(
+        primary = AccentLight,
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFFEBEEFA),
+        onPrimaryContainer = Color(0xFF16245A),
+        secondary = Color(0xFF5E5E5E),
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFFF0F0F0),
+        onSecondaryContainer = Color(0xFF1F1F1F),
+        tertiary = Color(0xFF5E5E5E),
+        onTertiary = Color.White,
+        tertiaryContainer = Color(0xFFF0F0F0),
+        onTertiaryContainer = Color(0xFF1F1F1F),
+        background = Color(0xFFFAFAFA),
+        onBackground = Color(0xFF141414),
+        surface = Color(0xFFFFFFFF),
+        onSurface = Color(0xFF141414),
+        surfaceVariant = Color(0xFFF0F0F0),
+        onSurfaceVariant = Color(0xFF5E5E5E),
+        surfaceTint = Color.Transparent,
+        outline = Color(0xFFA3A3A3),
+        outlineVariant = Color(0xFFE6E6E6),
+        error = Color(0xFFC0392B),
+        onError = Color.White,
+        errorContainer = Color(0xFFFBEAE8),
+        onErrorContainer = Color(0xFF5A1610),
+        inverseSurface = Color(0xFF242424),
+        inverseOnSurface = Color(0xFFF2F2F2),
+        inversePrimary = AccentDark,
+        scrim = Color.Black,
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = Color(0xFFFFFFFF),
+        surfaceContainer = Color(0xFFF5F5F5),
+        surfaceContainerHigh = Color(0xFFF2F2F2),
+        surfaceContainerHighest = Color(0xFFEDEDED)
+    )
+
+    val dark: ColorScheme = darkColorScheme(
+        primary = AccentDark,
+        onPrimary = Color(0xFF0F1A40),
+        primaryContainer = Color(0xFF1E2747),
+        onPrimaryContainer = Color(0xFFDDE4FB),
+        secondary = Color(0xFFB0B0B0),
+        onSecondary = Color(0xFF141414),
+        secondaryContainer = Color(0xFF262626),
+        onSecondaryContainer = Color(0xFFE6E6E6),
+        tertiary = Color(0xFFB0B0B0),
+        onTertiary = Color(0xFF141414),
+        tertiaryContainer = Color(0xFF262626),
+        onTertiaryContainer = Color(0xFFE6E6E6),
+        background = Color(0xFF121212),
+        onBackground = Color(0xFFEDEDED),
+        surface = Color(0xFF171717),
+        onSurface = Color(0xFFEDEDED),
+        surfaceVariant = Color(0xFF232323),
+        onSurfaceVariant = Color(0xFFA6A6A6),
+        surfaceTint = Color.Transparent,
+        outline = Color(0xFF6E6E6E),
+        outlineVariant = Color(0xFF2B2B2B),
+        error = Color(0xFFF0A49B),
+        onError = Color(0xFF4A120C),
+        errorContainer = Color(0xFF4A1E19),
+        onErrorContainer = Color(0xFFFBEAE8),
+        inverseSurface = Color(0xFFEDEDED),
+        inverseOnSurface = Color(0xFF242424),
+        inversePrimary = AccentLight,
+        scrim = Color.Black,
+        surfaceContainerLowest = Color(0xFF0E0E0E),
+        surfaceContainerLow = Color(0xFF171717),
+        surfaceContainer = Color(0xFF1A1A1A),
+        surfaceContainerHigh = Color(0xFF1E1E1E),
+        surfaceContainerHighest = Color(0xFF252525)
+    )
+}

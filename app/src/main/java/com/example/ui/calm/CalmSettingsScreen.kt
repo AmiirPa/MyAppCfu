@@ -49,7 +49,6 @@ import com.example.ui.calm.ds.CalmPalette
 import com.example.ui.calm.ds.Radius
 import com.example.ui.calm.ds.Space
 import com.example.ui.theme.AppThemeMode
-import com.example.ui.theme.BackgroundStyle
 import com.example.ui.theme.LocalAppThemeController
 import com.example.ui.theme.rememberUiPrefs
 import kotlin.math.roundToInt
@@ -97,28 +96,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     }
                 }
                 SettingHint("«مشکی» برای صفحه‌های OLED و صرفه‌جویی باتری است.")
-                SettingDivider()
-                SettingLabel("رنگ‌ها")
-                PaletteRow(
-                    selected = prefs.palette,
-                    enabled = !(controller.useDynamicColor && dynamicSupported),
-                    onSelect = { p ->
-                        if (controller.useDynamicColor) controller.updateDynamicColor(false)
-                        prefs.updatePalette(p)
-                    }
-                )
-                if (dynamicSupported) {
-                    SwitchRow(
-                        title = "رنگ پویا (Material You)",
-                        subtitle = "رنگ‌ها از تصویر زمینهٔ گوشی",
-                        checked = controller.useDynamicColor,
-                        tag = "switch_dynamic_color"
-                    ) { controller.updateDynamicColor(it) }
-                }
-                SettingDivider()
-                SettingLabel("پس‌زمینه")
-                com.example.ui.calm.art.backgrounds.AppBackgroundPicker()
-                SettingHint("حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود.")
+                // minimal-ui: انتخاب پالت، رنگ پویا و پس‌زمینهٔ تزئینی حذف شد؛ برنامه یک پالت خنثی با یک رنگ تأکیدی دارد.
             }
         }
 
@@ -186,7 +164,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         // ───────── حرکت و لمس ─────────
         item(key = "motion") {
             SettingsGroup("حرکت و لمس") {
-                SwitchRow("کاهش حرکت", "گذارها و پس‌زمینه‌ها بی‌حرکت می‌شوند", controller.reduceMotionEnabled, "switch_reduce_motion") { controller.updateReduceMotion(it) }
+                SwitchRow("کاهش حرکت", "گذارهای بین صفحه‌ها خاموش می‌شوند", controller.reduceMotionEnabled, "switch_reduce_motion") { controller.updateReduceMotion(it) }
                 SwitchRow("لرزش لمسی", "بازخورد سبک هنگام لمس", ui.hapticsEnabled, "switch_haptics") { ui.updateHaptics(it) }
             }
         }
@@ -243,7 +221,7 @@ private fun SettingLabel(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(top = Space.xs, bottom = Space.s)
     )
@@ -263,7 +241,7 @@ private fun SettingHint(text: String) {
 private fun SettingDivider() {
     androidx.compose.material3.HorizontalDivider(
         modifier = Modifier.padding(vertical = Space.m),
-        thickness = 0.5.dp,
+        thickness = 1.dp,
         color = MaterialTheme.colorScheme.outlineVariant
     )
 }
@@ -285,7 +263,7 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Radius.m))
-                .background(c.surfaceContainerHighest)
+                .background(c.surfaceContainerHigh)
                 .padding(Space.xs),
             verticalArrangement = Arrangement.spacedBy(Space.xs)
         ) {
@@ -299,12 +277,9 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
                             Modifier
                                 .weight(1f)
                                 .heightIn(min = 40.dp)
-                                .then(if (sel) Modifier.shadow(1.5.dp, shape, clip = false) else Modifier)
                                 .clip(shape)
-                                .background(
-                                    if (sel) androidx.compose.ui.graphics.lerp(c.surface, c.primary, 0.08f)
-                                    else androidx.compose.ui.graphics.Color.Transparent
-                                )
+                                .background(if (sel) c.surface else androidx.compose.ui.graphics.Color.Transparent)
+                                .then(if (sel) Modifier.border(BorderStroke(1.dp, c.outlineVariant), shape) else Modifier)
                                 .clickable(role = Role.RadioButton) { onSelect(i) }
                                 .semantics { contentDescription = label + if (sel) "، انتخاب‌شده" else "" }
                                 .testTag("${tagPrefix}_$i"),
@@ -313,8 +288,8 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
                             Text(
                                 label,
                                 style = MaterialTheme.typography.labelLarge,
-                                fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                                color = if (sel) c.primary else c.onSurfaceVariant,
+                                fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (sel) c.onSurface else c.onSurfaceVariant,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
@@ -367,77 +342,5 @@ private fun SliderRow(
             Text(valueText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.primary)
         }
         Slider(value = value.coerceIn(range), onValueChange = onChange, valueRange = range, steps = steps)
-    }
-}
-
-@Composable
-private fun PaletteRow(selected: CalmPalette, enabled: Boolean, onSelect: (CalmPalette) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        CalmPalette.entries.forEach { p ->
-            val sel = enabled && p == selected
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(Radius.s))
-                    .clickable(role = Role.RadioButton) { onSelect(p) }
-                    .padding(vertical = Space.s)
-                    .testTag("palette_${p.name.lowercase()}")
-            ) {
-                Box(
-                    Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(p.swatch.copy(alpha = if (enabled) 1f else 0.45f))
-                        .then(if (sel) Modifier.border(BorderStroke(3.dp, c.surface), CircleShape) else Modifier),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (sel) androidx.compose.material3.Icon(Icons.Filled.Check, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(20.dp))
-                }
-                Spacer(Modifier.height(Space.xs))
-                Text(
-                    p.title,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (sel) c.onSurface else c.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BackgroundPicker(selected: BackgroundStyle, onSelect: (BackgroundStyle) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.s), contentPadding = PaddingValues(vertical = Space.xs)) {
-        items(BackgroundStyle.entries, key = { it.name }) { style ->
-            val sel = style == selected
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(Radius.m))
-                    .clickable(role = Role.RadioButton) { onSelect(style) }
-                    .testTag("bg_${style.name.lowercase()}")
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(Radius.m),
-                    color = c.background,
-                    border = BorderStroke(if (sel) 2.dp else 0.8.dp, if (sel) c.primary else c.outlineVariant),
-                    modifier = Modifier.size(width = 72.dp, height = 96.dp)
-                ) {
-                    // پیش‌نمایش زنده همان پس‌زمینه (فقط وقتی این ردیف دیده می‌شود ترکیب می‌شود)
-                    com.example.ui.calm.art.AppBackdrop(style, Modifier.fillMaxSize())
-                }
-                Spacer(Modifier.height(Space.xs))
-                Text(
-                    style.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                    color = if (sel) c.primary else c.onSurfaceVariant
-                )
-            }
-        }
     }
 }

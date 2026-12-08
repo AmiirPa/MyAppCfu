@@ -1377,43 +1377,18 @@ fun SubjectSvgBadge(
         Icon(
             imageVector = CalmSvgIcons.forSubject(subjectId),
             contentDescription = meta.shortTitle,
-            tint = Color.White,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(iconSize)
         )
     }
 }
 
-/** کاشی گرادیانی براق (پایهٔ همهٔ آیکون‌های رنگی). */
+/** قاب آیکون ساده (minimal-ui): بدون گرادیان، سایه، کادر یا رنگ؛ فقط جای ثابت آیکون. */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    // رنگ‌های روشن (پالت‌های تیره) کمی تیره می‌شوند تا آیکون سفید همیشه خوانا باشد.
-    val lum = accent.luminance()
-    val base = if (lum > 0.40f) androidx.compose.ui.graphics.lerp(accent, Color.Black, ((lum - 0.40f) * 1.6f + 0.25f).coerceAtMost(0.6f)) else accent
-    val top = androidx.compose.ui.graphics.lerp(base, Color.White, 0.18f)
-    // v7 گرافیکی: گرادیان دورنگ (فام چرخیده) + سایهٔ رنگی نرم + لبهٔ نوری
-    val bottom = androidx.compose.ui.graphics.lerp(com.example.ui.calm.art.Vivid.hueShift(base, 26f), Color.Black, 0.24f)
     Box(
-        modifier = modifier
-            .size(size)
-            .shadow(size * 0.14f, shape, ambientColor = base.copy(alpha = 0.55f), spotColor = base.copy(alpha = 0.55f))
-            .clip(shape)
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(top, bottom)))
-            .border(
-                0.8.dp,
-                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.50f), Color.White.copy(alpha = 0.04f))),
-                shape
-            )
-            .drawBehind {
-                drawCircle(
-                    androidx.compose.ui.graphics.Brush.radialGradient(
-                        listOf(Color.White.copy(alpha = 0.32f), Color.Transparent),
-                        center = androidx.compose.ui.geometry.Offset(this.size.width * 0.75f, this.size.height * 0.1f),
-                        radius = this.size.maxDimension * 0.7f
-                    ),
-                    radius = this.size.maxDimension * 0.7f,
-                    center = androidx.compose.ui.geometry.Offset(this.size.width * 0.75f, this.size.height * 0.1f)
-                )
-            },
+        modifier = modifier.size(size),
         contentAlignment = Alignment.Center
     ) { content() }
 }
@@ -1435,7 +1410,7 @@ fun SvgIconBox(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color.White,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(iconSize)
         )
     }
