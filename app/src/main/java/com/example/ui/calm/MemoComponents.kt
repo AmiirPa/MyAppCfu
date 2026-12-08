@@ -382,7 +382,7 @@ internal fun MemoItemRow(
                                 modifier = Modifier.heightIn(min = 36.dp)
                             ) {
                                 Text(
-                                    text = if (done) "حفظ شد ✓" else "بلد بودم؛ تیک بزن",
+                                    text = if (done) "حفظ شد" else "بلد بودم؛ تیک بزن",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = if (done) CalmSuccess else accent,

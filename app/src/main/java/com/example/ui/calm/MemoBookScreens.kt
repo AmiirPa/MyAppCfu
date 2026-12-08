@@ -467,7 +467,7 @@ private fun MemoFlipDeck(entries: List<MemoEntry>, store: MemorizedStore, accent
             ) {
                 Icon(Icons.Filled.Check, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(if (memorized) "حفظم ✓" else "بلد بودم")
+                Text(if (memorized) "حفظم" else "بلد بودم")
             }
             OutlinedButton(
                 onClick = { index = (i + 1).coerceAtMost(entries.lastIndex) },

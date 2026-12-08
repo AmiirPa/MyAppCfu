@@ -44,33 +44,23 @@ fun AnimatedGlyph(kind: GlyphKind, color: Color, modifier: Modifier = Modifier, 
     Canvas(modifier) { drawGlyph(kind, t.value, color, color2) }
 }
 
-/** نشانه داخل یک دایرهٔ گرادیانی نرم (برای برچسب‌ها). */
+/** نشانهٔ خطی ساده (minimal-ui): بدون دایره/کاشی رنگی، رنگ خنثی. */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun GlyphBadge(kind: GlyphKind, color: Color, size: Dp = 26.dp, modifier: Modifier = Modifier) {
-    val dark = MaterialTheme.colorScheme.background.red < 0.5f
-    Box(
-        modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(Brush.radialGradient(listOf(color.copy(alpha = if (dark) 0.38f else 0.22f), color.copy(alpha = 0.06f)))),
-        contentAlignment = Alignment.Center
-    ) {
-        AnimatedGlyph(kind, color, Modifier.size(size * 0.72f))
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        AnimatedGlyph(kind, ink, Modifier.size(size * 0.8f), color2 = ink)
     }
 }
 
-/** کاشی مربعی گرد با نشانه (برای کارت‌های تمرین). */
+/** کاشی نشانه (minimal-ui): فقط نشانهٔ خطی خنثی. */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun GlyphTile(kind: GlyphKind, color: Color, size: Dp = 54.dp, modifier: Modifier = Modifier) {
-    val dark = MaterialTheme.colorScheme.background.red < 0.5f
-    Box(
-        modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * 0.32f))
-            .background(Brush.linearGradient(listOf(color.copy(alpha = if (dark) 0.42f else 0.24f), color.copy(alpha = if (dark) 0.14f else 0.06f)))),
-        contentAlignment = Alignment.Center
-    ) {
-        AnimatedGlyph(kind, color, Modifier.size(size * 0.70f))
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        AnimatedGlyph(kind, ink, Modifier.size(size * 0.62f), color2 = ink)
     }
 }
 

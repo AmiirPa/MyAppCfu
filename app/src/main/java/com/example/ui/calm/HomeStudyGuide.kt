@@ -46,20 +46,21 @@ fun StudyBadgePill(badge: StudyBadge, modifier: Modifier = Modifier) {
     val dark = c.background.red + c.background.green + c.background.blue < 1.5f
     val color = when (badge) {
         StudyBadge.KONKOOR -> c.primary
-        StudyBadge.RECORDS -> if (dark) Color(0xFF81C784) else Color(0xFF2E7D32)
-        StudyBadge.FINAL_ONLY -> if (dark) Color(0xFFFFB74D) else Color(0xFFB26A00)
-        StudyBadge.FARHANGIAN -> c.tertiary
+        StudyBadge.RECORDS -> c.onSurfaceVariant
+        StudyBadge.FINAL_ONLY -> c.onSurfaceVariant
+        StudyBadge.FARHANGIAN -> c.onSurfaceVariant
         StudyBadge.OPTIONAL -> c.onSurfaceVariant
     }
     Surface(
         shape = RoundedCornerShape(50),
-        color = color.copy(alpha = if (badge == StudyBadge.OPTIONAL) 0.10f else 0.14f),
+        color = Color.Transparent,
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant),
         modifier = modifier.testTag("study_badge_${badge.name}")
     ) {
         Text(
             badge.label,
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             color = color,
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
         )
@@ -87,7 +88,7 @@ fun TodayPlanCard(
     val c = MaterialTheme.colorScheme
     Column(modifier.padding(horizontal = ScreenPadding, vertical = 8.dp).testTag("today_plan_card")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("برنامهٔ امروز", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onBackground, modifier = Modifier.weight(1f))
+            Text("برنامهٔ امروز", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
             Text(
                 "${faDigits(shown.sumOf { it.minutes.coerceAtLeast(5) })} دقیقه",
                 style = MaterialTheme.typography.labelMedium,
@@ -95,7 +96,7 @@ fun TodayPlanCard(
             )
         }
         Spacer(Modifier.height(8.dp))
-        Surface(shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.l), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = MaterialTheme.shapes.large, color = c.surface, border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant), modifier = Modifier.fillMaxWidth()) {
             Column {
                 shown.forEachIndexed { i, item ->
                     val lesson = lessonById.getValue(item.lessonId)
@@ -113,7 +114,7 @@ fun TodayPlanCard(
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        GlyphBadge(kind, accent, size = 36.dp)
+                        GlyphBadge(kind, accent, size = 28.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -125,7 +126,7 @@ fun TodayPlanCard(
                             Text(
                                 "$label · $subject · ${faDigits(item.minutes.coerceAtLeast(5))} دقیقه",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = accent
+                                color = c.onSurfaceVariant
                             )
                             if (item.reason.isNotBlank()) {
                                 Text(item.reason, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
@@ -133,7 +134,7 @@ fun TodayPlanCard(
                         }
                     }
                     if (i < shown.lastIndex) {
-                        Box(Modifier.fillMaxWidth().padding(start = 62.dp).height(1.dp).background(c.outlineVariant.copy(alpha = 0.4f)))
+                        Box(Modifier.fillMaxWidth().padding(start = 54.dp).height(1.dp).background(c.outlineVariant))
                     }
                 }
             }
@@ -156,13 +157,13 @@ fun KonkoorSubjectsProgress(
     Column(modifier.padding(horizontal = ScreenPadding, vertical = 8.dp).testTag("today_subject_progress")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("پیشرفت دروس کنکور ۱۴۰۶", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onBackground)
+                Text("پیشرفت دروس کنکور ۱۴۰۶", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant)
                 Text(STUDY_BADGE_LEGEND, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
             TextButton(onClick = onAllSubjects) { Text("همهٔ دروس") }
         }
         Spacer(Modifier.height(8.dp))
-        Surface(shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.l), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = MaterialTheme.shapes.large, color = c.surface, border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 4.dp)) {
                 konkoor.forEach { s ->
                     val accent = readableAccent(s.meta.color)
@@ -170,22 +171,13 @@ fun KonkoorSubjectsProgress(
                         Modifier
                             .fillMaxWidth()
                             .clickable { onOpenSubject(s.meta.id) }
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (showArt) {
-                            // v8: جلد ایستای نمایندهٔ همان درس (هم‌خانواده با فهرست دروس)
-                            Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
-                                com.example.ui.calm.art.SubjectCoverObject(s.meta.id, width = 25.dp, corner = 4.dp)
-                            }
-                        } else {
-                            SubjectSvgBadge(subjectId = s.meta.id, size = 34.dp, iconSize = 18.dp)
-                        }
-                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(s.meta.shortTitle, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = c.onSurface)
                             Spacer(Modifier.height(4.dp))
-                            ThinProgress(s.fraction, height = 5.dp, barColor = accent)
+                            ThinProgress(s.fraction, height = 4.dp, barColor = accent)
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(
@@ -193,8 +185,6 @@ fun KonkoorSubjectsProgress(
                             style = MaterialTheme.typography.labelMedium,
                             color = c.onSurfaceVariant
                         )
-                        Spacer(Modifier.width(8.dp))
-                        com.example.ui.calm.art.MiniProgressRing(s.fraction, accent, Modifier.size(28.dp))
                     }
                 }
             }

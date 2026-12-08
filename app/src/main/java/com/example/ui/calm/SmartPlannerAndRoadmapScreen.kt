@@ -338,27 +338,15 @@ private fun SmartPlannerHeroHeader(
             .padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp)
     ) {
         Surface(
-            shape = RoundedCornerShape(26.dp),
-            color = Color.Transparent,
-            shadowElevation = if (isDark) 0.dp else 8.dp,
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 0.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Brush.linearGradient(listOf(heroStart, heroEnd)))
-                    .drawBehind {
-                        drawCircle(
-                            color = Color.White.copy(alpha = 0.08f),
-                            radius = size.maxDimension * 0.40f,
-                            center = Offset(size.width * 0.12f, size.height * 0.15f)
-                        )
-                        drawCircle(
-                            color = Color.White.copy(alpha = 0.05f),
-                            radius = size.maxDimension * 0.30f,
-                            center = Offset(size.width * 0.90f, size.height * 0.92f)
-                        )
-                    }
                     .padding(18.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -371,14 +359,14 @@ private fun SmartPlannerHeroHeader(
                             Text(
                                 text = "برنامه‌ریز هوشمند و نقشهٔ راه",
                                 style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 text = "${plan.profile.goal.shortTitle} • ${plan.profile.level.title} • روزی ${faDigits(plan.profile.dailyHours)} ساعت",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.85f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -389,7 +377,7 @@ private fun SmartPlannerHeroHeader(
                             size = 54.dp,
                             stroke = 5.5.dp,
                             label = "${faDigits((todayFraction * 100).toInt())}٪",
-                            barColor = Color(0xFF34D399)
+                            barColor = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -418,7 +406,7 @@ private fun SmartPlannerHeroHeader(
                     Surface(
                         onClick = onToggleConfig,
                         shape = RoundedCornerShape(14.dp),
-                        color = Color.White.copy(alpha = if (configExpanded) 0.26f else 0.16f),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("planner_toggle_config_btn")
@@ -437,20 +425,20 @@ private fun SmartPlannerHeroHeader(
                                 Icon(
                                     imageVector = Icons.Filled.Tune,
                                     contentDescription = "تنظیم هوشمند برنامه",
-                                    tint = Color.White,
+                                    tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
                                     text = if (configExpanded) "بستن تنظیمات شخصی‌سازی" else "شخصی‌سازی هدف، ساعت مطالعه و نقاط ضعف",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                             Icon(
                                 imageVector = if (configExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -465,7 +453,7 @@ private fun SmartPlannerHeroHeader(
 private fun HeroMetricPill(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = Color.White.copy(alpha = 0.14f),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier
     ) {
         Column(
@@ -475,14 +463,14 @@ private fun HeroMetricPill(label: String, value: String, modifier: Modifier = Mo
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.White.copy(alpha = 0.80f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

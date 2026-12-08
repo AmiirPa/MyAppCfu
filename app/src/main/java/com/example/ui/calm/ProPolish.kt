@@ -51,23 +51,10 @@ private const val WASH_DARK = 0.17f
  * «هالهٔ رنگی» نرم در گوشهٔ آغاز کارت (در RTL گوشهٔ راست بالا) — به کارت‌ها عمق و رنگ می‌دهد
  * بی‌آنکه کنتراست متن را کم کند (حداکثر شفافیت ۱۷٪ و فقط در یک گوشه).
  */
+/** minimal-ui: هالهٔ رنگی کارت‌ها حذف شد (سطح تخت). */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-fun Modifier.accentWash(accent: Color, strength: Float = 1f): Modifier {
-    val dark = MaterialTheme.colorScheme.background.luminanceApprox() < 0.5f
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val alpha = (if (dark) WASH_DARK else WASH_LIGHT) * strength
-    return this.drawBehind {
-        val center = Offset(if (rtl) size.width else 0f, 0f)
-        val radius = maxOf(size.minDimension * 1.1f, 1f)
-        drawRect(
-            Brush.radialGradient(
-                colors = listOf(accent.copy(alpha = alpha), accent.copy(alpha = alpha * 0.35f), Color.Transparent),
-                center = center,
-                radius = radius
-            )
-        )
-    }
-}
+fun Modifier.accentWash(accent: Color, strength: Float = 1f): Modifier = this
 
 private fun Color.luminanceApprox(): Float = 0.2126f * red + 0.7152f * green + 0.0722f * blue
 
@@ -174,17 +161,10 @@ fun ResultStatRow(correct: Int, wrong: Int, skipped: Int, modifier: Modifier = M
 }
 
 /** نوار رنگی باریک گرادیانی بالای کارت‌های مهم (رنگ تأکیدی ← سوم). */
+/** minimal-ui: نوار رنگی تزئینی بالای کارت‌ها حذف شد. */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-fun AccentStrip(accent: Color, modifier: Modifier = Modifier, height: Dp = 4.dp) {
-    val c = MaterialTheme.colorScheme
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(height)
-            .clip(RoundedCornerShape(50))
-            .background(Brush.horizontalGradient(listOf(accent, androidx.compose.ui.graphics.lerp(accent, c.tertiary, 0.6f))))
-    )
-}
+fun AccentStrip(accent: Color, modifier: Modifier = Modifier, height: Dp = 4.dp) = Unit
 
 /** فاصلهٔ کوچک افقی (کمکی). */
 @Composable

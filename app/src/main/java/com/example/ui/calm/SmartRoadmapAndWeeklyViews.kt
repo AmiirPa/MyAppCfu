@@ -198,7 +198,7 @@ private fun RoadmapPhaseTimelineCard(
         else -> Color(0xFF7C3AED)
     }
     val statusBadgeText = when (phase.status) {
-        RoadmapPhaseStatus.COMPLETED -> "فتح شد ✓"
+        RoadmapPhaseStatus.COMPLETED -> "فتح شد"
         RoadmapPhaseStatus.CURRENT -> "ایستگاه فعلی تو"
         RoadmapPhaseStatus.UPCOMING -> "در صف پیش‌رو"
     }

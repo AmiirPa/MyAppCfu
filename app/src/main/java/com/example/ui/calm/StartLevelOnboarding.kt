@@ -71,7 +71,7 @@ fun StartLevelOnboarding(
         ) {
             com.example.ui.calm.art.IllustratedHero(
                 title = "از کجا شروع کنیم؟",
-                eyebrow = "سلام 👋",
+                eyebrow = "سلام",
                 subtitle = "مسیر مطالعه‌ات را بر اساس همین انتخاب می‌چینم. هر وقت خواستی از «امروز» یا تنظیمات عوضش کن.",
                 accent = c.primary,
                 artSize = 132.dp,
