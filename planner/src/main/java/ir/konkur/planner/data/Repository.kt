@@ -862,6 +862,8 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
             ))
             if (status == BlockStatus.PARTIAL) runCatching { reflowUnfinished(b, pct) }.getOrNull()?.let { mv -> replanInBackground(true, mv) }
         }
+        // merge (MyAppCfu): the same log is written back to the app's lesson progress / test results (one source of truth)
+        runCatching { ir.konkur.planner.bridge.PlannerSync.onPlannerLogged(ctx, id, inp) }
     }
 
     /* ---------------- v9 rows 43–45 (seams in V9Day.kt; engine APIs wired there when they land) ---------------- */

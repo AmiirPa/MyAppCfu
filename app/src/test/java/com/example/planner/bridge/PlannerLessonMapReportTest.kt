@@ -1,5 +1,6 @@
 package com.example.planner.bridge
 
+import com.example.data.curriculum.normalizedSubjectId
 import ir.konkur.planner.bridge.PlannerLinkRules
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,6 +55,27 @@ class PlannerLessonMapReportTest {
         rows.forEach { r ->
             sb.append("| ${r.book} | ${r.n} | ${r.title.replace("|", "/")} | ${r.lessonId ?: "—"} | ${(r.lessonTitle ?: "").replace("|", "/")} | ${r.how ?: (if (r.host == null) "no subject" else "not found")} |\n")
         }
+        // reverse: the app's own grade 10–12 textbook lessons (those its book indexes give a lesson number) → a planner lesson?
+        val plannerKeys = rows.filter { it.host != null }.map { "${it.host}|${it.grade}|${it.n}" }.toSet()
+        val appBook = com.example.data.curriculum.FlashcardAndQuizBank.allLessons.mapNotNull { l ->
+            val g = l.grade.number.takeIf { it in 10..12 } ?: return@mapNotNull null
+            val n = PlannerLessonNumbers.bookLessonNo(l) ?: return@mapNotNull null
+            Triple(l, g, n)
+        }
+        val appSubjects = rows.mapNotNull { it.host }.toSet()
+        val appInScope = appBook.filter { (l, _, _) -> l.normalizedSubjectId() in appSubjects }
+        val appMapped = appInScope.filter { (l, g, n) -> "${l.normalizedSubjectId()}|$g|$n" in plannerKeys }
+        sb.append("\n## Reverse: app textbook lessons → planner\n\n")
+        sb.append("- app lessons of grades 10–12 with an official lesson number, in subjects the planner has: ${appInScope.size}\n")
+        sb.append("- of these, with a planner lesson: ${appMapped.size} = ${pct(appMapped.size, appInScope.size)}%\n\n")
+        val appMissing = appInScope - appMapped.toSet()
+        if (appMissing.isNotEmpty()) {
+            sb.append("| app lesson id | subject | grade | n | title |\n|---|---|---|---|---|\n")
+            appMissing.forEach { (l, g, n) -> sb.append("| ${l.id} | ${l.normalizedSubjectId()} | $g | $n | ${l.title.replace("|", "/")} |\n") }
+        }
+        sb.append("\n## Unmapped planner lessons\n\n")
+        rows.filter { it.lessonId == null }.forEach { r -> sb.append("- ${r.book} درس ${r.n}: ${r.title}${if (r.host == null) " (درسی در اپ ندارد)" else ""}\n") }
+        println("PLANNER_LESSON_MAP_REVERSE inScope=${appInScope.size} mapped=${appMapped.size}")
         File(out, "planner-lesson-map.md").writeText(sb.toString())
         File(out, "planner-lesson-map.tsv").writeText(
             "bookId\tlessonNo\tplannerTitle\thostSubject\tgrade\tappLessonId\tappTitle\thow\n" +

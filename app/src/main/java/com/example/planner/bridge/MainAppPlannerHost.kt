@@ -21,6 +21,7 @@ import com.example.data.local.LocalKonkoorStore
 import ir.konkur.planner.bridge.HostCompletedLesson
 import ir.konkur.planner.bridge.HostLesson
 import ir.konkur.planner.bridge.HostReview
+import ir.konkur.planner.bridge.HostWeakLesson
 import ir.konkur.planner.bridge.PlannerHost
 import ir.konkur.planner.bridge.TextbookLessonRef
 
@@ -70,6 +71,39 @@ class MainAppPlannerHost : PlannerHost {
 
     override fun plannerIntent(context: Context): Intent =
         Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+    override fun onPlannerLessonStudied(context: Context, lesson: HostLesson, fraction: Double) =
+        PlannerProgressHub.lessonStudied(context, lesson.id, fraction)
+
+    override fun onPlannerTestResult(context: Context, hostSubjectId: String, title: String, correct: Int, wrong: Int, blank: Int) =
+        PlannerProgressHub.testResult(context, hostSubjectId, title, correct, correct + wrong + blank)
+
+    /**
+     * Weak lessons from this app's own evidence (AdaptiveEngine): question attempts per lesson (topicId = lesson id) with at
+     * least 3 real answers and under 60% right, plus review cards sent back to box 1 after a mistake. Weakest first.
+     */
+    override fun weakLessons(context: Context): List<HostWeakLesson> = runCatching {
+        val engine = AdaptiveEngine.create(context.applicationContext, currentAccount())
+        val byTopic = engine.examAttempts.value.flatMap { it.questions }.filterNot { it.wasSkipped }.groupBy { it.topicId }
+        val scored = HashMap<String, Pair<Double, Int>>()
+        for ((topic, qs) in byTopic) {
+            if (qs.size < 3) continue
+            val acc = qs.count { it.isCorrect }.toDouble() / qs.size
+            if (acc < 0.6) scored[topic] = acc to qs.size
+        }
+        for (c in engine.reviewCards.value) {
+            if (c.leitnerBox == 1 && c.errorCount > 0 && c.topicId !in scored) {
+                val acc = if (c.totalReviews > 0) 1.0 - c.errorCount.toDouble() / c.totalReviews else 0.0
+                scored[c.topicId] = acc.coerceIn(0.0, 0.59) to c.totalReviews
+            }
+        }
+        if (scored.isEmpty()) return emptyList()
+        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        scored.entries.sortedBy { it.value.first }.mapNotNull { (id, v) ->
+            val l = byId[id] ?: return@mapNotNull null
+            HostWeakLesson(l.id, l.normalizedSubjectId(), l.title, l.grade.number.takeIf { it in 10..12 }, PlannerLessonNumbers.bookLessonNo(l), v.first, v.second)
+        }
+    }.getOrDefault(emptyList())
 
     private fun currentAccount(): String? =
         ActiveAccount.uid ?: runCatching { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid }.getOrNull()

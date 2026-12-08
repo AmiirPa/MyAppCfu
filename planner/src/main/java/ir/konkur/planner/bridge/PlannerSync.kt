@@ -29,7 +29,12 @@ import java.util.concurrent.ConcurrentHashMap
  *   pulls on its own start, on opening the planner and from its 15-minute / 12-hour workers.
  * - (c) [hostReviewsFor]: the host's ReviewScheduler queue for a day, de-duplicated (see [PlannerLinkRules.reviewsForDay]).
  *
- * The bridge is one-directional: the planner only READS the host through [PlannerHost]; it never writes host data.
+ * - (d) two-way progress (merge «چفت و سینک»): a lesson the host marks complete also becomes the planner's progress
+ *   (first reading «rd:book:n:1» done, so re-plans stop scheduling it and the planner's review chain starts from it), and a
+ *   planner log of a reading / test is written back to the host through [PlannerHost.onPlannerLessonStudied] /
+ *   [PlannerHost.onPlannerTestResult] ([onPlannerLogged]). Neither side ever lowers the other's progress.
+ * - (e) [hostReviewsFor] also lists the host's weak lessons (its quizzes / diagnostic) as «تقویت» rows in the planner's Today.
+ *
  * Without a host (tests, another app) every call is a no-op.
  */
 object PlannerSync {
@@ -87,6 +92,16 @@ object PlannerSync {
             val keys = PlannerLinkRules.completedKeys(done, books)
             if (keys.isEmpty()) return@withLock 0
             val today = repo.today()
+            // (d) the host's completions are the planner's progress too (only items the current plan's catalog knows; never lowers)
+            val known = runCatching { repo.meta().catalog.map { it.id }.toHashSet() }.getOrDefault(HashSet())
+            val prog = repo.db.progress().all().associateBy { it.itemId }
+            val raise = keys.map { "rd:$it:1" }
+                .filter { id -> id in known && (prog[id]?.done ?: 0.0) < 0.999 }
+                .map { id -> ir.konkur.planner.data.ProgressEntity(id, 1.0, prog[id]?.completedDay ?: today) }
+            if (raise.isNotEmpty()) {
+                repo.db.progress().upsertAll(raise)
+                runCatching { repo.event("host_sync_progress", null, raise.size, source = "host") }
+            }
             var closed = 0
             for (b in repo.db.blocks().range(today - 14, today)) {
                 if (b.status != BlockStatus.PENDING || b.actualStart != null) continue
@@ -96,6 +111,7 @@ object PlannerSync {
                 runCatching { repo.event("host_sync_done", b.id, source = "host") }
                 closed++
             }
+            if (raise.isNotEmpty()) repo.replanInBackground(false)
             if (closed > 0) {
                 runCatching { ir.konkur.planner.widget.Widgets.updateAll(ctx) }
                 runCatching { ir.konkur.planner.notify.AlarmScheduler.rescheduleAll(ctx) }
@@ -150,12 +166,54 @@ object PlannerSync {
 
     fun openLesson(ctx: Context, lessonId: String): Boolean = runCatching { host(ctx)?.openLesson(ctx, lessonId) ?: false }.getOrDefault(false)
 
+    /**
+     * (d) planner → host: after the student logs block [blockId] (any way: Home, notification, widget, day-end), its textbook
+     * readings are written back to the host lessons they link to (done share of the reading item, highest pass counts) and a
+     * test log with answers becomes a host test result. Logs the bridge itself made ([LOG_MODE]) are not echoed back.
+     */
+    fun onPlannerLogged(ctx: Context, blockId: Long, inp: LogInput) {
+        if (inp.mode == LOG_MODE || Build.VERSION.SDK_INT < 26) return
+        val app = ctx.applicationContext
+        scope.launch {
+            runCatching {
+                val host = host(app) ?: return@runCatching
+                val repo = KonkurApp.repo
+                val b = repo.db.blocks().byId(blockId) ?: return@runCatching
+                val ps = repo.portions(b)
+                val prog = repo.db.progress().all().associate { it.itemId to it.done }
+                val best = LinkedHashMap<String, Pair<HostLesson, Double>>()
+                for (p in ps) {
+                    if (p.kind != TaskKind.READ_TEXTBOOK) continue
+                    val lesson = linkFor(app, p) ?: continue
+                    val f = (prog[p.itemId] ?: 0.0).coerceIn(0.0, 1.0)
+                    if (f <= 0.0) continue
+                    val cur = best[lesson.id]
+                    if (cur == null || f > cur.second) best[lesson.id] = lesson to f
+                }
+                for ((lesson, f) in best.values) runCatching { host.onPlannerLessonStudied(app, lesson, f) }
+                val answered = listOfNotNull(inp.correct, inp.wrong, inp.blank).sum()
+                if (answered > 0 && ps.any { it.kind.isTest }) {
+                    val hostSubject = PlannerLinkRules.hostSubjectOfPlannerSubject(b.subjectId)
+                        ?: ps.firstNotNullOfOrNull { refOf(it)?.hostSubjectId }
+                    if (hostSubject != null) runCatching {
+                        host.onPlannerTestResult(app, hostSubject, b.title, inp.correct ?: 0, inp.wrong ?: 0, inp.blank ?: 0)
+                    }
+                }
+            }
+        }
+    }
+
     /** (c) the host's due reviews for [day], minus duplicates and lessons the planner already reviews that day */
     suspend fun hostReviewsFor(ctx: Context, day: Long): List<HostReview> = withContext(Dispatchers.Default) {
         val host = host(ctx) ?: return@withContext emptyList()
         val repo = KonkurApp.repo
         if (day != repo.today()) return@withContext emptyList()   // the host schedule is «due as of today»; future days are unknown
-        val raw = runCatching { host.dueReviews(ctx, day) }.getOrDefault(emptyList())
+        val due = runCatching { host.dueReviews(ctx, day) }.getOrDefault(emptyList())
+        // (e) the host's weak lessons (its own tests / diagnostic) come first, as «تقویت» rows; a weak lesson that is also due is listed once
+        val weak = runCatching { host.weakLessons(ctx) }.getOrDefault(emptyList()).take(5).map { w ->
+            HostReview("weak:${w.lessonId}", w.lessonId, w.hostSubjectId, "تقویت: ${w.title}", day - 1)
+        }
+        val raw = weak + due
         if (raw.isEmpty()) return@withContext emptyList()
         val plannerReviewLessons = repo.db.blocks().range(day, day).flatMap { repo.portions(it) }
             .filter { it.kind == TaskKind.REVIEW }.mapNotNull { linkFor(ctx, it)?.id }.toSet()
