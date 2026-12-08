@@ -86,6 +86,6 @@
     <string name="sc_wrong">سؤال غلط</string>
     <string name="sc_wrong_long">افزودن به دفتر غلط‌ها</string>
     <string name="sc_flash">مرور کارت‌ها</string>
-    <string name="sc_flash_long">مرور فلش‌کارت‌های سررسید</string>
+    <string name="sc_flash_long">مرور کارت‌های امروز</string>
     <string name="tile_label">جلسه‌ی بعدی</string>
 </resources>

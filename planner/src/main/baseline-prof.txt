@@ -1,0 +1,11 @@
+# Hand-written baseline profile (startup paths): app, compose runtime/ui, room, serialization
+HSPLir/konkur/planner/**->**(**)**
+Lir/konkur/planner/**;
+HSPLir/konkur/engine/**->**(**)**
+Lir/konkur/engine/**;
+HSPLandroidx/compose/runtime/**->**(**)**
+HSPLandroidx/compose/ui/**->**(**)**
+HSPLandroidx/compose/foundation/**->**(**)**
+HSPLandroidx/compose/material3/**->**(**)**
+HSPLandroidx/room/**->**(**)**
+HSPLkotlinx/serialization/json/**->**(**)**
