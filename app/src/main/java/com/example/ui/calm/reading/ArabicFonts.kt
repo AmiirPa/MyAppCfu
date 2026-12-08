@@ -46,24 +46,27 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
     var config by mutableStateOf(ArabicFontConfig.load(kv))
         private set
 
-    private var customCache: Pair<String, FontFamily?>? = null
-
     fun update(transform: (ArabicFontConfig) -> ArabicFontConfig) {
         val next = transform(config)
         config = next
         ArabicFontConfig.save(kv, next)
     }
 
-    fun select(choice: ArabicFontChoice) = update { it.copy(choice = choice) }
+    fun select(choice: ArabicFontChoice) = update { it.selectBuiltIn(choice) }
+    fun selectCustom(id: String) = update { it.selectCustom(id) }
     fun setScale(scale: Float) = update { it.copy(textScale = scale.coerceIn(ArabicFontConfig.MIN_SCALE, ArabicFontConfig.MAX_SCALE)) }
     fun setQuranForVerses(on: Boolean) = update { it.copy(quranFontForVerses = on) }
 
-    private fun customFile(): File? = config.customPath?.let { File(it) }?.takeIf { it.isFile && it.length() > 0 }
+    private fun selectedCustomFile(c: ArabicFontConfig = config): File? =
+        c.selectedCustom?.path?.let { File(it) }?.takeIf { it.isFile && it.length() > 0 }
+
+    /** آیا فایل این فونت دلخواه هنوز در حافظهٔ برنامه هست و اندروید می‌تواند بخواندش؟ */
+    fun isCustomUsable(font: CustomArabicFont): Boolean = customFamily(font.path) != null
 
     /** فونتِ تکه‌های عربی عادی. */
     fun family(c: ArabicFontConfig = config): FontFamily {
-        val choice = c.effectiveChoice(customFile() != null)
-        if (choice == ArabicFontChoice.CUSTOM) customFamily()?.let { return it }
+        val choice = c.effectiveChoice(selectedCustomFile(c) != null)
+        if (choice == ArabicFontChoice.CUSTOM) c.selectedCustom?.let { f -> customFamily(f.path)?.let { return it } }
         return builtInFamily(if (choice == ArabicFontChoice.CUSTOM) ArabicFontChoice.DEFAULT else choice)
     }
 
@@ -71,22 +74,29 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
     fun verseFamily(c: ArabicFontConfig = config): FontFamily =
         if (c.quranFontForVerses) builtInFamily(ArabicFontChoice.AMIRI_QURAN) else family(c)
 
-    private fun customFamily(): FontFamily? {
-        val path = config.customPath ?: return null
-        customCache?.let { if (it.first == path) return it.second }
+    /** همان فونت فهرست برای پیش‌نمایش ردیف هر فونت دلخواه. */
+    fun previewFamily(font: CustomArabicFont): FontFamily? = customFamily(font.path)
+
+    private val customCache = HashMap<String, FontFamily?>()
+
+    private fun customFamily(path: String): FontFamily? {
+        synchronized(customCache) { if (customCache.containsKey(path)) return customCache[path] }
         val fam = runCatching {
             val f = File(path)
+            require(f.isFile && f.length() > 0)
             val tf = android.graphics.Typeface.createFromFile(f)
             requireNotNull(tf)
             FontFamily(androidx.compose.ui.text.font.Typeface(tf))
         }.getOrNull()
-        customCache = path to fam
+        synchronized(customCache) { customCache[path] = fam }
         return fam
     }
 
     /**
-     * فونت دلخواه از گوشی: کپی در حافظهٔ برنامه، بررسی سرآیند و حروف عربی، بارگذاری آزمایشی.
-     * @return پیام خطا به فارسی، یا null اگر موفق بود (و فونت دلخواه انتخاب شد).
+     * «افزودن فونت دلخواه»: فایل ttf/otf از انتخابگر سیستم (SAF، بدون مجوز حافظه) → بررسی سرآیند و حروف عربی →
+     * کپی در حافظهٔ خصوصی برنامه → بارگذاری آزمایشی با اندروید → افزودن به فهرست و انتخاب.
+     * فونت‌های قبلی می‌مانند (فقط با «حذف» کاربر پاک می‌شوند).
+     * @return پیام به فارسی: خطا، یا هشدار؛ null یعنی بی‌مشکل وارد و انتخاب شد.
      */
     fun importCustom(uri: Uri): String? {
         val resolver = appContext.contentResolver
@@ -104,7 +114,7 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
                     val r = input.read(buf)
                     if (r < 0) break
                     total += r
-                    if (total > MAX_FONT_BYTES) return "فایل بزرگ‌تر از ۳۰ مگابایت است"
+                    if (total > FontImportRules.MAX_FONT_BYTES) return "فایل بزرگ‌تر از ۳۰ مگابایت است"
                     out.write(buf, 0, r)
                 }
                 out.toByteArray()
@@ -112,29 +122,51 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
         }.getOrNull() ?: return "فایل خوانده نشد"
         val report = FontFileInspector.inspect(bytes)
         if (!report.usable) return report.reason.ifBlank { "این فایل فونت عربی قابل استفاده نیست" }
+        val id = FontImportRules.contentId(bytes)
+        config.customFonts.firstOrNull { it.id == id && File(it.path).isFile }?.let { existing ->
+            selectCustom(existing.id)
+            return "این فونت قبلاً اضافه شده بود؛ انتخاب شد"
+        }
+        if (config.customFonts.size >= ArabicFontConfig.MAX_CUSTOM_FONTS) {
+            return "حداکثر ${FontImportRules.fa(ArabicFontConfig.MAX_CUSTOM_FONTS)} فونت دلخواه؛ اول یکی را حذف کن"
+        }
         val dir = File(appContext.filesDir, "fonts").apply { mkdirs() }
-        val ext = if (name.lowercase().endsWith(".otf")) "otf" else "ttf"
+        val ext = FontImportRules.extensionFor(name, bytes)
         val tmp = File(dir, "arabic_custom.tmp")
-        val dest = File(dir, "arabic_custom_${System.currentTimeMillis()}.$ext")
+        val dest = File(dir, "arabic_custom_$id.$ext")
         return runCatching {
             tmp.writeBytes(bytes)
             val tf = android.graphics.Typeface.createFromFile(tmp)
             requireNotNull(tf)
+            if (dest.exists()) dest.delete()
             check(tmp.renameTo(dest))
-            // فایل دلخواه قبلی پاک می‌شود (فقط فایل فونت خود برنامه، نه داده)
-            config.customPath?.let { old -> if (old != dest.path) runCatching { File(old).delete() } }
-            customCache = null
-            update { it.copy(choice = ArabicFontChoice.CUSTOM, customPath = dest.path, customName = name) }
-            if (!report.hasHarakat) "فونت وارد شد؛ ولی بعضی حرکات را ندارد و ممکن است درست نشان داده نشوند" else null
+            synchronized(customCache) { customCache.remove(dest.path) }
+            requireNotNull(customFamily(dest.path))
+            update { it.withAdded(CustomArabicFont(id, CustomArabicFont.displayName(name), dest.path)) }
+            if (!report.hasHarakat) "فونت اضافه شد؛ ولی بعضی حرکات را ندارد و ممکن است درست نشان داده نشوند" else null
         }.getOrElse {
             tmp.delete()
+            dest.delete()
             "اندروید نتوانست این فونت را بخواند"
         }
     }
 
+    /** حذف یک فونت دلخواه: فایل خود برنامه در حافظهٔ خصوصی پاک و از فهرست برداشته می‌شود (به دادهٔ درس‌ها دست نمی‌زند). */
+    fun removeCustom(id: String) {
+        val font = config.customFonts.firstOrNull { it.id == id } ?: return
+        update { it.withRemoved(id) }
+        synchronized(customCache) { customCache.remove(font.path) }
+        val f = File(font.path)
+        // فقط فایل‌هایی که خود برنامه در پوشهٔ fonts ساخته پاک می‌شوند
+        if (f.parentFile?.name == "fonts" && f.name.startsWith("arabic_custom")) runCatching { f.delete() }
+    }
+
+    /** مشخصات فونت عربی برای همهٔ صفحه‌ها (CompositionLocal). */
+    fun spec(c: ArabicFontConfig = config): ArabicFontSpec =
+        ArabicFontSpec(family = family(c), verseFamily = verseFamily(c), scale = c.textScale)
+
     companion object {
         const val PREFS = "arabic_font_prefs_v1"
-        private const val MAX_FONT_BYTES = 30 * 1024 * 1024
 
         @Volatile private var instance: ArabicFontStore? = null
 
@@ -156,6 +188,7 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
                     ArabicFontChoice.HARMATTAN -> FontFamily(Font(R.font.harmattan, FontWeight.Normal), Font(R.font.harmattan_bold, FontWeight.Bold))
                     ArabicFontChoice.MARKAZI -> FontFamily(Font(R.font.markazi_text, FontWeight.Normal))
                     ArabicFontChoice.AMIRI_QURAN -> FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
+                    ArabicFontChoice.SYSTEM -> FontFamily.Default
                     else -> FontFamily(Font(R.font.scheherazade_new, FontWeight.Normal), Font(R.font.scheherazade_new, FontWeight.Bold))
                 }
             }
