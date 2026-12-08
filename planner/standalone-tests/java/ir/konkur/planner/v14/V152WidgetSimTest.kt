@@ -137,7 +137,7 @@ class V152WidgetSimTest {
         fun para(full: String, short: String?, sp: Float, avail: Float, f: Font = reg, lineMul: Float = 1.12f, color: Color = p.fg) {
             val base = size(sp); val m = metrics(f)
             fun h(t: String, k: Float) = lines(t, base * k, contentW, f).size * FontNorm.lineHeight(m, base * k) * lineMul + 2 * (base * k * 0.06f).toInt()
-            val r = TextFit.fit(full, short, avail, 0.85f, ::h)
+            val r = TextFit.fit(full, short, avail - dp(2f), 0.85f, ::h)   // the item is the text + 2dp (as W4.paraFit)
             ban(r.text)
             items += Para(WidgetLayoutFitter.Item(h(r.text, r.scale) + dp(2f), Role.PRIMARY), r.text, base * r.scale, f, lineMul, color)
         }
@@ -172,7 +172,8 @@ class V152WidgetSimTest {
         g.textC(value, px, bold, cx, top + d / 2 - FontNorm.lineHeight(mB, px) / 2, m.p.fg)
         if (caption.isNotBlank()) g.textC(caption, m.size(11f), reg, cx, top + d + dp(1f), m.p.fg2)
     }
-    private fun big(m: Model, value: String, caption: String, color: Color = m.p.acc) {
+    private fun big(m: Model, value: String, captionFull: String, color: Color = m.p.acc, short: String = "") {
+        val caption = if (short.isBlank()) captionFull else WidgetText.caption(captionFull, short) { m.natural(it, 12f, false) <= m.contentW }
         m.ban(caption)
         m.flex(18f, { w, _ -> if (caption.isNotBlank() && width(caption, m.size(12f), reg) > w + 1) "caption «$caption» wider than the widget" else null }) { g, x, y, w, h ->
             val capH = if (caption.isNotBlank()) m.lineH(12f) else 0f
@@ -195,6 +196,8 @@ class V152WidgetSimTest {
             g.textC(t, px, bold, bx + bw / 2, top + (bh - FontNorm.lineHeight(mB, px)) / 2, if (c == m.p.btn2) m.p.fg else Color.WHITE)
         }
     }
+    /** the same readability rule as W4.btnFits: ≥ 9sp in its share of a row of [n] buttons */
+    private fun btnFits(m: Model, t: String, n: Int): Boolean = fitPx(t, bold, m.size(13f), (m.contentW - dp(6f) * (n - 1)) / n - dp(8f)) >= m.size(9f)
     private fun grid(m: Model, rows: Int, cols: Int, cell: (Int, Int) -> Pair<String, Color?>) = m.flex(18f) { g, x, y, w, h ->
         val cwp = w / cols; val chp = h / rows
         for (r in 0 until rows) for (c in 0 until cols) {
@@ -228,9 +231,10 @@ class V152WidgetSimTest {
         }
         if (state == "sleep") {
             if (!m.oneRow) m.head("وقت خواب"); m.space()
-            val first = WidgetText.rangeFit(tomorrow[0].r) { m.natural("اولین جلسه $it", 13f, false) <= m.contentW }
+            val sp = if (m.oneRow) 12f else 13f
+            val first = WidgetText.firstSession(tomorrow[0].r) { m.natural(it, sp, false) <= m.contentW }
             m.line(WidgetText.stateLine(WidgetText.State.SLEEP).let { if (m.natural(it, 14f, true) <= m.contentW) it else WidgetText.stateShort(WidgetText.State.SLEEP) }, 14f, true)
-            m.clockLine("اولین جلسه $first", if (m.oneRow) 12f else 13f, false, p.fg2); m.space(); return
+            m.clockLine(first, sp, false, p.fg2); m.space(); return
         }
         val (cc, cr) = WidgetFill.cells(m.wDp, m.hDp)
         val running = state == "running"
@@ -291,13 +295,14 @@ class V152WidgetSimTest {
                 m.space(); if (m.rows >= 2 && m.hDp >= 165f) buttons(m, "خواندم" to p.done, "۱۵+" to p.btn2) }
             "CLOCK" -> { if (m.rows > 0) m.head(if (m.rows == 1) "یکشنبه ۱۵ آذر" else "یکشنبه", "۲۰۸ روز تا کنکور"); big(m, "۱۷:۵۰", "", p.fg)
                 if (m.rows >= 2) m.line("یکشنبه ۱۵ آذر ۱۴۰۵", 12.5f, color = p.fg2, role = Role.OPTIONAL) }
-            "RING" -> if (m.oneRow) big(m, "۴۳٪", "امروز، ۲ از ۷ جلسه") else { m.head("امروز"); ring(m, 0.43f, "۴۳٪", if (m.rows == 1) "" else "۲ از ۷ جلسه") }
+            "RING" -> if (m.oneRow) big(m, "۴۳٪", "امروز، ۲ از ۷ جلسه", short = "۲ از ۷ جلسه") else { m.head("امروز"); ring(m, 0.43f, "۴۳٪", if (m.rows == 1) "" else "۲ از ۷ جلسه") }
             "WEEK" -> { m.head("هفته‌ی اخیر", "۱۸ ساعت"); grid(m, 1, 7) { _, c -> listOf("ش", "ی", "د", "س", "چ", "پ", "ج")[c] to Color(p.acc.red, p.acc.green, p.acc.blue, 40 + c * 25) } }
             "QUICK" -> { if (m.rows >= 1) m.head("عربی دهم · درس ۲", WidgetText.rangeFit(today[3].r) { m.natural(it, 11f, false) <= m.contentW * 0.45f })
-                if (m.cols >= 1) buttons(m, "خواندم" to p.done, "ناقص" to p.part, "نخواندم" to p.miss) else buttons(m, "خواندم" to p.done, "ناقص" to p.part)
+                val three = m.cols >= 1 && WidgetText.buttonSet(listOf(listOf("خواندم", "ناقص", "نخواندم"), listOf("خواندم", "ناقص"))) { t, n -> btnFits(m, t, n) }.size == 3
+                if (three) buttons(m, "خواندم" to p.done, "ناقص" to p.part, "نخواندم" to p.miss) else buttons(m, "خواندم" to p.done, "ناقص" to p.part)
                 if (m.rows >= 1) { m.items += Flex(WidgetLayoutFitter.Item(dp(6f), Role.OPTIONAL), { _, _, _, _, _ -> }); buttons(m, "۱۰+" to p.btn2, "۱۵+" to p.btn2, "۳۰+" to p.btn2) } }
             "REVIEWS" -> { m.head("مرورهای امروز", "۳"); listOf("مرور تاریخ دهم درس ۱", "مرور جغرافیا دهم درس ۲", "مرور کارت‌های حفظی عربی").forEach { m.row(it, "", p.acc) } }
-            "TESTS" -> if (m.oneRow) big(m, "۱۰ از ۲۵", "تست امروز، درست ۷") else { m.head("تست‌های امروز", "۱۰ از ۲۵")
+            "TESTS" -> if (m.oneRow) big(m, "۱۰ از ۲۵", "تست امروز، درست ۷", short = "درست ۷") else { m.head("تست‌های امروز", "۱۰ از ۲۵")
                 grid(m, 1, if (m.cols == 0) 1 else 3) { _, c -> listOf("۷ درست", "۲ غلط", "۱ نزده")[c] to null } }
             "STREAK" -> { if (!m.oneRow) m.head("زنجیره"); big(m, "۱۲", "روز پشت سر هم") }
             "MONTH" -> { if (!m.oneRow) m.head("آذر ۱۴۰۵"); grid(m, if (m.oneRow) 1 else 5, 7) { r, c -> val d = r * 7 + c - 2; (if (d in 1..30) ir.konkur.engine.Fa.digits(d) else "") to (if (d == 15) p.acc else null) } }
@@ -309,7 +314,7 @@ class V152WidgetSimTest {
                 m.line("رعد، ۲۸", 11f, color = p.fg2, role = Role.OPTIONAL); m.space() }
             "SUBJECTS" -> if (m.oneRow) grid(m, 1, 3) { _, c -> listOf("ریاضی ۳۱٪", "عربی ۲۴٪", "تاریخ ۴۰٪")[c] to null } else { m.head("پیشرفت درس‌ها", "۳۲٪")
                 val n = when (m.cols) { 0 -> 2; 1 -> 3; 2 -> 4; else -> 6 }; (0 until n).forEach { i -> ring(m, 0.2f + i * 0.1f, "${ir.konkur.engine.Fa.digits(20 + i * 10)}٪", listOf("ریاضی", "عربی", "تاریخ", "ادبیات", "دینی", "جغرافیا")[i], SUBJ[i % 5]) } }
-            "OVERALL" -> if (m.oneRow) big(m, "۳۱٪", "از کل کتاب‌ها خوانده‌شده") else { m.head("پیشرفت"); ring(m, 0.31f, "۳۱٪", if (m.rows != 1) "خوانده‌شده" else "") }
+            "OVERALL" -> if (m.oneRow) big(m, "۳۱٪", "از کل کتاب‌ها خوانده‌شده", short = "خوانده‌شده") else { m.head("پیشرفت"); ring(m, 0.31f, "۳۱٪", if (m.rows != 1) "خوانده‌شده" else "") }
             "KONKUR", "NAHAEI" -> { val (t, w, dte) = if (kind == "KONKUR") Triple("تا کنکور", "کنکور", "۱۱ تیر") else Triple("تا نهایی", "امتحان نهایی", "۲ خرداد")
                 if (m.rows >= 1 && !m.oneRow) m.head(t)
                 big(m, "۲۰۸", CountdownCaption.of(w, dte, m.rows >= 1 && !m.oneRow) { m.natural(it, 12f, false) <= m.contentW - dp(4f) }) }
@@ -317,14 +322,16 @@ class V152WidgetSimTest {
                 m.para("دیروز سه جلسه را کامل خواندی؛ امروز هم از اولین جلسه شروع کن.", "امروز از اولین جلسه شروع کن.", if (m.rows >= 1) 14f else 13f, m.remaining()) }
             "TOMORROW" -> { m.head("فردا", "یکشنبه"); m.line("۴ ساعت مطالعه · از ۰۸:۰۰", 14f, true); m.line("عربی، تاریخ، ریاضی", 12.5f, color = p.fg2, role = Role.LIST_ROW)
                 m.line("۲۰ تست", 12.5f, color = p.fg2, role = Role.LIST_ROW) }
-            "HEAT" -> if (m.oneRow) big(m, "۱۸", "روز خوب، نقشه‌ی تلاش") else { m.head("نقشه‌ی تلاش", "۱۸ روز خوب")
+            "HEAT" -> if (m.oneRow) big(m, "۱۸", "روز خوب، نقشه‌ی تلاش", short = "روز خوب") else { m.head("نقشه‌ی تلاش", "۱۸ روز خوب")
                 grid(m, 7, when (m.cols) { 0 -> 4; 1 -> 6; 2 -> 9; else -> 12 }) { r, c -> "" to Color(p.acc.red, p.acc.green, p.acc.blue, 30 + ((r * 13 + c * 7) % 5) * 45) } }
             "REPORT" -> { m.head("گزارش امروز", "۴۳٪"); grid(m, 1, when (m.cols) { 0 -> 1; 1 -> 2; 2 -> 3; else -> 4 }) { _, c -> listOf("۱:۴۰ مطالعه", "۱۰ تست", "۷۰٪ درست", "۲۴ صفحه")[c] to null } }
             "SARBAZ" -> { m.head("روز مدرسه", "۳ ساعت فرصت مطالعه"); listOf(Triple("مدرسه", "۰۷:۳۰", 0), Triple("ناهار", "۱۳:۳۰", 1), Triple("مطالعه", "۱۵:۰۰", 2)).forEach { (a, b, c) -> m.row(a, b, SUBJ[c]) } }
-            "SARBAZ_QUICK" -> { if (m.rows >= 1) m.head("روز مدرسه"); val s = m.cols <= 1
-                buttons(m, (if (s) "مدرسه" else "مدرسه سنگین بود") to p.part, (if (s) "خسته" else "خسته‌ام") to p.btn2, (if (s) "دیر" else "دیر شروع کردم") to p.acc) }
+            "SARBAZ_QUICK" -> { if (m.rows >= 1) m.head("روز مدرسه")
+                val set = WidgetText.buttonSet(listOf(listOf("مدرسه سنگین بود", "خسته‌ام", "دیر شروع کردم"), listOf("مدرسه سنگین", "خسته‌ام", "دیر شروع"),
+                    listOf("مدرسه", "خسته", "دیر"), listOf("مدرسه", "خسته"))) { t, n -> btnFits(m, t, n) }
+                val cs = listOf(p.part, p.btn2, p.acc); buttons(m, *set.mapIndexed { i, t -> t to cs[i] }.toTypedArray()) }
             "TIP" -> { val tiny = m.cols == 0 || m.oneRow; if (!tiny) m.head("نکته‌ی روز", "مطالعه")
-                m.para(tip, null, if (tiny) 11.5f else if (m.rows >= 2) 14f else 13f, if (tiny) m.remaining().coerceAtLeast(m.lineH(11.5f) * 2f) else m.remaining()) }
+                m.para(tip, null, if (tiny) 11.5f else if (m.rows >= 2) 14f else 13f, m.remaining()) }
             "BARS" -> { m.head("خوانده و مانده", "۳۲٪"); listOf("ریاضی و آمار", "عربی", "تاریخ", "جغرافیا", "دین و زندگی").forEachIndexed { i, s -> m.bar(s, "${ir.konkur.engine.Fa.digits(20 + i * 8)}٪، مانده ${ir.konkur.engine.Fa.digits(80 - i * 8)}٪", 0.2f + i * 0.08f, SUBJ[i], Role.LIST_ROW) } }
             "TIMELINE" -> { if (m.rows >= 1) m.head("خط زمانی امروز", "۱۵ آذر")
                 m.clockLine(WidgetText.sessionLine(today[3].r, today[3].t, "الان:") { m.natural(it, 12.5f, true) <= m.contentW }, 12.5f, true, SUBJ[2])
@@ -333,7 +340,7 @@ class V152WidgetSimTest {
                     today.forEachIndexed { i, r -> g.color = when (r.st) { 1 -> p.done; 2 -> p.part; else -> SUBJ[r.c] }; val x2 = x + w - i * w / 7; g.fill(RoundRectangle2D.Float(x2 - w / 8, y, w / 9, th, dp(4f), dp(4f))) } } }
             "NEXT3" -> { m.head("جلسه‌های بعد", "۱۵ آذر"); today.filter { it.st == 0 || it.st == 4 }.take(3).forEach { r -> m.row(r.t, r.r, SUBJ[r.c], r.st, r.st == 4) } }
             "DATE" -> if (m.rows == 0) m.line("یکشنبه · ۱۵ آذر ۱۴۰۵", 14f, true) else { m.head("یکشنبه"); big(m, "۱۵", "آذر ۱۴۰۵", p.fg) }
-            "PASS" -> if (m.oneRow) big(m, "دور ۱", "از ۴ دور، کل خوانده ۳۱٪") else { m.head("دور مطالعه", "دور اول"); ring(m, 0.31f, "دور ۱", "از ۴ دور") }
+            "PASS" -> if (m.oneRow) big(m, "دور ۱", "از ۴ دور، کل خوانده ۳۱٪", short = "کل ۳۱٪") else { m.head("دور مطالعه", "دور اول"); ring(m, 0.31f, "دور ۱", "از ۴ دور") }
             "BOOK" -> { m.head("کتاب در دست", "عربی"); m.line("عربی، زبان قرآن (۱)", 15f, true, SUBJ[2]); m.bar("درس ۲", "۴۰٪", 0.4f, SUBJ[2]); m.line("۴۸ صفحه مانده از این کتاب", 12f, color = p.fg2, role = Role.OPTIONAL) }
         }
     }
@@ -404,7 +411,7 @@ class V152WidgetSimTest {
         g.dispose()
         val bottom = m.padV + m.contentH
         if (y > bottom + 1f) problems += "content ends at ${y.toInt()} > bottom ${bottom.toInt()}"
-        if (plan.keep.isEmpty()) problems += "EMPTY widget"
+        if (plan.keep.isEmpty()) problems += "EMPTY widget (room ${m.contentH.toInt()} px, items ${m.items.joinToString { "${it.item.role}:${it.item.need.toInt()}" }})"
         return Drawn(img, problems.map { "$kind ${cw}×$ch fs$fs ${if (dark) "dark" else "light"} $state: $it" })
     }
 

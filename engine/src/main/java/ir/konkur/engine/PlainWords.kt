@@ -26,6 +26,8 @@ object PlainWords {
         "پیمانه‌ی زمان‌دار" to "تست زمان‌دار",
         "پیمانه زمان‌دار" to "تست زمان‌دار"
     )
+    /** v15.2: words no screen, notification or widget may show (review/v15_1_wording.md); kept here, the one file the jargon scan skips */
+    val BANNED_UI: List<String> = listOf("لایتنر", "پیمانه", "SRS", "ظرفیت", "اسلات", "بلاک", "بلوک")
     fun plain(s: String): String {
         if (!s.contains("لایتنر") && !s.contains("پیمانه")) return s
         var t = s

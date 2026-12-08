@@ -35,7 +35,7 @@ fun CoverageBlock(vm: MainViewModel, cov: CoverageReport, planAt: Long) {
         if (need != -2) return@LaunchedEffect
         val r = withContext(Dispatchers.Default) { runCatching {
             val inp = vm.repo.todayInput()
-            ir.konkur.engine.Coverage.neededExtraMinutes(vm.repo.engine.planner, inp, vm.repo.data, maxRuns = 6)
+            ir.konkur.engine.Coverage.neededExtraMinutes(vm.repo.engine.planner, inp, vm.repo.data, current = cov)
         }.getOrElse { -3 } }
         need = r
         if (r != -3) sp.edit().putLong("at", planAt).putInt("need", r ?: -1).apply()
