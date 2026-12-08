@@ -94,6 +94,23 @@ object ArabicScript {
         return close >= 0
     }
 
+    /** نشانه‌هایی که فقط در عربی‌اند (ي و ك عمداً نیستند: در متن فارسی گاهی اشتباهی تایپ می‌شوند). */
+    private const val STRONG_ARABIC = "ةىأإؤئٱ"
+
+    /**
+     * تکه‌هایی که فونت عربی می‌گیرند. strict=false همان [runs] است (متن درس).
+     * strict=true برای متن‌های عمومی: تکه باید آیه باشد، یا حرکت یا حرف قطعاً عربی داشته باشد؛
+     * تکهٔ فقط با «ي/ك» فقط وقتی پذیرفته است که در کل متن «ی/ک» فارسی نیامده باشد (یعنی خود متن عربی است).
+     */
+    fun fontRuns(text: String, strict: Boolean = true): List<ArabicRun> {
+        val all = runs(text)
+        if (!strict || all.isEmpty()) return all
+        val persianText = text.any { it == '\u06CC' || it == '\u06A9' }
+        return all.filter { r ->
+            r.isVerse || !persianText || (r.start until r.end).any { i -> isHarakat(text[i]) || text[i] in STRONG_ARABIC }
+        }
+    }
+
     /** آیا متن دست‌کم یک تکهٔ عربی دارد؟ */
     fun hasArabic(text: String): Boolean = runs(text).isNotEmpty()
 }

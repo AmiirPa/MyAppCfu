@@ -14,11 +14,13 @@ enum class ArabicFontChoice(val id: String, val title: String, val note: String)
     HARMATTAN("harmattan", "هرمتان", "ساده و گرد، برای اندازهٔ کوچک (SIL)"),
     MARKAZI("markazi", "مرکزی", "نسخ مدرن و فشرده"),
     AMIRI_QURAN("amiri_quran", "امیری قرآن", "قلم مصحف؛ مناسب آیه‌ها"),
+    SYSTEM("system", "پیش‌فرض گوشی", "قلم عربی خود اندروید، بدون فونت جدا"),
     CUSTOM("custom", "فونت دلخواه", "فایل ttf/otf خودت از گوشی");
 
     companion object {
         val DEFAULT = SCHEHERAZADE_NEW
         fun fromId(id: String?): ArabicFontChoice = entries.firstOrNull { it.id == id } ?: DEFAULT
+        /** فونت‌های داخلی برنامه + «پیش‌فرض گوشی» (بدون «فونت دلخواه» که فهرست جدا دارد). */
         val builtIns: List<ArabicFontChoice> get() = entries.filter { it != CUSTOM }
     }
 }
@@ -38,45 +40,124 @@ class MapKeyValueStore(private val map: MutableMap<String, Any?> = HashMap()) : 
     override fun put(values: Map<String, Any?>) { values.forEach { (k, v) -> if (v == null) map.remove(k) else map[k] = v } }
 }
 
+/** یک فونت دلخواهِ واردشده: شناسهٔ پایدار (اثر محتوای فایل)، نام فایل اصلی، مسیر کپی در حافظهٔ برنامه. */
+data class CustomArabicFont(val id: String, val name: String, val path: String) {
+    companion object {
+        private const val FIELD = '\u001F'
+        private const val ROW = '\u001E'
+        private fun clean(s: String) = s.filter { it != FIELD && it != ROW && it != '\n' }.trim()
+
+        fun encode(list: List<CustomArabicFont>): String =
+            list.joinToString(ROW.toString()) { "${clean(it.id)}$FIELD${clean(it.name)}$FIELD${clean(it.path)}" }
+
+        fun decode(raw: String?): List<CustomArabicFont> {
+            if (raw.isNullOrEmpty()) return emptyList()
+            return raw.split(ROW).mapNotNull { row ->
+                val f = row.split(FIELD)
+                if (f.size != 3 || f[0].isBlank() || f[2].isBlank()) null
+                else CustomArabicFont(f[0], f[1].ifBlank { "font" }, f[2])
+            }.distinctBy { it.id }
+        }
+
+        /** نام نمایشی: بدون پسوند و کوتاه، تا ردیف تنظیمات در ۳۶۰dp نشکند. */
+        fun displayName(fileName: String): String {
+            val base = fileName.substringAfterLast('/').let { n ->
+                val dot = n.lastIndexOf('.')
+                if (dot >= 0 && n.substring(dot + 1).lowercase() in setOf("ttf", "otf", "ttc")) n.substring(0, dot) else n
+            }.trim().ifBlank { "فونت" }
+            return if (base.length > 40) base.take(39) + "…" else base
+        }
+    }
+}
+
 data class ArabicFontConfig(
     val choice: ArabicFontChoice = ArabicFontChoice.DEFAULT,
-    /** مسیر فایل کپی‌شده در حافظهٔ برنامه (فقط وقتی فونت دلخواه وارد شده). */
-    val customPath: String? = null,
-    val customName: String? = null,
+    /** فونت‌های دلخواهِ واردشده (هر کدام کپی در حافظهٔ برنامه). */
+    val customFonts: List<CustomArabicFont> = emptyList(),
+    /** شناسهٔ فونت دلخواهِ انتخاب‌شده (وقتی choice == CUSTOM). */
+    val selectedCustomId: String? = null,
     /** ضریب اندازهٔ متن عربی نسبت به متن فارسی کنارش. */
     val textScale: Float = DEFAULT_SCALE,
     /** آیه‌های داخل ﴿﴾ با قلم امیری قرآن (مستقل از فونت انتخابی). */
     val quranFontForVerses: Boolean = true
 ) {
-    /** اگر فونت دلخواه انتخاب شده ولی فایلش نیست، به پیش‌فرض برمی‌گردد. */
+    val selectedCustom: CustomArabicFont?
+        get() = if (choice == ArabicFontChoice.CUSTOM) customFonts.firstOrNull { it.id == selectedCustomId } else null
+
+    /** سازگاری با کد قدیمی: مسیر و نام فونت دلخواهِ انتخاب‌شده. */
+    val customPath: String? get() = selectedCustom?.path
+    val customName: String? get() = selectedCustom?.name
+
+    /** اگر فونت دلخواه انتخاب شده ولی فایلش نیست یا از فهرست حذف شده، به پیش‌فرض برمی‌گردد. */
     fun effectiveChoice(customFileExists: Boolean): ArabicFontChoice =
-        if (choice == ArabicFontChoice.CUSTOM && (customPath.isNullOrBlank() || !customFileExists)) ArabicFontChoice.DEFAULT else choice
+        if (choice == ArabicFontChoice.CUSTOM && (selectedCustom == null || !customFileExists)) ArabicFontChoice.DEFAULT else choice
+
+    fun selectBuiltIn(c: ArabicFontChoice): ArabicFontConfig =
+        if (c == ArabicFontChoice.CUSTOM) this else copy(choice = c, selectedCustomId = null)
+
+    fun selectCustom(id: String): ArabicFontConfig =
+        if (customFonts.any { it.id == id }) copy(choice = ArabicFontChoice.CUSTOM, selectedCustomId = id) else this
+
+    /** افزودن (یا اگر همان فایل قبلاً آمده، فقط انتخاب) و انتخاب فونت تازه. */
+    fun withAdded(font: CustomArabicFont): ArabicFontConfig {
+        val list = if (customFonts.any { it.id == font.id }) customFonts else (customFonts + font).takeLast(MAX_CUSTOM_FONTS)
+        return copy(customFonts = list, choice = ArabicFontChoice.CUSTOM, selectedCustomId = font.id)
+    }
+
+    /** حذف یک فونت دلخواه از فهرست؛ اگر انتخاب‌شده بود، به پیش‌فرض برمی‌گردد. */
+    fun withRemoved(id: String): ArabicFontConfig {
+        val list = customFonts.filterNot { it.id == id }
+        val wasSelected = choice == ArabicFontChoice.CUSTOM && selectedCustomId == id
+        return copy(
+            customFonts = list,
+            choice = if (wasSelected) ArabicFontChoice.DEFAULT else choice,
+            selectedCustomId = if (wasSelected) null else selectedCustomId
+        )
+    }
 
     companion object {
         const val MIN_SCALE = 0.85f
         const val MAX_SCALE = 1.6f
         const val DEFAULT_SCALE = 1.12f
+        const val MAX_CUSTOM_FONTS = 12
 
         const val K_CHOICE = "arabic_font_choice_v1"
+        /** کلیدهای قدیمی (یک فونت دلخواه)؛ فقط برای انتقال به فهرست خوانده می‌شوند. */
         const val K_PATH = "arabic_font_custom_path_v1"
         const val K_NAME = "arabic_font_custom_name_v1"
+        const val K_CUSTOM_LIST = "arabic_font_custom_list_v2"
+        const val K_CUSTOM_SELECTED = "arabic_font_custom_selected_v2"
         const val K_SCALE = "arabic_text_scale_v1"
         const val K_QURAN = "arabic_quran_for_verses_v1"
+        const val LEGACY_ID = "legacy"
 
-        fun load(kv: KeyValueStore): ArabicFontConfig = ArabicFontConfig(
-            choice = ArabicFontChoice.fromId(kv.getString(K_CHOICE)),
-            customPath = kv.getString(K_PATH),
-            customName = kv.getString(K_NAME),
-            textScale = kv.getFloat(K_SCALE, DEFAULT_SCALE).let { if (it.isNaN()) DEFAULT_SCALE else it.coerceIn(MIN_SCALE, MAX_SCALE) },
-            quranFontForVerses = kv.getBoolean(K_QURAN, true)
-        )
+        fun load(kv: KeyValueStore): ArabicFontConfig {
+            var list = CustomArabicFont.decode(kv.getString(K_CUSTOM_LIST))
+            var selected = kv.getString(K_CUSTOM_SELECTED)
+            val legacyPath = kv.getString(K_PATH)
+            if (kv.getString(K_CUSTOM_LIST) == null && !legacyPath.isNullOrBlank()) {
+                // نسخهٔ قبل فقط یک فونت دلخواه داشت: همان فایل بی‌کم‌وکاست به فهرست می‌آید.
+                list = listOf(CustomArabicFont(LEGACY_ID, kv.getString(K_NAME) ?: "فونت دلخواه", legacyPath))
+                if (selected == null) selected = LEGACY_ID
+            }
+            val choice = ArabicFontChoice.fromId(kv.getString(K_CHOICE))
+            return ArabicFontConfig(
+                choice = choice,
+                customFonts = list,
+                selectedCustomId = selected?.takeIf { id -> list.any { it.id == id } },
+                textScale = kv.getFloat(K_SCALE, DEFAULT_SCALE).let { if (it.isNaN()) DEFAULT_SCALE else it.coerceIn(MIN_SCALE, MAX_SCALE) },
+                quranFontForVerses = kv.getBoolean(K_QURAN, true)
+            )
+        }
 
         fun save(kv: KeyValueStore, c: ArabicFontConfig) {
             kv.put(
                 mapOf(
                     K_CHOICE to c.choice.id,
-                    K_PATH to c.customPath,
-                    K_NAME to c.customName,
+                    K_CUSTOM_LIST to CustomArabicFont.encode(c.customFonts),
+                    K_CUSTOM_SELECTED to c.selectedCustomId,
+                    K_PATH to null,
+                    K_NAME to null,
                     K_SCALE to c.textScale.coerceIn(MIN_SCALE, MAX_SCALE),
                     K_QURAN to c.quranFontForVerses
                 )
@@ -169,4 +250,26 @@ object FontFileInspector {
             for (cp in (ARABIC_PROBE + HARAKAT_PROBE)) if (cp in s..e) out.add(cp)
         }
     }
+}
+
+/** قاعده‌های افزودن فونت دلخواه (منطق خالص، قابل آزمون روی JVM). */
+object FontImportRules {
+    const val MAX_FONT_BYTES = 30 * 1024 * 1024
+
+    /** شناسهٔ پایدار از محتوای فایل: همان فایل دوبار اضافه نمی‌شود. */
+    fun contentId(bytes: ByteArray): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest(bytes).take(8).joinToString("") { "%02x".format(it) }
+
+    /** پسوند فایل کپی‌شده از روی سرآیند (OTTO = otf)، نه فقط نام فایل. */
+    fun extensionFor(name: String, bytes: ByteArray): String {
+        val otto = bytes.size >= 4 && bytes[0] == 'O'.code.toByte() && bytes[1] == 'T'.code.toByte() &&
+            bytes[2] == 'T'.code.toByte() && bytes[3] == 'O'.code.toByte()
+        return when {
+            otto -> "otf"
+            name.lowercase().endsWith(".otf") -> "otf"
+            else -> "ttf"
+        }
+    }
+
+    fun fa(n: Int): String = n.toString().map { if (it in '0'..'9') '۰' + (it - '0') else it }.joinToString("")
 }

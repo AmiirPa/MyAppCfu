@@ -1846,6 +1846,9 @@ private fun BiDiProseBlock(
     val containsArabicDiacritic = remember(formatted) {
         formatted.any { isArabicDiacriticMark(it) }
     }
+    // فونت عبارات عربی (تنظیمات): تکه‌های عربی قلم و اندازهٔ انتخابی کاربر را می‌گیرند؛ قلم فارسی همان می‌ماند.
+    val arabicFont = com.example.ui.calm.reading.currentArabicFont()
+    val hasArabicRuns = remember(formatted) { com.example.ui.calm.reading.ArabicScript.fontRuns(formatted).isNotEmpty() }
 
     // Keep font size 100% uniform and standard across all texts (never inflate individual lines with diacritics)
     val effectiveFontSize = style.fontSize
@@ -1902,9 +1905,9 @@ private fun BiDiProseBlock(
         modifier
     }
 
-    val needsAnnotatedString = enableSmartHighlights || hasArabicDiacritics
+    val needsAnnotatedString = enableSmartHighlights || hasArabicDiacritics || hasArabicRuns
     if (needsAnnotatedString) {
-        val annotated = remember(
+        val highlighted = remember(
             formatted,
             isBoldMode,
             fontWeightLevel,
@@ -1939,6 +1942,9 @@ private fun BiDiProseBlock(
                 highlightIntensity = highlightIntensity,
                 fontWeightLevel = fontWeightLevel
             )
+        }
+        val annotated = remember(highlighted, arabicFont, hasArabicRuns) {
+            if (hasArabicRuns) com.example.ui.calm.reading.arabicStyled(highlighted, arabicFont) else highlighted
         }
 
         val proseLayout = remember { arrayOfNulls<androidx.compose.ui.text.TextLayoutResult>(1) }

@@ -76,12 +76,19 @@ import com.example.ui.components.MemoFigureView
  *  • «حفظ شد» با کلید پایدار memo:<id> در همان انبار MemorizedStore ذخیره می‌شود.
  */
 
-private fun arabicAware(raw: String): AnnotatedString = buildAnnotatedString {
-    // موتور مرکزی ریاضی: فرمول‌های داخل متن حفظی جزیرهٔ چپ‌به‌راست می‌شوند؛ بقیهٔ نویسه‌ها (عربی با حرکات) دست‌نخورده.
-    val text = com.example.ui.math.MathEngine.isolateInline(raw)
-    append(text)
-    for (r in arabicVocalizedRanges(text)) {
-        addStyle(SpanStyle(fontFamily = ArabicNaskh.family, fontSize = 1.16.em), r.first, r.last + 1)
+@Composable
+private fun arabicAware(raw: String): AnnotatedString {
+    // فونت عبارات عربی از تنظیمات کاربر (LocalArabicFont)؛ قلم فارسی دست نمی‌خورد.
+    val spec = com.example.ui.calm.reading.currentArabicFont()
+    return androidx.compose.runtime.remember(raw, spec) {
+        buildAnnotatedString {
+            // موتور مرکزی ریاضی: فرمول‌های داخل متن حفظی جزیرهٔ چپ‌به‌راست می‌شوند؛ بقیهٔ نویسه‌ها (عربی با حرکات) دست‌نخورده.
+            val text = com.example.ui.math.MathEngine.isolateInline(raw)
+            append(text)
+            for (r in com.example.ui.calm.reading.ArabicScript.fontRuns(text)) {
+                addStyle(SpanStyle(fontFamily = if (r.isVerse) spec.verseFamily else spec.family, fontSize = spec.scale.em), r.start, r.end)
+            }
+        }
     }
 }
 

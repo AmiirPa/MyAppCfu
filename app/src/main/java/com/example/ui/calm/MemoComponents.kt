@@ -327,7 +327,7 @@ internal fun MemoItemRow(
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
-                BidiFormatter.formatMixedPersianText(item.title),
+                com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(item.title)),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = if (done) c.onSurfaceVariant else c.onSurface,
@@ -355,14 +355,14 @@ internal fun MemoItemRow(
                         com.example.ui.calm.art.MnemonicCodeTiles(letters = codeParse.letters, base = accent)
                         if (codeParse.rest.isNotEmpty()) {
                             Text(
-                                BidiFormatter.formatMixedPersianText(codeParse.rest.joinToString("\n")),
+                                com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(codeParse.rest.joinToString("\n"))),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = c.onSurfaceVariant
                             )
                         }
                     } else {
                         Text(
-                            BidiFormatter.formatMixedPersianText(item.detail),
+                            com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(item.detail)),
                             style = MaterialTheme.typography.bodyMedium,
                             color = c.onSurfaceVariant,
                             maxLines = if (compact) 3 else Int.MAX_VALUE,
@@ -651,7 +651,7 @@ fun MemorizeBeforeCard(next: ZeroLesson, nav: CalmNavigator, modifier: Modifier 
                     Box(Modifier.padding(top = 8.dp).size(5.dp).clip(CircleShape).background(readableAccent(meta.color)))
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        BidiFormatter.formatMixedPersianText(if (item.detail.isBlank()) item.title else "${item.title}: ${item.detail}"),
+                        com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(if (item.detail.isBlank()) item.title else "${item.title}: ${item.detail}")),
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.onSurface,
                         maxLines = 4,
