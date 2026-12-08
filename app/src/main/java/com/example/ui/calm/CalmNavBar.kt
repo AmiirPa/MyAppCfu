@@ -187,7 +187,7 @@ private fun CalmBottomBarMinimal(selected: CalmTab, onSelect: (CalmTab) -> Unit)
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CalmTab.entries.forEach { t ->
-                    NavItem(
+                    NavItemMinimal(
                         tab = t,
                         selected = t == selected,
                         onClick = { onSelect(t) },
@@ -201,18 +201,6 @@ private fun CalmBottomBarMinimal(selected: CalmTab, onSelect: (CalmTab) -> Unit)
 
 @Composable
 private fun NavItem(
-    tab: CalmTab,
-    selected: Boolean,
-    labelMode: NavLabelMode,
-    onClick: () -> Unit,
-    onIconCenter: (Offset) -> Unit,
-    modifier: Modifier
-) {
-    if (com.example.ui.theme.isMinimalUi()) NavItemMinimal(tab = tab, selected = selected, labelMode = labelMode, onClick = onClick, onIconCenter = onIconCenter, modifier = modifier) else NavItemClassic(tab = tab, selected = selected, labelMode = labelMode, onClick = onClick, onIconCenter = onIconCenter, modifier = modifier)
-}
-
-@Composable
-private fun NavItemClassic(
     tab: CalmTab,
     selected: Boolean,
     labelMode: NavLabelMode,
