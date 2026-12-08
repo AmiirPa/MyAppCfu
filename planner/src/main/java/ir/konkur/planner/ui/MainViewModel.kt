@@ -151,6 +151,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         } finally { busy = false }
     }
 
+    /**
+     * v15.2 (speed, Amir: «کند شده»): edits in a row (each «ذخیره» of the profile / settings / «مدرسه غیرحضوری» ranges) each
+     * started a full re-plan; now the re-plan waits [REPLAN_DEBOUNCE_MS] after the LAST edit and runs once. The edit itself
+     * is saved at once; only the re-plan is merged.
+     */
+    private var pendingReplan: kotlinx.coroutines.Job? = null
+    private fun replanSoon(showDiff: Boolean) {
+        pendingReplan?.cancel()
+        pendingReplan = viewModelScope.launch {
+            kotlinx.coroutines.delay(ReplanDebounce.WINDOW_MS)
+            busy = true
+            try { afterPlanChange(repo.regenerate(), showDiff) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                android.util.Log.e("Konkur", "replan failed", e)
+                message = "خطا: ${e.message ?: e.javaClass.simpleName}"
+            } finally { busy = false }
+        }
+    }
+
     private suspend fun afterPlanChange(r: Repository.ReplanResult?, showDiff: Boolean) {
         AlarmScheduler.rescheduleAll(ctx)
         // v13.1 hotfix: an empty result is said, never silent
@@ -211,12 +229,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun saveProfile(p: UserProfile, regenerate: Boolean = true) = launchBusy {
         repo.prefs.setProfile(p)
-        if (regenerate && p.onboardingDone) afterPlanChange(repo.regenerate(), true)
+        if (regenerate && p.onboardingDone) replanSoon(true)
     }
 
     fun saveSettings(s: PlanSettings, regenerate: Boolean = true) = launchBusy {
         repo.prefs.setSettings(s)
-        if (regenerate) afterPlanChange(repo.regenerate(), true)
+        if (regenerate) replanSoon(true)
     }
 
     fun updateApp(f: (AppPrefs) -> AppPrefs) = viewModelScope.launch {
@@ -373,7 +391,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** v15.1 «مدرسه غیرحضوری (شاد)»: store the weekly online classes and re-plan (the routine of school days changes) */
     fun saveOnlineSchool(o: ir.konkur.engine.OnlineSchool) = launchBusy {
         repo.prefs.updateApp { it.copy(onlineSchool = o) }
-        afterPlanChange(repo.regenerate(), true)
+        replanSoon(true)
     }
 
     fun saveSoldier(s: SoldierSettings) = launchBusy {

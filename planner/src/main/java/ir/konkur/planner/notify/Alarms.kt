@@ -805,7 +805,7 @@ class BootReceiver : BroadcastReceiver() {
     companion object {
         /** v9: the only actions this (non-exported) receiver acts on */
         val ACTIONS = setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_LOCKED_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED,
-            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_DATE_CHANGED, "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED")
+            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_DATE_CHANGED, Intent.ACTION_LOCALE_CHANGED, "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED")
     }
     override fun onReceive(ctx: Context, intent: Intent) {
         if (intent.action !in ACTIONS) return
@@ -823,6 +823,9 @@ class BootReceiver : BroadcastReceiver() {
         }, {
                 AlarmScheduler.rescheduleAll(ctx)
                 runCatching { Widgets.scheduleClockTick(ctx) }
+                // v15.2: boot / app update / time, time-zone or language change → every widget is re-drawn with the new day,
+                // clock and words (UiMode.check only re-draws when the day/night mode changed)
+                runCatching { ir.konkur.planner.widget.W4.updateAll(ctx) }
                 runCatching { UiMode.check(ctx, force = true) }
         }, { pr.finish() })
     }

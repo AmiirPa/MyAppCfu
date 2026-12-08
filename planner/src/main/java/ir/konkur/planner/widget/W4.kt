@@ -53,7 +53,8 @@ abstract class W4Provider(private val kind: W4Kind) : AppWidgetProvider() {
         val pr = goAsync()
         Widgets.scope.launch { try { W4.update(ctx, kind, intArrayOf(id), newOptions) } finally { pr.finish() } }
     }
-    override fun onEnabled(ctx: Context) { if (kind in W4.TICKING) Widgets.scheduleClockTick(ctx) }
+    // v15.2: every provider arms the midnight re-draw (scheduleClockTick arms it, and the 5-minute tick only for TICKING kinds)
+    override fun onEnabled(ctx: Context) { Widgets.scheduleClockTick(ctx) }
     override fun onDeleted(ctx: Context, ids: IntArray) { WidgetStyles.forget(ctx, ids); ids.forEach { runCatching { ir.konkur.planner.data.Quotes.forget(ctx, it) } } }
 }
 
@@ -86,13 +87,23 @@ object W4 {
     private val debounce = Debounce()
     fun updateAll(ctx: Context) {
         val app = ctx.applicationContext
-        debounce.request(System.currentTimeMillis()) { Widgets.scope.launch { delay(Debounce.WINDOW_MS); if (debounce.fire()) for (k in W4Kind.entries) runCatching { updateClass(app, k) } } }
+        debounce.request(System.currentTimeMillis()) { Widgets.scope.launch { delay(Debounce.WINDOW_MS); if (debounce.fire()) renderAll(app) } }
     }
+
+    /** v15.2 (speed): ONE snapshot for the whole pass (it was read again — ~10 database reads — for every placed provider) */
+    private suspend fun renderAll(ctx: Context) {
+        val placed = W4Kind.entries.filter { k -> runCatching { idsOf(ctx, k).isNotEmpty() }.getOrDefault(false) }
+        if (placed.isEmpty()) return
+        val snap = runCatching { W4Snap.load(ctx) }.getOrElse { null }
+        for (k in placed) runCatching { update(ctx, k, idsOf(ctx, k), null, snap) }
+    }
+    private fun idsOf(ctx: Context, k: W4Kind): IntArray =
+        AppWidgetManager.getInstance(ctx)?.let { m -> runCatching { m.getAppWidgetIds(ComponentName(ctx, k.cls)) }.getOrNull() } ?: IntArray(0)
 
     /** v6: re-renders every widget of every provider and waits until all are sent (settings path) */
     suspend fun updateAllNow(ctx: Context) {
         ir.konkur.planner.data.FocusState.invalidate()
-        for (k in W4Kind.entries) runCatching { updateClass(ctx, k) }
+        renderAll(ctx)
     }
 
     /** v13: the widgets that may show [k] — its own (legacy, hidden) provider and its family's host provider */
@@ -121,9 +132,11 @@ object W4 {
         return W4Kind.entries.firstOrNull { it.name == name } ?: kind
     }
 
-    suspend fun update(ctx: Context, kind: W4Kind, ids: IntArray, opts: Bundle? = null) {
+    suspend fun update(ctx: Context, kind: W4Kind, ids: IntArray, opts: Bundle? = null, loaded: W4Snap? = null) {
         val mgr = AppWidgetManager.getInstance(ctx) ?: return
-        val snap = runCatching { W4Snap.load(ctx) }.getOrElse { W4Snap.EMPTY }
+        // v15.2: a snapshot that could not be read shows the calm error state (tap → refresh), not «برنامه‌ریز کنکور»
+        val snap = loaded ?: runCatching { W4Snap.load(ctx) }.getOrElse { e -> android.util.Log.e("W4", "snapshot", e); null }
+        if (snap == null) { for (id in ids) runCatching { mgr.updateAppWidget(id, fallback(ctx, kind, null)) }; return }
         val a = FocusState.app(ctx)
         for (id in ids) {
             val o = opts ?: runCatching { mgr.getAppWidgetOptions(id) }.getOrNull() ?: Bundle()
@@ -165,6 +178,8 @@ object W4 {
 
     private fun fallback(ctx: Context, kind: W4Kind, e: Throwable?): RemoteViews {
         val rv = RemoteViews(ctx.packageName, R.layout.w4_loading)
+        // v15.2: the error state says what to do (it showed the app name only, as if still loading)
+        rv.setTextViewText(R.id.w_loading_text, ir.konkur.planner.art.WidgetText.stateLine(ir.konkur.planner.art.WidgetText.State.ERROR))
         rv.setOnClickPendingIntent(android.R.id.background, refreshIntent(ctx, kind, -1))
         return rv
     }
@@ -388,8 +403,8 @@ object W4 {
         fun head(title: String, sub: String = "", icon: Int = R.drawable.w4_ic_spark, showTitle: Boolean = l.on("title")) {
             val h = RemoteViews(pkg, W4Res.HEAD[f])
             // v9 row 57: colored static badge (gradient tile in the icon's hue + white glyph); RemoteViews can't animate
-            val badge = runCatching { W4Badge.of(ctx, icon, W4Text.dpPx(ctx, 20f)) }.getOrNull()
-            if (badge != null) h.setImageViewBitmap(R.id.h_icon, badge) else { h.setImageViewResource(R.id.h_icon, icon); tint(h, R.id.h_icon, l.accent) }
+            // v15.2 (AmPa: neutrals + ONE accent): a plain glyph in the accent, no coloured gradient tile per widget
+            h.setImageViewResource(R.id.h_icon, icon); tint(h, R.id.h_icon, l.accent)
             // v13 ONE header rule ([ir.konkur.planner.art.HeaderFit], also used by the picker previews): whole title > sub > refresh;
             // the title is cut (at a word boundary, «…») only when it is wider than the whole header on its own
             val t = if (showTitle) title else ""
@@ -430,7 +445,7 @@ object W4 {
         fun line(t: String, sp: Float = 13f, bold: Boolean = false, color: Int = l.fg, click: PendingIntent? = null,
                  role: ir.konkur.planner.art.WidgetLayoutFitter.Role = ir.konkur.planner.art.WidgetLayoutFitter.Role.PRIMARY) {
             val v = RemoteViews(pkg, if (bold) W4Res.LINEB[f] else W4Res.LINE[f])
-            val h = text(v, R.id.l_text, Fa.text(t), sp, color, gravity = l.gravity, bold = bold, maxLines = 1, ellipsize = true)
+            val h = text(v, R.id.l_text, Fa.text(ir.konkur.planner.art.WidgetText.plain(t)), sp, color, gravity = l.gravity, bold = bold, maxLines = 1, ellipsize = true)
             if (click != null) { v.setOnClickPendingIntent(R.id.l_text, click); v.setOnClickPendingIntent(R.id.l_text_img, click) }
             addFixed(v, maxOf(h, lineBmp(sp, bold)).toFloat() + dp(2f), role)
         }
@@ -511,13 +526,15 @@ object W4 {
             // v13: the time column is as wide as the widest time string of the chosen FORMAT (full «۰۶:۲۰ تا ۰۶:۴۰» → compact
             // «۰۶:۲۰–۰۶:۴۰» → start only «۰۶:۲۰»), the first that fits in 30 % of the width; the gap is constant (8dp);
             // the time is drawn at 88 % of the title size; the title gets the rest and is cut at a word boundary with «…»
+            // v15.2: the clock is its own column and is NEVER cut: the widest form that fits 30 % (else 45 %) of the width, the
+            // start clock otherwise at its full width; the title gets the rest (whole words + «…»)
             val fmt = timeFormat()
-            val shownTail = if (tail.isNotBlank()) RowTime.format(tail, fmt) else ""
-            val col = if (shownTail.isNotBlank()) natural(RowTime.probe(fmt), TIME_SP, false) else 0
+            val shownTail = if (tail.isNotBlank()) ir.konkur.planner.art.WidgetText.rowTime(tail) { natural(it, TIME_SP, false) <= contentPx * (if (fmt < 2) 0.30f else 0.45f) } else ""
+            val col = if (shownTail.isNotBlank()) maxOf(natural(RowTime.probe(fmt), TIME_SP, false), natural(shownTail, TIME_SP, false)) else 0
             val gap = W4Text.dpPx(ctx, 8f)
-            val cols = ir.konkur.planner.art.FontNorm.columns(contentPx, W4Text.dpPx(ctx, 21f), col.toFloat(), gap, shownTail.isNotBlank(), 0.30f)
-            val th = text(v, R.id.r_title, Fa.text(title), ROW_SP, when { faded -> l.fg2; hi -> l.accent; else -> l.fg }, widthPx = cols.title, ellipsize = true, maxLines = 1, fullWidth = true)
-            val tt = if (shownTail.isNotBlank()) text(v, R.id.r_tail, Fa.text(shownTail), TIME_SP, tailColor, true, gravity = Gravity.LEFT, widthPx = cols.time, ellipsize = true, fullWidth = true, maxLines = 1)
+            val cols = ir.konkur.planner.art.FontNorm.columns(contentPx, W4Text.dpPx(ctx, 21f), col.toFloat(), gap, shownTail.isNotBlank(), 0.6f)
+            val th = text(v, R.id.r_title, Fa.text(ir.konkur.planner.art.WidgetText.plain(title)), ROW_SP, when { faded -> l.fg2; hi -> l.accent; else -> l.fg }, widthPx = cols.title, ellipsize = true, maxLines = 1, fullWidth = true)
+            val tt = if (shownTail.isNotBlank()) text(v, R.id.r_tail, Fa.text(shownTail), TIME_SP, tailColor, true, gravity = Gravity.LEFT, widthPx = cols.time, ellipsize = false, fullWidth = true, maxLines = 1)
                 else { v.setViewVisibility(R.id.r_tail, View.GONE); 0 }
             if (Build.VERSION.SDK_INT >= 31) {
                 v.setViewLayoutWidth(R.id.r_tail_img, cols.time.toFloat(), TypedValue.COMPLEX_UNIT_PX)
@@ -696,6 +713,13 @@ object W4 {
     /** v6: never «تمام شد» while sessions of today are still unlogged */
     private fun doneText(s: W4Snap): String {
         if (s.rows.isEmpty()) return s.emptyText
+        // v15.2: the calm state lines of [ir.konkur.planner.art.WidgetText] (no minutes, no pressure)
+        val open0 = s.rows.count { it.state == 0 && it.end <= s.nowMin }
+        val pending = s.rows.count { it.state == 0 && it.end > s.nowMin }
+        if (pending == 0 && s.rows.none { it.state == 4 }) return ir.konkur.planner.art.WidgetText.stateLine(when {
+            open0 > 0 -> ir.konkur.planner.art.WidgetText.State.DAY_OPEN_UNLOGGED
+            s.rows.all { it.state == 1 } -> ir.konkur.planner.art.WidgetText.State.DAY_DONE_ALL
+            else -> ir.konkur.planner.art.WidgetText.State.DAY_DONE_SOME }, open0)
         // v13: completed vs planned ([ir.konkur.planner.data.DaySummary]) — «آفرین» only when every session is DONE
         val ss = s.rows.map { DaySummary.Session(it.start, it.end, when (it.state) { 1 -> BlockStatus.DONE; 2 -> BlockStatus.PARTIAL; 3 -> BlockStatus.MISSED; else -> BlockStatus.PENDING }, it.state == 4) }
         val c = DaySummary.counts(ss, s.nowMin)
@@ -722,8 +746,8 @@ object W4 {
         // v13.1 (Amir 2026-12-07): no plan at all → say so; a tap opens the app, which builds the plan by itself
         if (s.rows.isEmpty() && s.tomorrowRows.isEmpty()) {
             b.space()
-            b.line("برنامه‌ای چیده نشده", 14f, true, click = openIntent(b.ctx, "home"))
-            b.line("بزن تا برنامه خودکار چیده شود", 12f, color = l.fg2, click = openIntent(b.ctx, "home"))
+            b.line(ir.konkur.planner.art.WidgetText.stateLine(ir.konkur.planner.art.WidgetText.State.NO_PLAN).let { t -> if (b.natural(t, 14f, true) <= b.contentPx) t else ir.konkur.planner.art.WidgetText.stateShort(ir.konkur.planner.art.WidgetText.State.NO_PLAN) }, 14f, true, click = openIntent(b.ctx, "home"))
+            b.line("بزن تا برنامه خودکار چیده شود", 12f, color = l.fg2, click = openIntent(b.ctx, "home"), role = ir.konkur.planner.art.WidgetLayoutFitter.Role.OPTIONAL)
             b.space(); return
         }
         val rowH = b.rowPx()
@@ -745,14 +769,15 @@ object W4 {
             b.line(if (s.rows.isEmpty()) "امروز جلسه‌ای نمانده · فردا" else "فردا", 11.5f, true, color = l.fg2); left--
             s.tomorrowRows.take(left).forEach { r -> todayRow(b, r, "فردا "); left-- }
         }
-        if (left >= 1 && s.plannedMin > 0) { b.line("امروز ${Fa.durationShort(s.doneMin)} از ${Fa.durationShort(s.plannedMin)}", 12f, color = l.fg2, role = ir.konkur.planner.art.WidgetLayoutFitter.Role.OPTIONAL); left-- }
+        // v15.2: no minutes total here (stats noise); the room goes to the tip
         if (left >= 2 && s.tip.isNotBlank()) b.paraFit(s.tip, null, 12f, (b.remaining() - b.dp(4f)).coerceAtLeast(rowH), l.fg2)
         b.space()
     }
 
     private fun todayRow(b: B, r: W4Snap.Row, prefix: String) {
         val l = b.l
-        val tail = if (l.on("time")) prefix + r.range else ""
+        // v15.2: «فردا» is the line above tomorrow's rows, never inside the time column (it pushed the clock out: «فردا…»)
+        val tail = if (l.on("time")) r.range else ""
         val past = r.state in 1..3
         b.row(stateColor(l, r.state, r.color), RowTitle.short(if (l.on("detail") && b.cols >= 3 && r.detail.isNotBlank()) "${r.title} · ${r.detail}" else r.title),
             tail, if (past) stateColor(l, r.state, l.fg2) else l.fg2, openIntent(b.ctx, if (prefix.isEmpty()) "focus/${r.id}" else "plan"), faded = past, state = if (l.on("status")) r.state else 0, hi = r.isNext)
@@ -764,32 +789,48 @@ object W4 {
         // v14 ONE fill rule ([ir.konkur.planner.art.WidgetFill]) by launcher cells: no plan → «بچین»; the next session; today's
         // progress + debt; tomorrow's sessions; a tip — in that order, as many as the widget holds (never an empty half)
         val (cc, cr) = ir.konkur.planner.art.WidgetFill.cells(b.wDp, b.hDp)
-        val debt = s.rows.count { it.state == 2 || it.state == 3 || (it.state == 0 && it.end <= s.nowMin) }
+        // v15.2: no «بدهی» line (pressure, stats noise) — the open sessions are named calmly in the day-over state instead
+        val debt = 0
         val fin = ir.konkur.planner.art.WidgetFill.In(hasPlan = s.rows.isNotEmpty() || s.tomorrowRows.isNotEmpty(), hasNext = n != null,
             todayOver = n == null && s.rows.isNotEmpty(), debt = debt, tomorrow = s.tomorrowRows.size, hasTip = s.tip.isNotBlank())
+        val open = s.rows.count { it.state == 0 && it.end <= s.nowMin }
+        val st = ir.konkur.planner.art.WidgetText.state(fin.hasPlan, n != null, n?.running == true, s.rows.size, open, s.rows.isNotEmpty() && s.rows.all { it.state == 1 }, s.sleeping)
         val parts = ir.konkur.planner.art.WidgetFill.plan(cc, cr, fin)
         if (ir.konkur.planner.art.WidgetFill.Part.MAKE_PLAN in parts) {
             if (!b.oneRow) b.head("جلسه‌ی بعدی", "", R.drawable.w4_ic_play)
             b.space()
-            b.line("برنامه‌ای چیده نشده".let { t -> if (b.natural(t, 14f, true) <= b.contentPx) t else "برنامه‌ای نیست" }, 14f, true, click = openIntent(b.ctx, "home"))
+            b.line(ir.konkur.planner.art.WidgetText.stateLine(ir.konkur.planner.art.WidgetText.State.NO_PLAN).let { t -> if (b.natural(t, 14f, true) <= b.contentPx) t else ir.konkur.planner.art.WidgetText.stateShort(ir.konkur.planner.art.WidgetText.State.NO_PLAN) }, 14f, true, click = openIntent(b.ctx, "home"))
             if (b.lineCap >= 3 || !b.oneRow) { val box = b.hbox(wrap = true); b.btn(box, "بچین", l.accent, openIntent(b.ctx, "home")); b.boxAdd(box) }
+            b.space(); return
+        }
+        // v15.2 sleep hours: one calm line and the first session's clock — no buttons, no progress, no tip
+        if (st == ir.konkur.planner.art.WidgetText.State.SLEEP && n != null) {
+            if (!b.oneRow) b.head("وقت خواب", "", R.drawable.w4_ic_clock)
+            b.space()
+            val first = ir.konkur.planner.art.WidgetText.rangeFit(n.range) { b.natural("اولین جلسه $it", 13f, false) <= b.contentPx }
+            b.line(ir.konkur.planner.art.WidgetText.stateLine(st).let { t -> if (b.natural(t, 14f, true) <= b.contentPx) t else ir.konkur.planner.art.WidgetText.stateShort(st) }, 14f, true)
+            if (!b.oneRow) b.line("اولین جلسه $first", 13f, color = l.fg2) else b.line("اولین جلسه $first", 12f, color = l.fg2, role = ir.konkur.planner.art.WidgetLayoutFitter.Role.OPTIONAL)
             b.space(); return
         }
         if (n == null) {
             // v14: one launcher row → no header (the one line gets the room, as in the verse widget)
             if (!b.oneRow) b.head("جلسه‌ی بعدی", if (l.on("date")) s.dateShort else "", R.drawable.w4_ic_play)
-            if (!fillRest(b, s, parts, debt, 0f)) b.empty(doneText(s))
+            val line = ir.konkur.planner.art.WidgetText.stateLine(st, open)
+            if (b.oneRow) { b.line(line.let { t -> if (b.natural(t, 13f, true) <= b.contentPx) t else ir.konkur.planner.art.WidgetText.stateShort(st) }, 13f, true); b.space(); return }
+            b.line(line.let { t -> if (b.natural(t, 13.5f, true) <= b.contentPx) t else ir.konkur.planner.art.WidgetText.stateShort(st) }, 13.5f, true, click = openIntent(b.ctx, "home"))
+            fillRest(b, s, parts, debt, 0f)
             b.space(); return
         }
         // v14: one launcher row → no header; the session line alone, fitted to the width (it ran past the bottom under a header)
         if (!b.oneRow) b.head(if (n.running) "در حال مطالعه" else "جلسه‌ی بعدی", if (l.on("left")) n.left else "", R.drawable.w4_ic_play)
         // v14 (d) wording: clock first, then the subject — «بعدی: ۱۷:۰۶ تا ۱۷:۴۰، عربی ۱۲ — درس ۳»
-        fun oneLine(sp: Float) = ir.konkur.planner.art.WidgetFill.sessionRowFit(n.range, n.title, n.running, !n.running) { b.natural(it, sp, true) <= b.contentPx }
+        // v15.2: the clock range is its own segment — the title gets shorter first, the range never disappears
+        fun oneLine(sp: Float) = ir.konkur.planner.art.WidgetText.sessionLine(n.range, RowTitle.short(n.title), if (n.running) "الان:" else "بعدی:") { b.natural(it, sp, true) <= b.contentPx }
         if (b.rows == 0) { b.line(oneLine(13f), 13f, true, n.color, click = openIntent(b.ctx, "focus/${n.id}")); return }
         // v9 (V9WidgetShots 4×1 / 2×1 at 88dp): title + range + buttons ran 34dp past the bottom → one line, no buttons
         if (b.lineCap < 2 || b.oneRow) { b.line(oneLine(15f), 15f, true, n.color, click = openIntent(b.ctx, "focus/${n.id}")); return }
         b.line(n.title, 17f, true, n.color)
-        if (l.on("range")) b.line((if (n.running) "الان: " else "") + n.range, 12.5f, color = l.fg2)
+        if (l.on("range")) b.line(ir.konkur.planner.art.WidgetText.rangeLine(n.range, if (n.running) "الان:" else null, n.dur.ifBlank { null }) { b.natural(it, 12.5f, false) <= b.contentPx }, 12.5f, color = l.fg2)
         // v13: details are OPTIONAL (dropped before the start buttons when the widget is short)
         if (l.on("detail") && b.rows >= 2 && n.detail.isNotBlank()) b.line(n.detail, 12.5f, role = ir.konkur.planner.art.WidgetLayoutFitter.Role.OPTIONAL)
         if (l.on("detail") && b.rows >= 2 && n.facts.isNotBlank()) b.line(n.facts, 12f, color = l.fg2, role = ir.konkur.planner.art.WidgetLayoutFitter.Role.OPTIONAL)
@@ -832,10 +873,11 @@ object W4 {
             when (p) {
                 ir.konkur.planner.art.WidgetFill.Part.PROGRESS -> if (room >= lineH && s.rows.isNotEmpty()) {
                     val done = s.rows.count { it.state == 1 }
-                    val t = ir.konkur.planner.art.WidgetFill.progressFit(Fa.digits(done), Fa.digits(s.rows.size),
-                        if (s.plannedMin > 0) "${Fa.durationShort(s.doneMin)} از ${Fa.durationShort(s.plannedMin)}" else null) { b.natural(it, 12f, false) <= b.contentPx }
+                    // v15.2: sessions only — no minutes totals (stats noise)
+                    val t = ir.konkur.planner.art.WidgetFill.progressFit(Fa.digits(done), Fa.digits(s.rows.size), null) { b.natural(it, 12f, false) <= b.contentPx }
                     b.line(t, 12f, color = l.fg2); added = true }
-                ir.konkur.planner.art.WidgetFill.Part.DEBT -> if (room >= lineH && debt > 0) { b.line("بدهی امروز: ${Fa.digits(debt)} جلسه".let { t -> if (b.natural(t, 12f, false) <= b.contentPx) t else "بدهی: ${Fa.digits(debt)}" }, 12f, color = l.partial); added = true }
+                // v15.2: no «بدهی» line on a widget (debt is always 0 here; the part is kept so WidgetFill stays one rule)
+                ir.konkur.planner.art.WidgetFill.Part.DEBT -> {}
                 ir.konkur.planner.art.WidgetFill.Part.TOMORROW_HEAD -> if (room >= lineH + rowH && tomorrowLeft.isNotEmpty()) {
                     b.line(if (s.tomorrowDate.isNotBlank()) "فردا، ${s.tomorrowDate}" else "فردا", 11.5f, true, color = l.fg2); added = true }
                 ir.konkur.planner.art.WidgetFill.Part.TOMORROW -> if (room >= rowH && tomorrowLeft.isNotEmpty()) {
@@ -1191,7 +1233,8 @@ object W4 {
     private fun timeline(b: B, s: W4Snap) {
         if (b.rows >= 1) b.head("خط زمانی امروز", s.dateShort, R.drawable.w4_ic_clock)
         // v13: the current / next session in words above the strip (the strip alone was «coloured bars, no labels»)
-        s.next?.let { n -> b.line("${if (n.running) "اکنون" else "بعدی"}: ${RowTitle.short(n.title)}، ${n.range}", 12.5f, true, n.color) }
+        // v15.2: the range is kept whole (the title was cut off with the range at the end: «بعدی: عربی …»)
+        s.next?.let { n -> b.line(ir.konkur.planner.art.WidgetText.sessionLine(n.range, RowTitle.short(n.title), if (n.running) "الان:" else "بعدی:") { b.natural(it, 12.5f, true) <= b.contentPx }, 12.5f, true, n.color) }
         val d = b.ctx.resources.displayMetrics.density
         val wPx = ((b.wDp - b.pad() * 2) * d).toInt().coerceIn(60, 1400)
         // v13 (Amir: «فقط میله‌های رنگی، بدون نوشته و ساعت»): subject names in the bars that are wide enough, hours under the track
@@ -1206,6 +1249,7 @@ object W4 {
         b.head("جلسه‌های بعد", s.dateShort, R.drawable.w4_ic_play)
         val up = s.rows.filter { it.state == 0 || it.state == 4 }
         if (up.isEmpty()) { b.empty(doneText(s)); return }
+        // (v15.2: the time column of each row is never cut — see [B.row])
         // v13: three rows when they fit whole, else two and «+۱»
         b.moreLabel = "جلسه‌ی دیگر"; b.moreClick = openIntent(b.ctx, "plan")
         up.take(3).forEach { r -> b.row(stateColor(l, r.state, r.color), r.title, r.range, click = openIntent(b.ctx, "focus/${r.id}")) }
@@ -1321,13 +1365,16 @@ class W4Snap(
     val subjects: List<Subj> = emptyList(), val overall: Double = 0.0,
     val currentPass: Int = 1, val totalPasses: Int = 1, val passFrac: Float = 0f,
     val sarbaz: Sarbaz? = null, val book: BookNow? = null,
-    val dayElapsed: Int = 0, val dayTotal: Int = 0, val pausedLeft: Int = 0
+    val dayElapsed: Int = 0, val dayTotal: Int = 0, val pausedLeft: Int = 0,
+    /** v15.2: now is inside the sleep hours (bedtime → wake) and no session runs */
+    val sleeping: Boolean = false
 ) {
     class Row(val id: Long, val start: Int, val end: Int, val range: String, val title: String, val detail: String, val color: Int, val state: Int, val isNext: Boolean,
         /** v9 checklist 11: MISSED because nobody reported it («گزارش ندادی», not «نخواندم») */
         val unreported: Boolean = false)
+    /** v15.2: [range] is the clock range alone («۱۷:۰۶ تا ۱۷:۴۰», own segment); [dur] its length («۳۴ دقیقه») */
     class Next(val id: Long, val title: String, val range: String, val detail: String, val left: String, val color: Int, val running: Boolean, val started: Boolean, val startMs: Long, val endMs: Long,
-               val facts: String = "", val elapsedMin: Int = 0, val totalMin: Int = 0)
+               val facts: String = "", val elapsedMin: Int = 0, val totalMin: Int = 0, val dur: String = "")
     class Bar(val label: String, val planned: Int, val done: Int, val today: Boolean)
     class Cell(val n: String, val ratio: Float, val today: Boolean, val holiday: Boolean)
     class Q(val text: String, val ar: String, val source: String, val type: String)
@@ -1358,7 +1405,7 @@ class W4Snap(
             val nb = running ?: pend.firstOrNull { it.end > now }
             // v10 (Amir 2026-12-05): the same plain form as the notifications — «فیلم پیش‌نیاز ریاضی هفتم از دقیقه‌ی ۰ تا ۱۵»,
             // «۱۰ تست ریاضی درس ۲ از کتاب تست» — instead of the engine's «·»-joined short title
-            fun name(b: BlockEntity) = Titles.block(repo, b).let { t -> ir.konkur.planner.notify.BlockNotifs.phraseOf(b, t) }
+            fun name(b: BlockEntity) = Titles.block(repo, b).let { t -> ir.konkur.planner.art.WidgetText.plain(ir.konkur.planner.notify.BlockNotifs.phraseOf(b, t)) }
             fun state(b: BlockEntity) = when {
                 b.status == BlockStatus.DONE -> 1; b.status == BlockStatus.PARTIAL -> 2; b.status == BlockStatus.MISSED -> 3
                 b.actualStart != null || (b.start <= now && b.end > now) -> 4; else -> 0
@@ -1368,10 +1415,10 @@ class W4Snap(
             fun nx(b: BlockEntity?): Next? = b?.let {
                 val startMs = repo.millis(it.epochDay, it.start)
                 val realStart = it.actualStart ?: startMs
-                Next(it.id, name(it), clean(Fa.range(it.start, it.end)) + "، " + nbsp(Fa.duration(it.minutes)), it.shortDetail ?: ShortText.block(repo.portions(it)),
+                Next(it.id, name(it), clean(Fa.range(it.start, it.end)), it.shortDetail ?: ShortText.block(repo.portions(it)),
                     if (it.start > now) "${Fa.duration(it.start - now)} دیگر" else "الان", subjectArgb(it.subjectId), it.actualStart != null || (it.start <= now && it.end > now),
                     it.actualStart != null, startMs, realStart + it.minutes * 60_000L,
-                    BlockFacts.of(repo, it).line(), ClockProgress.block(repo, it).elapsedMin, it.minutes)
+                    BlockFacts.of(repo, it).line(), ClockProgress.block(repo, it).elapsedMin, it.minutes, nbsp(Fa.duration(it.minutes)))
             }
             val quickB = pend.lastOrNull { it.start <= now + 10 } ?: nb
             val counted = tb.filter { !it.optional }
@@ -1441,7 +1488,8 @@ class W4Snap(
                 passFrac = run { val cp = dash?.currentPass ?: 1; val tp = (dash?.totalPasses ?: 1).coerceAtLeast(1); ((cp - 1).toFloat() / tp + (dash?.overallPercent ?: 0.0).toFloat() / tp).coerceIn(0f, 1f) },
                 sarbaz = sz, book = bookNow,
                 dayElapsed = ClockProgress.day(counted, now).elapsedMin, dayTotal = ClockProgress.day(counted, now).totalMin,
-                pausedLeft = PlanPause.state(ctx)?.leftMin ?: 0
+                pausedLeft = PlanPause.state(ctx)?.leftMin ?: 0,
+                sleeping = running == null && runCatching { ir.konkur.planner.art.WidgetText.inSleep(now, ir.konkur.engine.SleepRules.bedtime(prof), prof.wakeMinute) }.getOrDefault(false)
             )
         }
     }
@@ -1500,11 +1548,18 @@ object W4Badge {
 /** v12: short list-row titles «ریاضی و آمار دهم · درس ۱ · ص ۱۰–۱۳» (pure) */
 object RowTitle {
     private const val D = "[0-9۰-۹]+"
-    fun short(t: String): String {
+    // v15.2 (speed): compiled once (they were compiled for every row of every widget render)
+    private val P_RANGE = Regex("\\s*(?:از\\s+)?صفحه(?:‌ی|ی|ٔ)?\\s+($D)\\s*تا\\s*($D)")
+    private val P_ONE = Regex("\\s*(?:از\\s+)?صفحه(?:‌ی|ی|ٔ)?\\s+($D)")
+    private val LESSON = Regex("(?<=\\S)\\s+درس\\s+($D)")
+    private val DOTS = Regex("\\s*·\\s*·\\s*")
+    private val LEAD = Regex("^\\s*·\\s*")
+    private val memo = object : LinkedHashMap<String, String>(128, 0.75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, String>?) = size > 256 }
+    fun short(t: String): String = synchronized(memo) { memo[t] } ?: run {
         var s = t.trim()
-        s = s.replace(Regex("\\s*(?:از\\s+)?صفحه(?:‌ی|ی|ٔ)?\\s+($D)\\s*تا\\s*($D)")) { m -> " · ص ${m.groupValues[1]}–${m.groupValues[2]}" }
-        s = s.replace(Regex("\\s*(?:از\\s+)?صفحه(?:‌ی|ی|ٔ)?\\s+($D)")) { m -> " · ص ${m.groupValues[1]}" }
-        s = s.replace(Regex("(?<=\\S)\\s+درس\\s+($D)")) { m -> " · درس ${m.groupValues[1]}" }
-        return s.replace(Regex("\\s*·\\s*·\\s*"), " · ").replace(Regex("^\\s*·\\s*"), "").trim()
+        s = s.replace(P_RANGE) { m -> " · ص ${m.groupValues[1]}–${m.groupValues[2]}" }
+        s = s.replace(P_ONE) { m -> " · ص ${m.groupValues[1]}" }
+        s = s.replace(LESSON) { m -> " · درس ${m.groupValues[1]}" }
+        s.replace(DOTS, " · ").replace(LEAD, "").trim().also { r -> synchronized(memo) { memo[t] = r } }
     }
 }

@@ -325,7 +325,9 @@ data class PlanStats(
     val capacityPassPct: List<Double> = emptyList(),
     val capacityExtraPerDay: Int = 0,
     val capacityExtraVerified: Boolean = false,
-    val capacitySplit: Map<String, Int> = emptyMap()
+    val capacitySplit: Map<String, Int> = emptyMap(),
+    /** v15.2: first read / short reviews / passes 2..4 / lessons that do not fit — plain, read-only ([Coverage]) */
+    val syllabus: CoverageReport? = null
 )
 
 /** v9: minutes per day needed for one full pass / three passes, and the planned average */

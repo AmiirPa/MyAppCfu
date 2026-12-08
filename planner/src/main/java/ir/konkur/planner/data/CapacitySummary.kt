@@ -135,6 +135,9 @@ object CapacitySummary {
      */
     fun settingsLine(st: PlanStats?): String? {
         st ?: return null
+        // v15.2: the plain coverage line (first read, short reviews, later reads) — the needed daily time is shown once, in the
+        // read-only coverage block of «وقت تا کنکور», never as «… بیشتر لازم بود»
+        st.syllabus?.let { return ir.konkur.engine.Coverage.line(it) }
         val passes = st.passShares.take(5).mapIndexed { i, s -> "دور ${Fa.digits(i + 1)}: ${pct(s)}" }
         if (passes.isEmpty()) return null
         val need = when {

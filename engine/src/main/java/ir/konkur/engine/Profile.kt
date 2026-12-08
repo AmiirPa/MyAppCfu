@@ -409,6 +409,9 @@ data class PlanSettings(
      *  in any pass; prerequisite chains treat them as satisfied (a warning names a lesson that hard-depends on one); a نهایی
      *  lesson keeps its نهایی preparation. The freed time goes to the other lessons. */
     val droppedLessons: Set<String> = emptySet(),
+    /** v15.2 «حذف یک بخش»: sections the student dropped by choice ("bookId:lessonN:sectionIndex" — the index in the lesson's
+     *  sections of books.json). Their pages leave the Konkur reading of every pass; the نهایی pages are untouched; reversible. */
+    val droppedSections: Set<String> = emptySet(),
     /* ---- v13.1 (Amir 2026-12-06: «۱۰۰٪ — همه‌ی درس‌ها در هر چهار دور») ---- */
     /** v13.1 FitAll: every lesson in every pass 1..[passesTarget] — the per-lesson durations are scaled to the available time
      *  (floors per activity), the pending savings are applied, passes 2..4 interleave as spaced review ([FitAll]) */
@@ -421,7 +424,13 @@ data class PlanSettings(
     /** v13.2: every number of the capacity plan (pass targets, tests per pass, review offsets, mock slots, نهایی prep, coefficients) */
     val capacityConfig: CapacityConfig = CapacityConfig(),
     /** v13.2 (experimental, off): place the FitAll blocks by the capacity-first deadlines ([CapacityFirst]) */
-    val capacityFirstBlocks: Boolean = false
+    val capacityFirstBlocks: Boolean = false,
+    /** v15.2: capacity-first plans give every pass-1 lesson its short reviews +1 / +3 / +7 / +21 right after the reading */
+    val shortReviews: Boolean = true,
+    /** v15.2: when not every Konkur lesson fits, the lowest-value lessons are the ones left out ([CapacityFirst.lessonValue]) */
+    val valueOrder: Boolean = true,
+    /** v15.2 (internal, set by [FitAll]): minutes of pass-1 work to leave out from the lowest-value lessons; −1 = none */
+    val cfDeferMinutes: Int = -1
 ) {
     companion object {
         /** v10 «سرباز معلم، رتبه برتر»: the SARBAZ_TOP day template, review chain 0,1,3,7,14,30,60, pass 1 of every lesson in full (no fast-read deferral) */

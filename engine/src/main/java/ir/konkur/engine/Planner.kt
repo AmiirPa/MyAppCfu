@@ -85,7 +85,13 @@ val V10_CHAIN: List<Int> = listOf(1, 3, 7, 21)
 /** v5.1: days before each نهایی exam with a spaced review block of that book */
 val FINAL_REVIEW_OFFSETS: List<Int> = listOf(14, 3)
 
-class Planner(private val data: StudyData) {
+class Planner(private val data: StudyData, private val sectionsApplied: Boolean = false) {
+    /** v15.2 «حذف یک بخش از درس»: a planner over the data with the student's dropped sections taken out of the Konkur pages */
+    @Volatile private var sectionCache: Pair<Set<String>, Planner>? = null
+    private fun forSections(keys: Set<String>): Planner = sectionCache?.takeIf { it.first == keys }?.second
+        ?: Planner(SectionDrops.apply(data, keys), true).also { sectionCache = keys to it }
+    private fun delegate(input: PlanInput): Planner? = if (!sectionsApplied && input.settings.droppedSections.isNotEmpty()) forSections(input.settings.droppedSections) else null
+
     /** v11: the data, for the post-steps (V7Day) */
     internal val data0: StudyData get() = data
     internal val dataV5: StrategyV5 get() = data.v5
@@ -138,6 +144,9 @@ class Planner(private val data: StudyData) {
     fun passGoalOf(settings: PlanSettings): Int = settings.passesTarget.coerceIn(2, 5)
     fun isFinalOnly(s: Subject, target: Target): Boolean =
         !s.farhangianOnly && coefficient(s, target) <= 0.0 && s.konkurQuestions <= 0
+
+    /** v15.2: a subject of the Konkur booklets (not نهایی-only, not Farhangian-only) */
+    fun konkurSubjectId(sid: String, p: UserProfile): Boolean = data.subjectById[sid]?.let { !isFinalOnly(it, p.target) && !it.farhangianOnly } ?: false
 
     fun plannableBooks(s: Subject, profile: UserProfile, settings: PlanSettings = PlanSettings()): List<Book> {
         val all = data.booksOf(s.id)
@@ -391,7 +400,10 @@ class Planner(private val data: StudyData) {
     }
 
     /** v13.1: with [PlanSettings.fitAll] the FitAll solver (scaled durations, every lesson in every pass) runs [planOnce] */
-    fun plan(input: PlanInput): PlanResult = if (input.settings.fitAll) FitAll.plan(this, input) else planOnce(input)
+    fun plan(input: PlanInput): PlanResult = delegate(input)?.plan(input) ?: (if (input.settings.fitAll) FitAll.plan(this, input) else planOnce(input)).let { r ->
+        // v15.2: the plain coverage numbers (first read, short reviews, passes 2..4, the lessons that do not fit) ride on the stats
+        runCatching { r.copy(stats = r.stats.copy(syllabus = Coverage.of(r, input, data))) }.getOrDefault(r)
+    }
 
     /** v13.2: everything (5 passes with coverage targets, tests, reviews, mocks, نهایی) as one capacity problem — coverage at the
      *  student's minutes, the exact minimum extra minutes per study day for all targets, the time split ([CapacityPlan]) */
@@ -402,7 +414,8 @@ class Planner(private val data: StudyData) {
         return PlanBuilder(this, data, input.copy(settings = s)).capacityInput(cfg)
     }
 
-    fun planOnce(input: PlanInput): PlanResult = PlanBuilder(this, data, input).run()
+    fun planOnce(input: PlanInput): PlanResult = delegate(input)?.planOnce(input) ?: planOnceHere(input)
+    private fun planOnceHere(input: PlanInput): PlanResult = PlanBuilder(this, data, input).run()
         .let { r -> if (CapacityFirst.on(input.settings)) r else runCatching { DailyPractice.apply(this, data, input, r) }.getOrDefault(r) }
         .let { r -> if (input.settings.v7Polish) runCatching { V7Day.polish(this, input, r) }.onFailure { if (System.getProperty("konkur.tgdebug") != null) it.printStackTrace() }.getOrDefault(r) else r }
 
@@ -1273,13 +1286,15 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
         // subjects ([PrereqOrder.edges]); a prerequisite counts once ALL its first-pass reading is placed
         val k = "${b.id}:${l.n}"
         val hardOk = data.prereqs.of(k).all { r ->
+            // v15.2: a left-out (lowest-value) lesson is not waited for
+            if ("rd:$r:1" in cfDeferred) return@all true
             if (r.startsWith("pre:")) listOf("$r:v", "$r:p").all { unitsById[it]?.finished ?: true }
             // v10 (fix 2): read + the same-day «چک فوری» (ck:) — no longer «read + lesson test» (the test sits 1–3 days later and
             // stalled every hard chain to ≤ 1 lesson per ~2 days)
             else (unitsById["rd:$r:1"]?.finished ?: true) && (unitsById["ck:$r"]?.finished ?: true) && (unitsById["vd:$r"]?.finished ?: true)
         }
         if (!hardOk || u.kind !in FIRST_READ) return hardOk
-        return orderEdges[k].orEmpty().all { r -> firstReadByKey[r].orEmpty().all { it.finished } }
+        return orderEdges[k].orEmpty().all { r -> "rd:$r:1" in cfDeferred || firstReadByKey[r].orEmpty().all { it.finished } }
     }
     private val FIRST_READ = setOf(TaskKind.READ_TEXTBOOK, TaskKind.READ_HELPER, TaskKind.VIDEO, TaskKind.PREREQ)
     /** v10 (fix 2): lessons started today per subject, and every lesson started so far */
@@ -1773,15 +1788,16 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
      * longer-interval items are shrunk (merged into a quicker pass, ≥ 4′ each); offsets 1–2 keep their time.
      */
     private fun reviewContent(list: List<Due>, cap: Int, day: Long): Pair<Content, List<Due>>? {
-        if (list.isEmpty() || cap < 15) return null
+        val minBlock = if (cf && cfShortIds.isNotEmpty()) CapacityFirst.MIN_REVIEW_BLOCK else 15
+        if (list.isEmpty() || cap < minBlock) return null
         val order = list.map { it.subjectId }.distinct()
         val ps = mutableListOf<Portion>(); val used = mutableListOf<Due>()
         var rem = cap
         val sids = mutableListOf<String>()
         for ((k, sid) in order.withIndex()) {
             val mine = list.filter { it.subjectId == sid }
-            val shortM = mine.filter { ReviewLevels.isShort(it.interval) }.sumOf { it.minutes }
-            val longs = mine.filter { !ReviewLevels.isShort(it.interval) }
+            val shortM = mine.filter { shortReview(it) }.sumOf { it.minutes }
+            val longs = mine.filter { !shortReview(it) }
             val longM = longs.sumOf { it.minutes }
             // a second subject joins only when its short reviews fit whole and its long ones keep ≥ 4′ each
             if (k > 0 && (shortM + 4 * longs.size > rem || rem < 8)) continue
@@ -1789,7 +1805,7 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
             val final = planner.isFinalOnly(data.subjectById[sid] ?: continue, profile.target)
             var any = false
             for (d in mine) {
-                val short = ReviewLevels.isShort(d.interval)
+                val short = shortReview(d)
                 val m = (if (short) d.minutes else max(4, (d.minutes * scale).roundToInt())).coerceAtMost(rem)
                 if (m < 4) break
                 val orig = overdueOriginal[d.itemId] ?: d.dueDay
@@ -1820,9 +1836,9 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
         }
         if (ps.isEmpty()) return null
         var total = ps.sumOf { it.minutes }
-        if (total < 15) {
-            val diff = 15 - total
-            ps[ps.lastIndex] = ps.last().let { it.copy(minutes = it.minutes + diff) }; total = 15
+        if (total < minBlock) {
+            val diff = minBlock - total
+            ps[ps.lastIndex] = ps.last().let { it.copy(minutes = it.minutes + diff) }; total = minBlock
         }
         val sid0 = sids.singleOrNull()
         val title = if (sid0 != null) "مرور — ${subjTitle(sid0)}" else if (sids.size == 2) "مرور — " + sids.joinToString(" و ") { subjTitle(it) } else "مرور — ${Fa.digits(sids.size)} درس"
@@ -2464,33 +2480,39 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
         // 3) spaced reviews due today (interval ≥ 1): one or two 15–30' blocks; an overdue review is superseded by a newer one of the same lesson
         run {
             val latest = todayDues.groupBy { it.unitId }.mapValues { e -> e.value.maxBy { it.interval } }
+            val minRv = if (cf && cfShortIds.isNotEmpty()) CapacityFirst.MIN_REVIEW_BLOCK else 15
             val superseded = todayDues.filter { latest[it.unitId] !== it }
             dues.removeAll(superseded.toSet())
             // v7: the day-after review comes first (after the same-night recall) and always gets its room
             var queue = todayDues.filter { latest[it.unitId] === it }
-                .sortedWith(compareBy<Due> { if (it.interval == 1) 0 else 1 }.thenBy { it.dueDay }.thenByDescending { d -> ctxs.firstOrNull { it.id == d.subjectId }?.heaviness ?: 0.0 })
+                .sortedWith(compareBy<Due> { if (it.interval == 1) 0 else if (it.itemId in cfShortIds) 1 else 2 }.thenBy { it.dueDay }.thenByDescending { d -> ctxs.firstOrNull { it.id == d.subjectId }?.heaviness ?: 0.0 })
             val dayAfterMin = queue.filter { ReviewLevels.isShort(it.interval) }.sumOf { it.minutes }.let { if (it > 0) max(15, it) else 0 }
                 .coerceAtMost(max(15, (B * 0.35).toInt())).let { if (cf) min(it, max(10, (slackE * 0.6).toInt())) else it }
             var capLeft = max(min(reviewCap, max(0, cur.left - 40).coerceAtLeast(if (B < 55) cur.left else 15)), min(dayAfterMin, cur.left))
             // a short day keeps one real main block (≥ 40′): reviews get the rest only
             if (B < 100) capLeft = min(capLeft, max(15, B - 45))
+            // v15.2: the compact short reviews due today always get their room (≤ 25 % of the day), whatever the passes' slack
+            if (cf && cfShortIds.isNotEmpty()) {
+                val shortNeed = queue.filter { it.itemId in cfShortIds }.sumOf { it.minutes }
+                if (shortNeed > 0) capLeft = max(capLeft, min(max(minRv, shortNeed), max(minRv, (B * CapacityFirst.SHORT_REVIEW_SHARE).toInt()))).coerceAtMost(cur.left)
+            }
             // v7 «merge oldest intervals»: when the long-interval reviews of today do not fit, each becomes a quicker
             // pass (≥ 5′) on its own due day instead of being pushed to later days; offsets 1–2 keep their full time
             val origOf = java.util.IdentityHashMap<Due, Due>()
             run {
-                val shortSum = queue.filter { ReviewLevels.isShort(it.interval) }.sumOf { it.minutes }
-                val longs = queue.filter { !ReviewLevels.isShort(it.interval) }
+                val shortSum = queue.filter { shortReview(it) }.sumOf { it.minutes }
+                val longs = queue.filter { !shortReview(it) }
                 val longSum = longs.sumOf { it.minutes }
                 val longBudget = capLeft - shortSum - 5
                 if (longs.isNotEmpty() && longSum > longBudget && longBudget >= 5 * min(longs.size, 3)) {
                     val k = longBudget.toDouble() / longSum
-                    queue = queue.map { d -> if (ReviewLevels.isShort(d.interval)) d else
+                    queue = queue.map { d -> if (shortReview(d)) d else
                         Due(d.itemId, d.unitId, d.subjectId, d.title, d.interval, d.dueDay, max(5, (d.minutes * k).roundToInt()), d.pass).also { origOf[it] = d } }
                 }
             }
-            while (queue.isNotEmpty() && capLeft >= 15) {
-                val r = cur.room(15, min(30, capLeft))
-                if (r < 15) break
+            while (queue.isNotEmpty() && capLeft >= minRv) {
+                val r = cur.room(minRv, min(30, capLeft))
+                if (r < minRv) break
                 val (c, used) = reviewContent(queue, r, day) ?: break
                 cur.place(c, c.subjectId)
                 val usedOrig = used.map { origOf[it] ?: it }
@@ -2868,6 +2890,10 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
     private var cfPlacedTotal = 0.0
     /** set for the rest of a day once no unit could start under the preferred gaps: later passes may start at the minimum gap */
     private var cfIdle = false
+    private val DBG_IDLE = System.getProperty("konkur.dbgIdle") != null
+    /** v15.2: the lowest-value Konkur lessons (and their later passes) left out of the schedule when not everything fits */
+    private val cfDeferred = HashSet<String>()
+    private val cfDeferredJobs = LinkedHashSet<CapacityFirst.Job>()
     /** v14 gap cap: study days with pass room so far, the last such day each subject got a pass block, blocks forced by the cap */
     private var cfStudyIdx = 0
     private val cfLastIdx = HashMap<String, Int>()
@@ -2934,12 +2960,79 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
             val p1 = t.units.filter { it.pass <= 1 && it.book != null && it.lesson != null }.mapNotNull { cfJobOf[it.id] }.distinct()
             p1.groupBy { it.units.first().book!!.id }.values.forEach { l -> l.zipWithNext { a, b -> link(a, b, 0, 0) } }
         }
-        val list = jobs.values.toList()
+        var list = jobs.values.toList()
         cfNeed = list.sumOf { it.minutes() }
         val raw = DoubleArray(days.size) { i -> val d = days[i]
             if (d > mainEnd || d >= kd - 2) 0.0 else max(0, (infos[d]?.budget ?: 0) - CapacityFirst.DAY_RESERVE) * CapacityFirst.EFFICIENCY }
         cfSigma = CapacityFirst.sigma(cfNeed, raw.sum())
         val cap = DoubleArray(raw.size) { raw[it] * (1 - cfSigma) }
+        // v15.2 (Amir + advisors, very weak student): when the first reading of every Konkur lesson + its short reviews does not
+        // fit, the lessons left out are the LOWEST-value ones ([CapacityFirst.lessonValue]: coefficient × how often the lesson
+        // shows up in the Konkur, easier ones first), never simply the last lessons of each book. They are taken out of the
+        // latest-finish schedule (deadline = after the Konkur → read only on days with nothing else open)
+        cfDeferred.clear(); cfDeferredJobs.clear()
+        if (CapacityFirst.valueOrder(settings)) {
+            val p1 = list.filter { j -> j.pass == 1 && j.id.substringBefore('|').endsWith("#main") && j.id.substringBefore('|').substringBefore('#') !in cfFinalOnly }
+            val readJobs = p1.filter { j -> j.units.any { it.kind == TaskKind.READ_TEXTBOOK } }
+            val needP1 = list.filter { it.pass == 1 }.sumOf { it.minutes() }
+            val reviews = if (CapacityFirst.shortReviews(settings)) readJobs.size * CapacityFirst.CHAIN_SHORT.size * CapacityFirst.SHORT_REVIEW_MIN * CapacityFirst.REVIEW_REACH else 0.0
+            // v15.2: the amount comes from the plan itself (FitAll: what the plan without this rule could not place)
+            val over = settings.cfDeferMinutes.toDouble()
+            if (over > 0) {
+                // a lesson another subject builds on (cross-track prerequisite) is never left out
+                val protectedJobs = readJobs.filter { j -> j.succs.any { (b, _, _) -> b.pass == 1 && b.id.substringBefore('|') != j.id.substringBefore('|') } }.toSet()
+                fun later(j: CapacityFirst.Job): List<CapacityFirst.Job> { val parts = j.id.split('|'); return (2..6).mapNotNull { k -> jobs["${parts[0]}|${parts[1]}|$k"] } }
+                val ranked = readJobs.filter { it !in protectedJobs }.sortedWith(compareBy<CapacityFirst.Job> { j ->
+                    val u = j.units.first { it.lesson != null }
+                    CapacityFirst.lessonValue(data.subjectById[u.subjectId]?.coefficient ?: 1.0, u.lesson!!.estKonkurQuestions, u.lesson.konkurWeight, u.lesson.difficulty)
+                }.thenByDescending { it.minutes() })
+                // a lesson another lesson needs first (data prerequisite or the chain of a sequential subject) is left out only
+                // after every lesson that needs it: sweeps in value order until enough minutes are freed
+                val dependents = HashMap<String, MutableSet<String>>()
+                for (j in readJobs) { val k = j.id.split('|')[1]; for (r in (data.prereqs.of(k) + orderEdges[k].orEmpty())) dependents.getOrPut(r) { HashSet() } += k }
+                val outKeys = HashSet<String>()
+                var freed = 0.0
+                var progress = true
+                while (freed < over && progress) {
+                    progress = false
+                    for (j in ranked) {
+                        val k = j.id.split('|')[1]
+                        if (k in outKeys || dependents[k].orEmpty().any { it !in outKeys }) continue
+                        outKeys += k; freed += j.minutes(); cfDeferredJobs += listOf(j) + later(j); progress = true
+                        break   // re-scan from the lowest value: a lesson freed by this one may now be next
+                    }
+                }
+            }
+            // passes 2..4 up to their targets (95 / 90 / 85 % of the lessons by minutes, not more), highest value first; the rest of a
+            // pass is left out the same way (its time goes to the earlier passes / reviews that come first in the order)
+            val targets = settings.capacityConfig.passTargets
+            fun valueOf(j: CapacityFirst.Job): Double { val u = j.units.firstOrNull { it.lesson != null } ?: return 0.0
+                return CapacityFirst.lessonValue(data.subjectById[u.subjectId]?.coefficient ?: 1.0, u.lesson!!.estKonkurQuestions, u.lesson.konkurWeight, u.lesson.difficulty) }
+            for (k in 2..4) {
+                val t = targets.getOrNull(k - 1) ?: continue
+                if (t >= 0.999) continue
+                val pk = list.filter { j -> j.pass == k && j !in cfDeferredJobs && j.id.substringBefore('|').endsWith("#main") && j.id.substringBefore('|').substringBefore('#') !in cfFinalOnly && j.id.split('|').size == 3 }
+                val tot = pk.sumOf { it.minutes() }
+                if (tot <= 0) continue
+                var kept = 0.0
+                for (j in pk.sortedByDescending { valueOf(it) }) {
+                    if (kept >= t * tot - 1e-6) { val parts = j.id.split('|'); cfDeferredJobs += listOf(j) + (k + 1..6).mapNotNull { jobs["${parts[0]}|${parts[1]}|$it"] } }
+                    else kept += j.minutes()
+                }
+            }
+            if (cfDeferredJobs.isNotEmpty()) {
+                // unlink the left-out jobs: their predecessors lead straight to their successors (a book's order is kept)
+                for (d in cfDeferredJobs) {
+                    for ((a, _, _) in d.preds.toList()) for ((b, gp, gm) in d.succs.toList()) if (a !in cfDeferredJobs && b !in cfDeferredJobs) CapacityFirst.link(a, b, gp, gm)
+                    for ((a, _, _) in d.preds) a.succs.removeAll { it.first === d }
+                    for ((b, _, _) in d.succs) b.preds.removeAll { it.first === d }
+                    d.preds.clear(); d.succs.clear()
+                }
+                for (d in cfDeferredJobs) for (u in d.units) cfDeferred += u.id
+                if (System.getProperty("konkur.dbgVO") != null) System.err.println("VO deferred over=${settings.cfDeferMinutes} p1=" + cfDeferredJobs.filter { it.pass == 1 }.joinToString(" ") { it.id.split('|')[1] + "(" + it.minutes().toInt() + ")" } + " later=" + cfDeferredJobs.count { it.pass > 1 })
+                list = list.filter { it !in cfDeferredJobs }
+            }
+        }
         cfCapacity = cap.sum()
         var a = CapacityFirst.alap(start, cap, list, true)
         if (a.shortMinutes > 1.0) a = CapacityFirst.alap(start, cap, list, false)
@@ -2950,6 +3043,7 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
             println("CFDEBUG need=${cfNeed.roundToInt()} raw=${raw.sum().roundToInt()} sigma=${"%.3f".format(cfSigma)} cap=${cfCapacity.roundToInt()} short=${a.shortMinutes.roundToInt()} pref=${a.preferredGaps} jobs=${list.size} skippedEdges=$cfSkippedEdges by=$by")
         }
         for (j in list) for (u in j.units) { cfDl[u.id] = j.deadline; cfLs[u.id] = j.latestStart }
+        for (j in cfDeferredJobs) for (u in j.units) { cfDl[u.id] = kd + 365L + j.pass; cfLs[u.id] = kd }
         // v14 (Amir: «ریاضی جا می‌ماند»): every subject keeps its share of the pass work over the days — its share of all jobs'
         // minutes; [cfMainBlocks] gives the next block to the subject furthest behind that share unless a job is urgent
         cfShare.clear(); cfPlaced.clear(); cfPlacedTotal = 0.0
@@ -3000,6 +3094,8 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
     /** the soft rules (prerequisite, lesson-test day, new-lesson cap, preferred pass gap) hold while the job has slack */
     private fun cfAllow(u: WorkUnit): Boolean {
         if (!gate(u)) return false
+        // a left-out (lowest-value) lesson only on a day when nothing else of the passes can be placed
+        if (u.id in cfDeferred && !cfIdle) return false
         val urgent = cfUrgent(u)
         if (!urgent && (!prereqDone(u) || memoryDelayed(u))) return false
         if (!cfNewLessonOk(u, urgent)) return false
@@ -3087,7 +3183,16 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
                 }
                 if (better) { pick = c; pd = d; urgentPick = urgent; bestDef = def }
             }
-            if (pick == null) { if (!cfIdle) { cfIdle = true; continue }; break }
+            if (pick == null) { if (!cfIdle) { cfIdle = true; continue }
+                if (DBG_IDLE && cur.left - reserve >= 40) {
+                    val sb = StringBuilder("IDLE ${JalaliDate.ofEpochDay(day).toIso()} left=${cur.left - reserve}")
+                    for (c in ctxs) for (t in c.tracks) if (t.id.endsWith("#main")) {
+                        val u = t.units.firstOrNull { it.pass <= 1 && !it.finished && it.kind in FIRST_READ } ?: continue
+                        sb.append(" | ${u.id} av=${available(t, day)} g=${gate(u)} def=${u.id in cfDeferred} urg=${cfUrgent(u)} pre=${prereqDone(u)} mem=${memoryDelayed(u)} new=${cfNewLessonOk(u, cfUrgent(u))} rel=${cfReleased(u, true)} ramp=${rampHeld(c, day)}")
+                    }
+                    System.err.println(sb)
+                }
+                break }
             val okB = cfOneBlock(cur, pick, day, reserve)
             if (CF_TRACE != null && System.getProperty("konkur.cftraceAll") != null) println("CFPICK ${JalaliDate.ofEpochDay(day).toIso()} ${pick.id} dl=${JalaliDate.ofEpochDay(pd).toIso()} ok=$okB left=${cur.left} head=${cfBestTrack(pick, day)?.next()?.id}")
             if (okB) per[pick.id] = (per[pick.id] ?: 0) + 1 else skip += pick.id
@@ -3100,8 +3205,11 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
         val isVideo = cfBestTrack(c, day)?.next()?.kind == TaskKind.VIDEO
         val soft = if (isVideo) min(dayBlock?.last ?: 90, rule.block + 15) else rule.block
         // the day's last block may be shorter ([CapacityFirst.MIN_BLOCK]) when that is all the room left
-        val minLen = if (cur.left - reserve >= MB) MB else min(MB, CapacityFirst.MIN_BLOCK)
+        // v15.2: once nothing fits a normal block (cfIdle), the day's leftover windows (≥ [CapacityFirst.IDLE_MIN_BLOCK]′) still take
+        // the passes — measured at 4h05: 161 of 208 days ended with 40–75′ unused in windows shorter than a normal block
+        val minLen = if (cfIdle) min(MB, CapacityFirst.IDLE_MIN_BLOCK) else if (cur.left - reserve >= MB) MB else min(MB, CapacityFirst.MIN_BLOCK)
         val r = cur.room(minLen, min(90, soft + slack(soft)))
+        if (DBG_IDLE && cfIdle) System.err.println("IDLEBLOCK ${JalaliDate.ofEpochDay(day).toIso()} ${c.id} left=${cur.left - reserve} r=$r")
         if (r < minLen || cur.left - reserve < minLen) return false
         val hard = min(r, cur.left - reserve)
         val content = mainContent(c, min(soft, r), hard, day) ?: return false
@@ -3124,7 +3232,11 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
         val b = u.book; val l = u.lesson
         val nextPass = if (b != null && l != null) unitsById["rd:${b.id}:${l.n}:${u.pass + 1}"] else null
         if (nextPass != null && nextPass.doneAmt > 0) return
-        val chain = if (nextPass != null) CapacityFirst.CHAIN_MID else CapacityFirst.CHAIN_LAST
+        // v15.2 (Amir: «مرور پوششی همراه با خوندن»): a pass-1 lesson ALWAYS gets its short reviews +1 / +3 / +7 / +21 after the
+        // reading (compact, [CapacityFirst.SHORT_REVIEW_MIN]′ each) until its next pass starts; v14–v15.1 gave it +1 / +3 only, and
+        // at a tight budget those never found room (0 reviews in the whole plan at 4h05)
+        val shortChain = CapacityFirst.shortReviews(settings) && u.pass <= 1
+        val chain = if (shortChain) CapacityFirst.CHAIN_SHORT else if (nextPass != null) CapacityFirst.CHAIN_MID else CapacityFirst.CHAIN_LAST
         var prev = afterInterval; var anchor = doneDay
         while (true) {
             val next = chain.firstOrNull { it > prev } ?: return
@@ -3132,10 +3244,17 @@ internal class PlanBuilder(private val planner: Planner, private val data: Study
             val pr = input.progress[id]
             if ((pr?.done ?: 0.0) >= 0.999) { anchor = pr?.completedDay ?: (anchor + (next - prev)); prev = next; continue }
             val due = anchor + (next - prev)
-            if (due < kd - 2) dues += Due(id, u.id, u.subjectId, u.title, next, due, 10, u.pass)
+            if (due < kd - 2) {
+                val short = shortChain && next in CapacityFirst.CHAIN_SHORT
+                dues += Due(id, u.id, u.subjectId, u.title, next, due, if (short) CapacityFirst.SHORT_REVIEW_MIN else 10, u.pass)
+                if (short) cfShortIds += id
+            }
             return
         }
     }
+    /** v15.2: the compact short reviews (+1 / +3 / +7 / +21 of a pass-1 lesson) of the capacity-first plan */
+    private val cfShortIds = HashSet<String>()
+    private fun shortReview(d: Due): Boolean = ReviewLevels.isShort(d.interval) || d.itemId in cfShortIds
 
     /* ======================= v3 helpers ======================= */
 

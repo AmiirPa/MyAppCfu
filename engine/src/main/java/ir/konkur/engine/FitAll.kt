@@ -117,7 +117,11 @@ object FitAll {
     else "برای جا شدن همه‌ی درس‌ها در ${Fa.digits(st.passLessonsFull.size.coerceAtLeast(4))} دور، روزی ${Fa.duration(st.fitExtraPerDay)} بیشتر لازم است."
 
     /** v13.2: capacity-first plans count as fitted only when every lesson of every pass is placed in full */
-    private fun good(c: Check, s: PlanSettings): Boolean = if (CapacityFirst.on(s)) c.complete else c.ok
+    /** v15.2: a capacity-first plan is good when pass 1 is complete and passes 2..4 reach their targets (95 / 90 / 85 %, not 100) */
+    private fun good(c: Check, s: PlanSettings): Boolean = if (CapacityFirst.on(s)) {
+        val t = s.capacityConfig.passTargets
+        c.ok && (1 until minOf(4, c.shares.size)).all { k -> c.shares[k] >= (t.getOrElse(k) { 1.0 }) - 0.005 }
+    } else c.ok
 
     /** v13.2: the plan runs of the extra-minutes binary search stop here (10 h a day more is beyond any real day) */
     const val EXTRA_MAX = 600
@@ -182,7 +186,19 @@ object FitAll {
             if (s - next < 0.02 && lastOkS != null) break
             s = next
         }
-        val (r, c) = best!!
+        var (r, c) = best!!
+        // v15.2 (Amir + advisors): when not every Konkur lesson's first reading fits, ONE more run leaves out exactly that much work,
+        // taken from the LOWEST-value lessons ([CapacityFirst.lessonValue]) instead of the last lessons of each book
+        if (CapacityFirst.on(b) && CapacityFirst.valueOrder(b) && b.cfDeferMinutes < 0) {
+            val u = unplacedPass1(r) { sid -> planner.konkurSubjectId(sid, input.profile) }
+            if (u > 1.0) runCatching {
+                val inp2 = input.copy(settings = b.copy(fitScale = bestS, cfDeferMinutes = u.roundToInt()))
+                val r2 = planner.planOnce(inp2); runs++
+                val c2 = check(r2, inp2)
+                if (System.getProperty("konkur.dbgVO") != null) System.err.println("VO u=${u.roundToInt()} s=$bestS p1 base=${c.shares.firstOrNull()} vo=${c2.shares.firstOrNull()} p2 ${c.shares.getOrNull(1)}/${c2.shares.getOrNull(1)}")
+                if (c2.shares.firstOrNull() ?: 0.0 >= (c.shares.firstOrNull() ?: 0.0) - VALUE_ORDER_TOLERANCE) { r = r2; c = c2 }
+            }
+        }
         val inp = input.copy(settings = b.copy(fitScale = bestS))
         val days = studyDays(planner, inp, r)
         val fitted = good(c, inp.settings)
@@ -199,6 +215,19 @@ object FitAll {
         val capLine = cap?.let { capacityLine(it) }
         val l = line(st2)
         return r.copy(stats = st2, warnings = listOf(l) + listOfNotNull(capLine) + r.warnings, messages = listOf(l) + listOfNotNull(capLine) + r.messages)
+    }
+
+    /** v15.2: the value-ordered run is kept when its first reading is at most this much lower (the same minutes, other lessons) */
+    const val VALUE_ORDER_TOLERANCE = 0.02
+    /** v15.2: pass-1 work minutes (reading, tests, analysis) of the Konkur lessons NOT placed before the Konkur */
+    fun unplacedPass1(r: PlanResult, konkur: (String) -> Boolean = { true }): Double {
+        val got = HashMap<String, Double>()
+        for (bl in r.blocks) if (bl.epochDay < r.konkurDay && !bl.optional) for (p in bl.portions) got[p.itemId] = (got[p.itemId] ?: 0.0) + p.minutes + 0.5
+        val items = r.catalog.filter { it.pass <= 1 && !it.id.startsWith("dp:") && lessonOf(it.id) != null && konkur(it.subjectId) }
+        val byL = items.groupBy { lessonOf(it.id)!! }
+        val readKinds = READ
+        return byL.values.filter { l -> l.filter { it.kind in readKinds }.any { (got[it.id] ?: 0.0) < it.minutes - 1.0 } }
+            .sumOf { l -> l.sumOf { it.minutes } }
     }
 
     /** diagnostics: -Dkonkur.noCapacity skips the capacity plan in FitAll */

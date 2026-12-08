@@ -50,9 +50,33 @@ internal object CapacityFirst {
     const val DAY_RESERVE = 0
     /** HEURISTIC: the day's last pass block may be this short when that is all the room left (else 40′) */
     const val MIN_BLOCK = 20
+    /** HEURISTIC (v15.2): the shortest pass block in the day's leftover windows, once no normal block fits */
+    val IDLE_MIN_BLOCK: Int = System.getProperty("konkur.idleMin")?.toIntOrNull() ?: 15
     /** HEURISTIC: review chain between two passes (the next pass is itself the spaced review) and after the last pass */
     val CHAIN_MID: List<Int> = listOf(1, 3)
     val CHAIN_LAST: List<Int> = listOf(1, 7, 21, 45)
+    /** v15.2 (Amir: «مرور پوششی همراه با خوندن»): the short reviews every pass-1 lesson gets after its reading, until its next pass */
+    val CHAIN_SHORT: List<Int> = System.getProperty("konkur.shortChain")?.split(',')?.mapNotNull { it.trim().toIntOrNull() } ?: listOf(1, 3, 7, 21)
+    /** HEURISTIC: one compact short review = 5′ closed-book recall («۳ نکته بدون کتاب، بعد با کتاب چک کن»); a day's due ones share one block */
+    val SHORT_REVIEW_MIN: Int = System.getProperty("konkur.shortMin")?.toIntOrNull() ?: 5
+    /** the shortest review block of the capacity-first plan (two compact reviews) */
+    const val MIN_REVIEW_BLOCK = 10
+    /** HEURISTIC: the short reviews due on a day get at most this share of its budget (the rest waits a day, never dropped) */
+    const val SHORT_REVIEW_SHARE = 0.25
+    /** HEURISTIC: the share of the planned short reviews that really get a day before the Konkur (late lessons get fewer) */
+    const val REVIEW_REACH = 0.85
+    /** HEURISTIC: the share of the latest-finish capacity the day-by-day placement really fills (windows, 5′ rounding, nahaei
+     *  deadlines); measured at 4h05 in v15.2: the v14 plan placed 98 % of a pass-1 need of 0.87 × capacity */
+    val FILL: Double = System.getProperty("konkur.cfFill")?.toDoubleOrNull() ?: 0.85
+    /**
+     * v15.2 the value of a lesson when not every lesson fits: Konkur coefficient × how often it shows up in the Konkur (the
+     * book data's «est_konkur_questions», else its weight 1–5 / 2) × ease (difficulty 1 → ×1.3 … 5 → ×0.7). Lowest = left out first.
+     */
+    fun lessonValue(coefficient: Double, estQuestions: Double?, weight: Int, difficulty: Int): Double =
+        coefficient * (estQuestions?.takeIf { it > 0 } ?: (weight / 2.0)) * (1.0 + 0.15 * (3 - difficulty.coerceIn(1, 5)))
+    fun valueOrder(s: PlanSettings): Boolean = s.valueOrder && System.getProperty("konkur.noValueOrder") == null
+    /** on unless the -Dkonkur.noShortReviews switch (measurements) or the setting turns it off */
+    fun shortReviews(s: PlanSettings): Boolean = s.shortReviews && System.getProperty("konkur.noShortReviews") == null
 
     fun sigma(need: Double, capacity: Double): Double =
         if (capacity <= 0) SIGMA_MIN else (1.0 - need * (1 + MARGIN) / capacity).coerceIn(SIGMA_MIN, SIGMA_MAX)

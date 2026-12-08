@@ -88,6 +88,14 @@ class ClockTickReceiver : BroadcastReceiver() {
         val pr = goAsync()
         Widgets.scope.launch {
             try {
+                // v15.2: the day rolled over (DATE_CHANGED is not delivered to a manifest receiver since Android 8) → the plan of
+                // the new day is made sure of and EVERY widget is re-drawn; then the next midnight is armed
+                if (intent.getBooleanExtra("midnight", false)) {
+                    // (the plan itself is re-built by the T_MIDNIGHT alarm at 00:00:30; this is the widgets' own safety net)
+                    W4.updateAllNow(ctx)
+                    Widgets.scheduleMidnight(ctx)
+                    return@launch
+                }
                 for (k in W4.TICKING) W4.updateKind(ctx, k)
                 runCatching { ir.konkur.planner.notify.UiMode.check(ctx) }
                 if (Widgets.bitmapClock(ctx)) { W4.updateKind(ctx, W4Kind.CLOCK); W4.updateKind(ctx, W4Kind.TIMER) }
@@ -118,6 +126,7 @@ object Widgets {
     fun updateAll(ctx: Context) = W4.updateAll(ctx)
 
     fun scheduleClockTick(ctx: Context) {
+        runCatching { scheduleMidnight(ctx) }
         val am = ctx.getSystemService(AlarmManager::class.java)
         val pi = PendingIntent.getBroadcast(ctx, 9901, Intent(ctx, ClockTickReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val any = W4.anyPlaced(ctx, W4.TICKING)
@@ -133,6 +142,21 @@ object Widgets {
         // battery: non-waking (RTC), inexact 5-minute tick; it only runs while the phone is awake anyway.
         // Real changes (start, log, extend, pause, replan, block boundaries) update widgets immediately by event.
         val next = System.currentTimeMillis() + 5 * 60_000L
+        runCatching { am.setWindow(AlarmManager.RTC, next, 60_000L, pi) }
+    }
+
+    /**
+     * v15.2: a non-waking alarm 90 s after the next local midnight (after the T_MIDNIGHT re-plan) re-draws every widget (yesterday's sessions
+     * stayed on the home screen until the next event or the hourly system update). Re-armed by itself, at boot, after an
+     * app update and after a time / time-zone change (the receiver of those calls [scheduleClockTick]).
+     */
+    fun scheduleMidnight(ctx: Context) {
+        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
+        val pi = PendingIntent.getBroadcast(ctx, 9902, Intent(ctx, ClockTickReceiver::class.java).apply { action = "ir.konkur.planner.W4_MIDNIGHT"; putExtra("midnight", true) },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        am.cancel(pi)
+        if (!W4.anyPlaced(ctx, W4Kind.entries)) return
+        val next = java.time.LocalDate.now().plusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() + 90_000L
         runCatching { am.setWindow(AlarmManager.RTC, next, 60_000L, pi) }
     }
 

@@ -43,6 +43,9 @@ object KonkurApp {
         // v14 Phase B: the extra-minutes binary search over full plan runs is skipped on the phone (it took 15–25 s); the capacity
         // plan (0.4–2.6 s) still reports the minutes, shown only as a read-only line in Settings
         System.setProperty("konkur.fitNoSearch", "1")
+        // v15.2 (speed, Amir: «کند شده»): the capacity plan is no longer run inside EVERY re-plan (0.4–2.6 s each time); the
+        // «وقت کم و دورها» screen still runs it on demand, and the read-only coverage line comes from the plan itself
+        System.setProperty("konkur.noCapacity", "1")
     }
 
     /** the former Application.onCreate body; runs once per process, only on API 26+ and only when the planner is in use */

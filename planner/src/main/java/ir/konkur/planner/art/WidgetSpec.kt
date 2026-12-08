@@ -22,6 +22,8 @@ data class WidgetSpec(
 
         /** v9 row 47/48: «رنگ‌های گوشی» (Material You / One UI palette) — accent value that means «the phone's accent» */
         const val ACCENT_DYNAMIC = 1
+        /** v15.2 (AmPa corners 8–12): a widget card is 12dp unless its own style sets a corner (−1 = the launcher's system radius) */
+        const val DEFAULT_RADIUS = 12
         /** the phone's dynamic palette (Android 12+), null on older phones */
         data class Dyn(val bgLight: Int, val bgDark: Int, val accentLight: Int, val accentDark: Int)
 
@@ -47,7 +49,7 @@ data class WidgetSpec(
             val accent = when { st.accent == ACCENT_DYNAMIC -> dynAccent ?: accentDefault; st.accent != null -> st.accent; you -> dynAccent ?: accentDefault; else -> accentDefault }
             return WidgetSpec(family, LAYOUT_FONTS.indexOf(family).coerceAtLeast(0), (st.weight ?: 0).coerceIn(0, 2),
                 (st.fontScale ?: 1f).coerceIn(0.7f, 1.6f), g, fg, bg, Col.lum(bg) < 0.5f || seeThrough, auto, seeThrough,
-                opacity * 255 / 100, st.corner ?: -1, dense, st.hidden ?: emptySet(), st.showArabic ?: true, accent,
+                opacity * 255 / 100, st.corner ?: DEFAULT_RADIUS, dense, st.hidden ?: emptySet(), st.showArabic ?: true, accent,
                 (st.bitmapText ?: true) && sdk >= 31)
         }
     }

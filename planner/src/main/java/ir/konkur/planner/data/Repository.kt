@@ -137,7 +137,18 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
     fun meta(): PlanMeta = metaCache ?: runCatching { json.decodeFromString<PlanMeta>(metaFile.readText()) }.getOrDefault(PlanMeta()).also { metaCache = it }
     private fun saveMeta(m: PlanMeta) { metaCache = m; metaFile.writeText(json.encodeToString(m)) }
 
-    fun portions(b: BlockEntity): List<Portion> = runCatching { json.decodeFromString(portionList, b.portionsJson) }.getOrDefault(emptyList())
+    /** v15.2 (speed): decoded once per distinct JSON (the Today rows, widgets, notifications and titles decoded the same block
+     *  again and again on every recomposition / render) — an access-ordered LRU of 512 entries, keyed by the JSON string itself */
+    private val portionMemo = object : LinkedHashMap<String, List<Portion>>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Portion>>?) = size > 512
+    }
+    fun portions(b: BlockEntity): List<Portion> {
+        val k = b.portionsJson
+        synchronized(portionMemo) { portionMemo[k]?.let { return it } }
+        val v = runCatching { json.decodeFromString(portionList, k) }.getOrDefault(emptyList())
+        synchronized(portionMemo) { portionMemo[k] = v }
+        return v
+    }
     private fun credits(b: BlockEntity): Map<String, Double> {
         b.creditJson?.let { s -> runCatching { return json.decodeFromString(creditSer, s) } }
         val share = b.donePct / 100.0

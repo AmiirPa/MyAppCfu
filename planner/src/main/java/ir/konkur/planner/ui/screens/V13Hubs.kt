@@ -154,7 +154,7 @@ fun HubCard(e: HubEntry, accent: Color, onClick: () -> Unit) {
 }
 
 @Composable
-fun HubSections(sections: List<HubSection>, go: (String) -> Unit, notes: Map<String, String> = emptyMap()) {
+fun HubSections(sections: List<HubSection>, go: (String) -> Unit, notes: Map<String, String> = emptyMap(), blocks: Map<String, @Composable () -> Unit> = emptyMap()) {
     val k = LocalK.current
     sections.forEachIndexed { i, sec ->
         var open by rememberSaveable(sec.id) { mutableStateOf(!sec.advanced) }
@@ -177,6 +177,7 @@ fun HubSections(sections: List<HubSection>, go: (String) -> Unit, notes: Map<Str
             // v15.1: a quiet read-only line under a section (the needed minutes under «زمان و ظرفیت»; text only, no action)
             if (open) notes[sec.id]?.let { Text(Fa.text(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) }
+            if (open) blocks[sec.id]?.invoke()
         }
     }
 }
@@ -274,8 +275,11 @@ fun SettingsHub(vm: MainViewModel, go: (String) -> Unit) {
         // v15.1 (E): the one read-only needed-minutes line lives under «زمان و ظرفیت» (was inside «وقت کم و دورها»)
         val meta by vm.meta.collectAsStateWithLifecycle()
         LaunchedEffect(Unit) { vm.loadMeta() }
-        val quiet = remember(meta) { ir.konkur.planner.data.CapacitySummary.settingsLine(meta?.stats) }
-        HubSections(V13Menu.SETTINGS, go, quiet?.let { mapOf(V13Menu.TIME_SECTION to it) } ?: emptyMap())
+        // v15.2: the read-only coverage block (target vs what fits now, the daily time the target needs, the lessons that do not fit)
+        val cov = meta?.stats?.syllabus
+        val quiet = remember(meta) { if (cov != null) null else ir.konkur.planner.data.CapacitySummary.settingsLine(meta?.stats) }
+        HubSections(V13Menu.SETTINGS, go, quiet?.let { mapOf(V13Menu.TIME_SECTION to it) } ?: emptyMap(),
+            if (cov != null) mapOf(V13Menu.TIME_SECTION to @Composable { CoverageBlock(vm, cov, meta?.generatedAt ?: 0L) }) else emptyMap())
         Spacer(Modifier.height(90.dp))
     }
 }

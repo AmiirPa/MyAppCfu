@@ -38,7 +38,17 @@ object SubjectFa {
     /** v9: in Vazirmatn the middle dot «·» / «•» reads as a Persian zero «۰» (Amir 2026-12-03) → every such separator
      *  shown in the app becomes a Persian comma, not only the ones next to a digit */
     private val ANY_DOT = Regex("\\s*[·•]\\s*")
-    fun sep(s: String): String = s.replace(DOT_BY_DIGIT, "، ").replace(ANY_DOT, "، ").replace("،،", "،")
+    /** v15.2 (speed): memoized — called for every title of every row at every recomposition / widget render */
+    private val sepMemo = object : LinkedHashMap<String, String>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > 512
+    }
+    fun sep(s: String): String {
+        if (s.indexOf('·') < 0 && s.indexOf('•') < 0 && !s.contains("،،")) return s
+        synchronized(sepMemo) { sepMemo[s]?.let { return it } }
+        val r = s.replace(DOT_BY_DIGIT, "، ").replace(ANY_DOT, "، ").replace("،،", "،")
+        synchronized(sepMemo) { sepMemo[s] = r }
+        return r
+    }
 
     fun hasLatin(s: String): Boolean = s.any { it in 'a'..'z' || it in 'A'..'Z' }
 }
