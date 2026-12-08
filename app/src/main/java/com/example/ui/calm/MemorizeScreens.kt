@@ -188,7 +188,7 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                             text = "${faDigits(doneAll)} از ${faDigits(totalAll)} مورد حفظ شده",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(8.dp))
                         com.example.ui.calm.art.HeroBar(doneAll.toFloat() / totalAll)
@@ -397,7 +397,7 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
                             text = "${faDigits(doneAll)} از ${faDigits(totalAll)} مورد حفظ شده",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(8.dp))
                         com.example.ui.calm.art.HeroBar(doneAll.toFloat() / totalAll)
