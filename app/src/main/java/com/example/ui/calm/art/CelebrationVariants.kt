@@ -43,10 +43,19 @@ object CelebrationRotation {
     }
 }
 
-/** minimal-ui: هیچ جشن متحرکی پخش نمی‌شود. */
-@Suppress("UNUSED_PARAMETER")
 @Composable
-fun CelebrationBurst(variant: CelebrationVariant, modifier: Modifier = Modifier, intensity: Int = 1) = Unit
+fun CelebrationBurst(variant: CelebrationVariant, modifier: Modifier = Modifier, intensity: Int = 1) {
+    when (variant) {
+        CelebrationVariant.CONFETTI -> ConfettiBurst(modifier, count = 38 + intensity * 20)
+        else -> OneShotCanvas(modifier, if (variant == CelebrationVariant.RIBBONS) 3000 else 2800) { p ->
+            when (variant) {
+                CelebrationVariant.FIREWORKS -> fireworks(p, intensity)
+                CelebrationVariant.STAR_SHOWER -> starShower(p, intensity)
+                else -> ribbons(p)
+            }
+        }
+    }
+}
 
 /** بوم یک‌باره: پیشرفت ۰→۱؛ با کاهش حرکت روی ۰٫۴۵ ثابت. */
 @Composable

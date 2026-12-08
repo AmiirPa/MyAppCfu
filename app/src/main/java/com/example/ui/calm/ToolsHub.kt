@@ -191,6 +191,7 @@ fun StudyResourcesScreen(nav: CalmNavigator) {
                 titleLarge = false,
                 tag = "resources_hero",
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
+                art = { m -> com.example.ui.calm.art.GearsArt(m) }
             )
         }
         hubSection("memo", "رمزها و واژه‌نامه", memo, nav)

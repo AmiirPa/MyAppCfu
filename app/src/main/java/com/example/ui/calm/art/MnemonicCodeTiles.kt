@@ -245,7 +245,7 @@ fun LetterGem(letter: String, color: Color, index: Int, small: Boolean, modifier
             modifier = Modifier.padding(horizontal = if (small) 6.dp else 8.dp),
             style = (if (small || long) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge)
                 .merge(TextStyle(textAlign = TextAlign.Center, textDirection = TextDirection.ContentOrRtl)),
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.ExtraBold,
             color = Color.White,
             maxLines = 1,
             softWrap = false

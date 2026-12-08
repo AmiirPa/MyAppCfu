@@ -3,9 +3,9 @@
      because edge-to-edge is enforced by the platform and controlled via enableEdgeToEdge(). -->
 <resources>
     <style name="Theme.MyApplication" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#FF121212</item>
-        <item name="android:colorBackground">#FF121212</item>
-        <item name="android:windowSplashScreenBackground">#FF121212</item>
+        <item name="android:windowBackground">#FF131416</item>
+        <item name="android:colorBackground">#FF131416</item>
+        <item name="android:windowSplashScreenBackground">#FF131416</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon</item>
         <item name="android:windowSplashScreenIconBackgroundColor">#FF0E1318</item>
     </style>

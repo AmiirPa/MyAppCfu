@@ -367,7 +367,11 @@ fun CalmAppRoot(
             else -> 840.dp
         }
 
-        // minimal-ui: هیچ پس‌زمینهٔ تزئینی (صحنه، هاله، ذرات) پشت صفحه‌ها رسم نمی‌شود؛ فقط رنگ زمینهٔ تم.
+        if (!immersive) {
+            // شب: هالهٔ رنگی و ذرات نور بسیار ظریف زیر همهٔ صفحه‌ها (فقط تم تیره/مشکی).
+            com.example.ui.calm.art.NightAmbience(Modifier.fillMaxSize())
+            com.example.ui.calm.art.backgrounds.AppBackgroundHost(com.example.ui.calm.art.backgrounds.backgroundSubjectOf(top))
+        }
 
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -394,7 +398,7 @@ fun CalmAppRoot(
             ) {
                 if (useNavigationRail && !immersive) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = MaterialTheme.colorScheme.surface,
                         windowInsets = WindowInsets(0, 0, 0, 0),
                         modifier = Modifier
                             .fillMaxHeight()
@@ -412,9 +416,11 @@ fun CalmAppRoot(
                                     selected = selected,
                                     onClick = { selectTab(t) },
                                     icon = {
-                                        Icon(
-                                            imageVector = if (selected) t.selectedIcon else t.icon,
-                                            contentDescription = null,
+                                        com.example.ui.calm.art.NavGlyphIcon(
+                                            glyph = t.glyph(),
+                                            progress = if (selected) 1f else 0f,
+                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            accent = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
                                             modifier = Modifier.size(24.dp)
                                         )
                                     },
@@ -422,7 +428,7 @@ fun CalmAppRoot(
                                         Text(
                                             text = t.label,
                                             style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                             maxLines = 1,
                                             softWrap = false
                                         )
@@ -431,7 +437,7 @@ fun CalmAppRoot(
                                     colors = NavigationRailItemDefaults.colors(
                                         selectedIconColor = MaterialTheme.colorScheme.primary,
                                         selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     ),
@@ -440,7 +446,7 @@ fun CalmAppRoot(
                             }
                         }
                     }
-                    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 }
 
                 // perf: پیشرفت «بازگشت پیش‌بینانه» فقط داخل graphicsLayer خوانده می‌شود (مرحلهٔ رسم)،

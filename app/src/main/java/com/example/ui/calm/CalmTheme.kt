@@ -32,13 +32,88 @@ import com.example.ui.theme.LocalAppThemeController
 import com.example.ui.calm.ds.amoledBlack
 
 /*
- * طراحی مینیمال (minimal-ui)
- * -------------------------
- * زمینهٔ تقریباً سفید / تقریباً مشکی، سطح‌های تخت با خط مویی، بدون سایه و گرادیان،
- * فقط یک رنگ تأکیدی، و مقیاس تایپوگرافی یکدست با وزیرمتن.
+ * طراحی مدرن و خوانا (Modern Editorial Academic UI)
+ * ------------------------------------------------
+ * پس‌زمینهٔ روشنِ تمیز و سطح‌های سفید برجسته در حالت روز، و سرمه‌ایِ زغالیِ چشم‌نواز
+ * با کارت‌های لایه‌دار در حالت شب؛ همراه با کنتراست خوانا و گوشه‌های گرد هماهنگ.
  */
 
-// minimal-ui: پالت در ds/CalmDesign.kt › MinimalScheme تعریف شده است (یک پالت خنثی + یک رنگ تأکیدی).
+private val Accent = Color(0xFF0F766E)
+private val AccentDark = Color(0xFF2DD4BF)
+
+private val CalmLight: ColorScheme = lightColorScheme(
+    primary = Accent,
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFCCFBF1),
+    onPrimaryContainer = Color(0xFF042F2E),
+    secondary = Color(0xFF4F46E5),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFE0E7FF),
+    onSecondaryContainer = Color(0xFF1E1B4B),
+    tertiary = Color(0xFFD97706),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFFEF3C7),
+    onTertiaryContainer = Color(0xFF451A03),
+    background = Color(0xFFF6F7FB),
+    onBackground = Color(0xFF0F172A),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF0F172A),
+    surfaceVariant = Color(0xFFE3E8F2),
+    onSurfaceVariant = Color(0xFF5B6478),
+    surfaceTint = Color.Transparent,
+    outline = Color(0xFF94A3B8),
+    outlineVariant = Color(0xFFD8DEEA),
+    error = Color(0xFFDC2626),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFEE2E2),
+    onErrorContainer = Color(0xFF7F1D1D),
+    inverseSurface = Color(0xFF1E293B),
+    inverseOnSurface = Color(0xFFF8FAFC),
+    inversePrimary = AccentDark,
+    scrim = Color(0xFF000000),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF9FAFD),
+    surfaceContainer = Color(0xFFF2F4F9),
+    surfaceContainerHigh = Color(0xFFEBEEF5),
+    surfaceContainerHighest = Color(0xFFE3E7F0)
+)
+
+private val CalmDark: ColorScheme = darkColorScheme(
+    primary = AccentDark,
+    onPrimary = Color(0xFF042F2E),
+    primaryContainer = Color(0xFF115E59),
+    onPrimaryContainer = Color(0xFFCCFBF1),
+    secondary = Color(0xFFA5B4FC),
+    onSecondary = Color(0xFF1E1B4B),
+    secondaryContainer = Color(0xFF273058),
+    onSecondaryContainer = Color(0xFFE0E7FF),
+    tertiary = Color(0xFFFBBF24),
+    onTertiary = Color(0xFF451A03),
+    tertiaryContainer = Color(0xFF4B3210),
+    onTertiaryContainer = Color(0xFFFEF3C7),
+    background = Color(0xFF0A0E1A),
+    onBackground = Color(0xFFF1F5F9),
+    surface = Color(0xFF1A2135),
+    onSurface = Color(0xFFF1F5F9),
+    surfaceVariant = Color(0xFF2E3854),
+    onSurfaceVariant = Color(0xFF94A3B8),
+    surfaceTint = Color.Transparent,
+    outline = Color(0xFF64748B),
+    outlineVariant = Color(0xFF3A4566),
+    error = Color(0xFFF87171),
+    onError = Color(0xFF450A0A),
+    errorContainer = Color(0xFF7F1D1D),
+    onErrorContainer = Color(0xFFFEE2E2),
+    inverseSurface = Color(0xFFF1F5F9),
+    inverseOnSurface = Color(0xFF0F172A),
+    inversePrimary = Accent,
+    scrim = Color(0xFF000000),
+    surfaceContainerLowest = Color(0xFF070C17),
+    surfaceContainerLow = Color(0xFF141A2B),
+    surfaceContainer = Color(0xFF1A2135),
+    surfaceContainerHigh = Color(0xFF222B42),
+    surfaceContainerHighest = Color(0xFF2E3854)
+)
 
 /** رنگ «درست» واضح برای بازخورد سؤال‌ها و تکمیل درس‌ها. */
 val CalmSuccess: Color @Composable get() =
@@ -47,14 +122,26 @@ val CalmSuccess: Color @Composable get() =
 val CalmShapes = calmShapes(1f)
 
 /** شکل‌های گوشه‌گرد با ضریب سبک گوشه (تیز/نرم/گرد) از تنظیمات شخصی‌سازی. */
-@Suppress("UNUSED_PARAMETER")
 fun calmShapes(factor: Float): Shapes = Shapes(
-    // minimal-ui: گوشه‌های کوچک و ثابت (۶/۸/۱۲/۱۴/۱۶)؛ گزینهٔ «سبک گوشه» دیگر اثری ندارد.
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(14.dp),
-    extraLarge = RoundedCornerShape(16.dp)
+    // ui-beauty: گوشه‌های کمی نرم‌تر و پله‌های منظم‌تر (۱۲/۱۶/۲۰/۲۶/۳۲) برای حس «کارت‌های لایه‌دار».
+    extraSmall = RoundedCornerShape((12 * factor).dp),
+    small = RoundedCornerShape((16 * factor).dp),
+    medium = RoundedCornerShape((20 * factor).dp),
+    large = RoundedCornerShape((26 * factor).dp),
+    extraLarge = RoundedCornerShape((32 * factor).dp)
+)
+
+/** نسخهٔ مشکی خالص (AMOLED) سطح‌های تیره برای صفحه‌های OLED. */
+private fun ColorScheme.amoled(): ColorScheme = copy(
+    background = Color(0xFF000000),
+    surface = Color(0xFF0B0B0F),
+    surfaceVariant = Color(0xFF262631),
+    surfaceContainerLowest = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF07070A),
+    surfaceContainer = Color(0xFF0D0D12),
+    surfaceContainerHigh = Color(0xFF1A1A22),
+    surfaceContainerHighest = Color(0xFF26262F),
+    outlineVariant = Color(0xFF34343F)
 )
 
 /** ارتفاع خط متقارن و بدون بریدن (مثل پیش‌فرض Material 3) برای همهٔ سبک‌های متن. */
@@ -209,8 +296,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val prefs = remember { CalmPrefs(context) }
 
     // رنگ: پایه از پالت انتخابی یا رنگ پویای سیستم می‌آید؛ سطح‌های خنثی آرام ثابت‌اند.
-    // minimal-ui: رنگ پویای سیستم خاموش است؛ همیشه همان پالت خنثی با یک رنگ تأکیدی.
-    val dynamicEnabled = false
+    val dynamicEnabled = controller.useDynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
     val ui = com.example.ui.theme.rememberUiPrefs()
     val amoled = dark && ui.amoledBlack
     val calmPalette = prefs.palette
@@ -258,7 +344,8 @@ fun CalmTheme(content: @Composable () -> Unit) {
         LocalLayoutDirection provides layoutDirection,
         LocalCalmPrefs provides prefs,
         com.example.ui.calm.reading.LocalArabicFont provides arabicFontSpec,
-        androidx.compose.ui.platform.LocalDensity provides responsiveDensity
+        androidx.compose.ui.platform.LocalDensity provides responsiveDensity,
+        com.example.ui.calm.art.backgrounds.LocalAppBackground provides com.example.ui.calm.art.backgrounds.rememberBackgroundPrefs().kind
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

@@ -847,16 +847,27 @@ private fun buildEmphasizedAnnotatedString(
 
 @Composable
 private fun SectionKicker(text: String, kind: com.example.ui.calm.art.GlyphKind = com.example.ui.calm.art.GlyphKind.INTRO) {
-    // minimal-ui: برچسب بخش = نشانهٔ خطی خنثی + متن؛ بدون کپسول گرادیانی.
+    // v7 فوق‌گرافیکی: برچسب بخش به شکل کپسول گرادیانی با نشانهٔ متحرک مخصوص همان نوع بخش
     val c = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        com.example.ui.calm.art.GlyphBadge(kind, c.primary, size = 22.dp)
+    val dark = c.background.red < 0.5f
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(
+                androidx.compose.ui.graphics.Brush.horizontalGradient(
+                    listOf(c.primary.copy(alpha = if (dark) 0.24f else 0.12f), c.tertiary.copy(alpha = if (dark) 0.18f else 0.08f))
+                )
+            )
+            .padding(start = 5.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)
+    ) {
+        com.example.ui.calm.art.GlyphBadge(kind, c.primary, size = 24.dp)
         Spacer(Modifier.width(6.dp))
         Text(
             text,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = c.onSurfaceVariant
+            fontWeight = FontWeight.Bold,
+            color = c.primary
         )
     }
     Spacer(Modifier.height(10.dp))
@@ -913,7 +924,14 @@ private fun IntroSection(
         accent = subjectColor,
         titleLarge = false,
         titleMaxLines = 4,
+        artSize = 92.dp,
+        minHeight = 150.dp,
         tag = "lesson_hero",
+        motifSubjectId = subjectId,
+        artModifier = Modifier.sharedArt(lessonArtKey(lesson.id)),
+        art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
+        // v8: پس‌زمینهٔ یکتای همین درس (نقش‌مایهٔ کتاب + هش درس) با حرکت ظریف حلقهٔ مشترک
+        backdrop = { m -> com.example.ui.calm.art.LessonHeroArt(lesson, m) },
         footer = {
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -925,6 +943,11 @@ private fun IntroSection(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.testTag("lesson_hero_book")
                 ) {
+                    // «نمایش تصاویر» خاموش ← بدون جلد مصوّر (همان قاعدهٔ پس‌زمینهٔ درس)
+                    if (com.example.ui.calm.art.illustrationsOn()) {
+                        com.example.ui.calm.art.BookCoverObject(subjectId, lesson.grade, width = 20.dp, corner = 4.dp)
+                        Spacer(Modifier.width(6.dp))
+                    }
                     com.example.ui.calm.art.GlassChip(bookName)
                 }
                 com.example.ui.calm.art.GlassChip("${faDigits(sectionCount)} بخش", strong = true)
@@ -1105,6 +1128,7 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         ) { ReadingText(detailText, accent, cardBullets = true) }
     }
     if (s.withDiagram) LessonVisualLabEntry(lesson, accent)
+    StepOrnament(lesson)
 }
 
 /**
@@ -1126,6 +1150,18 @@ private fun LessonVisualLabEntry(lesson: ZeroLesson, accent: Color) {
     ) {
         LessonInteractiveVisualCard(lesson = lesson, subjectColor = accent)
     }
+}
+
+/** نوار تزئینی پایان هر گام با نقش‌مایهٔ همان درس. */
+@Composable
+private fun StepOrnament(lesson: ZeroLesson) {
+    val subjectId = remember(lesson.id) { lesson.normalizedSubjectId() }
+    Spacer(Modifier.height(22.dp))
+    com.example.ui.calm.art.SectionOrnament(
+        subjectId,
+        MaterialTheme.colorScheme.primary,
+        Modifier.fillMaxWidth().height(34.dp)
+    )
 }
 
 @Composable
@@ -1451,8 +1487,18 @@ fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
 
 @Composable
 private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
-    Spacer(Modifier.height(32.dp))
-    Text("درس تمام شد", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+    if (com.example.ui.theme.rememberUiPrefs().showIllustrations) {
+        // v7 فوق‌گرافیکی ۲: پرتوهای نور + انفجار کاغذ رنگی + جام شناور
+        Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+            com.example.ui.calm.art.ConfettiBurst(Modifier.fillMaxSize(), count = 56)
+            com.example.ui.calm.art.ArtStage(Modifier.size(180.dp), accent = Color(0xFFF59E0B)) { m ->
+                com.example.ui.calm.art.TrophyArt(m)
+            }
+        }
+    } else {
+        Spacer(Modifier.height(32.dp))
+    }
+    Text("آفرین!", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
     Spacer(Modifier.height(8.dp))
     Text(
         "این درس تمام شد و ذخیره شد. مرورش به‌موقع در «امروز» می‌آید.",
@@ -1467,7 +1513,7 @@ private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onB
             val nextTitle = remember(next.title) {
                 runCatching { BidiFormatter.formatMixedPersianText(next.title) }.getOrDefault(next.title)
             }
-            Text(nextTitle, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(nextTitle, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
             Spacer(Modifier.height(16.dp))
             PrimaryAction("برو به درس بعدی") { onNext(next) }
         }
