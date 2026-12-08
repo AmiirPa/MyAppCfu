@@ -56,14 +56,35 @@ class UiPersonalization private constructor(context: Context) {
 
     var amoledBlack by mutableStateOf(prefs.getBoolean(K_AMOLED, false)); private set
     var animationLevel by mutableStateOf(enumOr(K_ANIM, AnimationLevel.FULL)); private set
-    var cornerStyle by mutableStateOf(enumOr(K_CORNER, CardCornerStyle.SOFT)); private set
-    var density by mutableStateOf(enumOr(K_DENSITY, UiDensity.COMFORTABLE)); private set
-    var backgroundStyle by mutableStateOf(enumOr(K_BG, BackgroundStyle.DAWN)); private set
-    var navLabelMode by mutableStateOf(enumOr(K_NAV_LABEL, NavLabelMode.ALWAYS)); private set
+    /** مقدار ذخیره‌شدهٔ کاربر (در سبک کلاسیک همین اعمال می‌شود). */
+    var cornerStyleStored by mutableStateOf(enumOr(K_CORNER, CardCornerStyle.SOFT)); private set
+    /** مقدار مؤثر: در سبک مینیمال ثابت (CardCornerStyle.SOFT)، در کلاسیک همان مقدار کاربر. */
+    val cornerStyle: CardCornerStyle get() = if (UiStyleState.minimal) CardCornerStyle.SOFT else cornerStyleStored
+    /** مقدار ذخیره‌شدهٔ کاربر (در سبک کلاسیک همین اعمال می‌شود). */
+    var densityStored by mutableStateOf(enumOr(K_DENSITY, UiDensity.COMFORTABLE)); private set
+    /** مقدار مؤثر: در سبک مینیمال ثابت (UiDensity.COMFORTABLE)، در کلاسیک همان مقدار کاربر. */
+    val density: UiDensity get() = if (UiStyleState.minimal) UiDensity.COMFORTABLE else densityStored
+    /** مقدار ذخیره‌شدهٔ کاربر (در سبک کلاسیک همین اعمال می‌شود). */
+    var backgroundStyleStored by mutableStateOf(enumOr(K_BG, BackgroundStyle.DAWN)); private set
+    /** مقدار مؤثر: در سبک مینیمال ثابت (BackgroundStyle.NONE)، در کلاسیک همان مقدار کاربر. */
+    val backgroundStyle: BackgroundStyle get() = if (UiStyleState.minimal) BackgroundStyle.NONE else backgroundStyleStored
+    /** مقدار ذخیره‌شدهٔ کاربر (در سبک کلاسیک همین اعمال می‌شود). */
+    var navLabelModeStored by mutableStateOf(enumOr(K_NAV_LABEL, NavLabelMode.ALWAYS)); private set
+    /** مقدار مؤثر: در سبک مینیمال ثابت (NavLabelMode.ALWAYS)، در کلاسیک همان مقدار کاربر. */
+    val navLabelMode: NavLabelMode get() = if (UiStyleState.minimal) NavLabelMode.ALWAYS else navLabelModeStored
     var hapticsEnabled by mutableStateOf(prefs.getBoolean(K_HAPTICS, true)); private set
-    var showIllustrations by mutableStateOf(prefs.getBoolean(K_ART, true)); private set
-    var gradientAccents by mutableStateOf(prefs.getBoolean(K_GRADIENT, true)); private set
-    var floatingNavBar by mutableStateOf(prefs.getBoolean(K_FLOAT_NAV, true)); private set
+    /** مقدار ذخیره‌شدهٔ کاربر (در سبک کلاسیک همین اعمال می‌شود). */
+    var showIllustrationsStored by mutableStateOf(prefs.getBoolean(K_ART, true)); private set
+    /** مقدار مؤثر: در سبک مینیمال ثابت (false)، در کلاسیک همان مقدار کاربر. */
+    val showIllustrations: Boolean get() = if (UiStyleState.minimal) false else showIllustrationsStored
+    /** مقدار ذخیره‌شدهٔ کاربر (در سبک کلاسیک همین اعمال می‌شود). */
+    var gradientAccentsStored by mutableStateOf(prefs.getBoolean(K_GRADIENT, true)); private set
+    /** مقدار مؤثر: در سبک مینیمال ثابت (false)، در کلاسیک همان مقدار کاربر. */
+    val gradientAccents: Boolean get() = if (UiStyleState.minimal) false else gradientAccentsStored
+    /** مقدار ذخیره‌شدهٔ کاربر (در سبک کلاسیک همین اعمال می‌شود). */
+    var floatingNavBarStored by mutableStateOf(prefs.getBoolean(K_FLOAT_NAV, true)); private set
+    /** مقدار مؤثر: در سبک مینیمال ثابت (false)، در کلاسیک همان مقدار کاربر. */
+    val floatingNavBar: Boolean get() = if (UiStyleState.minimal) false else floatingNavBarStored
 
     private inline fun <reified T : Enum<T>> enumOr(key: String, def: T): T {
         val raw = prefs.getString(key, null) ?: return def
@@ -71,7 +92,7 @@ class UiPersonalization private constructor(context: Context) {
     }
 
     /** نمایش انیمیشن‌های تزئینی بی‌پایان (شناوری، چرخش، درخشش). */
-    val decorativeMotion: Boolean get() = animationLevel == AnimationLevel.FULL
+    val decorativeMotion: Boolean get() = !UiStyleState.minimal && animationLevel == AnimationLevel.FULL
 
     /** نمایش انیمیشن‌های گذار و ورود (خاموش فقط در سطح «خاموش»). */
     val transitionMotion: Boolean get() = animationLevel != AnimationLevel.OFF
@@ -82,27 +103,27 @@ class UiPersonalization private constructor(context: Context) {
         runCatching { com.example.widget.StudyWidgetProvider.updateAllWidgets(appContext) }
     }
     fun updateAnimationLevel(v: AnimationLevel) { animationLevel = v; prefs.edit().putString(K_ANIM, v.name).apply() }
-    fun updateCornerStyle(v: CardCornerStyle) { cornerStyle = v; prefs.edit().putString(K_CORNER, v.name).apply() }
-    fun updateDensity(v: UiDensity) { density = v; prefs.edit().putString(K_DENSITY, v.name).apply() }
-    fun updateBackgroundStyle(v: BackgroundStyle) { backgroundStyle = v; prefs.edit().putString(K_BG, v.name).apply() }
-    fun updateNavLabelMode(v: NavLabelMode) { navLabelMode = v; prefs.edit().putString(K_NAV_LABEL, v.name).apply() }
+    fun updateCornerStyle(v: CardCornerStyle) { cornerStyleStored = v; prefs.edit().putString(K_CORNER, v.name).apply() }
+    fun updateDensity(v: UiDensity) { densityStored = v; prefs.edit().putString(K_DENSITY, v.name).apply() }
+    fun updateBackgroundStyle(v: BackgroundStyle) { backgroundStyleStored = v; prefs.edit().putString(K_BG, v.name).apply() }
+    fun updateNavLabelMode(v: NavLabelMode) { navLabelModeStored = v; prefs.edit().putString(K_NAV_LABEL, v.name).apply() }
     fun updateHaptics(v: Boolean) { hapticsEnabled = v; prefs.edit().putBoolean(K_HAPTICS, v).apply() }
-    fun updateShowIllustrations(v: Boolean) { showIllustrations = v; prefs.edit().putBoolean(K_ART, v).apply() }
-    fun updateGradientAccents(v: Boolean) { gradientAccents = v; prefs.edit().putBoolean(K_GRADIENT, v).apply() }
-    fun updateFloatingNavBar(v: Boolean) { floatingNavBar = v; prefs.edit().putBoolean(K_FLOAT_NAV, v).apply() }
+    fun updateShowIllustrations(v: Boolean) { showIllustrationsStored = v; prefs.edit().putBoolean(K_ART, v).apply() }
+    fun updateGradientAccents(v: Boolean) { gradientAccentsStored = v; prefs.edit().putBoolean(K_GRADIENT, v).apply() }
+    fun updateFloatingNavBar(v: Boolean) { floatingNavBarStored = v; prefs.edit().putBoolean(K_FLOAT_NAV, v).apply() }
 
     fun resetAll() {
         prefs.edit().clear().apply()
         amoledBlack = false
         animationLevel = AnimationLevel.FULL
-        cornerStyle = CardCornerStyle.SOFT
-        density = UiDensity.COMFORTABLE
-        backgroundStyle = BackgroundStyle.DAWN
-        navLabelMode = NavLabelMode.ALWAYS
+        cornerStyleStored = CardCornerStyle.SOFT
+        densityStored = UiDensity.COMFORTABLE
+        backgroundStyleStored = BackgroundStyle.DAWN
+        navLabelModeStored = NavLabelMode.ALWAYS
         hapticsEnabled = true
-        showIllustrations = true
-        gradientAccents = true
-        floatingNavBar = true
+        showIllustrationsStored = true
+        gradientAccentsStored = true
+        floatingNavBarStored = true
     }
 
     companion object {
@@ -121,6 +142,7 @@ class UiPersonalization private constructor(context: Context) {
 
         fun get(context: Context): UiPersonalization =
             instance ?: synchronized(this) {
+                UiStyleState.init(context)
                 instance ?: UiPersonalization(context.applicationContext).also { instance = it }
             }
     }

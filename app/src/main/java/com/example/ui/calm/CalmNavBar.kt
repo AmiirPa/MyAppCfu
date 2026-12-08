@@ -72,6 +72,11 @@ fun CalmTab.glyph(): NavGlyph = when (this) {
  */
 @Composable
 fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) CalmBottomBarMinimal(selected = selected, onSelect = onSelect) else CalmBottomBarClassic(selected = selected, onSelect = onSelect)
+}
+
+@Composable
+private fun CalmBottomBarClassic(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     val prefs = rememberUiPrefs()
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
@@ -163,7 +168,51 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
 }
 
 @Composable
+private fun CalmBottomBarMinimal(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        color = c.background,
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("app_bottom_nav_bar")
+    ) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
+            androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = c.outlineVariant)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CalmTab.entries.forEach { t ->
+                    NavItem(
+                        tab = t,
+                        selected = t == selected,
+                        onClick = { onSelect(t) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun NavItem(
+    tab: CalmTab,
+    selected: Boolean,
+    labelMode: NavLabelMode,
+    onClick: () -> Unit,
+    onIconCenter: (Offset) -> Unit,
+    modifier: Modifier
+) {
+    if (com.example.ui.theme.isMinimalUi()) NavItemMinimal(tab = tab, selected = selected, labelMode = labelMode, onClick = onClick, onIconCenter = onIconCenter, modifier = modifier) else NavItemClassic(tab = tab, selected = selected, labelMode = labelMode, onClick = onClick, onIconCenter = onIconCenter, modifier = modifier)
+}
+
+@Composable
+private fun NavItemClassic(
     tab: CalmTab,
     selected: Boolean,
     labelMode: NavLabelMode,
@@ -248,5 +297,45 @@ private fun NavItem(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun NavItemMinimal(
+    tab: CalmTab,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier
+) {
+    val c = MaterialTheme.colorScheme
+    val haptic = rememberHaptic()
+    val color = if (selected) c.primary else c.onSurfaceVariant
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .clickable(role = Role.Tab) {
+                if (!selected) haptic()
+                onClick()
+            }
+            .semantics { this.selected = selected; contentDescription = tab.label }
+            .testTag("nav_tab_${tab.name.lowercase()}"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        androidx.compose.material3.Icon(
+            imageVector = if (selected) tab.selectedIcon else tab.icon,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(24.dp)
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = tab.label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = color,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }

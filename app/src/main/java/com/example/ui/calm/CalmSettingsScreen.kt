@@ -74,6 +74,25 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
     ) {
         item(key = "hdr") { BackHeader("تنظیمات", onBack = { nav.pop() }) }
 
+        // ───────── سبک رابط کاربری (مینیمال / کلاسیک) ─────────
+        item(key = "ui_style") {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val style = com.example.ui.theme.rememberUiStyle()
+            val styles = com.example.ui.theme.UiStyle.entries
+            SettingsGroup("سبک رابط کاربری") {
+                Segmented(
+                    options = listOf("مینیمال", "کلاسیک"),
+                    selected = styles.indexOf(style),
+                    tagPrefix = "ui_style"
+                ) { i -> com.example.ui.theme.UiStyleState.update(context, styles[i]) }
+                SettingHint(
+                    if (style == com.example.ui.theme.UiStyle.MINIMAL)
+                        "ساده و تخت: یک رنگ تأکیدی، بدون تصاویر تزئینی و پس‌زمینه. شکل‌ها و نمودارهای آموزشی درس‌ها همیشه نمایش داده می‌شوند."
+                    else "رابط کاربری کامل با همهٔ تصاویر، رنگ‌ها، کارت‌ها، انیمیشن‌ها و پس‌زمینه‌ها."
+                )
+            }
+        }
+
         // ───────── ظاهر ─────────
         item(key = "appearance") {
             SettingsGroup("ظاهر") {
@@ -97,6 +116,8 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     }
                 }
                 SettingHint("«مشکی» برای صفحه‌های OLED و صرفه‌جویی باتری است.")
+                // پالت، رنگ پویا و پس‌زمینه فقط در سبک کلاسیک اثر دارند (در مینیمال پنهان‌اند، نه حذف).
+                if (!com.example.ui.theme.isMinimalUi()) {
                 SettingDivider()
                 SettingLabel("رنگ‌ها")
                 PaletteRow(
@@ -119,6 +140,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 SettingLabel("پس‌زمینه")
                 com.example.ui.calm.art.backgrounds.AppBackgroundPicker()
                 SettingHint("حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود.")
+                }
             }
         }
 

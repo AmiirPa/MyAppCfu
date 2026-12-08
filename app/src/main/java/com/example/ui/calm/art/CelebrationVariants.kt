@@ -45,6 +45,11 @@ object CelebrationRotation {
 
 @Composable
 fun CelebrationBurst(variant: CelebrationVariant, modifier: Modifier = Modifier, intensity: Int = 1) {
+    if (com.example.ui.theme.isMinimalUi()) CelebrationBurstMinimal(variant = variant, modifier = modifier, intensity = intensity) else CelebrationBurstClassic(variant = variant, modifier = modifier, intensity = intensity)
+}
+
+@Composable
+private fun CelebrationBurstClassic(variant: CelebrationVariant, modifier: Modifier = Modifier, intensity: Int = 1) {
     when (variant) {
         CelebrationVariant.CONFETTI -> ConfettiBurst(modifier, count = 38 + intensity * 20)
         else -> OneShotCanvas(modifier, if (variant == CelebrationVariant.RIBBONS) 3000 else 2800) { p ->
@@ -56,6 +61,10 @@ fun CelebrationBurst(variant: CelebrationVariant, modifier: Modifier = Modifier,
         }
     }
 }
+
+@Suppress("UNUSED_PARAMETER")
+@Composable
+private fun CelebrationBurstMinimal(variant: CelebrationVariant, modifier: Modifier = Modifier, intensity: Int = 1) = Unit
 
 /** بوم یک‌باره: پیشرفت ۰→۱؛ با کاهش حرکت روی ۰٫۴۵ ثابت. */
 @Composable

@@ -180,6 +180,22 @@ fun BookHero(
     modifier: Modifier = Modifier,
     footer: (@Composable () -> Unit)? = null
 ) {
+    if (com.example.ui.theme.isMinimalUi()) BookHeroMinimal(subjectId = subjectId, grade = grade, eyebrow = eyebrow, title = title, subtitle = subtitle, fraction = fraction, progressLabel = progressLabel, onBack = onBack, modifier = modifier, footer = footer) else BookHeroClassic(subjectId = subjectId, grade = grade, eyebrow = eyebrow, title = title, subtitle = subtitle, fraction = fraction, progressLabel = progressLabel, onBack = onBack, modifier = modifier, footer = footer)
+}
+
+@Composable
+private fun BookHeroClassic(
+    subjectId: String,
+    grade: Grade,
+    eyebrow: String,
+    title: String,
+    subtitle: String?,
+    fraction: Float,
+    progressLabel: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    footer: (@Composable () -> Unit)? = null
+) {
     val shape = RoundedCornerShape(28.dp)
     val dark = isDarkTheme()
     val spec = remember(subjectId, grade) { bookArtSpec(subjectId, grade) }
@@ -233,4 +249,42 @@ fun BookHero(
             BookCoverObject(subjectId, grade, width = 92.dp)
         }
     }
+}
+
+@Suppress("UNUSED_PARAMETER")
+@Composable
+private fun BookHeroMinimal(
+    subjectId: String,
+    grade: Grade,
+    eyebrow: String,
+    title: String,
+    subtitle: String?,
+    fraction: Float,
+    progressLabel: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    footer: (@Composable () -> Unit)? = null
+) {
+    // minimal-ui: سرصفحهٔ تخت کتاب (بدون هنر، جلد، گرادیان و سایه).
+    IllustratedHero(
+        title = title,
+        accent = MaterialTheme.colorScheme.primary,
+        eyebrow = eyebrow,
+        subtitle = subtitle,
+        onBack = onBack,
+        titleLarge = true,
+        tag = "book_hero_${subjectId}_${grade.name}",
+        modifier = modifier,
+        footer = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                HeroBar(fraction, Modifier.weight(1f))
+                Spacer(Modifier.width(10.dp))
+                Text(progressLabel, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (footer != null) {
+                Spacer(Modifier.height(10.dp))
+                footer()
+            }
+        }
+    )
 }

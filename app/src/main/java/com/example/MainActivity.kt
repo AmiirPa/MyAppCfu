@@ -116,6 +116,8 @@ class MainActivity : ComponentActivity() {
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
+        // سبک رابط کاربری (مینیمال/کلاسیک) پیش از اولین قاب خوانده می‌شود.
+        com.example.ui.theme.UiStyleState.init(applicationContext)
 
         // ui-beauty: خروج نرم از صفحهٔ آغازین (Android 12+): نشان کمی بزرگ می‌شود و کل لایه
         // در ۲۸۰ میلی‌ثانیه محو می‌شود، به‌جای پرش ناگهانی به اولین قاب برنامه.

@@ -58,13 +58,20 @@ private object GrainTile {
 }
 
 /** بافت دانه‌دار روی محتوا. شدت پیش‌فرض بسیار کم است. */
-fun Modifier.grain(alpha: Float = 0.55f): Modifier = this.drawWithContent {
+fun Modifier.grain(alpha: Float = 0.55f): Modifier = if (com.example.ui.theme.UiStyleState.minimal) this.grainMinimal(alpha = alpha) else this.grainClassic(alpha = alpha)
+
+private fun Modifier.grainClassic(alpha: Float = 0.55f): Modifier = this.drawWithContent {
     drawContent()
     drawRect(GrainTile.brush, alpha = alpha.coerceIn(0f, 1f))
 }
 
+@Suppress("UNUSED_PARAMETER")
+private fun Modifier.grainMinimal(alpha: Float = 0.55f): Modifier = this
+
 /** نور بالایی و لبهٔ پخ‌خورده (شیشه/لاک). */
-fun Modifier.specular(corner: Dp, strength: Float = 1f): Modifier = this.drawWithContent {
+fun Modifier.specular(corner: Dp, strength: Float = 1f): Modifier = if (com.example.ui.theme.UiStyleState.minimal) this.specularMinimal(corner = corner, strength = strength) else this.specularClassic(corner = corner, strength = strength)
+
+private fun Modifier.specularClassic(corner: Dp, strength: Float = 1f): Modifier = this.drawWithContent {
     drawContent()
     val r = corner.toPx()
     drawRoundRect(
@@ -86,11 +93,16 @@ fun Modifier.specular(corner: Dp, strength: Float = 1f): Modifier = this.drawWit
     )
 }
 
+@Suppress("UNUSED_PARAMETER")
+private fun Modifier.specularMinimal(corner: Dp, strength: Float = 1f): Modifier = this
+
 /**
  * سایهٔ دولایه: سایهٔ محیطی سیستم + سایهٔ تماسی بیضی زیر سطح.
  * در حالت تیره سایه دیده نمی‌شود؛ آنجا از darkGlow استفاده کنید.
  */
-fun Modifier.layeredShadow(shape: Shape, tint: Color, elevation: Dp = 12.dp, enabled: Boolean = true): Modifier =
+fun Modifier.layeredShadow(shape: Shape, tint: Color, elevation: Dp = 12.dp, enabled: Boolean = true): Modifier = if (com.example.ui.theme.UiStyleState.minimal) this.layeredShadowMinimal(shape = shape, tint = tint, elevation = elevation, enabled = enabled) else this.layeredShadowClassic(shape = shape, tint = tint, elevation = elevation, enabled = enabled)
+
+private fun Modifier.layeredShadowClassic(shape: Shape, tint: Color, elevation: Dp = 12.dp, enabled: Boolean = true): Modifier =
     if (!enabled) this else this
         .drawBehind {
             val h = size.height
@@ -105,8 +117,13 @@ fun Modifier.layeredShadow(shape: Shape, tint: Color, elevation: Dp = 12.dp, ena
         }
         .shadow(elevation, shape, clip = false, ambientColor = tint.copy(alpha = 0.35f), spotColor = tint.copy(alpha = 0.45f))
 
+@Suppress("UNUSED_PARAMETER")
+private fun Modifier.layeredShadowMinimal(shape: Shape, tint: Color, elevation: Dp = 12.dp, enabled: Boolean = true): Modifier = this
+
 /** سطح شیشهٔ مات روی پس‌زمینه‌های رنگی (سفید شفاف + نور + لبه + دانه). */
-fun Modifier.frosted(corner: Dp, alpha: Float = 0.16f): Modifier = this
+fun Modifier.frosted(corner: Dp, alpha: Float = 0.16f): Modifier = if (com.example.ui.theme.UiStyleState.minimal) this.frostedMinimal(corner = corner, alpha = alpha) else this.frostedClassic(corner = corner, alpha = alpha)
+
+private fun Modifier.frostedClassic(corner: Dp, alpha: Float = 0.16f): Modifier = this
     .drawBehind {
         drawRoundRect(
             Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha + 0.06f), Color.White.copy(alpha = alpha * 0.6f))),
@@ -115,11 +132,16 @@ fun Modifier.frosted(corner: Dp, alpha: Float = 0.16f): Modifier = this
     }
     .specular(corner, 0.7f)
 
+@Suppress("UNUSED_PARAMETER")
+private fun Modifier.frostedMinimal(corner: Dp, alpha: Float = 0.16f): Modifier = this
+
 /**
  * ریزتعامل لمس: فرورفتن نرم، کج شدن جزئی رو به نور و کم شدن سایه.
  * با «کاهش حرکت» هیچ اثری ندارد.
  */
-fun Modifier.pressDepth(interaction: MutableInteractionSource, amount: Float = 0.965f): Modifier = composed {
+fun Modifier.pressDepth(interaction: MutableInteractionSource, amount: Float = 0.965f): Modifier = if (com.example.ui.theme.UiStyleState.minimal) this.pressDepthMinimal(interaction = interaction, amount = amount) else this.pressDepthClassic(interaction = interaction, amount = amount)
+
+private fun Modifier.pressDepthClassic(interaction: MutableInteractionSource, amount: Float = 0.965f): Modifier = composed {
     val reduce = com.example.ui.calm.art.reduceMotion()
     val pressed by interaction.collectIsPressedAsState()
     val p by animateFloatAsState(
@@ -137,13 +159,21 @@ fun Modifier.pressDepth(interaction: MutableInteractionSource, amount: Float = 0
     }
 }
 
+@Suppress("UNUSED_PARAMETER")
+private fun Modifier.pressDepthMinimal(interaction: MutableInteractionSource, amount: Float = 0.965f): Modifier = this
+
 /** لایهٔ اختلاف منظر: offset فقط در مرحلهٔ لایه/رسم خوانده می‌شود (بدون بازترکیب). */
 fun Modifier.parallax(factor: Float, offsetPx: () -> Float): Modifier = this.graphicsLayer {
     translationY = offsetPx() * factor
 }
 
 /** شناوری نرم بالا و پایین (فقط وقتی حرکت تزئینی روشن است). */
-fun Modifier.floatBob(amplitude: Dp = 4.dp, periodMs: Int = 3600): Modifier = composed {
+fun Modifier.floatBob(amplitude: Dp = 4.dp, periodMs: Int = 3600): Modifier = if (com.example.ui.theme.UiStyleState.minimal) this.floatBobMinimal(amplitude = amplitude, periodMs = periodMs) else this.floatBobClassic(amplitude = amplitude, periodMs = periodMs)
+
+private fun Modifier.floatBobClassic(amplitude: Dp = 4.dp, periodMs: Int = 3600): Modifier = composed {
     val t = rememberBreath(periodMs, still = 0.5f)
     this.graphicsLayer { translationY = (t.value - 0.5f) * 2f * amplitude.toPx() }
 }
+
+@Suppress("UNUSED_PARAMETER")
+private fun Modifier.floatBobMinimal(amplitude: Dp = 4.dp, periodMs: Int = 3600): Modifier = this

@@ -85,7 +85,9 @@ fun Modifier.sharedArt(key: String): Modifier {
 }
 
 /** هالهٔ رنگی دور یک سطح گرد در حالت تیره (در حالت روشن کاری نمی‌کند). */
-fun Modifier.darkGlow(color: Color, enabled: Boolean, radius: Dp = 24.dp, spread: Dp = 10.dp): Modifier =
+fun Modifier.darkGlow(color: Color, enabled: Boolean, radius: Dp = 24.dp, spread: Dp = 10.dp): Modifier = if (com.example.ui.theme.UiStyleState.minimal) this.darkGlowMinimal(color = color, enabled = enabled, radius = radius, spread = spread) else this.darkGlowClassic(color = color, enabled = enabled, radius = radius, spread = spread)
+
+private fun Modifier.darkGlowClassic(color: Color, enabled: Boolean, radius: Dp = 24.dp, spread: Dp = 10.dp): Modifier =
     if (!enabled) this else this.drawBehind {
         val steps = 5
         val sp = spread.toPx()
@@ -100,12 +102,29 @@ fun Modifier.darkGlow(color: Color, enabled: Boolean, radius: Dp = 24.dp, spread
         }
     }
 
+@Suppress("UNUSED_PARAMETER")
+private fun Modifier.darkGlowMinimal(color: Color, enabled: Boolean, radius: Dp = 24.dp, spread: Dp = 10.dp): Modifier = this
+
 /**
  * کارت مصوّر یک درس در فهرست «دروس».
  * متن روی سطح عادی (onSurface) است، نه روی رنگ؛ پس در هر پالت و حالت تیره خوانا می‌ماند.
  */
 @Composable
 fun IllustratedSubjectCard(
+    subjectId: String,
+    title: String,
+    caption: String,
+    fraction: Float,
+    accent: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    badge: String? = null
+) {
+    if (com.example.ui.theme.isMinimalUi()) IllustratedSubjectCardMinimal(subjectId = subjectId, title = title, caption = caption, fraction = fraction, accent = accent, onClick = onClick, modifier = modifier, badge = badge) else IllustratedSubjectCardClassic(subjectId = subjectId, title = title, caption = caption, fraction = fraction, accent = accent, onClick = onClick, modifier = modifier, badge = badge)
+}
+
+@Composable
+private fun IllustratedSubjectCardClassic(
     subjectId: String,
     title: String,
     caption: String,
@@ -212,9 +231,80 @@ fun IllustratedSubjectCard(
     }
 }
 
+@Suppress("UNUSED_PARAMETER")
+@Composable
+private fun IllustratedSubjectCardMinimal(
+    subjectId: String,
+    title: String,
+    caption: String,
+    fraction: Float,
+    accent: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    badge: String? = null
+) {
+    // minimal-ui: ردیف تخت با خط مویی؛ بدون جلد، موج رنگی، هاله یا سایه.
+    val c = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = c.surface,
+        border = BorderStroke(1.dp, c.outlineVariant),
+        shadowElevation = 0.dp,
+        modifier = modifier
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = c.onSurface,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    caption,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (badge != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                com.example.ui.calm.ThinProgress(fraction, height = 3.dp)
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                "${com.example.ui.calm.faDigits((fraction.coerceIn(0f, 1f) * 100).toInt())}٪",
+                style = MaterialTheme.typography.labelMedium,
+                color = c.onSurfaceVariant
+            )
+        }
+    }
+}
+
 /** حلقهٔ کوچک پیشرفت با درصد. */
 @Composable
 fun MiniProgressRing(fraction: Float, color: Color, modifier: Modifier = Modifier) {
+    if (com.example.ui.theme.isMinimalUi()) MiniProgressRingMinimal(fraction = fraction, color = color, modifier = modifier) else MiniProgressRingClassic(fraction = fraction, color = color, modifier = modifier)
+}
+
+@Composable
+private fun MiniProgressRingClassic(fraction: Float, color: Color, modifier: Modifier = Modifier) {
     val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val f = fraction.coerceIn(0f, 1f)
     val colors = remember(color) { listOf(color, Vivid.hueShift(color, 40f)) }
@@ -224,6 +314,22 @@ fun MiniProgressRing(fraction: Float, color: Color, modifier: Modifier = Modifie
             "${com.example.ui.calm.faDigits((f * 100).toInt())}٪",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun MiniProgressRingMinimal(fraction: Float, color: Color, modifier: Modifier = Modifier) {
+    val track = MaterialTheme.colorScheme.outlineVariant
+    val f = fraction.coerceIn(0f, 1f)
+    val colors = listOf(MaterialTheme.colorScheme.primary)
+    Box(modifier, contentAlignment = Alignment.Center) {
+        GradientProgressRing(fraction = f, colors = colors, track = track, stroke = 3.dp, modifier = Modifier.fillMaxSize())
+        Text(
+            "${com.example.ui.calm.faDigits((f * 100).toInt())}٪",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
