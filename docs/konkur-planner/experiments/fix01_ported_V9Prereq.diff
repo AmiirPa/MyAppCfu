@@ -1,0 +1,68 @@
+--- ../wD/app/engine/src/main/kotlin/ir/konkur/engine/V9Prereq.kt	2026-12-04 16:36:54.000000000 +0000
++++ app/engine/src/main/kotlin/ir/konkur/engine/V9Prereq.kt	2026-12-05 09:26:12.879380174 +0000
+@@ -1,5 +1,6 @@
+ package ir.konkur.engine
+ 
++import kotlin.math.floor
+ import kotlin.math.max
+ import kotlin.math.min
+ import kotlin.math.roundToInt
+@@ -260,8 +261,11 @@
+                 // a base still unread with the lesson's deadline close: a short bridge review of it first
+                 val m = min(room, n.left)
+                 val orig = reads.firstOrNull { o -> o.itemId == n.item.id && o.minutes.toDouble() <= m + 0.5 && newPs.none { it === o } }
++                // v9 fix: floor, never round up — a rounded-up portion left the block 1′ longer than its slot
++                val mins = (if (room - m < 5) floor(room + 1e-6) else floor(m + 1e-6)).toInt()
++                    .coerceIn(1, floor(room + 1e-6).toInt().coerceAtLeast(1))
+                 newPs += orig ?: Portion(n.item.id, n.item.kind, n.item.subjectId, Fa.text(n.item.title), "دور اول · به ترتیب پیش‌نیاز",
+-                    (if (room - m < 5) room.roundToInt() else m.roundToInt()).coerceAtLeast(1), (m / n.item.minutes).coerceIn(0.0, 1.0), 1, bookId = n.bookId, lessonN = n.lessonN, importance = imp[n.item.id] ?: 2)
++                    mins, (mins / n.item.minutes).coerceIn(0.0, 1.0), 1, bookId = n.bookId, lessonN = n.lessonN, importance = imp[n.item.id] ?: 2)
+                 val used = newPs.last().minutes.toDouble()
+                 n.left -= used; room -= used
+                 if (byKey.getValue(n.key).all { it.left < 1.0 }) keyDone.putIfAbsent(n.key, b.epochDay)
+@@ -270,14 +274,14 @@
+             if (newPs.size == keep.size) {
+                 val urgent = its.firstOrNull { it.left >= 1.0 && it.deadline in (b.epochDay + 1)..(b.epochDay + 7) && !ready(it.key, b.epochDay) && (sid == null || it.item.subjectId == b.subjectId) }
+                 val base = urgent?.let { u -> edges[u.key].orEmpty().firstOrNull { !keyFull(it) && it !in bridgedKeys } }
+-                if (base != null) {
++                if (base != null && room >= 5) {
+                     val bi = byKey.getValue(base).first()
+                     newPs += Portion(bi.item.id, TaskKind.REVIEW, bi.item.subjectId, Fa.text(bi.item.title), "$BRIDGE — پیش از ${Fa.text(urgent.item.title)}",
+                         min(15, room.toInt()).coerceAtLeast(5), 0.0, 1, bookId = bi.bookId, lessonN = bi.lessonN, importance = imp[bi.item.id] ?: 2)
+                     bridgedKeys += base; keyDone.putIfAbsent(base, b.epochDay); bridged++
+                 }
+             }
+-            val others = b.portions.filter { it !in reads }
++            val others = b.portions.filter { p -> reads.none { it === p } }
+             // v9 C (PlannerV2Test.blockLengthsAreStandard: a 60′ slot whose subject had only 15′ ready left a 15′ reading block after
+             // the A+B merge): a refill that would leave a block of at least the standard length shorter than it after the ramp gives
+             // the slot up instead — its picked minutes go back to the queue (the tail puts them into free gaps in prerequisite order)
+@@ -289,7 +293,27 @@
+                 if (ps0.isEmpty()) { out[i] = b.copy(portions = emptyList(), end = b.start); continue }
+                 out[i] = b.copy(portions = ps0, subjectId = ps0.first().subjectId, title = ps0.first().title, kind = ps0.first().kind, end = b.start + ps0.sumOf { it.minutes }); continue
+             }
+-            val ps = newPs + others
++            val ps = (newPs + others).toMutableList()
++            if (ps.isEmpty()) { out[i] = b.copy(portions = emptyList(), end = b.start); continue }
++            // v9 fix-01 (I7/I1): the refilled block never grows past its own slot. Anything that does not fit is trimmed off
++            // the refilled portions (never the kept own content) and given back to the tail (it stays unread), so no block
++            // overlaps its neighbour and no day goes over its budget. (ported: a bridge review was never taken from the
++            // queue, so nothing is given back for it; a lesson marked read on this day that is no longer read is unmarked)
++            val cap = b.end - b.start
++            var tot = ps.sumOf { it.minutes }
++            var j = newPs.size - 1
++            while (tot > cap && j >= keep.size) {
++                val p = ps[j]
++                val cut = min(tot - cap, p.minutes)
++                val back = !p.detail.startsWith(BRIDGE)
++                if (cut >= p.minutes) { ps.removeAt(j); tot -= p.minutes; if (back) itById[p.itemId]?.let { n -> n.left += p.minutes } }
++                else {
++                    ps[j] = p.copy(minutes = p.minutes - cut, fraction = p.fraction * (p.minutes - cut) / p.minutes)
++                    tot -= cut; if (back) itById[p.itemId]?.let { n -> n.left += cut }
++                }
++                if (back) itById[p.itemId]?.let { n -> if (keyDone[n.key] == b.epochDay && byKey.getValue(n.key).any { it.left >= 1.0 }) keyDone.remove(n.key) }
++                j--
++            }
+             if (ps.isEmpty()) { out[i] = b.copy(portions = emptyList(), end = b.start); continue }
+             val m = ps.sumOf { it.minutes }
+             val first = ps.first()

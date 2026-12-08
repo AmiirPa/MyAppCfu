@@ -1,0 +1,523 @@
+{
+ "range": "1404/07/01..1406/06/31",
+ "note_fa": "فقط تعطیلات رسمی تقویم مصوب (به‌جز جمعه‌ها که در اپ جداگانه تعطیل حساب شوند). تعطیلات قمری بر اساس تقویم رسمی منتشرشده مرکز تقویم مؤسسه ژئوفیزیک دانشگاه تهران است و ممکن است با رؤیت هلال یک روز جابه‌جا شود. تقویم رسمی ۱۴۰۶ در آبان ۱۴۰۵ منتشر شده، پس estimate=false. تعطیلی‌های موردی/اضطراری (مثل تعطیلی‌های تیر ۱۴۰۵) شامل نشده‌اند. ماه‌های مهر و آبان ۱۴۰۴ و تیر و شهریور ۱۴۰۶ تعطیل رسمی ندارند.",
+ "sources": [
+  "https://www.persian-calendar.com/holidays/1404",
+  "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf",
+  "https://www.persian-calendar.com/holidays/1405",
+  "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf",
+  "https://www.persian-calendar.com/holidays/1406"
+ ],
+ "holidays": [
+  {
+   "jalali": "1404/09/03",
+   "gregorian": "2025-11-24",
+   "weekday_fa": "دوشنبه",
+   "title_fa": "شهادت حضرت فاطمه زهرا (س)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.persian-calendar.com/holidays/1404"
+  },
+  {
+   "jalali": "1404/10/13",
+   "gregorian": "2026-01-03",
+   "weekday_fa": "شنبه",
+   "title_fa": "ولادت امام علی (ع) و روز پدر",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.persian-calendar.com/holidays/1404"
+  },
+  {
+   "jalali": "1404/10/27",
+   "gregorian": "2026-01-17",
+   "weekday_fa": "شنبه",
+   "title_fa": "مبعث حضرت رسول اکرم (ص)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.persian-calendar.com/holidays/1404"
+  },
+  {
+   "jalali": "1404/11/15",
+   "gregorian": "2026-02-04",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "ولادت حضرت قائم (عج) - نیمه شعبان",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.persian-calendar.com/holidays/1404"
+  },
+  {
+   "jalali": "1404/11/22",
+   "gregorian": "2026-02-11",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "پیروزی انقلاب اسلامی (۲۲ بهمن)",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.persian-calendar.com/holidays/1404"
+  },
+  {
+   "jalali": "1404/12/20",
+   "gregorian": "2026-03-11",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "شهادت حضرت علی (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.persian-calendar.com/holidays/1404"
+  },
+  {
+   "jalali": "1404/12/29",
+   "gregorian": "2026-03-20",
+   "weekday_fa": "جمعه",
+   "title_fa": "روز ملی شدن صنعت نفت ایران",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": true,
+   "source": "https://www.persian-calendar.com/holidays/1404"
+  },
+  {
+   "jalali": "1405/01/01",
+   "gregorian": "2026-03-21",
+   "weekday_fa": "شنبه",
+   "title_fa": "نوروز و عید سعید فطر",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/01/02",
+   "gregorian": "2026-03-22",
+   "weekday_fa": "یکشنبه",
+   "title_fa": "عید نوروز و تعطیل عید فطر",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/01/03",
+   "gregorian": "2026-03-23",
+   "weekday_fa": "دوشنبه",
+   "title_fa": "عید نوروز",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/01/04",
+   "gregorian": "2026-03-24",
+   "weekday_fa": "سه‌شنبه",
+   "title_fa": "عید نوروز",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/01/12",
+   "gregorian": "2026-04-01",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "روز جمهوری اسلامی",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/01/13",
+   "gregorian": "2026-04-02",
+   "weekday_fa": "پنجشنبه",
+   "title_fa": "روز طبیعت",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/01/25",
+   "gregorian": "2026-04-14",
+   "weekday_fa": "سه‌شنبه",
+   "title_fa": "شهادت امام جعفر صادق (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/03/06",
+   "gregorian": "2026-05-27",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "عید سعید قربان",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/03/14",
+   "gregorian": "2026-06-04",
+   "weekday_fa": "پنجشنبه",
+   "title_fa": "رحلت امام خمینی و عید غدیر خم",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/03/15",
+   "gregorian": "2026-06-05",
+   "weekday_fa": "جمعه",
+   "title_fa": "قیام ۱۵ خرداد",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": true,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/04/03",
+   "gregorian": "2026-06-24",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "تاسوعای حسینی",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/04/04",
+   "gregorian": "2026-06-25",
+   "weekday_fa": "پنجشنبه",
+   "title_fa": "عاشورای حسینی",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/05/13",
+   "gregorian": "2026-08-04",
+   "weekday_fa": "سه‌شنبه",
+   "title_fa": "اربعین حسینی",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/05/21",
+   "gregorian": "2026-08-12",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "رحلت رسول اکرم (ص) و شهادت امام حسن مجتبی (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/05/22",
+   "gregorian": "2026-08-13",
+   "weekday_fa": "پنجشنبه",
+   "title_fa": "شهادت امام رضا (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/05/30",
+   "gregorian": "2026-08-21",
+   "weekday_fa": "جمعه",
+   "title_fa": "شهادت امام حسن عسکری (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": true,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/06/08",
+   "gregorian": "2026-08-30",
+   "weekday_fa": "یکشنبه",
+   "title_fa": "ولادت رسول اکرم (ص) و امام جعفر صادق (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/08/22",
+   "gregorian": "2026-11-13",
+   "weekday_fa": "جمعه",
+   "title_fa": "شهادت حضرت فاطمه زهرا (س)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": true,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/10/02",
+   "gregorian": "2026-12-23",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "ولادت امام علی (ع) و روز پدر",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/10/16",
+   "gregorian": "2027-01-06",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "مبعث حضرت رسول اکرم (ص)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/11/04",
+   "gregorian": "2027-01-24",
+   "weekday_fa": "یکشنبه",
+   "title_fa": "ولادت حضرت قائم (عج)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/11/22",
+   "gregorian": "2027-02-11",
+   "weekday_fa": "پنجشنبه",
+   "title_fa": "پیروزی انقلاب اسلامی (۲۲ بهمن)",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/12/09",
+   "gregorian": "2027-02-28",
+   "weekday_fa": "یکشنبه",
+   "title_fa": "شهادت حضرت علی (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/12/19",
+   "gregorian": "2027-03-10",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "عید سعید فطر",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/12/20",
+   "gregorian": "2027-03-11",
+   "weekday_fa": "پنجشنبه",
+   "title_fa": "تعطیل به مناسبت عید سعید فطر",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1405/12/29",
+   "gregorian": "2027-03-20",
+   "weekday_fa": "شنبه",
+   "title_fa": "روز ملی شدن صنعت نفت ایران",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://media.mehrnews.com/d/2026/02/22/0/5914161.pdf"
+  },
+  {
+   "jalali": "1406/01/01",
+   "gregorian": "2027-03-21",
+   "weekday_fa": "یکشنبه",
+   "title_fa": "آغاز نوروز",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/01/02",
+   "gregorian": "2027-03-22",
+   "weekday_fa": "دوشنبه",
+   "title_fa": "عید نوروز",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/01/03",
+   "gregorian": "2027-03-23",
+   "weekday_fa": "سه‌شنبه",
+   "title_fa": "عید نوروز",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/01/04",
+   "gregorian": "2027-03-24",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "عید نوروز",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/01/12",
+   "gregorian": "2027-04-01",
+   "weekday_fa": "پنجشنبه",
+   "title_fa": "روز جمهوری اسلامی",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/01/13",
+   "gregorian": "2027-04-02",
+   "weekday_fa": "جمعه",
+   "title_fa": "روز طبیعت",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": true,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/01/14",
+   "gregorian": "2027-04-03",
+   "weekday_fa": "شنبه",
+   "title_fa": "شهادت امام جعفر صادق (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/02/27",
+   "gregorian": "2027-05-17",
+   "weekday_fa": "دوشنبه",
+   "title_fa": "عید سعید قربان",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/03/04",
+   "gregorian": "2027-05-25",
+   "weekday_fa": "سه‌شنبه",
+   "title_fa": "عید سعید غدیر خم",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/03/14",
+   "gregorian": "2027-06-04",
+   "weekday_fa": "جمعه",
+   "title_fa": "رحلت امام خمینی",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": true,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/03/15",
+   "gregorian": "2027-06-05",
+   "weekday_fa": "شنبه",
+   "title_fa": "قیام ۱۵ خرداد",
+   "lunar": false,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/03/24",
+   "gregorian": "2027-06-14",
+   "weekday_fa": "دوشنبه",
+   "title_fa": "تاسوعای حسینی",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/03/25",
+   "gregorian": "2027-06-15",
+   "weekday_fa": "سه‌شنبه",
+   "title_fa": "عاشورای حسینی",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/05/03",
+   "gregorian": "2027-07-25",
+   "weekday_fa": "یکشنبه",
+   "title_fa": "اربعین حسینی",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/05/11",
+   "gregorian": "2027-08-02",
+   "weekday_fa": "دوشنبه",
+   "title_fa": "رحلت رسول اکرم (ص) و شهادت امام حسن مجتبی (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/05/12",
+   "gregorian": "2027-08-03",
+   "weekday_fa": "سه‌شنبه",
+   "title_fa": "شهادت امام رضا (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/05/20",
+   "gregorian": "2027-08-11",
+   "weekday_fa": "چهارشنبه",
+   "title_fa": "شهادت امام حسن عسکری (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": false,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  },
+  {
+   "jalali": "1406/05/29",
+   "gregorian": "2027-08-20",
+   "weekday_fa": "جمعه",
+   "title_fa": "ولادت رسول اکرم (ص) و امام جعفر صادق (ع)",
+   "lunar": true,
+   "estimate": false,
+   "is_friday": true,
+   "source": "https://www.irib-news.ir/media/af6d6bcbZDo1Njc5NzIwNC5wZGZ8Zjo1Njc5NzIwNC5wZGZ8ZnVpOjU2Nzk0MzMzfGw6ZmF8djox.pdf"
+  }
+ ]
+}

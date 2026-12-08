@@ -33,10 +33,7 @@ import ir.konkur.planner.bridge.TextbookLessonRef
 class MainAppPlannerHost : PlannerHost {
 
     override fun findLesson(context: Context, ref: TextbookLessonRef): HostLesson? = runCatching {
-        val grade = Grade.entries.getOrNull(ref.grade) ?: return null
-        val candidates = FlashcardAndQuizBank.allLessons.filter { it.grade == grade && it.normalizedSubjectId() == ref.hostSubjectId }
-        val byNumber = candidates.filter { PlannerLessonNumbers.bookLessonNo(it) == ref.lessonNo }.minByOrNull { it.sortKey }
-        val lesson = byNumber ?: PlannerLessonNumbers.byTitle(candidates, ref.title)
+        val lesson = PlannerLessonNumbers.match(ref.grade, ref.hostSubjectId, ref.lessonNo, ref.title)
         lesson?.let { HostLesson(it.id, it.normalizedSubjectId(), it.title) }
     }.getOrNull()
 
@@ -89,6 +86,25 @@ internal object PlannerLessonNumbers {
             ?: FarhangianBookIndex1406.bookLessonNum(l.id)
         if (n != null) return n.takeIf { it in 1..98 }
         return LEADING.find(l.title)?.groupValues?.get(1)?.let(::digits)
+    }
+
+    /**
+     * The app lesson that teaches textbook lesson [lessonNo] of [hostSubjectId] in [grade] (10..12): first by the official
+     * lesson number from the app's book indexes, then by title. Used by [MainAppPlannerHost.findLesson] and by the
+     * lesson-map report test (PlannerLessonMapReportTest).
+     */
+    fun match(grade: Int, hostSubjectId: String, lessonNo: Int, title: String): ZeroLesson? {
+        val g = Grade.entries.getOrNull(grade) ?: return null
+        val candidates = FlashcardAndQuizBank.allLessons.filter { it.grade == g && it.normalizedSubjectId() == hostSubjectId }
+        return candidates.filter { bookLessonNo(it) == lessonNo }.minByOrNull { it.sortKey } ?: byTitle(candidates, title)
+    }
+
+    /** how [match] found the lesson: "number", "title" or null (no match) — for the lesson-map report */
+    fun matchKind(grade: Int, hostSubjectId: String, lessonNo: Int, title: String): String? {
+        val g = Grade.entries.getOrNull(grade) ?: return null
+        val candidates = FlashcardAndQuizBank.allLessons.filter { it.grade == g && it.normalizedSubjectId() == hostSubjectId }
+        if (candidates.any { bookLessonNo(it) == lessonNo }) return "number"
+        return if (byTitle(candidates, title) != null) "title" else null
     }
 
     fun byTitle(candidates: List<ZeroLesson>, title: String): ZeroLesson? {

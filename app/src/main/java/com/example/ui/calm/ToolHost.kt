@@ -51,7 +51,7 @@ fun ToolHost(
             AppTab.HOME -> onSelectTab(CalmTab.TODAY)
             AppTab.LESSONS -> onSelectTab(CalmTab.SUBJECTS)
             AppTab.PRACTICE -> nav.push(Route.Practice)
-            AppTab.PLANNER -> nav.push(Route.Tool(ToolId.PLANNER))
+            AppTab.PLANNER -> if (com.example.planner.bridge.PlannerLaunch.available) onSelectTab(CalmTab.PLAN) else nav.push(Route.Tool(ToolId.PLANNER))
             AppTab.SETTINGS -> nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS))
             AppTab.ROADMAP -> nav.push(Route.Tool(ToolId.ROADMAP))
             AppTab.LAB -> nav.push(Route.Tool(ToolId.LABS))

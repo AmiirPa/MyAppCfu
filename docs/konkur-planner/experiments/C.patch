@@ -1,0 +1,439 @@
+diff -ruN M/app/engine/src/main/kotlin/ir/konkur/engine/V7Day.kt wC/app/engine/src/main/kotlin/ir/konkur/engine/V7Day.kt
+--- M/app/engine/src/main/kotlin/ir/konkur/engine/V7Day.kt	2026-12-04 15:26:01.992295985 +0000
++++ wC/app/engine/src/main/kotlin/ir/konkur/engine/V7Day.kt	2026-12-04 16:05:04.622379619 +0000
+@@ -101,12 +101,15 @@
+         var tg: TestGap.Report? = null
+         // the planner's lesson-test rule once more on the FINAL readings (PassFirst / PrereqOrder re-sequence them).
+         // v9 engine 2026-12-03: TestFlow (re-laying a subject's readings) is NOT run — it broke the prerequisite order.
+-        val withGap = if ("gap" in skip) withTouch.also { tg = TestGap.measure(it) } else runCatching { LessonTests.apply(planner, input, withTouch).also { tg = it.second }.first }
++        val withGap = if ("gap" in skip) withTouch.also { tg = TestGap.measure(it) } else runCatching { LessonTests.apply(planner, input, withTouch, r.catalog).also { tg = it.second }.first }
+             .onFailure { if (System.getProperty("konkur.tgdebug") != null) it.printStackTrace() }.getOrDefault(withTouch)
+         // v9 (V8BudgetTest: a 28-day horizon plan came back with 74 days — PrereqOrder's tail placed first readings after the
+         // horizon): a plan cut to [PlanInput.horizonDays] keeps that cut after the post-steps too (same rule as the planner's own)
+         val inHorizon = input.horizonDays?.let { h -> withGap.filter { it.epochDay < input.startDay + h } } ?: withGap
+-        val withRv = Fixups.budget(planner, input, Fixups.lateTests(planner, input, Fixups.apply(input, inHorizon)))
++        val withRv0 = Fixups.budget(planner, input, Fixups.lateTests(planner, input, Fixups.apply(input, inHorizon)))
++        // v9 C (PlannerV2Test.everySubjectEveryWeek): a week without a study block of a subject that still has reading ahead takes
++        // one standard block of that reading moved earlier (safe moves only, see [WeekTouch])
++        val withRv = if ("week" in skip) withRv0 else runCatching { WeekTouch.apply(planner, input, r.catalog, withRv0) }.getOrDefault(withRv0)
+         System.getProperty("konkur.traceDay")?.toLongOrNull()?.let { d -> fun m(l: List<PlannedBlock>) = l.filter { it.epochDay == d && !it.optional }.sumOf { it.minutes }
+             println("TRACEDAY $d planner ${m(r.blocks)} touch ${m(withTouch0)} cov ${m(withTouch2)} topup ${m(withTouch1)} pass ${m(withPass)} prereq ${m(withTouch)} gap ${m(withGap)} fix ${m(withRv)}") }
+         // diagnostics only (-Dkonkur.trace=<item id>): the item's planned minutes after each post-step
+diff -ruN M/app/engine/src/main/kotlin/ir/konkur/engine/V9LessonTests.kt wC/app/engine/src/main/kotlin/ir/konkur/engine/V9LessonTests.kt
+--- M/app/engine/src/main/kotlin/ir/konkur/engine/V9LessonTests.kt	2026-12-04 15:25:45.434208376 +0000
++++ wC/app/engine/src/main/kotlin/ir/konkur/engine/V9LessonTests.kt	2026-12-04 16:52:39.696725111 +0000
+@@ -37,16 +37,78 @@
+         val s = id.split(':'); return if (s.size >= 3) s[1] + ":" + s[2] else null
+     }
+ 
+-    fun apply(planner: Planner, input: PlanInput, blocks: List<PlannedBlock>): Pair<List<PlannedBlock>, TestGap.Report> {
++    /** v9 C (row 9 at 360′/600′: a 1′ / 8′ rounding remainder of a lesson's reading was put into a class period AFTER that lesson's
++     *  own test — the test was then «on/before its reading» and its dependent, starting the next day, left it no window): a piece
++     *  of a lesson's first reading that comes after the start of the lesson's pass-1 test joins that item's latest piece before
++     *  the test, when that day keeps its available minutes (budget + class periods; a same-day move changes nothing), the
++     *  block stays ≤ 90′ and still ends ≥ 5′ before the next block of its day. Nothing else moves. */
++    private fun pullBack(planner: Planner, input: PlanInput, out: MutableList<PlannedBlock>) {
++        val placeCache = HashMap<Long, Place>()
++        fun ord(b: PlannedBlock) = b.epochDay * 2000 + b.start
++        val testAt = HashMap<String, Long>()
++        for (b in out) for (q in b.portions) if (q.kind == TaskKind.TEST_TALIFI) keyOf(q)?.let { k -> if ((testAt[k] ?: Long.MAX_VALUE) > ord(b)) testAt[k] = ord(b) }
++        if (testAt.isEmpty()) return
++        val capCache = HashMap<Long, Int>()
++        fun cap(d: Long) = capCache.getOrPut(d) { runCatching { planner.dayInfo(d, input).budget + planner.inClassWindows(d, input).sumOf { it.end - it.start } }.getOrDefault(0) }
++        for (i in out.indices) {
++            val b = out[i]
++            // a «مطالعه + تست» sitting (reading then its test in one block) is the planner's own order inside the block: it stays
++            if (b.optional || b.portions.any { it.kind.isTest || it.kind == TaskKind.ANALYSIS }) continue
++            for (q in b.portions.toList()) {
++                if (!PrereqOrder.isFirstRead(q) || q.bookId == null || q.lessonN == null) continue
++                val t = testAt["${q.bookId}:${q.lessonN}"] ?: continue
++                if (ord(b) < t) continue
++                // its reading then ends earlier, so its spaced reviews come a little later than their offsets (never before them) —
++                // the same rule as a reading remainder PrereqOrder moves for the prerequisite order; it carries that label
++                val sameDayOnly = false
++                val tDay = t / 2000
++                val firstOrd = out.filter { o -> !o.optional && o.portions.any { it.itemId == q.itemId } }.minOf { ord(it) }
++                fun fits(o: PlannedBlock): Boolean {
++                    if (o.minutes + q.minutes > 90 || o.note == IN_CLASS_NOTE) return false
++                    // only a pure first-reading block grows (never a review / bridge / test block)
++                    if (o.portions.any { !PrereqOrder.isFirstRead(it) || it.detail.startsWith(PrereqOrder.BRIDGE) || it.kind.isReview }) return false
++                    if (sameDayOnly && o.epochDay != b.epochDay) return false
++                    if (o.epochDay != b.epochDay && !PrereqOrder.bookOk(planner, input, o.epochDay, q.kind, q.bookId, placeCache)) return false
++                    // the grown block still ends before the next block of its day (a block grown over its neighbour is cut by [Tidy])
++                    val nextStart = out.filter { it.epochDay == o.epochDay && !it.optional && it.start > o.start && it !== b }.minOfOrNull { it.start } ?: Int.MAX_VALUE
++                    if (o.end + q.minutes + 5 > nextStart) return false
++                    return o.epochDay == b.epochDay || out.filter { it.epochDay == o.epochDay && !it.optional }.sumOf { it.minutes } + q.minutes <= cap(o.epochDay)
++                }
++                // the item's own latest earlier piece first, else another first-reading block between the item's start and the test day
++                val j = out.indices.filter { j -> val o = out[j]; j != i && !o.optional && ord(o) < t && o.portions.any { it.itemId == q.itemId && PrereqOrder.isFirstRead(it) && !it.detail.startsWith(PrereqOrder.BRIDGE) } && fits(o) }.maxByOrNull { ord(out[it]) }
++                    ?: out.indices.filter { j -> val o = out[j]; j != i && !o.optional && ord(o) > firstOrd && o.epochDay < tDay && o.portions.isNotEmpty() &&
++                        o.portions.all { PrereqOrder.isFirstRead(it) && !it.itemId.startsWith("sk:") && !it.itemId.startsWith("ft:") } && fits(o) }.maxByOrNull { ord(out[it]) }
++                    ?: continue
++                // the block it leaves is gone or keeps the standard length (never a new short block)
++                run { val cur0 = out[i]; val rest0 = cur0.portions.filter { it !== q }
++                    if (rest0.isNotEmpty() && rest0.sumOf { it.minutes } < ReadingConstants.MAIN_BLOCK_MIN && cur0.minutes >= ReadingConstants.MAIN_BLOCK_MIN) return@run null else Unit } ?: continue
++                val o = out[j]
++                val k = o.portions.indexOfFirst { it.itemId == q.itemId && PrereqOrder.isFirstRead(it) && !it.detail.startsWith(PrereqOrder.BRIDGE) }
++                val moved = o.epochDay != b.epochDay
++                fun lbl(p: Portion) = if (moved && p.kind == TaskKind.READ_TEXTBOOK && !p.detail.startsWith(PrereqOrder.ORDER_LABEL)) p.copy(detail = PrereqOrder.ORDER_LABEL + " · " + p.detail) else p
++                val grown = o.portions.toMutableList().also { l -> if (k >= 0) l[k] = lbl(l[k].copy(minutes = l[k].minutes + q.minutes, fraction = l[k].fraction + q.fraction,
++                    videoFrom = null, videoTo = null)) else l += lbl(q.copy(videoFrom = null, videoTo = null)) }
++                out[j] = o.copy(portions = grown, end = o.start + grown.sumOf { it.minutes }, split = emptyList())
++                val cur = out[i]; val rest = cur.portions.filter { it !== q }
++                out[i] = if (rest.isEmpty()) cur.copy(portions = emptyList(), end = cur.start) else cur.copy(portions = rest, end = cur.start + rest.sumOf { it.minutes },
++                    subjectId = rest.first().subjectId, title = rest.first().title, kind = rest.first().kind, split = emptyList())
++            }
++        }
++        out.removeAll { it.portions.isEmpty() && !it.optional }
++    }
++
++    fun apply(planner: Planner, input: PlanInput, blocks: List<PlannedBlock>, catalog: List<ItemInfo>? = null): Pair<List<PlannedBlock>, TestGap.Report> {
+         val data = planner.studyData
+         val kd = planner.konkurDay(input.settings)
+         val out = blocks.sortedWith(compareBy({ it.epochDay }, { it.start })).toMutableList()
+-        val re = TestGap.readEnd(out)
++        if (System.getProperty("konkur.noPullBack") == null) pullBack(planner, input, out)
++        val re = HashMap(TestGap.readEnd(out))
+         val placeCache = HashMap<Long, Place>()
+         // the start of each lesson that needs [key] read and tested (data-hard lesson edges)
+         val first = PrereqOrder.firstOrds(data, out, input.progress)
+         val depStart = HashMap<String, Long>()
+-        for ((k, rs) in PrereqOrder.hardLessonEdges(data)) { val f = first[k] ?: continue
++        val hardE = PrereqOrder.hardLessonEdges(data)
++        for ((k, rs) in hardE) { val f = first[k] ?: continue
+             for (r in rs) if ((depStart[r] ?: Long.MAX_VALUE) > f) depStart[r] = f }
+         fun limitOk(key: String, day: Long, start: Int): Boolean = (day * 2000 + start) * 8 < (depStart[key] ?: Long.MAX_VALUE)
+         fun dayOk(key: String, d: Long): Boolean = d >= input.startDay && d < kd - 2 && !planner.isFinalExamDay(d, input.settings) &&
+@@ -188,6 +250,108 @@
+             }
+             return Pkg(p.key, listOf(tq), an, p.day, p.breakAfter)
+         }
++        /** v9 C «جای تست درس رزرو است» (row 9 at 120′: the 1–3 days after a reading were full of other first readings, so a 40′ +
++         *  20′ lesson test went 4–14 days late): a run of neighbouring first-reading blocks of OTHER lessons on a window day (no
++         *  review, homework, test or class period between them) gives its time to the lesson test, and those readings move —
++         *  unchanged, as one block — to a freed test slot or a free gap on a later day (≤ 14 days). Kept only when it is safe:
++         *  the prerequisite order is not worse ([PrereqOrder.violations] with tests), no moved reading lands on/after its own
++         *  lesson's test, a lesson whose test is already placed keeps that test inside its 1–3-day window, the book is at hand
++         *  and both days stay inside their available minutes. A lesson whose reading end moved later is tested from its new end. */
++        var vNow = if (catalog != null) PrereqOrder.violations(data, catalog, kept, input.progress).size else 0
++        fun movable(b: PlannedBlock, own: String) = !b.optional && b.note != IN_CLASS_NOTE && b.portions.isNotEmpty() && b.kind != TaskKind.MOCK_EXAM &&
++            b.portions.all { q -> PrereqOrder.isFirstRead(q) && !q.itemId.startsWith("sk:") && !q.itemId.startsWith("ft:") && !q.detail.startsWith(PrereqOrder.BRIDGE) &&
++                (q.bookId == null || q.lessonN == null || "${q.bookId}:${q.lessonN}" != own) }
++        fun testDayOf(k: String): Long? = kept.filter { b -> b.portions.any { it.kind == TaskKind.TEST_TALIFI && it.pass <= 1 && keyOf(it) == k } }.minOfOrNull { it.epochDay }
++        fun fromRead(p: Pkg, d: Long): List<PlannedBlock>? {
++            val cat = catalog ?: return null
++            if (System.getProperty("konkur.noFromRead") != null) return null
++            if (d < rampEnd) return null
++            val info = runCatching { planner.dayInfo(d, input) }.getOrNull() ?: return null
++            val dayIdx = kept.indices.filter { kept[it].epochDay == d && !kept[it].optional }.sortedBy { kept[it].start }
++            val usedD = dayIdx.sumOf { kept[it].minutes }
++            // the day's available minutes as [Fixups.budget] counts them: budget + its class periods (in-class blocks are in usedD)
++            val capD = info.budget + runCatching { planner.inClassWindows(d, input).sumOf { it.end - it.start } }.getOrDefault(0)
++            val inClassUsed = dayIdx.filter { kept[it].note == IN_CLASS_NOTE }.sumOf { kept[it].minutes }
++            data class Run(val idx: List<Int>, val start: Int, val span: Int, val m: Int)
++            val runs = mutableListOf<Run>()
++            for (w in info.windows) {
++                val inW = dayIdx.filter { kept[it].start >= w.start && kept[it].start < w.end }
++                for (a in inW.indices) {
++                    if (!movable(kept[inW[a]], p.key)) continue
++                    val r = mutableListOf<Int>()
++                    for ((jj, j) in inW.withIndex().drop(a)) { if (!movable(kept[j], p.key)) break; r += j
++                        // the run's time reaches the next block (less a 5′ break, [V7Day.polishDay] lays the breaks again) or the window end
++                        val nextStart = inW.getOrNull(jj + 1)?.let { kept[it].start - 5 } ?: w.end
++                        val span = max(kept[j].end, min(w.end, nextStart)) - kept[inW[a]].start
++                        val m = r.sumOf { kept[it].minutes }
++                        // the test takes the run's time up to what the day still allows (fewer whole questions when shorter, as [build])
++                        val L = minOf(span, p.need, info.budget - (usedD - inClassUsed) + m, capD - usedD + m)
++                        if (L >= minLen(p, d) && m <= 90) {
++                            runs += Run(r.toList(), kept[inW[a]].start, L, m); if (L >= p.need) break }
++                    }
++                }
++            }
++            if (System.getProperty("konkur.tgdebug") != null) println("LTRUNS ${p.key} d$d need ${p.need} runs ${runs.map { "${it.m}/${it.span}" }} used $usedD/${info.budget}")
++            if (runs.isEmpty()) return null
++            for (run in runs.sortedWith(compareBy({ if (it.span >= p.need) 0 else 1 }, { it.idx.size }, { -it.span }))) {
++                if (!limitOk(p.key, d, run.start + run.span)) continue
++                val ps = run.idx.flatMap { kept[it].portions }
++                // the readings' destinations: a freed slot after this day, else a free gap of a later day
++                val dests = mutableListOf<Triple<Long, Int, Slot?>>()
++                pool.filter { usable(it, p.key) && it.day != d && it.day >= input.startDay && it.day < kd - 2 && it.len >= run.m }.sortedBy { it.day * 2000 + it.start }.forEach { dests += Triple(it.day, it.start, it) }
++                for (d2 in ((d + 1)..min(kd - 3, d + 14)) + (max(input.startDay, d - 7) until d)) {
++                    if (planner.isFinalExamDay(d2, input.settings)) continue
++                    val i2 = runCatching { planner.dayInfo(d2, input) }.getOrNull() ?: continue
++                    val l2 = kept.filter { it.epochDay == d2 }
++                    if (i2.budget - l2.filter { !it.optional }.sumOf { it.minutes } < run.m) continue
++                    var gaps = i2.windows
++                    for (o in l2) gaps = planner.subtract(gaps, TimeRange(o.start - 10, o.end + max(10, o.breakAfter)))
++                    for (sl in pool.filter { it.day == d2 }) gaps = planner.subtract(gaps, TimeRange(sl.start - 10, sl.end + 10))
++                    gaps.firstOrNull { it.minutes >= run.m }?.let { dests += Triple(d2, it.start, null) }
++                }
++                if (System.getProperty("konkur.tgdebug") != null) println("LTDEST ${p.key} d$d run ${run.m} dests ${dests.map { it.first - d }} lim ${limitOk(p.key, d, run.start + run.span)}")
++                // later days first (the readings keep their order best), then a freed slot before this day
++                for ((d2, st, slot) in dests.sortedWith(compareBy({ if (it.first > d) 0 else 1 }, { kotlin.math.abs(it.first - d) * 2000 + it.second })).take(6)) {
++                    if (ps.any { q -> !PrereqOrder.bookOk(planner, input, d2, q.kind, q.bookId, placeCache) }) continue
++                    // the moved lessons' reading ends and tests
++                    val keys = ps.mapNotNull { q -> if (q.bookId != null && q.lessonN != null) "${q.bookId}:${q.lessonN}" else null }.toSet()
++                    if (keys.any { k -> testDayOf(k)?.let { it <= d2 } == true }) continue
++                    // a textbook item never finishes later than before (its spaced reviews are due from its last reading day): a piece
++                    // never moves past that day, and a piece on it moves later only when another piece of the item stays on it
++                    if (ps.any { q -> q.kind == TaskKind.READ_TEXTBOOK && q.pass <= 1 && kept.filter { b -> b.portions.any { it.itemId == q.itemId && it.kind == TaskKind.READ_TEXTBOOK } }.let { l ->
++                            val f = l.maxOf { it.epochDay }
++                            d2 > f || (d2 > d && d == f && l.none { b -> b.epochDay == f && b !in run.idx.map { kept[it] } }) } }) continue
++                    // never after the night homework, never inside a class period
++                    if (kept.any { it.epochDay == d2 && it.kind == TaskKind.HOMEWORK && !it.optional && it.start < st + run.m + 5 }) continue
++                    if (runCatching { planner.inClassWindows(d2, input) }.getOrDefault(emptyList()).any { TimeRange(st, st + run.m).overlaps(it) }) continue
++                    // readings moved EARLIER: every data-hard base of theirs is already tested where it stays (a base whose test is
++                    // still to be laid here could otherwise end up after its dependent's new start)
++                    if (d2 < d && keys.any { k -> hardE[k].orEmpty().any { r -> pkgs.any { it.key == r } && r !in placedKeys } }) continue
++                    val bs = build(p, d, run.start, run.span) ?: continue
++                    val moved = kept[run.idx.first()].let { b0 -> b0.copy(epochDay = d2, start = st, end = st + run.m, id = "$d2-$st", portions = ps.map { q -> q.copy(videoFrom = null, videoTo = null,
++                        // moved earlier: its reviews come a little later than their offsets, as a PrereqOrder remainder (same label)
++                        detail = if (d2 < d && q.kind == TaskKind.READ_TEXTBOOK && !q.detail.startsWith(PrereqOrder.ORDER_LABEL)) PrereqOrder.ORDER_LABEL + " · " + q.detail else q.detail) }, split = emptyList(),
++                        title = ps.first().title, subjectId = ps.first().subjectId, kind = ps.first().kind, breakAfter = max(10, b0.breakAfter)) }
++                    val snapshot = kept.toList()
++                    run.idx.sortedDescending().forEach { kept.removeAt(it) }
++                    kept += moved; kept += bs
++                    val re2 = TestGap.readEnd(kept)
++                    // a lesson whose reading end moves later keeps a placed test inside its new window; a lesson whose test is still to
++                    // be placed here is tested from its new reading end
++                    val bad = keys.any { k -> val t = testDayOf(k); val e2 = re2[k]
++                        t != null && e2 != null && e2 != re[k] && (t - e2 !in TEST_GAP_MIN..TEST_GAP_MAX) }
++                    val v1 = if (bad) Int.MAX_VALUE else PrereqOrder.violations(data, cat, kept, input.progress).size
++                    if (System.getProperty("konkur.tgdebug") != null) println("LTREAD ${p.key} d$d run ${run.m}/${run.span} -> d$d2 bad=$bad viol $v1/$vNow")
++                    if (v1 > vNow) { kept.clear(); kept.addAll(snapshot); continue }
++                    vNow = v1
++                    kept.removeAll(bs)   // [placeOne] adds the package itself
++                    for (k in keys) re2[k]?.let { if (k !in placedKeys) re[k] = it }
++                    slot?.let { it.start += run.m; pool.removeAll { s2 -> s2.len < 15 } }
++                    return bs
++                }
++            }
++            return null
++        }
+         var placedN = 0; var late = 0
+         fun placeOne(p0: Pkg): Boolean {
+             val p = p0
+@@ -196,6 +360,7 @@
+             var bs: List<PlannedBlock>? = null
+             for (d in win) { bs = fromPool(snap(p0, d), d) ?: fromFree(snap(p0, d), d); if (bs != null) break }
+             if (bs == null) for (d in win) { bs = fromSwap(snap(p0, d), d); if (bs != null) break }
++            if (bs == null && catalog != null) for (d in win) { bs = fromRead(snap(p0, d), d); if (bs != null) break }
+             if (bs == null) { for (d in (e + TEST_GAP_MAX + 1..e + 7).filter { dayOk(p.key, it) }) { val q = snap(p0, d); bs = fromPool(q, d) ?: fromFree(q, d) ?: fromSwap(q, d); if (bs != null) break }; if (bs != null) late++ }
+             // still nothing: any later day before the Konkur (a late test beats a test before its reading)
+             if (bs == null) { for (d in (e + 8 until kd - 2).filter { dayOk(p.key, it) }) { val q = snap(p0, d); bs = fromPool(q, d) ?: fromFree(q, d) ?: fromSwap(q, d); if (bs != null) break }; if (bs != null) late++ }
+@@ -219,6 +384,10 @@
+             pool.removeAll { it.owner == p.key }
+         }
+         if (System.getProperty("konkur.tgdebug") != null) println("LT placed $placedN late $late kept-original $restored of ${pkgs.size}")
++        if (System.getProperty("konkur.tgdebug") != null) { val re3 = TestGap.readEnd(kept)
++            for (b in kept) for (q in b.portions) if (q.kind == TaskKind.TEST_TALIFI) { val k = keyOf(q) ?: continue; val e3 = re3[k] ?: continue
++                if (b.epochDay - e3 !in TEST_GAP_MIN..TEST_GAP_MAX) println("LTOUT $k test ${b.epochDay - input.startDay} e ${e3 - input.startDay} e0 ${TestGap.readEnd(out)[k]?.let { it - input.startDay }} fixed=${k in fixed} bad=${k in bad.keys} placed=${k in placedKeys}")
++                if (b.epochDay <= e3) println("LTSAME $k test ${b.epochDay} e ${e3} e0 ${TestGap.readEnd(out)[k]} fixed=${k in fixed} bad=${k in bad.keys} placed=${k in placedKeys} dep=${depStart[k]?.let { it / 8 / 2000 }}") } }
+         val res = kept.map { b -> if (b.portions.any { keyOf(it) != null } && b.shortTitle.isBlank()) runCatching { Presenter.decorate(b, data) }.getOrDefault(b) else b }
+             .sortedWith(compareBy({ it.epochDay }, { it.start }))
+         return res to TestGap.measure(res).copy(moved = placedN)
+diff -ruN M/app/engine/src/main/kotlin/ir/konkur/engine/V9Prereq.kt wC/app/engine/src/main/kotlin/ir/konkur/engine/V9Prereq.kt
+--- M/app/engine/src/main/kotlin/ir/konkur/engine/V9Prereq.kt	2026-12-04 15:26:12.998732149 +0000
++++ wC/app/engine/src/main/kotlin/ir/konkur/engine/V9Prereq.kt	2026-12-04 16:36:54.415052004 +0000
+@@ -23,6 +23,8 @@
+  */
+ object PrereqOrder {
+     const val BRIDGE = "مرور کوتاه پیش‌نیاز"
++    /** label of a first-reading piece moved to keep the order (prerequisites, and a lesson's reading before its own test) */
++    const val ORDER_LABEL = "دور اول · به ترتیب پیش‌نیاز"
+     val SEQUENTIAL = setOf("math", "economy", "arabic", "literature", "philosophy_logic")
+     private val READ = setOf(TaskKind.READ_TEXTBOOK, TaskKind.READ_HELPER, TaskKind.VIDEO, TaskKind.PREREQ)
+     // v9 engine5 (V6Test.booksOnlyWhereTheyAre: LessonTests re-placed a lesson test on a day its book was at school): the
+@@ -276,6 +278,17 @@
+                 }
+             }
+             val others = b.portions.filter { it !in reads }
++            // v9 C (PlannerV2Test.blockLengthsAreStandard: a 60′ slot whose subject had only 15′ ready left a 15′ reading block after
++            // the A+B merge): a refill that would leave a block of at least the standard length shorter than it after the ramp gives
++            // the slot up instead — its picked minutes go back to the queue (the tail puts them into free gaps in prerequisite order)
++            val fresh = newPs.drop(keep.size)
++            if (floorB > 0 && keep.isEmpty() && fresh.isNotEmpty() && fresh.none { it.detail.startsWith(BRIDGE) } && b.minutes >= floorB && (newPs + others).sumOf { it.minutes } < floorB &&
++                    others.none { it.kind.isTest || it.kind == TaskKind.ANALYSIS }) {
++                for (p in fresh) itById[p.itemId]?.let { n -> n.left += p.minutes; if (keyDone[n.key] == b.epochDay && byKey.getValue(n.key).any { it.left >= 1.0 }) keyDone.remove(n.key) }
++                val ps0 = keep + others
++                if (ps0.isEmpty()) { out[i] = b.copy(portions = emptyList(), end = b.start); continue }
++                out[i] = b.copy(portions = ps0, subjectId = ps0.first().subjectId, title = ps0.first().title, kind = ps0.first().kind, end = b.start + ps0.sumOf { it.minutes }); continue
++            }
+             val ps = newPs + others
+             if (ps.isEmpty()) { out[i] = b.copy(portions = emptyList(), end = b.start); continue }
+             val m = ps.sumOf { it.minutes }
+diff -ruN M/app/engine/src/main/kotlin/ir/konkur/engine/V9WeekTouch.kt wC/app/engine/src/main/kotlin/ir/konkur/engine/V9WeekTouch.kt
+--- M/app/engine/src/main/kotlin/ir/konkur/engine/V9WeekTouch.kt	1970-01-01 00:00:00.000000000 +0000
++++ wC/app/engine/src/main/kotlin/ir/konkur/engine/V9WeekTouch.kt	2026-12-04 16:35:13.537246217 +0000
+@@ -0,0 +1,133 @@
++package ir.konkur.engine
++
++import kotlin.math.max
++import kotlin.math.min
++
++/**
++ * v9 C «هر درس، هر هفته» (v2 user feedback: every subject every week; PlannerV2Test.everySubjectEveryWeek, سرباز 25/34 after the
++ * A+B merge: زبان انگلیسی یازدهم درس ۲ was read on d233 and d259 with nothing of English in between).
++ *
++ * A calendar week in which a subject with first-pass reading still ahead has no study block gets one standard block
++ * ([ReadingConstants.MAIN_BLOCK_MIN]) of that subject's reading moved EARLIER from a later piece of a lesson already started
++ * before that week. Only safe moves are made:
++ *  - the moved minutes belong to an item that already has a piece before the week (its start, and so its prerequisite order, is unchanged);
++ *  - the lesson's last reading day stays the same ([TestGap.readEnd]), so its 1–3-day lesson test window is untouched;
++ *  - the later piece keeps at least the standard block (or the whole portion moves when the lesson keeps a later reading day);
++ *  - the new block sits in a free gap of the day's study windows (10′ breaks around it), on a day under its available minutes
++ *    (budget + in-class periods, as [Fixups.budget]), with the book at hand and not on a نهایی exam day.
++ * Spaced reviews, lesson tests, analyses and every other block stay exactly where they are.
++ */
++object WeekTouch {
++    private const val BREAK = 10
++    private const val MIN_GAP = 5
++    /** later blocks of the subject tried per week (own, unsourced: a search bound only) */
++    private const val MAX_TRIES = 8
++
++    private fun weekStart(d: Long) = d - Fa.WEEK.indexOf(java.time.LocalDate.ofEpochDay(d).dayOfWeek)
++
++    fun apply(planner: Planner, input: PlanInput, catalog: List<ItemInfo>, blocks: List<PlannedBlock>): List<PlannedBlock> {
++        if (blocks.isEmpty()) return blocks
++        val kd = planner.konkurDay(input.settings)
++        val std = ReadingConstants.MAIN_BLOCK_MIN
++        val out = blocks.toMutableList()
++        fun isMain(b: PlannedBlock, sid: String) = b.portions.any { it.subjectId == sid && (it.kind.isMainStudy || it.kind == TaskKind.TEST_KONKUR) }
++        val placeCache = HashMap<Long, Place>()
++        val capCache = HashMap<Long, Pair<Int, List<TimeRange>>?>()
++        fun capOf(d: Long) = capCache.getOrPut(d) { runCatching { val i = planner.dayInfo(d, input)
++            (i.budget + planner.inClassWindows(d, input).sumOf { it.end - it.start }) to i.windows }.getOrNull() }
++        val first = weekStart(input.startDay) + 7
++        var w = first
++        while (w + 6 < kd - 15) {
++            val wk = out.filter { !it.optional && it.epochDay in w..(w + 6) }
++            val touched = wk.flatMap { b -> b.portions.filter { it.kind.isMainStudy || it.kind == TaskKind.TEST_KONKUR }.map { it.subjectId } }.toSet()
++            val later = out.withIndex().filter { (_, b) -> !b.optional && b.epochDay > w + 6 && b.epochDay < kd }
++            val subjects = later.flatMap { (_, b) -> b.portions.filter { PrereqOrder.isFirstRead(it) }.map { it.subjectId } }.toSet() - touched
++            for (sid in subjects.sorted()) {
++                if (out.any { !it.optional && it.epochDay in w..(w + 6) && isMain(it, sid) }) continue
++                val ok = tryMove(planner, input, catalog, out, sid, w, std, placeCache, ::capOf)
++                if (System.getProperty("konkur.wtdebug") != null) println("WT w${(w - first) / 7} $sid moved=$ok")
++            }
++            w += 7
++        }
++        return out
++    }
++
++    private fun tryMove(planner: Planner, input: PlanInput, catalog: List<ItemInfo>, out: MutableList<PlannedBlock>, sid: String, w: Long, std: Int,
++                        placeCache: HashMap<Long, Place>, capOf: (Long) -> Pair<Int, List<TimeRange>>?): Boolean {
++        val kd = planner.konkurDay(input.settings)
++        val startedBefore = HashSet<String>()
++        for (b in out) if (!b.optional && b.epochDay < w) for (p in b.portions) if (PrereqOrder.isFirstRead(p) && p.subjectId == sid) startedBefore += p.itemId
++        val cands = out.indices.filter { i -> val b = out[i]; !b.optional && b.epochDay > w + 6 && b.epochDay < kd &&
++            b.portions.any { PrereqOrder.isFirstRead(it) && it.subjectId == sid } }.sortedWith(compareBy({ out[it].epochDay }, { out[it].start })).take(MAX_TRIES)
++        val v0 = PrereqOrder.violations(planner.studyData, catalog, out, input.progress).size
++        val g0 = TestGap.measure(out)
++        if (System.getProperty("konkur.wtdebug") != null) println("WT  $sid started=${startedBefore.size} cands=${cands.map { out[it].epochDay - w to out[it].minutes }}")
++        for (i in cands) {
++            val b = out[i]
++            for ((pi, p) in b.portions.withIndex()) {
++                if (!PrereqOrder.isFirstRead(p) || p.subjectId != sid) continue
++                // how much moves: a whole single-portion block (≤ 90′), else 40′ off a portion whose block keeps ≥ the standard length
++                val whole = b.portions.size == 1 && p.minutes in std..90
++                val m = when { whole -> p.minutes; p.minutes - std >= 1 && b.minutes - std >= std -> std; else -> continue }
++                // the source week keeps its own study block of the subject (no week is uncovered to cover another)
++                if (whole) { val sw = weekStart(b.epochDay)
++                    if (sw + 6 < kd - 15 && out.withIndex().none { (j, o) -> j != i && !o.optional && o.epochDay in sw..(sw + 6) &&
++                            o.portions.any { it.subjectId == sid && (it.kind.isMainStudy || it.kind == TaskKind.TEST_KONKUR) } }) continue }
++                if (m < std) continue
++                // a textbook item with spaced reviews keeps its last reading day (they are due from it): its only piece on that day stays
++                if (p.kind == TaskKind.READ_TEXTBOOK && whole) {
++                    val l = out.filter { o -> !o.optional && o.portions.any { it.itemId == p.itemId && it.kind == TaskKind.READ_TEXTBOOK } }
++                    val f = l.maxOf { it.epochDay }
++                    if (b.epochDay == f && l.none { it !== b && it.epochDay == f } && out.any { o -> o.portions.any { it.itemId.startsWith("rv:${p.itemId}:") } }) continue
++                }
++                for (d in (w..(w + 6)).sortedBy { d -> out.filter { it.epochDay == d && !it.optional }.sumOf { it.minutes } }) {
++                    if (d < input.startDay || planner.isFinalExamDay(d, input.settings)) continue
++                    if (!PrereqOrder.bookOk(planner, input, d, p.kind, p.bookId, placeCache)) continue
++                    val (cap, windows) = capOf(d) ?: continue
++                    val day = out.filter { it.epochDay == d }
++                    // a) an extra-practice slot of that day ([PassFirst.fillable]: skims, weekly review, mini tests, drills — never a spaced
++                    //    review, lesson test, the daily timed practice or pass ≥ 2) at least as long gives its time to the reading
++                    val ex = day.firstOrNull { o -> PassFirst.fillable(o, kd) && o.minutes >= m && o.minutes <= 90 && o.note != IN_CLASS_NOTE &&
++                        o.portions.none { it.itemId.startsWith("dp:") || it.itemId.startsWith("an:dp:") || it.itemId.startsWith("sk:") || it.itemId.startsWith("ft:") } }
++                    if (ex == null && day.filter { !it.optional }.sumOf { it.minutes } + m > cap) continue
++                    // [V7Day.polishDay] lays a window's blocks again in time order with the break table, so the block goes into a window
++                    // whose blocks, the new one and a 15′ break after each still fit its length; it starts in the window's widest gap
++                    val main = day.filter { !it.optional }
++                    var at: Int? = ex?.start
++                    if (at == null) for (wn in windows) {
++                        val inW = main.filter { it.start >= wn.start && it.start < wn.end }.sortedBy { it.start }
++                        if (inW.any { it.kind == TaskKind.MOCK_EXAM || it.kind == TaskKind.INSTITUTE_EXAM }) continue
++                        if (inW.sumOf { it.minutes } + m + 15 * inW.size > wn.end - wn.start) continue
++                        val edges = listOf(wn.start) + inW.map { it.end + max(MIN_GAP, it.breakAfter) }
++                        val ends = inW.map { it.start } + listOf(wn.end)
++                        val best = edges.indices.maxByOrNull { ends[it] - edges[it] } ?: continue
++                        at = min(edges[best], wn.end - m); break
++                    }
++                    if (System.getProperty("konkur.wtdebug") != null) println("WT   d${d - w} m=$m used=${main.sumOf { it.minutes }} cap=$cap at=$at win=${windows.map { it.end - it.start }}")
++                    val g = TimeRange(at ?: continue, (at ?: 0) + m)
++                    // the night homework stays the day's last block
++                    if (ex == null && day.any { it.kind == TaskKind.HOMEWORK && !it.optional && it.start < g.end + 5 }) continue
++                    val np = p.copy(minutes = m, fraction = p.fraction * m / max(1, p.minutes), steps = emptyList(), videoFrom = null, videoTo = null)
++                    val nb = b.copy(epochDay = d, start = g.start, end = g.start + m, id = "$d-${g.start}", subjectId = sid, title = p.title, shortTitle = p.shortTitle,
++                        portions = listOf(np), kind = p.kind, breakAfter = BREAK, note = if (b.note == IN_CLASS_NOTE) null else b.note, split = emptyList(), optional = false)
++                    val snapshot = out.toList()
++                    if (ex != null) out.remove(ex)
++                    if (whole) out.remove(b) else {
++                        val ps = b.portions.toMutableList(); val left = p.minutes - m
++                        ps[pi] = p.copy(minutes = left, fraction = p.fraction * left / max(1, p.minutes), videoFrom = null, videoTo = null)
++                        // the later block keeps its start; the cut minutes come off its end
++                        out[out.indexOf(b)] = b.copy(portions = ps, end = b.start + ps.sumOf { it.minutes }, split = emptyList())
++                    }
++                    out += nb
++                    // kept only when the prerequisite order and the lesson-test windows are not worse (else the plan is restored)
++                    val g1 = TestGap.measure(out)
++                    if (System.getProperty("konkur.wtdebug") != null) println("WT   try ${p.itemId} ${b.epochDay - w}->${d - w} m=$m viol ${PrereqOrder.violations(planner.studyData, catalog, out, input.progress).size}/$v0 gap ${g1.inWindow}/${g0.inWindow} same ${g1.sameDayOrBefore}/${g0.sameDayOrBefore}")
++                    if (PrereqOrder.violations(planner.studyData, catalog, out, input.progress).size > v0 || g1.inWindow < g0.inWindow || g1.sameDayOrBefore > g0.sameDayOrBefore) {
++                        out.clear(); out.addAll(snapshot); break }
++                    return true
++                }
++            }
++        }
++        return false
++    }
++}
+diff -ruN M/notes/v9_constants.md wC/notes/v9_constants.md
+--- M/notes/v9_constants.md	2026-12-03 18:06:54.000000000 +0000
++++ wC/notes/v9_constants.md	2026-12-04 16:54:13.223455948 +0000
+@@ -57,3 +57,34 @@
+ | 0.70 pass capacity | kept | ReadingConstants.PASS_CAPACITY_SHARE | main 21:14 keep; v9_benchmarks §4 |
+ | 0.92 pass-1 room, 0.6 fast keep, 0.8 video, 0.08 difficulty step, 1.15 weak lesson, 50′ unknown lesson, 12′ skim/lesson | unchanged | ReadingConstants | ASSUMPTION (no source yet) |
+ | «خواندن سریع» deferral | OFF when PassFirst is active (own hours / passFirst) | Planner.run | main 21:08 «pass 1 must fit the whole syllabus» (a 60 % reading is not the whole syllabus) |
++
++## fix-C (2026-12-04 evening Tehran): merge A+B, weekly touch, lesson-test room — new values
++
++| constant | value | where | source |
++|---|---|---|---|
++| block standard after the ramp (refill give-up, week-touch block, pull-back «no new short block») | 40′ (≤ 90′) | ReadingConstants.MAIN_BLOCK_MIN (fix-A) | v2 user feedback «standard block lengths»; PlannerV2Test.blockLengthsAreStandard (≥ 40′ after day 35, ≤ 90′) |
++| WeekTouch break around an inserted block | 10′ | WeekTouch.BREAK | same 10′ padding as LessonTests.fromFree / PrereqOrder.tailPlace (engine convention); polishDay lays the real breaks |
++| WeekTouch minimum gap / pull-back clearance / run reach | 5′ | WeekTouch.MIN_GAP, LessonTests.pullBack, LessonTests.fromRead | research v5 min_break_min = 5 (V7Day.MIN_BREAK, PlannerV2Test.breaksAreNeverTiny) |
++| WeekTouch window fit: 15′ per block for breaks | 15′ | WeekTouch.tryMove | OWN, UNSOURCED (estimate of the break table's typical break so polishDay mode 0 fits) |
++| WeekTouch later blocks tried per (week, subject) | 8 | WeekTouch.MAX_TRIES | OWN, UNSOURCED (search bound only, no effect on content) |
++| fromRead destination horizon for displaced readings | ≤ 14 days later, ≤ 7 days earlier, 6 tries | LessonTests.fromRead | OWN, UNSOURCED (search bound; every move is validated by PrereqOrder.violations, the lesson-test windows and the day budgets) |
++| test sitting minimum in a swapped run | minTest (40′ after the ramp) + min(analysis, 10′) | LessonTests.minLen (existing) | unchanged engine rule |
++
++## Source status of the disclosed constants (fix-C, 2026-12-04; values UNCHANGED — labels only)
++
++VERIFIED = traced to a research note / user decision in this file; HEURISTIC = engine choice without a source; PENDING = needs the
++user's confirmation or a benchmark. One home per value: ReadingConstants (V9Constants.kt) or data/standards.json «reading_rates_v9».
++
++| constant | value | home | status |
++|---|---|---|---|
++| pass capacity share | 0.70 | ReadingConstants.PASS_CAPACITY_SHARE | PENDING — «main 21:14 keep» (user kept it), no benchmark |
++| later-pass factors | 0.22 / 0.20 | planner later-pass sizing (HANDOFF_v9 «0.22/0.20 later-pass factor») | HEURISTIC/PENDING |
++| page floor | 0.8′/page | ReadingConstants.PAGE_FLOOR_MIN | PENDING — kept by main 21:14, no benchmark |
++| pass-1 room | 0.92 | ReadingConstants.PASS1_ROOM_SHARE | HEURISTIC (ASSUMPTION in code) |
++| fast-pass saving | 0.4 (= 1 − FAST_PASS_KEEP 0.6) | ReadingConstants.FAST_PASS_KEEP | HEURISTIC (v3 assumption) |
++| «آشنایی» skim | 12′/lesson | ReadingConstants.SKIM_MIN_PER_LESSON | HEURISTIC (ASSUMPTION in code) |
++| lesson test Arabic / فنون | 5′/question (3.0 + 2.0) | reading_rates_v9.learning_test_min_per_question | PENDING — ENGINE CHOICE, not stated by main |
++| lesson test memorisation subjects | 3.5′/question (2.0 + 1.5) | same, .default | VERIFIED (v9_benchmarks §2e/§4; main 21:14) |
++| lesson test math | 5′/question (3.0 + 2.0) | same, .math | VERIFIED (v9_benchmarks; main 21:14) |
++| refill pieces per slot | 3, up to 6 while the block is under 40′ | PrereqOrder.apply (fix-A/B merge) | HEURISTIC (3 = original engine; 6 = fix-A, own) |
++| block growth cap | 90′ (pull-back / week-touch / run swap never make a block > 90′) | LessonTests.pullBack, fromRead, WeekTouch | VERIFIED as an existing rule (blockLengthsAreStandard «≤ 90», v2 feedback «≤ 90′» row above). The user's 2026-12-04 plan mentions a 90′ cap on block GROWTH — that use as a growth limit is HEURISTIC/PENDING (no separate source) |

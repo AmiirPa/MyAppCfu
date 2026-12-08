@@ -25,5 +25,7 @@ dependencyResolutionManagement {
 rootProject.name = "Sefr Ta Farhangian"
 
 include(":app")
-// Konkur planner v15.1 (library: screens, widgets, notifications, alarms, planning engine)
+// Konkur planner merged into this app: :engine = planning engine (ir.konkur.engine), :planner = its screens, widgets,
+// notifications, alarms, Room database and settings (ir.konkur.planner). One app, one launcher icon (MainActivity).
+include(":engine")
 include(":planner")

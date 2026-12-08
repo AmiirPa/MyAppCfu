@@ -98,6 +98,8 @@ import kotlinx.coroutines.flow.Flow
  */
 enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     TODAY("امروز", Icons.Outlined.WbSunny, Icons.Filled.WbSunny),
+    /** برنامه‌ریز کنکور (ماژول‌های :planner و :engine): برنامه‌ی روزانه‌ی کتاب‌محور، زنگ‌ها، ویجت‌ها و تنظیمات برنامه */
+    PLAN("برنامه‌ی امروز", Icons.Outlined.EventNote, Icons.Filled.EventNote),
     SUBJECTS("دروس", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
     TOOLS("ابزارها", Icons.Outlined.EventNote, Icons.Filled.EventNote),
     ME("من", Icons.Outlined.Person, Icons.Filled.Person)
@@ -311,8 +313,12 @@ fun CalmAppRoot(
 
     // برنامه‌ریز کنکور: اعلان/ویجت/کاشی با یک مسیر برنامه‌ریز آمده → صفحهٔ «برنامه‌ریز هوشمند» باز می‌شود
     val plannerRoute by com.example.planner.bridge.PlannerLaunch.pendingRoute.collectAsState()
+    // (حالا تب «برنامه‌ی امروز» است؛ زیر اندروید ۸ که برنامه‌ریز کنکور نیست، همان صفحه‌ی ابزار قبلی باز می‌شود)
     LaunchedEffect(plannerRoute) {
-        if (plannerRoute != null && (nav.stack.lastOrNull() as? Route.Tool)?.tool != ToolId.PLANNER) nav.push(Route.Tool(ToolId.PLANNER))
+        if (plannerRoute == null) return@LaunchedEffect
+        if (com.example.planner.bridge.PlannerLaunch.available) {
+            if (nav.stack.isNotEmpty() || tab != CalmTab.PLAN) selectTab(CalmTab.PLAN)
+        } else if ((nav.stack.lastOrNull() as? Route.Tool)?.tool != ToolId.PLANNER) nav.push(Route.Tool(ToolId.PLANNER))
     }
 
     // هر جای قدیمی که درسی را با openLesson باز کند، در ناوبری تازه هم باز می‌شود.
@@ -550,6 +556,8 @@ fun CalmAppRoot(
                                         ) {
                                             when (CalmTab.entries[page]) {
                                                 CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
+                                                // برنامه‌ریز کنکور در تب خودش؛ بخش ۰ = «امروز» برنامه‌ی کتاب‌محور (زیر اندروید ۸: برنامه‌ی قبلی)
+                                                CalmTab.PLAN -> SmartPlannerAndRoadmapScreen(viewModel, uiState, nav, initialSection = 0)
                                                 CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
                                                 CalmTab.TOOLS -> ToolsHubScreen(viewModel, nav, asTab = true)
                                                 CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
