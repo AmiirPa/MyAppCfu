@@ -1,0 +1,1120 @@
+{
+ "schema": "strategy.v5",
+ "generated": "1405-09-08",
+ "extends": [
+  "strategy.json (v3)",
+  "strategy_v4.json"
+ ],
+ "legend_fa": "fetched=صفحه خوانده شد؛ snippet=فقط نتیجهٔ جست‌وجو؛ book=PDF کتاب در data/src؛ derived=استنتاج اپ",
+ "apply_order": [
+  "v3",
+  "v4",
+  "v5"
+ ],
+ "sources": {
+  "vazifehmoshaver_soldier": {
+   "url": "https://www.vazifehmoshaver.ir/%d8%b3%d8%b1%d8%a8%d8%a7%d8%b2%db%8c-%d9%88-%da%a9%d9%86%da%a9%d9%88%d8%b1/",
+   "status": "fetched",
+   "note": "سرباز کنکوری: ۲-۴ ساعت پایدار، روز سخت ۳۰-۶۰ دقیقه"
+  },
+  "rabin_employed": {
+   "url": "https://rabinedu.com/planning/planning-employed-people/",
+   "status": "fetched",
+   "note": "۶۰٪ وقت آزاد، عمومی ۷۵/اختصاصی ۱۰۵، جمعه خالی، برنامه B ۳۰ دقیقه"
+  },
+  "moshaverekonkur_employed": {
+   "url": "https://moshaverekonkur.ir/articles/barname-konkur-baraye-davtalab-shaghel",
+   "status": "fetched",
+   "note": "سه نوع روز، تریاژ اضافه‌کاری، دروازهٔ شروع ۵-۱۰ دقیقه"
+  },
+  "konkurirani_employed": {
+   "url": "https://konkurirani.ir/moshavereh/barname-konkur-davtalab-shaghel/",
+   "status": "fetched",
+   "note": "بلوک ۲۵-۵۰، یک اصلی+یک سبک، حداقل ۲۰ دقیقه"
+  },
+  "konkurirani_three_tier": {
+   "url": "https://konkurirani.ir/moshavereh/barname-motalehe-se-sathi-konkur/",
+   "status": "fetched",
+   "note": "سه سطح انرژی"
+  },
+  "bitouteh_kurdistan_2026": {
+   "url": "https://jcdr.cfu.ac.ir/article_4942_1ff8d9b1a9cae94062cd634da922975f.pdf",
+   "status": "fetched",
+   "note": "بیتوتهٔ معلمان روستایی"
+  },
+  "soldier_teachers_hashtrud": {
+   "url": "https://www.jcstpicsa.ir/article_192037_2164259aa94e0ac837cb266613ca6c2d.pdf",
+   "status": "fetched",
+   "note": "۱۲ سرباز معلم شهر"
+  },
+  "biwer2023": {
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36859717",
+   "status": "fetched",
+   "note": ""
+  },
+  "aoa_eyestrain": {
+   "url": "https://www.aoa.org/AOA/Documents/Healthy%20Eyes/Digital_eyestrain.pdf",
+   "status": "fetched",
+   "note": ""
+  },
+  "guo2014": {
+   "url": "https://dl.acm.org/doi/10.1145/2556325.2566239",
+   "status": "snippet",
+   "note": ""
+  },
+  "brame2016": {
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5132380",
+   "status": "snippet",
+   "note": ""
+  },
+  "six_minute_myth": {
+   "url": "https://doi.org/10.18260/p.24895",
+   "status": "snippet",
+   "note": ""
+  },
+  "homay_farsi": {
+   "url": "https://homay.academy/%D8%B1%D9%88%D8%B4-%D9%85%D8%B7%D8%A7%D9%84%D8%B9%D9%87-%D8%A7%D8%AF%D8%A8%DB%8C%D8%A7%D8%AA-%D8%A7%D9%86%D8%B3%D8%A7%D9%86%DB%8C-%D8%A8%D8%B1%D8%A7%DB%8C-%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86",
+   "status": "fetched",
+   "note": ""
+  },
+  "paytakht_sample_plan": {
+   "url": "https://pdf.paytakhteketab.com/blog/barname-konkour-ensani.pdf",
+   "status": "snippet",
+   "note": ""
+  },
+  "kanoon_english_barm": {
+   "url": "https://www.kanoon.ir/Article/304490",
+   "status": "snippet",
+   "note": ""
+  },
+  "bekhun_eng10": {
+   "url": "https://bekhun.com/teaching-grammar-english10/",
+   "status": "fetched",
+   "note": ""
+  },
+  "bekhun_eng12": {
+   "url": "https://bekhun.com/teaching-grammar-english12/",
+   "status": "fetched",
+   "note": ""
+  },
+  "faradars_eng11": {
+   "url": "https://blog.faradars.org/%DA%AF%D8%B1%D8%A7%D9%85%D8%B1-%D8%B2%D8%A8%D8%A7%D9%86-%DB%8C%D8%A7%D8%B2%D8%AF%D9%87%D9%85-%D8%AA%D8%AC%D8%B1%D8%A8%DB%8C-%D9%88-%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C",
+   "status": "snippet",
+   "note": ""
+  },
+  "marka_arabi10": {
+   "url": "https://markaketab.com/product/%DA%A9%D8%AA%D8%A7%D8%A8-%D8%AF%D8%B1%D8%B3%DB%8C-%D8%B9%D8%B1%D8%A8%DB%8C%D8%8C%D8%B2%D8%A8%D8%A7%D9%86-%D9%82%D8%B1%D8%A2%D9%861-%D8%AF%D9%87%D9%85-2",
+   "status": "snippet",
+   "note": ""
+  },
+  "book_arabi11": {
+   "url": "data/src/arabi11.pdf",
+   "status": "book",
+   "note": ""
+  },
+  "book_arabi12": {
+   "url": "data/src/arabi12.pdf",
+   "status": "book",
+   "note": ""
+  },
+  "book_riazi11": {
+   "url": "data/src/riazi11.pdf",
+   "status": "book",
+   "note": ""
+  },
+  "medicalstus_math": {
+   "url": "https://medicalstus.ir/blog/faslhaye-mohem-riyazi-ensani",
+   "status": "snippet",
+   "note": ""
+  },
+  "arianheidari_math": {
+   "url": "https://arianheidari.com/%D8%A8%D9%88%D8%AF%D8%AC%D9%87-%D8%A8%D9%86%D8%AF%DB%8C-%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%D8%A7%D9%86%D8%B3%D8%A7%D9%86%DB%8C/",
+   "status": "snippet",
+   "note": ""
+  },
+  "mcro_vocab": {
+   "url": "https://mcro.ir/%DA%86%DA%AF%D9%88%D9%86%D9%87-%D8%B2%D8%A8%D8%A7%D9%86-%D8%A7%D9%86%DA%AF%D9%84%DB%8C%D8%B3%DB%8C-%D8%B1%D8%A7-%D8%A8%D8%B1%D8%A7%DB%8C-%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86-%D9%86%D9%87%D8%A7%DB%8C%DB%8C-%D8%A8%D8%AE%D9%88%D8%A7%D9%86%DB%8C%D9%85%D8%9F-%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7%DB%8C-%D8%AC%D8%A7%D9%85%D8%B9/",
+   "status": "snippet",
+   "note": ""
+  },
+  "kanoon_reading_nightly": {
+   "url": "https://www.kanoon.ir/Article/152152",
+   "status": "snippet",
+   "note": ""
+  },
+  "ostadbank_cloze": {
+   "url": "https://edu.ostadbank.com/how-to-study-english-lessons/",
+   "status": "snippet",
+   "note": ""
+  },
+  "summer_off_soldier": {
+   "url": "https://www.baranmoshavereh.com/%D9%86%D8%B8%D8%A7%D9%85-%D9%88%D8%B8%DB%8C%D9%81%D9%87/%D8%B7%D8%B1%D8%AD-%D8%B3%D8%B1%D8%A8%D8%A7%D8%B2-%D9%85%D8%B9%D9%84%D9%85/",
+   "status": "snippet",
+   "note": ""
+  },
+  "summer_office_exception": {
+   "url": "https://sarbaz-moalem.blogfa.com/1392/03",
+   "status": "snippet",
+   "note": ""
+  },
+  "teacher_prolonged_hours": {
+   "url": "https://www.sciencedirect.com/science/article/pii/S0742051X26002763",
+   "status": "snippet",
+   "note": ""
+  },
+  "teacher_sleep_fatigue": {
+   "url": "https://doi.org/10.1111/ap.12290",
+   "status": "snippet",
+   "note": ""
+  }
+ },
+ "soldier_and_working": {
+  "status": "sourced+derived",
+  "evidence_hours": {
+   "soldier_sustainable_h_per_day": [
+    2,
+    4
+   ],
+   "soldier_hard_day_min": [
+    30,
+    60
+   ],
+   "employed_free_time_study_share": 0.6,
+   "employed_example": {
+    "workday_h": 1,
+    "offday_h": 6,
+    "week_h": 17
+   },
+   "konkurirani_min_plan_min": 20,
+   "rabin_plan_b_min": 30,
+   "top_rank_school_day_h": [
+    5,
+    7
+   ],
+   "top_rank_holiday_h": [
+    10,
+    12
+   ],
+   "refs": [
+    "vazifehmoshaver_soldier",
+    "rabin_employed",
+    "konkurirani_employed"
+   ]
+  },
+  "day_types": {
+   "note_fa": "نوع روز روی نام روز سوار است؛ کاربر می‌تواند هر روز را به نوع دیگر تغییر دهد (مثلاً برف، امتحان مدرسه).",
+   "map_to_v4": {
+    "sat": "sat_commute_day",
+    "sun": "school_stay_day",
+    "mon": "school_stay_day",
+    "tue": "school_stay_day",
+    "wed": "wed_half_day",
+    "thu": "thu_full_home",
+    "fri": "fri_home_review"
+   },
+   "extra_types": {
+    "heavy_work_day": {
+     "fa": "روز پرکار مدرسه (امتحان، تصحیح، جلسهٔ اولیا، کار اداری)",
+     "study_min": {
+      "floor": 20,
+      "target": 60,
+      "ceiling": 90
+     },
+     "content": [
+      "leitner_due",
+      "mistake_notebook_5",
+      "mini_tests_printed_5"
+     ],
+     "no_new_topic": true
+    },
+    "stuck_in_transit": {
+     "fa": "ماندن در راه یا برف",
+     "study_min": {
+      "floor": 15,
+      "target": 45
+     },
+     "content": "dead_time_tasks only"
+    },
+    "sick_day": {
+     "fa": "بیماری",
+     "study_min": {
+      "floor": 0,
+      "target": 20
+     },
+     "content": [
+      "voice_summary",
+      "leitner_due"
+     ]
+    },
+    "summer_home_full": {
+     "fa": "تابستان بدون مدرسه",
+     "study_h": {
+      "floor": 6,
+      "target": 9,
+      "ceiling": 10
+     },
+     "based_on": "thu_full_home"
+    }
+   },
+   "summer_setting": {
+    "key": "soldier_summer_mode",
+    "default": "off_duty",
+    "options": [
+     "off_duty",
+     "office_7_16"
+    ],
+    "applies": "1406-04-01..1406-05-29",
+    "refs": [
+     "summer_off_soldier",
+     "summer_office_exception"
+    ],
+    "note_fa": "تنظیم بی‌پرسش؛ پیش‌فرض تعطیل"
+   }
+  },
+  "protected_windows": [
+   {
+    "days": [
+     "sun",
+     "mon",
+     "tue"
+    ],
+    "start": "15:45",
+    "end": "18:15",
+    "label_fa": "عصر روستا: بی‌رفت‌وآمد، بهترین بازهٔ عمیق هفته",
+    "use": "heavy",
+    "ref": "bitouteh_kurdistan_2026"
+   },
+   {
+    "days": [
+     "thu"
+    ],
+    "start": "08:00",
+    "end": "12:00",
+    "label_fa": "صبح پنجشنبه، هم‌ساعت کنکور",
+    "use": "heavy"
+   }
+  ],
+  "rules": [
+   {
+    "id": "floor_never_zero",
+    "fa": "هیچ روزی صفر نیست؛ کف روز پرکار ۲۰ دقیقه است و همین زنجیره را نگه می‌دارد.",
+    "refs": [
+     "vazifehmoshaver_soldier",
+     "konkurirani_employed"
+    ]
+   },
+   {
+    "id": "plan_by_real_week",
+    "fa": "ظرفیت از هفتهٔ واقعی ثبت‌شده ساخته شود؛ ۶۰٪ وقت آزاد برنامه، ۴۰٪ ذخیره.",
+    "params": {
+     "study_share": 0.6,
+     "buffer_share": 0.4
+    },
+    "refs": [
+     "rabin_employed",
+     "moshaverekonkur_employed"
+    ]
+   },
+   {
+    "id": "one_main_one_light",
+    "fa": "روز کاری: یک بلوک اصلی و یک بلوک سبک کافی است؛ روز خانه ۲-۳ بلوک عمیق + آزمونک.",
+    "refs": [
+     "konkurirani_employed",
+     "moshaverekonkur_employed"
+    ]
+   },
+   {
+    "id": "variety_on_workdays",
+    "fa": "روز کاری حداقل یک عمومی و دو اختصاصی کوتاه؛ «یک روز = یک درس» ممنوع.",
+    "refs": [
+     "rabin_employed"
+    ]
+   },
+   {
+    "id": "post_teaching_gate",
+    "fa": "بعد از تدریس: غذا و چرت (v4)، بعد دروازهٔ ۵-۱۰ دقیقه: خط آخر جلسهٔ قبل، ۳ پرسش بازیابی یا یک مثال آشنا؛ خروجی اول از شب قبل نوشته شده باشد.",
+    "params": {
+     "gate_min": [
+      5,
+      10
+     ]
+    },
+    "refs": [
+     "moshaverekonkur_employed"
+    ]
+   },
+   {
+    "id": "triage_overtime",
+    "fa": "وقتی بلوک به‌خاطر کار حذف شد: ضروری → بلوک جبرانی؛ بزرگ → کوچک‌شده؛ تکمیلی → حذف. اگر دو هفته پشت هم تکرار شد، بودجهٔ هفته از نو ساخته شود.",
+    "params": {
+     "rebuild_after_weeks": 2
+    },
+    "refs": [
+     "moshaverekonkur_employed"
+    ]
+   },
+   {
+    "id": "floating_slot",
+    "fa": "بلوک جبرانی جمعه ۱۴:۳۰-۱۶:۳۰ از قبل با درس پر نشود؛ اگر خالی ماند، مرور خطا یا استراحت.",
+    "refs": [
+     "moshaverekonkur_employed",
+     "rabin_employed"
+    ]
+   },
+   {
+    "id": "two_priorities_per_week",
+    "fa": "هر هفته حداکثر دو اولویت پیشرو (درس تازه)، بقیه نگهداری و مرور.",
+    "refs": [
+     "moshaverekonkur_employed"
+    ]
+   },
+   {
+    "id": "offline_first",
+    "fa": "همهٔ کارهای روزهای مدرسه آفلاین باشد؛ ویدیو و صوت پنجشنبه/جمعه دانلود شود و اپ یادآور دانلود بدهد.",
+    "refs": [
+     "bitouteh_kurdistan_2026"
+    ]
+   },
+   {
+    "id": "pocket_material",
+    "fa": "برای راه و انتظار ماشین: کارت، دفتر خطا و خلاصهٔ دست‌نویس؛ کتاب قطور نه.",
+    "refs": [
+     "vazifehmoshaver_soldier"
+    ]
+   },
+   {
+    "id": "leave_days",
+    "fa": "مرخصی یا تعطیلی: صبح مطالعهٔ جدی، ظهر استراحت، عصر تست، شب مرور، و کمی تفریح.",
+    "refs": [
+     "vazifehmoshaver_soldier"
+    ]
+   },
+   {
+    "id": "no_sleep_cut",
+    "fa": "جبران هرگز با کم‌کردن خواب نیست.",
+    "refs": [
+     "konkurirani_employed",
+     "vazifehmoshaver_soldier",
+     "teacher_sleep_fatigue"
+    ]
+   },
+   {
+    "id": "compare_to_last_week",
+    "fa": "پیشرفت فقط با هفتهٔ قبل خود کاربر مقایسه شود.",
+    "refs": [
+     "vazifehmoshaver_soldier"
+    ]
+   },
+   {
+    "id": "safety_night",
+    "fa": "یادآور شبانهٔ کوتاه: تهویهٔ بخاری و بستن گاز پیش از خواب در مدرسه.",
+    "refs": [
+     "bitouteh_kurdistan_2026"
+    ]
+   },
+   {
+    "id": "evening_family_call",
+    "fa": "وقت شام تماس با خانواده (کاهش تنهایی).",
+    "refs": [
+     "bitouteh_kurdistan_2026"
+    ]
+   },
+   {
+    "id": "motivation_farhangian",
+    "fa": "پیام انگیزشی: تجربهٔ سرباز معلمی به بعضی‌ها در آزمون آموزش و پرورش کمک کرد؛ هر روز کلاس، تمرین معلمی آینده است.",
+    "refs": [
+     "soldier_teachers_hashtrud"
+    ]
+   },
+   {
+    "id": "fourteen_day_trial",
+    "fa": "دو هفتهٔ اول آزمایشی؛ روز ۷ و ۱۴ یک اصلاح اصلی خودکار پیشنهاد شود.",
+    "refs": [
+     "moshaverekonkur_employed"
+    ]
+   }
+  ],
+  "task_menus_min": {
+   "5": [
+    "leitner_due",
+    "mental_recall",
+    "mistake_notebook"
+   ],
+   "15": [
+    "leitner_arabic",
+    "arayeh_cards",
+    "dini_ayat",
+    "5_mini_tests"
+   ],
+   "45": [
+    "one_tutorial_test_set",
+    "arabic_text_translation",
+    "one_reading_english"
+   ],
+   "ref": "moshaverekonkur_employed"
+  }
+ },
+ "day_ordering": {
+  "status": "sourced+derived",
+  "sequence": [
+   "warmup_due_reviews_10_15",
+   "heavy_analytic",
+   "memory_conceptual",
+   "light_after_meal",
+   "nightly_routine",
+   "day_review_and_next_first_output"
+  ],
+  "rules": [
+   {
+    "id": "no_two_heavy_adjacent",
+    "fa": "دو درس تحلیلی سنگین پشت سر هم نیایند؛ بینشان یک حفظی."
+   },
+   {
+    "id": "nightly_routine",
+    "fa": "روتین شبانهٔ ثابت ۳۰-۴۵ دقیقه: ۱-۲ درک مطلب عربی، ۵ تست ریاضی مختلط، آرایه یا دستور فارسی؛ در روزهای زبان یک ریدینگ.",
+    "refs": [
+     "paytakht_sample_plan",
+     "homay_farsi",
+     "kanoon_reading_nightly"
+    ],
+    "params": {
+     "arabic_comprehension_texts": [
+      1,
+      2
+     ],
+     "math_mixed_tests": 5,
+     "min": [
+      30,
+      45
+     ]
+    }
+   },
+   {
+    "id": "arabic_two_day_cycle",
+    "fa": "هر درس عربی: روز A متن، لغت و ترجمه؛ روز B قواعد + تست.",
+    "refs": [
+     "paytakht_sample_plan"
+    ]
+   },
+   {
+    "id": "preview_heavy_reading",
+    "fa": "تاریخ و ادبیات: ۱۰ دقیقه پیش‌خوانی روزنامه‌وار روز قبل (کار مرده).",
+    "ref_url": "https://wpmoshaver.ir/%d9%85%d8%b5%d8%a7%d8%ad%d8%a8%d9%87-%d8%a8%d8%a7-%d8%b1%d8%aa%d8%a8%d9%87-%d8%a8%d8%b1%d8%aa%d8%b1-%d8%a7%d9%86%d8%b3%d8%a7%d9%86%db%8c-%d8%a8%d8%a7%d8%a8%d9%84/",
+    "status": "snippet"
+   },
+   {
+    "id": "session_shape",
+    "fa": "جلسهٔ اصلی: مطالعه → تست → بررسی غلط → مرور (۴۵/۳۰/۲۰ برای بلوک ۹۵ دقیقه‌ای).",
+    "refs": [
+     "vazifehmoshaver_soldier"
+    ],
+    "params": {
+     "study": 45,
+     "test": 30,
+     "review_errors": 20
+    }
+   },
+   {
+    "id": "after_lunch_light",
+    "fa": "بعد ناهار درس ساده‌تر یا مرورشده.",
+    "ref_url": "https://ketabonline.ir/mag/%D8%B1%D9%88%D8%B2%DB%8C-%DA%86%D9%86%D8%AF-%D8%B3%D8%A7%D8%B9%D8%AA-%D8%A8%D8%A7%DB%8C%D8%AF-%D8%A8%D8%B1%D8%A7%DB%8C-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%D8%AF%D8%B1%D8%B3-%D8%AE%D9%88%D8%A7%D9%86%D8%AF%D9%86%DB%8C%D9%85",
+    "status": "snippet"
+   }
+  ],
+  "heaviness": {
+   "heavy": [
+    "riazi10",
+    "riazi11",
+    "riazi12",
+    "arabic_grammar",
+    "manteq",
+    "falsafe12",
+    "aruz"
+   ],
+   "medium": [
+    "arabic_translation",
+    "eqtesad",
+    "ravanshenasi",
+    "jameeh",
+    "tarikh",
+    "joghrafi",
+    "fonoon_arayeh",
+    "farsi_mani"
+   ],
+   "light": [
+    "vocab",
+    "tarikh_adabiat",
+    "dini_ayat",
+    "hefz_sher",
+    "review_due"
+   ]
+  }
+ },
+ "blocks_and_breaks": {
+  "status": "sourced+derived",
+  "min_break_min": 5,
+  "table": [
+   {
+    "activity": "heavy_analytic",
+    "work_min": [
+     45,
+     50
+    ],
+    "short_break": 10,
+    "long_break": [
+     20,
+     30
+    ],
+    "long_after_blocks": 2
+   },
+   {
+    "activity": "memory_conceptual",
+    "work_min": [
+     50,
+     50
+    ],
+    "short_break": 10,
+    "long_break": 20,
+    "long_after_blocks": 3
+   },
+   {
+    "activity": "light_review_vocab",
+    "work_min": [
+     25,
+     30
+    ],
+    "short_break": 5
+   },
+   {
+    "activity": "video",
+    "segment_min": [
+     20,
+     30
+    ],
+    "max_block_min": 120,
+    "micro": "20-20-20 every 20 min",
+    "off_screen_after_60": 10,
+    "off_screen_after_120": 15,
+    "pause_recall": "3 نکته از حفظ یا حل مثال ویدیو در پایان هر قطعه"
+   },
+   {
+    "activity": "timed_test",
+    "work_min": "full test no break",
+    "break_before_analysis": 15
+   },
+   {
+    "activity": "post_teaching",
+    "decompress_min": [
+     20,
+     40
+    ],
+    "note": "غذا و چرت از v4"
+   },
+   {
+    "activity": "tired_day",
+    "work_min": [
+     25,
+     25
+    ],
+    "short_break": 5
+   }
+  ],
+  "rules": [
+   {
+    "id": "scheduled_not_self",
+    "fa": "استراحت از پیش زمان‌بندی‌شده بهتر از «هر وقت خسته شدم».",
+    "refs": [
+     "biwer2023"
+    ]
+   },
+   {
+    "id": "no_phone_break",
+    "fa": "فضای مجازی استراحت نیست؛ آب، راه‌رفتن، کشش.",
+    "refs": [
+     "rabin_employed"
+    ]
+   },
+   {
+    "id": "screen_rules",
+    "fa": "۲۰-۲۰-۲۰؛ ۱۵ دقیقه به ازای هر ۲ ساعت صفحه؛ ۱ ساعت پیش از خواب بی‌صفحه.",
+    "refs": [
+     "aoa_eyestrain"
+    ]
+   },
+   {
+    "id": "video_segmenting",
+    "fa": "ویدیوی بلند در قطعهٔ ۲۰-۳۰ دقیقه با مکث و بازیابی؛ قانون ۶ دقیقه برای MOOC است و ویدیوهای کلاسی طولانی درگیری بیشتری دارند.",
+    "refs": [
+     "guo2014",
+     "brame2016",
+     "six_minute_myth"
+    ]
+   },
+   {
+    "id": "rabin_block_lengths",
+    "fa": "بلوک عمومی ۷۵ و اختصاصی ۱۰۵ دقیقه حداکثر روز خانه.",
+    "params": {
+     "general": 75,
+     "specialized": 105
+    },
+    "refs": [
+     "rabin_employed"
+    ]
+   }
+  ]
+ },
+ "subject_splits": {
+  "status": "sourced+derived",
+  "unit": "minutes per 60-min block",
+  "arabic": {
+   "default": {
+    "vocab": 10,
+    "translation": 20,
+    "grammar": 20,
+    "comprehension": 10
+   },
+   "very_weak_first_8_weeks": {
+    "vocab": 15,
+    "translation": 25,
+    "grammar": 20,
+    "comprehension": 0
+   },
+   "comprehension_starts_week": 5,
+   "translation_share_of_questions": 0.4,
+   "refs": [
+    "paytakht_sample_plan",
+    "v3"
+   ]
+  },
+  "english_nahaei": {
+   "barm_40": {
+    "listening": 7,
+    "vocabulary": 8,
+    "grammar": 8,
+    "reading": 10,
+    "writing": 7
+   },
+   "barm_source": "kanoon_english_barm",
+   "barm_overrides_v3": true,
+   "default": {
+    "vocab": 15,
+    "grammar": 15,
+    "reading": 15,
+    "listening": 7,
+    "writing": 8
+   },
+   "one_cloze_per_session": true,
+   "one_reading_per_night_on_english_days": true,
+   "refs": [
+    "kanoon_english_barm",
+    "ostadbank_cloze",
+    "kanoon_reading_nightly"
+   ],
+   "konkur_reference": {
+    "konkoor_co": {
+     "grammar": 4,
+     "vocab": 8,
+     "cloze": 5,
+     "reading": 8
+    },
+    "ostadbank": {
+     "grammar": 3,
+     "vocab": 7,
+     "cloze": 5,
+     "reading": 10
+    }
+   }
+  },
+  "farsi_nahaei": {
+   "barm_20": {
+    "loghat": 1,
+    "emla": 2,
+    "dastoor": 4,
+    "tarikh_adabiat_hefz": 2,
+    "arayeh": 3,
+    "mani_mafhoom": 8
+   },
+   "default": {
+    "mani_mafhoom": 25,
+    "loghat_emla": 10,
+    "dastoor": 10,
+    "arayeh": 10,
+    "tarikh_adabiat": 5
+   },
+   "nightly": [
+    "dastoor",
+    "arayeh"
+   ],
+   "refs": [
+    "homay_farsi"
+   ]
+  },
+  "fonoon": {
+   "default": {
+    "aruz_qafie": 25,
+    "arayeh": 20,
+    "tarikh_adabiat_sabk": 15
+   },
+   "status": "derived"
+  },
+  "math": {
+   "default": {
+    "lesson_or_video": 25,
+    "worked_examples": 10,
+    "tutorial_tests": 20,
+    "mixed_tests": 5
+   },
+   "status": "derived",
+   "konkur_budget_20q": {
+    "tabe": 6,
+    "olgo_khati_gheirkhati": 4,
+    "amar_dade": 3,
+    "shomaresh_ehtemal": 2,
+    "moadele_daraje2": 2,
+    "manteq": 1,
+    "namayesh_dade": 1,
+    "kar_ba_dade": 1
+   },
+   "grade_split": {
+    "10": [
+     8,
+     9
+    ],
+    "11": 5,
+    "12": 6
+   },
+   "refs": [
+    "medicalstus_math",
+    "arianheidari_math"
+   ],
+   "sequence": "v3 quick wins kept; جبر (عبارت جبری، معادلهٔ درجهٔ دوم) بلافاصله بعد از آن"
+  }
+ },
+ "vocab_daily": {
+  "status": "derived",
+  "refs": [
+   "mcro_vocab",
+   "v3"
+  ],
+  "levels": {
+   "very_weak": {
+    "en_new": 8,
+    "ar_new": 8,
+    "review_cap": 40,
+    "min": 15
+   },
+   "weak": {
+    "en_new": 12,
+    "ar_new": 10,
+    "review_cap": 50,
+    "min": [
+     15,
+     20
+    ]
+   },
+   "medium": {
+    "en_new": 15,
+    "ar_new": 12,
+    "review_cap": 60,
+    "min": 20
+   },
+   "strong": {
+    "en_new": 20,
+    "ar_new": 15,
+    "review_cap": 80,
+    "min": [
+     20,
+     25
+    ]
+   }
+  },
+  "rules": [
+   "اگر صف مرور > review_cap، لغت جدید صفر",
+   "روز خسته فقط مرور",
+   "لغت عربی از واژه‌نامهٔ درسِ همان هفته",
+   "لغت در جمله یاد گرفته شود",
+   "لغت‌ها درهم‌آمیخته نشوند (v3)"
+  ],
+  "default_for_amir": "very_weak"
+ },
+ "topic_maps": {
+  "arabi10": {
+   "status": "snippet",
+   "refs": [
+    "marka_arabi10"
+   ],
+   "lessons": {
+    "1": "صیغه‌های فعل (مرور)",
+    "2": "اعداد",
+    "3": "ثلاثی مجرد و مزید ۱",
+    "4": "ثلاثی مزید ۲",
+    "5": "جملهٔ اسمیه و فعلیه",
+    "6": "اعراب اجزای جمله",
+    "7": "فعل مجهول",
+    "8": "جار و مجرور و نون وقایه"
+   }
+  },
+  "arabi11": {
+   "status": "book",
+   "refs": [
+    "book_arabi11"
+   ],
+   "lessons": {
+    "1": "اسم تفضیل و اسم مکان",
+    "2": "اسم فاعل، مفعول و مبالغه",
+    "3": "اسلوب شرط و ادات (مَن، ما، إن)",
+    "4": "معرفه و نکره + مضارع با أن/لن/کی/لکی/لـ/حتّی",
+    "5": "معادل ماضی استمراری، بعید و مضارع التزامی",
+    "6": "لم، لِـ، لا",
+    "7": "افعال ناقصه (کان، صار، لیس، أصبح)"
+   }
+  },
+  "arabi12": {
+   "status": "book",
+   "refs": [
+    "book_arabi12"
+   ],
+   "lessons": {
+    "1": "حروف مشبهة بالفعل",
+    "2": "حال",
+    "3": "استثناء",
+    "4": "مفعول مطلق",
+    "5": "اسلوب ندا"
+   }
+  },
+  "english10": {
+   "status": "fetched",
+   "refs": [
+    "bekhun_eng10"
+   ],
+   "lessons": {
+    "1": "future: will / be going to",
+    "2": "adjectives: comparative, superlative, irregular",
+    "3": "past continuous + reflexive/emphatic pronouns",
+    "4": "modals (can, must, should, may) + prepositions of time and place"
+   }
+  },
+  "english11": {
+   "status": "snippet",
+   "refs": [
+    "faradars_eng11"
+   ],
+   "lessons": {
+    "1": "countable/uncountable nouns + quantifiers",
+    "2": "present perfect + phrasal verbs",
+    "3": "first conditional + infinitive / past participle"
+   }
+  },
+  "english12": {
+   "status": "fetched",
+   "refs": [
+    "bekhun_eng12"
+   ],
+   "lessons": {
+    "1": "passive voice + tag questions",
+    "2": "relative clauses (who/which/that) + second conditional",
+    "3": "passive with modals + past perfect"
+   }
+  },
+  "riazi10": {
+   "status": "snippet",
+   "chapters": {
+    "1": "معادلهٔ درجهٔ دوم (عبارت جبری، معادلهٔ درجهٔ دوم، گویا)",
+    "2": "تابع",
+    "3": "کار با داده‌های آماری (پراکندگی)",
+    "4": "نمایش داده‌ها"
+   },
+   "lesson_level": null
+  },
+  "riazi11": {
+   "status": "book",
+   "refs": [
+    "book_riazi11"
+   ],
+   "lessons": {
+    "1": "گزاره‌ها و ترکیب گزاره‌ها",
+    "2": "استدلال ریاضی",
+    "3": "توابع ثابت، چندضابطه‌ای، همانی",
+    "4": "توابع پلکانی و قدرمطلقی",
+    "5": "اعمال روی توابع",
+    "6": "شاخص‌های آماری",
+    "7": "سری‌های زمانی"
+   }
+  },
+  "riazi12": {
+   "status": "snippet",
+   "chapters": {
+    "1": "آمار و احتمال: شمارش، احتمال، چرخهٔ آمار",
+    "2": "الگوهای خطی: مدل‌سازی و دنباله، دنبالهٔ حسابی",
+    "3": "الگوهای غیرخطی: دنبالهٔ هندسی و ادامه"
+   },
+   "lesson_level": null
+  }
+ },
+ "low_capacity_days": {
+  "status": "sourced+derived",
+  "refs": [
+   "konkurirani_three_tier",
+   "moshaverekonkur_employed",
+   "vazifehmoshaver_soldier",
+   "rabin_employed"
+  ],
+  "tiers": {
+   "high": {
+    "outputs": [
+     2,
+     3
+    ],
+    "content": "آموزش یا مرور عمیق + تمرین + تست + تحلیل"
+   },
+   "normal": {
+    "outputs": 1,
+    "content": "یک خروجی یادگیری + تست محدود + ۱۰-۱۵ دقیقه بازیابی",
+    "is_default": true
+   },
+   "low": {
+    "outputs": 1,
+    "min": [
+     20,
+     30
+    ],
+    "content": "سررسیدها + ۵ خطا + ۵ تست حفظی؛ بی‌مبحث تازه",
+    "rest_counts_as_plan": true
+   }
+  },
+  "task_classes": [
+   "essential",
+   "developmental",
+   "transferable"
+  ],
+  "rules": [
+   {
+    "id": "energy_before_start",
+    "fa": "سطح انرژی پیش از شروع ثبت شود (پیش‌فرض: معمولی، یک لمس برای تغییر)."
+   },
+   {
+    "id": "swap_not_drop",
+    "fa": "در خستگی بلوک سنگین با سبک جابه‌جا شود، نه حذف (v4)."
+   },
+   {
+    "id": "late_start",
+    "fa": "شروع دیر: فقط ضروری‌ترین خروجی تا ساعت خواب عادی؛ بقیه تریاژ؛ فردا سنگین‌تر نشود."
+   },
+   {
+    "id": "ten_minute_start",
+    "fa": "بی‌حوصلگی: یک کار ۱۰ دقیقه‌ای با خروجی روشن، بعد تصمیم.",
+    "ref_url": "https://soroushjabbari.com/bi-angizegi-sale-konkur/",
+    "status": "snippet"
+   },
+   {
+    "id": "repeat_low_rebuild",
+    "fa": "۳ روز کم‌انرژی پشت سر هم یا انتقال یک کار ۳ بار → حجم هفته کم و کار کوچک شود."
+   },
+   {
+    "id": "keep_hard_weekly",
+    "fa": "هر هفته کار دشوار در روزهای معمولی/پرانرژی بماند؛ سطح پایین بهانهٔ حذف ریاضی و قواعد نشود."
+   }
+  ]
+ },
+ "reports": {
+  "status": "sourced+derived",
+  "refs": [
+   "rabin_employed",
+   "konkurirani_three_tier",
+   "moshaverekonkur_employed",
+   "konkurirani_employed"
+  ],
+  "daily_fields": [
+   {
+    "key": "day_type",
+    "auto": true
+   },
+   {
+    "key": "energy",
+    "values": [
+     1,
+     2,
+     3
+    ],
+    "default": 2,
+    "optional": true
+   },
+   {
+    "key": "block_done",
+    "per_block": true,
+    "input": "tap"
+   },
+   {
+    "key": "subject_topic",
+    "auto": true
+   },
+   {
+    "key": "minutes",
+    "auto": true
+   },
+   {
+    "key": "tests_total",
+    "input": "number"
+   },
+   {
+    "key": "tests_correct",
+    "input": "number"
+   },
+   {
+    "key": "start_time",
+    "auto": true
+   },
+   {
+    "key": "main_output_done",
+    "input": "tap"
+   },
+   {
+    "key": "reason_if_not",
+    "input": "pick",
+    "options": [
+     "کار مدرسه",
+     "راه و ماشین",
+     "خستگی",
+     "بیماری",
+     "مهمان یا خانواده",
+     "دیر شروع شد",
+     "سخت بود، کوچکش کن"
+    ]
+   },
+   {
+    "key": "mistakes_logged",
+    "input": "number"
+   }
+  ],
+  "weekly_fields": [
+   "hours_by_subject",
+   "adherence_pct_essential",
+   "days_per_energy_tier",
+   "test_vs_descriptive_balance",
+   "windows_that_worked",
+   "outputs_completed",
+   "learning_evidence(retrieval/test %)",
+   "mistakes_carried_to_next_week",
+   "one_change_for_next_week",
+   "compare_to_last_week"
+  ],
+  "weekly_checklist_fa": [
+   "زمان واقعی هر جلسه ثبت شد؟",
+   "کدام بازه پایدارتر بود؟",
+   "کدام درس به‌خاطر خستگی ناقص ماند؟",
+   "هر جلسه خروجی دیدنی داشت؟",
+   "چند خطا وارد هفتهٔ بعد شد؟",
+   "بلوک جبرانی و استراحت حفظ شد؟"
+  ],
+  "tone": "فقط مثبت؛ مقایسه فقط با هفتهٔ قبل خود کاربر (v4 banned phrases)",
+  "max_input_seconds": 30
+ },
+ "gaps": [
+  "برنامهٔ رسمی ویژهٔ سرباز معلم از مؤسسه‌های کنکور پیدا نشد",
+  "مصاحبهٔ مستقیم سرباز معلمِ قبول‌شده پیدا نشد",
+  "forum.konkur.in و kanoon Article/304490 فقط snippet",
+  "تقسیم درس‌به‌درس ریاضی دهم و دوازدهم کامل نیست",
+  "عدد لغت روزانهٔ عربی منبع مستقیم ندارد (derived)",
+  "وضعیت تابستان و پایان خدمت دانش‌آموز نامعلوم (تنظیم قابل ویرایش)"
+ ]
+}

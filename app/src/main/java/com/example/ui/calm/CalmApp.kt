@@ -66,6 +66,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -306,6 +307,12 @@ fun CalmAppRoot(
             val t = CalmTab.entries.getOrNull(page) ?: return@collect
             if (t.name != tabName && nav.stack.isEmpty()) tabName = t.name
         }
+    }
+
+    // برنامه‌ریز کنکور: اعلان/ویجت/کاشی با یک مسیر برنامه‌ریز آمده → صفحهٔ «برنامه‌ریز هوشمند» باز می‌شود
+    val plannerRoute by com.example.planner.bridge.PlannerLaunch.pendingRoute.collectAsState()
+    LaunchedEffect(plannerRoute) {
+        if (plannerRoute != null && (nav.stack.lastOrNull() as? Route.Tool)?.tool != ToolId.PLANNER) nav.push(Route.Tool(ToolId.PLANNER))
     }
 
     // هر جای قدیمی که درسی را با openLesson باز کند، در ناوبری تازه هم باز می‌شود.

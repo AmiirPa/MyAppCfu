@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- integration (MyAppCfu): the planner's components exist only on API 26+ (values-v26 turns this on) -->
+    <bool name="kp_planner_enabled">false</bool>
+</resources>

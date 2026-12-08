@@ -159,6 +159,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showContent(activityViewModel: KonkoorViewModel) {
+        shownViewModel = activityViewModel
+        handlePlannerIntent(intent, activityViewModel)
         setContent {
             // fast-startup: گرم‌کردن کم‌اولویت و تکه‌تکهٔ فهرست درس‌ها درست پس از اولین قاب.
             LaunchedEffect(Unit) {
@@ -234,10 +236,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** the ViewModel [showContent] is showing; used by [onNewIntent] (Konkur planner lesson deep link) */
+    private var shownViewModel: KonkoorViewModel? = null
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val vm = shownViewModel ?: return
+        handlePlannerIntent(intent, vm)
+    }
+
+    /** Konkur planner deep links: a lesson to open, or a planner route (notification / widget / tile) */
+    private fun handlePlannerIntent(intent: android.content.Intent?, vm: KonkoorViewModel) {
+        com.example.planner.bridge.PlannerLaunch.takeLessonId(intent)?.let { vm.openLesson(it); return }
+        // CalmAppRoot opens the planner screen when a route is pending
+        com.example.planner.bridge.PlannerLaunch.takePlannerRoute(applicationContext, intent)
+    }
+
     override fun onStop() {
         super.onStop()
         runCatching {
             com.example.widget.StudyWidgetProvider.updateAllWidgets(applicationContext)
         }
+        // Konkur planner: lessons completed here close the matching planner sessions and refresh its widgets
+        com.example.planner.bridge.PlannerLaunch.onProgressMaybeChanged(applicationContext)
     }
 }

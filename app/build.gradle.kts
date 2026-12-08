@@ -151,6 +151,8 @@ tasks.matching { it.name == "kspReleaseKotlin" }.configureEach { mustRunAfter("k
 tasks.matching { it.name == "kspDebugUnitTestKotlin" }.configureEach { mustRunAfter("kspDebugKotlin", "kspReleaseKotlin") }
 
 dependencies {
+  // Konkur planner (library module; bridge: com.example.planner.bridge)
+  implementation(project(":planner"))
   implementation(platform(libs.androidx.compose.bom))
   // Baseline Profile: AOT-compiles hot startup/navigation paths on install (smoother first launch & scrolling)
   implementation("androidx.profileinstaller:profileinstaller:1.4.1")

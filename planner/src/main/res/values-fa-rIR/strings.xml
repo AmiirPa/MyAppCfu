@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kp_planner_title">برنامه‌ریز کنکور</string>
+    <string name="w_schedule">جدول برنامه‌ی امروز</string>
+    <string name="w_next">جلسه‌ی بعدی و شروع</string>
+    <string name="w_clock">ساعت و شمارش معکوس</string>
+    <string name="w_ring">پیشرفت امروز</string>
+    <string name="w_week">نمودار هفتگی</string>
+    <string name="w_quick">ثبت سریع</string>
+    <string name="w_reviews">مرورهای امروز</string>
+    <string name="w_tests">تست‌های امروز</string>
+    <string name="w_streak">زنجیره‌ی روزهای موفق</string>
+    <string name="w_month">تقویم ماه</string>
+    <string name="w_quote">آیه، حدیث و جمله‌ی انگیزشی</string>
+    <string name="focus_access_desc">قفل تمرکز: در زمان جلسه‌ی مطالعه، اسم برنامه‌ای که باز می‌شه، آدرس سایت در نوار آدرس مرورگر و عنوان صفحه‌های تنظیمات رو نگاه می‌کنه تا برنامه‌ها و سایت‌های حواس‌پرت‌کن رو ببنده. هیچ پیام، متن صفحه یا تایپی خونده یا ذخیره نمی‌شه و چیزی از گوشی بیرون نمی‌ره.</string>
+    <string name="focus_access_label">قفل تمرکز کنکور</string>
+    <string name="device_admin_label">محافظ قفل تمرکز</string>
+    <string name="device_admin_desc">تا «قفل سخت» روشنه، برنامه بدون خاموش کردن این گزینه حذف نمی‌شه. هیچ کار دیگه‌ای روی گوشی انجام نمی‌ده.</string>
+</resources>
