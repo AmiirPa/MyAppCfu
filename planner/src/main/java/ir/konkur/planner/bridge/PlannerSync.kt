@@ -90,20 +90,24 @@ object PlannerSync {
         mutex.withLock {
             val repo = KonkurApp.repo
             if (!repo.prefs.profileNow().onboardingDone) return@withLock 0
+            bridgePrefs(ctx).edit().putBoolean(KEY_OWNS_REVIEWS, true).apply()
             val books = repo.data.books.mapNotNull { b -> PlannerLinkRules.bookInfo(b.id)?.let { it to b.id } }
                 .groupBy({ it.first }, { it.second })
+            // one system of each: the host's to-do tasks and old-widget lines move here once (originals kept in the host)
+            val tasksMoved = runCatching { moveTasksOnce(ctx, host) }.getOrDefault(0)
+            runCatching { moveWidgetNotesOnce(ctx, host) }
             // (f) the host's weak lessons raise their subject's share: re-plan in the background when the set changed
             val weakChanged = runCatching { refreshWeak(ctx, host, books) }.getOrDefault(false)
             // (g) lessons reviewed in the host today close the planner's review-only blocks of today (no second review)
             val reviewedClosed = runCatching { closeReviewsDoneInHost(ctx, host) }.getOrDefault(0)
             val done = runCatching { host.completedLessons(ctx) }.getOrDefault(emptyList())
             if (done.isEmpty()) {
-                if (weakChanged) repo.replanInBackground(false)
+                if (weakChanged || tasksMoved > 0) repo.replanInBackground(false)
                 if (reviewedClosed > 0) refreshViews(ctx)
                 return@withLock reviewedClosed
             }
             val keys = PlannerLinkRules.completedKeys(done, books)
-            if (keys.isEmpty()) return@withLock 0
+            if (keys.isEmpty()) { if (weakChanged || tasksMoved > 0) repo.replanInBackground(false); return@withLock 0 }
             val today = repo.today()
             // (d) the host's completions are the planner's progress too (only items the current plan's catalog knows; never lowers)
             val known = runCatching { repo.meta().catalog.map { it.id }.toHashSet() }.getOrDefault(HashSet())
@@ -124,7 +128,10 @@ object PlannerSync {
                 runCatching { repo.event("host_sync_done", b.id, source = "host") }
                 closed++
             }
-            if (raise.isNotEmpty() || weakChanged) repo.replanInBackground(false)
+            // one review system: the host's review boxes of textbook lessons move once into the planner's chain (after the
+            // readings above, so a chain only continues where the reading is done)
+            val reviewsMoved = runCatching { moveReviewsOnce(ctx, host, books) }.getOrDefault(0)
+            if (raise.isNotEmpty() || weakChanged || tasksMoved > 0 || reviewsMoved > 0) repo.replanInBackground(false)
             if (closed > 0 || reviewedClosed > 0) refreshViews(ctx)
             closed + reviewedClosed
         }
@@ -133,6 +140,115 @@ object PlannerSync {
     private suspend fun refreshViews(ctx: Context) {
         runCatching { ir.konkur.planner.widget.Widgets.updateAll(ctx) }
         runCatching { ir.konkur.planner.notify.AlarmScheduler.rescheduleAll(ctx) }
+    }
+
+    /* ---- one system of each (de-duplication, Android 8+) ---- */
+
+    private const val KEY_OWNS_REVIEWS = "owns_reviews"
+    private const val KEY_TASKS_MOVED = "moved_task_ids"
+    private const val KEY_REVIEWS_MOVED = "reviews_moved_v1"
+    private const val KEY_NOTES_MOVED = "widget_notes_moved_v1"
+    private const val KEY_NOTICE = "notice"
+
+    private fun bridgePrefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /**
+     * true when the planner's review chain is the ONE scheduler of textbook-lesson reviews (Android 8+, planner set up):
+     * the host then leaves those lessons out of its own review list ([PlannerLinkRules.ownsHostLesson]).
+     */
+    fun plannerOwnsReviews(ctx: Context): Boolean =
+        Build.VERSION.SDK_INT >= 26 && PlannerNs.isActivated(ctx) && bridgePrefs(ctx).getBoolean(KEY_OWNS_REVIEWS, false)
+
+    /** a one-time line for the planner's Home (what moved here); read once */
+    fun takeNotice(ctx: Context): String? {
+        val sp = bridgePrefs(ctx)
+        val n = sp.getString(KEY_NOTICE, null)?.takeIf { it.isNotBlank() } ?: return null
+        sp.edit().remove(KEY_NOTICE).apply()
+        return n
+    }
+
+    private fun addNotice(ctx: Context, line: String) {
+        val sp = bridgePrefs(ctx)
+        val cur = sp.getString(KEY_NOTICE, null).orEmpty()
+        sp.edit().putString(KEY_NOTICE, if (cur.isBlank()) line else "$cur\n$line").apply()
+    }
+
+    /**
+     * The host's unfinished to-do tasks («کارهای روزانه») become hand-added planner sessions («جلسه‌ی دستی»): each task once
+     * (its id is remembered, so a re-run or a second sync never copies it again), placed after the day's sessions from today
+     * on. The host's own list is left as it was. Returns how many moved.
+     */
+    private suspend fun moveTasksOnce(ctx: Context, host: PlannerHost): Int {
+        val sp = bridgePrefs(ctx)
+        val moved = sp.getStringSet(KEY_TASKS_MOVED, emptySet()).orEmpty()
+        val fresh = host.manualTasks(ctx).filter { it.id.isNotBlank() && it.id !in moved && it.title.isNotBlank() }
+        if (fresh.isEmpty()) return 0
+        val repo = KonkurApp.repo
+        val today = repo.today()
+        repo.insertCustomSessions(fresh.map { t ->
+            ir.konkur.planner.data.Repository.CustomSpec(t.title, t.minutes.coerceIn(10, 240), PlannerLinkRules.plannerSubjectOfHost(t.hostSubjectId), today, note = t.note)
+        })
+        // commit (not apply): the ids must be on disk before anything else runs, so a task is never copied twice
+        sp.edit().putStringSet(KEY_TASKS_MOVED, HashSet(moved + fresh.map { it.id })).commit()
+        runCatching { repo.event("host_tasks_moved", null, fresh.size, source = "host") }
+        addNotice(ctx, "${ir.konkur.engine.Fa.digits(fresh.size)} کار نیمه‌تمام از «کارهای روزانه» به برنامه آمد (جلسه‌ی دستی).")
+        return fresh.size
+    }
+
+    /** the note lines of the host's old home-screen widget join the planner's quotes («جمله‌ی خودت»), once */
+    private fun moveWidgetNotesOnce(ctx: Context, host: PlannerHost) {
+        val sp = bridgePrefs(ctx)
+        if (sp.getBoolean(KEY_NOTES_MOVED, false)) return
+        val notes = host.oldWidgetNotes(ctx)
+        val added = if (notes.isNotEmpty()) ir.konkur.planner.data.Quotes.addOwn(ctx, notes) else 0
+        if (host.hadOldWidget(ctx)) addNotice(ctx, "ویجت قبلی اپ کنار گذاشته شد؛ ویجت‌های برنامه را از «تنظیمات ← ویجت‌ها» به صفحه‌ی اصلی اضافه کن." +
+            (if (added > 0) " جمله‌ی خودت در ویجت «جمله‌ی امید» می‌آید." else ""))
+        sp.edit().putBoolean(KEY_NOTES_MOVED, true).commit()
+    }
+
+    /**
+     * The host's review boxes of textbook lessons → the planner's review chain, once: a lesson whose first reading is done
+     * here and that the host reviewed well N times gets its first N chain steps (+1 / +3 / +7 / +21) marked done, dated on the
+     * host's last review, so the planner does not ask for those reviews again and continues the chain from there. Only raises.
+     */
+    private suspend fun moveReviewsOnce(ctx: Context, host: PlannerHost, books: Map<Pair<String, Int>, List<String>>): Int {
+        val sp = bridgePrefs(ctx)
+        if (sp.getBoolean(KEY_REVIEWS_MOVED, false)) return 0
+        val repo = KonkurApp.repo
+        val prog = repo.db.progress().all().associateBy { it.itemId }
+        val raise = LinkedHashMap<String, ir.konkur.planner.data.ProgressEntity>()
+        for (h in host.reviewHistory(ctx)) {
+            if (h.goodReviews <= 0 || !PlannerLinkRules.ownsHostLesson(h.hostSubjectId, h.grade, h.bookLessonNo)) continue
+            val n = h.bookLessonNo ?: continue
+            for (book in books[h.hostSubjectId to (h.grade ?: continue)].orEmpty()) {
+                if ((prog["rd:$book:$n:1"]?.done ?: 0.0) < 0.999) continue
+                for (id in PlannerLinkRules.chainIdsFor(book, n, h.goodReviews)) {
+                    if ((prog[id]?.done ?: 0.0) >= 0.999) continue
+                    raise[id] = ir.konkur.planner.data.ProgressEntity(id, 1.0, h.lastReviewEpochDay)
+                }
+            }
+        }
+        if (raise.isNotEmpty()) {
+            repo.db.progress().upsertAll(raise.values.toList())
+            runCatching { repo.event("host_reviews_moved", null, raise.size, source = "host") }
+        }
+        sp.edit().putBoolean(KEY_REVIEWS_MOVED, true).commit()
+        return raise.size
+    }
+
+    /** minutes studied today in the planner (started / logged sessions, as the planner's report counts them); 0 when not set up */
+    suspend fun studiedMinutesToday(ctx: Context): Int = withContext(Dispatchers.Default) {
+        if (Build.VERSION.SDK_INT < 26 || !PlannerNs.isActivated(ctx)) return@withContext 0
+        KonkurApp.attach(ctx.applicationContext)
+        val repo = KonkurApp.repo
+        val t = repo.today()
+        repo.db.blocks().range(t, t).filter { it.status != BlockStatus.PENDING && it.status != BlockStatus.MISSED }
+            .sumOf { ir.konkur.planner.data.UsedMinutes.of(it.actualMinutes, it.minutes, it.donePct) }
+    }
+
+    /** lines of the host's part of the ONE report (questions inside lessons, achievements); empty without a host */
+    suspend fun hostReportLines(ctx: Context): List<HostReportLine> = withContext(Dispatchers.Default) {
+        runCatching { host(ctx)?.reportLines(ctx.applicationContext) }.getOrNull().orEmpty()
     }
 
     /* ---- (f) weak lessons → subject share ---- */

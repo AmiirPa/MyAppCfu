@@ -151,6 +151,9 @@ fun HomeScreen(vm: MainViewModel, go: (String) -> Unit) {
                 V14Button("روز سبک", Modifier.weight(1f), secondary = true, singleLine = true) { lightAsk = true }
                 V14Button("جلسه‌ی دستی", Modifier.weight(1f), secondary = true, singleLine = true) { customAsk = true }
             }
+            // folded from the app's old Pomodoro timer: one focus mode (the planner's), 25 minutes from now + 5 minutes rest
+            Spacer(Modifier.height(8.dp))
+            V14Button("۲۵ دقیقه تمرکز از همین حالا", Modifier.fillMaxWidth(), secondary = true, singleLine = true) { vm.quickFocus { id -> go("focus/$id") } }
         }
 
         // «برنامه‌ی امروز» — the day as a timeline; v15.1: compact (one line per session, default) or the full rows

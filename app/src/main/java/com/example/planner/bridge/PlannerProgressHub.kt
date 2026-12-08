@@ -93,7 +93,8 @@ object PlannerProgressHub {
             main.post { runCatching { vm.recordPlannerTestResult(hostSubjectId, label, correct, total) } }
             return
         }
-        runCatching { LocalKonkoorStore(context.applicationContext, currentAccount()).recordExamResult(hostSubjectId, subjectTitle.ifBlank { label }, correct, total) }
+        // same «برنامه: …» label as the ViewModel path, so the one report can tell planner tests apart (no double counting)
+        runCatching { LocalKonkoorStore(context.applicationContext, currentAccount()).recordExamResult(hostSubjectId, label.ifBlank { subjectTitle }, correct, total) }
     }
 
     internal fun currentAccount(): String? =

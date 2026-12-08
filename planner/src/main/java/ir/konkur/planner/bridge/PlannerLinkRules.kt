@@ -21,6 +21,27 @@ object PlannerLinkRules {
 
     fun hostSubjectOfPlannerSubject(plannerSubjectId: String?): String? = plannerSubjectId?.let { SUBJECT_TO_HOST[it] }
 
+    /** host subject id → planner subject id (for hand-added sessions moved from the host's to-do list) */
+    fun plannerSubjectOfHost(hostSubjectId: String?): String? =
+        hostSubjectId?.let { h -> SUBJECT_TO_HOST.entries.firstOrNull { it.value == h }?.key }
+
+    /**
+     * One review system (Android 8+): a host lesson that is a numbered textbook lesson (grades 10–12) of a subject the planner
+     * has books for is reviewed on the planner's chain (+1 / +3 / +7 / +21); the host keeps reviewing only everything else.
+     */
+    fun ownsHostLesson(hostSubjectId: String?, grade: Int?, bookLessonNo: Int?): Boolean =
+        hostSubjectId != null && grade != null && grade in 10..12 && bookLessonNo != null && bookLessonNo > 0 &&
+            hostSubjectId in BOOK_PREFIX_TO_HOST.values
+
+    /**
+     * review ids of the planner's chain to mark done for a host lesson with [goodReviews] successful reviews: the first
+     * [goodReviews] steps of +1 / +3 / +7 / +21 of the FIRST pass («rv:rd:arabi11:3:1:7»). Empty when none.
+     */
+    fun chainIdsFor(bookId: String, lessonNo: Int, goodReviews: Int): List<String> =
+        REVIEW_CHAIN.take(goodReviews.coerceIn(0, REVIEW_CHAIN.size)).map { "rv:rd:$bookId:$lessonNo:1:$it" }
+
+    val REVIEW_CHAIN = listOf(1, 3, 7, 21)
+
     /** «arabi11» → («arabic», 11); books with no host subject (سلامت) → null */
     fun bookInfo(bookId: String): Pair<String, Int>? {
         val m = Regex("^([a-z_]+?)(10|11|12)$").find(bookId) ?: return null

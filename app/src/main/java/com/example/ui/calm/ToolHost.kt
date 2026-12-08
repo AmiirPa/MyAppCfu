@@ -68,6 +68,15 @@ fun ToolHost(
         }
         return
     }
+    // یک گزارش (اندروید ۸ به بالا): «گزارش پیشرفت» همان گزارش برنامه‌ریز است که بخش درس‌ها و تمرین‌های اپ را هم دارد
+    if (route.tool == ToolId.PROGRESS_REPORT && com.example.planner.bridge.PlannerLaunch.available) {
+        androidx.compose.runtime.LaunchedEffect(route) {
+            nav.pop()
+            com.example.planner.bridge.PlannerLaunch.openRoute("report_week")
+            onSelectTab(CalmTab.PLAN)
+        }
+        return
+    }
     if (route.tool == ToolId.ADVANCED_SETTINGS && route.arg?.startsWith("legacy:") != true) {
         // v7-ui: تنظیمات تازهٔ گروه‌بندی‌شده (یک صفحه، هر تنظیم یک بار).
         CalmSettingsScreen(nav)
