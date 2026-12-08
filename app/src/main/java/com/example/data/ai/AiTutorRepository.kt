@@ -35,11 +35,13 @@ data class AiQuizQuestion(
  */
 class AiTutorRepository {
 
-    // Automatic fallback cascade: if primary model experiences high demand spikes, seamlessly falls back!
+    // Fallback cascade (Firebase AI Logic, Gemini Developer API, no billing needed), checked against
+    // https://firebase.google.com/docs/ai-logic/models on 2026-12-09: gemini-3.8-flash (stable since 2026-09-02) first,
+    // then gemini-3.5-flash-lite (stable since 2026-07-21). The gemini-2.5 models were dropped: since 2026-12-01 Google
+    // reroutes gemini-2.5-flash to another model and the 2.5 family is deprecated.
     private val modelCascade = listOf(
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-3.8-flash"
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite"
     )
 
     private val mentorSystemInstruction = content {
@@ -55,6 +57,7 @@ class AiTutorRepository {
             2. هرگز نام استاد یا موسسه و آزمون خاصی نبر.
             3. به یاد داشته باش دروس عمومی (فارسی، دینی، زبان) تست کنکور ندارند و فقط نهایی هستند (بجز تعلیم و تربیت اسلامی در دفترچه فرهنگیان).
             4. همیشه به فارسی روان، شفاف و با مراحل کوتاه و قابل اجرا پاسخ بده.
+            5. هرگز پیشنهاد نکن ساعت مطالعه‌ی روزانه‌اش را بیشتر کند؛ با همان وقتی که دارد بهترین راه را بگو.
             """.trimIndent()
         )
     }
