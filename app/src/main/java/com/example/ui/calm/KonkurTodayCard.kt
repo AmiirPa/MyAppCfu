@@ -49,7 +49,7 @@ fun KonkurTodayCard(sessions: List<PlannerToday.Session>?, onOpenLesson: (String
                 val list = sessions.orEmpty()
                 if (list.isNotEmpty()) {
                     val done = list.count { it.status == "done" }
-                    Text("${faDigits(done)} از ${faDigits(list.size)}", style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+                    Text("${kpFa(done)} از ${kpFa(list.size)}", style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.padding(top = 6.dp))
@@ -58,7 +58,7 @@ fun KonkurTodayCard(sessions: List<PlannerToday.Session>?, onOpenLesson: (String
                 sessions.isEmpty() -> Text("امروز جلسه‌ای در برنامه نیست.", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     sessions.take(6).forEach { s -> SessionRow(s, onOpenLesson) }
-                    if (sessions.size > 6) Text("و ${faDigits(sessions.size - 6)} جلسه‌ی دیگر", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    if (sessions.size > 6) Text("و ${kpFa(sessions.size - 6)} جلسه‌ی دیگر", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
             }
             TextButton(onClick = onOpenPlan, modifier = Modifier.align(Alignment.End).testTag("konkur_today_open")) { Text("همه‌ی برنامه") }
@@ -73,23 +73,23 @@ private fun SessionRow(s: PlannerToday.Session, onOpenLesson: (String) -> Unit) 
         "done" -> Color(0xFF2E7D32); "partial" -> Color(0xFFF9A825); "missed" -> c.error; else -> c.outline
     }
     val state = when (s.status) {
-        "done" -> "انجام شد"; "partial" -> "${faDigits(s.donePct)}٪"; "missed" -> "مانده"; else -> ""
+        "done" -> "انجام شد"; "partial" -> "${kpFa(s.donePct)}٪"; "missed" -> "مانده"; else -> ""
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (s.hostLessonId != null) Modifier.clickable { onOpenLesson(s.hostLessonId) } else Modifier)
+            .then(if (s.hostLessonId != null) Modifier.clickable { s.hostLessonId?.let(onOpenLesson) } else Modifier)
             .padding(vertical = 2.dp)
     ) {
         Surface(shape = CircleShape, color = dot, modifier = Modifier.size(8.dp)) {}
         Spacer(Modifier.width(8.dp))
-        Text(clock(s.start), style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+        Text(kpClock(s.start), style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
         Spacer(Modifier.width(8.dp))
         Text(s.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (state.isNotEmpty()) Text(state, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
     }
 }
 
-private fun faDigits(n: Int): String = n.toString().map { if (it in '0'..'9') '۰' + (it - '0') else it }.joinToString("")
-private fun clock(min: Int): String = faDigits(min / 60) + ":" + faDigits(min % 60).padStart(2, '۰')
+private fun kpFa(n: Int): String = n.toString().map { if (it in '0'..'9') '۰' + (it - '0') else it }.joinToString("")
+private fun kpClock(min: Int): String = kpFa(min / 60) + ":" + kpFa(min % 60).padStart(2, '۰')
