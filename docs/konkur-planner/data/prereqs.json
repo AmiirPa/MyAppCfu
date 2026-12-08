@@ -1,0 +1,357 @@
+{
+ "schema": "prereqs/1",
+ "note_fa": "پیش‌نیازهای سخت هر درس: کلید = کتاب:درس، مقدار = درس‌هایی که باید قبلش تمام شده باشند. pre:subject:n = واحد پایهٔ هفتم تا نهم موتور.",
+ "hard": {
+  "riazi10:1": [
+   "pre:math:2",
+   "pre:math:5"
+  ],
+  "riazi10:2": [
+   "pre:math:9",
+   "riazi10:1"
+  ],
+  "riazi10:3": [
+   "pre:math:4",
+   "pre:math:11",
+   "riazi10:2"
+  ],
+  "riazi10:4": [
+   "pre:math:7"
+  ],
+  "riazi10:5": [
+   "riazi10:4"
+  ],
+  "riazi10:6": [
+   "pre:math:10",
+   "riazi10:5"
+  ],
+  "riazi10:7": [
+   "riazi10:2",
+   "riazi10:6"
+  ],
+  "riazi10:8": [
+   "pre:math:6"
+  ],
+  "riazi10:9": [
+   "riazi10:8"
+  ],
+  "riazi10:10": [
+   "riazi10:9"
+  ],
+  "riazi10:11": [
+   "riazi10:8"
+  ],
+  "riazi10:12": [
+   "riazi10:11"
+  ],
+  "riazi11:2": [
+   "riazi11:1"
+  ],
+  "riazi11:3": [
+   "riazi10:5",
+   "riazi10:6"
+  ],
+  "riazi11:4": [
+   "riazi11:3"
+  ],
+  "riazi11:5": [
+   "riazi11:3"
+  ],
+  "riazi11:6": [
+   "riazi10:10"
+  ],
+  "riazi11:7": [
+   "riazi10:12",
+   "riazi11:6"
+  ],
+  "riazi12:2": [
+   "pre:math:6",
+   "riazi12:1"
+  ],
+  "riazi12:3": [
+   "riazi10:8"
+  ],
+  "riazi12:4": [
+   "riazi10:6"
+  ],
+  "riazi12:5": [
+   "riazi12:4"
+  ],
+  "riazi12:6": [
+   "pre:math:8",
+   "riazi12:5"
+  ],
+  "riazi12:7": [
+   "pre:math:8"
+  ],
+  "riazi12:8": [
+   "riazi10:4",
+   "riazi12:7"
+  ],
+  "arabi10:2": [
+   "arabi10:1",
+   "pre:arabic:3"
+  ],
+  "arabi10:3": [
+   "arabi10:2",
+   "pre:arabic:5"
+  ],
+  "arabi10:4": [
+   "arabi10:3"
+  ],
+  "arabi10:5": [
+   "arabi10:4",
+   "pre:arabic:6"
+  ],
+  "arabi10:6": [
+   "arabi10:5"
+  ],
+  "arabi10:7": [
+   "arabi10:6"
+  ],
+  "arabi10:8": [
+   "arabi10:7"
+  ],
+  "arabi11:2": [
+   "arabi11:1"
+  ],
+  "arabi11:3": [
+   "arabi11:2"
+  ],
+  "arabi11:4": [
+   "arabi11:3"
+  ],
+  "arabi11:5": [
+   "arabi11:4"
+  ],
+  "arabi11:6": [
+   "arabi11:5"
+  ],
+  "arabi11:7": [
+   "arabi11:6"
+  ],
+  "arabi12:2": [
+   "arabi12:1"
+  ],
+  "arabi12:3": [
+   "arabi12:2"
+  ],
+  "arabi12:4": [
+   "arabi12:3"
+  ],
+  "arabi12:5": [
+   "arabi12:4"
+  ],
+  "arabi10:1": [
+   "pre:arabic:1",
+   "pre:arabic:2"
+  ],
+  "arabi11:1": [
+   "arabi10:4"
+  ],
+  "arabi12:1": [
+   "arabi10:6",
+   "arabi11:1"
+  ],
+  "fonoon10:8": [
+   "fonoon10:2",
+   "pre:literature:1"
+  ],
+  "fonoon10:11": [
+   "fonoon10:8"
+  ],
+  "fonoon11:2": [
+   "fonoon10:11"
+  ],
+  "fonoon11:5": [
+   "fonoon11:2"
+  ],
+  "fonoon11:8": [
+   "fonoon11:5"
+  ],
+  "fonoon11:11": [
+   "fonoon11:8"
+  ],
+  "fonoon12:2": [
+   "fonoon11:11"
+  ],
+  "fonoon12:5": [
+   "fonoon12:2"
+  ],
+  "fonoon12:8": [
+   "fonoon12:5"
+  ],
+  "fonoon12:11": [
+   "fonoon12:8"
+  ],
+  "fonoon11:6": [
+   "fonoon11:3"
+  ],
+  "fonoon11:9": [
+   "fonoon11:6"
+  ],
+  "fonoon11:12": [
+   "fonoon11:9"
+  ],
+  "fonoon11:4": [
+   "fonoon10:7"
+  ],
+  "fonoon11:10": [
+   "fonoon11:4"
+  ],
+  "fonoon12:4": [
+   "fonoon11:10"
+  ],
+  "fonoon12:10": [
+   "fonoon12:4"
+  ],
+  "fonoon10:10": [
+   "fonoon10:4"
+  ],
+  "fonoon11:1": [
+   "fonoon10:10"
+  ],
+  "fonoon11:7": [
+   "fonoon11:1"
+  ],
+  "fonoon12:1": [
+   "fonoon11:7"
+  ],
+  "fonoon12:7": [
+   "fonoon12:1"
+  ],
+  "fonoon10:7": [
+   "fonoon10:1"
+  ],
+  "fonoon10:3": [
+   "fonoon10:1"
+  ],
+  "mantegh10:2": [
+   "mantegh10:1"
+  ],
+  "mantegh10:3": [
+   "mantegh10:2"
+  ],
+  "mantegh10:4": [
+   "mantegh10:3"
+  ],
+  "mantegh10:5": [
+   "mantegh10:4"
+  ],
+  "mantegh10:6": [
+   "mantegh10:5"
+  ],
+  "mantegh10:7": [
+   "mantegh10:6"
+  ],
+  "mantegh10:8": [
+   "mantegh10:7"
+  ],
+  "mantegh10:9": [
+   "mantegh10:8"
+  ],
+  "mantegh10:10": [
+   "mantegh10:9"
+  ],
+  "falsafe11:2": [
+   "falsafe11:1"
+  ],
+  "falsafe11:3": [
+   "falsafe11:2"
+  ],
+  "falsafe11:4": [
+   "falsafe11:3"
+  ],
+  "falsafe11:5": [
+   "falsafe11:4"
+  ],
+  "falsafe11:6": [
+   "falsafe11:5"
+  ],
+  "falsafe11:7": [
+   "falsafe11:6"
+  ],
+  "falsafe11:8": [
+   "falsafe11:7"
+  ],
+  "falsafe11:9": [
+   "falsafe11:8"
+  ],
+  "falsafe11:10": [
+   "falsafe11:9"
+  ],
+  "falsafe11:11": [
+   "falsafe11:10"
+  ],
+  "falsafe12:2": [
+   "falsafe12:1"
+  ],
+  "falsafe12:3": [
+   "falsafe12:2"
+  ],
+  "falsafe12:4": [
+   "falsafe12:3"
+  ],
+  "falsafe12:5": [
+   "falsafe12:4"
+  ],
+  "falsafe12:6": [
+   "falsafe12:5"
+  ],
+  "falsafe12:7": [
+   "falsafe12:6"
+  ],
+  "falsafe12:8": [
+   "falsafe12:7"
+  ],
+  "falsafe12:9": [
+   "falsafe12:8"
+  ],
+  "falsafe12:10": [
+   "falsafe12:9"
+  ],
+  "falsafe12:11": [
+   "falsafe12:10"
+  ],
+  "falsafe12:12": [
+   "falsafe12:11"
+  ],
+  "falsafe12:1": [
+   "falsafe11:2"
+  ],
+  "jameeh12:4": [
+   "jameeh10:1"
+  ],
+  "jameeh11:1": [
+   "jameeh10:3"
+  ]
+ },
+ "soft": {
+  "tarikh11:1": [
+   "tarikh10:1"
+  ],
+  "tarikh12:1": [
+   "tarikh11:2"
+  ],
+  "joghrafi11:3": [
+   "joghrafi10:5"
+  ],
+  "joghrafi11:4": [
+   "joghrafi10:4"
+  ]
+ },
+ "assumptions_fa": [
+  "ریاضی: گزاره‌ها (یازدهم ۱) و شمارش (دوازدهم ۱) پیش‌نیاز درسی از دهم ندارند و زود شروع می‌شوند — برداشت از سرفصل.",
+  "ریاضی: پیش‌نیازهای پایه (هفتم تا نهم) فقط پیش از درس وابسته آمده‌اند، نه همه در ابتدا — برداشت.",
+  "ریاضی: تابع دهم ۴ به مجموعه‌ها (نهم) و دنباله دوازدهم ۴ به تابع خطی دهم ۶ وابسته فرض شده‌اند.",
+  "عربی: قواعد هر پایه به ترتیب درس است؛ یازدهم ۱ بعد از فعل‌ها و ثلاثی مزید دهم ۱ تا ۴، دوازدهم ۱ بعد از دهم ۶ و یازدهم ۱ — برداشت از ترتیب قواعد کتاب.",
+  "عربی: پایهٔ هفتم تا نهم (اسم، ضمیر، ماضی، مضارع، وزن) قبل از درس‌های اول دهم.",
+  "فنون: زنجیرهٔ عروض دهم ۸ ← دهم ۱۱ ← یازدهم ۲، ۵، ۸، ۱۱ ← دوازدهم ۲، ۵، ۸، ۱۱ اجباری است؛ دهم ۸ بعد از عروض پایه و دهم ۲.",
+  "فنون: بیان یازدهم تشبیه ← مجاز ← استعاره ← کنایه؛ سبک‌شناسی و تاریخ ادبیات به ترتیب زمانی — برداشت از سرفصل.",
+  "فنون: بدیع دهم و دوازدهم مثل سجع، جناس، تضاد، ایهام پیش‌نیاز سخت ندارد.",
+  "منطق: درس‌ها زنجیره‌ای‌اند. فلسفه دوازدهم ۱ بعد از فلسفه یازدهم ۲ ریشه و شاخه‌ها — برداشت.",
+  "جامعه‌شناسی: پایه‌ها مستقل‌اند جز کنش دوازدهم ۴ بعد از کنش‌های ما دهم ۱، و جهان فرهنگی یازدهم ۱ بعد از جهان اجتماعی دهم ۳ — برداشت.",
+  "تاریخ و جغرافیا: پایه‌ها مستقل خوانده می‌شوند؛ فقط ترتیب داخل هر کتاب حفظ می‌شود. روش پژوهش و ناحیه به‌عنوان پیش‌نیاز نرم ثبت شده و اجباری نیست."
+ ],
+ "source": "عنوان درس‌های books.json + منطق سرفصل؛ نسخهٔ موتور v5، تا آمدن prereqs_audit.json"
+}

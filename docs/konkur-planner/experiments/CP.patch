@@ -1,0 +1,35 @@
+45a46,51
+>         // CP patch (a): critical-path variant — bypasses the konkur.pull guard; movable pass (order 0) vs fill-only pass
+>         if (System.getProperty("konkur.criticalPath") != null && System.getProperty("konkur.noPull") == null) {
+>             val cpA = apply(planner, input, catalog, blocks)
+>             val cpF = PassFirst.apply(planner, input, catalog, blocks)
+>             return if (cpA.second.leftMinutes <= cpF.second.leftMinutes) cpA else cpF
+>         }
+91a98,104
+>         // CP patch (b): dependents = prerequisite -> lessons that need it (reverse of [edges]); critical tail in days
+>         val cpOn = System.getProperty("konkur.criticalPath") != null
+>         val dependents = HashMap<String, MutableSet<String>>()
+>         for ((k, rs) in edges) for (r in rs) dependents.getOrPut(r) { HashSet() } += k
+>         val tailMemo = HashMap<String, Long>()
+>         val tailVisiting = HashSet<String>()
+>         // (forward-declared; keyFinish is defined just below)
+95a109,117
+>         fun criticalTailDays(key: String): Long {
+>             tailMemo[key]?.let { return it }
+>             if (!tailVisiting.add(key)) return 0L
+>             var best = 0L
+>             for (d in dependents[key].orEmpty()) if (d in allKeys && !keyFinish.containsKey(d)) best = max(best, (TEST_GAP_MAX + 1).toLong() + criticalTailDays(d))
+>             tailVisiting.remove(key)
+>             tailMemo[key] = best
+>             return best
+>         }
+119c141
+<             val l = openByKey[k]; l?.remove(n); if (l.isNullOrEmpty() && !keyFinish.containsKey(k)) { keyFinish[k] = o
+---
+>             val l = openByKey[k]; l?.remove(n); if (l.isNullOrEmpty() && !keyFinish.containsKey(k)) { keyFinish[k] = o; tailMemo.clear()
+171c193,195
+<                     ?: queues.filter { (_, q) -> head(q) != null }.maxByOrNull { (s, q) -> q.sumOf { it.open } * (if (order == 2) coef(s) else 1.0) / max(1.0, (q.first().deadline - day - (if (order == 0) chainDays(q) else 0L)).toDouble()) }?.key
+---
+>                     ?: (if (cpOn) queues.filter { (_, q) -> head(q) != null }.maxByOrNull { (_, q) -> val h = head(q)!!
+>                         q.sumOf { it.open } / max(1.0, (h.deadline - day - (kOf(h.item.id)?.let { criticalTailDays(it) } ?: 0L)).toDouble()) }?.key
+>                     else queues.filter { (_, q) -> head(q) != null }.maxByOrNull { (s, q) -> q.sumOf { it.open } * (if (order == 2) coef(s) else 1.0) / max(1.0, (q.first().deadline - day - (if (order == 0) chainDays(q) else 0L)).toDouble()) }?.key)
