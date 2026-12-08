@@ -106,7 +106,241 @@ service cloud.firestore {
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
 
+    // ===== JustPlanner (ported from the Planner repo) — validation functions, all prefixed jp =====
+    function jpIsValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function jpIsValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.targetMajor is string && data.targetMajor.size() >= 1 && data.targetMajor.size() <= 80 &&
+             data.eveningStartHour is int && data.eveningStartHour >= 5 && data.eveningStartHour <= 23 &&
+             data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 30 && data.dailyGoalMinutes <= 780 &&
+             data.totalStudyMinutes is int && data.totalStudyMinutes >= 0 && data.totalStudyMinutes <= 1000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650 &&
+             (!('lastStudyDate' in data) || (data.lastStudyDate is string && data.lastStudyDate.size() <= 20)) &&
+             jpIsValidTimestamp(data.createdAt) &&
+             jpIsValidTimestamp(data.updatedAt);
+    }
+
+    function jpIsValidTopicProgress(data, topicId) {
+      return data.topicId is string &&
+             data.topicId == topicId &&
+             isValidId(data.topicId) &&
+             data.subjectId is string && isValidId(data.subjectId) &&
+             data.round1Done is bool &&
+             data.round2Done is bool &&
+             data.round3Done is bool &&
+             data.masteryLevel is int && data.masteryLevel >= 0 && data.masteryLevel <= 6 &&
+             (!('pagesRead' in data) || (data.pagesRead is int && data.pagesRead >= 0 && data.pagesRead <= 1000)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+             jpIsValidTimestamp(data.createdAt) &&
+             jpIsValidTimestamp(data.updatedAt);
+    }
+
+    function jpIsValidDailyStudyTask(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.timeSlot is string && data.timeSlot.size() >= 1 && data.timeSlot.size() <= 40 &&
+             data.subjectId is string && isValidId(data.subjectId) &&
+             data.category is string &&
+             data.category in ['walk_review', 'zero_bootcamp', 'konkoor', 'nahayi', 'farhangian', 'rest', 'video', 'review'] &&
+             data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 480 &&
+             data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 16 &&
+             data.completed is bool &&
+             (!('studyStatus' in data) || (data.studyStatus is string && data.studyStatus in ['not_read', 'partial', 'done'])) &&
+             (!('testsTarget' in data) || (data.testsTarget is int && data.testsTarget >= 0 && data.testsTarget <= 500)) &&
+             (!('testsDone' in data) || (data.testsDone is int && data.testsDone >= 0 && data.testsDone <= 500)) &&
+             (!('analysisMinutes' in data) || (data.analysisMinutes is int && data.analysisMinutes >= 0 && data.analysisMinutes <= 240)) &&
+             (!('breakMinutes' in data) || (data.breakMinutes is int && data.breakMinutes >= 0 && data.breakMinutes <= 120)) &&
+             (!('notifyEnabled' in data) || (data.notifyEnabled is bool)) &&
+             (!('detailPlan' in data) || (data.detailPlan is string && data.detailPlan.size() <= 500)) &&
+             jpIsValidTimestamp(data.createdAt) &&
+             jpIsValidTimestamp(data.updatedAt);
+    }
+
+    function jpIsValidQuizResult(data) {
+      return data.subjectId is string && isValidId(data.subjectId) &&
+             data.subjectTitle is string && data.subjectTitle.size() >= 1 && data.subjectTitle.size() <= 80 &&
+             data.mode is string && data.mode in ['konkoor', 'nahayi', 'bootcamp', 'ai_generated'] &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 200 &&
+             data.wrongCount is int && data.wrongCount >= 0 && data.wrongCount <= 200 &&
+             data.unansweredCount is int && data.unansweredCount >= 0 && data.unansweredCount <= 200 &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 200 &&
+             (data.percentage is number) && data.percentage >= -34.0 && data.percentage <= 100.0 &&
+             jpIsValidTimestamp(data.createdAt);
+    }
+
+    function jpIsValidStudySession(data) {
+      return data.subjectId is string && isValidId(data.subjectId) &&
+             data.subjectTitle is string && data.subjectTitle.size() >= 1 && data.subjectTitle.size() <= 80 &&
+             data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 360 &&
+             data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 16 &&
+             jpIsValidTimestamp(data.createdAt);
+    }
+    // ===== end JustPlanner functions =====
+
     match /users/{userId} {
+      // ===== JustPlanner: users/{uid} profile doc (unused by the main app) + jp_* sub-collections =====
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'targetMajor',
+                         'eveningStartHour', 'dailyGoalMinutes',
+                         'totalStudyMinutes', 'streakDays', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'targetMajor',
+                         'eveningStartHour', 'dailyGoalMinutes',
+                         'totalStudyMinutes', 'streakDays', 'lastStudyDate',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       jpIsValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       jpIsValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'targetMajor', 'eveningStartHour', 'dailyGoalMinutes', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'totalStudyMinutes', 'streakDays', 'lastStudyDate', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /jp_topic_progress/{topicId} {
+        allow get: if isOwner(userId) && isValidId(topicId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(topicId) &&
+                         incoming().keys().hasAll([
+                           'topicId', 'subjectId', 'round1Done', 'round2Done',
+                           'round3Done', 'masteryLevel', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'topicId', 'subjectId', 'round1Done', 'round2Done',
+                           'round3Done', 'masteryLevel', 'pagesRead', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         jpIsValidTopicProgress(incoming(), topicId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(topicId) &&
+                         jpIsValidTopicProgress(incoming(), topicId) &&
+                         incoming().topicId == existing().topicId &&
+                         incoming().subjectId == existing().subjectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'round1Done', 'round2Done', 'round3Done', 'masteryLevel', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'pagesRead', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'notes', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(topicId);
+      }
+
+      match /jp_daily_tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll([
+                           'title', 'timeSlot', 'subjectId', 'category',
+                           'durationMinutes', 'dateKey', 'completed', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'title', 'timeSlot', 'subjectId', 'category',
+                           'durationMinutes', 'dateKey', 'completed',
+                           'studyStatus', 'testsTarget', 'testsDone',
+                           'analysisMinutes', 'breakMinutes', 'notifyEnabled',
+                           'detailPlan', 'createdAt', 'updatedAt'
+                         ]) &&
+                         jpIsValidDailyStudyTask(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         jpIsValidDailyStudyTask(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'completed', 'studyStatus', 'testsDone', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'completed', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'notifyEnabled', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'timeSlot', 'durationMinutes', 'breakMinutes', 'studyStatus', 'completed', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'timeSlot', 'subjectId', 'category', 'durationMinutes',
+                             'dateKey', 'testsTarget', 'analysisMinutes', 'breakMinutes', 'detailPlan', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /jp_quiz_results/{resultId} {
+        allow get: if isOwner(userId) && isValidId(resultId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(resultId) &&
+                         incoming().keys().hasAll([
+                           'subjectId', 'subjectTitle', 'mode',
+                           'correctCount', 'wrongCount', 'unansweredCount',
+                           'totalQuestions', 'percentage', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'subjectId', 'subjectTitle', 'mode',
+                           'correctCount', 'wrongCount', 'unansweredCount',
+                           'totalQuestions', 'percentage', 'createdAt'
+                         ]) &&
+                         jpIsValidQuizResult(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(resultId);
+      }
+
+      match /jp_study_sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll([
+                           'subjectId', 'subjectTitle', 'durationMinutes', 'dateKey', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'subjectId', 'subjectTitle', 'durationMinutes', 'dateKey', 'createdAt'
+                         ]) &&
+                         jpIsValidStudySession(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+      // ===== end JustPlanner =====
+
       match /lesson_progress/{lessonId} {
         allow get: if isOwner(userId) && isValidId(userId) && isValidId(lessonId);
         allow list: if isOwner(userId);

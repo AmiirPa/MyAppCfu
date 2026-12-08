@@ -58,6 +58,89 @@
             android:name="ir.konkur.planner.HOST"
             android:value="com.example.planner.bridge.MainAppPlannerHost" />
 
+
+        <!-- JustPlanner (ported from the Planner repo, package com.example.justplanner). Not a launcher: one app, one icon.
+             Opened from Settings → «برنامه‌ریز قبلی (یار فرهنگیان)». -->
+        <activity
+            android:name="com.example.justplanner.JustPlannerActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MyApplication" />
+
+        <provider
+            android:name="com.example.justplanner.util.JustPlannerFileProvider"
+            android:authorities="${applicationId}.justplanner.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/jp_file_paths" />
+        </provider>
+
+        <receiver
+            android:name="com.example.justplanner.notifications.StudyNotificationReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="com.example.justplanner.notifications.ACTION_ALARM_FIRE" />
+                <action android:name="com.example.justplanner.notifications.ACTION_MARK_DONE" />
+                <action android:name="com.example.justplanner.notifications.ACTION_EXTEND_LESSON" />
+                <action android:name="com.example.justplanner.notifications.ACTION_PAUSE_SCHEDULE" />
+                <action android:name="com.example.justplanner.notifications.ACTION_PLAY_CHIME" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name="com.example.justplanner.widget.TodayScheduleWidgetProvider"
+            android:exported="true"
+            android:label="برنامه امروز و ثبت مطالعه">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.example.justplanner.widget.ACTION_REFRESH" />
+                <action android:name="com.example.justplanner.widget.ACTION_WIDGET_ADD_MIN" />
+                <action android:name="com.example.justplanner.widget.ACTION_WIDGET_MARK_DONE" />
+                <action android:name="com.example.justplanner.widget.ACTION_WIDGET_PAUSE_15" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/jp_widget_today_schedule_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.example.justplanner.widget.KonkoorCountdownWidgetProvider"
+            android:exported="true"
+            android:label="شمارش معکوس کنکور ۱۴۰۶">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.example.justplanner.widget.ACTION_REFRESH" />
+                <action android:name="com.example.justplanner.widget.ACTION_WIDGET_ADD_MIN" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/jp_widget_countdown_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.example.justplanner.widget.ProgressStatsWidgetProvider"
+            android:exported="true"
+            android:label="آمار پیشرفت و ثبت تست">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.example.justplanner.widget.ACTION_REFRESH" />
+                <action android:name="com.example.justplanner.widget.ACTION_WIDGET_ADD_TEST" />
+                <action android:name="com.example.justplanner.widget.ACTION_WIDGET_ADD_MIN" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/jp_widget_stats_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.example.justplanner.widget.MotivationWidgetProvider"
+            android:exported="true"
+            android:label="آیه، حدیث، شعر و انگیزه">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.example.justplanner.widget.ACTION_REFRESH" />
+                <action android:name="com.example.justplanner.widget.ACTION_NEXT_QUOTE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/jp_widget_motivation_info" />
+        </receiver>
+
     </application>
 
 </manifest>

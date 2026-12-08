@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="2dp">
+
+    <ImageView
+        android:id="@+id/notif_rendered_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
+        android:contentDescription="اعلان برنامه مطالعه فرهنگیان" />
+
+    <LinearLayout
+        android:id="@+id/notif_actions_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layoutDirection="rtl"
+        android:paddingTop="4dp"
+        android:visibility="visible">
+
+        <ImageView
+            android:id="@+id/notif_btn_done"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="2dp"
+            android:scaleType="fitXY"
+            android:contentDescription="ثبت کامل خواندم" />
+
+        <ImageView
+            android:id="@+id/notif_btn_extend"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="2dp"
+            android:scaleType="fitXY"
+            android:contentDescription="ثبت ناقص خواندم" />
+
+        <ImageView
+            android:id="@+id/notif_btn_pause"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="2dp"
+            android:scaleType="fitXY"
+            android:contentDescription="ثبت نخواندم" />
+    </LinearLayout>
+</LinearLayout>
