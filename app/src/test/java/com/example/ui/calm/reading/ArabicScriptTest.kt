@@ -53,4 +53,32 @@ class ArabicScriptTest {
         assertFalse(ArabicScript.hasArabic("گُل"))
         assertTrue(ArabicScript.hasArabic("كِتَاب"))
     }
+    private fun strict(s: String) = ArabicScript.fontRuns(s, strict = true).map { s.substring(it.start, it.end) }
+
+    @Test
+    fun strict_font_runs_keep_persian_typed_with_arabic_yeh_kaf_in_persian_font() {
+        // کلمهٔ فارسی با «ي/ك» عربیِ اشتباهی در متن فارسی: قلم فارسی‌اش را نگه می‌دارد
+        assertTrue(strict("این كتاب را بخوانید و يادداشت کنید").isEmpty())
+        // ولی متن خالص عربی بدون حرکت (بی «ی/ک» فارسی) عربی است
+        assertEquals(listOf("في البيت كتاب"), strict("في البيت كتاب"))
+    }
+
+    @Test
+    fun strict_font_runs_keep_vocalized_and_verse_arabic() {
+        assertEquals(listOf("اِعْلَموا"), strict("«اِعْلَموا» یعنی «بدانید»"))
+        assertEquals(listOf("بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ"), strict("بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ"))
+        val verse = "آیه: ﴿ اقْرَأْ بِاسْمِ رَبِّكَ ﴾ را بخوان"
+        val runs = ArabicScript.fontRuns(verse)
+        assertTrue(runs.isNotEmpty() && runs.all { it.isVerse })
+        // تکه‌ای با حرف قطعاً عربی (ة) در متن فارسی
+        assertEquals(listOf("المدرسة"), strict("کلمهٔ المدرسة یعنی مدرسه"))
+    }
+
+    @Test
+    fun strict_never_adds_runs_that_loose_mode_does_not_have() {
+        for (s in listOf("الفبای عربی همان فارسی است", "عَلِمَ و عُلِمَ", "x = 2 + 3", "", "پ چ ژ گ")) {
+            val loose = ArabicScript.fontRuns(s, strict = false)
+            assertTrue(ArabicScript.fontRuns(s, strict = true).all { it in loose })
+        }
+    }
 }

@@ -101,6 +101,8 @@ private fun ProseLine(
             Text(shown, style = style, color = ink, fontWeight = fontWeight, softWrap = false)
         }
     } else {
-        Text(shown, modifier = modifier, style = style, color = ink, fontWeight = fontWeight, maxLines = maxLines, overflow = overflow)
+        // فونت عبارات عربی (تنظیمات): فقط تکه‌های عربیِ نثر؛ فرمول‌ها و قلم فارسی دست نمی‌خورند.
+        val prose = com.example.ui.calm.reading.rememberArabicStyled(shown)
+        Text(prose, modifier = modifier, style = style, color = ink, fontWeight = fontWeight, maxLines = maxLines, overflow = overflow)
     }
 }

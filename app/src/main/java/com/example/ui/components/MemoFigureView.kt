@@ -56,7 +56,6 @@ import com.example.data.figures.MiniSvg
 import com.example.data.memorization.MemoFigure
 import com.example.data.memorization.MemoSvgFigure
 import com.example.data.memorization.MemoTable
-import com.example.ui.calm.ArabicNaskh
 
 /*
  * نمایش شکل‌های «حفظ‌کردنی‌ها» (API داده: data/memorization/MemoFigures.kt).
@@ -123,8 +122,10 @@ fun MemoTableView(t: MemoTable, modifier: Modifier = Modifier) {
         cols >= 4 -> 104.dp
         else -> 0.dp
     }
-    val cellFont = if (t.arabic) ArabicNaskh.family else null
-    val cellSize = if (t.arabic) 17.sp else 14.sp
+    // جدول عربی: فونت عبارات عربی از تنظیمات کاربر (۱۷sp در اندازهٔ پیش‌فرض)
+    val arabicFont = com.example.ui.calm.reading.currentArabicFont()
+    val cellFont = if (t.arabic) arabicFont.family else null
+    val cellSize = if (t.arabic) (15.2f * arabicFont.scale).sp else 14.sp
     val dir = if (t.ltr) LayoutDirection.Ltr else LayoutDirection.Rtl
     CompositionLocalProvider(LocalLayoutDirection provides dir) {
         val shape = RoundedCornerShape(10.dp)
