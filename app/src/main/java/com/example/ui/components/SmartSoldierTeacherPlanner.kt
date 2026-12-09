@@ -71,6 +71,47 @@ import com.example.ui.KonkoorUiState
 import com.example.ui.sharedPomodoroTimer
 import com.example.util.StreakCalculator
 import java.util.Calendar
+import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Castle
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.HistoryEdu
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.LocalCafe
+import androidx.compose.material.icons.outlined.NotificationImportant
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Park
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Report
+import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.Stairs
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.Swipe
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Traffic
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.WbTwilight
+import androidx.compose.material.icons.outlined.WorkspacePremium
 
 data class StudyRoutineSlot(
     val timeRange: String,
@@ -2513,15 +2554,17 @@ private fun SmartStudyPlannerCardMinimal(
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText(
-                                    "📅 امروز: $todayDowName $defaultTodayNumber $todayShamsiMonthName ۱۴۰۵"
-                                ),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1
-                            )
+                            G9IconLabel(icon = Icons.Outlined.CalendarToday, tint = MaterialTheme.colorScheme.primary) {
+                                Text(
+                                    text = BidiFormatter.formatMixedPersianText(
+                                        "امروز: $todayDowName $defaultTodayNumber $todayShamsiMonthName ۱۴۰۵"
+                                    ),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1
+                                )
+                            }
                             Text(
                                 text = BidiFormatter.formatMixedPersianText(
                                     "روز انتخابی: ${activeDayPlan.dayOfWeekName} $selectedDayNumber $selectedShamsiMonthName • هدف تست: ${BidiFormatter.toPersianDigits(totalRequiredTestsToday.toString())} تست"
@@ -2591,7 +2634,7 @@ private fun SmartStudyPlannerCardMinimal(
                                         text = if (overdueCount > 0)
                                             "سامانه جبران عقب‌افتادگی (${BidiFormatter.toPersianDigits(overdueCount.toString())} مبحث عقب‌مانده)"
                                         else
-                                            "وضعیت مطالعه: کاملاً منطبق بر برنامه و بدون عقب‌افتادگی ✨",
+                                            g9NoEmoji("وضعیت مطالعه: کاملاً منطبق بر برنامه و بدون عقب‌افتادگی ✨"),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = if (overdueCount > 0) Color(0xFFDC2626) else MaterialTheme.colorScheme.onSurface
@@ -2910,13 +2953,15 @@ private fun SmartStudyPlannerCardMinimal(
                                 modifier = Modifier.size(22.dp)
                             )
                             Column {
-                                Text(
-                                    text = if (pomodoro.isBreak) "☕ استراحت پومودورو" else "⚡ پومودورو تمرکز (۲۵ دقیقه)",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1
-                                )
+                                G9IconLabelOpt(icon = g9LeadIcon(if (pomodoro.isBreak) "☕ استراحت پومودورو" else "⚡ پومودورو تمرکز (۲۵ دقیقه)"), tint = MaterialTheme.colorScheme.primary) {
+                                    Text(
+                                        text = g9NoEmoji(if (pomodoro.isBreak) "☕ استراحت پومودورو" else "⚡ پومودورو تمرکز (۲۵ دقیقه)"),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        maxLines = 1
+                                    )
+                                }
                                 val mins = pomodoro.secondsLeft / 60
                                 val secs = pomodoro.secondsLeft % 60
                                 Text(
@@ -3130,9 +3175,11 @@ private fun SmartStudyPlannerCardMinimal(
                                                         fontWeight = FontWeight.Bold,
                                                         color = textCol
                                                     )
-                                                    Text(
+                                                    if (allDoneInDay) {
+                                                        Icon(imageVector = Icons.Outlined.Check, contentDescription = null, tint = textCol, modifier = Modifier.size(12.dp))
+                                                    } else Text(
                                                         text = when {
-                                                            allDoneInDay -> "✓"
+                                                            allDoneInDay -> ""
                                                             isToday -> "امروز"
                                                             plan.isOfficialHoliday -> "تعطیل"
                                                             else -> "گام ${BidiFormatter.toPersianDigits(plan.stepIndexFromZero.toString())}"
@@ -3163,14 +3210,16 @@ private fun SmartStudyPlannerCardMinimal(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = "🔴 تعطیلات رسمی $selectedShamsiMonthName:",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFE11D48),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
+                                G9IconLabel(icon = Icons.Outlined.Report, tint = Color(0xFFE11D48)) {
+                                    Text(
+                                        text = "تعطیلات رسمی $selectedShamsiMonthName:",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFFE11D48),
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                }
                                 monthHolidays.forEach { (hDay, hTitle) ->
                                     val isChosenHol = selectedDayNumber == hDay
                                     Surface(
@@ -3216,14 +3265,16 @@ private fun SmartStudyPlannerCardMinimal(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "⏰ ساعت شروع مطالعه دلخواه من: $formattedStartClock",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (isWeekendSchedule) Color(0xFFE11D48) else MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                G9IconLabel(icon = Icons.Outlined.Alarm, tint = if (isWeekendSchedule) Color(0xFFE11D48) else MaterialTheme.colorScheme.primary) {
+                                    Text(
+                                        text = "ساعت شروع مطالعه دلخواه من: $formattedStartClock",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isWeekendSchedule) Color(0xFFE11D48) else MaterialTheme.colorScheme.primary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                                 Text(
                                     text = "ساعت و دقیقه شروع را خودت تنظیم کن تا تمام باکس‌ها خودکار از همان لحظه چیده شوند:",
                                     style = MaterialTheme.typography.labelSmall,
@@ -3405,15 +3456,17 @@ private fun SmartStudyPlannerCardMinimal(
                                         if (isSelectedPreset) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                     )
                                 ) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = if (isSelectedPreset) FontWeight.Bold else FontWeight.SemiBold,
-                                        color = if (isSelectedPreset) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
-                                    )
+                                    G9IconLabelOpt(icon = g9LeadIcon(label), tint = if (isSelectedPreset) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) {
+                                        Text(
+                                            text = g9NoEmoji(label),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (isSelectedPreset) FontWeight.Bold else FontWeight.SemiBold,
+                                            color = if (isSelectedPreset) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -3514,15 +3567,17 @@ private fun SmartStudyPlannerCardMinimal(
                                             .padding(vertical = 8.dp, horizontal = 4.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
-                                        Text(
-                                            text = title,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (isLvlSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                            color = if (isLvlSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            textAlign = TextAlign.Center,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
+                                        G9IconLabelOpt(icon = g9LeadIcon(title), tint = if (isLvlSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant) {
+                                            Text(
+                                                text = g9NoEmoji(title),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = if (isLvlSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                                color = if (isLvlSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                textAlign = TextAlign.Center,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
                                         Text(
                                             text = hoursLabel,
                                             style = MaterialTheme.typography.labelSmall,
@@ -3560,14 +3615,16 @@ private fun SmartStudyPlannerCardMinimal(
                             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
-                                text = "⏱️ مجموع ساعات مطالعه مفید امروز: $totalStudyText (${BidiFormatter.toPersianDigits(totalRequiredTestsToday.toString())} تست هدف)",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(vertical = 5.dp, horizontal = 8.dp)
-                            )
+                            G9IconLabel(icon = Icons.Outlined.Timer, tint = MaterialTheme.colorScheme.primary) {
+                                Text(
+                                    text = "مجموع ساعات مطالعه مفید امروز: $totalStudyText (${BidiFormatter.toPersianDigits(totalRequiredTestsToday.toString())} تست هدف)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(vertical = 5.dp, horizontal = 8.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -3586,7 +3643,7 @@ private fun SmartStudyPlannerCardMinimal(
                 ) {
                     Text(
                         text = BidiFormatter.formatMixedPersianText(
-                            "📌 برنامه گام ${activeDayPlan.stepIndexFromZero} (${activeDayPlan.dayOfWeekName} $selectedDayNumber $selectedShamsiMonthName):"
+                            "برنامه گام ${activeDayPlan.stepIndexFromZero} (${activeDayPlan.dayOfWeekName} $selectedDayNumber $selectedShamsiMonthName):"
                         ),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
@@ -3652,8 +3709,11 @@ private fun SmartStudyPlannerCardMinimal(
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
+                                    g9LeadIcon(slot.title)?.let { g9Icon ->
+                                        Icon(imageVector = g9Icon, contentDescription = null, tint = slot.accentColor, modifier = Modifier.padding(start = 8.dp).size(16.dp))
+                                    }
                                     Text(
-                                        text = slot.title,
+                                        text = g9NoEmoji(slot.title),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface,
@@ -3667,13 +3727,15 @@ private fun SmartStudyPlannerCardMinimal(
                                             color = MaterialTheme.colorScheme.secondaryContainer,
                                             shape = RoundedCornerShape(6.dp)
                                         ) {
-                                            Text(
-                                                text = "🎯 ${BidiFormatter.toPersianDigits(slot.requiredTestCount.toString())} تست",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
+                                            G9IconLabel(icon = com.example.ui.calm.CalmSvgIcons.SectionCheckTarget, tint = MaterialTheme.colorScheme.onSecondaryContainer) {
+                                                Text(
+                                                    text = "${BidiFormatter.toPersianDigits(slot.requiredTestCount.toString())} تست",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -3759,14 +3821,16 @@ private fun SmartStudyPlannerCardMinimal(
                                             color = if (isMastered) Color(0xFF16A34A) else Color(0xFF16A34A).copy(alpha = 0.15f),
                                             modifier = Modifier.weight(1f)
                                         ) {
-                                            Text(
-                                                text = if (isMastered) "🟢 بلد شدم (تسلط کامل)" else "✓ بلد شدم",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (isMastered) Color.White else Color(0xFF16A34A),
-                                                textAlign = TextAlign.Center,
-                                                modifier = Modifier.padding(vertical = 5.dp)
-                                            )
+                                            G9IconLabelOpt(icon = g9LeadIcon(if (isMastered) "🟢 بلد شدم (تسلط کامل)" else "✓ بلد شدم"), tint = if (isMastered) Color.White else Color(0xFF16A34A)) {
+                                                Text(
+                                                    text = g9NoEmoji(if (isMastered) "🟢 بلد شدم (تسلط کامل)" else "✓ بلد شدم"),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (isMastered) Color.White else Color(0xFF16A34A),
+                                                    textAlign = TextAlign.Center,
+                                                    modifier = Modifier.padding(vertical = 5.dp)
+                                                )
+                                            }
                                         }
                                         Surface(
                                             onClick = {
@@ -3777,14 +3841,16 @@ private fun SmartStudyPlannerCardMinimal(
                                             color = Color(0xFFDC2626).copy(alpha = 0.15f),
                                             modifier = Modifier.weight(1f)
                                         ) {
-                                            Text(
-                                                text = "✗ بلد نشدم (انتقال به فردا)",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color(0xFFDC2626),
-                                                textAlign = TextAlign.Center,
-                                                modifier = Modifier.padding(vertical = 5.dp)
-                                            )
+                                            G9IconLabel(icon = Icons.Outlined.Close, tint = Color(0xFFDC2626)) {
+                                                Text(
+                                                    text = "بلد نشدم (انتقال به فردا)",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color(0xFFDC2626),
+                                                    textAlign = TextAlign.Center,
+                                                    modifier = Modifier.padding(vertical = 5.dp)
+                                                )
+                                            }
                                         }
                                     }
                                 } else {
@@ -3800,5 +3866,92 @@ private fun SmartStudyPlannerCardMinimal(
                 }
             }
         }
+    }
+}
+
+/** Minimal: کنار برچسب پوسته، آیکون برداری به‌جای ایموجی. */
+@Composable
+private fun G9IconLabel(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    content: @Composable () -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        content()
+    }
+}
+
+private val g9EmojiRegex = Regex("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{FE0F}\\x{200D}]")
+
+/** Minimal: حذف ایموجی از برچسب‌های پوسته (عنوان کارت و …) هنگام نمایش. */
+private fun g9NoEmoji(s: String): String = s.replace(g9EmojiRegex, "").replace(Regex("^ +"), "").replace(Regex(" {2,}"), " ")
+
+/** Minimal: مانند G9IconLabel؛ وقتی آیکونی نیست فقط خود برچسب. */
+@Composable
+private fun G9IconLabelOpt(
+    icon: androidx.compose.ui.graphics.vector.ImageVector?,
+    tint: Color,
+    content: @Composable () -> Unit
+) {
+    if (icon != null) G9IconLabel(icon = icon, tint = tint, content = content) else content()
+}
+
+/** Minimal: آیکون برداری متناظر با ایموجی ابتدای برچسب پوسته (یا null). */
+private fun g9LeadIcon(s: String): androidx.compose.ui.graphics.vector.ImageVector? {
+    val t = s.trimStart()
+    return when {
+        t.startsWith("📕") -> Icons.Outlined.AutoStories
+        t.startsWith("🎨") -> Icons.Outlined.Palette
+        t.startsWith("🖨") -> Icons.Outlined.Print
+        t.startsWith("📑") -> Icons.Outlined.Bookmarks
+        t.startsWith("👈") -> Icons.Outlined.Swipe
+        t.startsWith("📐") -> Icons.Outlined.Straighten
+        t.startsWith("📚") -> Icons.Outlined.LibraryBooks
+        t.startsWith("🎯") -> com.example.ui.calm.CalmSvgIcons.SectionCheckTarget
+        t.startsWith("💡") -> com.example.ui.calm.CalmSvgIcons.SectionExampleBulb
+        t.startsWith("⚡") -> Icons.Outlined.Bolt
+        t.startsWith("🔑") -> Icons.Outlined.Key
+        t.startsWith("🚀") -> Icons.Outlined.RocketLaunch
+        t.startsWith("🏆") -> com.example.ui.calm.CalmSvgIcons.ExamTrophy
+        t.startsWith("✏") -> Icons.Outlined.Edit
+        t.startsWith("✅") -> Icons.Outlined.CheckCircle
+        t.startsWith("⚠") -> Icons.Outlined.WarningAmber
+        t.startsWith("🌟") -> Icons.Outlined.AutoAwesome
+        t.startsWith("🔍") -> Icons.Outlined.Search
+        t.startsWith("🔤") -> Icons.Outlined.Translate
+        t.startsWith("📜") -> Icons.Outlined.HistoryEdu
+        t.startsWith("🔗") -> Icons.Outlined.Link
+        t.startsWith("↔") -> Icons.Outlined.SwapHoriz
+        t.startsWith("📖") -> Icons.Outlined.AutoStories
+        t.startsWith("👣") -> Icons.Outlined.Stairs
+        t.startsWith("🏰") -> Icons.Outlined.Castle
+        t.startsWith("🏛") -> Icons.Outlined.AccountBalance
+        t.startsWith("👑") -> Icons.Outlined.WorkspacePremium
+        t.startsWith("🔴") -> Icons.Outlined.Report
+        t.startsWith("🌅") -> Icons.Outlined.WbTwilight
+        t.startsWith("🏫") -> Icons.Outlined.School
+        t.startsWith("🧠") -> Icons.Outlined.Psychology
+        t.startsWith("🎓") -> Icons.Outlined.School
+        t.startsWith("🌳") -> Icons.Outlined.Park
+        t.startsWith("🚨") -> Icons.Outlined.NotificationImportant
+        t.startsWith("📅") -> Icons.Outlined.CalendarToday
+        t.startsWith("☕") -> Icons.Outlined.LocalCafe
+        t.startsWith("⏰") -> Icons.Outlined.Alarm
+        t.startsWith("☀") -> Icons.Outlined.WbSunny
+        t.startsWith("🌆") -> Icons.Outlined.WbTwilight
+        t.startsWith("🌙") -> Icons.Outlined.Bedtime
+        t.startsWith("🌱") -> Icons.Outlined.Spa
+        t.startsWith("🔥") -> com.example.ui.calm.CalmSvgIcons.StreakFlame
+        t.startsWith("⏱") -> Icons.Outlined.Timer
+        t.startsWith("📌") -> Icons.Outlined.PushPin
+        t.startsWith("✓") -> Icons.Outlined.Check
+        t.startsWith("✗") -> Icons.Outlined.Close
+        t.startsWith("🟢") -> Icons.Outlined.CheckCircle
+        t.startsWith("🚦") -> Icons.Outlined.Traffic
+        t.startsWith("✨") -> Icons.Outlined.AutoAwesome
+        t.startsWith("⬅") -> Icons.Outlined.ArrowBack
+        else -> null
     }
 }
