@@ -99,6 +99,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun blocksOf(day: Long): Flow<List<BlockEntity>> = repo.db.blocks().observeDay(day)
     fun blocksRange(from: Long, to: Long): Flow<List<BlockEntity>> = repo.db.blocks().observeRange(from, to)
     fun block(id: Long): Flow<BlockEntity?> = repo.db.blocks().observeById(id)
+    /** «حالت تمرکز»: the asked session, or (old / replaced id) today's running, current or next one; [FocusPick.None] when today has none */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    fun focusBlock(id: Long): Flow<FocusPick> = repo.db.blocks().observeById(id).flatMapLatest { b ->
+        if (b != null) flowOf(FocusPick.Found(b))
+        else flow {
+            val t = repo.today()
+            val alt = FocusPick.fallback(repo.db.blocks().range(t, t).map { FocusPick.row(it) }, repo.nowMinute())
+            if (alt == null) emit(FocusPick.None)
+            else emitAll(repo.db.blocks().observeById(alt).map { x -> x?.let { FocusPick.Found(it) } ?: FocusPick.None })
+        }
+    }
     fun portions(b: BlockEntity) = repo.portions(b)
     fun today() = repo.today()
     fun konkurDay(): Long = repo.konkurDay(settings.value)
