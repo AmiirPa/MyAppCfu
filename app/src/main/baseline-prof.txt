@@ -53,3 +53,11 @@ HSPLcom/example/data/curriculum/SubjectCatalog;->**(**)**
 HSPLcom/example/data/catalog/OptionalLibrary1406;->**(**)**
 HSPLcom/example/data/LessonIdAliases;->**(**)**
 HSPLcom/google/firebase/auth/**;->**(**)**
+# merge v58: the planner tab and its bridge (برنامهٔ امروز) were missing, so they ran without AOT on first opens
+HSPLcom/example/planner/**;->**(**)**
+Lcom/example/planner/**;
+HSPLir/konkur/planner/**;->**(**)**
+Lir/konkur/planner/**;
+HSPLir/konkur/engine/**;->**(**)**
+Lir/konkur/engine/**;
+HSPLandroidx/room/**;->**(**)**
