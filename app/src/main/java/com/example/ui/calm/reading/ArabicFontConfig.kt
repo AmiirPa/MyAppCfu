@@ -78,8 +78,8 @@ data class ArabicFontConfig(
     val selectedCustomId: String? = null,
     /** ضریب اندازهٔ متن عربی نسبت به متن فارسی کنارش. */
     val textScale: Float = DEFAULT_SCALE,
-    /** آیه‌های داخل ﴿﴾ با قلم امیری قرآن (مستقل از فونت انتخابی). */
-    val quranFontForVerses: Boolean = true
+    /** آیه‌های داخل ﴿﴾ با قلم امیری قرآن (مستقل از فونت انتخابی). پیش‌فرض خاموش: همه‌چیز با فونت انتخابی عوض شود. */
+    val quranFontForVerses: Boolean = false
 ) {
     val selectedCustom: CustomArabicFont?
         get() = if (choice == ArabicFontChoice.CUSTOM) customFonts.firstOrNull { it.id == selectedCustomId } else null
@@ -128,7 +128,7 @@ data class ArabicFontConfig(
         const val K_CUSTOM_LIST = "arabic_font_custom_list_v2"
         const val K_CUSTOM_SELECTED = "arabic_font_custom_selected_v2"
         const val K_SCALE = "arabic_text_scale_v1"
-        const val K_QURAN = "arabic_quran_for_verses_v1"
+        const val K_QURAN = "arabic_quran_for_verses_v2"
         const val LEGACY_ID = "legacy"
 
         fun load(kv: KeyValueStore): ArabicFontConfig {
@@ -146,7 +146,7 @@ data class ArabicFontConfig(
                 customFonts = list,
                 selectedCustomId = selected?.takeIf { id -> list.any { it.id == id } },
                 textScale = kv.getFloat(K_SCALE, DEFAULT_SCALE).let { if (it.isNaN()) DEFAULT_SCALE else it.coerceIn(MIN_SCALE, MAX_SCALE) },
-                quranFontForVerses = kv.getBoolean(K_QURAN, true)
+                quranFontForVerses = kv.getBoolean(K_QURAN, false)
             )
         }
 
