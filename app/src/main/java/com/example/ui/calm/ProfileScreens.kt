@@ -72,6 +72,7 @@ import com.example.util.StreakCalculator
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Cloud
 
 @Composable
 fun ProfileScreen(
@@ -204,11 +205,23 @@ private fun ProfileScreenMinimal(
                         fontWeight = FontWeight.SemiBold,
                         color = colors.onSurface
                     )
-                    Text(
-                        if (currentUserId != null) "☁ همگام‌سازی ابری فعال" else "ذخیرهٔ امن روی دستگاه",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
-                    )
+                    // ui-declutter: نماد ابر به‌صورت آیکون برداری (بدون نویسهٔ ایموجی)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (currentUserId != null) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.Outlined.Cloud,
+                                contentDescription = null,
+                                tint = colors.onSurfaceVariant,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                        }
+                        Text(
+                            if (currentUserId != null) "همگام‌سازی ابری فعال" else "ذخیرهٔ امن روی دستگاه",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
                     Spacer(Modifier.height(14.dp))
                     HorizontalDivider(thickness = 1.dp, color = colors.outlineVariant)
                     Spacer(Modifier.height(14.dp))
@@ -246,7 +259,7 @@ private fun ProfileScreenMinimal(
                         subtitle = "درس‌هایی که ذخیره کرده‌ای",
                         icon = androidx.compose.material.icons.Icons.Outlined.BookmarkBorder,
                         tint = colors.onSurfaceVariant,
-                        trailingText = faDigits(uiState.bookmarkedLessonsCount),
+                        // ui-declutter: شمار نشان‌شده‌ها همین بالا در کارت آمار آمده؛ اینجا تکرار نمی‌شود.
                         onClick = { nav.push(Route.Saved) },
                         modifier = Modifier.testTag("profile_saved_tile")
                     )
