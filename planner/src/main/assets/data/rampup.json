@@ -1,0 +1,2129 @@
+{
+ "schema": "rampup.v1",
+ "generated": "1405-09-09",
+ "owner": "audit_v1",
+ "legend_fa": "دقیقهٔ خالص مطالعه به ازای نوع روز (همان DayType موتور). بودجهٔ روز = min(routine.target، این جدول). MICRO و اختیاری‌ها شمرده نمی‌شوند.",
+ "applies_to": "profile.capacity.level؛ برای دانش‌آموز ZERO_LOW_STAMINA (همهٔ درس‌ها ZERO + «فعلاً ۱ ساعت»).",
+ "level_selection": {
+  "rule_fa": "سطح رمپ از «ساعت واقعی فعلی» تعیین می‌شود نه از سطح علمی: میانهٔ دقیقهٔ ۳–۷ روز اخیر یا پاسخ «الان روزی چقدر می‌خوانی؟».",
+  "map_median_minutes": {
+   "ZERO_LOW_STAMINA": [
+    0,
+    75
+   ],
+   "VERY_WEAK": [
+    76,
+    120
+   ],
+   "WEAK": [
+    121,
+    180
+   ],
+   "MEDIUM": [
+    181,
+    240
+   ],
+   "GOOD": [
+    241,
+    9999
+   ]
+  },
+  "note_fa": "سطح علمی ZERO با ظرفیت ۴ ساعت → جدول MEDIUM برای دقیقه، ولی نسبت آموزش/تست ZERO."
+ },
+ "levels": {
+  "ZERO_LOW_STAMINA": {
+   "label_fa": "از صفر، ظرفیت فعلی حدود ۱ ساعت (دانش‌آموز)",
+   "baseline_minutes_per_day": 60,
+   "weeks": [
+    {
+     "week": 1,
+     "minutes": {
+      "SCHOOL": 60,
+      "TRAVEL_TO_SCHOOL": 40,
+      "SCHOOL_THEN_HOME": 50,
+      "HOME": 90,
+      "HOME_REVIEW": 60,
+      "HOLIDAY_FULL": 120,
+      "BUSY": 20,
+      "OFF": 0
+     },
+     "week_total": 420,
+     "block_minutes": 25,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 2,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 15,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 2,
+     "minutes": {
+      "SCHOOL": 70,
+      "TRAVEL_TO_SCHOOL": 45,
+      "SCHOOL_THEN_HOME": 60,
+      "HOME": 120,
+      "HOME_REVIEW": 75,
+      "HOLIDAY_FULL": 150,
+      "BUSY": 23,
+      "OFF": 0
+     },
+     "week_total": 510,
+     "block_minutes": 25,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 2,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 15,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 3,
+     "minutes": {
+      "SCHOOL": 80,
+      "TRAVEL_TO_SCHOOL": 50,
+      "SCHOOL_THEN_HOME": 70,
+      "HOME": 150,
+      "HOME_REVIEW": 90,
+      "HOLIDAY_FULL": 180,
+      "BUSY": 26,
+      "OFF": 0
+     },
+     "week_total": 600,
+     "block_minutes": 30,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 4,
+     "minutes": {
+      "SCHOOL": 90,
+      "TRAVEL_TO_SCHOOL": 55,
+      "SCHOOL_THEN_HOME": 80,
+      "HOME": 180,
+      "HOME_REVIEW": 105,
+      "HOLIDAY_FULL": 210,
+      "BUSY": 30,
+      "OFF": 0
+     },
+     "week_total": 690,
+     "block_minutes": 30,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 5,
+     "minutes": {
+      "SCHOOL": 100,
+      "TRAVEL_TO_SCHOOL": 60,
+      "SCHOOL_THEN_HOME": 90,
+      "HOME": 210,
+      "HOME_REVIEW": 120,
+      "HOLIDAY_FULL": 240,
+      "BUSY": 33,
+      "OFF": 0
+     },
+     "week_total": 780,
+     "block_minutes": 35,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 6,
+     "minutes": {
+      "SCHOOL": 110,
+      "TRAVEL_TO_SCHOOL": 65,
+      "SCHOOL_THEN_HOME": 95,
+      "HOME": 240,
+      "HOME_REVIEW": 135,
+      "HOLIDAY_FULL": 270,
+      "BUSY": 36,
+      "OFF": 0
+     },
+     "week_total": 865,
+     "block_minutes": 35,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 7,
+     "minutes": {
+      "SCHOOL": 120,
+      "TRAVEL_TO_SCHOOL": 70,
+      "SCHOOL_THEN_HOME": 100,
+      "HOME": 260,
+      "HOME_REVIEW": 150,
+      "HOLIDAY_FULL": 290,
+      "BUSY": 40,
+      "OFF": 0
+     },
+     "week_total": 940,
+     "block_minutes": 35,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 8,
+     "minutes": {
+      "SCHOOL": 120,
+      "TRAVEL_TO_SCHOOL": 70,
+      "SCHOOL_THEN_HOME": 100,
+      "HOME": 260,
+      "HOME_REVIEW": 150,
+      "HOLIDAY_FULL": 290,
+      "BUSY": 40,
+      "OFF": 0
+     },
+     "week_total": 940,
+     "block_minutes": 35,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": true
+    },
+    {
+     "week": 9,
+     "minutes": {
+      "SCHOOL": 135,
+      "TRAVEL_TO_SCHOOL": 75,
+      "SCHOOL_THEN_HOME": 105,
+      "HOME": 285,
+      "HOME_REVIEW": 165,
+      "HOLIDAY_FULL": 315,
+      "BUSY": 45,
+      "OFF": 0
+     },
+     "week_total": 1035,
+     "block_minutes": 40,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 10,
+     "minutes": {
+      "SCHOOL": 150,
+      "TRAVEL_TO_SCHOOL": 80,
+      "SCHOOL_THEN_HOME": 110,
+      "HOME": 310,
+      "HOME_REVIEW": 180,
+      "HOLIDAY_FULL": 340,
+      "BUSY": 50,
+      "OFF": 0
+     },
+     "week_total": 1130,
+     "block_minutes": 40,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 11,
+     "minutes": {
+      "SCHOOL": 160,
+      "TRAVEL_TO_SCHOOL": 85,
+      "SCHOOL_THEN_HOME": 115,
+      "HOME": 330,
+      "HOME_REVIEW": 195,
+      "HOLIDAY_FULL": 360,
+      "BUSY": 53,
+      "OFF": 0
+     },
+     "week_total": 1205,
+     "block_minutes": 40,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 12,
+     "minutes": {
+      "SCHOOL": 160,
+      "TRAVEL_TO_SCHOOL": 85,
+      "SCHOOL_THEN_HOME": 115,
+      "HOME": 330,
+      "HOME_REVIEW": 195,
+      "HOLIDAY_FULL": 360,
+      "BUSY": 53,
+      "OFF": 0
+     },
+     "week_total": 1205,
+     "block_minutes": 40,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": true
+    },
+    {
+     "week": 13,
+     "minutes": {
+      "SCHOOL": 170,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 345,
+      "HOME_REVIEW": 215,
+      "HOLIDAY_FULL": 375,
+      "BUSY": 56,
+      "OFF": 0
+     },
+     "week_total": 1280,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 14,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 360,
+      "HOME_REVIEW": 240,
+      "HOLIDAY_FULL": 390,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1350,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 15,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 360,
+      "HOME_REVIEW": 240,
+      "HOLIDAY_FULL": 390,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1350,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": true
+    },
+    {
+     "week": 16,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 360,
+      "HOME_REVIEW": 240,
+      "HOLIDAY_FULL": 390,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1350,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": true
+    }
+   ]
+  },
+  "VERY_WEAK": {
+   "label_fa": "خیلی ضعیف، ظرفیت ۱٫۵–۲ ساعت",
+   "baseline_minutes_per_day": 100,
+   "weeks": [
+    {
+     "week": 1,
+     "minutes": {
+      "SCHOOL": 80,
+      "TRAVEL_TO_SCHOOL": 50,
+      "SCHOOL_THEN_HOME": 65,
+      "HOME": 150,
+      "HOME_REVIEW": 100,
+      "HOLIDAY_FULL": 180,
+      "BUSY": 26,
+      "OFF": 0
+     },
+     "week_total": 605,
+     "block_minutes": 30,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 2,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 15,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 2,
+     "minutes": {
+      "SCHOOL": 90,
+      "TRAVEL_TO_SCHOOL": 55,
+      "SCHOOL_THEN_HOME": 75,
+      "HOME": 170,
+      "HOME_REVIEW": 115,
+      "HOLIDAY_FULL": 200,
+      "BUSY": 30,
+      "OFF": 0
+     },
+     "week_total": 685,
+     "block_minutes": 30,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 2,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 15,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 3,
+     "minutes": {
+      "SCHOOL": 105,
+      "TRAVEL_TO_SCHOOL": 65,
+      "SCHOOL_THEN_HOME": 85,
+      "HOME": 200,
+      "HOME_REVIEW": 130,
+      "HOLIDAY_FULL": 230,
+      "BUSY": 35,
+      "OFF": 0
+     },
+     "week_total": 795,
+     "block_minutes": 35,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 4,
+     "minutes": {
+      "SCHOOL": 120,
+      "TRAVEL_TO_SCHOOL": 75,
+      "SCHOOL_THEN_HOME": 100,
+      "HOME": 230,
+      "HOME_REVIEW": 150,
+      "HOLIDAY_FULL": 260,
+      "BUSY": 40,
+      "OFF": 0
+     },
+     "week_total": 915,
+     "block_minutes": 35,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 5,
+     "minutes": {
+      "SCHOOL": 140,
+      "TRAVEL_TO_SCHOOL": 85,
+      "SCHOOL_THEN_HOME": 115,
+      "HOME": 260,
+      "HOME_REVIEW": 175,
+      "HOLIDAY_FULL": 290,
+      "BUSY": 46,
+      "OFF": 0
+     },
+     "week_total": 1055,
+     "block_minutes": 35,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 6,
+     "minutes": {
+      "SCHOOL": 160,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 300,
+      "HOME_REVIEW": 200,
+      "HOLIDAY_FULL": 330,
+      "BUSY": 53,
+      "OFF": 0
+     },
+     "week_total": 1190,
+     "block_minutes": 40,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": true
+    },
+    {
+     "week": 7,
+     "minutes": {
+      "SCHOOL": 160,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 300,
+      "HOME_REVIEW": 200,
+      "HOLIDAY_FULL": 330,
+      "BUSY": 53,
+      "OFF": 0
+     },
+     "week_total": 1190,
+     "block_minutes": 40,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 8,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 345,
+      "HOME_REVIEW": 230,
+      "HOLIDAY_FULL": 375,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1325,
+     "block_minutes": 40,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 9,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 400,
+      "HOME_REVIEW": 265,
+      "HOLIDAY_FULL": 430,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1415,
+     "block_minutes": 40,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 10,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 420,
+      "HOME_REVIEW": 270,
+      "HOLIDAY_FULL": 450,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1440,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": true
+    },
+    {
+     "week": 11,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 420,
+      "HOME_REVIEW": 270,
+      "HOLIDAY_FULL": 450,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1440,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 12,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 420,
+      "HOME_REVIEW": 270,
+      "HOLIDAY_FULL": 450,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1440,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 13,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 420,
+      "HOME_REVIEW": 270,
+      "HOLIDAY_FULL": 450,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1440,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 14,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 420,
+      "HOME_REVIEW": 270,
+      "HOLIDAY_FULL": 450,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1440,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 15,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 420,
+      "HOME_REVIEW": 270,
+      "HOLIDAY_FULL": 450,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1440,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 16,
+     "minutes": {
+      "SCHOOL": 180,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 420,
+      "HOME_REVIEW": 270,
+      "HOLIDAY_FULL": 450,
+      "BUSY": 60,
+      "OFF": 0
+     },
+     "week_total": 1440,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    }
+   ]
+  },
+  "WEAK": {
+   "label_fa": "ضعیف، ظرفیت ۲–۳ ساعت",
+   "baseline_minutes_per_day": 150,
+   "weeks": [
+    {
+     "week": 1,
+     "minutes": {
+      "SCHOOL": 110,
+      "TRAVEL_TO_SCHOOL": 70,
+      "SCHOOL_THEN_HOME": 90,
+      "HOME": 210,
+      "HOME_REVIEW": 150,
+      "HOLIDAY_FULL": 240,
+      "BUSY": 36,
+      "OFF": 0
+     },
+     "week_total": 850,
+     "block_minutes": 35,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 2,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 15,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 2,
+     "minutes": {
+      "SCHOOL": 125,
+      "TRAVEL_TO_SCHOOL": 80,
+      "SCHOOL_THEN_HOME": 100,
+      "HOME": 235,
+      "HOME_REVIEW": 170,
+      "HOLIDAY_FULL": 265,
+      "BUSY": 41,
+      "OFF": 0
+     },
+     "week_total": 960,
+     "block_minutes": 35,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 2,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 15,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 3,
+     "minutes": {
+      "SCHOOL": 140,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 115,
+      "HOME": 265,
+      "HOME_REVIEW": 190,
+      "HOLIDAY_FULL": 295,
+      "BUSY": 46,
+      "OFF": 0
+     },
+     "week_total": 1080,
+     "block_minutes": 40,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 4,
+     "minutes": {
+      "SCHOOL": 155,
+      "TRAVEL_TO_SCHOOL": 100,
+      "SCHOOL_THEN_HOME": 125,
+      "HOME": 295,
+      "HOME_REVIEW": 210,
+      "HOLIDAY_FULL": 325,
+      "BUSY": 51,
+      "OFF": 0
+     },
+     "week_total": 1195,
+     "block_minutes": 40,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 5,
+     "minutes": {
+      "SCHOOL": 175,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 140,
+      "HOME": 330,
+      "HOME_REVIEW": 235,
+      "HOLIDAY_FULL": 360,
+      "BUSY": 58,
+      "OFF": 0
+     },
+     "week_total": 1335,
+     "block_minutes": 40,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": true
+    },
+    {
+     "week": 6,
+     "minutes": {
+      "SCHOOL": 175,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 140,
+      "HOME": 330,
+      "HOME_REVIEW": 235,
+      "HOLIDAY_FULL": 360,
+      "BUSY": 58,
+      "OFF": 0
+     },
+     "week_total": 1335,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 7,
+     "minutes": {
+      "SCHOOL": 195,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 370,
+      "HOME_REVIEW": 265,
+      "HOLIDAY_FULL": 400,
+      "BUSY": 65,
+      "OFF": 0
+     },
+     "week_total": 1475,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 8,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 415,
+      "HOME_REVIEW": 295,
+      "HOLIDAY_FULL": 445,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1595,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 9,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 450,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 480,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1635,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": true
+    },
+    {
+     "week": 10,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 450,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 480,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1635,
+     "block_minutes": 50,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 11,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 450,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 480,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1635,
+     "block_minutes": 50,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 12,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 450,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 480,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1635,
+     "block_minutes": 50,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 13,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 450,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 480,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1635,
+     "block_minutes": 50,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 14,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 450,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 480,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1635,
+     "block_minutes": 50,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 15,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 450,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 480,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1635,
+     "block_minutes": 50,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 16,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 450,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 480,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1635,
+     "block_minutes": 50,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    }
+   ]
+  },
+  "MEDIUM": {
+   "label_fa": "متوسط، ظرفیت ۳–۴ ساعت",
+   "baseline_minutes_per_day": 210,
+   "weeks": [
+    {
+     "week": 1,
+     "minutes": {
+      "SCHOOL": 160,
+      "TRAVEL_TO_SCHOOL": 90,
+      "SCHOOL_THEN_HOME": 120,
+      "HOME": 300,
+      "HOME_REVIEW": 220,
+      "HOLIDAY_FULL": 330,
+      "BUSY": 53,
+      "OFF": 0
+     },
+     "week_total": 1210,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 2,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 15,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 2,
+     "minutes": {
+      "SCHOOL": 175,
+      "TRAVEL_TO_SCHOOL": 100,
+      "SCHOOL_THEN_HOME": 130,
+      "HOME": 330,
+      "HOME_REVIEW": 240,
+      "HOLIDAY_FULL": 360,
+      "BUSY": 58,
+      "OFF": 0
+     },
+     "week_total": 1325,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 2,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 15,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 3,
+     "minutes": {
+      "SCHOOL": 195,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 145,
+      "HOME": 365,
+      "HOME_REVIEW": 265,
+      "HOLIDAY_FULL": 395,
+      "BUSY": 65,
+      "OFF": 0
+     },
+     "week_total": 1465,
+     "block_minutes": 45,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 4,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 400,
+      "HOME_REVIEW": 295,
+      "HOLIDAY_FULL": 430,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1580,
+     "block_minutes": 50,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 20,
+     "consolidation_week": true
+    },
+    {
+     "week": 5,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 400,
+      "HOME_REVIEW": 295,
+      "HOLIDAY_FULL": 430,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1580,
+     "block_minutes": 50,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 6,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 440,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 470,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1625,
+     "block_minutes": 50,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 7,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 480,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 510,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1665,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 8,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 480,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 510,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1665,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": true
+    },
+    {
+     "week": 9,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 480,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 510,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1665,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 10,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 480,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 510,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1665,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 11,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 480,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 510,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1665,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 12,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 480,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 510,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1665,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 13,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 480,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 510,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1665,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 14,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 480,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 510,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1665,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 15,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 480,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 510,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1665,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 16,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 480,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 510,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1665,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    }
+   ]
+  },
+  "GOOD": {
+   "label_fa": "خوب، ظرفیت ۴+ ساعت",
+   "baseline_minutes_per_day": 270,
+   "weeks": [
+    {
+     "week": 1,
+     "minutes": {
+      "SCHOOL": 210,
+      "TRAVEL_TO_SCHOOL": 105,
+      "SCHOOL_THEN_HOME": 150,
+      "HOME": 420,
+      "HOME_REVIEW": 300,
+      "HOLIDAY_FULL": 450,
+      "BUSY": 70,
+      "OFF": 0
+     },
+     "week_total": 1605,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 2,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 15,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 2,
+     "minutes": {
+      "SCHOOL": 225,
+      "TRAVEL_TO_SCHOOL": 115,
+      "SCHOOL_THEN_HOME": 160,
+      "HOME": 455,
+      "HOME_REVIEW": 325,
+      "HOLIDAY_FULL": 485,
+      "BUSY": 75,
+      "OFF": 0
+     },
+     "week_total": 1730,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 2,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 15,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 3,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 175,
+      "HOME": 490,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 520,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1835,
+     "block_minutes": 60,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 20,
+     "consolidation_week": false
+    },
+    {
+     "week": 4,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 20,
+     "consolidation_week": true
+    },
+    {
+     "week": 5,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 6,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 3,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 7,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": false
+    },
+    {
+     "week": 8,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 30,
+     "consolidation_week": true
+    },
+    {
+     "week": 9,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 10,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 11,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 12,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 13,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 14,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 15,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    },
+    {
+     "week": 16,
+     "minutes": {
+      "SCHOOL": 240,
+      "TRAVEL_TO_SCHOOL": 120,
+      "SCHOOL_THEN_HOME": 180,
+      "HOME": 510,
+      "HOME_REVIEW": 330,
+      "HOLIDAY_FULL": 540,
+      "BUSY": 80,
+      "OFF": 0
+     },
+     "week_total": 1860,
+     "block_minutes": 75,
+     "break_minutes": 10,
+     "long_break_after_blocks": 3,
+     "long_break_minutes": 20,
+     "max_subjects_per_day": 4,
+     "max_blocks_same_subject_per_day": 2,
+     "video_footage_per_block_max": 20,
+     "floor_minutes": 45,
+     "consolidation_week": false
+    }
+   ]
+  }
+ },
+ "increase_rule": {
+  "evaluate": "هر شنبه صبح (شروع هفتهٔ سرباز) روی ۷ روز گذشته",
+  "green_lights_all_required": [
+   "completion_ratio (done/planned، بدون MICRO) ≥ 0.80 در حداقل ۵ روز از ۷ روز",
+   "median_daily_minutes ≥ 0.85 × planned (میانه، نه بیشترین روز)",
+   "مرورهای سررسید ≥ 70٪ انجام شده",
+   "میانگین energy (اگر ثبت شده) ≥ 2"
+  ],
+  "action": "به هفتهٔ بعدی جدول برو؛ اگر هفتهٔ بعد consolidation_week است همان اعداد تکرار می‌شود",
+  "max_weekly_increase_pct": 20,
+  "max_daily_increase_minutes": {
+   "SCHOOL": 15,
+   "TRAVEL_TO_SCHOOL": 10,
+   "SCHOOL_THEN_HOME": 15,
+   "HOME": 30,
+   "HOME_REVIEW": 20
+  },
+  "hold_if": "0.60 ≤ completion < 0.80 → همان هفته تکرار (پیام خنثی: «این هفته ریتم را تثبیت می‌کنیم»)",
+  "fast_track": "اگر ۲ هفتهٔ پیاپی completion ≥ 0.95 و median ≥ 1.1×planned → یک هفته از جدول پرش (حداکثر یک بار در ماه)",
+  "never": [
+   "افزایش بر اساس بهترین روز",
+   "افزایش در هفتهٔ امتحان نهایی یا هفتهٔ بعد از بیماری/سفر",
+   "بیش از یک پرش در ماه"
+  ],
+  "sources": [
+   {
+    "url": "https://moshaverekonkur.ir/articles/afzayesh-tadriji-saat-motalee-konkur",
+    "status": "fetched",
+    "claim_fa": "خط پایه با میانه؛ گام ۲۵–۴۰′؛ تثبیت ۳ روزه؛ یک‌پله برگشت"
+   },
+   {
+    "url": "https://konkurirani.ir/moshavereh/shoroo-motalehe-konkur-az-sefr/",
+    "status": "fetched",
+    "claim_fa": "هفتهٔ اول ۲–۳ جلسهٔ کوتاه؛ افزایش پس از ۱–۲ هفته اجرای پایدار"
+   },
+   {
+    "url": "https://medicalstus.ir/blog/plan-of-tajrobi",
+    "status": "snippet",
+    "claim_fa": "+۳۰ دقیقه در روز در هفته، هفتهٔ چهارم تثبیت"
+   },
+   {
+    "url": "https://konkur.in/873/873.html",
+    "status": "snippet",
+    "claim_fa": "رسیدن به حداکثر طی ۳–۶ هفته"
+   },
+   {
+    "url": "https://www.iranmodares.com/article-index.php?ID=6766",
+    "status": "snippet",
+    "claim_fa": "+۳–۵ ساعت در هفته"
+   },
+   {
+    "ref": "strategy_v5.sources.vazifehmoshaver_soldier",
+    "status": "fetched (v5)",
+    "claim_fa": "سرباز: ۲–۴ ساعت پایدار؛ روز سخت ۳۰–۶۰′"
+   }
+  ]
+ },
+ "step_down_rule": {
+  "triggers_any": [
+   "۲ روز پیاپی زیر floor_minutes",
+   "completion هفتگی < 0.60",
+   "energy=1 در ۳ روز از ۵ روز",
+   "۳ روز بدون ثبت (بعد از برگشت)"
+  ],
+  "action": "هفتهٔ بعد = یک پله پایین‌تر از هفتهٔ فعلی (فقط یک پله؛ هرگز زیر هفتهٔ ۱ سطح)، به‌علاوهٔ یک «روز سبک» فقط مرور در روز HOME_REVIEW",
+  "return": "بعد از یک هفته با چراغ سبز دوباره همان پله‌ای که از آن پایین آمده",
+  "after_gap_days": {
+   "1": "هیچ تغییری؛ فقط بلوک لنگر صبح بعد",
+   "2-3": "روز اول برگشت = floor×2، بعد جدول همان هفته",
+   "4-7": "یک پله پایین",
+   "8+": "دو پله پایین + ۳ روز اول فقط مرور درس‌های قبلی"
+  },
+  "message_fa": "این هفته ریتم را محکم می‌کنیم؛ بقیه خودکار سر جایش است.",
+  "never_fa": [
+   "پیام عقب‌ماندگی یا درصد قرمز",
+   "انتقال همهٔ کارهای جامانده به یک روز",
+   "افزایش بار روز بعد برای جبران"
+  ],
+  "sources": [
+   {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3505409",
+    "status": "snippet",
+    "claim_fa": "از دست دادن یک فرصت اثر جدی بر شکل‌گیری عادت ندارد (Lally 2010)"
+   },
+   {
+    "url": "https://konkurirani.ir/moshavereh/shoroo-motalehe-konkur-az-sefr/",
+    "status": "fetched",
+    "claim_fa": "جبرانی سبک؛ از آخرین مبحث با حجم کمتر شروع کن"
+   }
+  ]
+ },
+ "content_mix_by_level_first_8_weeks": {
+  "ZERO_LOW_STAMINA": {
+   "learn_pct": [
+    50,
+    60
+   ],
+   "test_and_analysis_pct": [
+    20,
+    25
+   ],
+   "active_review_pct": [
+    15,
+    20
+   ],
+   "tashrihi_pct_max": 10,
+   "video_pct_max": 35,
+   "farhangian_from_week": 5,
+   "salamat_from_month": "اسفند"
+  },
+  "VERY_WEAK": {
+   "learn_pct": [
+    45,
+    55
+   ],
+   "test_and_analysis_pct": [
+    25,
+    30
+   ],
+   "active_review_pct": [
+    15,
+    20
+   ],
+   "tashrihi_pct_max": 10,
+   "video_pct_max": 35,
+   "farhangian_from_week": 4
+  },
+  "WEAK": {
+   "learn_pct": [
+    40,
+    50
+   ],
+   "test_and_analysis_pct": [
+    30,
+    35
+   ],
+   "active_review_pct": [
+    15,
+    20
+   ],
+   "tashrihi_pct_max": 12,
+   "video_pct_max": 30,
+   "farhangian_from_week": 3
+  },
+  "MEDIUM": {
+   "learn_pct": [
+    30,
+    40
+   ],
+   "test_and_analysis_pct": [
+    40,
+    50
+   ],
+   "active_review_pct": [
+    15
+   ],
+   "tashrihi_pct_max": 15,
+   "video_pct_max": 25,
+   "farhangian_from_week": 2
+  },
+  "GOOD": {
+   "learn_pct": [
+    20,
+    30
+   ],
+   "test_and_analysis_pct": [
+    50,
+    60
+   ],
+   "active_review_pct": [
+    15
+   ],
+   "tashrihi_pct_max": 15,
+   "video_pct_max": 20,
+   "farhangian_from_week": 1
+  }
+ },
+ "school_day_shape_sarbaz": {
+  "first_block_start": "16:00",
+  "first_block_kind": "لنگر سبک: مرور یا حفظی؛ نه فیلم ریاضی/عربی",
+  "heavy_block_window": [
+   "16:40",
+   "18:30"
+  ],
+  "last_heavy_end": "21:00",
+  "night_recall_minutes": 5,
+  "saturday_note_fa": "شنبه بیداری ۰۵:۰۰ و سفر: فقط مرور/کارت؛ مبحث تازه ممنوع تا هفتهٔ ۹"
+ },
+ "overrun_rule": {
+  "small_le_minutes": 10,
+  "small_action": "برنامهٔ امروز ۱۰′ جابه‌جا، استراحت بعدی ثابت",
+  "large_action": "حذف کم‌ارزش‌ترین بلوک امروز (MICRO/تکمیلی/p9)؛ بقیهٔ صفحه‌ها به جلسهٔ بعدی همان ماده؛ هرگز کوتاه‌کردن بلوک‌های بعدی",
+  "personal_pace": "mpp_personal = EMA(actual/pages, α=0.3) بعد از ۳ ثبت، محدود به [0.6, 2.0]× standards"
+ },
+ "after_last_week": {
+  "rule_fa": "بعد از هفتهٔ ۱۶ هر دو هفته با چراغ سبز +۵٪ تا سقف سطح؛ سقف سرباز معلم: مدرسه ۱۸۰′ (ZERO/VW) تا ۲۴۰′ (GOOD)، خانه ۴۲۰–۵۱۰′، جمعه ≤ ۰٫۷× پنجشنبه. نوروز و تابستانِ بی‌خدمت جدول جدا (HOLIDAY_FULL = HOME+۶۰ تا سقف ۶۰۰).",
+  "caps_by_level": {
+   "ZERO_LOW_STAMINA": {
+    "SCHOOL": 180,
+    "HOME": 420
+   },
+   "VERY_WEAK": {
+    "SCHOOL": 180,
+    "HOME": 420
+   },
+   "WEAK": {
+    "SCHOOL": 210,
+    "HOME": 450
+   },
+   "MEDIUM": {
+    "SCHOOL": 210,
+    "HOME": 480
+   },
+   "GOOD": {
+    "SCHOOL": 240,
+    "HOME": 510
+   }
+  }
+ },
+ "ceiling_rule": {
+  "bonus_cap": "1.5 × target همان روز در رمپ",
+  "bonus_source": "فقط صف اختیاری/جبرانی",
+  "note_fa": "روز ۹ ساعتهٔ گاه‌به‌گاه ثبت می‌شود ولی رمپ را بالا نمی‌برد (میانه ملاک است)"
+ }
+}

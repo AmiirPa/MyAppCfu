@@ -1,0 +1,32 @@
+diff -ruN base/notes/v9_constants.md wB/notes/v9_constants.md
+--- base/notes/v9_constants.md	2026-12-03 18:06:54.000000000 +0000
++++ wB/notes/v9_constants.md	2026-12-04 15:01:08.589819408 +0000
+@@ -57,3 +57,14 @@
+ | 0.70 pass capacity | kept | ReadingConstants.PASS_CAPACITY_SHARE | main 21:14 keep; v9_benchmarks §4 |
+ | 0.92 pass-1 room, 0.6 fast keep, 0.8 video, 0.08 difficulty step, 1.15 weak lesson, 50′ unknown lesson, 12′ skim/lesson | unchanged | ReadingConstants | ASSUMPTION (no source yet) |
+ | «خواندن سریع» deferral | OFF when PassFirst is active (own hours / passFirst) | Planner.run | main 21:08 «pass 1 must fit the whole syllabus» (a 60 % reading is not the whole syllabus) |
++
++## v9-fix-B (2026-12-04 ~18:30 Tehran, isolated copy par/wB)
++
++| item | value / rule | where | source / derivation |
++|---|---|---|---|
++| pass-k need (I2) | the last pass's timed whole Konkur sections («دور آخر — با زمان کنکور», TEST_KONKUR timed, LAST_PASS_TIMED_TAG) are mock-exam practice, NOT a reading pass: counted on their own in PlanBreakdown.timedSectionsNeed and still added to the 5-pass total (so every «k passes fit» sum is unchanged); passNeed(k) = reading/test units of pass k without them | Planner.makeBreakdown | engine6 (in base snapshot 16:48); cause confirmed: pass-5 3 772′ > pass-4 3 716′ came from these sections. With them out: 51 281 / 28 352 / 8 574 / 3 716 / 2 872 (decreasing). No new constant. |
++| hard-base test wait when the base reading moved earlier | dependent waits until the base's lesson test is placed before it AND, when that test lies outside [finish+1, finish+3], until finish + TEST_GAP_MAX | PassPull.readyAt | TEST_GAP_MIN/MAX = 1/3 days (user rule, checklist row 9). No new number. |
++| chain critical path | each data-hard lesson edge still ahead counts TEST_GAP_MAX + 1 days | PassPull.chainDays | the same 1–3-day rule (+ the dependent on the day after). No new number. |
++| PassPull candidates | 3 slot orders (urgency − chain days; urgency; Konkur coefficient × urgency) + the old fill-only PassFirst; keep the one with fewest pass-1 minutes left | PassPull.best | definition (no tuned number). |
++| top-up cap (I1) | a ≤ 3′ rounding top-up only when the day still has room (budget + in-class) | PassFirst.topUp(capOf) | user minute-exact rule. |
++| final day-cap trim (I1) | Fixups.budget ends with: while a day > available, the latest block loses the excess from its end | Fixups.budget | user minute-exact rule. |
+diff -ruN base/notes/v9_status.md wB/notes/v9_status.md
+--- base/notes/v9_status.md	2026-12-04 13:17:05.000000000 +0000
++++ wB/notes/v9_status.md	2026-12-04 15:24:56.110052500 +0000
+@@ -263,3 +263,10 @@
+ ## [engine6] 2026-12-04 16:35 Tehran worker v9-engine6 started (task: finish + ship v9; runner /workspace/work/runall.sh, kc2.sh JUnitCore; logs /workspace/work/e6/)
+ - [engine6] 16:44 main: parallel worker v9-app-graphics owns app/app UI; I edit only app/engine + data/*.json (+ sync app/app/data/standards.json). assembleRelease / make_dist / apksigner / source zip HELD — main runs the release after both workers. Done so far: I2 fix (last-pass timed Konkur sections counted on their own, PlanBreakdown.timedSectionsNeed; passNeed now 51281/28352/8574/3716/2872); dini re-priced 8.05→6 ′/p (standards.json reading_rates_v9, source in src).
+ - [app-graphics] 16:50 worker v9-app-graphics started (app/app UI only). Backup /workspace/work/bak_g/app_src_pre.tgz. Pre-change shots = current code (no app/main .kt changed since the 2026-12-03 render): dist/v9-screens/screen_pre_{home,plan,settings}_{light,dark}.png
++
++## [fix-B] 2026-12-04 17:00–19:00 Tehran (worker v9-fix-B, isolated copy /workspace/work/par/wB; base snapshot 16:48)
++- fixed (green in wB): V9PrereqTest everyHoursRowHasNoViolation + booksAwayAndReplanKeepOrder, V9EngineRowsTest.row53b, V9InvariantsTest I1, I5 (and I7 as a side effect). I2 was already green in the base (engine6 timedSectionsNeed).
++- causes: (1) PrereqOrder refill appended a slot's own 60′ portion after a 39′ base had used the slot → block overlapped the next, Tidy cut the reading (english11:2 ∅); (2) refill dropped an untouched subject's reading from a mixed slot (منطق ۱۰ درس ۷ ended 11′ short); (3) refill put a dependent before its data-hard base's lesson test (ریاضی ۱۰ ۲ d74 vs test d85); (4) in-class slots refilled with video / a lesson test moved home kept «داخل کلاس» (row 53b); (5) a 2′ top-up put a full 120′ day at 122′ (I1).
++- still red: I6 (s45 600→720′ 82.25→80.67 %, unchanged from base) — looped 3×, stopped.
++- PassPull (V9PassPull.kt, chain throughput: planner's first readings movable, consecutive lessons same day, chain heads early, lesson-test re-lay, reading slots grow into adjacent free minutes) is OFF by default (-Dkonkur.pull): s0 pass 1 120/240/360/480/600/720′ = 40.1/64.2/79.1/92.7/98.6/96.7 % (default 40.1/64.3/71.4/82.0/90.2/91.0) but 600→720 is not monotone (V9HoursTest.hoursTableIsMonotonic + I6 red with it on) and s90 480′ showed 1 lesson-test order violation in one variant. 100 % not reached at any hour 120–720.
++- blocker for 100 % at 600′ (pull on): ~550′ (best variant) / 1 324′ (pull-only) of عربی ۱۲ درس ۲–۵ (917′) and ریاضی ۱۲ درس ۷–۸ (231′): data-hard chain; each base needs its lesson test (75′ test + 45′ analysis for عربی) before the next lesson, the planner's tests sit 13–49 days after the reading (عربی ۱۰ ۳ read d74 test d93; ۱۰ ۴ d97/d120; ۱۱ ۷ d211/d256) and no 75′ unprotected stretch exists in the 1–3-day window on most days (packed with spaced reviews / lesson tests) to re-lay them.

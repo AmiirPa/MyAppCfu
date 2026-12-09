@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl" android:minHeight="26dp">
+    <ImageView android:id="@+id/h_icon" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="6dp"
+        android:src="@drawable/w4_ic_spark" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/h_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:singleLine="true" android:ellipsize="end" android:textSize="13sp" android:textStyle="normal" android:fontFamily="@font/sahel_bold" android:includeFontPadding="false" android:textDirection="anyRtl" />
+    <ImageView android:id="@+id/h_title_img" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitEnd" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/h_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"
+        android:singleLine="true" android:textSize="11sp" android:fontFamily="@font/sahel_regular" android:includeFontPadding="false" android:textDirection="anyRtl" />
+    <ImageView android:id="@+id/h_sub_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:visibility="gone" android:adjustViewBounds="false" android:scaleType="fitEnd" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/h_refresh" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="2dp"
+        android:padding="7dp" android:src="@drawable/w4_ic_refresh" android:background="@drawable/w4_touch" android:contentDescription="به‌روزرسانی" />
+</LinearLayout>

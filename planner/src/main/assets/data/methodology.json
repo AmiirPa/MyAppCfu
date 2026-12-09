@@ -1,0 +1,383 @@
+{
+ "schema_version": 1,
+ "legend_fa": "هر عدد یا «sourced» است (از منبع باز شده) یا «derived» (پیشنهاد مهندسی اپ بر پایهٔ منابع، نه عدد منبع). اپ باید derived را قابل تنظیم نگه دارد.",
+ "spaced_repetition": {
+  "app_default_intervals_days": [
+   1,
+   3,
+   7,
+   14,
+   30
+  ],
+  "app_default_status": "derived",
+  "app_default_note_fa": "فواصل پیش‌فرض اپ؛ الگوی رایج فواصل افزایشی. ترتیب پیشنهادی مشاوره‌ای: ۲۰ دقیقه بعد، ۱ روز بعد، ۳ روز بعد از آن، ۱ هفته بعد، ۱ ماه بعد.",
+  "counselor_schedule": {
+   "steps_fa": [
+    "۲۰ دقیقه پس از مطالعه",
+    "۱ روز بعد",
+    "۳ روز پس از مرور دوم",
+    "۱ هفته پس از مرور سوم",
+    "۱ ماه پس از مرور چهارم"
+   ],
+   "status": "sourced",
+   "source": "https://safiraflak.ir/?p=42829"
+  },
+  "evidence": [
+   {
+    "claim_fa": "فاصلهٔ بهینه بین دو جلسهٔ مطالعه با افزایش فاصله تا آزمون نهایی زیاد می‌شود، اما نسبت آن به فاصلهٔ آزمون کم می‌شود: حدود ۲۰ تا ۴۰٪ برای آزمون یک‌هفته‌بعد و ۵ تا ۱۰٪ برای آزمون یک‌سال‌بعد.",
+    "numbers": {
+     "RI_days": [
+      7,
+      35,
+      70,
+      350
+     ],
+     "optimal_gap_recall_days": [
+      1,
+      11,
+      21,
+      21
+     ],
+     "optimal_gap_recognition_days": [
+      1,
+      7,
+      7,
+      21
+     ],
+     "gain_recall_vs_zero_gap_percent": 64
+    },
+    "status": "sourced",
+    "source": "Cepeda, Vul, Rohrer, Wixted & Pashler (2008) Psychological Science 19(11):1095-1102 — https://escholarship.org/content/qt0kp5q19x/qt0kp5q19x.pdf"
+   },
+   {
+    "claim_fa": "هزینهٔ فاصلهٔ بیش از حد بلند بسیار کمتر از هزینهٔ فاصلهٔ خیلی کوتاه است (منحنی پس از اوج آرام افت می‌کند).",
+    "status": "sourced",
+    "source": "https://escholarship.org/content/qt0kp5q19x/qt0kp5q19x.pdf"
+   },
+   {
+    "claim_fa": "منحنی فراموشی ابینگهاوس (۱۸۸۵) با روش صرفه‌جویی تکرار شد؛ فراموشی ابتدا سریع و سپس کند است و احتمالاً پس از ۲۴ ساعت (خواب) یک جهش رو به بالا دارد.",
+    "numbers": {
+     "intervals_tested": [
+      "20min",
+      "1h",
+      "9h",
+      "1d",
+      "2d",
+      "6d",
+      "31d"
+     ]
+    },
+    "status": "sourced",
+    "source": "Murre & Dros (2015) PLoS ONE 10(7):e0120644 — https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0120644"
+   }
+  ],
+  "konkur_scaling_rule_fa": "derived: برای مطالب با افق کنکور (چند ماه)، آخرین فواصل مرور را حدود ۵ تا ۱۰٪ زمانِ باقی‌مانده تا کنکور بگیرید (مثلاً ۸ ماه مانده → فاصلهٔ ۱۲ تا ۲۴ روز)، بر پایهٔ Cepeda 2008.",
+  "konkur_scaling_rule_status": "derived"
+ },
+ "study_order": {
+  "steps_fa": [
+   "مطالعه/درک از کتاب درسی (منبع طراحی سؤال)",
+   "درسنامه کمک‌درسی برای نکات تکمیلی",
+   "تست آموزشی بدون زمان (مجاز به مراجعه به درسنامه)",
+   "تحلیل تست و حاشیه‌نویسی نکته در کتاب درسی",
+   "تست زمان‌دار و ترکیبی پس از چند روز",
+   "مرور فاصله‌دار"
+  ],
+  "notes_fa": [
+   "کانون: مراحل ادراک (کتاب درسی) ← تثبیت (تمرین کتاب و سؤالات پرتکرار) ← تسلط (تست‌زنی). [فقط از خلاصهٔ جست‌وجو؛ صفحه کانون باز نشد]",
+   "کانون: پس از اتمام هر درس چند تست آموزشی، چند روز بعد تست زمان‌دار؛ نکات تست را در کتاب درسی حاشیه‌نویسی کنید.",
+   "بین آموزش و حل تست حداقل ۱ و حداکثر ۳ روز فاصله (بخون)."
+  ],
+  "sources": [
+   "https://www.kanoon.ir/Article/131134",
+   "https://www.kanoon.ir/Article/142055",
+   "https://rapidy.ir/28/",
+   "https://bekhun.com/teaching-the-testing-method-for-the-konkur"
+  ]
+ },
+ "tests": {
+  "by_phase_per_day": [
+   {
+    "phase": "learning",
+    "title_fa": "شروع و آموزش (تست آموزشی)",
+    "min": 30,
+    "max": 50,
+    "status": "sourced"
+   },
+   {
+    "phase": "consolidation",
+    "title_fa": "تسلط و تثبیت (تست تمرینی)",
+    "min": 60,
+    "max": 80,
+    "status": "sourced"
+   },
+   {
+    "phase": "review",
+    "title_fa": "مرور و جمع‌بندی (زمان‌دار و ترکیبی)",
+    "min": 80,
+    "max": 150,
+    "status": "sourced"
+   },
+   {
+    "phase": "mock",
+    "title_fa": "دوران آزمون جامع",
+    "min": 200,
+    "max": null,
+    "status": "sourced"
+   }
+  ],
+  "by_phase_source": "https://ebrahimbahadori.com/daily-test-count-for-entrance-exam/",
+  "by_daily_hours": [
+   {
+    "hours": 4,
+    "min": 30,
+    "max": 50
+   },
+   {
+    "hours": 10,
+    "min": 80,
+    "max": 120
+   }
+  ],
+  "by_daily_hours_status": "sourced",
+  "by_daily_hours_source": "https://ebrahimbahadori.com/daily-test-count-for-entrance-exam/",
+  "humanities_example_plan": {
+   "daily_hours": "10-12",
+   "min_tests_per_day": 70,
+   "per_subject_daily": {
+    "literature": 15,
+    "arabic": 15,
+    "sociology": 10,
+    "psychology": 10,
+    "philosophy_logic": 10,
+    "history_geography": 10,
+    "math_economy": 10
+   },
+   "status": "sourced",
+   "note_fa": "نمونه برنامهٔ یک مشاور برای داوطلب قوی (هدف رتبه زیر ۵۰۰، ساختار قدیم با عمومی)؛ قطعی نیست.",
+   "source": "https://notruphil.com/wp-content/uploads/2024/11/Humanities-major-planning-for-college-entrance-exams-starting-in-December.pdf"
+  },
+  "level_multipliers": {
+   "very_weak": 0.5,
+   "weak": 0.7,
+   "medium": 1.0,
+   "good": 1.2,
+   "excellent": 1.4
+  },
+  "level_multipliers_status": "derived",
+  "level_multipliers_note_fa": "derived: ضریب روی بازهٔ هر فاز؛ داوطلب ضعیف کمتر ولی با تحلیل کامل. منابع تأکید دارند کیفیت/تحلیل از تعداد مهم‌تر است.",
+  "talifi_vs_konkuri": {
+   "ratio_by_phase": null,
+   "status": "unknown",
+   "rules_fa": [
+    "ابتدا تست‌های کنکورهای سراسری، بعد برای پوشش بیشتر تست تألیفی (مشاور علیرضا افشار).",
+    "حدود ۱۰ تا ۲۰٪ تست‌های هر مبحث را تست آموزشی بزنید؛ برای داوطلب خیلی ضعیف ممکن است کل منبع آموزشی شود (زانکوپلاس).",
+    "در جمع‌بندی، کنکورهای سال‌های اخیر و آزمون‌های شبیه‌ساز."
+   ],
+   "note_fa": "نسبت عددی معتبر تألیفی/کنکوری در منابع پیدا نشد (null).",
+   "sources": [
+    "https://ask.alirezaafshar.org/questions/question/%D8%AA%D8%B9%D8%AF%D8%A7%D8%AF-%D8%AA%D8%B3%D8%AA-%D9%85%D9%86%D8%A7%D8%A8%D8%B9-%D9%88-%DA%86%D9%86%D8%AF-%D9%85%D9%86%D8%A8%D8%B9%DB%8C",
+    "https://zankoplus.com/blog/konkur-test-zani"
+   ]
+  }
+ },
+ "passes": {
+  "recommended_min": 3,
+  "recommended_max": 5,
+  "status": "sourced",
+  "source": "https://safiraflak.ir/?p=42829",
+  "passes_fa": [
+   "۱: یادگیری عمیق (۴۰-۵۰٪ زمان درس)",
+   "۲: تثبیت با تست آموزشی بدون زمان",
+   "۳: مرور سریع و رفع اشکال (چند روز تا یک هفته بعد)",
+   "۴-۵: جمع‌بندی، آزمون شبیه‌ساز، کنکورهای گذشته"
+  ],
+  "time_rule_fa": "تعداد دور از حساب وقت می‌آید، نه از عدد ثابت: یک دور کامل همه‌ی درس‌ها در سطح خیلی ضعیف حدود ۸۰۰ ساعت است؛ اپ ساعت‌های برنامه تا کنکور را جمع می‌زند و فقط همان تعداد دوری را که جا می‌شود می‌سازد؛ درس‌های پربازده اول و بقیه آشنایی سریع."
+ },
+ "phases_1405_1406": [
+  {
+   "id": "summer_base",
+   "title_fa": "تابستان / پایه",
+   "window_jalali": [
+    "1405/04/01",
+    "1405/06/31"
+   ],
+   "focus_fa": "یازدهم کامل + دهم یا ۲۵٪ دوازدهم؛ حداقل ۸ ساعت در روز",
+   "status": "sourced",
+   "source": "https://rabinedu.com/planning/",
+   "note_fa": "برای کاربر فعلی گذشته است (امروز ۷ آذر ۱۴۰۵)."
+  },
+  {
+   "id": "autumn",
+   "title_fa": "پاییز",
+   "window_jalali": [
+    "1405/07/01",
+    "1405/09/30"
+   ],
+   "focus_fa": "نیم‌سال اول دوازدهم + مرور پایه‌ها",
+   "status": "sourced",
+   "source": "https://rabinedu.com/planning/"
+  },
+  {
+   "id": "winter",
+   "title_fa": "زمستان",
+   "window_jalali": [
+    "1405/10/01",
+    "1405/12/20"
+   ],
+   "focus_fa": "نیم‌سال دوم دوازدهم + مرور پایه‌ها",
+   "status": "sourced",
+   "source": "https://rabinedu.com/planning/"
+  },
+  {
+   "id": "nowruz_golden",
+   "title_fa": "نوروز طلایی",
+   "window_jalali": [
+    "1405/12/22",
+    "1406/01/20"
+   ],
+   "focus_fa": "جمع‌بندی پایه و رفع ضعف‌ها؛ از هفتهٔ آخر اسفند تا ۲۰ فروردین، استراحت محدود (مثلاً فقط ۲۹ اسفند، ۱ و ۷ فروردین)",
+   "status": "sourced",
+   "source": "https://konkur.in/65154/",
+   "note_fa": "تاریخ دقیق پنجره derived از «هفتهٔ آخر اسفند تا ۲۰ فروردین»."
+  },
+  {
+   "id": "transition_jambandi",
+   "title_fa": "گذار به جمع‌بندی",
+   "window_jalali": [
+    "1405/12/18",
+    "1406/02/10"
+   ],
+   "focus_fa": "تکمیل نیم‌سال دوم دوازدهم و ورود تدریجی به جمع‌بندی (یک برنامه از ۱۸ اسفند شروع می‌کند؛ برخی از اواخر فروردین/اوایل اردیبهشت)",
+   "status": "sourced",
+   "sources": [
+    "https://konkoor.co/wp-content/uploads/2025/06/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%B1%D8%A7%D9%87%D8%A8%D8%B1%D8%AF%DB%8C-%D8%A2%D8%B2%D9%85%D9%88%D9%86-%D8%AF%D9%88%D9%BE%DB%8C%D9%86%DA%AF-%D9%85%D8%A7%D8%B2-%D8%AF%D9%88%D8%A7%D8%B2%D8%AF%D9%87%D9%85-%D8%A7%D9%86%D8%B3%D8%A7%D9%86%DB%8C-%DB%B1%DB%B4%DB%B0%DB%B3-%DB%B1%DB%B4%DB%B0%DB%B4-.pdf",
+    "https://alphaschool.ir/mag/%D8%AC%D9%85%D8%B9-%D8%A8%D9%86%D8%AF%DB%8C-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%D8%AF%D8%B1-%DB%8C%DA%A9-%D9%85%D8%A7%D9%87/"
+   ]
+  },
+  {
+   "id": "final_exams",
+   "title_fa": "امتحانات نهایی خرداد",
+   "window_jalali": [
+    "1406/02/15",
+    "1406/03/31"
+   ],
+   "focus_fa": "تمرکز تشریحی روی دروس نهایی دوازدهم (۴۳٪ وزن)؛ یک برنامه نمونه ۱۵ اردیبهشت تا ۱۵ خرداد ساعت مطالعه کنکوری را کم می‌کند",
+   "status": "derived",
+   "note_fa": "برنامهٔ خرداد ۱۴۰۶ منتشر نشده؛ پنجره از برنامه اولیه ۱۴۰۵ (۳-۳۱ خرداد) برآورد شده.",
+   "source": "https://notruphil.com/wp-content/uploads/2024/11/Humanities-major-planning-for-college-entrance-exams-starting-in-December.pdf"
+  },
+  {
+   "id": "final_jambandi",
+   "title_fa": "جمع‌بندی نهایی و آزمون جامع",
+   "window_jalali": [
+    "1406/04/01",
+    "konkur_date"
+   ],
+   "focus_fa": "آزمون جامع زمان‌دار (شبیه‌سازی ۱۶۰ سؤال/۱۶۰ دقیقه)، تحلیل، کنکورهای ۱۴۰۲-۱۴۰۵؛ ≥۲۰۰ تست در روز در دوران آزمون جامع",
+   "status": "sourced",
+   "sources": [
+    "https://ebrahimbahadori.com/daily-test-count-for-entrance-exam/",
+    "https://irantahsil.org/%D9%86%D8%AD%D9%88%D9%87-%D8%AC%D9%85%D8%B9-%D8%A8%D9%86%D8%AF%DB%8C-%DA%A9%D9%86%DA%A9%D9%88%D8%B1"
+   ]
+  }
+ ],
+ "breaks": {
+  "pomodoro_standard": {
+   "work_min": 25,
+   "break_min": 5,
+   "long_break_after": 4,
+   "long_break_min": [
+    15,
+    30
+   ],
+   "status": "sourced",
+   "sources": [
+    "https://www.faasafety.gov/files/events/SO/SO15/2024/SO15134204/Cirillo_--_Pomodoro_Technique.pdf",
+    "https://arc.duke.edu/pomodoro-technique"
+   ]
+  },
+  "evidence": [
+   {
+    "claim_fa": "استراحت‌های ازپیش‌تعیین‌شده (۲۴/۶ و ۱۲/۳ دقیقه) نسبت به استراحت خودتنظیم: تمرکز و انگیزه بیشتر، خستگی و حواس‌پرتی کمتر؛ تفاوتی در میزان انجام تکلیف نبود.",
+    "status": "sourced",
+    "source": "Biwer et al. (2023) Br J Educ Psychol 93:353-367 — https://bpspsychub.onlinelibrary.wiley.com/doi/full/10.1111/bjep.12593"
+   },
+   {
+    "claim_fa": "مطالعات بعدی نتایج متفاوت داشتند (Smits 2025: خستگی سریع‌تر در پومودورو؛ تفاوت کلی معنادار نبود). ۲۵ دقیقه عدد قراردادی است نه علمی.",
+    "status": "sourced",
+    "source": "https://www.mdpi.com/2076-328X/15/7/861"
+   }
+  ],
+  "by_level": {
+   "very_weak": {
+    "work_min": 12,
+    "break_min": 3,
+    "long_break_after": 4,
+    "long_break_min": 15
+   },
+   "weak": {
+    "work_min": 24,
+    "break_min": 6,
+    "long_break_after": 4,
+    "long_break_min": 20
+   },
+   "medium": {
+    "work_min": 25,
+    "break_min": 5,
+    "long_break_after": 4,
+    "long_break_min": 20
+   },
+   "good": {
+    "work_min": 50,
+    "break_min": 10,
+    "long_break_after": 2,
+    "long_break_min": 20
+   },
+   "excellent": {
+    "work_min": 90,
+    "break_min": 15,
+    "long_break_after": 1,
+    "long_break_min": 15
+   }
+  },
+  "by_level_status": "derived",
+  "by_level_note_fa": "derived: سطوح ضعیف از دو حالت آزمایش Biwer 2023 (۱۲/۳ و ۲۴/۶)، متوسط پومودوروی استاندارد، و سطح عالی از نمونه برنامهٔ مشاور (۱۵ دقیقه استراحت هر ~۲ ساعت). عدد مستقل منبع‌دار برای ۵۰/۱۰ نیافتم.",
+  "weekly_rest": {
+   "full_days_off_per_week": 1,
+   "status": "sourced",
+   "source": "https://notruphil.com/wp-content/uploads/2024/11/Humanities-major-planning-for-college-entrance-exams-starting-in-December.pdf"
+  },
+  "sleep_hours": {
+   "min": 7,
+   "max": 8,
+   "status": "sourced",
+   "source": "https://notruphil.com/wp-content/uploads/2024/11/Humanities-major-planning-for-college-entrance-exams-starting-in-December.pdf"
+  }
+ },
+ "daily_hours_by_level": {
+  "very_weak": null,
+  "weak": null,
+  "medium": null,
+  "good": null,
+  "excellent": "10-12",
+  "status": "partial",
+  "note_fa": "فقط نمونهٔ ۱۰-۱۲ ساعت برای داوطلب قوی و «حداقل ۸ ساعت در تابستان» (رابین) یافت شد؛ بقیه null."
+ },
+ "weekly_coverage": {
+  "rules_fa": [
+   "هر هفته چند درس موازی پیش برود، نه یک درس ماراتنی.",
+   "هر هفته حداقل یک آزمون زمان‌دار کامل.",
+   "نمونه برنامهٔ انسانی: همهٔ ۸ درس اختصاصی در هر روز (با وزن ساعتی متفاوت)."
+  ],
+  "status": "sourced",
+  "sources": [
+   "https://chekhabar.info/konkur-study-planning-guide/",
+   "https://notruphil.com/wp-content/uploads/2024/11/Humanities-major-planning-for-college-entrance-exams-starting-in-December.pdf"
+  ]
+ },
+ "weighting": {
+  "rule_fa": "derived: سهم زمانی هر درس ∝ ضریب کنکور × تعداد سؤال، با تعدیل برای ضعف فردی؛ دروس نهایی (عربی، تاریخ، جغرافیا، جامعه‌شناسی، فلسفه، فنون، ریاضی) دوبار ارزش دارند (کنکور + سوابق).",
+  "status": "derived"
+ }
+}
