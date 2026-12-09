@@ -117,7 +117,15 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
         TodayHeader(daysLeft = daysLeft, fraction = path.fraction, night = dark, onRing = { nav.push(Route.Tool(ToolId.PATH_100)) })
     }
     val levelChip: @Composable () -> Unit = {
-        StartLevelChip(level = prefs.startLevel, onChange = { prefs.updateStartLevel(it) })
+        Column(Modifier.padding(top = Space.l)) {
+            Text(
+                "سطح شروع",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Space.screen)
+            )
+            StartLevelChip(level = prefs.startLevel, onChange = { prefs.updateStartLevel(it) })
+        }
     }
     val next: @Composable () -> Unit = {
         when {
@@ -203,28 +211,30 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
                 item(key = "cols", contentType = "cols") {
                     Row(Modifier.fillMaxWidth().testTag("today_two_columns"), verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1.1f).staggerIn(0)) {
-                            levelChip()
+                            todayPlan()
                             next()
-                            memoQuick()
+                            foundation()
                         }
                         Column(Modifier.weight(1f).staggerIn(2)) {
-                            todayPlan()
-                            foundation()
-                            insights()
-                            subjectProgress()
                             week()
+                            subjectProgress()
+                            memoQuick()
+                            insights()
+                            levelChip()
                         }
                     }
                 }
             } else {
-                item(key = "level", contentType = "level") { Box(Modifier.staggerIn(0)) { levelChip() } }
+                // ترتیب مرتب (امیر ۱۹ آذر ۱۴۰۵): برنامهٔ امروز ← درس بعدی ← هفته ← پیشرفت درس‌ها ← حفظی‌ها ← نمودار؛
+                // انتخاب «از صفر / بلدم» یک تنظیم است و آخر صفحه می‌آید، نه بالای همه‌چیز.
+                if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(0)) { todayPlan() } }
                 item(key = "next", contentType = "next") { Box(Modifier.staggerIn(1)) { next() } }
-                item(key = "memo_quick", contentType = "memo_quick") { Box(Modifier.staggerIn(2)) { memoQuick() } }
-                if (konkurActive || planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(2)) { todayPlan() } }
-                if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(2)) { foundation() } }
+                if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(1)) { foundation() } }
+                item(key = "week", contentType = "week") { Column(Modifier.staggerIn(2)) { week() } }
+                item(key = "subjects", contentType = "subjects") { Column(Modifier.staggerIn(2)) { subjectProgress() } }
+                item(key = "memo_quick", contentType = "memo_quick") { Box(Modifier.staggerIn(3)) { memoQuick() } }
                 item(key = "insights", contentType = "insights") { Column(Modifier.staggerIn(3)) { insights() } }
-                item(key = "subjects", contentType = "subjects") { Column(Modifier.staggerIn(3)) { subjectProgress() } }
-                item(key = "week", contentType = "week") { Column(Modifier.staggerIn(3)) { week() } }
+                item(key = "level", contentType = "level") { Box(Modifier.staggerIn(3)) { levelChip() } }
             }
         }
     }
@@ -253,7 +263,7 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, night: Boolean, onRing: 
         subtitle = "یک قدم کوچک، هر روز.",
         accent = c.primary,
         art = { m -> StudyDeskScene(m, night = isNight) },
-        artSize = 124.dp,
+        artSize = 96.dp,
         tag = "today_hero",
         modifier = Modifier.padding(start = Space.screen, end = Space.screen, top = Space.l, bottom = Space.s),
         footer = {
