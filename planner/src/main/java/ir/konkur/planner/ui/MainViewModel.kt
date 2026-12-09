@@ -134,6 +134,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // of today + tomorrow is re-armed (no button); a failure is shown in one line instead of silence
             runCatching { withContext(Dispatchers.Default) { repo.ensurePlan() } }.onFailure { message = "خطا در چیدن برنامه: ${it.message ?: it.javaClass.simpleName}" }
             repo.lastPlanError?.let { message = "برنامه چیده نشد: $it" }
+            // one system of each: what moved here from the app's old lists / widget is said once
+            if (message == null) runCatching { ir.konkur.planner.bridge.PlannerSync.takeNotice(ctx) }.getOrNull()?.let { message = it }
             runCatching { AlarmScheduler.rescheduleAll(ctx) }.onFailure { message = "خطا در تنظیم زنگ‌ها: ${it.javaClass.simpleName}" }
             planVersion++
             refreshDashboard()
@@ -191,6 +193,37 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun freshStart() = launchBusy { afterPlanChange(repo.freshStart(), false); message = "برنامه از همین لحظه از اول چیده شد؛ ثبت‌های قبلی سر جایشان هستند." }
     fun confirmBag(b: ir.konkur.engine.BagSuggestion) = launchBusy { repo.confirmBag(b); afterPlanChange(null, false); message = "کیف این هفته ثبت شد." }
     fun moveSleepOverflow() = launchBusy { afterPlanChange(repo.moveSleepOverflow(), true); message = "بقیه رفت برای فردا؛ شب خوبی داشته باشی." }
+    /** folded from the old Planner app: «روز سبک» (anti-panic) and «جلسه‌ی دستی» (replaces the separate daily-tasks list) */
+    fun lightDay() = launchBusy { afterPlanChange(repo.lightDay(), false); message = "باقی امروز سبک شد: حدود دو جلسه‌ی کوتاه. بقیه به روزهای بعد رفت؛ چیزی پاک نشد." }
+    fun addCustomSession(title: String, minutes: Int) = launchBusy {
+        val id = repo.addCustomSession(title, minutes)
+        afterPlanChange(null, false)
+        val b = repo.db.blocks().byId(id)
+        message = (if (b != null && b.epochDay != repo.today()) "امروز جا نداشت؛ «${b.title}» برای ${ir.konkur.engine.Fa.date(b.epochDay, false)} ساعت ${ir.konkur.engine.Fa.clock(b.start)} گذاشته شد."
+            else "«${b?.title ?: title}» به برنامه‌ی امروز اضافه شد؛ بقیه‌ی جلسه‌ها دور آن چیده شدند.") + overlapNote(b?.epochDay)
+    }
+
+    /**
+     * folded from the app's old Pomodoro timer: «۲۵ دقیقه تمرکز» — a 25-minute hand-added session from now with a 5-minute break
+     * after it, started at once in the planner's one focus mode (same timer, same report). The rest of today is laid around it.
+     */
+    fun quickFocus(onStarted: (Long) -> Unit) = launchBusy {
+        val id = repo.addCustomSession("تمرکز ۲۵ دقیقه", 25, start = repo.nowMinute(), breakAfter = 5)
+        if (id <= 0) return@launchBusy
+        repo.startBlock(id)
+        val b = repo.db.blocks().byId(id)
+        if (b != null && appPrefs.value?.focusEnabled == true) FocusController.start(ctx, id, System.currentTimeMillis() + b.minutes * 60_000L)
+        afterPlanChange(null, false)
+        overlapNote(repo.today()).takeIf { it.isNotEmpty() }?.let { message = it.trim() }
+        onStarted(id)
+    }
+
+    /** a hand-added session that shares time with another one is said, never silent */
+    private suspend fun overlapNote(day: Long?): String {
+        if (day == null) return ""
+        val o = runCatching { repo.customOverlaps(day) }.getOrDefault(emptyList()).firstOrNull() ?: return ""
+        return " «${o.first.title}» با «${o.second.title}» (${ir.konkur.engine.Fa.clock(o.second.start)}) هم‌زمان است؛ یکی را جابه‌جا کن."
+    }
     fun markUnfinished(id: Long) = launchBusy { repo.markUnfinishedNow(id); afterPlanChange(null, false) }
 
     fun refreshDashboard() = viewModelScope.launch { dashboard = runCatching { repo.dashboard() }.getOrNull() }
@@ -389,6 +422,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** v15.1 «مدرسه غیرحضوری (شاد)»: store the weekly online classes and re-plan (the routine of school days changes) */
+    /** v58.1 «پروفایل من»: name, goal, home city (prayer times), the prayer switch and «کلاس‌های شاد» in one save, one re-plan */
+    fun saveMyProfile(p: UserProfile, prayerSlots: Boolean, online: ir.konkur.engine.OnlineSchool) = launchBusy {
+        repo.prefs.updateProfile { it.copy(name = p.name, target = p.target, homeCity = p.homeCity) }
+        repo.prefs.updateSettings { it.copy(prayerSlots = prayerSlots) }
+        repo.prefs.updateApp { it.copy(onlineSchool = online) }
+        if (repo.prefs.profileNow().onboardingDone) replanSoon(true)
+    }
+
     fun saveOnlineSchool(o: ir.konkur.engine.OnlineSchool) = launchBusy {
         repo.prefs.updateApp { it.copy(onlineSchool = o) }
         replanSoon(true)
@@ -473,7 +514,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val a = appPrefs.value ?: return@launch
         if (a.llmEnabled && a.llmEndpoint.isNotBlank()) {
             adviceSource = "loading"
-            val online = runCatching { LlmAdvisor(ir.konkur.planner.advisor.Providers.of(a.llmProvider), a.llmEndpoint, a.llmModel, ir.konkur.planner.advisor.SecureStore.keyOf(getApplication(), a.llmProvider)).advise(ctxA) }.getOrNull()
+            val online = runCatching { LlmAdvisor(ir.konkur.planner.advisor.Providers.of(a.llmProvider), a.llmEndpoint, ir.konkur.planner.advisor.Providers.currentModel(a.llmModel), ir.konkur.planner.advisor.SecureStore.keyOf(getApplication(), a.llmProvider)).advise(ctxA) }.getOrNull()
             if (!online.isNullOrEmpty()) { advice = online + rules.filter { it.action != null }; adviceSource = "llm" } else adviceSource = "rules_fallback"
         }
     }

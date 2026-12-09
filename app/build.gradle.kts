@@ -17,15 +17,15 @@ android {
         applicationId = "com.aistudio.konkoorensani.fhkzqp"
         minSdk = 24
         targetSdk = 36
-        // versionCode 58
-        versionCode = 58
-        // versionName "58.0"
-        versionName = "58.0"
+        // versionCode 59
+        versionCode = 59
+        // versionName "58.1"
+        versionName = "58.1"
         // CI build number: every CI build gets a higher versionCode and a visible build tag,
         // so a newly installed APK is never mistaken for (or silently kept as) an older one.
         System.getenv("BUILD_NUMBER")?.toIntOrNull()?.let { build ->
-            versionCode = 580000 + build
-            versionName = "58.0-b$build"
+            versionCode = 581000 + build
+            versionName = "58.1-b$build"
         }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -177,6 +177,9 @@ dependencies {
   implementation(libs.androidx.credentials.play.services)
   implementation(libs.googleid)
   implementation(libs.firebase.appcheck.recaptcha)
+  // v58.1: App Check for Firebase AI Logic — Play Integrity in release (src/release), the debug provider only in debug
+  // builds (src/debug + debugImplementation), so a release build never contains or needs the debug provider.
+  implementation(libs.firebase.appcheck.playintegrity)
   debugImplementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)

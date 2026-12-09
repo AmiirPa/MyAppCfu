@@ -45,8 +45,13 @@ data class LogInput(
     val test: String? = null,       // TestStatus or null
     val correct: Int? = null, val wrong: Int? = null, val blank: Int? = null,
     val note: String? = null,
-    val mode: String = "quick"
+    val mode: String = "quick",
+    /** v58.1: درست / غلط / نزده per topic of the session ([ir.konkur.engine.TopicScores.topicsOf]); null = only the totals */
+    val topics: List<TopicAnswer>? = null
 )
+
+/** v58.1: one topic's answers in a session log */
+data class TopicAnswer(val topicKey: String, val correct: Int, val wrong: Int, val blank: Int)
 
 /** Aggregates for one day (stats, calendar heat, widgets). */
 data class DayAgg(
@@ -90,6 +95,11 @@ data class Dashboard(
     val testAccuracy: Map<String, Pair<Int, Int>>,
     val warnings: List<String>
 )
+
+/** phase id of a hand-added session («جلسه‌ی دستی»); re-planning keeps these blocks */
+const val CUSTOM_PHASE = "custom"
+/** «روز سبک»: minutes left for the rest of today (about two short sessions) */
+const val LIGHT_DAY_MINUTES = 50
 
 class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs) {
     val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
@@ -198,7 +208,8 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
                 val ov = db.overrides().get(today)
                 if (ov != null && ir.konkur.engine.StalePlan.overrideStale(ov.startMinute, prof0.wakeMinute, ir.konkur.engine.SleepRules.bedtime(prof0)))
                     db.overrides().upsert(ov.copy(startMinute = null, windowsJson = null))
-                val rows = db.blocks().range(today, today).map { b ->
+                // hand-added sessions («جلسه‌ی دستی») are the student's own and are never discarded here
+                val rows = db.blocks().range(today, today).filter { it.phaseId != CUSTOM_PHASE }.map { b ->
                     val ps = portions(b)
                     ir.konkur.engine.StalePlan.Row(b.id, b.epochDay, b.start, b.end, b.status == BlockStatus.PENDING, b.actualStart != null, b.loggedAt != null,
                         ps.isNotEmpty() && ps.all { it.kind == TaskKind.MICRO || it.itemId.startsWith("gf:") }, ps.map { it.itemId }.toSet())
@@ -229,17 +240,21 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
             val startMinute = if (fromTomorrow) 0 else maxOf(now, expectedEnd).coerceAtMost(24 * 60 - 1)
             val startDay = if (fromTomorrow) today + 1 else today
             val keepIds = keep.map { it.id }.toSet()
+            // hand-added sessions («جلسه‌ی دستی», [CUSTOM_PHASE]) are never replaced by a re-plan
             val oldFuture = blocks.filter {
+                it.phaseId != CUSTOM_PHASE &&
                 it.status == BlockStatus.PENDING && it.id !in keepIds && it.actualStart == null &&
                         (it.epochDay > today || (it.epochDay == today && it.end > now))
             }
             val usedToday = if (fromTomorrow) 0 else blocks.filter { it.epochDay == today && it.id !in keepIds && it.status != BlockStatus.PENDING && it.status != BlockStatus.MISSED }
                 .sumOf { UsedMinutes.of(it.actualMinutes, it.minutes, it.donePct) } + keep.sumOf { it.minutes }
+            // pending hand-added sessions reach the engine as fixed time (overridesMap → DayOverride.fixed): their
+            // minutes leave the day's budget there and the generated sessions are laid around them
 
             val app = prefs.appNow()
             val fromMinute = if (fromTomorrow) null else db.overrides().get(today)?.startMinute
             val start2 = if (fromMinute != null) maxOf(startMinute, fromMinute) else startMinute
-            val previous = blocks.filter { it.epochDay >= today - 14 && it.status != BlockStatus.DONE && it.id !in keepIds }.map { it.toPlanned() } + moved
+            val previous = blocks.filter { it.epochDay >= today - 14 && it.status != BlockStatus.DONE && it.id !in keepIds && it.phaseId != CUSTOM_PHASE }.map { it.toPlanned() } + moved
             val input = planInput(blocks, settings0, app, startDay, start2, usedToday, previous)
             val result = engine.generate(input)
             lastEngineBlocks = result.blocks
@@ -364,7 +379,24 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
         }
     }
 
-    private suspend fun overridesMap(): Map<Long, DayOverride> {
+    private suspend fun overridesMap(): Map<Long, DayOverride> = withCustomSessions(overridesMap0())
+
+    /**
+     * merge (MyAppCfu): pending hand-added sessions («جلسه‌ی دستی») from now on go to the engine as fixed time, so the
+     * generated sessions are planned around them (no silent overlap) and their minutes come out of that day's budget.
+     */
+    private suspend fun withCustomSessions(base: Map<Long, DayOverride>): Map<Long, DayOverride> {
+        val today = today(); val now = nowMinute()
+        val fixed = db.blocks().range(today, today + 400)
+            .filter { it.phaseId == CUSTOM_PHASE && it.status == BlockStatus.PENDING && (it.epochDay > today || it.end > now) }
+            .groupBy({ it.epochDay }, { TimeRange(if (it.epochDay == today) maxOf(it.start, now) else it.start, it.end) })
+        if (fixed.isEmpty()) return base
+        val out = base.toMutableMap()
+        for ((d, f) in fixed) out[d] = (out[d] ?: DayOverride()).copy(fixed = f.filter { it.end > it.start })
+        return out
+    }
+
+    private suspend fun overridesMap0(): Map<Long, DayOverride> {
         val base = db.overrides().all().associate { it.epochDay to it.toEngine() }
         // v6: «کجا هستی؟» and the engine check-ins (day type, place, energy, budget level) kept beside the Room rows
         val extra = v6Overrides()
@@ -383,7 +415,7 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
         v6Json.decodeFromString<Map<String, DayOverride>>(enginePrefs().getString("v6_overrides", "{}") ?: "{}").mapKeys { it.key.toLong() }
     }.getOrDefault(emptyMap())
     fun saveV6Overrides(m: Map<Long, DayOverride>) {
-        val keep = m.filterKeys { it >= today() - 1 }
+        val keep = m.filterKeys { it >= today() - 1 }.mapValues { it.value.copy(fixed = null) }
         enginePrefs().edit().putString("v6_overrides", v6Json.encodeToString(keep.mapKeys { it.key.toString() })).apply()
     }
     /** the minute the plan (re)started on its start day: that day's ramp minutes are pro-rated */
@@ -602,6 +634,92 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
         return replan()
     }
 
+    /* ---------------- folded from the old Planner app («یار فرهنگیان») ---------------- */
+
+    /**
+     * «روز سبک»: the old app's anti-panic rescue («نجات اضطراب») folded into the one planner. The rest of today becomes
+     * about two short sessions (50 minutes in total); everything else moves to the next days the usual way. Uses the
+     * same day override as the «چقدر وقت داری؟» check-in, so nothing is deleted and «پاک کردن» brings the day back.
+     */
+    suspend fun lightDay(): ReplanResult {
+        val today = today()
+        val used = db.blocks().range(today, today)
+            .filter { it.status != BlockStatus.PENDING && it.status != BlockStatus.MISSED }
+            .sumOf { UsedMinutes.of(it.actualMinutes, it.minutes, it.donePct) }
+        return setDayPlan(today, null, used + LIGHT_DAY_MINUTES)
+    }
+
+    /**
+     * A session the student adds by hand («جلسه‌ی دستی»): replaces the old separate «کارهای روزانه» list. It is a normal
+     * block (start, notify, log, report, widgets) with phase [CUSTOM_PHASE]; re-planning keeps it and never moves it, and the
+     * engine plans the generated sessions AROUND it ([DayOverride.fixed], see [withCustomSessions]) — no silent overlap.
+     * Without [start] it goes after the day's last session and before bedtime; when that day is full, to the next day.
+     * With [start] (e.g. «۲۵ دقیقه تمرکز» = now) it is placed exactly there. [replan] = re-lay the generated sessions around it.
+     */
+    suspend fun addCustomSession(title: String, minutes: Int, subjectId: String? = null, day: Long = today(), start: Int? = null,
+                                 breakAfter: Int = 0, replan: Boolean = true): Long {
+        val id = insertCustomSessions(listOf(CustomSpec(title, minutes, subjectId, day, start, breakAfter))).firstOrNull() ?: -1L
+        if (replan && id > 0) runCatching { replan() }
+        return id
+    }
+
+    data class CustomSpec(val title: String, val minutes: Int, val subjectId: String? = null, val day: Long, val start: Int? = null,
+                          val breakAfter: Int = 0, val note: String? = null)
+
+    /** inserts hand-added sessions one after another (each after the last session of its day); returns their ids */
+    suspend fun insertCustomSessions(specs: List<CustomSpec>): List<Long> = withContext(Dispatchers.Default) {
+        mutex.withLock {
+            val prof = prefs.profileNow()
+            val wake = prof.wakeMinute
+            val bedLimit = ir.konkur.engine.SleepRules.bedLimit(prof).coerceAtMost(24 * 60 - 1)
+            val today = today()
+            val out = ArrayList<Long>()
+            for (sp in specs) {
+                val m = sp.minutes.coerceIn(10, 240)
+                suspend fun startOn(d: Long, notBefore: Int): Int? {
+                    val tail = db.blocks().range(d, d).filter { it.status != BlockStatus.MISSED }.maxOfOrNull { it.end + it.breakAfter } ?: 0
+                    val st = maxOf(notBefore, tail, wake)
+                    return st.takeIf { it + m <= bedLimit }
+                }
+                var d = maxOf(sp.day, today)
+                val st: Int
+                if (sp.start != null) {
+                    st = sp.start.coerceIn(0, 24 * 60 - 1 - m)
+                } else {
+                    var s0 = startOn(d, if (d == today) nowMinute() else 0)
+                    var tries = 0
+                    while (s0 == null && tries < 14) { d += 1; tries++; s0 = startOn(d, 0) }
+                    st = s0 ?: wake
+                }
+                val name = sp.title.trim().take(160).ifBlank { "جلسه‌ی دستی" }
+                val b = BlockEntity(epochDay = d, start = st, end = (st + m).coerceAtMost(24 * 60 - 1), subjectId = sp.subjectId,
+                    title = name, portionsJson = "[]", breakAfter = sp.breakAfter.coerceIn(0, 30),
+                    phaseId = CUSTOM_PHASE, pass = 0, manual = true, shortTitle = name, planNote = sp.note)
+                val id = db.blocks().insertAllIds(listOf(b)).first()
+                event(Ev.REPLAN, id, m, extra = "custom_added")
+                out += id
+            }
+            out
+        }
+    }
+
+    /**
+     * Pending sessions of [day] that share time with a hand-added session (title of the custom one to the other one). The
+     * engine plans around hand-added sessions, so this is normally empty; it can only happen with a session already
+     * started / logged, or one the student placed by hand over another — then it is said, never silent.
+     */
+    suspend fun customOverlaps(day: Long): List<Pair<BlockEntity, BlockEntity>> {
+        val bs = db.blocks().range(day, day).filter { it.status == BlockStatus.PENDING || it.actualStart != null }
+        val custom = bs.filter { it.phaseId == CUSTOM_PHASE }
+        if (custom.isEmpty()) return emptyList()
+        val out = ArrayList<Pair<BlockEntity, BlockEntity>>()
+        for (c in custom) for (o in bs) {
+            if (o.id == c.id || (o.phaseId == CUSTOM_PHASE && o.id < c.id)) continue
+            if (c.start < o.end && o.start < c.end) out += c to o
+        }
+        return out
+    }
+
     /** check-in answers: custom windows and/or total minutes for one day */
     suspend fun setDayPlan(day: Long, windows: List<TimeRange>?, totalMinutes: Int?): ReplanResult {
         val cur = db.overrides().get(day) ?: OverrideEntity(day, 0, false)
@@ -694,7 +812,7 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
             }
         }
         val movedOut = stored.filter { e -> e.epochDay == day && "${e.epochDay}-${e.start}" !in outIds &&
-            e.status == BlockStatus.PENDING && e.actualStart == null }
+            e.status == BlockStatus.PENDING && e.actualStart == null && e.phaseId != CUSTOM_PHASE }
         db.blocks().deleteIds(movedOut.map { it.id })
         val movedIds = r.moved.filter { it.toDay != day }.map { it.blockId }.toSet()
         return movedOut.map { it.toPlanned() }.filter { it.id in movedIds } +
@@ -856,7 +974,9 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
             }
             if (changed.isNotEmpty()) db.progress().upsertAll(changed)
             val totalMin = ps.sumOf { it.minutes }.coerceAtLeast(1)
-            val pct = (ps.sumOf { it.minutes * (newCredit[it.itemId] ?: 0.0) } / totalMin * 100).roundToInt().coerceIn(0, 100)
+            // a hand-added session has no book portions: its share is simply the reported share
+            val pct = if (ps.isEmpty()) (readShare * 100).roundToInt().coerceIn(0, 100)
+                else (ps.sumOf { it.minutes * (newCredit[it.itemId] ?: 0.0) } / totalMin * 100).roundToInt().coerceIn(0, 100)
             val status = when { pct >= 98 -> BlockStatus.DONE; pct <= 0 -> BlockStatus.MISSED; else -> BlockStatus.PARTIAL }
             val now = System.currentTimeMillis()
             val total = listOfNotNull(inp.correct, inp.wrong, inp.blank).sum().takeIf { inp.correct != null || inp.wrong != null || inp.blank != null }
@@ -871,10 +991,67 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
                 loggedAt = now, logMode = inp.mode,
                 creditJson = json.encodeToString(creditSer, newCredit)
             ))
-            if (status == BlockStatus.PARTIAL) runCatching { reflowUnfinished(b, pct) }.getOrNull()?.let { mv -> replanInBackground(true, mv) }
+            if (status == BlockStatus.PARTIAL && b.phaseId != CUSTOM_PHASE) runCatching { reflowUnfinished(b, pct) }.getOrNull()?.let { mv -> replanInBackground(true, mv) }
+            // v58.1: the test result per topic (one lesson each), not one number for the whole session
+            runCatching { saveTopicResults(b, ps, inp, now) }
         }
+        // v58.1: weak lessons from these results join the weak-lesson share; re-plan when the set changed
+        if (runCatching { TopicWeak.refresh(ctx, db, today()) }.getOrDefault(false)) replanInBackground(false)
         // merge (MyAppCfu): the same log is written back to the app's lesson progress / test results (one source of truth)
         runCatching { ir.konkur.planner.bridge.PlannerSync.onPlannerLogged(ctx, id, inp) }
+    }
+
+    /**
+     * v58.1: the topic rows of a logged session. «تست نزدم» clears the session's rows; answers per topic replace them; a session
+     * with a single topic gets one row from its totals; totals of a session with several topics add no rows (they cannot say
+     * which lesson went wrong). Only this session's rows are ever replaced.
+     */
+    private suspend fun saveTopicResults(b: BlockEntity, ps: List<Portion>, inp: LogInput, now: Long) {
+        val topics = TopicScores.topicsOf(ps)
+        if (topics.isEmpty()) return
+        val rows: List<TopicResultEntity>? = when {
+            inp.test == TestStatus.NOT -> emptyList()
+            !inp.topics.isNullOrEmpty() -> inp.topics.mapNotNull { a ->
+                val t = topics.firstOrNull { it.key == a.topicKey } ?: return@mapNotNull null
+                if (a.correct + a.wrong + a.blank <= 0) null
+                else TopicResultEntity(0, b.id, b.epochDay, t.key, t.weakKey, t.title, a.correct.coerceAtLeast(0), a.wrong.coerceAtLeast(0), a.blank.coerceAtLeast(0), now)
+            }
+            topics.size == 1 && (inp.correct != null || inp.wrong != null || inp.blank != null) -> {
+                val t = topics[0]
+                val c = inp.correct ?: 0; val w = inp.wrong ?: 0; val bl = inp.blank ?: 0
+                if (c + w + bl <= 0) emptyList() else listOf(TopicResultEntity(0, b.id, b.epochDay, t.key, t.weakKey, t.title, c, w, bl, now))
+            }
+            else -> null
+        }
+        if (rows == null) return
+        db.withTransaction {
+            db.topicResults().deleteForBlock(b.id)
+            if (rows.isNotEmpty()) db.topicResults().insertAll(rows)
+        }
+    }
+
+    /** v58.1: the topics of a session that has tests (for the per-topic log) */
+    fun testTopics(b: BlockEntity): List<TopicScores.Topic> = runCatching { TopicScores.topicsOf(portions(b)) }.getOrDefault(emptyList())
+
+    /** v58.1: the per-topic rows already logged for a session */
+    suspend fun topicResultsOf(blockId: Long): List<TopicResultEntity> = runCatching { db.topicResults().forBlock(blockId) }.getOrDefault(emptyList())
+
+    /**
+     * v58.1 (untick «تمام شد» in the app): a session the host sync closed goes back to «not done» — only while it still carries
+     * that sync log ([ir.konkur.planner.bridge.HostUndo.mayReopen]); a session the student logged or started since stays as
+     * it is. Progress rows are put back by the caller from its own record. true when the session was reopened.
+     */
+    suspend fun reopenHostClosed(id: Long, loggedAt: Long?, syncMode: String): Boolean = withContext(Dispatchers.Default) {
+        val ok = mutex.withLock {
+            val b = db.blocks().byId(id) ?: return@withLock false
+            if (b.actualStart != null) return@withLock false
+            if (!ir.konkur.planner.bridge.HostUndo.mayReopen(ir.konkur.planner.bridge.HostUndo.BlockMark(id, loggedAt), b.logMode, b.loggedAt, syncMode)) return@withLock false
+            db.blocks().update(b.copy(status = BlockStatus.PENDING, donePct = 0, readStatus = null, pagesRead = null, testStatus = null,
+                loggedAt = null, logMode = null, creditJson = null, actualEnd = null))
+            true
+        }
+        if (ok) event("host_sync_reopen", id, source = "host")
+        ok
     }
 
     /* ---------------- v9 rows 43–45 (seams in V9Day.kt; engine APIs wired there when they land) ---------------- */
@@ -983,7 +1160,7 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
                 val all = db.blocks().all()
                 val stored = all.filter { it.epochDay == day }
                 val done = stored.filter { it.status != BlockStatus.PENDING || it.loggedAt != null }.map { "${it.epochDay}-${it.start}" }.toSet()
-                val input = todayInput(all).copy(previous = all.map { it.toPlanned() })
+                val input = todayInput(all).copy(previous = all.filter { it.phaseId != CUSTOM_PHASE }.map { it.toPlanned() })
                 val bed = ir.konkur.engine.SleepRules.bedtime(prefs.profileNow())
                 val rp = ir.konkur.engine.DayTime.replanFrom(engine.planner, input, null, studyLogs(all), day, nowMin, done, bed)
                 val fresh = rp.blocks.filter { it.epochDay == day && it.id !in done && it.end > nowMin }
@@ -991,7 +1168,8 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
                 // when only «pushed» work came back, which emptied the day) and let the fallback in [replanFrom] lay it
                 if (fresh.none { !it.optional }) return@withLock null
                 // replace today's untouched future blocks by the engine's layout
-                val gone = stored.filter { it.status == BlockStatus.PENDING && it.loggedAt == null && it.actualStart == null && it.end > nowMin }
+                // a hand-added session («جلسه‌ی دستی») stays; the engine already planned around it (DayOverride.fixed)
+                val gone = stored.filter { it.status == BlockStatus.PENDING && it.loggedAt == null && it.actualStart == null && it.end > nowMin && it.phaseId != CUSTOM_PHASE }
                 db.blocks().deleteIds(gone.map { it.id })
                 db.blocks().insertAll(fresh.map { it.toEntity() })
                 val cur = db.overrides().get(day) ?: OverrideEntity(day, 0, false)
@@ -1160,7 +1338,7 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
 
     @Serializable
     data class Backup(
-        val version: Int = 6,
+        val version: Int = 7,
         val createdAt: Long,
         val profile: String,
         val settings: String,
@@ -1180,8 +1358,12 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
         /** v9: plan_meta.json, plan_v5.json and the custom font («font:<name>»), base64; v14: photos / voice («v14:<dir>/<name>») */
         val files: Map<String, String> = emptyMap(),
         /** v14 (db 6): report cards, wrong answers, doubts, flash cards, voice notes, timed sets; null in older files */
-        val v14: V14Backup? = null
+        val v14: V14Backup? = null,
+        /** v58.1 (db 7): per-topic test results of each session; null in older files (the table is then left as it is) */
+        val topicResults: List<TopicRow>? = null
     )
+    @Serializable data class TopicRow(val blockId: Long, val day: Long, val key: String, val weakKey: String? = null, val title: String,
+                                      val correct: Int, val wrong: Int, val blank: Int, val loggedAt: Long)
     @Serializable data class AutoRow(val time: Long, val day: Long, val key: String, val line: String, val undo: String? = null, val shown: Boolean = true, val undone: Boolean = false)
     @Serializable data class EventRow(val time: Long, val day: Long, val blockId: Long?, val type: String, val value: Int?, val source: String, val extra: String?)
     @Serializable data class DayLogRow(val day: Long, val mood: Int?, val energy: Int?, val sleep: Int?, val school: Boolean?, val note: String?, val checkin: String?)
@@ -1206,8 +1388,10 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
     suspend fun exportJson(): String = withContext(Dispatchers.IO) {
         val app = prefs.appNow().copy(llmKey = "") // never export the API key
         val v14 = runCatching { V14BackupMap.export(db.v14()) }.getOrNull()
+        val topics = runCatching { db.topicResults().all().map { TopicRow(it.blockId, it.epochDay, it.topicKey, it.weakKey, it.title, it.correct, it.wrong, it.blank, it.loggedAt) } }.getOrNull()
         json.encodeToString(Backup(
             v14 = v14,
+            topicResults = topics,
             createdAt = System.currentTimeMillis(),
             profile = prefs.encodeProfile(prefs.profileNow()),
             settings = prefs.encodeSettings(prefs.settingsNow()),
@@ -1264,6 +1448,14 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
             b.dayLogs.forEach { db.events().upsertDay(DayLogEntity(it.day, it.mood, it.energy, it.sleep, it.school, it.note, it.checkin, System.currentTimeMillis())) }
             // v14: the db-6 tables come back only from a file that has them (an older backup leaves them as they are)
             b.v14?.let { V14BackupMap.restore(db.v14(), it, idMap, ir.konkur.planner.PlannerNs.files(ctx).absolutePath) }
+            // v58.1: per-topic results belong to sessions, and every session is replaced above, so the old rows go too
+            // (kept, they would point at other sessions' new ids). They come back from a file that has them; each row
+            // follows its restored session, and a row whose session is not in the file is dropped (as an event's link is).
+            db.topicResults().clear()
+            b.topicResults?.let { rows ->
+                db.topicResults().insertAll(rows.mapNotNull { r -> BackupCodec.remap(r.blockId, idMap)?.let { id ->
+                    TopicResultEntity(0, id, r.day, r.key, r.weakKey, r.title, r.correct, r.wrong, r.blank, r.loggedAt) } })
+            }
             }
             if (b.enginePrefs.isNotEmpty()) BackupCodec.restorePrefs(enginePrefs(), b.enginePrefs)
             // v9: plan files + custom font back in place (font path rewritten to this phone's files dir)

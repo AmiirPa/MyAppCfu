@@ -460,9 +460,15 @@ fun WidgetsHelpScreen(onBack: () -> Unit, go: (String) -> Unit) {
         FilledTonalButton({ go("style_w") }, Modifier.fillMaxWidth()) { AutoText("ظاهر همه‌ی ویجت‌ها") }
         Spacer(Modifier.height(8.dp))
         // v13: ten widgets in the picker; every v12 widget is a «نوع» of one of them (chosen in its settings screen)
+        val pinCtx = androidx.compose.ui.platform.LocalContext.current
+        val canPin = remember { ir.konkur.planner.widget.PinWidget.supported(pinCtx) }
         ir.konkur.planner.art.WidgetFamilies.FAMILIES.entries.forEachIndexed { i, (host, vs) ->
             val name = ir.konkur.planner.art.WidgetFamilies.FAMILY_FA[host] ?: host
             SettingRow("${Fa.digits(i + 1)}. $name", if (vs.size > 1) "نوع‌ها: " + vs.joinToString("، ") { ir.konkur.planner.art.WidgetFamilies.VARIANT_FA[it] ?: it } else null, Icons.Filled.Widgets)
+            // folded from the old Planner app: «افزودن به صفحه‌ی اصلی» straight from here (launcher pin request)
+            if (canPin) TextButton({ ir.konkur.planner.widget.PinWidget.request(pinCtx, host) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                AutoText("افزودن «$name» به صفحه‌ی اصلی")
+            }
         }
     }
 }

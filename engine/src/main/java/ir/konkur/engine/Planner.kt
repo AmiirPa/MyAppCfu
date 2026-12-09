@@ -320,9 +320,13 @@ class Planner(private val data: StudyData, private val sectionsApplied: Boolean 
         // override, e.g. «از الان» past bedtime) are his choice and are not clipped by the sleep rule
         if (ov?.windows == null) windows = SleepRules.clip(input.profile, windows)
         // v7: optional prayer slots stay free of study
-        if (input.settings.prayerSlots) for (ps in PrayerTimes.slots(day, input.profile.wakeMinute)) windows = subtract(windows, TimeRange(ps.start, ps.end))
+        if (input.settings.prayerSlots) for (ps in PrayerTimes.slots(day, input.profile.wakeMinute, place = PrayerTimes.placeOf(input.profile.homeCity))) windows = subtract(windows, TimeRange(ps.start, ps.end))
+        // merge (MyAppCfu): hand-added sessions («جلسه‌ی دستی») keep their time; generated sessions go around them
+        val fixed = ov?.fixed.orEmpty().filter { it.end > it.start }
+        for (f in fixed) windows = subtract(windows, f)
         windows = windows.filter { it.minutes >= 10 }.sortedBy { it.start }
         var budget = if (share < 1.0) (budget0 * share).toInt() else budget0
+        budget -= fixed.sumOf { it.end - it.start }
         if (day == input.startDay) budget -= input.usedToday
         val kd = konkurDay(input.settings)
         if (day >= kd) budget = 0
