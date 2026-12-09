@@ -48,20 +48,30 @@ import java.time.ZoneId
 
 @Composable
 fun FocusScreen(vm: MainViewModel, id: Long, onLog: (Long) -> Unit, onBlocked: () -> Unit, go: (String) -> Unit = {}, onBack: () -> Unit) {
-    val b by vm.block(id).collectAsStateWithLifecycle(null)
+    // an old / replaced id opens today's running, current or next session; a free timer started here is shown in place
+    var askedId by remember(id) { mutableStateOf(id) }
+    val pick by remember(askedId) { vm.focusBlock(askedId) }.collectAsStateWithLifecycle(ir.konkur.planner.data.FocusPick.Loading)
     val app by vm.appPrefs.collectAsStateWithLifecycle()
     val unseen by vm.unseen.collectAsStateWithLifecycle()
     val now by rememberNow()
     val ctx = LocalContext.current
     val k = LocalK.current
     var pinned by remember { mutableStateOf(false) }
-    val bb = b
+    val bb = (pick as? ir.konkur.planner.data.FocusPick.Found)?.block
     LaunchedEffect(bb?.actualStart, app?.pinDuringFocus) {
         if (app?.pinDuringFocus == true && bb?.actualStart != null && bb.status == BlockStatus.PENDING && !pinned) { ctx.pinScreen(); pinned = true }
     }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("حالت تمرکز", onBack = onBack)
-        if (bb == null) { EmptyState(Icons.Outlined.SearchOff, "جلسه پیدا نشد", ""); return@Column }
+        if (pick is ir.konkur.planner.data.FocusPick.Loading) return@Column
+        if (bb == null) {
+            EmptyState(Icons.Outlined.CenterFocusStrong, "الان جلسه‌ای در برنامه‌ی امروز نیست", "می‌توانی همین حالا یک تمرکز ۲۵ دقیقه‌ای شروع کنی.")
+            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                V14Button("۲۵ دقیقه تمرکز از همین حالا", Modifier.fillMaxWidth(), singleLine = true) { vm.quickFocus { newId -> askedId = newId } }
+                V14Button("برگشت به برنامه‌ی امروز", Modifier.fillMaxWidth(), secondary = true, singleLine = true) { onBack() }
+            }
+            return@Column
+        }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val nowMs = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             val startMs = bb.actualStart ?: vm.repo.millis(bb.epochDay, bb.start)
