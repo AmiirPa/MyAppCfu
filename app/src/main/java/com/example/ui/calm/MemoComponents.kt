@@ -688,7 +688,7 @@ private fun MemoItemRowMinimal(
                     .background(badgeBg),
                 contentAlignment = Alignment.Center
             ) {
-                if (done) Icon(Icons.Filled.Check, contentDescription = "حفظ شد", tint = c.surface, modifier = Modifier.size(15.dp))
+                if (done) Icon(Icons.Filled.Check, contentDescription = "حفظ شد ✓", tint = c.surface, modifier = Modifier.size(15.dp))
                 else Text(faDigits(index + 1), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = accent)
             }
         }

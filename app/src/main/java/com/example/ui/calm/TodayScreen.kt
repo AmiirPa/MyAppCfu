@@ -1061,7 +1061,7 @@ private fun WeekCardBodyMinimal(
                 )
                 if (milestone) {
                     Text(
-                        "نقطهٔ عطف: ${faDigits(streak)} روز پشت سر هم",
+                        "🏆 نقطهٔ عطف: ${faDigits(streak)} روز پشت سر هم!",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
                         color = c.primary,

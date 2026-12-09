@@ -407,7 +407,7 @@ private fun SubjectsScreenMinimal(uiState: KonkoorUiState, nav: CalmNavigator) {
                         }
                         if (done) {
                             Spacer(Modifier.width(8.dp))
-                            StatusPill(text = "خوانده شد", color = CalmSuccess)
+                            StatusPill(text = "خوانده شد ✓", color = CalmSuccess)
                         }
                     }
                 }

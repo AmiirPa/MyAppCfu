@@ -205,7 +205,7 @@ private fun ProfileScreenMinimal(
                         color = colors.onSurface
                     )
                     Text(
-                        if (currentUserId != null) "همگام‌سازی ابری فعال" else "ذخیرهٔ امن روی دستگاه",
+                        if (currentUserId != null) "☁ همگام‌سازی ابری فعال" else "ذخیرهٔ امن روی دستگاه",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant
                     )

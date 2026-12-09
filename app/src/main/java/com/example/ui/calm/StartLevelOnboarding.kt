@@ -158,7 +158,7 @@ private fun StartLevelOnboardingMinimal(
         ) {
             Column(Modifier.fillMaxWidth().testTag("onboarding_hero")) {
                 Text(
-                    "سلام",
+                    "سلام 👋",
                     style = MaterialTheme.typography.labelLarge,
                     color = c.onSurfaceVariant
                 )

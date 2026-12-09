@@ -1024,7 +1024,7 @@ private fun TopRankersAndSocialTricksHubMinimal(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 BiDiText(
-                                    text = "راهبرد کلیدی مطالعه و تست‌زنی در ${pb.subjectTitle}:",
+                                    text = "📌 راهبرد کلیدی مطالعه و تست‌زنی در ${pb.subjectTitle}:",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = minimalAccent,

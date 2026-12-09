@@ -533,11 +533,11 @@ private fun MasterKonkoorRoadmapScreenMinimal(
             var isRoadmapMenuExpanded by remember { mutableStateOf(false) }
             val roadmapNavItems = remember {
                 listOf(
-                    Triple(0, "۱. جادهٔ روشن — مسیر ۱ تا ۱۰۰", "فهرست دروس به ترتیب، از درس ۱؛ زدن روی هر قدم، درسنامه‌اش را باز می‌کند"),
-                    Triple(1, "۲. درختواره پیش‌نیازها و روابط دروس", "ارتباط درختی دروس دهم، یازدهم و دوازدهم"),
-                    Triple(2, "۳. نقشه ترتیبی و گام‌به‌گام کل دروس", "اول چی بخونیم؟ بعدش چی؟ از زیر صفر تا رتبه‌برتری"),
-                    Triple(3, "۴. رادار عیب‌یاب و درمان ضعف‌ها", "اگر تستی را متوجه نمی‌شوی، کجای پیش‌نیاز لنگ می‌زند؟"),
-                    Triple(4, "۵. فرمول رتبه‌های برتر کنکور", "عادات و استراتژی‌های تست‌زنی تک‌رقمی‌ها و دورقمی‌ها")
+                    Triple(0, "🎯 ۱. جادهٔ روشن — مسیر ۱ تا ۱۰۰", "فهرست دروس به ترتیب، از درس ۱؛ زدن روی هر قدم، درسنامه‌اش را باز می‌کند"),
+                    Triple(1, "🌳 ۲. درختواره پیش‌نیازها و روابط دروس", "ارتباط درختی دروس دهم، یازدهم و دوازدهم"),
+                    Triple(2, "🧭 ۳. نقشه ترتیبی و گام‌به‌گام کل دروس", "اول چی بخونیم؟ بعدش چی؟ از زیر صفر تا رتبه‌برتری"),
+                    Triple(3, "🔍 ۴. رادار عیب‌یاب و درمان ضعف‌ها", "اگر تستی را متوجه نمی‌شوی، کجای پیش‌نیاز لنگ می‌زند؟"),
+                    Triple(4, "🏆 ۵. فرمول رتبه‌های برتر کنکور", "عادات و استراتژی‌های تست‌زنی تک‌رقمی‌ها و دورقمی‌ها")
                 )
             }
             val activeNavItem = roadmapNavItems.firstOrNull { it.first == selectedMainTab } ?: roadmapNavItems[0]
@@ -743,7 +743,7 @@ private fun MasterKonkoorRoadmapScreenMinimal(
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "موردی با این جستجو پیدا نشد",
+                                    text = "موردی با این جستجو پیدا نشد!",
                                     fontWeight = FontWeight.Bold,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
@@ -1418,7 +1418,7 @@ private fun RoadmapStepCardMinimal(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "چرا اول باید اینو بخونی که بعدش بری سراغ بعدی؟",
+                        text = "❓ چرا اول باید اینو بخونی که بعدش بری سراغ بعدی؟",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -1433,7 +1433,7 @@ private fun RoadmapStepCardMinimal(
 
             // What to Master?
             Text(
-                text = "چه چیزهایی رو باید مسلط بشی:\n${step.whatToMaster}",
+                text = "📌 چه چیزهایی رو باید مسلط بشی:\n${step.whatToMaster}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1621,7 +1621,7 @@ private fun DiagnosticSearchAndFilterCardMinimal(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "رادار عیب‌یاب فوری: «در چی گیر کردی؟»",
+                text = "🔍 رادار عیب‌یاب فوری: «در چی گیر کردی؟»",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -1920,7 +1920,7 @@ private fun DiagnosticTroubleCardMinimal(
             ) {
                 Column(modifier = Modifier.padding(10.dp)) {
                     Text(
-                        text = "ریشه مشکل کجاست؟",
+                        text = "🔎 ریشه مشکل کجاست؟",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -1941,7 +1941,7 @@ private fun DiagnosticTroubleCardMinimal(
             ) {
                 Column(modifier = Modifier.padding(10.dp)) {
                     Text(
-                        text = "پیش‌نیاز واجبی که جا انداختی و باید بخونی:",
+                        text = "🚨 پیش‌نیاز واجبی که جا انداختی و باید بخونی:",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -1957,7 +1957,7 @@ private fun DiagnosticTroubleCardMinimal(
 
             // Quick 5-min cure
             Text(
-                text = "درمان ۵ دقیقه‌ای: ${trouble.quickFiveMinuteCure}",
+                text = "💡 درمان ۵ دقیقه‌ای: ${trouble.quickFiveMinuteCure}",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
@@ -2189,7 +2189,7 @@ private fun TopRankerTransformationFormulaCardMinimal(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = "چگونه از صفر مطلق به رتبه تک‌رقمی کنکور برسیم؟",
+                text = "🏆 چگونه از صفر مطلق به رتبه تک‌رقمی کنکور برسیم؟",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -3055,7 +3055,7 @@ private fun InteractiveRoadmapTreeNavigationCardMinimal(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "نمای درختی تعاملی پیش‌نیازها",
+                        text = "🌳 نمای درختی تعاملی پیش‌نیازها (Tree Navigation)",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -3370,7 +3370,7 @@ private fun RoadmapTreeNodeBranchItemMinimal(
                             color = if (isMastered) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant
                         ) {
                             Text(
-                                text = if (isMastered) "فتح‌شده" else "پیش‌نیاز کلیدی",
+                                text = if (isMastered) "✅ فتح‌شده" else "⚠️ پیش‌نیاز کلیدی",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isMastered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -3403,7 +3403,7 @@ private fun RoadmapTreeNodeBranchItemMinimal(
                         ) {
                             Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("پرش به درسنامه", style = MaterialTheme.typography.labelSmall)
+                            Text("🔗 پرش به درسنامه", style = MaterialTheme.typography.labelSmall)
                         }
                     } else {
                         Button(
