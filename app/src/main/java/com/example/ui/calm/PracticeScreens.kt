@@ -299,8 +299,8 @@ private fun PracticeScreenMinimal(viewModel: KonkoorViewModel, uiState: KonkoorU
                     },
                     {
                         PracticeGridCard(
-                            title = "کنکور و نهایی",
-                            subtitle = "آرشیو دفترچه سال‌های قبل",
+                            title = MinimalNames.EXAMS,
+                            subtitle = "کنکور و نهایی: آرشیو دفترچه سال‌های قبل",
                             icon = androidx.compose.material.icons.Icons.AutoMirrored.Outlined.Assignment,
                             accent = colors.primary,
                             onClick = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) },

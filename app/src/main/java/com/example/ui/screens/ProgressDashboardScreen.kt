@@ -490,7 +490,7 @@ private fun ProgressDashboardScreenMinimal(
                 .padding(top = 8.dp, bottom = 8.dp)
         ) {
             Column {
-                Row(
+                if (com.example.ui.calm.LocalMinimalHostTitle.current == null) Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -505,10 +505,10 @@ private fun ProgressDashboardScreenMinimal(
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
+                // ui-clarity: توضیح همیشگی ← یک خط + «i» (متن کامل با یک لمس)
+                com.example.ui.calm.MinimalHint(
                     text = "این گزارش فقط از کار واقعی تو ساخته می‌شود؛ هر جا داده کم باشد، به‌جای عدد حدسی «داده کافی نیست» می‌بینی.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
         }

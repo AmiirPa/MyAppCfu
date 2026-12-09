@@ -200,7 +200,7 @@ private fun RoadmapOverviewBannerMinimal(plan: MasterSmartPlan) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "نقشهٔ راه ۵ فازی تا قبولی ۱۴۰۶",
+                    text = "۵ فاز تا قبولی ۱۴۰۶", // ui-clarity: «نقشهٔ راه ۱۴۰۶» نام ابزار ۲۰ گامی است
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface
@@ -644,13 +644,19 @@ private fun RoadmapPhaseTimelineCardMinimal(
 
             if (phase.nextLessonId != null && phase.status != RoadmapPhaseStatus.COMPLETED) {
                 Spacer(Modifier.height(10.dp))
+                // ui-clarity: فقط فاز جاری دکمهٔ پررنگ دارد؛ فازهای بعدی دکمهٔ خطی (یک اقدام اصلی در صفحه).
+                val isCurrentPhase = phase.status == RoadmapPhaseStatus.CURRENT
                 Button(
                     onClick = { onOpenLesson(phase.nextLessonId) },
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
+                    colors = if (isCurrentPhase) ButtonDefaults.buttonColors(
                         containerColor = phaseColor,
                         contentColor = colors.onPrimary
+                    ) else ButtonDefaults.buttonColors(
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        contentColor = phaseColor
                     ),
+                    border = if (isCurrentPhase) null else androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(44.dp)

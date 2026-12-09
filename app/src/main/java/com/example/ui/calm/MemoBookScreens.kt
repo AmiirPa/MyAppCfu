@@ -316,7 +316,7 @@ private fun MemoBookScreenMinimal(subjectId: String?, nav: CalmNavigator) {
     ) {
         item(key = "hero") {
             com.example.ui.calm.art.IllustratedHero(
-                title = "دفترچهٔ حفظی کتاب‌ها",
+                title = MinimalNames.MEMO_BOOK_VIEW, // ui-clarity: قبلاً «دفترچهٔ حفظی کتاب‌ها»
                 subtitle = subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle + " • مطابق کتاب‌های چاپ ۱۴۰۵" }
                     ?: "قاعده، فرمول، جدول، تاریخ، آیه و واژه؛ مطابق کتاب‌های چاپ ۱۴۰۵ با شکل",
                 accent = accent,
@@ -876,7 +876,7 @@ private fun MemoFlipDeckMinimal(entries: List<MemoEntry>, store: MemorizedStore,
             ) {
                 Icon(Icons.Filled.Check, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(if (memorized) "حفظم ✓" else "بلد بودم")
+                Text(if (memorized) MinimalNames.MEMORIZED else "بلد بودم")
             }
             OutlinedButton(
                 onClick = { index = (i + 1).coerceAtMost(entries.lastIndex) },
@@ -896,7 +896,7 @@ fun MemoBookEntryCard(subjectId: String?, nav: CalmNavigator, modifier: Modifier
     val books = remember(subjectId) { (if (subjectId == null) MemoBank.all else MemoBank.forSubject(subjectId)).map { it.book.code }.distinct().size }
     GroupCard(modifier) {
         GroupRow(
-            title = "دفترچهٔ حفظی کتاب‌ها (جدول و شکل)",
+            title = if (com.example.ui.theme.isMinimalUi()) "${MinimalNames.MEMO_BOOK_VIEW} (جدول و شکل)" else "دفترچهٔ حفظی کتاب‌ها (جدول و شکل)",
             subtitle = "${faDigits(count)} مورد • ${faDigits(books)} کتاب • ${faDigits(figs)} شکل و جدول • کارت خودآزمایی",
             leading = { IconBubble(Icons.Filled.Style, size = 36.dp) },
             onClick = { nav.push(Route.MemoBook(subjectId)) },

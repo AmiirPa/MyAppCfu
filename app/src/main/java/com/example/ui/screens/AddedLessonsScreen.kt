@@ -429,7 +429,7 @@ private fun AddedLessonsScreenMinimal(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            if (com.example.ui.calm.LocalMinimalHostTitle.current != null) Spacer(Modifier.weight(1f)) else Text(
                 text = "فهرست همه درس‌ها",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,

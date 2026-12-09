@@ -376,6 +376,9 @@ fun CalmAppRoot(
         }
 
         Scaffold(
+            // ui-clarity: در مینیمال برچسب‌های تست به‌عنوان resource-id دیده می‌شوند تا اسکریپت عکس‌برداری
+            // بازشوهای «بیشتر» را با برچسب پایدار باز کند (بدون اثر بصری؛ کلاسیک دست‌نخورده).
+            modifier = if (minimalUi) Modifier.minimalTestTagsAsResourceId() else Modifier,
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbar) },

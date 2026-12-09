@@ -1059,7 +1059,8 @@ private fun RoadmapGuidanceIntroCardMinimal() {
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(10.dp))
-            Text(
+            com.example.ui.calm.MinimalHint( // ui-clarity: راهنمای همیشگی ← یک خط + «i»
+                modifier = Modifier.weight(1f),
                 text = "قانون طلایی زنجیره: هرگز گام بعدی را نخوان تا وقتی گام قبلی را تیک نزده‌ای! هر گام پیش‌نیاز قطعی گام بعدی است. با لمس دکمه «برو به این درسنامه» مستقیماً وارد مبحث می‌شوی.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface
@@ -1626,7 +1627,7 @@ private fun DiagnosticSearchAndFilterCardMinimal(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Text(
+            com.example.ui.calm.MinimalHint( // ui-clarity: راهنمای همیشگی ← یک خط + «i»
                 text = "اگر تستی را غلط می‌زنی یا درسی را نمی‌فهمی، مشکل از هوش تو نیست! فقط ۱ پیش‌نیاز را جا انداخته‌ای. مشکلت را پیدا کن تا مستقیماً به پیش‌نیاز هدایت شوی:",
                 style = MaterialTheme.typography.bodySmall
             )
@@ -2195,7 +2196,7 @@ private fun TopRankerTransformationFormulaCardMinimal(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Text(
+            com.example.ui.calm.MinimalHint( // ui-clarity: راهنمای همیشگی ← یک خط + «i»
                 text = "هیچ‌کس با رتبه ۱ به دنیا نیامده است! تفاوت رتبه‌های زیر ۱۰۰ با دیگران فقط در ۴ اصل علمی زیر است که اگر مو به مو پیاده کنی، جهش ترازت حتمی است:",
                 style = MaterialTheme.typography.bodySmall
             )
@@ -3060,7 +3061,7 @@ private fun InteractiveRoadmapTreeNavigationCardMinimal(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Text(
+                    com.example.ui.calm.MinimalHint( // ui-clarity: راهنمای همیشگی ← یک خط + «i»
                         text = "اگر مبحث پایه‌ای را یاد نگرفته‌ای، مستقیماً روی لینک پرش همان شاخه بزن تا وارد درسنامه یا کارگاه شوی!",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

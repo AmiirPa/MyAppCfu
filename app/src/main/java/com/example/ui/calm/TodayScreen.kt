@@ -830,7 +830,7 @@ private fun SectionLabelRowClassic(title: String, badge: String, accent: Color) 
 private fun SectionLabelRowMinimal(title: String, badge: String, accent: Color) {
     val c = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(title, style = minimalSectionTitleStyle(), color = minimalSectionTitleColor(), modifier = Modifier.weight(1f))
         // ui-declutter: برچسب خالی یعنی همان معنا در کارت زیرش آمده است.
         if (badge.isNotBlank()) Text(
             badge,

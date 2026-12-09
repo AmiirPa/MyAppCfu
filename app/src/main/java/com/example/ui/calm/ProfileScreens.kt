@@ -199,6 +199,25 @@ private fun ProfileScreenMinimal(
                     modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("profile_hero"),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)
                 ) {
+                    // ui-clarity: آواتار کوچک با حرف اول (همان «ف» کلاسیک) در دایرهٔ تینت ملایم، بدون حلقهٔ سنگین.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier
+                            .size(48.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(warmTint(colors.primary, 1.2f))
+                            .testTag("profile_avatar"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "ف",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = warmAccent(colors.primary)
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
                     Text(
                         "داوطلب فرهنگیان ۱۴۰۶",
                         style = MaterialTheme.typography.titleMedium,
@@ -221,6 +240,8 @@ private fun ProfileScreenMinimal(
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant
                         )
+                    }
+                    }
                     }
                     Spacer(Modifier.height(14.dp))
                     HorizontalDivider(thickness = 1.dp, color = colors.outlineVariant)
@@ -274,7 +295,7 @@ private fun ProfileScreenMinimal(
                     )
                 }
 
-                SectionHeader("برنامه")
+                SectionHeader(MinimalNames.SETTINGS_GROUP) // ui-clarity: «برنامه» با «برنامه‌ریز» اشتباه می‌شد
                 GroupCard {
                     GroupRow(
                         title = "تنظیمات",

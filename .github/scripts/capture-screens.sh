@@ -210,6 +210,46 @@ sys.exit(1)
 ' "$1"
 }
 
+# ui-clarity: on_tag TAG -> «TAG x y» when a node with that Compose testTag (resource-id; Minimal exposes
+# testTagsAsResourceId) is on screen. tap_tag TAG [N] scrolls down up to N small steps until it is visible and taps it.
+on_tag() {
+  adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import re, sys, xml.etree.ElementTree as ET
+tag = sys.argv[1]
+raw = sys.stdin.buffer.read().decode("utf-8", "ignore")
+try:
+    root = ET.fromstring(raw or "<hierarchy/>")
+except Exception:
+    sys.exit(1)
+for n in root.iter("node"):
+    rid = n.get("resource-id") or ""
+    if rid == tag or rid.endswith("/" + tag):
+        m = re.findall(r"\d+", n.get("bounds") or "")
+        if len(m) == 4:
+            x1, y1, x2, y2 = map(int, m)
+            if x2 > x1 and y2 > y1:
+                print(tag, (x1 + x2) // 2, (y1 + y2) // 2)
+                sys.exit(0)
+sys.exit(1)
+' "$1"
+}
+tap_tag() {   # tap_tag TAG [scroll_steps] -> 0 when tapped
+  local hit
+  for i in $(seq 0 "${2:-0}"); do
+    if hit=$(on_tag "$1"); then
+      adb shell input tap "$(echo "$hit" | awk '{print $(NF-1)}')" "$(echo "$hit" | awk '{print $NF}')"
+      sleep 1.5
+      echo "tap_tag $1 at $(echo "$hit" | awk '{print $(NF-1), $NF}')"
+      return 0
+    fi
+    scroll_small; sleep 1.2
+  done
+  echo "WARN tap_tag: $1 not found"
+  return 1
+}
+
 # scroll_find "A|B" N: scrolls down (small steps) up to N times until one of the labels is visible.
 scroll_find() {
   local hit
@@ -356,6 +396,11 @@ settings_underline() {
   $TAP "من"; sleep 1.5
   $TAP "تنظیمات"; sleep 2
   local hit
+  # ui-clarity: در مینیمال این کلید داخل «بیشتر»ِ کارت «متن و خواندن» است (بسته به‌طور پیش‌فرض):
+  # اول همان بازشو (testTag settings_more_reading) باز می‌شود. در کلاسیک این برچسب نیست و همان جست‌وجوی قبلی کار می‌کند.
+  if ! on_screen "خط زیر نکته‌های مهم" > /dev/null; then
+    tap_tag settings_more_reading 16 || true
+  fi
   if hit=$(scroll_find "خط زیر نکته‌های مهم" 24); then
     bring_up "$(echo "$hit" | awk '{print $NF}')"
     shot "K2_settings_underline_${tag}" 2
@@ -395,7 +440,7 @@ key_exam_review() {
   launch
   $TAP "ابزارها"; sleep 1.5
   $TAP "تمرین و آزمون"; sleep 2
-  tap_label "کنکور و نهایی" 4; sleep 3
+  tap_label "آزمون‌های کنکور و نهایی|کنکور و نهایی" 4; sleep 3  # ui-clarity: نام یکدست در مینیمال
   shot K3_exam_hall 2
   tap_label "کنکور سراسری ۱۴۰۵" 4; sleep 3
   tap_label "شروع دوباره از اول|شروع جلسه" 8; sleep 3
@@ -477,6 +522,11 @@ for SUBJ in "عربی|عربی، زبان قرآن ۱|ar" "فارسی|فارسی
   $TAP "$S"; sleep 2
   $TAP "$B" --contains; sleep 2
   $TAP "درس" --contains --index 1; shot "14_marks_${K}_intro" 3
+  # ui-clarity: راهنمای رنگ‌ها (legend) در مینیمال داخل «بیشتر دربارهٔ این درس» است (testTag lesson_more_card_toggle).
+  if tap_tag lesson_more_card_toggle 6; then
+    if hit=$(scroll_find "راهنمای رنگ‌ها" 4); then bring_up "$(echo "$hit" | awk '{print $NF}')"; fi
+    shot "14_marks_${K}_legend" 2
+  fi
   scroll_down; shot "14_marks_${K}_intro_2" 2
   $TAP "متوجه شدم"; shot "14_marks_${K}_step1" 3
   scroll_down; shot "14_marks_${K}_step1_2" 2
