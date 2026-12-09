@@ -196,10 +196,11 @@ try:
     root = ET.fromstring(raw or "<hierarchy/>")
 except Exception:
     sys.exit(1)
+exact = len(sys.argv) > 2 and sys.argv[2] == "exact"
 for lab in labels:
     for n in root.iter("node"):
         t = (n.get("text") or "") + " " + (n.get("content-desc") or "")
-        if lab in t:
+        if (lab in ((n.get("text") or "").strip(), (n.get("content-desc") or "").strip())) if exact else (lab in t):
             m = re.findall(r"\d+", n.get("bounds") or "")
             if len(m) == 4:
                 x1, y1, x2, y2 = map(int, m)
@@ -207,8 +208,13 @@ for lab in labels:
                     print(lab, (x1 + x2) // 2, (y1 + y2) // 2)
                     sys.exit(0)
 sys.exit(1)
-' "$1"
+' "$1" "${2:-}"
 }
+# The reader's hint line «هر بخش را که فهمیدی، «متوجه شدم» را بزن.» also contains «متوجه شدم», and a
+# substring match tapped that hint instead of the button (run 48340432206: the page never advanced, the walk
+# to the تنوین page took 22 min per pass and the run timed out). Step buttons are matched exactly.
+next_btn() { on_screen "متوجه شدم" exact; }
+prev_btn() { on_screen "قبلی" exact; }
 
 # scroll_find "A|B" N: scrolls down (small steps) up to N times until one of the labels is visible.
 scroll_find() {
@@ -281,6 +287,10 @@ key_onboarding() {
 # by page (scrolling, then «متوجه شدم» to the next step) until one is on screen.
 IMPORTANT="قانون طلایی|یادت باشد|رابطهٔ کلیدی|نکتهٔ مهم|قاعدهٔ طلایی"
 in_reader() { on_screen "بستن درس" > /dev/null; }
+# The app reopens on the last bottom tab, so after a section that ended on «دروس» (lesson search) a fresh
+# launch landed there and «شروع»/«ادامه» missed: 09_lesson/09b were shots of the Subjects tab with its search
+# field focused. Paths that start from Today tap the «امروز» tab first.
+go_today() { $TAP "امروز"; sleep 1.5; }
 open_arabic10_lesson() {
   # Same path as 09_lesson in the tour, which reliably opened this lesson: «امروز» › «شروع».
   # At 360dp (density 480) «شروع» sits under the bottom bar, so a tap there hit «دروس» (run 48074171111):
@@ -316,12 +326,12 @@ lesson_underline() {
       found="$hit"; break
     fi
     # Next step of the lesson.
-    if nx=$(on_screen "متوجه شدم"); then
+    if nx=$(next_btn); then
       adb shell input tap "$(echo "$nx" | awk '{print $(NF-1)}')" "$(echo "$nx" | awk '{print $NF}')"
       sleep 3
     else
       scroll_down; sleep 1
-      if nx=$(on_screen "متوجه شدم"); then
+      if nx=$(next_btn); then
         adb shell input tap "$(echo "$nx" | awk '{print $(NF-1)}')" "$(echo "$nx" | awk '{print $NF}')"
         sleep 3
       fi
@@ -447,20 +457,19 @@ smoke_check() {   # smoke_check NAME A B  -> page must change between A and B
   fi
 }
 tap_hit() { adb shell input tap "$(echo "$1" | awk '{print $(NF-1)}')" "$(echo "$1" | awk '{print $NF}')"; }
-# Opens «پایه از صفر ۱» and walks (forward, then back) to the page with «تنوین رفع»; brings it to the top.
-TANVIN="تنوین رفع|تنوین نصب|تنوین جر"
+# Opens «پایه از صفر ۱» on its first page («مقدمه»): its topic chips carry تشدید/تنوین with harakat
+# («تَشْدید (شَدَّة)», «تَنْوین», «تاءٌ مَرْبوطَة»), so the same page is compared before/after every setting
+# without walking through the steps (one UI dump per check on a `-gpu guest` emulator costs ~8 s).
+TANVIN="تاءٌ مَرْبوطَة|تَنْوین|تَشْدید"
 goto_tanvin_page() {
   open_arabic10_lesson || { echo "smoke: reader did not open" | tee -a "$OUT/smoke.txt"; return 1; }
-  local hit nx i
-  for i in $(seq 1 14); do
-    if hit=$(scroll_find "$TANVIN" 5); then bring_up "$(echo "$hit" | awk '{print $NF}')"; sleep 2; return 0; fi
-    if nx=$(on_screen "متوجه شدم"); then tap_hit "$nx"; sleep 3; else scroll_down; fi
+  local i nx
+  for i in 1 2 3 4 5 6; do   # the reader reopens on the last section; go back to «مقدمه»
+    on_screen "$TANVIN" > /dev/null && return 0
+    if nx=$(prev_btn); then tap_hit "$nx"; sleep 3; else break; fi
   done
-  for i in $(seq 1 14); do
-    if nx=$(on_screen "قبلی"); then tap_hit "$nx"; sleep 3; fi
-    if hit=$(scroll_find "$TANVIN" 5); then bring_up "$(echo "$hit" | awk '{print $NF}')"; sleep 2; return 0; fi
-  done
-  echo "smoke: «تنوین رفع» page not found" | tee -a "$OUT/smoke.txt"
+  on_screen "$TANVIN" > /dev/null && return 0
+  echo "smoke: تنوین/تشدید page not found" | tee -a "$OUT/smoke.txt"
   return 1
 }
 open_settings_find() {  # open_settings_find LABEL
@@ -488,11 +497,17 @@ key_arabic_smoke() {
   : > "$OUT/smoke.txt"
   tanvin_shot A1_arabic_tanvin_light_360dp
   # step back and forward from this page
-  local nx
-  if nx=$(on_screen "قبلی"); then tap_hit "$nx"; sleep 3; fi
-  shot A2_arabic_step_back_light_360dp 2
-  if nx=$(on_screen "متوجه شدم"); then tap_hit "$nx"; sleep 3; fi
+  # step forward (counter must read «گام ۱ از …») and back to «مقدمه»
+  local nx c
+  if nx=$(next_btn); then tap_hit "$nx"; sleep 3; fi
   shot A3_arabic_step_forward_light_360dp 2
+  if c=$(on_screen "گام ۱ از"); then
+    echo "step_counter: $(adb exec-out cat /sdcard/ui.xml 2>/dev/null | grep -o 'text="گام [^"]*"' | head -1) at ${c#گام ۱ از }" | tee -a "$OUT/smoke.txt"; echo "SMOKE PASS step_counter" | tee -a "$OUT/smoke.txt"
+  else
+    echo "::error::SMOKE FAIL step_counter: «گام ۱ از …» not shown after «متوجه شدم»" | tee -a "$OUT/smoke.txt"; SMOKE_FAIL=1
+  fi
+  if nx=$(prev_btn); then tap_hit "$nx"; sleep 3; fi
+  shot A2_arabic_step_back_light_360dp 2
   # Arabic font: «لطیف» (clearly different from the default «شهرزاد جدید»)
   settings_tap "فونت عبارات عربی" "لطیف" S1_settings_arabic_font_lateef
   tanvin_shot A4_arabic_tanvin_font_lateef
@@ -607,7 +622,7 @@ adb shell input text "Vision"; sleep 2
 adb shell input keyevent KEYCODE_BACK; shot 02c_subjects_search 2
 
 # Today's pick -> lesson + lesson memorization
-launch
+launch; go_today
 $TAP "شروع"; $TAP "ادامه"; shot 09_lesson 3
 scroll_down; shot 09a_lesson_intro_scrolled 2
 $TAP "قسمت‌های حفظی این درس"; shot 09c_lesson_memorize 2
@@ -740,7 +755,7 @@ shot 14_landscape_today 3
 $TAP "دروس"; shot 14b_landscape_subjects 2
 scroll_down; sleep 1
 $TAP "علوم و فنون ادبی"; shot 14c_landscape_subject 2
-launch
+launch; go_today
 $TAP "شروع"; $TAP "ادامه"; shot 14d_landscape_lesson 3
 adb shell settings put system user_rotation 0
 }
@@ -756,7 +771,7 @@ $TAP "دروس"; shot 15b_tablet_subjects 2
 $TAP "علوم و فنون ادبی"; shot 15c_tablet_subject 2
 launch
 $TAP "ابزارها"; shot 15d_tablet_tools 2
-launch
+launch; go_today
 $TAP "شروع"; $TAP "ادامه"; shot 15e_tablet_lesson 3
 # tablet landscape
 adb shell settings put system user_rotation 1
