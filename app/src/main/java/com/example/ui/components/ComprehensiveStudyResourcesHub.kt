@@ -122,6 +122,16 @@ fun ComprehensiveStudyResourcesHubCard(
     onOpenLesson: (String) -> Unit = {},
     onNavigateTab: (AppTab) -> Unit = {}
 ) {
+    if (com.example.ui.theme.isMinimalUi()) ComprehensiveStudyResourcesHubCardMinimal(modifier = modifier, onOpenLesson = onOpenLesson, onNavigateTab = onNavigateTab) else ComprehensiveStudyResourcesHubCardClassic(modifier = modifier, onOpenLesson = onOpenLesson, onNavigateTab = onNavigateTab)
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun ComprehensiveStudyResourcesHubCardClassic(
+    modifier: Modifier = Modifier,
+    onOpenLesson: (String) -> Unit = {},
+    onNavigateTab: (AppTab) -> Unit = {}
+) {
     var selectedCategoryTab by remember { mutableIntStateOf(0) }
     var searchQuery by remember { mutableStateOf("") }
     var tabNoticeExpanded by remember { mutableStateOf(false) }
@@ -318,6 +328,182 @@ fun ComprehensiveStudyResourcesHubCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun ComprehensiveStudyResourcesHubCardMinimal(
+    modifier: Modifier = Modifier,
+    onOpenLesson: (String) -> Unit = {},
+    onNavigateTab: (AppTab) -> Unit = {}
+) {
+    var selectedCategoryTab by remember { mutableIntStateOf(0) }
+    var searchQuery by remember { mutableStateOf("") }
+    var tabNoticeExpanded by remember { mutableStateOf(false) }
+    val expandedItemMap = remember { mutableStateMapOf<String, Boolean>() }
+    val userOwnedResourceMap = remember { mutableStateMapOf<String, Boolean>() }
+
+    val filteredResources = remember(selectedCategoryTab, searchQuery) {
+        comprehensiveResourceDataset.filter { item ->
+            val matchTab = item.categoryTab == selectedCategoryTab
+            val matchQuery = searchQuery.isBlank() ||
+                    item.title.contains(searchQuery, ignoreCase = true) ||
+                    item.authorOrPublisher.contains(searchQuery, ignoreCase = true) ||
+                    item.summary.contains(searchQuery, ignoreCase = true)
+            matchTab && matchQuery
+        }
+    }
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("comprehensive_study_resources_hub_card"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // هدر گرادیانی بخش منابع — هم‌خانوادهٔ سربرگ‌های بقیهٔ اپ
+            // (فقط ظاهر؛ گرادیان از رنگ‌های scheme می‌آید).
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "مرجع جامع و رسمی منابع کنکور انسانی و فرهنگیان ۱۴۰۶",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "منابع مصوب سازمان سنجش، ضرایب، کتب تستی رتبه‌برترها، منابع نهایی و مصاحبه",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // تب‌های دسته‌بندی منابع (قابل اسکرول و خوانا بدون شکستن کلمات و چندخطی شدن ناموزون)
+            ScrollableTabRow(
+                selectedTabIndex = selectedCategoryTab,
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.primary,
+                edgePadding = 0.dp,
+                divider = { HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant) },
+                modifier = Modifier
+                    .fillMaxWidth()
+            ) {
+                resourceCategoryTabs.forEachIndexed { index, title ->
+                    val isSelected = selectedCategoryTab == index
+                    Tab(
+                        selected = isSelected,
+                        onClick = { selectedCategoryTab = index },
+                        text = {
+                            Text(
+                                text = title.substringAfter(' '),
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    )
+                }
+            }
+
+            // فیلد جستجوی سریع
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("resource_search_input"),
+                placeholder = { Text("جستجو در نام کتاب، درس، انتشارات یا سرفصل...", style = MaterialTheme.typography.bodySmall) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "جستجو",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+            )
+
+            // توضیح سربرگ فعال
+            val tabNotice = when (selectedCategoryTab) {
+                0 -> "📌 منابع زیر طبق آخرین اصلاحیه رسمی سازمان سنجش آموزش کشور برای آزمون اختصاصی تربیت معلم و دانشگاه فرهنگیان ۱۴۰۶ الزامی هستند (ضرایب ۳ و ۲)."
+                1 -> "📌 کتب درسی و بودجه‌بندی رسمی دفترچه‌های ۱ و ۲ کنکور سراسری انسانی به همراه سال چاپ مجاز کتب و ضرایب سنجش."
+                2 -> "📌 پیشنهاد طلایی رتبه‌های زیر ۱۰۰ کنکور انسانی: تفکیک شده در ۳ سطح آموزشی (از صفر تا تسلط تستی و کتاب‌های جامع)."
+                3 -> "📌 منابع رسمی و کتاب‌های تمرینی برای کسب نمره ۲۰ در امتحانات نهایی خرداد دوازدهم (با تاثیر ۶۰ درصدی قطعی در قبولی)."
+                else -> "📌 منابع کتبی و شفاهی پرسش‌های مصاحبه عمومی، گزینش عقیدتی-سیاسی، احکام شرعی و کانون ارزیابی شایستگی معلمی."
+            }
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = tabNotice.removePrefix("📌 "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(10.dp),
+                    lineHeight = 18.sp
+                )
+            }
+
+            // لیست کارت‌های منابع (فهرست کتاب: فاصله یکدست و بزرگ‌تر)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                if (filteredResources.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "منبعی با عبارت جستجو شده یافت نشد.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    filteredResources.forEachIndexed { index, item ->
+                        // key پایدار: با تغییر فیلتر/جستجو، کارت‌ها به‌جای
+                        // ترکیب دوبارهٔ همه، فقط جابه‌جا/حذف/اضافه می‌شوند.
+                        key(item.id) {
+                            val isOwned = userOwnedResourceMap[item.id] == true
+
+                            ResourceItemCard(
+                                item = item,
+                                listIndex = index,
+                                isExpanded = true,
+                                isOwned = isOwned,
+                                onToggleExpand = {},
+                                onToggleOwned = { userOwnedResourceMap[item.id] = !isOwned },
+                                onOpenLesson = onOpenLesson
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /**
  * گرادیان خیلی ملایم هم‌خانوادهٔ رنگ موضوع برای کارت منبع:
  * کارت بازشده گرادیان پررنگ‌تر، ردیف بسته فقط یک هالهٔ ملایم می‌گیرد.
@@ -350,6 +536,19 @@ private fun softChipGradient(accent: Color, fromAlpha: Float = 0.20f, toAlpha: F
 
 @Composable
 private fun ResourceItemCard(
+    item: ComprehensiveResourceItem,
+    listIndex: Int,
+    isExpanded: Boolean,
+    isOwned: Boolean,
+    onToggleExpand: () -> Unit,
+    onToggleOwned: () -> Unit,
+    onOpenLesson: (String) -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) ResourceItemCardMinimal(item = item, listIndex = listIndex, isExpanded = isExpanded, isOwned = isOwned, onToggleExpand = onToggleExpand, onToggleOwned = onToggleOwned, onOpenLesson = onOpenLesson) else ResourceItemCardClassic(item = item, listIndex = listIndex, isExpanded = isExpanded, isOwned = isOwned, onToggleExpand = onToggleExpand, onToggleOwned = onToggleOwned, onOpenLesson = onOpenLesson)
+}
+
+@Composable
+private fun ResourceItemCardClassic(
     item: ComprehensiveResourceItem,
     listIndex: Int,
     isExpanded: Boolean,
@@ -650,6 +849,272 @@ private fun ResourceItemCard(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                                Text(
+                                    text = item.goldenTip,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    lineHeight = 18.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResourceItemCardMinimal(
+    item: ComprehensiveResourceItem,
+    listIndex: Int,
+    isExpanded: Boolean,
+    isOwned: Boolean,
+    onToggleExpand: () -> Unit,
+    onToggleOwned: () -> Unit,
+    onOpenLesson: (String) -> Unit
+) {
+    // لهجهٔ آیکون‌های کارت: وقتی رنگ پویا روشن است از رنگ سیستم (تصویر زمینه)
+    // می‌آید؛ وقتی خاموش است همان رنگ موضوع منبع می‌ماند (الگوی Home).
+    Card(
+        shape = RoundedCornerShape(14.dp),
+        // پس‌زمینهٔ گرادیانی روی خود کارت می‌نشیند، پس رنگ یکدست کارت شفاف است
+        // تا گرادیان دیده شود؛ رنگ پایهٔ گرادیان همان surfaceContainerLow قبلی است.
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(
+            1.dp,
+            if (isOwned) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.outlineVariant
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // ردیف عنوان و بج‌ها
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    // دایرهٔ شمارهٔ فارسی — گرادیان ملایم هم‌خانوادهٔ لهجهٔ کارت
+                    // (اندازه ۳۴dp، شکل دایره و متن داخلش دست نخورده‌اند.)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(28.dp)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                    ) {
+                        Text(
+                            text = BidiFormatter.toPersianDigits((listIndex + 1).toString()),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    // فهرست کتاب: ردیف بسته فقط تیتر تک‌خطی؛ نویسنده/ناشر فقط در نمای بازشده
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+            }
+
+            // جزئیات آکاردئونی باز شده (خلاصه، نویسنده/ناشر و ضریب فقط اینجاست)
+            // (بدون AnimatedVisibility: انیمیشن expandVertically داخل LazyColumn
+            //  گاهی ارتفاع کارت را اشتباه اندازه می‌گرفت و فضای خالی بزرگ می‌ساخت.)
+            if (isExpanded) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(top = 4.dp)
+                ) {
+                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
+                    // نویسنده/ناشر، ضریب و خلاصه — فقط در نمای بازشده
+                    // چیپ نویسنده/ناشر: گرادیان خیلی ملایم هم‌خانوادهٔ رنگ موضوع
+                    Box {
+                        Text(
+                            text = "${item.authorOrPublisher} • ${item.gradeOrTarget}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    // چیپ ضریب: گرادیان ملایم رنگ موضوع + حاشیهٔ نازک هم‌رنگ
+                    Box(
+                        modifier = Modifier
+                            .border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                    ) {
+                        Text(
+                            text = item.coefficientOrWeight,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                    Text(
+                        text = item.summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                        lineHeight = 19.sp
+                    )
+
+                    // سال چاپ و مرجع
+                    // (متن weight دارد تا دکمه «علامت‌گذاری تهیه کتاب» جای طبیعی خودش را
+                    //  بگیرد؛ قبلاً متن بدون weight تمام عرض ردیف را می‌گرفت و دکمه
+                    //  با عرض صفر اندازه‌گیری می‌شد: هم نامرئی بود، هم متنش در عرض صفر
+                    //  خط‌به‌خط می‌شکست و ردیف را چندصد پیکسل بلند می‌کرد — همان فضای
+                    //  خالی بزرگی که در اسکرین‌شات دیده می‌شد.)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "سال چاپ مجاز سنجش: ${item.authorizedEditionYear}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        // تیک منبع تهیه شده — دکمهٔ گرادیانی ملایم با حاشیهٔ هم‌رنگ
+                        // (متن، آیکون و منطق onToggleOwned دست نخورده‌اند.)
+                        Box(
+                            modifier = Modifier
+                                .border(
+                                    width = 1.dp,
+                                    color = if (isOwned) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.outlineVariant,
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { onToggleOwned() }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (isOwned) Icons.Default.CheckCircle else Icons.Default.Bookmark,
+                                    contentDescription = null,
+                                    tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = if (isOwned) "تهیه کرده‌ام ✓" else "علامت‌گذاری تهیه کتاب",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+
+                    // سرفصل‌ها و فصول دقیق — گرادیان خیلی ملایم هم‌خانوادهٔ رنگ موضوع
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "سرفصل‌ها، مباحث و فصول امتحانی این منبع:",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            item.exactChaptersOrTopics.forEachIndexed { idx, chapter ->
+                                Text(
+                                    text = "• ${BidiFormatter.formatMixedPersianText(chapter)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    lineHeight = 18.sp
+                                )
+                            }
+                        }
+                    }
+
+                    // استراتژی مطالعه رتبه‌ها — گرادیان ملایم secondaryContainer
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                text = "شیوه و استراتژی مطالعه پیشنهادی رتبه‌های تک‌رقمی:",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = item.studyStrategy,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                lineHeight = 18.sp
+                            )
+                        }
+                    }
+
+                    // نکته طلایی و دامی کنکور — گرادیان ملایم tertiaryContainer
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Lightbulb,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = "نکته کنکوری و تله طراحان آزمون:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
                                     text = item.goldenTip,
