@@ -255,7 +255,7 @@ internal object LessonSourceIndexData {
         "ElementaryMiddleMissingPractices1406.lessons",
         "SupplementaryLibrary.unwiredSources",
     )
-    val coreSources: IntArray = intArrayOf(1, 2, 3, 5, 6, 7, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 28, 29, 34, 40, 46, 47, 48, 60, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 86, 88, 89, 93, 94, 95, 96, 98, 99, 100, 102, 104, 105, 106, 107, 109, 110, 112, 113, 114, 118, 119, 120, 122, 123, 124, 125, 126, 127, 128, 130, 248)
+    val coreSources: IntArray = intArrayOf(1, 2, 3, 5, 6, 7, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 28, 29, 34, 40, 46, 47, 48, 60, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 86, 88, 89, 93, 94, 95, 96, 98, 99, 100, 102, 104, 105, 106, 107, 109, 110, 112, 113, 114, 118, 119, 120, 122, 123, 124, 125, 126, 127, 128, 130, 248)
     val bySubject: Array<Pair<String, IntArray>> = arrayOf(
         "fonoon" to intArrayOf(5, 6, 10, 11, 12, 19, 22, 23, 67, 84, 86, 88, 89, 93, 94, 112, 123),
         "math" to intArrayOf(3, 7, 23, 95, 99, 102, 105, 119),
@@ -264,7 +264,7 @@ internal object LessonSourceIndexData {
         "sociology" to intArrayOf(5, 16, 17, 22, 68, 69, 70, 71, 72, 106, 118, 120, 126),
         "history" to intArrayOf(72, 100, 106, 120),
         "geography" to intArrayOf(16, 17, 18, 21, 22, 72, 79, 80, 81, 82, 83, 100, 107, 113, 127, 248),
-        "psychology" to intArrayOf(3),
+        "psychology" to intArrayOf(3, 20, 25, 126, 128),
         "economics" to intArrayOf(3),
         "farsi" to intArrayOf(16, 17, 18, 20, 21, 28, 29, 34, 40, 95, 98, 119),
         "dini" to intArrayOf(16, 73, 76, 77, 78, 109, 120, 123, 127),

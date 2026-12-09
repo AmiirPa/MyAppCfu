@@ -54,7 +54,11 @@ object LessonIdAliases {
     /** همهٔ نگاشت‌ها در یک نقشه (اولین منبع برنده است). */
     val all: Map<String, String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         val out = HashMap<String, String>()
-        for (m in sources) for ((k, v) in m) out.putIfAbsent(k, v)
+        for (m in sources) for ((k, v) in m) {
+            // درس تکمیلی بازگردانده خودش در مسیر اصلی است؛ پیشرفتش نباید به درس کتاب منتقل شود.
+            if (com.example.data.curriculum.RestoredSupplementary1406.isRestored(k)) continue
+            out.putIfAbsent(k, v)
+        }
         out
     }
 
