@@ -36,7 +36,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -99,7 +99,31 @@ enum class LessonPart(val glyph: GlyphKind) {
 
 /** رنگ تأکیدی هر نوع بخش، ساخته‌شده از تم فعلی تا با همهٔ تم‌ها هماهنگ بماند. */
 @Composable
-fun lessonPartAccent(part: LessonPart): Color {
+fun lessonPartAccent(part: LessonPart): Color =
+    if (com.example.ui.theme.isWarmTextColors()) lessonPartAccentWarm(part) else lessonPartAccentClassic(part)
+
+/**
+ * «رنگ‌بندی متن‌ها › هماهنگ با مینیمال»: همان معناها (قاعده، مثال، دام، حفظی، …) با پالت نرم برگرفته از
+ * نقش‌های رنگ تم فعلی (مینیمال گرم)، خوانا در روشن و تیره.
+ */
+@Composable
+private fun lessonPartAccentWarm(part: LessonPart): Color {
+    val c = MaterialTheme.colorScheme
+    return when (part) {
+        LessonPart.INTRO, LessonPart.STEP, LessonPart.SUMMARY, LessonPart.NOTE -> c.primary
+        LessonPart.EXAMPLE -> c.tertiary
+        LessonPart.SOLUTION -> lerp(c.primary, c.tertiary, 0.4f)
+        LessonPart.CHECK -> c.secondary
+        LessonPart.TRAP -> lerp(c.error, c.tertiary, 0.25f)
+        LessonPart.MEMORY -> lerp(c.secondary, c.error, 0.22f)
+        LessonPart.GLOSSARY -> lerp(c.secondary, c.onSurfaceVariant, 0.3f)
+        LessonPart.FORMULA -> lerp(c.tertiary, c.primary, 0.35f)
+        LessonPart.DIAGRAM -> lerp(c.primary, c.secondary, 0.4f)
+    }
+}
+
+@Composable
+private fun lessonPartAccentClassic(part: LessonPart): Color {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red + c.background.green + c.background.blue < 1.5f
     val amber = if (dark) Color(0xFFFFB74D) else Color(0xFFB26A00)

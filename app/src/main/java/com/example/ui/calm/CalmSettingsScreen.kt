@@ -30,7 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,6 +89,21 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     if (style == com.example.ui.theme.UiStyle.MINIMAL)
                         "ساده و گرم: رنگ‌های نرم هر درس، تصویرهای کوچک، بدون شلوغی و پس‌زمینهٔ تزئینی. شکل‌ها و نمودارهای آموزشی درس‌ها همیشه نمایش داده می‌شوند."
                     else "رابط کاربری کامل با همهٔ تصاویر، رنگ‌ها، کارت‌ها، انیمیشن‌ها و پس‌زمینه‌ها."
+                )
+                // رنگ‌بندی متن‌ها: رنگ‌های معنایی متن درس (قاعده، حفظی، دام، مثال، هایلایت، سرتیتر، پیوند)
+                SettingDivider()
+                SettingLabel("رنگ‌بندی متن‌ها")
+                val textColors = com.example.ui.theme.rememberTextColorStyle()
+                val textOptions = com.example.ui.theme.TextColorStyle.entries
+                Segmented(
+                    options = textOptions.map { it.label },
+                    selected = textOptions.indexOf(textColors),
+                    tagPrefix = "text_colors"
+                ) { i -> com.example.ui.theme.TextColorState.update(context, textOptions[i]) }
+                SettingHint(
+                    if (textColors == com.example.ui.theme.TextColorStyle.WARM)
+                        "رنگ‌های متن درس (فرمول، حفظی، دام، مثال، هایلایت‌ها و سرتیترها) با پالت نرم همین سبک هماهنگ می‌شوند."
+                    else "رنگ‌های اصلی متن درس، دقیقاً مثل نسخهٔ کلاسیک."
                 )
             }
         }

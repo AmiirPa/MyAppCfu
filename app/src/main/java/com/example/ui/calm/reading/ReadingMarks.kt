@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -68,7 +68,68 @@ data class MarkPalette(
 }
 
 @Composable
-fun rememberMarkPalette(@Suppress("UNUSED_PARAMETER") accent: Color): MarkPalette {
+fun rememberMarkPalette(@Suppress("UNUSED_PARAMETER") accent: Color): MarkPalette =
+    if (com.example.ui.theme.isWarmTextColors()) rememberMarkPaletteWarm() else rememberMarkPaletteClassic(accent)
+
+/**
+ * «رنگ‌بندی متن‌ها › هماهنگ با مینیمال»: همان دسته‌های معنایی و همان شکل هایلایت‌ها، اما رنگ پایهٔ هر دسته
+ * از نقش‌های رنگ تم فعلی (مینیمال گرم) ساخته می‌شود و با همان آزمون کنتراست (≥ ۴٫۵) خوانا می‌ماند.
+ */
+@Composable
+private fun rememberMarkPaletteWarm(): MarkPalette {
+    val controller = LocalAppThemeController.current
+    val cs = MaterialTheme.colorScheme
+    val surface = cs.surface
+    val onSurface = cs.onSurface
+    val dark = surface.red + surface.green + surface.blue < 1.2f
+    val hl = controller.isHighlighterEnabled
+    val ul = controller.isUnderlineKeyPointsEnabled
+    return remember(cs, hl, ul) {
+        val l = { a: Color, b: Color, t: Float -> androidx.compose.ui.graphics.lerp(a, b, t) }
+        val base: Map<AnnotationCategory, Color> = mapOf(
+            AnnotationCategory.KEY_POINT to cs.primary,
+            AnnotationCategory.KEY_TERM to l(cs.primary, cs.secondary, 0.45f),
+            AnnotationCategory.DEFINITION to cs.secondary,
+            AnnotationCategory.RULE to l(cs.tertiary, cs.primary, 0.3f),
+            AnnotationCategory.TRAP to l(cs.error, cs.tertiary, 0.25f),
+            AnnotationCategory.EXAMPLE to cs.tertiary,
+            AnnotationCategory.DATE_NAME to l(cs.tertiary, onSurface, 0.35f),
+            AnnotationCategory.KONKOOR to l(cs.error, cs.primary, 0.45f),
+            AnnotationCategory.ARABIC_WORD to l(cs.primary, onSurface, 0.2f),
+            AnnotationCategory.VERSE to l(cs.secondary, cs.primary, 0.35f),
+            AnnotationCategory.EMPHASIS to l(cs.primary, onSurface, 0.35f)
+        )
+        buildWarmMarkPalette(surface, onSurface, dark, hl, ul, base)
+    }
+}
+
+/** پالت گرم: همان منطق [buildMarkPalette] با رنگ‌های پایهٔ برگرفته از تم. */
+fun buildWarmMarkPalette(
+    surface: Color, onSurface: Color, dark: Boolean, highlightOn: Boolean, underlineOn: Boolean,
+    base: Map<AnnotationCategory, Color>
+): MarkPalette {
+    val s = surface.toArgb()
+    val text = HashMap<AnnotationCategory, Color>()
+    val bg = HashMap<AnnotationCategory, Color>()
+    val line = HashMap<AnnotationCategory, Color>()
+    for (cat in AnnotationCategory.entries) {
+        val b = (base[cat] ?: onSurface).toArgb()
+        val bgs = ArrayList<Int>(3)
+        bgs.add(s)
+        if (highlightOn) for (v in 0..1) {
+            val sv = AnnotationStyles.styleFor(cat, v)
+            if (sv.bgAlpha(dark) > 0f) bgs.add(0, AnnotationStyles.blend(s, b, sv.bgAlpha(dark)))
+        }
+        val ink = if (cat == AnnotationCategory.DATE_NAME) onSurface.toArgb() else b
+        text[cat] = Color(AnnotationStyles.readableOn(ink, bgs, 4.5))
+        if (highlightOn) bg[cat] = Color(b)
+        line[cat] = Color(AnnotationStyles.readable(b, s, 3.0))
+    }
+    return MarkPalette(dark, text, bg, highlightOn, underlineOn, line)
+}
+
+@Composable
+private fun rememberMarkPaletteClassic(@Suppress("UNUSED_PARAMETER") accent: Color): MarkPalette {
     val controller = LocalAppThemeController.current
     val surface = MaterialTheme.colorScheme.surface
     val onSurface = MaterialTheme.colorScheme.onSurface
