@@ -106,7 +106,7 @@ fun DepthCard(modifier: Modifier = Modifier, padding: Dp = 18.dp, content: @Comp
     val k = LocalK.current
     val shape = RoundedCornerShape(24.dp)
     val bg = if (k.dark) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLowest
-    Column(modifier.shadow(if (k.dark) 0.dp else 6.dp, shape, ambientColor = k.grad1.copy(alpha = 0.25f), spotColor = k.grad1.copy(alpha = 0.25f))
+    Column(modifier
         .clip(shape).background(bg)
         .let { if (k.vivid) it.background(Brush.verticalGradient(listOf(k.grad1.copy(alpha = 0.16f), k.grad2.copy(alpha = 0.06f)))) else it }
         .let { if (k.dark) it.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape) else it }
@@ -119,7 +119,7 @@ fun GradientHeader(modifier: Modifier = Modifier, brush: Brush? = null, padding:
     val k = LocalK.current
     val shape = RoundedCornerShape(26.dp)
     CompositionLocalProvider(LocalContentColor provides Color.White) {
-        Column(modifier.shadow(8.dp, shape, ambientColor = k.grad1.copy(alpha = 0.4f), spotColor = k.grad1.copy(alpha = 0.4f)).clip(shape)
+        Column(modifier.clip(shape)
             .background(brush ?: k.gradient).padding(padding), content = content)
     }
 }

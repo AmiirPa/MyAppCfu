@@ -118,8 +118,10 @@ private val CalmDark: ColorScheme = darkColorScheme(
 )
 
 /** رنگ «درست» واضح برای بازخورد سؤال‌ها و تکمیل درس‌ها. */
-val CalmSuccess: Color @Composable get() =
-    if (MaterialTheme.colorScheme.background.red < 0.5f) Color(0xFF34D399) else Color(0xFF059669)
+val CalmSuccess: Color @Composable get() = with(ir.konkur.planner.ui.theme.HarmonyHelper) {
+    // سبز «درست» هماهنگ با طرح تُنال (فام کمی به‌سوی رنگ اصلی، تُن مناسب روز/شب)
+    Color(0xFF1E8E4E).harmonizedFor(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.background.red < 0.5f)
+}
 
 val CalmShapes = calmShapes(1f)
 

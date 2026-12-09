@@ -234,7 +234,7 @@ private fun StudyWidgetConfigureScreen(
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 2.dp,
-                shadowElevation = 6.dp
+                shadowElevation = 0.dp
             ) {
                 Row(
                     modifier = Modifier
