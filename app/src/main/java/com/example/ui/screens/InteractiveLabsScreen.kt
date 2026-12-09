@@ -141,6 +141,12 @@ private val presetVerses = listOf(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun InteractiveLabsScreen(initialLab: Int = -1, initialMode: Int = 0) {
+    if (com.example.ui.theme.isMinimalUi()) InteractiveLabsScreenMinimal(initialLab = initialLab, initialMode = initialMode) else InteractiveLabsScreenClassic(initialLab = initialLab, initialMode = initialMode)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun InteractiveLabsScreenClassic(initialLab: Int = -1, initialMode: Int = 0) {
     var selectedLabIndex by remember { mutableIntStateOf(initialLab) }
     var topSectionMode by remember { mutableIntStateOf(initialMode) } // 0 = 8 Labs, 1 = Trees & Animations, 2 = Top Rankers & Social Tricks
     val primaryColor = MaterialTheme.colorScheme.primary
@@ -413,6 +419,242 @@ fun InteractiveLabsScreen(initialLab: Int = -1, initialMode: Int = 0) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
+private fun InteractiveLabsScreenMinimal(initialLab: Int = -1, initialMode: Int = 0) {
+    var selectedLabIndex by remember { mutableIntStateOf(initialLab) }
+    var topSectionMode by remember { mutableIntStateOf(initialMode) } // 0 = 8 Labs, 1 = Trees & Animations, 2 = Top Rankers & Social Tricks
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val labTabs = listOf(
+        Triple("۱. جمع‌بندی نکات حفظی کنکور و نهایی", "رمزگردانی، کلمات کلیدی و نکات پرتکرار دروس انسانی", primaryColor),
+        Triple("۲. تمرین تقطیع عروض و قافیه", "تقطیع هجایی، تشخیص وزن سماعی و قواعد قافیه", primaryColor),
+        Triple("۳. تمرین حل معادله و علامت‌ها در ریاضی", "حل گام‌به‌گام معادلات، کسرها و عبارت‌های جبری", primaryColor),
+        Triple("۴. جدول و تمرین صرف ۱۴ صیغه عربی", "صرف فعل ماضی، مضارع، امر و تشخیص اوزان ثلاثی مزید", primaryColor),
+        Triple("۵. خلاصه قواعد و گرامر زبان انگلیسی", "زمان‌ها، معلوم و مجهول، جملات شرطی و ضمایر موصولی", primaryColor),
+        Triple("۶. تمرین مربع تقابل و قضایای منطق", "تناقض، تضاد، دخول تحت تضاد، تداخل و قیاس‌ها", primaryColor),
+        Triple("۷. فرمول‌های اقتصاد و نکات علوم انسانی", "مسائل سود، مالیات، استهلاک، عرضه و تقاضا و جامعه‌شناسی", primaryColor),
+        Triple("۸. تخمین تراز فرهنگیان ۱۴۰۶", "محاسبه تراز کل، سوابق تحصیلی نهایی و دفترچه فرهنگیان", primaryColor)
+    )
+    val labIcons = listOf(
+        Icons.Default.School,
+        Icons.Default.MusicNote,
+        Icons.Default.Calculate,
+        Icons.Default.Translate,
+        Icons.Default.Translate,
+        Icons.Default.GraphicEq,
+        Icons.Default.Calculate,
+        Icons.Default.School
+    )
+
+    if (selectedLabIndex < 0) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .testTag("labs_vertical_list"),
+            contentPadding = PaddingValues(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 88.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            item(key = "labs_header") {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = "کارگاه‌های عملی و نمودارهای آموزشی",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val modes = listOf(
+                                0 to "کارگاه‌ها",
+                                1 to "نمودارها",
+                                2 to "نکات رتبه‌ها",
+                                3 to "لغت و اشعار"
+                            )
+                            modes.forEach { (idx, label) ->
+                                val selected = topSectionMode == idx
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable { topSectionMode = idx }
+                                        .testTag("labs_mode_$idx"),
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp,
+                                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                                    )
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (topSectionMode == 1) {
+                item(key = "labs_visual_zoom_pan_and_animator") {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        AllSubjectsMindMapAndCodingExplorerCard()
+                        VisualMemoryTreeAndTimelineCard()
+                        FifteenChartFamiliesGalleryCard()
+                    }
+                }
+            } else if (topSectionMode == 2) {
+                item(key = "labs_top_rankers_hub") {
+                    TopRankersAndSocialTricksHub()
+                }
+            } else if (topSectionMode == 3) {
+                item(key = "labs_comprehensive_lexicon_poetry_hub") {
+                    ComprehensiveLexiconAndPoetryHubCard()
+                }
+            } else {
+                item(key = "all_subjects_mindmap_and_coding_atlas") {
+                    AllSubjectsMindMapAndCodingExplorerCard()
+                }
+                items(labTabs.size, key = { "lab_tab_$it" }, contentType = { "lab_tab" }) { index ->
+                    val (title, subtitle, _) = labTabs[index]
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable { selectedLabIndex = index }
+                            .testTag("lab_tab_$index"),
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Box(
+                                modifier = Modifier.size(32.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = labIcons[index],
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = BidiFormatter.formatMixedPersianText(title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = BidiFormatter.formatMixedPersianText(subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "ورود ←",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        androidx.activity.compose.BackHandler {
+            selectedLabIndex = -1
+        }
+        val currentLab = labTabs.getOrElse(selectedLabIndex) { labTabs.first() }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { selectedLabIndex = -1 }
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .testTag("back_to_labs_list_btn"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = BidiFormatter.formatMixedPersianText(currentLab.first),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "بازگشت به فهرست کارگاه‌های عملی",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        text = "بازگشت ←",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            when (selectedLabIndex) {
+                0 -> MnemonicAcronymVaultLabView()
+                1 -> AroozProsodyLabView()
+                2 -> MathStepByStepSolverView()
+                3 -> ArabicPatternAnalyzerView()
+                4 -> EnglishGrammarAntiConfusionLabView()
+                5 -> PhilosophyAndLogicSquareLabView()
+                6 -> HumanitiesComprehensiveSuperLabView()
+                7 -> FarhangianScoreSimulatorView()
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun AroozProsodyLabView() {
     var selectedVerseIndex by remember { mutableIntStateOf(0) }
     var customWordInput by remember { mutableStateOf("آسمانِ آبی") }
@@ -432,7 +674,7 @@ private fun AroozProsodyLabView() {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Box(
+                    if (!com.example.ui.theme.isMinimalUi()) Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(6.dp)
@@ -502,7 +744,8 @@ private fun AroozProsodyLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                border = if (com.example.ui.theme.isMinimalUi()) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+                elevation = if (com.example.ui.theme.isMinimalUi()) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -595,7 +838,8 @@ private fun AroozProsodyLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                border = if (com.example.ui.theme.isMinimalUi()) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+                elevation = if (com.example.ui.theme.isMinimalUi()) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -705,7 +949,8 @@ private fun MathStepByStepSolverView() {
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                border = if (com.example.ui.theme.isMinimalUi()) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+                elevation = if (com.example.ui.theme.isMinimalUi()) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -897,7 +1142,8 @@ private fun MathStepByStepSolverView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                border = if (com.example.ui.theme.isMinimalUi()) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+                elevation = if (com.example.ui.theme.isMinimalUi()) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -1010,7 +1256,8 @@ private fun MathStepByStepSolverView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                border = if (com.example.ui.theme.isMinimalUi()) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+                elevation = if (com.example.ui.theme.isMinimalUi()) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -1373,7 +1620,8 @@ private fun ArabicPatternAnalyzerView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                border = if (com.example.ui.theme.isMinimalUi()) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+                elevation = if (com.example.ui.theme.isMinimalUi()) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -1504,7 +1752,8 @@ private fun ArabicPatternAnalyzerView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                border = if (com.example.ui.theme.isMinimalUi()) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+                elevation = if (com.example.ui.theme.isMinimalUi()) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -2189,7 +2438,8 @@ private fun MnemonicAcronymVaultLabView() {
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                border = if (com.example.ui.theme.isMinimalUi()) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+                elevation = if (com.example.ui.theme.isMinimalUi()) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
