@@ -75,8 +75,16 @@ object LessonFigureRegistry {
     /** شکل‌های یک درس؛ برای نسخهٔ «کتابخانهٔ اختیاری» (شناسهٔ opt-…) شکل‌های درس منبع را هم برمی‌گرداند. */
     fun forLesson(lessonId: String): List<LessonFigure> =
         byLessonId[lessonId]
-            ?: com.example.data.catalog.OptionalLibrary1406.sourceIdOf(lessonId)?.let { byLessonId[it] }
+            // lesson-perf: فقط برای شناسهٔ «opt-…» و فقط اگر کتابخانهٔ اختیاری ساخته شده؛ پیش‌تر هر درسِ بی‌شکل
+            // (بیشتر درس‌ها) در اولین ترکیب خواننده، کل کتابخانهٔ اختیاری را روی ترد UI می‌ساخت.
+            ?: optionalSourceId(lessonId)?.let { byLessonId[it] }
             ?: emptyList()
+
+    private fun optionalSourceId(lessonId: String): String? {
+        val lib = com.example.data.catalog.OptionalLibrary1406
+        // درسِ «opt-…» از خود کتابخانه آمده (پس ساخته شده)؛ بقیه فقط وقتی کتابخانه از پیش ساخته شده باشد.
+        return if (lib.isBuilt || lessonId.startsWith(lib.ID_PREFIX)) lib.sourceIdOf(lessonId) else null
+    }
 
     fun forStep(lessonId: String, afterStep: Int): List<LessonFigure> =
         forLesson(lessonId).filter { it.afterStep == afterStep }
