@@ -32,6 +32,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -125,6 +127,8 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         // ───────── متن و خواندن ─────────
         item(key = "reading") {
             SettingsGroup("متن و خواندن") {
+                PersianFontRow()
+                SettingDivider()
                 SettingLabel("اندازهٔ متن درس")
                 val readingSteps = listOf(0.9f, 1f, 1.12f, 1.25f)
                 val rIdx = readingSteps.indices.minByOrNull { kotlin.math.abs(readingSteps[it] - prefs.readingScale) } ?: 1
@@ -153,6 +157,9 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
             }
         }
 
+        // ───────── فونت عربی (فقط متن عربی؛ reading/ArabicFontSettings.kt) — بسته، کنار «متن و خواندن» ─────────
+        item(key = "arabic_font") { com.example.ui.calm.reading.ArabicFontSettingsCard() }
+
         // ───────── درس و مطالعه ─────────
         item(key = "study") {
             SettingsGroup("درس و مطالعه") {
@@ -180,8 +187,6 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
             }
         }
 
-        // ───────── فونت عربی (فقط متن عربی؛ reading/ArabicFontSettings.kt) ─────────
-        item(key = "arabic_font") { com.example.ui.calm.reading.ArabicFontSettingsCard() }
 
         // ───────── حرکت و لمس ─────────
         item(key = "motion") {
@@ -229,6 +234,44 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
 }
 
 /* ───────────── اجزای تنظیمات ───────────── */
+
+/** قلم فارسی کل برنامه: وزیرمتن یا یک فایل ttf/otf از گوشی (فقط متن فارسی؛ عربی کارت جدا دارد). */
+@Composable
+private fun PersianFontRow() {
+    val controller = LocalAppThemeController.current
+    var message by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            message = controller.importCustomFontFromUri(uri).fold(
+                onSuccess = { "قلم «$it» روی برنامه اعمال شد" },
+                onFailure = { it.message ?: "فایل فونت خوانده نشد" }
+            )
+        }
+    }
+    val current = controller.customFontName ?: "وزیرمتن (پیش‌فرض)"
+    SettingLabel("قلم فارسی برنامه")
+    Text(
+        current,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.testTag("persian_font_current")
+    )
+    Row(Modifier.fillMaxWidth().padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+        androidx.compose.material3.OutlinedButton(
+            onClick = { message = null; picker.launch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream")) },
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("persian_font_import")
+        ) { Text("فونت از گوشی") }
+        if (controller.customFontName != null) {
+            androidx.compose.material3.OutlinedButton(
+                onClick = { controller.resetToDefaultFont(); message = "برگشت به وزیرمتن" },
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("persian_font_reset")
+            ) { Text("برگشت به وزیرمتن") }
+        }
+    }
+    message?.let { SettingHint(it) }
+}
 
 @Composable
 private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
