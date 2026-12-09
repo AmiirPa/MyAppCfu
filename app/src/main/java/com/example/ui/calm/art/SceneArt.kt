@@ -473,7 +473,7 @@ fun AvatarOrbitArt(initial: String, modifier: Modifier = Modifier) {
             drawCircle(c.primary.copy(alpha = 0.15f + 0.1f * pulse.value), u * (0.34f + 0.02f * pulse.value), center)
             drawCircle(Brush.linearGradient(listOf(c.primary, c.tertiary)), u * 0.28f, center)
         }
-        androidx.compose.material3.Text(
+        com.example.ui.calm.reading.ArabicAwareText(
             text = initial,
             style = MaterialTheme.typography.headlineMedium,
             color = Color.White
