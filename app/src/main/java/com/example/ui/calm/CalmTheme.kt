@@ -132,13 +132,13 @@ fun calmShapes(factor: Float): Shapes = Shapes(
     extraLarge = RoundedCornerShape((32 * factor).dp)
 )
 
-/** گوشه‌های مینیمال مدرن: کارت/دکمه ۱۲، کوچک‌ها ۸–۱۰، فقط بزرگ‌ترین پله ۱۶. */
+/** گوشه‌های مینیمال مدرن (سبک پیکسل): ۸/۱۲/۱۶/۲۴/۲۸ — برگه‌ها و پنجره‌ها ۲۸. */
 val minimalShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(12.dp),
-    extraLarge = RoundedCornerShape(16.dp)
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 /** نسخهٔ مشکی خالص (AMOLED) سطح‌های تیره برای صفحه‌های OLED. */
@@ -253,6 +253,15 @@ class CalmPrefs(context: Context) {
     var minimalModern by mutableStateOf(prefs.getBoolean(KEY_MINIMAL_MODERN, true))
         private set
 
+    /** ترتیب فهرست درس‌ها (مشترک بین همهٔ فهرست‌ها)؛ پیش‌فرض «ضریب». */
+    var subjectSort by mutableStateOf(SubjectSort.fromName(prefs.getString(KEY_SUBJECT_SORT, null)))
+        private set
+
+    fun updateSubjectSort(value: SubjectSort) {
+        subjectSort = value
+        prefs.edit().putString(KEY_SUBJECT_SORT, value.name).apply()
+    }
+
     fun updateMinimalModern(value: Boolean) {
         minimalModern = value
         prefs.edit().putBoolean(KEY_MINIMAL_MODERN, value).apply()
@@ -285,6 +294,7 @@ class CalmPrefs(context: Context) {
         const val KEY_PALETTE = "calm_palette_v7"
         const val KEY_START_LEVEL = "start_level_v7"
         const val KEY_MINIMAL_MODERN = "minimal_modern_v1"
+        const val KEY_SUBJECT_SORT = "subject_sort_v1"
     }
 }
 
@@ -331,7 +341,8 @@ fun CalmTheme(content: @Composable () -> Unit) {
         }
         when {
             // مینیمال مدرن: پلکان خنثی + فقط یک رنگ تأکیدی (رنگ اصلی پالت/رنگ پویا).
-            minimal -> base.toMinimalModern(dark, amoled)
+            // مینیمال مدرن (سبک پیکسل): رنگ پویا یا پالت، با پله‌های تُنال واضح‌تر
+            minimal -> if (amoled) base.amoledBlack() else base.toMinimalModern(dark, dynamicEnabled)
             amoled -> base.amoledBlack()
             else -> base
         }

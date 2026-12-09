@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.LocalAppThemeController
+import com.example.ui.calm.ds.minimalHeroColor
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -320,8 +321,8 @@ fun IllustratedHero(
 }
 
 /**
- * سطح قاب بالای صفحه در ظاهر «مینیمال مدرن»: رنگ زغالیِ وارونه و تخت (روز) یا یک پله
- * روشن‌تر از زمینه با خط مویی (شب)؛ گوشهٔ ۲۰، بدون گرادیان، بافت، درخشش، ستاره یا سایه.
+ * سطح قاب بالای صفحه در ظاهر «مینیمال مدرن» (سبک پیکسل): رنگ اصلی تخت (روز) یا ظرف رنگ
+ * اصلی (شب)؛ گوشهٔ ۲۸، بدون گرادیان، بافت، درخشش، ستاره یا سایه.
  * متن روی آن همیشه سفید است، پس اجزای پایین قاب (حلقه، نوار، تراشه) در هر دو تم خوانا می‌مانند.
  */
 @Composable
@@ -335,21 +336,12 @@ fun MinimalHeroSurface(
 ) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
-    val amoled = dark && c.background == Color.Black
-    val ink = when {
-        !dark -> com.example.ui.calm.ds.Minimal.heroInkLight
-        amoled -> com.example.ui.calm.ds.Minimal.heroInkAmoled
-        else -> com.example.ui.calm.ds.Minimal.heroInkDark
-    }
+    val ink = remember(c.primary, c.primaryContainer, dark) { c.minimalHeroColor(dark) }
     val shape = RoundedCornerShape(com.example.ui.calm.ds.Minimal.hero)
-    val line = com.example.ui.calm.ds.hairline()
     var m = modifier
         .fillMaxWidth()
         .clip(shape)
         .background(ink)
-        .then(
-            if (dark) Modifier.border(line, Color.White.copy(alpha = 0.08f), shape) else Modifier
-        )
         .let { if (tag != null) it.testTag(tag) else it }
     if (onClick != null) {
         val interaction = remember { MutableInteractionSource() }
@@ -361,7 +353,7 @@ fun MinimalHeroSurface(
 /** برچسب کوچک بالای عنوان با یک نقطهٔ رنگی کوچک (تنها لکهٔ رنگ قاب). */
 @Composable
 fun MinimalEyebrow(text: String, accent: Color, modifier: Modifier = Modifier) {
-    val dot = remember(accent) { lerp(accent, Color.White, 0.35f) }
+    val dot = remember(accent) { lerp(accent, Color.White, 0.55f) }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
         Spacer(Modifier.width(8.dp))
@@ -641,6 +633,8 @@ fun NightAmbience(modifier: Modifier = Modifier) {
  */
 @Composable
 fun SteppingPathArt(done: Int, total: Int, accent: Color, modifier: Modifier = Modifier, onDark: Boolean = false) {
+    // مینیمال مدرن: تصویر تزئینی مسیر حذف می‌شود (عدد پیشرفت کنارش نوشته شده است).
+    if (com.example.ui.calm.ds.minimalModern()) return
     val pulse = rememberBreath(1800, still = 0.6f)
     val track = if (onDark) Color.White.copy(alpha = 0.35f) else MaterialTheme.colorScheme.outlineVariant
     val fill = if (onDark) Color.White else accent

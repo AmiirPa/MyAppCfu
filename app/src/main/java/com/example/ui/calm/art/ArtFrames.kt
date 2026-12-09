@@ -125,14 +125,12 @@ fun ArtSectionFrame(
     val dark = c.background.red < 0.5f
     val minimal = com.example.ui.calm.ds.minimalModern()
     val shape = RoundedCornerShape(if (minimal) com.example.ui.calm.ds.Minimal.card else 28.dp)
-    val line = com.example.ui.calm.ds.hairline()
     Column(
         modifier
             .fillMaxWidth()
             .then(if (minimal) Modifier else Modifier.darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 28.dp, spread = 8.dp))
             .clip(shape)
-            .background(if (minimal) c.surface else if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest)
-            .then(if (minimal) Modifier.border(line, c.outlineVariant, shape) else Modifier)
+            .background(if (minimal) (if (dark) c.surfaceContainerHigh else c.surfaceContainer) else if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest)
             .let { if (tag != null) it.testTag(tag) else it }
     ) {
         ArtHeaderStrip(title, subtitle, accent, glyph)
@@ -162,14 +160,12 @@ fun ExpandableArtEntry(
     val dark = c.background.red < 0.5f
     val minimal = com.example.ui.calm.ds.minimalModern()
     val shape = RoundedCornerShape(if (minimal) com.example.ui.calm.ds.Minimal.card else 26.dp)
-    val line = com.example.ui.calm.ds.hairline()
     Column(
         modifier
             .fillMaxWidth()
             .then(if (minimal) Modifier else Modifier.darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 26.dp, spread = 8.dp))
             .clip(shape)
-            .background(if (minimal) c.surface else if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest)
-            .then(if (minimal) Modifier.border(line, c.outlineVariant, shape) else Modifier)
+            .background(if (minimal) (if (dark) c.surfaceContainerHigh else c.surfaceContainer) else if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest)
             .let { if (tag != null) it.testTag(tag) else it }
     ) {
         ArtHeaderStrip(

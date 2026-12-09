@@ -140,7 +140,7 @@ private fun ChoiceCard(
         modifier = Modifier.fillMaxWidth().testTag(tag)
     ) {
         Row(Modifier.padding(Space.l), verticalAlignment = Alignment.CenterVertically) {
-            val showArt = art != null && com.example.ui.theme.rememberUiPrefs().showIllustrations
+            val showArt = art != null && com.example.ui.calm.art.illustrationsOn()
             Box(
                 Modifier
                     .size(if (showArt) 64.dp else 44.dp)
