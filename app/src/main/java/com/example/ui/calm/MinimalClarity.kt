@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -166,4 +167,4 @@ fun minimalToolTitle(id: ToolId): String = when (id) {
 /** برچسب‌های تست را برای uiautomator (resource-id) آشکار می‌کند؛ فقط مینیمال، بدون اثر بصری. */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun Modifier.minimalTestTagsAsResourceId(): Modifier =
-    this.semantics { androidx.compose.ui.semantics.testTagsAsResourceId = true }
+    this.semantics { testTagsAsResourceId = true }
