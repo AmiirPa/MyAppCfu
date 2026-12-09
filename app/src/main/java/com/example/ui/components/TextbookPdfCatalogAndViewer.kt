@@ -123,6 +123,47 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Castle
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.HistoryEdu
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.LocalCafe
+import androidx.compose.material.icons.outlined.NotificationImportant
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Park
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Report
+import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.Stairs
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.Swipe
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Traffic
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.WbTwilight
+import androidx.compose.material.icons.outlined.WorkspacePremium
 
 data class OfficialTextbookPdf(
     val bookId: String,
@@ -2801,14 +2842,16 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                 }
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
-                                    Text(
-                                        text = BidiFormatter.formatMixedPersianText("📕 ${book.title}"),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                    G9IconLabel(icon = Icons.Outlined.AutoStories, tint = MaterialTheme.colorScheme.onSurface) {
+                                        Text(
+                                            text = BidiFormatter.formatMixedPersianText("${book.title}"),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                     Text(
                                         text = BidiFormatter.formatMixedPersianText("${book.editionYear} • کد رسمی: ${book.ministryCode}"),
                                         style = MaterialTheme.typography.labelSmall,
@@ -2826,13 +2869,15 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                 shape = RoundedCornerShape(50),
                                 border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f))
                             ) {
-                                Text(
-                                    text = if (isPrintBitmapMode) "🎨 نمای گرافیکی کتاب" else "🖨️ نمای چاپی A4",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = accentColor,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                )
+                                G9IconLabelOpt(icon = g9LeadIcon(if (isPrintBitmapMode) "🎨 نمای گرافیکی کتاب" else "🖨️ نمای چاپی A4"), tint = accentColor) {
+                                    Text(
+                                        text = g9NoEmoji(if (isPrintBitmapMode) "🎨 نمای گرافیکی کتاب" else "🖨️ نمای چاپی A4"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = accentColor,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    )
+                                }
                             }
                         }
 
@@ -2907,11 +2952,13 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                     shape = RoundedCornerShape(50),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
-                                    Text(
-                                        text = "📑 فهرست",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold
-                                    )
+                                    G9IconLabel(icon = Icons.Outlined.Bookmarks, tint = MaterialTheme.colorScheme.primary) {
+                                        Text(
+                                            text = "فهرست",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -2979,13 +3026,15 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                                         shape = RoundedCornerShape(10.dp),
                                                         modifier = Modifier.fillMaxWidth()
                                                     ) {
-                                                        Text(
-                                                            text = BidiFormatter.formatMixedPersianText("🎨 نقشه گرافیکی و ساختار استاندارد این کتاب درسی"),
-                                                            style = MaterialTheme.typography.labelLarge,
-                                                            fontWeight = FontWeight.Bold,
-                                                            color = Color.White,
-                                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                                        )
+                                                        G9IconLabel(icon = Icons.Outlined.Palette, tint = Color.White) {
+                                                            Text(
+                                                                text = BidiFormatter.formatMixedPersianText("نقشه گرافیکی و ساختار استاندارد این کتاب درسی"),
+                                                                style = MaterialTheme.typography.labelLarge,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = Color.White,
+                                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                                            )
+                                                        }
                                                     }
                                                     Row(
                                                         modifier = Modifier.fillMaxWidth(),
@@ -3025,25 +3074,29 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                                             }
                                                         }
                                                     }
-                                                    Text(
-                                                        text = BidiFormatter.formatMixedPersianText(
-                                                            "👈 برای ورق زدن صفحات کتاب، صفحه را به چپ یا راست بکشید یا روی هر فصل کلیک کنید."
-                                                        ),
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = accentColor
-                                                    )
+                                                    G9IconLabel(icon = Icons.Outlined.Swipe, tint = accentColor) {
+                                                        Text(
+                                                            text = BidiFormatter.formatMixedPersianText(
+                                                                "برای ورق زدن صفحات کتاب، صفحه را به چپ یا راست بکشید یا روی هر فصل کلیک کنید."
+                                                            ),
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = accentColor
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
 
                                         item {
-                                            Text(
-                                                text = BidiFormatter.formatMixedPersianText("📐 سرفصل‌های رسمی وزارت آموزش و پرورش (${book.title}):"),
-                                                style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = accentColor
-                                            )
+                                            G9IconLabel(icon = Icons.Outlined.Straighten, tint = accentColor) {
+                                                Text(
+                                                    text = BidiFormatter.formatMixedPersianText("سرفصل‌های رسمی وزارت آموزش و پرورش (${book.title}):"),
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = accentColor
+                                                )
+                                            }
                                         }
 
                                         itemsIndexed(book.officialChapters, key = { i, _ -> "official_ch_$i" }, contentType = { _, _ -> "official_chapter" }) { idx, chapterTitle ->
@@ -3085,12 +3138,14 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                         if (lessons.isNotEmpty()) {
                                             item {
                                                 Spacer(modifier = Modifier.height(4.dp))
-                                                Text(
-                                                    text = BidiFormatter.formatMixedPersianText("📚 صفحات درس‌به‌درس با گرافیک، جدول و فرمول (کلیک برای باز شدن صفحه):"),
-                                                    style = MaterialTheme.typography.titleSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = accentColor
-                                                )
+                                                G9IconLabel(icon = Icons.Outlined.LibraryBooks, tint = accentColor) {
+                                                    Text(
+                                                        text = BidiFormatter.formatMixedPersianText("صفحات درس‌به‌درس با گرافیک، جدول و فرمول (کلیک برای باز شدن صفحه):"),
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = accentColor
+                                                    )
+                                                }
                                             }
 
                                             itemsIndexed(lessons, key = { i, _ -> "book_lesson_$i" }, contentType = { _, _ -> "book_lesson" }) { idx, lesson ->
@@ -3133,13 +3188,15 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                                             color = accentColor,
                                                             shape = RoundedCornerShape(50)
                                                         ) {
-                                                            Text(
-                                                                text = BidiFormatter.formatMixedPersianText("صفحه ${idx + 2} ⬅"),
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                fontWeight = FontWeight.Bold,
-                                                                color = Color.White,
-                                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                                            )
+                                                            G9IconLabelOpt(icon = g9LeadIcon(BidiFormatter.formatMixedPersianText("صفحه ${idx + 2} ⬅")), tint = Color.White) {
+                                                                Text(
+                                                                    text = g9NoEmoji(BidiFormatter.formatMixedPersianText("صفحه ${idx + 2} ⬅")),
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = Color.White,
+                                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                                                )
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -3185,7 +3242,7 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                                             verticalAlignment = Alignment.CenterVertically
                                                         ) {
                                                             Text(
-                                                                text = BidiFormatter.formatMixedPersianText("🎯 چکیده و هدف این فصل از کتاب:"),
+                                                                text = BidiFormatter.formatMixedPersianText("چکیده و هدف این فصل از کتاب:"),
                                                                 style = MaterialTheme.typography.titleSmall,
                                                                 fontWeight = FontWeight.Bold,
                                                                 color = accentColor,
@@ -3289,13 +3346,15 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
                                                                 modifier = Modifier.fillMaxWidth()
                                                             ) {
-                                                                BiDiText(
-                                                                    text = "💡 رمز طلایی کتاب: ${com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick)}",
-                                                                    style = MaterialTheme.typography.bodySmall,
-                                                                    fontWeight = FontWeight.Bold,
-                                                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                                    modifier = Modifier.padding(10.dp)
-                                                                )
+                                                                G9IconLabelOpt(icon = g9LeadIcon("💡 رمز طلایی کتاب: ${com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick)}"), tint = MaterialTheme.colorScheme.onSecondaryContainer) {
+                                                                    BiDiText(
+                                                                        text = g9NoEmoji("💡 رمز طلایی کتاب: ${com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick)}"),
+                                                                        style = MaterialTheme.typography.bodySmall,
+                                                                        fontWeight = FontWeight.Bold,
+                                                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                                        modifier = Modifier.padding(10.dp)
+                                                                    )
+                                                                }
                                                             }
                                                         }
                                                     }
@@ -3314,23 +3373,29 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                                         modifier = Modifier.padding(14.dp),
                                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                                     ) {
-                                                        Text(
-                                                            text = BidiFormatter.formatMixedPersianText("⚡ ${advMethod.methodTitle}"),
-                                                            style = MaterialTheme.typography.titleSmall,
-                                                            fontWeight = FontWeight.Bold,
-                                                            color = MaterialTheme.colorScheme.tertiary
-                                                        )
-                                                        BiDiText(
-                                                            text = "🔑 کد رمز حافظه:\n${advMethod.mnemonicCode}",
-                                                            style = MaterialTheme.typography.bodySmall,
-                                                            fontWeight = FontWeight.Bold,
-                                                            color = MaterialTheme.colorScheme.onSurface
-                                                        )
-                                                        BiDiText(
-                                                            text = "🚀 الگوریتم ۵ ثانیه‌ای حل تست:\n${advMethod.fiveSecondAlgorithm}",
-                                                            style = MaterialTheme.typography.bodySmall,
-                                                            color = MaterialTheme.colorScheme.onSurface
-                                                        )
+                                                        G9IconLabel(icon = Icons.Outlined.Bolt, tint = MaterialTheme.colorScheme.tertiary) {
+                                                            Text(
+                                                                text = BidiFormatter.formatMixedPersianText("${advMethod.methodTitle}"),
+                                                                style = MaterialTheme.typography.titleSmall,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.tertiary
+                                                            )
+                                                        }
+                                                        G9IconLabelOpt(icon = g9LeadIcon("🔑 کد رمز حافظه:\n${advMethod.mnemonicCode}"), tint = MaterialTheme.colorScheme.onSurface) {
+                                                            BiDiText(
+                                                                text = g9NoEmoji("🔑 کد رمز حافظه:\n${advMethod.mnemonicCode}"),
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.onSurface
+                                                            )
+                                                        }
+                                                        G9IconLabelOpt(icon = g9LeadIcon("🚀 الگوریتم ۵ ثانیه‌ای حل تست:\n${advMethod.fiveSecondAlgorithm}"), tint = MaterialTheme.colorScheme.onSurface) {
+                                                            BiDiText(
+                                                                text = g9NoEmoji("🚀 الگوریتم ۵ ثانیه‌ای حل تست:\n${advMethod.fiveSecondAlgorithm}"),
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                color = MaterialTheme.colorScheme.onSurface
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             }
@@ -3348,12 +3413,14 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                                             modifier = Modifier.padding(14.dp),
                                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                                         ) {
-                                                            Text(
-                                                                text = "🏆 کادر جمع‌بندی فرمول‌ها و قواعد طلایی فصل:",
-                                                                style = MaterialTheme.typography.titleSmall,
-                                                                fontWeight = FontWeight.Bold,
-                                                                color = accentColor
-                                                            )
+                                                            G9IconLabel(icon = com.example.ui.calm.CalmSvgIcons.ExamTrophy, tint = accentColor) {
+                                                                Text(
+                                                                    text = "کادر جمع‌بندی فرمول‌ها و قواعد طلایی فصل:",
+                                                                    style = MaterialTheme.typography.titleSmall,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = accentColor
+                                                                )
+                                                            }
                                                             lesson.goldenFormulas.forEachIndexed { fIdx, gf ->
                                                                 SmartDiagramAndFormulaBlock(
                                                                     rawText = "${fIdx + 1}) $gf",
@@ -3368,12 +3435,14 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                             // ۷. کادر نمونه سوالات حل‌شده امتحانی و کنکوری
                                             if (lesson.workedExamples.isNotEmpty()) {
                                                 item {
-                                                    Text(
-                                                        text = "✏️ کادر نمونه سوالات امتحانی و کنکوری حل‌شده:",
-                                                        style = MaterialTheme.typography.titleSmall,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = accentColor
-                                                    )
+                                                    G9IconLabel(icon = Icons.Outlined.Edit, tint = accentColor) {
+                                                        Text(
+                                                            text = "کادر نمونه سوالات امتحانی و کنکوری حل‌شده:",
+                                                            style = MaterialTheme.typography.titleSmall,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = accentColor
+                                                        )
+                                                    }
                                                 }
                                                 itemsIndexed(lesson.workedExamples, key = { i, _ -> "worked_ex_$i" }, contentType = { _, _ -> "worked_example" }) { exIdx, ex ->
                                                     Surface(
@@ -3393,23 +3462,27 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                                                 color = MaterialTheme.colorScheme.onSurface
                                                             )
                                                             HorizontalDivider(color = accentColor.copy(alpha = 0.2f))
-                                                            BiDiText(
-                                                                text = "✅ پاسخ گام‌به‌گام:\n${ex.stepByStepSolution}",
-                                                                style = MaterialTheme.typography.bodyMedium,
-                                                                color = MaterialTheme.colorScheme.onSurface
-                                                            )
+                                                            G9IconLabelOpt(icon = g9LeadIcon("✅ پاسخ گام‌به‌گام:\n${ex.stepByStepSolution}"), tint = MaterialTheme.colorScheme.onSurface) {
+                                                                BiDiText(
+                                                                    text = g9NoEmoji("✅ پاسخ گام‌به‌گام:\n${ex.stepByStepSolution}"),
+                                                                    style = MaterialTheme.typography.bodyMedium,
+                                                                    color = MaterialTheme.colorScheme.onSurface
+                                                                )
+                                                            }
                                                             Surface(
                                                                 color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
                                                                 shape = RoundedCornerShape(12.dp),
                                                                 modifier = Modifier.fillMaxWidth()
                                                             ) {
-                                                                BiDiText(
-                                                                    text = "⚠️ هشدار تله طراح: ${ex.commonTrapAlert}",
-                                                                    style = MaterialTheme.typography.bodySmall,
-                                                                    fontWeight = FontWeight.Bold,
-                                                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                                                    modifier = Modifier.padding(10.dp)
-                                                                )
+                                                                G9IconLabelOpt(icon = g9LeadIcon("⚠️ هشدار تله طراح: ${ex.commonTrapAlert}"), tint = MaterialTheme.colorScheme.onErrorContainer) {
+                                                                    BiDiText(
+                                                                        text = g9NoEmoji("⚠️ هشدار تله طراح: ${ex.commonTrapAlert}"),
+                                                                        style = MaterialTheme.typography.bodySmall,
+                                                                        fontWeight = FontWeight.Bold,
+                                                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                                                        modifier = Modifier.padding(10.dp)
+                                                                    )
+                                                                }
                                                             }
                                                         }
                                                     }
@@ -3456,7 +3529,7 @@ private fun InAppTextbookPdfViewerDialogMinimal(
                                     ) {
                                         Text(
                                             text = if (idx == 0) {
-                                                "📑 جلد و فهرست"
+                                                "جلد و فهرست"
                                             } else {
                                                 BidiFormatter.formatMixedPersianText("صفحه ${idx + 1}")
                                             },
@@ -4215,3 +4288,89 @@ fun LibraryAndResourcesCatalogView(
     }
 }
 
+/** Minimal: کنار برچسب پوسته، آیکون برداری به‌جای ایموجی. */
+@Composable
+private fun G9IconLabel(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    content: @Composable () -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        content()
+    }
+}
+
+private val g9EmojiRegex = Regex("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{FE0F}\\x{200D}]")
+
+/** Minimal: حذف ایموجی از برچسب‌های پوسته (عنوان کارت و …) هنگام نمایش. */
+private fun g9NoEmoji(s: String): String = s.replace(g9EmojiRegex, "").replace(Regex("^ +"), "").replace(Regex(" {2,}"), " ")
+
+/** Minimal: مانند G9IconLabel؛ وقتی آیکونی نیست فقط خود برچسب. */
+@Composable
+private fun G9IconLabelOpt(
+    icon: androidx.compose.ui.graphics.vector.ImageVector?,
+    tint: Color,
+    content: @Composable () -> Unit
+) {
+    if (icon != null) G9IconLabel(icon = icon, tint = tint, content = content) else content()
+}
+
+/** Minimal: آیکون برداری متناظر با ایموجی ابتدای برچسب پوسته (یا null). */
+private fun g9LeadIcon(s: String): androidx.compose.ui.graphics.vector.ImageVector? {
+    val t = s.trimStart()
+    return when {
+        t.startsWith("📕") -> Icons.Outlined.AutoStories
+        t.startsWith("🎨") -> Icons.Outlined.Palette
+        t.startsWith("🖨") -> Icons.Outlined.Print
+        t.startsWith("📑") -> Icons.Outlined.Bookmarks
+        t.startsWith("👈") -> Icons.Outlined.Swipe
+        t.startsWith("📐") -> Icons.Outlined.Straighten
+        t.startsWith("📚") -> Icons.Outlined.LibraryBooks
+        t.startsWith("🎯") -> com.example.ui.calm.CalmSvgIcons.SectionCheckTarget
+        t.startsWith("💡") -> com.example.ui.calm.CalmSvgIcons.SectionExampleBulb
+        t.startsWith("⚡") -> Icons.Outlined.Bolt
+        t.startsWith("🔑") -> Icons.Outlined.Key
+        t.startsWith("🚀") -> Icons.Outlined.RocketLaunch
+        t.startsWith("🏆") -> com.example.ui.calm.CalmSvgIcons.ExamTrophy
+        t.startsWith("✏") -> Icons.Outlined.Edit
+        t.startsWith("✅") -> Icons.Outlined.CheckCircle
+        t.startsWith("⚠") -> Icons.Outlined.WarningAmber
+        t.startsWith("🌟") -> Icons.Outlined.AutoAwesome
+        t.startsWith("🔍") -> Icons.Outlined.Search
+        t.startsWith("🔤") -> Icons.Outlined.Translate
+        t.startsWith("📜") -> Icons.Outlined.HistoryEdu
+        t.startsWith("🔗") -> Icons.Outlined.Link
+        t.startsWith("↔") -> Icons.Outlined.SwapHoriz
+        t.startsWith("📖") -> Icons.Outlined.AutoStories
+        t.startsWith("👣") -> Icons.Outlined.Stairs
+        t.startsWith("🏰") -> Icons.Outlined.Castle
+        t.startsWith("🏛") -> Icons.Outlined.AccountBalance
+        t.startsWith("👑") -> Icons.Outlined.WorkspacePremium
+        t.startsWith("🔴") -> Icons.Outlined.Report
+        t.startsWith("🌅") -> Icons.Outlined.WbTwilight
+        t.startsWith("🏫") -> Icons.Outlined.School
+        t.startsWith("🧠") -> Icons.Outlined.Psychology
+        t.startsWith("🎓") -> Icons.Outlined.School
+        t.startsWith("🌳") -> Icons.Outlined.Park
+        t.startsWith("🚨") -> Icons.Outlined.NotificationImportant
+        t.startsWith("📅") -> Icons.Outlined.CalendarToday
+        t.startsWith("☕") -> Icons.Outlined.LocalCafe
+        t.startsWith("⏰") -> Icons.Outlined.Alarm
+        t.startsWith("☀") -> Icons.Outlined.WbSunny
+        t.startsWith("🌆") -> Icons.Outlined.WbTwilight
+        t.startsWith("🌙") -> Icons.Outlined.Bedtime
+        t.startsWith("🌱") -> Icons.Outlined.Spa
+        t.startsWith("🔥") -> com.example.ui.calm.CalmSvgIcons.StreakFlame
+        t.startsWith("⏱") -> Icons.Outlined.Timer
+        t.startsWith("📌") -> Icons.Outlined.PushPin
+        t.startsWith("✓") -> Icons.Outlined.Check
+        t.startsWith("✗") -> Icons.Outlined.Close
+        t.startsWith("🟢") -> Icons.Outlined.CheckCircle
+        t.startsWith("🚦") -> Icons.Outlined.Traffic
+        t.startsWith("✨") -> Icons.Outlined.AutoAwesome
+        t.startsWith("⬅") -> Icons.Outlined.ArrowBack
+        else -> null
+    }
+}
