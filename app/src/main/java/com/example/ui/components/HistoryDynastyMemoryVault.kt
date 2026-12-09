@@ -41,6 +41,47 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Castle
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.HistoryEdu
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.LocalCafe
+import androidx.compose.material.icons.outlined.NotificationImportant
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Park
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Report
+import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.Stairs
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.Swipe
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Traffic
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.WbTwilight
+import androidx.compose.material.icons.outlined.WorkspacePremium
 
 data class DynastyChronologyItem(
     val dynastyName: String,
@@ -114,6 +155,14 @@ val HistoryDynastyRepository = listOf(
  */
 @Composable
 fun HistoryDynastyMemoryVault(
+    accentColor: Color,
+    modifier: Modifier = Modifier
+) {
+    if (com.example.ui.theme.isMinimalUi()) HistoryDynastyMemoryVaultMinimal(accentColor = accentColor, modifier = modifier) else HistoryDynastyMemoryVaultClassic(accentColor = accentColor, modifier = modifier)
+}
+
+@Composable
+private fun HistoryDynastyMemoryVaultClassic(
     accentColor: Color,
     modifier: Modifier = Modifier
 ) {
@@ -343,5 +392,338 @@ fun HistoryDynastyMemoryVault(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HistoryDynastyMemoryVaultMinimal(
+    accentColor: Color,
+    modifier: Modifier = Modifier
+) {
+    var selectedIndex by remember { mutableIntStateOf(0) }
+    val item = HistoryDynastyRepository[selectedIndex]
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("history_dynasty_memory_vault"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.5f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    color = accentColor.copy(alpha = 0.15f),
+                    shape = CircleShape,
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.HistoryEdu,
+                            contentDescription = null,
+                            tint = accentColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Column {
+                    G9IconLabel(icon = Icons.Outlined.Castle, tint = MaterialTheme.colorScheme.onSurface) {
+                        Text(
+                            text = "جعبه ابزار طلایی تاریخ و سلسله‌های کنکور (ضدقاطی کردن)",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    Text(
+                        text = "رمزنگاری تقویم، پایتخت‌ها و ترتیب دقیق سلسله‌های ایران",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // افقی: انتخاب سلسله
+            androidx.compose.foundation.lazy.LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(HistoryDynastyRepository.size, key = { "dynasty_$it" }, contentType = { "dynasty_chip" }) { idx ->
+                    val dyn = HistoryDynastyRepository[idx]
+                    val isSelected = selectedIndex == idx
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { selectedIndex = idx },
+                        color = if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = dyn.dynastyName,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider(color = accentColor.copy(alpha = 0.25f))
+
+            // نمایش اطلاعات جامع سلسله انتخاب‌شده
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = item.dynastyName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = accentColor
+                    )
+                    Surface(
+                        color = accentColor.copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text(
+                            text = item.timeSpan,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = accentColor,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        G9IconLabel(icon = Icons.Outlined.AccountBalance, tint = MaterialTheme.colorScheme.primary) {
+                            Text(
+                                text = "پایتخت و مراکز حکومت: ${item.capitalCity}",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        G9IconLabel(icon = Icons.Outlined.WorkspacePremium, tint = MaterialTheme.colorScheme.primary) {
+                            Text(
+                                text = "شاهان و چهره‌های برجسته: ${item.famousKings}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+
+                // پیش‌نیاز ترتیب تاریخی
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color(0xFFF59E0B).copy(alpha = 0.1f),
+                    border = BorderStroke(0.8.dp, Color(0xFFF59E0B).copy(alpha = 0.35f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Timeline,
+                            contentDescription = null,
+                            tint = Color(0xFFD97706),
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column {
+                            G9IconLabel(icon = Icons.Outlined.Link, tint = Color(0xFFB45309)) {
+                                Text(
+                                    text = "زنجیره و پیش‌نیاز ترتیب تاریخی:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFB45309)
+                                )
+                            }
+                            Text(
+                                text = item.chronologicalPrerequisite,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF78350F)
+                            )
+                        }
+                    }
+                }
+
+                // قلاب حافظه تصویری
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = accentColor.copy(alpha = 0.08f),
+                    border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.3f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Lightbulb,
+                            contentDescription = null,
+                            tint = accentColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column {
+                            G9IconLabel(icon = com.example.ui.calm.CalmSvgIcons.SectionExampleBulb, tint = accentColor) {
+                                Text(
+                                    text = "قلاب حافظه تصویری (برای جلوگیری از قاطی کردن اعداد و نام‌ها):",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = accentColor
+                                )
+                            }
+                            Text(
+                                text = item.memoryHook,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+
+                // تله کنکوری
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color(0xFFEF4444).copy(alpha = 0.08f),
+                    border = BorderStroke(0.8.dp, Color(0xFFEF4444).copy(alpha = 0.3f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.WarningAmber,
+                            contentDescription = null,
+                            tint = Color(0xFFDC2626),
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column {
+                            G9IconLabel(icon = Icons.Outlined.Report, tint = Color(0xFFB91C1C)) {
+                                Text(
+                                    text = "دام مرگبار طراح سوال کنکور در این سلسله:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFB91C1C)
+                                )
+                            }
+                            Text(
+                                text = item.konkoorTrap,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF7F1D1D)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Minimal: کنار برچسب پوسته، آیکون برداری به‌جای ایموجی. */
+@Composable
+private fun G9IconLabel(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    content: @Composable () -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        content()
+    }
+}
+
+private val g9EmojiRegex = Regex("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{FE0F}\\x{200D}]")
+
+/** Minimal: حذف ایموجی از برچسب‌های پوسته (عنوان کارت و …) هنگام نمایش. */
+private fun g9NoEmoji(s: String): String = s.replace(g9EmojiRegex, "").replace(Regex("^ +"), "").replace(Regex(" {2,}"), " ")
+
+/** Minimal: مانند G9IconLabel؛ وقتی آیکونی نیست فقط خود برچسب. */
+@Composable
+private fun G9IconLabelOpt(
+    icon: androidx.compose.ui.graphics.vector.ImageVector?,
+    tint: Color,
+    content: @Composable () -> Unit
+) {
+    if (icon != null) G9IconLabel(icon = icon, tint = tint, content = content) else content()
+}
+
+/** Minimal: آیکون برداری متناظر با ایموجی ابتدای برچسب پوسته (یا null). */
+private fun g9LeadIcon(s: String): androidx.compose.ui.graphics.vector.ImageVector? {
+    val t = s.trimStart()
+    return when {
+        t.startsWith("📕") -> Icons.Outlined.AutoStories
+        t.startsWith("🎨") -> Icons.Outlined.Palette
+        t.startsWith("🖨") -> Icons.Outlined.Print
+        t.startsWith("📑") -> Icons.Outlined.Bookmarks
+        t.startsWith("👈") -> Icons.Outlined.Swipe
+        t.startsWith("📐") -> Icons.Outlined.Straighten
+        t.startsWith("📚") -> Icons.Outlined.LibraryBooks
+        t.startsWith("🎯") -> com.example.ui.calm.CalmSvgIcons.SectionCheckTarget
+        t.startsWith("💡") -> com.example.ui.calm.CalmSvgIcons.SectionExampleBulb
+        t.startsWith("⚡") -> Icons.Outlined.Bolt
+        t.startsWith("🔑") -> Icons.Outlined.Key
+        t.startsWith("🚀") -> Icons.Outlined.RocketLaunch
+        t.startsWith("🏆") -> com.example.ui.calm.CalmSvgIcons.ExamTrophy
+        t.startsWith("✏") -> Icons.Outlined.Edit
+        t.startsWith("✅") -> Icons.Outlined.CheckCircle
+        t.startsWith("⚠") -> Icons.Outlined.WarningAmber
+        t.startsWith("🌟") -> Icons.Outlined.AutoAwesome
+        t.startsWith("🔍") -> Icons.Outlined.Search
+        t.startsWith("🔤") -> Icons.Outlined.Translate
+        t.startsWith("📜") -> Icons.Outlined.HistoryEdu
+        t.startsWith("🔗") -> Icons.Outlined.Link
+        t.startsWith("↔") -> Icons.Outlined.SwapHoriz
+        t.startsWith("📖") -> Icons.Outlined.AutoStories
+        t.startsWith("👣") -> Icons.Outlined.Stairs
+        t.startsWith("🏰") -> Icons.Outlined.Castle
+        t.startsWith("🏛") -> Icons.Outlined.AccountBalance
+        t.startsWith("👑") -> Icons.Outlined.WorkspacePremium
+        t.startsWith("🔴") -> Icons.Outlined.Report
+        t.startsWith("🌅") -> Icons.Outlined.WbTwilight
+        t.startsWith("🏫") -> Icons.Outlined.School
+        t.startsWith("🧠") -> Icons.Outlined.Psychology
+        t.startsWith("🎓") -> Icons.Outlined.School
+        t.startsWith("🌳") -> Icons.Outlined.Park
+        t.startsWith("🚨") -> Icons.Outlined.NotificationImportant
+        t.startsWith("📅") -> Icons.Outlined.CalendarToday
+        t.startsWith("☕") -> Icons.Outlined.LocalCafe
+        t.startsWith("⏰") -> Icons.Outlined.Alarm
+        t.startsWith("☀") -> Icons.Outlined.WbSunny
+        t.startsWith("🌆") -> Icons.Outlined.WbTwilight
+        t.startsWith("🌙") -> Icons.Outlined.Bedtime
+        t.startsWith("🌱") -> Icons.Outlined.Spa
+        t.startsWith("🔥") -> com.example.ui.calm.CalmSvgIcons.StreakFlame
+        t.startsWith("⏱") -> Icons.Outlined.Timer
+        t.startsWith("📌") -> Icons.Outlined.PushPin
+        t.startsWith("✓") -> Icons.Outlined.Check
+        t.startsWith("✗") -> Icons.Outlined.Close
+        t.startsWith("🟢") -> Icons.Outlined.CheckCircle
+        t.startsWith("🚦") -> Icons.Outlined.Traffic
+        t.startsWith("✨") -> Icons.Outlined.AutoAwesome
+        t.startsWith("⬅") -> Icons.Outlined.ArrowBack
+        else -> null
     }
 }

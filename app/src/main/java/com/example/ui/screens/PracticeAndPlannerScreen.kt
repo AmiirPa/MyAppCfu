@@ -131,6 +131,39 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.ui.KonkoorViewModel
 import com.example.util.StreakCalculator
+import androidx.compose.material.icons.outlined.AcUnit
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Book
+import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.Celebration
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Eco
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 
 private val PlannerBg: Color
     @Composable get() = MaterialTheme.colorScheme.background
@@ -342,7 +375,7 @@ private fun LeitnerDeckView(
                         else MaterialTheme.colorScheme.surface
                     ),
                     border = androidx.compose.foundation.BorderStroke(1.dp, PlannerBorder),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (com.example.ui.theme.isMinimalUi()) 0.dp else 1.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -552,7 +585,15 @@ private fun KonkoorQuizEngineView(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
+                        if (com.example.ui.theme.isMinimalUi()) {
+                            G7IconLabelOpt(icon = g7LeadIcon("🎉 کارنامه آزمون آزمایشی شما ثبت شد!"), tint = null) {
+                                Text(
+                                    text = g7StripLeadingEmoji("🎉 کارنامه آزمون آزمایشی شما ثبت شد!"),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        } else Text(
                             text = "🎉 کارنامه آزمون آزمایشی شما ثبت شد!",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
@@ -593,7 +634,7 @@ private fun KonkoorQuizEngineView(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = androidx.compose.foundation.BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (com.example.ui.theme.isMinimalUi()) 0.dp else 0.5.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
@@ -673,7 +714,16 @@ private fun KonkoorQuizEngineView(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            G7IconLabelOpt(icon = g7LeadIcon("✅ پاسخ تشریحی و نکات مهم:"), tint = subject.color) {
+                                                Text(
+                                                    text = g7StripLeadingEmoji("✅ پاسخ تشریحی و نکات مهم:"),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = subject.color
+                                                )
+                                            }
+                                        } else Text(
                                             text = "✅ پاسخ تشریحی و نکات مهم:",
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Bold,
@@ -683,7 +733,16 @@ private fun KonkoorQuizEngineView(
                                             text = q.zeroLevelSolution,
                                             style = MaterialTheme.typography.bodySmall
                                         )
-                                        BiDiText(
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            G7IconLabelOpt(icon = g7LeadIcon("⚡ فرمول طلایی: ${q.shortcutTechnique}"), tint = subject.color) {
+                                                BiDiText(
+                                                    text = g7StripLeadingEmoji("⚡ فرمول طلایی: ${q.shortcutTechnique}"),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = subject.color
+                                                )
+                                            }
+                                        } else BiDiText(
                                             text = "⚡ فرمول طلایی: ${q.shortcutTechnique}",
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.Bold,
@@ -815,7 +874,9 @@ fun StudyPlannerAndFarhangianScreen(
     val today = StreakCalculator.todayEpochDay()
 
     val plannerAccent = resolveDynamicAccent(MaterialTheme.colorScheme.tertiary)
-    val plannerHeaderBrush = Brush.linearGradient(
+    // مینیمال: سرصفحه و نوار زبانه تخت با ته‌رنگ ملایم (بدون گرادیان)
+    val plannerMinimalUi = com.example.ui.theme.isMinimalUi()
+    val plannerHeaderBrush = if (plannerMinimalUi) androidx.compose.ui.graphics.SolidColor(plannerAccent.copy(alpha = 0.12f)) else Brush.linearGradient(
         listOf(
             plannerAccent.copy(alpha = 0.85f),
             MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
@@ -850,7 +911,7 @@ fun StudyPlannerAndFarhangianScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(
-                        Brush.linearGradient(
+                        if (plannerMinimalUi) androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)) else Brush.linearGradient(
                             listOf(
                                 MaterialTheme.colorScheme.primaryContainer,
                                 MaterialTheme.colorScheme.secondaryContainer
@@ -918,7 +979,7 @@ fun StudyPlannerAndFarhangianScreen(
                                     .background(plannerHeaderBrush),
                                 shape = RoundedCornerShape(20.dp),
                                 color = Color.Transparent,
-                                border = BorderStroke(1.dp, PlannerOnPrimary.copy(alpha = 0.35f))
+                                border = BorderStroke(1.dp, if (plannerMinimalUi) plannerAccent.copy(alpha = 0.25f) else PlannerOnPrimary.copy(alpha = 0.35f))
                             ) {
                                 Column(
                                     modifier = Modifier.padding(18.dp),
@@ -933,13 +994,13 @@ fun StudyPlannerAndFarhangianScreen(
                                             text = "برنامه امروز من",
                                             fontSize = 17.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = PlannerOnPrimary
+                                            color = if (plannerMinimalUi) PlannerText else PlannerOnPrimary
                                         )
                                         Text(
                                             text = BidiFormatter.applyPreferredDigits("$combinedDone از $combinedTotal انجام‌شده"),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = PlannerOnPrimary
+                                            color = if (plannerMinimalUi) PlannerMuted else PlannerOnPrimary
                                         )
                                     }
                                     Box(
@@ -947,14 +1008,14 @@ fun StudyPlannerAndFarhangianScreen(
                                             .fillMaxWidth()
                                             .height(7.dp)
                                             .clip(CircleShape)
-                                            .background(PlannerOnPrimary.copy(alpha = 0.30f))
+                                            .background(if (plannerMinimalUi) plannerAccent.copy(alpha = 0.15f) else PlannerOnPrimary.copy(alpha = 0.30f))
                                     ) {
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxWidth((pct.coerceIn(0, 100)) / 100f)
                                                 .fillMaxSize()
                                                 .clip(CircleShape)
-                                                .background(Color.White)
+                                                .background(if (plannerMinimalUi) plannerAccent else Color.White)
                                         )
                                     }
                                 }
@@ -1691,7 +1752,17 @@ private fun KonkoorPastExamsArchiveView(
                                     containerColor = if (activeExamMode == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
                                 )
                             ) {
-                                Text(
+                                if (com.example.ui.theme.isMinimalUi()) {
+                                    G7IconLabelOpt(icon = g7LeadIcon("🟢 تمرین عادی"), tint = if (activeExamMode == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) {
+                                        Text(
+                                            text = g7StripLeadingEmoji("🟢 تمرین عادی"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            color = if (activeExamMode == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                } else Text(
                                     text = "🟢 تمرین عادی",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -1710,7 +1781,17 @@ private fun KonkoorPastExamsArchiveView(
                                     containerColor = if (activeExamMode == 1) Color(0xFFD97706) else MaterialTheme.colorScheme.surface
                                 )
                             ) {
-                                Text(
+                                if (com.example.ui.theme.isMinimalUi()) {
+                                    G7IconLabelOpt(icon = g7LeadIcon("⏱️ شبیه‌ساز کنکور"), tint = if (activeExamMode == 1) Color.White else MaterialTheme.colorScheme.onSurface) {
+                                        Text(
+                                            text = g7StripLeadingEmoji("⏱️ شبیه‌ساز کنکور"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            color = if (activeExamMode == 1) Color.White else MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                } else Text(
                                     text = "⏱️ شبیه‌ساز کنکور",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -1726,7 +1807,17 @@ private fun KonkoorPastExamsArchiveView(
                                     containerColor = if (activeExamMode == 2) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surface
                                 )
                             ) {
-                                Text(
+                                if (com.example.ui.theme.isMinimalUi()) {
+                                    G7IconLabelOpt(icon = g7LeadIcon("📋 فهرست کامل"), tint = if (activeExamMode == 2) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface) {
+                                        Text(
+                                            text = g7StripLeadingEmoji("📋 فهرست کامل"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            color = if (activeExamMode == 2) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                } else Text(
                                     text = "📋 فهرست کامل",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -1852,7 +1943,14 @@ private fun KonkoorPastExamsArchiveView(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(
+                                if (com.example.ui.theme.isMinimalUi()) {
+                                    Text(
+                                        text = g7StripLeadingEmoji("⏱️ بودجه‌بندی و ترتیب رسمی دروس در این دفترچه:"),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Black,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                } else Text(
                                     text = "⏱️ بودجه‌بندی و ترتیب رسمی دروس در این دفترچه:",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Black,
@@ -1901,7 +1999,18 @@ private fun KonkoorPastExamsArchiveView(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
+                                    if (com.example.ui.theme.isMinimalUi()) {
+                                        G7IconLabelOpt(icon = g7LeadIcon(BidiFormatter.formatMixedPersianText("📘 بخش دفترچه: ${subject.title}")), tint = subject.color, modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = g7StripLeadingEmoji(BidiFormatter.formatMixedPersianText("📘 بخش دفترچه: ${subject.title}")),
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Black,
+                                                color = subject.color,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    } else Text(
                                         text = BidiFormatter.formatMixedPersianText("📘 بخش دفترچه: ${subject.title}"),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Black,
@@ -2035,7 +2144,13 @@ private fun KonkoorPastExamsArchiveView(
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text(
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            Text(
+                                                text = g7StripLeadingEmoji(if (isRevealed) "بستن پاسخ تشریحی" else "💡 مشاهده پاسخ تشریحی و شگرد ۵ ثانیه‌ای"),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        } else Text(
                                             text = if (isRevealed) "بستن پاسخ تشریحی" else "💡 مشاهده پاسخ تشریحی و شگرد ۵ ثانیه‌ای",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold
@@ -2050,10 +2165,10 @@ private fun KonkoorPastExamsArchiveView(
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         GoldenKeyPointCalloutCard(
-                                            keyPointText = "💡 پاسخ تشریحی: ${q.zeroLevelSolution}",
+                                            keyPointText = if (com.example.ui.theme.isMinimalUi()) g7StripLeadingEmoji("💡 پاسخ تشریحی: ${q.zeroLevelSolution}") else "💡 پاسخ تشریحی: ${q.zeroLevelSolution}",
                                             title = "پاسخ تشریحی سوال ${idx + 1}",
                                             level = GoldenPointLevel.CONCEPT_LAMP,
-                                            explanation = if (q.shortcutTechnique.isNotBlank()) "⚡ شگرد ۵ ثانیه‌ای کنکور: ${q.shortcutTechnique}" else null
+                                            explanation = if (com.example.ui.theme.isMinimalUi()) (if (q.shortcutTechnique.isNotBlank()) "⚡ شگرد ۵ ثانیه‌ای کنکور: ${q.shortcutTechnique}" else null)?.let { g7StripLeadingEmoji(it) } else if (q.shortcutTechnique.isNotBlank()) "⚡ شگرد ۵ ثانیه‌ای کنکور: ${q.shortcutTechnique}" else null
                                         )
                                     }
                                 }
@@ -2097,7 +2212,16 @@ private fun KonkoorPastExamsArchiveView(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Text(
+                                if (com.example.ui.theme.isMinimalUi()) {
+                                    G7IconLabelOpt(icon = g7LeadIcon("🏆 کارنامه شبیه‌ساز کنکور: ${paper.title}"), tint = null) {
+                                        Text(
+                                            text = g7StripLeadingEmoji("🏆 کارنامه شبیه‌ساز کنکور: ${paper.title}"),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Black,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                } else Text(
                                     text = "🏆 کارنامه شبیه‌ساز کنکور: ${paper.title}",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Black,
@@ -2123,15 +2247,39 @@ private fun KonkoorPastExamsArchiveView(
                                     horizontalArrangement = Arrangement.SpaceEvenly
                                 ) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(text = "✅ پاسخ درست", style = MaterialTheme.typography.labelSmall, color = Color(0xFF16A34A))
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            G7IconLabelOpt(icon = g7LeadIcon("✅ پاسخ درست"), tint = Color(0xFF16A34A)) {
+                                                Text(
+                                                    text = g7StripLeadingEmoji("✅ پاسخ درست"),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = Color(0xFF16A34A)
+                                                )
+                                            }
+                                        } else Text(text = "✅ پاسخ درست", style = MaterialTheme.typography.labelSmall, color = Color(0xFF16A34A))
                                         Text(text = BidiFormatter.toPersianDigits(correctCount.toString()), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(text = "❌ پاسخ نادرست", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            G7IconLabelOpt(icon = g7LeadIcon("❌ پاسخ نادرست"), tint = MaterialTheme.colorScheme.error) {
+                                                Text(
+                                                    text = g7StripLeadingEmoji("❌ پاسخ نادرست"),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.error
+                                                )
+                                            }
+                                        } else Text(text = "❌ پاسخ نادرست", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                                         Text(text = BidiFormatter.toPersianDigits(wrongCount.toString()), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(text = "⚪ نزده", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            G7IconLabelOpt(icon = g7LeadIcon("⚪ نزده"), tint = MaterialTheme.colorScheme.onSurfaceVariant) {
+                                                Text(
+                                                    text = g7StripLeadingEmoji("⚪ نزده"),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        } else Text(text = "⚪ نزده", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Text(text = BidiFormatter.toPersianDigits(unansweredCount.toString()), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
                                     }
                                 }
@@ -2326,10 +2474,10 @@ private fun KonkoorPastExamsArchiveView(
                                 if (selectedOptionIdx != -1 && revealAllowed) {
                                     Spacer(modifier = Modifier.height(4.dp))
                                     GoldenKeyPointCalloutCard(
-                                        keyPointText = "💡 پاسخ تشریحی: ${q.zeroLevelSolution}",
+                                        keyPointText = if (com.example.ui.theme.isMinimalUi()) g7StripLeadingEmoji("💡 پاسخ تشریحی: ${q.zeroLevelSolution}") else "💡 پاسخ تشریحی: ${q.zeroLevelSolution}",
                                         title = "تحلیل تشریحی و خط‌به‌خط سوال کنکور",
                                         level = GoldenPointLevel.CONCEPT_LAMP,
-                                        explanation = if (q.shortcutTechnique.isNotBlank()) "⚡ شگرد رد گزینه و تکنیک سرعتی: ${q.shortcutTechnique}" else null
+                                        explanation = if (com.example.ui.theme.isMinimalUi()) (if (q.shortcutTechnique.isNotBlank()) "⚡ شگرد رد گزینه و تکنیک سرعتی: ${q.shortcutTechnique}" else null)?.let { g7StripLeadingEmoji(it) } else if (q.shortcutTechnique.isNotBlank()) "⚡ شگرد رد گزینه و تکنیک سرعتی: ${q.shortcutTechnique}" else null
                                     )
                                 }
 
@@ -2716,6 +2864,8 @@ private fun KonkoorPastExamsArchiveView(
                     val emeraldMid = Color(0xFF047857)
                     val tealBright = Color(0xFF0D9488)
                     val goldAccent = Color(0xFFF59E0B)
+                    // مینیمال: بنر تخت با ته‌رنگ ملایم زمردی؛ نشان کوچک و ایموجی‌ها حفظ می‌شوند
+                    val farhangianMinimal = com.example.ui.theme.isMinimalUi()
 
                     Card(
                         modifier = Modifier
@@ -2730,7 +2880,7 @@ private fun KonkoorPastExamsArchiveView(
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = BorderStroke(1.4.dp, emeraldMid.copy(alpha = 0.65f)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (com.example.ui.theme.isMinimalUi()) 0.dp else 3.dp)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             // ۱. بنر گرافیکی برداری (SVG Canvas) بالای کارت فرهنگیان
@@ -2738,7 +2888,7 @@ private fun KonkoorPastExamsArchiveView(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .background(
-                                        Brush.linearGradient(
+                                        if (farhangianMinimal) androidx.compose.ui.graphics.SolidColor(emeraldMid.copy(alpha = 0.10f)) else Brush.linearGradient(
                                             colors = listOf(
                                                 emeraldDark.copy(alpha = 0.85f),
                                                 emeraldMid.copy(alpha = 0.85f),
@@ -2808,7 +2958,16 @@ private fun KonkoorPastExamsArchiveView(
                                                     tint = Color(0xFF1E293B),
                                                     modifier = Modifier.size(15.dp)
                                                 )
-                                                Text(
+                                                if (com.example.ui.theme.isMinimalUi()) {
+                                                    Text(
+                                                        text = g7StripLeadingEmoji("🎓 ${paper.badge}"),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Black,
+                                                        color = Color(0xFF1E293B),
+                                                        maxLines = 1,
+                                                        softWrap = false
+                                                    )
+                                                } else Text(
                                                     text = "🎓 ${paper.badge}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Black,
@@ -2820,15 +2979,15 @@ private fun KonkoorPastExamsArchiveView(
                                         }
 
                                         Surface(
-                                            color = Color.White.copy(alpha = 0.18f),
+                                            color = if (farhangianMinimal) emeraldMid.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.18f),
                                             shape = RoundedCornerShape(50),
-                                            border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.35f))
+                                            border = BorderStroke(0.8.dp, if (farhangianMinimal) emeraldMid.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.35f))
                                         ) {
                                             Text(
                                                 text = BidiFormatter.formatMixedPersianText("کنکور ${paper.year}"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color.White,
+                                                color = if (farhangianMinimal) emeraldMid else Color.White,
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -2840,7 +2999,7 @@ private fun KonkoorPastExamsArchiveView(
                                         text = "$paperNumber. ${paper.title}",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Black,
-                                        color = Color.White,
+                                        color = if (farhangianMinimal) MaterialTheme.colorScheme.onSurface else Color.White,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -2931,7 +3090,18 @@ private fun KonkoorPastExamsArchiveView(
                                                         border = BorderStroke(0.6.dp, boxColor.copy(alpha = 0.3f)),
                                                         modifier = Modifier.fillMaxWidth()
                                                     ) {
-                                                        Text(
+                                                        if (com.example.ui.theme.isMinimalUi()) {
+                                                            G7IconLabelOpt(icon = g7LeadIcon(BidiFormatter.formatMixedPersianText("⏱️ فرصت هر تست: ${timing.secondsPerQuestion} ثانیه")), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)) {
+                                                                Text(
+                                                                    text = g7StripLeadingEmoji(BidiFormatter.formatMixedPersianText("⏱️ فرصت هر تست: ${timing.secondsPerQuestion} ثانیه")),
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    fontWeight = FontWeight.SemiBold,
+                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                    textAlign = TextAlign.Center,
+                                                                    maxLines = 1
+                                                                )
+                                                            }
+                                                        } else Text(
                                                             text = BidiFormatter.formatMixedPersianText("⏱️ فرصت هر تست: ${timing.secondsPerQuestion} ثانیه"),
                                                             style = MaterialTheme.typography.labelSmall,
                                                             fontWeight = FontWeight.SemiBold,
@@ -2954,7 +3124,16 @@ private fun KonkoorPastExamsArchiveView(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            G7IconLabelOpt(icon = g7LeadIcon(BidiFormatter.formatMixedPersianText("⏱️ زمان کل: ${paper.totalTimeMinutes} دقیقه")), tint = emeraldMid) {
+                                                Text(
+                                                    text = g7StripLeadingEmoji(BidiFormatter.formatMixedPersianText("⏱️ زمان کل: ${paper.totalTimeMinutes} دقیقه")),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Black,
+                                                    color = emeraldMid
+                                                )
+                                            }
+                                        } else Text(
                                             text = BidiFormatter.formatMixedPersianText("⏱️ زمان کل: ${paper.totalTimeMinutes} دقیقه"),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Black,
@@ -3012,7 +3191,7 @@ private fun KonkoorPastExamsArchiveView(
                             0.9.dp,
                             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
                         ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (com.example.ui.theme.isMinimalUi()) 0.dp else 1.dp)
                     ) {
                         Column(
                             modifier = Modifier
@@ -3130,7 +3309,16 @@ private fun KonkoorPastExamsArchiveView(
                                         .padding(10.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Text(
+                                    if (com.example.ui.theme.isMinimalUi()) {
+                                        G7IconLabelOpt(icon = g7LeadIcon("📊 بودجه‌بندی دروس و زمان اختصاصی هر تست:"), tint = MaterialTheme.colorScheme.primary) {
+                                            Text(
+                                                text = g7StripLeadingEmoji("📊 بودجه‌بندی دروس و زمان اختصاصی هر تست:"),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Black,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                    } else Text(
                                         text = "📊 بودجه‌بندی دروس و زمان اختصاصی هر تست:",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Black,
@@ -3154,7 +3342,16 @@ private fun KonkoorPastExamsArchiveView(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
+                                if (com.example.ui.theme.isMinimalUi()) {
+                                    G7IconLabelOpt(icon = g7LeadIcon(BidiFormatter.formatMixedPersianText("⏱️ ${paper.totalTimeMinutes} دقیقه • ${paper.questions.size} سوال استاندارد")), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = g7StripLeadingEmoji(BidiFormatter.formatMixedPersianText("⏱️ ${paper.totalTimeMinutes} دقیقه • ${paper.questions.size} سوال استاندارد")),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                } else Text(
                                     text = BidiFormatter.formatMixedPersianText("⏱️ ${paper.totalTimeMinutes} دقیقه • ${paper.questions.size} سوال استاندارد"),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -3383,7 +3580,16 @@ private fun NahaeeExamsAndTarmimView() {
                             modifier = Modifier.padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
+                            if (com.example.ui.theme.isMinimalUi()) {
+                                G7IconLabelOpt(icon = g7LeadIcon("📄 دفترچه‌های کامل ۲۰ نمره‌ای امتحانات نهایی (${BidiFormatter.toPersianDigits(matchingBooklets.size.toString())} دفترچه):"), tint = MaterialTheme.colorScheme.primary) {
+                                    Text(
+                                        text = g7StripLeadingEmoji("📄 دفترچه‌های کامل ۲۰ نمره‌ای امتحانات نهایی (${BidiFormatter.toPersianDigits(matchingBooklets.size.toString())} دفترچه):"),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Black,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            } else Text(
                                 text = "📄 دفترچه‌های کامل ۲۰ نمره‌ای امتحانات نهایی (${BidiFormatter.toPersianDigits(matchingBooklets.size.toString())} دفترچه):",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Black,
@@ -3492,7 +3698,16 @@ private fun NahaeeExamsAndTarmimView() {
                                         shape = RoundedCornerShape(50),
                                         color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
                                     ) {
-                                        Text(
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            G7IconLabelOpt(icon = g7LeadIcon(label), tint = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                                                Text(
+                                                    text = g7StripLeadingEmoji(label),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
+                                                    color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        } else Text(
                                             text = label,
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
@@ -3609,7 +3824,17 @@ private fun NahaeeExamsAndTarmimView() {
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    Text(
+                                    if (com.example.ui.theme.isMinimalUi()) {
+                                        G7IconLabelOpt(icon = g7LeadIcon("📄 ${booklet.sessionTitle}"), tint = MaterialTheme.colorScheme.onSurfaceVariant) {
+                                            Text(
+                                                text = g7StripLeadingEmoji("📄 ${booklet.sessionTitle}"),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    } else Text(
                                         text = "📄 ${booklet.sessionTitle}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -3692,7 +3917,16 @@ private fun NahaeeExamsAndTarmimView() {
 
                                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
 
-                                        Text(
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            G7IconLabelOpt(icon = g7LeadIcon("✅ کلید رسمی تصحیح مصحح:"), tint = MaterialTheme.colorScheme.tertiary) {
+                                                Text(
+                                                    text = g7StripLeadingEmoji("✅ کلید رسمی تصحیح مصحح:"),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Black,
+                                                    color = MaterialTheme.colorScheme.tertiary
+                                                )
+                                            }
+                                        } else Text(
                                             text = "✅ کلید رسمی تصحیح مصحح:",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Black,
@@ -3752,7 +3986,17 @@ private fun NahaeeExamsAndTarmimView() {
                                             shape = RoundedCornerShape(50),
                                             color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
                                         ) {
-                                            Text(
+                                            if (com.example.ui.theme.isMinimalUi()) {
+                                                G7IconLabelOpt(icon = g7LeadIcon(sLabel), tint = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                                                    Text(
+                                                        text = g7StripLeadingEmoji(sLabel),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
+                                                        color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        maxLines = 1
+                                                    )
+                                                }
+                                            } else Text(
                                                 text = sLabel,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
@@ -3778,7 +4022,17 @@ private fun NahaeeExamsAndTarmimView() {
                                     shape = RoundedCornerShape(50),
                                     color = if (examSelfGradingMode) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondaryContainer
                                 ) {
-                                    Text(
+                                    if (com.example.ui.theme.isMinimalUi()) {
+                                        G7IconLabelOpt(icon = g7LeadIcon(if (examSelfGradingMode) "✍️ حالت امتحان: فعال" else "👁️ مخفی کردن پاسخ‌ها"), tint = if (examSelfGradingMode) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                                            Text(
+                                                text = g7StripLeadingEmoji(if (examSelfGradingMode) "✍️ حالت امتحان: فعال" else "👁️ مخفی کردن پاسخ‌ها"),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Black,
+                                                color = if (examSelfGradingMode) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSecondaryContainer,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    } else Text(
                                         text = if (examSelfGradingMode) "✍️ حالت امتحان: فعال" else "👁️ مخفی کردن پاسخ‌ها",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Black,
@@ -3904,7 +4158,18 @@ private fun NahaeeExamsAndTarmimView() {
                                         ),
                                         shape = RoundedCornerShape(50)
                                     ) {
-                                        Text(
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            G7IconLabelOpt(icon = g7LeadIcon(label), tint = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                                                Text(
+                                                    text = g7StripLeadingEmoji(label),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
+                                                    color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                                    maxLines = 1,
+                                                    softWrap = false
+                                                )
+                                            }
+                                        } else Text(
                                             text = label,
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = if (isSel) FontWeight.Black else FontWeight.SemiBold,
@@ -3933,7 +4198,16 @@ private fun NahaeeExamsAndTarmimView() {
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
+                                    if (com.example.ui.theme.isMinimalUi()) {
+                                        G7IconLabelOpt(icon = g7LeadIcon("📄 مشاهده ۱۲ دفترچه کامل ۲۰ نمره‌ای امتحانات نهایی (از سوال ۱ تا آخر برگه)"), tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = g7StripLeadingEmoji("📄 مشاهده ۱۲ دفترچه کامل ۲۰ نمره‌ای امتحانات نهایی (از سوال ۱ تا آخر برگه)"),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Black,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                            )
+                                        }
+                                    } else Text(
                                         text = "📄 مشاهده ۱۲ دفترچه کامل ۲۰ نمره‌ای امتحانات نهایی (از سوال ۱ تا آخر برگه)",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Black,
@@ -3973,7 +4247,16 @@ private fun NahaeeExamsAndTarmimView() {
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            G7IconLabelOpt(icon = g7LeadIcon("📊 نمره شبیه‌سازی برگه شما (${BidiFormatter.toPersianDigits(gradedCount.toString())} سوال تصحیح‌شده):"), tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = g7StripLeadingEmoji("📊 نمره شبیه‌سازی برگه شما (${BidiFormatter.toPersianDigits(gradedCount.toString())} سوال تصحیح‌شده):"),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                )
+                                            }
+                                        } else Text(
                                             text = "📊 نمره شبیه‌سازی برگه شما (${BidiFormatter.toPersianDigits(gradedCount.toString())} سوال تصحیح‌شده):",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
@@ -4061,7 +4344,16 @@ private fun NahaeeExamsAndTarmimView() {
 
                             if (isQuestionExpanded) {
 
-                            Text(
+                            if (com.example.ui.theme.isMinimalUi()) {
+                                G7IconLabelOpt(icon = g7LeadIcon("❓ سوال رسمی امتحان نهایی:"), tint = MaterialTheme.colorScheme.primary) {
+                                    Text(
+                                        text = g7StripLeadingEmoji("❓ سوال رسمی امتحان نهایی:"),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Black,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            } else Text(
                                 text = "❓ سوال رسمی امتحان نهایی:",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Black,
@@ -4089,7 +4381,16 @@ private fun NahaeeExamsAndTarmimView() {
                                         modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text(
+                                        if (com.example.ui.theme.isMinimalUi()) {
+                                            G7IconLabelOpt(icon = g7LeadIcon("👁️ نمایش کلید رسمی تصحیح مصحح و بارم‌بندی ریز"), tint = MaterialTheme.colorScheme.onPrimaryContainer) {
+                                                Text(
+                                                    text = g7StripLeadingEmoji("👁️ نمایش کلید رسمی تصحیح مصحح و بارم‌بندی ریز"),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Black,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                )
+                                            }
+                                        } else Text(
                                             text = "👁️ نمایش کلید رسمی تصحیح مصحح و بارم‌بندی ریز",
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Black,
@@ -4098,7 +4399,16 @@ private fun NahaeeExamsAndTarmimView() {
                                     }
                                 }
                             } else {
-                                Text(
+                                if (com.example.ui.theme.isMinimalUi()) {
+                                    G7IconLabelOpt(icon = g7LeadIcon("✅ کلید رسمی تصحیح برگه نهایی (بارم‌بندی ۰.۲۵ نمره‌ای مصحح):"), tint = MaterialTheme.colorScheme.tertiary) {
+                                        Text(
+                                            text = g7StripLeadingEmoji("✅ کلید رسمی تصحیح برگه نهایی (بارم‌بندی ۰.۲۵ نمره‌ای مصحح):"),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Black,
+                                            color = MaterialTheme.colorScheme.tertiary
+                                        )
+                                    }
+                                } else Text(
                                     text = "✅ کلید رسمی تصحیح برگه نهایی (بارم‌بندی ۰.۲۵ نمره‌ای مصحح):",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Black,
@@ -4155,7 +4465,17 @@ private fun NahaeeExamsAndTarmimView() {
                                                 modifier = Modifier.padding(vertical = 7.dp, horizontal = 4.dp),
                                                 contentAlignment = Alignment.Center
                                             ) {
-                                                Text(
+                                                if (com.example.ui.theme.isMinimalUi()) {
+                                                    G7IconLabelOpt(icon = g7LeadIcon(label), tint = if (isPicked) Color.White else MaterialTheme.colorScheme.onSurfaceVariant) {
+                                                        Text(
+                                                            text = g7StripLeadingEmoji(label),
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            fontWeight = if (isPicked) FontWeight.Black else FontWeight.SemiBold,
+                                                            color = if (isPicked) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            maxLines = 1
+                                                        )
+                                                    }
+                                                } else Text(
                                                     text = label,
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = if (isPicked) FontWeight.Black else FontWeight.SemiBold,
@@ -4205,7 +4525,16 @@ private fun NahaeeExamsAndTarmimView() {
                                 modifier = Modifier.padding(18.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Text(
+                                if (com.example.ui.theme.isMinimalUi()) {
+                                    G7IconLabelOpt(icon = g7LeadIcon("🧮 شبیه‌ساز تراز ۶۰٪ قطعی سوابق تحصیلی و سود ترمیم معدل"), tint = MaterialTheme.colorScheme.onPrimaryContainer) {
+                                        Text(
+                                            text = g7StripLeadingEmoji("🧮 شبیه‌ساز تراز ۶۰٪ قطعی سوابق تحصیلی و سود ترمیم معدل"),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Black,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                    }
+                                } else Text(
                                     text = "🧮 شبیه‌ساز تراز ۶۰٪ قطعی سوابق تحصیلی و سود ترمیم معدل",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Black,
@@ -4264,7 +4593,16 @@ private fun NahaeeExamsAndTarmimView() {
                                                 fontWeight = FontWeight.Black,
                                                 color = MaterialTheme.colorScheme.tertiary
                                             )
-                                            Text(
+                                            if (com.example.ui.theme.isMinimalUi()) {
+                                                G7IconLabelOpt(icon = g7LeadIcon(if (estimatedTaraz >= 9500) "🔥 عالی برای فرهنگیان" else "⚠️ نیازمند ترمیم معدل"), tint = if (estimatedTaraz >= 9500) Color(0xFF16A34A) else Color(0xFFD97706)) {
+                                                    Text(
+                                                        text = g7StripLeadingEmoji(if (estimatedTaraz >= 9500) "🔥 عالی برای فرهنگیان" else "⚠️ نیازمند ترمیم معدل"),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = if (estimatedTaraz >= 9500) Color(0xFF16A34A) else Color(0xFFD97706)
+                                                    )
+                                                }
+                                            } else Text(
                                                 text = if (estimatedTaraz >= 9500) "🔥 عالی برای فرهنگیان" else "⚠️ نیازمند ترمیم معدل",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
@@ -4286,7 +4624,16 @@ private fun NahaeeExamsAndTarmimView() {
                                             modifier = Modifier.padding(12.dp),
                                             verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
-                                            Text(
+                                            if (com.example.ui.theme.isMinimalUi()) {
+                                                G7IconLabelOpt(icon = g7LeadIcon("🎯 بالاترین سود تراز در صورت ترمیم معدل به نمره ۲۰:"), tint = MaterialTheme.colorScheme.primary) {
+                                                    Text(
+                                                        text = g7StripLeadingEmoji("🎯 بالاترین سود تراز در صورت ترمیم معدل به نمره ۲۰:"),
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.Black,
+                                                        color = MaterialTheme.colorScheme.primary
+                                                    )
+                                                }
+                                            } else Text(
                                                 text = "🎯 بالاترین سود تراز در صورت ترمیم معدل به نمره ۲۰:",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Black,
@@ -4475,7 +4822,16 @@ private fun NahaeeExamsAndTarmimView() {
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
+                                if (com.example.ui.theme.isMinimalUi()) {
+                                    G7IconLabelOpt(icon = g7LeadIcon("⚡ ${summary.subjectTitle}"), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = g7StripLeadingEmoji("⚡ ${summary.subjectTitle}"),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Black,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                } else Text(
                                     text = "⚡ ${summary.subjectTitle}",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Black,
@@ -4497,7 +4853,16 @@ private fun NahaeeExamsAndTarmimView() {
                                 }
                             }
 
-                            Text(
+                            if (com.example.ui.theme.isMinimalUi()) {
+                                G7IconLabelOpt(icon = g7LeadIcon("🎯 تیپ سوالات ۱۰۰٪ قطعی در برگه فردا صبح:"), tint = MaterialTheme.colorScheme.onSurface) {
+                                    Text(
+                                        text = g7StripLeadingEmoji("🎯 تیپ سوالات ۱۰۰٪ قطعی در برگه فردا صبح:"),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            } else Text(
                                 text = "🎯 تیپ سوالات ۱۰۰٪ قطعی در برگه فردا صبح:",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
@@ -4616,7 +4981,16 @@ private fun NahaeeExamsAndTarmimView() {
                                 }
                             }
 
-                            Text(
+                            if (com.example.ui.theme.isMinimalUi()) {
+                                G7IconLabelOpt(icon = g7LeadIcon("📌 ریز بارم‌بندی امتحانات نهایی خرداد ماه (۲۰ نمره):"), tint = MaterialTheme.colorScheme.onSurface) {
+                                    Text(
+                                        text = g7StripLeadingEmoji("📌 ریز بارم‌بندی امتحانات نهایی خرداد ماه (۲۰ نمره):"),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            } else Text(
                                 text = "📌 ریز بارم‌بندی امتحانات نهایی خرداد ماه (۲۰ نمره):",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
@@ -5013,7 +5387,9 @@ private fun ContentCoverageMatrixView(uiState: KonkoorUiState) {
                         style = MaterialTheme.typography.labelSmall,
                         color = PlannerMuted
                     )
-                    Text(
+                    if (com.example.ui.theme.isMinimalUi()) {
+                        G7CheckMarks(text = "درس‌نامه ساده: ✓ | پیش‌نیاز: ✓ | مثال: ✓ | شکل و انیمیشن: ✓ | نکته کنکوری: ✓ | تست و تشریحی نهایی: ✓", color = PlannerGreen, style = MaterialTheme.typography.labelSmall)
+                    } else Text(
                         text = "درس‌نامه ساده: ✓ | پیش‌نیاز: ✓ | مثال: ✓ | شکل و انیمیشن: ✓ | نکته کنکوری: ✓ | تست و تشریحی نهایی: ✓",
                         style = MaterialTheme.typography.labelSmall,
                         color = PlannerGreen
@@ -5151,7 +5527,16 @@ private fun AdaptiveDailyPlanItemCard(
                     shape = RoundedCornerShape(6.dp),
                     color = PlannerGreen.copy(alpha = 0.15f)
                 ) {
-                    Text(
+                    if (com.example.ui.theme.isMinimalUi()) {
+                        G7IconLabelOpt(icon = g7TrailIcon("انجام‌شد ✓"), tint = PlannerGreen, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), iconAfter = true) {
+                            Text(
+                                text = g7StripTrailingMark("انجام‌شد ✓"),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = PlannerGreen
+                            )
+                        }
+                    } else Text(
                         text = "انجام‌شد ✓",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
@@ -5165,4 +5550,117 @@ private fun AdaptiveDailyPlanItemCard(
 }
 
 
+// ── Minimal: آیکون برداری (SVG) به‌جای ایموجی در پوستهٔ رابط؛ رشته‌ها دست‌نخورده‌اند و فقط هنگام نمایش در Minimal پیراسته می‌شوند. ──
 
+private val g7BidiPrefix = Regex("^[\\x{200E}\\x{200F}\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}\\s]*")
+private val g7LeadEmoji = Regex("^([\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}]|[\\x{FE0F}\\x{200D}\\x{20E3}])+\\s*")
+private val g7TrailMark = Regex("\\s*[\\x{2713}\\x{2714}\\x{2190}\\x{2192}\\x{2B05}\\x{27A1}][\\x{FE0F}]?\\s*$")
+
+/** Minimal: ایموجی ابتدای برچسب پوسته را هنگام نمایش برمی‌دارد (نشانه‌های جهت‌نمای ابتدا حفظ می‌شوند). */
+private fun g7StripLeadingEmoji(s: String): String {
+    val prefix = g7BidiPrefix.find(s)?.value ?: ""
+    return prefix + s.substring(prefix.length).replace(g7LeadEmoji, "")
+}
+
+/** Minimal: آیکون برداری متناظر با ایموجی ابتدای برچسب (یا null). */
+private fun g7LeadIcon(s: String): androidx.compose.ui.graphics.vector.ImageVector? {
+    val t = s.substring(g7BidiPrefix.find(s)?.value?.length ?: 0)
+    return when {
+        t.startsWith("🎉") -> Icons.Outlined.Celebration
+        t.startsWith("✅") -> Icons.Outlined.CheckCircle
+        t.startsWith("⚡") -> Icons.Outlined.Bolt
+        t.startsWith("🟢") -> Icons.Outlined.PlayCircle
+        t.startsWith("⏱") -> Icons.Outlined.Timer
+        t.startsWith("⏰") -> Icons.Outlined.Alarm
+        t.startsWith("📋") -> Icons.Outlined.Checklist
+        t.startsWith("📘") -> Icons.Outlined.Book
+        t.startsWith("📖") -> Icons.Outlined.AutoStories
+        t.startsWith("💡") -> com.example.ui.calm.CalmSvgIcons.SectionExampleBulb
+        t.startsWith("🏆") -> com.example.ui.calm.CalmSvgIcons.ExamTrophy
+        t.startsWith("❌") -> Icons.Outlined.Cancel
+        t.startsWith("⚪") -> Icons.Outlined.RadioButtonUnchecked
+        t.startsWith("🎓") -> Icons.Outlined.School
+        t.startsWith("📊") -> Icons.Outlined.BarChart
+        t.startsWith("📄") -> Icons.Outlined.Description
+        t.startsWith("📚") -> Icons.Outlined.LibraryBooks
+        t.startsWith("☀") -> Icons.Outlined.WbSunny
+        t.startsWith("🍁") -> Icons.Outlined.Eco
+        t.startsWith("❄") -> Icons.Outlined.AcUnit
+        t.startsWith("✍") -> Icons.Outlined.EditNote
+        t.startsWith("📝") -> Icons.Outlined.EditNote
+        t.startsWith("👁") -> Icons.Outlined.Visibility
+        t.startsWith("❓") -> Icons.Outlined.Quiz
+        t.startsWith("🧮") -> Icons.Outlined.Calculate
+        t.startsWith("🔥") -> com.example.ui.calm.CalmSvgIcons.StreakFlame
+        t.startsWith("⚠") -> Icons.Outlined.WarningAmber
+        t.startsWith("🎯") -> com.example.ui.calm.CalmSvgIcons.SectionCheckTarget
+        t.startsWith("📌") -> Icons.Outlined.PushPin
+        t.startsWith("🔑") -> Icons.Outlined.Key
+        t.startsWith("✓") -> Icons.Outlined.Check
+        t.startsWith("✔") -> Icons.Outlined.Check
+        t.startsWith("🚀") -> Icons.Outlined.RocketLaunch
+        t.startsWith("✨") -> Icons.Outlined.AutoAwesome
+        t.startsWith("🌟") -> Icons.Outlined.AutoAwesome
+        t.startsWith("⭐") -> Icons.Outlined.AutoAwesome
+        t.startsWith("📅") -> Icons.Outlined.CalendarToday
+        t.startsWith("🧠") -> Icons.Outlined.Psychology
+        t.startsWith("🔍") -> Icons.Outlined.Search
+        else -> null
+    }
+}
+
+/** Minimal: نشانهٔ انتهای برچسب (✓ یا پیکان) هنگام نمایش برداشته می‌شود. */
+private fun g7StripTrailingMark(s: String): String = s.replace(g7TrailMark, "")
+
+/** Minimal: آیکون برداری برای نشانهٔ انتهای برچسب. */
+private fun g7TrailIcon(s: String): androidx.compose.ui.graphics.vector.ImageVector? {
+    val t = s.trimEnd().removeSuffix("\uFE0F")
+    return when {
+        t.endsWith("✓") || t.endsWith("✔") -> Icons.Outlined.Check
+        t.endsWith("←") || t.endsWith("⬅") -> Icons.AutoMirrored.Outlined.ArrowForward
+        t.endsWith("→") || t.endsWith("➡") -> Icons.AutoMirrored.Outlined.ArrowBack
+        else -> null
+    }
+}
+
+/** Minimal: برچسب پوسته با آیکون برداری کنارش؛ وقتی آیکونی نیست فقط خود برچسب. */
+@androidx.compose.runtime.Composable
+private fun G7IconLabelOpt(
+    icon: androidx.compose.ui.graphics.vector.ImageVector?,
+    tint: androidx.compose.ui.graphics.Color?,
+    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+    iconAfter: Boolean = false,
+    content: @androidx.compose.runtime.Composable () -> Unit
+) {
+    if (icon == null) {
+        androidx.compose.foundation.layout.Box(modifier) { content() }
+        return
+    }
+    val iconTint = tint ?: androidx.compose.material3.LocalContentColor.current
+    androidx.compose.foundation.layout.Row(
+        modifier = modifier,
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+    ) {
+        if (!iconAfter) androidx.compose.material3.Icon(imageVector = icon, contentDescription = null, tint = iconTint, modifier = androidx.compose.ui.Modifier.size(16.dp))
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f, fill = false)) { content() }
+        if (iconAfter) androidx.compose.material3.Icon(imageVector = icon, contentDescription = null, tint = iconTint, modifier = androidx.compose.ui.Modifier.size(16.dp))
+    }
+}
+
+/** Minimal: فهرست «مورد: ✓ | …» به‌صورت برچسب‌هایی با تیک برداری (همان موارد، بدون نویسهٔ ✓). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@androidx.compose.runtime.Composable
+private fun G7CheckMarks(text: String, color: androidx.compose.ui.graphics.Color, style: androidx.compose.ui.text.TextStyle) {
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)
+    ) {
+        text.split("|").map { it.trim() }.filter { it.isNotEmpty() }.forEach { part ->
+            val label = g7StripTrailingMark(part).trim().removeSuffix(":").trim()
+            G7IconLabelOpt(icon = g7TrailIcon(part), tint = color, iconAfter = false) {
+                androidx.compose.material3.Text(text = label, style = style, color = color)
+            }
+        }
+    }
+}
