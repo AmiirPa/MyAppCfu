@@ -1,6 +1,7 @@
 package com.example.ui.calm
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -222,6 +223,12 @@ fun dedupeKeyTerms(terms: List<GlossaryEntry>): List<GlossaryEntry> {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlossarySheet(entry: GlossaryEntry, currentLessonId: String?, onOpenLesson: (String) -> Unit, onDismiss: () -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) GlossarySheetMinimal(entry = entry, currentLessonId = currentLessonId, onOpenLesson = onOpenLesson, onDismiss = onDismiss) else GlossarySheetClassic(entry = entry, currentLessonId = currentLessonId, onOpenLesson = onOpenLesson, onDismiss = onDismiss)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GlossarySheetClassic(entry: GlossaryEntry, currentLessonId: String?, onOpenLesson: (String) -> Unit, onDismiss: () -> Unit) {
     val c = MaterialTheme.colorScheme
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.surfaceContainerLow) {
         Column(
@@ -255,6 +262,50 @@ fun GlossarySheet(entry: GlossaryEntry, currentLessonId: String?, onOpenLesson: 
                             Text(entry.lessonTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.onPrimaryContainer, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = c.onPrimaryContainer)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GlossarySheetMinimal(entry: GlossaryEntry, currentLessonId: String?, onOpenLesson: (String) -> Unit, onDismiss: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.surfaceContainerLow) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Space.xl)
+                .padding(bottom = Space.xl)
+                .navigationBarsPadding()
+                .testTag("glossary_sheet")
+        ) {
+            Text("یعنی چه؟", style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+            Spacer(Modifier.height(Space.xs))
+            Text(entry.term, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = c.onSurface)
+            Spacer(Modifier.height(Space.m))
+            com.example.ui.math.MathAwareText(
+                entry.meaning,
+                style = MaterialTheme.typography.bodyLarge,
+                color = c.onSurface
+            )
+            if (entry.lessonId != currentLessonId) {
+                Spacer(Modifier.height(Space.l))
+                Surface(
+                    onClick = { onOpenLesson(entry.lessonId) },
+                    shape = RoundedCornerShape(Radius.m),
+                    color = c.surface,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(Modifier.padding(horizontal = Space.l, vertical = Space.m), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("توضیح کامل در درس", style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+                            Text(entry.lessonTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = c.primary)
                     }
                 }
             }
@@ -300,6 +351,18 @@ fun prerequisitesFor(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PrerequisiteBox(
+    items: List<PrereqItem>,
+    progress: Map<String, CloudLessonProgress>,
+    keyTerms: List<GlossaryEntry>,
+    onOpenLesson: (String) -> Unit,
+    onTerm: (GlossaryEntry) -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) PrerequisiteBoxMinimal(items = items, progress = progress, keyTerms = keyTerms, onOpenLesson = onOpenLesson, onTerm = onTerm) else PrerequisiteBoxClassic(items = items, progress = progress, keyTerms = keyTerms, onOpenLesson = onOpenLesson, onTerm = onTerm)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PrerequisiteBoxClassic(
     items: List<PrereqItem>,
     progress: Map<String, CloudLessonProgress>,
     keyTerms: List<GlossaryEntry>,
@@ -364,6 +427,83 @@ fun PrerequisiteBox(
                                 .clip(RoundedCornerShape(Radius.xs))
                                 .clickable { onTerm(t) }
                                 .background(c.surface.copy(alpha = 0.75f))
+                                .padding(horizontal = Space.m, vertical = Space.xs + 2.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PrerequisiteBoxMinimal(
+    items: List<PrereqItem>,
+    progress: Map<String, CloudLessonProgress>,
+    keyTerms: List<GlossaryEntry>,
+    onOpenLesson: (String) -> Unit,
+    onTerm: (GlossaryEntry) -> Unit
+) {
+    if (items.isEmpty() && keyTerms.isEmpty()) return
+    val c = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(Radius.l),
+        color = c.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant),
+        modifier = Modifier.fillMaxWidth().testTag("lesson_prerequisite_box")
+    ) {
+        Column(Modifier.padding(Space.l)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Spa, null, tint = c.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(Space.s))
+                Text("اول این‌ها رو بلد باش", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface)
+            }
+            items.forEach { item ->
+                val done = progress[item.lesson.id]?.isCompleted == true
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = Space.s)
+                        .clip(RoundedCornerShape(Radius.s))
+                        .clickable { onOpenLesson(item.lesson.id) }
+                        .background(c.surfaceContainerLow)
+                        .padding(horizontal = Space.m, vertical = Space.s + 2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(22.dp).clip(CircleShape).background(if (done) c.primary else c.outlineVariant),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (done) Icon(Icons.Filled.Check, "خوانده شده", tint = c.onPrimary, modifier = Modifier.size(14.dp))
+                    }
+                    Spacer(Modifier.width(Space.m))
+                    Column(Modifier.weight(1f)) {
+                        Text(cleanLessonTitle(item.lesson.title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(item.why, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = c.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
+                }
+            }
+            if (keyTerms.isNotEmpty()) {
+                Spacer(Modifier.height(Space.m))
+                Text("اصطلاح‌های این درس (لمس کن تا معنی ساده‌اش را ببینی):", style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+                Spacer(Modifier.height(Space.xs))
+                val arabicFamily = com.example.ui.calm.reading.currentArabicFont().family
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                    keyTerms.take(10).forEach { t ->
+                        // اصطلاح عربی (مثل «حَرَكَة») با فونت عربی انتخابی؛ فارسی با قلم برنامه
+                        val isArabic = com.example.ui.calm.reading.ArabicScript.hasArabic(t.term)
+                        Text(
+                            t.term,
+                            style = MaterialTheme.typography.labelLarge.merge(
+                                TextStyle(fontWeight = FontWeight.SemiBold, fontFamily = if (isArabic) arabicFamily else null)
+                            ),
+                            color = c.onSurface,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(Radius.xs))
+                                .clickable { onTerm(t) }
+                                .border(1.dp, c.outlineVariant, RoundedCornerShape(Radius.xs))
                                 .padding(horizontal = Space.m, vertical = Space.xs + 2.dp)
                         )
                     }
