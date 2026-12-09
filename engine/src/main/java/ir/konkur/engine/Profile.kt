@@ -135,6 +135,10 @@ data class SarbazSettings(
     val summerMode: String? = null
 )
 
+/** v58.1: a city the student chose in «پروفایل من» (from [IranCities] or typed by hand); used for prayer times */
+@Serializable
+data class HomeCity(val name: String, val lat: Double, val lng: Double)
+
 /** v6: where the student (or a book) is */
 @Serializable
 enum class Place(val fa: String) { HOME("خانه"), SCHOOL("مدرسه") }
@@ -210,7 +214,9 @@ data class UserProfile(
     /** ترمیم معدل: also retake the grade-11 نهایی courses (default on with [gpaImprovement]) */
     val retakeGrade11: Boolean = true,
     /** v15.1 «مدرسه غیرحضوری (شاد)»: online classes replace the school / teaching routine of a school day (no commute) */
-    val onlineSchool: OnlineSchool = OnlineSchool()
+    val onlineSchool: OnlineSchool = OnlineSchool(),
+    /** v58.1 «پروفایل من»: the home city the student chose (prayer times); null = not chosen yet → [PrayerTimes.DEFAULT] */
+    val homeCity: HomeCity? = null
 ) {
     val sarbazActive: Boolean get() = role == Role.SOLDIER_TEACHER && sarbaz.enabled
     fun levelOf(subjectId: String): Level = levels[subjectId] ?: Level.MEDIUM
@@ -294,7 +300,7 @@ data class UserProfile(
 /** Planner knobs editable from settings. */
 @Serializable
 data class PlanSettings(
-    /** v7: prayer slots (Hashtrud times, computed offline) are kept free of study */
+    /** v7: prayer slots (times of the student's home city, computed offline) are kept free of study */
     val prayerSlots: Boolean = false,
     /** v7: «برای این درس فیلم می‌بینی؟» per subject id (or "sid:bookId:lessonN"): "yes" | "no" | "sometimes"; missing = not answered */
     val videoPref: Map<String, String> = emptyMap(),

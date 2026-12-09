@@ -422,6 +422,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** v15.1 «مدرسه غیرحضوری (شاد)»: store the weekly online classes and re-plan (the routine of school days changes) */
+    /** v58.1 «پروفایل من»: name, goal, home city (prayer times), the prayer switch and «کلاس‌های شاد» in one save, one re-plan */
+    fun saveMyProfile(p: UserProfile, prayerSlots: Boolean, online: ir.konkur.engine.OnlineSchool) = launchBusy {
+        repo.prefs.updateProfile { it.copy(name = p.name, target = p.target, homeCity = p.homeCity) }
+        repo.prefs.updateSettings { it.copy(prayerSlots = prayerSlots) }
+        repo.prefs.updateApp { it.copy(onlineSchool = online) }
+        if (repo.prefs.profileNow().onboardingDone) replanSoon(true)
+    }
+
     fun saveOnlineSchool(o: ir.konkur.engine.OnlineSchool) = launchBusy {
         repo.prefs.updateApp { it.copy(onlineSchool = o) }
         replanSoon(true)

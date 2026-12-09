@@ -155,12 +155,18 @@ class V7Test {
         assertTrue("subjects missing in weeks 1–2: $missing", missing.isEmpty())
     }
 
-    @Test fun prayerTimesHashtrud() {
+    @Test fun prayerTimesFollowTheChosenCity() {
+        // v58.1: no built-in hometown — the default is neutral (Tehran) and a chosen city moves the times
         val d = PrayerTimes.forDate(LocalDate.of(2026, 12, 1))
-        println("Hashtrud 2026-12-01 fajr ${Fa.clock(d.fajr)} sunrise ${Fa.clock(d.sunrise)} dhuhr ${Fa.clock(d.dhuhr)} maghrib ${Fa.clock(d.maghrib)} isha ${Fa.clock(d.isha)}")
-        // Hashtrud is 5.45° west of the +3:30 meridian (52.5° E): noon ≈ 12:00 + 22′ − 11′ equation of time
-        assertTrue(d.dhuhr in (12 * 60 + 5)..(12 * 60 + 17))
+        println("default (Tehran) 2026-12-01 fajr ${Fa.clock(d.fajr)} sunrise ${Fa.clock(d.sunrise)} dhuhr ${Fa.clock(d.dhuhr)} maghrib ${Fa.clock(d.maghrib)} isha ${Fa.clock(d.isha)}")
+        // Tehran is 1.1° west of the +3:30 meridian (52.5° E): noon ≈ 12:00 + 4′ − 11′ equation of time
+        assertTrue(d.dhuhr in (11 * 60 + 47)..(11 * 60 + 59))
         assertTrue(d.fajr < d.sunrise && d.sunrise < d.dhuhr && d.dhuhr < d.asr && d.asr < d.sunset && d.sunset < d.maghrib && d.maghrib < d.isha)
+        val tabriz = PrayerTimes.placeOf(HomeCity("تبریز", 38.0800, 46.2919))
+        val t = PrayerTimes.forDate(LocalDate.of(2026, 12, 1), tabriz)
+        // 6.2° further west → about 25′ later noon
+        assertTrue(t.dhuhr in (12 * 60 + 8)..(12 * 60 + 20))
+        assertEquals(PrayerTimes.DEFAULT, PrayerTimes.placeOf(null))
         val s = PrayerTimes.forDate(LocalDate.of(2027, 6, 21))
         assertTrue("summer sunset later", s.maghrib > d.maghrib + 120)
         // with the toggle the plan keeps the prayer slots free
