@@ -56,8 +56,32 @@ object PlannerSync {
     private val linkCache = ConcurrentHashMap<String, Any>()
     private val NONE = Any()
 
+    /**
+     * bumps whenever a sync changed planner data (a lesson finished in the host's «دروس», an untick, a review done there):
+     * the planner screens re-read progress at once instead of only on the next app start / resume
+     */
+    private val _changes = kotlinx.coroutines.flow.MutableStateFlow(0L)
+    val changes: kotlinx.coroutines.flow.StateFlow<Long> = _changes
+    private fun changed() { _changes.value = _changes.value + 1 }
+
+    private val nameCache = ConcurrentHashMap<String, String>()
+
+    /**
+     * the host's name of planner subject [plannerSubjectId] («literature» → «علوم و فنون ادبی», «arabic» → «عربی») so both
+     * tabs read the same names; null without a host. عروض keeps its own name (the host folds it into علوم و فنون ادبی).
+     */
+    fun hostSubjectName(ctx: Context, plannerSubjectId: String?): String? {
+        val id = plannerSubjectId ?: return null
+        if (id == "aruz") return null
+        nameCache[id]?.let { return it.ifEmpty { null } }
+        val hostId = PlannerLinkRules.hostSubjectOfPlannerSubject(id)
+        val n = if (hostId == null) null else runCatching { host(ctx)?.subjectName(ctx.applicationContext, hostId) }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+        nameCache[id] = n ?: ""
+        return n
+    }
+
     /** tests / hosts that prefer code over manifest meta-data */
-    fun install(host: PlannerHost?) { override = host; linkCache.clear() }
+    fun install(host: PlannerHost?) { override = host; linkCache.clear(); nameCache.clear() }
 
     fun host(ctx: Context): PlannerHost? {
         override?.let { return it }
@@ -112,6 +136,7 @@ object PlannerSync {
             if (keys.isEmpty()) {
                 if (weakChanged || tasksMoved > 0 || undone > 0) repo.replanInBackground(false)
                 if (reviewedClosed > 0 || undone > 0) refreshViews(ctx)
+                if (weakChanged || tasksMoved > 0 || undone > 0 || reviewedClosed > 0) changed()
                 return@withLock reviewedClosed
             }
             val today = repo.today()
@@ -151,6 +176,7 @@ object PlannerSync {
             val reviewsMoved = runCatching { moveReviewsOnce(ctx, host, books) }.getOrDefault(0)
             if (raise.isNotEmpty() || weakChanged || tasksMoved > 0 || reviewsMoved > 0 || undone > 0) repo.replanInBackground(false)
             if (closed > 0 || reviewedClosed > 0 || undone > 0) refreshViews(ctx)
+            if (raise.isNotEmpty() || weakChanged || tasksMoved > 0 || reviewsMoved > 0 || undone > 0 || closed > 0 || reviewedClosed > 0) changed()
             closed + reviewedClosed
         }
     }

@@ -61,7 +61,8 @@ fun KonkurPlannerSection(
     onRouteConsumed: () -> Unit = {}
 ) {
     val ctx = LocalContext.current
-    LaunchedEffect(Unit) { ir.konkur.planner.PlannerNs.activate(ctx.applicationContext) }
+    // opening the planner tab pulls what changed in «دروس» (a finished / unticked lesson) right away, not only on resume
+    LaunchedEffect(Unit) { ir.konkur.planner.PlannerNs.activate(ctx.applicationContext); ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx.applicationContext) }
     val vm: MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
