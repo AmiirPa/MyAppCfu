@@ -64,7 +64,7 @@ fun ExamResultScreen(
                     Text("درصد کل (با نمرهٔ منفی)", style = MaterialTheme.typography.labelLarge, color = t.inkSoft)
                     Text(
                         pctText(ExamScoring1406.percentOf(totalC, totalW, totalN)),
-                        style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = t.ink
+                        style = MaterialTheme.typography.headlineMedium, fontWeight = if (com.example.ui.theme.isMinimalUi()) FontWeight.Bold else FontWeight.ExtraBold, color = t.ink
                     )
                     Gap(6)
                     Gap(4)

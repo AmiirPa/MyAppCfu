@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ui.design.appTokens
+import androidx.compose.foundation.layout.heightIn
 
 /** اجزای مشترک ظاهر «کاغذی و آرام» حالت آزمون؛ همهٔ رنگ‌ها از توکن‌های طراحی (appTokens). */
 
@@ -57,6 +58,16 @@ internal fun PaperCard(
     strip: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    if (com.example.ui.theme.isMinimalUi()) PaperCardMinimal(modifier = modifier, wash = wash, strip = strip, content = content) else PaperCardClassic(modifier = modifier, wash = wash, strip = strip, content = content)
+}
+
+@Composable
+private fun PaperCardClassic(
+    modifier: Modifier = Modifier,
+    wash: Color? = null,
+    strip: Boolean = false,
+    content: @Composable () -> Unit
+) {
     val t = appTokens
     // Graphics Pro (2): هالهٔ رنگی اختیاری گوشهٔ کارت و نوار گرادیانی بالای کارت‌های اصلی
     Box(
@@ -81,9 +92,36 @@ internal fun PaperCard(
     }
 }
 
+/** مینیمال: سطح تخت + خط مویی ۱dp، بدون هاله و نوار گرادیانی؛ رنگ بخش (wash) فقط به‌صورت ته‌رنگ ملایم. */
+@Composable
+private fun PaperCardMinimal(
+    modifier: Modifier = Modifier,
+    wash: Color? = null,
+    strip: Boolean = false,
+    content: @Composable () -> Unit
+) {
+    val t = appTokens
+    val shape = RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusM)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(t.surface)
+            .let { if (wash != null) it.background(wash.copy(alpha = 0.06f)) else it }
+            .border(com.example.ui.calm.ds.MinimalTokens.hairline, if (wash != null) wash.copy(alpha = 0.22f) else t.hairline, shape)
+    ) {
+        Box(Modifier.padding(com.example.ui.calm.ds.MinimalTokens.cardPadding)) { content() }
+    }
+}
+
 
 @Composable
 internal fun Pill(text: String, color: Color, modifier: Modifier = Modifier, filled: Boolean = false) {
+    if (com.example.ui.theme.isMinimalUi()) PillMinimal(text = text, color = color, modifier = modifier, filled = filled) else PillClassic(text = text, color = color, modifier = modifier, filled = filled)
+}
+
+@Composable
+private fun PillClassic(text: String, color: Color, modifier: Modifier = Modifier, filled: Boolean = false) {
     Box(
         modifier
             .clip(RoundedCornerShape(999.dp))
@@ -99,6 +137,26 @@ internal fun Pill(text: String, color: Color, modifier: Modifier = Modifier, fil
     }
 }
 
+/** مینیمال: برچسب با ته‌رنگ ملایم رنگ خودش (بدون گرادیان)؛ حالت انتخاب‌شده پر می‌شود. */
+@Composable
+private fun PillMinimal(text: String, color: Color, modifier: Modifier = Modifier, filled: Boolean = false) {
+    val shape = RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusXs)
+    Box(
+        modifier
+            .clip(shape)
+            .background(if (filled) color else color.copy(alpha = 0.10f))
+            .border(com.example.ui.calm.ds.MinimalTokens.hairline, if (filled) color else color.copy(alpha = 0.30f), shape)
+            .padding(horizontal = 8.dp, vertical = 3.dp)
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = if (filled) MaterialTheme.colorScheme.onPrimary else color
+        )
+    }
+}
+
 /** برچسب ثابت و روشن «تخمینی» کنار تراز و رتبه. */
 @Composable
 internal fun EstimateBadge() {
@@ -107,6 +165,17 @@ internal fun EstimateBadge() {
 
 @Composable
 internal fun SoftButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) SoftButtonMinimal(text = text, modifier = modifier, primary = primary, enabled = enabled, onClick = onClick) else SoftButtonClassic(text = text, modifier = modifier, primary = primary, enabled = enabled, onClick = onClick)
+}
+
+@Composable
+private fun SoftButtonClassic(
     text: String,
     modifier: Modifier = Modifier,
     primary: Boolean = false,
@@ -133,6 +202,41 @@ internal fun SoftButton(
         contentAlignment = Alignment.Center
     ) {
         Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = fg, textAlign = TextAlign.Center)
+    }
+}
+
+/** مینیمال: دکمهٔ اصلی پر با رنگ تأکیدی؛ دکمهٔ فرعی خطی با خط مویی. */
+@Composable
+private fun SoftButtonMinimal(
+    text: String,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    val t = appTokens
+    val shape = RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusS)
+    val bg = when {
+        !enabled -> t.surfaceAlt
+        primary -> t.accent
+        else -> Color.Transparent
+    }
+    val fg = when {
+        !enabled -> t.inkFaint
+        primary -> MaterialTheme.colorScheme.onPrimary
+        else -> t.accent
+    }
+    Box(
+        modifier
+            .heightIn(min = com.example.ui.calm.ds.MinimalTokens.buttonHeight)
+            .clip(shape)
+            .background(bg)
+            .let { if (!primary && enabled) it.border(com.example.ui.calm.ds.MinimalTokens.hairline, t.hairline, shape) else it }
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = fg, textAlign = TextAlign.Center)
     }
 }
 
@@ -169,6 +273,11 @@ internal fun KeyValueRow(key: String, value: String, valueColor: Color? = null) 
 
 @Composable
 internal fun SectionTitle(text: String, trailing: String? = null) {
+    if (com.example.ui.theme.isMinimalUi()) SectionTitleMinimal(text = text, trailing = trailing) else SectionTitleClassic(text = text, trailing = trailing)
+}
+
+@Composable
+private fun SectionTitleClassic(text: String, trailing: String? = null) {
     val t = appTokens
     Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         // Graphics Pro (2): نشانهٔ گرادیانی هم‌خانوادهٔ سرتیترهای بخش‌های دیگر
@@ -178,6 +287,22 @@ internal fun SectionTitle(text: String, trailing: String? = null) {
         )
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.inkSoft, modifier = Modifier.weight(1f))
+        if (trailing != null) Text(trailing, style = MaterialTheme.typography.labelMedium, color = t.inkFaint)
+    }
+}
+
+/** مینیمال: سرتیتر متنی خاکستری، بدون نشانهٔ گرادیانی؛ فاصلهٔ بالای بخش ۳۲dp. */
+@Composable
+private fun SectionTitleMinimal(text: String, trailing: String? = null) {
+    val t = appTokens
+    Row(
+        Modifier.fillMaxWidth().padding(
+            top = com.example.ui.calm.ds.MinimalTokens.sectionTop,
+            bottom = com.example.ui.calm.ds.MinimalTokens.sectionBottom
+        ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = t.inkSoft, modifier = Modifier.weight(1f))
         if (trailing != null) Text(trailing, style = MaterialTheme.typography.labelMedium, color = t.inkFaint)
     }
 }
