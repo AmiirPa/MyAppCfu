@@ -91,6 +91,17 @@ class AdaptiveEngine(private val store: AdaptiveLocalStore) {
         store.saveReviewCard(ReviewScheduler.applyReview(card, attempt.isCorrect, todayEpochDay))
     }
 
+    /**
+     * Merge (Konkur planner): a review the student did in the planner counts as one correct review of this lesson's card —
+     * only when the card is due and was not reviewed today, so one review never moves a box twice. True when it moved.
+     */
+    fun recordPlannerReview(topicId: String, todayEpochDay: Long = StreakCalculator.todayEpochDay()): Boolean {
+        val card = store.reviewCards.value.firstOrNull { it.topicId == topicId } ?: return false
+        if (card.lastReviewEpochDay >= todayEpochDay || !ReviewScheduler.isDue(card, todayEpochDay)) return false
+        store.saveReviewCard(ReviewScheduler.applyReview(card, true, todayEpochDay))
+        return true
+    }
+
     /** صف مرور امروز (درهم‌آمیخته، اشتباه‌های پرتکرار اول). */
     fun todaysReviewQueue(maxItems: Int, todayEpochDay: Long = StreakCalculator.todayEpochDay()): List<ReviewCardState> =
         ReviewScheduler.buildReviewQueue(store.reviewCards.value, todayEpochDay, maxItems)

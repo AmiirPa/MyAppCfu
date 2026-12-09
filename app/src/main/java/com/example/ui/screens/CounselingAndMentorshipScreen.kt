@@ -124,6 +124,8 @@ fun CounselingAndMentorshipScreen(
         contentPadding = PaddingValues(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 92.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // معلم هوشمند (چت + چهار تست) از برنامه‌ریز قبلی، این‌جا ادغام شد؛ صفحه‌ی جدایی ندارد.
+        item(key = "ai_tutor") { com.example.ui.ai.AiTutorCard() }
         item {
             Box(
                 modifier = Modifier

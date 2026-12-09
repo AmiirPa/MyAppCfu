@@ -1,0 +1,246 @@
+package com.example.planner.bridge
+
+import android.content.Context
+import android.content.Intent
+import com.example.MainActivity
+import com.example.data.adaptive.AdaptiveEngine
+import com.example.data.adaptive.ReviewScheduler
+import com.example.data.curriculum.ArabicBookIndex1406
+import com.example.data.curriculum.BookIndex1406
+import com.example.data.curriculum.DiniEnglishBookIndex1406
+import com.example.data.curriculum.FarhangianBookIndex1406
+import com.example.data.curriculum.FlashcardAndQuizBank
+import com.example.data.curriculum.Grade
+import com.example.data.curriculum.PhiloMathBookIndex1406
+import com.example.data.curriculum.SocialBookIndex1406
+import com.example.data.curriculum.SubjectCatalog
+import com.example.data.curriculum.ZeroLesson
+import com.example.data.curriculum.normalizedSubjectId
+import com.example.data.local.ActiveAccount
+import com.example.data.local.LocalKonkoorStore
+import ir.konkur.planner.bridge.HostCompletedLesson
+import ir.konkur.planner.bridge.HostLesson
+import ir.konkur.planner.bridge.HostReview
+import ir.konkur.planner.bridge.HostWeakLesson
+import ir.konkur.planner.bridge.PlannerHost
+import ir.konkur.planner.bridge.TextbookLessonRef
+
+/**
+ * The main app's side of the planner bridge (see ir.konkur.planner.bridge.PlannerHost). Named in the app manifest as
+ * meta-data «ir.konkur.planner.HOST» and created by reflection, so the planner library never depends on app classes.
+ * It reads the lesson catalog, the lesson progress (LocalKonkoorStore) and the review cards (AdaptiveEngine); every write
+ * back from the planner (lesson done / partial reading, test result, a review moving a review box) goes through
+ * [PlannerProgressHub]. Called off the main thread.
+ */
+class MainAppPlannerHost : PlannerHost {
+    private companion object {
+        /** the five first-run sample tasks of LocalKonkoorStore.seedDefaultTasks: never moved into the planner */
+        val SAMPLE_TASK_IDS = setOf("local_task_1", "local_task_2", "local_task_3", "local_task_4", "local_task_5")
+    }
+
+    override fun findLesson(context: Context, ref: TextbookLessonRef): HostLesson? = runCatching {
+        val lesson = PlannerLessonNumbers.match(ref.grade, ref.hostSubjectId, ref.lessonNo, ref.title)
+        lesson?.let { HostLesson(it.id, it.normalizedSubjectId(), it.title) }
+    }.getOrNull()
+
+    // v58.1: a failed read throws (the planner guards it): «could not read» must never look like «nothing complete»,
+    // since lessons that left the completed list take back the planner progress the sync added for them
+    override fun completedLessons(context: Context): List<HostCompletedLesson> {
+        val store = LocalKonkoorStore(context.applicationContext, currentAccount())
+        val done = store.lessonProgress.value.filter { it.isCompleted }
+        if (done.isEmpty()) return emptyList()
+        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        return done.mapNotNull { p ->
+            val l = byId[p.lessonId] ?: return@mapNotNull null
+            HostCompletedLesson(l.id, l.normalizedSubjectId(), l.grade.number.takeIf { it in 10..12 }, PlannerLessonNumbers.bookLessonNo(l))
+        }
+    }
+
+    override fun accountKey(context: Context): String = currentAccount() ?: ""
+
+    override fun dueReviews(context: Context, epochDay: Long): List<HostReview> = runCatching {
+        val cards0 = AdaptiveEngine.create(context.applicationContext, currentAccount()).reviewCards.value
+        // one review system: textbook lessons the planner's chain reviews are not listed here a second time
+        val cards = PlannerReviewOwner.withoutPlannerLessons(context, cards0)
+        val due = ReviewScheduler.buildReviewQueue(cards, epochDay, 40)
+        if (due.isEmpty()) return emptyList()
+        val byId = if (FlashcardAndQuizBank.isLessonsLoaded) FlashcardAndQuizBank.allLessons.associateBy { it.id } else emptyMap()
+        due.map { c ->
+            val lesson = byId[c.topicId]
+            val title = lesson?.title ?: "مرور ${SubjectCatalog.getSubjectById(c.subjectId).shortTitle}"
+            HostReview(c.itemId, lesson?.id, lesson?.normalizedSubjectId() ?: c.subjectId, title, c.nextReviewEpochDay)
+        }
+    }.getOrDefault(emptyList())
+
+    override fun openLesson(context: Context, lessonId: String): Boolean = runCatching {
+        context.startActivity(Intent(context, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(PlannerLaunch.EXTRA_OPEN_LESSON, lessonId)
+        })
+        true
+    }.getOrDefault(false)
+
+    override fun plannerIntent(context: Context): Intent =
+        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+    override fun onPlannerLessonStudied(context: Context, lesson: HostLesson, fraction: Double) =
+        PlannerProgressHub.lessonStudied(context, lesson.id, fraction)
+
+    override fun onPlannerTestResult(context: Context, hostSubjectId: String, title: String, correct: Int, wrong: Int, blank: Int) =
+        PlannerProgressHub.testResult(context, hostSubjectId, title, correct, correct + wrong + blank)
+
+    override fun onPlannerReviewDone(context: Context, lesson: HostLesson) = PlannerProgressHub.reviewDone(context, lesson.id)
+
+    override fun reviewedToday(context: Context): List<String> = runCatching { PlannerProgressHub.reviewedToday(context) }.getOrDefault(emptyList())
+
+    /**
+     * Weak lessons from this app's own evidence (AdaptiveEngine): question attempts per lesson (topicId = lesson id) with at
+     * least 3 real answers and under 60% right, plus review cards sent back to box 1 after a mistake. Weakest first.
+     */
+    override fun weakLessons(context: Context): List<HostWeakLesson> = runCatching {
+        val engine = AdaptiveEngine.create(context.applicationContext, currentAccount())
+        val byTopic = engine.examAttempts.value.flatMap { it.questions }.filterNot { it.wasSkipped }.groupBy { it.topicId }
+        val scored = HashMap<String, Pair<Double, Int>>()
+        for ((topic, qs) in byTopic) {
+            if (qs.size < 3) continue
+            val acc = qs.count { it.isCorrect }.toDouble() / qs.size
+            if (acc < 0.6) scored[topic] = acc to qs.size
+        }
+        for (c in engine.reviewCards.value) {
+            if (c.leitnerBox == 1 && c.errorCount > 0 && c.topicId !in scored) {
+                val acc = if (c.totalReviews > 0) 1.0 - c.errorCount.toDouble() / c.totalReviews else 0.0
+                scored[c.topicId] = acc.coerceIn(0.0, 0.59) to c.totalReviews
+            }
+        }
+        if (scored.isEmpty()) return emptyList()
+        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        scored.entries.sortedBy { it.value.first }.mapNotNull { (id, v) ->
+            val l = byId[id] ?: return@mapNotNull null
+            HostWeakLesson(l.id, l.normalizedSubjectId(), l.title, l.grade.number.takeIf { it in 10..12 }, PlannerLessonNumbers.bookLessonNo(l), v.first, v.second)
+        }
+    }.getOrDefault(emptyList())
+
+    /* ---- one system of each (Android 8+) ---- */
+
+    /** the app's unfinished to-do tasks («کارهای روزانه»), without the five first-run sample tasks */
+    override fun manualTasks(context: Context): List<ir.konkur.planner.bridge.HostManualTask> = runCatching {
+        val store = LocalKonkoorStore(context.applicationContext, currentAccount())
+        store.studyTasks.value.filter { !it.isCompleted && it.id !in SAMPLE_TASK_IDS && it.title.isNotBlank() }.map { t ->
+            ir.konkur.planner.bridge.HostManualTask(t.id, t.title, t.durationMinutes, t.subjectId, t.stageTag.takeIf { it.isNotBlank() })
+        }
+    }.getOrDefault(emptyList())
+
+    /** per textbook lesson: good reviews in a row (lowest review box among its question cards − 1) and the last review day */
+    override fun reviewHistory(context: Context): List<ir.konkur.planner.bridge.HostReviewHistory> = runCatching {
+        val cards = AdaptiveEngine.create(context.applicationContext, currentAccount()).reviewCards.value.filter { it.totalReviews > 0 }
+        if (cards.isEmpty()) return emptyList()
+        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        cards.groupBy { it.topicId }.mapNotNull { (lessonId, cs) ->
+            val l = byId[lessonId] ?: return@mapNotNull null
+            val good = (cs.minOf { it.leitnerBox } - 1).coerceAtLeast(0)
+            ir.konkur.planner.bridge.HostReviewHistory(l.id, l.normalizedSubjectId(), l.grade.number.takeIf { it in 10..12 },
+                PlannerLessonNumbers.bookLessonNo(l), good, cs.maxOf { it.lastReviewEpochDay })
+        }
+    }.getOrDefault(emptyList())
+
+    /**
+     * The app's part of the one report: completed lessons, questions answered inside lessons (the app's own tests, not the
+     * planner's), how much of the reviewed material stayed, repeated mistakes and achievements. Only real evidence; a line
+     * without enough data is left out.
+     */
+    override fun reportLines(context: Context): List<ir.konkur.planner.bridge.HostReportLine> = runCatching {
+        val app = context.applicationContext
+        val store = LocalKonkoorStore(app, currentAccount())
+        val engine = AdaptiveEngine.create(app, currentAccount())
+        val out = ArrayList<ir.konkur.planner.bridge.HostReportLine>()
+        val done = store.lessonProgress.value.filter { it.isCompleted && !com.example.data.catalog.OptionalLibrary1406.isOptional(it.lessonId) }
+        out += ir.konkur.planner.bridge.HostReportLine("درس‌های کامل‌شده", fa(done.size))
+        val attempts = engine.examAttempts.value.mapNotNull { a ->
+            val answered = a.questions.filterNot { it.wasSkipped }
+            if (answered.isEmpty()) null else answered.count { it.isCorrect } * 100 / answered.size
+        }
+        if (attempts.isNotEmpty()) {
+            val last = attempts.takeLast(5)
+            out += ir.konkur.planner.bridge.HostReportLine("آزمون‌های داخل درس‌ها", fa(attempts.size),
+                "درصد درست در ${fa(last.size)} آزمون آخر: " + last.joinToString(" ← ") { "${fa(it)}٪" })
+        }
+        // tests written back from the planner («برنامه: …») are already in the planner's own numbers above
+        val results = store.examResults.value.filterNot { it.subjectTitle.startsWith("برنامه:") }
+        if (results.isNotEmpty()) out += ir.konkur.planner.bridge.HostReportLine("آزمون‌های ثبت‌شده در اپ", fa(results.size),
+            "میانگین درصد: ${fa(results.sumOf { it.scorePercent } / results.size)}٪")
+        val cards = engine.reviewCards.value
+        val reviews = cards.sumOf { it.totalReviews }
+        if (reviews >= ReviewScheduler.MIN_REVIEWS_FOR_RETENTION) {
+            val kept = 100 - cards.sumOf { it.errorCount }.coerceAtMost(reviews) * 100 / reviews
+            out += ir.konkur.planner.bridge.HostReportLine("مرور سؤال‌ها: یادت ماند", "${fa(kept)}٪", "از ${fa(reviews)} بار مرور")
+        }
+        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        val repeated = cards.filter { it.errorCount >= 2 }.sortedByDescending { it.errorCount }.mapNotNull { byId[it.topicId]?.title }.distinct()
+        if (repeated.isNotEmpty()) out += ir.konkur.planner.bridge.HostReportLine("درس‌هایی که چند بار اشتباه شد", fa(repeated.size),
+            repeated.take(3).joinToString("، "))
+        val ach = com.example.data.achievements.AchievementEvaluator.evaluate(com.example.data.achievements.AchievementEvidence(
+            completedLessonIds = done.map { it.lessonId }.toSet(), completedStudyDays = store.completedDays.value,
+            examAttempts = engine.examAttempts.value, reviewCards = cards))
+        out += ir.konkur.planner.bridge.HostReportLine("دستاوردها", "${fa(ach.earned.size)} از ${fa(com.example.data.achievements.AchievementEvaluator.ALL.size)}",
+            ach.nearestUnearned?.let { "بعدی: ${it.definition.title}" })
+        out
+    }.getOrDefault(emptyList())
+
+    /** notes written on the app's old home-screen widget (other than the built-in default line) */
+    override fun oldWidgetNotes(context: Context): List<String> = runCatching {
+        val sp = context.applicationContext.getSharedPreferences("study_widget_prefs", Context.MODE_PRIVATE)
+        sp.all.filterKeys { it.startsWith("note_") }.values.mapNotNull { (it as? String)?.trim() }.filter { it.isNotEmpty() }.distinct()
+    }.getOrDefault(emptyList())
+
+    override fun hadOldWidget(context: Context): Boolean = runCatching {
+        context.applicationContext.getSharedPreferences("study_widget_prefs", Context.MODE_PRIVATE).all.keys.any { it.startsWith("mode_") }
+    }.getOrDefault(false)
+
+    private fun fa(n: Int): String = n.toString().map { c -> if (c in '0'..'9') '۰' + (c - '0') else c }.joinToString("")
+
+    private fun currentAccount(): String? =
+        ActiveAccount.uid ?: runCatching { com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid }.getOrNull()
+}
+
+/** official textbook lesson numbers of the app's lessons, from its own book indexes (null for supplementary / zero lessons) */
+internal object PlannerLessonNumbers {
+    private val LEADING = Regex("^\\s*درس\\s*([0-9۰-۹]+)")
+
+    fun bookLessonNo(l: ZeroLesson): Int? {
+        BookIndex1406.slot(l.id)?.let { s -> return if (s.isBookLesson) s.lesson else null }
+        val n = PhiloMathBookIndex1406.bookLessonNum(l.id) ?: SocialBookIndex1406.bookLessonNum(l.id)
+            ?: DiniEnglishBookIndex1406.bookLessonNum(l.id) ?: ArabicBookIndex1406.bookLessonNum(l.id)
+            ?: FarhangianBookIndex1406.bookLessonNum(l.id)
+        if (n != null) return n.takeIf { it in 1..98 }
+        return LEADING.find(l.title)?.groupValues?.get(1)?.let(::digits)
+    }
+
+    /**
+     * The app lesson that teaches textbook lesson [lessonNo] of [hostSubjectId] in [grade] (10..12): first by the official
+     * lesson number from the app's book indexes, then by title. Used by [MainAppPlannerHost.findLesson] and by the
+     * lesson-map report test (PlannerLessonMapReportTest).
+     */
+    fun match(grade: Int, hostSubjectId: String, lessonNo: Int, title: String): ZeroLesson? {
+        val g = Grade.entries.getOrNull(grade) ?: return null
+        val candidates = FlashcardAndQuizBank.allLessons.filter { it.grade == g && it.normalizedSubjectId() == hostSubjectId }
+        return candidates.filter { bookLessonNo(it) == lessonNo }.minByOrNull { it.sortKey } ?: byTitle(candidates, title)
+    }
+
+    /** how [match] found the lesson: "number", "title" or null (no match) — for the lesson-map report */
+    fun matchKind(grade: Int, hostSubjectId: String, lessonNo: Int, title: String): String? {
+        val g = Grade.entries.getOrNull(grade) ?: return null
+        val candidates = FlashcardAndQuizBank.allLessons.filter { it.grade == g && it.normalizedSubjectId() == hostSubjectId }
+        if (candidates.any { bookLessonNo(it) == lessonNo }) return "number"
+        return if (byTitle(candidates, title) != null) "title" else null
+    }
+
+    fun byTitle(candidates: List<ZeroLesson>, title: String): ZeroLesson? {
+        val t = norm(title)
+        if (t.length < 3) return null
+        return candidates.filter { norm(it.title).contains(t) }.minByOrNull { it.sortKey }
+    }
+
+    private fun norm(s: String) = s.replace('ي', 'ی').replace('ك', 'ک').replace("\u200c", " ").replace(Regex("\\s+"), " ").trim()
+
+    private fun digits(s: String): Int? = s.map { c -> if (c in '۰'..'۹') '0' + (c - '۰') else c }.joinToString("").toIntOrNull()
+}

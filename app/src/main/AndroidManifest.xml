@@ -33,6 +33,7 @@
 
         <activity
             android:name=".widget.StudyWidgetConfigureActivity"
+            android:enabled="@bool/cfu_old_widget_enabled"
             android:exported="true"
             android:label="@string/widget_settings_title"
             android:theme="@style/Theme.MyApplication">
@@ -43,6 +44,7 @@
 
         <receiver
             android:name=".widget.StudyWidgetProvider"
+            android:enabled="@bool/cfu_old_widget_enabled"
             android:exported="true"
             android:label="@string/widget_title">
             <intent-filter>
@@ -52,6 +54,11 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/study_widget_info" />
         </receiver>
+
+        <!-- Konkur planner bridge (module :planner): the planner reads lessons / progress / reviews through this class -->
+        <meta-data
+            android:name="ir.konkur.planner.HOST"
+            android:value="com.example.planner.bridge.MainAppPlannerHost" />
 
     </application>
 

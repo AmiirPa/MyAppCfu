@@ -1,0 +1,386 @@
+bookId	lessonNo	plannerTitle	hostSubject	grade	appLessonId	appTitle	how
+farsi10	1	چشمه	farsi	10	far1-01-cheshmeh	درس ۱: چشمه	number
+farsi10	2	از آموختن، ننگ مدار	farsi	10	far1-02-az-amookhtan-nang-madar	درس ۲: از آموختن، ننگ مدار	number
+farsi10	3	پاسداری از حقیقت	farsi	10	far1-03-pasdari-haghighat	درس ۳: پاسداری از حقیقت	number
+farsi10	4	درس آزاد (ادبیات بومی ۱)	farsi	10	far1-04-dars-azad-1	درس ۴: درس آزاد (ادبیات بومی ۱) و فارسی‌واژه‌ها: واژه‌های فارسی‌شده	number
+farsi10	5	بیداد ظالمان	farsi	10	far1-05-bidad-zaleman	درس ۵: بیداد ظالمان	number
+farsi10	6	مهر و وفا	farsi	10	far1-06-mehr-vafa	درس ۶: مهر و وفا	number
+farsi10	7	جمال و کمال	farsi	10	far1-07-jamal-kamal	درس ۷: جمال و کمال	number
+farsi10	8	سفر به بصره	farsi	10	far1-08-safar-basreh	درس ۸: سفر به بصره	number
+farsi10	9	کلاس نقاشی	farsi	10	far1-09-kelas-naghashi	درس ۹: کلاس نقّاشی	number
+farsi10	10	دریادلان صف‌شکن	farsi	10	far1-10-daryadelan-safshekan	درس ۱۰: دریادلان صف‌شکن	number
+farsi10	11	خاک آزادگان	farsi	10	far1-11-khak-azadegan	درس ۱۱: خاک آزادگان	number
+farsi10	12	رستم و اشکبوس	farsi	10	far1-12-rostam-ashkbous	درس ۱۲: رستم و اشکبوس	number
+farsi10	13	گردآفرید	farsi	10	far1-13-gordafarid	درس ۱۳: گُردآفرید	number
+farsi10	14	طوطی و بقال	farsi	10	far1-14-tooti-baghal	درس ۱۴: طوطی و بقّال	number
+farsi10	15	درس آزاد (ادبیات بومی ۲)	farsi	10	far1-15-dars-azad-2	درس ۱۵: درس آزاد (ادبیات بومی ۲)	number
+farsi10	16	خسرو	farsi	10	far1-16-khosrow	درس ۱۶: خسرو	number
+farsi10	17	سپیده‌دم	farsi	10	far1-17-sepideh-dam	درس ۱۷: سپیده‌دم	number
+farsi10	18	عظمت نگاه	farsi	10	far1-18-azamat-negah	درس ۱۸: عظمتِ نگاه	number
+fonoon10	1	مبانی تحلیل متن	fonoon	10	fon1-01-mabani-tahlil-matn	درس ۱: مبانی تحلیل متن	number
+fonoon10	2	سازه‌ها و عوامل تأثیرگذار در شعر فارسی	fonoon	10	fon1-02-sazeha-avamel-sher	درس ۲: سازه‌ها و عوامل تأثیرگذار در شعر فارسی	number
+fonoon10	3	واج‌آرایی، واژه‌آرایی	fonoon	10	fon1-03-vajarayi-vazhearayi	درس ۳: واج‌آرایی، واژه‌آرایی	number
+fonoon10	4	تاریخ ادبیات پیش از اسلام و قرن‌های اولیهٔ هجری	fonoon	10	fon1-04-tarikh-adabiat-pish-az-eslam	درس ۴: تاریخ ادبیات پیش از اسلام و قرن‌های اولیهٔ هجری	number
+fonoon10	5	هماهنگی پاره‌های کلام	fonoon	10	fon1-05-hamahangi-pareha-kalam	درس ۵: هماهنگی پاره‌های کلام	number
+fonoon10	6	سجع و انواع آن	fonoon	10	fon1-06-saj-anvae	درس ۶: سجع و انواع آن	number
+fonoon10	7	سبک و سبک‌شناسی (سبک خراسانی)	fonoon	10	fon1-07-sabk-khorasani	درس ۷: سبک و سبک‌شناسی (سبک خراسانی)	number
+fonoon10	8	وزن شعر فارسی	fonoon	10	fon1-08-vazn-sher-farsi	درس ۸: وزن شعر فارسی	number
+fonoon10	9	موازنه و ترصیع	fonoon	10	fon1-09-movazene-tarsi	درس ۹: موازنه و ترصیع	number
+fonoon10	10	زبان و ادبیات فارسی در سده‌های پنجم و ششم و ویژگی‌های سبکی آن	fonoon	10	fon1-10-sadehaye-5-6	درس ۱۰: زبان و ادبیات فارسی در سده‌های پنجم و ششم و ویژگی‌های سبکی آن	number
+fonoon10	11	قافیه	fonoon	10	fon1-11-ghafieh	درس ۱۱: قافیه	number
+fonoon10	12	جناس و انواع آن	fonoon	10	fon1-12-jenas-anvae	درس ۱۲: جناس و انواع آن	number
+dini10	1	هدف زندگی	dini	10	dini1-01	درس ۱ دین ۱ (دهم): هدف زندگی	number
+dini10	2	پر پرواز	dini	10	dini1-02	درس ۲ دین ۱ (دهم): پر پرواز	number
+dini10	3	خود حقیقی	dini	10	dini1-03	درس ۳ دین ۱ (دهم): خود حقیقی	number
+dini10	4	پنجره‌ای به روشنایی	dini	10	dini1-04	درس ۴ دین ۱ (دهم): پنجره‌ای به روشنایی	number
+dini10	5	آیندهٔ روشن	dini	10	dini1-05	درس ۵ دین ۱ (دهم): آیندهٔ روشن	number
+dini10	6	منزلگاه بعد	dini	10	dini1-06	درس ۶ دین ۱ (دهم): منزلگاه بعد	number
+dini10	7	واقعهٔ بزرگ	dini	10	dini1-07	درس ۷ دین ۱ (دهم): واقعهٔ بزرگ	number
+dini10	8	فرجام کار	dini	10	dini1-08	درس ۸ دین ۱ (دهم): فرجام کار	number
+dini10	9	آهنگ سفر	dini	10	dini1-09	درس ۹ دین ۱ (دهم): آهنگ سفر	number
+dini10	10	اعتماد بر او	dini	10	dini1-10	درس ۱۰ دین ۱ (دهم): اعتماد بر او	number
+dini10	11	دوستی با خدا	dini	10	dini1-11	درس ۱۱ دین ۱ (دهم): دوستی با خدا	number
+dini10	12	یاری از نماز و روزه	dini	10	dini1-12	درس ۱۲ دین ۱ (دهم): یاری از نماز و روزه	number
+dini10	13	فضیلت آراستگی	dini	10	dini1-13	درس ۱۳ دین ۱ (دهم): فضیلت آراستگی	number
+dini10	14	زیبایی پوشیدگی	dini	10	dini1-14	درس ۱۴ دین ۱ (دهم): زیبایی پوشیدگی	number
+arabi10	1	ذاكَ هُوَ اللّٰهُ	arabic	10	ar1406-01-word-types-sigha	درس ۱: ذاکَ هُوَ اللّٰهُ — مرور صیغه‌ها، ضمیرها و اسم اشاره	number
+arabi10	2	إنَّكُم مَسؤولونَ	arabic	10	ar1406-02-past-present-tenses	درس ۲: إِنَّکُمْ مَسْؤولونَ — اعداد اصلی و ترتیبی (۱ تا ۱۰۰)	number
+arabi10	3	مَطَرُ السَّمَكِ	arabic	10	ar1406-03-mujarrad-mazeed-1	درس ۳: مَطَرُ السَّمَکِ — ثلاثی مجرد و مزید (۱)، فعل لازم و متعدی	number
+arabi10	4	التَّعايُشُ السِّلْميُّ	arabic	10	ar1406-04-mazeed-2	درس ۴: التَّعایُشُ السِّلْمِیُّ — ثلاثی مزید (۲): تفاعل، تفعیل، مفاعلة، إفعال	number
+arabi10	5	هٰذا خَلْقُ اللّٰهِ	arabic	10	ar1406-05-lesson5-nominal-sentence	درس ۵: هٰذا خَلْقُ اللّٰهِ — جملهٔ فعلیه و جملهٔ اسمیه	number
+arabi10	6	اَلْمَعالِمُ الْخَلّابَةُ	arabic	10	ar10-06-lesson6-majhool-naeb-fael	درس ۶: الْمَعالِمُ الْخَلّابَةُ — اعراب اجزای جملهٔ اسمیه و فعلیه	number
+arabi10	7	صِناعَةُ النِّفطِ	arabic	10	ar10-07-lesson7-moshtaghat	درس ۷: صِناعَةُ النِّفْطِ — فعل مجهول و نائب فاعل	number
+arabi10	8	يا مَنْ فِي الْبِحارِ عَجائِبُهُ	arabic	10	gap-ar-01	درس ۸: یا مَنْ فِی الْبِحارِ عَجائِبُهُ — جارّ و مجرور، نون وقایه	number
+riazi10	1	معادله و مسائل توصیفی	math	10	math1-f1-d1-moadele-masael-tosifi	فصل ۱ — درس ۱: معادله و مسائل توصیفی	number
+riazi10	2	حل معادلهٔ درجهٔ ۲ و کاربردها	math	10	math1-f1-d2-hal-moadele-daraje2	فصل ۱ — درس ۲: حل معادلهٔ درجهٔ ۲ و کاربردها	number
+riazi10	3	معادله‌های شامل عبارت‌های گویا	math	10	math1-f1-d3-moadele-gooya	فصل ۱ — درس ۳: معادله‌های شامل عبارت‌های گویا	number
+riazi10	4	مفهوم تابع	math	10	math1-f2-d1-mafhoom-tabe	فصل ۲ — درس ۱: مفهوم تابع	number
+riazi10	5	ضابطهٔ جبری تابع	math	10	math1-f2-d2-zabete-jabri	فصل ۲ — درس ۲: ضابطهٔ جبری تابع	number
+riazi10	6	نمودار تابع خطی	math	10	math1-f2-d3-nemoodar-khatti	فصل ۲ — درس ۳: نمودار تابع خطی	number
+riazi10	7	نمودار تابع درجهٔ ۲	math	10	math1-f2-d4-nemoodar-daraje2	فصل ۲ — درس ۴: نمودار تابع درجهٔ ۲	number
+riazi10	8	گردآوری داده‌ها	math	10	math1-f3-d1-gerdavari-dadeha	فصل ۳ — درس ۱: گردآوری داده‌ها	number
+riazi10	9	معیارهای گرایش به مرکز	math	10	math1-f3-d2-gerayesh-be-markaz	فصل ۳ — درس ۲: معیارهای گرایش به مرکز	number
+riazi10	10	معیارهای پراکندگی	math	10	math1-f3-d3-paraakandegi	فصل ۳ — درس ۳: معیارهای پراکندگی	number
+riazi10	11	نمودارهای یک‌متغیره	math	10	math1-f4-d1-nemoodar-yek-motaghayyere	فصل ۴ — درس ۱: نمودارهای یک‌متغیره	number
+riazi10	12	نمودارهای چندمتغیره	math	10	math1-f4-d2-nemoodar-chand-motaghayyere	فصل ۴ — درس ۲: نمودارهای چندمتغیره	number
+joghrafi10	1	جغرافیا، علمی برای زندگی بهتر	geography	10	geo1-01-joghrafia-elmi-baraye-zendegi-behtar	درس ۱: جغرافیا، علمی برای زندگی بهتر	number
+joghrafi10	2	روش مطالعه و پژوهش در جغرافیا	geography	10	geo1-02-ravesh-motalee-va-pazhuhesh	درس ۲: روش مطالعه و پژوهش در جغرافیا	number
+joghrafi10	3	موقعیت جغرافیایی ایران	geography	10	geo1-03-mogheiyat-joghrafiayi-iran	درس ۳: موقعیت جغرافیایی ایران	number
+joghrafi10	4	ناهمواری‌های ایران	geography	10	geo1-04-nahamvarihaye-iran	درس ۴: ناهمواری‌های ایران	number
+joghrafi10	5	آب و هوای ایران	geography	10	geo1-05-ab-va-havaye-iran	درس ۵: آب و هوای ایران	number
+joghrafi10	6	منابع آب ایران	geography	10	geo1-06-manabe-ab-iran	درس ۶: منابع آب ایران	number
+joghrafi10	7	ویژگی‌های جمعیت ایران	geography	10	geo1-07-vizhegihaye-jamiyat-iran	درس ۷: ویژگی‌های جمعیت ایران	number
+joghrafi10	8	تقسیمات کشوری ایران	geography	10	geo1-08-taqsimat-keshvari-iran	درس ۸: تقسیمات کشوری ایران	number
+joghrafi10	9	سکونتگاه‌های ایران	geography	10	geo1-09-sokonatgahhaye-iran	درس ۹: سکونتگاه‌های ایران	number
+joghrafi10	10	توان‌های اقتصادی ایران	geography	10	geo1-10-tavanhaye-eqtesadi-iran	درس ۱۰: توان‌های اقتصادی ایران	number
+tarikh10	1	تاریخ و تاریخ‌نگاری	history	10	hist1-01	درس ۱: تاریخ و تاریخ‌نگاری	number
+tarikh10	2	تاریخ؛ زمان و مکان	history	10	hist1-02	درس ۲: تاریخ؛ زمان و مکان	number
+tarikh10	3	باستان‌شناسی؛ در جست‌وجوی میراث فرهنگی	history	10	hist1-03	درس ۳: باستان‌شناسی؛ در جست‌وجوی میراث فرهنگی	number
+tarikh10	4	پیدایش تمدن؛ بین‌النهرین و مصر	history	10	hist1-04	درس ۴: پیدایش تمدن؛ بین‌النهرین و مصر	number
+tarikh10	5	هند و چین	history	10	hist1-05	درس ۵: هند و چین	number
+tarikh10	6	یونان و روم	history	10	hist1-06	درس ۶: یونان و روم	number
+tarikh10	7	کاوش و مطالعه در گذشته‌های دور	history	10	hist1-07	درس ۷: مطالعه و کاوش در گذشته‌های دور	number
+tarikh10	8	سپیده‌دم تمدن ایرانی	history	10	hist1-08	درس ۸: سپیده‌دم تمدن ایرانی	number
+tarikh10	9	از ورود آریایی‌ها تا پایان هخامنشیان	history	10	hist1-09	درس ۹: از ورود آریایی‌ها تا پایان هخامنشیان	number
+tarikh10	10	اشکانیان و ساسانیان	history	10	hist1-10	درس ۱۰: اشکانیان و ساسانیان	number
+tarikh10	11	آیین کشورداری	history	10	hist1-11	درس ۱۱: آیین کشورداری	number
+tarikh10	12	جامعه و خانواده	history	10	hist1-12	درس ۱۲: جامعه و خانواده	number
+tarikh10	13	اقتصاد و معیشت	history	10	hist1-13	درس ۱۳: اقتصاد و معیشت	number
+tarikh10	14	دین و اعتقادات	history	10	hist1-14	درس ۱۴: دین و اعتقادات	number
+tarikh10	15	زبان، علم و آموزش	history	10	hist1-15	درس ۱۵: زبان، علم و آموزش	number
+tarikh10	16	هنر و معماری	history	10	hist1-16	درس ۱۶: هنر و معماری	number
+jameeh10	1	کنش‌های ما	sociology	10	soc1-01	درس ۱: کنش‌های ما (آنچه انجام می‌دهیم)	number
+jameeh10	2	پدیده‌های اجتماعی	sociology	10	soc1-02	درس ۲: پدیده‌های اجتماعی (آنچه با هم پدید می‌آوریم)	number
+jameeh10	3	جهان اجتماعی	sociology	10	soc1-03	درس ۳: جهان اجتماعی (دنیای گستردهٔ ما)	number
+jameeh10	4	اجزا و لایه‌های جهان اجتماعی	sociology	10	soc1-04	درس ۴: اجزا و لایه‌های جهان اجتماعی (تشریح جهان اجتماعی)	number
+jameeh10	5	جهان‌های اجتماعی	sociology	10	soc1-05	درس ۵: جهان‌های اجتماعی (انسان جهان‌های اجتماعی متنوعی پدید می‌آورد)	number
+jameeh10	6	پیامدهای جهان اجتماعی	sociology	10	soc1-06	درس ۶: پیامدهای جهان اجتماعی (درهایی که جهان اجتماعی به روی ما می‌گشاید و درهایی که می‌بندد)	number
+jameeh10	7	ارزیابی جهان‌های اجتماعی	sociology	10	soc1-07	درس ۷: ارزیابی جهان‌های اجتماعی (جهان‌های اجتماعی را چگونه ارزیابی و داوری کنیم)	number
+jameeh10	8	هویت	sociology	10	soc1-08	درس ۸: هویت (من کیستم؟)	number
+jameeh10	9	بازتولید هویت اجتماعی	sociology	10	soc1-09	درس ۹: بازتولید هویت اجتماعی (چگونگی شکل‌گیری و تداوم هویت اجتماعی)	number
+jameeh10	10	تغییرات هویت اجتماعی	sociology	10	soc1-10	درس ۱۰: تغییرات هویت اجتماعی (فرصت‌ها و محدودیت‌های تغییرات هویتی در جهان اجتماعی)	number
+jameeh10	11	تحولات هویتی جهان اجتماعی (علل درونی)	sociology	10	soc1-11	درس ۱۱: تحولات هویتی جهان اجتماعی (علل درونی)	number
+jameeh10	12	تحولات هویتی جهان اجتماعی (علل بیرونی)	sociology	10	soc1-12	درس ۱۲: تحولات هویتی جهان اجتماعی (علل بیرونی)	number
+jameeh10	13	هویت ایرانی (۱)	sociology	10	soc1-13	درس ۱۳: هویت ایرانی (۱): هویت فرهنگی ایرانی	number
+jameeh10	14	هویت ایرانی (۲)	sociology	10	soc1-14	درس ۱۴: هویت ایرانی (۲): درسی که خودت با دبیرت می‌نویسی (خانواده)	number
+jameeh10	15	هویت ایرانی (۳)	sociology	10	soc1-15	درس ۱۵: هویت ایرانی (۳): هویت سیاسی ایران	number
+jameeh10	16	هویت ایرانی (۴)	sociology	10	soc1-16	درس ۱۶: هویت ایرانی (۴): هویت جمعیتی و اقتصادی ایران	number
+eqtesad10	1	کسب و کار و کارآفرینی	economics	10	eco-new-01-kasbokar-karafarini	درس ۱: کسب‌وکار و کارآفرینی	number
+eqtesad10	2	انتخاب نوع کسب و کار	economics	10	eco-new-02-entekhab-noe-kasbokar	درس ۲: انتخاب نوع کسب‌وکار	number
+eqtesad10	3	اصول انتخاب درست	economics	10	eco-new-03-osul-entekhab-dorost	درس ۳: اصول انتخاب درست	number
+eqtesad10	4	مرز امکانات تولید	economics	10	eco-new-04-marz-emkanat-tolid	درس ۴: مرز امکانات تولید	number
+eqtesad10	5	بازار چیست و چگونه عمل می‌کند؟	economics	10	eco-new-05-bazar	درس ۵: بازار چیست و چگونه عمل می‌کند؟	number
+eqtesad10	6	نقش دولت در اقتصاد چیست؟	economics	10	eco-new-06-naghsh-dolat	درس ۶: نقش دولت در اقتصاد چیست؟	number
+eqtesad10	7	تجارت بین‌الملل	economics	10	eco-new-07-tejarat-beynolmelal	درس ۷: تجارت بین‌الملل	number
+eqtesad10	8	رکود، بیکاری و فقر	economics	10	eco-new-08-rokud-bikari-faqr	درس ۸: رکود، بیکاری و فقر	number
+eqtesad10	9	تورم و کاهش قدرت خرید	economics	10	eco-new-09-tavarom	درس ۹: تورم و کاهش قدرت خرید	number
+eqtesad10	10	مقاوم‌سازی اقتصاد	economics	10	eco-new-10-moqavemsazi	درس ۱۰: مقاوم‌سازی اقتصاد	number
+eqtesad10	11	رشد و پیشرفت اقتصادی	economics	10	eco-new-11-roshd-pishraft	درس ۱۱: رشد و پیشرفت اقتصادی	number
+eqtesad10	12	بودجه‌بندی	economics	10	eco-new-12-budjebandi	درس ۱۲: بودجه‌بندی	number
+eqtesad10	13	تصمیم‌گیری در مخارج	economics	10	eco-new-13-tasmimgiri-makharej	درس ۱۳: تصمیم‌گیری در مخارج	number
+eqtesad10	14	پس‌انداز و سرمایه‌گذاری	economics	10	eco-new-14-pasandaz-sarmayegozari	درس ۱۴: پس‌انداز و سرمایه‌گذاری	number
+mantegh10	1	منطق، ترازوی اندیشه	philosophy	10	logic10-01-manatigh-meaning	درس ۱: منطق، ترازوی اندیشه	number
+mantegh10	2	لفظ و معنا	philosophy	10	logic10-02-lafz-delalat	درس ۲: لفظ و معنا	number
+mantegh10	3	مفهوم و مصداق	philosophy	10	logic10-03-mafhoom-mesdagh	درس ۳: مفهوم و مصداق	number
+mantegh10	4	اقسام و شرایط تعریف	philosophy	10	logic10-04-tarif	درس ۴: اقسام و شرایط تعریف	number
+mantegh10	5	اقسام استدلال استقرایی	philosophy	10	logic10-05-estedlal-esteghrayi	درس ۵: اقسام استدلال استقرایی	number
+mantegh10	6	قضیهٔ حملی	philosophy	10	logic10-06-ghaziyeh-hamli	درس ۶: قضیهٔ حملی	number
+mantegh10	7	احکام قضایا	philosophy	10	logic10-07-taghabol-aks	درس ۷: احکام قضایا	number
+mantegh10	8	قیاس اقترانی	philosophy	10	logic10-08-ghiyas-eghterani	درس ۸: قیاس اقترانی	number
+mantegh10	9	قضیهٔ شرطی و قیاس استثنایی	philosophy	10	logic10-09-ghiyas-estesnayi	درس ۹: قضیهٔ شرطی و قیاس استثنایی	number
+mantegh10	10	سنجشگری در تفکر	philosophy	10	logic10-10-sanjeshgari	درس ۱۰: سنجشگری در تفکر	number
+english10	1	حفاظت از طبیعت	english	10	en10-01-saving-nature	Lesson 1 Vision 1 (دهم): Saving Nature — حفاظت از طبیعت	number
+english10	2	شگفتی‌های آفرینش	english	10	en10-02-wonders-of-creation	Lesson 2 Vision 1 (دهم): Wonders of Creation — شگفتی‌های آفرینش	number
+english10	3	ارزش دانش	english	10	en10-03-value-of-knowledge	Lesson 3 Vision 1 (دهم): The Value of Knowledge — ارزش دانش	number
+english10	4	سفر به دور دنیا	english	10	en10-04-traveling-the-world	Lesson 4 Vision 1 (دهم): Traveling the World — سفر به دور دنیا	number
+farsi11	1	نیکی	farsi	11	far2-01-niki	درس ۱: نیکی	number
+farsi11	2	قاضی بُست	farsi	11	far2-02-ghazi-bast	درس ۲: قاضی بُست	number
+farsi11	3	در امواج سند	farsi	11	far2-03-dar-amvaj-sand	درس ۳: در امواج سند	number
+farsi11	4	درس آزاد (ادبیات بومی ۱)	farsi	11	far2-04-dars-azad-1	درس ۴: درس آزاد (ادبیات بومی ۱) و فارسی‌واژه‌ها در عربی	number
+farsi11	5	آغازگری تنها	farsi	11	far2-05-aghazgari-tanha	درس ۵: آغازگری تنها	number
+farsi11	6	پروردهٔ عشق	farsi	11	far2-06-parvardeh-eshgh	درس ۶: پروردهٔ عشق	number
+farsi11	7	باران محبت	farsi	11	far2-07-baran-mohabbat	درس ۷: باران محبّت	number
+farsi11	8	در کوی عاشقان	farsi	11	far2-08-dar-kooy-asheghan	درس ۸: در کوی عاشقان	number
+farsi11	9	ذوق لطیف	farsi	11	far2-09-zowq-latif	درس ۹: ذوق لطیف	number
+farsi11	10	بانگ جرس	farsi	11	far2-10-bang-jaras	درس ۱۰: بانگ جرس	number
+farsi11	11	یاران عاشق	farsi	11	far2-11-yaran-ashegh	درس ۱۱: یاران عاشق	number
+farsi11	12	کاوهٔ دادخواه	farsi	11	far2-12-kaveh-dadkhah	درس ۱۲: کاوهٔ دادخواه	number
+farsi11	13	درس آزاد (ادبیات بومی ۲)	farsi	11	far2-13-dars-azad-2	درس ۱۳: درس آزاد (ادبیات بومی ۲)	number
+farsi11	14	حملهٔ حیدری	farsi	11	far2-14-hamleh-heydari	درس ۱۴: حملهٔ حیدری	number
+farsi11	15	کبوتر طوق‌دار	farsi	11	far2-15-kabootar-towqdar	درس ۱۵: کبوتر طوق‌دار	number
+farsi11	16	قصهٔ عینکم	farsi	11	far2-16-ghesseh-eynakam	درس ۱۶: قصهٔ عینکم	number
+farsi11	17	خاموشی دریا	farsi	11	far2-17-khamooshi-darya	درس ۱۷: خاموشی دریا	number
+farsi11	18	خوان عدل	farsi	11	far2-18-khan-adl	درس ۱۸: خوان عدل	number
+negaresh11	1	اجزای نوشته: ساختار و محتوا	farsi	11	far2-01-niki	درس ۱: نیکی	number
+negaresh11	2	گسترش محتوا (۱): زمان و مکان	farsi	11	far2-02-ghazi-bast	درس ۲: قاضی بُست	number
+negaresh11	3	گسترش محتوا (۲): شخصیت	farsi	11	far2-03-dar-amvaj-sand	درس ۳: در امواج سند	number
+negaresh11	4	گسترش محتوا (۳): گفت‌وگو	farsi	11	far2-04-dars-azad-1	درس ۴: درس آزاد (ادبیات بومی ۱) و فارسی‌واژه‌ها در عربی	number
+negaresh11	5	سفرنامه	farsi	11	far2-05-aghazgari-tanha	درس ۵: آغازگری تنها	number
+negaresh11	6	کاهش محتوا: خلاصه‌نویسی	farsi	11	far2-06-parvardeh-eshgh	درس ۶: پروردهٔ عشق	number
+fonoon11	1	تاریخ ادبیات فارسی در قرن‌های هفتم، هشتم و نهم	fonoon	11	fon2-01-tarikh-qarn-7-8-9	درس ۱: تاریخ ادبیات فارسی در قرن‌های هفتم، هشتم و نهم	number
+fonoon11	2	پایه‌های آوایی	fonoon	11	fon2-02-payehaye-avayi	درس ۲: پایه‌های آوایی	number
+fonoon11	3	تشبیه	fonoon	11	fon2-03-tashbih-anvae	درس ۳: تشبیه	number
+fonoon11	4	سبک‌شناسی قرن‌های هفتم، هشتم و نهم (سبک عراقی)	fonoon	11	fon2-04-sabkshenasi-eraqi	درس ۴: سبک‌شناسی قرن‌های هفتم، هشتم و نهم (سبک عراقی)	number
+fonoon11	5	پایه‌های آوایی همسان (۱)	fonoon	11	fon2-05-payehaye-hamsan-1	درس ۵: پایه‌های آوایی همسان (۱)	number
+fonoon11	6	مجاز	fonoon	11	fon2-06-majaz-alaghe	درس ۶: مجاز	number
+fonoon11	7	تاریخ ادبیات فارسی در قرن‌های دهم و یازدهم	fonoon	11	fon2-07-tarikh-qarn-10-11	درس ۷: تاریخ ادبیات فارسی در قرن‌های دهم و یازدهم	number
+fonoon11	8	پایه‌های آوایی همسان (۲)	fonoon	11	fon2-08-payehaye-hamsan-2	درس ۸: پایه‌های آوایی همسان (۲)	number
+fonoon11	9	استعاره	fonoon	11	fon2-09-estearah-mosarrahah-makniyeh	درس ۹: استعاره	number
+fonoon11	10	سبک‌شناسی قرن‌های دهم و یازدهم (سبک هندی)	fonoon	11	fon2-10-sabkshenasi-hendi	درس ۱۰: سبک‌شناسی قرن‌های دهم و یازدهم (سبک هندی)	number
+fonoon11	11	پایه‌های آوایی همسان دولختی	fonoon	11	fon2-11-payehaye-dolakhti	درس ۱۱: پایه‌های آوایی همسان دولختی	number
+fonoon11	12	کنایه	fonoon	11	fon2-12-kenayeh	درس ۱۲: کنایه	number
+dini11	1	هدایت الهی	dini	11	dini2-01-hedayat-elahi	درس ۱ دین ۲ (یازدهم): هدایت الهی	number
+dini11	2	تداوم هدایت	dini	11	dini2-02-tadavom-hedayat	درس ۲ دین ۲ (یازدهم): تداوم هدایت	number
+dini11	3	آخرین پیامبر	dini	11	dini2-03-akharin-payambar	درس ۳ دین ۲ (یازدهم): آخرین پیامبر	number
+dini11	4	معجزهٔ جاویدان	dini	11	dini2-04-mojeze-javidan	درس ۴ دین ۲ (یازدهم): معجزهٔ جاویدان	number
+dini11	5	مسئولیت‌های پیامبر	dini	11	dini2-05-masouliyat-payambar	درس ۵ دین ۲ (یازدهم): مسئولیت‌های پیامبر	number
+dini11	6	پیشوای اسوه	dini	11	dini2-06-pishvaye-osve	درس ۶ دین ۲ (یازدهم): پیشوای اسوه	number
+dini11	7	امامت، تداوم رسالت	dini	11	dini2-07-emamat-tadavom-resalat	درس ۷ دین ۲ (یازدهم): امامت، تداوم رسالت	number
+dini11	8	جان و جانشین پیامبر	dini	11	dini2-08-jan-va-janeshin-payambar	درس ۸ دین ۲ (یازدهم): جان و جانشین پیامبر	number
+dini11	9	وضعیت فرهنگی، اجتماعی و سیاسی مسلمانان پس از رحلت رسول خدا	dini	11	dini2-09-vaziyat-mosalamanan-pas-az-rehlat	درس ۹ دین ۲ (یازدهم): وضعیت فرهنگی، اجتماعی و سیاسی مسلمانان پس از رحلت رسول خدا	number
+dini11	10	احیای ارزش‌های راستین	dini	11	dini2-10-ehyaye-arzeshhaye-rastin	درس ۱۰ دین ۲ (یازدهم): احیای ارزش‌های راستین	number
+dini11	11	جهاد در راستای ولایت ظاهری	dini	11	dini2-11-jahad-dar-rastaye-velayat-zaheri	درس ۱۱ دین ۲ (یازدهم): جهاد در راستای ولایت ظاهری	number
+dini11	12	عصر غیبت امام زمان	dini	11	dini2-12-asr-gheybat-emam-zaman	درس ۱۲ دین ۲ (یازدهم): عصر غیبت	number
+dini11	13	در انتظار ظهور	dini	11	dini2-13-dar-entezar-zohour	درس ۱۳ دین ۲ (یازدهم): در انتظار ظهور	number
+dini11	14	مرجعیت و ولایت فقیه	dini	11	dini2-14-marjaeyat-va-velayat-faqih	درس ۱۴ دین ۲ (یازدهم): مرجعیت و ولایت فقیه	number
+dini11	15	رهبری و مردم	dini	11	dini2-15-rahbari-va-mardom	درس ۱۵ دین ۲ (یازدهم): رهبری و مردم	number
+dini11	16	عزت نفس	dini	11	dini2-16-ezzat-nafs	درس ۱۶ دین ۲ (یازدهم): عزت نفس	number
+dini11	17	زمینه‌های پیوند	dini	11	dini2-17-zaminehaye-peyvand	درس ۱۷ دین ۲ (یازدهم): زمینه‌های پیوند	number
+dini11	18	پیوند مقدس	dini	11	dini2-18-peyvand-moqaddas	درس ۱۸ دین ۲ (یازدهم): پیوند مقدس	number
+arabi11	1	مَواعِظُ قَيِّمَةٌ	arabic	11	arabi2-01-tafzil-makan	درس ۱: مَواعِظُ قَیِّمَةٌ — اسم تفضیل و اسم مکان	number
+arabi11	2	صِناعَةُ التَّلميعِ في الْأَدَبِ الْفارِسيِّ	arabic	11	arabi2-l2-ism-fael-mafool-mobalegha	درس ۲: صِناعَةُ التَّلْمیعِ فِی الْأَدَبِ الْفارِسِیِّ — اسم فاعل، اسم مفعول، اسم مبالغه	number
+arabi11	3	عَجائِبُ الْمَخلوقاتِ	arabic	11	arabi2-03-osloob-shart	درس ۳: عَجائِبُ الْمَخْلوقاتِ — اسلوب شرط و ادات آن	number
+arabi11	4	تَأثيرُ اللُّغَةِ الْفارِسيَّةِ عَلَى اللُّغَةِ الْعَرَبيَّةِ	arabic	11	arabi2-l4-marefeh-nakereh-mozare	درس ۴: تَأْثیرُ اللُّغَةِ الْفارِسِیَّةِ عَلَی اللُّغَةِ الْعَرَبِیَّةِ — معرفه و نکره، ترجمهٔ فعل مضارع (۱)	number
+arabi11	5	اَلصِّدقُ	arabic	11	arabi2-06-moqarebeh-vasfiyeh	درس ۵: الصِّدْقُ — جملهٔ بعد از نکره (جملهٔ وصفیه) و ترجمهٔ آن	number
+arabi11	6	اِرْحَموا ثَلاثاً	arabic	11	arabi2-05-mozare-mansoob-majzoom	درس ۶: اِرْحَموا ثَلاثًا — ترجمهٔ فعل مضارع (۲): لَمْ، لِـ امر، لا نهی	number
+arabi11	7	لا تَقْنَطوا	arabic	11	arabi2-04-afaal-naqeseh	درس ۷: لا تَقْنَطوا — افعال ناقصه (کانَ، صارَ، أَصْبَحَ، لَیْسَ)	number
+riazi11	1	گزاره‌ها و ترکیب گزاره‌ها	math	11	math2-f1-d1-gozare-tarkib	فصل ۱ — درس ۱: گزاره‌ها و ترکیب گزاره‌ها	number
+riazi11	2	استدلال ریاضی	math	11	math2-f1-d2-estedlal-riazi	فصل ۱ — درس ۲: استدلال ریاضی	number
+riazi11	3	توابع ثابت، چندضابطه‌ای و همانی	math	11	math2-f2-d1-tavabe-sabet-chandzabete-hamani	فصل ۲ — درس ۱: توابع ثابت، چندضابطه‌ای و همانی	number
+riazi11	4	توابع پلکانی و قدرمطلقی	math	11	math2-f2-d2-tavabe-pellekani-ghadrmotlagh	فصل ۲ — درس ۲: توابع پلکانی و قدرمطلقی	number
+riazi11	5	اعمال بر روی توابع	math	11	math2-f2-d3-amal-rooye-tavabe	فصل ۲ — درس ۳: اعمال روی توابع	number
+riazi11	6	شاخص‌های آماری	math	11	math2-f3-d1-shakhes-amari	فصل ۳ — درس ۱: شاخص‌های آماری	number
+riazi11	7	سری‌های زمانی	math	11	math2-f3-d2-seri-zamani	فصل ۳ — درس ۲: سری‌های زمانی (برای مطالعه)	number
+joghrafi11	1	معنا و مفهوم ناحیه	geography	11	geo2-01-mana-va-mafhum-nahiye	درس ۱: معنا و مفهوم ناحیه	number
+joghrafi11	2	انسان و ناحیه	geography	11	geo2-02-ensan-va-nahiye	درس ۲: انسان و ناحیه	number
+joghrafi11	3	نواحی آب و هوایی	geography	11	geo2-03-navahi-ab-va-havayi	درس ۳: نواحی آب و هوایی	number
+joghrafi11	4	ناهمواری‌ها و اشکال زمین	geography	11	geo2-04-nahamvariha-va-ashkal-zamin	درس ۴: ناهمواری‌ها و اشکال زمین	number
+joghrafi11	5	نواحی زیستی	geography	11	geo2-05-navahi-zisti	درس ۵: نواحی زیستی	number
+joghrafi11	6	نواحی فرهنگی	geography	11	geo2-06-navahi-farhangi	درس ۶: نواحی فرهنگی	number
+joghrafi11	7	نواحی اقتصادی (کشاورزی و صنعت)	geography	11	geo2-07-navahi-eqtesadi-keshavarzi-va-sanati	درس ۷: نواحی اقتصادی (کشاورزی و صنعت)	number
+joghrafi11	8	نواحی اقتصادی (تجارت و اقتصاد جهانی)	geography	11	geo2-08-navahi-eqtesadi-tejarat-va-eqtesad-jahani	درس ۸: نواحی اقتصادی (تجارت و اقتصاد جهانی)	number
+joghrafi11	9	معنا و مفهوم ناحیهٔ سیاسی	geography	11	geo2-09-mana-va-mafhum-nahiye-siyasi	درس ۹: معنا و مفهوم ناحیهٔ سیاسی	number
+joghrafi11	10	کشور، یک ناحیهٔ سیاسی	geography	11	geo2-10-keshvar-yek-nahiye-siyasi	درس ۱۰: کشور، یک ناحیهٔ سیاسی	number
+joghrafi11	11	ژئوپلیتیک	geography	11	geo2-11-geopolitik	درس ۱۱: ژئوپلیتیک	number
+tarikh11	1	منابع پژوهش در تاریخ اسلام و ایرانِ دوران اسلامی	history	11	hist2-01	درس ۱: منابع پژوهش در تاریخ اسلام و ایرانِ دوران اسلامی	number
+tarikh11	2	روش پژوهش در تاریخ؛ بررسی و سنجش اعتبار شواهد و مدارک	history	11	hist2-02	درس ۲: روش پژوهش در تاریخ؛ بررسی و سنجش اعتبار شواهد و مدارک	number
+tarikh11	3	اسلام در مکه	history	11	hist2-03	درس ۳: اسلام در مکه	number
+tarikh11	4	امت و حکومت نبوی در مدینه	history	11	hist2-04	درس ۴: امت و حکومت نبوی در مدینه	number
+tarikh11	5	تثبیت و گسترش اسلام در دوران خلفای نخستین	history	11	hist2-05	درس ۵: تثبیت و گسترش اسلام در دوران خلفای نخستین	number
+tarikh11	6	امویان بر مسند قدرت	history	11	hist2-06	درس ۶: امویان بر مسند قدرت	number
+tarikh11	7	جهان اسلام در عصر خلافت عباسی	history	11	hist2-07	درس ۷: جهان اسلام در عصر خلافت عباسی	number
+tarikh11	8	اسلام در ایران؛ زمینه‌های ظهور تمدن ایرانی ـ اسلامی	history	11	hist2-08	درس ۸: اسلام در ایران؛ زمینه‌های ظهور تمدن اسلامی ـ ایرانی	number
+tarikh11	9	ظهور و گسترش تمدن ایرانی ـ اسلامی	history	11	hist2-09	درس ۹: ظهور و گسترش تمدن ایرانی ـ اسلامی	number
+tarikh11	10	ایران در دوران غزنوی، سلجوقی و خوارزمشاهی	history	11	hist2-10	درس ۱۰: ایران در دوران غزنوی، سلجوقی و خوارزمشاهی	number
+tarikh11	11	حکومت، جامعه و اقتصاد در عصر مغول ـ تیموری	history	11	hist2-11	درس ۱۱: حکومت، جامعه و اقتصاد در عصر مغول ـ تیموری	number
+tarikh11	12	فرهنگ و هنر در عصر مغول ـ تیموری	history	11	hist2-12	درس ۱۲: فرهنگ و هنر در عصر مغول ـ تیموری	number
+tarikh11	13	تحولات سیاسی و اقتصادی ایران در دورهٔ صفوی	history	11	hist2-13	درس ۱۳: تحولات سیاسی و اقتصادی ایران در دورهٔ صفوی	number
+tarikh11	14	فرهنگ و تمدن در عصر صفوی	history	11	hist2-14	درس ۱۴: فرهنگ و تمدن در عصر صفوی	number
+tarikh11	15	قرون وسطا	history	11	hist2-15	درس ۱۵: قرون وسطا	number
+tarikh11	16	رنسانس و عصر جدید	history	11	hist2-16	درس ۱۶: رنسانس و عصر جدید	number
+jameeh11	1	جهان فرهنگی	sociology	11	soc2-01	درس ۱: جهان فرهنگی	number
+jameeh11	2	فرهنگ جهانی	sociology	11	soc2-02	درس ۲: فرهنگ جهانی	number
+jameeh11	3	نمونه‌های فرهنگ جهانی (۱)	sociology	11	soc2-03	درس ۳: نمونه‌های فرهنگ جهانی (۱)	number
+jameeh11	4	نمونه‌های فرهنگ جهانی (۲)	sociology	11	soc2-04	درس ۴: نمونه‌های فرهنگ جهانی (۲)	number
+jameeh11	5	باورها و ارزش‌های بنیادین فرهنگ غرب	sociology	11	soc2-05	درس ۵: باورها و ارزش‌های بنیادین فرهنگ غرب	number
+jameeh11	6	چگونگی تکوین فرهنگ معاصر غرب	sociology	11	soc2-06	درس ۶: چگونگی تکوین فرهنگ معاصر غرب	number
+jameeh11	7	جامعهٔ جهانی	sociology	11	soc2-07	درس ۷: جامعهٔ جهانی	number
+jameeh11	8	تحولات نظام جهانی	sociology	11	soc2-08	درس ۸: تحولات نظام جهانی	number
+jameeh11	9	جهان دوقطبی	sociology	11	soc2-09	درس ۹: جهان دو قطبی	number
+jameeh11	10	جنگ‌ها و تقابل‌های جهانی	sociology	11	soc2-10	درس ۱۰: جنگ‌ها و تقابل‌های جهانی	number
+jameeh11	11	بحران‌های اقتصادی و زیست‌محیطی	sociology	11	soc2-11	درس ۱۱: بحران‌های اقتصادی و زیست‌محیطی	number
+jameeh11	12	بحران‌های معرفتی و معنوی	sociology	11	soc2-12	درس ۱۲: بحران‌های معرفتی و معنوی	number
+jameeh11	13	سرآغاز بیداری اسلامی	sociology	11	soc2-13	درس ۱۳: سرآغاز بیداری اسلامی	number
+jameeh11	14	انقلاب اسلامی ایران، نقطهٔ عطف بیداری اسلامی	sociology	11	soc2-14	درس ۱۴: انقلاب اسلامی ایران، نقطهٔ عطف بیداری اسلامی	number
+jameeh11	15	افق بیداری اسلامی	sociology	11	soc2-15	درس ۱۵: افق بیداری اسلامی	number
+ravan11	1	روان‌شناسی: تعریف و روش مورد مطالعه	psychology	11	psych11-book-01	درس ۱: روان‌شناسی: تعریف و روش مورد مطالعه	number
+ravan11	2	روان‌شناسی رشد	psychology	11	psych11-book-02	درس ۲: روان‌شناسی رشد	number
+ravan11	3	احساس، توجه، ادراک	psychology	11	psych11-book-03	درس ۳: احساس، توجه، ادراک	number
+ravan11	4	حافظه و علل فراموشی	psychology	11	psych11-book-04	درس ۴: حافظه و علل فراموشی	number
+ravan11	5	تفکر (۱): حل مسئله	psychology	11	psych11-book-05	درس ۵: تفکر (۱) حل مسئله	number
+ravan11	6	تفکر (۲): تصمیم‌گیری	psychology	11	psych11-book-06	درس ۶: تفکر (۲) تصمیم‌گیری	number
+ravan11	7	انگیزه و نگرش	psychology	11	psych11-book-07	درس ۷: انگیزه و نگرش	number
+ravan11	8	روان‌شناسی سلامت	psychology	11	psych11-book-08	درس ۸: روان‌شناسی سلامت	number
+falsafe11	1	چیستی فلسفه	philosophy	11	phil1-01-ashnayi-ba-falsafeh	درس ۱: چیستی فلسفه	number
+falsafe11	2	ریشه و شاخه‌های فلسفه	philosophy	11	phil1-02-rishe-va-shakheha	درس ۲: ریشه و شاخه‌های فلسفه	number
+falsafe11	3	فلسفه و زندگی	philosophy	11	phil1-03-falsafe-va-zendegi	درس ۳: فلسفه و زندگی	number
+falsafe11	4	آغاز تاریخی فلسفه	philosophy	11	phil1-04-aghaz-tarikhi	درس ۴: آغاز تاریخی فلسفه	number
+falsafe11	5	زندگی بر اساس اندیشه	philosophy	11	phil1-05-zendegi-bar-asas-andishe	درس ۵: زندگی بر اساس اندیشه	number
+falsafe11	6	امکان شناخت	philosophy	11	phil1-06-emkan-shenakht	درس ۶: امکان شناخت	number
+falsafe11	7	ابزارهای شناخت	philosophy	11	phil1-07-abzar-shenakht	درس ۷: ابزارهای شناخت	number
+falsafe11	8	نگاهی به تاریخچهٔ معرفت	philosophy	11	phil1-08-tarikhche-marefat	درس ۸: نگاهی به تاریخچهٔ معرفت	number
+falsafe11	9	چیستی انسان (۱)	philosophy	11	phil1-09-chisti-ensan-1	درس ۹: چیستی انسان (۱)	number
+falsafe11	10	چیستی انسان (۲)	philosophy	11	phil1-10-chisti-ensan-2	درس ۱۰: چیستی انسان (۲)	number
+falsafe11	11	انسان، موجود اخلاق‌گرا	philosophy	11	phil1-11-ensan-mowjud-akhlaqgara	درس ۱۱: انسان، موجود اخلاق‌گرا	number
+english11	1	شناخت مردم	english	11	en11-01-understanding-people	Lesson 1 Vision 2 (یازدهم): Understanding People — درک دیگران (زبان‌های دنیا)	number
+english11	2	سبک زندگی سالم	english	11	en11-02-healthy-lifestyle	Lesson 2 Vision 2 (یازدهم): A Healthy Lifestyle — سبک زندگی سالم	number
+english11	3	هنر و فرهنگ	english	11	en11-03-art-and-culture	Lesson 3 Vision 2 (یازدهم): Art and Culture — هنر و فرهنگ	number
+farsi12	1	شکر نعمت	farsi	12	far1406-01-shokr-nemat	درس ۱: شکر نعمت	number
+farsi12	2	مست و هشیار	farsi	12	far1406-02-mast-hoshiyar	درس ۲: مست و هشیار	number
+farsi12	3	آزادی	farsi	12	far1406-03-azadi	درس ۳: آزادی	number
+farsi12	4	درس آزاد (ادبیات بومی ۱)	farsi	12	far3-04-dars-azad-1	درس ۴: درس آزاد (ادبیات بومی ۱) و فارسی‌واژه‌ها	number
+farsi12	5	دماوندیه	farsi	12	far1406-05-damavandiyeh	درس ۵: دماوندیه	number
+farsi12	6	نی‌نامه	farsi	12	far1406-06-naynameh	درس ۶: نی‌نامه	number
+farsi12	7	در حقیقت عشق	farsi	12	far1406-07-haghighate-eshgh	درس ۷: در حقیقت عشق	number
+farsi12	8	از پاریز تا پاریس	farsi	12	far3-08-az-pariz-ta-paris	درس ۸: از پاریز تا پاریس	number
+farsi12	9	کویر	farsi	12	far3-09-kavir	درس ۹: کویر	number
+farsi12	10	فصل شکوفایی	farsi	12	far3-10-fasl-shokufayi	درس ۱۰: فصل شکوفایی	number
+farsi12	11	آن شب عزیز	farsi	12	far3-11-an-shab-aziz	درس ۱۱: آن شب عزیز	number
+farsi12	12	گذر سیاوش از آتش	farsi	12	far3-12-gozar-siyavash-az-atash	درس ۱۲: گذر سیاوش از آتش	number
+farsi12	13	خوان هشتم	farsi	12	far3-13-khan-hashtom	درس ۱۳: خوان هشتم	number
+farsi12	14	سی‌مرغ و سیمرغ	farsi	12	far3-14-si-morgh-va-simorgh	درس ۱۴: سی مرغ و سیمرغ	number
+farsi12	15	درس آزاد (ادبیات بومی ۲)	farsi	12	far3-15-dars-azad-2	درس ۱۵: درس آزاد (ادبیات بومی ۲)	number
+farsi12	16	کباب غاز	farsi	12	far3-16-kabab-ghaz	درس ۱۶: کباب غاز	number
+farsi12	17	خندهٔ تو	farsi	12	far3-17-khande-to	درس ۱۷: خندهٔ تو	number
+farsi12	18	عشق جاودانی	farsi	12	far3-18-eshgh-javdani	درس ۱۸: عشق جاودانی	number
+negaresh12	1	خاطره‌نگاری	farsi	12	far1406-01-shokr-nemat	درس ۱: شکر نعمت	number
+negaresh12	2	نگارش ادبی (۱): نثر ادبی	farsi	12	far1406-02-mast-hoshiyar	درس ۲: مست و هشیار	number
+negaresh12	3	نگارش ادبی (۲): قطعهٔ ادبی	farsi	12	far1406-03-azadi	درس ۳: آزادی	number
+negaresh12	4	نامه‌نگاری	farsi	12	far3-04-dars-azad-1	درس ۴: درس آزاد (ادبیات بومی ۱) و فارسی‌واژه‌ها	number
+negaresh12	5	نگارش علمی: مقاله‌نویسی (۱)	farsi	12	far1406-05-damavandiyeh	درس ۵: دماوندیه	number
+negaresh12	6	نگارش علمی: مقاله‌نویسی (۲)	farsi	12	far1406-06-naynameh	درس ۶: نی‌نامه	number
+fonoon12	1	تاریخ ادبیات قرن‌های دوازدهم و سیزدهم (دورهٔ بازگشت و بیداری)	fonoon	12	fon3-01-tarikh-12-13-bazgasht-bidari	درس ۱: تاریخ ادبیات قرن‌های دوازدهم و سیزدهم (دورهٔ بازگشت و بیداری)	number
+fonoon12	2	پایه‌های آوایی ناهمسان	fonoon	12	arooz12-01-dowri	درس ۲: اوزان دوری: شعرهایی که وسط مصراع مکث دارند	number
+fonoon12	3	مراعات نظیر، تلمیح و تضمین	fonoon	12	fon3-02-music-bases	درس ۳: پایه‌های آوایی ناهمسان	number
+fonoon12	4	سبک‌شناسی قرن‌های دوازدهم و سیزدهم (دورهٔ بازگشت و بیداری)	fonoon	12	fon3-03-moraat-tazmin	درس ۴: مراعات نظیر، تلمیح و تضمین	number
+fonoon12	5	اختیارات شاعری (۱): زبانی	fonoon	12	fon3-04-sabkshenasi-12-13	درس ۵: سبک‌شناسی قرن‌های دوازدهم و سیزدهم (دورهٔ بازگشت و بیداری)	number
+fonoon12	6	لف و نشر، تضاد و متناقض‌نما	fonoon	12	arooz12-04-ghafieh-advanced	درس ۶: قافیه پیشرفته: حروف قافیه، تبصره‌ها و عیب‌های قافیه	number
+fonoon12	7	تاریخ ادبیات قرن چهاردهم (دورهٔ معاصر و انقلاب اسلامی)	fonoon	12	fon3-05-licenses-verbal	درس ۷: اختیارات شاعری (۱): زبانی	number
+fonoon12	8	اختیارات شاعری (۲): وزنی	fonoon	12	fon3-06-tazad-motanaghez	درس ۸: لف و نشر، تضاد و متناقض‌نما	number
+fonoon12	9	اغراق، ایهام و ایهام تناسب	fonoon	12	fon3-07-tarikh-14-moaser-enghelab	درس ۹: تاریخ ادبیات قرن چهاردهم (دورهٔ معاصر و انقلاب اسلامی)	number
+fonoon12	10	سبک‌شناسی دورهٔ معاصر و انقلاب اسلامی	fonoon	12	fon3-08-licenses-metric	درس ۱۰: اختیارات شاعری (۲): وزنی	number
+fonoon12	11	وزن در شعر نیمایی	fonoon	12	fon3-09-eghraq-iham	درس ۱۱: اغراق، ایهام و ایهام تناسب	number
+fonoon12	12	حسن تعلیل، حس‌آمیزی و اسلوب معادله	fonoon	12	fon3-10-sabkshenasi-moaser-enghelab	درس ۱۲: سبک‌شناسی دورهٔ معاصر و انقلاب اسلامی	number
+dini12	1	هستی‌بخش	dini	12	dini3-01-hasti-bakhsh	درس ۱ دین ۳ (دوازدهم): هستی‌بخش	number
+dini12	2	یگانهٔ بی‌همتا	dini	12	dini3-02-yegane-bi-hamta	درس ۲ دین ۳ (دوازدهم): یگانهٔ بی‌همتا	number
+dini12	3	توحید و سبک زندگی	dini	12	dini3-03-towhid-va-sabk-zendegi	درس ۳ دین ۳ (دوازدهم): توحید و سبک زندگی	number
+dini12	4	فقط برای تو	dini	12	dini3-04-faghat-baraye-to	درس ۴ دین ۳ (دوازدهم): فقط برای تو	number
+dini12	5	قدرت پرواز	dini	12	dini3-05-qodrat-parvaz	درس ۵ دین ۳ (دوازدهم): قدرت پرواز	number
+dini12	6	سنت‌های خداوند در زندگی	dini	12	dini3-06-sonnathaye-khodavand-dar-zendegi	درس ۶ دین ۳ (دوازدهم): سنت‌های خداوند در زندگی	number
+dini12	7	در گرو کار خویش	dini	12	dini3-07-dar-gero-kar-khish	درس ۷ دین ۳ (دوازدهم): در گرو کار خویش	number
+dini12	8	بازگشت	dini	12	dini3-08-bazgasht	درس ۸ دین ۳ (دوازدهم): بازگشت	number
+dini12	9	زندگی در دنیای امروز و عمل به احکام الهی	dini	12	dini3-09-zendegi-dar-donyaye-emruz-va-amal-be-ahkam-elahi	درس ۹ دین ۳ (دوازدهم): زندگی در دنیای امروز و عمل به احکام الهی	number
+dini12	10	پایه‌های استوار	dini	12	dini3-10-payehaye-ostovar	درس ۱۰ دین ۳ (دوازدهم): پایه‌های استوار	number
+dini12	11	عصر شکوفایی	dini	12	dini3-11-asr-shokoufai	درس ۱۱ دین ۳ (دوازدهم): عصر شکوفایی	number
+dini12	12	نگاهی به تمدن جدید	dini	12	dini3-12-negahi-be-tamadon-jadid	درس ۱۲ دین ۳ (دوازدهم): نگاهی به تمدن جدید	number
+dini12	13	مسئولیت بزرگ ما	dini	12	dini3-13-masouliyat-bozorg-ma	درس ۱۳ دین ۳ (دوازدهم): مسئولیت بزرگ ما	number
+arabi12	1	مِنَ الْأَشعارِ الْمَنسوبَةِ إلَى الْإمامِ عَليٍّ	arabic	12	ar12-01-lesson1-la-nafy-jins	درس ۱: مِنَ الْأَشْعارِ الْمَنْسوبَةِ إِلَی الْإِمامِ عَلِیٍّ ع — حروف مشبّهة بالفعل و لای نفی جنس	number
+arabi12	2	اَلْوَجْهُ النّافِعُ وَ الْوَجْهُ الْمُضِرُّ	arabic	12	ar12-02-lesson2-hal	درس ۲: اَلْوَجْهُ النّافِعُ وَالْوَجْهُ الْمُضِرُّ — حال (قید حالت)	number
+arabi12	3	ثَلاثُ قِصَصٍ قَصيرَةٍ	arabic	12	ar12-03-lesson3-istithna-tamyiz	درس ۳: ثَلاثُ قِصَصٍ قَصیرَةٍ — اسلوب استثنا (و ترجمهٔ حصر)	number
+arabi12	4	نِظامُ الطَّبيعَةِ	arabic	12	ar12-04-lesson4-5-monada-mafoul-ialal	درس ۴: نِظامُ الطَّبیعَةِ — مفعول مطلق (تأکیدی و نوعی)	number
+arabi12	5	يا إلٰهي	arabic	12	ar12-05-lesson5-monada	درس ۵: یا إلٰهی — اسلوب ندا	number
+riazi12	1	شمارش	math	12	math3-f1-d1-shomaresh	فصل ۱ — درس ۱: شمارش	number
+riazi12	2	احتمال	math	12	math3-f1-d2-ehtemal	فصل ۱ — درس ۲: احتمال	number
+riazi12	3	چرخهٔ آمار در حل مسائل	math	12	math3-f1-d3-charkhe-amar	فصل ۱ — درس ۳: چرخهٔ آمار در حل مسائل	number
+riazi12	4	مدل‌سازی و دنباله	math	12	math3-f2-d1-modelsazi-donbale	فصل ۲ — درس ۱: مدل‌سازی و دنباله	number
+riazi12	5	دنباله‌های حسابی	math	12	math3-f2-d2-donbale-hesabi	فصل ۲ — درس ۲: دنباله‌های حسابی	number
+riazi12	6	دنبالهٔ هندسی	math	12	math3-f3-d1-donbale-hendesi	فصل ۳ — درس ۱: دنبالهٔ هندسی	number
+riazi12	7	ریشهٔ اِن‌اُم و توان گویا	math	12	math3-f3-d2-risheh-nom-tavan-gooya	فصل ۳ — درس ۲: ریشهٔ nام و توان گویا	number
+riazi12	8	تابع نمایی	math	12	math3-f3-d3-tabe-nemayi	فصل ۳ — درس ۳: تابع نمایی	number
+joghrafi12	1	شهرها و روستاها	geography	12	geo3-01	درس ۱: شهرها و روستاها	number
+joghrafi12	2	مدیریت شهر و روستا	geography	12	geo3-02	درس ۲: مدیریت شهر و روستا	number
+joghrafi12	3	ویژگی‌ها و انواع شیوه‌های حمل و نقل	geography	12	geo3-03	درس ۳: ویژگی‌ها و انواع شیوه‌های حمل‌ونقل	number
+joghrafi12	4	مدیریت حمل و نقل	geography	12	geo3-04	درس ۴: مدیریت حمل‌ونقل	number
+joghrafi12	5	ویژگی‌ها و انواع مخاطرات طبیعی	geography	12	geo3-05	درس ۵: ویژگی‌ها و انواع مخاطرات طبیعی	number
+joghrafi12	6	مدیریت مخاطرات طبیعی	geography	12	geo3-06	درس ۶: مدیریت مخاطرات طبیعی	number
+tarikh12	1	تاریخ‌نگاری و منابع دورهٔ معاصر	history	12	hist3-01	درس ۱: تاریخ‌نگاری و منابع دورهٔ معاصر	number
+tarikh12	2	ایران و جهان در آستانهٔ دورهٔ معاصر	history	12	hist3-02	درس ۲: ایران و جهان در آستانهٔ دورهٔ معاصر	number
+tarikh12	3	سیاست و حکومت در عصر قاجار (از آغاز تا پایان سلطنت ناصرالدین‌شاه)	history	12	hist3-03	درس ۳: سیاست و حکومت در عصر قاجار (از آغاز تا پایان سلطنت ناصرالدین‌شاه)	number
+tarikh12	4	اوضاع اجتماعی، اقتصادی و فرهنگی عصر قاجار	history	12	hist3-04	درس ۴: اوضاع اجتماعی، اقتصادی و فرهنگی عصر قاجار	number
+tarikh12	5	نهضت مشروطهٔ ایران	history	12	hist3-05	درس ۵: نهضت مشروطهٔ ایران	number
+tarikh12	6	جنگ جهانی اول و ایران	history	12	hist3-06	درس ۶: جنگ جهانی اول و ایران	number
+tarikh12	7	ایران در دورهٔ حکومت رضاشاه	history	12	hist3-07	درس ۷: ایران در دورهٔ حکومت رضاشاه	number
+tarikh12	8	جنگ جهانی دوم و جهانِ پس از آن	history	12	hist3-08	درس ۸: جنگ جهانی دوم و جهانِ پس از آن	number
+tarikh12	9	نهضت ملی شدن صنعت نفت ایران	history	12	hist3-09	درس ۹: نهضت ملی شدن صنعت نفت ایران	number
+tarikh12	10	انقلاب اسلامی	history	12	hist3-10	درس ۱۰: انقلاب اسلامی	number
+tarikh12	11	استقرار و تثبیت نظام جمهوری اسلامی	history	12	hist3-11	درس ۱۱: استقرار و تثبیت نظام جمهوری اسلامی	number
+tarikh12	12	جنگ تحمیلی و دفاع مقدس	history	12	hist3-12	درس ۱۲: جنگ تحمیلی و دفاع مقدس	number
+jameeh12	1	ذخیرهٔ دانشی	sociology	12	soc3-01	درس ۱: ذخیرهٔ دانشی	number
+jameeh12	2	علوم اجتماعی	sociology	12	soc3-02	درس ۲: علوم اجتماعی	number
+jameeh12	3	نظم اجتماعی	sociology	12	soc3-03	درس ۳: نظم اجتماعی	number
+jameeh12	4	کنش اجتماعی	sociology	12	soc3-04	درس ۴: کنش اجتماعی	number
+jameeh12	5	معنای زندگی	sociology	12	soc3-05	درس ۵: معنای زندگی	number
+jameeh12	6	قدرت اجتماعی	sociology	12	soc3-06	درس ۶: قدرت اجتماعی	number
+jameeh12	7	نابرابری اجتماعی	sociology	12	soc3-07	درس ۷: نابرابری اجتماعی	number
+jameeh12	8	سیاست هویت	sociology	12	soc3-08	درس ۸: سیاستِ هویت	number
+jameeh12	9	پیشینهٔ علوم اجتماعی در جهان اسلام	sociology	12	soc3-09	درس ۹: پیشینهٔ علوم اجتماعی در جهان اسلام	number
+jameeh12	10	افق علوم اجتماعی در جهان اسلام	sociology	12	soc3-10	درس ۱۰: افق علوم اجتماعی در جهان اسلام	number
+falsafe12	1	هستی و چیستی	philosophy	12	phil2-01-hasti-va-chisti	درس ۱: هستی و چیستی	number
+falsafe12	2	جهان ممکنات	philosophy	12	phil2-02-jahan-momkenat	درس ۲: جهان ممکنات	number
+falsafe12	3	جهان علّی و معلولی	philosophy	12	phil2-03-jahan-elli-malooli	درس ۳: جهان علّی و معلولی	number
+falsafe12	4	کدام تصویر از جهان؟	philosophy	12	phil2-04-kodam-tasvir	درس ۴: کدام تصویر از جهان؟	number
+falsafe12	5	خدا در فلسفه (۱)	philosophy	12	phil2-05-khoda-dar-falsafe-1	درس ۵: خدا در فلسفه (قسمت اول)	number
+falsafe12	6	خدا در فلسفه (۲)	philosophy	12	phil2-06-khoda-dar-falsafe-2	درس ۶: خدا در فلسفه (قسمت دوم)	number
+falsafe12	7	عقل در فلسفه (۱)	philosophy	12	phil2-07-aghl-1	درس ۷: عقل در فلسفه (قسمت اول)	number
+falsafe12	8	عقل در فلسفه (۲)	philosophy	12	phil2-08-aghl-2	درس ۸: عقل در فلسفه (قسمت دوم)	number
+falsafe12	9	آغاز فلسفه در جهان اسلام	philosophy	12	phil2-09-aghaz-falsafeh	درس ۹: آغاز فلسفه در جهان اسلام	number
+falsafe12	10	دورهٔ میانی	philosophy	12	phil2-10-dowreh-miyani	درس ۱۰: دورهٔ میانی	number
+falsafe12	11	دوران متأخر	philosophy	12	phil2-11-dowran-motakhkher	درس ۱۱: دوران متأخر	number
+falsafe12	12	حکمت معاصر	philosophy	12	phil2-12-hekmat-moaser	درس ۱۲: حکمت معاصر	number
+english12	1	حس قدردانی	english	12	en12-01-sense-of-appreciation	Lesson 1 Vision 3 (دوازدهم): Sense of Appreciation — حس قدردانی	number
+english12	2	جست‌وجو کن	english	12	en12-02-look-it-up	Lesson 2 Vision 3 (دوازدهم): Look it Up! — در فرهنگ لغت پیدا کن!	number
+english12	3	انرژی‌های تجدیدپذیر	english	12	en12-03-renewable-energy	Lesson 3 Vision 3 (دوازدهم): Renewable Energy — انرژی تجدیدپذیر	number
+salamat12	1	سلامت چیست؟					
+salamat12	2	سبک زندگی سالم					
+salamat12	3	برنامهٔ غذایی سالم					
+salamat12	4	کنترل وزن و تناسب اندام					
+salamat12	5	بهداشت و ایمنی مواد غذایی					
+salamat12	6	بیماری‌های غیر واگیر					
+salamat12	7	بیماری‌های واگیردار					
+salamat12	8	بهداشت فردی					
+salamat12	9	بهداشت ازدواج و فرزندآوری					
+salamat12	10	بهداشت روان					
+salamat12	11	مصرف دخانیات و الکل					
+salamat12	12	اعتیاد و عوارض آن					
+salamat12	13	پیشگیری از کمر درد و اختلالات اسکلتی عضلانی					
+salamat12	14	پیشگیری از حوادث خانگی					

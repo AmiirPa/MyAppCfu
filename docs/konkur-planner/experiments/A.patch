@@ -1,0 +1,182 @@
+diff -ruN base/app/engine/src/main/kotlin/ir/konkur/engine/Planner.kt wA/app/engine/src/main/kotlin/ir/konkur/engine/Planner.kt
+--- base/app/engine/src/main/kotlin/ir/konkur/engine/Planner.kt	2026-12-04 13:09:48.000000000 +0000
++++ wA/app/engine/src/main/kotlin/ir/konkur/engine/Planner.kt	2026-12-04 14:27:09.228336753 +0000
+@@ -1198,6 +1198,9 @@
+                 // than 40′ is topped up in the same block with tests of the subject's lessons read before it — never a 14′ test block
+                 val parts = mutableListOf(p)
+                 if (!ramp5 && d.u.finished && p.minutes < 40) prevTests(d.c, d.u, day, 40 - p.minutes, r - p.minutes)?.let { parts += it }
++                // v9 (PlannerV2Test.blockLengthsAreStandard: a 24′ remainder of 8 tests × 3′ had no previous-lesson top-up): the
++                // sitting is snapped to the standard length with whole questions of the same lesson test (the standard stays)
++                if (!ramp5 && parts.size == 1) snapTests(p, ReadingConstants.MAIN_BLOCK_MIN, r)?.let { parts[0] = it }
+                 val content = Content(d.c.id, "${d.c.subject.title} — ${TaskKind.TEST_TALIFI.fa}", parts, TaskKind.TEST_TALIFI, chainNext = true)
+                 cur.place(content, d.c.id)
+                 d.t.scheduled += p.minutes
+@@ -1218,6 +1221,16 @@
+             }
+         }
+     }
++    /** a test portion shorter than [std] with whole questions added (same per-test time) until it is ≥ [std], within [room]; null = unchanged */
++    private fun snapTests(p: Portion, std: Int, room: Int): Portion? {
++        val n = p.tests ?: return null; val per = p.perTest ?: return null
++        if (p.minutes >= std || per <= 0 || n <= 0) return null
++        val k = ceil((std - p.minutes) / per).toInt()
++        val m = p.minutes + ceil(k * per).toInt()
++        if (k <= 0 || m > room || m > 90) return null
++        return p.copy(minutes = m, tests = n + k, fraction = p.fraction * m / p.minutes,
++            detail = p.detail.replaceFirst(Fa.digits(n), Fa.digits(n + k)).replaceFirst(Fa.digits(p.minutes) + " دقیقه", Fa.digits(m) + " دقیقه"))
++    }
+     /** v9 engine3: tests of the lessons of [c] read before [u]'s lesson (consolidation «tests_prev»), at most [minutes] */
+     private fun prevTests(c: SubjectCtx, u: WorkUnit, day: Long, want0: Int, room: Int): Portion? {
+         // v9 engine4 (PlannerV2Test.blockLengthsAreStandard: a 34′ lesson test had no top-up): a short gap to 40′ (< 3 tests)
+@@ -1285,6 +1298,9 @@
+     }
+ 
+     private fun bestTrack(c: SubjectCtx, day: Long): Track? =
++        // v9 (PlannerV2Test.passesAndPhases): the last-14-day «تورق» is its own phase — while the skim track is behind its own
++        // pace (deficit > 0) it goes first; a pass-2+ backlog (deficit in thousands of minutes) never outranks it by size alone
++        c.tracks.firstOrNull { it.id.endsWith("#skim") && available(it, day) && it.next() != null && deficit(c, it, day) > 0 } ?:
+         c.tracks.filter { available(it, day) }.maxByOrNull { t -> (deficit(c, t, day) + 30) * (when { t.id.endsWith("#nahaei") -> 1.3; t.id.endsWith("#skim") -> 3.0; else -> 1.0 }) + (if (t.id.endsWith("#main")) 0.01 else 0.0) }
+ 
+     /* ---------------- day cursor ---------------- */
+diff -ruN base/app/engine/src/main/kotlin/ir/konkur/engine/V7Day.kt wA/app/engine/src/main/kotlin/ir/konkur/engine/V7Day.kt
+--- base/app/engine/src/main/kotlin/ir/konkur/engine/V7Day.kt	2026-12-04 10:11:35.000000000 +0000
++++ wA/app/engine/src/main/kotlin/ir/konkur/engine/V7Day.kt	2026-12-04 14:31:46.228172632 +0000
+@@ -102,7 +102,10 @@
+         // v9 engine 2026-12-03: TestFlow (re-laying a subject's readings) is NOT run — it broke the prerequisite order.
+         val withGap = if ("gap" in skip) withTouch.also { tg = TestGap.measure(it) } else runCatching { LessonTests.apply(planner, input, withTouch).also { tg = it.second }.first }
+             .onFailure { if (System.getProperty("konkur.tgdebug") != null) it.printStackTrace() }.getOrDefault(withTouch)
+-        val withRv = Fixups.budget(planner, input, Fixups.lateTests(planner, input, Fixups.apply(input, withGap)))
++        // v9 (V8BudgetTest: a 28-day horizon plan came back with 74 days — PrereqOrder's tail placed first readings after the
++        // horizon): a plan cut to [PlanInput.horizonDays] keeps that cut after the post-steps too (same rule as the planner's own)
++        val inHorizon = input.horizonDays?.let { h -> withGap.filter { it.epochDay < input.startDay + h } } ?: withGap
++        val withRv = Fixups.budget(planner, input, Fixups.lateTests(planner, input, Fixups.apply(input, inHorizon)))
+         System.getProperty("konkur.traceDay")?.toLongOrNull()?.let { d -> fun m(l: List<PlannedBlock>) = l.filter { it.epochDay == d && !it.optional }.sumOf { it.minutes }
+             println("TRACEDAY $d planner ${m(r.blocks)} touch ${m(withTouch0)} cov ${m(withTouch2)} topup ${m(withTouch1)} pass ${m(withPass)} prereq ${m(withTouch)} gap ${m(withGap)} fix ${m(withRv)}") }
+         // diagnostics only (-Dkonkur.trace=<item id>): the item's planned minutes after each post-step
+@@ -187,7 +190,9 @@
+                         val fit = wEnd - start
+                         val sh = shrink(b0, fit)
+                         if (sh != null) b0 = sh
+-                        else if (i == inW.lastIndex && shrinkFloor(b0) != null) break
++                        // v9 (V7SmartTest.coverageAudit): a «آشنایی» / تورق (sk:) may be a lesson's only session — it is never dropped
++                        // here; the planner's own gaps (mode 2) keep it instead
++                        else if (i == inW.lastIndex && shrinkFloor(b0) != null && b0.portions.none { it.itemId.startsWith("sk:") }) break
+                         else return null
+                     }
+                     var b = b0.copy(start = start, end = start + b0.minutes, id = "$day-$start")
+@@ -401,6 +406,10 @@
+         var first = raw.split(" — ", " · ", ":").map { it.trim() }.firstOrNull { it.isNotBlank() && it != "پیش‌نیاز" } ?: raw
+         first = first.removePrefix("پیش‌نیاز").removePrefix("فیلم آموزشی").removePrefix("فیلم پایهٔ").removePrefix("فیلم").removePrefix("خواندن").trim()
+         first = first.replace(Regex("\\s*درس\\s*[۰-۹0-9]+.*$"), "").trim()
++        // v9 (V7Test.everyNumberIsLabelled: «دین و زندگی ۲ · درس ۱۶»): a book numbered ۱–۳ within its series is named by its grade
++        // (the book id carries it: dini11 → یازدهم), like every other book title
++        val g = p.bookId?.let { Regex("(10|11|12)$").find(it)?.value }
++        if (g != null) first = first.replace(Regex(" [۱۲۳]$"), " ${Fa.digits(g.toInt())}")
+         return gradeWord(first)
+     }
+ 
+diff -ruN base/app/engine/src/main/kotlin/ir/konkur/engine/V7Smart.kt wA/app/engine/src/main/kotlin/ir/konkur/engine/V7Smart.kt
+--- base/app/engine/src/main/kotlin/ir/konkur/engine/V7Smart.kt	2026-12-04 10:05:22.000000000 +0000
++++ wA/app/engine/src/main/kotlin/ir/konkur/engine/V7Smart.kt	2026-12-04 13:54:33.036860917 +0000
+@@ -611,6 +611,13 @@
+             // left 96 lessons without any session on the V5 profile and did not lift سرباز weekly coverage, so the v7 rule stays)
+             val stillThisWeek = out.withIndex().any { (j, o) -> j != i && j !in removed && weekOf(o.epochDay) == weekOf(b.epochDay) && !o.optional &&
+                 o.portions.none { it.pass >= 9 } && ("newstill" !in cgv && o.subjectId == sid || o.portions.any { it.subjectId == sid && it.kind.isMainStudy }) }
++            // v9 (PlannerV2Test.everySubjectEveryWeek, سرباز 16/34): a slot that is its subject's only study / Konkur-test block of the
++            // week stays — turning it into «آشنایی» (a skim, not study) left the subject untouched that week (v2 rule: every subject
++            // every week); the lesson then gets its «آشنایی» from another slot or from the free time below
++            fun mainOf(o: PlannedBlock) = o.portions.any { it.subjectId == sid && (it.kind.isMainStudy || it.kind == TaskKind.TEST_KONKUR) }
++            fun calWeek(d: Long) = d - Fa.WEEK.indexOf(java.time.LocalDate.ofEpochDay(d).dayOfWeek)
++            if (mainOf(b) && out.withIndex().none { (j, o) -> j != i && j !in removed && calWeek(o.epochDay) == calWeek(b.epochDay) && o.epochDay in input.startDay..kd && mainOf(o) }) {
++                if (i + 1 in removed && b.end != out[i].end) removed -= i + 1; continue }
+             // v9 engine3: a quick «آشنایی» is ~12′ a lesson (titles, key points, end questions), so a slot covers up to 4 lessons
+             val per = if ("oldper" in cgv) (if (b.minutes >= 50) 2 else 1) else (b.minutes / ReadingConstants.SKIM_MIN_PER_LESSON).coerceIn(1, 4)
+             val take = mutableListOf<CoverageAudit.LessonRow>()
+diff -ruN base/app/engine/src/main/kotlin/ir/konkur/engine/V9Constants.kt wA/app/engine/src/main/kotlin/ir/konkur/engine/V9Constants.kt
+--- base/app/engine/src/main/kotlin/ir/konkur/engine/V9Constants.kt	2026-12-03 17:39:46.000000000 +0000
++++ wA/app/engine/src/main/kotlin/ir/konkur/engine/V9Constants.kt	2026-12-04 13:28:02.445266787 +0000
+@@ -25,4 +25,7 @@
+     @JvmField var UNKNOWN_LESSON_MIN = 50.0
+     /** ASSUMPTION: one quick «آشنایی» skim of a lesson (titles, key points, end questions), minutes */
+     @JvmField var SKIM_MIN_PER_LESSON = 12
++    /** standard length of a reading / test sitting after the ramp weeks, minutes (v2 user feedback «standard block lengths»;
++     *  notes/v9_constants.md «block length after the ramp ≥ 40′, ≤ 90′»; PlannerV2Test.blockLengthsAreStandard) */
++    @JvmField var MAIN_BLOCK_MIN = 40
+ }
+diff -ruN base/app/engine/src/main/kotlin/ir/konkur/engine/V9LessonTests.kt wA/app/engine/src/main/kotlin/ir/konkur/engine/V9LessonTests.kt
+--- base/app/engine/src/main/kotlin/ir/konkur/engine/V9LessonTests.kt	2026-12-03 18:39:31.000000000 +0000
++++ wA/app/engine/src/main/kotlin/ir/konkur/engine/V9LessonTests.kt	2026-12-04 14:27:09.203389043 +0000
+@@ -1,5 +1,6 @@
+ package ir.konkur.engine
+ 
++import kotlin.math.ceil
+ import kotlin.math.max
+ import kotlin.math.min
+ import kotlin.math.roundToInt
+@@ -164,20 +165,44 @@
+             return null
+         }
+ 
++        /** v9 (PlannerV2Test.blockLengthsAreStandard: a whole 20-test lesson test at 1.67′/test is a 33′ sitting): after the ramp
++         *  a lesson-test sitting shorter than the standard block gets whole questions added until it fills the standard length
++         *  (the standard is not changed; the analysis grows with the questions at the package's own analysis-per-test) */
++        fun snap(p: Pkg, day: Long): Pkg {
++            val std = ReadingConstants.MAIN_BLOCK_MIN
++            if (day < rampEnd || p.tMin >= std || p.tests.size != 1) return p
++            val q = p.tests[0]; val n = q.tests ?: return p; val per = q.perTest ?: return p
++            if (per <= 0 || n <= 0) return p
++            val n2 = ceil(std / per).toInt()
++            val t2 = max(std, (n2 * per).roundToInt())
++            if (n2 <= n || t2 > 90) return p
++            val f = n2.toDouble() / n
++            val tq = q.copy(minutes = t2, tests = n2, fraction = q.fraction * f,
++                detail = q.detail.replaceFirst(Fa.digits(n), Fa.digits(n2)).replaceFirst(Fa.digits(q.minutes) + " دقیقه", Fa.digits(t2) + " دقیقه"))
++            val an = if (p.aMin == 0) p.analyses else {
++                val a2 = (p.aMin * f).roundToInt()
++                val res = p.analyses.map { a -> a.copy(minutes = max(1, (a.minutes * f).roundToInt()), fraction = a.fraction * f) }.toMutableList()
++                val diff = a2 - res.sumOf { it.minutes }
++                res[res.lastIndex] = res.last().let { it.copy(minutes = max(1, it.minutes + diff)) }
++                res
++            }
++            return Pkg(p.key, listOf(tq), an, p.day, p.breakAfter)
++        }
+         var placedN = 0; var late = 0
+-        fun placeOne(p: Pkg): Boolean {
++        fun placeOne(p0: Pkg): Boolean {
++            val p = p0
+             val e = re.getValue(p.key)
+             val win = (e + TEST_GAP_MIN..e + TEST_GAP_MAX).filter { dayOk(p.key, it) }
+             var bs: List<PlannedBlock>? = null
+-            for (d in win) { bs = fromPool(p, d) ?: fromFree(p, d); if (bs != null) break }
+-            if (bs == null) for (d in win) { bs = fromSwap(p, d); if (bs != null) break }
+-            if (bs == null) { for (d in (e + TEST_GAP_MAX + 1..e + 7).filter { dayOk(p.key, it) }) { bs = fromPool(p, d) ?: fromFree(p, d) ?: fromSwap(p, d); if (bs != null) break }; if (bs != null) late++ }
++            for (d in win) { bs = fromPool(snap(p0, d), d) ?: fromFree(snap(p0, d), d); if (bs != null) break }
++            if (bs == null) for (d in win) { bs = fromSwap(snap(p0, d), d); if (bs != null) break }
++            if (bs == null) { for (d in (e + TEST_GAP_MAX + 1..e + 7).filter { dayOk(p.key, it) }) { val q = snap(p0, d); bs = fromPool(q, d) ?: fromFree(q, d) ?: fromSwap(q, d); if (bs != null) break }; if (bs != null) late++ }
+             // still nothing: any later day before the Konkur (a late test beats a test before its reading)
+-            if (bs == null) { for (d in (e + 8 until kd - 2).filter { dayOk(p.key, it) }) { bs = fromPool(p, d) ?: fromFree(p, d) ?: fromSwap(p, d); if (bs != null) break }; if (bs != null) late++ }
++            if (bs == null) { for (d in (e + 8 until kd - 2).filter { dayOk(p.key, it) }) { val q = snap(p0, d); bs = fromPool(q, d) ?: fromFree(q, d) ?: fromSwap(q, d); if (bs != null) break }; if (bs != null) late++ }
+             if (bs == null) {
+                 // last resort: the freed slot nearest after the reading (never on/before it)
+                 val d = pool.filter { it.day > e && dayOk(p.key, it.day) }.minByOrNull { it.day * 2000 + it.start }?.day
+-                if (d != null) { bs = fromPool(p, d); if (bs != null) late++ }
++                if (d != null) { bs = fromPool(snap(p0, d), d); if (bs != null) late++ }
+             }
+             if (bs != null) { kept += bs; placedN++; placedKeys += p.key; return true }
+             if (System.getProperty("konkur.tgdebug") != null) println("LTDBG ${p.key} e=$e unplaced need=${p.need} t=${p.tMin} a=${p.aMin} win=$win dep=${depStart[p.key]?.let { it / 8 / 2000 }} " +
+diff -ruN base/app/engine/src/main/kotlin/ir/konkur/engine/V9Prereq.kt wA/app/engine/src/main/kotlin/ir/konkur/engine/V9Prereq.kt
+--- base/app/engine/src/main/kotlin/ir/konkur/engine/V9Prereq.kt	2026-12-04 09:56:30.000000000 +0000
++++ wA/app/engine/src/main/kotlin/ir/konkur/engine/V9Prereq.kt	2026-12-04 13:37:32.690702054 +0000
+@@ -228,7 +228,11 @@
+             val newPs = mutableListOf<Portion>()
+             // the slot keeps its subject; when that subject has nothing ready, any subject with ready work may use it
+             var sid: String? = b.subjectId
+-            while (room >= 5 && newPs.size < 3) {
++            // v9 (PlannerV2Test.blockLengthsAreStandard: a 44′ slot refilled with 10′ + 2′ + 25′ stopped at 3 pieces = a 37′ block):
++            // past 3 pieces the refill goes on while the block is still under the standard length after the ramp weeks
++            val floorB = if (Load.active(input) && Load.weekNo(data, input, b.epochDay) <= 5) 0 else ReadingConstants.MAIN_BLOCK_MIN
++            val otherMin = b.portions.filter { it !in reads }.sumOf { it.minutes }
++            while (room >= 5 && (newPs.size < 3 || (newPs.size < 6 && newPs.sumOf { it.minutes } + otherMin < floorB))) {
+                 // the plan's own content stays wherever it already keeps the order (reviews, tests and lengths stay exact)
+                 val own = reads.firstOrNull { p -> newPs.none { it.itemId == p.itemId } && itById[p.itemId]?.let { n -> n.left >= p.minutes - 0.5 && n.deadline > b.epochDay && ready(n.key, b.epochDay) && bookOk(b.epochDay, n) } == true }
+                 if (own != null) {

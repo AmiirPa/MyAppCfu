@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:clipToOutline="true" android:background="@drawable/w4_bg_preview">
+    <TextView android:id="@+id/w_loading_text" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center"
+        android:text="برنامه‌ریز کنکور" android:textColor="#FF5B6CF0" android:textSize="14sp" android:fontFamily="@font/kp_vazirmatn_bold" />
+</FrameLayout>
