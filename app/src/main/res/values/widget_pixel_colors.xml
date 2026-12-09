@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ابزارک به سبک پیکسل: رنگ‌های جایگزین (اندروید ۱۱ و قدیمی‌تر، بدون رنگ پویا) — حالت روز -->
+<resources>
+    <color name="widget_pixel_bg">#FFF1F3EE</color>
+    <color name="widget_pixel_inner">#FFFFFFFF</color>
+    <color name="widget_pixel_primary">#FF3F6E5B</color>
+    <color name="widget_pixel_on_primary">#FFFFFFFF</color>
+    <color name="widget_pixel_secondary_btn">#FFDCE7E0</color>
+    <color name="widget_pixel_on_secondary_btn">#FF1A2A22</color>
+    <color name="widget_pixel_text">#FF1B1C1A</color>
+    <color name="widget_pixel_text_2">#FF4F5651</color>
+    <color name="widget_pixel_track">#FFDCE2DD</color>
+</resources>
