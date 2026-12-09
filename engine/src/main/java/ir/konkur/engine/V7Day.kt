@@ -296,7 +296,8 @@ object V7Day {
      * The whole day from waking to bedtime, every minute labelled: routine items, prayer (optional), study blocks,
      * breaks with exact start–end and a suggestion, the 30′ wind-down, and free time for the rest of a study window.
      */
-    fun timeline(routine: DayRoutine?, blocks: List<PlannedBlock>, wake: Int, bedtime: Int, prayer: Boolean, day: Long): List<Item> {
+    fun timeline(routine: DayRoutine?, blocks: List<PlannedBlock>, wake: Int, bedtime: Int, prayer: Boolean, day: Long,
+                 place: PrayerTimes.Place = PrayerTimes.DEFAULT): List<Item> {
         val items = mutableListOf<Item>()
         val bs = blocks.sortedBy { it.start }
         for (b in bs) items += Item(b.start, b.end, Kind.STUDY, b.shortTitle.ifBlank { b.title }, b.id)
@@ -305,7 +306,7 @@ object V7Day {
             val gap = nx.start - b.end
             if (gap in 1..30) items += Item(b.end, nx.start, Kind.BREAK, b.breakTip ?: breakTip(gap, b.activity, i))
         }
-        if (prayer) for (p in PrayerTimes.slots(day, wake)) items += Item(p.start, p.end, Kind.PRAYER, p.label)
+        if (prayer) for (p in PrayerTimes.slots(day, wake, place = place)) items += Item(p.start, p.end, Kind.PRAYER, p.label)
         val windDown = bedtime - SleepRules.WIND_DOWN
         items += Item(windDown, bedtime, Kind.WINDDOWN, "آماده‌شدن برای خواب · بی‌صفحه")
         routine?.items?.filter { it.kind != "sleep" && it.kind != "study" && it.end > it.start }?.forEach { items += Item(it.start, it.end, routineKind(it.kind), it.label) }

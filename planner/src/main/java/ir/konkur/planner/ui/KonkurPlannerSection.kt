@@ -258,6 +258,7 @@ fun AppNav(nav: NavHostController, vm: MainViewModel, start: String, tab: String
         composable("study_style") { StudyStyleScreen(vm) { nav.popBackStack() } }
         composable("plan_settings") { PlanSettingsScreen(vm) { nav.popBackStack() } }
         composable("school") { SchoolScreen(vm) { nav.popBackStack() } }
+        composable("my_profile") { MyProfileScreen(vm) { nav.popBackStack() } }
         composable("calc") { CalcScreen(vm) { nav.popBackStack() } }
         composable("notifications") { NotificationSettingsScreen(vm, { nav.popBackStack() }) { nav.navigate(it) } }
         composable("style_w") { StyleScreen(vm, "w") { nav.popBackStack() } }

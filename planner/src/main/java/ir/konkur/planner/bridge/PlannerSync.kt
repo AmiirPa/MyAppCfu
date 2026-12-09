@@ -32,7 +32,9 @@ import java.util.concurrent.ConcurrentHashMap
  * - (d) two-way progress (merge «چفت و سینک»): a lesson the host marks complete also becomes the planner's progress
  *   (first reading «rd:book:n:1» done, so re-plans stop scheduling it and the planner's review chain starts from it), and a
  *   planner log of a reading / test is written back to the host through [PlannerHost.onPlannerLessonStudied] /
- *   [PlannerHost.onPlannerTestResult] ([onPlannerLogged]). Neither side ever lowers the other's progress.
+ *   [PlannerHost.onPlannerTestResult] ([onPlannerLogged]). Neither side ever lowers the other's progress, with one
+ *   exception the student asks for: unticking «تمام شد» on a lesson in the host takes back exactly what this sync added for
+ *   it (the raised first reading, the sessions it closed) and nothing the student logged here ([HostUndo]).
  * - (e) [hostReviewsFor] also lists the host's weak lessons (its quizzes / diagnostic) as «تقویت» rows in the planner's Today.
  * - (f) the host's weak lessons also reach the engine ([weakKeys] → EngineBridge.input → UserProfile.hostWeakLessons): their
  *   subject gets a bigger share of the plan, inside the student's own daily time.
@@ -100,14 +102,18 @@ object PlannerSync {
             val weakChanged = runCatching { refreshWeak(ctx, host, books) }.getOrDefault(false)
             // (g) lessons reviewed in the host today close the planner's review-only blocks of today (no second review)
             val reviewedClosed = runCatching { closeReviewsDoneInHost(ctx, host) }.getOrDefault(0)
-            val done = runCatching { host.completedLessons(ctx) }.getOrDefault(emptyList())
-            if (done.isEmpty()) {
-                if (weakChanged || tasksMoved > 0) repo.replanInBackground(false)
-                if (reviewedClosed > 0) refreshViews(ctx)
+            // v58.1: a failed read of the host's lessons is NOT «nothing is complete» — undo runs only on a real answer
+            val doneRes = runCatching { host.completedLessons(ctx) }
+            val done = doneRes.getOrDefault(emptyList())
+            val keys = PlannerLinkRules.completedKeys(done, books)
+            val account = runCatching { host.accountKey(ctx) }.getOrDefault("")
+            // v58.1 (untick «تمام شد»): lessons the host no longer calls complete take back what this sync added, nothing else
+            val undone = if (doneRes.isSuccess) runCatching { undoUnticked(ctx, account, keys) }.getOrDefault(0) else 0
+            if (keys.isEmpty()) {
+                if (weakChanged || tasksMoved > 0 || undone > 0) repo.replanInBackground(false)
+                if (reviewedClosed > 0 || undone > 0) refreshViews(ctx)
                 return@withLock reviewedClosed
             }
-            val keys = PlannerLinkRules.completedKeys(done, books)
-            if (keys.isEmpty()) { if (weakChanged || tasksMoved > 0) repo.replanInBackground(false); return@withLock 0 }
             val today = repo.today()
             // (d) the host's completions are the planner's progress too (only items the current plan's catalog knows; never lowers)
             val known = runCatching { repo.meta().catalog.map { it.id }.toHashSet() }.getOrDefault(HashSet())
@@ -120,21 +126,82 @@ object PlannerSync {
                 runCatching { repo.event("host_sync_progress", null, raise.size, source = "host") }
             }
             var closed = 0
+            val touched = LinkedHashSet<String>(raise.map { it.itemId })
+            val closedMarks = LinkedHashMap<String, MutableList<HostUndo.BlockMark>>()
             for (b in repo.db.blocks().range(today - 14, today)) {
                 if (b.status != BlockStatus.PENDING || b.actualStart != null) continue
-                val views = repo.portions(b).map { PlannerLinkRules.PortionView(it.itemId, it.kind == TaskKind.READ_TEXTBOOK, it.kind.isTest) }
+                val ps = repo.portions(b)
+                val views = ps.map { PlannerLinkRules.PortionView(it.itemId, it.kind == TaskKind.READ_TEXTBOOK, it.kind.isTest) }
                 if (!PlannerLinkRules.blockCompletedByHost(views, keys)) continue
                 repo.log(b.id, LogInput(ReadStatus.FULL, mode = LOG_MODE))
                 runCatching { repo.event("host_sync_done", b.id, source = "host") }
+                val mark = HostUndo.BlockMark(b.id, repo.db.blocks().byId(b.id)?.loggedAt)
+                for (p in ps) {
+                    touched += p.itemId
+                    val k = PlannerLinkRules.firstReadingKey(p.itemId) ?: continue
+                    val l = closedMarks.getOrPut(k) { mutableListOf() }
+                    if (l.none { it.id == mark.id }) l += mark
+                }
                 closed++
             }
+            // v58.1: remember what this run added per lesson, so an untick can take exactly that back
+            runCatching { rememberAdded(ctx, account, keys, prog, touched, closedMarks) }
             // one review system: the host's review boxes of textbook lessons move once into the planner's chain (after the
             // readings above, so a chain only continues where the reading is done)
             val reviewsMoved = runCatching { moveReviewsOnce(ctx, host, books) }.getOrDefault(0)
-            if (raise.isNotEmpty() || weakChanged || tasksMoved > 0 || reviewsMoved > 0) repo.replanInBackground(false)
-            if (closed > 0 || reviewedClosed > 0) refreshViews(ctx)
+            if (raise.isNotEmpty() || weakChanged || tasksMoved > 0 || reviewsMoved > 0 || undone > 0) repo.replanInBackground(false)
+            if (closed > 0 || reviewedClosed > 0 || undone > 0) refreshViews(ctx)
             closed + reviewedClosed
         }
+    }
+
+    /* ---- v58.1: untick «تمام شد» in the host → take back what the sync added ---- */
+
+    private const val KEY_UNDO = "host_undo_v1"
+
+    private suspend fun rememberAdded(
+        ctx: Context, account: String, keys: Set<String>, before: Map<String, ir.konkur.planner.data.ProgressEntity>,
+        touched: Set<String>, closedMarks: Map<String, List<HostUndo.BlockMark>>
+    ) {
+        if (touched.isEmpty() && closedMarks.isEmpty()) return
+        val after = KonkurApp.repo.db.progress().all().associateBy { it.itemId }
+        val byKey = LinkedHashMap<String, MutableMap<String, HostUndo.Snap>>()
+        for (id in touched) {
+            val k = PlannerLinkRules.firstReadingKey(id) ?: continue
+            if (k !in keys) continue
+            val b = before[id]; val a = after[id]
+            val snap = HostUndo.Snap(b?.done ?: 0.0, b?.completedDay, a?.done ?: 0.0, a?.completedDay)
+            if (snap.beforeDone == snap.afterDone && snap.beforeDay == snap.afterDay) continue
+            byKey.getOrPut(k) { LinkedHashMap() }[id] = snap
+        }
+        val sp = bridgePrefs(ctx)
+        var ledger = HostUndo.decode(sp.getString(KEY_UNDO, null))
+        for (k in (byKey.keys + closedMarks.keys)) {
+            ledger = HostUndo.record(ledger, account, k, byKey[k].orEmpty(), closedMarks[k].orEmpty())
+        }
+        sp.edit().putString(KEY_UNDO, HostUndo.encode(ledger)).commit()
+    }
+
+    /** returns how many sessions / progress rows went back */
+    private suspend fun undoUnticked(ctx: Context, account: String, keys: Set<String>): Int {
+        val sp = bridgePrefs(ctx)
+        val ledger = HostUndo.decode(sp.getString(KEY_UNDO, null))
+        val gone = HostUndo.toUndo(ledger, account, keys)
+        if (gone.isEmpty()) return 0
+        val repo = KonkurApp.repo
+        var n = 0
+        for (k in gone) {
+            val e = ledger.entries[k] ?: continue
+            for (m in e.blocks) if (repo.reopenHostClosed(m.id, m.loggedAt, LOG_MODE)) n++
+            val cur = repo.db.progress().all().associateBy { it.itemId }
+            val back = e.items.mapNotNull { (id, s) ->
+                HostUndo.restoreTo(s, cur[id]?.done, cur[id]?.completedDay)?.let { ir.konkur.planner.data.ProgressEntity(id, it.first, it.second) }
+            }
+            if (back.isNotEmpty()) { repo.db.progress().upsertAll(back); n += back.size }
+        }
+        sp.edit().putString(KEY_UNDO, HostUndo.encode(HostUndo.drop(ledger, gone))).commit()
+        runCatching { repo.event("host_sync_undo", null, n, source = "host", extra = gone.joinToString(",")) }
+        return n
     }
 
     private suspend fun refreshViews(ctx: Context) {

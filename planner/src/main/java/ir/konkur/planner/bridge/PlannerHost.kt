@@ -17,8 +17,14 @@ interface PlannerHost {
     /** the host lesson that teaches textbook lesson [ref], or null when the host has none */
     fun findLesson(context: Context, ref: TextbookLessonRef): HostLesson?
 
-    /** the host lessons the student marked complete, each with the textbook lesson it teaches when known */
+    /**
+     * the host lessons the student marked complete, each with the textbook lesson it teaches when known. May throw when the
+     * host cannot read its progress: a failed read must never look like «nothing is complete» (v58.1 undo of an untick).
+     */
     fun completedLessons(context: Context): List<HostCompletedLesson>
+
+    /** v58.1: the signed-in account (or "" for one local profile); the untick undo only touches what this account added */
+    fun accountKey(context: Context): String = ""
 
     /** the host app's own spaced-review items due on or before [epochDay] (the ReviewScheduler queue) */
     fun dueReviews(context: Context, epochDay: Long): List<HostReview>

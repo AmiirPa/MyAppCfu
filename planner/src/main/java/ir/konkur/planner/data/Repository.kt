@@ -45,8 +45,13 @@ data class LogInput(
     val test: String? = null,       // TestStatus or null
     val correct: Int? = null, val wrong: Int? = null, val blank: Int? = null,
     val note: String? = null,
-    val mode: String = "quick"
+    val mode: String = "quick",
+    /** v58.1: درست / غلط / نزده per topic of the session ([ir.konkur.engine.TopicScores.topicsOf]); null = only the totals */
+    val topics: List<TopicAnswer>? = null
 )
+
+/** v58.1: one topic's answers in a session log */
+data class TopicAnswer(val topicKey: String, val correct: Int, val wrong: Int, val blank: Int)
 
 /** Aggregates for one day (stats, calendar heat, widgets). */
 data class DayAgg(
@@ -987,9 +992,66 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
                 creditJson = json.encodeToString(creditSer, newCredit)
             ))
             if (status == BlockStatus.PARTIAL && b.phaseId != CUSTOM_PHASE) runCatching { reflowUnfinished(b, pct) }.getOrNull()?.let { mv -> replanInBackground(true, mv) }
+            // v58.1: the test result per topic (one lesson each), not one number for the whole session
+            runCatching { saveTopicResults(b, ps, inp, now) }
         }
+        // v58.1: weak lessons from these results join the weak-lesson share; re-plan when the set changed
+        if (runCatching { TopicWeak.refresh(ctx, db, today()) }.getOrDefault(false)) replanInBackground(false)
         // merge (MyAppCfu): the same log is written back to the app's lesson progress / test results (one source of truth)
         runCatching { ir.konkur.planner.bridge.PlannerSync.onPlannerLogged(ctx, id, inp) }
+    }
+
+    /**
+     * v58.1: the topic rows of a logged session. «تست نزدم» clears the session's rows; answers per topic replace them; a session
+     * with a single topic gets one row from its totals; totals of a session with several topics add no rows (they cannot say
+     * which lesson went wrong). Only this session's rows are ever replaced.
+     */
+    private suspend fun saveTopicResults(b: BlockEntity, ps: List<Portion>, inp: LogInput, now: Long) {
+        val topics = TopicScores.topicsOf(ps)
+        if (topics.isEmpty()) return
+        val rows: List<TopicResultEntity>? = when {
+            inp.test == TestStatus.NOT -> emptyList()
+            !inp.topics.isNullOrEmpty() -> inp.topics.mapNotNull { a ->
+                val t = topics.firstOrNull { it.key == a.topicKey } ?: return@mapNotNull null
+                if (a.correct + a.wrong + a.blank <= 0) null
+                else TopicResultEntity(0, b.id, b.epochDay, t.key, t.weakKey, t.title, a.correct.coerceAtLeast(0), a.wrong.coerceAtLeast(0), a.blank.coerceAtLeast(0), now)
+            }
+            topics.size == 1 && (inp.correct != null || inp.wrong != null || inp.blank != null) -> {
+                val t = topics[0]
+                val c = inp.correct ?: 0; val w = inp.wrong ?: 0; val bl = inp.blank ?: 0
+                if (c + w + bl <= 0) emptyList() else listOf(TopicResultEntity(0, b.id, b.epochDay, t.key, t.weakKey, t.title, c, w, bl, now))
+            }
+            else -> null
+        }
+        if (rows == null) return
+        db.withTransaction {
+            db.topicResults().deleteForBlock(b.id)
+            if (rows.isNotEmpty()) db.topicResults().insertAll(rows)
+        }
+    }
+
+    /** v58.1: the topics of a session that has tests (for the per-topic log) */
+    fun testTopics(b: BlockEntity): List<TopicScores.Topic> = runCatching { TopicScores.topicsOf(portions(b)) }.getOrDefault(emptyList())
+
+    /** v58.1: the per-topic rows already logged for a session */
+    suspend fun topicResultsOf(blockId: Long): List<TopicResultEntity> = runCatching { db.topicResults().forBlock(blockId) }.getOrDefault(emptyList())
+
+    /**
+     * v58.1 (untick «تمام شد» in the app): a session the host sync closed goes back to «not done» — only while it still carries
+     * that sync log ([ir.konkur.planner.bridge.HostUndo.mayReopen]); a session the student logged or started since stays as
+     * it is. Progress rows are put back by the caller from its own record. true when the session was reopened.
+     */
+    suspend fun reopenHostClosed(id: Long, loggedAt: Long?, syncMode: String): Boolean = withContext(Dispatchers.Default) {
+        val ok = mutex.withLock {
+            val b = db.blocks().byId(id) ?: return@withLock false
+            if (b.actualStart != null) return@withLock false
+            if (!ir.konkur.planner.bridge.HostUndo.mayReopen(ir.konkur.planner.bridge.HostUndo.BlockMark(id, loggedAt), b.logMode, b.loggedAt, syncMode)) return@withLock false
+            db.blocks().update(b.copy(status = BlockStatus.PENDING, donePct = 0, readStatus = null, pagesRead = null, testStatus = null,
+                loggedAt = null, logMode = null, creditJson = null, actualEnd = null))
+            true
+        }
+        if (ok) event("host_sync_reopen", id, source = "host")
+        ok
     }
 
     /* ---------------- v9 rows 43–45 (seams in V9Day.kt; engine APIs wired there when they land) ---------------- */

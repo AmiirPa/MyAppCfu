@@ -43,16 +43,20 @@ class MainAppPlannerHost : PlannerHost {
         lesson?.let { HostLesson(it.id, it.normalizedSubjectId(), it.title) }
     }.getOrNull()
 
-    override fun completedLessons(context: Context): List<HostCompletedLesson> = runCatching {
+    // v58.1: a failed read throws (the planner guards it): «could not read» must never look like «nothing complete»,
+    // since lessons that left the completed list take back the planner progress the sync added for them
+    override fun completedLessons(context: Context): List<HostCompletedLesson> {
         val store = LocalKonkoorStore(context.applicationContext, currentAccount())
         val done = store.lessonProgress.value.filter { it.isCompleted }
         if (done.isEmpty()) return emptyList()
         val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
-        done.mapNotNull { p ->
+        return done.mapNotNull { p ->
             val l = byId[p.lessonId] ?: return@mapNotNull null
             HostCompletedLesson(l.id, l.normalizedSubjectId(), l.grade.number.takeIf { it in 10..12 }, PlannerLessonNumbers.bookLessonNo(l))
         }
-    }.getOrDefault(emptyList())
+    }
+
+    override fun accountKey(context: Context): String = currentAccount() ?: ""
 
     override fun dueReviews(context: Context, epochDay: Long): List<HostReview> = runCatching {
         val cards0 = AdaptiveEngine.create(context.applicationContext, currentAccount()).reviewCards.value
