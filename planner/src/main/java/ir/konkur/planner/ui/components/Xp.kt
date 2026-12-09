@@ -148,3 +148,22 @@ fun XpRing(
         content()
     }
 }
+
+/** رنگ یک درس برای نقطه/آیکون/نوار باریک، هماهنگ‌شده با طرح فعلی (هیچ‌وقت زمینهٔ کارت). */
+@Composable
+fun subjectInk(subjectId: String?): Color {
+    val cs = MaterialTheme.colorScheme
+    val dark = cs.surface.red + cs.surface.green + cs.surface.blue < 1.5f
+    return with(ir.konkur.planner.ui.theme.HarmonyHelper) { ir.konkur.planner.ui.theme.subjectColor(subjectId).harmonizedFor(cs.primary, dark) }
+}
+
+/** نوار باریک رنگ درس در لبهٔ شروع (راست در RTL) یک کاشی. */
+fun Modifier.subjectStripe(color: Color, width: Dp = 4.dp): Modifier = this.then(Modifier.drawWithContentCompat(color, width))
+
+private fun Modifier.drawWithContentCompat(color: Color, width: Dp): Modifier = androidx.compose.ui.draw.drawWithContent {
+    drawContent()
+    val w = width.toPx(); val inset = (size.height * 0.18f).coerceAtMost(10.dp.toPx())
+    val x = if (layoutDirection == LayoutDirection.Rtl) size.width - w - 3.dp.toPx() else 3.dp.toPx()
+    drawRoundRect(color, Offset(x, inset), androidx.compose.ui.geometry.Size(w, (size.height - 2 * inset).coerceAtLeast(w)),
+        androidx.compose.ui.geometry.CornerRadius(w / 2, w / 2))
+}

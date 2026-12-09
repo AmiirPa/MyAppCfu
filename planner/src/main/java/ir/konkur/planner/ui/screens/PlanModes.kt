@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import ir.konkur.planner.ui.components.subjectStripe
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.lerp
@@ -178,22 +179,25 @@ private fun DayHeader(blocks: List<BlockEntity>) {
 
 @Composable
 private fun TimelineTile(b: BlockEntity, name: String, modifier: Modifier) {
-    val c = subjectColor(b.subjectId)
+    // Expressive: کاشی تُنال با نوار و آیکون رنگ درس (هماهنگ‌شده)؛ رنگ درس دیگر زمینهٔ کاشی نیست.
+    val c = ir.konkur.planner.ui.components.subjectInk(b.subjectId)
+    val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
     BoxWithConstraints(modifier.semantics { contentDescription = "$name، ${Fa.range(b.start, b.end)}" }) {
         val tall = maxHeight >= 54.dp
         Row(Modifier.fillMaxSize().clip(shape)
-            .background(Brush.horizontalGradient(listOf(c, lerp(c, Color.Black, 0.18f))))
-            .padding(horizontal = 10.dp, vertical = if (tall) 8.dp else 2.dp),
+            .background(cs.surfaceContainerHighest)
+            .subjectStripe(c)
+            .padding(start = 14.dp, end = 10.dp, top = if (tall) 8.dp else 2.dp, bottom = if (tall) 8.dp else 2.dp),
             verticalAlignment = if (tall) Alignment.Top else Alignment.CenterVertically) {
-            Icon(ir.konkur.planner.ui.components.SubjectIcons.of(b.subjectId), null, Modifier.size(if (tall) 22.dp else 16.dp), tint = Color.White)
+            Icon(ir.konkur.planner.ui.components.SubjectIcons.of(b.subjectId), null, Modifier.size(if (tall) 22.dp else 16.dp), tint = c)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                AutoText(name, style = if (tall) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium, color = Color.White, singleLine = true)
+                AutoText(name, style = if (tall) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium, color = cs.onSurface, singleLine = true)
                 if (tall) AutoText("${Fa.range(b.start, b.end)}، ${Fa.duration(b.minutes)}", style = MaterialTheme.typography.labelSmall,
-                    color = Color.White, singleLine = true)
+                    color = cs.onSurfaceVariant, singleLine = true)
             }
-            if (b.logged) { Spacer(Modifier.width(6.dp)); Box(Modifier.clip(CircleShape).background(Color.White).padding(2.dp)) { StatusGlyph(b.status, if (tall) 20.dp else 14.dp) } }
+            if (b.logged) { Spacer(Modifier.width(6.dp)); Box(Modifier.clip(CircleShape).background(cs.surface).padding(2.dp)) { StatusGlyph(b.status, if (tall) 20.dp else 14.dp) } }
         }
     }
 }
@@ -226,13 +230,13 @@ fun WeekModeContent(weekStart: Long, blocks: List<BlockEntity>, today: Long, hol
                 val isT = d == today
                 val red = d in holidays || Fa.WEEK[i] == java.time.DayOfWeek.FRIDAY
                 Column(Modifier.weight(1f).heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp))
-                    .background(if (isT) k.gradient else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+                    .background(if (isT) MaterialTheme.colorScheme.primary else Color.Transparent)
                     .clickable { onDay(d) }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val fg = if (isT) Color.White else if (red) k.danger else MaterialTheme.colorScheme.onSurface
+                    val fg = if (isT) MaterialTheme.colorScheme.onPrimary else if (red) k.danger else MaterialTheme.colorScheme.onSurface
                     Text(Fa.weekdayShort(Fa.WEEK[i]), style = MaterialTheme.typography.labelMedium, color = fg)
                     Text(Fa.digits(JalaliDate.ofEpochDay(d).day), style = MaterialTheme.typography.titleSmall, color = fg)
                     AutoText(PlanTotals.cellMinutes(mins[d] ?: 0), style = MaterialTheme.typography.labelSmall, singleLine = true, minScale = 0.7f,
-                        color = if (isT) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+                        color = if (isT) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -247,14 +251,14 @@ fun WeekModeContent(weekStart: Long, blocks: List<BlockEntity>, today: Long, hol
                 for (i in 0..6) {
                     val d = weekStart + i
                     Box(Modifier.weight(1f).height(hourH * (endH - startH)).padding(horizontal = 1.5.dp).clip(RoundedCornerShape(10.dp))
-                        .background(if (d == today) k.grad1.copy(alpha = 0.07f) else MaterialTheme.colorScheme.surfaceContainer)) {
+                        .background(if (d == today) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer)) {
                         byDay[d].orEmpty().forEach { b ->
-                            val c = subjectColor(b.subjectId)
+                            val c = ir.konkur.planner.ui.components.subjectInk(b.subjectId)
                             Box(Modifier.offset(y = hourH * ((b.start - startH * 60) / 60f)).fillMaxWidth().height(hourH * (b.minutes / 60f))
-                                .padding(1.dp).clip(RoundedCornerShape(7.dp))
-                                .background(Brush.verticalGradient(listOf(c, lerp(c, Color.Black, 0.16f))))
+                                .padding(1.dp).clip(RoundedCornerShape(8.dp))
+                                .background(c)
                                 .clickable { onLog(b) }, contentAlignment = Alignment.Center) {
-                                if (b.minutes >= 25) Icon(ir.konkur.planner.ui.components.SubjectIcons.of(b.subjectId), null, Modifier.size(16.dp), tint = Color.White)
+                                if (b.minutes >= 25) Icon(ir.konkur.planner.ui.components.SubjectIcons.of(b.subjectId), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.surface)
                             }
                         }
                     }
@@ -287,7 +291,7 @@ fun MonthModeContent(y: Int, m: Int, blocks: List<BlockEntity>, today: Long, hol
     val max = (mins.values.maxOrNull() ?: 1).coerceAtLeast(1)
     val offset = Fa.WEEK.indexOf(LocalDate.ofEpochDay(first).dayOfWeek)
     val empty = MaterialTheme.colorScheme.surfaceContainerHigh
-    val hot = k.grad1
+    val hot = MaterialTheme.colorScheme.primary
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 100.dp)) {
         PeriodBar("${Fa.MONTHS[m - 1]} ${Fa.digits(y)}", PlanTotals.monthLine(blocks), onPrev, onNext)
         DepthCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp), padding = 12.dp) {
@@ -307,7 +311,7 @@ fun MonthModeContent(y: Int, m: Int, blocks: List<BlockEntity>, today: Long, hol
                         val bg = if (mm <= 0) empty else HeatInk.cell(hot, t)
                         val fg = if (mm <= 0) (if (d in holidays) k.danger.inkOn(bg) else MaterialTheme.colorScheme.onSurface) else HeatInk.on(bg)
                         Column(Modifier.weight(1f).height(56.dp).padding(2.dp).clip(RoundedCornerShape(12.dp)).background(bg)
-                            .let { if (d == today) it.border(2.5.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(12.dp)) else it }
+                            .let { if (d == today) it.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)) else it }
                             .clickable { onDay(d) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                             Text(Fa.digits(JalaliDate.ofEpochDay(d).day), style = MaterialTheme.typography.titleSmall, color = fg)
                             AutoText(PlanTotals.cellMinutes(mm), style = MaterialTheme.typography.labelSmall, color = fg, singleLine = true, minScale = 0.6f)
@@ -367,17 +371,23 @@ object HeatInk {
 @Composable
 fun ModeSwitcher(selected: String, modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
     val k = LocalK.current
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(4.dp)) {
-        PlanModes.MAIN.forEach { m ->
+    // Expressive: گروه دکمه‌های به‌هم‌چسبیده (فاصلهٔ ۲dp، انتخاب‌شده رنگ اصلی پر و کاملاً گرد)
+    val cs = MaterialTheme.colorScheme
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        PlanModes.MAIN.forEachIndexed { idx, m ->
             val sel = m.id == selected
-            Row(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
-                .background(if (sel) k.gradient else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+            val first = idx == 0; val last = idx == PlanModes.MAIN.lastIndex
+            val inner = if (sel) 24.dp else 8.dp
+            Row(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(
+                    topStart = if (first) 24.dp else inner, bottomStart = if (first) 24.dp else inner,
+                    topEnd = if (last) 24.dp else inner, bottomEnd = if (last) 24.dp else inner))
+                .background(if (sel) cs.primary else cs.surfaceContainerHighest)
                 .clickable { onSelect(m.id) }.semantics { contentDescription = "نمای ${m.title}" },
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(m.icon, null, Modifier.size(18.dp), tint = if (sel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(m.icon, null, Modifier.size(18.dp), tint = if (sel) cs.onPrimary else cs.onSurfaceVariant)
                 Spacer(Modifier.width(4.dp))
                 AutoText(m.title, style = MaterialTheme.typography.labelLarge, singleLine = true, minScale = 0.7f,
-                    color = if (sel) Color.White else MaterialTheme.colorScheme.onSurface)
+                    color = if (sel) cs.onPrimary else cs.onSurface)
             }
         }
     }

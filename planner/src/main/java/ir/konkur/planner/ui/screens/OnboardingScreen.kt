@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -238,7 +239,7 @@ fun MasteryEditor(vm: MainViewModel, p: UserProfile, answers: Map<String, Master
         var open by remember { mutableStateOf(false) }
         KCard(Modifier.fillMaxWidth().padding(vertical = 5.dp).animateContentSize(), onClick = { open = !open }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(12.dp).clip(CircleShape).background(subjectColor(if (key == "aruz") "literature" else key)))
+                Box(Modifier.size(12.dp).clip(CircleShape).background(subjectInk(if (key == "aruz") "literature" else key)))
                 Spacer(Modifier.width(8.dp))
                 Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 StatusPill(level?.fa ?: "پاسخ نداده", if (level == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary)
@@ -438,7 +439,7 @@ private fun QuickMastery(vm: MainViewModel, p: UserProfile, answers: Map<String,
         LaunchedEffect(key) { if (a.selfLevel == null) set(answers + (key to a.copy(selfLevel = cur.key))) }
         KCard(Modifier.fillMaxWidth().padding(vertical = 4.dp), padding = 12.dp) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(subjectColor(if (key == "aruz") "literature" else key)))
+                Box(Modifier.size(10.dp).clip(CircleShape).background(subjectInk(if (key == "aruz") "literature" else key)))
                 Spacer(Modifier.width(8.dp))
                 AutoText(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
             }

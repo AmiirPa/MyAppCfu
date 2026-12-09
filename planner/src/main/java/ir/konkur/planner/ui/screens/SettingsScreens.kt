@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -360,7 +361,7 @@ fun AdvisorScreen(vm: MainViewModel, onBack: () -> Unit) {
                     IconBadge(icon, color); Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(Fa.text(a.title), style = MaterialTheme.typography.titleSmall)
-                        a.subjectId?.let { StatusPill(vm.subjectTitle(it), subjectColor(it), Modifier.padding(vertical = 4.dp)) }
+                        a.subjectId?.let { StatusPill(vm.subjectTitle(it), subjectInk(it), Modifier.padding(vertical = 4.dp)) }
                         Text(Fa.text(a.text), style = MaterialTheme.typography.bodyMedium)
                         if (a.action != null) TextButton({ vm.applyAdvice(a.action!!) }) { Text(a.actionLabel?.let { Fa.text(it) } ?: "اعمال") }
                     }
