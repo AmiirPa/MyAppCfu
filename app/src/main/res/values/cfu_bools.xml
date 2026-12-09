@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- one widget system: the app's old home-screen widget only below Android 8; from Android 8 the planner's widgets -->
+    <bool name="cfu_old_widget_enabled">true</bool>
+</resources>

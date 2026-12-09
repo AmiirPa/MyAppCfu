@@ -16,7 +16,7 @@ object Fonts {
     private val cache = HashMap<String, Typeface>()
     private val VARIABLE = setOf("notonaskh", "notonastaliq")
     private val SINGLE = setOf("amiriquran", "gf_notokufi", "gf_notosans", "gf_alexandria", "gf_rubik", "gf_markazi", "gf_lateef",
-        "gf_katibeh", "gf_marhey", "gf_ruqaa", "gf_schnew")
+        "gf_katibeh", "gf_marhey", "gf_ruqaa", "gf_schnew", "gf_gulzar")
     /** v6: every bundled font: id → Persian label */
     val ALL: List<Pair<String, String>> get() = BUNDLED_FONTS
     @Volatile var customPath: String? = null
@@ -59,6 +59,7 @@ object Fonts {
             "gf_katibeh" -> R.font.gf_katibeh
             "gf_marhey" -> R.font.gf_marhey
             "gf_ruqaa" -> R.font.gf_ruqaa
+            "gf_gulzar" -> R.font.gf_gulzar
             "gf_schnew" -> R.font.gf_schnew
             "custom" -> 0
             // v12: «فونت گوشی» drawn as a bitmap too (verse font / previews)

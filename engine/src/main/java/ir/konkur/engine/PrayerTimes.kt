@@ -5,13 +5,21 @@ import kotlin.math.*
 
 /**
  * v7: prayer times computed on the phone (offline), PrayTimes.org algorithm with the Tehran (Institute of Geophysics)
- * method: Fajr 17.7°, Isha 14°, Maghrib 4.5° below the horizon. Default place: Hashtrud, East Azerbaijan
- * (37.48° N, 47.05° E), Iran Standard Time +3:30 (no daylight saving since 1401).
+ * method: Fajr 17.7°, Isha 14°, Maghrib 4.5° below the horizon, Iran Standard Time +3:30 (no daylight saving since 1401).
+ * v58.1: the place is the home city the student chose in «پروفایل من» ([UserProfile.homeCity], [placeOf]); until one is
+ * chosen a neutral default (Tehran) is used. Nothing personal is built in.
  * Times are minutes after local midnight, rounded to the minute.
  */
 object PrayerTimes {
     data class Place(val name: String, val lat: Double, val lng: Double, val tzHours: Double)
-    val HASHTRUD = Place("هشترود", 37.4779, 47.0508, 3.5)
+    /** Iran Standard Time (no daylight saving) */
+    const val IRAN_TZ = 3.5
+    /** neutral default until the student chooses a city */
+    val DEFAULT = Place("تهران", 35.6892, 51.3890, IRAN_TZ)
+
+    /** the student's home city as a place (Iran time), or [DEFAULT] */
+    fun placeOf(city: HomeCity?): Place =
+        city?.takeIf { it.lat in -90.0..90.0 && it.lng in -180.0..180.0 }?.let { Place(it.name, it.lat, it.lng, IRAN_TZ) } ?: DEFAULT
 
     data class Day(val fajr: Int, val sunrise: Int, val dhuhr: Int, val asr: Int, val sunset: Int, val maghrib: Int, val isha: Int)
 
@@ -44,7 +52,7 @@ object PrayerTimes {
         return decl to eqt
     }
 
-    fun forDate(date: LocalDate, place: Place = HASHTRUD): Day {
+    fun forDate(date: LocalDate, place: Place = DEFAULT): Day {
         val jd = julian(date) - place.lng / (15 * 24)
         fun midDay(t: Double): Double { val eqt = sunPosition(jd + t).second; return fix(12 - eqt, 24.0) }
         fun sunAngleTime(angle: Double, t: Double, ccw: Boolean): Double {
@@ -70,13 +78,13 @@ object PrayerTimes {
         return Day(m(f), m(sr), m(dh), m(asr), m(ss), m(mg), m(ish))
     }
 
-    fun forEpochDay(day: Long, place: Place = HASHTRUD): Day = forDate(LocalDate.ofEpochDay(day), place)
+    fun forEpochDay(day: Long, place: Place = DEFAULT): Day = forDate(LocalDate.ofEpochDay(day), place)
 
     /**
      * Prayer slots for the day timeline (when the setting is on): ظهر و عصر at Dhuhr, مغرب و عشا at Maghrib, صبح at
      * Fajr only when the student is awake by then. Each slot [minutes] long.
      */
-    fun slots(day: Long, wakeMinute: Int, minutes: Int = 15, place: Place = HASHTRUD): List<RoutineItem> {
+    fun slots(day: Long, wakeMinute: Int, minutes: Int = 15, place: Place = DEFAULT): List<RoutineItem> {
         val p = forEpochDay(day, place)
         val out = mutableListOf<RoutineItem>()
         if (p.fajr >= wakeMinute) out += RoutineItem(p.fajr, p.fajr + minutes, "prayer", "نماز صبح")

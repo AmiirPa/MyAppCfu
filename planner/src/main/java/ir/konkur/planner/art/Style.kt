@@ -139,7 +139,7 @@ val FONT_GROUPS: List<FontGroup> = listOf(
     FontGroup("ساده", listOf("vazirmatn" to "وزیرمتن", "estedad" to "استعداد", "shabnam" to "شبنم", "sahel" to "ساحل", "samim" to "صمیم",
         "gf_plex" to "پلکس", "gf_notokufi" to "نوتو کوفی", "gf_notosans" to "نوتو سنس", "gf_alexandria" to "اسکندریه", "gf_rubik" to "روبیک")),
     FontGroup("رسمی", listOf("gf_markazi" to "مرکزی", "gf_mirza" to "میرزا", "gf_lateef" to "لطیف")),
-    FontGroup("تزئینی", listOf("lalezar" to "لاله‌زار", "gf_katibeh" to "کاتبه", "gf_marhey" to "مرحی", "gf_ruqaa" to "رقعه", "notonastaliq" to "نستعلیق"))
+    FontGroup("تزئینی", listOf("lalezar" to "لاله‌زار", "gf_katibeh" to "کاتبه", "gf_marhey" to "مرحی", "gf_ruqaa" to "رقعه", "notonastaliq" to "نستعلیق", "gf_gulzar" to "گلزار (نستعلیق)"))
 )
 /** verse (آیه) fonts: Arabic forms are right here; diacritics checked (review/v13_shots/fonts/verse_*.png) */
 val VERSE_FONTS: List<Pair<String, String>> = listOf("amiriquran" to "امیری قرآن", "gf_schnew" to "شهرزاد نو", "scheherazade" to "شهرزاد",

@@ -278,12 +278,44 @@ interface AutoChangeDao {
     @Query("DELETE FROM auto_changes") suspend fun clear()
 }
 
+/**
+ * v58.1 (db 7): a session's test result per topic (درست / غلط / نزده of one lesson, or of one test portion when it names no
+ * lesson). Weak lessons from these rows join the weak-lesson share ([ir.konkur.engine.TopicScores]). Re-logging a session
+ * replaces only that session's rows (the same as its one-line result); nothing else is ever deleted.
+ */
+@Entity(tableName = "topic_results", indices = [Index("blockId"), Index("epochDay")])
+data class TopicResultEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val blockId: Long,
+    val epochDay: Long,
+    val topicKey: String,
+    /** «bookId:n» when the topic is one textbook lesson, else null */
+    val weakKey: String?,
+    val title: String,
+    val correct: Int,
+    val wrong: Int,
+    val blank: Int,
+    val loggedAt: Long
+)
+
+@Dao
+interface TopicResultDao {
+    @Query("SELECT * FROM topic_results WHERE blockId = :blockId ORDER BY id") suspend fun forBlock(blockId: Long): List<TopicResultEntity>
+    @Query("SELECT * FROM topic_results WHERE epochDay >= :fromDay ORDER BY epochDay") suspend fun since(fromDay: Long): List<TopicResultEntity>
+    @Query("DELETE FROM topic_results WHERE blockId = :blockId") suspend fun deleteForBlock(blockId: Long)
+    @Insert suspend fun insertAll(rows: List<TopicResultEntity>)
+    /** backup / restore (v58.1) */
+    @Query("SELECT * FROM topic_results ORDER BY id") suspend fun all(): List<TopicResultEntity>
+    @Query("DELETE FROM topic_results") suspend fun clear()
+}
+
 @Database(
     entities = [BlockEntity::class, ProgressEntity::class, OverrideEntity::class, BlockedNotificationEntity::class,
         BlockedCallEntity::class, UsageDayEntity::class, EventEntity::class, DayLogEntity::class, AutoChangeEntity::class,
         /* v14 (db 6) */ TestReportEntity::class, TestReportRowEntity::class, WrongItemEntity::class, DoubtEntity::class, FlashCardEntity::class,
-        FlashReviewEntity::class, VoiceNoteEntity::class, AnswerSetEntity::class],
-    version = 6, exportSchema = true
+        FlashReviewEntity::class, VoiceNoteEntity::class, AnswerSetEntity::class,
+        /* v58.1 (db 7) */ TopicResultEntity::class],
+    version = 7, exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun blocks(): BlockDao
@@ -295,6 +327,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun autoChanges(): AutoChangeDao
     /** v14: report cards, wrong answers, doubts, flash cards, voice notes, timed sets */
     abstract fun v14(): V14Dao
+    /** v58.1: test results per topic */
+    abstract fun topicResults(): TopicResultDao
 
     companion object {
         /** v1 -> v2: keeps every v1 block, progress, override and log row. */
@@ -367,10 +401,19 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) { V14Schema.MIGRATION_5_6.forEach { db.execSQL(it) } }
         }
 
+        /** v6 -> v7 (app v58.1): additive only — the topic_results table; no v6 table or row is touched */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `topic_results` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `blockId` INTEGER NOT NULL, `epochDay` INTEGER NOT NULL, `topicKey` TEXT NOT NULL, `weakKey` TEXT, `title` TEXT NOT NULL, `correct` INTEGER NOT NULL, `wrong` INTEGER NOT NULL, `blank` INTEGER NOT NULL, `loggedAt` INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_topic_results_blockId` ON `topic_results` (`blockId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_topic_results_epochDay` ON `topic_results` (`epochDay`)")
+            }
+        }
+
         /** integration (MyAppCfu): the planner keeps its OWN database file, never the host app's Room database */
         const val DB_NAME = "kp_konkur_planner.db"
 
-        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
 
         /** no destructive fallback: a migration that cannot run fails loudly instead of wiping the student's data */
         fun build(ctx: Context): AppDatabase =

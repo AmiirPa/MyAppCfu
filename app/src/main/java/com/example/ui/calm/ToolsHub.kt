@@ -86,9 +86,12 @@ private val ToolSky: Color @Composable get() = Tone.tertiary
 @Composable
 fun ToolsHubScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boolean) {
     val reviewQueue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
-    val planning = listOf(
-        HubEntry("برنامه‌ریز هوشمند", "برنامهٔ امروز، هفتگی، تراز و نقشهٔ راه هوشمند", Icons.Filled.CalendarMonth, ToolBlue, Route.Tool(ToolId.PLANNER), "hub_planner"),
-        HubEntry("کارهای روزانه و تقویم", "فهرست کارها و تقویم شمسی", Icons.Filled.Today, ToolTeal, Route.Tool(ToolId.DAILY_PLAN), "hub_daily"),
+    // یک برنامه‌ریز: «برنامه‌ریز هوشمند» همان تب «برنامه‌ی امروز» است، پس این‌جا ورودی جدا ندارد. «کارهای روزانه» هم وقتی
+    // برنامه‌ریز کنکور روی گوشی کار می‌کند (اندروید ۸ به بالا) جای خود را به «جلسه‌ی دستی» برنامه‌ریز داده است.
+    val plannerTab = com.example.planner.bridge.PlannerLaunch.available
+    val planning = listOfNotNull(
+        HubEntry("برنامه‌ریز هوشمند", "برنامهٔ امروز، هفتگی، تراز و نقشهٔ راه هوشمند", Icons.Filled.CalendarMonth, ToolBlue, Route.Tool(ToolId.PLANNER), "hub_planner").takeIf { false },
+        HubEntry("کارهای روزانه و تقویم", "فهرست کارها و تقویم شمسی", Icons.Filled.Today, ToolTeal, Route.Tool(ToolId.DAILY_PLAN), "hub_daily").takeIf { !plannerTab },
         HubEntry("نقشهٔ راه ۱۴۰۶", "مرحله‌به‌مرحله تا کنکور", Icons.Filled.Explore, ToolGreen, Route.Tool(ToolId.ROADMAP), "hub_roadmap"),
         HubEntry("مسیر ۱ تا ۱۰۰", "همهٔ قدم‌های یادگیری یکجا", Icons.Filled.Route, ToolViolet, Route.Tool(ToolId.PATH_100), "hub_path100")
     )
