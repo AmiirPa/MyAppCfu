@@ -652,7 +652,10 @@ private fun WidgetLivePreviewCard(
     isHostDarkMode: Boolean,
     preferAmoled: Boolean
 ) {
-    val theme = config.theme.resolve(isDarkMode = isHostDarkMode, preferAmoled = preferAmoled)
+    val previewContext = androidx.compose.ui.platform.LocalContext.current
+    // «پیکسل» همان رنگ‌های واقعی ابزارک (رنگ پویای گوشی) را در پیش‌نمایش نشان می‌دهد.
+    val theme = if (config.theme == WidgetThemeStyle.AUTO_SYSTEM) pixelTheme(previewContext, isHostDarkMode)
+    else config.theme.resolve(isDarkMode = isHostDarkMode, preferAmoled = preferAmoled)
     val alphaFactor = config.backgroundOpacityPercent / 100f
     val previewFamily = remember(config.font) {
         FontFamily(
@@ -666,7 +669,7 @@ private fun WidgetLivePreviewCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(24.dp))
             .background(
                 Brush.linearGradient(
                     listOf(
@@ -678,7 +681,7 @@ private fun WidgetLivePreviewCard(
             .border(
                 width = 1.2.dp,
                 color = Color(theme.cardBorderColor),
-                shape = RoundedCornerShape(22.dp)
+                shape = RoundedCornerShape(24.dp)
             )
             .padding(14.dp)
             .testTag("widget_live_preview")
