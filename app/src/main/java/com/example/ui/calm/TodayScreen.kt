@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -257,6 +258,10 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, night: Boolean, onRing: 
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val pct = "${faDigits((fraction * 100).toInt())}٪"
     val isNight = night || hour >= 19 || hour < 5
+    if (com.example.ui.calm.ds.minimalModern()) {
+        MinimalTodayHeader(greetingFor(hour), daysLeft, fraction, pct, onRing)
+        return
+    }
     IllustratedHero(
         title = "امروز",
         eyebrow = greetingFor(hour),
@@ -299,6 +304,67 @@ private fun TodayHeader(daysLeft: Int, fraction: Float, night: Boolean, onRing: 
             }
         }
     )
+}
+
+/**
+ * سرصفحهٔ فشردهٔ «امروز» در ظاهر مینیمال مدرن: سطح زغالی تخت، سلام کوتاه با نقطهٔ رنگی،
+ * عدد بزرگ و آرامِ روزهای مانده و حلقهٔ پیشرفت ساده؛ بدون تصویر، درخشش و بافت.
+ */
+@Composable
+private fun MinimalTodayHeader(greeting: String, daysLeft: Int, fraction: Float, pct: String, onRing: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    com.example.ui.calm.art.MinimalHeroSurface(
+        tag = "today_hero",
+        modifier = Modifier.padding(start = Space.screen, end = Space.screen, top = Space.l, bottom = Space.s)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                com.example.ui.calm.art.MinimalEyebrow(greeting, c.primary)
+                Spacer(Modifier.height(Space.s))
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    modifier = Modifier
+                        .semantics(mergeDescendants = true) { contentDescription = "${faDigits(daysLeft)} روز تا کنکور ۱۴۰۶، تاریخ تخمینی" }
+                        .testTag("today_countdown")
+                ) {
+                    Text(
+                        faDigits(daysLeft),
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                        maxLines = 1
+                    )
+                    Spacer(Modifier.width(Space.s))
+                    Text(
+                        "روز تا کنکور ۱۴۰۶",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.72f),
+                        maxLines = 2,
+                        modifier = Modifier.padding(bottom = Space.xs)
+                    )
+                }
+                if (KONKOOR_1406_IS_ESTIMATE) {
+                    Text(
+                        "تاریخ تخمینی · $KONKOOR_1406_LABEL",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.55f)
+                    )
+                }
+            }
+            Spacer(Modifier.width(Space.m))
+            Surface(
+                onClick = onRing,
+                shape = CircleShape,
+                color = Color.Transparent,
+                modifier = Modifier
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    .semantics { contentDescription = "پیشرفت کلی $pct؛ مسیر ۱ تا ۱۰۰" }
+                    .testTag("today_header_progress_ring")
+            ) {
+                HeroRing(fraction = fraction, size = 56.dp, stroke = 4.dp, label = pct)
+            }
+        }
+    }
 }
 
 /** سطح شروع (از صفر / بلدم) — یک تراشهٔ کوچک برای تغییر سریع؛ انتخاب اولیه در صفحهٔ خوش‌آمد اولین اجراست. */
@@ -348,6 +414,10 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
         TodayPick.Kind.FOUNDATION -> "پایهٔ لازم"
         TodayPick.Kind.WEAKNESS -> "برای نقطه‌ضعفت"
         TodayPick.Kind.PATH -> if (done > 0) "ادامهٔ مسیر" else "پیشنهاد امروز"
+    }
+    if (com.example.ui.calm.ds.minimalModern()) {
+        MinimalNextLessonCard(pick, done, total, meta.shortTitle, caption, kindLabel, accent, onOpen)
+        return
     }
     Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
         SectionLabelRow("درس بعدی", kindLabel, accent)
@@ -448,6 +518,103 @@ private fun NextLessonCard(pick: TodayPick, done: Int, total: Int, onOpen: () ->
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * کارت «درس بعدی» در ظاهر مینیمال مدرن: کارت تخت با خط مویی؛ یک نقطهٔ کوچک به رنگ درس کنار
+ * نام درس، عنوان درس، دلیل پیشنهاد و یک دکمهٔ اصلی. بدون تصویر و گرادیان.
+ */
+@Composable
+private fun MinimalNextLessonCard(
+    pick: TodayPick,
+    done: Int,
+    total: Int,
+    subjectTitle: String,
+    caption: String,
+    kindLabel: String,
+    accent: Color,
+    onOpen: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val lesson = pick.lesson
+    Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "درس بعدی",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = c.onBackground,
+                modifier = Modifier.weight(1f)
+            )
+            StatusPill(kindLabel, color = c.onSurfaceVariant, containerColor = c.surfaceContainer)
+        }
+        Spacer(Modifier.height(Space.s))
+        CalmCard(
+            modifier = Modifier.testTag("today_next_lesson_card"),
+            onClick = onOpen,
+            contentPadding = PaddingValues(Space.xl)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.testTag("today_next_lesson_hero")
+            ) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(accent))
+                Spacer(Modifier.width(Space.s))
+                Text(
+                    subjectTitle,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = c.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (caption.isNotBlank()) {
+                    Text(
+                        " · $caption",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = c.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false).testTag("today_next_lesson_book")
+                    )
+                }
+            }
+            Spacer(Modifier.height(Space.m))
+            Text(
+                displayLessonTitle(lesson),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = c.onSurface
+            )
+            Spacer(Modifier.height(Space.s))
+            Text(
+                pick.reason,
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.onSurfaceVariant
+            )
+            Spacer(Modifier.height(Space.xl))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = c.onSurfaceVariant
+                    )
+                    if (total > 0) {
+                        Spacer(Modifier.height(Space.xs))
+                        ThinProgress(done.toFloat() / total, height = 4.dp, barColor = c.primary, modifier = Modifier.widthIn(max = 160.dp))
+                    }
+                }
+                Spacer(Modifier.width(Space.m))
+                PrimaryAction(
+                    text = if (done > 0) "ادامه" else "شروع",
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    onClick = onOpen,
+                    modifier = Modifier.testTag("today_start_button")
+                )
             }
         }
     }

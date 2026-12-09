@@ -83,7 +83,8 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     var selectedGroupFilter by rememberSaveable { mutableStateOf("ALL") }
 
     val cleanQuery = searchQuery.trim()
-    val filteredSummaries = remember(summaries, selectedGroupFilter, cleanQuery) {
+    val subjectSort = currentSubjectSort()
+    val filteredSummaries = remember(summaries, selectedGroupFilter, cleanQuery, subjectSort) {
         summaries.filter { s ->
             val groupMatch = when (selectedGroupFilter) {
                 "ALL" -> true
@@ -97,7 +98,7 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 s.meta.subtitle.contains(cleanQuery, ignoreCase = true) ||
                 s.chapters.any { ch -> ch.title.contains(cleanQuery, ignoreCase = true) } ||
                 s.lessons.any { l -> l.title.contains(cleanQuery, ignoreCase = true) }
-        }
+        }.sortedForList(subjectSort)
     }
 
     val matchingLessons = remember(summaries, cleanQuery, selectedGroupFilter) {
@@ -149,6 +150,9 @@ fun SubjectsScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                     .testTag("subjects_search_input")
             )
         }
+
+        // ترتیب فهرست: ضریب / الفبا / پیشرفت (تنظیم مشترک همهٔ فهرست‌های درس)
+        item(key = "subject_sort") { SubjectSortBar() }
 
         // ── فرهنگیان (جایگاه اصلی و برجسته) + «پایه‌های لازم» ──
         if (cleanQuery.isEmpty()) {
@@ -916,7 +920,7 @@ internal fun LessonPathRow(
     val success = CalmSuccess
     val lineColor = colors.outlineVariant.copy(alpha = 0.7f)
     val doneLine = success.copy(alpha = 0.55f)
-    val showArt = com.example.ui.theme.rememberUiPrefs().showIllustrations
+    val showArt = com.example.ui.calm.art.illustrationsOn()
     Row(
         Modifier
             .fillMaxWidth()
@@ -1047,12 +1051,13 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
         }
         summaries.filter { it.meta.id in ids }
     }
-    val filtered = remember(available, selectedCategory) {
+    val pickSort = currentSubjectSort()
+    val filtered = remember(available, selectedCategory, pickSort) {
         when (selectedCategory) {
             "ALL" -> available
             SubjectGroup.FINAL_EXAM.name -> available.filter { it.group == SubjectGroup.FINAL_EXAM || isFinalExamSubject(it.meta.id) }
             else -> available.filter { it.group.name == selectedCategory }
-        }
+        }.sortedForList(pickSort)
     }
     val byGroup = remember(filtered) { filtered.groupBy { it.group } }
     val accent = MaterialTheme.colorScheme.primary
@@ -1097,6 +1102,7 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
                 }
             }
         }
+        item(key = "pick_sort") { SubjectSortBar() }
         item {
             CalmRow(
                 title = "همهٔ دروس با هم (ترکیبی)",
