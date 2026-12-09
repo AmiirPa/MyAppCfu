@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -165,7 +166,7 @@ fun BlockCardContent(
     suspect: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val color = subjectColor(b.subjectId)
+    val color = subjectInk(b.subjectId)
     val k = LocalK.current
     val running = isToday && b.status == BlockStatus.PENDING && (b.actualStart != null || (b.start <= now && b.end > now))
     KCard(modifier.fillMaxWidth().animateContentSize(), onClick = { expanded = !expanded }, padding = 0.dp) {

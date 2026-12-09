@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
@@ -457,7 +458,7 @@ private fun NowNextCard(vm: MainViewModel, blocks: List<BlockEntity>, minute: In
             }
             return@HeroCard
         }
-        val color = subjectColor(next.subjectId)
+        val color = subjectInk(next.subjectId)
         val ps = remember(next.id) { vm.portions(next) }
         val short = remember(next.id) { ir.konkur.planner.data.SubjectFa.sep(next.shortDetail ?: ShortText.block(ps)) }
         if (running != null) {
@@ -525,7 +526,7 @@ private fun NextAfterCard(vm: MainViewModel, blocks: List<BlockEntity>, minute: 
     val nx = blocks.filter { it.status == BlockStatus.PENDING && it.id != cur.id && it.start >= cur.start }.minByOrNull { it.start } ?: return
     Spacer(Modifier.height(16.dp)); V14Hairline(); Spacer(Modifier.height(12.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(subjectColor(nx.subjectId)))
+        Box(Modifier.size(8.dp).clip(CircleShape).background(subjectInk(nx.subjectId)))
         Spacer(Modifier.width(8.dp))
         AutoText("بعدی ${Fa.clockIso(nx.start)}", style = captionStyle(), color = text2(), singleLine = true)
         Spacer(Modifier.width(8.dp))
