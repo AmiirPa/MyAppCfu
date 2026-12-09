@@ -314,10 +314,12 @@ fun CalmTheme(content: @Composable () -> Unit) {
     // تایپوگرافی: فونت، اندازه، فاصلهٔ خطوط و پررنگی از تنظیمات می‌آیند.
     val layoutDirection = if (controller.appLanguage == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
     val textDirection = if (layoutDirection == LayoutDirection.Ltr) TextDirection.Ltr else TextDirection.Rtl
-    // v7-ui: قلم رابط کاربری همیشه وزیرمتن است.
-    val fontFamily = com.example.ui.theme.VazirmatnFontFamily
+    // قلم فارسی از تنظیمات (قلم آماده یا فایل گوشی)؛ قبلاً اینجا همیشه وزیرمتن بود و انتخاب قلم روی صفحه‌ها اثر نداشت.
+    val fontFamily = remember(controller.customFontFamily, controller.selectedFontPreset, controller.fontRevision) {
+        controller.customFontFamily ?: controller.selectedFontPreset.toFontFamily()
+    }
     val typography = remember(
-        controller.fontScale, controller.lineSpacingScale,
+        fontFamily, controller.fontScale, controller.lineSpacingScale,
         controller.fontWeightLevel, textDirection
     ) {
         calmTypography(

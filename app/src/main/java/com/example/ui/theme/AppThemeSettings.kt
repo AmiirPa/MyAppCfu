@@ -376,6 +376,10 @@ class AppThemeController(context: Context) {
 
     init {
         BidiFormatter.setDigitMode(usePersianDigits)
+        // قلم واردشده از گوشی بعد از بستن و باز کردن برنامه هم بماند
+        if (!customFontPath.isNullOrBlank()) {
+            customFontFamily = runCatching { loadFontFamilyFromPath(customFontPath, forceBold = isBoldTextEnabled) }.getOrNull()
+        }
     }
 
     private fun loadHighlighterPalette(): HighlighterColorPalette {
@@ -438,8 +442,8 @@ class AppThemeController(context: Context) {
     }
 
     private fun loadFontPreset(): BuiltInFontPreset {
-        // v7-ui: فقط وزیرمتن.
-        return BuiltInFontPreset.VAZIRMATN
+        val saved = prefs.getString(KEY_FONT_PRESET, null)
+        return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.VAZIRMATN
     }
 
     private fun loadDiacriticsPalette(): DiacriticsColorPalette {
