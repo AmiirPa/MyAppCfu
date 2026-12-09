@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -529,3 +530,87 @@ fun isDarkScheme(): Boolean = MaterialTheme.colorScheme.surface.red + MaterialTh
 
 @Suppress("unused")
 private val keepCircle = CircleShape
+
+/**
+ * پیام پایین صفحه (snackbar) Expressive: سطح وارونه، گوشهٔ ۱۶، متن پررنگ‌تر و دکمهٔ کنش به رنگ اصلی وارونه.
+ */
+@Composable
+fun ExpressiveSnackbarHost(state: androidx.compose.material3.SnackbarHostState, modifier: Modifier = Modifier) {
+    androidx.compose.material3.SnackbarHost(state, modifier) { data ->
+        val c = MaterialTheme.colorScheme
+        androidx.compose.material3.Snackbar(
+            snackbarData = data,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            shape = RoundedCornerShape(16.dp),
+            containerColor = c.inverseSurface,
+            contentColor = c.inverseOnSurface,
+            actionColor = c.inversePrimary,
+            dismissActionContentColor = c.inverseOnSurface
+        )
+    }
+}
+
+/**
+ * برگهٔ پایین Expressive (به‌جای پنجرهٔ وسط صفحه برای فرم‌ها): گوشهٔ بالای ۳۲، دستگیره، عنوان درشت پررنگ،
+ * محتوا و ردیف دکمه‌ها (اصلی کپسول پر، دوم متنی) در پایین.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun ExpressiveSheet(
+    title: String,
+    onDismiss: () -> Unit,
+    confirmLabel: String? = null,
+    onConfirm: (() -> Unit)? = null,
+    confirmEnabled: Boolean = true,
+    dismissLabel: String? = "انصراف",
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val state = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = state,
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        containerColor = c.surfaceContainerLow,
+        contentColor = c.onSurface
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
+                .androidxImeAndNav(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = c.onSurface)
+            content()
+            if (confirmLabel != null || dismissLabel != null) {
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                    if (dismissLabel != null) {
+                        androidx.compose.material3.TextButton(onClick = onDismiss, shape = Expressive.cornerFull, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(dismissLabel, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    if (confirmLabel != null && onConfirm != null) {
+                        androidx.compose.material3.Button(onClick = onConfirm, enabled = confirmEnabled, shape = Expressive.cornerFull, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(confirmLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun Modifier.androidxImeAndNav(): Modifier = this.imePadding()
+
+/** رنگ‌های فیلد متنی Expressive (کادر نرم، ظرف تُنال). */
+@Composable
+fun expressiveFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    unfocusedBorderColor = Color.Transparent,
+    focusedBorderColor = MaterialTheme.colorScheme.primary
+)
+
+/** شکل فیلد متنی Expressive. */
+val ExpressiveFieldShape = RoundedCornerShape(16.dp)
