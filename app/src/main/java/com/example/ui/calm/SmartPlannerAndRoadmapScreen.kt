@@ -378,6 +378,12 @@ private fun SmartPlannerHeroHeader(
         else lerp(colors.primary, Color(0xFF0B3B49), 0.25f)
     }
     val heroEnd = remember(heroStart) { lerp(heroStart, Color(0xFF090E1A), 0.45f) }
+    // مینیمال مدرن: سطح زغالی تخت (همان قاب بالای صفحه‌های دیگر)، بدون گرادیان، دایره و سایه.
+    val minimal = com.example.ui.calm.ds.minimalModern()
+    val ink = remember(colors.primary, colors.primaryContainer, isDark) { com.example.ui.calm.ds.minimalHeroColorOf(colors, isDark) }
+    val heroBrush = remember(heroStart, heroEnd, minimal, ink) {
+        if (minimal) androidx.compose.ui.graphics.SolidColor(ink) else Brush.linearGradient(listOf(heroStart, heroEnd))
+    }
 
     Column(
         modifier = Modifier
@@ -385,16 +391,17 @@ private fun SmartPlannerHeroHeader(
             .padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp)
     ) {
         Surface(
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(if (minimal) com.example.ui.calm.ds.Minimal.hero else 26.dp),
             color = Color.Transparent,
-            shadowElevation = if (isDark) 0.dp else 8.dp,
+            shadowElevation = if (isDark || minimal) 0.dp else 8.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Brush.linearGradient(listOf(heroStart, heroEnd)))
+                    .background(heroBrush)
                     .drawBehind {
+                        if (minimal) return@drawBehind
                         drawCircle(
                             color = Color.White.copy(alpha = 0.08f),
                             radius = size.maxDimension * 0.40f,
