@@ -138,7 +138,8 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
 
     fun subjectTitle(id: String?): String = when (id) {
         null, "all" -> "همه درس‌ها"
-        else -> SubjectFa.name(id, data.subjectById[id]?.title?.let { Fa.text(it) })
+        // one source of names: the host's «دروس» tab names its subjects; the planner's own data title only without a host
+        else -> ir.konkur.planner.bridge.PlannerSync.hostSubjectName(ctx, id) ?: SubjectFa.name(id, data.subjectById[id]?.title?.let { Fa.text(it) })
     }
 
     /* ---------------- plan meta ---------------- */
