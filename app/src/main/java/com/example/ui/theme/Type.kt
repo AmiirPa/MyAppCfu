@@ -75,19 +75,39 @@ val VazirmatnBoldFontFamily: FontFamily = FontFamily(
     Font(R.font.vazirmatn_bold, FontWeight.Black)
 )
 
-/** فقط یک قلم: وزیرمتن. مقدارهای ذخیره‌شدهٔ قدیمی (IRANSANSX و …) هنگام خواندن به VAZIRMATN برمی‌گردند. */
+/** قلم‌های فارسی آماده (همه با مجوز آزاد OFL). مقدار ذخیره‌شدهٔ ناشناخته به وزیرمتن برمی‌گردد. */
 enum class BuiltInFontPreset(
     val persianTitle: String,
     val persianSubtitle: String
 ) {
-    VAZIRMATN(
-        persianTitle = "وزیرمتن (Vazirmatn)",
-        persianSubtitle = "قلم رابط کاربری؛ خوانا، مدرن و کامل"
-    );
+    VAZIRMATN(persianTitle = "وزیرمتن", persianSubtitle = "پیش‌فرض؛ خوانا و مدرن"),
+    ESTEDAD(persianTitle = "استعداد", persianSubtitle = "گرد و نرم، برای متن بلند"),
+    SHABNAM(persianTitle = "شبنم", persianSubtitle = "ساده و سبک"),
+    NOON(persianTitle = "نون", persianSubtitle = "کتابی و رسمی");
 
-    fun toFontFamily(forceBold: Boolean = false): FontFamily =
-        if (forceBold) VazirmatnBoldFontFamily else VazirmatnFontFamily
+    fun toFontFamily(forceBold: Boolean = false): FontFamily = when (this) {
+        VAZIRMATN -> if (forceBold) VazirmatnBoldFontFamily else VazirmatnFontFamily
+        ESTEDAD -> if (forceBold) EstedadBold else Estedad
+        SHABNAM -> if (forceBold) ShabnamBold else Shabnam
+        NOON -> Noon
+    }
 }
+
+private val Estedad = FontFamily(
+    Font(R.font.estedad, FontWeight.Light), Font(R.font.estedad, FontWeight.Normal),
+    Font(R.font.estedad, FontWeight.Medium), Font(R.font.estedad_bold, FontWeight.SemiBold),
+    Font(R.font.estedad_bold, FontWeight.Bold), Font(R.font.estedad_bold, FontWeight.ExtraBold),
+    Font(R.font.estedad_bold, FontWeight.Black)
+)
+private val EstedadBold = FontFamily(Font(R.font.estedad_bold, FontWeight.Normal), Font(R.font.estedad_bold, FontWeight.Bold))
+private val Shabnam = FontFamily(
+    Font(R.font.shabnam, FontWeight.Light), Font(R.font.shabnam, FontWeight.Normal),
+    Font(R.font.shabnam, FontWeight.Medium), Font(R.font.shabnam_bold, FontWeight.SemiBold),
+    Font(R.font.shabnam_bold, FontWeight.Bold), Font(R.font.shabnam_bold, FontWeight.ExtraBold),
+    Font(R.font.shabnam_bold, FontWeight.Black)
+)
+private val ShabnamBold = FontFamily(Font(R.font.shabnam_bold, FontWeight.Normal), Font(R.font.shabnam_bold, FontWeight.Bold))
+private val Noon = FontFamily(Font(R.font.noon, FontWeight.Normal))
 
 private val fontFamilyCache = java.util.concurrent.ConcurrentHashMap<String, FontFamily>()
 
