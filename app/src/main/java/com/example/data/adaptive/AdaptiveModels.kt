@@ -220,10 +220,7 @@ enum class ExplanationVariant {
     QUESTION_ANSWER,
 
     /** ریتم/صدا */
-    RHYTHM_SOUND,
-
-    /** پل ترکی */
-    TURKISH_BRIDGE
+    RHYTHM_SOUND
 }
 
 /**
