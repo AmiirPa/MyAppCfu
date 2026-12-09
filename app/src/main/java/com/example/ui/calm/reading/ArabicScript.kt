@@ -38,7 +38,8 @@ object ArabicScript {
         if (w.any { it in PERSIAN_ONLY }) return false
         val letters = w.count { isArabicScriptLetter(it) }
         if (letters == 0) return false
-        return w.any { isHarakat(it) } || w.any { it in ARABIC_ONLY }
+        // یک حرکتِ تنها (مثل «دَر»، «سَ» برای تلفظ فارسی) کافی نیست؛ عربیِ حرکت‌دار معمولاً دست‌کم دو حرکت دارد
+        return w.count { isHarakat(it) } >= 2 || w.any { it in ARABIC_ONLY }
     }
 
     /** تکه‌های عربی [text]، مرتب و بی‌هم‌پوشانی. */
@@ -108,7 +109,7 @@ object ArabicScript {
         if (!strict || all.isEmpty()) return all
         val persianText = text.any { it == '\u06CC' || it == '\u06A9' }
         return all.filter { r ->
-            r.isVerse || !persianText || (r.start until r.end).any { i -> isHarakat(text[i]) || text[i] in STRONG_ARABIC }
+            r.isVerse || !persianText || ((r.start until r.end).count { i -> isHarakat(text[i]) } >= 2 || (r.start until r.end).any { i -> text[i] in STRONG_ARABIC })
         }
     }
 
