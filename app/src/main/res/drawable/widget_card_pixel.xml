@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- کارت ابزارک به سبک پیکسل: سطح تُنال تخت، گوشهٔ ۲۴، بدون گرادیان و کادر -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="24dp" />
+    <solid android:color="@color/widget_pixel_bg" />
+</shape>

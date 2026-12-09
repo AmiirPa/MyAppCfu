@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ابزارک به سبک پیکسل: رنگ‌های جایگزین — حالت شب -->
+<resources>
+    <color name="widget_pixel_bg">#FF1A1C1A</color>
+    <color name="widget_pixel_inner">#FF242725</color>
+    <color name="widget_pixel_primary">#FF9DD3BC</color>
+    <color name="widget_pixel_on_primary">#FF0C2B20</color>
+    <color name="widget_pixel_secondary_btn">#FF2F3A34</color>
+    <color name="widget_pixel_on_secondary_btn">#FFDCE7E0</color>
+    <color name="widget_pixel_text">#FFE3E3DF</color>
+    <color name="widget_pixel_text_2">#FFB9C1BB</color>
+    <color name="widget_pixel_track">#FF3A403C</color>
+</resources>

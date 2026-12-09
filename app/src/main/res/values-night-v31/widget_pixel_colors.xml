@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ابزارک به سبک پیکسل: رنگ پویای سیستم (Material You، اندروید ۱۲+) — حالت شب -->
+<resources>
+    <color name="widget_pixel_bg">@android:color/system_neutral1_900</color>
+    <color name="widget_pixel_inner">@android:color/system_neutral1_800</color>
+    <color name="widget_pixel_primary">@android:color/system_accent1_200</color>
+    <color name="widget_pixel_on_primary">@android:color/system_accent1_800</color>
+    <color name="widget_pixel_secondary_btn">@android:color/system_accent2_700</color>
+    <color name="widget_pixel_on_secondary_btn">@android:color/system_accent2_100</color>
+    <color name="widget_pixel_text">@android:color/system_neutral1_50</color>
+    <color name="widget_pixel_text_2">@android:color/system_neutral2_200</color>
+    <color name="widget_pixel_track">@android:color/system_neutral2_700</color>
+</resources>

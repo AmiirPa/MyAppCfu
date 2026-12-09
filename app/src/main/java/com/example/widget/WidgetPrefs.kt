@@ -45,7 +45,7 @@ enum class WidgetThemeStyle(
     val progressTrackColor: Int
 ) {
     AUTO_SYSTEM(
-        persianTitle = "هوشمند (روز و شب)",
+        persianTitle = "پیکسل (رنگ گوشی، روز و شب)",
         bgStartColor = 0xFF0E5E50.toInt(),
         bgEndColor = 0xFF083A32.toInt(),
         cardBorderColor = 0xFF2D8C7A.toInt(),
@@ -250,6 +250,9 @@ enum class WidgetThemeStyle(
     fun resolve(context: Context): ResolvedWidgetTheme {
         val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
+        // «هوشمند» = ظاهر پیکسل: سطح تُنال تخت با گوشهٔ ۲۴ و رنگ پویای سیستم (اندروید ۱۲+)،
+        // روز/شب همراه سیستم (منابع values-night/values-v31). پوسته‌های دیگر دست‌نخورده‌اند.
+        if (this == AUTO_SYSTEM) return pixelTheme(context, systemDark)
         val appDark = runCatching {
             AppThemeController(context).resolveIsDarkTheme(systemDark)
         }.getOrDefault(systemDark)
@@ -258,6 +261,39 @@ enum class WidgetThemeStyle(
         }.getOrDefault(false)
         return resolve(isDarkMode = systemDark || appDark, preferAmoled = preferAmoled || systemDark)
     }
+}
+
+/**
+ * پوستهٔ ابزارک به سبک پیکسل؛ رنگ‌ها از منابع widget_pixel_* (رنگ پویا در اندروید ۱۲+،
+ * رنگ‌های آرام جایگزین در نسخه‌های قدیمی‌تر). بدون گرادیان، کادر و تصویر.
+ */
+fun pixelTheme(context: Context, dark: Boolean): ResolvedWidgetTheme {
+    fun col(id: Int) = androidx.core.content.ContextCompat.getColor(context, id)
+    val bg = col(R.color.widget_pixel_bg)
+    val inner = col(R.color.widget_pixel_inner)
+    val primary = col(R.color.widget_pixel_primary)
+    val secBtn = col(R.color.widget_pixel_secondary_btn)
+    return ResolvedWidgetTheme(
+        style = WidgetThemeStyle.AUTO_SYSTEM,
+        bgStartColor = bg,
+        bgEndColor = bg,
+        cardBorderColor = bg,
+        innerSurfaceColor = inner,
+        primaryTextColor = col(R.color.widget_pixel_text),
+        secondaryTextColor = col(R.color.widget_pixel_text_2),
+        accentColor = primary,
+        accentTextColor = col(R.color.widget_pixel_on_primary),
+        secondaryBtnBgColor = secBtn,
+        secondaryBtnTextColor = col(R.color.widget_pixel_on_secondary_btn),
+        progressTrackColor = col(R.color.widget_pixel_track),
+        isLightSurface = !dark,
+        cardBgRes = R.drawable.widget_card_pixel,
+        innerBgRes = R.drawable.widget_inner_pixel,
+        primaryBtnBgRes = R.drawable.widget_btn_pri_pixel,
+        secondaryBtnBgRes = R.drawable.widget_btn_sec_pixel,
+        refreshIconRes = if (dark) R.drawable.ic_widget_refresh else R.drawable.ic_widget_refresh_dark,
+        settingsIconRes = if (dark) R.drawable.ic_widget_settings else R.drawable.ic_widget_settings_dark
+    )
 }
 
 enum class WidgetFontChoice(
