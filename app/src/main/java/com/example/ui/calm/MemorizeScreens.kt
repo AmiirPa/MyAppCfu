@@ -105,7 +105,8 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
     val lessonById = remember(allLessons) {
         if (FlashcardAndQuizBank.isGlobalCatalog(allLessons)) FlashcardAndQuizBank.lessonsById else allLessons.associateBy { it.id }
     }
-    val next = remember(prefs.startStage, allLessons, uiState.lessonProgressMap) {
+    // perf: پیمایش کل مسیر روی Dispatchers.Default (پیش‌تر در اولین ورود و با هر تغییر پیشرفت روی ترد UI)
+    val next = rememberComputedOffMain("memo_hub_next", prefs.startStage, allLessons, lessonById, uiState.lessonProgressMap) {
         buildPathState(prefs.startStage, allLessons, lessonById, uiState.lessonProgressMap).nextLesson
     }
 

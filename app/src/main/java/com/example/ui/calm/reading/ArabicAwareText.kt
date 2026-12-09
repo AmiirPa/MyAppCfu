@@ -47,9 +47,9 @@ fun ArabicAwareText(
     style: TextStyle = LocalTextStyle.current
 ) {
     val spec = currentArabicFont()
-    val styled = remember(text, spec) {
-        if (ArabicScript.fontRuns(text, true).isEmpty()) null else arabicStyled(text, spec, true)
-    }
+    // lesson-perf: نتیجه با کش سراسری؛ هر ردیف فهرست که دوباره دیده می‌شود (Lazy) یا هر صفحه که دوباره باز می‌شود،
+    // تشخیص عربی (ArabicScript.fontRuns، تا سه بار برای هر متن) را از نو روی ترد UI اجرا نمی‌کند.
+    val styled = remember(text, spec) { ArabicStyledCache.styledOrNull(text, spec) }
     if (styled == null) {
         M3Text(
 text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style
@@ -90,4 +90,28 @@ fun ArabicAwareText(
     M3Text(
 text = styled, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, inlineContent = inlineContent, onTextLayout = onTextLayout, style = style
     )
+}
+
+/** کش «متن ← متن با فونت عربی (یا بدون تکهٔ عربی)» برای [ArabicAwareText]؛ قواعد تشخیص همان ArabicScript است. */
+private object ArabicStyledCache {
+    private const val MAX_ENTRIES = 4096
+    private const val MAX_TEXT_LENGTH = 4000
+    /** نشانهٔ «تکهٔ عربی ندارد» (نمونهٔ یکتا؛ arabicStyled هرگز همین نمونه را برنمی‌گرداند). */
+    private val NONE = AnnotatedString("")
+    private val map = object : LinkedHashMap<Pair<String, ArabicFontSpec>, AnnotatedString>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<String, ArabicFontSpec>, AnnotatedString>?): Boolean =
+            size > MAX_ENTRIES
+    }
+
+    fun styledOrNull(text: String, spec: ArabicFontSpec): AnnotatedString? {
+        if (text.length > MAX_TEXT_LENGTH) return compute(text, spec)
+        val key = text to spec
+        synchronized(map) { map[key] }?.let { return if (it === NONE) null else it }
+        val result = compute(text, spec)
+        synchronized(map) { map[key] = result ?: NONE }
+        return result
+    }
+
+    private fun compute(text: String, spec: ArabicFontSpec): AnnotatedString? =
+        if (ArabicScript.fontRuns(text, true).isEmpty()) null else arabicStyled(text, spec, true)
 }

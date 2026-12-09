@@ -1023,8 +1023,7 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "en0-present-perfect",
     "en0-articles",
     "en0-modals",
-    "en0-irregular-verbs" -> 1 to "📘 پایه هفتم تا نهم (از زیرِ صفر) — معنی کلمات گرامری (Verb، Subject...) و جمله‌سازی پایه"
-
+    // v7 «پایه از صفر» انگلیسی (یک پله پیش از انگلیسی هفتم): اول مسیر «از صفر»، پیش از درس‌نامه‌های قدیمی‌تر همین پوشه.
     "en1406-00-paye-01-alphabet", // v7 پایه از صفر انگلیسی
     "en1406-00-paye-02-phonics", // v7 پایه از صفر انگلیسی
     "en1406-00-paye-03-grammar-terms", // v7 پایه از صفر انگلیسی
@@ -1034,6 +1033,8 @@ private fun ZeroLesson.computeSubcategoryFolder(): Pair<Int, String> = when (id)
     "en1406-00-paye-07-simple-past", // v7 پایه از صفر انگلیسی
     "en1406-00-paye-08-questions", // v7 پایه از صفر انگلیسی
     "en1406-00-paye-09-basic-vocab", // v7 پایه از صفر انگلیسی
+    "en0-irregular-verbs" -> 1 to "📘 پایه هفتم تا نهم (از زیرِ صفر) — معنی کلمات گرامری (Verb، Subject...) و جمله‌سازی پایه"
+
     "en10-01-saving-nature", // v7 Vision 1 کتاب‌محور
     "en10-02-wonders-of-creation", // v7 Vision 1 کتاب‌محور
     "en10-03-value-of-knowledge", // v7 Vision 1 کتاب‌محور
@@ -3786,7 +3787,7 @@ private val DIRECT_FOLDER_SUBJECTS = setOf(
     "karfan", "tafakkor", "honar", "defa"
 )
 
-private val ZERO_TRACK_ID_RE = Regex("^(far0|math0-0[123]|ar0|ar-zero|arooz0|arozero|aroozm1406|en0|eng-zero|english_step0[13]|english_00|psych0|psych_00|soc_000|soc_00_|hist_00_|geo_00_|fonoon_00|arabic_step0[13]|arabic_00|math_00|math_01_signs|math_01b_|math_02b_|study_|methods1406|sm-tip|site-(res|goz|kan|tst|top)-)")
+private val ZERO_TRACK_ID_RE = Regex("^(en1406-00-paye-|far0|math0-0[123]|ar0|ar-zero|arooz0|arozero|aroozm1406|en0|eng-zero|english_step0[13]|english_00|psych0|psych_00|soc_000|soc_00_|hist_00_|geo_00_|fonoon_00|arabic_step0[13]|arabic_00|math_00|math_01_signs|math_01b_|math_02b_|study_|methods1406|sm-tip|site-(res|goz|kan|tst|top)-)")
 
 /**
  * درس‌های ریاضی و آمار پایه‌ی ۱۰ تا ۱۲ که شناسه‌شان با math_0 یا math0 شروع می‌شود؛
