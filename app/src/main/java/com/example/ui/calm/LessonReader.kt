@@ -94,7 +94,7 @@ import com.example.ui.components.SmartDiagramAndFormulaBlock
 import com.example.ui.theme.LocalAppThemeController
 
 /** هر بخش درس فقط یک ایده است. */
-private sealed interface LessonSection {
+internal sealed interface LessonSection {
     data object Intro : LessonSection
     data class Step(val index: Int, val total: Int, val step: ZeroStep, val withDiagram: Boolean) : LessonSection
     data class Example(val index: Int, val example: WorkedExample) : LessonSection
@@ -108,7 +108,7 @@ private sealed interface LessonSection {
     data object Check : LessonSection
 }
 
-private fun buildSections(lesson: ZeroLesson): List<LessonSection> = buildList {
+internal fun buildSections(lesson: ZeroLesson): List<LessonSection> = buildList {
     add(LessonSection.Intro)
     val steps = lesson.steps.filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }
     val showDiagram = com.example.ui.components.hasMatchingInteractiveDiagram(lesson)
@@ -163,24 +163,32 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         }
         return
     }
-    // بدنهٔ غنی‌شدهٔ درس (پردازش عربی و پر کردن گام‌ها) روی Dispatchers.Default؛ بار دوم از کش، بی‌درنگ.
-    val enriched by androidx.compose.runtime.produceState(FlashcardAndQuizBank.enrichedLessonIfReady(raw.id), raw.id) {
-        if (value == null) {
-            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                runCatching { FlashcardAndQuizBank.getEnrichedLesson(raw) }.getOrDefault(raw)
-            }
-        }
+    // lesson-perf: بدنهٔ غنی‌شده، بخش‌ها، پیش‌نیازها، واژه‌نامه، سهم خواندن و تک‌نمونه‌های سنگین (سؤال‌های کنکور،
+    // شکل‌ها، انبارهای SharedPreferences) و متن بخش اول همه یک‌جا روی Dispatchers.Default (LessonReaderPrep)؛
+    // تا آن لحظه اسکلت سبک. بار دوم از کش، بی‌درنگ.
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val warmParams = rememberReadingWarmParams(MaterialTheme.colorScheme.primary)
+    val prepState by androidx.compose.runtime.produceState(
+        LessonReaderPrepCache.ifReady(raw.id, uiState.allLessons), raw.id, uiState.allLessons
+    ) {
+        val ready = LessonReaderPrepCache.ifReady(raw.id, uiState.allLessons)
+        value = ready ?: runCatching {
+            LessonReaderPrepCache.load(raw, uiState.allLessons, uiState.lessonProgressMap, appContext, warmParams)
+        }.getOrElse { e ->
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            null
+        } ?: value
     }
-    val enrichedNow = enriched
-    if (enrichedNow == null) {
+    val prep = prepState?.takeIf { it.lessonId == raw.id }
+    if (prep == null) {
         Column(Modifier.fillMaxSize()) {
             BackHeader(raw.title, onBack = { nav.pop() })
             CatalogLoadingSkeleton()
         }
         return
     }
-    val lesson: ZeroLesson = enrichedNow
-    val sections = remember(lesson.id) { buildSections(lesson) }
+    val lesson: ZeroLesson = prep.lesson
+    val sections = prep.sections
     val subject = remember(lesson.id) { SubjectCatalog.getSubjectById(lesson.normalizedSubjectId()) }
     val progress = uiState.lessonProgressMap[lesson.id]
     val accent = MaterialTheme.colorScheme.primary
@@ -193,8 +201,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     // crash-jank-fix: پیش‌نیازها و «مسیر» (پیمایش کل فهرست درس‌ها) دیگر در اولین فریمِ گذار روی ترد UI ساخته
     // نمی‌شوند؛ روی Dispatchers.Default محاسبه و پس از آماده شدن نشان داده می‌شوند (تا آن لحظه: درس بعدیِ همان کتاب).
     val prerequisiteLinks by androidx.compose.runtime.produceState(
-        emptyList<com.example.data.curriculum.LessonPrerequisiteLink>(), lesson.id, uiState.allLessons
+        prep.prerequisiteLinks, lesson.id, uiState.allLessons
     ) {
+        if (prep.source === uiState.allLessons) return@produceState
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching { lesson.getPrerequisiteLinks(uiState.allLessons) }.getOrDefault(emptyList())
         }
@@ -222,26 +231,27 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     // پیش‌ساخت درس‌های همسایه تا «بعدی/قبلی» بی‌درنگ باز شوند.
     androidx.compose.runtime.LaunchedEffect(lesson.id, siblings, nextLesson?.id) {
         val i = siblings.indexOfFirst { it.id == lesson.id }
-        FlashcardAndQuizBank.prefetchEnriched(
-            listOfNotNull(nextLesson, siblings.getOrNull(i + 1), if (i > 0) siblings.getOrNull(i - 1) else null).distinctBy { it.id }
+        // lesson-perf: همسایه‌ها کامل آماده می‌شوند (نه فقط بدنهٔ غنی‌شده) تا «بعدی/قبلی» بی‌اسکلت و بی‌هنگ باز شود.
+        LessonReaderPrepCache.prefetch(
+            listOfNotNull(nextLesson, siblings.getOrNull(i + 1), if (i > 0) siblings.getOrNull(i - 1) else null).distinctBy { it.id },
+            uiState.allLessons, uiState.lessonProgressMap, appContext, warmParams
         )
     }
-    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val marksStore = remember(appContext) { lessonMarksStoreFor(appContext) }
     val markScope = remember(lesson.id, marksStore) { LessonMarkScope(lesson.id, marksStore) }
 
     // ── واژه‌نامهٔ سراسری: اصطلاح‌های فنی این درس لمس‌پذیر می‌شوند (ساخت در پس‌زمینه) ──
     var glossaryEntry by remember(lesson.id) { mutableStateOf<GlossaryEntry?>(null) }
-    val glossaryData by androidx.compose.runtime.produceState<Pair<Map<String, GlossaryEntry>, List<String>>?>(null, lesson.id, uiState.allLessons) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            runCatching {
-                val idx = GlossaryIndex.build(uiState.allLessons)
-                idx to GlossaryIndex.termsInLesson(lesson, idx)
-            }.getOrNull()
-        }
+    val glossaryData by androidx.compose.runtime.produceState(prep.glossary, lesson.id, uiState.allLessons) {
+        if (value != null && prep.source === uiState.allLessons) return@produceState
+        // همان کارِ در جریانِ آماده‌سازی (بی‌محاسبهٔ دوباره)
+        value = runCatching { LessonReaderPrepCache.glossaryJob(lesson, uiState.allLessons).await() }.getOrNull()
     }
     val glossaryLookup = remember(glossaryData) {
         glossaryData?.let { (idx, terms) -> GlossaryLookup(idx, terms) { e -> glossaryEntry = e } }
+    }
+    androidx.compose.runtime.LaunchedEffect(prep, glossaryData, warmParams) {
+        LessonReaderPrepCache.prewarmRest(prep, warmParams, glossaryData, appContext)
     }
     glossaryEntry?.let { e ->
         GlossarySheet(
@@ -314,19 +324,16 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             OptionalBadge(Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
         }
         // merge (Konkur planner): how much of this lesson's textbook reading the planner logged, while not finished yet
-        val plannerReadShare = remember(lesson.id, progress?.isCompleted) {
-            if (progress?.isCompleted == true) 0
-            else runCatching { com.example.planner.bridge.PlannerProgressHub.readShare(appContext, lesson.id) }.getOrDefault(0)
-        }
+        // lesson-perf: سهم خواندن از SharedPreferences در آماده‌سازی پس‌زمینه خوانده شد (نه روی ترد UI)
+        val plannerReadShare = if (progress?.isCompleted == true) 0 else prep.readShare
         if (plannerReadShare in 1..97) {
             PlannerReadShareLine(plannerReadShare, Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp))
         }
 
         // ── عنوان بخش فعلی + «مشکل دارم / پیش‌نیازها» + فهرست بخش‌ها، در یک ردیف ──
         var showStuck by remember(lesson.id) { mutableStateOf(false) }
-        val hasPrerequisites = remember(lesson.id, uiState.allLessons) {
-            runCatching { StuckResolver.hasAnyLink(lesson, uiState.allLessons) }.getOrDefault(false)
-        }
+        // lesson-perf: PrerequisiteGraphResolver.resolve در آماده‌سازی پس‌زمینه
+        val hasPrerequisites = prep.hasPrerequisites
         val previousLessonId = nav.stack.getOrNull(nav.stack.lastIndex - 1)?.let { it as? Route.Lesson }?.lessonId
         val previousTitle = remember(previousLessonId) { previousLessonId?.let { lessonById[it]?.title } }
         Row(
@@ -490,7 +497,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                                 onOpenLesson = { id -> if (id != lesson.id) nav.push(Route.Lesson(id)) },
                                 allLessons = uiState.allLessons,
                                 progress = uiState.lessonProgressMap,
-                                glossary = glossaryLookup
+                                glossary = glossaryLookup,
+                                initialPrereqs = prep.prereqs,
+                                initialChain = prep.chain
                             )
                             is LessonSection.Step -> StepSection(lesson, s, accent)
                             is LessonSection.Example -> ExampleSection(s, accent)
@@ -593,48 +602,8 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
     val controller = LocalAppThemeController.current
     val persianDigitsMode = controller.usePersianDigits
     val linker = LocalLessonLinker.current
-    val blocks = remember(raw, persianDigitsMode, linker) {
-        val rawParagraphs = raw.trim().split(PARAGRAPH_SPLIT_REGEX).mapNotNull { part ->
-            part.trim().takeIf { it.isNotEmpty() }
-        }
-        buildList {
-            for (p0 in rawParagraphs) {
-                val linkIds = LESSON_ID_REF_REGEX.findAll(p0).map { it.groupValues[1] }
-                    .filter { linker?.titles?.containsKey(it) == true }.distinct().toList()
-                val pAll = if (linkIds.isEmpty()) p0 else LESSON_ID_REF_REGEX.replace(p0) { m -> if (m.groupValues[1] in linkIds) "" else m.value }
-                // موتور مرکزی ریاضی: فرمول‌های نمایشی جدا می‌شوند؛ بقیهٔ متن (با فرمول‌های درون‌خطی) مثل قبل پردازش می‌شود.
-                for (mathBlock in com.example.ui.math.MathEngine.blocks(pAll)) {
-                if (mathBlock is com.example.ui.math.MathEngine.MathBlock.Display) {
-                    add(ReadingBlock.MathDisplay(mathBlock.source))
-                    continue
-                }
-                val p = (mathBlock as com.example.ui.math.MathEngine.MathBlock.Prose).text
-                val isTableOrDiagram = p.any { it in "│┌┐└┘├┤┬┴┼═║╔╗╚╝─" } ||
-                    (p.contains("|") && p.lines().count { it.contains("|") } >= 2 && !BidiFormatter.isProsodyScansionOrLine(p))
-                if (isTableOrDiagram) {
-                    add(ReadingBlock.DiagramOrTable(p))
-                } else {
-                    val formattedPara = runCatching {
-                        BidiFormatter.formatMixedPersianText(
-                            BidiFormatter.convertCaretsToSuperscripts(p),
-                            persianDigitsMode
-                        )
-                    }.getOrDefault(p)
-                    for (rawLine in formattedPara.lines()) {
-                        val line = rawLine.trim()
-                        if (line.isEmpty()) continue
-                        if (BidiFormatter.isPredominantlyLtrFormulaOrEnglish(line)) {
-                            add(ReadingBlock.LtrFormulaLine(line))
-                        } else {
-                            add(ReadingBlock.RtlTextLine(line))
-                        }
-                    }
-                }
-                }
-                if (linkIds.isNotEmpty()) add(ReadingBlock.LessonLinks(linkIds))
-            }
-        }
-    }
+    // lesson-perf: بلوک‌بندی متن (Regex، Bidi، ریاضی) با کش سراسری؛ بخش‌های درس در پس‌زمینه از پیش ساخته می‌شوند.
+    val blocks = remember(raw, persianDigitsMode, linker?.titles) { readingBlocksCached(raw, persianDigitsMode, linker?.titles) }
     val style = readingStyle()
     val onSurface = MaterialTheme.colorScheme.onSurface
     val paragraphSpacing = controller.textVerticalSpacingDp.coerceAtLeast(10f).dp
@@ -645,22 +614,9 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
         else -> TextAlign.Start
     }
     val isDark = controller.resolveIsDarkTheme(androidx.compose.foundation.isSystemInDarkTheme())
-    val highlightBg = if (controller.isHighlighterEnabled) {
-        controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity)
-    } else null
-    val underline = controller.isUnderlineKeyPointsEnabled
+    val highlightBg = readingHighlightBg(controller, isDark)
     val arabicFont = com.example.ui.calm.reading.currentArabicFont()
-    val decor = ReadingDecor(
-        coloredHarakat = controller.isColoredDiacriticsEnabled,
-        palette = controller.selectedDiacriticsPalette,
-        isDark = isDark,
-        arabicScale = controller.arabicDiacriticsScale,
-        underlineColor = if (underline) controller.selectedUnderlinePalette.let { if (isDark) it.darkColor else it.lightColor } else null,
-        markBackground = controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity.coerceAtLeast(1)),
-        arabicFamily = arabicFont.family,
-        verseFamily = arabicFont.verseFamily,
-        arabicTextScale = arabicFont.scale
-    )
+    val decor = readingDecorFor(controller, isDark, arabicFont)
     val markScope = LocalLessonMarks.current
     val markPalette = com.example.ui.calm.reading.rememberMarkPalette(accent)
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -676,7 +632,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                 }
                 is ReadingBlock.LtrFormulaLine -> {
                     val styledFormula = remember(block.line, accent, highlightBg, decor, markPalette) {
-                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked = false, palette = markPalette)
+                        ltrLineStyledCached(block.line, accent, highlightBg, decor, markPalette)
                     }
                     androidx.compose.runtime.CompositionLocalProvider(
                         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
@@ -743,8 +699,7 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                     val marked = markScope?.store?.let { st -> st.marks.let { st.isMarked(markScope.lessonId, block.line) } } == true
                     val glossary = LocalGlossary.current
                     val styled = remember(block.line, accent, highlightBg, decor, marked, glossary, markPalette) {
-                        buildEmphasizedAnnotatedString(block.line, accent, highlightBg, decor, marked, markPalette)
-                            .withGlossaryTerms(glossary, accent, markPalette)
+                        rtlLineStyledCached(block.line, accent, highlightBg, decor, marked, markPalette, glossary?.terms)
                     }
                     val layoutHolder = remember { arrayOfNulls<androidx.compose.ui.text.TextLayoutResult>(1) }
                     // v7 درس مصوّر: هر گلوله (•) یک کارت کوچک نرم، و خط عنوان‌مانند (📖 …:) برچسب رنگی.
@@ -801,6 +756,160 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                     }
                 }
             }
+        }
+    }
+}
+
+// ───────────── lesson-perf: کش متن درس (بلوک‌ها و خط‌های سبک‌دهی‌شده) ─────────────
+
+/** کلید با برابری «همان نمونه» (برای نقشه/فهرست‌های بزرگ که مقایسهٔ عمیقشان خودش سنگین است). */
+private class IdentityRef(val ref: Any?) {
+    override fun equals(other: Any?): Boolean = other is IdentityRef && other.ref === ref
+    override fun hashCode(): Int = System.identityHashCode(ref)
+}
+
+private class LruCache<K : Any, V : Any>(private val max: Int) {
+    private val map = object : LinkedHashMap<K, V>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>?): Boolean = size > max
+    }
+    @Synchronized fun get(key: K): V? = map[key]
+    @Synchronized fun put(key: K, value: V) { map[key] = value }
+}
+
+private data class BlocksKey(val raw: String, val persianDigits: Boolean, val titles: IdentityRef)
+
+private data class StyledKey(
+    val line: String,
+    val accent: Color,
+    val highlightBg: Color?,
+    val decor: ReadingDecor,
+    val marked: Boolean,
+    val palette: com.example.ui.calm.reading.MarkPalette?,
+    val glossaryTerms: IdentityRef,
+    val ltr: Boolean
+)
+
+private val blocksCache = LruCache<BlocksKey, List<ReadingBlock>>(384)
+private val styledCache = LruCache<StyledKey, AnnotatedString>(2048)
+
+private fun readingBlocksCached(raw: String, persianDigitsMode: Boolean, titles: Map<String, String>?): List<ReadingBlock> {
+    val key = BlocksKey(raw, persianDigitsMode, IdentityRef(titles))
+    blocksCache.get(key)?.let { return it }
+    return computeReadingBlocks(raw, persianDigitsMode, titles).also { blocksCache.put(key, it) }
+}
+
+private fun ltrLineStyledCached(
+    line: String, accent: Color, highlightBg: Color?, decor: ReadingDecor, palette: com.example.ui.calm.reading.MarkPalette?
+): AnnotatedString {
+    val key = StyledKey(line, accent, highlightBg, decor, false, palette, IdentityRef(null), ltr = true)
+    styledCache.get(key)?.let { return it }
+    return buildEmphasizedAnnotatedString(line, accent, highlightBg, decor, marked = false, palette = palette).also { styledCache.put(key, it) }
+}
+
+private fun rtlLineStyledCached(
+    line: String, accent: Color, highlightBg: Color?, decor: ReadingDecor, marked: Boolean,
+    palette: com.example.ui.calm.reading.MarkPalette?, glossaryTerms: List<String>?
+): AnnotatedString {
+    val key = StyledKey(line, accent, highlightBg, decor, marked, palette, IdentityRef(glossaryTerms?.takeIf { it.isNotEmpty() }), ltr = false)
+    styledCache.get(key)?.let { return it }
+    val lookup = glossaryTerms?.let { GlossaryLookup(emptyMap(), it) { } }
+    return buildEmphasizedAnnotatedString(line, accent, highlightBg, decor, marked, palette)
+        .withGlossaryTerms(lookup, accent, palette)
+        .also { styledCache.put(key, it) }
+}
+
+/** همان مقدارهای سبکی که [ReadingText] می‌سازد (برای پیش‌ساخت در پس‌زمینه با نتیجهٔ یکسان). */
+@Composable
+internal fun rememberReadingWarmParams(accent: Color): ReadingWarmParams {
+    val controller = LocalAppThemeController.current
+    val persianDigitsMode = controller.usePersianDigits
+    val titles = LocalLessonLinker.current?.titles
+    val isDark = controller.resolveIsDarkTheme(androidx.compose.foundation.isSystemInDarkTheme())
+    val highlightBg = readingHighlightBg(controller, isDark)
+    val decor = readingDecorFor(controller, isDark, com.example.ui.calm.reading.currentArabicFont())
+    val palette = com.example.ui.calm.reading.rememberMarkPalette(accent)
+    return remember(persianDigitsMode, titles, accent, highlightBg, decor, palette) {
+        ReadingWarmParams(persianDigitsMode, titles, accent, highlightBg, decor, palette)
+    }
+}
+
+private fun readingHighlightBg(controller: com.example.ui.theme.AppThemeController, isDark: Boolean): Color? =
+    if (controller.isHighlighterEnabled) {
+        controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity)
+    } else null
+
+private fun readingDecorFor(
+    controller: com.example.ui.theme.AppThemeController,
+    isDark: Boolean,
+    arabicFont: com.example.ui.calm.reading.ArabicFontSpec
+): ReadingDecor {
+    val underline = controller.isUnderlineKeyPointsEnabled
+    return ReadingDecor(
+        coloredHarakat = controller.isColoredDiacriticsEnabled,
+        palette = controller.selectedDiacriticsPalette,
+        isDark = isDark,
+        arabicScale = controller.arabicDiacriticsScale,
+        underlineColor = if (underline) controller.selectedUnderlinePalette.let { if (isDark) it.darkColor else it.lightColor } else null,
+        markBackground = controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity.coerceAtLeast(1)),
+        arabicFamily = arabicFont.family,
+        verseFamily = arabicFont.verseFamily,
+        arabicTextScale = arabicFont.scale
+    )
+}
+
+/** پیش‌ساخت بلوک‌ها و خط‌های سبک‌دهی‌شدهٔ یک متن درس در پس‌زمینه (همان کلیدهای کش [ReadingText]). */
+internal fun prewarmReadingText(raw: String, warm: ReadingWarmParams, glossaryTerms: List<String>?, isMarked: (String) -> Boolean) {
+    if (raw.isBlank()) return
+    for (block in readingBlocksCached(raw, warm.persianDigits, warm.titles)) {
+        when (block) {
+            is ReadingBlock.LtrFormulaLine -> ltrLineStyledCached(block.line, warm.accent, warm.highlightBg, warm.decor, warm.palette)
+            is ReadingBlock.RtlTextLine -> rtlLineStyledCached(
+                block.line, warm.accent, warm.highlightBg, warm.decor, isMarked(block.line), warm.palette, glossaryTerms
+            )
+            else -> Unit
+        }
+    }
+}
+
+private fun computeReadingBlocks(raw: String, persianDigitsMode: Boolean, titles: Map<String, String>?): List<ReadingBlock> {
+    val rawParagraphs = raw.trim().split(PARAGRAPH_SPLIT_REGEX).mapNotNull { part ->
+        part.trim().takeIf { it.isNotEmpty() }
+    }
+    return buildList {
+        for (p0 in rawParagraphs) {
+            val linkIds = LESSON_ID_REF_REGEX.findAll(p0).map { it.groupValues[1] }
+                .filter { titles?.containsKey(it) == true }.distinct().toList()
+            val pAll = if (linkIds.isEmpty()) p0 else LESSON_ID_REF_REGEX.replace(p0) { m -> if (m.groupValues[1] in linkIds) "" else m.value }
+            // موتور مرکزی ریاضی: فرمول‌های نمایشی جدا می‌شوند؛ بقیهٔ متن (با فرمول‌های درون‌خطی) مثل قبل پردازش می‌شود.
+            for (mathBlock in com.example.ui.math.MathEngine.blocks(pAll)) {
+            if (mathBlock is com.example.ui.math.MathEngine.MathBlock.Display) {
+                add(ReadingBlock.MathDisplay(mathBlock.source))
+                continue
+            }
+            val p = (mathBlock as com.example.ui.math.MathEngine.MathBlock.Prose).text
+            val isTableOrDiagram = p.any { it in "│┌┐└┘├┤┬┴┼═║╔╗╚╝─" } ||
+                (p.contains("|") && p.lines().count { it.contains("|") } >= 2 && !BidiFormatter.isProsodyScansionOrLine(p))
+            if (isTableOrDiagram) {
+                add(ReadingBlock.DiagramOrTable(p))
+            } else {
+                val formattedPara = runCatching {
+                    BidiFormatter.formatMixedPersianText(
+                        BidiFormatter.convertCaretsToSuperscripts(p),
+                        persianDigitsMode
+                    )
+                }.getOrDefault(p)
+                for (rawLine in formattedPara.lines()) {
+                    val line = rawLine.trim()
+                    if (line.isEmpty()) continue
+                    if (BidiFormatter.isPredominantlyLtrFormulaOrEnglish(line)) {
+                        add(ReadingBlock.LtrFormulaLine(line))
+                    } else {
+                        add(ReadingBlock.RtlTextLine(line))
+                    }
+                }
+            }
+            }
+            if (linkIds.isNotEmpty()) add(ReadingBlock.LessonLinks(linkIds))
         }
     }
 }
@@ -929,7 +1038,9 @@ private fun IntroSection(
     onOpenLesson: (String) -> Unit = {},
     allLessons: List<ZeroLesson> = emptyList(),
     progress: Map<String, com.example.data.firebase.CloudLessonProgress> = emptyMap(),
-    glossary: GlossaryLookup? = null
+    glossary: GlossaryLookup? = null,
+    initialPrereqs: List<PrereqItem> = emptyList(),
+    initialChain: List<ZeroLesson>? = null
 ) {
     val controller = LocalAppThemeController.current
     // v7 فوق‌گرافیکی ۲: سرصفحهٔ مصوّر درس (تصویر متحرک همان درس، گرادیان عمیق، تراشه‌های شیشه‌ای).
@@ -994,7 +1105,12 @@ private fun IntroSection(
     }
     Spacer(Modifier.height(6.dp))
     // ── «اول این‌ها رو بلد باش»: بالای درس، پیش از هر توضیحی ──
-    val prereqs = remember(lesson.id, allLessons, progress) { prerequisitesFor(lesson, allLessons, progress, prerequisiteLinks) }
+    // lesson-perf: پیش‌تر روی ترد UI (و با هر تغییر پیشرفت دوباره) PrerequisiteGraphResolver.resolve را صدا می‌زد.
+    val prereqs by androidx.compose.runtime.produceState(initialPrereqs, lesson.id, allLessons, progress, prerequisiteLinks) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { prerequisitesFor(lesson, allLessons, progress, prerequisiteLinks) }.getOrDefault(value)
+        }
+    }
     val keyTerms = remember(lesson.id, glossary) {
         val own = lesson.glossary.mapNotNull { g -> glossary?.entries?.get(GlossaryIndex.normalizeTerm(g.term)) }
         dedupeKeyTerms(own + glossary?.terms.orEmpty().mapNotNull { glossary?.entries?.get(it) }).take(10)
@@ -1063,7 +1179,7 @@ private fun IntroSection(
             }
         }
     }
-    val chain = remember(lesson.id) { runCatching { prerequisiteChain(lesson) }.getOrDefault(emptyList()) }
+    val chain = remember(lesson.id, initialChain) { initialChain ?: runCatching { prerequisiteChain(lesson) }.getOrDefault(emptyList()) }
     if (controller.showPrerequisitesBeforeLesson && chain.size > 1) {
         Spacer(Modifier.height(18.dp))
         ExpandableSection(
@@ -1136,10 +1252,11 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         LessonDiagramCard(s.step.visualDiagramText)
     }
     LessonFiguresAt(lesson.id, s.index + 1)
-    if (controller.showMnemonicsAndMemoryTricks && com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick).isNotBlank()) {
+    val memoryTrick = remember(s.step.memoryTrick) { com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick) }
+    if (controller.showMnemonicsAndMemoryTricks && memoryTrick.isNotBlank()) {
         Spacer(Modifier.height(18.dp))
         LessonPartCard(LessonPart.MEMORY, "برای اینکه یادت بماند", tag = "lesson_memory_card") {
-            ReadingText(com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick), lessonPartAccent(LessonPart.MEMORY))
+            ReadingText(memoryTrick, lessonPartAccent(LessonPart.MEMORY))
         }
     }
     if (detailText.isNotBlank()) {
