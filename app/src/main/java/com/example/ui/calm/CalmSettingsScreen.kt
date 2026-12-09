@@ -250,14 +250,28 @@ private fun PersianFontRow() {
             )
         }
     }
-    val current = controller.customFontName ?: "وزیرمتن (پیش‌فرض)"
     SettingLabel("قلم فارسی برنامه")
-    Text(
-        current,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.testTag("persian_font_current")
-    )
+    SettingHint("روی همهٔ صفحه‌ها، از جمله «امروز»، اثر می‌گذارد")
+    com.example.ui.theme.BuiltInFontPreset.entries.forEach { preset ->
+        val selected = controller.customFontName == null && controller.selectedFontPreset == preset
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { message = null; controller.selectBuiltInFontPreset(preset) }
+                .padding(vertical = Space.xs)
+                .testTag("persian_font_${preset.name.lowercase()}"),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(preset.persianTitle, style = MaterialTheme.typography.titleSmall.copy(fontFamily = preset.toFontFamily()), color = MaterialTheme.colorScheme.onSurface)
+                Text("${preset.persianSubtitle} · امروز ۴۵ دقیقه خواندم", style = MaterialTheme.typography.bodySmall.copy(fontFamily = preset.toFontFamily()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            androidx.compose.material3.RadioButton(selected = selected, onClick = null)
+        }
+    }
+    controller.customFontName?.let {
+        Text("فونت گوشی: $it", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = Space.s).testTag("persian_font_current"))
+    }
     Row(Modifier.fillMaxWidth().padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
         androidx.compose.material3.OutlinedButton(
             onClick = { message = null; picker.launch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream")) },
