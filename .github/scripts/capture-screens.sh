@@ -216,11 +216,11 @@ sys.exit(1)
 next_btn() { on_screen "متوجه شدم" exact; }
 prev_btn() { on_screen "قبلی" exact; }
 
-# scroll_find "A|B" N: scrolls down (small steps) up to N times until one of the labels is visible.
+# scroll_find "A|B" N [exact]: scrolls down (small steps) up to N times until one of the labels is visible.
 scroll_find() {
   local hit
   for i in $(seq 0 "${2:-10}"); do
-    if hit=$(on_screen "$1"); then echo "$hit"; return 0; fi
+    if hit=$(on_screen "$1" "${3:-}"); then echo "$hit"; return 0; fi
     scroll_small; sleep 1.2
   done
   return 1
@@ -483,7 +483,8 @@ open_settings_find() {  # open_settings_find LABEL
 settings_tap() {  # settings_tap SECTION_LABEL OPTION_LABEL SHOT
   open_settings_find "$1" || return 1
   local hit
-  if hit=$(scroll_find "$2" 8); then tap_hit "$hit"; sleep 2; else echo "smoke: «$2» not found" | tee -a "$OUT/smoke.txt"; fi
+  # exact: «پررنگ» is also inside «نیمه‌پررنگ», which a substring match tapped (run 48340432206, S2)
+  if hit=$(scroll_find "$2" 8 exact); then tap_hit "$hit"; sleep 2; else echo "smoke: «$2» not found" | tee -a "$OUT/smoke.txt"; fi
   shot "$3" 2
 }
 tanvin_shot() {  # tanvin_shot NAME
