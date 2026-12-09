@@ -32,7 +32,8 @@ import com.example.ui.theme.rememberUiPrefs
 fun artMotionEnabled(): Boolean {
     val controller = LocalAppThemeController.current
     val prefs = rememberUiPrefs()
-    return prefs.decorativeMotion && !controller.reduceMotionEnabled && !systemAnimationsOff()
+    // مینیمال مدرن: هیچ حرکت تزئینی بی‌پایان (درخشش، ستاره، شناوری، ذرات).
+    return prefs.decorativeMotion && !controller.reduceMotionEnabled && !systemAnimationsOff() && !com.example.ui.calm.ds.minimalModern()
 }
 
 /**

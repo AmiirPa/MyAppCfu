@@ -110,6 +110,8 @@ fun GradientProgressRing(
         else anim.animateTo(target, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessVeryLow))
     }
     val ringColors = if (colors.size >= 2) colors else listOf(colors.firstOrNull() ?: track, colors.firstOrNull() ?: track)
+    // مینیمال مدرن: قوس تک‌رنگ تخت، بدون سر درخشان
+    val minimal = com.example.ui.calm.ds.minimalModern()
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = stroke.toPx()
@@ -117,7 +119,11 @@ fun GradientProgressRing(
             val tl = Offset((size.width - d) / 2f, (size.height - d) / 2f)
             drawArc(track, 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
             val f = anim.value
-            if (f > 0.001f) {
+            if (f > 0.001f && minimal) {
+                rotate(-90f) {
+                    drawArc(ringColors.first(), 0f, 360f * f, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
+                }
+            } else if (f > 0.001f) {
                 rotate(-90f) {
                     drawArc(
                         Brush.sweepGradient(ringColors + ringColors.first(), center),

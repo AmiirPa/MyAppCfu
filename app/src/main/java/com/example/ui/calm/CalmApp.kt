@@ -62,7 +62,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -379,7 +379,9 @@ fun CalmAppRoot(
             else -> 840.dp
         }
 
-        if (!immersive) {
+        // مینیمال مدرن: زمینهٔ تخت و آرام؛ صحنه‌های پس‌زمینه و هالهٔ شب کشیده نمی‌شوند
+        // (انتخاب پس‌زمینهٔ کاربر حفظ می‌شود و با خاموش‌کردن کلید برمی‌گردد).
+        if (!immersive && !com.example.ui.calm.ds.minimalModern()) {
             // شب: هالهٔ رنگی و ذرات نور بسیار ظریف زیر همهٔ صفحه‌ها (فقط تم تیره/مشکی).
             com.example.ui.calm.art.NightAmbience(Modifier.fillMaxSize())
             com.example.ui.calm.art.backgrounds.AppBackgroundHost(com.example.ui.calm.art.backgrounds.backgroundSubjectOf(top))

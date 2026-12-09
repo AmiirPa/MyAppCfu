@@ -56,7 +56,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -1512,7 +1512,7 @@ fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
 
 @Composable
 private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
-    if (com.example.ui.theme.rememberUiPrefs().showIllustrations) {
+    if (com.example.ui.calm.art.illustrationsOn()) {
         // v7 فوق‌گرافیکی ۲: پرتوهای نور + انفجار کاغذ رنگی + جام شناور
         Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
             com.example.ui.calm.art.ConfettiBurst(Modifier.fillMaxSize(), count = 56)

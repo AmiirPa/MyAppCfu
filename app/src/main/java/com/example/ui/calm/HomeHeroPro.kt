@@ -25,7 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -92,7 +92,8 @@ fun StudyInsightsCard(
     today: Long,
     modifier: Modifier = Modifier
 ) {
-    val konkoor = remember(summaries) { summaries.filter { countsInKonkoor1406(it.meta.id) && it.total > 0 } }
+    val sort = currentSubjectSort()
+    val konkoor = remember(summaries, sort) { summaries.filter { countsInKonkoor1406(it.meta.id) && it.total > 0 }.sortedForList(sort) }
     if (konkoor.isEmpty()) return
     val c = MaterialTheme.colorScheme
     val active28 = remember(studyDays, today) { (0 until 28).count { (today - it) in studyDays } }

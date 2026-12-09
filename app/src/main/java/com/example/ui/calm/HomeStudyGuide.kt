@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -149,7 +149,8 @@ fun KonkoorSubjectsProgress(
     onAllSubjects: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val konkoor = remember(summaries) { summaries.filter { countsInKonkoor1406(it.meta.id) } }
+    val sort = currentSubjectSort()
+    val konkoor = remember(summaries, sort) { summaries.filter { countsInKonkoor1406(it.meta.id) }.sortedForList(sort) }
     if (konkoor.isEmpty()) return
     val c = MaterialTheme.colorScheme
     val showArt = com.example.ui.calm.art.illustrationsOn()
@@ -161,6 +162,7 @@ fun KonkoorSubjectsProgress(
             }
             TextButton(onClick = onAllSubjects) { Text("همهٔ دروس") }
         }
+        SubjectSortBar(hPad = 0.dp)
         Spacer(Modifier.height(8.dp))
         Surface(shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.l), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 4.dp)) {
