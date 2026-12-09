@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -160,7 +161,7 @@ fun subjectInk(subjectId: String?): Color {
 /** نوار باریک رنگ درس در لبهٔ شروع (راست در RTL) یک کاشی. */
 fun Modifier.subjectStripe(color: Color, width: Dp = 4.dp): Modifier = this.then(Modifier.drawWithContentCompat(color, width))
 
-private fun Modifier.drawWithContentCompat(color: Color, width: Dp): Modifier = androidx.compose.ui.draw.drawWithContent {
+private fun Modifier.drawWithContentCompat(color: Color, width: Dp): Modifier = drawWithContent {
     drawContent()
     val w = width.toPx(); val inset = (size.height * 0.18f).coerceAtMost(10.dp.toPx())
     val x = if (layoutDirection == LayoutDirection.Rtl) size.width - w - 3.dp.toPx() else 3.dp.toPx()
