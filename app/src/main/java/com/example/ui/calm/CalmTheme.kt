@@ -150,7 +150,7 @@ private val PersianLineHeightStyle = androidx.compose.ui.text.style.LineHeightSt
     trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.None
 )
 
-private fun calmTypography(
+internal fun calmTypography(
     fontFamily: androidx.compose.ui.text.font.FontFamily,
     fontScale: Float,
     lineSpacingScale: Float,
@@ -169,11 +169,8 @@ private fun calmTypography(
                 FontWeight.Normal -> FontWeight.Medium
                 else -> w
             }
-            2 -> when (w) {
-                FontWeight.Normal -> FontWeight.Medium
-                FontWeight.Medium -> FontWeight.Bold
-                else -> FontWeight.Bold
-            }
+            // «پررنگ» در تنظیمات: متن بدنه هم واقعاً پررنگ می‌شود تا تغییر دیده شود
+            2 -> FontWeight.Bold
             else -> w
         }
         return TextStyle(

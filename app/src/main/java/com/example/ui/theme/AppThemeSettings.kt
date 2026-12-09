@@ -305,12 +305,13 @@ class AppThemeController(context: Context) {
     var isUnderlineKeyPointsEnabled by mutableStateOf(prefs.getBoolean(KEY_UNDERLINE_KEY_POINTS, true))
         private set
 
-    var isHighlighterEnabled by mutableStateOf(prefs.getBoolean(KEY_HIGHLIGHTER_ENABLED, true))
+    // زمینهٔ رنگی پشت نشانه‌ها (کپسول/ماژیک) دیگر در تنظیمات نیست و همیشه خاموش است: صفحهٔ درس آرام و کتابی.
+    var isHighlighterEnabled by mutableStateOf(false)
         private set
 
     // 0 = خاموش (Off), 1 = ملایم (Subtle - default), 2 = متوسط (Medium)
     var highlightIntensity by mutableIntStateOf(
-        prefs.getInt(KEY_HIGHLIGHT_INTENSITY, if (prefs.getBoolean(KEY_HIGHLIGHTER_ENABLED, true)) 1 else 0).coerceIn(0, 2)
+        0
     )
         private set
 
@@ -318,7 +319,8 @@ class AppThemeController(context: Context) {
     var weekStartDay by mutableIntStateOf(prefs.getInt(KEY_WEEK_START_DAY, 0).coerceIn(0, 2))
         private set
 
-    var isColoredDiacriticsEnabled by mutableStateOf(prefs.getBoolean(KEY_COLORED_DIACRITICS, true))
+    // اعراب رنگی برداشته شد (حرکت رنگی در اندروید جدا از حرفش رسم می‌شد)؛ مقدار ذخیره‌شده دست نمی‌خورد.
+    var isColoredDiacriticsEnabled by mutableStateOf(false)
         private set
 
     var arabicDiacriticsScale by mutableFloatStateOf(prefs.getFloat(KEY_ARABIC_DIACRITICS_SCALE, 1.0f))
