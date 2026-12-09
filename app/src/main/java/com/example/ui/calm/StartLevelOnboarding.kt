@@ -24,7 +24,7 @@ import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -140,7 +140,7 @@ private fun ChoiceCard(
         modifier = Modifier.fillMaxWidth().testTag(tag)
     ) {
         Row(Modifier.padding(Space.l), verticalAlignment = Alignment.CenterVertically) {
-            val showArt = art != null && com.example.ui.theme.rememberUiPrefs().showIllustrations
+            val showArt = art != null && com.example.ui.calm.art.illustrationsOn()
             Box(
                 Modifier
                     .size(if (showArt) 64.dp else 44.dp)

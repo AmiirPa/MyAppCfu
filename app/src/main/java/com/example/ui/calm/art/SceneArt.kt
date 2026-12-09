@@ -3,6 +3,7 @@ package com.example.ui.calm.art
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.foundation.Canvas
+import androidx.compose.material.icons.outlined.Book
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -203,6 +204,7 @@ fun AchievementBadge(modifier: Modifier = Modifier, color: Color = MaterialTheme
 /** جام قهرمانی با پرش آرام و جرقه. */
 @Composable
 fun TrophyArt(modifier: Modifier = Modifier) {
+    if (com.example.ui.calm.ds.minimalModern()) return
     val bounce = rememberBreath(1500)
     val tw = rememberLoop(2000)
     val gold = Color(0xFFF5B301)
@@ -309,6 +311,18 @@ fun PracticeTargetArt(modifier: Modifier = Modifier) {
 /** کتاب باز با صفحه‌ای که ورق می‌خورد. */
 @Composable
 fun PageFlipBookArt(modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary) {
+    if (com.example.ui.calm.ds.minimalModern()) {
+        // مینیمال مدرن: به‌جای کتاب متحرک، یک آیکون خطی کوچک.
+        androidx.compose.foundation.layout.Box(modifier, contentAlignment = androidx.compose.ui.Alignment.Center) {
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.Outlined.Book,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxSize(0.5f)
+            )
+        }
+        return
+    }
     val p = rememberArtPalette(accent)
     val flip = rememberLoop(3200, easing = FastOutSlowInEasing, still = 0.0f)
     Canvas(modifier) {
@@ -459,7 +473,7 @@ fun AvatarOrbitArt(initial: String, modifier: Modifier = Modifier) {
             drawCircle(c.primary.copy(alpha = 0.15f + 0.1f * pulse.value), u * (0.34f + 0.02f * pulse.value), center)
             drawCircle(Brush.linearGradient(listOf(c.primary, c.tertiary)), u * 0.28f, center)
         }
-        androidx.compose.material3.Text(
+        com.example.ui.calm.reading.ArabicAwareText(
             text = initial,
             style = MaterialTheme.typography.headlineMedium,
             color = Color.White
