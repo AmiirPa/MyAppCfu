@@ -18,7 +18,11 @@ class ElementaryMathDepthTest {
     fun everyElementaryMathLessonStepHasDepth() {
         assertEquals("ریاضی دبستان: ۴۸ درس", 48, elemMath.size)
         assertEquals("ریاضی دبستان: ۱۹۲ گام", 192, elemMath.values.sumOf { it.size })
-        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        // مسیر اصلی (پایهٔ ۱۰ تا ۱۲) و کتابخانهٔ اختیاری (دبستان و متوسطهٔ اول، پایهٔ ۱ تا ۹)؛ درس مسیر اصلی مقدم است.
+        val byId = LinkedHashMap<String, ZeroLesson>().apply {
+            com.example.data.catalog.OptionalLibrary1406.lessons.forEach { put(it.id, it) }
+            FlashcardAndQuizBank.allLessons.forEach { put(it.id, it) }
+        }
         for ((lessonId, steps) in elemMath) {
             val lesson = byId[lessonId] ?: error("depth for unknown lesson $lessonId")
             assertEquals("$lessonId: every step covered", lesson.steps.size, steps.size)
@@ -27,7 +31,11 @@ class ElementaryMathDepthTest {
 
     @Test
     fun elementaryMathDepthReachesDisplayedSteps() {
-        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        // مسیر اصلی (پایهٔ ۱۰ تا ۱۲) و کتابخانهٔ اختیاری (دبستان و متوسطهٔ اول، پایهٔ ۱ تا ۹)؛ درس مسیر اصلی مقدم است.
+        val byId = LinkedHashMap<String, ZeroLesson>().apply {
+            com.example.data.catalog.OptionalLibrary1406.lessons.forEach { put(it.id, it) }
+            FlashcardAndQuizBank.allLessons.forEach { put(it.id, it) }
+        }
         for ((lessonId, steps) in elemMath) {
             val shown = FlashcardAndQuizBank.getEnrichedLesson(byId.getValue(lessonId))
             val shownByKey = shown.steps.associateBy { key(it.title) }

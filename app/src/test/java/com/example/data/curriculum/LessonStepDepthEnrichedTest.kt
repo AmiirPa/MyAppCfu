@@ -15,7 +15,11 @@ class LessonStepDepthEnrichedTest {
 
     @Test
     fun everyDepthStepIsVisibleInTheEnrichedLesson() {
-        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
+        // مسیر اصلی (پایهٔ ۱۰ تا ۱۲) و کتابخانهٔ اختیاری (دبستان و متوسطهٔ اول، پایهٔ ۱ تا ۹)؛ درس مسیر اصلی مقدم است.
+        val byId = LinkedHashMap<String, ZeroLesson>().apply {
+            com.example.data.catalog.OptionalLibrary1406.lessons.forEach { put(it.id, it) }
+            FlashcardAndQuizBank.allLessons.forEach { put(it.id, it) }
+        }
         var seen = 0
         for ((lessonId, steps) in LessonStepDepth1406.depth) {
             val lesson = byId[lessonId]
