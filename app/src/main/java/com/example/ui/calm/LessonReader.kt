@@ -1512,7 +1512,7 @@ fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
 
 @Composable
 private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
-    if (com.example.ui.theme.rememberUiPrefs().showIllustrations) {
+    if (com.example.ui.calm.art.illustrationsOn()) {
         // v7 فوق‌گرافیکی ۲: پرتوهای نور + انفجار کاغذ رنگی + جام شناور
         Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
             com.example.ui.calm.art.ConfettiBurst(Modifier.fillMaxSize(), count = 56)

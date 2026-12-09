@@ -1425,20 +1425,19 @@ fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, 
 }
 
 /**
- * کاشی آیکون «مینیمال مدرن»: سطح خنثی تخت + خط مویی، آیکون به رنگ متن (تک‌رنگ).
+ * کاشی آیکون «مینیمال مدرن» (سبک پیکسل): دایرهٔ تُنال ظرف رنگ اصلی، آیکون تک‌رنگ هم‌خانواده.
  * آیکون‌های سفیدِ فراخوان‌ها با ترکیب SrcIn در یک لایهٔ کوچک به رنگ متن درمی‌آیند؛
  * فقط در مرحلهٔ رسم و بدون تخصیص در هر فریم.
  */
 @Composable
 private fun MinimalIconTile(size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier, content: @Composable () -> Unit) {
     val c = MaterialTheme.colorScheme
-    val ink = c.onSurface
+    val ink = c.onPrimaryContainer
     Box(
         modifier = modifier
             .size(size)
-            .clip(shape)
-            .background(c.surfaceContainer)
-            .border(com.example.ui.calm.ds.hairline(), c.outlineVariant, shape),
+            .clip(CircleShape)
+            .background(c.primaryContainer),
         contentAlignment = Alignment.Center
     ) {
         Box(

@@ -134,7 +134,9 @@ val HeroArtZone: Dp = HERO_ART_ZONE_DP.dp
 
 /** آیا کاربر «نمایش تصاویر» را روشن گذاشته است؟ دروازهٔ خودِ هنر (نه فقط حرکتش). */
 @Composable
-fun illustrationsOn(): Boolean = com.example.ui.theme.rememberUiPrefs().showIllustrations
+fun illustrationsOn(): Boolean =
+    // مینیمال مدرن: هیچ تصویر/صحنهٔ تزئینی؛ فقط متن و آیکون‌های خطی کوچک.
+    com.example.ui.theme.rememberUiPrefs().showIllustrations && !com.example.ui.calm.ds.minimalModern()
 
 /**
  * پایهٔ نمایندهٔ یک درس برای جلد سطح‌درس (فهرست دروس، پیشرفت امروز):
