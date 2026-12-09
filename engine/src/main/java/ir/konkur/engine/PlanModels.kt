@@ -197,7 +197,11 @@ data class DayOverride(
     /** «کجا هستی؟» check-in: where the student is tonight (books available there); null = usual schedule */
     val place: Place? = null,
     /** v9 «کتاب‌ها پیشم نیست»: book ids not with the student on this day ("*" = all); PDF books on the phone stay usable */
-    val booksAway: Set<String>? = null
+    val booksAway: Set<String>? = null,
+    /* ---- merge (MyAppCfu) ---- */
+    /** sessions the student added by hand («جلسه‌ی دستی») on this day: their time is cut out of the study windows and their
+     *  minutes out of the day's budget, so generated sessions are planned around them and never overlap them */
+    val fixed: List<TimeRange>? = null
 )
 
 data class PlanInput(

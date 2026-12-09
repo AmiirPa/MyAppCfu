@@ -31,9 +31,9 @@ class EngineBridge(val data: StudyData, val assessment: Assessment = Assessment.
         /** v14: conservative Konkur date, NOT official (the 1406 date is not announced) */
         const val DEFAULT_KONKUR = "1406/04/11"
 
-        /** goal is fixed (کنکور انسانی + دفترچه‌ی فرهنگیان); سرباز معلم cycle applied to the weekly template */
+        /** v58.1: the goal is the student's own («پروفایل من»; default کنکور + فرهنگیان); سرباز معلم cycle applied to the weekly template */
         fun withApp(p: UserProfile, a: AppPrefs): UserProfile =
-            Soldier.apply(p.copy(target = ir.konkur.engine.Target.BOTH), a.soldier).copy(onlineSchool = a.onlineSchool)
+            Soldier.apply(p, a.soldier).copy(onlineSchool = a.onlineSchool)
 
         fun override(o: OverrideEntity, windows: List<TimeRange>?): DayOverride =
             DayOverride(o.deltaMinutes, o.cancelled, o.totalMinutes, windows, o.dayOff)

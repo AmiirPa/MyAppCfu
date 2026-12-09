@@ -194,6 +194,25 @@ fun ReportScreen(vm: MainViewModel, week: Boolean, onBack: () -> Unit, go: (Stri
                 }
             }
         }
+        // one report (merge): the app's own evidence — questions inside lessons, reviews, achievements — in the same place.
+        // Tests logged in the planner are counted above only (the app leaves them out of its lines), so nothing counts twice.
+        run {
+            val ctx3 = LocalContext.current
+            var hostLines by remember { mutableStateOf<List<ir.konkur.planner.bridge.HostReportLine>>(emptyList()) }
+            LaunchedEffect(Unit) { hostLines = ir.konkur.planner.bridge.PlannerSync.hostReportLines(ctx3) }
+            if (hostLines.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                SectionCard(title = "از درس‌ها و تمرین‌های داخل اپ", icon = Icons.Filled.School) {
+                    hostLines.forEach { l ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(l.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                            Text(l.value, style = MaterialTheme.typography.titleSmall)
+                        }
+                        l.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
+                }
+            }
+        }
         Spacer(Modifier.height(10.dp))
         BacklogCards(go)
         Spacer(Modifier.height(30.dp))

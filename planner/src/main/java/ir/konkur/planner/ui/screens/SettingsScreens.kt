@@ -60,6 +60,7 @@ data class MoreSection(val id: String, val title: String, val icon: androidx.com
 object MoreMenu {
     fun sections(unseen: Int): List<MoreSection> = listOf(
         MoreSection("study", "درس و برنامه", Icons.Filled.AutoStories, listOf(
+            MoreItem("my_profile", "پروفایل من", "اسم، هدف، کلاس‌های شاد، شهر", Icons.Filled.Person),
             MoreItem("all_lessons", "همه‌ی درس‌ها", "چی خوندم، مرور بعدی کِیه", Icons.Filled.ListAlt),
             MoreItem("schedule", "ساعت‌های درس", "هر روز از چه ساعتی تا چه ساعتی", Icons.Filled.Schedule),
             MoreItem("school", "خواندن داخل مدرسه", "زنگ‌های خالی و کلاس‌ها", Icons.Filled.School),

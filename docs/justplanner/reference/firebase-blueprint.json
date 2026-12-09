@@ -1,0 +1,346 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated candidate profile and study settings for Konkoor 1406 Farhangian preparation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown on the study dashboard."
+        },
+        "targetMajor": {
+          "type": "string",
+          "description": "Target university track (e.g., دانشگاه فرهنگیان ۱۴۰۶ - علوم انسانی)."
+        },
+        "eveningStartHour": {
+          "type": "integer",
+          "description": "Hour of day (24h) when evening deep study begins (default 17)."
+        },
+        "dailyGoalMinutes": {
+          "type": "integer",
+          "description": "Target daily study minutes (default 240)."
+        },
+        "totalStudyMinutes": {
+          "type": "integer",
+          "description": "Cumulative minutes studied across sessions."
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive active study days."
+        },
+        "lastStudyDate": {
+          "type": "string",
+          "description": "Last ISO date key when study activity occurred."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when profile was updated."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "targetMajor",
+        "eveningStartHour",
+        "dailyGoalMinutes",
+        "totalStudyMinutes",
+        "streakDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TopicProgress": {
+      "title": "TopicProgress",
+      "description": "Tracks the 3-round mastery status (Round 1 learning, Round 2 testing, Round 3 final review) of each curriculum topic.",
+      "type": "object",
+      "properties": {
+        "topicId": {
+          "type": "string",
+          "description": "Identifier of the curriculum topic."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Identifier of the parent subject."
+        },
+        "round1Done": {
+          "type": "boolean",
+          "description": "Whether Round 1 (zero-level learning) is completed."
+        },
+        "round2Done": {
+          "type": "boolean",
+          "description": "Whether Round 2 (consolidation and testing) is completed."
+        },
+        "round3Done": {
+          "type": "boolean",
+          "description": "Whether Round 3 (golden final review) is completed."
+        },
+        "masteryLevel": {
+          "type": "integer",
+          "description": "Count of completed rounds from 0 to 6."
+        },
+        "pagesRead": {
+          "type": "integer",
+          "description": "Pages completed for this topic."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional personal summary note for this topic."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when first tracked."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when last modified."
+        }
+      },
+      "required": [
+        "topicId",
+        "subjectId",
+        "round1Done",
+        "round2Done",
+        "round3Done",
+        "masteryLevel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyStudyTask": {
+      "title": "DailyStudyTask",
+      "description": "Personalized daily study block tailored to soldier-teacher commute, level ramp-up, and evening schedule.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Task title in Persian including exact grade (10th/11th/12th)."
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Scheduled time range (e.g., ۱۷:۰۰ تا ۱۷:۴۵)."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Associated subject ID."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "walk_review",
+            "zero_bootcamp",
+            "konkoor",
+            "nahayi",
+            "farhangian",
+            "rest",
+            "video",
+            "review"
+          ],
+          "description": "Study block category."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Planned duration in minutes (up to 480 for sleep block)."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Date key formatted as YYYY-MM-DD."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the block has been completed."
+        },
+        "studyStatus": {
+          "type": "string",
+          "enum": ["not_read", "partial", "done"],
+          "description": "Three-state status for quick logging."
+        },
+        "testsTarget": {
+          "type": "integer",
+          "description": "Target test count for this block."
+        },
+        "testsDone": {
+          "type": "integer",
+          "description": "Tests completed so far."
+        },
+        "analysisMinutes": {
+          "type": "integer",
+          "description": "Dedicated test analysis minutes."
+        },
+        "breakMinutes": {
+          "type": "integer",
+          "description": "Standard break minutes following this block."
+        },
+        "notifyEnabled": {
+          "type": "boolean",
+          "description": "Per-task alarm toggle."
+        },
+        "detailPlan": {
+          "type": "string",
+          "description": "Micro-task breakdown and study guidance."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when updated."
+        }
+      },
+      "required": [
+        "title",
+        "timeSlot",
+        "subjectId",
+        "category",
+        "durationMinutes",
+        "dateKey",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizResult": {
+      "title": "QuizResult",
+      "description": "Completed Konkoor or Nahayi quiz result with negative-scoring percentage.",
+      "type": "object",
+      "properties": {
+        "subjectId": {
+          "type": "string",
+          "description": "Subject identifier."
+        },
+        "subjectTitle": {
+          "type": "string",
+          "description": "Subject Persian display title."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "konkoor",
+            "nahayi",
+            "bootcamp",
+            "ai_generated"
+          ],
+          "description": "Quiz mode."
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Number of correct answers."
+        },
+        "wrongCount": {
+          "type": "integer",
+          "description": "Number of wrong answers."
+        },
+        "unansweredCount": {
+          "type": "integer",
+          "description": "Number of skipped questions."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total questions in the quiz."
+        },
+        "percentage": {
+          "type": "number",
+          "description": "Calculated Konkoor percentage (with optional negative marking)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when quiz finished."
+        }
+      },
+      "required": [
+        "subjectId",
+        "subjectTitle",
+        "mode",
+        "correctCount",
+        "wrongCount",
+        "unansweredCount",
+        "totalQuestions",
+        "percentage",
+        "createdAt"
+      ]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Focus timer study session log.",
+      "type": "object",
+      "properties": {
+        "subjectId": {
+          "type": "string",
+          "description": "Subject identifier."
+        },
+        "subjectTitle": {
+          "type": "string",
+          "description": "Subject Persian title."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Duration studied in minutes."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Date key formatted as YYYY-MM-DD."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when logged."
+        }
+      },
+      "required": [
+        "subjectId",
+        "subjectTitle",
+        "durationMinutes",
+        "dateKey",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Authenticated user's Konkoor 1406 Farhangian study profile and stats."
+    },
+    "/users/{userId}/topic_progress/{topicId}": {
+      "schema": {
+        "$ref": "#/entities/TopicProgress"
+      },
+      "description": "User's 3-round mastery checklist per curriculum topic."
+    },
+    "/users/{userId}/daily_tasks/{taskId}": {
+      "schema": {
+        "$ref": "#/entities/DailyStudyTask"
+      },
+      "description": "User's personalized daily study schedule blocks."
+    },
+    "/users/{userId}/quiz_results/{resultId}": {
+      "schema": {
+        "$ref": "#/entities/QuizResult"
+      },
+      "description": "User's historical quiz and exam scores."
+    },
+    "/users/{userId}/study_sessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/StudySession"
+      },
+      "description": "User's logged Pomodoro and focus study sessions."
+    }
+  }
+}

@@ -116,6 +116,8 @@ class MainActivity : ComponentActivity() {
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
+        // v58.1: App Check (Play Integrity in release, debug provider in debug builds) before any Firebase AI Logic call
+        com.example.data.ai.AppCheckSetup.install(applicationContext)
 
         // ui-beauty: خروج نرم از صفحهٔ آغازین (Android 12+): نشان کمی بزرگ می‌شود و کل لایه
         // در ۲۸۰ میلی‌ثانیه محو می‌شود، به‌جای پرش ناگهانی به اولین قاب برنامه.

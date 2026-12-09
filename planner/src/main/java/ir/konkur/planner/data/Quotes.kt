@@ -60,7 +60,26 @@ object Quotes {
         }.getOrDefault(emptyList()).also { items = it }
     }
 
-    fun pool(ctx: Context, filter: String, shortOnly: Boolean): List<Quote> = all(ctx).filter { q ->
+    /**
+     * merge (MyAppCfu, one widget system): lines the student wrote himself (e.g. the note of the app's old home-screen widget)
+     * join the rotation as «جمله‌ی انگیزشی» with the source «جمله‌ی خودت». Kept in the quotes prefs, in the order added.
+     */
+    fun own(ctx: Context): List<Quote> = sp(ctx).getString(KEY_OWN, null).orEmpty().split(OWN_SEP).map { it.trim() }.filter { it.isNotEmpty() }
+        .mapIndexed { i, t -> Quote(id = "own:$i", type = "quote", fa = t, source = "جمله‌ی خودت", short = t.length <= 90) }
+
+    /** adds lines (trimmed, no duplicates, at most 40 kept); returns how many were new */
+    fun addOwn(ctx: Context, lines: List<String>): Int {
+        val cur = own(ctx).map { it.fa }
+        val add = lines.map { it.trim().replace(OWN_SEP, " ").take(300) }.filter { it.isNotEmpty() && it !in cur }.distinct()
+        if (add.isEmpty()) return 0
+        sp(ctx).edit().putString(KEY_OWN, (cur + add).takeLast(40).joinToString(OWN_SEP)).apply()
+        return add.size
+    }
+
+    private const val KEY_OWN = "own_lines"
+    private const val OWN_SEP = "\u0001"
+
+    fun pool(ctx: Context, filter: String, shortOnly: Boolean): List<Quote> = (all(ctx) + own(ctx)).filter { q ->
         (!shortOnly || q.short) && when (filter) {
             "hadith" -> q.type == "hadith"; "ayah" -> q.type == "ayah"; "ayah_hadith" -> q.type == "ayah" || q.type == "hadith"
             "quote" -> q.type == "quote"; "poem" -> q.type == "poem"

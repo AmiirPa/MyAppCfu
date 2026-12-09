@@ -382,7 +382,15 @@ class KonkoorViewModel(
     private fun refreshFocusState() {
         val sessions = focusStore?.sessions?.value ?: emptyList()
         val today = StreakCalculator.todayEpochDay()
-        _focusMinutesToday.value = FocusSessionLogic.netFocusMinutes(sessions, today)
+        val own = FocusSessionLogic.netFocusMinutes(sessions, today)
+        _focusMinutesToday.value = own
+        // one focus timer (Android 8+): the planner's focus sessions are today's study minutes; the larger count wins
+        com.example.planner.bridge.PlannerLaunch.context()?.takeIf { com.example.planner.bridge.PlannerLaunch.available }?.let { c ->
+            viewModelScope.launch {
+                val p = com.example.planner.bridge.PlannerLaunch.plannerMinutesToday(c)
+                if (p > _focusMinutesToday.value) _focusMinutesToday.value = maxOf(own, p)
+            }
+        }
         _focusSessionsToday.value = FocusSessionLogic.sessionsForDay(sessions, today).size
         _focusInterruptionsToday.value = FocusSessionLogic.interruptionsForDay(sessions, today)
     }
@@ -542,7 +550,10 @@ class KonkoorViewModel(
         refreshAchievements()
         val engine = adaptiveEngine ?: return
         val today = StreakCalculator.todayEpochDay()
-        _adaptiveReviewQueue.value = engine.todaysReviewQueue(MAX_ADAPTIVE_QUEUE_ITEMS, today)
+        // one review system (Android 8+): textbook lessons are reviewed in the planner's «برنامه‌ی امروز», not listed here again
+        _adaptiveReviewQueue.value = engine.todaysReviewQueue(MAX_ADAPTIVE_QUEUE_ITEMS, today).let { q ->
+            com.example.planner.bridge.PlannerLaunch.context()?.let { c -> com.example.planner.bridge.PlannerReviewOwner.withoutPlannerLessons(c, q) } ?: q
+        }
         _adaptiveReviewCards.value = engine.reviewCards.value
         _adaptiveDailyPlan.value = engine.todaysPlan(today)
         _adaptiveExamAttempts.value = engine.examAttempts.value
@@ -965,6 +976,8 @@ class KonkoorViewModel(
         userNote: String,
         masteryPercent: Int
     ) {
+        // v58.1: was it complete before? unticking «تمام شد» also reaches the planner (it takes back what it added)
+        val wasCompleted = uiState.value.lessonProgressMap[lesson.id]?.isCompleted == true
         localStore?.saveLessonProgress(
             lessonId = lesson.id,
             subjectId = lesson.subjectId,
@@ -988,7 +1001,7 @@ class KonkoorViewModel(
         // فقط وضعیت تطبیقی با شواهد تازه در پس‌زمینه بازخوانی می‌شود.
         scheduleAdaptiveRefresh()
         // merge: a lesson finished here closes / credits the matching Konkur planner sessions right away (not only on onStop)
-        if (isCompleted) com.example.planner.bridge.PlannerLaunch.onProgressMaybeChanged()
+        if (isCompleted || wasCompleted) com.example.planner.bridge.PlannerLaunch.onProgressMaybeChanged()
         _statusMessage.value = if (isCompleted) "درس با موفقیت تکمیل و ذخیره شد!" else "یادداشت و وضعیت درس ذخیره شد."
     }
 
