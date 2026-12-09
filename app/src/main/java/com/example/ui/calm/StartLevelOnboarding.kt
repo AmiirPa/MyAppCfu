@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -24,7 +25,7 @@ import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -46,6 +47,15 @@ import com.example.ui.calm.ds.Space
  */
 @Composable
 fun StartLevelOnboarding(
+    hasFromZeroLessons: Boolean,
+    onChoose: (StartLevel) -> Unit,
+    onLevelCheck: () -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) StartLevelOnboardingMinimal(hasFromZeroLessons = hasFromZeroLessons, onChoose = onChoose, onLevelCheck = onLevelCheck) else StartLevelOnboardingClassic(hasFromZeroLessons = hasFromZeroLessons, onChoose = onChoose, onLevelCheck = onLevelCheck)
+}
+
+@Composable
+private fun StartLevelOnboardingClassic(
     hasFromZeroLessons: Boolean,
     onChoose: (StartLevel) -> Unit,
     onLevelCheck: () -> Unit
@@ -123,7 +133,98 @@ fun StartLevelOnboarding(
 }
 
 @Composable
+private fun StartLevelOnboardingMinimal(
+    hasFromZeroLessons: Boolean,
+    onChoose: (StartLevel) -> Unit,
+    onLevelCheck: () -> Unit
+) {
+    // minimal-ui: بدون شفق و صحنهٔ مصوّر؛ سرصفحهٔ متنی و سه گزینهٔ تخت با آیکون خطی.
+    val c = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(c.background)
+            .safeDrawingPadding()
+            .testTag("start_level_onboarding"),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
+            Modifier
+                .widthIn(max = 560.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Space.screen, vertical = Space.xxl),
+            verticalArrangement = Arrangement.spacedBy(Space.m)
+        ) {
+            Column(Modifier.fillMaxWidth().testTag("onboarding_hero")) {
+                Text(
+                    "سلام 👋",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = c.onSurfaceVariant
+                )
+                Spacer(Modifier.height(Space.xxs))
+                Text(
+                    "از کجا شروع کنیم؟",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = c.onBackground
+                )
+                Spacer(Modifier.height(Space.s))
+                Text(
+                    "مسیر مطالعه‌ات را بر اساس همین انتخاب می‌چینم. هر وقت خواستی از «امروز» یا تنظیمات عوضش کن.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.height(Space.s))
+            ChoiceCard(
+                icon = Icons.Outlined.Spa,
+                title = if (hasFromZeroLessons) StartLevel.FROM_ZERO.title else "از پایه‌های لازم شروع می‌کنم",
+                subtitle = if (hasFromZeroLessons) "هیچ پیش‌زمینه‌ای لازم نیست؛ اول «پایه از صفر» و پایه‌های دهم، بعد کتاب‌ها."
+                else "اول درس‌های کلیدی دهم که بنای یازدهم و دوازدهم‌اند، بعد بقیهٔ کتاب‌ها.",
+                emphasized = true,
+                tag = "onboarding_from_zero",
+                onClick = { onChoose(StartLevel.FROM_ZERO) }
+            )
+            ChoiceCard(
+                icon = Icons.Outlined.AutoStories,
+                title = StartLevel.KNOWS_BASICS.title,
+                subtitle = StartLevel.KNOWS_BASICS.subtitle,
+                emphasized = false,
+                tag = "onboarding_knows_basics",
+                onClick = { onChoose(StartLevel.KNOWS_BASICS) }
+            )
+            ChoiceCard(
+                icon = Icons.Outlined.Quiz,
+                title = "مطمئن نیستم؛ سطحم را بسنج",
+                subtitle = "چند پرسش کوتاه، بعد پیشنهاد نقطهٔ شروع.",
+                emphasized = false,
+                tag = "onboarding_level_check",
+                onClick = onLevelCheck
+            )
+            Spacer(Modifier.height(Space.s))
+            TextButton(onClick = { onChoose(StartLevel.KNOWS_BASICS) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Text("بعداً", style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+@Composable
 private fun ChoiceCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    emphasized: Boolean,
+    tag: String,
+    onClick: () -> Unit,
+    art: (@Composable (Modifier) -> Unit)? = null
+) {
+    if (com.example.ui.theme.isMinimalUi()) ChoiceCardMinimal(icon = icon, title = title, subtitle = subtitle, emphasized = emphasized, tag = tag, onClick = onClick, art = art) else ChoiceCardClassic(icon = icon, title = title, subtitle = subtitle, emphasized = emphasized, tag = tag, onClick = onClick, art = art)
+}
+
+@Composable
+private fun ChoiceCardClassic(
     icon: ImageVector,
     title: String,
     subtitle: String,
@@ -164,6 +265,47 @@ private fun ChoiceCard(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (emphasized) c.onPrimaryContainer.copy(alpha = 0.8f) else c.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Suppress("UNUSED_PARAMETER")
+@Composable
+private fun ChoiceCardMinimal(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    emphasized: Boolean,
+    tag: String,
+    onClick: () -> Unit,
+    art: (@Composable (Modifier) -> Unit)? = null
+) {
+    // minimal-ui: کارت تخت با خط مویی (گزینهٔ پیشنهادی با خط رنگ تأکیدی) و آیکون خطی؛ بدون تصویر.
+    val c = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(Radius.m),
+        color = c.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (emphasized) c.primary else c.outlineVariant),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).testTag(tag)
+    ) {
+        Row(Modifier.padding(Space.l), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = if (emphasized) c.primary else c.onSurfaceVariant, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(Space.m))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = c.onSurface
+                )
+                Spacer(Modifier.height(Space.xxs))
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant
                 )
             }
         }

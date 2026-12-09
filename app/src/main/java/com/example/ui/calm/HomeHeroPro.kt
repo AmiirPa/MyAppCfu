@@ -25,7 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -125,6 +125,11 @@ fun StudyInsightsCard(
 
 @Composable
 private fun InsightChip(value: String, label: String, accent: Color, modifier: Modifier = Modifier) {
+    if (com.example.ui.theme.isMinimalUi()) InsightChipMinimal(value = value, label = label, accent = accent, modifier = modifier) else InsightChipClassic(value = value, label = label, accent = accent, modifier = modifier)
+}
+
+@Composable
+private fun InsightChipClassic(value: String, label: String, accent: Color, modifier: Modifier = Modifier) {
     Row(
         modifier
             .clip(RoundedCornerShape(Radius.m))
@@ -142,9 +147,29 @@ private fun InsightChip(value: String, label: String, accent: Color, modifier: M
     }
 }
 
+@Composable
+private fun InsightChipMinimal(value: String, label: String, accent: Color, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .padding(vertical = Space.xs)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column {
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
 /** ستون‌های گرادیانی با رشد پلکانی؛ اگر جا کم باشد افقی پیمایش می‌شود. */
 @Composable
 private fun SubjectBarsChart(items: List<SubjectSummary>) {
+    if (com.example.ui.theme.isMinimalUi()) SubjectBarsChartMinimal(items = items) else SubjectBarsChartClassic(items = items)
+}
+
+@Composable
+private fun SubjectBarsChartClassic(items: List<SubjectSummary>) {
     val c = MaterialTheme.colorScheme
     val reduce = reduceMotion()
     var started by remember { mutableStateOf(reduce) }
@@ -220,9 +245,84 @@ private fun SubjectBarsChart(items: List<SubjectSummary>) {
     }
 }
 
+@Composable
+private fun SubjectBarsChartMinimal(items: List<SubjectSummary>) {
+    val c = MaterialTheme.colorScheme
+    val reduce = true // minimal-ui: ستون‌های ایستا، بدون رشد پلکانی
+    var started by remember { mutableStateOf(reduce) }
+    LaunchedEffect(Unit) { started = true }
+    val barArea = 112.dp
+    val colWidth = 52.dp
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val needed = colWidth * items.size + Space.xs * (items.size - 1).coerceAtLeast(0)
+        val scroll = needed > maxWidth
+        val rowMod = if (scroll) Modifier.horizontalScroll(rememberScrollState()) else Modifier.fillMaxWidth()
+        Row(
+            rowMod.semantics {
+                contentDescription = "نمودار پیشرفت دروس: " + items.joinToString("، ") {
+                    "${it.meta.shortTitle} ${faDigits((it.fraction * 100).toInt())} درصد"
+                }
+            },
+            horizontalArrangement = if (scroll) Arrangement.spacedBy(Space.xs) else Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            items.forEachIndexed { i, s ->
+                val accent = readableAccent(s.meta.color) // مینیمال گرم: رنگ نرم هر درس
+                val target = if (started) s.fraction.coerceIn(0f, 1f) else 0f
+                val v by animateFloatAsState(
+                    targetValue = target,
+                    animationSpec = if (reduce) tween(0) else tween(900, delayMillis = i * 70, easing = FastOutSlowInEasing),
+                    label = "insightBar"
+                )
+                Column(Modifier.width(colWidth), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        "${faDigits((s.fraction * 100).toInt())}٪",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = c.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                    Spacer(Modifier.height(Space.xs))
+                    val track = c.surfaceVariant
+                    val grid = c.outlineVariant.copy(alpha = Tint.chartGrid)
+                    Canvas(Modifier.width(14.dp).height(barArea)) {
+                        val cr = CornerRadius(3.dp.toPx(), 3.dp.toPx())
+                        // خطوط راهنمای ۲۵/۵۰/۷۵٪
+                        for (k in 1..3) {
+                            val y = size.height * (1f - k / 4f)
+                            drawLine(grid, Offset(-size.width, y), Offset(size.width * 2f, y), strokeWidth = 1f)
+                        }
+                        drawRoundRect(track, cornerRadius = cr)
+                        if (v > 0f) {
+                            val h = (size.height * v).coerceAtLeast(size.width)
+                            val top = size.height - h
+                            drawRoundRect(accent, topLeft = Offset(0f, top), size = Size(size.width, h), cornerRadius = cr)
+                        }
+                    }
+                    Spacer(Modifier.height(Space.xs))
+                    Text(
+                        s.meta.shortTitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.heightIn(min = 30.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** ۲۸ خانهٔ کوچک (۲ ردیف × ۱۴)؛ قدیمی‌ترین در ابتدای جهت خواندن (راست در RTL). */
 @Composable
 private fun ActivityStrip(studyDays: Set<Long>, today: Long) {
+    if (com.example.ui.theme.isMinimalUi()) ActivityStripMinimal(studyDays = studyDays, today = today) else ActivityStripClassic(studyDays = studyDays, today = today)
+}
+
+@Composable
+private fun ActivityStripClassic(studyDays: Set<Long>, today: Long) {
     val c = MaterialTheme.colorScheme
     val fill = c.primary
     val fill2 = c.tertiary
@@ -254,6 +354,46 @@ private fun ActivityStrip(studyDays: Set<Long>, today: Long) {
                     Brush.linearGradient(listOf(fill, lerp(fill, fill2, 0.6f)), start = Offset(x, y), end = Offset(x + cell, y + cell)),
                     topLeft = Offset(x, y), size = Size(cell, cell), cornerRadius = cr
                 )
+            } else {
+                drawRoundRect(track, topLeft = Offset(x, y), size = Size(cell, cell), cornerRadius = cr)
+            }
+            if (d == today) {
+                drawRoundRect(ring, topLeft = Offset(x - 1.5f, y - 1.5f), size = Size(cell + 3f, cell + 3f), cornerRadius = cr, style = Stroke(1.5.dp.toPx()))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActivityStripMinimal(studyDays: Set<Long>, today: Long) {
+    val c = MaterialTheme.colorScheme
+    val fill = c.primary
+    val fill2 = c.tertiary
+    val track = c.surfaceVariant
+    val ring = c.primary
+    val days = remember(today) { (27 downTo 0).map { today - it } }
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .height(40.dp)
+            .semantics { contentDescription = "${faDigits(days.count { it in studyDays })} روز مطالعه در ۲۸ روز اخیر" }
+    ) {
+        val cols = 14
+        val gap = 4.dp.toPx()
+        val cell = ((size.width - gap * (cols - 1)) / cols).coerceAtMost((size.height - gap) / 2f)
+        val totalW = cell * cols + gap * (cols - 1)
+        val x0 = (size.width - totalW) / 2f
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        days.forEachIndexed { i, d ->
+            val row = i / cols
+            val col = i % cols
+            val visualCol = if (rtl) cols - 1 - col else col
+            val x = x0 + visualCol * (cell + gap)
+            val y = row * (cell + gap)
+            val studied = d in studyDays
+            val cr = CornerRadius(cell * 0.3f, cell * 0.3f)
+            if (studied) {
+                drawRoundRect(fill, topLeft = Offset(x, y), size = Size(cell, cell), cornerRadius = cr)
             } else {
                 drawRoundRect(track, topLeft = Offset(x, y), size = Size(cell, cell), cornerRadius = cr)
             }

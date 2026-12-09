@@ -62,7 +62,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -367,7 +367,9 @@ fun CalmAppRoot(
             else -> 840.dp
         }
 
-        if (!immersive) {
+        val minimalUi = com.example.ui.theme.isMinimalUi()
+        // مینیمال: هیچ پس‌زمینهٔ تزئینی رسم نمی‌شود (کلاسیک = main: هاله، ذرات و پس‌زمینهٔ انتخابی).
+        if (!immersive && !minimalUi) {
             // شب: هالهٔ رنگی و ذرات نور بسیار ظریف زیر همهٔ صفحه‌ها (فقط تم تیره/مشکی).
             com.example.ui.calm.art.NightAmbience(Modifier.fillMaxSize())
             com.example.ui.calm.art.backgrounds.AppBackgroundHost(com.example.ui.calm.art.backgrounds.backgroundSubjectOf(top))
@@ -398,7 +400,7 @@ fun CalmAppRoot(
             ) {
                 if (useNavigationRail && !immersive) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = if (minimalUi) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface,
                         windowInsets = WindowInsets(0, 0, 0, 0),
                         modifier = Modifier
                             .fillMaxHeight()
@@ -416,7 +418,13 @@ fun CalmAppRoot(
                                     selected = selected,
                                     onClick = { selectTab(t) },
                                     icon = {
-                                        com.example.ui.calm.art.NavGlyphIcon(
+                                        if (minimalUi) {
+                                            Icon(
+                                                imageVector = if (selected) t.selectedIcon else t.icon,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(24.dp)
+                                            )
+                                        } else com.example.ui.calm.art.NavGlyphIcon(
                                             glyph = t.glyph(),
                                             progress = if (selected) 1f else 0f,
                                             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -437,7 +445,7 @@ fun CalmAppRoot(
                                     colors = NavigationRailItemDefaults.colors(
                                         selectedIconColor = MaterialTheme.colorScheme.primary,
                                         selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                        indicatorColor = if (minimalUi) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     ),

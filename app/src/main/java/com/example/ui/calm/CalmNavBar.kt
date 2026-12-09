@@ -20,6 +20,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,7 +35,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -72,6 +74,11 @@ fun CalmTab.glyph(): NavGlyph = when (this) {
  */
 @Composable
 fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) CalmBottomBarMinimal(selected = selected, onSelect = onSelect) else CalmBottomBarClassic(selected = selected, onSelect = onSelect)
+}
+
+@Composable
+private fun CalmBottomBarClassic(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     val prefs = rememberUiPrefs()
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
@@ -163,6 +170,39 @@ fun CalmBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
 }
 
 @Composable
+private fun CalmBottomBarMinimal(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
+    // مینیمال گرم: نوار سطحی با خط مویی گرم؛ زبانهٔ انتخاب‌شده یک کپسول رنگی ملایم دارد.
+    val c = MaterialTheme.colorScheme
+    Surface(
+        color = c.surface,
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("app_bottom_nav_bar")
+    ) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
+            androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = c.outlineVariant)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(68.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CalmTab.entries.forEach { t ->
+                    NavItemMinimal(
+                        tab = t,
+                        selected = t == selected,
+                        onClick = { onSelect(t) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun NavItem(
     tab: CalmTab,
     selected: Boolean,
@@ -248,5 +288,56 @@ private fun NavItem(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun NavItemMinimal(
+    tab: CalmTab,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier
+) {
+    val c = MaterialTheme.colorScheme
+    val haptic = rememberHaptic()
+    val color = if (selected) c.onPrimaryContainer else c.onSurfaceVariant
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .clickable(role = Role.Tab) {
+                if (!selected) haptic()
+                onClick()
+            }
+            .semantics { this.selected = selected; contentDescription = tab.label }
+            .testTag("nav_tab_${tab.name.lowercase()}"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .width(60.dp)
+                .height(32.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .background(if (selected) c.primaryContainer else androidx.compose.ui.graphics.Color.Transparent)
+        ) {
+            // همان آیکون‌های اختصاصی برنامه (ایستا)؛ زبانهٔ فعال توپر با تکهٔ رنگی ملایم.
+            NavGlyphIcon(
+                glyph = tab.glyph(),
+                progress = if (selected) 1f else 0f,
+                color = if (selected) c.primary else c.onSurfaceVariant,
+                accent = c.tertiary.copy(alpha = if (selected) 0.45f else 0.25f),
+                modifier = Modifier.size(24.dp)
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = tab.label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = color,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }

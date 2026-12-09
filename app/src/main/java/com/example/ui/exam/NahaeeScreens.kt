@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -172,7 +172,15 @@ fun NahaeePaperScreen(paper: NahaeePaper, onBack: () -> Unit, onOpenLesson: (Str
                         )
                         Fill()
                         q.lessonIds.firstOrNull()?.let { id ->
-                            Text(
+                            if (com.example.ui.theme.isMinimalUi()) {
+                                G7IconLabelOpt(icon = g7TrailIcon("درس ←"), tint = t.inkSoft, modifier = Modifier.clickable { onOpenLesson(id) }.padding(vertical = 4.dp), iconAfter = true) {
+                                    Text(
+                                        g7StripTrailingMark("درس ←"),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = t.inkSoft
+                                    )
+                                }
+                            } else Text(
                                 "درس ←", style = MaterialTheme.typography.labelLarge, color = t.inkSoft,
                                 modifier = Modifier.clickable { onOpenLesson(id) }.padding(vertical = 4.dp)
                             )

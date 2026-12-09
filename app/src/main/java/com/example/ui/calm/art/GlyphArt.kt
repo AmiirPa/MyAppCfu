@@ -47,6 +47,11 @@ fun AnimatedGlyph(kind: GlyphKind, color: Color, modifier: Modifier = Modifier, 
 /** نشانه داخل یک دایرهٔ گرادیانی نرم (برای برچسب‌ها). */
 @Composable
 fun GlyphBadge(kind: GlyphKind, color: Color, size: Dp = 26.dp, modifier: Modifier = Modifier) {
+    if (com.example.ui.theme.isMinimalUi()) GlyphBadgeMinimal(kind = kind, color = color, size = size, modifier = modifier) else GlyphBadgeClassic(kind = kind, color = color, size = size, modifier = modifier)
+}
+
+@Composable
+private fun GlyphBadgeClassic(kind: GlyphKind, color: Color, size: Dp = 26.dp, modifier: Modifier = Modifier) {
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
     Box(
         modifier
@@ -59,9 +64,26 @@ fun GlyphBadge(kind: GlyphKind, color: Color, size: Dp = 26.dp, modifier: Modifi
     }
 }
 
+@Composable
+private fun GlyphBadgeMinimal(kind: GlyphKind, color: Color, size: Dp = 26.dp, modifier: Modifier = Modifier) {
+    // مینیمال گرم: دایرهٔ تخت با زمینهٔ کم‌رنگ همان رنگ و نشانهٔ رنگی (بدون گرادیان).
+    val tint = com.example.ui.calm.warmAccent(color)
+    Box(
+        modifier.size(size).clip(CircleShape).background(com.example.ui.calm.warmTint(tint)),
+        contentAlignment = Alignment.Center
+    ) {
+        AnimatedGlyph(kind, tint, Modifier.size(size * 0.72f))
+    }
+}
+
 /** کاشی مربعی گرد با نشانه (برای کارت‌های تمرین). */
 @Composable
 fun GlyphTile(kind: GlyphKind, color: Color, size: Dp = 54.dp, modifier: Modifier = Modifier) {
+    if (com.example.ui.theme.isMinimalUi()) GlyphTileMinimal(kind = kind, color = color, size = size, modifier = modifier) else GlyphTileClassic(kind = kind, color = color, size = size, modifier = modifier)
+}
+
+@Composable
+private fun GlyphTileClassic(kind: GlyphKind, color: Color, size: Dp = 54.dp, modifier: Modifier = Modifier) {
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
     Box(
         modifier
@@ -71,6 +93,18 @@ fun GlyphTile(kind: GlyphKind, color: Color, size: Dp = 54.dp, modifier: Modifie
         contentAlignment = Alignment.Center
     ) {
         AnimatedGlyph(kind, color, Modifier.size(size * 0.70f))
+    }
+}
+
+@Composable
+private fun GlyphTileMinimal(kind: GlyphKind, color: Color, size: Dp = 54.dp, modifier: Modifier = Modifier) {
+    // مینیمال گرم: کاشی گرد تخت با زمینهٔ کم‌رنگ و نشانهٔ رنگی.
+    val tint = com.example.ui.calm.warmAccent(color)
+    Box(
+        modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(com.example.ui.calm.warmTint(tint)),
+        contentAlignment = Alignment.Center
+    ) {
+        AnimatedGlyph(kind, tint, Modifier.size(size * 0.66f))
     }
 }
 

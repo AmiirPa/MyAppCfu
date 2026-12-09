@@ -82,7 +82,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -123,6 +123,47 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Castle
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.HistoryEdu
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.LocalCafe
+import androidx.compose.material.icons.outlined.NotificationImportant
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Park
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Report
+import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.Stairs
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.Swipe
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Traffic
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.WbTwilight
+import androidx.compose.material.icons.outlined.WorkspacePremium
 
 data class OfficialTextbookPdf(
     val bookId: String,
@@ -1580,6 +1621,17 @@ fun InAppTextbookPdfViewerDialog(
     onDismiss: () -> Unit,
     onSelectLessonFromToc: (String) -> Unit = {}
 ) {
+    if (com.example.ui.theme.isMinimalUi()) InAppTextbookPdfViewerDialogMinimal(book = book, lessons = lessons, accentColor = accentColor, onDismiss = onDismiss, onSelectLessonFromToc = onSelectLessonFromToc) else InAppTextbookPdfViewerDialogClassic(book = book, lessons = lessons, accentColor = accentColor, onDismiss = onDismiss, onSelectLessonFromToc = onSelectLessonFromToc)
+}
+
+@Composable
+private fun InAppTextbookPdfViewerDialogClassic(
+    book: OfficialTextbookPdf,
+    lessons: List<ZeroLesson>,
+    accentColor: Color,
+    onDismiss: () -> Unit,
+    onSelectLessonFromToc: (String) -> Unit = {}
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -2615,11 +2667,1091 @@ fun InAppTextbookPdfViewerDialog(
     }
 }
 
+@Composable
+private fun InAppTextbookPdfViewerDialogMinimal(
+    book: OfficialTextbookPdf,
+    lessons: List<ZeroLesson>,
+    accentColor: Color,
+    onDismiss: () -> Unit,
+    onSelectLessonFromToc: (String) -> Unit = {}
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    // تعداد کل صفحات کتاب گرافیکی: صفحه ۰ (جلد و فهرست رسمی) + ۱ صفحه کادربندی‌شده کامل برای هر درس
+    val totalInteractivePages = remember(lessons.size) { 1 + lessons.size }
+    val pagerState = rememberPagerState(
+        initialPage = 0,
+        pageCount = { totalInteractivePages }
+    )
+
+    // حالت نمایش: false = نمای کتاب گرافیکی کادربندی‌شده با فونت وزیرمتن و شکل‌ها (پیش‌فرض) | true = پیش‌نمایش چاپی PDF
+    var isPrintBitmapMode by rememberSaveable(book.bookId) { mutableStateOf(false) }
+    var pdfFile by remember(book.bookId) { mutableStateOf<File?>(null) }
+    var pdfPageCount by remember(book.bookId) { mutableIntStateOf(1) }
+    var currentPdfBitmapPage by rememberSaveable(book.bookId) { mutableIntStateOf(0) }
+    var renderedBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var isGeneratingPdf by remember(book.bookId) { mutableStateOf(false) }
+    var zoomScale by rememberSaveable(book.bookId) { mutableFloatStateOf(1f) }
+
+    val savePdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch(Dispatchers.IO) {
+                try {
+                    val file = pdfFile ?: NativeTextbookPdfGenerator.generateOrGetPdfFile(context, book, lessons).also {
+                        pdfFile = it
+                    }
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        file.inputStream().use { input ->
+                            input.copyTo(out)
+                        }
+                    }
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(
+                            context,
+                            "فایل PDF کادربندی‌شده «${book.title}» با موفقیت ذخیره شد.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                } catch (e: Exception) {
+                    Log.w("TextbookPdf", "Failed to save generated PDF file", e)
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(book.bookId, lessons.size, isPrintBitmapMode) {
+        if (isPrintBitmapMode && pdfFile == null) {
+            isGeneratingPdf = true
+            withContext(Dispatchers.IO) {
+                val generated = NativeTextbookPdfGenerator.generateOrGetPdfFile(context, book, lessons)
+                pdfFile = generated
+                try {
+                    ParcelFileDescriptor.open(generated, ParcelFileDescriptor.MODE_READ_ONLY)?.use { pfd ->
+                        PdfRenderer(pfd).use { renderer ->
+                            pdfPageCount = renderer.pageCount.coerceAtLeast(1)
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.w("TextbookPdf", "Failed to read PDF page count; falling back to 1", e)
+                    pdfPageCount = 1
+                }
+            }
+            isGeneratingPdf = false
+        }
+    }
+
+    LaunchedEffect(pdfFile, currentPdfBitmapPage, isPrintBitmapMode) {
+        if (!isPrintBitmapMode) return@LaunchedEffect
+        val file = pdfFile ?: return@LaunchedEffect
+        if (!file.exists()) return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            try {
+                ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)?.use { pfd ->
+                    PdfRenderer(pfd).use { renderer ->
+                        if (currentPdfBitmapPage in 0 until renderer.pageCount) {
+                            renderer.openPage(currentPdfBitmapPage).use { page ->
+                                val bmpWidth = page.width * 2
+                                val bmpHeight = page.height * 2
+                                val bmp = Bitmap.createBitmap(bmpWidth, bmpHeight, Bitmap.Config.ARGB_8888)
+                                val canvas = Canvas(bmp)
+                                canvas.drawColor(AndroidColor.WHITE)
+                                page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                withContext(Dispatchers.Main) {
+                                    val previous = renderedBitmap
+                                    renderedBitmap = bmp
+                                    if (previous != null && previous !== bmp && !previous.isRecycled) {
+                                        previous.recycle()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w("TextbookPdf", "Failed to render PDF page bitmap", e)
+            }
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            val old = renderedBitmap
+            renderedBitmap = null
+            if (old != null && !old.isRecycled) {
+                old.recycle()
+            }
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("in_app_pdf_viewer_dialog"),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // ==================== ۱. هدر Pixel UI Expressive ====================
+                Surface(
+                    color = accentColor.copy(alpha = 0.10f),
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.22f)),
+                    tonalElevation = 0.dp,
+                    shape = RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .displayCutoutPadding()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Surface(
+                                    onClick = onDismiss,
+                                    shape = CircleShape,
+                                    color = accentColor.copy(alpha = 0.14f),
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "بستن کتاب",
+                                            tint = accentColor,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    G9IconLabel(icon = Icons.Outlined.AutoStories, tint = MaterialTheme.colorScheme.onSurface) {
+                                        Text(
+                                            text = BidiFormatter.formatMixedPersianText("${book.title}"),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    Text(
+                                        text = BidiFormatter.formatMixedPersianText("${book.editionYear} • کد رسمی: ${book.ministryCode}"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+
+                            // دکمه سوییچ بین نمای کتاب گرافیکی و پیش‌نمایش PDF چاپی
+                            Surface(
+                                onClick = { isPrintBitmapMode = !isPrintBitmapMode },
+                                color = MaterialTheme.colorScheme.surface,
+                                shape = RoundedCornerShape(50),
+                                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f))
+                            ) {
+                                G9IconLabelOpt(icon = g9LeadIcon(if (isPrintBitmapMode) "🎨 نمای گرافیکی کتاب" else "🖨️ نمای چاپی A4"), tint = accentColor) {
+                                    Text(
+                                        text = g9NoEmoji(if (isPrintBitmapMode) "🎨 نمای گرافیکی کتاب" else "🖨️ نمای چاپی A4"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = accentColor,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        // ردیف دکمه‌های ذخیره و دانلود PDF و پرش به فهرست
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Button(
+                                onClick = {
+                                    savePdfLauncher.launch("${book.title.replace(" ", "_")}.pdf")
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.surface,
+                                    contentColor = accentColor
+                                ),
+                                shape = RoundedCornerShape(50),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.SaveAlt,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "ذخیره فایل PDF",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            Button(
+                                onClick = {
+                                    NativeTextbookPdfGenerator.startOfficialMinistryPdfDownload(context, book)
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = accentColor,
+                                    contentColor = Color.White
+                                ),
+                                shape = RoundedCornerShape(50),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Download,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = BidiFormatter.formatMixedPersianText("دانلود چاپ (${book.ministryCode})"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            if (!isPrintBitmapMode && pagerState.currentPage != 0) {
+                                Button(
+                                    onClick = {
+                                        scope.launch { pagerState.animateScrollToPage(0) }
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = accentColor.copy(alpha = 0.14f),
+                                        contentColor = accentColor
+                                    ),
+                                    shape = RoundedCornerShape(50),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                                ) {
+                                    G9IconLabel(icon = Icons.Outlined.Bookmarks, tint = MaterialTheme.colorScheme.primary) {
+                                        Text(
+                                            text = "فهرست",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ==================== ۲. بدنه اصلی کتاب درسی (گرافیکی ورق‌زن یا چاپی) ====================
+                if (!isPrintBitmapMode) {
+                    // نمای گرافیکی کادربندی‌شده با فونت وزیرمتن، شکل‌های تعاملی و اسکرول چپ و راست (HorizontalPager)
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) { pageIdx ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 10.dp, vertical = 8.dp)
+                        ) {
+                            // کادر استاندارد دو لایه کتاب درسی (Double Framed Textbook Page)
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .border(
+                                        width = 1.dp,
+                                        color = accentColor.copy(alpha = 0.35f),
+                                        shape = RoundedCornerShape(16.dp)
+                                    ),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surface
+                                ),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                            ) {
+                                if (pageIdx == 0) {
+                                    // صفحه اول: جلد گرافیکی کادربندی‌شده + فهرست رسمی فصول + فهرست درسنامه‌ها
+                                    LazyColumn(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentPadding = PaddingValues(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        item {
+                                            FramedTextbookGraphicHeaderBanner(
+                                                book = book,
+                                                pageLabel = "صفحه ۱ • جلد، نقشه مفهومی و فهرست رسمی کتاب درسی",
+                                                accentColor = accentColor
+                                            )
+                                        }
+
+                                        // اینفوگرافیک و نقشه مفهومی گرافیکی کتاب در صفحه اول PDF
+                                        item {
+                                            Surface(
+                                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                                shape = RoundedCornerShape(16.dp),
+                                                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f)),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(12.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                                ) {
+                                                    Surface(
+                                                        color = accentColor,
+                                                        shape = RoundedCornerShape(10.dp),
+                                                        modifier = Modifier.fillMaxWidth()
+                                                    ) {
+                                                        G9IconLabel(icon = Icons.Outlined.Palette, tint = Color.White) {
+                                                            Text(
+                                                                text = BidiFormatter.formatMixedPersianText("نقشه گرافیکی و ساختار استاندارد این کتاب درسی"),
+                                                                style = MaterialTheme.typography.labelLarge,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = Color.White,
+                                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                                            )
+                                                        }
+                                                    }
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                    ) {
+                                                        val pillars = listOf(
+                                                            Triple("۱. درسنامه کادربندی", "${lessons.size} فصل کامل", Color(0xFF2563EB)),
+                                                            Triple("۲. نمودار و جدول", "گرافیک برداری", Color(0xFF7C3AED)),
+                                                            Triple("۳. فرمول و تست", "تکنیک ۵ ثانیه‌ای", Color(0xFF059669))
+                                                        )
+                                                        pillars.forEach { (pTitle, pSub, pCol) ->
+                                                            Surface(
+                                                                color = pCol.copy(alpha = 0.12f),
+                                                                shape = RoundedCornerShape(14.dp),
+                                                                border = BorderStroke(1.dp, pCol.copy(alpha = 0.45f)),
+                                                                modifier = Modifier.weight(1f)
+                                                            ) {
+                                                                Column(
+                                                                    modifier = Modifier.padding(8.dp),
+                                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                                                ) {
+                                                                    Text(
+                                                                        text = BidiFormatter.formatMixedPersianText(pTitle),
+                                                                        style = MaterialTheme.typography.labelSmall,
+                                                                        fontWeight = FontWeight.Bold,
+                                                                        color = pCol,
+                                                                        textAlign = TextAlign.Center
+                                                                    )
+                                                                    Text(
+                                                                        text = BidiFormatter.formatMixedPersianText(pSub),
+                                                                        style = MaterialTheme.typography.labelSmall,
+                                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                        textAlign = TextAlign.Center
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                    G9IconLabel(icon = Icons.Outlined.Swipe, tint = accentColor) {
+                                                        Text(
+                                                            text = BidiFormatter.formatMixedPersianText(
+                                                                "برای ورق زدن صفحات کتاب، صفحه را به چپ یا راست بکشید یا روی هر فصل کلیک کنید."
+                                                            ),
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = accentColor
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        item {
+                                            G9IconLabel(icon = Icons.Outlined.Straighten, tint = accentColor) {
+                                                Text(
+                                                    text = BidiFormatter.formatMixedPersianText("سرفصل‌های رسمی وزارت آموزش و پرورش (${book.title}):"),
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = accentColor
+                                                )
+                                            }
+                                        }
+
+                                        itemsIndexed(book.officialChapters, key = { i, _ -> "official_ch_$i" }, contentType = { _, _ -> "official_chapter" }) { idx, chapterTitle ->
+                                            Surface(
+                                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                                shape = RoundedCornerShape(16.dp),
+                                                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.25f)),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.padding(12.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Surface(
+                                                        color = accentColor,
+                                                        shape = CircleShape,
+                                                        modifier = Modifier.size(26.dp)
+                                                    ) {
+                                                        Box(contentAlignment = Alignment.Center) {
+                                                            Text(
+                                                                text = BidiFormatter.formatMixedPersianText("${idx + 1}"),
+                                                                color = Color.White,
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                fontWeight = FontWeight.Bold
+                                                            )
+                                                        }
+                                                    }
+                                                    Spacer(modifier = Modifier.width(10.dp))
+                                                    Text(
+                                                        text = BidiFormatter.formatMixedPersianText(chapterTitle),
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = MaterialTheme.colorScheme.onSurface
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        if (lessons.isNotEmpty()) {
+                                            item {
+                                                Spacer(modifier = Modifier.height(4.dp))
+                                                G9IconLabel(icon = Icons.Outlined.LibraryBooks, tint = accentColor) {
+                                                    Text(
+                                                        text = BidiFormatter.formatMixedPersianText("صفحات درس‌به‌درس با گرافیک، جدول و فرمول (کلیک برای باز شدن صفحه):"),
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = accentColor
+                                                    )
+                                                }
+                                            }
+
+                                            itemsIndexed(lessons, key = { i, _ -> "book_lesson_$i" }, contentType = { _, _ -> "book_lesson" }) { idx, lesson ->
+                                                Surface(
+                                                    onClick = {
+                                                        scope.launch {
+                                                            pagerState.animateScrollToPage(idx + 1)
+                                                        }
+                                                    },
+                                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                    shape = RoundedCornerShape(16.dp),
+                                                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f)),
+                                                    modifier = Modifier.fillMaxWidth()
+                                                ) {
+                                                    Row(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .padding(14.dp),
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.SpaceBetween
+                                                    ) {
+                                                        Column(modifier = Modifier.weight(1f)) {
+                                                            Text(
+                                                                text = BidiFormatter.formatMixedPersianText("صفحه ${idx + 2} • ${lesson.title}"),
+                                                                style = MaterialTheme.typography.bodyMedium,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.onSurface,
+                                                                maxLines = 2,
+                                                                overflow = TextOverflow.Ellipsis
+                                                            )
+                                                            Text(
+                                                                text = BidiFormatter.formatMixedPersianText(lesson.subtitle),
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                maxLines = 2,
+                                                                overflow = TextOverflow.Ellipsis
+                                                            )
+                                                        }
+                                                        Surface(
+                                                            color = accentColor,
+                                                            shape = RoundedCornerShape(50)
+                                                        ) {
+                                                            G9IconLabelOpt(icon = g9LeadIcon(BidiFormatter.formatMixedPersianText("صفحه ${idx + 2} ⬅")), tint = Color.White) {
+                                                                Text(
+                                                                    text = g9NoEmoji(BidiFormatter.formatMixedPersianText("صفحه ${idx + 2} ⬅")),
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = Color.White,
+                                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    // صفحات درس‌ها (کادربندی‌شده + گرافیک + جدول + فرمول + تکنیک ۵ ثانیه‌ای)
+                                    val lesson = lessons.getOrNull(pageIdx - 1)
+                                    if (lesson != null) {
+                                        val advMethod = remember(lesson.id) {
+                                            AdvancedMnemonicEngine.getMethodForLesson(lesson)
+                                        }
+                                        LazyColumn(
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentPadding = PaddingValues(16.dp),
+                                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                                        ) {
+                                            // ۱. بنر گرافیکی بالای صفحه کتاب
+                                            item {
+                                                FramedTextbookGraphicHeaderBanner(
+                                                    book = book,
+                                                    pageLabel = "صفحه ${pageIdx + 1} از $totalInteractivePages • درس ${pageIdx}: ${lesson.title}",
+                                                    accentColor = accentColor
+                                                )
+                                            }
+
+                                            // ۲. کادر هدف و اهمیت درس در کتاب درسی
+                                            item {
+                                                Surface(
+                                                    color = accentColor.copy(alpha = 0.08f),
+                                                    shape = RoundedCornerShape(16.dp),
+                                                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f)),
+                                                    modifier = Modifier.fillMaxWidth()
+                                                ) {
+                                                    Column(
+                                                        modifier = Modifier.padding(14.dp),
+                                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                                    ) {
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                                            verticalAlignment = Alignment.CenterVertically
+                                                        ) {
+                                                            Text(
+                                                                text = BidiFormatter.formatMixedPersianText("چکیده و هدف این فصل از کتاب:"),
+                                                                style = MaterialTheme.typography.titleSmall,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = accentColor,
+                                                                maxLines = 1,
+                                                                overflow = TextOverflow.Ellipsis,
+                                                                modifier = Modifier.weight(1f)
+                                                            )
+                                                            OutlinedButton(
+                                                                onClick = {
+                                                                    onDismiss()
+                                                                    onSelectLessonFromToc(lesson.id)
+                                                                },
+                                                                shape = RoundedCornerShape(50),
+                                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                                            ) {
+                                                                Text(
+                                                                    text = "ورود به کارگاه تست درس",
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = accentColor,
+                                                                    maxLines = 1,
+                                                                    softWrap = false
+                                                                )
+                                                            }
+                                                        }
+                                                        BiDiText(
+                                                            text = lesson.whyStudentsStruggle,
+                                                            style = MaterialTheme.typography.bodyMedium,
+                                                            color = MaterialTheme.colorScheme.onSurface
+                                                        )
+                                                    }
+                                                }
+                                            }
+
+                                            // ۳. شکل و اینفوگرافیک تعاملی اختصاصی این درس (فقط در صورت تطابق موضوعی)
+                                            if (hasMatchingInteractiveDiagram(lesson)) {
+                                                item {
+                                                    LessonInteractiveVisualCard(
+                                                        lesson = lesson,
+                                                        subjectColor = accentColor
+                                                    )
+                                                }
+                                            }
+
+                                            // ۴. گام‌های کادربندی‌شده درس با نمودار و فرمول استاندارد
+                                            itemsIndexed(lesson.steps, key = { i, _ -> "lesson_step_$i" }, contentType = { _, _ -> "lesson_step" }) { _, step ->
+                                                Surface(
+                                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                                    shape = RoundedCornerShape(16.dp),
+                                                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
+                                                    modifier = Modifier.fillMaxWidth()
+                                                ) {
+                                                    Column(
+                                                        modifier = Modifier.padding(14.dp),
+                                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                                    ) {
+                                                        // سرخط کادر گام
+                                                        Row(
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                        ) {
+                                                            Surface(
+                                                                color = accentColor,
+                                                                shape = RoundedCornerShape(10.dp)
+                                                            ) {
+                                                                Text(
+                                                                    text = BidiFormatter.formatMixedPersianText("بخش ${step.stepNumber}"),
+                                                                    style = MaterialTheme.typography.labelMedium,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = Color.White,
+                                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                                                )
+                                                            }
+                                                            Text(
+                                                                text = BidiFormatter.formatMixedPersianText(step.title),
+                                                                style = MaterialTheme.typography.titleSmall,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.onSurface
+                                                            )
+                                                        }
+
+                                                        HorizontalDivider(color = accentColor.copy(alpha = 0.2f))
+
+                                                        BiDiText(
+                                                            text = step.simpleExplanation,
+                                                            style = MaterialTheme.typography.bodyMedium,
+                                                            color = MaterialTheme.colorScheme.onSurface
+                                                        )
+
+                                                        if (step.visualDiagramText.isNotBlank()) {
+                                                            SmartDiagramAndFormulaBlock(
+                                                                rawText = step.visualDiagramText,
+                                                                accentColor = accentColor
+                                                            )
+                                                        }
+
+                                                        if (com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick).isNotBlank()) {
+                                                            Surface(
+                                                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                                                                shape = RoundedCornerShape(14.dp),
+                                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
+                                                                modifier = Modifier.fillMaxWidth()
+                                                            ) {
+                                                                G9IconLabelOpt(icon = g9LeadIcon("💡 رمز طلایی کتاب: ${com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick)}"), tint = MaterialTheme.colorScheme.onSecondaryContainer) {
+                                                                    BiDiText(
+                                                                        text = g9NoEmoji("💡 رمز طلایی کتاب: ${com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick)}"),
+                                                                        style = MaterialTheme.typography.bodySmall,
+                                                                        fontWeight = FontWeight.Bold,
+                                                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                                        modifier = Modifier.padding(10.dp)
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            // ۵. کادر متد ابداعی و میان‌بر ۵ ثانیه‌ای
+                                            item {
+                                                Surface(
+                                                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
+                                                    shape = RoundedCornerShape(16.dp),
+                                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f)),
+                                                    modifier = Modifier.fillMaxWidth()
+                                                ) {
+                                                    Column(
+                                                        modifier = Modifier.padding(14.dp),
+                                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                                    ) {
+                                                        G9IconLabel(icon = Icons.Outlined.Bolt, tint = MaterialTheme.colorScheme.tertiary) {
+                                                            Text(
+                                                                text = BidiFormatter.formatMixedPersianText("${advMethod.methodTitle}"),
+                                                                style = MaterialTheme.typography.titleSmall,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.tertiary
+                                                            )
+                                                        }
+                                                        G9IconLabelOpt(icon = g9LeadIcon("🔑 کد رمز حافظه:\n${advMethod.mnemonicCode}"), tint = MaterialTheme.colorScheme.onSurface) {
+                                                            BiDiText(
+                                                                text = g9NoEmoji("🔑 کد رمز حافظه:\n${advMethod.mnemonicCode}"),
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.onSurface
+                                                            )
+                                                        }
+                                                        G9IconLabelOpt(icon = g9LeadIcon("🚀 الگوریتم ۵ ثانیه‌ای حل تست:\n${advMethod.fiveSecondAlgorithm}"), tint = MaterialTheme.colorScheme.onSurface) {
+                                                            BiDiText(
+                                                                text = g9NoEmoji("🚀 الگوریتم ۵ ثانیه‌ای حل تست:\n${advMethod.fiveSecondAlgorithm}"),
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                color = MaterialTheme.colorScheme.onSurface
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            // ۶. کادر فرمول‌ها و قواعد طلایی
+                                            if (lesson.goldenFormulas.isNotEmpty()) {
+                                                item {
+                                                    Surface(
+                                                        color = accentColor.copy(alpha = 0.1f),
+                                                        shape = RoundedCornerShape(16.dp),
+                                                        border = BorderStroke(1.dp, accentColor),
+                                                        modifier = Modifier.fillMaxWidth()
+                                                    ) {
+                                                        Column(
+                                                            modifier = Modifier.padding(14.dp),
+                                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                                        ) {
+                                                            G9IconLabel(icon = com.example.ui.calm.CalmSvgIcons.ExamTrophy, tint = accentColor) {
+                                                                Text(
+                                                                    text = "کادر جمع‌بندی فرمول‌ها و قواعد طلایی فصل:",
+                                                                    style = MaterialTheme.typography.titleSmall,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                    color = accentColor
+                                                                )
+                                                            }
+                                                            lesson.goldenFormulas.forEachIndexed { fIdx, gf ->
+                                                                SmartDiagramAndFormulaBlock(
+                                                                    rawText = "${fIdx + 1}) $gf",
+                                                                    accentColor = accentColor
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            // ۷. کادر نمونه سوالات حل‌شده امتحانی و کنکوری
+                                            if (lesson.workedExamples.isNotEmpty()) {
+                                                item {
+                                                    G9IconLabel(icon = Icons.Outlined.Edit, tint = accentColor) {
+                                                        Text(
+                                                            text = "کادر نمونه سوالات امتحانی و کنکوری حل‌شده:",
+                                                            style = MaterialTheme.typography.titleSmall,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = accentColor
+                                                        )
+                                                    }
+                                                }
+                                                itemsIndexed(lesson.workedExamples, key = { i, _ -> "worked_ex_$i" }, contentType = { _, _ -> "worked_example" }) { exIdx, ex ->
+                                                    Surface(
+                                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                        shape = RoundedCornerShape(16.dp),
+                                                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f)),
+                                                        modifier = Modifier.fillMaxWidth()
+                                                    ) {
+                                                        Column(
+                                                            modifier = Modifier.padding(14.dp),
+                                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                                        ) {
+                                                            BiDiText(
+                                                                text = "سوال ${exIdx + 1}: ${ex.question}",
+                                                                style = MaterialTheme.typography.bodyMedium,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.onSurface
+                                                            )
+                                                            HorizontalDivider(color = accentColor.copy(alpha = 0.2f))
+                                                            G9IconLabelOpt(icon = g9LeadIcon("✅ پاسخ گام‌به‌گام:\n${ex.stepByStepSolution}"), tint = MaterialTheme.colorScheme.onSurface) {
+                                                                BiDiText(
+                                                                    text = g9NoEmoji("✅ پاسخ گام‌به‌گام:\n${ex.stepByStepSolution}"),
+                                                                    style = MaterialTheme.typography.bodyMedium,
+                                                                    color = MaterialTheme.colorScheme.onSurface
+                                                                )
+                                                            }
+                                                            Surface(
+                                                                color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                                                                shape = RoundedCornerShape(12.dp),
+                                                                modifier = Modifier.fillMaxWidth()
+                                                            ) {
+                                                                G9IconLabelOpt(icon = g9LeadIcon("⚠️ هشدار تله طراح: ${ex.commonTrapAlert}"), tint = MaterialTheme.colorScheme.onErrorContainer) {
+                                                                    BiDiText(
+                                                                        text = g9NoEmoji("⚠️ هشدار تله طراح: ${ex.commonTrapAlert}"),
+                                                                        style = MaterialTheme.typography.bodySmall,
+                                                                        fontWeight = FontWeight.Bold,
+                                                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                                                        modifier = Modifier.padding(10.dp)
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // ==================== ۳. نوار پایین Pixel UI برای ورق زدن صفحات و اسکرول افقی صفحات ====================
+                    Surface(
+                        tonalElevation = 0.dp,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .navigationBarsPadding()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            // نوار اسکرول افقی چپ و راست برای پرش سریع بین صفحات کتاب
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                for (idx in 0 until totalInteractivePages) {
+                                    val isCurrent = pagerState.currentPage == idx
+                                    Surface(
+                                        onClick = {
+                                            scope.launch { pagerState.animateScrollToPage(idx) }
+                                        },
+                                        shape = RoundedCornerShape(50),
+                                        color = if (isCurrent) accentColor else MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f))
+                                    ) {
+                                        Text(
+                                            text = if (idx == 0) {
+                                                "جلد و فهرست"
+                                            } else {
+                                                BidiFormatter.formatMixedPersianText("صفحه ${idx + 1}")
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (isCurrent) Color.White else MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Button(
+                                    onClick = {
+                                        if (pagerState.currentPage > 0) {
+                                            scope.launch {
+                                                pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                            }
+                                        }
+                                    },
+                                    enabled = pagerState.currentPage > 0,
+                                    colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                                    shape = RoundedCornerShape(50),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                        contentDescription = "صفحه قبل",
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("صفحه قبل", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                }
+
+                                Text(
+                                    text = BidiFormatter.formatMixedPersianText(
+                                        "صفحه ${pagerState.currentPage + 1} از $totalInteractivePages (اسکرول چپ و راست)"
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+
+                                Button(
+                                    onClick = {
+                                        if (pagerState.currentPage < totalInteractivePages - 1) {
+                                            scope.launch {
+                                                pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                                            }
+                                        }
+                                    },
+                                    enabled = pagerState.currentPage < totalInteractivePages - 1,
+                                    colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                                    shape = RoundedCornerShape(50),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                                ) {
+                                    Text("صفحه بعد", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = "صفحه بعد",
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // نمای چاپی A4 (PdfRenderer با فونت وزیرمتن و کادر دو لایه)
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (isGeneratingPdf) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                CircularProgressIndicator(color = accentColor)
+                                Text(
+                                    text = BidiFormatter.formatMixedPersianText("در حال صفحه‌آرایی و کادربندی PDF با فونت وزیرمتن..."),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        } else {
+                            val bmp = renderedBitmap
+                            if (bmp != null) {
+                                val transformState = rememberTransformableState { zoomChange, _, _ ->
+                                    zoomScale = (zoomScale * zoomChange).coerceIn(1f, 2.5f)
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .verticalScroll(rememberScrollState())
+                                        .horizontalScroll(rememberScrollState())
+                                        .padding(12.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Card(
+                                        shape = RoundedCornerShape(16.dp),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                                        border = BorderStroke(1.dp, accentColor)
+                                    ) {
+                                        Image(
+                                            bitmap = bmp.asImageBitmap(),
+                                            contentDescription = "صفحه چاپی ${currentPdfBitmapPage + 1} کتاب ${book.title}",
+                                            contentScale = ContentScale.FillWidth,
+                                            modifier = Modifier
+                                                .width((360 * zoomScale).dp)
+                                                .twoFingerZoom(book.bookId) { z -> zoomScale = (zoomScale * z).coerceIn(1f, 2.5f) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Surface(
+                        tonalElevation = 0.dp,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .navigationBarsPadding()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Button(
+                                onClick = {
+                                    if (currentPdfBitmapPage > 0) currentPdfBitmapPage--
+                                },
+                                enabled = currentPdfBitmapPage > 0,
+                                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                                shape = RoundedCornerShape(50),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = "صفحه قبل",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("صفحه قبل", style = MaterialTheme.typography.labelSmall)
+                            }
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                IconButton(
+                                    onClick = { zoomScale = (zoomScale - 0.25f).coerceAtLeast(1f) },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(Icons.Default.ZoomOut, contentDescription = "کوچک‌نمایی")
+                                }
+                                Text(
+                                    text = BidiFormatter.formatMixedPersianText("برگه چاپی ${currentPdfBitmapPage + 1} از ${pdfPageCount.coerceAtLeast(1)}"),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                IconButton(
+                                    onClick = { zoomScale = (zoomScale + 0.25f).coerceAtMost(2.25f) },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(Icons.Default.ZoomIn, contentDescription = "بزرگ‌نمایی")
+                                }
+                            }
+
+                            Button(
+                                onClick = {
+                                    if (currentPdfBitmapPage < pdfPageCount - 1) currentPdfBitmapPage++
+                                },
+                                enabled = currentPdfBitmapPage < pdfPageCount - 1,
+                                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                                shape = RoundedCornerShape(50),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text("صفحه بعد", style = MaterialTheme.typography.labelSmall)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "صفحه بعد",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /**
  * بنر گرافیکی برداری (Canvas) بالای هر صفحه از کتاب درسی در داخل نمایشگر PDF
  */
 @Composable
 private fun FramedTextbookGraphicHeaderBanner(
+    book: OfficialTextbookPdf,
+    pageLabel: String,
+    accentColor: Color
+) {
+    if (com.example.ui.theme.isMinimalUi()) FramedTextbookGraphicHeaderBannerMinimal(book = book, pageLabel = pageLabel, accentColor = accentColor) else FramedTextbookGraphicHeaderBannerClassic(book = book, pageLabel = pageLabel, accentColor = accentColor)
+}
+
+@Composable
+private fun FramedTextbookGraphicHeaderBannerClassic(
     book: OfficialTextbookPdf,
     pageLabel: String,
     accentColor: Color
@@ -2675,6 +3807,75 @@ private fun FramedTextbookGraphicHeaderBanner(
                             text = BidiFormatter.formatMixedPersianText(book.gradeBadge),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                        )
+                    }
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f))
+                    ) {
+                        Text(
+                            text = BidiFormatter.formatMixedPersianText("کد کتاب: ${book.ministryCode}"),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = accentColor,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                        )
+                    }
+                }
+
+                Text(
+                    text = BidiFormatter.formatMixedPersianText(book.title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Text(
+                    text = BidiFormatter.formatMixedPersianText(pageLabel),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = accentColor
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FramedTextbookGraphicHeaderBannerMinimal(
+    book: OfficialTextbookPdf,
+    pageLabel: String,
+    accentColor: Color
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = accentColor.copy(alpha = 0.08f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        color = accentColor,
+                        shape = RoundedCornerShape(50)
+                    ) {
+                        Text(
+                            text = BidiFormatter.formatMixedPersianText(book.gradeBadge),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
                             color = Color.White,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                         )
@@ -3087,3 +4288,89 @@ fun LibraryAndResourcesCatalogView(
     }
 }
 
+/** Minimal: کنار برچسب پوسته، آیکون برداری به‌جای ایموجی. */
+@Composable
+private fun G9IconLabel(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    content: @Composable () -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        content()
+    }
+}
+
+private val g9EmojiRegex = Regex("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{FE0F}\\x{200D}]")
+
+/** Minimal: حذف ایموجی از برچسب‌های پوسته (عنوان کارت و …) هنگام نمایش. */
+private fun g9NoEmoji(s: String): String = s.replace(g9EmojiRegex, "").replace(Regex("^ +"), "").replace(Regex(" {2,}"), " ")
+
+/** Minimal: مانند G9IconLabel؛ وقتی آیکونی نیست فقط خود برچسب. */
+@Composable
+private fun G9IconLabelOpt(
+    icon: androidx.compose.ui.graphics.vector.ImageVector?,
+    tint: Color,
+    content: @Composable () -> Unit
+) {
+    if (icon != null) G9IconLabel(icon = icon, tint = tint, content = content) else content()
+}
+
+/** Minimal: آیکون برداری متناظر با ایموجی ابتدای برچسب پوسته (یا null). */
+private fun g9LeadIcon(s: String): androidx.compose.ui.graphics.vector.ImageVector? {
+    val t = s.trimStart()
+    return when {
+        t.startsWith("📕") -> Icons.Outlined.AutoStories
+        t.startsWith("🎨") -> Icons.Outlined.Palette
+        t.startsWith("🖨") -> Icons.Outlined.Print
+        t.startsWith("📑") -> Icons.Outlined.Bookmarks
+        t.startsWith("👈") -> Icons.Outlined.Swipe
+        t.startsWith("📐") -> Icons.Outlined.Straighten
+        t.startsWith("📚") -> Icons.Outlined.LibraryBooks
+        t.startsWith("🎯") -> com.example.ui.calm.CalmSvgIcons.SectionCheckTarget
+        t.startsWith("💡") -> com.example.ui.calm.CalmSvgIcons.SectionExampleBulb
+        t.startsWith("⚡") -> Icons.Outlined.Bolt
+        t.startsWith("🔑") -> Icons.Outlined.Key
+        t.startsWith("🚀") -> Icons.Outlined.RocketLaunch
+        t.startsWith("🏆") -> com.example.ui.calm.CalmSvgIcons.ExamTrophy
+        t.startsWith("✏") -> Icons.Outlined.Edit
+        t.startsWith("✅") -> Icons.Outlined.CheckCircle
+        t.startsWith("⚠") -> Icons.Outlined.WarningAmber
+        t.startsWith("🌟") -> Icons.Outlined.AutoAwesome
+        t.startsWith("🔍") -> Icons.Outlined.Search
+        t.startsWith("🔤") -> Icons.Outlined.Translate
+        t.startsWith("📜") -> Icons.Outlined.HistoryEdu
+        t.startsWith("🔗") -> Icons.Outlined.Link
+        t.startsWith("↔") -> Icons.Outlined.SwapHoriz
+        t.startsWith("📖") -> Icons.Outlined.AutoStories
+        t.startsWith("👣") -> Icons.Outlined.Stairs
+        t.startsWith("🏰") -> Icons.Outlined.Castle
+        t.startsWith("🏛") -> Icons.Outlined.AccountBalance
+        t.startsWith("👑") -> Icons.Outlined.WorkspacePremium
+        t.startsWith("🔴") -> Icons.Outlined.Report
+        t.startsWith("🌅") -> Icons.Outlined.WbTwilight
+        t.startsWith("🏫") -> Icons.Outlined.School
+        t.startsWith("🧠") -> Icons.Outlined.Psychology
+        t.startsWith("🎓") -> Icons.Outlined.School
+        t.startsWith("🌳") -> Icons.Outlined.Park
+        t.startsWith("🚨") -> Icons.Outlined.NotificationImportant
+        t.startsWith("📅") -> Icons.Outlined.CalendarToday
+        t.startsWith("☕") -> Icons.Outlined.LocalCafe
+        t.startsWith("⏰") -> Icons.Outlined.Alarm
+        t.startsWith("☀") -> Icons.Outlined.WbSunny
+        t.startsWith("🌆") -> Icons.Outlined.WbTwilight
+        t.startsWith("🌙") -> Icons.Outlined.Bedtime
+        t.startsWith("🌱") -> Icons.Outlined.Spa
+        t.startsWith("🔥") -> com.example.ui.calm.CalmSvgIcons.StreakFlame
+        t.startsWith("⏱") -> Icons.Outlined.Timer
+        t.startsWith("📌") -> Icons.Outlined.PushPin
+        t.startsWith("✓") -> Icons.Outlined.Check
+        t.startsWith("✗") -> Icons.Outlined.Close
+        t.startsWith("🟢") -> Icons.Outlined.CheckCircle
+        t.startsWith("🚦") -> Icons.Outlined.Traffic
+        t.startsWith("✨") -> Icons.Outlined.AutoAwesome
+        t.startsWith("⬅") -> Icons.Outlined.ArrowBack
+        else -> null
+    }
+}

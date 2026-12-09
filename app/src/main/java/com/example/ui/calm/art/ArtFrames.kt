@@ -24,7 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.LocalAppThemeController
+import androidx.compose.foundation.border
 
 /*
  * قاب‌های مصوّر برای ابزارهای سنگین (نقشهٔ ذهنی، کدینگ، نمودار متحرک، آزمایشگاه‌ها)
@@ -55,6 +56,18 @@ import com.example.ui.theme.LocalAppThemeController
 /** سربرگ گرادیانی کوچک با نشانهٔ متحرک داخل مدال شیشه‌ای. متن همیشه سفید روی گرادیان تیره‌شده. */
 @Composable
 fun ArtHeaderStrip(
+    title: String,
+    subtitle: String?,
+    accent: Color,
+    glyph: GlyphKind,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    if (com.example.ui.theme.isMinimalUi()) ArtHeaderStripMinimal(title = title, subtitle = subtitle, accent = accent, glyph = glyph, modifier = modifier, trailing = trailing) else ArtHeaderStripClassic(title = title, subtitle = subtitle, accent = accent, glyph = glyph, modifier = modifier, trailing = trailing)
+}
+
+@Composable
+private fun ArtHeaderStripClassic(
     title: String,
     subtitle: String?,
     accent: Color,
@@ -87,9 +100,51 @@ fun ArtHeaderStrip(
     }
 }
 
+@Composable
+private fun ArtHeaderStripMinimal(
+    title: String,
+    subtitle: String?,
+    accent: Color,
+    glyph: GlyphKind,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    // minimal-ui: سربرگ تخت روی سطح، نشانهٔ خطی خنثی و متن با رنگ‌های تم.
+    val c = MaterialTheme.colorScheme
+    Box(modifier.fillMaxWidth().heightIn(min = 64.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            GlyphBadge(glyph, accent, size = 28.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!subtitle.isNullOrBlank()) {
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            if (trailing != null) {
+                Spacer(Modifier.width(8.dp))
+                trailing()
+            }
+        }
+    }
+}
+
 /** قاب کامل: سربرگ مصوّر + بدنهٔ روی سطح، گوشه‌های ۲۸ و هالهٔ تیره. */
 @Composable
 fun ArtSectionFrame(
+    title: String,
+    subtitle: String?,
+    accent: Color,
+    glyph: GlyphKind,
+    modifier: Modifier = Modifier,
+    tag: String? = null,
+    content: @Composable () -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) ArtSectionFrameMinimal(title = title, subtitle = subtitle, accent = accent, glyph = glyph, modifier = modifier, tag = tag, content = content) else ArtSectionFrameClassic(title = title, subtitle = subtitle, accent = accent, glyph = glyph, modifier = modifier, tag = tag, content = content)
+}
+
+@Composable
+private fun ArtSectionFrameClassic(
     title: String,
     subtitle: String?,
     accent: Color,
@@ -114,12 +169,52 @@ fun ArtSectionFrame(
     }
 }
 
+@Composable
+private fun ArtSectionFrameMinimal(
+    title: String,
+    subtitle: String?,
+    accent: Color,
+    glyph: GlyphKind,
+    modifier: Modifier = Modifier,
+    tag: String? = null,
+    content: @Composable () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val dark = c.background.red < 0.5f
+    val shape = MaterialTheme.shapes.large
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.surface)
+            .border(androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant), shape)
+            .let { if (tag != null) it.testTag(tag) else it }
+    ) {
+        ArtHeaderStrip(title, subtitle, accent, glyph)
+        Box(Modifier.fillMaxWidth().padding(12.dp)) { content() }
+    }
+}
+
 /**
  * ورودی تاشو با سربرگ مصوّر؛ محتوا فقط وقتی باز شد ساخته می‌شود.
  * با «کاهش حرکت» باز/بسته شدن بدون انیمیشن است.
  */
 @Composable
 fun ExpandableArtEntry(
+    title: String,
+    subtitle: String?,
+    accent: Color,
+    glyph: GlyphKind,
+    modifier: Modifier = Modifier,
+    key: String = title,
+    tag: String? = null,
+    content: @Composable () -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) ExpandableArtEntryMinimal(title = title, subtitle = subtitle, accent = accent, glyph = glyph, modifier = modifier, key = key, tag = tag, content = content) else ExpandableArtEntryClassic(title = title, subtitle = subtitle, accent = accent, glyph = glyph, modifier = modifier, key = key, tag = tag, content = content)
+}
+
+@Composable
+private fun ExpandableArtEntryClassic(
     title: String,
     subtitle: String?,
     accent: Color,
@@ -155,6 +250,53 @@ fun ExpandableArtEntry(
                 Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = Color.White, modifier = Modifier.rotate(turn))
                 }
+            }
+        )
+        AnimatedVisibility(
+            visible = open,
+            enter = if (reduce) fadeIn(tween(0)) else fadeIn(tween(220)) + expandVertically(tween(260)),
+            exit = if (reduce) fadeOut(tween(0)) else fadeOut(tween(160)) + shrinkVertically(tween(200))
+        ) {
+            Box(Modifier.fillMaxWidth().padding(10.dp)) { content() }
+        }
+    }
+}
+
+@Composable
+private fun ExpandableArtEntryMinimal(
+    title: String,
+    subtitle: String?,
+    accent: Color,
+    glyph: GlyphKind,
+    modifier: Modifier = Modifier,
+    key: String = title,
+    tag: String? = null,
+    content: @Composable () -> Unit
+) {
+    var open by rememberSaveable(key) { mutableStateOf(false) }
+    val reduce = com.example.ui.calm.art.reduceMotion()
+    val turn by animateFloatAsState(if (open) 180f else 0f, if (reduce) tween(0) else tween(220), label = "artEntryChevron")
+    val c = MaterialTheme.colorScheme
+    val dark = c.background.red < 0.5f
+    val shape = MaterialTheme.shapes.large
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.surface)
+            .border(androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant), shape)
+            .let { if (tag != null) it.testTag(tag) else it }
+    ) {
+        ArtHeaderStrip(
+            title = title,
+            subtitle = subtitle,
+            accent = accent,
+            glyph = glyph,
+            modifier = Modifier
+                .clickable(role = Role.Button) { open = !open }
+                .semantics { stateDescription = if (open) "باز" else "بسته" },
+            trailing = {
+                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.rotate(turn))
             }
         )
         AnimatedVisibility(

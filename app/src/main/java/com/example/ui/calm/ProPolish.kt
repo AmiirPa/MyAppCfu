@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -52,7 +52,10 @@ private const val WASH_DARK = 0.17f
  * بی‌آنکه کنتراست متن را کم کند (حداکثر شفافیت ۱۷٪ و فقط در یک گوشه).
  */
 @Composable
-fun Modifier.accentWash(accent: Color, strength: Float = 1f): Modifier {
+fun Modifier.accentWash(accent: Color, strength: Float = 1f): Modifier = if (com.example.ui.theme.isMinimalUi()) this.accentWashMinimal(accent = accent, strength = strength) else this.accentWashClassic(accent = accent, strength = strength)
+
+@Composable
+private fun Modifier.accentWashClassic(accent: Color, strength: Float = 1f): Modifier {
     val dark = MaterialTheme.colorScheme.background.luminanceApprox() < 0.5f
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val alpha = (if (dark) WASH_DARK else WASH_LIGHT) * strength
@@ -68,6 +71,10 @@ fun Modifier.accentWash(accent: Color, strength: Float = 1f): Modifier {
         )
     }
 }
+
+@Suppress("UNUSED_PARAMETER")
+@Composable
+private fun Modifier.accentWashMinimal(accent: Color, strength: Float = 1f): Modifier = this
 
 private fun Color.luminanceApprox(): Float = 0.2126f * red + 0.7152f * green + 0.0722f * blue
 
@@ -122,6 +129,16 @@ fun ResultStatTile(
     color: Color,
     modifier: Modifier = Modifier
 ) {
+    if (com.example.ui.theme.isMinimalUi()) ResultStatTileMinimal(value = value, label = label, color = color, modifier = modifier) else ResultStatTileClassic(value = value, label = label, color = color, modifier = modifier)
+}
+
+@Composable
+private fun ResultStatTileClassic(
+    value: String,
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
     val c = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(Radius.m),
@@ -137,6 +154,43 @@ fun ResultStatTile(
                 value,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold,
+                color = readableAccent(color),
+                maxLines = 1
+            )
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium,
+                color = c.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun ResultStatTileMinimal(
+    value: String,
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(Radius.m),
+        color = color.copy(alpha = 0.10f),
+        modifier = modifier.heightIn(min = 72.dp)
+    ) {
+        Column(
+            Modifier.padding(horizontal = Space.s, vertical = Space.m),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                value,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
                 color = readableAccent(color),
                 maxLines = 1
             )
@@ -176,6 +230,11 @@ fun ResultStatRow(correct: Int, wrong: Int, skipped: Int, modifier: Modifier = M
 /** نوار رنگی باریک گرادیانی بالای کارت‌های مهم (رنگ تأکیدی ← سوم). */
 @Composable
 fun AccentStrip(accent: Color, modifier: Modifier = Modifier, height: Dp = 4.dp) {
+    if (com.example.ui.theme.isMinimalUi()) AccentStripMinimal(accent = accent, modifier = modifier, height = height) else AccentStripClassic(accent = accent, modifier = modifier, height = height)
+}
+
+@Composable
+private fun AccentStripClassic(accent: Color, modifier: Modifier = Modifier, height: Dp = 4.dp) {
     val c = MaterialTheme.colorScheme
     Box(
         modifier
@@ -185,6 +244,10 @@ fun AccentStrip(accent: Color, modifier: Modifier = Modifier, height: Dp = 4.dp)
             .background(Brush.horizontalGradient(listOf(accent, androidx.compose.ui.graphics.lerp(accent, c.tertiary, 0.6f))))
     )
 }
+
+@Suppress("UNUSED_PARAMETER")
+@Composable
+private fun AccentStripMinimal(accent: Color, modifier: Modifier = Modifier, height: Dp = 4.dp) = Unit
 
 /** فاصلهٔ کوچک افقی (کمکی). */
 @Composable

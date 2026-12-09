@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +64,7 @@ fun ExamResultScreen(
                     Text("درصد کل (با نمرهٔ منفی)", style = MaterialTheme.typography.labelLarge, color = t.inkSoft)
                     Text(
                         pctText(ExamScoring1406.percentOf(totalC, totalW, totalN)),
-                        style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = t.ink
+                        style = MaterialTheme.typography.headlineMedium, fontWeight = if (com.example.ui.theme.isMinimalUi()) FontWeight.Bold else FontWeight.ExtraBold, color = t.ink
                     )
                     Gap(6)
                     Gap(4)
@@ -141,7 +141,16 @@ fun ExamResultScreen(
                     Text(remember(q.item.questionText) { com.example.ui.math.MathEngine.formatProse(com.example.data.exam.QuestionDisplayText.forQuestion(q.item.id, q.item.questionText).text) }, style = MaterialTheme.typography.bodySmall, color = t.inkSoft, maxLines = 2)
                     Gap(6)
                     if (link != null) {
-                        Text(
+                        if (com.example.ui.theme.isMinimalUi()) {
+                            G7IconLabelOpt(icon = g7TrailIcon("خواندن درس مرتبط ←"), tint = t.accent, modifier = Modifier.clickable { onOpenLesson(link.lessonId) }.padding(vertical = 4.dp), iconAfter = true) {
+                                Text(
+                                    g7StripTrailingMark("خواندن درس مرتبط ←"),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = t.accent
+                                )
+                            }
+                        } else Text(
                             "خواندن درس مرتبط ←",
                             style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = t.accent,
                             modifier = Modifier.clickable { onOpenLesson(link.lessonId) }.padding(vertical = 4.dp)
@@ -222,7 +231,16 @@ fun ExamReviewScreen(
                     com.example.ui.answers.AnswerSheetBlock(q.item.zeroLevelSolution, q.item.shortcutTechnique, q.item.correctOptionIndex)
                     if (link != null) {
                         Gap(6)
-                        Text(
+                        if (com.example.ui.theme.isMinimalUi()) {
+                            G7IconLabelOpt(icon = g7TrailIcon("درس مرتبط ←"), tint = t.accent, modifier = Modifier.clickable { onOpenLesson(link.lessonId) }.padding(vertical = 4.dp), iconAfter = true) {
+                                Text(
+                                    g7StripTrailingMark("درس مرتبط ←"),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = t.accent
+                                )
+                            }
+                        } else Text(
                             "درس مرتبط ←",
                             style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = t.accent,
                             modifier = Modifier.clickable { onOpenLesson(link.lessonId) }.padding(vertical = 4.dp)

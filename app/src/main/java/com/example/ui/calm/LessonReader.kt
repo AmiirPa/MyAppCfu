@@ -56,7 +56,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -847,6 +847,11 @@ private fun buildEmphasizedAnnotatedString(
 
 @Composable
 private fun SectionKicker(text: String, kind: com.example.ui.calm.art.GlyphKind = com.example.ui.calm.art.GlyphKind.INTRO) {
+    if (com.example.ui.theme.isMinimalUi()) SectionKickerMinimal(text = text, kind = kind) else SectionKickerClassic(text = text, kind = kind)
+}
+
+@Composable
+private fun SectionKickerClassic(text: String, kind: com.example.ui.calm.art.GlyphKind = com.example.ui.calm.art.GlyphKind.INTRO) {
     // v7 فوق‌گرافیکی: برچسب بخش به شکل کپسول گرادیانی با نشانهٔ متحرک مخصوص همان نوع بخش
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
@@ -867,6 +872,29 @@ private fun SectionKicker(text: String, kind: com.example.ui.calm.art.GlyphKind 
             text,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
+            color = c.primary
+        )
+    }
+    Spacer(Modifier.height(10.dp))
+}
+
+@Composable
+private fun SectionKickerMinimal(text: String, kind: com.example.ui.calm.art.GlyphKind = com.example.ui.calm.art.GlyphKind.INTRO) {
+    // مینیمال گرم: برچسب بخش = کپسول رنگی ملایم با نشانهٔ رنگی (بدون گرادیان).
+    val c = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(warmTint(c.primary, 0.7f))
+            .padding(start = 4.dp, end = 12.dp, top = 3.dp, bottom = 3.dp)
+    ) {
+        com.example.ui.calm.art.GlyphBadge(kind, c.primary, size = 24.dp)
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
             color = c.primary
         )
     }
@@ -898,6 +926,20 @@ private fun SectionHeading(text: String) {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun IntroSection(
+    lesson: ZeroLesson,
+    sectionCount: Int,
+    prerequisiteLinks: List<com.example.data.curriculum.LessonPrerequisiteLink> = emptyList(),
+    onOpenLesson: (String) -> Unit = {},
+    allLessons: List<ZeroLesson> = emptyList(),
+    progress: Map<String, com.example.data.firebase.CloudLessonProgress> = emptyMap(),
+    glossary: GlossaryLookup? = null
+) {
+    if (com.example.ui.theme.isMinimalUi()) IntroSectionMinimal(lesson = lesson, sectionCount = sectionCount, prerequisiteLinks = prerequisiteLinks, onOpenLesson = onOpenLesson, allLessons = allLessons, progress = progress, glossary = glossary) else IntroSectionClassic(lesson = lesson, sectionCount = sectionCount, prerequisiteLinks = prerequisiteLinks, onOpenLesson = onOpenLesson, allLessons = allLessons, progress = progress, glossary = glossary)
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun IntroSectionClassic(
     lesson: ZeroLesson,
     sectionCount: Int,
     prerequisiteLinks: List<com.example.data.curriculum.LessonPrerequisiteLink> = emptyList(),
@@ -1088,6 +1130,194 @@ private fun IntroSection(
     )
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun IntroSectionMinimal(
+    lesson: ZeroLesson,
+    sectionCount: Int,
+    prerequisiteLinks: List<com.example.data.curriculum.LessonPrerequisiteLink> = emptyList(),
+    onOpenLesson: (String) -> Unit = {},
+    allLessons: List<ZeroLesson> = emptyList(),
+    progress: Map<String, com.example.data.firebase.CloudLessonProgress> = emptyMap(),
+    glossary: GlossaryLookup? = null
+) {
+    val controller = LocalAppThemeController.current
+    // v7 فوق‌گرافیکی ۲: سرصفحهٔ مصوّر درس (تصویر متحرک همان درس، گرادیان عمیق، تراشه‌های شیشه‌ای).
+    val refLine = remember(lesson.id) {
+        listOf(lesson.bookTitle, lesson.chapterTitle).map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString(" — ")
+    }
+    val heroTitle = remember(lesson.id) {
+        val t = cleanLessonTitle(lesson.title)
+        runCatching { BidiFormatter.formatMixedPersianText(t) }.getOrDefault(t)
+    }
+    val subjectId = remember(lesson.id) { lesson.normalizedSubjectId() }
+    val subjectColor = remember(subjectId) { com.example.data.curriculum.SubjectCatalog.getSubjectById(subjectId).color }
+    com.example.ui.calm.art.IllustratedHero(
+        title = heroTitle,
+        eyebrow = lesson.levelBadge.ifBlank { "درس تازه" },
+        subtitle = refLine.ifBlank { null },
+        accent = subjectColor,
+        titleLarge = false,
+        titleMaxLines = 4,
+        tag = "lesson_hero",
+        // مینیمال گرم: جلد کوچک کتابِ همین درس داخل کاشی رنگی ملایم (به‌جای هنر پهن متحرک)
+        artSize = 104.dp,
+        art = { m ->
+            Box(m, contentAlignment = Alignment.Center) {
+                WarmBookThumb(subjectId, lesson.grade, width = 40.dp)
+            }
+        },
+        footer = {
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                // جلد کوچک کتابِ همین درس، تا هویت کتاب بالای خواننده هم دیده شود
+                val bookName = remember(lesson.id) { bookTitleFor(subjectId, lesson.grade) }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.testTag("lesson_hero_book")
+                ) {
+                    com.example.ui.calm.art.GlassChip(bookName)
+                }
+                com.example.ui.calm.art.GlassChip("${faDigits(sectionCount)} بخش", strong = true)
+                com.example.ui.calm.art.GlassChip("حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه")
+                com.example.ui.calm.art.GlassChip(gradeCaption(lesson.grade))
+            }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
+    // راهنمای معنای رنگ‌ها: تاشو تا بالای درس خلوت بماند
+    CollapsiblePartCard(
+        part = LessonPart.NOTE,
+        title = "راهنمای رنگ‌ها و خط زیر",
+        subtitle = "هر رنگ یک معنا دارد؛ خط صاف یعنی خیلی مهم",
+        key = "legend_${lesson.id}",
+        tag = "lesson_legend_card"
+    ) {
+        com.example.ui.calm.reading.HighlightLegend(com.example.ui.calm.reading.rememberMarkPalette(MaterialTheme.colorScheme.primary))
+    }
+    Spacer(Modifier.height(6.dp))
+    // ── «اول این‌ها رو بلد باش»: بالای درس، پیش از هر توضیحی ──
+    val prereqs = remember(lesson.id, allLessons, progress) { prerequisitesFor(lesson, allLessons, progress, prerequisiteLinks) }
+    val keyTerms = remember(lesson.id, glossary) {
+        val own = lesson.glossary.mapNotNull { g -> glossary?.entries?.get(GlossaryIndex.normalizeTerm(g.term)) }
+        dedupeKeyTerms(own + glossary?.terms.orEmpty().mapNotNull { glossary?.entries?.get(it) }).take(10)
+    }
+    if (prereqs.isNotEmpty() || keyTerms.isNotEmpty()) {
+        Spacer(Modifier.height(14.dp))
+        PrerequisiteBox(
+            items = prereqs,
+            progress = progress,
+            keyTerms = keyTerms,
+            onOpenLesson = onOpenLesson,
+            onTerm = { glossary?.onTap?.invoke(it) }
+        )
+        Spacer(Modifier.height(18.dp))
+    }
+    if (lesson.subtitle.isNotBlank()) {
+        Spacer(Modifier.height(14.dp))
+        LessonPartCard(LessonPart.INTRO, "این درس دربارهٔ چیست؟") { ReadingText(lesson.subtitle, cardBullets = true) }
+    }
+    LessonFiguresAt(lesson.id, 0)
+    if (false && controller.showPrerequisitesBeforeLesson && prerequisiteLinks.isNotEmpty()) { // v7-ui: جای خود را به «اول این‌ها رو بلد باش» داد
+        Spacer(Modifier.height(22.dp))
+        QuietBox(title = "پیش‌نیاز این درس") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                prerequisiteLinks.take(4).forEach { link ->
+                    val linkTitle = remember(link.prerequisiteTitle) {
+                        runCatching { BidiFormatter.formatMixedPersianText(link.prerequisiteTitle) }
+                            .getOrDefault(link.prerequisiteTitle)
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenLesson(link.prerequisiteLessonId) }
+                            .padding(vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "• $linkTitle",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (link.prerequisiteBadge.isNotBlank()) {
+                                StatusPill(
+                                    text = link.prerequisiteBadge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                        if (link.note.isNotBlank()) {
+                            Text(
+                                text = link.note,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 10.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+    val chain = remember(lesson.id) { runCatching { prerequisiteChain(lesson) }.getOrDefault(emptyList()) }
+    if (controller.showPrerequisitesBeforeLesson && chain.size > 1) {
+        Spacer(Modifier.height(18.dp))
+        ExpandableSection(
+            title = "مسیر پیش‌نیاز تا این درس",
+            subtitle = "${faDigits(chain.size - 1)} درس پیش از این، به ترتیب",
+            horizontalPadding = 0.dp
+        ) {
+            chain.forEachIndexed { i, step ->
+                val isSelf = step.id == lesson.id
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !isSelf) { onOpenLesson(step.id) }
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        faDigits(i + 1),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.width(24.dp)
+                    )
+                    Text(
+                        step.title,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (isSelf) FontWeight.Bold else FontWeight.Normal,
+                        color = if (isSelf) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+    }
+    if (lesson.whyStudentsStruggle.isNotBlank() && lesson.whyStudentsStruggle != lesson.subtitle) {
+        Spacer(Modifier.height(22.dp))
+        CollapsiblePartCard(
+            part = LessonPart.TRAP,
+            title = "چرا این درس برای خیلی‌ها سخت است؟",
+            key = "why_${lesson.id}"
+        ) { ReadingText(lesson.whyStudentsStruggle) }
+    }
+    LessonKonkoorQuestionsEntry(lesson.id)
+    Spacer(Modifier.height(22.dp))
+    Text(
+        "هر بخش را که فهمیدی، «متوجه شدم» را بزن.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
 /** شکل‌های SVG/متحرک ثبت‌شده برای این درس در این جایگاه (docs/v7-figures.md). */
 @Composable
 private fun LessonFiguresAt(lessonId: String, afterStep: Int) {
@@ -1100,6 +1330,11 @@ private fun LessonFiguresAt(lessonId: String, afterStep: Int) {
 
 @Composable
 private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color) {
+    if (com.example.ui.theme.isMinimalUi()) StepSectionMinimal(lesson = lesson, s = s, accent = accent) else StepSectionClassic(lesson = lesson, s = s, accent = accent)
+}
+
+@Composable
+private fun StepSectionClassic(lesson: ZeroLesson, s: LessonSection.Step, accent: Color) {
     val controller = LocalAppThemeController.current
     SectionKicker("گام ${faDigits(s.index + 1)} از ${faDigits(s.total)}", com.example.ui.calm.art.GlyphKind.STEP)
     if (s.step.title.isNotBlank()) SectionHeading(s.step.title)
@@ -1129,6 +1364,38 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
     }
     if (s.withDiagram) LessonVisualLabEntry(lesson, accent)
     StepOrnament(lesson)
+}
+
+@Composable
+private fun StepSectionMinimal(lesson: ZeroLesson, s: LessonSection.Step, accent: Color) {
+    val controller = LocalAppThemeController.current
+    SectionKicker("گام ${faDigits(s.index + 1)} از ${faDigits(s.total)}", com.example.ui.calm.art.GlyphKind.STEP)
+    if (s.step.title.isNotBlank()) SectionHeading(s.step.title)
+    // توضیح خودمانی همیشه پیداست؛ «آموزش کامل خط‌به‌خط» در کارت تاشو
+    val (mainText, detailText) = remember(s.step.simpleExplanation) { splitDetailedPart(s.step.simpleExplanation) }
+    ReadingText(mainText, accent, cardBullets = true)
+    if (s.step.visualDiagramText.isNotBlank()) {
+        Spacer(Modifier.height(20.dp))
+        LessonDiagramCard(s.step.visualDiagramText)
+    }
+    LessonFiguresAt(lesson.id, s.index + 1)
+    if (controller.showMnemonicsAndMemoryTricks && com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick).isNotBlank()) {
+        Spacer(Modifier.height(18.dp))
+        LessonPartCard(LessonPart.MEMORY, "برای اینکه یادت بماند", tag = "lesson_memory_card") {
+            ReadingText(com.example.data.curriculum.MnemonicPurge1406.display(s.step.memoryTrick), lessonPartAccent(LessonPart.MEMORY))
+        }
+    }
+    if (detailText.isNotBlank()) {
+        Spacer(Modifier.height(14.dp))
+        CollapsiblePartCard(
+            part = LessonPart.NOTE,
+            title = "آموزش کامل و خط‌به‌خط این گام",
+            subtitle = "همهٔ نکته‌های جزئی، برای مرور دقیق",
+            key = "detail_${lesson.id}_${s.index}",
+            tag = "lesson_step_detail"
+        ) { ReadingText(detailText, accent, cardBullets = true) }
+    }
+    if (s.withDiagram) LessonVisualLabEntry(lesson, accent)
 }
 
 /**
@@ -1487,6 +1754,11 @@ fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
 
 @Composable
 private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) FinishedSectionMinimal(next = next, onNext = onNext, onBack = onBack) else FinishedSectionClassic(next = next, onNext = onNext, onBack = onBack)
+}
+
+@Composable
+private fun FinishedSectionClassic(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
     if (com.example.ui.theme.rememberUiPrefs().showIllustrations) {
         // v7 فوق‌گرافیکی ۲: پرتوهای نور + انفجار کاغذ رنگی + جام شناور
         Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
@@ -1514,6 +1786,40 @@ private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onB
                 runCatching { BidiFormatter.formatMixedPersianText(next.title) }.getOrDefault(next.title)
             }
             Text(nextTitle, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Spacer(Modifier.height(16.dp))
+            PrimaryAction("برو به درس بعدی") { onNext(next) }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+    TextButton(onClick = onBack) { Text("فعلاً کافی است، برگرد") }
+}
+
+@Composable
+private fun FinishedSectionMinimal(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
+    Spacer(Modifier.height(24.dp))
+    // مینیمال گرم: همان جام، کوچک و ایستا داخل کاشی رنگی ملایم (بدون کاغذرنگی و صحنهٔ متحرک)
+    if (warmArtOn()) {
+        WarmArtTile(size = 96.dp, accent = MaterialTheme.colorScheme.tertiary, corner = 28.dp) { m -> com.example.ui.calm.art.TrophyArt(m) }
+        Spacer(Modifier.height(14.dp))
+    }
+    Text("آفرین!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+    Spacer(Modifier.height(2.dp))
+    Text("درس تمام شد", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+    Spacer(Modifier.height(8.dp))
+    Text(
+        "این درس تمام شد و ذخیره شد. مرورش به‌موقع در «امروز» می‌آید.",
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(Modifier.height(28.dp))
+    if (next != null) {
+        CalmCard(tonal = true, onClick = { onNext(next) }, contentPadding = PaddingValues(20.dp)) {
+            Text("درس بعدی", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(6.dp))
+            val nextTitle = remember(next.title) {
+                runCatching { BidiFormatter.formatMixedPersianText(next.title) }.getOrDefault(next.title)
+            }
+            Text(nextTitle, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(16.dp))
             PrimaryAction("برو به درس بعدی") { onNext(next) }
         }

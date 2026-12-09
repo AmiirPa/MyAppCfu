@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -78,6 +78,16 @@ fun MnemonicCodeTiles(
     modifier: Modifier = Modifier,
     tag: String = "mnemonic_code_tiles"
 ) {
+    if (com.example.ui.theme.isMinimalUi()) MnemonicCodeTilesMinimal(letters = letters, base = base, modifier = modifier, tag = tag) else MnemonicCodeTilesClassic(letters = letters, base = base, modifier = modifier, tag = tag)
+}
+
+@Composable
+private fun MnemonicCodeTilesClassic(
+    letters: List<CodeLetter>,
+    base: Color,
+    modifier: Modifier = Modifier,
+    tag: String = "mnemonic_code_tiles"
+) {
     if (letters.isEmpty()) return
     Column(modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         letters.forEachIndexed { i, l ->
@@ -86,9 +96,29 @@ fun MnemonicCodeTiles(
     }
 }
 
+@Composable
+private fun MnemonicCodeTilesMinimal(
+    letters: List<CodeLetter>,
+    base: Color,
+    modifier: Modifier = Modifier,
+    tag: String = "mnemonic_code_tiles"
+) {
+    if (letters.isEmpty()) return
+    Column(modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        letters.forEachIndexed { i, l ->
+            CodeLetterRow(l, base, i)
+        }
+    }
+}
+
 /** نوار فشردهٔ حروف رمز (مثلاً سرواژهٔ «پ ت ض ج») به‌صورت کاشی‌های کوچک کنار هم. */
 @Composable
 fun CodeLetterStrip(letters: List<String>, base: Color, modifier: Modifier = Modifier) {
+    if (com.example.ui.theme.isMinimalUi()) CodeLetterStripMinimal(letters = letters, base = base, modifier = modifier) else CodeLetterStripClassic(letters = letters, base = base, modifier = modifier)
+}
+
+@Composable
+private fun CodeLetterStripClassic(letters: List<String>, base: Color, modifier: Modifier = Modifier) {
     if (letters.isEmpty()) return
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
         letters.forEachIndexed { i, s ->
@@ -98,7 +128,22 @@ fun CodeLetterStrip(letters: List<String>, base: Color, modifier: Modifier = Mod
 }
 
 @Composable
+private fun CodeLetterStripMinimal(letters: List<String>, base: Color, modifier: Modifier = Modifier) {
+    if (letters.isEmpty()) return
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        letters.forEachIndexed { i, s ->
+            LetterGem(s, base, i, small = true)
+        }
+    }
+}
+
+@Composable
 private fun CodeLetterRow(item: CodeLetter, color: Color, index: Int) {
+    if (com.example.ui.theme.isMinimalUi()) CodeLetterRowMinimal(item = item, color = color, index = index) else CodeLetterRowClassic(item = item, color = color, index = index)
+}
+
+@Composable
+private fun CodeLetterRowClassic(item: CodeLetter, color: Color, index: Int) {
     val reduce = reduceMotion()
     val p = remember(item) { Animatable(if (reduce) 1f else 0f) }
     LaunchedEffect(item, reduce) {
@@ -187,6 +232,45 @@ private fun CodeLetterRow(item: CodeLetter, color: Color, index: Int) {
     }
 }
 
+@Composable
+private fun CodeLetterRowMinimal(item: CodeLetter, color: Color, index: Int) {
+    // minimal-ui: ردیف ایستا و تخت؛ کاشی خطی + خط اتصال نازک + معنا در کادر مویی.
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics { contentDescription = "${item.letter}: ${item.meaning}" },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        LetterGem(item.letter, color, index, small = false)
+        Canvas(
+            Modifier
+                .width(24.dp)
+                .height(26.dp)
+        ) {
+            val cy = size.height / 2f
+            drawLine(c.outlineVariant, Offset(0f, cy), Offset(size.width, cy), 1.dp.toPx(), StrokeCap.Round)
+        }
+        val chipShape = RoundedCornerShape(8.dp)
+        Box(
+            Modifier
+                .weight(1f)
+                .clip(chipShape)
+                .border(1.dp, c.outlineVariant, chipShape)
+                .heightIn(min = 44.dp)
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Text(
+                item.meaning,
+                style = MaterialTheme.typography.bodyMedium.merge(TextStyle(textDirection = TextDirection.ContentOrRtl)),
+                fontWeight = FontWeight.Medium,
+                color = c.onSurface
+            )
+        }
+    }
+}
+
 /** منحنی فنری ساده بدون حالت (برای خواندن در graphicsLayer). */
 private fun springish(t: Float): Float {
     if (t >= 1f) return 1f
@@ -198,6 +282,11 @@ private fun springish(t: Float): Float {
 /** کاشی جواهری یک حرف: گرادیان مورب، برق بالایی، حلقهٔ داخلی، ذرات تزئینی و سایهٔ رنگی. */
 @Composable
 fun LetterGem(letter: String, color: Color, index: Int, small: Boolean, modifier: Modifier = Modifier) {
+    if (com.example.ui.theme.isMinimalUi()) LetterGemMinimal(letter = letter, color = color, index = index, small = small, modifier = modifier) else LetterGemClassic(letter = letter, color = color, index = index, small = small, modifier = modifier)
+}
+
+@Composable
+private fun LetterGemClassic(letter: String, color: Color, index: Int, small: Boolean, modifier: Modifier = Modifier) {
     val size = if (small) 30.dp else 50.dp
     val shape = RoundedCornerShape(if (small) 9.dp else 15.dp)
     val fill = tileFill(color)
@@ -247,6 +336,34 @@ fun LetterGem(letter: String, color: Color, index: Int, small: Boolean, modifier
                 .merge(TextStyle(textAlign = TextAlign.Center, textDirection = TextDirection.ContentOrRtl)),
             fontWeight = FontWeight.ExtraBold,
             color = Color.White,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+@Composable
+private fun LetterGemMinimal(letter: String, color: Color, index: Int, small: Boolean, modifier: Modifier = Modifier) {
+    // minimal-ui: کاشی تخت با کادر رنگ تأکیدی و حرف هم‌رنگ؛ بدون گرادیان، برق، ذرات و سایه.
+    val size = if (small) 30.dp else 44.dp
+    val shape = RoundedCornerShape(if (small) 6.dp else 8.dp)
+    Box(
+        modifier
+            .heightIn(min = size)
+            .widthIn(min = size)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, color, shape),
+        contentAlignment = Alignment.Center
+    ) {
+        val long = letter.length > 2
+        Text(
+            letter,
+            modifier = Modifier.padding(horizontal = if (small) 6.dp else 8.dp),
+            style = (if (small || long) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium)
+                .merge(TextStyle(textAlign = TextAlign.Center, textDirection = TextDirection.ContentOrRtl)),
+            fontWeight = FontWeight.SemiBold,
+            color = color,
             maxLines = 1,
             softWrap = false
         )

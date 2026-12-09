@@ -20,7 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -197,6 +197,11 @@ private fun SetRow(set: ExamCatalog1406.ExamSet, onClick: () -> Unit) {
 
 @Composable
 internal fun ExamTopBar(title: String, subtitle: String?, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+    if (com.example.ui.theme.isMinimalUi()) ExamTopBarMinimal(title = title, subtitle = subtitle, onBack = onBack, trailing = trailing) else ExamTopBarClassic(title = title, subtitle = subtitle, onBack = onBack, trailing = trailing)
+}
+
+@Composable
+private fun ExamTopBarClassic(title: String, subtitle: String?, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
     val t = appTokens
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -210,6 +215,30 @@ internal fun ExamTopBar(title: String, subtitle: String?, onBack: () -> Unit, tr
         trailing?.invoke()
     }
     Spacer(Modifier.height(4.dp))
+}
+
+/** مینیمال: سرصفحهٔ متنی؛ «بازگشت» به‌صورت پیوند متنی تخت بدون کپسول. */
+@Composable
+private fun ExamTopBarMinimal(title: String, subtitle: String?, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+    val t = appTokens
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "بازگشت",
+                style = MaterialTheme.typography.labelLarge,
+                color = t.accent,
+                modifier = Modifier.clip(RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusS)).clickable(onClick = onBack).padding(vertical = 8.dp, horizontal = 4.dp)
+            )
+            Spacer(Modifier.weight(1f))
+            trailing?.invoke()
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = t.ink)
+        if (!subtitle.isNullOrBlank()) {
+            Spacer(Modifier.height(2.dp))
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = t.inkSoft)
+        }
+    }
 }
 
 @Composable

@@ -36,7 +36,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -99,7 +99,31 @@ enum class LessonPart(val glyph: GlyphKind) {
 
 /** رنگ تأکیدی هر نوع بخش، ساخته‌شده از تم فعلی تا با همهٔ تم‌ها هماهنگ بماند. */
 @Composable
-fun lessonPartAccent(part: LessonPart): Color {
+fun lessonPartAccent(part: LessonPart): Color =
+    if (com.example.ui.theme.isWarmTextColors()) lessonPartAccentWarm(part) else lessonPartAccentClassic(part)
+
+/**
+ * «رنگ‌بندی متن‌ها › هماهنگ با مینیمال»: همان معناها (قاعده، مثال، دام، حفظی، …) با پالت نرم برگرفته از
+ * نقش‌های رنگ تم فعلی (مینیمال گرم)، خوانا در روشن و تیره.
+ */
+@Composable
+private fun lessonPartAccentWarm(part: LessonPart): Color {
+    val c = MaterialTheme.colorScheme
+    return when (part) {
+        LessonPart.INTRO, LessonPart.STEP, LessonPart.SUMMARY, LessonPart.NOTE -> c.primary
+        LessonPart.EXAMPLE -> c.tertiary
+        LessonPart.SOLUTION -> lerp(c.primary, c.tertiary, 0.4f)
+        LessonPart.CHECK -> c.secondary
+        LessonPart.TRAP -> lerp(c.error, c.tertiary, 0.25f)
+        LessonPart.MEMORY -> lerp(c.secondary, c.error, 0.22f)
+        LessonPart.GLOSSARY -> lerp(c.secondary, c.onSurfaceVariant, 0.3f)
+        LessonPart.FORMULA -> lerp(c.tertiary, c.primary, 0.35f)
+        LessonPart.DIAGRAM -> lerp(c.primary, c.secondary, 0.4f)
+    }
+}
+
+@Composable
+private fun lessonPartAccentClassic(part: LessonPart): Color {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red + c.background.green + c.background.blue < 1.5f
     val amber = if (dark) Color(0xFFFFB74D) else Color(0xFFB26A00)
@@ -123,6 +147,13 @@ fun lessonPartAccent(part: LessonPart): Color {
 private fun isDarkScheme(): Boolean {
     val b = MaterialTheme.colorScheme.background
     return b.red + b.green + b.blue < 1.5f
+}
+
+/** minimal-ui: رنگ پوستهٔ کارت‌ها = تنها رنگ تأکیدی؛ «دام تستی» تنها استثنا (رنگ هشدار). */
+@Composable
+private fun minimalChromeAccent(part: LessonPart): Color {
+    // مینیمال گرم: هر بخش درس رنگ معنایی خودش را برمی‌گرداند (نرم‌شده)، نه یک رنگ واحد.
+    return com.example.ui.calm.warmAccent(lessonPartAccent(part))
 }
 
 /** نوار تأکیدی باریک در لبهٔ آغازین کارت (در RTL سمت راست). */
@@ -178,6 +209,18 @@ fun LessonPartCard(
     tag: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    if (com.example.ui.theme.isMinimalUi()) LessonPartCardMinimal(part = part, title = title, modifier = modifier, subtitle = subtitle, tag = tag, content = content) else LessonPartCardClassic(part = part, title = title, modifier = modifier, subtitle = subtitle, tag = tag, content = content)
+}
+
+@Composable
+private fun LessonPartCardClassic(
+    part: LessonPart,
+    title: String?,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    tag: String? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
     val accent = lessonPartAccent(part)
     val c = MaterialTheme.colorScheme
     val dark = isDarkScheme()
@@ -189,6 +232,38 @@ fun LessonPartCard(
             .background(Brush.verticalGradient(listOf(accent.copy(alpha = if (dark) 0.14f else 0.07f), c.surfaceContainerLow)))
             .border(BorderStroke(1.dp, accent.copy(alpha = if (dark) 0.30f else 0.18f)), shape)
             .startAccentBar(accent.copy(alpha = 0.85f))
+            .let { if (tag != null) it.testTag(tag) else it }
+            .padding(start = 18.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)
+    ) {
+        if (title != null) {
+            PartHeader(part, title, subtitle, accent)
+            Spacer(Modifier.height(12.dp))
+        }
+        content()
+    }
+}
+
+@Composable
+private fun LessonPartCardMinimal(
+    part: LessonPart,
+    title: String?,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    tag: String? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    // minimal-ui: کارت تخت (سطح + خط مویی) با نوار باریک تنها رنگ تأکیدی؛ رنگ محتوا (فرمول/نمودار) دست نمی‌خورد.
+    val accent = minimalChromeAccent(part)
+    val c = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.l)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.surface)
+            .background(com.example.ui.calm.warmTint(accent, 0.35f))
+            .border(BorderStroke(1.dp, accent.copy(alpha = 0.16f)), shape)
+            .startAccentBar(accent.copy(alpha = 0.75f), width = 3.dp)
             .let { if (tag != null) it.testTag(tag) else it }
             .padding(start = 18.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)
     ) {
@@ -215,6 +290,20 @@ fun CollapsiblePartCard(
     tag: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    if (com.example.ui.theme.isMinimalUi()) CollapsiblePartCardMinimal(part = part, title = title, modifier = modifier, subtitle = subtitle, key = key, initiallyExpanded = initiallyExpanded, tag = tag, content = content) else CollapsiblePartCardClassic(part = part, title = title, modifier = modifier, subtitle = subtitle, key = key, initiallyExpanded = initiallyExpanded, tag = tag, content = content)
+}
+
+@Composable
+private fun CollapsiblePartCardClassic(
+    part: LessonPart,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    key: String = title,
+    initiallyExpanded: Boolean = false,
+    tag: String? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
     var open by rememberSaveable(key) { mutableStateOf(initiallyExpanded) }
     val reduce = com.example.ui.calm.art.reduceMotion()
     val turn by animateFloatAsState(if (open) 180f else 0f, if (reduce) tween(0) else tween(220), label = "partChevron")
@@ -229,6 +318,67 @@ fun CollapsiblePartCard(
             .background(if (open) accent.copy(alpha = if (dark) 0.10f else 0.05f).compositeOverSafe(c.surfaceContainerLow) else c.surfaceContainerLow)
             .border(BorderStroke(1.dp, accent.copy(alpha = if (open) 0.32f else 0.16f)), shape)
             .startAccentBar(accent.copy(alpha = if (open) 0.85f else 0.45f))
+            .let { if (tag != null) it.testTag(tag) else it }
+    ) {
+        PartHeader(
+            part = part,
+            title = title,
+            subtitle = subtitle,
+            accent = accent,
+            modifier = Modifier
+                .clickable(role = Role.Button) { open = !open }
+                .semantics { stateDescription = if (open) "باز" else "بسته" }
+                .padding(start = 18.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+            trailing = {
+                Box(
+                    Modifier.size(32.dp).clip(CircleShape).background(accent.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Filled.KeyboardArrowDown,
+                        contentDescription = if (open) "بستن" else "باز کردن",
+                        tint = accent,
+                        modifier = Modifier.size(20.dp).rotate(turn)
+                    )
+                }
+            }
+        )
+        AnimatedVisibility(
+            visible = open,
+            enter = if (reduce) fadeIn(tween(0)) else fadeIn(tween(220)) + expandVertically(tween(260)),
+            exit = if (reduce) fadeOut(tween(0)) else fadeOut(tween(160)) + shrinkVertically(tween(200))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 16.dp, bottom = 16.dp), content = content)
+        }
+    }
+}
+
+@Composable
+private fun CollapsiblePartCardMinimal(
+    part: LessonPart,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    key: String = title,
+    initiallyExpanded: Boolean = false,
+    tag: String? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    var open by rememberSaveable(key) { mutableStateOf(initiallyExpanded) }
+    val reduce = com.example.ui.calm.art.reduceMotion()
+    val turn by animateFloatAsState(if (open) 180f else 0f, if (reduce) tween(0) else tween(220), label = "partChevron")
+    // minimal-ui: کارت تاشوی تخت با خط مویی و نوار باریک رنگ تأکیدی.
+    val accent = minimalChromeAccent(part)
+    val c = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(com.example.ui.calm.ds.Radius.l)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.surface)
+            .background(com.example.ui.calm.warmTint(accent, if (open) 0.35f else 0.2f))
+            .border(BorderStroke(1.dp, accent.copy(alpha = if (open) 0.2f else 0.12f)), shape)
+            .startAccentBar(accent.copy(alpha = if (open) 0.7f else 0.35f), width = 3.dp)
             .let { if (tag != null) it.testTag(tag) else it }
     ) {
         PartHeader(
@@ -303,8 +453,74 @@ fun LessonStepTrack(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null
 ) {
+    if (com.example.ui.theme.isMinimalUi()) LessonStepTrackMinimal(parts = parts, current = current, finished = finished, modifier = modifier, onClick = onClick) else LessonStepTrackClassic(parts = parts, current = current, finished = finished, modifier = modifier, onClick = onClick)
+}
+
+@Composable
+private fun LessonStepTrackClassic(
+    parts: List<LessonPart>,
+    current: Int,
+    finished: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
     val accents = parts.map { lessonPartAccent(it) }
     val track = MaterialTheme.colorScheme.surfaceVariant
+    val reduce = com.example.ui.calm.art.reduceMotion()
+    val pos by animateFloatAsState(
+        if (finished) parts.size.toFloat() else current.toFloat(),
+        if (reduce) tween(0) else tween(320),
+        label = "stepTrackPos"
+    )
+    Canvas(
+        modifier
+            .fillMaxWidth()
+            .height(12.dp)
+            .let { if (onClick != null) it.clickable(role = Role.Button, onClickLabel = "فهرست بخش‌ها") { onClick() } else it }
+            .testTag("lesson_step_track")
+    ) {
+        val n = parts.size.coerceAtLeast(1)
+        val gap = if (n > 24) 2.dp.toPx() else 4.dp.toPx()
+        val h = 6.dp.toPx()
+        val curH = 10.dp.toPx()
+        // قطعهٔ فعلی دو برابر پهن‌تر است
+        val units = n + 1f
+        val unitW = (size.width - gap * (n - 1)) / units
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        var x = 0f
+        for (i in 0 until n) {
+            val isCur = !finished && i == current
+            val w = if (isCur) unitW * 2f else unitW
+            val done = finished || i < pos
+            val color = when {
+                isCur -> accents[i]
+                done -> accents[i].copy(alpha = 0.75f)
+                else -> track
+            }
+            val hh = if (isCur) curH else h
+            val left = if (rtl) size.width - x - w else x
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(left, (size.height - hh) / 2f),
+                size = Size(w, hh),
+                cornerRadius = CornerRadius(hh / 2f, hh / 2f)
+            )
+            x += w + gap
+        }
+    }
+}
+
+@Composable
+private fun LessonStepTrackMinimal(
+    parts: List<LessonPart>,
+    current: Int,
+    finished: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
+    // minimal-ui: نوار پیشرفت تک‌رنگ (تنها رنگ تأکیدی)
+    val accents = parts.map { minimalChromeAccent(it) }
+    val track = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
     val reduce = com.example.ui.calm.art.reduceMotion()
     val pos by animateFloatAsState(
         if (finished) parts.size.toFloat() else current.toFloat(),

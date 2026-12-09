@@ -41,7 +41,7 @@ import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -56,6 +56,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.SubjectCatalog
 import com.example.ui.KonkoorViewModel
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.HistoryEdu
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Route
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Spellcheck
+import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.text.style.TextOverflow
 
 /*
  * تب «ابزارها» نسخهٔ ۶
@@ -85,6 +101,11 @@ private val ToolSky: Color @Composable get() = Tone.tertiary
 
 @Composable
 fun ToolsHubScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boolean) {
+    if (com.example.ui.theme.isMinimalUi()) ToolsHubScreenMinimal(viewModel = viewModel, nav = nav, asTab = asTab) else ToolsHubScreenClassic(viewModel = viewModel, nav = nav, asTab = asTab)
+}
+
+@Composable
+private fun ToolsHubScreenClassic(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boolean) {
     val reviewQueue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
     val planning = listOf(
         HubEntry("برنامه‌ریز هوشمند", "برنامهٔ امروز، هفتگی، تراز و نقشهٔ راه هوشمند", Icons.Filled.CalendarMonth, ToolBlue, Route.Tool(ToolId.PLANNER), "hub_planner"),
@@ -139,6 +160,66 @@ fun ToolsHubScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boole
     }
 }
 
+@Composable
+private fun ToolsHubScreenMinimal(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boolean) {
+    // minimal-ui: دو کاشی تخت با خط مویی و ردیف‌های گروهی با آیکون‌های خطی خنثی.
+    val reviewQueue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
+    val n = MaterialTheme.colorScheme.onSurfaceVariant
+    val planning = listOf(
+        HubEntry("برنامه‌ریز هوشمند", "برنامهٔ امروز، هفتگی، تراز و نقشهٔ راه هوشمند", Icons.Outlined.CalendarMonth, n, Route.Tool(ToolId.PLANNER), "hub_planner"),
+        HubEntry("کارهای روزانه و تقویم", "فهرست کارها و تقویم شمسی", Icons.Outlined.Today, n, Route.Tool(ToolId.DAILY_PLAN), "hub_daily"),
+        HubEntry("نقشهٔ راه ۱۴۰۶", "مرحله‌به‌مرحله تا کنکور", Icons.Outlined.Explore, n, Route.Tool(ToolId.ROADMAP), "hub_roadmap"),
+        HubEntry("مسیر ۱ تا ۱۰۰", "همهٔ قدم‌های یادگیری یکجا", Icons.Outlined.Route, n, Route.Tool(ToolId.PATH_100), "hub_path100")
+    )
+    val guides = listOf(
+        HubEntry("منابع و ابزارهای درسی", "کتاب‌ها، آزمایشگاه‌ها، واژگان و تاریخ", Icons.AutoMirrored.Outlined.LibraryBooks, n, Route.Resources, "hub_resources"),
+        HubEntry("مشاوره و روش مطالعه", "راهنمای مطالعه و مدیریت آزمون", Icons.Outlined.Psychology, n, Route.Tool(ToolId.COUNSELING), "hub_counseling")
+    )
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("tools_hub_screen"),
+        contentPadding = PaddingValues(bottom = 32.dp)
+    ) {
+        item(key = "hub_header") {
+            if (asTab) {
+                ScreenTitle(title = "ابزارها", subtitle = "تمرین، برنامه‌ریزی و راهنمای مطالعه")
+            } else {
+                BackHeader("ابزارها", subtitle = "تمرین، برنامه‌ریزی و راهنما", onBack = { nav.pop() })
+            }
+        }
+        item(key = "hub_featured") {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
+                    .padding(horizontal = ScreenPadding, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                HubTileMinimal(
+                    title = "تمرین و آزمون",
+                    subtitle = "مرور هوشمند، تست، فلش‌کارت و آزمون‌های واقعی",
+                    icon = Icons.Outlined.Quiz,
+                    badge = if (reviewQueue.isNotEmpty()) "${faDigits(reviewQueue.size)} مرور" else null,
+                    tag = "hub_practice_page",
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    onClick = { nav.push(Route.Practice) }
+                )
+                HubTileMinimal(
+                    title = "حفظ‌کردنی‌ها",
+                    subtitle = "همهٔ فرمول‌ها، آیه‌ها، واژه‌ها، تاریخ‌ها و قواعد هر درس",
+                    icon = Icons.Outlined.EditNote,
+                    badge = null,
+                    tag = "hub_memorize",
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    onClick = { nav.push(Route.Memorize(null)) }
+                )
+            }
+        }
+        hubSection("planning", "برنامه‌ریزی و مسیر", planning, nav)
+        hubSection("guides", "منابع و راهنما", guides, nav)
+    }
+}
+
 private fun androidx.compose.foundation.lazy.LazyListScope.hubSection(
     key: String,
     title: String,
@@ -163,10 +244,55 @@ private fun androidx.compose.foundation.lazy.LazyListScope.hubSection(
     }
 }
 
+/** minimal-ui: کاشی تخت ورودی‌های اصلی «ابزارها» (خط مویی، آیکون خطی خنثی، نشان متنی با رنگ تأکیدی). */
+@Composable
+private fun HubTileMinimal(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    badge: String?,
+    tag: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    CalmCard(modifier = modifier.testTag(tag), onClick = onClick, contentPadding = PaddingValues(16.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.weight(1f))
+            if (badge != null) {
+                Text(badge, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = c.primary, maxLines = 1)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = c.onSurface,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = c.onSurfaceVariant,
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
 /* ───────────── منابع و ابزارهای درسی (زیر «دروس») ───────────── */
 
 @Composable
 fun StudyResourcesScreen(nav: CalmNavigator) {
+    if (com.example.ui.theme.isMinimalUi()) StudyResourcesScreenMinimal(nav = nav) else StudyResourcesScreenClassic(nav = nav)
+}
+
+@Composable
+private fun StudyResourcesScreenClassic(nav: CalmNavigator) {
     val memo = listOf(
         HubEntry("جمع‌بندی نکات حفظی و رمزها", "رمزگردانی و کلمات کلیدی پرتکرار", Icons.Filled.School, ToolTeal, Route.Tool(ToolId.LABS, "0"), "res_mnemonic_lab"),
         HubEntry("واژه‌نامهٔ ساده", "اصطلاحات دشوار همهٔ دروس به زبان ساده", Icons.Filled.Spellcheck, ToolViolet, Route.Tool(ToolId.JARGON, "all"), "res_jargon")
@@ -193,6 +319,40 @@ fun StudyResourcesScreen(nav: CalmNavigator) {
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
                 art = { m -> com.example.ui.calm.art.GearsArt(m) }
             )
+        }
+        hubSection("memo", "رمزها و واژه‌نامه", memo, nav)
+        hubSection("books", "کتاب و آرشیو", books, nav)
+        hubSection("labs", "آزمایشگاه‌ها و بانک‌ها", labs, nav)
+    }
+}
+
+@Composable
+private fun StudyResourcesScreenMinimal(nav: CalmNavigator) {
+    // minimal-ui: سرصفحهٔ متنی (بدون هنر) و ردیف‌های گروهی با آیکون‌های خطی.
+    val n = MaterialTheme.colorScheme.onSurfaceVariant
+    val memo = listOf(
+        HubEntry("جمع‌بندی نکات حفظی و رمزها", "رمزگردانی و کلمات کلیدی پرتکرار", Icons.Outlined.School, n, Route.Tool(ToolId.LABS, "0"), "res_mnemonic_lab"),
+        HubEntry("واژه‌نامهٔ ساده", "اصطلاحات دشوار همهٔ دروس به زبان ساده", Icons.Outlined.Spellcheck, n, Route.Tool(ToolId.JARGON, "all"), "res_jargon")
+    )
+    val books = listOf(
+        HubEntry("کتاب‌های درسی (PDF)", "منابع رسمی آموزش‌وپرورش", Icons.AutoMirrored.Outlined.LibraryBooks, n, Route.Tool(ToolId.LIBRARY), "res_library"),
+        HubEntry("آرشیو همهٔ درس‌ها", "جستجوی کامل در همهٔ درس‌ها", Icons.AutoMirrored.Outlined.MenuBook, n, Route.Tool(ToolId.ALL_LESSONS), "res_all_lessons"),
+        HubEntry("مسیر مرحله‌ای کنکور ۱۴۰۶", "ایستگاه‌به‌ایستگاه: ادبیات، عربی، دین، روان‌شناسی، جامعه‌شناسی", Icons.Outlined.Route, n, Route.Tool(ToolId.STAGED_PATH), "res_staged_path")
+    )
+    val labs = listOf(
+        HubEntry("آزمایشگاه یادگیری", "۸ کارگاه تعاملی، نمودارها و نکات رتبه‌ها", Icons.Outlined.Science, n, Route.Tool(ToolId.LABS), "res_labs"),
+        HubEntry("واژگان و شعر", "بانک لغت، شعر و آرایه (فارسی و فنون)", Icons.Outlined.Translate, n, Route.Tool(ToolId.LEXICON), "res_lexicon"),
+        HubEntry("سلسله‌های تاریخ", "دوره‌های تاریخی ایران و جهان", Icons.Outlined.HistoryEdu, n, Route.Tool(ToolId.HISTORY_VAULT), "res_history")
+    )
+    LazyColumn(modifier = Modifier.fillMaxSize().testTag("study_resources_screen"), contentPadding = PaddingValues(bottom = 32.dp)) {
+        item {
+            Box(Modifier.testTag("resources_hero")) {
+                BackHeader(
+                    "منابع و ابزارهای درسی",
+                    subtitle = "کتاب‌ها، آزمایشگاه‌ها، واژه‌نامه و تاریخ؛ مشترک بین همهٔ دروس",
+                    onBack = { nav.pop() }
+                )
+            }
         }
         hubSection("memo", "رمزها و واژه‌نامه", memo, nav)
         hubSection("books", "کتاب و آرشیو", books, nav)

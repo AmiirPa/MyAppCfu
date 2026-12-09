@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.theme.LocalAppThemeController
 import kotlin.math.cos
 import kotlin.math.sin
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 
 /*
  * ─────────────────────────────────────────────────────────────────────────────
@@ -60,6 +62,11 @@ private val confettiColors = listOf(
 /** انفجار یک‌بارهٔ کاغذ رنگی از مرکز (بالای) کادر. */
 @Composable
 fun ConfettiBurst(modifier: Modifier = Modifier, count: Int = 46, seed: Int = 7, originY: Float = 0.42f) {
+    if (com.example.ui.theme.isMinimalUi()) ConfettiBurstMinimal(modifier = modifier, count = count, seed = seed, originY = originY) else ConfettiBurstClassic(modifier = modifier, count = count, seed = seed, originY = originY)
+}
+
+@Composable
+private fun ConfettiBurstClassic(modifier: Modifier = Modifier, count: Int = 46, seed: Int = 7, originY: Float = 0.42f) {
     val reduce = com.example.ui.calm.art.reduceMotion()
     val t = remember { Animatable(if (reduce) 0.55f else 0f) }
     LaunchedEffect(reduce) {
@@ -105,6 +112,10 @@ fun ConfettiBurst(modifier: Modifier = Modifier, count: Int = 46, seed: Int = 7,
     }
 }
 
+@Composable
+@Suppress("UNUSED_PARAMETER")
+private fun ConfettiBurstMinimal(modifier: Modifier = Modifier, count: Int = 46, seed: Int = 7, originY: Float = 0.42f) = Unit // minimal-ui
+
 private fun starPath(cx: Float, cy: Float, r: Float): Path = Path().apply {
     for (k in 0 until 10) {
         val rr = if (k % 2 == 0) r else r * 0.45f
@@ -140,6 +151,19 @@ private fun DrawScope.sunburst(color: Color, turn: Float, rays: Int = 14) {
  */
 @Composable
 fun ResultCelebration(
+    fraction: Float,
+    label: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    caption: String? = null,
+    ringSize: Dp = 148.dp,
+    height: Dp = 260.dp
+) {
+    if (com.example.ui.theme.isMinimalUi()) ResultCelebrationMinimal(fraction = fraction, label = label, accent = accent, modifier = modifier, caption = caption, ringSize = ringSize, height = height) else ResultCelebrationClassic(fraction = fraction, label = label, accent = accent, modifier = modifier, caption = caption, ringSize = ringSize, height = height)
+}
+
+@Composable
+private fun ResultCelebrationClassic(
     fraction: Float,
     label: String,
     accent: Color,
@@ -223,6 +247,49 @@ fun ResultCelebration(
     }
 }
 
+@Suppress("UNUSED_PARAMETER")
+@Composable
+private fun ResultCelebrationMinimal(
+    fraction: Float,
+    label: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    caption: String? = null,
+    ringSize: Dp = 148.dp,
+    height: Dp = 260.dp
+) {
+    // minimal-ui: نتیجه به‌صورت یک حلقهٔ نازک تک‌رنگ و عدد درصد؛ بدون پرتو، هاله، ستاره و کاغذ رنگی.
+    val f = fraction.coerceIn(0f, 1f)
+    val c = MaterialTheme.colorScheme
+    Column(
+        modifier.fillMaxWidth().padding(vertical = 24.dp).testTag("result_celebration"),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(Modifier.size(ringSize * 0.8f), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                val w = 6.dp.toPx()
+                val d = this.size.minDimension - w
+                val tl = Offset(w / 2f, w / 2f)
+                drawArc(c.outlineVariant, 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
+                if (f > 0f) drawArc(c.primary, -90f, 360f * f, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    "${com.example.ui.calm.faDigits((f * 100).toInt())}٪",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = c.onSurface
+                )
+                Text(label, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+            }
+        }
+        if (caption != null) {
+            Spacer(Modifier.height(12.dp))
+            Text(caption, style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+        }
+    }
+}
+
 /** ستارهٔ طلایی (روشن) یا خاکستری (خاموش) با برق ملایم. */
 @Composable
 fun StarGlyph(lit: Boolean, modifier: Modifier = Modifier) {
@@ -247,6 +314,11 @@ fun StarGlyph(lit: Boolean, modifier: Modifier = Modifier) {
  */
 @Composable
 fun ArtStage(modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary, art: @Composable (Modifier) -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) ArtStageMinimal(modifier = modifier, accent = accent, art = art) else ArtStageClassic(modifier = modifier, accent = accent, art = art)
+}
+
+@Composable
+private fun ArtStageClassic(modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary, art: @Composable (Modifier) -> Unit) {
     val float = rememberBreath(3200)
     val orbit = rememberLoop(14000, still = 0.15f)
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
@@ -272,3 +344,7 @@ fun ArtStage(modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorS
         )
     }
 }
+
+@Suppress("UNUSED_PARAMETER")
+@Composable
+private fun ArtStageMinimal(modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary, art: @Composable (Modifier) -> Unit) = Unit

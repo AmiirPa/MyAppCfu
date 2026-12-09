@@ -273,3 +273,171 @@ fun ColorScheme.amoledBlack(): ColorScheme = copy(
     surfaceContainerHighest = Color(0xFF1F2022),
     outlineVariant = Color(0xFF2A2B2E)
 )
+
+/**
+ * پالت «مینیمال گرم» (ui-warm): هنوز ساده و تمیز، اما زنده و دوستانه.
+ *  • زمینهٔ روشن کاغذی گرم (#F7F5F0)، سطح‌ها سفید با خط مویی گرم و نرم، متن خاکستری‌سبز تیرهٔ نرم (نه مشکی).
+ *  • حالت تیره مشکی نیست: زغالی‌سبز عمیق (#151C19) با سطح‌های #1D2622 و متن #E6ECE8.
+ *  • رنگ تأکیدی از پالت انتخابی کاربر (مریمی/آبی آرام/اسطوخودوس/شنی/گلبهی) — همان خانوادهٔ رنگ برند کلاسیک؛
+ *    ظرف‌ها (primaryContainer و …) همان رنگ با شفافیت کم روی زمینه‌اند.
+ */
+object MinimalScheme {
+    /** پیش‌فرض‌ها (پالت مریمی) برای سازگاری با کدهای قدیمی. */
+    val light: ColorScheme get() = light(CalmPalette.SAGE)
+    val dark: ColorScheme get() = dark(CalmPalette.SAGE)
+
+    private val PaperBg = Color(0xFFF7F5F0)
+    private val InkLight = Color(0xFF1F2B26)
+    private val InkLightSoft = Color(0xFF5B6862)
+    private val NightBg = Color(0xFF151C19)
+    private val NightSurface = Color(0xFF1D2622)
+    private val InkDark = Color(0xFFE6ECE8)
+    private val InkDarkSoft = Color(0xFFA9B6B0)
+
+    private fun m(a: Color, b: Color, t: Float): Color = androidx.compose.ui.graphics.lerp(a, b, t)
+
+    /** رنگ‌های پایهٔ هر پالت (روشن/تیره) — همان خانوادهٔ پالت‌های کلاسیک. */
+    private data class Accents(val primary: Color, val secondary: Color, val tertiary: Color)
+
+    private fun accentsLight(p: CalmPalette): Accents = when (p) {
+        CalmPalette.SAGE -> Accents(Color(0xFF3F6E5B), Color(0xFF5C6F86), Color(0xFFA0703A))
+        CalmPalette.OCEAN -> Accents(Color(0xFF33628A), Color(0xFF4E7A70), Color(0xFF9A6A3E))
+        CalmPalette.LAVENDER -> Accents(Color(0xFF5D559B), Color(0xFF6E6380), Color(0xFF9C5D6E))
+        CalmPalette.SAND -> Accents(Color(0xFF85592F), Color(0xFF5F6F5A), Color(0xFF4D6F86))
+        CalmPalette.ROSE -> Accents(Color(0xFF934B5A), Color(0xFF6F6276), Color(0xFF52745F))
+    }
+
+    private fun accentsDark(p: CalmPalette): Accents = when (p) {
+        CalmPalette.SAGE -> Accents(Color(0xFF9DD3BC), Color(0xFFB3C6DD), Color(0xFFE7C08E))
+        CalmPalette.OCEAN -> Accents(Color(0xFFA3C9EC), Color(0xFFA9D1C5), Color(0xFFE5C19B))
+        CalmPalette.LAVENDER -> Accents(Color(0xFFC6C0F2), Color(0xFFD1C3DE), Color(0xFFEFB5C3))
+        CalmPalette.SAND -> Accents(Color(0xFFEBC199), Color(0xFFC2D2B9), Color(0xFFAFCBE0))
+        CalmPalette.ROSE -> Accents(Color(0xFFF0B3BF), Color(0xFFD5C5DA), Color(0xFFAFD3BB))
+    }
+
+    fun light(palette: CalmPalette): ColorScheme {
+        val a = accentsLight(palette)
+        val bg = if (palette == CalmPalette.SAGE) PaperBg else m(PaperBg, a.primary, 0.025f)
+        return lightColorScheme(
+            primary = a.primary,
+            onPrimary = Color.White,
+            primaryContainer = m(Color.White, a.primary, 0.13f),
+            onPrimaryContainer = m(a.primary, Color.Black, 0.45f),
+            secondary = a.secondary,
+            onSecondary = Color.White,
+            secondaryContainer = m(Color.White, a.secondary, 0.13f),
+            onSecondaryContainer = m(a.secondary, Color.Black, 0.5f),
+            tertiary = a.tertiary,
+            onTertiary = Color.White,
+            tertiaryContainer = m(Color.White, a.tertiary, 0.14f),
+            onTertiaryContainer = m(a.tertiary, Color.Black, 0.5f),
+            background = bg,
+            onBackground = InkLight,
+            surface = Color.White,
+            onSurface = InkLight,
+            surfaceVariant = m(bg, a.primary, 0.07f),
+            onSurfaceVariant = InkLightSoft,
+            surfaceTint = Color.Transparent,
+            outline = Color(0xFF98A09A),
+            outlineVariant = m(Color(0xFFE9E5DC), a.primary, 0.05f),
+            error = Color(0xFFB3423A),
+            onError = Color.White,
+            errorContainer = Color(0xFFF8E4E0),
+            onErrorContainer = Color(0xFF4A120D),
+            inverseSurface = Color(0xFF2B3430),
+            inverseOnSurface = Color(0xFFEFF2EF),
+            inversePrimary = m(a.primary, Color.White, 0.55f),
+            scrim = Color.Black,
+            surfaceContainerLowest = Color.White,
+            surfaceContainerLow = m(Color.White, bg, 0.5f),
+            surfaceContainer = m(bg, a.primary, 0.035f),
+            surfaceContainerHigh = m(bg, a.primary, 0.06f),
+            surfaceContainerHighest = m(bg, a.primary, 0.09f)
+        )
+    }
+
+    fun dark(palette: CalmPalette): ColorScheme {
+        val a = accentsDark(palette)
+        val bg = if (palette == CalmPalette.SAGE) NightBg else m(m(NightBg, Color(0xFF17191C), 0.6f), a.primary, 0.035f)
+        val surface = if (palette == CalmPalette.SAGE) NightSurface else m(bg, a.primary, 0.06f).let { m(it, Color.White, 0.025f) }
+        return darkColorScheme(
+            primary = a.primary,
+            onPrimary = m(a.primary, Color.Black, 0.78f),
+            primaryContainer = m(surface, a.primary, 0.2f),
+            onPrimaryContainer = m(a.primary, Color.White, 0.55f),
+            secondary = a.secondary,
+            onSecondary = m(a.secondary, Color.Black, 0.78f),
+            secondaryContainer = m(surface, a.secondary, 0.18f),
+            onSecondaryContainer = m(a.secondary, Color.White, 0.55f),
+            tertiary = a.tertiary,
+            onTertiary = m(a.tertiary, Color.Black, 0.78f),
+            tertiaryContainer = m(surface, a.tertiary, 0.18f),
+            onTertiaryContainer = m(a.tertiary, Color.White, 0.55f),
+            background = bg,
+            onBackground = InkDark,
+            surface = surface,
+            onSurface = InkDark,
+            surfaceVariant = m(surface, a.primary, 0.08f),
+            onSurfaceVariant = InkDarkSoft,
+            surfaceTint = Color.Transparent,
+            outline = Color(0xFF6F7C76),
+            outlineVariant = m(surface, Color.White, 0.07f),
+            error = Color(0xFFF2A79F),
+            onError = Color(0xFF5A1712),
+            errorContainer = Color(0xFF5A2621),
+            onErrorContainer = Color(0xFFF8DEDA),
+            inverseSurface = InkDark,
+            inverseOnSurface = Color(0xFF26302B),
+            inversePrimary = m(a.primary, Color.Black, 0.45f),
+            scrim = Color.Black,
+            surfaceContainerLowest = m(bg, Color.Black, 0.25f),
+            surfaceContainerLow = m(bg, surface, 0.6f),
+            surfaceContainer = surface,
+            surfaceContainerHigh = m(surface, a.primary, 0.05f).let { m(it, Color.White, 0.03f) },
+            surfaceContainerHighest = m(surface, a.primary, 0.08f).let { m(it, Color.White, 0.05f) }
+        )
+    }
+}
+
+/**
+ * توکن‌های مشترک سبک «مینیمال گرم» (docs/ui-dual-style-plan.md §۲). همهٔ مسیرهای «*Minimal» از این‌ها استفاده کنند.
+ */
+object MinimalTokens {
+    /** گوشه‌ها: ۸/۱۲/۱۶/۱۸/۲۰ — نرم و دوستانه. */
+    val radiusXs = 8.dp
+    val radiusS = 12.dp
+    val radiusM = 16.dp
+    val radiusL = 18.dp
+    val radiusXl = 20.dp
+    /** ضخامت خط مویی کارت‌ها و جداکننده‌ها. */
+    val hairline = 1.dp
+    /** سایهٔ بسیار نرم کارت‌ها (فقط روشن). */
+    val cardElevation = 1.dp
+    /** حاشیهٔ افقی صفحه. */
+    val screenPadding = 20.dp
+    /** فاصلهٔ بالای سرتیتر هر بخش. */
+    val sectionTop = 32.dp
+    /** فاصلهٔ زیر سرتیتر بخش. */
+    val sectionBottom = 10.dp
+    /** پدینگ داخلی کارت. */
+    val cardPadding = 16.dp
+    /** حداقل ارتفاع ردیف‌های لمسی. */
+    val rowMinHeight = 56.dp
+    /** اندازهٔ آیکون خطی ردیف‌ها. */
+    val iconSize = 22.dp
+    /** ارتفاع دکمه‌ها. */
+    val buttonHeight = 48.dp
+    /** ضخامت نوار پیشرفت. */
+    val progressHeight = 5.dp
+    /** شفافیت زمینهٔ کاشی‌ها/تراشه‌های رنگی ملایم. */
+    const val tintAlpha = 0.13f
+    const val tintAlphaDark = 0.20f
+
+    fun shapes(): androidx.compose.material3.Shapes = androidx.compose.material3.Shapes(
+        extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(radiusXs),
+        small = androidx.compose.foundation.shape.RoundedCornerShape(radiusS),
+        medium = androidx.compose.foundation.shape.RoundedCornerShape(radiusM),
+        large = androidx.compose.foundation.shape.RoundedCornerShape(radiusL),
+        extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(radiusXl)
+    )
+}

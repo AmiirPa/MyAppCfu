@@ -29,11 +29,17 @@ import com.example.ui.theme.rememberUiPrefs
 
 /** آیا انیمیشن‌های تزئینی بی‌پایان مجازند؟ (سطح انیمیشن «کامل» و کاهش حرکت خاموش) */
 @Composable
-fun artMotionEnabled(): Boolean {
+fun artMotionEnabled(): Boolean = if (com.example.ui.theme.isMinimalUi()) artMotionEnabledMinimal() else artMotionEnabledClassic()
+
+@Composable
+private fun artMotionEnabledClassic(): Boolean {
     val controller = LocalAppThemeController.current
     val prefs = rememberUiPrefs()
     return prefs.decorativeMotion && !controller.reduceMotionEnabled && !systemAnimationsOff()
 }
+
+@Composable
+private fun artMotionEnabledMinimal(): Boolean = false // minimal-ui: هیچ انیمیشن تزئینی بی‌پایانی پخش نمی‌شود.
 
 /**
  * گزینهٔ دسترس‌پذیری سیستم «حذف پویانمایی‌ها» (Animator duration scale = 0).

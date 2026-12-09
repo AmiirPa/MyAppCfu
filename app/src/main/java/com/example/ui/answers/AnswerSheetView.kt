@@ -19,7 +19,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -93,6 +93,11 @@ fun AnswerSheetBlock(
 
 @Composable
 fun AnswerSheetBlock(sheet: AnswerSheetContent, modifier: Modifier = Modifier, showChip: Boolean = true) {
+    if (com.example.ui.theme.isMinimalUi()) AnswerSheetBlockMinimal(sheet = sheet, modifier = modifier, showChip = showChip) else AnswerSheetBlockClassic(sheet = sheet, modifier = modifier, showChip = showChip)
+}
+
+@Composable
+private fun AnswerSheetBlockClassic(sheet: AnswerSheetContent, modifier: Modifier = Modifier, showChip: Boolean = true) {
     val c = MaterialTheme.colorScheme
     val green = answerGreen()
     val body = MaterialTheme.typography.bodyLarge.let { if (it.fontSize < MIN_BODY) it.copy(fontSize = MIN_BODY) else it }
@@ -148,6 +153,75 @@ fun AnswerSheetBlock(sheet: AnswerSheetContent, modifier: Modifier = Modifier, s
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text("نکته", style = MaterialTheme.typography.labelLarge.copy(fontSize = MIN_BODY), fontWeight = FontWeight.Bold, color = c.primary)
+                AnswerText(tip, style = body, color = ink)
+            }
+        }
+        sheet.source?.let { src ->
+            AnswerText(src, style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), color = soft.copy(alpha = 0.8f))
+        }
+    }
+}
+
+/**
+ * مینیمال: فقط پوستهٔ پاسخ‌نامه تخت می‌شود (تراشهٔ خطی، شمارهٔ گام در دایرهٔ خطی، جعبهٔ نکته با خط مویی)؛
+ * متن پاسخ، فرمول‌ها و ترتیب محتوا دقیقاً همان است.
+ */
+@Composable
+private fun AnswerSheetBlockMinimal(sheet: AnswerSheetContent, modifier: Modifier = Modifier, showChip: Boolean = true) {
+    val c = MaterialTheme.colorScheme
+    val green = answerGreen()
+    val body = MaterialTheme.typography.bodyLarge.let { if (it.fontSize < MIN_BODY) it.copy(fontSize = MIN_BODY) else it }
+    val ink = c.onSurface
+    val soft = c.onSurfaceVariant
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (showChip) {
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .border(1.dp, green.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(Icons.Filled.Check, contentDescription = null, tint = green, modifier = Modifier.size(16.dp))
+                Text(
+                    "پاسخ درست: گزینهٔ ${AnswerSheetParser.fa(sheet.correctNumber)}",
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = MIN_BODY),
+                    fontWeight = FontWeight.SemiBold,
+                    color = green
+                )
+            }
+        }
+        if (sheet.steps.isNotEmpty()) {
+            Text("راه حل", style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp), fontWeight = FontWeight.SemiBold, color = ink)
+            sheet.steps.forEachIndexed { i, step ->
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(
+                        Modifier
+                            .padding(top = 3.dp)
+                            .size(22.dp)
+                            .border(1.dp, c.outlineVariant, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(AnswerSheetParser.fa(i + 1), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = c.primary)
+                    }
+                    AnswerText(step, style = body, color = ink, modifier = Modifier.weight(1f))
+                }
+            }
+        }
+        sheet.note?.let { n ->
+            AnswerText(n, style = body.copy(fontSize = MIN_BODY), color = soft)
+        }
+        sheet.tip?.let { tip ->
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .border(1.dp, c.outlineVariant, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text("نکته", style = MaterialTheme.typography.labelLarge.copy(fontSize = MIN_BODY), fontWeight = FontWeight.SemiBold, color = c.primary)
                 AnswerText(tip, style = body, color = ink)
             }
         }

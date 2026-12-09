@@ -31,7 +31,7 @@ import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -50,6 +50,11 @@ import com.example.ui.KonkoorUiState
  */
 @Composable
 fun OptionalLibraryHubScreen(nav: CalmNavigator) {
+    if (com.example.ui.theme.isMinimalUi()) OptionalLibraryHubScreenMinimal(nav = nav) else OptionalLibraryHubScreenClassic(nav = nav)
+}
+
+@Composable
+private fun OptionalLibraryHubScreenClassic(nav: CalmNavigator) {
     // fast-startup: کتابخانهٔ اختیاری همهٔ منبع‌ها را می‌خواهد؛ روی Dispatchers.Default ساخته می‌شود، نه ترد UI.
     val sectionsOrNull by androidx.compose.runtime.produceState(
         if (OptionalLibrary1406.isBuilt) OptionalLibrary1406.sections else null
@@ -89,6 +94,53 @@ fun OptionalLibraryHubScreen(nav: CalmNavigator) {
                 title = s.title,
                 subtitle = s.subtitle,
                 leading = { SvgIconBox(icon = icon, tint = readableAccent(color), size = 44.dp, iconSize = 22.dp) },
+                trailingText = "${faDigits(s.lessons.size)} درس",
+                onClick = { nav.push(Route.OptionalLibrary(s.id)) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun OptionalLibraryHubScreenMinimal(nav: CalmNavigator) {
+    // fast-startup: کتابخانهٔ اختیاری همهٔ منبع‌ها را می‌خواهد؛ روی Dispatchers.Default ساخته می‌شود، نه ترد UI.
+    val sectionsOrNull by androidx.compose.runtime.produceState(
+        if (OptionalLibrary1406.isBuilt) OptionalLibrary1406.sections else null
+    ) {
+        if (value == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { OptionalLibrary1406.sections }.getOrDefault(emptyList())
+        }
+    }
+    val sections = sectionsOrNull
+    if (sections == null) {
+        Column(Modifier.fillMaxSize()) {
+            BackHeader(OptionalLibrary1406.TITLE, onBack = { nav.pop() })
+            CatalogLoadingSkeleton()
+        }
+        return
+    }
+    LazyColumn(Modifier.fillMaxSize().testTag("optional_library_hub"), contentPadding = PaddingValues(bottom = 32.dp)) {
+        item(key = "hdr") {
+            com.example.ui.calm.art.IllustratedHero(
+                title = OptionalLibrary1406.TITLE,
+                subtitle = "${faDigits(sections.sumOf { it.lessons.size })} درس اختیاری در ${faDigits(sections.size)} بخش",
+                eyebrow = "اختیاری · خارج از مسیر کنکور و نهایی",
+                accent = LibraryViolet,
+                onBack = { nav.pop() },
+                tag = "optional_library_hero",
+                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
+            )
+        }
+        item(key = "note") {
+            QuietNote("این‌جا درس‌های دبستان و متوسطهٔ اول، پایه‌ها و مسیر صفر، درس‌های خارج از کنکور انسانی و نسخه‌های قبلی درس‌های رسمی نگه داشته شده‌اند. در مسیر کتاب، «امروز» و درصد پیشرفت حساب نمی‌شوند.")
+        }
+        items(sections.size, key = { "optsec_" + sections[it].id }) { i ->
+            val s = sections[i]
+            val (icon, color) = sectionLook(s.id)
+            CalmRow(
+                title = s.title,
+                subtitle = s.subtitle,
+                leading = { SvgIconBox(icon = icon, tint = readableAccent(color), size = 24.dp, iconSize = 22.dp) },
                 trailingText = "${faDigits(s.lessons.size)} درس",
                 onClick = { nav.push(Route.OptionalLibrary(s.id)) }
             )
@@ -137,6 +189,11 @@ fun OptionalLibrarySectionScreen(sectionId: String, uiState: KonkoorUiState, nav
 /** نشان دیدنی «اختیاری» (در فهرست‌ها و بالای هر درس اختیاری). */
 @Composable
 fun OptionalBadge(modifier: Modifier = Modifier) {
+    if (com.example.ui.theme.isMinimalUi()) OptionalBadgeMinimal(modifier = modifier) else OptionalBadgeClassic(modifier = modifier)
+}
+
+@Composable
+private fun OptionalBadgeClassic(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.testTag("optional_badge"),
         shape = RoundedCornerShape(12.dp),
@@ -152,11 +209,34 @@ fun OptionalBadge(modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
+private fun OptionalBadgeMinimal(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.testTag("optional_badge"),
+        shape = RoundedCornerShape(999.dp),
+        color = Color.Transparent,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    ) {
+        Text(
+            OptionalLibrary1406.BADGE,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        )
+    }
+}
+
 private val LibraryViolet = Color(0xFF6D5BD0)
 
 /** ورودی یگانهٔ کتابخانهٔ اختیاری در پایین تب «دروس» (کارت مصوّر قفسهٔ کتاب). */
 @Composable
 fun OptionalLibraryEntryRow(onClick: () -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) OptionalLibraryEntryRowMinimal(onClick = onClick) else OptionalLibraryEntryRowClassic(onClick = onClick)
+}
+
+@Composable
+private fun OptionalLibraryEntryRowClassic(onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
     val accent = readableAccent(LibraryViolet)
@@ -183,6 +263,43 @@ fun OptionalLibraryEntryRow(onClick: () -> Unit) {
                         fontWeight = FontWeight.Bold,
                         color = accent,
                         modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(accent.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "دبستان، متوسطهٔ اول، نگارش، دفاعی، رسانه و نسخه‌های قبلی؛ خارج از مسیر کنکور و نهایی",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OptionalLibraryEntryRowMinimal(onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val dark = c.background.red < 0.5f
+    val accent = readableAccent(LibraryViolet)
+    Spacer(Modifier.height(12.dp))
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = c.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("optional_library_entry")
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(OptionalLibrary1406.TITLE, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, modifier = Modifier.weight(1f, fill = false))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "اختیاری",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.onSurfaceVariant
                     )
                 }
                 Spacer(Modifier.height(2.dp))

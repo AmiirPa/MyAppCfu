@@ -1370,6 +1370,16 @@ fun SubjectSvgBadge(
     iconSize: Dp = 24.dp,
     modifier: Modifier = Modifier
 ) {
+    if (com.example.ui.theme.isMinimalUi()) SubjectSvgBadgeMinimal(subjectId = subjectId, size = size, iconSize = iconSize, modifier = modifier) else SubjectSvgBadgeClassic(subjectId = subjectId, size = size, iconSize = iconSize, modifier = modifier)
+}
+
+@Composable
+private fun SubjectSvgBadgeClassic(
+    subjectId: String,
+    size: Dp = 44.dp,
+    iconSize: Dp = 24.dp,
+    modifier: Modifier = Modifier
+) {
     val meta = androidx.compose.runtime.remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val accent = readableAccent(meta.color)
     // v7 فوق‌گرافیکی: کاشی «جواهری» با گرادیان رنگ درس، برق ملایم بالای کاشی و آیکون سفید.
@@ -1383,9 +1393,34 @@ fun SubjectSvgBadge(
     }
 }
 
+@Composable
+private fun SubjectSvgBadgeMinimal(
+    subjectId: String,
+    size: Dp = 44.dp,
+    iconSize: Dp = 24.dp,
+    modifier: Modifier = Modifier
+) {
+    val meta = androidx.compose.runtime.remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
+    val accent = readableAccent(meta.color)
+    // مینیمال گرم: کاشی نرم با زمینهٔ کم‌رنگ رنگ درس و آیکون به رنگ همان درس.
+    GemTile(accent = meta.color, size = size, shape = RoundedCornerShape(size * 0.32f), modifier = modifier) {
+        Icon(
+            imageVector = CalmSvgIcons.forSubject(subjectId),
+            contentDescription = meta.shortTitle,
+            tint = accent,
+            modifier = Modifier.size(iconSize)
+        )
+    }
+}
+
 /** کاشی گرادیانی براق (پایهٔ همهٔ آیکون‌های رنگی). */
 @Composable
 fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) GemTileMinimal(accent = accent, size = size, shape = shape, modifier = modifier, content = content) else GemTileClassic(accent = accent, size = size, shape = shape, modifier = modifier, content = content)
+}
+
+@Composable
+private fun GemTileClassic(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     // رنگ‌های روشن (پالت‌های تیره) کمی تیره می‌شوند تا آیکون سفید همیشه خوانا باشد.
     val lum = accent.luminance()
     val base = if (lum > 0.40f) androidx.compose.ui.graphics.lerp(accent, Color.Black, ((lum - 0.40f) * 1.6f + 0.25f).coerceAtMost(0.6f)) else accent
@@ -1418,11 +1453,32 @@ fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, 
     ) { content() }
 }
 
+@Composable
+private fun GemTileMinimal(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    // مینیمال گرم: کاشی تخت با زمینهٔ کم‌رنگ همان رنگ (بدون گرادیان، برق و سایه).
+    Box(
+        modifier = modifier.size(size).clip(shape).background(warmTint(accent)),
+        contentAlignment = Alignment.Center
+    ) { content() }
+}
+
 /**
  * قاب آیکون SVG عمومی با رنگ دلخواه برای دسته‌بندی‌ها، کارت‌های پروفایل و ابزارها.
  */
 @Composable
 fun SvgIconBox(
+    icon: ImageVector,
+    tint: Color = MaterialTheme.colorScheme.primary,
+    size: Dp = 42.dp,
+    iconSize: Dp = 22.dp,
+    circular: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    if (com.example.ui.theme.isMinimalUi()) SvgIconBoxMinimal(icon = icon, tint = tint, size = size, iconSize = iconSize, circular = circular, modifier = modifier) else SvgIconBoxClassic(icon = icon, tint = tint, size = size, iconSize = iconSize, circular = circular, modifier = modifier)
+}
+
+@Composable
+private fun SvgIconBoxClassic(
     icon: ImageVector,
     tint: Color = MaterialTheme.colorScheme.primary,
     size: Dp = 42.dp,
@@ -1436,6 +1492,26 @@ fun SvgIconBox(
             imageVector = icon,
             contentDescription = null,
             tint = Color.White,
+            modifier = Modifier.size(iconSize)
+        )
+    }
+}
+
+@Composable
+private fun SvgIconBoxMinimal(
+    icon: ImageVector,
+    tint: Color = MaterialTheme.colorScheme.primary,
+    size: Dp = 42.dp,
+    iconSize: Dp = 22.dp,
+    circular: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val shape = if (circular) CircleShape else RoundedCornerShape(size * 0.3f)
+    GemTile(accent = tint, size = size, shape = shape, modifier = modifier) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = warmAccent(tint),
             modifier = Modifier.size(iconSize)
         )
     }

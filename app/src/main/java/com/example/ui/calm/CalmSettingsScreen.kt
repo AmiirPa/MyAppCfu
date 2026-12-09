@@ -30,7 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +74,40 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
     ) {
         item(key = "hdr") { BackHeader("تنظیمات", onBack = { nav.pop() }) }
 
+        // ───────── سبک رابط کاربری (مینیمال / کلاسیک) ─────────
+        item(key = "ui_style") {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val style = com.example.ui.theme.rememberUiStyle()
+            val styles = com.example.ui.theme.UiStyle.entries
+            SettingsGroup("سبک رابط کاربری") {
+                Segmented(
+                    options = listOf("مینیمال", "کلاسیک"),
+                    selected = styles.indexOf(style),
+                    tagPrefix = "ui_style"
+                ) { i -> com.example.ui.theme.UiStyleState.update(context, styles[i]) }
+                SettingHint(
+                    if (style == com.example.ui.theme.UiStyle.MINIMAL)
+                        "ساده و گرم: رنگ‌های نرم هر درس، تصویرهای کوچک، بدون شلوغی و پس‌زمینهٔ تزئینی. شکل‌ها و نمودارهای آموزشی درس‌ها همیشه نمایش داده می‌شوند."
+                    else "رابط کاربری کامل با همهٔ تصاویر، رنگ‌ها، کارت‌ها، انیمیشن‌ها و پس‌زمینه‌ها."
+                )
+                // رنگ‌بندی متن‌ها: رنگ‌های معنایی متن درس (قاعده، حفظی، دام، مثال، هایلایت، سرتیتر، پیوند)
+                SettingDivider()
+                SettingLabel("رنگ‌بندی متن‌ها")
+                val textColors = com.example.ui.theme.rememberTextColorStyle()
+                val textOptions = com.example.ui.theme.TextColorStyle.entries
+                Segmented(
+                    options = textOptions.map { it.label },
+                    selected = textOptions.indexOf(textColors),
+                    tagPrefix = "text_colors"
+                ) { i -> com.example.ui.theme.TextColorState.update(context, textOptions[i]) }
+                SettingHint(
+                    if (textColors == com.example.ui.theme.TextColorStyle.WARM)
+                        "رنگ‌های متن درس (فرمول، حفظی، دام، مثال، هایلایت‌ها و سرتیترها) با پالت نرم همین سبک هماهنگ می‌شوند."
+                    else "رنگ‌های اصلی متن درس، دقیقاً مثل نسخهٔ کلاسیک."
+                )
+            }
+        }
+
         // ───────── ظاهر ─────────
         item(key = "appearance") {
             SettingsGroup("ظاهر") {
@@ -97,6 +131,17 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     }
                 }
                 SettingHint("«مشکی» برای صفحه‌های OLED و صرفه‌جویی باتری است.")
+                // مینیمال گرم: پالت انتخابی رنگ تأکیدی را می‌سازد؛ رنگ پویا و پس‌زمینه فقط در کلاسیک (در مینیمال پنهان‌اند، نه حذف).
+                if (com.example.ui.theme.isMinimalUi()) {
+                    SettingDivider()
+                    SettingLabel("رنگ‌ها")
+                    PaletteRow(
+                        selected = prefs.palette,
+                        enabled = true,
+                        onSelect = { p -> prefs.updatePalette(p) }
+                    )
+                }
+                if (!com.example.ui.theme.isMinimalUi()) {
                 SettingDivider()
                 SettingLabel("رنگ‌ها")
                 PaletteRow(
@@ -119,6 +164,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 SettingLabel("پس‌زمینه")
                 com.example.ui.calm.art.backgrounds.AppBackgroundPicker()
                 SettingHint("حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود.")
+                }
             }
         }
 
@@ -240,10 +286,26 @@ private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun SettingLabel(text: String) {
+    if (com.example.ui.theme.isMinimalUi()) SettingLabelMinimal(text = text) else SettingLabelClassic(text = text)
+}
+
+@Composable
+private fun SettingLabelClassic(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(top = Space.xs, bottom = Space.s)
+    )
+}
+
+@Composable
+private fun SettingLabelMinimal(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(top = Space.xs, bottom = Space.s)
     )
@@ -275,6 +337,11 @@ private fun SettingDivider() {
  */
 @Composable
 fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect: (Int) -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) SegmentedMinimal(options = options, selected = selected, tagPrefix = tagPrefix, onSelect = onSelect) else SegmentedClassic(options = options, selected = selected, tagPrefix = tagPrefix, onSelect = onSelect)
+}
+
+@Composable
+private fun SegmentedClassic(options: List<String>, selected: Int, tagPrefix: String, onSelect: (Int) -> Unit) {
     val c = MaterialTheme.colorScheme
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -329,12 +396,97 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
 }
 
 @Composable
+private fun SegmentedMinimal(options: List<String>, selected: Int, tagPrefix: String, onSelect: (Int) -> Unit) {
+    // minimal-ui: کنترل تخت با خط مویی؛ گزینهٔ انتخاب‌شده فقط با رنگ تأکیدی کم‌رنگ (بدون سایه).
+    val c = MaterialTheme.colorScheme
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val perOption = maxWidth / options.size.coerceAtLeast(1)
+        val twoRows = options.size >= 4 && (fontScale >= 1.3f || perOption < 76.dp)
+        val rows = if (twoRows) options.indices.chunked((options.size + 1) / 2) else listOf(options.indices.toList())
+        val outer = RoundedCornerShape(Radius.m)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(outer)
+                .border(BorderStroke(1.dp, c.outlineVariant), outer)
+                .padding(Space.xs),
+            verticalArrangement = Arrangement.spacedBy(Space.xs)
+        ) {
+            rows.forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                    row.forEach { i ->
+                        val label = options[i]
+                        val sel = i == selected
+                        val shape = RoundedCornerShape(Radius.s)
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = 40.dp)
+                                .clip(shape)
+                                .background(
+                                    if (sel) c.primary.copy(alpha = 0.10f)
+                                    else androidx.compose.ui.graphics.Color.Transparent
+                                )
+                                .clickable(role = Role.RadioButton) { onSelect(i) }
+                                .semantics { contentDescription = label + if (sel) "، انتخاب‌شده" else "" }
+                                .testTag("${tagPrefix}_$i"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (sel) c.primary else c.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = Space.xs)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) SwitchRowMinimal(title = title, subtitle = subtitle, checked = checked, tag = tag, onChange = onChange) else SwitchRowClassic(title = title, subtitle = subtitle, checked = checked, tag = tag, onChange = onChange)
+}
+
+@Composable
+private fun SwitchRowClassic(title: String, subtitle: String?, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .clickable(role = Role.Switch) { onChange(!checked) }
+            .padding(vertical = Space.xs)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = c.onSurface)
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.width(Space.m))
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun SwitchRowMinimal(title: String, subtitle: String?, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    // minimal-ui: ردیف ساده با حداقل ارتفاع ۶۰dp.
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 60.dp)
             .clickable(role = Role.Switch) { onChange(!checked) }
             .padding(vertical = Space.xs)
             .testTag(tag),
@@ -360,11 +512,43 @@ private fun SliderRow(
     steps: Int,
     onChange: (Float) -> Unit
 ) {
+    if (com.example.ui.theme.isMinimalUi()) SliderRowMinimal(title = title, valueText = valueText, value = value, range = range, steps = steps, onChange = onChange) else SliderRowClassic(title = title, valueText = valueText, value = value, range = range, steps = steps, onChange = onChange)
+}
+
+@Composable
+private fun SliderRowClassic(
+    title: String,
+    valueText: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    onChange: (Float) -> Unit
+) {
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(vertical = Space.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = c.onSurface, modifier = Modifier.weight(1f))
             Text(valueText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.primary)
+        }
+        Slider(value = value.coerceIn(range), onValueChange = onChange, valueRange = range, steps = steps)
+    }
+}
+
+@Composable
+private fun SliderRowMinimal(
+    title: String,
+    valueText: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    onChange: (Float) -> Unit
+) {
+    // minimal-ui: مقدار با وزن متوسط و رنگ خنثی؛ رنگ تأکیدی فقط روی خود اسلایدر.
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(vertical = Space.xs)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = c.onSurface, modifier = Modifier.weight(1f))
+            Text(valueText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant)
         }
         Slider(value = value.coerceIn(range), onValueChange = onChange, valueRange = range, steps = steps)
     }

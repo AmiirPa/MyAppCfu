@@ -43,7 +43,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -520,6 +520,15 @@ fun TopRankersAndSocialTricksHub(
     initialSubjectId: String? = null,
     modifier: Modifier = Modifier
 ) {
+    if (com.example.ui.theme.isMinimalUi()) TopRankersAndSocialTricksHubMinimal(initialSubjectId = initialSubjectId, modifier = modifier) else TopRankersAndSocialTricksHubClassic(initialSubjectId = initialSubjectId, modifier = modifier)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TopRankersAndSocialTricksHubClassic(
+    initialSubjectId: String? = null,
+    modifier: Modifier = Modifier
+) {
     val playbooks = TopRankersPlaybookRepository.allPlaybooks
     val defaultIdx = remember(initialSubjectId) {
         if (initialSubjectId == null) 0
@@ -827,6 +836,302 @@ fun TopRankersAndSocialTricksHub(
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Black,
                                             color = pb.accentColor
+                                        )
+                                    }
+                                    BiDiText(
+                                        text = trickBody,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // D. Tree Summary Table
+                    SmartDiagramAndFormulaBlock(
+                        rawText = pb.zeroToHundredTreeSummary,
+                        accentColor = pb.accentColor
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TopRankersAndSocialTricksHubMinimal(
+    initialSubjectId: String? = null,
+    modifier: Modifier = Modifier
+) {
+    val playbooks = TopRankersPlaybookRepository.allPlaybooks
+    val defaultIdx = remember(initialSubjectId) {
+        if (initialSubjectId == null) 0
+        else {
+            val target = TopRankersPlaybookRepository.getPlaybookForSubject(initialSubjectId)
+            playbooks.indexOfFirst { it.subjectId == target.subjectId }.coerceAtLeast(0)
+        }
+    }
+    var selectedPlaybookIdx by remember(defaultIdx) { mutableIntStateOf(defaultIdx) }
+    var searchQuery by remember { mutableStateOf("") }
+
+    val filteredPlaybooks = remember(playbooks, searchQuery) {
+        val q = searchQuery.trim()
+        if (q.isEmpty()) playbooks
+        else playbooks.filter { pb ->
+            pb.subjectTitle.contains(q, ignoreCase = true) ||
+                pb.bookletUnlockerSteps.any { it.contains(q, ignoreCase = true) } ||
+                pb.socialMediaTricks.any { it.first.contains(q, ignoreCase = true) || it.second.contains(q, ignoreCase = true) }
+        }
+    }
+    val currentPlaybook = filteredPlaybooks.getOrElse(selectedPlaybookIdx.coerceIn(0, (filteredPlaybooks.size - 1).coerceAtLeast(0))) {
+        playbooks[selectedPlaybookIdx.coerceIn(playbooks.indices)]
+    }
+
+    val minimalAccent = MaterialTheme.colorScheme.primary
+    val hairline = MaterialTheme.colorScheme.outlineVariant
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("top_rankers_social_tricks_hub"),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, hairline),
+        tonalElevation = 0.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // 1. Header Banner (Honest, Source-Backed Label)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.EmojiEvents,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column {
+                        BiDiText(
+                            text = "راهنمای مطالعاتی و تکنیک‌های پیشنهادی بر اساس سرفصل رسمی: ${currentPlaybook.subjectTitle}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2
+                        )
+                        BiDiText(
+                            text = currentPlaybook.sourceMetadata,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider(thickness = 1.dp, color = hairline)
+
+            // 1.5 Search Bar across all 15 playbooks
+            androidx.compose.material3.OutlinedTextField(
+                value = searchQuery,
+                onValueChange = {
+                    searchQuery = it
+                    selectedPlaybookIdx = 0
+                },
+                placeholder = {
+                    Text(
+                        text = "جستجو در ۱۵ راهنمای مطالعاتی و تکنیک‌های دروس...",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("playbooks_search_input")
+            )
+
+            // 2. Subject Selector Pills (Always shown so all 15 playbooks are accessible from any lesson or tab)
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(vertical = 2.dp)
+            ) {
+                val playbookKeys = com.example.ui.calm.uniqueLazyKeys(filteredPlaybooks, "playbook_") { it.subjectId }
+                itemsIndexed(filteredPlaybooks, key = { i, _ -> playbookKeys[i] }, contentType = { _, _ -> "playbook_pill" }) { idx, pb ->
+                    val isSelected = pb.subjectId == currentPlaybook.subjectId
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { selectedPlaybookIdx = idx }
+                            .testTag("ranker_playbook_tab_${pb.subjectId}"),
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isSelected) minimalAccent else MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(
+                            1.dp,
+                            if (isSelected) minimalAccent else hairline
+                        )
+                    ) {
+                        Text(
+                            text = BidiFormatter.formatMixedPersianText(pb.subjectTitle.substringBefore(" (")),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+            }
+
+            // 3. Animated Content per Subject
+            AnimatedContent(
+                targetState = currentPlaybook,
+                transitionSpec = {
+                    (slideInHorizontally(tween(260)) { it / 4 } + fadeIn(tween(260))) togetherWith
+                        (slideOutHorizontally(tween(220)) { -it / 4 } + fadeOut(tween(220)))
+                },
+                label = "playbook_transition"
+            ) { pb ->
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // A. Official Study Guide Summary Card
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, hairline),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Psychology,
+                                    contentDescription = null,
+                                    tint = minimalAccent,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                BiDiText(
+                                    text = "📌 راهبرد کلیدی مطالعه و تست‌زنی در ${pb.subjectTitle}:",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = minimalAccent,
+                                    maxLines = 2
+                                )
+                            }
+                            BiDiText(
+                                text = pb.rankerQuote.replace(Regex("^رتبه\\s*[۰-۹0-9]+\\s*کنکور[^:]*:\\s*"), ""),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+
+                    // B. Anti-Freeze Booklet Unlocker (باز کردن قفل دفترچه سر جلسه کنکور)
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, hairline),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.LockOpen,
+                                    contentDescription = null,
+                                    tint = minimalAccent,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                BiDiText(
+                                    text = pb.bookletUnlockerTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = minimalAccent
+                                )
+                            }
+
+                            pb.bookletUnlockerSteps.forEachIndexed { stepIdx, stepText ->
+                                val stepFa = BidiFormatter.toPersianDigits((stepIdx + 1).toString())
+                                Surface(
+                                    shape = RoundedCornerShape(9.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, hairline),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalAlignment = Alignment.Top
+                                    ) {
+                                        Surface(
+                                            color = minimalAccent,
+                                            shape = CircleShape,
+                                            modifier = Modifier.size(22.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = stepFa,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.onPrimary
+                                                )
+                                            }
+                                        }
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        BiDiText(
+                                            text = stepText,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // C. Social Media & Konkoor Websites Tricks (تلگرام، ایتا، روبیکا، بله، سروش‌پلاس)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pb.socialMediaTricks.forEach { (trickTitle, trickBody) ->
+                            Surface(
+                                shape = RoundedCornerShape(11.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, hairline),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(11.dp),
+                                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Default.Bolt,
+                                            contentDescription = null,
+                                            tint = minimalAccent,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(5.dp))
+                                        BiDiText(
+                                            text = trickTitle,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = minimalAccent
                                         )
                                     }
                                     BiDiText(

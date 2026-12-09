@@ -49,7 +49,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -69,9 +69,22 @@ import com.example.ui.KonkoorViewModel
 import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.LocalAppThemeController
 import com.example.util.StreakCalculator
+import androidx.compose.material.icons.outlined.Assessment
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Settings
 
 @Composable
 fun ProfileScreen(
+    viewModel: KonkoorViewModel,
+    uiState: KonkoorUiState,
+    nav: CalmNavigator,
+    currentUserId: String?
+) {
+    if (com.example.ui.theme.isMinimalUi()) ProfileScreenMinimal(viewModel = viewModel, uiState = uiState, nav = nav, currentUserId = currentUserId) else ProfileScreenClassic(viewModel = viewModel, uiState = uiState, nav = nav, currentUserId = currentUserId)
+}
+
+@Composable
+private fun ProfileScreenClassic(
     viewModel: KonkoorViewModel,
     uiState: KonkoorUiState,
     nav: CalmNavigator,
@@ -157,7 +170,124 @@ fun ProfileScreen(
 }
 
 @Composable
+private fun ProfileScreenMinimal(
+    viewModel: KonkoorViewModel,
+    uiState: KonkoorUiState,
+    nav: CalmNavigator,
+    currentUserId: String?
+) {
+    // minimal-ui: سرصفحهٔ متنی + آمار ساده در یک کارت تخت؛ ردیف‌ها با آیکون خطی.
+    val colors = MaterialTheme.colorScheme
+
+    val streak = remember(uiState.completedStudyDays) {
+        StreakCalculator.currentStreak(uiState.completedStudyDays)
+    }
+
+    androidx.compose.foundation.lazy.LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("calm_profile_screen"),
+        contentPadding = PaddingValues(bottom = 36.dp)
+    ) {
+        item(key = "profile_content") {
+            Column(Modifier.fillMaxWidth()) {
+                ScreenTitle(
+                    title = "من",
+                    subtitle = "پیشرفت، ذخیره‌ها و تنظیمات"
+                )
+
+                CalmCard(
+                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("profile_hero"),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)
+                ) {
+                    Text(
+                        "داوطلب فرهنگیان ۱۴۰۶",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.onSurface
+                    )
+                    Text(
+                        if (currentUserId != null) "☁ همگام‌سازی ابری فعال" else "ذخیرهٔ امن روی دستگاه",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    HorizontalDivider(thickness = 1.dp, color = colors.outlineVariant)
+                    Spacer(Modifier.height(14.dp))
+                    Row(Modifier.fillMaxWidth()) {
+                        listOf(
+                            faDigits(uiState.completedLessonsCount) to "درس",
+                            faDigits(streak) to "روز پیوسته",
+                            faDigits(uiState.examResults.size) to "آزمون",
+                            faDigits(uiState.bookmarkedLessonsCount) to "نشان‌شده"
+                        ).forEach { (value, label) ->
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    value,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.onSurface,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+
+                SectionHeader("پیشرفت و ذخیره‌ها")
+                GroupCard {
+                    GroupRow(
+                        title = "نشان‌شده‌ها",
+                        subtitle = "درس‌هایی که ذخیره کرده‌ای",
+                        icon = androidx.compose.material.icons.Icons.Outlined.BookmarkBorder,
+                        tint = colors.onSurfaceVariant,
+                        trailingText = faDigits(uiState.bookmarkedLessonsCount),
+                        onClick = { nav.push(Route.Saved) },
+                        modifier = Modifier.testTag("profile_saved_tile")
+                    )
+                    GroupDivider()
+                    GroupRow(
+                        title = "گزارش پیشرفت",
+                        subtitle = "نمودار مطالعه و نقاط ضعف",
+                        icon = androidx.compose.material.icons.Icons.Outlined.Assessment,
+                        tint = colors.onSurfaceVariant,
+                        onClick = { nav.push(Route.Tool(ToolId.PROGRESS_REPORT)) },
+                        modifier = Modifier.testTag("profile_progress_tile")
+                    )
+                }
+
+                SectionHeader("برنامه")
+                GroupCard {
+                    GroupRow(
+                        title = "تنظیمات",
+                        subtitle = "ظاهر، متن، مطالعه، صفحهٔ امروز و حساب",
+                        icon = androidx.compose.material.icons.Icons.Outlined.Settings,
+                        tint = colors.onSurfaceVariant,
+                        onClick = { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS)) },
+                        modifier = Modifier.testTag("profile_settings_tile")
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun SavedLessonsScreen(
+    viewModel: KonkoorViewModel,
+    uiState: KonkoorUiState,
+    nav: CalmNavigator
+) {
+    if (com.example.ui.theme.isMinimalUi()) SavedLessonsScreenMinimal(viewModel = viewModel, uiState = uiState, nav = nav) else SavedLessonsScreenClassic(viewModel = viewModel, uiState = uiState, nav = nav)
+}
+
+@Composable
+private fun SavedLessonsScreenClassic(
     viewModel: KonkoorViewModel,
     uiState: KonkoorUiState,
     nav: CalmNavigator
@@ -192,6 +322,73 @@ fun SavedLessonsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SubjectSvgBadge(subjectId = subId, size = 42.dp, iconSize = 21.dp)
                         Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = lesson.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = "$subjectTitle • ${gradeCaption(lesson.grade)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        IconButton(onClick = { viewModel.toggleBookmark(lesson) }) {
+                            Icon(
+                                imageVector = Icons.Filled.Bookmark,
+                                contentDescription = "حذف نشان",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavedLessonsScreenMinimal(
+    viewModel: KonkoorViewModel,
+    uiState: KonkoorUiState,
+    nav: CalmNavigator
+) {
+    // minimal-ui: ردیف‌های ساده در یک کارت گروهی با خط مویی (بدون نشان رنگی درس).
+    val saved = uiState.bookmarkedLessons
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("saved_lessons_screen"),
+        contentPadding = PaddingValues(bottom = 28.dp)
+    ) {
+        item {
+            BackHeader(
+                title = "نشان‌شده‌ها",
+                subtitle = if (saved.isEmpty()) null else "${faDigits(saved.size)} درس ذخیره شده",
+                onBack = { nav.pop() }
+            )
+        }
+        if (saved.isEmpty()) {
+            item {
+                EmptyStateView("هنوز درسی را نشان نکرده‌ای. از بالای هر درس می‌توانی آن را ذخیره کنی.", art = { m -> com.example.ui.calm.art.BookmarkHeartArt(m) })
+            }
+        } else {
+            items(saved, key = { it.id }) { lesson ->
+                val subId = remember(lesson.id) { lesson.normalizedSubjectId() }
+                val subjectTitle = remember(subId) { SubjectCatalog.getSubjectById(subId).shortTitle }
+                CalmCard(
+                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 5.dp),
+                    onClick = { nav.openLesson(lesson.id) },
+                    contentPadding = PaddingValues(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 12.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = lesson.title,

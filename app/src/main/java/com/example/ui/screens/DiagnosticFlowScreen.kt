@@ -28,7 +28,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +52,7 @@ import com.example.ui.KonkoorViewModel
 import com.example.ui.components.BidiFormatter
 import com.example.ui.theme.resolveDynamicAccent
 import com.example.util.StreakCalculator
+import androidx.compose.foundation.border
 
 /**
  * صفحه تشخیص سطح یک مبحث (§۳ الحاقیه).
@@ -163,6 +164,7 @@ fun DiagnosticFlowScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
+        if (com.example.ui.theme.isMinimalUi()) DiagnosticHeaderMinimal() else
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -262,6 +264,17 @@ private fun DiagnosticLessonPicker(
     onSelectSubject: (String) -> Unit,
     onStartDiagnostic: (ZeroLesson) -> Unit
 ) {
+    if (com.example.ui.theme.isMinimalUi()) DiagnosticLessonPickerMinimal(uiState = uiState, viewModel = viewModel, selectedSubjectId = selectedSubjectId, onSelectSubject = onSelectSubject, onStartDiagnostic = onStartDiagnostic) else DiagnosticLessonPickerClassic(uiState = uiState, viewModel = viewModel, selectedSubjectId = selectedSubjectId, onSelectSubject = onSelectSubject, onStartDiagnostic = onStartDiagnostic)
+}
+
+@Composable
+private fun DiagnosticLessonPickerClassic(
+    uiState: KonkoorUiState,
+    viewModel: KonkoorViewModel,
+    selectedSubjectId: String?,
+    onSelectSubject: (String) -> Unit,
+    onStartDiagnostic: (ZeroLesson) -> Unit
+) {
     val subjects = remember(uiState.allLessons) {
         uiState.allLessons.map { it.normalizedSubjectId() }.distinct().sorted()
     }
@@ -350,6 +363,92 @@ private fun DiagnosticLessonPicker(
     }
 }
 
+/** مینیمال: کارت‌های تخت با خط مویی؛ آیکن کتاب در دایرهٔ ته‌رنگ ملایم (بدون گرادیان). */
+@Composable
+private fun DiagnosticLessonPickerMinimal(
+    uiState: KonkoorUiState,
+    viewModel: KonkoorViewModel,
+    selectedSubjectId: String?,
+    onSelectSubject: (String) -> Unit,
+    onStartDiagnostic: (ZeroLesson) -> Unit
+) {
+    val subjects = remember(uiState.allLessons) {
+        uiState.allLessons.map { it.normalizedSubjectId() }.distinct().sorted()
+    }
+    val activeSubject = selectedSubjectId ?: subjects.firstOrNull()
+    val lessons = remember(uiState.allLessons, activeSubject) {
+        uiState.allLessons.filter { it.normalizedSubjectId() == activeSubject }
+    }
+
+    Text(
+        text = "اول یک درس انتخاب کن:",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(subjects, key = { "diag_subject_$it" }, contentType = { "diag_subject_chip" }) { subjectId ->
+            FilterChip(
+                selected = subjectId == activeSubject,
+                onClick = { onSelectSubject(subjectId) },
+                label = { Text(text = SubjectCatalog.getSubjectById(subjectId).title) }
+            )
+        }
+    }
+    Spacer(modifier = Modifier.height(12.dp))
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(lessons, key = { it.id }) { lesson ->
+            val status = viewModel.adaptiveTopicStatus(lesson)
+            val pickerAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
+            val shape = RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusM)
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(com.example.ui.calm.ds.MinimalTokens.hairline, MaterialTheme.colorScheme.outlineVariant, shape)
+                    .clickable { onStartDiagnostic(lesson) },
+                shape = shape,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .background(pickerAccent.copy(alpha = 0.14f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Default.MenuBook,
+                            contentDescription = null,
+                            tint = pickerAccent,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = lesson.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = AdaptiveUiLabels.topicStatusLabel(status.status),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun DiagnosticQuestionView(
     question: DiagnosticEngine.DiagnosticQuestionItem,
@@ -417,6 +516,16 @@ private fun DiagnosticQuestionView(
 
 @Composable
 private fun DiagnosticResultView(
+    result: DiagnosticEngine.DiagnosticResult,
+    uiState: KonkoorUiState,
+    onOpenLesson: (String) -> Unit,
+    onPickAnother: () -> Unit
+) {
+    if (com.example.ui.theme.isMinimalUi()) DiagnosticResultViewMinimal(result = result, uiState = uiState, onOpenLesson = onOpenLesson, onPickAnother = onPickAnother) else DiagnosticResultViewClassic(result = result, uiState = uiState, onOpenLesson = onOpenLesson, onPickAnother = onPickAnother)
+}
+
+@Composable
+private fun DiagnosticResultViewClassic(
     result: DiagnosticEngine.DiagnosticResult,
     uiState: KonkoorUiState,
     onOpenLesson: (String) -> Unit,
@@ -523,5 +632,137 @@ private fun DiagnosticResultView(
             Text(text = "تشخیص مبحث دیگر", maxLines = 1, softWrap = false)
         }
     }
+    }
+}
+
+/** مینیمال: کارت نتیجه تخت با ته‌رنگ ملایم و خط مویی، بدون سایه و گرادیان؛ دکمهٔ اصلی پر با رنگ تأکیدی. */
+@Composable
+private fun DiagnosticResultViewMinimal(
+    result: DiagnosticEngine.DiagnosticResult,
+    uiState: KonkoorUiState,
+    onOpenLesson: (String) -> Unit,
+    onPickAnother: () -> Unit
+) {
+    val recommendedLesson = androidx.compose.runtime.remember(result.recommendedLessonId, uiState.allLessons) {
+        result.recommendedLessonId?.let { id -> uiState.allLessons.firstOrNull { it.id == id } }
+    }
+    val resultAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
+    val c = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusM)
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(com.example.ui.calm.ds.MinimalTokens.hairline, c.outlineVariant, shape),
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = c.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+    Column(modifier = Modifier.background(resultAccent.copy(alpha = 0.05f)).padding(16.dp)) {
+        Text(
+            text = "نتیجه تشخیص",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            color = c.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = AdaptiveUiLabels.topicStatusLabel(result.status),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            softWrap = false,
+            color = resultAccent
+        )
+        Text(
+            text = AdaptiveUiLabels.topicStatusDescription(result.status),
+            style = MaterialTheme.typography.bodyMedium,
+            color = c.onSurface
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = BidiFormatter.applyPreferredDigits(
+                "تعداد سؤال‌ها: ${result.askedCount} — سطح شواهد: ${AdaptiveUiLabels.evidenceLevelLabel(result.evidenceLevel)}"
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = c.onSurfaceVariant
+        )
+        if (recommendedLesson != null) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "درس پیشنهادی برای شروع:",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+                    .border(com.example.ui.calm.ds.MinimalTokens.hairline, resultAccent.copy(alpha = 0.30f), RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusS))
+                    .clickable { onOpenLesson(recommendedLesson.id) },
+                shape = RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusS),
+                colors = CardDefaults.cardColors(containerColor = resultAccent.copy(alpha = 0.10f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                Text(
+                    text = recommendedLesson.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
+            Button(
+                onClick = { onOpenLesson(recommendedLesson.id) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusS),
+                colors = ButtonDefaults.buttonColors(containerColor = resultAccent),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp)
+            ) {
+                Text(text = "باز کردن درس", maxLines = 1, softWrap = false)
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = onPickAnother,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            shape = RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusS)
+        ) {
+            Text(text = "تشخیص مبحث دیگر", maxLines = 1, softWrap = false)
+        }
+    }
+    }
+}
+
+/** مینیمال: سرصفحهٔ تخت با ته‌رنگ ملایم رنگ اصلی (بدون گرادیان). */
+@Composable
+private fun DiagnosticHeaderMinimal() {
+    val c = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(c.primaryContainer.copy(alpha = 0.35f), RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusM))
+            .border(com.example.ui.calm.ds.MinimalTokens.hairline, c.outlineVariant.copy(alpha = 0.6f), RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusM))
+            .padding(16.dp)
+    ) {
+        Column {
+            Text(
+                text = "تشخیص سطح",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false,
+                color = c.onSurface
+            )
+            Text(
+                text = "چند سؤال کوتاه نشان می‌دهد از این مبحث کجا هستی؛ بعد، درس مناسب برای شروع پیشنهاد می‌شود.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.onSurfaceVariant
+            )
+        }
     }
 }
