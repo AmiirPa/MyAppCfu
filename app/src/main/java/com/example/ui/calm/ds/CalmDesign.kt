@@ -275,100 +275,144 @@ fun ColorScheme.amoledBlack(): ColorScheme = copy(
 )
 
 /**
- * پالت مینیمال (minimal-ui): زمینهٔ تقریباً سفید/تقریباً مشکی، سطح‌های خنثی، و فقط یک رنگ تأکیدی (آبی جوهری).
- * رنگ‌های secondary و tertiary عمداً خاکستری‌اند تا هیچ رنگ دومی در رابط کاربری رقابت نکند.
+ * پالت «مینیمال گرم» (ui-warm): هنوز ساده و تمیز، اما زنده و دوستانه.
+ *  • زمینهٔ روشن کاغذی گرم (#F7F5F0)، سطح‌ها سفید با خط مویی گرم و نرم، متن خاکستری‌سبز تیرهٔ نرم (نه مشکی).
+ *  • حالت تیره مشکی نیست: زغالی‌سبز عمیق (#151C19) با سطح‌های #1D2622 و متن #E6ECE8.
+ *  • رنگ تأکیدی از پالت انتخابی کاربر (مریمی/آبی آرام/اسطوخودوس/شنی/گلبهی) — همان خانوادهٔ رنگ برند کلاسیک؛
+ *    ظرف‌ها (primaryContainer و …) همان رنگ با شفافیت کم روی زمینه‌اند.
  */
 object MinimalScheme {
-    private val AccentLight = Color(0xFF3454C8)
-    private val AccentDark = Color(0xFF9DB0F2)
+    /** پیش‌فرض‌ها (پالت مریمی) برای سازگاری با کدهای قدیمی. */
+    val light: ColorScheme get() = light(CalmPalette.SAGE)
+    val dark: ColorScheme get() = dark(CalmPalette.SAGE)
 
-    val light: ColorScheme = lightColorScheme(
-        primary = AccentLight,
-        onPrimary = Color.White,
-        primaryContainer = Color(0xFFEBEEFA),
-        onPrimaryContainer = Color(0xFF16245A),
-        secondary = Color(0xFF5E5E5E),
-        onSecondary = Color.White,
-        secondaryContainer = Color(0xFFF0F0F0),
-        onSecondaryContainer = Color(0xFF1F1F1F),
-        tertiary = Color(0xFF5E5E5E),
-        onTertiary = Color.White,
-        tertiaryContainer = Color(0xFFF0F0F0),
-        onTertiaryContainer = Color(0xFF1F1F1F),
-        background = Color(0xFFFAFAFA),
-        onBackground = Color(0xFF141414),
-        surface = Color(0xFFFFFFFF),
-        onSurface = Color(0xFF141414),
-        surfaceVariant = Color(0xFFF0F0F0),
-        onSurfaceVariant = Color(0xFF5E5E5E),
-        surfaceTint = Color.Transparent,
-        outline = Color(0xFFA3A3A3),
-        outlineVariant = Color(0xFFE6E6E6),
-        error = Color(0xFFC0392B),
-        onError = Color.White,
-        errorContainer = Color(0xFFFBEAE8),
-        onErrorContainer = Color(0xFF5A1610),
-        inverseSurface = Color(0xFF242424),
-        inverseOnSurface = Color(0xFFF2F2F2),
-        inversePrimary = AccentDark,
-        scrim = Color.Black,
-        surfaceContainerLowest = Color(0xFFFFFFFF),
-        surfaceContainerLow = Color(0xFFFFFFFF),
-        surfaceContainer = Color(0xFFF5F5F5),
-        surfaceContainerHigh = Color(0xFFF2F2F2),
-        surfaceContainerHighest = Color(0xFFEDEDED)
-    )
+    private val PaperBg = Color(0xFFF7F5F0)
+    private val InkLight = Color(0xFF1F2B26)
+    private val InkLightSoft = Color(0xFF5B6862)
+    private val NightBg = Color(0xFF151C19)
+    private val NightSurface = Color(0xFF1D2622)
+    private val InkDark = Color(0xFFE6ECE8)
+    private val InkDarkSoft = Color(0xFFA9B6B0)
 
-    val dark: ColorScheme = darkColorScheme(
-        primary = AccentDark,
-        onPrimary = Color(0xFF0F1A40),
-        primaryContainer = Color(0xFF1E2747),
-        onPrimaryContainer = Color(0xFFDDE4FB),
-        secondary = Color(0xFFB0B0B0),
-        onSecondary = Color(0xFF141414),
-        secondaryContainer = Color(0xFF262626),
-        onSecondaryContainer = Color(0xFFE6E6E6),
-        tertiary = Color(0xFFB0B0B0),
-        onTertiary = Color(0xFF141414),
-        tertiaryContainer = Color(0xFF262626),
-        onTertiaryContainer = Color(0xFFE6E6E6),
-        background = Color(0xFF121212),
-        onBackground = Color(0xFFEDEDED),
-        surface = Color(0xFF171717),
-        onSurface = Color(0xFFEDEDED),
-        surfaceVariant = Color(0xFF232323),
-        onSurfaceVariant = Color(0xFFA6A6A6),
-        surfaceTint = Color.Transparent,
-        outline = Color(0xFF6E6E6E),
-        outlineVariant = Color(0xFF2B2B2B),
-        error = Color(0xFFF0A49B),
-        onError = Color(0xFF4A120C),
-        errorContainer = Color(0xFF4A1E19),
-        onErrorContainer = Color(0xFFFBEAE8),
-        inverseSurface = Color(0xFFEDEDED),
-        inverseOnSurface = Color(0xFF242424),
-        inversePrimary = AccentLight,
-        scrim = Color.Black,
-        surfaceContainerLowest = Color(0xFF0E0E0E),
-        surfaceContainerLow = Color(0xFF171717),
-        surfaceContainer = Color(0xFF1A1A1A),
-        surfaceContainerHigh = Color(0xFF1E1E1E),
-        surfaceContainerHighest = Color(0xFF252525)
-    )
+    private fun m(a: Color, b: Color, t: Float): Color = androidx.compose.ui.graphics.lerp(a, b, t)
+
+    /** رنگ‌های پایهٔ هر پالت (روشن/تیره) — همان خانوادهٔ پالت‌های کلاسیک. */
+    private data class Accents(val primary: Color, val secondary: Color, val tertiary: Color)
+
+    private fun accentsLight(p: CalmPalette): Accents = when (p) {
+        CalmPalette.SAGE -> Accents(Color(0xFF3F6E5B), Color(0xFF5C6F86), Color(0xFFA0703A))
+        CalmPalette.OCEAN -> Accents(Color(0xFF33628A), Color(0xFF4E7A70), Color(0xFF9A6A3E))
+        CalmPalette.LAVENDER -> Accents(Color(0xFF5D559B), Color(0xFF6E6380), Color(0xFF9C5D6E))
+        CalmPalette.SAND -> Accents(Color(0xFF85592F), Color(0xFF5F6F5A), Color(0xFF4D6F86))
+        CalmPalette.ROSE -> Accents(Color(0xFF934B5A), Color(0xFF6F6276), Color(0xFF52745F))
+    }
+
+    private fun accentsDark(p: CalmPalette): Accents = when (p) {
+        CalmPalette.SAGE -> Accents(Color(0xFF9DD3BC), Color(0xFFB3C6DD), Color(0xFFE7C08E))
+        CalmPalette.OCEAN -> Accents(Color(0xFFA3C9EC), Color(0xFFA9D1C5), Color(0xFFE5C19B))
+        CalmPalette.LAVENDER -> Accents(Color(0xFFC6C0F2), Color(0xFFD1C3DE), Color(0xFFEFB5C3))
+        CalmPalette.SAND -> Accents(Color(0xFFEBC199), Color(0xFFC2D2B9), Color(0xFFAFCBE0))
+        CalmPalette.ROSE -> Accents(Color(0xFFF0B3BF), Color(0xFFD5C5DA), Color(0xFFAFD3BB))
+    }
+
+    fun light(palette: CalmPalette): ColorScheme {
+        val a = accentsLight(palette)
+        val bg = if (palette == CalmPalette.SAGE) PaperBg else m(PaperBg, a.primary, 0.025f)
+        return lightColorScheme(
+            primary = a.primary,
+            onPrimary = Color.White,
+            primaryContainer = m(Color.White, a.primary, 0.13f),
+            onPrimaryContainer = m(a.primary, Color.Black, 0.45f),
+            secondary = a.secondary,
+            onSecondary = Color.White,
+            secondaryContainer = m(Color.White, a.secondary, 0.13f),
+            onSecondaryContainer = m(a.secondary, Color.Black, 0.5f),
+            tertiary = a.tertiary,
+            onTertiary = Color.White,
+            tertiaryContainer = m(Color.White, a.tertiary, 0.14f),
+            onTertiaryContainer = m(a.tertiary, Color.Black, 0.5f),
+            background = bg,
+            onBackground = InkLight,
+            surface = Color.White,
+            onSurface = InkLight,
+            surfaceVariant = m(bg, a.primary, 0.07f),
+            onSurfaceVariant = InkLightSoft,
+            surfaceTint = Color.Transparent,
+            outline = Color(0xFF98A09A),
+            outlineVariant = m(Color(0xFFE9E5DC), a.primary, 0.05f),
+            error = Color(0xFFB3423A),
+            onError = Color.White,
+            errorContainer = Color(0xFFF8E4E0),
+            onErrorContainer = Color(0xFF4A120D),
+            inverseSurface = Color(0xFF2B3430),
+            inverseOnSurface = Color(0xFFEFF2EF),
+            inversePrimary = m(a.primary, Color.White, 0.55f),
+            scrim = Color.Black,
+            surfaceContainerLowest = Color.White,
+            surfaceContainerLow = m(Color.White, bg, 0.5f),
+            surfaceContainer = m(bg, a.primary, 0.035f),
+            surfaceContainerHigh = m(bg, a.primary, 0.06f),
+            surfaceContainerHighest = m(bg, a.primary, 0.09f)
+        )
+    }
+
+    fun dark(palette: CalmPalette): ColorScheme {
+        val a = accentsDark(palette)
+        val bg = if (palette == CalmPalette.SAGE) NightBg else m(m(NightBg, Color(0xFF17191C), 0.6f), a.primary, 0.035f)
+        val surface = if (palette == CalmPalette.SAGE) NightSurface else m(bg, a.primary, 0.06f).let { m(it, Color.White, 0.025f) }
+        return darkColorScheme(
+            primary = a.primary,
+            onPrimary = m(a.primary, Color.Black, 0.78f),
+            primaryContainer = m(surface, a.primary, 0.2f),
+            onPrimaryContainer = m(a.primary, Color.White, 0.55f),
+            secondary = a.secondary,
+            onSecondary = m(a.secondary, Color.Black, 0.78f),
+            secondaryContainer = m(surface, a.secondary, 0.18f),
+            onSecondaryContainer = m(a.secondary, Color.White, 0.55f),
+            tertiary = a.tertiary,
+            onTertiary = m(a.tertiary, Color.Black, 0.78f),
+            tertiaryContainer = m(surface, a.tertiary, 0.18f),
+            onTertiaryContainer = m(a.tertiary, Color.White, 0.55f),
+            background = bg,
+            onBackground = InkDark,
+            surface = surface,
+            onSurface = InkDark,
+            surfaceVariant = m(surface, a.primary, 0.08f),
+            onSurfaceVariant = InkDarkSoft,
+            surfaceTint = Color.Transparent,
+            outline = Color(0xFF6F7C76),
+            outlineVariant = m(surface, Color.White, 0.07f),
+            error = Color(0xFFF2A79F),
+            onError = Color(0xFF5A1712),
+            errorContainer = Color(0xFF5A2621),
+            onErrorContainer = Color(0xFFF8DEDA),
+            inverseSurface = InkDark,
+            inverseOnSurface = Color(0xFF26302B),
+            inversePrimary = m(a.primary, Color.Black, 0.45f),
+            scrim = Color.Black,
+            surfaceContainerLowest = m(bg, Color.Black, 0.25f),
+            surfaceContainerLow = m(bg, surface, 0.6f),
+            surfaceContainer = surface,
+            surfaceContainerHigh = m(surface, a.primary, 0.05f).let { m(it, Color.White, 0.03f) },
+            surfaceContainerHighest = m(surface, a.primary, 0.08f).let { m(it, Color.White, 0.05f) }
+        )
+    }
 }
 
 /**
- * توکن‌های مشترک سبک مینیمال (docs/ui-dual-style-plan.md §۲). همهٔ مسیرهای «*Minimal» از این‌ها استفاده کنند.
+ * توکن‌های مشترک سبک «مینیمال گرم» (docs/ui-dual-style-plan.md §۲). همهٔ مسیرهای «*Minimal» از این‌ها استفاده کنند.
  */
 object MinimalTokens {
-    /** گوشه‌ها: ۶/۸/۱۲/۱۴/۱۶. */
-    val radiusXs = 6.dp
-    val radiusS = 8.dp
-    val radiusM = 12.dp
-    val radiusL = 14.dp
-    val radiusXl = 16.dp
+    /** گوشه‌ها: ۸/۱۲/۱۶/۱۸/۲۰ — نرم و دوستانه. */
+    val radiusXs = 8.dp
+    val radiusS = 12.dp
+    val radiusM = 16.dp
+    val radiusL = 18.dp
+    val radiusXl = 20.dp
     /** ضخامت خط مویی کارت‌ها و جداکننده‌ها. */
     val hairline = 1.dp
+    /** سایهٔ بسیار نرم کارت‌ها (فقط روشن). */
+    val cardElevation = 1.dp
     /** حاشیهٔ افقی صفحه. */
     val screenPadding = 20.dp
     /** فاصلهٔ بالای سرتیتر هر بخش. */
@@ -384,7 +428,10 @@ object MinimalTokens {
     /** ارتفاع دکمه‌ها. */
     val buttonHeight = 48.dp
     /** ضخامت نوار پیشرفت. */
-    val progressHeight = 4.dp
+    val progressHeight = 5.dp
+    /** شفافیت زمینهٔ کاشی‌ها/تراشه‌های رنگی ملایم. */
+    const val tintAlpha = 0.13f
+    const val tintAlphaDark = 0.20f
 
     fun shapes(): androidx.compose.material3.Shapes = androidx.compose.material3.Shapes(
         extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(radiusXs),

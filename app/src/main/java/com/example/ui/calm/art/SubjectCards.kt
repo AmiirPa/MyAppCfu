@@ -30,6 +30,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
@@ -231,7 +232,6 @@ private fun IllustratedSubjectCardClassic(
     }
 }
 
-@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun IllustratedSubjectCardMinimal(
     subjectId: String,
@@ -243,25 +243,51 @@ private fun IllustratedSubjectCardMinimal(
     modifier: Modifier = Modifier,
     badge: String? = null
 ) {
-    // minimal-ui: ردیف تخت با خط مویی؛ بدون جلد، موج رنگی، هاله یا سایه.
+    // مینیمال گرم: کارت سفید با خط مویی گرم و سایهٔ بسیار نرم؛ جلد کوچک کتاب داخل کاشی رنگی ملایم،
+    // نوار و درصد پیشرفت به رنگ نرم همان درس (بدون موج رنگی، هاله یا سایهٔ بزرگ).
     val c = MaterialTheme.colorScheme
+    val dark = c.background.red < 0.5f
+    val tint = com.example.ui.calm.warmAccent(accent)
+    val showArt = com.example.ui.calm.warmArtOn()
+    val shape = MaterialTheme.shapes.large
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.large,
+        shape = shape,
         color = c.surface,
         border = BorderStroke(1.dp, c.outlineVariant),
         shadowElevation = 0.dp,
-        modifier = modifier
+        modifier = modifier.then(
+            if (!dark) Modifier.shadow(1.dp, shape, clip = false, ambientColor = tint.copy(alpha = 0.25f), spotColor = tint.copy(alpha = 0.25f)) else Modifier
+        )
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Box(
+                Modifier
+                    .size(width = 56.dp, height = 64.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(com.example.ui.calm.warmTint(tint)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (showArt) {
+                    com.example.ui.calm.WarmSubjectThumb(subjectId, width = 36.dp, modifier = Modifier.testTag("subject_cover_$subjectId"))
+                } else {
+                    androidx.compose.material3.Icon(
+                        imageVector = com.example.ui.calm.CalmSvgIcons.forSubject(subjectId),
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     color = c.onSurface,
                     maxLines = 4,
                     overflow = TextOverflow.Ellipsis
@@ -275,23 +301,29 @@ private fun IllustratedSubjectCardMinimal(
                     overflow = TextOverflow.Ellipsis
                 )
                 if (badge != null) {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         badge,
                         style = MaterialTheme.typography.labelSmall,
-                        color = c.onSurfaceVariant,
+                        fontWeight = FontWeight.SemiBold,
+                        color = tint,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(com.example.ui.calm.warmTint(tint, 0.8f))
+                            .padding(horizontal = 10.dp, vertical = 3.dp)
                     )
                 }
                 Spacer(Modifier.height(10.dp))
-                com.example.ui.calm.ThinProgress(fraction, height = 3.dp)
+                com.example.ui.calm.ThinProgress(fraction, height = 5.dp, barColor = tint)
             }
             Spacer(Modifier.width(12.dp))
             Text(
                 "${com.example.ui.calm.faDigits((fraction.coerceIn(0f, 1f) * 100).toInt())}٪",
                 style = MaterialTheme.typography.labelMedium,
-                color = c.onSurfaceVariant
+                fontWeight = FontWeight.SemiBold,
+                color = tint
             )
         }
     }
@@ -321,9 +353,10 @@ private fun MiniProgressRingClassic(fraction: Float, color: Color, modifier: Mod
 
 @Composable
 private fun MiniProgressRingMinimal(fraction: Float, color: Color, modifier: Modifier = Modifier) {
-    val track = MaterialTheme.colorScheme.outlineVariant
+    val tint = com.example.ui.calm.warmAccent(color)
+    val track = tint.copy(alpha = 0.16f)
     val f = fraction.coerceIn(0f, 1f)
-    val colors = listOf(MaterialTheme.colorScheme.primary)
+    val colors = listOf(tint)
     Box(modifier, contentAlignment = Alignment.Center) {
         GradientProgressRing(fraction = f, colors = colors, track = track, stroke = 3.dp, modifier = Modifier.fillMaxSize())
         Text(

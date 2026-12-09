@@ -880,16 +880,22 @@ private fun SectionKickerClassic(text: String, kind: com.example.ui.calm.art.Gly
 
 @Composable
 private fun SectionKickerMinimal(text: String, kind: com.example.ui.calm.art.GlyphKind = com.example.ui.calm.art.GlyphKind.INTRO) {
-    // minimal-ui: برچسب بخش = نشانهٔ خطی خنثی + متن؛ بدون کپسول گرادیانی.
+    // مینیمال گرم: برچسب بخش = کپسول رنگی ملایم با نشانهٔ رنگی (بدون گرادیان).
     val c = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        com.example.ui.calm.art.GlyphBadge(kind, c.primary, size = 22.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(warmTint(c.primary, 0.7f))
+            .padding(start = 4.dp, end = 12.dp, top = 3.dp, bottom = 3.dp)
+    ) {
+        com.example.ui.calm.art.GlyphBadge(kind, c.primary, size = 24.dp)
         Spacer(Modifier.width(6.dp))
         Text(
             text,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
-            color = c.onSurfaceVariant
+            color = c.primary
         )
     }
     Spacer(Modifier.height(10.dp))
@@ -1154,6 +1160,13 @@ private fun IntroSectionMinimal(
         titleLarge = false,
         titleMaxLines = 4,
         tag = "lesson_hero",
+        // مینیمال گرم: جلد کوچک کتابِ همین درس داخل کاشی رنگی ملایم (به‌جای هنر پهن متحرک)
+        artSize = 104.dp,
+        art = { m ->
+            Box(m, contentAlignment = Alignment.Center) {
+                WarmBookThumb(subjectId, lesson.grade, width = 40.dp)
+            }
+        },
         footer = {
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

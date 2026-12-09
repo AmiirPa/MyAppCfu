@@ -1402,12 +1402,12 @@ private fun SubjectSvgBadgeMinimal(
 ) {
     val meta = androidx.compose.runtime.remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val accent = readableAccent(meta.color)
-    // v7 فوق‌گرافیکی: کاشی «جواهری» با گرادیان رنگ درس، برق ملایم بالای کاشی و آیکون سفید.
+    // مینیمال گرم: کاشی نرم با زمینهٔ کم‌رنگ رنگ درس و آیکون به رنگ همان درس.
     GemTile(accent = meta.color, size = size, shape = RoundedCornerShape(size * 0.32f), modifier = modifier) {
         Icon(
             imageVector = CalmSvgIcons.forSubject(subjectId),
             contentDescription = meta.shortTitle,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = accent,
             modifier = Modifier.size(iconSize)
         )
     }
@@ -1453,11 +1453,11 @@ private fun GemTileClassic(accent: Color, size: Dp, shape: androidx.compose.ui.g
     ) { content() }
 }
 
-@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun GemTileMinimal(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    // مینیمال گرم: کاشی تخت با زمینهٔ کم‌رنگ همان رنگ (بدون گرادیان، برق و سایه).
     Box(
-        modifier = modifier.size(size),
+        modifier = modifier.size(size).clip(shape).background(warmTint(accent)),
         contentAlignment = Alignment.Center
     ) { content() }
 }
@@ -1511,7 +1511,7 @@ private fun SvgIconBoxMinimal(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = warmAccent(tint),
             modifier = Modifier.size(iconSize)
         )
     }

@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
@@ -341,48 +342,64 @@ private fun IllustratedHeroMinimal(
     footer: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val c = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.medium
     var base = modifier.fillMaxWidth()
     if (tag != null) base = base.testTag(tag)
-    if (onClick != null) {
+    val showArt = art != null && com.example.ui.calm.warmArtOn()
+    val carded = onClick != null || showArt
+    if (carded) {
+        // مینیمال گرم: قاب = کارت گرد با زمینهٔ رنگی بسیار ملایم (بدون گرادیان، شیشه یا سایهٔ بزرگ).
         base = base
-            .clip(shape)
+            .clip(RoundedCornerShape(20.dp))
             .background(c.surface)
-            .border(androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant), shape)
-            .clickable(onClick = onClick)
+            .background(com.example.ui.calm.warmTint(accent, 0.55f))
+        if (onClick != null) base = base.clickable(onClick = onClick)
     }
-    Column(base.padding(if (onClick != null) 20.dp else 4.dp)) {
+    Column(base.padding(if (carded) 20.dp else 4.dp)) {
         if (onBack != null) {
             GlassIconButton(onClick = onBack, description = "بازگشت")
             Spacer(Modifier.height(8.dp))
         }
-        if (eyebrow != null) {
-            Text(
-                eyebrow,
-                style = MaterialTheme.typography.labelLarge,
-                color = c.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(2.dp))
-        }
-        Text(
-            title,
-            style = if (titleLarge) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = c.onBackground,
-            maxLines = titleMaxLines,
-            overflow = TextOverflow.Ellipsis
-        )
-        if (!subtitle.isNullOrBlank()) {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = c.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                if (eyebrow != null) {
+                    Text(
+                        eyebrow,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = com.example.ui.calm.warmAccent(accent),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(2.dp))
+                }
+                Text(
+                    title,
+                    style = if (titleLarge) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = c.onBackground,
+                    maxLines = titleMaxLines,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!subtitle.isNullOrBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.onSurfaceVariant,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            if (showArt) {
+                Spacer(Modifier.width(12.dp))
+                // تصویر کوچک داخل کاشی گرد نرم (جای مدال شیشه‌ای کلاسیک)
+                com.example.ui.calm.WarmArtTile(
+                    size = (artSize * 0.66f).coerceIn(56.dp, 84.dp),
+                    accent = accent,
+                    corner = 20.dp,
+                    modifier = artModifier
+                ) { m -> art?.invoke(m) }
+            }
         }
         if (footer != null) {
             Spacer(Modifier.height(16.dp))
@@ -468,9 +485,17 @@ private fun ArtMedallionClassic(size: Dp, modifier: Modifier = Modifier, art: @C
     }
 }
 
-@Suppress("UNUSED_PARAMETER")
 @Composable
-private fun ArtMedallionMinimal(size: Dp, modifier: Modifier = Modifier, art: @Composable (Modifier) -> Unit) = Unit
+private fun ArtMedallionMinimal(size: Dp, modifier: Modifier = Modifier, art: @Composable (Modifier) -> Unit) {
+    // مینیمال گرم: همان تصویر، کوچک و ایستا داخل کاشی گرد نرم (بدون حلقهٔ نور، شناوری و درخشش).
+    if (!com.example.ui.calm.warmArtOn()) return
+    com.example.ui.calm.WarmArtTile(
+        size = (size * 0.72f).coerceIn(48.dp, 84.dp),
+        accent = MaterialTheme.colorScheme.primary,
+        corner = 18.dp,
+        modifier = modifier
+    ) { m -> art(m) }
+}
 
 /** دکمهٔ گرد شیشه‌ای (بازگشت) روی قاب‌های رنگی. پیکان در RTL خودبه‌خود آینه می‌شود. */
 @Composable
@@ -546,10 +571,10 @@ private fun HeroRingMinimal(fraction: Float, size: Dp = 64.dp, stroke: Dp = 6.dp
     val f = fraction.coerceIn(0f, 1f)
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val w = (stroke.toPx() * 0.6f).coerceAtLeast(2f)
+            val w = (stroke.toPx() * 0.8f).coerceAtLeast(3f)
             val d = this.size.minDimension - w
             val tl = Offset(w / 2, w / 2)
-            drawArc(c.outlineVariant, 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
+            drawArc(c.primary.copy(alpha = 0.14f), 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
             if (f > 0f) drawArc(c.primary, -90f, 360f * f, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
         }
         if (label != null) {
@@ -601,14 +626,14 @@ private fun HeroBarMinimal(fraction: Float, modifier: Modifier = Modifier) {
     Box(
         modifier
             .fillMaxWidth()
-            .height(4.dp)
-            .clip(RoundedCornerShape(2.dp))
-            .background(c.surfaceVariant)
+            .height(5.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .background(c.primary.copy(alpha = 0.14f))
             .drawBehind {
                 if (f > 0f) {
                     val wpx = size.width * f
                     val left = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - wpx else 0f
-                    drawRect(c.primary, topLeft = Offset(left, 0f), size = Size(wpx, size.height))
+                    drawRoundRect(c.primary, topLeft = Offset(left, 0f), size = Size(wpx, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2, size.height / 2))
                 }
             }
     )
@@ -641,17 +666,19 @@ private fun GlassChipClassic(text: String, modifier: Modifier = Modifier, strong
 @Suppress("UNUSED_PARAMETER")
 @Composable
 private fun GlassChipMinimal(text: String, modifier: Modifier = Modifier, strong: Boolean = false) {
+    // مینیمال گرم: تراشهٔ رنگی ملایم (زمینهٔ کم‌رنگ رنگ تأکیدی).
     val c = MaterialTheme.colorScheme
     Text(
         text,
         style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Medium,
-        color = c.onSurfaceVariant,
+        fontWeight = if (strong) FontWeight.SemiBold else FontWeight.Medium,
+        color = if (strong) c.onPrimaryContainer else c.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
-            .border(androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant), RoundedCornerShape(999.dp))
-            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (strong) c.primaryContainer else com.example.ui.calm.warmTint(c.primary, 0.6f))
+            .padding(horizontal = 12.dp, vertical = 5.dp)
     )
 }
 
@@ -870,7 +897,6 @@ private fun ArtTileClassic(
     }
 }
 
-@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun ArtTileMinimal(
     title: String,
@@ -882,8 +908,10 @@ private fun ArtTileMinimal(
     tag: String? = null,
     art: @Composable (Modifier) -> Unit
 ) {
+    // مینیمال گرم: کارت سفید با زمینهٔ رنگی بسیار ملایم + تصویر کوچک در کاشی گرد (بدون گرادیان و سایهٔ بزرگ).
     val c = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.medium
+    val shape = MaterialTheme.shapes.large
+    val showArt = com.example.ui.calm.warmArtOn()
     Surface(
         onClick = onClick,
         shape = shape,
@@ -891,11 +919,13 @@ private fun ArtTileMinimal(
         border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant),
         modifier = modifier.let { if (tag != null) it.testTag(tag) else it }
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            if (badge != null) {
-                GlassChip(badge)
-                Spacer(Modifier.height(10.dp))
+        Column(Modifier.background(com.example.ui.calm.warmTint(accent, 0.45f)).fillMaxWidth().padding(16.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                if (showArt) com.example.ui.calm.WarmArtTile(size = 56.dp, accent = accent, corner = 16.dp) { m -> art(m) }
+                Spacer(Modifier.weight(1f))
+                if (badge != null) GlassChip(badge)
             }
+            Spacer(Modifier.height(10.dp))
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(2.dp))
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)

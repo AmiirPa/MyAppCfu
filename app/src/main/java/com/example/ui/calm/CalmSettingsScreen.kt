@@ -87,7 +87,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 ) { i -> com.example.ui.theme.UiStyleState.update(context, styles[i]) }
                 SettingHint(
                     if (style == com.example.ui.theme.UiStyle.MINIMAL)
-                        "ساده و تخت: یک رنگ تأکیدی، بدون تصاویر تزئینی و پس‌زمینه. شکل‌ها و نمودارهای آموزشی درس‌ها همیشه نمایش داده می‌شوند."
+                        "ساده و گرم: رنگ‌های نرم هر درس، تصویرهای کوچک، بدون شلوغی و پس‌زمینهٔ تزئینی. شکل‌ها و نمودارهای آموزشی درس‌ها همیشه نمایش داده می‌شوند."
                     else "رابط کاربری کامل با همهٔ تصاویر، رنگ‌ها، کارت‌ها، انیمیشن‌ها و پس‌زمینه‌ها."
                 )
             }
@@ -116,7 +116,16 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     }
                 }
                 SettingHint("«مشکی» برای صفحه‌های OLED و صرفه‌جویی باتری است.")
-                // پالت، رنگ پویا و پس‌زمینه فقط در سبک کلاسیک اثر دارند (در مینیمال پنهان‌اند، نه حذف).
+                // مینیمال گرم: پالت انتخابی رنگ تأکیدی را می‌سازد؛ رنگ پویا و پس‌زمینه فقط در کلاسیک (در مینیمال پنهان‌اند، نه حذف).
+                if (com.example.ui.theme.isMinimalUi()) {
+                    SettingDivider()
+                    SettingLabel("رنگ‌ها")
+                    PaletteRow(
+                        selected = prefs.palette,
+                        enabled = true,
+                        onSelect = { p -> prefs.updatePalette(p) }
+                    )
+                }
                 if (!com.example.ui.theme.isMinimalUi()) {
                 SettingDivider()
                 SettingLabel("رنگ‌ها")

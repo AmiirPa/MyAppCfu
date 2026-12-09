@@ -442,11 +442,15 @@ private fun TodayHeaderMinimal(daysLeft: Int, fraction: Float, night: Boolean, o
     val c = MaterialTheme.colorScheme
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val pct = "${faDigits((fraction * 100).toInt())}٪"
+    val isNight = night || hour >= 19 || hour < 5
     IllustratedHero(
         title = "امروز",
         eyebrow = greetingFor(hour),
         subtitle = "یک قدم کوچک، هر روز.",
         accent = c.primary,
+        // مینیمال گرم: همان صحنهٔ میز مطالعه، کوچک و ایستا داخل کاشی گرد نرم
+        art = { m -> StudyDeskScene(m, night = isNight) },
+        artSize = 116.dp,
         tag = "today_hero",
         modifier = Modifier.padding(start = Space.screen, end = Space.screen, top = Space.l, bottom = Space.s),
         footer = {
@@ -531,15 +535,14 @@ private fun StartLevelChipMinimal(level: StartLevel?, onChange: (StartLevel) -> 
             Surface(
                 onClick = { onChange(l) },
                 shape = RoundedCornerShape(Radius.s),
-                color = Color.Transparent,
-                border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) c.primary else c.outlineVariant),
+                color = if (selected) c.primaryContainer else c.surfaceContainerHigh,
                 modifier = Modifier.heightIn(min = 36.dp).testTag("start_level_${l.name.lowercase()}")
             ) {
                 Text(
                     text = if (l == StartLevel.FROM_ZERO) "شروع از صفر" else "پایه‌ها را بلدم",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (selected) c.primary else c.onSurfaceVariant,
+                    color = if (selected) c.onPrimaryContainer else c.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = Space.m, vertical = Space.s)
                 )
             }
@@ -681,9 +684,9 @@ private fun NextLessonCardMinimal(pick: TodayPick, done: Int, total: Int, onOpen
     val lesson = pick.lesson
     val subjectId = remember(lesson.id) { lesson.normalizedSubjectId() }
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val accent = c.primary // minimal-ui: تنها رنگ تأکیدی
+    val accent = readableAccent(meta.color) // مینیمال گرم: رنگ ملایم همان درس
     val dark = c.background.red < 0.5f
-    val showArt = com.example.ui.calm.art.illustrationsOn()
+    val showArt = warmArtOn()
     val caption = remember(lesson.id) {
         if (lesson.isFromZeroFoundation()) "پایه از صفر"
         else listOfNotNull(bookTitleFor(subjectId, lesson.grade), bookEditionLabel(lesson.grade)).joinToString(" · ")
@@ -703,15 +706,43 @@ private fun NextLessonCardMinimal(pick: TodayPick, done: Int, total: Int, onOpen
             contentPadding = PaddingValues(Space.xl),
             modifier = Modifier.testTag("today_next_lesson_card")
         ) {
-            Text(
-                listOf(meta.shortTitle, caption).filter { it.isNotBlank() }.joinToString(" · "),
-                style = MaterialTheme.typography.labelLarge,
-                color = c.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("today_next_lesson_book")
-            )
-            Spacer(Modifier.height(Space.s))
+            // سرِ کارت: جلد کوچک کتاب همین درس داخل کاشی رنگی ملایم + نام درس به رنگ خودش
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("today_next_lesson_book")) {
+                if (showArt) {
+                    Box(
+                        Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(warmTint(accent)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        WarmBookThumb(subjectId, lesson.grade, width = 32.dp)
+                    }
+                } else {
+                    SubjectSvgBadge(subjectId = subjectId, size = 44.dp, iconSize = 22.dp)
+                }
+                Spacer(Modifier.width(Space.m))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        meta.shortTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = accent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (caption.isNotBlank()) {
+                        Text(
+                            caption,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = c.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(Space.l))
             Text(
                 displayLessonTitle(lesson),
                 style = MaterialTheme.typography.titleLarge,
@@ -734,12 +765,13 @@ private fun NextLessonCardMinimal(pick: TodayPick, done: Int, total: Int, onOpen
                     )
                     if (total > 0) {
                         Spacer(Modifier.height(Space.xs))
-                        ThinProgress(done.toFloat() / total, height = 4.dp, barColor = accent, modifier = Modifier.widthIn(max = 160.dp))
+                        ThinProgress(done.toFloat() / total, height = 5.dp, barColor = accent, modifier = Modifier.widthIn(max = 160.dp))
                     }
                 }
                 Spacer(Modifier.width(Space.m))
                 PrimaryAction(
                     text = if (done > 0) "ادامه" else "شروع",
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
                     onClick = onOpen,
                     modifier = Modifier.testTag("today_start_button")
                 )
@@ -780,7 +812,12 @@ private fun SectionLabelRowMinimal(title: String, badge: String, accent: Color) 
         Text(
             badge,
             style = MaterialTheme.typography.labelMedium,
-            color = c.onSurfaceVariant
+            fontWeight = FontWeight.SemiBold,
+            color = accent,
+            modifier = Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .background(warmTint(accent))
+                .padding(horizontal = Space.m, vertical = Space.xxs + 1.dp)
         )
     }
 }
@@ -846,6 +883,10 @@ private fun FoundationHintRowMinimal(lesson: com.example.data.curriculum.ZeroLes
         contentPadding = PaddingValues(horizontal = Space.l, vertical = Space.m)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (warmArtOn()) {
+                WarmArtTile(size = 48.dp, accent = c.tertiary, corner = 14.dp, artScale = 0.8f) { m -> com.example.ui.calm.art.LessonThumb(lesson, m.clip(RoundedCornerShape(8.dp))) }
+                Spacer(Modifier.width(Space.m))
+            }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 Text(
@@ -1049,7 +1090,7 @@ private fun WeekCardBodyMinimal(
                     )
                     Spacer(Modifier.height(Space.xs))
                     val fill = c.primary
-                    val track = c.outlineVariant
+                    val track = c.primary.copy(alpha = 0.18f)
                     val glowC = c.tertiary
                     val onFill = c.onPrimary
                     Canvas(Modifier.size(30.dp)) {

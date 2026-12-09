@@ -64,12 +64,15 @@ private fun GlyphBadgeClassic(kind: GlyphKind, color: Color, size: Dp = 26.dp, m
     }
 }
 
-@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun GlyphBadgeMinimal(kind: GlyphKind, color: Color, size: Dp = 26.dp, modifier: Modifier = Modifier) {
-    val ink = MaterialTheme.colorScheme.onSurfaceVariant
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        AnimatedGlyph(kind, ink, Modifier.size(size * 0.8f), color2 = ink)
+    // مینیمال گرم: دایرهٔ تخت با زمینهٔ کم‌رنگ همان رنگ و نشانهٔ رنگی (بدون گرادیان).
+    val tint = com.example.ui.calm.warmAccent(color)
+    Box(
+        modifier.size(size).clip(CircleShape).background(com.example.ui.calm.warmTint(tint)),
+        contentAlignment = Alignment.Center
+    ) {
+        AnimatedGlyph(kind, tint, Modifier.size(size * 0.72f))
     }
 }
 
@@ -93,12 +96,15 @@ private fun GlyphTileClassic(kind: GlyphKind, color: Color, size: Dp = 54.dp, mo
     }
 }
 
-@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun GlyphTileMinimal(kind: GlyphKind, color: Color, size: Dp = 54.dp, modifier: Modifier = Modifier) {
-    val ink = MaterialTheme.colorScheme.onSurfaceVariant
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        AnimatedGlyph(kind, ink, Modifier.size(size * 0.62f), color2 = ink)
+    // مینیمال گرم: کاشی گرد تخت با زمینهٔ کم‌رنگ و نشانهٔ رنگی.
+    val tint = com.example.ui.calm.warmAccent(color)
+    Box(
+        modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(com.example.ui.calm.warmTint(tint)),
+        contentAlignment = Alignment.Center
+    ) {
+        AnimatedGlyph(kind, tint, Modifier.size(size * 0.66f))
     }
 }
 

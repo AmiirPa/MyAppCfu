@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -268,11 +269,11 @@ private fun FoundationsEntryCardMinimal(uiState: KonkoorUiState, onClick: () -> 
     androidx.compose.material3.Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
+        // مینیمال گرم: کارت تُنال با زمینهٔ کم‌رنگ رنگ سوم (کهربایی ملایم)، بدون گرادیان.
         color = c.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant),
         modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("foundations_entry")
     ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.background(warmTint(c.tertiary, 0.9f)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("پایه‌های لازم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface)
                 Spacer(Modifier.height(2.dp))
@@ -284,10 +285,14 @@ private fun FoundationsEntryCardMinimal(uiState: KonkoorUiState, onClick: () -> 
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("${faDigits(p.done)} از ${faDigits(p.total)}", style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${faDigits(p.done)} از ${faDigits(p.total)}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.tertiary)
+                    Spacer(Modifier.width(10.dp))
+                    ThinProgress(if (p.total <= 0) 0f else p.done.toFloat() / p.total, height = 5.dp, barColor = c.tertiary, modifier = Modifier.weight(1f))
+                }
             }
-            Spacer(Modifier.width(8.dp))
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(12.dp))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = c.tertiary, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -337,14 +342,18 @@ private fun FarhangianHeroCardMinimal(summary: SubjectSummary, onClick: () -> Un
         accent = summary.meta.color,
         onClick = onClick,
         titleLarge = false,
+        artSize = 104.dp,
         tag = "farhangian_hero",
+        // مینیمال گرم: همان تصویر کلاه فارغ‌التحصیلی، کوچک داخل کاشی گرد نرم
+        art = { m -> com.example.ui.calm.art.SubjectIllustration(summary.meta.id, m) },
         modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 8.dp),
         footer = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "${faDigits(summary.done)} از ${faDigits(summary.total)} درس",
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.width(12.dp))
                 com.example.ui.calm.art.HeroBar(summary.fraction, Modifier.weight(1f))

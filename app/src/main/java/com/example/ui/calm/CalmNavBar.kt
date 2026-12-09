@@ -20,6 +20,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -169,9 +171,10 @@ private fun CalmBottomBarClassic(selected: CalmTab, onSelect: (CalmTab) -> Unit)
 
 @Composable
 private fun CalmBottomBarMinimal(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
+    // مینیمال گرم: نوار سطحی با خط مویی گرم؛ زبانهٔ انتخاب‌شده یک کپسول رنگی ملایم دارد.
     val c = MaterialTheme.colorScheme
     Surface(
-        color = c.background,
+        color = c.surface,
         shadowElevation = 0.dp,
         tonalElevation = 0.dp,
         modifier = Modifier
@@ -183,7 +186,7 @@ private fun CalmBottomBarMinimal(selected: CalmTab, onSelect: (CalmTab) -> Unit)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp),
+                    .height(68.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CalmTab.entries.forEach { t ->
@@ -297,7 +300,7 @@ private fun NavItemMinimal(
 ) {
     val c = MaterialTheme.colorScheme
     val haptic = rememberHaptic()
-    val color = if (selected) c.primary else c.onSurfaceVariant
+    val color = if (selected) c.onPrimaryContainer else c.onSurfaceVariant
     Column(
         modifier = modifier
             .fillMaxHeight()
@@ -310,12 +313,23 @@ private fun NavItemMinimal(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        androidx.compose.material3.Icon(
-            imageVector = if (selected) tab.selectedIcon else tab.icon,
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(24.dp)
-        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .width(60.dp)
+                .height(32.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .background(if (selected) c.primaryContainer else androidx.compose.ui.graphics.Color.Transparent)
+        ) {
+            // همان آیکون‌های اختصاصی برنامه (ایستا)؛ زبانهٔ فعال توپر با تکهٔ رنگی ملایم.
+            NavGlyphIcon(
+                glyph = tab.glyph(),
+                progress = if (selected) 1f else 0f,
+                color = if (selected) c.primary else c.onSurfaceVariant,
+                accent = c.tertiary.copy(alpha = if (selected) 0.45f else 0.25f),
+                modifier = Modifier.size(24.dp)
+            )
+        }
         Spacer(Modifier.height(4.dp))
         Text(
             text = tab.label,

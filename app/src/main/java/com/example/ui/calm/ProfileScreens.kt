@@ -377,7 +377,7 @@ private fun SavedLessonsScreenMinimal(
         }
         if (saved.isEmpty()) {
             item {
-                EmptyStateView("هنوز درسی را نشان نکرده‌ای. از بالای هر درس می‌توانی آن را ذخیره کنی.")
+                EmptyStateView("هنوز درسی را نشان نکرده‌ای. از بالای هر درس می‌توانی آن را ذخیره کنی.", art = { m -> com.example.ui.calm.art.BookmarkHeartArt(m) })
             }
         } else {
             items(saved, key = { it.id }) { lesson ->

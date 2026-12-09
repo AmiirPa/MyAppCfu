@@ -265,10 +265,13 @@ private fun BookHeroMinimal(
     modifier: Modifier = Modifier,
     footer: (@Composable () -> Unit)? = null
 ) {
-    // minimal-ui: سرصفحهٔ تخت کتاب (بدون هنر، جلد، گرادیان و سایه).
+    // مینیمال گرم: سرصفحهٔ کتاب = کارت رنگی ملایم + جلد کوچک همان کتاب داخل کاشی (بدون هنر پهن متحرک، گرادیان و سایه).
+    val accent = remember(subjectId) { com.example.data.curriculum.SubjectCatalog.getSubjectById(subjectId).color }
     IllustratedHero(
         title = title,
-        accent = MaterialTheme.colorScheme.primary,
+        accent = accent,
+        artSize = 104.dp,
+        art = { m -> Box(m, contentAlignment = Alignment.Center) { com.example.ui.calm.WarmBookThumb(subjectId, grade, width = 40.dp) } },
         eyebrow = eyebrow,
         subtitle = subtitle,
         onBack = onBack,

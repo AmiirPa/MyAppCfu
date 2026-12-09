@@ -342,7 +342,7 @@ private fun KonkoorSubjectsProgressMinimal(
         Surface(shape = MaterialTheme.shapes.large, color = c.surface, border = androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 4.dp)) {
                 konkoor.forEach { s ->
-                    val accent = c.primary // minimal-ui: تنها رنگ تأکیدی
+                    val accent = readableAccent(s.meta.color) // مینیمال گرم: رنگ نرم هر درس
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -350,10 +350,12 @@ private fun KonkoorSubjectsProgressMinimal(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        SubjectSvgBadge(subjectId = s.meta.id, size = 36.dp, iconSize = 18.dp)
+                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(s.meta.shortTitle, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = c.onSurface)
                             Spacer(Modifier.height(4.dp))
-                            ThinProgress(s.fraction, height = 4.dp, barColor = accent)
+                            ThinProgress(s.fraction, height = 5.dp, barColor = accent)
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(

@@ -472,7 +472,7 @@ private fun SubjectsScreenMinimal(uiState: KonkoorUiState, nav: CalmNavigator) {
         if (summaries.isEmpty()) {
             item { QuietNote("در حال آماده کردن درس‌ها…") }
         } else if (filteredSummaries.isEmpty() && matchingLessons.isEmpty()) {
-            item { EmptyStateView("درسی یا مبحثی با این عبارت پیدا نشد.") }
+            item { EmptyStateView("درسی یا مبحثی با این عبارت پیدا نشد.", art = { m -> com.example.ui.calm.art.EmptySearchArt(m) }) }
         }
 
         // ── کتابخانهٔ اختیاری (تنها ورودی؛ پایین تب دروس) ──
@@ -553,13 +553,15 @@ private fun CategorySectionHeaderMinimal(
             .padding(start = ScreenPadding, end = ScreenPadding, top = 32.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // minimal-ui: سرگروه فقط متن است (بدون کاشی آیکون رنگی).
+        // مینیمال گرم: کاشی آیکون کوچک با زمینهٔ کم‌رنگ رنگ گروه.
+        SvgIconBox(icon = icon, tint = accent, size = 30.dp, iconSize = 16.dp)
+        Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
@@ -836,6 +838,9 @@ private fun SubjectDetailScreenMinimal(subjectId: String, uiState: KonkoorUiStat
                 accent = meta.color,
                 onBack = { nav.pop() },
                 tag = "subject_hero_$subjectId",
+                // مینیمال گرم: جلد کوچک کتاب همین درس داخل کاشی رنگی ملایم
+                artSize = 104.dp,
+                art = { m -> Box(m, contentAlignment = Alignment.Center) { WarmSubjectThumb(subjectId, width = 40.dp) } },
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
                 footer = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -870,7 +875,7 @@ private fun SubjectDetailScreenMinimal(subjectId: String, uiState: KonkoorUiStat
         if (cleanQuery.isNotEmpty()) {
             item(key = "res_h") { SectionHeader("نتیجه‌ها (${faDigits(matches.size)})") }
             if (matches.isEmpty()) {
-                item(key = "res_empty") { EmptyStateView("درسی با این عبارت پیدا نشد.") }
+                item(key = "res_empty") { EmptyStateView("درسی با این عبارت پیدا نشد.", art = { m -> com.example.ui.calm.art.EmptySearchArt(m) }) }
             } else {
                 lessonItems(matches, uiState, nav, meta.color)
             }
@@ -1035,8 +1040,9 @@ private fun BookShelfCardMinimal(
     val c = MaterialTheme.colorScheme
     val spec = remember(subjectId, book.grade) { com.example.ui.calm.art.bookArtSpec(subjectId, book.grade) }
     val dark = c.background.red < 0.5f
-    val accent = c.primary
-    // minimal-ui: «جلد» تخت با خط مویی و شمارهٔ پایه؛ بدون تصویر و سایه.
+    val accent = readableAccent(remember(subjectId) { com.example.data.curriculum.SubjectCatalog.getSubjectById(subjectId).color })
+    val showArt = warmArtOn()
+    // مینیمال گرم: جلد واقعی کتاب (ایستا، گوشهٔ نرم، سایهٔ بسیار ملایم)؛ با «نمایش تصاویر» خاموش، کادر رنگی ملایم با شمارهٔ پایه.
     val coverShape = MaterialTheme.shapes.medium
     Column(
         modifier
@@ -1045,21 +1051,24 @@ private fun BookShelfCardMinimal(
             .clickable(onClick = onClick)
             .padding(6.dp)
     ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(0.74f)
-                .clip(coverShape)
-                .background(c.surface)
-                .border(androidx.compose.foundation.BorderStroke(1.dp, c.outlineVariant), coverShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                gradeNumeral(book.grade),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = c.onSurfaceVariant
-            )
+        if (showArt) {
+            WarmBookThumb(subjectId, book.grade, width = 120.dp, corner = 12.dp)
+        } else {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(0.74f)
+                    .clip(coverShape)
+                    .background(warmTint(accent)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    gradeNumeral(book.grade),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = accent
+                )
+            }
         }
         Spacer(Modifier.height(8.dp))
         Text(book.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -1074,7 +1083,7 @@ private fun BookShelfCardMinimal(
             Text(badge, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.height(6.dp))
-        ThinProgress(if (total == 0) 0f else done.toFloat() / total, height = 4.dp, barColor = accent)
+        ThinProgress(if (total == 0) 0f else done.toFloat() / total, height = 5.dp, barColor = accent)
     }
 }
 
@@ -1137,9 +1146,17 @@ private fun BookFeatureCardMinimal(
     val c = MaterialTheme.colorScheme
     val spec = remember(subjectId, book.grade) { com.example.ui.calm.art.bookArtSpec(subjectId, book.grade) }
     val dark = c.background.red < 0.5f
-    val accent = c.primary
+    val accent = readableAccent(remember(subjectId) { com.example.data.curriculum.SubjectCatalog.getSubjectById(subjectId).color })
     CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (warmArtOn()) {
+                // مینیمال گرم: جلد کوچک همان کتاب داخل کاشی رنگی ملایم
+                Box(
+                    Modifier.size(width = 60.dp, height = 72.dp).clip(RoundedCornerShape(14.dp)).background(warmTint(accent)),
+                    contentAlignment = Alignment.Center
+                ) { WarmBookThumb(subjectId, book.grade, width = 40.dp) }
+                Spacer(Modifier.width(14.dp))
+            }
             Column(Modifier.weight(1f)) {
                 Text(book.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(2.dp))
@@ -1292,11 +1309,13 @@ private fun ChapterHeaderChipMinimal(title: String, rawColor: Color) {
         Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 22.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Box(Modifier.size(width = 4.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(accent.copy(alpha = 0.8f)))
+        Spacer(Modifier.width(8.dp))
         Text(
             title,
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.Bold,
+            color = accent,
             modifier = Modifier.weight(1f)
         )
     }
@@ -1655,8 +1674,8 @@ private fun LessonPathRowMinimal(
     val accent = readableAccent(rawColor)
     val success = CalmSuccess
     val lineColor = colors.outlineVariant.copy(alpha = 0.7f)
-    val doneLine = colors.primary.copy(alpha = 0.5f)
-    val showArt = com.example.ui.theme.rememberUiPrefs().showIllustrations
+    val doneLine = accent.copy(alpha = 0.5f)
+    val showArt = warmArtOn()
     Row(
         Modifier
             .fillMaxWidth()
@@ -1680,21 +1699,21 @@ private fun LessonPathRowMinimal(
             Surface(
                 shape = CircleShape,
                 color = when {
-                    done -> colors.primary
-                    isNext -> colors.surface
+                    done -> accent
+                    isNext -> warmTint(accent).compositeOver(colors.surface)
                     else -> colors.surface
                 },
                 border = when {
                     done -> null
-                    isNext -> BorderStroke(1.5.dp, colors.primary)
+                    isNext -> BorderStroke(1.5.dp, accent)
                     else -> BorderStroke(1.dp, lineColor)
                 },
                 modifier = Modifier.size(if (isNext) 36.dp else 30.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     when {
-                        done -> Icon(Icons.Filled.Check, contentDescription = "تکمیل شده", tint = colors.onPrimary, modifier = Modifier.size(17.dp))
-                        isNext -> Icon(Icons.Filled.PlayArrow, contentDescription = "درس بعدی", tint = colors.primary, modifier = Modifier.size(19.dp))
+                        done -> Icon(Icons.Filled.Check, contentDescription = "تکمیل شده", tint = colors.surface, modifier = Modifier.size(17.dp))
+                        isNext -> Icon(Icons.Filled.PlayArrow, contentDescription = "درس بعدی", tint = accent, modifier = Modifier.size(19.dp))
                         else -> Text(faDigits(number), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = colors.onSurfaceVariant)
                     }
                 }
