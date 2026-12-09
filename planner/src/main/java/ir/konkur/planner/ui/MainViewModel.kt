@@ -514,7 +514,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val a = appPrefs.value ?: return@launch
         if (a.llmEnabled && a.llmEndpoint.isNotBlank()) {
             adviceSource = "loading"
-            val online = runCatching { LlmAdvisor(ir.konkur.planner.advisor.Providers.of(a.llmProvider), a.llmEndpoint, a.llmModel, ir.konkur.planner.advisor.SecureStore.keyOf(getApplication(), a.llmProvider)).advise(ctxA) }.getOrNull()
+            val online = runCatching { LlmAdvisor(ir.konkur.planner.advisor.Providers.of(a.llmProvider), a.llmEndpoint, ir.konkur.planner.advisor.Providers.currentModel(a.llmModel), ir.konkur.planner.advisor.SecureStore.keyOf(getApplication(), a.llmProvider)).advise(ctxA) }.getOrNull()
             if (!online.isNullOrEmpty()) { advice = online + rules.filter { it.action != null }; adviceSource = "llm" } else adviceSource = "rules_fallback"
         }
     }

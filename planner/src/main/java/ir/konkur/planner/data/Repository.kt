@@ -1338,7 +1338,7 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
 
     @Serializable
     data class Backup(
-        val version: Int = 6,
+        val version: Int = 7,
         val createdAt: Long,
         val profile: String,
         val settings: String,
@@ -1358,8 +1358,12 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
         /** v9: plan_meta.json, plan_v5.json and the custom font («font:<name>»), base64; v14: photos / voice («v14:<dir>/<name>») */
         val files: Map<String, String> = emptyMap(),
         /** v14 (db 6): report cards, wrong answers, doubts, flash cards, voice notes, timed sets; null in older files */
-        val v14: V14Backup? = null
+        val v14: V14Backup? = null,
+        /** v58.1 (db 7): per-topic test results of each session; null in older files (the table is then left as it is) */
+        val topicResults: List<TopicRow>? = null
     )
+    @Serializable data class TopicRow(val blockId: Long, val day: Long, val key: String, val weakKey: String? = null, val title: String,
+                                      val correct: Int, val wrong: Int, val blank: Int, val loggedAt: Long)
     @Serializable data class AutoRow(val time: Long, val day: Long, val key: String, val line: String, val undo: String? = null, val shown: Boolean = true, val undone: Boolean = false)
     @Serializable data class EventRow(val time: Long, val day: Long, val blockId: Long?, val type: String, val value: Int?, val source: String, val extra: String?)
     @Serializable data class DayLogRow(val day: Long, val mood: Int?, val energy: Int?, val sleep: Int?, val school: Boolean?, val note: String?, val checkin: String?)
@@ -1384,8 +1388,10 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
     suspend fun exportJson(): String = withContext(Dispatchers.IO) {
         val app = prefs.appNow().copy(llmKey = "") // never export the API key
         val v14 = runCatching { V14BackupMap.export(db.v14()) }.getOrNull()
+        val topics = runCatching { db.topicResults().all().map { TopicRow(it.blockId, it.epochDay, it.topicKey, it.weakKey, it.title, it.correct, it.wrong, it.blank, it.loggedAt) } }.getOrNull()
         json.encodeToString(Backup(
             v14 = v14,
+            topicResults = topics,
             createdAt = System.currentTimeMillis(),
             profile = prefs.encodeProfile(prefs.profileNow()),
             settings = prefs.encodeSettings(prefs.settingsNow()),
@@ -1442,6 +1448,14 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
             b.dayLogs.forEach { db.events().upsertDay(DayLogEntity(it.day, it.mood, it.energy, it.sleep, it.school, it.note, it.checkin, System.currentTimeMillis())) }
             // v14: the db-6 tables come back only from a file that has them (an older backup leaves them as they are)
             b.v14?.let { V14BackupMap.restore(db.v14(), it, idMap, ir.konkur.planner.PlannerNs.files(ctx).absolutePath) }
+            // v58.1: per-topic results belong to sessions, and every session is replaced above, so the old rows go too
+            // (kept, they would point at other sessions' new ids). They come back from a file that has them; each row
+            // follows its restored session, and a row whose session is not in the file is dropped (as an event's link is).
+            db.topicResults().clear()
+            b.topicResults?.let { rows ->
+                db.topicResults().insertAll(rows.mapNotNull { r -> BackupCodec.remap(r.blockId, idMap)?.let { id ->
+                    TopicResultEntity(0, id, r.day, r.key, r.weakKey, r.title, r.correct, r.wrong, r.blank, r.loggedAt) } })
+            }
             }
             if (b.enginePrefs.isNotEmpty()) BackupCodec.restorePrefs(enginePrefs(), b.enginePrefs)
             // v9: plan files + custom font back in place (font path rewritten to this phone's files dir)

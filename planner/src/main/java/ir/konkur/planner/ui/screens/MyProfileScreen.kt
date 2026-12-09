@@ -26,7 +26,7 @@ import ir.konkur.planner.ui.theme.LocalK
  * v58.1 «پروفایل من»: everything personal the planner uses, typed or chosen by the student — nothing is built in.
  *  - name (optional), goal (کنکور / فرهنگیان / هر دو),
  *  - «کلاس‌های شاد»: online school on / off and the class times and lesson of each weekday,
- *  - home city (list of province centres, or typed by hand) → prayer times; the switch that keeps prayer times free.
+ *  - home city (list of province centres, or typed by hand) → prayer times; one on / off switch (off by default) that keeps them free.
  * Custom AmPa components (V14 kit): hairline borders, radius 8–12, one accent, RTL. One save, one re-plan.
  */
 @Composable
@@ -60,12 +60,18 @@ fun MyProfileScreen(vm: MainViewModel, onBack: () -> Unit) {
             V14Section("شهر")
             CityPicker(city) { city = it; justSaved = false }
             Spacer(Modifier.height(12.dp))
-            V14Card(Modifier.fillMaxWidth(), padding = 12.dp) {
-                Text("وقت نماز", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text("نماز صبح (اگر بیداری)، ظهر و عصر، مغرب و عشا با ساعت شهر خودت؛ ۱۵ دقیقه از برنامه‌ی درس خالی می‌ماند.",
-                    fontSize = 13.sp, color = v14Text2())
-                Spacer(Modifier.height(6.dp))
-                V14ChipRow(listOf(true, false), prayer, { if (it) "خالی بماند" else "لازم نیست" }) { prayer = it; justSaved = false }
+            // v58.1: one on / off switch, off unless the student turns it on (settings.prayerSlots defaults to false)
+            V14Card(Modifier.fillMaxWidth(), onClick = { prayer = !prayer; justSaved = false }, padding = 12.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("وقت نماز خالی بماند", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (prayer) "روشن: سر وقت نمازهای صبح (اگر بیداری)، ظهر و عصر، مغرب و عشا، با ساعت شهر خودت، ۱۵ دقیقه درسی گذاشته نمی‌شود."
+                             else "خاموش: برنامه کاری به وقت نماز ندارد.",
+                            fontSize = 13.sp, color = v14Text2())
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    ClearSwitch(prayer) { prayer = it; justSaved = false }
+                }
             }
 
             Spacer(Modifier.height(20.dp))
