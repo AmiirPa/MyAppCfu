@@ -83,7 +83,7 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
     val store = rememberArabicFontStore()
     val cfg = store.config
     val c = MaterialTheme.colorScheme
-    var open by rememberSaveable { mutableStateOf(true) }
+    var open by rememberSaveable { mutableStateOf(false) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var messageIsError by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -127,9 +127,19 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
                 Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, null, tint = c.onSurfaceVariant)
             }
             ArabicFontPreview(spec)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Switch) { store.setQuranForVerses(!cfg.quranFontForVerses) },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("قلم قرآنی برای آیه‌ها", style = MaterialTheme.typography.bodyLarge, color = c.onSurface)
+                    Text(if (cfg.quranFontForVerses) "روشن: آیه‌های داخل ﴿ ﴾ همیشه با «امیری قرآن»" else "خاموش: آیه‌ها هم با همین فونت انتخابی", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                }
+                Switch(checked = cfg.quranFontForVerses, onCheckedChange = null, modifier = Modifier.testTag("switch_quran_font"))
+            }
             if (open) {
                 Spacer(Modifier.padding(top = Space.s))
-                Text("فونت‌های برنامه", style = MaterialTheme.typography.labelLarge, color = c.primary, fontWeight = FontWeight.Bold)
+                Text("فونت‌های آماده", style = MaterialTheme.typography.labelLarge, color = c.primary, fontWeight = FontWeight.Bold)
                 ArabicFontChoice.builtIns.forEach { ch ->
                     FontRow(
                         title = ch.title,
@@ -191,16 +201,6 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
                     valueRange = ArabicFontConfig.MIN_SCALE..ArabicFontConfig.MAX_SCALE,
                     modifier = Modifier.testTag("arabic_text_scale").semantics { contentDescription = "اندازهٔ متن عربی" }
                 )
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Switch) { store.setQuranForVerses(!cfg.quranFontForVerses) },
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("قلم قرآنی برای آیه‌ها", style = MaterialTheme.typography.bodyLarge, color = c.onSurface)
-                        Text("آیه‌های داخل ﴿ ﴾ با «امیری قرآن»؛ خاموش = همان فونت بالا", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-                    }
-                    Switch(checked = cfg.quranFontForVerses, onCheckedChange = null, modifier = Modifier.testTag("switch_quran_font"))
-                }
             }
         }
     }
