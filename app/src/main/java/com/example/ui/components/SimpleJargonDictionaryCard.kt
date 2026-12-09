@@ -53,6 +53,47 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Castle
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.HistoryEdu
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.LocalCafe
+import androidx.compose.material.icons.outlined.NotificationImportant
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Park
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Report
+import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.Stairs
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.Swipe
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Traffic
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.WbTwilight
+import androidx.compose.material.icons.outlined.WorkspacePremium
 
 data class PlainJargonEntry(
     val subjectId: String,
@@ -674,6 +715,17 @@ fun SimpleJargonDictionaryCard(
     modifier: Modifier = Modifier,
     initiallyExpanded: Boolean = true
 ) {
+    if (com.example.ui.theme.isMinimalUi()) SimpleJargonDictionaryCardMinimal(subjectId = subjectId, accentColor = accentColor, modifier = modifier, initiallyExpanded = initiallyExpanded) else SimpleJargonDictionaryCardClassic(subjectId = subjectId, accentColor = accentColor, modifier = modifier, initiallyExpanded = initiallyExpanded)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SimpleJargonDictionaryCardClassic(
+    subjectId: String,
+    accentColor: Color,
+    modifier: Modifier = Modifier,
+    initiallyExpanded: Boolean = true
+) {
     var isExpanded by remember(subjectId) { mutableStateOf(initiallyExpanded) }
     var searchQuery by remember { mutableStateOf("") }
     var showAllSubjects by remember(subjectId) { mutableStateOf(false) }
@@ -896,7 +948,243 @@ fun SimpleJargonDictionaryCard(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
+private fun SimpleJargonDictionaryCardMinimal(
+    subjectId: String,
+    accentColor: Color,
+    modifier: Modifier = Modifier,
+    initiallyExpanded: Boolean = true
+) {
+    var isExpanded by remember(subjectId) { mutableStateOf(initiallyExpanded) }
+    var searchQuery by remember { mutableStateOf("") }
+    var showAllSubjects by remember(subjectId) { mutableStateOf(false) }
+
+    val subjectEntries = remember(subjectId, showAllSubjects) {
+        if (showAllSubjects) {
+            UniversalPlainJargonCatalog.allEntries
+        } else {
+            UniversalPlainJargonCatalog.getEntriesForSubject(subjectId)
+        }
+    }
+
+    val subCategories = remember(subjectEntries) {
+        listOf("همه اصطلاحات") + subjectEntries.map { it.subCategory }.distinct()
+    }
+    var selectedSubCategoryIndex by remember(subjectId, showAllSubjects) { mutableIntStateOf(0) }
+
+    val filteredEntries = remember(subjectEntries, selectedSubCategoryIndex, searchQuery) {
+        val byCat = if (selectedSubCategoryIndex == 0 || selectedSubCategoryIndex >= subCategories.size) {
+            subjectEntries
+        } else {
+            val targetCat = subCategories[selectedSubCategoryIndex]
+            subjectEntries.filter { it.subCategory == targetCat }
+        }
+        val q = searchQuery.trim()
+        if (q.isEmpty()) {
+            byCat
+        } else {
+            UniversalPlainJargonCatalog.allEntries.filter { entry ->
+                entry.scaryTerm.contains(q, ignoreCase = true) ||
+                    entry.streetMeaning.contains(q, ignoreCase = true) ||
+                    entry.realLifeExample.contains(q, ignoreCase = true) ||
+                    entry.konkoorShortcut.contains(q, ignoreCase = true) ||
+                    entry.subCategory.contains(q, ignoreCase = true) ||
+                    entry.relatedKeywords.any { it.contains(q, ignoreCase = true) }
+            }
+        }
+    }
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("simple_jargon_dictionary_card"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.38f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(accentColor.copy(alpha = 0.05f))
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Header Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Surface(
+                        color = accentColor,
+                        shape = CircleShape,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.Translate,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            text = BidiFormatter.formatMixedPersianText("مترجم اصطلاحات کتاب به زبان ساده"),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = accentColor
+                        )
+                        Text(
+                            text = BidiFormatter.formatMixedPersianText(
+                                "${filteredEntries.size} اصطلاح"
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // Scope toggle: Current Subject vs All 9 Subjects
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        FilterChip(
+                            selected = !showAllSubjects,
+                            onClick = {
+                                showAllSubjects = false
+                                selectedSubCategoryIndex = 0
+                            },
+                            label = {
+                                G9IconLabel(icon = Icons.Outlined.LibraryBooks, tint = MaterialTheme.colorScheme.primary) {
+                                    Text(
+                                        text = BidiFormatter.formatMixedPersianText("اصطلاحات همین درس"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (!showAllSubjects) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = accentColor.copy(alpha = 0.2f),
+                                selectedLabelColor = accentColor
+                            )
+                        )
+                        FilterChip(
+                            selected = showAllSubjects,
+                            onClick = {
+                                showAllSubjects = true
+                                selectedSubCategoryIndex = 0
+                            },
+                            label = {
+                                G9IconLabel(icon = Icons.Outlined.AutoAwesome, tint = MaterialTheme.colorScheme.primary) {
+                                    Text(
+                                        text = BidiFormatter.formatMixedPersianText("کل ۱۶ درس کنکور (${UniversalPlainJargonCatalog.allEntries.size} واژه)"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (showAllSubjects) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = accentColor.copy(alpha = 0.2f),
+                                selectedLabelColor = accentColor
+                            )
+                        )
+                    }
+
+                    // Search Field for Scary Textbook Words
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = {
+                            G9IconLabel(icon = Icons.Outlined.Search, tint = MaterialTheme.colorScheme.primary) {
+                                Text(
+                                    text = BidiFormatter.formatMixedPersianText(
+                                        "هر کلمهٔ سختی رو بنویس (مثلاً: تبیینی، اومانیسم، استعاره، مرفوع، Passive، واریانس...)"
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = null,
+                                tint = accentColor
+                            )
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("jargon_search_input")
+                    )
+
+                    // Subcategory Filter Chips
+                    if (searchQuery.isBlank() && subCategories.size > 1) {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            contentPadding = PaddingValues(vertical = 2.dp)
+                        ) {
+                            items(subCategories.size, key = { "jargon_subcat_$it" }, contentType = { "jargon_subcat_chip" }) { index ->
+                                val selected = selectedSubCategoryIndex == index
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = { selectedSubCategoryIndex = index },
+                                    label = {
+                                        Text(
+                                            text = BidiFormatter.formatMixedPersianText(subCategories[index]),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = accentColor,
+                                        selectedLabelColor = Color.White
+                                    ),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    // Jargon Translation Cards
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        filteredEntries.forEach { entry ->
+                            PlainJargonItemCard(
+                                entry = entry,
+                                accentColor = accentColor
+                            )
+                        }
+                    }
+                }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun PlainJargonItemCard(
+    entry: PlainJargonEntry,
+    accentColor: Color
+) {
+    if (com.example.ui.theme.isMinimalUi()) PlainJargonItemCardMinimal(entry = entry, accentColor = accentColor) else PlainJargonItemCardClassic(entry = entry, accentColor = accentColor)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlainJargonItemCardClassic(
     entry: PlainJargonEntry,
     accentColor: Color
 ) {
@@ -1043,5 +1331,248 @@ private fun PlainJargonItemCard(
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlainJargonItemCardMinimal(
+    entry: PlainJargonEntry,
+    accentColor: Color
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.25f))
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // Top Row: Scary Word vs SubCategory Badge
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Surface(
+                        color = Color(0xFFDC2626).copy(alpha = 0.14f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = "کلمه کتاب:",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFDC2626),
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = BidiFormatter.formatMixedPersianText(entry.scaryTerm),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                Surface(
+                    color = accentColor.copy(alpha = 0.15f),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = BidiFormatter.formatMixedPersianText(entry.subCategory),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = accentColor,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+            }
+
+            // Street-Persian Meaning Box (Green Highlight)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFF059669).copy(alpha = 0.13f),
+                border = BorderStroke(1.dp, Color(0xFF059669).copy(alpha = 0.35f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AutoAwesome,
+                        contentDescription = null,
+                        tint = Color(0xFF059669),
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = BidiFormatter.formatMixedPersianText("معنی به زبان خودمونی: ${entry.streetMeaning}"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        lineHeight = 22.sp
+                    )
+                }
+            }
+
+            // Real-Life Example
+            G9IconLabel(icon = com.example.ui.calm.CalmSvgIcons.SectionExampleBulb, tint = MaterialTheme.colorScheme.onSurface) {
+                Text(
+                    text = BidiFormatter.formatMixedPersianText("مثال واقعی: ${entry.realLifeExample}"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    lineHeight = 21.sp
+                )
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+
+            // 2-Second Konkoor Radar
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                color = accentColor.copy(alpha = 0.11f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(9.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Lightbulb,
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    G9IconLabel(icon = Icons.Outlined.Bolt, tint = accentColor) {
+                        Text(
+                            text = BidiFormatter.formatMixedPersianText("رادار ۲ ثانیه‌ای کنکور: ${entry.konkoorShortcut}"),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = accentColor,
+                            lineHeight = 20.sp
+                        )
+                    }
+                }
+            }
+
+            // Related Keywords Pills
+            if (entry.relatedKeywords.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    entry.relatedKeywords.forEach { kw ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(6.dp),
+                            border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Text(
+                                text = BidiFormatter.formatMixedPersianText("# $kw"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Minimal: کنار برچسب پوسته، آیکون برداری به‌جای ایموجی. */
+@Composable
+private fun G9IconLabel(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    content: @Composable () -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        content()
+    }
+}
+
+private val g9EmojiRegex = Regex("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{FE0F}\\x{200D}]")
+
+/** Minimal: حذف ایموجی از برچسب‌های پوسته (عنوان کارت و …) هنگام نمایش. */
+private fun g9NoEmoji(s: String): String = s.replace(g9EmojiRegex, "").replace(Regex("^ +"), "").replace(Regex(" {2,}"), " ")
+
+/** Minimal: مانند G9IconLabel؛ وقتی آیکونی نیست فقط خود برچسب. */
+@Composable
+private fun G9IconLabelOpt(
+    icon: androidx.compose.ui.graphics.vector.ImageVector?,
+    tint: Color,
+    content: @Composable () -> Unit
+) {
+    if (icon != null) G9IconLabel(icon = icon, tint = tint, content = content) else content()
+}
+
+/** Minimal: آیکون برداری متناظر با ایموجی ابتدای برچسب پوسته (یا null). */
+private fun g9LeadIcon(s: String): androidx.compose.ui.graphics.vector.ImageVector? {
+    val t = s.trimStart()
+    return when {
+        t.startsWith("📕") -> Icons.Outlined.AutoStories
+        t.startsWith("🎨") -> Icons.Outlined.Palette
+        t.startsWith("🖨") -> Icons.Outlined.Print
+        t.startsWith("📑") -> Icons.Outlined.Bookmarks
+        t.startsWith("👈") -> Icons.Outlined.Swipe
+        t.startsWith("📐") -> Icons.Outlined.Straighten
+        t.startsWith("📚") -> Icons.Outlined.LibraryBooks
+        t.startsWith("🎯") -> com.example.ui.calm.CalmSvgIcons.SectionCheckTarget
+        t.startsWith("💡") -> com.example.ui.calm.CalmSvgIcons.SectionExampleBulb
+        t.startsWith("⚡") -> Icons.Outlined.Bolt
+        t.startsWith("🔑") -> Icons.Outlined.Key
+        t.startsWith("🚀") -> Icons.Outlined.RocketLaunch
+        t.startsWith("🏆") -> com.example.ui.calm.CalmSvgIcons.ExamTrophy
+        t.startsWith("✏") -> Icons.Outlined.Edit
+        t.startsWith("✅") -> Icons.Outlined.CheckCircle
+        t.startsWith("⚠") -> Icons.Outlined.WarningAmber
+        t.startsWith("🌟") -> Icons.Outlined.AutoAwesome
+        t.startsWith("🔍") -> Icons.Outlined.Search
+        t.startsWith("🔤") -> Icons.Outlined.Translate
+        t.startsWith("📜") -> Icons.Outlined.HistoryEdu
+        t.startsWith("🔗") -> Icons.Outlined.Link
+        t.startsWith("↔") -> Icons.Outlined.SwapHoriz
+        t.startsWith("📖") -> Icons.Outlined.AutoStories
+        t.startsWith("👣") -> Icons.Outlined.Stairs
+        t.startsWith("🏰") -> Icons.Outlined.Castle
+        t.startsWith("🏛") -> Icons.Outlined.AccountBalance
+        t.startsWith("👑") -> Icons.Outlined.WorkspacePremium
+        t.startsWith("🔴") -> Icons.Outlined.Report
+        t.startsWith("🌅") -> Icons.Outlined.WbTwilight
+        t.startsWith("🏫") -> Icons.Outlined.School
+        t.startsWith("🧠") -> Icons.Outlined.Psychology
+        t.startsWith("🎓") -> Icons.Outlined.School
+        t.startsWith("🌳") -> Icons.Outlined.Park
+        t.startsWith("🚨") -> Icons.Outlined.NotificationImportant
+        t.startsWith("📅") -> Icons.Outlined.CalendarToday
+        t.startsWith("☕") -> Icons.Outlined.LocalCafe
+        t.startsWith("⏰") -> Icons.Outlined.Alarm
+        t.startsWith("☀") -> Icons.Outlined.WbSunny
+        t.startsWith("🌆") -> Icons.Outlined.WbTwilight
+        t.startsWith("🌙") -> Icons.Outlined.Bedtime
+        t.startsWith("🌱") -> Icons.Outlined.Spa
+        t.startsWith("🔥") -> com.example.ui.calm.CalmSvgIcons.StreakFlame
+        t.startsWith("⏱") -> Icons.Outlined.Timer
+        t.startsWith("📌") -> Icons.Outlined.PushPin
+        t.startsWith("✓") -> Icons.Outlined.Check
+        t.startsWith("✗") -> Icons.Outlined.Close
+        t.startsWith("🟢") -> Icons.Outlined.CheckCircle
+        t.startsWith("🚦") -> Icons.Outlined.Traffic
+        t.startsWith("✨") -> Icons.Outlined.AutoAwesome
+        t.startsWith("⬅") -> Icons.Outlined.ArrowBack
+        else -> null
     }
 }
