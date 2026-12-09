@@ -304,6 +304,9 @@ interface TopicResultDao {
     @Query("SELECT * FROM topic_results WHERE epochDay >= :fromDay ORDER BY epochDay") suspend fun since(fromDay: Long): List<TopicResultEntity>
     @Query("DELETE FROM topic_results WHERE blockId = :blockId") suspend fun deleteForBlock(blockId: Long)
     @Insert suspend fun insertAll(rows: List<TopicResultEntity>)
+    /** backup / restore (v58.1) */
+    @Query("SELECT * FROM topic_results ORDER BY id") suspend fun all(): List<TopicResultEntity>
+    @Query("DELETE FROM topic_results") suspend fun clear()
 }
 
 @Database(
