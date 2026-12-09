@@ -143,3 +143,24 @@ fun SubjectSortBar(modifier: Modifier = Modifier, hPad: androidx.compose.ui.unit
         }
     }
 }
+
+/**
+ * همان ترتیب مشترک برای هر فهرستی که از روی شناسهٔ درس ساخته شده (مثلاً «حفظ‌کردنی‌ها»):
+ * [id] شناسهٔ درس، [title] نام نمایشی، [fraction] پیشرفت ۰ تا ۱.
+ */
+fun <T> List<T>.sortedBySubject(sort: SubjectSort, id: (T) -> String, title: (T) -> String, fraction: (T) -> Float): List<T> {
+    if (size < 2) return this
+    val collator = java.text.Collator.getInstance(java.util.Locale("fa")).apply { strength = java.text.Collator.PRIMARY }
+    val alpha = Comparator<T> { a, b -> collator.compare(title(a), title(b)) }
+    val cmp: Comparator<T> = when (sort) {
+        SubjectSort.ALPHABET -> alpha
+        SubjectSort.COEFFICIENT -> compareByDescending<T> { SubjectCoefficients.konkoor[id(it)] ?: 0.0 }
+            .thenByDescending { SubjectCoefficients.nahaee[id(it)] ?: 0.0 }
+            .then(alpha)
+        SubjectSort.FINAL_COEFFICIENT -> compareByDescending<T> { SubjectCoefficients.nahaee[id(it)] ?: 0.0 }
+            .thenByDescending { SubjectCoefficients.konkoor[id(it)] ?: 0.0 }
+            .then(alpha)
+        SubjectSort.PROGRESS -> compareBy<T> { fraction(it) }.then(alpha)
+    }
+    return sortedWith(cmp)
+}

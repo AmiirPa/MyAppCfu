@@ -112,11 +112,7 @@ internal fun MemoStudyControlsRow(
                     )
                 },
                 shape = RoundedCornerShape(14.dp),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = accent,
-                    selectedLabelColor = Color.White,
-                    selectedLeadingIconColor = Color.White
-                ),
+                colors = FilterChipDefaults.filterChipColors(),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .testTag("memo_recall_toggle")
@@ -135,11 +131,7 @@ internal fun MemoStudyControlsRow(
                 },
                 label = { Text("فقط حفظ‌نشده‌ها", maxLines = 1, softWrap = false) },
                 shape = RoundedCornerShape(14.dp),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = c.secondary,
-                    selectedLabelColor = c.onSecondary,
-                    selectedLeadingIconColor = c.onSecondary
-                ),
+                colors = FilterChipDefaults.filterChipColors(),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .testTag("memo_unlearned_toggle")
@@ -170,10 +162,7 @@ internal fun MemoKindFilterRow(
                 onClick = { onSelectKind(null) },
                 label = { Text("همه", maxLines = 1, softWrap = false) },
                 shape = RoundedCornerShape(14.dp),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = accent,
-                    selectedLabelColor = Color.White
-                ),
+                colors = FilterChipDefaults.filterChipColors(),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .testTag("memo_kind_all")
@@ -185,10 +174,7 @@ internal fun MemoKindFilterRow(
                 onClick = { onSelectKind(if (selectedKind == kind) null else kind) },
                 label = { Text(kind.label, maxLines = 1, softWrap = false) },
                 shape = RoundedCornerShape(14.dp),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = accent,
-                    selectedLabelColor = Color.White
-                ),
+                colors = FilterChipDefaults.filterChipColors(),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .testTag("memo_kind_${kind.name.lowercase()}")

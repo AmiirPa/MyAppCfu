@@ -125,7 +125,7 @@ private fun AlarmContent(title: String, text: String, onStart: () -> Unit, onSno
             Spacer(Modifier.height(12.dp))
             Text(text, color = Color.White.copy(alpha = 0.85f), fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 8)
             Spacer(Modifier.height(36.dp))
-            Button(onStart, Modifier.fillMaxWidth().height(56.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF2A541), contentColor = Color(0xFF151A45))) {
+            Button(onStart, Modifier.fillMaxWidth().height(56.dp), colors = ButtonDefaults.buttonColors()) {
                 Text("شروع مطالعه", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(12.dp))
