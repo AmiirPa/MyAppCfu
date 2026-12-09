@@ -273,3 +273,77 @@ fun ColorScheme.amoledBlack(): ColorScheme = copy(
     surfaceContainerHighest = Color(0xFF1F2022),
     outlineVariant = Color(0xFF2A2B2E)
 )
+
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  ظاهر «مینیمال مدرن» به سبک رابط پیکسل (اندروید تازه، حس Material 3 Expressive)
+ *  تنظیمات › ظاهر؛ پیش‌فرض روشن. خاموش‌کردن کلید ظاهر قبلی را دقیقاً برمی‌گرداند.
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  • رنگ: رنگ پویا (Material You) اگر کاربر انتخاب کرده، وگرنه پالت انتخابی؛ سطح‌ها پله‌های
+ *    تُنال (surfaceContainer) به‌جای کادر و سایه.
+ *  • شکل: کارت‌ها ۲۴، قاب بالای صفحه ۲۸، دکمه‌ها و حالت‌های انتخاب کپسولی، ردیف‌های گروهی
+ *    با گوشهٔ داخلی ۴ و فاصلهٔ ۲.
+ *  • تصویر و گرافیک سنگین ندارد؛ فقط آیکون‌های خطی کوچک.
+ *  • حرکت: فنرهای کشسان ملایم؛ «کاهش حرکت» همه را خاموش می‌کند.
+ */
+
+/** آیا ظاهر «مینیمال مدرن» فعال است؟ در CalmTheme از CalmPrefs فراهم می‌شود. */
+val LocalMinimalModern = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** میان‌بر خواندن پرچم مینیمال مدرن. */
+@androidx.compose.runtime.Composable
+@androidx.compose.runtime.ReadOnlyComposable
+fun minimalModern(): Boolean = LocalMinimalModern.current
+
+/** توکن‌های ظاهر مینیمال مدرن (سبک پیکسل). */
+object Minimal {
+    /** گوشهٔ کارت‌ها و گروه‌ها. */
+    val card = 24.dp
+    /** گوشهٔ قاب بالای صفحه. */
+    val hero = 28.dp
+    /** گوشهٔ داخلی ردیف‌های یک گروه. */
+    val groupInner = 4.dp
+    /** فاصلهٔ بین ردیف‌های یک گروه. */
+    val groupGap = 2.dp
+    /** ارتفاع دکمهٔ اصلی کپسولی. */
+    val buttonHeight = 52.dp
+    /** شکل کپسولی دکمه‌ها و حالت‌های انتخاب. */
+    val pill = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50)
+
+    /** فنرهای کشسان (Expressive). */
+    fun <T> pressSpring() = spring<T>(dampingRatio = 0.55f, stiffness = 900f)
+    fun <T> tabSpring() = spring<T>(dampingRatio = 0.65f, stiffness = 500f)
+}
+
+/** سطح قاب بالای صفحه: رنگ اصلی (روز) / ظرف رنگ اصلی (شب)؛ متن سفید در هر دو خوانا می‌ماند. */
+fun ColorScheme.minimalHeroColor(dark: Boolean): Color =
+    if (dark) androidx.compose.ui.graphics.lerp(primaryContainer, Color.Black, 0.15f)
+    else androidx.compose.ui.graphics.lerp(primary, Color.Black, 0.08f)
+
+/** همان [minimalHeroColor] برای فراخوانی بدون import. */
+fun minimalHeroColorOf(scheme: ColorScheme, dark: Boolean): Color = scheme.minimalHeroColor(dark)
+
+/** خط مویی واقعی ۱ پیکسل فیزیکی. */
+@androidx.compose.runtime.Composable
+@androidx.compose.runtime.ReadOnlyComposable
+fun hairline(): androidx.compose.ui.unit.Dp = (1f / androidx.compose.ui.platform.LocalDensity.current.density).dp
+
+/**
+ * طرح رنگ سبک پیکسل: رنگ پویا دست‌نخورده می‌ماند (پله‌های تُنال خودش را دارد)؛ برای پالت‌ها
+ * در حالت روز زمینه روشن‌تر و پله‌های ظرف کمی واضح‌تر می‌شوند تا کارت‌ها بدون کادر جدا شوند.
+ */
+fun ColorScheme.toMinimalModern(dark: Boolean, dynamic: Boolean): ColorScheme {
+    if (dynamic || dark) return this
+    val bg = androidx.compose.ui.graphics.lerp(background, Color.White, 0.55f)
+    fun step(t: Float) = androidx.compose.ui.graphics.lerp(bg, primary, t)
+    return copy(
+        background = bg,
+        surface = bg,
+        surfaceContainerLowest = Color.White,
+        surfaceContainerLow = step(0.035f),
+        surfaceContainer = step(0.065f),
+        surfaceContainerHigh = step(0.095f),
+        surfaceContainerHighest = step(0.13f),
+        surfaceVariant = step(0.13f)
+    )
+}

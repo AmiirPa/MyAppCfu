@@ -8,6 +8,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.LocalAppThemeController
+import com.example.ui.calm.ds.minimalHeroColor
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -200,6 +202,45 @@ fun IllustratedHero(
     backdrop: (@Composable (Modifier) -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null
 ) {
+    if (com.example.ui.calm.ds.minimalModern()) {
+        MinimalHeroSurface(
+            modifier = modifier,
+            onClick = onClick,
+            tag = tag
+        ) {
+            if (onBack != null) {
+                GlassIconButton(onClick = onBack, description = "بازگشت")
+                Spacer(Modifier.height(12.dp))
+            }
+            if (eyebrow != null) {
+                MinimalEyebrow(eyebrow, accent)
+                Spacer(Modifier.height(6.dp))
+            }
+            Text(
+                title,
+                style = if (titleLarge) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = titleMaxLines,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.72f),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (footer != null) {
+                Spacer(Modifier.height(16.dp))
+                footer()
+            }
+        }
+        return
+    }
     val gradient = rememberHeroGradient(accent)
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
     val shape = RoundedCornerShape(28.dp)
@@ -276,6 +317,53 @@ fun IllustratedHero(
                 footer()
             }
         }
+    }
+}
+
+/**
+ * سطح قاب بالای صفحه در ظاهر «مینیمال مدرن» (سبک پیکسل): رنگ اصلی تخت (روز) یا ظرف رنگ
+ * اصلی (شب)؛ گوشهٔ ۲۸، بدون گرادیان، بافت، درخشش، ستاره یا سایه.
+ * متن روی آن همیشه سفید است، پس اجزای پایین قاب (حلقه، نوار، تراشه) در هر دو تم خوانا می‌مانند.
+ */
+@Composable
+fun MinimalHeroSurface(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    minHeight: Dp = 0.dp,
+    tag: String? = null,
+    contentPadding: Dp = 20.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val dark = c.background.red < 0.5f
+    val ink = remember(c.primary, c.primaryContainer, dark) { c.minimalHeroColor(dark) }
+    val shape = RoundedCornerShape(com.example.ui.calm.ds.Minimal.hero)
+    var m = modifier
+        .fillMaxWidth()
+        .clip(shape)
+        .background(ink)
+        .let { if (tag != null) it.testTag(tag) else it }
+    if (onClick != null) {
+        val interaction = remember { MutableInteractionSource() }
+        m = m.clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick)
+    }
+    Column(m.heightIn(min = minHeight).padding(contentPadding), content = content)
+}
+
+/** برچسب کوچک بالای عنوان با یک نقطهٔ رنگی کوچک (تنها لکهٔ رنگ قاب). */
+@Composable
+fun MinimalEyebrow(text: String, accent: Color, modifier: Modifier = Modifier) {
+    val dot = remember(accent) { lerp(accent, Color.White, 0.55f) }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            color = Color.White.copy(alpha = 0.72f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -375,13 +463,17 @@ fun HeroRing(fraction: Float, size: Dp = 64.dp, stroke: Dp = 6.dp, label: String
         animationSpec = if (reduce) tween(0) else tween(1200, easing = FastOutSlowInEasing),
         label = "heroRing"
     )
+    val minimal = com.example.ui.calm.ds.minimalModern()
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = stroke.toPx()
             val d = this.size.minDimension - w
             val tl = Offset(w / 2, w / 2)
-            drawArc(Color.White.copy(alpha = 0.22f), 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
-            if (animated > 0f) {
+            drawArc(Color.White.copy(alpha = if (minimal) 0.14f else 0.22f), 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
+            if (minimal) {
+                // مینیمال: قوس سفید تخت، بدون هاله و نقطهٔ درخشان
+                if (animated > 0f) drawArc(Color.White, -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
+            } else if (animated > 0f) {
                 // هالهٔ نرم زیر قوس
                 drawArc(Color.White.copy(alpha = 0.18f), -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w * 2.2f, cap = StrokeCap.Round))
                 drawArc(
@@ -394,7 +486,7 @@ fun HeroRing(fraction: Float, size: Dp = 64.dp, stroke: Dp = 6.dp, label: String
             }
         }
         if (label != null) {
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.ExtraBold, color = Color.White)
         }
     }
 }
@@ -408,17 +500,27 @@ fun HeroBar(fraction: Float, modifier: Modifier = Modifier) {
         animationSpec = if (reduce) tween(0) else tween(1000, easing = FastOutSlowInEasing),
         label = "heroBar"
     )
+    val minimal = com.example.ui.calm.ds.minimalModern()
     Box(
         modifier
             .fillMaxWidth()
-            .height(8.dp)
+            .height(if (minimal) 6.dp else 8.dp)
             .clip(RoundedCornerShape(4.dp))
-            .background(Color.White.copy(alpha = 0.22f))
+            .background(Color.White.copy(alpha = if (minimal) 0.14f else 0.22f))
             .drawBehind {
                 if (animated > 0f) {
                     val wpx = size.width * animated
                     // RTL: پیشرفت از راست پر می‌شود
                     val left = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - wpx else 0f
+                    if (minimal) {
+                        drawRoundRect(
+                            Color.White,
+                            topLeft = Offset(left, 0f),
+                            size = Size(wpx, size.height),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2, size.height / 2)
+                        )
+                        return@drawBehind
+                    }
                     drawRoundRect(
                         Brush.horizontalGradient(listOf(Color(0xFFFFE6A8), Color.White), startX = left, endX = left + wpx),
                         topLeft = Offset(left, 0f),
@@ -433,6 +535,22 @@ fun HeroBar(fraction: Float, modifier: Modifier = Modifier) {
 /** تراشهٔ شیشه‌ای کوچک روی قاب رنگی. */
 @Composable
 fun GlassChip(text: String, modifier: Modifier = Modifier, strong: Boolean = false) {
+    if (com.example.ui.calm.ds.minimalModern()) {
+        // مینیمال: کپسول تخت سفید شفاف، بدون شیشهٔ مات
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = modifier
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.12f))
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        )
+        return
+    }
     Text(
         text,
         style = MaterialTheme.typography.labelLarge,
@@ -452,16 +570,20 @@ fun GlassChip(text: String, modifier: Modifier = Modifier, strong: Boolean = fal
 /** ردیف آمار شیشه‌ای (عدد بزرگ + برچسب) برای پایین قاب‌ها. */
 @Composable
 fun HeroStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) {
+    val minimal = com.example.ui.calm.ds.minimalModern()
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         stats.forEach { (value, label) ->
             Column(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .frosted(16.dp, 0.11f)
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(if (minimal) 12.dp else 16.dp))
+                    .then(
+                        if (minimal) Modifier.background(Color.White.copy(alpha = 0.07f))
+                        else Modifier.frosted(16.dp, 0.11f)
+                    )
+                    .padding(horizontal = if (minimal) 12.dp else 10.dp, vertical = if (minimal) 10.dp else 8.dp)
             ) {
-                Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 3)
+                Text(value, style = if (minimal) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium, fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.ExtraBold, color = Color.White, maxLines = 3)
                 Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -476,6 +598,8 @@ fun HeroStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) 
 fun NightAmbience(modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     if (c.background.red >= 0.5f) return
+    // مینیمال مدرن: زمینهٔ تخت، بدون هاله و ذرات متحرک
+    if (com.example.ui.calm.ds.minimalModern()) return
     // perf: زمانِ با نرخ محدود (۲۴ فریم) و توقف خودکار در پس‌زمینه/صرفه‌جویی باتری،
     // به‌جای بازرسم تمام‌صفحه در هر vsync (۶۰/۱۲۰Hz) پشت همهٔ صفحه‌ها.
     val time = com.example.ui.calm.art.backgrounds.rememberBgTime(fps = 24)
@@ -509,6 +633,8 @@ fun NightAmbience(modifier: Modifier = Modifier) {
  */
 @Composable
 fun SteppingPathArt(done: Int, total: Int, accent: Color, modifier: Modifier = Modifier, onDark: Boolean = false) {
+    // مینیمال مدرن: تصویر تزئینی مسیر حذف می‌شود (عدد پیشرفت کنارش نوشته شده است).
+    if (com.example.ui.calm.ds.minimalModern()) return
     val pulse = rememberBreath(1800, still = 0.6f)
     val track = if (onDark) Color.White.copy(alpha = 0.35f) else MaterialTheme.colorScheme.outlineVariant
     val fill = if (onDark) Color.White else accent
@@ -578,6 +704,27 @@ fun ArtTile(
     tag: String? = null,
     art: @Composable (Modifier) -> Unit
 ) {
+    if (com.example.ui.calm.ds.minimalModern()) {
+        // مینیمال: کارت تخت با خط مویی، یک نقطهٔ رنگی کوچک، عنوان و توضیح؛ بدون تصویر و گرادیان.
+        val c = MaterialTheme.colorScheme
+        com.example.ui.calm.CalmCard(
+            modifier = modifier
+                .heightIn(min = 120.dp)
+                .let { if (tag != null) it.testTag(tag) else it },
+            onClick = onClick
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(com.example.ui.calm.readableAccent(accent)))
+                Spacer(Modifier.weight(1f))
+                if (badge != null) com.example.ui.calm.StatusPill(badge, color = c.onSurfaceVariant, containerColor = c.surfaceContainer)
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(4.dp))
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
+        }
+        return
+    }
     val gradient = rememberHeroGradient(accent)
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
     val shape = RoundedCornerShape(26.dp)
