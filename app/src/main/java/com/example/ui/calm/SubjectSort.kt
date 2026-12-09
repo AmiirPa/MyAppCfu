@@ -53,10 +53,16 @@ private object SubjectCoefficients {
     val nahaee: Map<String, Double> = Konkoor1406TarazCalculator.NAHAEE_SPECS.associate { it.id to it.coefficient }
 }
 
+private val faCollator: ThreadLocal<java.text.Collator> = object : ThreadLocal<java.text.Collator>() {
+    // ThreadLocal.withInitial نیاز به API 26 دارد؛ minSdk برنامه ۲۴ است.
+    override fun initialValue(): java.text.Collator =
+        java.text.Collator.getInstance(java.util.Locale("fa")).apply { strength = java.text.Collator.PRIMARY }
+}
+
 /** مرتب‌کردن فهرست درس‌ها؛ ترتیب خالص و بدون حالت (برای remember). */
 fun List<SubjectSummary>.sortedForList(sort: SubjectSort): List<SubjectSummary> {
     if (size < 2) return this
-    val collator = java.text.Collator.getInstance(java.util.Locale("fa")).apply { strength = java.text.Collator.PRIMARY }
+    val collator = faCollator.get()!! // perf: Collator.getInstance گران است؛ یکی برای هر ترد (Collator ایمن هم‌زمان نیست)
     val alpha = Comparator<SubjectSummary> { a, b -> collator.compare(a.meta.shortTitle, b.meta.shortTitle) }
     val cmp: Comparator<SubjectSummary> = when (sort) {
         SubjectSort.ALPHABET -> alpha

@@ -737,6 +737,12 @@ class KonkoorViewModel(
                 }
                 _curriculumDataFlow.value = Triple(lessons, cards, quizzes)
             }.onFailure { Log.w(TAG, "Flashcards/quizzes load failed", it) }
+            // lesson-perf: داده‌های سنگین خوانندهٔ درس (عمق/تکمیل گام‌ها، سؤال‌های کنکور هر درس، شکل‌ها، واژه‌نامه)
+            // پیش از اولین باز شدن درس روی ترد کم‌اولویت گرم‌کننده ساخته می‌شوند، نه هنگام لمس درس.
+            if (lessons.isNotEmpty()) {
+                runCatching { FlashcardAndQuizBank.onWarmUpThread { com.example.ui.calm.warmLessonReaderData(lessons) } }
+                    .onFailure { Log.w(TAG, "Lesson reader warm-up failed", it) }
+            }
             // کتابخانهٔ اختیاری روی ترد کم‌اولویت؛ سپس شمارش پیشرفت و گزارش با آن دقیق می‌شوند.
             runCatching {
                 FlashcardAndQuizBank.onWarmUpThread { com.example.data.catalog.OptionalLibrary1406.isBuilt || com.example.data.catalog.OptionalLibrary1406.lessons.isNotEmpty() }
