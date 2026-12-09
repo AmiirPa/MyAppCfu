@@ -79,3 +79,8 @@ fun Color.harmonizedWith(primary: Color, dark: Boolean): Color {
     val key = (a.toLong() shl 32) xor (p.toLong() and 0xFFFFFFFFL) xor (if (dark) 1L shl 63 else 0L)
     return Color(harmonyCache.getOrPut(key) { Tonal.harmonize(a, p, dark) })
 }
+
+/** کمک‌کار هماهنگ‌سازی برای جاهایی که با `with(HarmonyHelper)` صدا می‌زنند. */
+object HarmonyHelper {
+    fun Color.harmonizedFor(primary: Color, dark: Boolean): Color = harmonizedWith(primary, dark)
+}
