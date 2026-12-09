@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '../..')
 SRC = os.path.join(ROOT, 'app/src/main/java/com/example/data/curriculum')
 OUT = os.path.join(SRC, 'LessonStepDepth1406.kt')
-BOOKS = ['ar10', 'ar11', 'ar12', 'logic10', 'econ10', 'arooz', 'soc', 'geo0', 'psych', 'hist', 'phil', 'farsi', 'farsi0', 'fonoon', 'geo', 'restc', 'restb', 'math13']
+BOOKS = ['ar10', 'ar11', 'ar12', 'logic10', 'econ10', 'arooz', 'soc', 'geo0', 'psych', 'hist', 'phil', 'farsi', 'farsi0', 'fonoon', 'geo', 'restc', 'restb', 'math13', 'hoviyat', 'dini']
 FA = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
 def kq(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n') + '"'
