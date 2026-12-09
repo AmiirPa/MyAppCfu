@@ -64,7 +64,7 @@ fun AppLogo(size: Dp = 48.dp, withBackground: Boolean = true, modifier: Modifier
         val sc = s / 72f
         translate(-18f * sc, -18f * sc) {
             scale(sc, sc, pivot = Offset.Zero) {
-                val (l, r, lines, path, star, _) = logoPaths
+                val l = logoPaths[0]; val r = logoPaths[1]; val lines = logoPaths[2]; val path = logoPaths[3]; val star = logoPaths[4]
                 drawPath(l, cs.onPrimaryContainer); drawPath(r, cs.onPrimaryContainer.copy(alpha = 0.8f))
                 drawPath(lines, cs.primaryContainer, style = Stroke(1.6f, cap = StrokeCap.Round))
                 drawPath(path, cs.tertiary, style = Stroke(3f, cap = StrokeCap.Round))
