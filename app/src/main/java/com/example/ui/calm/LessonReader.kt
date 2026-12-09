@@ -1796,8 +1796,15 @@ private fun FinishedSectionClassic(next: ZeroLesson?, onNext: (ZeroLesson) -> Un
 
 @Composable
 private fun FinishedSectionMinimal(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
-    Spacer(Modifier.height(32.dp))
-    Text("درس تمام شد", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+    Spacer(Modifier.height(24.dp))
+    // مینیمال گرم: همان جام، کوچک و ایستا داخل کاشی رنگی ملایم (بدون کاغذرنگی و صحنهٔ متحرک)
+    if (warmArtOn()) {
+        WarmArtTile(size = 96.dp, accent = MaterialTheme.colorScheme.tertiary, corner = 28.dp) { m -> com.example.ui.calm.art.TrophyArt(m) }
+        Spacer(Modifier.height(14.dp))
+    }
+    Text("آفرین!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+    Spacer(Modifier.height(2.dp))
+    Text("درس تمام شد", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
     Spacer(Modifier.height(8.dp))
     Text(
         "این درس تمام شد و ذخیره شد. مرورش به‌موقع در «امروز» می‌آید.",

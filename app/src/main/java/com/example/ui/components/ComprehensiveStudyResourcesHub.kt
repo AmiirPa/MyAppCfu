@@ -380,7 +380,7 @@ private fun ComprehensiveStudyResourcesHubCardMinimal(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "مرجع جامع و رسمی منابع کنکور انسانی و فرهنگیان ۱۴۰۶",
+                        text = "📚 مرجع جامع و رسمی منابع کنکور انسانی و فرهنگیان ۱۴۰۶",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -990,7 +990,7 @@ private fun ResourceItemCardMinimal(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "سال چاپ مجاز سنجش: ${item.authorizedEditionYear}",
+                            text = "🏷️ سال چاپ مجاز سنجش: ${item.authorizedEditionYear}",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1045,7 +1045,7 @@ private fun ResourceItemCardMinimal(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "سرفصل‌ها، مباحث و فصول امتحانی این منبع:",
+                                text = "📑 سرفصل‌ها، مباحث و فصول امتحانی این منبع:",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
@@ -1075,7 +1075,7 @@ private fun ResourceItemCardMinimal(
                             verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             Text(
-                                text = "شیوه و استراتژی مطالعه پیشنهادی رتبه‌های تک‌رقمی:",
+                                text = "💡 شیوه و استراتژی مطالعه پیشنهادی رتبه‌های تک‌رقمی:",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
@@ -1111,7 +1111,7 @@ private fun ResourceItemCardMinimal(
                             )
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
-                                    text = "نکته کنکوری و تله طراحان آزمون:",
+                                    text = "⚡ نکته کنکوری و تله طراحان آزمون:",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary

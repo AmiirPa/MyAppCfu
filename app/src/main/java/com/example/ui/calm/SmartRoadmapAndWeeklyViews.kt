@@ -483,7 +483,7 @@ private fun RoadmapPhaseTimelineCardMinimal(
 
     val phaseColor = MaterialTheme.colorScheme.primary // minimal-ui: یک رنگ تأکیدی برای همهٔ فازها
     val statusBadgeText = when (phase.status) {
-        RoadmapPhaseStatus.COMPLETED -> "فتح شد"
+        RoadmapPhaseStatus.COMPLETED -> "فتح شد ✓"
         RoadmapPhaseStatus.CURRENT -> "ایستگاه فعلی تو"
         RoadmapPhaseStatus.UPCOMING -> "در صف پیش‌رو"
     }
