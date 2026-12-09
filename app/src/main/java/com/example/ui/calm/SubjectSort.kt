@@ -156,7 +156,7 @@ fun SubjectSortBar(modifier: Modifier = Modifier, hPad: androidx.compose.ui.unit
  */
 fun <T> List<T>.sortedBySubject(sort: SubjectSort, id: (T) -> String, title: (T) -> String, fraction: (T) -> Float): List<T> {
     if (size < 2) return this
-    val collator = java.text.Collator.getInstance(java.util.Locale("fa")).apply { strength = java.text.Collator.PRIMARY }
+    val collator = faCollator.get()!!
     val alpha = Comparator<T> { a, b -> collator.compare(title(a), title(b)) }
     val cmp: Comparator<T> = when (sort) {
         SubjectSort.ALPHABET -> alpha
