@@ -40,6 +40,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.Inbox
+import ir.konkur.planner.ui.theme.harmonized
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -208,7 +210,11 @@ fun SkeletonBlock(modifier: Modifier = Modifier, height: Dp = 16.dp) {
     )
 }
 
-/** کارت مینیمال نسخهٔ ۶: سطح تخت، کادر بسیار ظریف، بدون سایهٔ سنگین؛ بازخورد لمسی نرم. */
+/**
+ * کارت Material 3 Expressive (سبک پیکسل): سطح تُنال surfaceContainer، گوشهٔ ۲۴، بدون کادر و سایه.
+ * [tonal] = کارت تأکیدی (ظرف رنگ اصلی). لمس: کوچک‌شدن فنری و تغییر شکل گوشه (۲۴ ← ۱۶).
+ * [accentBorder] فقط برای سازگاری؛ کادر رنگی دیگر کشیده نمی‌شود (تأکید با رنگ ظرف است).
+ */
 @Composable
 fun CalmCard(
     modifier: Modifier = Modifier,
@@ -218,66 +224,9 @@ fun CalmCard(
     contentPadding: PaddingValues = PaddingValues(Gap.l),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    if (com.example.ui.calm.ds.minimalModern()) {
-        MinimalCard(modifier, onClick, tonal, accentBorder, contentPadding, content)
-        return
-    }
-    val colors = MaterialTheme.colorScheme
-    val isDark = colors.background.red < 0.5f
-    val haptic = rememberHaptic()
-    val interactiveModifier = if (onClick != null) {
-        val interaction = remember { MutableInteractionSource() }
-        val indication = androidx.compose.foundation.LocalIndication.current
-        modifier
-            .fillMaxWidth()
-            .pressScale(interaction, 0.985f)
-            .softShadow(isDark, tonal)
-            .clip(MaterialTheme.shapes.large)
-            .clickable(interactionSource = interaction, indication = indication) {
-                haptic()
-                onClick()
-            }
-    } else {
-        modifier
-            .fillMaxWidth()
-            .softShadow(isDark, tonal)
-            .clip(MaterialTheme.shapes.large)
-    }
-    // v7-ui: سطح تُنال آرام؛ بدون سایه و بدون کادر رنگی. جدایی از زمینه فقط با یک پلهٔ رنگ و خط مویی.
-    // ui-beauty: در شب لبهٔ بالایی کارت یک «نور لبه» بسیار ظریف می‌گیرد (گرادیان سفید شفاف ← هیچ)
-    // تا کارت‌ها مثل لایه‌های شیشه‌ای روی زمینه بنشینند؛ در روز خط مویی ملایم می‌ماند.
-    val border = remember(isDark, tonal, colors.outlineVariant, accentBorder) {
-        when {
-            accentBorder != null -> BorderStroke(0.9.dp, accentBorder.copy(alpha = if (isDark) 0.38f else 0.32f))
-            isDark -> BorderStroke(
-                0.8.dp,
-                Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = if (tonal) 0.10f else 0.085f), Color.White.copy(alpha = 0.015f))
-                )
-            )
-            tonal -> null
-            else -> BorderStroke(0.6.dp, colors.outlineVariant.copy(alpha = 0.5f))
-        }
-    }
-    Surface(
-        modifier = interactiveModifier,
-        shape = MaterialTheme.shapes.large,
-        color = when {
-            tonal -> colors.primaryContainer.copy(alpha = if (isDark) 0.55f else 0.7f)
-            isDark -> colors.surfaceContainerHigh
-            else -> colors.surfaceContainerLowest
-        },
-        shadowElevation = 0.dp,
-        border = border
-    ) {
-        Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
-    }
+    MinimalCard(modifier, onClick, tonal, accentBorder, contentPadding, content)
 }
 
-/**
- * کارت «مینیمال مدرن» (سبک پیکسل): سطح تُنال (surfaceContainer)، گوشهٔ ۲۴، بدون کادر و سایه.
- * لمس: کوچک‌شدن فنری کشسان (۰٫۹۸) فقط در مرحلهٔ رسم.
- */
 @Composable
 private fun MinimalCard(
     modifier: Modifier,
@@ -288,48 +237,51 @@ private fun MinimalCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(com.example.ui.calm.ds.Minimal.card)
-    val dark = colors.background.red < 0.5f
-    // فقط کارت‌های «تأکیدی» یک خط رنگی نرم می‌گیرند؛ بقیه فقط با پلهٔ تُنال جدا می‌شوند.
-    val border = remember(accentBorder) { accentBorder?.let { BorderStroke(1.dp, it.copy(alpha = 0.40f)) } }
     val base = modifier.fillMaxWidth()
-    val m = if (onClick != null) {
+    val container = when {
+        tonal -> colors.primaryContainer
+        accentBorder != null -> colors.surfaceContainerHigh
+        else -> colors.surfaceContainer
+    }
+    val contentColor = if (tonal) colors.onPrimaryContainer else colors.onSurface
+    if (onClick != null) {
         val haptic = rememberHaptic()
         val interaction = remember { MutableInteractionSource() }
-        base
-            .minimalPress(interaction)
-            .clip(shape)
-            .clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current) {
-                haptic()
-                onClick()
+        val shape = com.example.ui.calm.ds.rememberMorphShape(interaction, com.example.ui.calm.ds.Minimal.card, 16.dp)
+        Surface(
+            onClick = { haptic(); onClick() },
+            modifier = base.minimalPress(interaction),
+            shape = shape,
+            color = container,
+            contentColor = contentColor,
+            interactionSource = interaction
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.example.ui.calm.ds.LocalHeroInk provides if (tonal) colors.onPrimaryContainer else androidx.compose.ui.graphics.Color.Unspecified
+            ) {
+                Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
             }
-    } else base.clip(shape)
-    Surface(
-        modifier = m,
-        shape = shape,
-        color = when {
-            tonal -> colors.primaryContainer
-            dark -> colors.surfaceContainerHigh
-            else -> colors.surfaceContainer
-        },
-        shadowElevation = 0.dp,
-        border = border
-    ) {
-        Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
+        }
+    } else {
+        Surface(
+            modifier = base,
+            shape = RoundedCornerShape(com.example.ui.calm.ds.Minimal.card),
+            color = container,
+            contentColor = contentColor
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.example.ui.calm.ds.LocalHeroInk provides if (tonal) colors.onPrimaryContainer else androidx.compose.ui.graphics.Color.Unspecified
+            ) {
+                Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
+            }
+        }
     }
 }
 
-/**
- * سایهٔ بسیار نرم و پخش (فقط حالت روز): کارت‌ها به‌جای کادر تیره با یک هالهٔ ملایم از زمینه جدا می‌شوند.
- * در حالت شب/مشکی سایه دیده نمی‌شود و جدایی با رنگ سطح انجام می‌شود.
- */
+/** سایه‌ها حذف شده‌اند (Expressive تخت و تُنال است)؛ برای سازگاری نگه داشته شده. */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-fun Modifier.softShadow(isDark: Boolean, tonal: Boolean = false): Modifier {
-    // v7 واقع‌گرا (امیر ۱۴۰۵/۰۹/۱۳): سایهٔ دولایهٔ نرم (محیطی + تماسی) فقط در حالت روز.
-    if (isDark || tonal || com.example.ui.calm.ds.minimalModern()) return this
-    val shape = MaterialTheme.shapes.large
-    return this.layeredShadow(shape, Color(0xFF1E293B).copy(alpha = 0.45f), elevation = 6.dp)
-}
+fun Modifier.softShadow(isDark: Boolean, tonal: Boolean = false): Modifier = this
 
 /** فاصله‌گذاری یکدست نسخهٔ ۶ (همهٔ صفحه‌ها از همین مقادیر استفاده می‌کنند). */
 object Gap {
@@ -342,7 +294,7 @@ object Gap {
     val between = 12.dp
 }
 
-/** عنوان بخش با دکمهٔ متنی اختیاری در انتها («همه»، «ویرایش»…). */
+/** عنوان بخش (سبک پیکسل): برچسب کوچک پررنگ به رنگ اصلی، با دکمهٔ متنی اختیاری در انتها. */
 @Composable
 fun SectionHeader(
     title: String,
@@ -354,20 +306,14 @@ fun SectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = ScreenPadding, end = if (action != null) 8.dp else ScreenPadding, top = 26.dp, bottom = 10.dp),
+            .padding(start = ScreenPadding + 4.dp, end = if (action != null) 8.dp else ScreenPadding, top = 24.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Graphics Pro: نشانهٔ کوچک عمودی گرادیانی کنار هر سرتیتر بخش (ریتم بصری یکدست؛ زیرخط نیست)
-        val minimal = com.example.ui.calm.ds.minimalModern()
-        if (!minimal) {
-            SectionAccentTick()
-            Spacer(Modifier.width(10.dp))
-        }
         Text(
             text = title,
-            style = if (minimal) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
-            fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.Bold,
-            color = if (minimal) c.primary else c.onBackground,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = c.primary,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
@@ -375,53 +321,40 @@ fun SectionHeader(
         if (action != null && onAction != null) {
             androidx.compose.material3.TextButton(
                 onClick = onAction,
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                modifier = Modifier.height(32.dp)
+                shape = com.example.ui.calm.ds.Minimal.pill,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier.heightIn(min = 40.dp)
             ) {
                 Text(action, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
     }
 }
 
-/** نشانهٔ عمودی گرادیانی (اصلی ← سوم) کنار سرتیتر بخش. */
+/** نشانهٔ کنار سرتیتر — در Expressive کشیده نمی‌شود (برای سازگاری). */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-fun SectionAccentTick(modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme
-    Box(
-        modifier
-            .width(4.dp)
-            .height(18.dp)
-            .clip(RoundedCornerShape(2.dp))
-            .background(Brush.verticalGradient(listOf(c.primary, androidx.compose.ui.graphics.lerp(c.primary, c.tertiary, 0.7f))))
-    )
-}
+fun SectionAccentTick(modifier: Modifier = Modifier) {}
 
-/** کارت گروهی: چند ردیف هم‌خانواده زیر هم با جداکنندهٔ ظریف (الگوی تنظیمات iOS/Material). */
+/**
+ * گروه ردیف‌ها (سبک تنظیمات پیکسل / Expressive): ردیف‌ها سطح‌های جدا با گوشهٔ داخلی ۴ و فاصلهٔ ۲،
+ * گوشه‌های بیرونی گروه ۲۴.
+ */
 @Composable
 fun GroupCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    if (com.example.ui.calm.ds.minimalModern()) {
-        // سبک پیکسل: ردیف‌ها سطح‌های جدا با گوشهٔ داخلی ۴ و فاصلهٔ ۲؛ گوشه‌های بیرونی ۲۴ از همین برش.
-        Column(
-            modifier
-                .padding(horizontal = ScreenPadding)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(com.example.ui.calm.ds.Minimal.card)),
-            verticalArrangement = Arrangement.spacedBy(com.example.ui.calm.ds.Minimal.groupGap)
-        ) {
-            androidx.compose.runtime.CompositionLocalProvider(LocalInGroupCard provides true) { content() }
-        }
-        return
+    Column(
+        modifier
+            .padding(horizontal = ScreenPadding)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(com.example.ui.calm.ds.Minimal.card)),
+        verticalArrangement = Arrangement.spacedBy(com.example.ui.calm.ds.Minimal.groupGap)
+    ) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalInGroupCard provides true) { content() }
     }
-    CalmCard(
-        modifier = modifier.padding(horizontal = ScreenPadding),
-        contentPadding = PaddingValues(vertical = 4.dp),
-        content = content
-    )
 }
 
 /** آیا داخل GroupCard مینیمال هستیم؟ (ردیف‌ها سطح خودشان را می‌کشند.) */
@@ -443,7 +376,7 @@ fun GroupRow(
     val c = MaterialTheme.colorScheme
     val haptic = rememberHaptic()
     val segment = LocalInGroupCard.current
-    val segColor = if (c.background.red < 0.5f) c.surfaceContainerHigh else c.surfaceContainer
+    val segColor = c.surfaceContainer
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -461,9 +394,10 @@ fun GroupRow(
         when {
             leading != null -> { leading(); Spacer(Modifier.width(Gap.m)) }
             icon != null -> {
-                GemTile(accent = tint, size = 38.dp, shape = RoundedCornerShape(12.dp)) {
-                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-                }
+                Box(
+                    Modifier.size(40.dp).clip(CircleShape).background(c.secondaryContainer),
+                    contentAlignment = Alignment.Center
+                ) { Icon(icon, contentDescription = null, tint = c.onSecondaryContainer, modifier = Modifier.size(22.dp)) }
                 Spacer(Modifier.width(Gap.m))
             }
         }
@@ -510,17 +444,11 @@ fun GroupRow(
     }
 }
 
-/** جداکنندهٔ داخل GroupCard که از زیر آیکون ردیف شروع می‌شود. */
+/** جداکنندهٔ داخل گروه: در Expressive فاصلهٔ ۲dp بین ردیف‌ها خودش جداکننده است. */
 @Composable
 fun GroupDivider(inset: Dp = 62.dp) {
-    // سبک پیکسل: فاصلهٔ ۲dp بین ردیف‌ها خودش جداکننده است.
     if (LocalInGroupCard.current) return
-    val minimal = com.example.ui.calm.ds.minimalModern()
-    androidx.compose.material3.HorizontalDivider(
-        modifier = Modifier.padding(start = inset, end = 14.dp),
-        thickness = if (minimal) com.example.ui.calm.ds.hairline() else 0.5.dp,
-        color = if (minimal) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-    )
+    Spacer(Modifier.height(com.example.ui.calm.ds.Minimal.groupGap).padding(start = inset))
 }
 
 /** کاشی میان‌بر کوچک (دو یا سه در یک ردیف). */
@@ -536,12 +464,12 @@ fun ShortcutTile(
     CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(14.dp)) {
         Box(
             modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(11.dp))
-                .background(tint.copy(alpha = 0.12f)),
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.height(Gap.m))
         Text(
@@ -566,29 +494,40 @@ fun ShortcutTile(
     }
 }
 
-/** نشانک کپسولی کوچک با پس‌زمینهٔ رنگی ملایم. */
+/**
+ * نشانک کپسولی کوچک (Expressive): ظرف تُنال surfaceContainerHighest، متن onSurfaceVariant، و اگر رنگی داده شود
+ * فقط یک نقطهٔ کوچک هماهنگ‌شده با طرح. [containerColor] صریح هنوز پذیرفته می‌شود.
+ */
 @Composable
 fun StatusPill(
     text: String,
     color: Color = MaterialTheme.colorScheme.primary,
-    containerColor: Color = color.copy(alpha = 0.12f),
+    containerColor: Color = Color.Unspecified,
     modifier: Modifier = Modifier
 ) {
+    val c = MaterialTheme.colorScheme
+    val explicit = containerColor != Color.Unspecified
     Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = containerColor,
+        shape = com.example.ui.calm.ds.Minimal.pill,
+        color = if (explicit) containerColor else c.surfaceContainerHighest,
         modifier = modifier
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = color,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-        )
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!explicit && color != c.primary && color != c.onSurfaceVariant) {
+                val dot = color.harmonized()
+                Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
+                Spacer(Modifier.width(6.dp))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (explicit) color else if (color == c.primary) c.primary else c.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -624,25 +563,22 @@ fun ModernSearchField(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(999.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = colors.surfaceContainerHigh,
             unfocusedContainerColor = colors.surfaceContainerHigh,
-            focusedBorderColor = colors.primary.copy(alpha = 0.6f),
-            unfocusedBorderColor = Color.Transparent
+            focusedBorderColor = Color.Transparent,
+            unfocusedBorderColor = Color.Transparent,
+            cursorColor = colors.primary
         ),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp)
     )
 }
 
-/** خط جداکنندهٔ ظریف برای ردیف‌های درون کارت. */
+/** فاصلهٔ جداکننده (Expressive خط مویی ندارد؛ فاصله جدا می‌کند). */
 @Composable
 fun MinimalDivider(modifier: Modifier = Modifier) {
-    androidx.compose.material3.HorizontalDivider(
-        modifier = modifier.padding(horizontal = ScreenPadding),
-        thickness = 0.5.dp,
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-    )
+    Spacer(modifier.fillMaxWidth().height(4.dp))
 }
 
 /** ردیف خوانا با هدف لمس استاندارد. */
@@ -719,30 +655,28 @@ fun MinimalListRow(
 
 
 /**
- * سربرگ صفحه با عنوان بزرگ (Large Title) و تصویر برداری اختیاری در کنار آن.
- * [art] اگر داده شود و نمایش تصاویر در تنظیمات روشن باشد، در یک قاب نرم نشان داده می‌شود.
+ * سربرگ صفحهٔ اصلی (سبک پیکسل / Expressive): عنوان درشت و پررنگ، زیرعنوان آرام، کنش اختیاری در انتها.
+ * [art] دیگر کشیده نمی‌شود (بدون تصویر سنگین).
  */
 @Composable
 fun ScreenTitle(
     title: String,
     subtitle: String? = null,
     trailing: (@Composable () -> Unit)? = null,
-    art: (@Composable (Modifier) -> Unit)? = null
+    @Suppress("UNUSED_PARAMETER") art: (@Composable (Modifier) -> Unit)? = null
 ) {
-    val showArt = art != null && com.example.ui.calm.art.illustrationsOn()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = ScreenPadding, end = ScreenPadding, top = 20.dp, bottom = 8.dp),
+            .padding(start = 24.dp, end = 16.dp, top = 28.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            val minimalTitle = com.example.ui.calm.ds.minimalModern()
             Text(
                 text = title,
-                style = if (minimalTitle) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineLarge,
-                fontWeight = if (minimalTitle) FontWeight.Medium else FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
@@ -757,10 +691,6 @@ fun ScreenTitle(
                 )
             }
         }
-        if (showArt) {
-            Spacer(Modifier.width(12.dp))
-            art?.invoke(Modifier.size(56.dp))
-        }
         if (trailing != null) {
             Spacer(Modifier.width(12.dp))
             trailing.invoke()
@@ -768,66 +698,21 @@ fun ScreenTitle(
     }
 }
 
-/** سربرگ صفحه‌های داخلی با دکمهٔ بازگشت تُنال (فلش در RTL خودکار برعکس می‌شود). */
+/** سربرگ صفحه‌های داخلی: نوار بالای بزرگ پیکسلی (دکمهٔ بازگشت تُنال + عنوان درشت Expressive). */
 @Composable
 fun BackHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
-    val colors = MaterialTheme.colorScheme
-    val haptic = rememberHaptic()
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 8.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = { haptic(); onBack() }) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(colors.surfaceContainerHigh)
-                    .border(0.6.dp, colors.outlineVariant.copy(alpha = 0.45f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "بازگشت",
-                    tint = colors.onSurface,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 6.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = colors.onBackground,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (!subtitle.isNullOrBlank()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        trailing?.invoke()
-    }
+    com.example.ui.calm.ds.LargeTitleBar(title = title, subtitle = subtitle, onBack = onBack, actions = trailing)
 }
 
-/** عنوان بخش: درشت‌تر و خواناتر، بدون رنگ رقیب. */
+/** عنوان بخش (همان سبک [SectionHeader]). */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        modifier = modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 26.dp, bottom = 10.dp),
-        style = MaterialTheme.typography.titleMedium,
+        modifier = modifier.padding(start = ScreenPadding + 4.dp, end = ScreenPadding, top = 24.dp, bottom = 8.dp),
+        style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onBackground
+        color = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -879,7 +764,9 @@ fun ExpandableSection(
     }
 }
 
-/** نوار پیشرفت گرد و نرم با گرادیان ملایم. */
+/**
+ * نوار پیشرفت Expressive: پرشدگی گرد با فاصله از ریل و نقطهٔ پایان؛ نوارهای ضخیم‌تر (≥ ۸dp) موجی‌اند.
+ */
 @Composable
 fun ThinProgress(
     fraction: Float,
@@ -887,47 +774,22 @@ fun ThinProgress(
     height: Dp = 6.dp,
     barColor: Color = MaterialTheme.colorScheme.primary
 ) {
-    val reduceMotion = !transitionsEnabled()
-    val animated by animateFloatAsState(
-        targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = if (reduceMotion) tween(0) else tween(800, easing = FastOutSlowInEasing),
-        label = "thinProgress"
+    val wavy = height >= 8.dp
+    com.example.ui.calm.ds.WavyProgress(
+        fraction = fraction,
+        modifier = modifier,
+        color = barColor,
+        trackColor = MaterialTheme.colorScheme.secondaryContainer,
+        thickness = if (wavy) 4.dp else height.coerceAtMost(6.dp),
+        wavy = wavy,
+        height = if (wavy) height.coerceAtLeast(10.dp) else height
     )
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    val gradient = !com.example.ui.calm.ds.minimalModern() // ui-beauty: گرادیان بسیار ملایم (رنگ اصلی ← کمی به‌سوی رنگ سوم) برای عمق
-    val end = MaterialTheme.colorScheme.tertiary
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(height)
-    ) {
-        val r = size.height / 2f
-        val radius = androidx.compose.ui.geometry.CornerRadius(r, r)
-        drawRoundRect(color = track, cornerRadius = radius)
-        if (animated > 0f) {
-            val w = (size.width * animated).coerceAtLeast(size.height).coerceAtMost(size.width)
-            val fillSize = Size(width = w, height = size.height)
-            // در RTL پیشرفت از راست شروع می‌شود.
-            val left = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f
-            if (gradient) {
-                drawRoundRect(
-                    // در RTL رنگ پررنگ‌تر در سرِ نوار (سمت چپ) می‌نشیند.
-                    brush = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                        Brush.horizontalGradient(listOf(barColor.softMix(end), barColor), left, left + w)
-                    else Brush.horizontalGradient(listOf(barColor, barColor.softMix(end)), left, left + w),
-                    topLeft = Offset(left, 0f), size = fillSize, cornerRadius = radius
-                )
-            } else {
-                drawRoundRect(color = barColor, topLeft = Offset(left, 0f), size = fillSize, cornerRadius = radius)
-            }
-        }
-    }
 }
 
 private fun Color.compositeMix(other: Color): Color = androidx.compose.ui.graphics.lerp(this, other, 0.35f)
 private fun Color.softMix(other: Color): Color = androidx.compose.ui.graphics.lerp(this, other, 0.22f)
 
-/** حلقهٔ پیشرفت مدرن با گرادیان دوار و نقطهٔ نورانی سر قوس. */
+/** حلقهٔ پیشرفت Expressive (قوس موجی با فاصله از ریل). */
 @Composable
 fun ProgressRing(
     fraction: Float,
@@ -936,27 +798,11 @@ fun ProgressRing(
     label: String? = null,
     barColor: Color = MaterialTheme.colorScheme.primary
 ) {
-    // v7 گرافیکی: حلقهٔ گرادیانی (رنگ اصلی ← سوم) که با فنر پر می‌شود و سر درخشان دارد
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    // مینیمال مدرن: قوس تک‌رنگ (بدون گرادیان)
-    val end = if (com.example.ui.calm.ds.minimalModern()) barColor else MaterialTheme.colorScheme.tertiary
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(size)) {
-        com.example.ui.calm.art.GradientProgressRing(
-            fraction = fraction,
-            colors = listOf(barColor, end),
-            track = track,
-            stroke = stroke,
-            modifier = Modifier.size(size)
-        )
-        if (label != null) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
+    com.example.ui.calm.ds.WavyRing(
+        fraction = fraction, size = size, stroke = stroke.coerceAtMost(6.dp), color = barColor,
+        trackColor = MaterialTheme.colorScheme.secondaryContainer, label = label,
+        labelColor = MaterialTheme.colorScheme.onSurface
+    )
 }
 
 /** ردیف کارتی مدرن: آیکون رنگی، عنوان، توضیح کوتاه، پیشرفت و فلش. */
@@ -1029,110 +875,90 @@ fun CalmRow(
 }
 
 @Composable
-fun IconBubble(icon: ImageVector, size: Dp = 42.dp, tint: Color = MaterialTheme.colorScheme.primary) {
-    val minimal = com.example.ui.calm.ds.minimalModern()
+fun IconBubble(icon: ImageVector, size: Dp = 42.dp, @Suppress("UNUSED_PARAMETER") tint: Color = MaterialTheme.colorScheme.primary) {
     Box(
         modifier = Modifier
             .size(size)
-            .clip(if (minimal) CircleShape else RoundedCornerShape(size * 0.32f))
-            .background(if (minimal) MaterialTheme.colorScheme.primaryContainer else tint.copy(alpha = 0.11f)),
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = if (minimal) MaterialTheme.colorScheme.onPrimaryContainer else tint, modifier = Modifier.size(size * 0.5f))
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(size * 0.52f))
     }
 }
 
-/** پیام مرتب برای حالت خالی یا در حال آماده‌سازی. */
+/** پیام آرام (حالت خالی یا آماده‌سازی): سطح تُنال گرد. */
 @Composable
 fun QuietNote(text: String, modifier: Modifier = Modifier) {
-    val minimal = com.example.ui.calm.ds.minimalModern()
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = if (minimal) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        shape = RoundedCornerShape(com.example.ui.calm.ds.Minimal.card),
+        color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = ScreenPadding, vertical = 10.dp)
+            .padding(horizontal = ScreenPadding, vertical = 8.dp)
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
-/** حالت خالی با تصویر برداری متحرک و پیام. */
+/** حالت خالی Expressive: نشان کوکی تُنال و پیام (بدون تصویر سنگین). */
 @Composable
 fun EmptyStateView(
     message: String,
     modifier: Modifier = Modifier,
-    art: @Composable (Modifier) -> Unit = { m -> com.example.ui.calm.art.EmptyBoxArt(m) }
+    @Suppress("UNUSED_PARAMETER") art: @Composable (Modifier) -> Unit = {}
 ) {
-    val showArt = rememberUiPrefs().showIllustrations && !com.example.ui.calm.ds.minimalModern()
+    val c = MaterialTheme.colorScheme
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = ScreenPadding, vertical = 24.dp),
+            .padding(horizontal = ScreenPadding, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // v7 فوق‌گرافیکی ۲: صحنهٔ متحرک (هاله، مدار نقطه‌ای، شناوری) دور تصویر خالی
-        if (showArt) com.example.ui.calm.art.ArtStage(Modifier.size(168.dp)) { m -> art(m) }
+        com.example.ui.calm.ds.CookieIcon(
+            Icons.Outlined.Inbox, size = 80.dp,
+            container = c.secondaryContainer, content = c.onSecondaryContainer
+        )
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+            color = c.onSurfaceVariant,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
 }
 
-/** کارت قهرمانی با گرادیان ملایم و تصویر برداری. */
+/** کارت قهرمانی Expressive: ظرف رنگ اصلی (تُنال)، عنوان پررنگ، بدون تصویر و گرادیان. */
 @Composable
 fun HeroBanner(
     title: String,
     subtitle: String?,
     modifier: Modifier = Modifier,
-    art: (@Composable (Modifier) -> Unit)? = null,
+    @Suppress("UNUSED_PARAMETER") art: (@Composable (Modifier) -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val c = MaterialTheme.colorScheme
-    val dark = c.background.red < 0.5f
-    val minimal = com.example.ui.calm.ds.minimalModern()
-    val showArt = art != null && rememberUiPrefs().showIllustrations && !minimal
-    val brush = remember(c.primaryContainer, c.surface, dark, minimal) {
-        androidx.compose.ui.graphics.SolidColor(
-            if (minimal) Color.Transparent else c.primaryContainer.copy(alpha = if (dark) 0.45f else 0.6f)
-        )
-    }
-    CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(0.dp)) {
-        Box(Modifier.fillMaxWidth().background(brush)) {
-            Column(Modifier.fillMaxWidth().padding(20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.onSurface)
-                        if (!subtitle.isNullOrBlank()) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                        }
-                    }
-                    if (showArt) {
-                        Spacer(Modifier.width(12.dp))
-                        art?.invoke(Modifier.size(88.dp))
-                    }
-                }
-                if (footer != null) {
-                    Spacer(Modifier.height(14.dp))
-                    footer()
-                }
-            }
+    CalmCard(modifier = modifier, onClick = onClick, tonal = true, contentPadding = PaddingValues(20.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = c.onPrimaryContainer)
+        if (!subtitle.isNullOrBlank()) {
+            Spacer(Modifier.height(4.dp))
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer.copy(alpha = 0.8f))
+        }
+        if (footer != null) {
+            Spacer(Modifier.height(16.dp))
+            footer()
         }
     }
 }
 
-/** دکمهٔ اصلی بزرگ با گرادیان ملایم. */
+/** دکمهٔ اصلی Expressive: کپسول پر رنگ اصلی، ارتفاع ۵۶، با تغییر شکل گوشه هنگام لمس. */
 @Composable
 fun PrimaryAction(
     text: String,
@@ -1141,58 +967,7 @@ fun PrimaryAction(
     icon: ImageVector? = null,
     onClick: () -> Unit
 ) {
-    if (com.example.ui.calm.ds.minimalModern()) {
-        MinimalPrimaryAction(text, modifier, enabled, icon, onClick)
-        return
-    }
-    val c = MaterialTheme.colorScheme
-    // ui-beauty: دکمهٔ اصلی تک‌رنگ می‌ماند اما با «نور بالایی» ملایم (گرادیان عمودی از رنگ کمی روشن‌تر)
-    // و در روز یک هالهٔ رنگی نرم زیرش؛ حالت غیرفعال همان ظاهر استاندارد Material است.
-    val gradient = enabled
-    val dark = c.background.red < 0.5f
-    val haptic = rememberHaptic()
-    val interaction = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(18.dp)
-    val sheen = remember(c.primary) {
-        Brush.verticalGradient(
-            listOf(androidx.compose.ui.graphics.lerp(c.primary, Color.White, 0.14f), c.primary)
-        )
-    }
-    androidx.compose.material3.Button(
-        onClick = { haptic(); onClick() },
-        enabled = enabled,
-        interactionSource = interaction,
-        modifier = modifier
-            .height(52.dp)
-            .pressScale(interaction)
-            .then(
-                if (gradient) Modifier
-                    .then(
-                        if (!dark) Modifier.shadow(
-                            com.example.ui.calm.ds.Elevation.button, shape, clip = false,
-                            ambientColor = c.primary.copy(alpha = 0.35f), spotColor = c.primary.copy(alpha = 0.45f)
-                        ) else Modifier
-                    )
-                    .background(sheen, shape)
-                else Modifier
-            ),
-        shape = shape,
-        colors = if (gradient) ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = c.onPrimary) else ButtonDefaults.buttonColors(),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
-        contentPadding = PaddingValues(horizontal = 22.dp)
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
+    MinimalPrimaryAction(text, modifier, enabled, icon, onClick)
 }
 
 /** دکمهٔ اصلی مینیمال مدرن (سبک پیکسل): کپسول پرِ رنگ اصلی، ارتفاع ۵۲، بدون سایه و برق. */
@@ -1214,12 +989,12 @@ private fun MinimalPrimaryAction(
         modifier = modifier
             .heightIn(min = com.example.ui.calm.ds.Minimal.buttonHeight)
             .minimalPress(interaction),
-        shape = com.example.ui.calm.ds.Minimal.pill,
+        shape = com.example.ui.calm.ds.rememberMorphShape(interaction, 28.dp, 12.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = c.primary,
             contentColor = c.onPrimary,
-            disabledContainerColor = c.primary.copy(alpha = 0.40f),
-            disabledContentColor = c.onPrimary.copy(alpha = 0.85f)
+            disabledContainerColor = c.onSurface.copy(alpha = 0.12f),
+            disabledContentColor = c.onSurface.copy(alpha = 0.38f)
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
         contentPadding = PaddingValues(horizontal = 24.dp)
@@ -1253,7 +1028,7 @@ fun Modifier.minimalPress(interaction: MutableInteractionSource): Modifier = com
     }
 }
 
-/** دکمهٔ ثانویه: تُنال و بدون کادر، برای کاهش شلوغی. */
+/** دکمهٔ ثانویهٔ Expressive: کپسول تُنال (ظرف رنگ دوم)، با تغییر شکل گوشه هنگام لمس. */
 @Composable
 fun SecondaryAction(
     text: String,
@@ -1264,41 +1039,17 @@ fun SecondaryAction(
 ) {
     val haptic = rememberHaptic()
     val interaction = remember { MutableInteractionSource() }
-    if (com.example.ui.calm.ds.minimalModern()) {
-        // مینیمال مدرن (سبک پیکسل): کپسول تُنال (ظرف رنگ دوم)، بدون کادر.
-        androidx.compose.material3.FilledTonalButton(
-            onClick = { haptic(); onClick() },
-            enabled = enabled,
-            interactionSource = interaction,
-            modifier = modifier.heightIn(min = com.example.ui.calm.ds.Minimal.buttonHeight).minimalPress(interaction),
-            shape = com.example.ui.calm.ds.Minimal.pill,
-            contentPadding = PaddingValues(horizontal = 24.dp)
-        ) {
-            if (icon != null) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(
-                text = text,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        return
-    }
     androidx.compose.material3.FilledTonalButton(
         onClick = { haptic(); onClick() },
         enabled = enabled,
         interactionSource = interaction,
-        modifier = modifier.height(52.dp).pressScale(interaction),
-        shape = RoundedCornerShape(18.dp),
-        contentPadding = PaddingValues(horizontal = 18.dp)
+        modifier = modifier.heightIn(min = com.example.ui.calm.ds.Minimal.buttonHeight).minimalPress(interaction),
+        shape = com.example.ui.calm.ds.rememberMorphShape(interaction, 28.dp, 12.dp),
+        contentPadding = PaddingValues(horizontal = 24.dp)
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
         }
         Text(
             text = text,
@@ -1310,14 +1061,12 @@ fun SecondaryAction(
     }
 }
 
-/** رنگ درس در حالت تیره کمی روشن می‌شود تا روی سطح تیره خوانا بماند (یکدستی روشن/تیره/AMOLED). */
+/**
+ * رنگ یک درس (یا هر رنگ تأکیدی دستی) هماهنگ با طرح فعلی: فام کمی به‌سوی رنگ اصلی و تُن مناسب نقطه/آیکون.
+ * فقط برای نقطه‌ها، آیکون‌ها و نوارهای باریک؛ نه زمینهٔ کارت.
+ */
 @Composable
-fun readableAccent(color: Color): Color {
-    val dark = MaterialTheme.colorScheme.background.red < 0.5f
-    // v7-ui: رنگ‌های درس کمی کم‌اشباع می‌شوند تا کنار پالت آرام فریاد نزنند.
-    return if (dark) androidx.compose.ui.graphics.lerp(color, Color.White, 0.42f)
-    else androidx.compose.ui.graphics.lerp(color, Color(0xFF4F5853), 0.22f)
-}
+fun readableAccent(color: Color): Color = color.harmonized()
 
 /**
  * رنگ‌های تأکیدی معنایی نسخهٔ ۶؛ همه از MaterialTheme.colorScheme خوانده می‌شوند تا

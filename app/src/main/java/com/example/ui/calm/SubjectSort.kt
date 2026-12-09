@@ -9,6 +9,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import com.example.ui.calm.reading.ArabicAwareText as Text
@@ -26,13 +31,16 @@ import androidx.compose.ui.unit.dp
 import com.example.data.adaptive.Konkoor1406TarazCalculator
 
 /*
- * ترتیب فهرست درس‌ها (درخواست امیر، ۱۹ آذر ۱۴۰۵): «ضریب» (پیش‌فرض)، «الفبا»، «پیشرفت».
+ * ترتیب فهرست درس‌ها (درخواست امیر، ۱۹ آذر ۱۴۰۵): «ضریب کنکور» (پیش‌فرض)، «ضریب نهایی»، «الفبا»، «پیشرفت».
  * یک تنظیم مشترک برای همهٔ فهرست‌های درس (CalmPrefs.subjectSort).
  */
 
 /** گزینه‌های ترتیب فهرست درس‌ها. */
 enum class SubjectSort(val label: String) {
-    COEFFICIENT("ضریب"),
+    /** نام ذخیره‌شدهٔ قدیمی «COEFFICIENT» همان «ضریب کنکور» است (سازگاری با تنظیم ذخیره‌شده). */
+    COEFFICIENT("ضریب کنکور"),
+    /** ضریب امتحان نهایی (بیشتر ← کمتر)؛ هم‌ضریب‌ها با ضریب کنکور، بعد الفبایی. */
+    FINAL_COEFFICIENT("ضریب نهایی"),
     ALPHABET("الفبا"),
     PROGRESS("پیشرفت");
 
@@ -63,6 +71,9 @@ fun List<SubjectSummary>.sortedForList(sort: SubjectSort): List<SubjectSummary> 
         SubjectSort.COEFFICIENT -> compareByDescending<SubjectSummary> { SubjectCoefficients.konkoor[it.meta.id] ?: 0.0 }
             .thenByDescending { SubjectCoefficients.nahaee[it.meta.id] ?: 0.0 }
             .then(alpha)
+        SubjectSort.FINAL_COEFFICIENT -> compareByDescending<SubjectSummary> { SubjectCoefficients.nahaee[it.meta.id] ?: 0.0 }
+            .thenByDescending { SubjectCoefficients.konkoor[it.meta.id] ?: 0.0 }
+            .then(alpha)
         SubjectSort.PROGRESS -> compareBy<SubjectSummary> { it.fraction }.then(alpha)
     }
     return sortedWith(cmp)
@@ -73,8 +84,8 @@ fun List<SubjectSummary>.sortedForList(sort: SubjectSort): List<SubjectSummary> 
 fun currentSubjectSort(): SubjectSort = LocalCalmPrefs.current.subjectSort
 
 /**
- * کنترل آرام ترتیب: «ترتیب:» و سه کپسول کوچک. لمس هر کپسول ترتیب را عوض می‌کند و ذخیره می‌شود.
- * ناحیهٔ لمس هر کپسول دست‌کم ۴۸dp ارتفاع دارد.
+ * کنترل ترتیب (Expressive): «ترتیب» و چهار کپسول انتخاب. کپسول‌ها به اندازهٔ متن خودشان‌اند و اگر جا نشوند
+ * افقی می‌لغزند، پس هیچ برچسبی بریده نمی‌شود. ناحیهٔ لمس هر کپسول دست‌کم ۴۸dp.
  */
 @Composable
 fun SubjectSortBar(modifier: Modifier = Modifier, hPad: androidx.compose.ui.unit.Dp = ScreenPadding) {
@@ -84,13 +95,15 @@ fun SubjectSortBar(modifier: Modifier = Modifier, hPad: androidx.compose.ui.unit
     val haptic = rememberHaptic()
     Row(
         modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
             .padding(horizontal = hPad)
             .testTag("subject_sort_bar"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text("ترتیب:", style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
-        Spacer(Modifier.width(4.dp))
+        Text("ترتیب", style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+        Spacer(Modifier.width(2.dp))
         SubjectSort.entries.forEach { s ->
             val sel = s == current
             Box(
@@ -103,17 +116,29 @@ fun SubjectSortBar(modifier: Modifier = Modifier, hPad: androidx.compose.ui.unit
                     .testTag("subject_sort_${s.name.lowercase()}"),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    s.label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (sel) c.onSecondaryContainer else c.onSurfaceVariant,
-                    maxLines = 1,
-                    modifier = Modifier
+                Row(
+                    Modifier
                         .clip(RoundedCornerShape(percent = 50))
                         .background(if (sel) c.secondaryContainer else c.surfaceContainerHigh)
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
-                )
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (sel) {
+                        androidx.compose.material3.Icon(
+                            androidx.compose.material.icons.Icons.Filled.Check, null,
+                            tint = c.onSecondaryContainer, modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    Text(
+                        s.label,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                        color = if (sel) c.onSecondaryContainer else c.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
         }
     }
