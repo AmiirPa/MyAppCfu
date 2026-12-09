@@ -162,19 +162,24 @@ private fun ToolsHubScreenClassic(viewModel: KonkoorViewModel, nav: CalmNavigato
 
 @Composable
 private fun ToolsHubScreenMinimal(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boolean) {
-    // minimal-ui: دو کاشی تخت با خط مویی و ردیف‌های گروهی با آیکون‌های خطی خنثی.
+    // ui-declutter: دیوار کاشی‌ها به فهرست گروهی تبدیل شد (آیکون + عنوان + فلش) زیر سه سرتیتر یکسان.
+    // همهٔ ده ورودی سر جای خود هستند؛ فقط کاشی‌های بزرگ «تمرین و آزمون» و «حفظ‌کردنی‌ها» ردیف شدند.
     val reviewQueue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
-    val n = MaterialTheme.colorScheme.onSurfaceVariant
+    val practice = listOf(
+        HubEntry("تمرین و آزمون", "مرور هوشمند، تست، فلش‌کارت و آزمون‌های واقعی", Icons.Outlined.Quiz, ToolBlue, Route.Practice, "hub_practice_page"),
+        HubEntry("حفظ‌کردنی‌ها", "همهٔ فرمول‌ها، آیه‌ها، واژه‌ها، تاریخ‌ها و قواعد هر درس", Icons.Outlined.EditNote, ToolAmber, Route.Memorize(null), "hub_memorize")
+    )
     val planning = listOf(
-        HubEntry("برنامه‌ریز هوشمند", "برنامهٔ امروز، هفتگی، تراز و نقشهٔ راه هوشمند", Icons.Outlined.CalendarMonth, n, Route.Tool(ToolId.PLANNER), "hub_planner"),
-        HubEntry("کارهای روزانه و تقویم", "فهرست کارها و تقویم شمسی", Icons.Outlined.Today, n, Route.Tool(ToolId.DAILY_PLAN), "hub_daily"),
-        HubEntry("نقشهٔ راه ۱۴۰۶", "مرحله‌به‌مرحله تا کنکور", Icons.Outlined.Explore, n, Route.Tool(ToolId.ROADMAP), "hub_roadmap"),
-        HubEntry("مسیر ۱ تا ۱۰۰", "همهٔ قدم‌های یادگیری یکجا", Icons.Outlined.Route, n, Route.Tool(ToolId.PATH_100), "hub_path100")
+        HubEntry("برنامه‌ریز هوشمند", "برنامهٔ امروز، هفتگی، تراز و نقشهٔ راه هوشمند", Icons.Outlined.CalendarMonth, ToolViolet, Route.Tool(ToolId.PLANNER), "hub_planner"),
+        HubEntry("کارهای روزانه و تقویم", "فهرست کارها و تقویم شمسی", Icons.Outlined.Today, ToolViolet, Route.Tool(ToolId.DAILY_PLAN), "hub_daily"),
+        HubEntry("نقشهٔ راه ۱۴۰۶", "مرحله‌به‌مرحله تا کنکور", Icons.Outlined.Explore, ToolViolet, Route.Tool(ToolId.ROADMAP), "hub_roadmap"),
+        HubEntry("مسیر ۱ تا ۱۰۰", "همهٔ قدم‌های یادگیری یکجا", Icons.Outlined.Route, ToolViolet, Route.Tool(ToolId.PATH_100), "hub_path100")
     )
     val guides = listOf(
-        HubEntry("منابع و ابزارهای درسی", "کتاب‌ها، آزمایشگاه‌ها، واژگان و تاریخ", Icons.AutoMirrored.Outlined.LibraryBooks, n, Route.Resources, "hub_resources"),
-        HubEntry("مشاوره و روش مطالعه", "راهنمای مطالعه و مدیریت آزمون", Icons.Outlined.Psychology, n, Route.Tool(ToolId.COUNSELING), "hub_counseling")
+        HubEntry("منابع و ابزارهای درسی", "کتاب‌ها، آزمایشگاه‌ها، واژگان و تاریخ", Icons.AutoMirrored.Outlined.LibraryBooks, ToolTeal, Route.Resources, "hub_resources"),
+        HubEntry("مشاوره و روش مطالعه", "راهنمای مطالعه و مدیریت آزمون", Icons.Outlined.Psychology, ToolTeal, Route.Tool(ToolId.COUNSELING), "hub_counseling")
     )
+    val reviewBadge = if (reviewQueue.isNotEmpty()) "${faDigits(reviewQueue.size)} مرور" else null
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("tools_hub_screen"),
@@ -187,37 +192,38 @@ private fun ToolsHubScreenMinimal(viewModel: KonkoorViewModel, nav: CalmNavigato
                 BackHeader("ابزارها", subtitle = "تمرین، برنامه‌ریزی و راهنما", onBack = { nav.pop() })
             }
         }
-        item(key = "hub_featured") {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
-                    .padding(horizontal = ScreenPadding, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                HubTileMinimal(
-                    title = "تمرین و آزمون",
-                    subtitle = "مرور هوشمند، تست، فلش‌کارت و آزمون‌های واقعی",
-                    icon = Icons.Outlined.Quiz,
-                    badge = if (reviewQueue.isNotEmpty()) "${faDigits(reviewQueue.size)} مرور" else null,
-                    tag = "hub_practice_page",
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    onClick = { nav.push(Route.Practice) }
+        hubSectionMinimal("practice", "تمرین و حفظ", practice, nav, trailing = mapOf("hub_practice_page" to reviewBadge))
+        hubSectionMinimal("planning", "برنامه‌ریزی و مسیر", planning, nav)
+        hubSectionMinimal("guides", "منابع و راهنما", guides, nav)
+    }
+}
+
+/** ui-declutter: گروه ردیف‌های «ابزارها» در سبک مینیمال (سرتیتر یکسان، یک کارت، جداکنندهٔ ظریف). */
+private fun androidx.compose.foundation.lazy.LazyListScope.hubSectionMinimal(
+    key: String,
+    title: String,
+    entries: List<HubEntry>,
+    nav: CalmNavigator,
+    trailing: Map<String, String?> = emptyMap()
+) {
+    item(key = "hub_h_$key") { SectionHeader(title) }
+    item(key = "hub_g_$key") {
+        GroupCard {
+            entries.forEachIndexed { i, e ->
+                GroupRow(
+                    title = e.title,
+                    subtitle = e.subtitle,
+                    icon = e.icon,
+                    tint = e.tint,
+                    trailingText = trailing[e.tag],
+                    onClick = { nav.push(e.route) },
+                    modifier = Modifier.testTag(e.tag)
                 )
-                HubTileMinimal(
-                    title = "حفظ‌کردنی‌ها",
-                    subtitle = "همهٔ فرمول‌ها، آیه‌ها، واژه‌ها، تاریخ‌ها و قواعد هر درس",
-                    icon = Icons.Outlined.EditNote,
-                    badge = null,
-                    tag = "hub_memorize",
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    onClick = { nav.push(Route.Memorize(null)) }
-                )
+                if (i < entries.lastIndex) GroupDivider()
             }
         }
-        hubSection("planning", "برنامه‌ریزی و مسیر", planning, nav)
-        hubSection("guides", "منابع و راهنما", guides, nav)
     }
+}
 }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.hubSection(
