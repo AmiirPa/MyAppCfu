@@ -44,4 +44,10 @@ object RestoredSupplementary1406 {
     )
 
     fun isRestored(id: String): Boolean = id in ids
+
+    /**
+     * درس کتابی که این درس تکمیلی قبلاً به آن نگاشت شده بود (فقط نمایهٔ علوم اجتماعی)؛ در فهرست، درس تکمیلی
+     * با همان شمارهٔ بخش (sectionNumber) درست پس از آن درس کتاب می‌نشیند و از پیش‌نیازهایش جلو نمی‌افتد.
+     */
+    fun anchorTarget(id: String): String? = if (id !in ids) null else SocialBookIndex1406.aliases[id]
 }

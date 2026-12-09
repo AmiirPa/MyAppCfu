@@ -657,6 +657,9 @@ object FlashcardAndQuizBank {
         subjectGroup.sortWith(LESSON_META_COMPARATOR)
         val topoOrdered = enforceTopologicalPrerequisiteOrder(subjectGroup)
         val perFolderCounter = HashMap<Int, Int>()
+        // درس تکمیلی بازگردانده هم‌شمارهٔ درس کتابِ هدفش می‌شود (RestoredSupplementary1406.anchorTarget).
+        val rawSectionById = HashMap<String, Int>()
+        for (m in subjectGroup) if (m.lesson.sectionNumber > 0) rawSectionById[m.lesson.id] = m.lesson.sectionNumber
         for (globalIdx in topoOrdered.indices) {
             val meta = topoOrdered[globalIdx]
             val lesson = meta.lesson
@@ -665,6 +668,7 @@ object FlashcardAndQuizBank {
             perFolderCounter[folderNum] = bookLessonNum
 
             val bookSlot = BookIndex1406.slot(lesson.id)
+            val restoredAnchor = RestoredSupplementary1406.anchorTarget(lesson.id)?.let { rawSectionById[it] }
             val effectiveLessonNum = if (bookSlot != null && bookSlot.isBookLesson) bookSlot.lesson else bookLessonNum
             val persianStep = intToPersianDigits(effectiveLessonNum)
             val cleanBadge = LEADING_BADGE_REGEX.replace(lesson.levelBadge, "").trim()
@@ -748,6 +752,7 @@ object FlashcardAndQuizBank {
                 orderIndex = globalIdx + 1,
                 // شمارهٔ رسمی کتاب از جایگاه BookIndex1406 (60fe515)؛ درس‌های نمایه‌های v7 شمارهٔ خودشان را دارند.
                 sectionNumber = when {
+                    restoredAnchor != null -> restoredAnchor
                     bookSlot != null -> bookSlot.lesson
                     v7Book -> lesson.sectionNumber
                     else -> bookLessonNum
