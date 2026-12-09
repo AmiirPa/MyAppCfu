@@ -262,10 +262,26 @@ private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun SettingLabel(text: String) {
+    if (com.example.ui.theme.isMinimalUi()) SettingLabelMinimal(text = text) else SettingLabelClassic(text = text)
+}
+
+@Composable
+private fun SettingLabelClassic(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(top = Space.xs, bottom = Space.s)
+    )
+}
+
+@Composable
+private fun SettingLabelMinimal(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(top = Space.xs, bottom = Space.s)
     )
@@ -297,6 +313,11 @@ private fun SettingDivider() {
  */
 @Composable
 fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect: (Int) -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) SegmentedMinimal(options = options, selected = selected, tagPrefix = tagPrefix, onSelect = onSelect) else SegmentedClassic(options = options, selected = selected, tagPrefix = tagPrefix, onSelect = onSelect)
+}
+
+@Composable
+private fun SegmentedClassic(options: List<String>, selected: Int, tagPrefix: String, onSelect: (Int) -> Unit) {
     val c = MaterialTheme.colorScheme
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -351,12 +372,97 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
 }
 
 @Composable
+private fun SegmentedMinimal(options: List<String>, selected: Int, tagPrefix: String, onSelect: (Int) -> Unit) {
+    // minimal-ui: کنترل تخت با خط مویی؛ گزینهٔ انتخاب‌شده فقط با رنگ تأکیدی کم‌رنگ (بدون سایه).
+    val c = MaterialTheme.colorScheme
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val perOption = maxWidth / options.size.coerceAtLeast(1)
+        val twoRows = options.size >= 4 && (fontScale >= 1.3f || perOption < 76.dp)
+        val rows = if (twoRows) options.indices.chunked((options.size + 1) / 2) else listOf(options.indices.toList())
+        val outer = RoundedCornerShape(Radius.m)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(outer)
+                .border(BorderStroke(1.dp, c.outlineVariant), outer)
+                .padding(Space.xs),
+            verticalArrangement = Arrangement.spacedBy(Space.xs)
+        ) {
+            rows.forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                    row.forEach { i ->
+                        val label = options[i]
+                        val sel = i == selected
+                        val shape = RoundedCornerShape(Radius.s)
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = 40.dp)
+                                .clip(shape)
+                                .background(
+                                    if (sel) c.primary.copy(alpha = 0.10f)
+                                    else androidx.compose.ui.graphics.Color.Transparent
+                                )
+                                .clickable(role = Role.RadioButton) { onSelect(i) }
+                                .semantics { contentDescription = label + if (sel) "، انتخاب‌شده" else "" }
+                                .testTag("${tagPrefix}_$i"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (sel) c.primary else c.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = Space.xs)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) SwitchRowMinimal(title = title, subtitle = subtitle, checked = checked, tag = tag, onChange = onChange) else SwitchRowClassic(title = title, subtitle = subtitle, checked = checked, tag = tag, onChange = onChange)
+}
+
+@Composable
+private fun SwitchRowClassic(title: String, subtitle: String?, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .clickable(role = Role.Switch) { onChange(!checked) }
+            .padding(vertical = Space.xs)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = c.onSurface)
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.width(Space.m))
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun SwitchRowMinimal(title: String, subtitle: String?, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    // minimal-ui: ردیف ساده با حداقل ارتفاع ۶۰dp.
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 60.dp)
             .clickable(role = Role.Switch) { onChange(!checked) }
             .padding(vertical = Space.xs)
             .testTag(tag),
@@ -382,11 +488,43 @@ private fun SliderRow(
     steps: Int,
     onChange: (Float) -> Unit
 ) {
+    if (com.example.ui.theme.isMinimalUi()) SliderRowMinimal(title = title, valueText = valueText, value = value, range = range, steps = steps, onChange = onChange) else SliderRowClassic(title = title, valueText = valueText, value = value, range = range, steps = steps, onChange = onChange)
+}
+
+@Composable
+private fun SliderRowClassic(
+    title: String,
+    valueText: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    onChange: (Float) -> Unit
+) {
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(vertical = Space.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = c.onSurface, modifier = Modifier.weight(1f))
             Text(valueText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.primary)
+        }
+        Slider(value = value.coerceIn(range), onValueChange = onChange, valueRange = range, steps = steps)
+    }
+}
+
+@Composable
+private fun SliderRowMinimal(
+    title: String,
+    valueText: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    onChange: (Float) -> Unit
+) {
+    // minimal-ui: مقدار با وزن متوسط و رنگ خنثی؛ رنگ تأکیدی فقط روی خود اسلایدر.
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(vertical = Space.xs)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = c.onSurface, modifier = Modifier.weight(1f))
+            Text(valueText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant)
         }
         Slider(value = value.coerceIn(range), onValueChange = onChange, valueRange = range, steps = steps)
     }
