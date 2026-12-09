@@ -23,8 +23,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -32,6 +36,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +69,11 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun CalmSettingsScreen(nav: CalmNavigator) {
+    if (com.example.ui.theme.isMinimalUi()) CalmSettingsScreenMinimal(nav) else CalmSettingsScreenClassic(nav)
+}
+
+@Composable
+private fun CalmSettingsScreenClassic(nav: CalmNavigator) {
     val controller = LocalAppThemeController.current
     val ui = rememberUiPrefs()
     val prefs = LocalCalmPrefs.current
@@ -131,17 +142,6 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     }
                 }
                 SettingHint("«مشکی» برای صفحه‌های OLED و صرفه‌جویی باتری است.")
-                // مینیمال گرم: پالت انتخابی رنگ تأکیدی را می‌سازد؛ رنگ پویا و پس‌زمینه فقط در کلاسیک (در مینیمال پنهان‌اند، نه حذف).
-                if (com.example.ui.theme.isMinimalUi()) {
-                    SettingDivider()
-                    SettingLabel("رنگ‌ها")
-                    PaletteRow(
-                        selected = prefs.palette,
-                        enabled = true,
-                        onSelect = { p -> prefs.updatePalette(p) }
-                    )
-                }
-                if (!com.example.ui.theme.isMinimalUi()) {
                 SettingDivider()
                 SettingLabel("رنگ‌ها")
                 PaletteRow(
@@ -164,7 +164,6 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 SettingLabel("پس‌زمینه")
                 com.example.ui.calm.art.backgrounds.AppBackgroundPicker()
                 SettingHint("حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود.")
-                }
             }
         }
 
@@ -623,5 +622,367 @@ private fun BackgroundPicker(selected: BackgroundStyle, onSelect: (BackgroundSty
                 )
             }
         }
+    }
+}
+
+/* ───────────── تنظیمات مینیمال: ۵ گروه فشرده ─────────────
+ * فقط مسیر مینیمال. هیچ گزینه‌ای حذف نشده؛ هر بخش قدیمی به یکی از این گروه‌ها منتقل شده است:
+ *   ظاهر           ← سبک رابط کاربری + رنگ‌بندی متن‌ها + ظاهر (حالت، رنگ‌ها، رنگ پویا، پس‌زمینه) + حرکت و لمس
+ *   متن و خواندن   ← متن و خواندن + فونت عبارات عربی (زیرصفحه) + اعراب رنگی/هایلایت/خط زیر از «درس و مطالعه»
+ *   مطالعه و هدف   ← نقطهٔ شروع، هدف روزانه، پیش‌نیازها، رمزهای حفظ، راهنمای «نکته‌های من»
+ *   حساب و داده    ← حساب و همگام‌سازی + داده، پشتیبان و عیب‌یابی (همان صفحه‌های قبلی)
+ *   درباره         ← نسخهٔ برنامه + گزارش آخرین خطا (زیرصفحه)
+ * گزینه‌های کم‌کاربردتر داخل «بیشتر» (بسته به‌طور پیش‌فرض) هستند. کلیدهای ذخیره‌سازی تغییری نکرده‌اند.
+ */
+private enum class MinimalSettingsSub { ARABIC_FONT, CRASH_REPORT }
+
+@Composable
+private fun CalmSettingsScreenMinimal(nav: CalmNavigator) {
+    var sub by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    androidx.activity.compose.BackHandler(enabled = sub != null) { sub = null }
+    when (sub) {
+        MinimalSettingsSub.ARABIC_FONT.name -> MinimalSettingsSubPage("فونت عبارات عربی", "settings_sub_arabic_font", onBack = { sub = null }) {
+            com.example.ui.calm.reading.ArabicFontSettingsCard()
+        }
+        MinimalSettingsSub.CRASH_REPORT.name -> MinimalSettingsSubPage("عیب‌یابی", "settings_sub_crash_report", onBack = { sub = null }) {
+            CrashReportSection()
+        }
+        else -> MinimalSettingsMain(nav, onOpenSub = { sub = it.name })
+    }
+}
+
+@Composable
+private fun MinimalSettingsSubPage(title: String, tag: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag(tag),
+        contentPadding = PaddingValues(bottom = Space.xxxl)
+    ) {
+        item(key = "sub_hdr") { BackHeader(title, onBack = onBack) }
+        item(key = "sub_body") { content() }
+    }
+}
+
+@Composable
+private fun MinimalSettingsMain(nav: CalmNavigator, onOpenSub: (MinimalSettingsSub) -> Unit) {
+    val controller = LocalAppThemeController.current
+    val ui = rememberUiPrefs()
+    val prefs = LocalCalmPrefs.current
+    val dynamicSupported = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    val c = MaterialTheme.colorScheme
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("calm_settings_screen"),
+        contentPadding = PaddingValues(bottom = Space.xxxl)
+    ) {
+        item(key = "hdr") { BackHeader("تنظیمات", onBack = { nav.pop() }) }
+
+        // ───────── ۱. ظاهر ─────────
+        item(key = "g_appearance") {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val style = com.example.ui.theme.rememberUiStyle()
+            val styles = com.example.ui.theme.UiStyle.entries
+            MinimalSettingsCard("ظاهر", CalmSvgIcons.ThemeSunMoon, c.primary, "settings_group_appearance") {
+                SettingLabel("سبک رابط کاربری")
+                Segmented(
+                    options = listOf("مینیمال", "کلاسیک"),
+                    selected = styles.indexOf(style),
+                    tagPrefix = "ui_style"
+                ) { i -> com.example.ui.theme.UiStyleState.update(context, styles[i]) }
+                SettingHint(
+                    if (style == com.example.ui.theme.UiStyle.MINIMAL)
+                        "ساده و گرم: رنگ‌های نرم هر درس، تصویرهای کوچک، بدون شلوغی و پس‌زمینهٔ تزئینی. شکل‌ها و نمودارهای آموزشی درس‌ها همیشه نمایش داده می‌شوند."
+                    else "رابط کاربری کامل با همهٔ تصاویر، رنگ‌ها، کارت‌ها، انیمیشن‌ها و پس‌زمینه‌ها."
+                )
+                SettingDivider()
+                SettingLabel("حالت نمایش")
+                val modeIndex = when {
+                    controller.themeMode == AppThemeMode.DARK && ui.amoledBlack -> 3
+                    controller.themeMode == AppThemeMode.DARK -> 2
+                    controller.themeMode == AppThemeMode.LIGHT -> 1
+                    else -> 0
+                }
+                Segmented(
+                    options = listOf("خودکار", "روشن", "تیره", "مشکی"),
+                    selected = modeIndex,
+                    tagPrefix = "theme_mode"
+                ) { i ->
+                    when (i) {
+                        0 -> { controller.updateThemeMode(AppThemeMode.SYSTEM); ui.updateAmoled(false) }
+                        1 -> { controller.updateThemeMode(AppThemeMode.LIGHT); ui.updateAmoled(false) }
+                        2 -> { controller.updateThemeMode(AppThemeMode.DARK); ui.updateAmoled(false) }
+                        else -> { controller.updateThemeMode(AppThemeMode.DARK); ui.updateAmoled(true) }
+                    }
+                }
+                SettingHint("«مشکی» برای صفحه‌های OLED و صرفه‌جویی باتری است.")
+                SettingDivider()
+                SettingLabel("رنگ‌ها")
+                PaletteRow(
+                    selected = prefs.palette,
+                    enabled = true,
+                    onSelect = { p -> prefs.updatePalette(p) }
+                )
+                MinimalMore("settings_more_appearance") {
+                    // رنگ‌بندی متن‌ها (پیش‌تر داخل کارت «سبک رابط کاربری»)
+                    SettingLabel("رنگ‌بندی متن‌ها")
+                    val textColors = com.example.ui.theme.rememberTextColorStyle()
+                    val textOptions = com.example.ui.theme.TextColorStyle.entries
+                    Segmented(
+                        options = textOptions.map { it.label },
+                        selected = textOptions.indexOf(textColors),
+                        tagPrefix = "text_colors"
+                    ) { i -> com.example.ui.theme.TextColorState.update(context, textOptions[i]) }
+                    SettingHint(
+                        if (textColors == com.example.ui.theme.TextColorStyle.WARM)
+                            "رنگ‌های متن درس (فرمول، حفظی، دام، مثال، هایلایت‌ها و سرتیترها) با پالت نرم همین سبک هماهنگ می‌شوند."
+                        else "رنگ‌های اصلی متن درس، دقیقاً مثل نسخهٔ کلاسیک."
+                    )
+                    SettingDivider()
+                    // حرکت و لمس (پیش‌تر یک کارت جدا)
+                    SettingLabel("حرکت و لمس")
+                    SwitchRow("کاهش حرکت", "گذارها و پس‌زمینه‌ها بی‌حرکت می‌شوند", controller.reduceMotionEnabled, "switch_reduce_motion") { controller.updateReduceMotion(it) }
+                    SwitchRow("لرزش لمسی", "بازخورد سبک هنگام لمس", ui.hapticsEnabled, "switch_haptics") { ui.updateHaptics(it) }
+                    SettingDivider()
+                    // رنگ پویا و پس‌زمینه فقط در سبک کلاسیک اعمال می‌شوند؛ این‌جا هم قابل تنظیم‌اند تا چیزی گم نشود.
+                    SettingLabel("مخصوص سبک کلاسیک")
+                    SettingHint("این گزینه‌ها در سبک کلاسیک دیده می‌شوند؛ انتخابت همین حالا ذخیره می‌شود.")
+                    if (dynamicSupported) {
+                        SwitchRow(
+                            title = "رنگ پویا (Material You)",
+                            subtitle = "رنگ‌ها از تصویر زمینهٔ گوشی",
+                            checked = controller.useDynamicColor,
+                            tag = "switch_dynamic_color"
+                        ) { controller.updateDynamicColor(it) }
+                    }
+                    SettingLabel("پس‌زمینه")
+                    com.example.ui.calm.art.backgrounds.AppBackgroundPicker()
+                    SettingHint("حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود.")
+                }
+            }
+        }
+
+        // ───────── ۲. متن و خواندن (+ فونت عربی) ─────────
+        item(key = "g_reading") {
+            MinimalSettingsCard("متن و خواندن", CalmSvgIcons.TypographyScale, c.tertiary, "settings_group_reading") {
+                SettingLabel("اندازهٔ متن درس")
+                val readingSteps = listOf(0.9f, 1f, 1.12f, 1.25f)
+                val rIdx = readingSteps.indices.minByOrNull { kotlin.math.abs(readingSteps[it] - prefs.readingScale) } ?: 1
+                Segmented(listOf("کوچک", "معمولی", "بزرگ", "خیلی بزرگ"), rIdx, "reading_size") { prefs.updateReadingScale(readingSteps[it]) }
+                SettingDivider()
+                MinimalNavRow(
+                    title = "فونت عبارات عربی",
+                    subtitle = "پیش‌نمایش، فونت‌های برنامه و دلخواه، اندازهٔ متن عربی و قلم قرآنی آیه‌ها",
+                    tag = "settings_arabic_font_entry"
+                ) { onOpenSub(MinimalSettingsSub.ARABIC_FONT) }
+                MinimalMore("settings_more_reading") {
+                    SliderRow(
+                        title = "اندازهٔ متن برنامه",
+                        valueText = "${faDigits((controller.fontScale * 100).roundToInt())}٪",
+                        value = controller.fontScale,
+                        range = 0.85f..1.15f,
+                        steps = 5
+                    ) { controller.updateFontScale(it) }
+                    SliderRow(
+                        title = "فاصلهٔ خطوط",
+                        valueText = "${faDigits((controller.lineSpacingScale * 100).roundToInt())}٪",
+                        value = controller.lineSpacingScale,
+                        range = 0.9f..1.4f,
+                        steps = 4
+                    ) { controller.updateLineSpacingScale(it) }
+                    SwitchRow(
+                        title = "اعداد فارسی",
+                        subtitle = "۱۲۳ به‌جای 123 در متن‌ها",
+                        checked = controller.usePersianDigits,
+                        tag = "switch_persian_digits"
+                    ) { controller.updatePersianDigits(it) }
+                    SettingDivider()
+                    SettingLabel("نشانه‌گذاری متن درس")
+                    SwitchRow("اعراب رنگی", "فتحه، کسره، ضمه و … هر کدام یک رنگ (عربی و قرآن)", controller.isColoredDiacriticsEnabled, "switch_colored_harakat") { controller.updateColoredDiacritics(it) }
+                    SwitchRow("هایلایت نکته‌های مهم", "پس‌زمینهٔ ملایم برای خط‌های «نکته»", controller.isHighlighterEnabled, "switch_highlighter") { controller.updateHighlighter(it) }
+                    SwitchRow("خط زیر نکته‌های مهم", "یک خط صاف و تمیز زیر مطالب خیلی مهم (بدون کادر رنگی پشتش)", controller.isUnderlineKeyPointsEnabled, "switch_underline") { controller.updateUnderlineKeyPoints(it) }
+                }
+            }
+        }
+
+        // ───────── ۳. مطالعه و هدف ─────────
+        item(key = "g_study") {
+            MinimalSettingsCard("مطالعه و هدف", CalmSvgIcons.PathCompass, c.secondary, "settings_group_study") {
+                SettingLabel("نقطهٔ شروع")
+                Segmented(
+                    listOf("از صفر", "پایه‌ها را بلدم"),
+                    if (prefs.fromZero) 0 else 1,
+                    "start_level"
+                ) { prefs.updateStartLevel(if (it == 0) StartLevel.FROM_ZERO else StartLevel.KNOWS_BASICS) }
+                SettingHint(if (prefs.fromZero) StartLevel.FROM_ZERO.subtitle else StartLevel.KNOWS_BASICS.subtitle)
+                SettingDivider()
+                SliderRow(
+                    title = "هدف مطالعهٔ روزانه",
+                    valueText = "${faDigits(controller.dailyStudyGoalMinutes)} دقیقه",
+                    value = controller.dailyStudyGoalMinutes.toFloat(),
+                    range = 30f..300f,
+                    steps = 17
+                ) { controller.updateDailyStudyGoalMinutes((it / 15f).roundToInt() * 15) }
+                MinimalMore("settings_more_study") {
+                    SwitchRow("«اول این‌ها رو بلد باش» بالای درس", "پیش‌نیازها و اصطلاح‌های لازم پیش از شروع", controller.showPrerequisitesBeforeLesson, "switch_prereq") { controller.updateShowPrerequisitesBeforeLesson(it) }
+                    SwitchRow("رمزهای حفظ", "قلاب‌های حافظه داخل متن درس", controller.showMnemonicsAndMemoryTricks, "switch_mnemonics") { controller.updateShowMnemonicsAndMemoryTricks(it) }
+                    SettingHint("نکته‌های من: روی هر خط درس انگشت را نگه دار تا علامت بخورد و ذخیره شود.")
+                }
+            }
+        }
+
+        // ───────── ۴. حساب و داده ─────────
+        item(key = "g_account") {
+            MinimalSettingsCard("حساب و داده", Icons.Outlined.Storage, c.primary, "settings_group_account") {
+                MinimalNavRow(
+                    title = "حساب و همگام‌سازی",
+                    subtitle = "ورود اختیاری با گوگل؛ بدون ورود همه‌چیز روی دستگاه ذخیره می‌شود",
+                    tag = "settings_account"
+                ) { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS, "legacy:ACCOUNT")) }
+                MinimalHairline()
+                MinimalNavRow(
+                    title = "داده، پشتیبان و عیب‌یابی",
+                    subtitle = "حافظهٔ موقت، فایل نصبی، گزارش خطا و بازنشانی",
+                    tag = "settings_data"
+                ) { nav.push(Route.Tool(ToolId.ADVANCED_SETTINGS, "legacy:DATA")) }
+            }
+        }
+
+        // ───────── ۵. درباره ─────────
+        item(key = "g_about") {
+            MinimalSettingsCard("درباره", Icons.Outlined.Info, c.tertiary, "settings_group_about") {
+                Text(
+                    "صفر تا فرهنگیان • نسخهٔ ${faDigits(BuildConfig.VERSION_NAME)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = Space.xs)
+                )
+                MinimalHairline()
+                MinimalNavRow(
+                    title = "گزارش آخرین خطا",
+                    subtitle = "متن آخرین خرابی یا هنگ برنامه، با دکمهٔ کپی (بدون ارسال به اینترنت)",
+                    tag = "settings_crash_report_entry"
+                ) { onOpenSub(MinimalSettingsSub.CRASH_REPORT) }
+            }
+        }
+    }
+}
+
+/** کارت گروه مینیمال: سرتیتر با آیکون SVG در کاشی رنگی نرم، گوشهٔ ۱۶dp، خط مویی، بدون سایه. */
+@Composable
+private fun MinimalSettingsCard(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: androidx.compose.ui.graphics.Color,
+    tag: String,
+    content: @Composable () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(16.dp)
+    Surface(
+        shape = shape,
+        color = c.surface,
+        border = BorderStroke(1.dp, c.outlineVariant),
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Space.screen)
+            .padding(top = Space.m)
+            .testTag(tag)
+    ) {
+        Column(Modifier.padding(horizontal = Space.l, vertical = Space.m)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(bottom = Space.s).semantics { contentDescription = title }
+            ) {
+                Box(
+                    Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(warmTint(tint)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    androidx.compose.material3.Icon(icon, contentDescription = null, tint = warmAccent(tint), modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.width(Space.m))
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = c.onSurface
+                )
+            }
+            MinimalHairline()
+            Spacer(Modifier.height(Space.s))
+            content()
+        }
+    }
+}
+
+@Composable
+private fun MinimalHairline() {
+    androidx.compose.material3.HorizontalDivider(
+        thickness = 0.5.dp,
+        color = MaterialTheme.colorScheme.outlineVariant
+    )
+}
+
+/** بازشوی «بیشتر»: گزینه‌های کم‌کاربردتر هر گروه؛ بسته به‌طور پیش‌فرض، حالتش با چرخش صفحه می‌ماند. */
+@Composable
+private fun MinimalMore(tag: String, content: @Composable () -> Unit) {
+    var open by androidx.compose.runtime.saveable.rememberSaveable(tag) { androidx.compose.runtime.mutableStateOf(false) }
+    val c = MaterialTheme.colorScheme
+    Spacer(Modifier.height(Space.s))
+    MinimalHairline()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button) { open = !open }
+            .semantics { contentDescription = if (open) "بستن گزینه‌های بیشتر" else "گزینه‌های بیشتر" }
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            if (open) "کمتر" else "بیشتر",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = c.primary,
+            modifier = Modifier.weight(1f)
+        )
+        androidx.compose.material3.Icon(
+            if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+            contentDescription = null,
+            tint = c.primary,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+    if (open) {
+        Column(Modifier.fillMaxWidth().padding(bottom = Space.xs)) { content() }
+    }
+}
+
+/** ردیف ورود به زیرصفحه داخل کارت گروه (عنوان، توضیح، فلش). */
+@Composable
+private fun MinimalNavRow(title: String, subtitle: String?, tag: String, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = Space.s)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = c.onSurface)
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.width(Space.s))
+        androidx.compose.material3.Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            contentDescription = null,
+            tint = c.onSurfaceVariant.copy(alpha = 0.6f),
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
