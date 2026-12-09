@@ -31,6 +31,7 @@ import com.example.ui.svgtext.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -328,6 +329,14 @@ private fun TodayScreenMinimal(viewModel: KonkoorViewModel, uiState: KonkoorUiSt
         )
     }
 
+    // ui-declutter: وضعیت بخش تاشوی «بیشتر» (بسته به‌طور پیش‌فرض) و خلاصهٔ محتوای آن
+    var moreOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val moreSummary = listOfNotNull(
+        if (foundationHint != null) "پایهٔ لازم" else null,
+        "نمای پیشرفت",
+        "پیشرفت دروس کنکور ۱۴۰۶"
+    ).joinToString("، ")
+
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // تبلت/افقی: دو ستون (درس بعدی | پایه + هفته) زیر سرصفحهٔ تمام‌عرض.
         val twoColumns = maxWidth >= 680.dp
@@ -350,22 +359,33 @@ private fun TodayScreenMinimal(viewModel: KonkoorViewModel, uiState: KonkoorUiSt
                         }
                         Column(Modifier.weight(1f).staggerIn(2)) {
                             todayPlan()
-                            foundation()
-                            insights()
-                            subjectProgress()
                             week()
+                            // ui-declutter: کارت‌های فرعی زیر «بیشتر» (همه با یک لمس باز می‌شوند)
+                            MinimalMoreToggle(expanded = moreOpen, onToggle = { moreOpen = !moreOpen }, summary = moreSummary, tag = "today_more_toggle")
+                            if (moreOpen) {
+                                foundation()
+                                insights()
+                                subjectProgress()
+                            }
                         }
                     }
                 }
             } else {
+                // ui-declutter: بالای صفحه فقط اقدام اصلی («درس بعدی») و حداکثر سه کارت اصلی؛
+                // «پایهٔ لازم»، «نمای پیشرفت» و «پیشرفت دروس کنکور ۱۴۰۶» زیر یک بخش تاشوی «بیشتر» رفتند.
                 item(key = "level", contentType = "level") { Box(Modifier.staggerIn(0)) { levelChip() } }
                 item(key = "next", contentType = "next") { Box(Modifier.staggerIn(1)) { next() } }
-                item(key = "memo_quick", contentType = "memo_quick") { Box(Modifier.staggerIn(2)) { memoQuick() } }
-                if (planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.staggerIn(2)) { todayPlan() } }
-                if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column(Modifier.staggerIn(2)) { foundation() } }
-                item(key = "insights", contentType = "insights") { Column(Modifier.staggerIn(3)) { insights() } }
-                item(key = "subjects", contentType = "subjects") { Column(Modifier.staggerIn(3)) { subjectProgress() } }
-                item(key = "week", contentType = "week") { Column(Modifier.staggerIn(3)) { week() } }
+                if (planItems.isNotEmpty()) item(key = "plan", contentType = "plan") { Column(Modifier.padding(top = Space.s).staggerIn(2)) { todayPlan() } }
+                item(key = "memo_quick", contentType = "memo_quick") { Box(Modifier.padding(top = Space.s).staggerIn(2)) { memoQuick() } }
+                item(key = "week", contentType = "week") { Column(Modifier.padding(top = Space.s).staggerIn(3)) { week() } }
+                item(key = "more_toggle", contentType = "more_toggle") {
+                    MinimalMoreToggle(expanded = moreOpen, onToggle = { moreOpen = !moreOpen }, summary = moreSummary, tag = "today_more_toggle")
+                }
+                if (moreOpen) {
+                    if (foundationHint != null) item(key = "foundation", contentType = "foundation") { Column { foundation() } }
+                    item(key = "insights", contentType = "insights") { Column { insights() } }
+                    item(key = "subjects", contentType = "subjects") { Column { subjectProgress() } }
+                }
             }
         }
     }
@@ -698,7 +718,9 @@ private fun NextLessonCardMinimal(pick: TodayPick, done: Int, total: Int, onOpen
         TodayPick.Kind.PATH -> if (done > 0) "ادامهٔ مسیر" else "پیشنهاد امروز"
     }
     Column(Modifier.padding(horizontal = Space.screen, vertical = Space.m)) {
-        SectionLabelRow("درس بعدی", kindLabel, accent)
+        // ui-declutter: برچسب «از صفر» با زیرنویس «پایه از صفر» کارت تکراری است؛ فقط یک‌بار (داخل کارت) دیده می‌شود.
+        val shownKind = if (pick.kind == TodayPick.Kind.FROM_ZERO && caption.contains(kindLabel)) "" else kindLabel
+        SectionLabelRow("درس بعدی", shownKind, accent)
         Spacer(Modifier.height(Space.s))
         // minimal-ui: کارت تخت با خط مویی؛ بدون قاب مصوّر، گرادیان و سایه.
         CalmCard(
@@ -809,7 +831,8 @@ private fun SectionLabelRowMinimal(title: String, badge: String, accent: Color) 
     val c = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
-        Text(
+        // ui-declutter: برچسب خالی یعنی همان معنا در کارت زیرش آمده است.
+        if (badge.isNotBlank()) Text(
             badge,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,

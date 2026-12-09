@@ -291,6 +291,8 @@ private fun SubjectsScreenMinimal(uiState: KonkoorUiState, nav: CalmNavigator) {
     val summaries = remember(allSummaries) { allSummaries.filter { it.meta.id != "farhangian" } }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedGroupFilter by rememberSaveable { mutableStateOf("ALL") }
+    // ui-declutter: «دروس اختیاری» و «کتابخانهٔ اختیاری» زیر یک بخش تاشوی «بیشتر» (هنگام جستجو باز)
+    var moreOpen by rememberSaveable { mutableStateOf(false) }
 
     val cleanQuery = searchQuery.trim()
     val filteredSummaries = remember(summaries, selectedGroupFilter, cleanQuery) {
@@ -426,7 +428,7 @@ private fun SubjectsScreenMinimal(uiState: KonkoorUiState, nav: CalmNavigator) {
                         accent = CalmSvgIcons.colorForCategory(SubjectGroup.FINAL_EXAM)
                     )
                 }
-                subjectRows(dedicatedFinal, columns, "final_ded_") { s -> nav.push(Route.Subject(s.meta.id)) }
+                subjectRowsMinimal(dedicatedFinal, columns, "final_ded_") { s -> nav.push(Route.Subject(s.meta.id)) }
             }
 
             if (sharedFinal.isNotEmpty()) {
@@ -437,7 +439,7 @@ private fun SubjectsScreenMinimal(uiState: KonkoorUiState, nav: CalmNavigator) {
                         accent = CalmSvgIcons.colorForCategory(SubjectGroup.GENERAL)
                     )
                 }
-                subjectRows(sharedFinal, columns, "final_sh_") { s -> nav.push(Route.Subject(s.meta.id)) }
+                subjectRowsMinimal(sharedFinal, columns, "final_sh_") { s -> nav.push(Route.Subject(s.meta.id)) }
             }
         } else {
             // درس‌های بدون کنکور و بدون نهایی رسمی (نگارش، رسانه، دفاعی، روش مطالعه…) زیر سرگروه جدای «اختیاری» در انتها
@@ -453,10 +455,24 @@ private fun SubjectsScreenMinimal(uiState: KonkoorUiState, nav: CalmNavigator) {
                             accent = CalmSvgIcons.colorForCategory(group)
                         )
                     }
-                    subjectRows(inGroup, columns, "") { s -> nav.push(Route.Subject(s.meta.id)) }
+                    subjectRowsMinimal(inGroup, columns, "") { s -> nav.push(Route.Subject(s.meta.id)) }
                 }
             }
-            if (optionalOnly.isNotEmpty()) {
+            val showOptional = cleanQuery.isNotEmpty() || moreOpen
+            if (cleanQuery.isEmpty()) {
+                item(key = "subjects_more_toggle") {
+                    MinimalMoreToggle(
+                        expanded = moreOpen,
+                        onToggle = { moreOpen = !moreOpen },
+                        summary = listOfNotNull(
+                            if (optionalOnly.isNotEmpty()) "دروس اختیاری (${faDigits(optionalOnly.size)})" else null,
+                            com.example.data.catalog.OptionalLibrary1406.TITLE
+                        ).joinToString("، "),
+                        tag = "subjects_more_toggle"
+                    )
+                }
+            }
+            if (optionalOnly.isNotEmpty() && showOptional) {
                 item(key = "g_optional_only") {
                     CategorySectionHeader(
                         title = "دروس اختیاری (${faDigits(optionalOnly.size)})",
@@ -465,7 +481,7 @@ private fun SubjectsScreenMinimal(uiState: KonkoorUiState, nav: CalmNavigator) {
                         accent = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                subjectRows(optionalOnly, columns, "opt_") { s -> nav.push(Route.Subject(s.meta.id)) }
+                subjectRowsMinimal(optionalOnly, columns, "opt_") { s -> nav.push(Route.Subject(s.meta.id)) }
             }
         }
 
@@ -476,7 +492,7 @@ private fun SubjectsScreenMinimal(uiState: KonkoorUiState, nav: CalmNavigator) {
         }
 
         // ── کتابخانهٔ اختیاری (تنها ورودی؛ پایین تب دروس) ──
-        if (cleanQuery.isEmpty()) {
+        if (cleanQuery.isEmpty() && (moreOpen || selectedGroupFilter == SubjectGroup.FINAL_EXAM.name)) {
             item(key = "optional_library_entry") {
                 OptionalLibraryEntryRow(onClick = { nav.push(Route.OptionalLibrary(null)) })
             }
@@ -627,6 +643,93 @@ private fun androidx.compose.foundation.lazy.LazyListScope.subjectRows(
                 repeat(columns - r.size) { Spacer(Modifier.weight(1f)) }
             }
         }
+    }
+}
+
+/**
+ * ui-declutter (فقط مینیمال): هر گروه درس یک کارت با ردیف‌های ساده (جلد کوچک + نام + یک خط توضیح + درصد).
+ * همان اطلاعات کارت مصوّر: نام، فصل/درس یا تعداد خوانده‌شده، نشان کنکور/سوابق و درصد پیشرفت.
+ * نوار پیشرفت جدا حذف شد چون همان درصد کنارش آمده است.
+ */
+private fun androidx.compose.foundation.lazy.LazyListScope.subjectRowsMinimal(
+    list: List<SubjectSummary>,
+    @Suppress("UNUSED_PARAMETER") columns: Int,
+    keyPrefix: String,
+    onOpen: (SubjectSummary) -> Unit
+) {
+    if (list.isEmpty()) return
+    item(key = keyPrefix + "group_" + list.joinToString("+") { it.meta.id }) {
+        GroupCard {
+            list.forEachIndexed { i, s ->
+                PrefetchSubjectWhenVisible(s.meta.id)
+                SubjectListRowMinimal(s, onOpenSubject = { onOpen(s) })
+                if (i < list.lastIndex) GroupDivider(inset = 68.dp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubjectListRowMinimal(summary: SubjectSummary, onOpenSubject: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val tint = warmAccent(summary.meta.color)
+    val showArt = warmArtOn()
+    val caption = if (summary.done > 0) "${faDigits(summary.done)} از ${faDigits(summary.total)} درس خوانده شده"
+        else "${faDigits(summary.chapters.size)} فصل • ${faDigits(summary.total)} درس"
+    val badge = studyBadgesText(subjectStudyBadges(summary.meta.id))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .prefetchSubjectOnPress(summary.meta.id)
+            .clickable { onOpenSubject() }
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .testTag("subject_card_${summary.meta.id}"),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(warmTint(tint)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (showArt) {
+                WarmSubjectThumb(summary.meta.id, width = 24.dp, modifier = Modifier.testTag("subject_cover_${summary.meta.id}"))
+            } else {
+                Icon(CalmSvgIcons.forSubject(summary.meta.id), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                summary.meta.shortTitle,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = c.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                caption,
+                style = MaterialTheme.typography.bodySmall,
+                color = c.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (badge.isNotBlank()) {
+                Text(
+                    badge,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = tint,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            "${faDigits((summary.fraction.coerceIn(0f, 1f) * 100).toInt())}٪",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = tint
+        )
     }
 }
 

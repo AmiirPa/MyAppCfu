@@ -1172,32 +1172,17 @@ private fun IntroSectionMinimal(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                // جلد کوچک کتابِ همین درس، تا هویت کتاب بالای خواننده هم دیده شود
-                val bookName = remember(lesson.id) { bookTitleFor(subjectId, lesson.grade) }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.testTag("lesson_hero_book")
-                ) {
-                    com.example.ui.calm.art.GlassChip(bookName)
-                }
-                com.example.ui.calm.art.GlassChip("${faDigits(sectionCount)} بخش", strong = true)
-                com.example.ui.calm.art.GlassChip("حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه")
-                com.example.ui.calm.art.GlassChip(gradeCaption(lesson.grade))
+                // ui-declutter: چهار تراشه → یک تراشه. نام کتاب و پایه همان چیزی است که نوار بالای درس نشان می‌دهد؛
+                // برای همین از اینجا به بخش تاشوی «بیشتر دربارهٔ این درس» (پایین‌تر) رفتند.
+                com.example.ui.calm.art.GlassChip(
+                    "${faDigits(sectionCount)} بخش · حدود ${faDigits(lesson.estimatedMinutes.coerceAtLeast(5))} دقیقه",
+                    strong = true
+                )
             }
         }
     )
     Spacer(Modifier.height(12.dp))
-    // راهنمای معنای رنگ‌ها: تاشو تا بالای درس خلوت بماند
-    CollapsiblePartCard(
-        part = LessonPart.NOTE,
-        title = "راهنمای رنگ‌ها و خط زیر",
-        subtitle = "هر رنگ یک معنا دارد؛ خط صاف یعنی خیلی مهم",
-        key = "legend_${lesson.id}",
-        tag = "lesson_legend_card"
-    ) {
-        com.example.ui.calm.reading.HighlightLegend(com.example.ui.calm.reading.rememberMarkPalette(MaterialTheme.colorScheme.primary))
-    }
-    Spacer(Modifier.height(6.dp))
+    // ui-declutter: «راهنمای رنگ‌ها و خط زیر» به بخش تاشوی «بیشتر دربارهٔ این درس» (پایین‌تر) رفت.
     // ── «اول این‌ها رو بلد باش»: بالای درس، پیش از هر توضیحی ──
     val prereqs = remember(lesson.id, allLessons, progress) { prerequisitesFor(lesson, allLessons, progress, prerequisiteLinks) }
     val keyTerms = remember(lesson.id, glossary) {
@@ -1268,14 +1253,52 @@ private fun IntroSectionMinimal(
             }
         }
     }
+    LessonKonkoorQuestionsEntry(lesson.id)
+    // ui-declutter: سه کارت فرعی (راهنمای رنگ‌ها، مسیر پیش‌نیاز، «چرا سخت است؟») + کتاب و پایه
+    // در یک کارت تاشو جمع شدند؛ همه با یک لمس همین‌جا باز می‌شوند.
     val chain = remember(lesson.id) { runCatching { prerequisiteChain(lesson) }.getOrDefault(emptyList()) }
-    if (controller.showPrerequisitesBeforeLesson && chain.size > 1) {
-        Spacer(Modifier.height(18.dp))
-        ExpandableSection(
-            title = "مسیر پیش‌نیاز تا این درس",
-            subtitle = "${faDigits(chain.size - 1)} درس پیش از این، به ترتیب",
-            horizontalPadding = 0.dp
+    val showChain = controller.showPrerequisitesBeforeLesson && chain.size > 1
+    val showWhy = lesson.whyStudentsStruggle.isNotBlank() && lesson.whyStudentsStruggle != lesson.subtitle
+    val bookName = remember(lesson.id) { bookTitleFor(subjectId, lesson.grade) }
+    Spacer(Modifier.height(22.dp))
+    CollapsiblePartCard(
+        part = LessonPart.NOTE,
+        title = "بیشتر دربارهٔ این درس",
+        subtitle = listOfNotNull(
+            "کتاب و پایه",
+            "راهنمای رنگ‌ها و خط زیر",
+            if (showChain) "مسیر پیش‌نیاز تا این درس" else null,
+            if (showWhy) "چرا این درس برای خیلی‌ها سخت است؟" else null
+        ).joinToString("، "),
+        key = "more_${lesson.id}",
+        tag = "lesson_more_card"
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.testTag("lesson_hero_book")
         ) {
+            WarmBookThumb(subjectId, lesson.grade, width = 22.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                "$bookName · ${gradeCaption(lesson.grade)}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        Spacer(Modifier.height(18.dp))
+        Box(Modifier.testTag("lesson_legend_card")) {
+            Column {
+                Text("راهنمای رنگ‌ها و خط زیر", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                Text("هر رنگ یک معنا دارد؛ خط صاف یعنی خیلی مهم", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(8.dp))
+                com.example.ui.calm.reading.HighlightLegend(com.example.ui.calm.reading.rememberMarkPalette(MaterialTheme.colorScheme.primary))
+            }
+        }
+        if (showChain) {
+            Spacer(Modifier.height(18.dp))
+            Text("مسیر پیش‌نیاز تا این درس", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+            Text("${faDigits(chain.size - 1)} درس پیش از این، به ترتیب", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(6.dp))
             chain.forEachIndexed { i, step ->
                 val isSelf = step.id == lesson.id
                 Row(
@@ -1300,16 +1323,13 @@ private fun IntroSectionMinimal(
                 }
             }
         }
+        if (showWhy) {
+            Spacer(Modifier.height(18.dp))
+            Text("چرا این درس برای خیلی‌ها سخت است؟", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.height(6.dp))
+            ReadingText(lesson.whyStudentsStruggle)
+        }
     }
-    if (lesson.whyStudentsStruggle.isNotBlank() && lesson.whyStudentsStruggle != lesson.subtitle) {
-        Spacer(Modifier.height(22.dp))
-        CollapsiblePartCard(
-            part = LessonPart.TRAP,
-            title = "چرا این درس برای خیلی‌ها سخت است؟",
-            key = "why_${lesson.id}"
-        ) { ReadingText(lesson.whyStudentsStruggle) }
-    }
-    LessonKonkoorQuestionsEntry(lesson.id)
     Spacer(Modifier.height(22.dp))
     Text(
         "هر بخش را که فهمیدی، «متوجه شدم» را بزن.",
