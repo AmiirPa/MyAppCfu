@@ -170,7 +170,7 @@ scroll_down() { drag $((W/2)) $((H*7/10)) $((H*3/10)); }
 scroll_small() { drag $((W/2)) $((H*6/10)) $((H*4/10)) 4; }
 launch() {
   adb shell am force-stop $PKG
-  adb shell am start -W -n $PKG/com.example.MainActivity
+  adb shell am start -W -n $PKG/com.example.MainActivity | tee -a "$OUT/startup.txt"
   sleep 9
   dismiss_dialogs
   [ "${KEEP_ONBOARDING:-0}" = 1 ] || skip_onboarding
@@ -411,6 +411,117 @@ key_exam_review() {
   scroll_small; sleep 1
   shot K3_exam_review_sets_3 2
   reset_display
+}
+
+# ======================================================================================================
+# SMOKE TEST (Amir: «قبل دادن هر نسخه خودت تست کن»): Arabic lesson page with تشدید/تنوین, step forward/back,
+# then Settings › Arabic font / text weight / reading size, each followed by the same lesson page. Every change
+# must change the pixels of that page (raw screencap diff, status bar excluded) — otherwise the run fails.
+# ======================================================================================================
+SMOKE_FAIL=0
+rawcap() { adb exec-out screencap > "$OUT/raw_$1.raw" 2>/dev/null; }
+# pixel_diff A B -> prints the share of changed bytes in the page body (rows 320 .. H-260)
+pixel_diff() {
+  python3 - "$OUT/raw_$1.raw" "$OUT/raw_$2.raw" <<'PY'
+import sys
+a = open(sys.argv[1], 'rb').read(); b = open(sys.argv[2], 'rb').read()
+import struct
+w, h = struct.unpack('<II', a[:8]); hdr = 16 if len(a) >= 16 + w * h * 4 else 12
+row = w * 4; s = hdr + 320 * row; e = hdr + (h - 260) * row
+x, y = a[s:e], b[s:e]
+if len(x) != len(y) or not x:
+    print("1.0"); sys.exit(0)
+step = 16
+diff = sum(1 for i in range(0, len(x), step) if x[i] != y[i])
+print("%.4f" % (diff / (len(x) / step)))
+PY
+}
+smoke_check() {   # smoke_check NAME A B  -> page must change between A and B
+  local d; d=$(pixel_diff "$2" "$3" 2>/dev/null || echo "0")
+  echo "$1: changed=$d ($2 -> $3)" | tee -a "$OUT/smoke.txt"
+  if python3 -c "import sys; sys.exit(0 if float('$d') > 0.002 else 1)"; then
+    echo "SMOKE PASS $1" | tee -a "$OUT/smoke.txt"
+  else
+    echo "::error::SMOKE FAIL $1: the setting did not visibly change the lesson page" | tee -a "$OUT/smoke.txt"
+    SMOKE_FAIL=1
+  fi
+}
+tap_hit() { adb shell input tap "$(echo "$1" | awk '{print $(NF-1)}')" "$(echo "$1" | awk '{print $NF}')"; }
+# Opens «پایه از صفر ۱» and walks (forward, then back) to the page with «تنوین رفع»; brings it to the top.
+TANVIN="تنوین رفع|تنوین نصب|تنوین جر"
+goto_tanvin_page() {
+  open_arabic10_lesson || { echo "smoke: reader did not open" | tee -a "$OUT/smoke.txt"; return 1; }
+  local hit nx i
+  for i in $(seq 1 14); do
+    if hit=$(scroll_find "$TANVIN" 5); then bring_up "$(echo "$hit" | awk '{print $NF}')"; sleep 2; return 0; fi
+    if nx=$(on_screen "متوجه شدم"); then tap_hit "$nx"; sleep 3; else scroll_down; fi
+  done
+  for i in $(seq 1 14); do
+    if nx=$(on_screen "قبلی"); then tap_hit "$nx"; sleep 3; fi
+    if hit=$(scroll_find "$TANVIN" 5); then bring_up "$(echo "$hit" | awk '{print $NF}')"; sleep 2; return 0; fi
+  done
+  echo "smoke: «تنوین رفع» page not found" | tee -a "$OUT/smoke.txt"
+  return 1
+}
+open_settings_find() {  # open_settings_find LABEL
+  launch
+  $TAP "من"; sleep 1.5
+  $TAP "تنظیمات"; sleep 2
+  local hit
+  if hit=$(scroll_find "$1" 24); then bring_up "$(echo "$hit" | awk '{print $NF}')"; sleep 1; return 0; fi
+  echo "smoke: settings «$1» not found" | tee -a "$OUT/smoke.txt"; return 1
+}
+settings_tap() {  # settings_tap SECTION_LABEL OPTION_LABEL SHOT
+  open_settings_find "$1" || return 1
+  local hit
+  if hit=$(scroll_find "$2" 8); then tap_hit "$hit"; sleep 2; else echo "smoke: «$2» not found" | tee -a "$OUT/smoke.txt"; fi
+  shot "$3" 2
+}
+tanvin_shot() {  # tanvin_shot NAME
+  goto_tanvin_page
+  shot "$1" 3
+  rawcap "$1"
+}
+key_arabic_smoke() {
+  phone_360dp
+  adb shell cmd uimode night no
+  : > "$OUT/smoke.txt"
+  tanvin_shot A1_arabic_tanvin_light_360dp
+  # step back and forward from this page
+  local nx
+  if nx=$(on_screen "قبلی"); then tap_hit "$nx"; sleep 3; fi
+  shot A2_arabic_step_back_light_360dp 2
+  if nx=$(on_screen "متوجه شدم"); then tap_hit "$nx"; sleep 3; fi
+  shot A3_arabic_step_forward_light_360dp 2
+  # Arabic font: «لطیف» (clearly different from the default «شهرزاد جدید»)
+  settings_tap "فونت عبارات عربی" "لطیف" S1_settings_arabic_font_lateef
+  tanvin_shot A4_arabic_tanvin_font_lateef
+  smoke_check arabic_font A1_arabic_tanvin_light_360dp A4_arabic_tanvin_font_lateef
+  settings_tap "فونت عبارات عربی" "شهرزاد جدید" S1b_settings_arabic_font_default
+  tanvin_shot A5_arabic_tanvin_font_default_again
+  # Text weight: «پررنگ»
+  settings_tap "ضخامت متن" "پررنگ" S2_settings_weight_bold
+  tanvin_shot A6_arabic_tanvin_weight_bold
+  smoke_check text_weight A5_arabic_tanvin_font_default_again A6_arabic_tanvin_weight_bold
+  settings_tap "ضخامت متن" "عادی" S2b_settings_weight_normal
+  tanvin_shot A7_arabic_tanvin_weight_normal
+  # Reading size: «خیلی بزرگ»
+  settings_tap "اندازهٔ متن درس" "خیلی بزرگ" S3_settings_size_xl
+  tanvin_shot A8_arabic_tanvin_size_xl
+  smoke_check reading_size A7_arabic_tanvin_weight_normal A8_arabic_tanvin_size_xl
+  settings_tap "اندازهٔ متن درس" "معمولی" S3b_settings_size_normal
+  # Dark mode, same page
+  adb shell cmd uimode night yes
+  tanvin_shot A9_arabic_tanvin_dark_360dp
+  adb shell cmd uimode night no
+  # Crash check for the smoke part
+  if adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $PKG" > "$OUT/smoke_fatal.txt"; then
+    echo "::error::SMOKE FAIL crash in logcat (see smoke_fatal.txt)" | tee -a "$OUT/smoke.txt"; SMOKE_FAIL=1
+  fi
+  # Jank counters while opening/scrolling the Arabic lesson
+  adb logcat -d | grep -E "Choreographer.*Skipped [0-9]+ frames" > "$OUT/smoke_skipped_frames.txt" || true
+  adb shell dumpsys gfxinfo $PKG > "$OUT/smoke_gfxinfo.txt" 2>&1 || true
+  echo "skipped-frame lines: $(wc -l < "$OUT/smoke_skipped_frames.txt")" | tee -a "$OUT/smoke.txt"
 }
 
 pick_bg() {
@@ -671,6 +782,7 @@ adb logcat -b crash -c || true
 start_logcat
 
 run_section key_onboarding
+run_section key_arabic_smoke
 run_section key_lesson_light_360
 run_section key_lesson_dark_360
 run_section key_settings_360
@@ -706,6 +818,10 @@ ls -la "$OUT"
 
 FAIL=0
 # Key shots that must exist as real images.
+[ "$SMOKE_FAIL" = 1 ] && { echo "::error::smoke test failed (see smoke.txt)" | tee -a "$OUT/summary.txt"; FAIL=1; }
+for k in A1_arabic_tanvin_light_360dp A4_arabic_tanvin_font_lateef A9_arabic_tanvin_dark_360dp; do
+  [ -s "$OUT/$k.png" ] || { echo "::error::smoke screenshot missing: $k.png" | tee -a "$OUT/summary.txt"; FAIL=1; }
+done
 for k in 01_today K1_lesson_reader_light_360dp_top K1_lesson_reader_dark_360dp_top K2_settings_underline_light_360dp K3_exam_review_sets; do
   f="$OUT/$k.png"
   if [ ! -s "$f" ] || [ "$(wc -c < "$f")" -lt 2000 ]; then
