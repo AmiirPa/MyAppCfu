@@ -61,3 +61,14 @@ Lir/konkur/planner/**;
 HSPLir/konkur/engine/**;->**(**)**
 Lir/konkur/engine/**;
 HSPLandroidx/room/**;->**(**)**
+# lesson-perf: lesson reader path outside ui/calm (text formatting, math blocks, enrichment helpers, figures, Konkur
+# question lookup, prerequisites). Only the small helper objects; the huge generated content maps stay excluded.
+HSPLcom/example/ui/components/BidiFormatter;->**(**)**
+HSPLcom/example/ui/components/ArabicTextProcessor;->**(**)**
+HSPLcom/example/ui/components/AnimatedLessonDiagramsKt;->**(**)**
+HSPLcom/example/ui/math/**;->**(**)**
+Lcom/example/ui/math/**;
+HSPLcom/example/data/figures/LessonFigureRegistry;->**(**)**
+HSPLcom/example/data/curriculum/KonkoorQuestionLessonMap1406;->**(**)**
+HSPLcom/example/data/curriculum/MnemonicPurge1406;->**(**)**
+HSPLcom/example/data/curriculum/LessonPrerequisites;->**(**)**
