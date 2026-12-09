@@ -342,7 +342,7 @@ private fun LeitnerDeckView(
                         else MaterialTheme.colorScheme.surface
                     ),
                     border = androidx.compose.foundation.BorderStroke(1.dp, PlannerBorder),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (com.example.ui.theme.isMinimalUi()) 0.dp else 1.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -593,7 +593,7 @@ private fun KonkoorQuizEngineView(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = androidx.compose.foundation.BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (com.example.ui.theme.isMinimalUi()) 0.dp else 0.5.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
@@ -815,7 +815,9 @@ fun StudyPlannerAndFarhangianScreen(
     val today = StreakCalculator.todayEpochDay()
 
     val plannerAccent = resolveDynamicAccent(MaterialTheme.colorScheme.tertiary)
-    val plannerHeaderBrush = Brush.linearGradient(
+    // مینیمال: سرصفحه و نوار زبانه تخت با ته‌رنگ ملایم (بدون گرادیان)
+    val plannerMinimalUi = com.example.ui.theme.isMinimalUi()
+    val plannerHeaderBrush = if (plannerMinimalUi) androidx.compose.ui.graphics.SolidColor(plannerAccent.copy(alpha = 0.12f)) else Brush.linearGradient(
         listOf(
             plannerAccent.copy(alpha = 0.85f),
             MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
@@ -850,7 +852,7 @@ fun StudyPlannerAndFarhangianScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(
-                        Brush.linearGradient(
+                        if (plannerMinimalUi) androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)) else Brush.linearGradient(
                             listOf(
                                 MaterialTheme.colorScheme.primaryContainer,
                                 MaterialTheme.colorScheme.secondaryContainer
@@ -918,7 +920,7 @@ fun StudyPlannerAndFarhangianScreen(
                                     .background(plannerHeaderBrush),
                                 shape = RoundedCornerShape(20.dp),
                                 color = Color.Transparent,
-                                border = BorderStroke(1.dp, PlannerOnPrimary.copy(alpha = 0.35f))
+                                border = BorderStroke(1.dp, if (plannerMinimalUi) plannerAccent.copy(alpha = 0.25f) else PlannerOnPrimary.copy(alpha = 0.35f))
                             ) {
                                 Column(
                                     modifier = Modifier.padding(18.dp),
@@ -933,13 +935,13 @@ fun StudyPlannerAndFarhangianScreen(
                                             text = "برنامه امروز من",
                                             fontSize = 17.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = PlannerOnPrimary
+                                            color = if (plannerMinimalUi) PlannerText else PlannerOnPrimary
                                         )
                                         Text(
                                             text = BidiFormatter.applyPreferredDigits("$combinedDone از $combinedTotal انجام‌شده"),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = PlannerOnPrimary
+                                            color = if (plannerMinimalUi) PlannerMuted else PlannerOnPrimary
                                         )
                                     }
                                     Box(
@@ -947,14 +949,14 @@ fun StudyPlannerAndFarhangianScreen(
                                             .fillMaxWidth()
                                             .height(7.dp)
                                             .clip(CircleShape)
-                                            .background(PlannerOnPrimary.copy(alpha = 0.30f))
+                                            .background(if (plannerMinimalUi) plannerAccent.copy(alpha = 0.15f) else PlannerOnPrimary.copy(alpha = 0.30f))
                                     ) {
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxWidth((pct.coerceIn(0, 100)) / 100f)
                                                 .fillMaxSize()
                                                 .clip(CircleShape)
-                                                .background(Color.White)
+                                                .background(if (plannerMinimalUi) plannerAccent else Color.White)
                                         )
                                     }
                                 }
@@ -2716,6 +2718,8 @@ private fun KonkoorPastExamsArchiveView(
                     val emeraldMid = Color(0xFF047857)
                     val tealBright = Color(0xFF0D9488)
                     val goldAccent = Color(0xFFF59E0B)
+                    // مینیمال: بنر تخت با ته‌رنگ ملایم زمردی؛ نشان کوچک و ایموجی‌ها حفظ می‌شوند
+                    val farhangianMinimal = com.example.ui.theme.isMinimalUi()
 
                     Card(
                         modifier = Modifier
@@ -2730,7 +2734,7 @@ private fun KonkoorPastExamsArchiveView(
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = BorderStroke(1.4.dp, emeraldMid.copy(alpha = 0.65f)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (com.example.ui.theme.isMinimalUi()) 0.dp else 3.dp)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             // ۱. بنر گرافیکی برداری (SVG Canvas) بالای کارت فرهنگیان
@@ -2738,7 +2742,7 @@ private fun KonkoorPastExamsArchiveView(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .background(
-                                        Brush.linearGradient(
+                                        if (farhangianMinimal) androidx.compose.ui.graphics.SolidColor(emeraldMid.copy(alpha = 0.10f)) else Brush.linearGradient(
                                             colors = listOf(
                                                 emeraldDark.copy(alpha = 0.85f),
                                                 emeraldMid.copy(alpha = 0.85f),
@@ -2820,15 +2824,15 @@ private fun KonkoorPastExamsArchiveView(
                                         }
 
                                         Surface(
-                                            color = Color.White.copy(alpha = 0.18f),
+                                            color = if (farhangianMinimal) emeraldMid.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.18f),
                                             shape = RoundedCornerShape(50),
-                                            border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.35f))
+                                            border = BorderStroke(0.8.dp, if (farhangianMinimal) emeraldMid.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.35f))
                                         ) {
                                             Text(
                                                 text = BidiFormatter.formatMixedPersianText("کنکور ${paper.year}"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color.White,
+                                                color = if (farhangianMinimal) emeraldMid else Color.White,
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -2840,7 +2844,7 @@ private fun KonkoorPastExamsArchiveView(
                                         text = "$paperNumber. ${paper.title}",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Black,
-                                        color = Color.White,
+                                        color = if (farhangianMinimal) MaterialTheme.colorScheme.onSurface else Color.White,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -3012,7 +3016,7 @@ private fun KonkoorPastExamsArchiveView(
                             0.9.dp,
                             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
                         ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (com.example.ui.theme.isMinimalUi()) 0.dp else 1.dp)
                     ) {
                         Column(
                             modifier = Modifier
