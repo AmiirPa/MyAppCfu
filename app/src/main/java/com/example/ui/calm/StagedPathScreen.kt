@@ -41,6 +41,11 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun StagedLearningPathScreen(onOpenLesson: (String) -> Unit) {
+    if (com.example.ui.theme.isMinimalUi()) StagedLearningPathScreenMinimal(onOpenLesson = onOpenLesson) else StagedLearningPathScreenClassic(onOpenLesson = onOpenLesson)
+}
+
+@Composable
+private fun StagedLearningPathScreenClassic(onOpenLesson: (String) -> Unit) {
     val context = LocalContext.current.applicationContext
     val paths by produceState<List<StagedSubjectPath>?>(null) {
         value = withContext(Dispatchers.IO) {
@@ -84,6 +89,78 @@ fun StagedLearningPathScreen(onOpenLesson: (String) -> Unit) {
         item(key = "summary_${selected.subjectId}") {
             CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp)) {
                 Text(selected.subjectName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = c.onSurface)
+                Spacer(Modifier.height(4.dp))
+                Text(selected.summaryDescription, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "${faDigits(selected.totalPhasesCount)} مرحله · ${faDigits(selected.totalStationsCount)} ایستگاه · ${selected.konkoorWeightInfo}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.primary
+                )
+            }
+        }
+        selected.phases.forEach { phase ->
+            item(key = "phase_${selected.subjectId}_${phase.phaseNumber}") {
+                SectionHeader(phase.title)
+                Text(
+                    "${phase.milestoneGoal} · حدود ${faDigits(phase.estimatedTotalHours)} ساعت",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = ScreenPadding)
+                )
+            }
+            items(phase.stations, key = { "st_${selected.subjectId}_${it.id}" }) { st ->
+                StationCard(st, onOpenLesson)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StagedLearningPathScreenMinimal(onOpenLesson: (String) -> Unit) {
+    val context = LocalContext.current.applicationContext
+    val paths by produceState<List<StagedSubjectPath>?>(null) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { StagedLearningPathRepository.loadFromJsonAssets(context) }.getOrDefault(emptyList())
+        }
+    }
+    val list = paths
+    if (list == null) {
+        CatalogLoadingSkeleton()
+        return
+    }
+    if (list.isEmpty()) {
+        QuietNote("مسیر مرحله‌ای در دسترس نیست.")
+        return
+    }
+    var selectedId by rememberSaveable { mutableStateOf(list.first().subjectId) }
+    val selected = list.firstOrNull { it.subjectId == selectedId } ?: list.first()
+    val c = MaterialTheme.colorScheme
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("staged_path_screen"),
+        contentPadding = PaddingValues(bottom = 32.dp)
+    ) {
+        item(key = "chips") {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenPadding, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                list.forEach { p ->
+                    FilterChip(
+                        selected = p.subjectId == selected.subjectId,
+                        onClick = { selectedId = p.subjectId },
+                        label = { Text(p.subjectName.substringBefore(" کنکور")) }
+                    )
+                }
+            }
+        }
+        item(key = "summary_${selected.subjectId}") {
+            CalmCard(modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp)) {
+                Text(selected.subjectName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface)
                 Spacer(Modifier.height(4.dp))
                 Text(selected.summaryDescription, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 Spacer(Modifier.height(6.dp))
