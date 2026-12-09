@@ -1,6 +1,7 @@
 package com.example.ui.calm.art
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -130,7 +131,7 @@ internal fun DrawScope.drawTrimmed(path: Path, fraction: Float, color: Color, wi
 private fun LiteratureArt(modifier: Modifier, p: ArtPalette) {
     val write = rememberLoop(3600, easing = FastOutSlowInEasing, still = 1f)
     val bob = rememberBreath(1800)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         val cx = center.x
@@ -192,7 +193,7 @@ private fun LiteratureArt(modifier: Modifier, p: ArtPalette) {
 @Composable
 private fun ArabicArt(modifier: Modifier, p: ArtPalette) {
     val draw = rememberLoop(4200, easing = FastOutSlowInEasing, still = 1f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         // قاب محراب‌گونه
@@ -232,7 +233,7 @@ private fun ArabicArt(modifier: Modifier, p: ArtPalette) {
 private fun MathArt(modifier: Modifier, p: ArtPalette) {
     val spin = rememberLoop(7000, still = 0.15f)
     val pulse = rememberBreath(2200)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p, 0.9f + 0.1f * pulse.value)
         // دایرهٔ در حال ترسیم با پرگار
@@ -267,7 +268,7 @@ private fun MathArt(modifier: Modifier, p: ArtPalette) {
 @Composable
 private fun HistoryArt(modifier: Modifier, p: ArtPalette) {
     val rise = rememberBreath(4200)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         val base = size.height * 0.80f
         // خورشید در حال طلوع (اختلاف منظر)
@@ -303,7 +304,7 @@ private fun HistoryArt(modifier: Modifier, p: ArtPalette) {
 private fun GeographyArt(modifier: Modifier, p: ArtPalette) {
     val spin = rememberLoop(9000, still = 0.2f)
     val orbit = rememberLoop(5000, still = 0.6f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         val r = u * 0.30f
@@ -338,7 +339,7 @@ private fun GeographyArt(modifier: Modifier, p: ArtPalette) {
 @Composable
 private fun SociologyArt(modifier: Modifier, p: ArtPalette) {
     val t = rememberLoop(2400, still = 0.2f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         val pts = listOf(
@@ -373,7 +374,7 @@ private fun SociologyArt(modifier: Modifier, p: ArtPalette) {
 @Composable
 private fun PhilosophyArt(modifier: Modifier, p: ArtPalette) {
     val m = rememberBreath(3000)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         val r = u * 0.2f
@@ -401,7 +402,7 @@ private fun PhilosophyArt(modifier: Modifier, p: ArtPalette) {
 @Composable
 private fun PsychologyArt(modifier: Modifier, p: ArtPalette) {
     val t = rememberLoop(2600)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         val brain = Path().apply {
@@ -437,7 +438,7 @@ private fun PsychologyArt(modifier: Modifier, p: ArtPalette) {
 @Composable
 private fun EconomicsArt(modifier: Modifier, p: ArtPalette) {
     val grow = rememberLoop(3800, easing = FastOutSlowInEasing, still = 1f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         val base = center.y + u * 0.26f
@@ -475,7 +476,7 @@ private fun EconomicsArt(modifier: Modifier, p: ArtPalette) {
 private fun ReligionArt(modifier: Modifier, p: ArtPalette) {
     val rot = rememberLoop(20000, still = 0f)
     val tw = rememberLoop(2800)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         // شمسهٔ هشت‌پر چرخان در پشت
         rotate(rot.value * 360f, center) {
@@ -525,7 +526,7 @@ private fun ReligionArt(modifier: Modifier, p: ArtPalette) {
 @Composable
 private fun FonoonArt(modifier: Modifier, p: ArtPalette) {
     val t = rememberLoop(2000)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         // میله‌های هجایی (کوتاه ∪ و بلند −) که موزون بالا و پایین می‌روند
@@ -561,7 +562,7 @@ private fun FonoonArt(modifier: Modifier, p: ArtPalette) {
 @Composable
 private fun LanguageArt(modifier: Modifier, p: ArtPalette) {
     val b = rememberBreath(1600)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         val y1 = -u * 0.03f * b.value
@@ -591,7 +592,7 @@ private fun LanguageArt(modifier: Modifier, p: ArtPalette) {
 private fun GraduationArt(modifier: Modifier, p: ArtPalette) {
     val swing = rememberBreath(1400)
     val floatY = rememberBreath(3000)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         translate(top = -u * 0.03f * floatY.value) {

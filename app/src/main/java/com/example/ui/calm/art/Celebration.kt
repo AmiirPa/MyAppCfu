@@ -323,7 +323,7 @@ private fun ArtStageClassic(modifier: Modifier = Modifier, accent: Color = Mater
     val orbit = rememberLoop(14000, still = 0.15f)
     val dark = MaterialTheme.colorScheme.background.red < 0.5f
     Box(modifier.springIn(40), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             val r = size.minDimension / 2f
             drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = if (dark) 0.30f else 0.16f), Color.Transparent), center, r), r, center)
             val ringR = r * 0.86f

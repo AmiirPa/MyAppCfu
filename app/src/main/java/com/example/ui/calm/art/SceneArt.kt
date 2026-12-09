@@ -1,6 +1,7 @@
 package com.example.ui.calm.art
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -39,7 +40,7 @@ fun StudyDeskScene(modifier: Modifier = Modifier, night: Boolean = false) {
     val drift = rememberLoop(12000, still = 0.3f)
     val steam = rememberLoop(2600)
     val sway = rememberBreath(3400)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         val w = size.width
         val h = size.height
@@ -124,7 +125,7 @@ private fun abs1(k: Int): Float = if (k == 0) 0f else 1f
 fun StreakFlame(modifier: Modifier = Modifier, lit: Boolean = true) {
     val f = rememberLoop(900, reverse = true, easing = FastOutSlowInEasing, still = 0.5f)
     val g = rememberLoop(1300, reverse = true, still = 0.5f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         val cx = center.x
         val base = size.height * 0.92f
@@ -156,7 +157,7 @@ fun StreakFlame(modifier: Modifier = Modifier, lit: Boolean = true) {
 @Composable
 fun AchievementBadge(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.tertiary, earned: Boolean = true) {
     val shine = rememberLoop(2800, still = 0.5f, delayMillis = 400)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         val c = Offset(center.x, center.y - u * 0.06f)
         val hex = Path().apply {
@@ -206,7 +207,7 @@ fun TrophyArt(modifier: Modifier = Modifier) {
     val bounce = rememberBreath(1500)
     val tw = rememberLoop(2000)
     val gold = Color(0xFFF5B301)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         translate(top = -u * 0.04f * bounce.value) {
             val cup = Path().apply {
@@ -237,7 +238,7 @@ fun TrophyArt(modifier: Modifier = Modifier) {
 fun EmptySearchArt(modifier: Modifier = Modifier) {
     val p = rememberArtPalette()
     val t = rememberLoop(4000, still = 0.25f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         // برگه‌ها
@@ -262,7 +263,7 @@ fun EmptySearchArt(modifier: Modifier = Modifier) {
 fun EmptyBoxArt(modifier: Modifier = Modifier) {
     val p = rememberArtPalette()
     val rise = rememberLoop(3000, easing = LinearOutSlowInEasing, still = 0.6f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         val by = center.y + u * 0.05f
@@ -282,7 +283,7 @@ fun EmptyBoxArt(modifier: Modifier = Modifier) {
 fun PracticeTargetArt(modifier: Modifier = Modifier) {
     val p = rememberArtPalette()
     val t = rememberLoop(2600, still = 1f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         val c = Offset(center.x - u * 0.05f, center.y)
         val rings = listOf(0.36f, 0.27f, 0.18f, 0.09f)
@@ -311,7 +312,7 @@ fun PracticeTargetArt(modifier: Modifier = Modifier) {
 fun PageFlipBookArt(modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary) {
     val p = rememberArtPalette(accent)
     val flip = rememberLoop(3200, easing = FastOutSlowInEasing, still = 0.0f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         val cx = center.x
@@ -340,7 +341,7 @@ fun PageFlipBookArt(modifier: Modifier = Modifier, accent: Color = MaterialTheme
 fun PlannerCalendarArt(modifier: Modifier = Modifier) {
     val p = rememberArtPalette()
     val t = rememberLoop(2800, easing = FastOutSlowInEasing, still = 1f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         val tl = Offset(center.x - u * 0.30f, center.y - u * 0.26f)
@@ -367,7 +368,7 @@ fun PlannerCalendarArt(modifier: Modifier = Modifier) {
 fun GearsArt(modifier: Modifier = Modifier) {
     val p = rememberArtPalette()
     val r = rememberLoop(8000, still = 0.1f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         fun gear(c: Offset, radius: Float, teeth: Int, color: Color, deg: Float) {
@@ -397,7 +398,7 @@ fun BookmarkHeartArt(modifier: Modifier = Modifier) {
     val p = rememberArtPalette()
     val beat = rememberLoop(1200, still = 0.3f)
     val bob = rememberBreath(2600)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val u = size.minDimension
         glowDisc(p)
         translate(top = -u * 0.03f * bob.value) {
@@ -435,7 +436,7 @@ fun ConfettiArt(modifier: Modifier = Modifier, count: Int = 22) {
         List(count) { floatArrayOf(rnd.nextFloat(), rnd.nextFloat(), rnd.nextFloat(), 0.6f + rnd.nextFloat() * 0.8f) }
     }
     val palette = remember(p) { listOf(p.accent, p.accent2, Color(0xFFF43F5E), Color(0xFF22C55E), Color(0xFF3B82F6)) }
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         seeds.forEachIndexed { i, s ->
             val prog = (t.value * s[3] + s[1]) % 1f
             val x = size.width * s[0] + 14f * sin((prog * 3f + s[2]) * TAU)
@@ -454,7 +455,7 @@ fun AvatarOrbitArt(initial: String, modifier: Modifier = Modifier) {
     val pulse = rememberBreath(2400)
     Box(modifier, contentAlignment = Alignment.Center) {
         OrbitRings(Modifier.fillMaxSize(), c.primary)
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             val u = size.minDimension
             drawCircle(c.primary.copy(alpha = 0.15f + 0.1f * pulse.value), u * (0.34f + 0.02f * pulse.value), center)
             drawCircle(Brush.linearGradient(listOf(c.primary, c.tertiary)), u * 0.28f, center)
@@ -472,7 +473,7 @@ fun AvatarOrbitArt(initial: String, modifier: Modifier = Modifier) {
 @Composable
 fun BouncingDots(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
     val t = rememberLoop(1100, still = 0.2f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val r = size.height * 0.16f
         for (i in 0 until 3) {
             val k = kotlin.math.max(0f, sin((t.value - i * 0.15f) * TAU))

@@ -140,7 +140,7 @@ private fun HeroTextureClassic(modifier: Modifier = Modifier, strong: Boolean = 
             close()
         }
     }
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val p = t.value
         val w = size.width
         val h = size.height
@@ -457,7 +457,7 @@ private fun ArtMedallionClassic(size: Dp, modifier: Modifier = Modifier, art: @C
     val c = MaterialTheme.colorScheme
     val spin = rememberLoop(24000, still = 0.1f)
     Box(modifier.size(size).springIn(80), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             val r = this.size.minDimension / 2f
             drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.34f), Color.Transparent), center, r), r, center)
             val ringR = r * 0.94f
@@ -778,7 +778,7 @@ private fun SteppingPathArtClassic(done: Int, total: Int, accent: Color, modifie
     val track = if (onDark) Color.White.copy(alpha = 0.35f) else MaterialTheme.colorScheme.outlineVariant
     val fill = if (onDark) Color.White else accent
     val glow = if (onDark) Color(0xFFFFE6A8) else MaterialTheme.colorScheme.tertiary
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val n = 7
         val doneNodes = if (total <= 0) 0 else ((done.toFloat() / total) * n).toInt().coerceIn(0, n)
         val pts = List(n) { i ->

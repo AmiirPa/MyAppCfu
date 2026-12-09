@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.DrawScope
 
 /*
@@ -117,6 +118,11 @@ private fun compileAgsl(src: String): RuntimeShader? = try {
 /** رسم تمام‌صفحهٔ سایه‌زن با به‌روزرسانی یکنواخت‌ها؛ اگر یکنواختی تنظیم نشد false برمی‌گردد. */
 internal fun DrawScope.drawAgsl(shader: RuntimeShader, time: State<Float>, dark: Boolean): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+    // classic-perf: RuntimeShader فقط روی بوم سخت‌افزاری رسم می‌شود. روی بوم نرم‌افزاری (لایهٔ نرم‌افزاری،
+    // ضبط تصویر/پیش‌نمایش، برخی دستگاه‌ها و شبیه‌سازها) هیچ چیز یا تکهٔ ناقصی کشیده می‌شد؛ اکنون false
+    // برمی‌گردد تا صحنه همان نسخهٔ Canvas خودش را رسم کند.
+    val hw = runCatching { drawContext.canvas.nativeCanvas.isHardwareAccelerated }.getOrDefault(false)
+    if (!hw) return false
     return setUniforms(shader, size.width, size.height, time.value, dark).also { ok ->
         if (ok) drawRect(ShaderBrush(shader))
     }
