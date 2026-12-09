@@ -81,4 +81,17 @@ class ArabicScriptTest {
             assertTrue(ArabicScript.fontRuns(s, strict = true).all { it in loose })
         }
     }
+
+    @Test
+    fun persian_words_with_hamza_carriers_stay_persian() {
+        val s = "قرائتی، هوش و استعداد معلمی، مسئله، رئیس، مؤثر و تأثیر"
+        assertTrue(texts(s).isEmpty())
+        assertTrue(ArabicScript.fontRuns(s, strict = true).isEmpty())
+    }
+
+    @Test
+    fun persian_pronunciation_marks_stay_persian() {
+        val s = "«سلام» را بگو: «سَ-لام»؛ «مادر» را بگو: «ما-دَر»؛ «هش-تُ-رود»."
+        assertTrue(texts(s).isEmpty())
+    }
 }
