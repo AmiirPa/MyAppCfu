@@ -1,6 +1,7 @@
 package com.example.ui.calm.art
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -41,7 +42,7 @@ enum class GlyphKind { INTRO, STEP, EXAMPLE, SUMMARY, CHECK, TRAP, MEMORY, GLOSS
 @Composable
 fun AnimatedGlyph(kind: GlyphKind, color: Color, modifier: Modifier = Modifier, color2: Color = MaterialTheme.colorScheme.tertiary) {
     val t = rememberLoop(2800, reverse = true, still = 1f)
-    Canvas(modifier) { drawGlyph(kind, t.value, color, color2) }
+    Canvas(modifier.graphicsLayer()) { drawGlyph(kind, t.value, color, color2) }
 }
 
 /** نشانه داخل یک دایرهٔ گرادیانی نرم (برای برچسب‌ها). */

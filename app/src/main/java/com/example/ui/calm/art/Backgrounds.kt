@@ -1,6 +1,7 @@
 package com.example.ui.calm.art
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -48,7 +49,7 @@ fun DawnGlow(modifier: Modifier = Modifier) {
     val t = rememberLoop(16000, reverse = true, still = 0.5f)
     val top = c.primaryContainer.copy(alpha = if (dark) 0.35f else 0.55f)
     val side = c.tertiaryContainer.copy(alpha = if (dark) 0.22f else 0.35f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val p = t.value
         val r1 = size.maxDimension * (0.55f + 0.06f * p)
         drawRect(Brush.radialGradient(listOf(top, Color.Transparent), Offset(size.width * (0.75f - 0.1f * p), -size.height * 0.05f), r1))
@@ -74,7 +75,7 @@ fun SoftBokeh(modifier: Modifier = Modifier) {
             Triple(c.secondary.copy(alpha = a * 0.8f), floatArrayOf(0.08f, 0.92f, 0.16f), 5.2f)
         )
     }
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val time = t.value * TAU
         spots.forEach { (color, p, ph) ->
             val center = Offset(
@@ -101,7 +102,7 @@ fun AuroraBlobs(modifier: Modifier = Modifier, intensity: Float = 1f) {
             Triple(c.secondary.copy(alpha = a * 0.7f), Offset(0.70f, 0.82f), 0.60f)
         )
     }
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val time = t.value
         blobs.forEachIndexed { i, (color, anchor, r) ->
             val ph = time * TAU + i * 2.1f
@@ -126,7 +127,7 @@ fun GirihPattern(modifier: Modifier = Modifier, cell: Float = 120f) {
     val dark = c.background.red < 0.5f
     val line = c.primary.copy(alpha = if (dark) 0.10f else 0.07f)
     val t = rememberLoop(60000, still = 0f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val shift = t.value * cell
         val star = Path().apply {
             val r1 = cell * 0.42f
@@ -164,7 +165,7 @@ fun FloatingParticles(modifier: Modifier = Modifier, count: Int = 26) {
         List(count) { floatArrayOf(rnd.nextFloat(), rnd.nextFloat(), 0.4f + rnd.nextFloat(), rnd.nextFloat()) }
     }
     val colors = remember(c.primary, c.tertiary, c.secondary) { listOf(c.primary, c.tertiary, c.secondary) }
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         seeds.forEachIndexed { i, s ->
             val prog = (t.value * s[2] + s[1]) % 1f
             val x = size.width * (s[0] + 0.03f * sin((prog + s[3]) * TAU * 2))
@@ -187,7 +188,7 @@ fun WaveLines(modifier: Modifier = Modifier, lines: Int = 5) {
     val dark = c.background.red < 0.5f
     val t = rememberLoop(14000)
     val path = remember { Path() }
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         for (l in 0 until lines) {
             path.reset()
             val baseY = size.height * (0.15f + l * 0.18f)
@@ -214,12 +215,15 @@ fun TwinkleStars(modifier: Modifier = Modifier, color: Color = Color.White, coun
         val rnd = java.util.Random(7)
         List(count) { floatArrayOf(rnd.nextFloat(), rnd.nextFloat(), rnd.nextFloat(), 0.5f + rnd.nextFloat()) }
     }
-    Canvas(modifier) {
+    // classic-perf: یک Path بازاستفاده می‌شود (پیش‌تر در هر فریم برای هر ستاره یک Path تازه ساخته می‌شد).
+    val p = remember { Path() }
+    Canvas(modifier.graphicsLayer()) {
         seeds.forEach { s ->
             val k = 0.5f + 0.5f * sin((t.value + s[2]) * TAU)
             val r = (4f + 6f * s[3]) * (0.5f + 0.5f * k)
             val center = Offset(size.width * s[0], size.height * s[1])
-            val p = Path().apply {
+            p.reset()
+            p.apply {
                 moveTo(center.x, center.y - r)
                 quadraticTo(center.x, center.y, center.x + r, center.y)
                 quadraticTo(center.x, center.y, center.x, center.y + r)
@@ -236,7 +240,7 @@ fun TwinkleStars(modifier: Modifier = Modifier, color: Color = Color.White, coun
 @Composable
 fun OrbitRings(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
     val t = rememberLoop(16000, still = 0.1f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val r0 = size.minDimension / 2f
         for (i in 0 until 3) {
             val r = r0 * (0.62f + i * 0.17f)

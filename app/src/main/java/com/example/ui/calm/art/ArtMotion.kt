@@ -90,11 +90,19 @@ fun rememberLoop(
             val total = durationMillis.coerceAtLeast(1).toLong() * 1_000_000L
             val delayN = delayMillis.coerceAtLeast(0).toLong() * 1_000_000L
             var origin = -1L
+            // classic-perf: سقف نرخ بازرسم تزئینی. حلقه‌ها پیش‌تر در هر vsync (۶۰/۹۰/۱۲۰Hz) State را می‌نوشتند و
+            // ده‌ها بوم هم‌زمان در هر فریم دوباره رسم می‌شدند. اکنون مقدار حداکثر ۳۰ بار در ثانیه (حلقه‌های کند
+            // ≥ ۱۰ ثانیه: ۲۰ بار) نوشته می‌شود؛ در فریم‌های میانی هیچ بازرسمی رخ نمی‌دهد. حرکت این حلقه‌ها
+            // آهسته است، پس تصویر و ریتم همان می‌ماند. (بدون delay تا آزمون‌ها و idle رفتار قبلی را داشته باشند.)
+            val minStep = minFrameIntervalNanos(durationMillis)
+            var lastWrite = Long.MIN_VALUE
             while (true) {
                 androidx.compose.animation.core.withInfiniteAnimationFrameNanos { now ->
                     if (origin < 0L) origin = now - elapsedHolder[0]
                     val elapsed = now - origin
                     elapsedHolder[0] = elapsed
+                    if (lastWrite != Long.MIN_VALUE && now - lastWrite < minStep) return@withInfiniteAnimationFrameNanos
+                    lastWrite = now
                     val e = elapsed - delayN
                     value.floatValue = if (e <= 0L) {
                         easing.transform(0f)
@@ -110,6 +118,10 @@ fun rememberLoop(
     }
     return value
 }
+
+/** فاصلهٔ کمینهٔ دو بازرسم حلقهٔ تزئینی (نانوثانیه): ۳۰fps، و برای حلقه‌های بسیار کند (≥ ۱۰ ثانیه) ۲۰fps. */
+internal fun minFrameIntervalNanos(durationMillis: Int): Long =
+    if (durationMillis >= 10_000) 50_000_000L else 33_000_000L
 
 /**
  * آیا تصاویر متحرکِ این بخش از درخت دیده می‌شوند؟ صفحه‌گردان تب‌ها برای صفحه‌های کناری

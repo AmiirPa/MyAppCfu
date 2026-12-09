@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
@@ -25,6 +24,9 @@ object UiStyleState {
     private const val KEY = "ui_style"
 
     @Volatile private var loaded = false
+
+    /** آیا مقدار از تنظیمات خوانده شده است؟ (MainActivity.onCreate پیش از اولین قاب init را صدا می‌زند.) */
+    val isLoaded: Boolean get() = loaded
 
     var style by mutableStateOf(UiStyle.MINIMAL)
         private set
@@ -50,7 +52,14 @@ object UiStyleState {
         runCatching {
             context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, value.name).apply()
         }
-        runCatching { com.example.widget.StudyWidgetProvider.updateAllWidgets(context.applicationContext) }
+        // classic-perf: به‌روزرسانی ابزارک (Binder + رسم متن روی بیت‌مپ) پیش‌تر روی ترد UI و دقیقاً در همان
+        // لحظه‌ای اجرا می‌شد که کل درخت برای سبک تازه بازترکیب می‌شد ← مکث محسوس هنگام رفتن به کلاسیک.
+        val app = context.applicationContext
+        runCatching {
+            Thread({ runCatching { com.example.widget.StudyWidgetProvider.updateAllWidgets(app) } }, "ui-style-widgets")
+                .apply { isDaemon = true; priority = Thread.MIN_PRIORITY }
+                .start()
+        }
     }
 
     /** فقط برای تست‌ها (تصاویر هر دو سبک). */
@@ -63,8 +72,9 @@ object UiStyleState {
 /** سبک فعلی رابط کاربری (در اولین فراخوانی از تنظیمات خوانده می‌شود). */
 @Composable
 fun rememberUiStyle(): UiStyle {
-    val context = LocalContext.current
-    remember(context) { UiStyleState.init(context); true }
+    // classic-perf: این تابع در هر جزء دوشاخه (هزاران بار در یک صفحه) صدا زده می‌شود؛ دیگر هر فراخوانی
+    // یک خانهٔ remember و خواندن LocalContext نمی‌سازد — فقط یک خواندن State پایدار (پس از اولین مقداردهی).
+    if (!UiStyleState.isLoaded) UiStyleState.init(LocalContext.current)
     return UiStyleState.style
 }
 

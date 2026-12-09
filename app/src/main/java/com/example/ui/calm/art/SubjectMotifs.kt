@@ -1,6 +1,7 @@
 package com.example.ui.calm.art
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -36,7 +37,7 @@ import kotlin.math.sin
 fun SubjectMotifLayer(subjectId: String, modifier: Modifier = Modifier, tint: Color = Color.White) {
     val kind = remember(subjectId) { subjectArtKind(subjectId) }
     val t = rememberLoop(18000, still = 0.3f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         drawSubjectMotif(kind, t.value, tint)
     }
 }
@@ -273,7 +274,7 @@ private fun DrawScope.motifBubbles(t: Float, ink: Color, soft: Color) {
 fun SectionOrnament(subjectId: String, color: Color, modifier: Modifier = Modifier) {
     val kind = remember(subjectId) { subjectArtKind(subjectId) }
     val t = rememberLoop(20000, still = 0.3f)
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer()) {
         val fade = androidx.compose.ui.graphics.Brush.horizontalGradient(
             0f to Color.Transparent, 0.3f to color.copy(alpha = 0.35f), 0.5f to color.copy(alpha = 0.6f),
             0.7f to color.copy(alpha = 0.35f), 1f to Color.Transparent

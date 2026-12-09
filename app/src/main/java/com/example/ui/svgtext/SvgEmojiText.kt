@@ -346,7 +346,9 @@ fun Text(
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current
 ) {
-    if (!UiStyleState.minimal || !EmojiSvg.hasEmoji(text)) {
+    // classic-perf: در کلاسیک هیچ پیمایش متنی انجام نمی‌شود؛ در مینیمال نتیجهٔ پیمایش برای همان متن به خاطر سپرده می‌شود.
+    val plain = if (!UiStyleState.minimal) true else !remember(text) { EmojiSvg.hasEmoji(text) }
+    if (plain) {
         androidx.compose.material3.Text(
             text, modifier, color, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration,
             textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style
@@ -382,7 +384,9 @@ fun Text(
     onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current
 ) {
-    if (!UiStyleState.minimal || !EmojiSvg.hasEmoji(text.text)) {
+    // classic-perf: در کلاسیک هیچ پیمایش متنی انجام نمی‌شود؛ در مینیمال نتیجهٔ پیمایش برای همان متن به خاطر سپرده می‌شود.
+    val plain = if (!UiStyleState.minimal) true else !remember(text.text) { EmojiSvg.hasEmoji(text.text) }
+    if (plain) {
         androidx.compose.material3.Text(
             text, modifier, color, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration,
             textAlign, lineHeight, overflow, softWrap, maxLines, minLines, inlineContent, onTextLayout, style
