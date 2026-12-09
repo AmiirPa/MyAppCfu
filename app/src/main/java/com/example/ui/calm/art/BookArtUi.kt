@@ -180,6 +180,38 @@ fun BookHero(
     modifier: Modifier = Modifier,
     footer: (@Composable () -> Unit)? = null
 ) {
+    if (com.example.ui.calm.ds.minimalModern()) {
+        // مینیمال مدرن: سطح زغالی تخت، بدون هنر متحرک و سایه؛ جلد کوچک کتاب تنها رنگِ محتواست.
+        MinimalHeroSurface(modifier = modifier, tag = "book_hero_${subjectId}_${grade.name}") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    GlassIconButton(onClick = onBack, description = "بازگشت")
+                    Spacer(Modifier.height(12.dp))
+                    MinimalEyebrow(eyebrow, bookArtSpec(subjectId, grade).c1)
+                    Spacer(Modifier.height(6.dp))
+                    Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    if (!subtitle.isNullOrBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.72f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                Spacer(Modifier.width(16.dp))
+                val coverShape = RoundedCornerShape(8.dp)
+                BookCover(subjectId, grade, Modifier.width(64.dp).aspectRatio(0.74f).clip(coverShape))
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                HeroBar(fraction, Modifier.weight(1f))
+                Spacer(Modifier.width(10.dp))
+                Text(progressLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = Color.White)
+            }
+            if (footer != null) {
+                Spacer(Modifier.height(10.dp))
+                footer()
+            }
+        }
+        return
+    }
     val shape = RoundedCornerShape(28.dp)
     val dark = isDarkTheme()
     val spec = remember(subjectId, grade) { bookArtSpec(subjectId, grade) }

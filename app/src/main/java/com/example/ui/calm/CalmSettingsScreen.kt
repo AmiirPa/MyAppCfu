@@ -79,6 +79,13 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         // ───────── ظاهر ─────────
         item(key = "appearance") {
             SettingsGroup("ظاهر") {
+                SwitchRow(
+                    title = "ظاهر مینیمال مدرن",
+                    subtitle = "سطح‌های ساده و تمیز، یک رنگ اصلی و فاصله‌های بیشتر",
+                    checked = prefs.minimalModern,
+                    tag = "switch_minimal_modern"
+                ) { prefs.updateMinimalModern(it) }
+                SettingDivider()
                 SettingLabel("حالت نمایش")
                 val modeIndex = when {
                     controller.themeMode == AppThemeMode.DARK && ui.amoledBlack -> 3
@@ -120,7 +127,10 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 SettingDivider()
                 SettingLabel("پس‌زمینه")
                 com.example.ui.calm.art.backgrounds.AppBackgroundPicker()
-                SettingHint("حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود.")
+                SettingHint(
+                    if (prefs.minimalModern) "در ظاهر مینیمال مدرن زمینه ساده می‌ماند؛ پس‌زمینهٔ انتخابی با خاموش‌کردن آن دیده می‌شود."
+                    else "حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود."
+                )
             }
         }
 
@@ -320,7 +330,7 @@ private fun SettingHint(text: String) {
 private fun SettingDivider() {
     androidx.compose.material3.HorizontalDivider(
         modifier = Modifier.padding(vertical = Space.m),
-        thickness = 0.5.dp,
+        thickness = if (com.example.ui.calm.ds.minimalModern()) com.example.ui.calm.ds.hairline() else 0.5.dp,
         color = MaterialTheme.colorScheme.outlineVariant
     )
 }
@@ -334,6 +344,7 @@ private fun SettingDivider() {
 fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect: (Int) -> Unit) {
     val c = MaterialTheme.colorScheme
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val minimal = com.example.ui.calm.ds.minimalModern()
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         val perOption = maxWidth / options.size.coerceAtLeast(1)
         val twoRows = options.size >= 4 && (fontScale >= 1.3f || perOption < 76.dp)
@@ -342,7 +353,7 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Radius.m))
-                .background(c.surfaceContainerHighest)
+                .background(if (minimal) c.surfaceContainer else c.surfaceContainerHighest)
                 .padding(Space.xs),
             verticalArrangement = Arrangement.spacedBy(Space.xs)
         ) {
@@ -356,11 +367,15 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
                             Modifier
                                 .weight(1f)
                                 .heightIn(min = 40.dp)
-                                .then(if (sel) Modifier.shadow(1.5.dp, shape, clip = false) else Modifier)
+                                .then(if (sel && !minimal) Modifier.shadow(1.5.dp, shape, clip = false) else Modifier)
                                 .clip(shape)
                                 .background(
-                                    if (sel) androidx.compose.ui.graphics.lerp(c.surface, c.primary, 0.08f)
+                                    if (sel) (if (minimal) c.surface else androidx.compose.ui.graphics.lerp(c.surface, c.primary, 0.08f))
                                     else androidx.compose.ui.graphics.Color.Transparent
+                                )
+                                .then(
+                                    if (sel && minimal) Modifier.border(com.example.ui.calm.ds.hairline(), c.outlineVariant, shape)
+                                    else Modifier
                                 )
                                 .clickable(role = Role.RadioButton) { onSelect(i) }
                                 .semantics { contentDescription = label + if (sel) "، انتخاب‌شده" else "" }
