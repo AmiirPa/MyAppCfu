@@ -575,9 +575,8 @@ private fun CategorySectionHeaderMinimal(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
+                style = minimalSectionTitleStyle(),
+                color = minimalSectionTitleColor(),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )

@@ -195,7 +195,7 @@ private fun TodayPlanCardMinimal(
     val c = MaterialTheme.colorScheme
     Column(modifier.padding(horizontal = ScreenPadding, vertical = 8.dp).testTag("today_plan_card")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("برنامهٔ امروز", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(MinimalNames.TODAY_STEPS, style = minimalSectionTitleStyle(), color = minimalSectionTitleColor(), modifier = Modifier.weight(1f))
             Text(
                 "${faDigits(shown.sumOf { it.minutes.coerceAtLeast(5) })} دقیقه",
                 style = MaterialTheme.typography.labelMedium,
@@ -333,8 +333,9 @@ private fun KonkoorSubjectsProgressMinimal(
     Column(modifier.padding(horizontal = ScreenPadding, vertical = 8.dp).testTag("today_subject_progress")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("پیشرفت دروس کنکور ۱۴۰۶", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant)
-                Text(STUDY_BADGE_LEGEND, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                Text("پیشرفت دروس کنکور ۱۴۰۶", style = minimalSectionTitleStyle(), color = minimalSectionTitleColor())
+                // ui-clarity: راهنمای بلند نشان‌ها ← یک خط + «i» (متن کامل با یک لمس)
+                MinimalHint(STUDY_BADGE_LEGEND)
             }
             TextButton(onClick = onAllSubjects) { Text("همهٔ دروس") }
         }

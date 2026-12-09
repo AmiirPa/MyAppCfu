@@ -481,12 +481,15 @@ private fun SmartPlannerAndRoadmapScreenMinimal(
                     Spacer(Modifier.height(6.dp))
                 }
 
+                val currentSlotId = masterPlan.todaySchedule.slots.firstOrNull { !it.isCompleted && it.kind != SmartBlockKind.SHORT_BREAK }?.id
                 items(masterPlan.todaySchedule.slots, key = { it.id }) { slot ->
-                    TimeBlockedSlotCard(
-                        slot = slot,
-                        onToggleDone = { toggleSlotDone(slot) },
-                        onStartSlot = { openSlotTarget(slot) }
-                    )
+                    androidx.compose.runtime.CompositionLocalProvider(LocalMinimalEmphasis provides (slot.id == currentSlotId)) {
+                        TimeBlockedSlotCard(
+                            slot = slot,
+                            onToggleDone = { toggleSlotDone(slot) },
+                            onStartSlot = { openSlotTarget(slot) }
+                        )
+                    }
                 }
 
                 // ── کارهای شخصی اضافه‌شده توسط کاربر ──
@@ -732,19 +735,30 @@ private fun SmartPlannerHeroHeaderMinimal(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "برنامه‌ریز هوشمند و نقشهٔ راه",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(Modifier.height(3.dp))
+                            // ui-clarity: عنوان «برنامه‌ریز» در نوار بالا آمده؛ عنوان دوم فقط بیرون از میزبان دیده می‌شود.
+                            if (LocalMinimalHostTitle.current == null) {
+                                Text(
+                                    text = "برنامه‌ریز هوشمند و نقشهٔ راه",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(Modifier.height(3.dp))
+                            }
                             Text(
                                 text = "${plan.profile.goal.shortTitle} • ${plan.profile.level.title} • روزی ${faDigits(plan.profile.dailyHours)} ساعت",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            // ui-clarity: سومین تراشه («تکمیل نقشه راه») به یک خط متنی آرام تبدیل شد (حداکثر ۲ تراشه).
+                            Text(
+                                text = "${MinimalNames.PHASES_PROGRESS}: ${faDigits((plan.overallRoadmapFraction * 100).toInt())}٪",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                modifier = Modifier.testTag("planner_phases_progress")
                             )
                         }
                         Spacer(Modifier.width(10.dp))
@@ -770,11 +784,6 @@ private fun SmartPlannerHeroHeaderMinimal(
                         HeroMetricPill(
                             label = "تا کنکور ۱۴۰۶",
                             value = "${faDigits(plan.daysToKonkoor1406)} روز",
-                            modifier = Modifier.weight(1f)
-                        )
-                        HeroMetricPill(
-                            label = "تکمیل نقشه راه",
-                            value = "${faDigits((plan.overallRoadmapFraction * 100).toInt())}٪",
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -1134,8 +1143,9 @@ private fun PlannerSectionSwitcherMinimal(
 ) {
     val colors = MaterialTheme.colorScheme
     val tabs = listOf(
-        Triple(0, "برنامهٔ امروز", Icons.Filled.Schedule),
-        Triple(1, "نقشهٔ راه ۱۴۰۶", Icons.Filled.Explore),
+        // ui-clarity: نام‌های یکدست («نقشهٔ راه ۱۴۰۶» نام ابزار ۲۰ گامی است؛ اینجا ۵ فاز است)
+        Triple(0, MinimalNames.PLANNER_TODAY_TAB, Icons.Filled.Schedule),
+        Triple(1, MinimalNames.PLANNER_PHASES, Icons.Filled.Explore),
         Triple(2, "هفتگی و ضرایب", Icons.Filled.CalendarMonth)
     )
     Surface(
@@ -1700,13 +1710,19 @@ private fun TimeBlockedSlotCardMinimal(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // ui-clarity: فقط بلوک جاری (اولین بلوک انجام‌نشده) دکمهٔ پررنگ دارد؛ بقیه خطی‌اند (یک اقدام اصلی در صفحه).
+            val emphasize = LocalMinimalEmphasis.current
             Button(
                 onClick = onStartSlot,
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
+                colors = if (emphasize) ButtonDefaults.buttonColors(
                     containerColor = colors.primary,
                     contentColor = colors.onPrimary
+                ) else ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = colors.primary
                 ),
+                border = if (emphasize) null else BorderStroke(1.dp, colors.outlineVariant),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 modifier = Modifier
                     .weight(1f)

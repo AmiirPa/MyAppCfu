@@ -389,6 +389,8 @@ private fun CollapsiblePartCardMinimal(
             modifier = Modifier
                 .clickable(role = Role.Button) { open = !open }
                 .semantics { stateDescription = if (open) "باز" else "بسته" }
+                // ui-clarity: برچسب پایدار سرِ بازشو (برای اسکریپت عکس‌برداری)، مثل lesson_more_card_toggle
+                .let { if (tag != null) it.testTag(tag + "_toggle") else it }
                 .padding(start = 18.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
             trailing = {
                 Box(

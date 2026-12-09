@@ -94,8 +94,12 @@ fun ToolHost(
         return
     }
 
+    // ui-clarity: در مینیمال نام یکدست ابزار در نوار بالا و همین عنوان به صفحهٔ داخلی گفته می‌شود تا تکرار نشود.
+    val minimalUi = com.example.ui.theme.isMinimalUi()
+    val hostTitle = if (minimalUi) minimalToolTitle(route.tool) else toolTitle(route.tool)
     Column(modifier = Modifier.fillMaxSize()) {
-        BackHeader(title = toolTitle(route.tool), subtitle = toolSubtitle(route), onBack = { nav.pop() })
+        BackHeader(title = hostTitle, subtitle = toolSubtitle(route), onBack = { nav.pop() })
+        androidx.compose.runtime.CompositionLocalProvider(LocalMinimalHostTitle provides (if (minimalUi) hostTitle else null)) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (route.tool) {
                 ToolId.PLANNER -> SmartPlannerAndRoadmapScreen(
@@ -164,6 +168,7 @@ fun ToolHost(
                     }
                 }
             }
+        }
         }
     }
 }

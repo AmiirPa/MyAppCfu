@@ -312,6 +312,17 @@ private fun CalmCardMinimal(
     val colors = MaterialTheme.colorScheme
     val haptic = rememberHaptic()
     val shape = MaterialTheme.shapes.large
+    // ui-clarity: کارت داخل کارت ← تخت (بدون قاب، سایه و زمینه)؛ محتوا و لمس همان است.
+    val depth = LocalMinimalCardDepth.current
+    if (depth > 0) {
+        val flat = modifier.fillMaxWidth().clip(shape).let { m ->
+            if (onClick != null) m.clickable { haptic(); onClick() } else m
+        }
+        Column(modifier = flat.padding(contentPadding.scaled(densityFactor()))) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalMinimalCardDepth provides depth + 1) { content() }
+        }
+        return
+    }
     val dark = colors.background.red < 0.5f
     val lifted = modifier.fillMaxWidth().then(
         if (!dark && !tonal) Modifier.shadow(
@@ -336,7 +347,9 @@ private fun CalmCardMinimal(
         tonalElevation = 0.dp,
         border = border
     ) {
-        Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor())), content = content)
+        Column(modifier = Modifier.padding(contentPadding.scaled(densityFactor()))) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalMinimalCardDepth provides depth + 1) { content() }
+        }
     }
 }
 
@@ -436,9 +449,8 @@ private fun SectionHeaderMinimal(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = c.onBackground,
+            style = minimalSectionTitleStyle(),
+            color = minimalSectionTitleColor(),
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
@@ -1254,9 +1266,8 @@ private fun SectionLabelMinimal(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         modifier = modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 32.dp, bottom = 10.dp),
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        style = minimalSectionTitleStyle(),
+        color = minimalSectionTitleColor()
     )
 }
 
@@ -1609,20 +1620,14 @@ private fun QuietNoteClassic(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun QuietNoteMinimal(text: String, modifier: Modifier = Modifier) {
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    // ui-clarity: یادداشت راهنما دیگر جعبهٔ پررنگ نیست؛ متن کوتاه کامل، متن بلند یک خط + «i» (متن کامل با یک لمس).
+    MinimalHint(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = ScreenPadding, vertical = 10.dp)
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    )
 }
 
 /** حالت خالی با تصویر برداری متحرک و پیام. */

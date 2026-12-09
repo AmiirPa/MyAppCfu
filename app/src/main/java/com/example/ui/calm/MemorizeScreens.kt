@@ -481,7 +481,7 @@ private fun MemorizeHubScreenMinimal(uiState: KonkoorUiState, nav: CalmNavigator
             return@LazyColumn
         }
         item(key = "memo_book") {
-            SectionHeader("دفترچهٔ کتاب‌محور")
+            SectionHeader(MinimalNames.MEMO_BOOK_VIEW)
             MemoBookEntryCard(subjectId = null, nav = nav)
         }
         if (next != null) {
@@ -901,7 +901,7 @@ private fun SubjectMemorizeScreenMinimal(subjectId: String, uiState: KonkoorUiSt
                 val flashDone = remember(subjectId, store.keys) {
                     LessonMemo.countMemorized(SCOPE_FLASH + subjectId, flashItems, store.keys)
                 }
-                SectionHeader("فلش‌کارت‌های حفظی")
+                SectionHeader(MinimalNames.FLASHCARDS)
                 GroupCard {
                     GroupRow(
                         title = "همهٔ فلش‌کارت‌های ${meta.shortTitle}",

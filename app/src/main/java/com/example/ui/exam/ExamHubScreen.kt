@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -220,24 +222,22 @@ private fun ExamTopBarClassic(title: String, subtitle: String?, onBack: () -> Un
 /** مینیمال: سرصفحهٔ متنی؛ «بازگشت» به‌صورت پیوند متنی تخت بدون کپسول. */
 @Composable
 private fun ExamTopBarMinimal(title: String, subtitle: String?, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+    // ui-clarity: همان نوار بالای یکسان همهٔ صفحه‌های داخلی مینیمال (فلش بازگشت + عنوان + زیرعنوان).
     val t = appTokens
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "بازگشت",
-                style = MaterialTheme.typography.labelLarge,
-                color = t.accent,
-                modifier = Modifier.clip(RoundedCornerShape(com.example.ui.calm.ds.MinimalTokens.radiusS)).clickable(onClick = onBack).padding(vertical = 8.dp, horizontal = 4.dp)
+    Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.IconButton(onClick = onBack, modifier = Modifier.offset(x = (-8).dp)) {
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "بازگشت",
+                tint = t.ink,
+                modifier = Modifier.size(22.dp)
             )
-            Spacer(Modifier.weight(1f))
-            trailing?.invoke()
         }
-        Spacer(Modifier.height(8.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = t.ink)
-        if (!subtitle.isNullOrBlank()) {
-            Spacer(Modifier.height(2.dp))
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = t.inkSoft)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = t.ink, maxLines = 3)
+            if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = t.inkSoft, maxLines = 3)
         }
+        trailing?.invoke()
     }
 }
 

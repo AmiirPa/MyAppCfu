@@ -298,7 +298,8 @@ private fun CounselingAndMentorshipScreenMinimal(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text(
+                        // ui-clarity: عنوان در نوار بالا آمده؛ اینجا فقط وقتی میزبان عنوان نداده تکرار می‌شود.
+                        if (com.example.ui.calm.LocalMinimalHostTitle.current == null) Text(
                             text = "مشاوره و روش مطالعه",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,

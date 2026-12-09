@@ -242,7 +242,8 @@ private fun LiveFocusTimerStripCardMinimal(viewModel: KonkoorViewModel) {
                 Button(
                     onClick = { sharedPomodoroTimer.toggle() },
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = MaterialTheme.colorScheme.onPrimary),
+                    // ui-clarity: تایمر دکمهٔ ثانویه است؛ اقدام اصلی برنامه «شروع» بلوک جاری است.
+                    colors = ButtonDefaults.buttonColors(containerColor = warmTint(accent), contentColor = accent),
                     contentPadding = PaddingValues(horizontal = 10.dp),
                     modifier = Modifier
                         .height(42.dp)

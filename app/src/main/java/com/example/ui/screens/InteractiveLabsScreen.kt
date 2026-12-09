@@ -464,11 +464,11 @@ private fun InteractiveLabsScreenMinimal(initialLab: Int = -1, initialMode: Int 
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        // ui-clarity: عنوان اصلی در نوار بالا؛ این خط زیرعنوان است، نه عنوان دوم.
                         Text(
                             text = "کارگاه‌های عملی و نمودارهای آموزشی",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),

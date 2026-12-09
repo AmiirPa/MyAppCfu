@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Tap the first on-screen node whose text or content-desc matches the given label.
 
-usage: tap.py LABEL [--contains] [--index N] [--long]
+usage: tap.py LABEL [--contains] [--index N] [--long] [--id]
+  --id: LABEL is a Compose testTag (exposed as resource-id via testTagsAsResourceId in Minimal).
 Exits 0 even when nothing matched (prints a warning) so the capture run continues.
 """
 import re
@@ -22,6 +23,7 @@ def main():
         return
     label = args[0]
     contains = "--contains" in args
+    by_id = "--id" in args
     index = 0
     if "--index" in args:
         index = int(args[args.index("--index") + 1])
@@ -34,7 +36,11 @@ def main():
     for node in root.iter("node"):
         t = (node.get("text") or "").strip()
         d = (node.get("content-desc") or "").strip()
-        ok = (label in t or label in d) if contains else (t == label or d == label)
+        rid = (node.get("resource-id") or "").strip()
+        if by_id:
+            ok = rid == label or rid.endswith(":id/" + label) or rid.endswith("/" + label)
+        else:
+            ok = (label in t or label in d) if contains else (t == label or d == label)
         if ok:
             b = node.get("bounds") or ""
             m = re.findall(r"\d+", b)

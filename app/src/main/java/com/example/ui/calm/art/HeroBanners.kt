@@ -342,6 +342,25 @@ private fun IllustratedHeroMinimal(
     footer: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val c = MaterialTheme.colorScheme
+    // ui-clarity: صفحهٔ داخلی (onBack) ← همان نوار بالای یکسان همهٔ صفحه‌ها (فلش بازگشت + عنوان)؛
+    // عنوان یک‌بار در نوار بالا می‌آید و داخل کارت تکرار نمی‌شود. برچسب‌های تست روی همان قاب بیرونی می‌مانند.
+    if (onBack != null) {
+        var outer = modifier.fillMaxWidth()
+        if (tag != null) outer = outer.testTag(tag)
+        val hasBody = eyebrow != null || !subtitle.isNullOrBlank() || footer != null || (art != null && com.example.ui.calm.warmArtOn())
+        Column(outer) {
+            Box(Modifier.padding(horizontal = 0.dp)) {
+                com.example.ui.calm.BackHeader(title = title, onBack = onBack)
+            }
+            if (hasBody) {
+                IllustratedHeroMinimalBody(
+                    accent = accent, subtitle = subtitle, eyebrow = eyebrow, onClick = onClick,
+                    artSize = artSize, artModifier = artModifier, art = art, footer = footer
+                )
+            }
+        }
+        return
+    }
     var base = modifier.fillMaxWidth()
     if (tag != null) base = base.testTag(tag)
     val showArt = art != null && com.example.ui.calm.warmArtOn()
@@ -403,6 +422,68 @@ private fun IllustratedHeroMinimal(
         }
         if (footer != null) {
             Spacer(Modifier.height(16.dp))
+            footer()
+        }
+    }
+}
+
+
+/** ui-clarity: بدنهٔ سرصفحهٔ مصوّر بدون عنوان (عنوان در نوار بالا آمده است). */
+@Composable
+private fun IllustratedHeroMinimalBody(
+    accent: Color,
+    subtitle: String?,
+    eyebrow: String?,
+    onClick: (() -> Unit)?,
+    artSize: Dp,
+    artModifier: Modifier,
+    art: (@Composable (Modifier) -> Unit)?,
+    footer: (@Composable ColumnScope.() -> Unit)?
+) {
+    val c = MaterialTheme.colorScheme
+    val showArt = art != null && com.example.ui.calm.warmArtOn()
+    var base: Modifier = Modifier
+        .fillMaxWidth()
+        .padding(top = 4.dp)
+        .clip(RoundedCornerShape(20.dp))
+        .background(c.surface)
+        .background(com.example.ui.calm.warmTint(accent, 0.55f))
+    if (onClick != null) base = base.clickable(onClick = onClick)
+    Column(base.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                if (eyebrow != null) {
+                    Text(
+                        eyebrow,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = com.example.ui.calm.warmAccent(accent),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (!subtitle.isNullOrBlank()) {
+                    if (eyebrow != null) Spacer(Modifier.height(4.dp))
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.onSurfaceVariant,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            if (showArt) {
+                Spacer(Modifier.width(12.dp))
+                com.example.ui.calm.WarmArtTile(
+                    size = (artSize * 0.6f).coerceIn(52.dp, 72.dp),
+                    accent = accent,
+                    corner = 18.dp,
+                    modifier = artModifier
+                ) { m -> art?.invoke(m) }
+            }
+        }
+        if (footer != null) {
+            Spacer(Modifier.height(12.dp))
             footer()
         }
     }

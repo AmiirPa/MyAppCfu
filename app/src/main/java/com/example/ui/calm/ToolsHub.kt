@@ -167,13 +167,13 @@ private fun ToolsHubScreenMinimal(viewModel: KonkoorViewModel, nav: CalmNavigato
     val reviewQueue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
     val practice = listOf(
         HubEntry("تمرین و آزمون", "مرور هوشمند، تست، فلش‌کارت و آزمون‌های واقعی", Icons.Outlined.Quiz, ToolBlue, Route.Practice, "hub_practice_page"),
-        HubEntry("حفظ‌کردنی‌ها", "همهٔ فرمول‌ها، آیه‌ها، واژه‌ها، تاریخ‌ها و قواعد هر درس", Icons.Outlined.EditNote, ToolAmber, Route.Memorize(null), "hub_memorize")
+        HubEntry(MinimalNames.MEMO, "همهٔ فرمول‌ها، آیه‌ها، واژه‌ها، تاریخ‌ها و قواعد هر درس", Icons.Outlined.EditNote, ToolAmber, Route.Memorize(null), "hub_memorize")
     )
     val planning = listOf(
-        HubEntry("برنامه‌ریز هوشمند", "برنامهٔ امروز، هفتگی، تراز و نقشهٔ راه هوشمند", Icons.Outlined.CalendarMonth, ToolViolet, Route.Tool(ToolId.PLANNER), "hub_planner"),
-        HubEntry("کارهای روزانه و تقویم", "فهرست کارها و تقویم شمسی", Icons.Outlined.Today, ToolViolet, Route.Tool(ToolId.DAILY_PLAN), "hub_daily"),
-        HubEntry("نقشهٔ راه ۱۴۰۶", "مرحله‌به‌مرحله تا کنکور", Icons.Outlined.Explore, ToolViolet, Route.Tool(ToolId.ROADMAP), "hub_roadmap"),
-        HubEntry("مسیر ۱ تا ۱۰۰", "همهٔ قدم‌های یادگیری یکجا", Icons.Outlined.Route, ToolViolet, Route.Tool(ToolId.PATH_100), "hub_path100")
+        HubEntry(MinimalNames.PLANNER, "زمان‌بندی امروز، هفته، ۵ فاز و تراز", Icons.Outlined.CalendarMonth, ToolViolet, Route.Tool(ToolId.PLANNER), "hub_planner"),
+        HubEntry(MinimalNames.TASKS, "فهرست کارها و تقویم شمسی", Icons.Outlined.Today, ToolViolet, Route.Tool(ToolId.DAILY_PLAN), "hub_daily"),
+        HubEntry(MinimalNames.ROADMAP, "۲۰ گام زنجیره‌ای تا کنکور، درختواره و عیب‌یاب", Icons.Outlined.Explore, ToolViolet, Route.Tool(ToolId.ROADMAP), "hub_roadmap"),
+        HubEntry(MinimalNames.PATH_100, "همهٔ درس‌ها به ترتیب، از درس ۱", Icons.Outlined.Route, ToolViolet, Route.Tool(ToolId.PATH_100), "hub_path100")
     )
     val guides = listOf(
         HubEntry("منابع و ابزارهای درسی", "کتاب‌ها، آزمایشگاه‌ها، واژگان و تاریخ", Icons.AutoMirrored.Outlined.LibraryBooks, ToolTeal, Route.Resources, "hub_resources"),
@@ -336,13 +336,13 @@ private fun StudyResourcesScreenMinimal(nav: CalmNavigator) {
     // minimal-ui: سرصفحهٔ متنی (بدون هنر) و ردیف‌های گروهی با آیکون‌های خطی.
     val n = MaterialTheme.colorScheme.onSurfaceVariant
     val memo = listOf(
-        HubEntry("جمع‌بندی نکات حفظی و رمزها", "رمزگردانی و کلمات کلیدی پرتکرار", Icons.Outlined.School, n, Route.Tool(ToolId.LABS, "0"), "res_mnemonic_lab"),
+        HubEntry(MinimalNames.MNEMONICS, "جمع‌بندی نکات حفظی: رمزگردانی و کلمات کلیدی پرتکرار", Icons.Outlined.School, n, Route.Tool(ToolId.LABS, "0"), "res_mnemonic_lab"),
         HubEntry("واژه‌نامهٔ ساده", "اصطلاحات دشوار همهٔ دروس به زبان ساده", Icons.Outlined.Spellcheck, n, Route.Tool(ToolId.JARGON, "all"), "res_jargon")
     )
     val books = listOf(
-        HubEntry("کتاب‌های درسی (PDF)", "منابع رسمی آموزش‌وپرورش", Icons.AutoMirrored.Outlined.LibraryBooks, n, Route.Tool(ToolId.LIBRARY), "res_library"),
-        HubEntry("آرشیو همهٔ درس‌ها", "جستجوی کامل در همهٔ درس‌ها", Icons.AutoMirrored.Outlined.MenuBook, n, Route.Tool(ToolId.ALL_LESSONS), "res_all_lessons"),
-        HubEntry("مسیر مرحله‌ای کنکور ۱۴۰۶", "ایستگاه‌به‌ایستگاه: ادبیات، عربی، دین، روان‌شناسی، جامعه‌شناسی", Icons.Outlined.Route, n, Route.Tool(ToolId.STAGED_PATH), "res_staged_path")
+        HubEntry(MinimalNames.TEXTBOOKS, "منابع رسمی آموزش‌وپرورش", Icons.AutoMirrored.Outlined.LibraryBooks, n, Route.Tool(ToolId.LIBRARY), "res_library"),
+        HubEntry(MinimalNames.ALL_LESSONS, "آرشیو و جستجوی کامل در همهٔ درس‌ها", Icons.AutoMirrored.Outlined.MenuBook, n, Route.Tool(ToolId.ALL_LESSONS), "res_all_lessons"),
+        HubEntry(MinimalNames.STAGED_PATH, "مسیر مرحله‌ای کنکور ۱۴۰۶، ایستگاه‌به‌ایستگاه: ادبیات، عربی، دین، روان‌شناسی، جامعه‌شناسی", Icons.Outlined.Route, n, Route.Tool(ToolId.STAGED_PATH), "res_staged_path")
     )
     val labs = listOf(
         HubEntry("آزمایشگاه یادگیری", "۸ کارگاه تعاملی، نمودارها و نکات رتبه‌ها", Icons.Outlined.Science, n, Route.Tool(ToolId.LABS), "res_labs"),
@@ -359,7 +359,7 @@ private fun StudyResourcesScreenMinimal(nav: CalmNavigator) {
                 )
             }
         }
-        hubSection("memo", "رمزها و واژه‌نامه", memo, nav)
+        hubSection("memo", "${MinimalNames.MNEMONICS} و واژه‌نامه", memo, nav)
         hubSection("books", "کتاب و آرشیو", books, nav)
         hubSection("labs", "آزمایشگاه‌ها و بانک‌ها", labs, nav)
     }
