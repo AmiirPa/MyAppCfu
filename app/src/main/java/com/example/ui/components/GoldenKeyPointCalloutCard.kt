@@ -205,6 +205,23 @@ fun GoldenKeyPointCalloutCard(
     overrideHighlight: Boolean? = null,
     overrideUnderline: Boolean? = null
 ) {
+    if (com.example.ui.theme.isMinimalUi()) GoldenKeyPointCalloutCardMinimal(keyPointText = keyPointText, modifier = modifier, level = level, title = title, explanation = explanation, tags = tags, initiallyExpanded = initiallyExpanded, enableLocalHighlighterToggle = enableLocalHighlighterToggle, overrideHighlight = overrideHighlight, overrideUnderline = overrideUnderline) else GoldenKeyPointCalloutCardClassic(keyPointText = keyPointText, modifier = modifier, level = level, title = title, explanation = explanation, tags = tags, initiallyExpanded = initiallyExpanded, enableLocalHighlighterToggle = enableLocalHighlighterToggle, overrideHighlight = overrideHighlight, overrideUnderline = overrideUnderline)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GoldenKeyPointCalloutCardClassic(
+    keyPointText: String,
+    modifier: Modifier = Modifier,
+    level: GoldenPointLevel = remember(keyPointText) { GoldenPointLevel.autoDetect(keyPointText) },
+    title: String? = null,
+    explanation: String? = null,
+    tags: List<String> = emptyList(),
+    initiallyExpanded: Boolean = true,
+    enableLocalHighlighterToggle: Boolean = true,
+    overrideHighlight: Boolean? = null,
+    overrideUnderline: Boolean? = null
+) {
     val themeController = LocalAppThemeController.current
     val responsive = LocalResponsiveDimens.current
     val clipboardManager = LocalClipboardManager.current
@@ -454,12 +471,279 @@ fun GoldenKeyPointCalloutCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GoldenKeyPointCalloutCardMinimal(
+    keyPointText: String,
+    modifier: Modifier = Modifier,
+    level: GoldenPointLevel = remember(keyPointText) { GoldenPointLevel.autoDetect(keyPointText) },
+    title: String? = null,
+    explanation: String? = null,
+    tags: List<String> = emptyList(),
+    initiallyExpanded: Boolean = true,
+    enableLocalHighlighterToggle: Boolean = true,
+    overrideHighlight: Boolean? = null,
+    overrideUnderline: Boolean? = null
+) {
+    val themeController = LocalAppThemeController.current
+    val responsive = LocalResponsiveDimens.current
+    val clipboardManager = LocalClipboardManager.current
+
+    // وضعیت محلی هایلایت و زیرخط (اگر کاربر مستقیماً روی کارت کلیک کند تغییر می‌کند)
+    var localHighlightActive by remember {
+        mutableStateOf(overrideHighlight ?: themeController.isHighlighterEnabled)
+    }
+    var localUnderlineActive by remember {
+        mutableStateOf(overrideUnderline ?: themeController.isUnderlineKeyPointsEnabled)
+    }
+    var isExpanded by remember { mutableStateOf(initiallyExpanded) }
+    var isCopied by remember { mutableStateOf(false) }
+
+    // هماهنگی با تنظیمات کلی برنامه در صورت تغییر در نوار ابزار بالا
+    LaunchedEffect(themeController.isHighlighterEnabled) {
+        if (overrideHighlight == null) {
+            localHighlightActive = themeController.isHighlighterEnabled
+        }
+    }
+    LaunchedEffect(themeController.isUnderlineKeyPointsEnabled) {
+        if (overrideUnderline == null) {
+            localUnderlineActive = themeController.isUnderlineKeyPointsEnabled
+        }
+    }
+
+    // بازنشانی وضعیت کپی پس از ۲ ثانیه
+    LaunchedEffect(isCopied) {
+        if (isCopied) {
+            delay(2000)
+            isCopied = false
+        }
+    }
+
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val accentColor = if (isDark) level.darkPrimaryColor else level.primaryColor
+    val backgroundColor = if (isDark) level.darkBgColor else level.lightBgColor
+    val borderColor = accentColor.copy(alpha = if (isDark) 0.55f else 0.40f)
+
+    // انیمیشن رنگ حاشیه هنگام فعال بودن هایلایتر
+    val animatedBorderColor by animateColorAsState(
+        targetValue = if (localHighlightActive) accentColor else borderColor,
+        label = "goldenBorderAnim"
+    )
+
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        Card(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+                .testTag("golden_keypoint_card_${level.name.lowercase()}"),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = backgroundColor),
+            border = BorderStroke(1.dp, animatedBorderColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                // ۱. حاشیه متمایز ضخیم عمودی (Accent Callout Bar) برای جداسازی قطعی از متن
+                Box(
+                    modifier = Modifier
+                        .width(3.dp)
+                        .background(accentColor.copy(alpha = 0.75f))
+                )
+
+                // ۲. محتوای داخلی کارت
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    // سطر بالایی: آیکون تمیز، عنوان شیک و کلید کپی
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(32.dp),
+                            shape = CircleShape,
+                            color = accentColor.copy(alpha = 0.16f),
+                            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = level.iconVector,
+                                    contentDescription = null,
+                                    tint = accentColor,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        val cleanTitle = (title ?: level.levelNameFa)
+                            .replace("🎯", "")
+                            .replace("🔴", "")
+                            .replace("🟡", "")
+                            .replace("🟢", "")
+                            .replace("نکته‌سنجی و رمز", "نکته طلایی")
+                            .trim()
+
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = BidiFormatter.applyPreferredDigits(cleanTitle),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = accentColor
+                            )
+                            Text(
+                                text = "کلیدواژه حیاتی امتحان نهایی و کنکور",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                fontSize = 10.sp
+                            )
+                        }
+
+                        // ابزارهای تعاملی: کلید کپی
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(
+                                onClick = {
+                                    val fullTextToCopy = buildString {
+                                        appendLine("【${title ?: level.levelNameFa}】")
+                                        appendLine(keyPointText)
+                                        if (!explanation.isNullOrBlank()) {
+                                            appendLine()
+                                            appendLine("توضیح: $explanation")
+                                        }
+                                    }
+                                    // فرمول‌ها به شکل خوانای یونیکد کپی می‌شوند (نه کد خام LaTeX)
+                                    clipboardManager.setText(AnnotatedString(com.example.ui.math.MathEngine.searchableText(fullTextToCopy)))
+                                    isCopied = true
+                                },
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .testTag("golden_card_copy_btn")
+                            ) {
+                                Icon(
+                                    imageVector = if (isCopied) Icons.Default.Check else Icons.Default.ContentCopy,
+                                    contentDescription = if (isCopied) "کپی شد" else "کپی نکته طلایی",
+                                    tint = if (isCopied) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    // ۳. متن اصلی نکته طلایی متمایز با هایلایت و خط‌کشی
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .border(
+                                width = 1.dp,
+                                color = if (localHighlightActive) accentColor.copy(alpha = 0.35f) else Color.Transparent,
+                                shape = RoundedCornerShape(10.dp)
+                            ),
+                        color = if (localHighlightActive) {
+                            level.markerHighlightColor.copy(alpha = if (isDark) 0.18f else 0.40f)
+                        } else {
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
+                        },
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            BiDiText(
+                                text = keyPointText,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    lineHeight = 24.sp
+                                ),
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                isUnderlineEnabled = localUnderlineActive,
+                                isHighlighterEnabled = localHighlightActive
+                            )
+                        }
+                    }
+
+                    // ۴. برچسب‌ها و تگ‌های تستی (در صورت وجود)
+                    if (tags.isNotEmpty()) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            tags.forEach { tag ->
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = accentColor.copy(alpha = 0.12f),
+                                    border = BorderStroke(0.5.dp, accentColor.copy(alpha = 0.3f))
+                                ) {
+                                    Text(
+                                        text = "#$tag",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = accentColor,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // ۵. توضیحات تشریحی و نکته‌سنجی تکمیلی
+                    if (!explanation.isNullOrBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+                            border = BorderStroke(0.5.dp, accentColor.copy(alpha = 0.25f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                                Column(
+                                    modifier = Modifier.padding(9.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    BiDiText(
+                                        text = explanation,
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            lineHeight = 22.sp
+                                        ),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        isUnderlineEnabled = localUnderlineActive,
+                                        isHighlighterEnabled = localHighlightActive
+                                    )
+                                }
+                            }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /**
  * کامپوننت گروهی نمایش چراغ‌های راهنمای درسنامه:
  * مجموعه‌ای فشرده از ۳ چراغ راهنما (قرمز، زرد، سبز) در یک قاب جذاب
  */
 @Composable
 fun TrafficLightsLessonSummaryCard(
+    redTrapPoint: String,
+    yellowCautionPoint: String,
+    greenGuaranteedPoint: String,
+    modifier: Modifier = Modifier,
+    cardTitle: String = "🚦 چراغ راهنمای کنکور: تله‌ها، احتیاط‌ها و قواعد قطعی"
+) {
+    if (com.example.ui.theme.isMinimalUi()) TrafficLightsLessonSummaryCardMinimal(redTrapPoint = redTrapPoint, yellowCautionPoint = yellowCautionPoint, greenGuaranteedPoint = greenGuaranteedPoint, modifier = modifier, cardTitle = cardTitle) else TrafficLightsLessonSummaryCardClassic(redTrapPoint = redTrapPoint, yellowCautionPoint = yellowCautionPoint, greenGuaranteedPoint = greenGuaranteedPoint, modifier = modifier, cardTitle = cardTitle)
+}
+
+@Composable
+private fun TrafficLightsLessonSummaryCardClassic(
     redTrapPoint: String,
     yellowCautionPoint: String,
     greenGuaranteedPoint: String,
@@ -500,6 +784,76 @@ fun TrafficLightsLessonSummaryCard(
                     text = cardTitle,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Black,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            // ۱. چراغ قرمز: تله خطرناک
+            GoldenKeyPointCalloutCard(
+                keyPointText = redTrapPoint,
+                level = GoldenPointLevel.TRAFFIC_RED,
+                tags = listOf("تله_طراح", "چراغ_قرمز", "کنکور")
+            )
+
+            // ۲. چراغ زرد: احتیاط و رد گزینه
+            GoldenKeyPointCalloutCard(
+                keyPointText = yellowCautionPoint,
+                level = GoldenPointLevel.TRAFFIC_YELLOW,
+                tags = listOf("شگرد_رد_گزینه", "چراغ_زرد")
+            )
+
+            // ۳. چراغ سبز: قاعده قطعی
+            GoldenKeyPointCalloutCard(
+                keyPointText = greenGuaranteedPoint,
+                level = GoldenPointLevel.TRAFFIC_GREEN,
+                tags = listOf("قاعده_قطعی", "چراغ_سبز", "۱۰۰_درصد")
+            )
+        }
+    }
+}
+
+@Composable
+private fun TrafficLightsLessonSummaryCardMinimal(
+    redTrapPoint: String,
+    yellowCautionPoint: String,
+    greenGuaranteedPoint: String,
+    modifier: Modifier = Modifier,
+    cardTitle: String = "🚦 چراغ راهنمای کنکور: تله‌ها، احتیاط‌ها و قواعد قطعی"
+) {
+    val responsive = LocalResponsiveDimens.current
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+        tonalElevation = 0.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(responsive.cardInnerPadding),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // سربرگ چراغ راهنما
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = Color(0xFF1E293B),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.size(28.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "🚦",
+                            fontSize = 15.sp
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = cardTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
