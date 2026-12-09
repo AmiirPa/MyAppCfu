@@ -57,18 +57,25 @@ fun pickTodayLesson(
     fromZero: Boolean,
     weakSubjects: List<String>,
     planLearn: List<Pair<String, String>>,
-    pathNext: ZeroLesson?
+    pathNext: ZeroLesson?,
+    dayIndex: Long = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() + java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()))
 ): TodayPick? {
     if (all.isEmpty()) return null
     fun open(l: ZeroLesson) = progress[l.id]?.isCompleted != true
     val byId = if (FlashcardAndQuizBank.isGlobalCatalog(all)) FlashcardAndQuizBank.lessonsById else all.associateBy { it.id }
 
     if (fromZero) {
-        val order = (weakSubjects + LessonPrerequisites.SUBJECT_ORDER).distinct()
+        // هر روز یک درس دیگر (نه همیشه عربی): درس‌هایی که «پایه از صفر»ِ باز دارند به نوبت می‌آیند؛
+        // اگر نقطه‌ضعفی ثبت شده باشد، نوبت فقط بین همان درس‌هاست.
         val zeroBySubject = all.asSequence().filter { it.isFromZeroFoundation() }.groupBy { it.normalizedSubjectId() }
-        for (sid in order) {
-            val next = zeroBySubject[sid]?.let { subjectLessonsInOrder(sid, it) }?.firstOrNull(::open)
-            if (next != null) return TodayPick(next, "پایه از صفر: اول این را بخوان تا درس‌های کتاب ساده شوند.", TodayPick.Kind.FROM_ZERO)
+        val candidates = (weakSubjects + LessonPrerequisites.SUBJECT_ORDER).distinct().mapNotNull { sid ->
+            zeroBySubject[sid]?.let { subjectLessonsInOrder(sid, it) }?.firstOrNull(::open)?.let { sid to it }
+        }
+        if (candidates.isNotEmpty()) {
+            val weakOnes = candidates.filter { it.first in weakSubjects }
+            val pool = weakOnes.ifEmpty { candidates }
+            val next = pool[((dayIndex % pool.size + pool.size) % pool.size).toInt()].second
+            return TodayPick(next, "پایه از صفر: اول این را بخوان تا درس‌های کتاب ساده شوند.", TodayPick.Kind.FROM_ZERO)
         }
         val foundation = runCatching {
             LessonPrerequisites.nextFoundation(LessonPrerequisites.build(all), progress, weakSubjects)
