@@ -1,14 +1,27 @@
 <div align="center">
 
 # 🎓 اپلیکیشن جامع صفر تا فرهنگیان و کنکور انسانی ۱۴۰۶
-### بزرگ‌ترین مرجع آموزشی، درسنامه خط‌به‌خط، آزمون‌ساز، کارگاه‌های دیداری و رادار ارتقای تراز (۱۰۰٪ آفلاین)
+### بزرگ‌ترین مرجع آموزشی، درسنامه خط‌به‌خط، آزمون‌ساز، کارگاه‌های دیداری و رادار ارتقای تراز (درسنامه‌ها و آزمون‌ها آفلاین)
 
 [![Android](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](#)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-M3-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](#)
-[![Offline](https://img.shields.io/badge/Offline-100%25_No_Internet-059669?style=for-the-badge)](#)
+[![Offline](https://img.shields.io/badge/Offline-Lessons_%26_Tests-059669?style=for-the-badge)](#%D8%A8%D8%AE%D8%B4%E2%80%8C%D9%87%D8%A7%DB%8C-%D8%A2%D9%86%D9%84%D8%A7%DB%8C%D9%86)
+
 
 </div>
+
+---
+
+## بخش‌های آنلاین
+
+درسنامه‌ها، آزمون‌ها، برنامه‌ی روز و گزارش‌ها بدون اینترنت کار می‌کنند. این بخش‌ها به اینترنت نیاز دارند و برای همین اپ مجوز اینترنت دارد:
+
+- ورود به حساب و همگام‌سازی (Firebase Auth / Firestore)
+- بررسی اصالت اپ (Firebase App Check)
+- دستیار هوش مصنوعی و آزمونک آن (Firebase AI Logic / Gemini)
+
+بدون اینترنت این بخش‌ها غیرفعال می‌مانند و بقیه‌ی اپ عادی کار می‌کند.
 
 ---
 
