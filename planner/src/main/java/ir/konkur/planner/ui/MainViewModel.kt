@@ -40,6 +40,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var busy by mutableStateOf(false); private set
     init {
         viewModelScope.launch { profile.collect { p -> if (p != null) ir.konkur.planner.data.Tips.levels = p.levels.mapValues { it.value.key } } }
+        // a lesson finished (or unticked) in the host's «دروس» shows here at once: progress, today's list and the report re-read
+        viewModelScope.launch {
+            ir.konkur.planner.bridge.PlannerSync.changes.drop(1).collect { refreshDashboard(); planVersion++; loadMeta(force = true) }
+        }
     }
     var diff by mutableStateOf<PlanDiff?>(null)
     var message by mutableStateOf<String?>(null)

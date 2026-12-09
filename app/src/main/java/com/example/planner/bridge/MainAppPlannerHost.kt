@@ -43,6 +43,10 @@ class MainAppPlannerHost : PlannerHost {
         lesson?.let { HostLesson(it.id, it.normalizedSubjectId(), it.title) }
     }.getOrNull()
 
+    /** one source of subject names: the planner shows the same short names as the «دروس» tab */
+    override fun subjectName(context: Context, hostSubjectId: String): String? =
+        runCatching { SubjectCatalog.subjects.firstOrNull { it.id == hostSubjectId }?.shortTitle }.getOrNull()
+
     // v58.1: a failed read throws (the planner guards it): «could not read» must never look like «nothing complete»,
     // since lessons that left the completed list take back the planner progress the sync added for them
     override fun completedLessons(context: Context): List<HostCompletedLesson> {
