@@ -1109,6 +1109,17 @@ private fun heroTextScrim(c0: Color, c1: Color, c2: Color, w: Float, zoneW: Floa
 internal fun DrawScope.drawBookArtAccent(a: BuiltArt, t: Float) {
     val zone = a.artZone
     if (zone != null) clipRect(zone.left, zone.top, zone.right, zone.bottom) { drawAccentLayer(a, t) } else drawAccentLayer(a, t)
+    // درخشش مورب روی کل قاب، نه فقط نوار هنر: قبلاً بریده می‌شد و لبهٔ عمودیِ تیز وسط کارت می‌افتاد.
+    drawSheen(a, t)
+}
+
+private fun DrawScope.drawSheen(a: BuiltArt, t: Float) {
+    val phase = (t * 2f) % 1f
+    if (phase < 0.4f) {
+        val w = size.width
+        val x = -a.sheenW + (w + a.sheenW * 2f) * (phase / 0.4f)
+        translate(left = x) { drawRect(a.sheen, size = Size(a.sheenW, size.height)) }
+    }
 }
 
 private fun DrawScope.drawAccentLayer(a: BuiltArt, t: Float) {
@@ -1125,12 +1136,5 @@ private fun DrawScope.drawAccentLayer(a: BuiltArt, t: Float) {
         drawCircle(a.glowColor.copy(alpha = 0.26f), a.dotR * 3.2f, p)
         drawCircle(a.glowColor.copy(alpha = 0.55f), a.dotR * 1.8f, p)
         drawCircle(Color.White, a.dotR, p)
-    }
-    // درخشش مورب که هر چرخه یک بار از روی قاب می‌گذرد
-    val phase = (t * 2f) % 1f
-    if (phase < 0.4f) {
-        val w = size.width
-        val x = -a.sheenW + (w + a.sheenW * 2f) * (phase / 0.4f)
-        translate(left = x) { drawRect(a.sheen, size = Size(a.sheenW, size.height)) }
     }
 }
