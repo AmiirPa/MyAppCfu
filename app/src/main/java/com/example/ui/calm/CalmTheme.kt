@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.LocalAppThemeController
 import com.example.ui.calm.ds.amoledBlack
+import com.example.ui.calm.ds.toMinimalModern
 
 /*
  * طراحی مدرن و خوانا (Modern Editorial Academic UI)
@@ -129,6 +130,15 @@ fun calmShapes(factor: Float): Shapes = Shapes(
     medium = RoundedCornerShape((20 * factor).dp),
     large = RoundedCornerShape((26 * factor).dp),
     extraLarge = RoundedCornerShape((32 * factor).dp)
+)
+
+/** گوشه‌های مینیمال مدرن: کارت/دکمه ۱۲، کوچک‌ها ۸–۱۰، فقط بزرگ‌ترین پله ۱۶. */
+val minimalShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(12.dp),
+    extraLarge = RoundedCornerShape(16.dp)
 )
 
 /** نسخهٔ مشکی خالص (AMOLED) سطح‌های تیره برای صفحه‌های OLED. */
@@ -239,6 +249,15 @@ class CalmPrefs(context: Context) {
     /** پیش‌فرض برای کاربر تازه «از صفر» است (درخواست امیر، ۱۰ آذر ۱۴۰۵): فقط انتخاب صریح «بلدم» آن را خاموش می‌کند. */
     val fromZero: Boolean get() = startLevel != StartLevel.KNOWS_BASICS
 
+    /** ظاهر «مینیمال مدرن» (پیش‌فرض روشن). خاموش ← ظاهر قبلی دقیقاً برمی‌گردد. */
+    var minimalModern by mutableStateOf(prefs.getBoolean(KEY_MINIMAL_MODERN, true))
+        private set
+
+    fun updateMinimalModern(value: Boolean) {
+        minimalModern = value
+        prefs.edit().putBoolean(KEY_MINIMAL_MODERN, value).apply()
+    }
+
     fun updatePalette(value: com.example.ui.calm.ds.CalmPalette) {
         palette = value
         prefs.edit().putString(KEY_PALETTE, value.name).apply()
@@ -265,6 +284,7 @@ class CalmPrefs(context: Context) {
         const val KEY_START_STAGE = "start_stage"
         const val KEY_PALETTE = "calm_palette_v7"
         const val KEY_START_LEVEL = "start_level_v7"
+        const val KEY_MINIMAL_MODERN = "minimal_modern_v1"
     }
 }
 
@@ -300,7 +320,8 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val ui = com.example.ui.theme.rememberUiPrefs()
     val amoled = dark && ui.amoledBlack
     val calmPalette = prefs.palette
-    val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled) {
+    val minimal = prefs.minimalModern
+    val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled, minimal) {
         val base = if (dynamicEnabled) {
             // Material You واقعی: همهٔ نقش‌های رنگ از تصویر زمینه می‌آیند.
             (if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
@@ -308,7 +329,12 @@ fun CalmTheme(content: @Composable () -> Unit) {
         } else {
             calmPalette.scheme(dark)
         }
-        if (amoled) base.amoledBlack() else base
+        when {
+            // مینیمال مدرن: پلکان خنثی + فقط یک رنگ تأکیدی (رنگ اصلی پالت/رنگ پویا).
+            minimal -> base.toMinimalModern(dark, amoled)
+            amoled -> base.amoledBlack()
+            else -> base
+        }
     }
 
     // تایپوگرافی: فونت، اندازه، فاصلهٔ خطوط و پررنگی از تنظیمات می‌آیند.
@@ -345,6 +371,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
         LocalCalmPrefs provides prefs,
+        com.example.ui.calm.ds.LocalMinimalModern provides minimal,
         com.example.ui.calm.reading.LocalArabicFont provides arabicFontSpec,
         androidx.compose.ui.platform.LocalDensity provides responsiveDensity,
         com.example.ui.calm.art.backgrounds.LocalAppBackground provides com.example.ui.calm.art.backgrounds.rememberBackgroundPrefs().kind
@@ -352,7 +379,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
-            shapes = remember(ui.cornerStyle) { calmShapes(ui.cornerStyle.factor) }
+            shapes = remember(ui.cornerStyle, minimal) { if (minimal) minimalShapes else calmShapes(ui.cornerStyle.factor) }
         ) {
             ProvideTextStyle(typography.bodyMedium) { content() }
         }
