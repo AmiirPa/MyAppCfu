@@ -202,6 +202,28 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Test builds (every push outside main): one rolling pre-release, "test-latest", replaced on each build.
+      # Its APK keeps one fixed name, so the direct download link never changes and no zip is needed:
+      # https://github.com/AmiirPa/MyAppCfu/releases/download/test-latest/Sefr_Ta_Farhangian_test.apk
+      # Official numbered releases stay main-only (step above); this never touches them.
+      - name: Publish test APK (direct download, no zip)
+        if: github.ref != 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK="app/build/outputs/apk/release/Sefr_Ta_Farhangian_v${VERSION_NAME}-b${BUILD_NUMBER}.apk"
+          cp "$APK" Sefr_Ta_Farhangian_test.apk
+          gh release delete test-latest --yes --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          printf '%s\n\n%s\n%s\n%s\n' \
+            "## نسخهٔ آزمایشی — ${VERSION_NAME} (بیلد ${BUILD_NUMBER})" \
+            "شاخه: ${GITHUB_REF_NAME}" \
+            "کامیت: ${GITHUB_SHA}" \
+            "این نسخه هنوز رسمی نیست؛ با هر ساخت جدید جایگزین می‌شود." > notes.md
+          gh release create test-latest Sefr_Ta_Farhangian_test.apk \
+            -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "نسخهٔ آزمایشی (آخرین ساخت) — ${VERSION_NAME} بیلد ${BUILD_NUMBER}" \
+            --notes-file notes.md
+
   # Separate, gated official-release build. Runs only on a manual dispatch with official_release=true.
   # It NEVER falls back to debug.keystore: missing upload key / STORE_PASSWORD fails the job, and the
   # signed APK is checked so a debug certificate can't slip through. The everyday build-apk job above
