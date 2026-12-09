@@ -14,7 +14,7 @@ class ArabicFontConfigTest {
         val c = ArabicFontConfig.load(MapKeyValueStore())
         assertEquals(ArabicFontChoice.SCHEHERAZADE_NEW, c.choice)
         assertEquals(ArabicFontConfig.DEFAULT_SCALE, c.textScale, 0.0001f)
-        assertTrue(c.quranFontForVerses)
+        assertFalse(c.quranFontForVerses)
     }
 
     @Test
