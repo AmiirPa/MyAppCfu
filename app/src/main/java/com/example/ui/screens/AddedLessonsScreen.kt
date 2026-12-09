@@ -67,6 +67,14 @@ fun AddedLessonsScreen(
     uiState: KonkoorUiState,
     onOpenLesson: (String) -> Unit
 ) {
+    if (com.example.ui.theme.isMinimalUi()) AddedLessonsScreenMinimal(uiState = uiState, onOpenLesson = onOpenLesson) else AddedLessonsScreenClassic(uiState = uiState, onOpenLesson = onOpenLesson)
+}
+
+@Composable
+private fun AddedLessonsScreenClassic(
+    uiState: KonkoorUiState,
+    onOpenLesson: (String) -> Unit
+) {
     var query by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf("ALL") }
     var collapsedSubjectIds by rememberSaveable { mutableStateOf(setOf<String>()) }
@@ -335,6 +343,252 @@ fun AddedLessonsScreen(
                                 HorizontalDivider(
                                     color = MaterialTheme.colorScheme.outlineVariant,
                                     thickness = 0.5.dp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddedLessonsScreenMinimal(
+    uiState: KonkoorUiState,
+    onOpenLesson: (String) -> Unit
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var selectedCategory by rememberSaveable { mutableStateOf("ALL") }
+    var collapsedSubjectIds by rememberSaveable { mutableStateOf(setOf<String>()) }
+
+    val subjectTitleById = remember(uiState.subjects) {
+        uiState.subjects.associate { it.id to it.title }
+    }
+    val subjectOrderById = remember(uiState.subjects) {
+        uiState.subjects.mapIndexed { idx, s -> s.id to idx }.toMap()
+    }
+
+    // استفاده از اندیس ازپیش‌مرتب‌شده برای سرعت فوری
+    val baseGrouped: List<Pair<String, List<ZeroLesson>>> = remember(uiState.allLessons) {
+        if (FlashcardAndQuizBank.isGlobalCatalog(uiState.allLessons)) {
+            FlashcardAndQuizBank.lessonsBySubjectSorted.entries
+                .map { it.key to it.value }
+                .sortedWith(
+                    compareBy<Pair<String, List<ZeroLesson>>> { subjectGroupOf(it.first).ordinal }
+                        .thenBy { subjectOrderById[it.first] ?: 999 }
+                )
+        } else {
+            uiState.allLessons.groupBy { it.normalizedSubjectId() }
+                .toList()
+                .sortedWith(
+                    compareBy<Pair<String, List<ZeroLesson>>> { subjectGroupOf(it.first).ordinal }
+                        .thenBy { subjectOrderById[it.first] ?: 999 }
+                )
+        }
+    }
+
+    val grouped: List<Pair<String, List<ZeroLesson>>> = remember(baseGrouped, query, selectedCategory) {
+        val q = query.trim()
+        baseGrouped.mapNotNull { (subjectId, lessons) ->
+            val matchesCategory = when (selectedCategory) {
+                "ALL" -> true
+                SubjectGroup.FINAL_EXAM.name -> isFinalExamSubject(subjectId)
+                else -> subjectGroupOf(subjectId).name == selectedCategory
+            }
+            if (!matchesCategory) {
+                return@mapNotNull null
+            }
+            if (q.isEmpty()) {
+                subjectId to lessons
+            } else {
+                val subjectMatches = subjectTitleById[subjectId]?.contains(q, ignoreCase = true) == true
+                val filteredLessons = if (subjectMatches) {
+                    lessons
+                } else {
+                    lessons.filter { it.title.contains(q, ignoreCase = true) }
+                }
+                if (filteredLessons.isEmpty()) null else subjectId to filteredLessons
+            }
+        }
+    }
+
+    val totalCount = uiState.allLessons.size
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .testTag("added_lessons_root")
+    ) {
+        // سربرگ جمع‌وجور: تیتر + شمارش کل در یک ردیف.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "فهرست همه درس‌ها",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = BidiFormatter.toPersianDigits(totalCount.toString()) + " درس",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        // چیپ‌های فیلتر دسته‌بندی دروس
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = selectedCategory == "ALL",
+                onClick = { selectedCategory = "ALL" },
+                leadingIcon = {
+                    Icon(
+                        imageVector = CalmSvgIcons.CategoryAllGrid,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                label = { Text(text = "همهٔ دسته‌ها", maxLines = 1, softWrap = false) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            )
+            SubjectGroup.entries.forEach { group ->
+                FilterChip(
+                    selected = selectedCategory == group.name,
+                    onClick = { selectedCategory = group.name },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = CalmSvgIcons.forCategory(group),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
+                    label = { Text(text = group.shortLabel, maxLines = 1, softWrap = false) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                )
+            }
+        }
+
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = {
+                Text(
+                    text = "جستجو در عنوان درس یا موضوع…",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp)
+                .testTag("added_lessons_search")
+        )
+
+        if (grouped.isEmpty()) {
+            Text(
+                text = if (totalCount == 0) "هنوز درسی بارگذاری نشده است." else "درسی با این جستجو پیدا نشد.",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 16.dp)
+            )
+        } else {
+            val subjectDotColors = mutableMapOf<String, Color>()
+            val minimalDot = MaterialTheme.colorScheme.primary
+            for ((subjectId) in grouped) {
+                subjectDotColors[subjectId] = minimalDot
+            }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                grouped.forEach { (subjectId, lessons) ->
+                    val subjectTitle = subjectTitleById[subjectId] ?: subjectId
+                    val subjectDotColor = subjectDotColors[subjectId]
+                        ?: SubjectCatalog.getSubjectById(subjectId).color
+                    val isCollapsed = subjectId in collapsedSubjectIds && query.isBlank()
+
+                    item(key = "header-$subjectId") {
+                        val formattedHeaderTitle = remember(subjectTitle, lessons.size) {
+                            BidiFormatter.formatMixedPersianText("$subjectTitle (${lessons.size} درس)")
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 24.dp, bottom = 4.dp)
+                                .padding(horizontal = 4.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = formattedHeaderTitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    if (true) {
+                        items(lessons, key = { it.id }) { lesson ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("added_lesson_${lesson.id}")
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .clickable { onOpenLesson(lesson.id) }
+                                        .padding(vertical = 12.dp, horizontal = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(subjectDotColor)
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = lesson.title,
+                                            fontSize = 15.sp,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = gradeCaption(lesson.grade),
+                                            fontSize = 12.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant,
+                                    thickness = 1.dp
                                 )
                             }
                         }

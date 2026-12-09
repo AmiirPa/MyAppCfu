@@ -418,6 +418,13 @@ private fun DataPage(
 private fun DiagnosticsPage(
     onShowMessage: (String) -> Unit
 ) {
+    if (com.example.ui.theme.isMinimalUi()) DiagnosticsPageMinimal(onShowMessage = onShowMessage) else DiagnosticsPageClassic(onShowMessage = onShowMessage)
+}
+
+@Composable
+private fun DiagnosticsPageClassic(
+    onShowMessage: (String) -> Unit
+) {
     val context = LocalContext.current
     val themeController = LocalAppThemeController.current
     val categories = listOf("فونت", "نمایش", "محتوا", "برنامه", "سایر")
@@ -460,6 +467,149 @@ private fun DiagnosticsPage(
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+
+        item {
+            OutlinedTextField(
+                value = bugText,
+                onValueChange = { bugText = it },
+                placeholder = { Text("توضیح کوتاه خطا…", style = MaterialTheme.typography.bodyMedium) },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("bug_logger_input")
+            )
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = {
+                        if (bugText.isNotBlank()) {
+                            themeController.addBugLog(selectedCategory, bugText)
+                            bugText = ""
+                            onShowMessage("خطا ثبت شد.")
+                        } else {
+                            onShowMessage("توضیح کوتاهی بنویسید.")
+                        }
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("submit_bug_log_btn")
+                ) {
+                    Text("ثبت خطا")
+                }
+
+                TextButton(
+                    onClick = {
+                        val report = themeController.buildDeviceDiagnosticsSummary()
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        clipboard?.setPrimaryClip(ClipData.newPlainText("BugReport", report))
+                        onShowMessage("گزارش فنی کپی شد.")
+                    },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("copy_bug_diagnostics_btn")
+                ) {
+                    Text("کپی گزارش")
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = BidiFormatter.formatMixedPersianText(
+                    "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}"
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        if (themeController.bugLogs.isNotEmpty()) {
+            item { MinimalDivider(modifier = Modifier.padding(horizontal = 0.dp)) }
+            itemsIndexed(themeController.bugLogs.take(10), key = { i, _ -> "buglog_$i" }, contentType = { _, _ -> "bug_log" }) { _, entry ->
+                Text(
+                    text = BidiFormatter.formatMixedPersianText(
+                        "${entry.category}: ${entry.description}"
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            item {
+                TextButton(
+                    onClick = {
+                        themeController.clearBugLogs()
+                        onShowMessage("گزارش‌ها پاک شد.")
+                    }
+                ) {
+                    Text("پاک کردن گزارش‌ها", color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiagnosticsPageMinimal(
+    onShowMessage: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val themeController = LocalAppThemeController.current
+    val categories = listOf("فونت", "نمایش", "محتوا", "برنامه", "سایر")
+    var selectedCategory by remember { mutableStateOf(categories.first()) }
+    var bugText by remember { mutableStateOf("") }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .widthIn(max = 640.dp),
+        contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                categories.forEach { cat ->
+                    val selected = selectedCategory == cat
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.primaryContainer
+                                else Color.Transparent
+                            )
+                            .border(
+                                width = 1.dp,
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                shape = RoundedCornerShape(9.dp)
+                            )
+                            .clickable { selectedCategory = cat }
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = cat,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
