@@ -81,4 +81,11 @@ class ArabicScriptTest {
             assertTrue(ArabicScript.fontRuns(s, strict = true).all { it in loose })
         }
     }
+
+    @Test
+    fun persian_words_with_hamza_carriers_stay_persian() {
+        val s = "قرائتی، هوش و استعداد معلمی، مسئله، رئیس، مؤثر و تأثیر"
+        assertTrue(texts(s).isEmpty())
+        assertTrue(ArabicScript.fontRuns(s, strict = true).isEmpty())
+    }
 }
