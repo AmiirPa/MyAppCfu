@@ -976,6 +976,8 @@ class KonkoorViewModel(
         userNote: String,
         masteryPercent: Int
     ) {
+        // v58.1: was it complete before? unticking «تمام شد» also reaches the planner (it takes back what it added)
+        val wasCompleted = uiState.value.lessonProgressMap[lesson.id]?.isCompleted == true
         localStore?.saveLessonProgress(
             lessonId = lesson.id,
             subjectId = lesson.subjectId,
@@ -999,7 +1001,7 @@ class KonkoorViewModel(
         // فقط وضعیت تطبیقی با شواهد تازه در پس‌زمینه بازخوانی می‌شود.
         scheduleAdaptiveRefresh()
         // merge: a lesson finished here closes / credits the matching Konkur planner sessions right away (not only on onStop)
-        if (isCompleted) com.example.planner.bridge.PlannerLaunch.onProgressMaybeChanged()
+        if (isCompleted || wasCompleted) com.example.planner.bridge.PlannerLaunch.onProgressMaybeChanged()
         _statusMessage.value = if (isCompleted) "درس با موفقیت تکمیل و ذخیره شد!" else "یادداشت و وضعیت درس ذخیره شد."
     }
 

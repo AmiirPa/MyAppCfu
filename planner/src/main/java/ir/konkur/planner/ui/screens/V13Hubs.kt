@@ -80,6 +80,7 @@ object V13Menu {
     /** تنظیمات: everything else, grouped; «پیشرفته» starts closed */
     val SETTINGS = listOf(
         HubSection("study", "برنامه‌ی درس", listOf(
+            HubEntry("my_profile", "پروفایل من", "اسم، هدف، کلاس‌های شاد، شهر", Icons.Filled.Person),
             HubEntry("schedule", "ساعت‌های درس", "هر روز از کِی تا کِی", Icons.Filled.Schedule),
             HubEntry("study_style", "طول جلسه و استراحت", "چند دقیقه بخونم", Icons.Filled.Tune),
             HubEntry("plan_settings", "تاریخ کنکور و جابه‌جایی", "اگه عقب افتادم", Icons.Filled.EventNote),
