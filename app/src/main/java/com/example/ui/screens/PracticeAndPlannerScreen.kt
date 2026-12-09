@@ -342,7 +342,7 @@ private fun LeitnerDeckView(
                         else MaterialTheme.colorScheme.surface
                     ),
                     border = androidx.compose.foundation.BorderStroke(1.dp, PlannerBorder),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -593,7 +593,7 @@ private fun KonkoorQuizEngineView(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = androidx.compose.foundation.BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
@@ -2730,7 +2730,7 @@ private fun KonkoorPastExamsArchiveView(
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = BorderStroke(1.4.dp, emeraldMid.copy(alpha = 0.65f)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             // ۱. بنر گرافیکی برداری (SVG Canvas) بالای کارت فرهنگیان
@@ -2976,10 +2976,7 @@ private fun KonkoorPastExamsArchiveView(
                                             isExamFinished = false
                                         },
                                         shape = RoundedCornerShape(50),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = emeraldMid,
-                                            contentColor = Color.White
-                                        )
+                                        colors = ButtonDefaults.buttonColors()
                                     ) {
                                         Text(
                                             text = "شروع آزمون فرهنگیان ⟵",
@@ -3012,7 +3009,7 @@ private fun KonkoorPastExamsArchiveView(
                             0.9.dp,
                             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
                         ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(
                             modifier = Modifier

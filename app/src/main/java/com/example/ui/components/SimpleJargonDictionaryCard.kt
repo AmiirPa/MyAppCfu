@@ -722,7 +722,7 @@ fun SimpleJargonDictionaryCard(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.38f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -801,10 +801,7 @@ fun SimpleJargonDictionaryCard(
                                     fontWeight = if (!showAllSubjects) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = accentColor.copy(alpha = 0.2f),
-                                selectedLabelColor = accentColor
-                            )
+                            colors = FilterChipDefaults.filterChipColors()
                         )
                         FilterChip(
                             selected = showAllSubjects,
@@ -819,10 +816,7 @@ fun SimpleJargonDictionaryCard(
                                     fontWeight = if (showAllSubjects) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = accentColor.copy(alpha = 0.2f),
-                                selectedLabelColor = accentColor
-                            )
+                            colors = FilterChipDefaults.filterChipColors()
                         )
                     }
 
@@ -870,10 +864,7 @@ fun SimpleJargonDictionaryCard(
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                                         )
                                     },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = accentColor,
-                                        selectedLabelColor = Color.White
-                                    ),
+                                    colors = FilterChipDefaults.filterChipColors(),
                                     shape = RoundedCornerShape(10.dp)
                                 )
                             }

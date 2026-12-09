@@ -196,13 +196,11 @@ private fun SubjectBarsChart(items: List<SubjectSummary>) {
                             val h = (size.height * v).coerceAtLeast(size.width)
                             val top = size.height - h
                             drawRoundRect(
-                                Brush.verticalGradient(listOf(lerp(accent, Color.White, 0.25f), accent), startY = top, endY = size.height),
+                                accent,
                                 topLeft = Offset(0f, top),
                                 size = Size(size.width, h),
                                 cornerRadius = cr
                             )
-                            // سر درخشان
-                            drawCircle(Color.White.copy(alpha = 0.85f), radius = size.width * 0.18f, center = Offset(size.width / 2f, top + size.width / 2f))
                         }
                     }
                     Spacer(Modifier.height(Space.xs))

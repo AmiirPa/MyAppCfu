@@ -167,6 +167,7 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
         list.sumOf { LessonMemo.countMemorizedKeys(it.allKeys, store.keys) }
     }
     val heroAccent = MaterialTheme.colorScheme.tertiary
+    val memoSort = currentSubjectSort()
 
     LazyColumn(
         modifier = Modifier
@@ -189,7 +190,7 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                             text = "${faDigits(doneAll)} از ${faDigits(totalAll)} مورد حفظ شده",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.Color.White
+                            color = com.example.ui.calm.ds.heroInk()
                         )
                         Spacer(Modifier.height(8.dp))
                         com.example.ui.calm.art.HeroBar(doneAll.toFloat() / totalAll)
@@ -274,6 +275,8 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 }
             }
         }
+        // ترتیب مشترک فهرست درس‌ها (ضریب کنکور / ضریب نهایی / الفبا / پیشرفت)
+        item(key = "memo_sort") { SubjectSortBar(Modifier.padding(top = 8.dp)) }
         val list = rows
         if (list == null) {
             item(key = "loading") {
@@ -284,7 +287,13 @@ fun MemorizeHubScreen(uiState: KonkoorUiState, nav: CalmNavigator) {
                 }
             }
         } else {
-            val byGroup = list.groupBy { it.group }
+            val sorted = list.sortedBySubject(
+                memoSort,
+                id = { it.subjectId },
+                title = { SubjectCatalog.getSubjectById(it.subjectId).shortTitle },
+                fraction = { r -> if (r.total == 0) 0f else LessonMemo.countMemorizedKeys(r.allKeys, store.keys).toFloat() / r.total }
+            )
+            val byGroup = sorted.groupBy { it.group }
             SubjectGroup.entries.forEach { group ->
                 val inGroup = byGroup[group].orEmpty()
                 if (inGroup.isNotEmpty()) {
@@ -400,7 +409,7 @@ fun SubjectMemorizeScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmN
                             text = "${faDigits(doneAll)} از ${faDigits(totalAll)} مورد حفظ شده",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.Color.White
+                            color = com.example.ui.calm.ds.heroInk()
                         )
                         Spacer(Modifier.height(8.dp))
                         com.example.ui.calm.art.HeroBar(doneAll.toFloat() / totalAll)

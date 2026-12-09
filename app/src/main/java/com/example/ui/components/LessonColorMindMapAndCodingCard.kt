@@ -145,7 +145,7 @@ fun LessonColorMindMapAndCodingSuite(
                     )
                 )
             ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -1491,7 +1491,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                 containerColor = MaterialTheme.colorScheme.surface
             ),
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -1568,12 +1568,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                                     fontSize = 12.sp
                                 )
                             },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = col,
-                                selectedLabelColor = Color.White,
-                                containerColor = col.copy(alpha = 0.08f),
-                                labelColor = col
-                            ),
+                            colors = FilterChipDefaults.filterChipColors(),
                             shape = RoundedCornerShape(10.dp)
                         )
                     }

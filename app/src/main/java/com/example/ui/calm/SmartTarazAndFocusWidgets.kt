@@ -136,7 +136,7 @@ internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
                 Button(
                     onClick = { sharedPomodoroTimer.toggle() },
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(),
                     contentPadding = PaddingValues(horizontal = 10.dp),
                     modifier = Modifier
                         .height(42.dp)

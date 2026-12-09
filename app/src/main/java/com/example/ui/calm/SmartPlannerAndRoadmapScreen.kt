@@ -604,10 +604,7 @@ private fun SmartProfileConfiguratorCard(
                         onUpdate(profile.copy(weakSubjectIds = next))
                     },
                     label = { Text(label) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Color(0xFFDC2626).copy(alpha = 0.16f),
-                        selectedLabelColor = Color(0xFFDC2626)
-                    )
+                    colors = FilterChipDefaults.filterChipColors()
                 )
             }
         }

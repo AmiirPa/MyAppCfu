@@ -198,10 +198,7 @@ fun AddedLessonsScreen(
                     )
                 },
                 label = { Text(text = "همهٔ دسته‌ها", maxLines = 1, softWrap = false) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                colors = FilterChipDefaults.filterChipColors()
             )
             SubjectGroup.entries.forEach { group ->
                 FilterChip(
@@ -215,10 +212,7 @@ fun AddedLessonsScreen(
                         )
                     },
                     label = { Text(text = group.shortLabel, maxLines = 1, softWrap = false) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                    colors = FilterChipDefaults.filterChipColors()
                 )
             }
         }
