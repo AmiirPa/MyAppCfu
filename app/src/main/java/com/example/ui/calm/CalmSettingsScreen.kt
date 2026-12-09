@@ -130,6 +130,11 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 val rIdx = readingSteps.indices.minByOrNull { kotlin.math.abs(readingSteps[it] - prefs.readingScale) } ?: 1
                 Segmented(listOf("کوچک", "معمولی", "بزرگ", "خیلی بزرگ"), rIdx, "reading_size") { prefs.updateReadingScale(readingSteps[it]) }
                 SettingDivider()
+                SettingLabel("ضخامت متن")
+                Segmented(listOf("عادی", "نیمه‌پررنگ", "پررنگ"), controller.fontWeightLevel.coerceIn(0, 2), "font_weight") {
+                    controller.updateFontWeightLevel(it)
+                }
+                SettingDivider()
                 SliderRow(
                     title = "اندازهٔ متن برنامه",
                     valueText = "${faDigits((controller.fontScale * 100).roundToInt())}٪",
@@ -171,8 +176,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     range = 30f..300f,
                     steps = 17
                 ) { controller.updateDailyStudyGoalMinutes((it / 15f).roundToInt() * 15) }
-                SwitchRow("اعراب رنگی", "فتحه، کسره، ضمه و … هر کدام یک رنگ (عربی و قرآن)", controller.isColoredDiacriticsEnabled, "switch_colored_harakat") { controller.updateColoredDiacritics(it) }
-                SwitchRow("هایلایت نکته‌های مهم", "پس‌زمینهٔ ملایم برای خط‌های «نکته»", controller.isHighlighterEnabled, "switch_highlighter") { controller.updateHighlighter(it) }
+                // «اعراب رنگی» برداشته شد: حرکت رنگی در اندروید از حرفش جدا رسم می‌شد.
                 SwitchRow("خط زیر نکته‌های مهم", "یک خط صاف و تمیز زیر مطالب خیلی مهم (بدون کادر رنگی پشتش)", controller.isUnderlineKeyPointsEnabled, "switch_underline") { controller.updateUnderlineKeyPoints(it) }
                 SwitchRow("«اول این‌ها رو بلد باش» بالای درس", "پیش‌نیازها و اصطلاح‌های لازم پیش از شروع", controller.showPrerequisitesBeforeLesson, "switch_prereq") { controller.updateShowPrerequisitesBeforeLesson(it) }
                 SwitchRow("رمزهای حفظ", "قلاب‌های حافظه داخل متن درس", controller.showMnemonicsAndMemoryTricks, "switch_mnemonics") { controller.updateShowMnemonicsAndMemoryTricks(it) }

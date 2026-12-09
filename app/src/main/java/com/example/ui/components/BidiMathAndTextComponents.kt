@@ -1857,7 +1857,9 @@ private fun BiDiProseBlock(
     val hasExplicitMarkdown = formatted.contains("**") || formatted.contains("__")
     val hasGuillemets = formatted.contains("«") && formatted.contains("»")
     val hasColonOrKeyword = formatted.contains(":") || formatted.contains("⟹") || formatted.contains("⟵")
-    val hasArabicDiacritics = isColoredDiacritics && containsArabicDiacritic
+    // حرکات هرگز رنگی نمی‌شوند: رنگ جدا روی حرکت در اندروید آن را جدا از حرفش رسم می‌کند (اعراب «خراب»).
+    @Suppress("UNUSED_VARIABLE") val coloredDiacriticsSetting = isColoredDiacritics && containsArabicDiacritic
+    val hasArabicDiacritics = false
     val enableSmartHighlights = hasExplicitMarkdown || effectiveHighlightActive || isUnderlineMode || hasGuillemets || hasColonOrKeyword
 
     val primaryEmphasisColor = if (color != Color.Unspecified && color != colorScheme.onSurface && color != colorScheme.onSurfaceVariant) {

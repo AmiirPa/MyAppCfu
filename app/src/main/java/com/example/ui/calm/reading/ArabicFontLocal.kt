@@ -57,7 +57,10 @@ fun currentArabicFont(): ArabicFontSpec {
 fun AnnotatedString.Builder.applyArabicFont(text: String, spec: ArabicFontSpec, strict: Boolean = true, extraScale: Float = 1f) {
     for (r in ArabicScript.fontRuns(text, strict)) {
         addStyle(
-            SpanStyle(fontFamily = if (r.isVerse) spec.verseFamily else spec.family, fontSize = (spec.scale * extraScale).em),
+            SpanStyle(
+                fontFamily = if (r.isVerse && !ArabicScript.verseNeedsRegularFont(text, r)) spec.verseFamily else spec.family,
+                fontSize = (spec.scale * extraScale).em
+            ),
             r.start,
             r.end
         )

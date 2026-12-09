@@ -17,6 +17,13 @@ data class ArabicRun(val start: Int, val end: Int, val isVerse: Boolean) {
 
 object ArabicScript {
 
+    /**
+     * نشانه‌های ترکیبی که باید به حرف پیش از خود بچسبند (حرکات، تنوین، تشدید، سکون، مدّ و همزهٔ بالا/پایین،
+     * الف خنجری و نشانه‌های قرآنی). هیچ مرز سبکی نباید بین حرف و این نشانه‌ها بیفتد.
+     */
+    fun isCombiningMark(c: Char): Boolean = c in '\u064B'..'\u065F' || c == '\u0670' || c in '\u06D6'..'\u06ED' || c in '\u0610'..'\u061A'
+
+    /** حرکت‌های «عربی‌ساز» (فتحه تا سکون، تنوین، تشدید، الف خنجری) — همزهٔ بالای «ـهٔ» فارسی جزوشان نیست. */
     fun isHarakat(c: Char): Boolean = c in '\u064B'..'\u0652' || c == '\u0670'
 
     /** حرف خط عربی/فارسی (بدون حرکات). */
@@ -25,9 +32,10 @@ object ArabicScript {
 
     private const val ARABIC_ONLY = "ةيكىأإؤئٱ"
     private const val PERSIAN_ONLY = "پچژگ"
-    private const val GAP = " \u00A0،؛؟.!:«»()[]-–\u200F\u200E"
+    /** فاصله‌ها و نشانه‌های کوتاهی که دو کلمهٔ عربی را در یک «عبارت» نگه می‌دارند (یک قلم برای کل عبارت). */
+    private const val GAP = " \u00A0،؛؟.!:«»()[]-–\u200F\u200E=+↔⟷/×"
 
-    private fun isWordChar(c: Char) = isArabicScriptLetter(c) || isHarakat(c) || c == '\u200C'
+    private fun isWordChar(c: Char) = isArabicScriptLetter(c) || isCombiningMark(c) || c == '\u200C'
 
     /** کلمه حرف مخصوص عربی دارد و حرف ویژهٔ فارسی ندارد. */
     fun isArabicOnlyWord(w: String): Boolean =
@@ -110,6 +118,24 @@ object ArabicScript {
             r.isVerse || !persianText || (r.start until r.end).any { i -> isHarakat(text[i]) || text[i] in STRONG_ARABIC }
         }
     }
+
+    /**
+     * بازهٔ [start, end) را طوری گسترش می‌دهد که هرگز وسط یک کلمه یا بین حرف و حرکتش نیفتد:
+     * شروع به ابتدای حرف پایه برمی‌گردد و پایان تا آخرین نشانهٔ ترکیبی (و کشیدهٔ «ـ») جلو می‌رود.
+     */
+    fun safeRange(text: String, start: Int, end: Int): Pair<Int, Int> {
+        var s = start.coerceIn(0, text.length)
+        var e = end.coerceIn(s, text.length)
+        while (s > 0 && s < text.length && isCombiningMark(text[s])) s--
+        while (e < text.length && (isCombiningMark(text[e]) || text[e] == '\u0640')) e++
+        return s to e
+    }
+
+    /** حروف فارسی که «امیری قرآن» ندارد؛ آیه‌ای که یکی از این‌ها را دارد با قلم عادی عربی نوشته می‌شود تا کلمه نشکند. */
+    private const val NOT_IN_QURAN_FONT = "\u06A9\u06AF\u067E\u0686\u0698"
+
+    fun verseNeedsRegularFont(text: String, r: ArabicRun): Boolean =
+        (r.start until r.end.coerceAtMost(text.length)).any { text[it] in NOT_IN_QURAN_FONT }
 
     /** آیا متن دست‌کم یک تکهٔ عربی دارد؟ */
     fun hasArabic(text: String): Boolean = runs(text).isNotEmpty()

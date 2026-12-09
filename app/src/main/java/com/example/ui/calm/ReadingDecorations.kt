@@ -101,23 +101,21 @@ data class ReadingDecor(
     val arabicTextScale: Float = 1.12f
 )
 
-/** قلم نسخ برای عربیِ حرکت‌دار + رنگ حرکات (اگر «حرکات رنگی» روشن باشد). */
+/**
+ * قلم عربیِ انتخابی کاربر روی عبارت‌های عربی (یک قلم برای کل عبارت، هرگز وسط کلمه).
+ * حرکات دیگر رنگی نمی‌شوند: رنگ جدا روی یک حرکت در اندروید آن را جدا از حرفش رسم می‌کند
+ * (حرکت جابه‌جا و «خراب» دیده می‌شد). حرکات هم‌رنگ متن و چسبیده به حرف می‌مانند.
+ */
 fun AnnotatedString.Builder.applyArabicDecor(text: String, decor: ReadingDecor) {
-    // فقط تکه‌های عربی (حرکت‌دار یا با حروف مخصوص عربی)؛ متن فارسی و قلم برنامه دست نمی‌خورد.
     val regular = decor.arabicFamily ?: ArabicNaskh.family
     for (r in com.example.ui.calm.reading.ArabicScript.runs(text)) {
-        val fam = if (r.isVerse) (decor.verseFamily ?: regular) else regular
+        val verse = r.isVerse && !com.example.ui.calm.reading.ArabicScript.verseNeedsRegularFont(text, r)
+        val fam = if (verse) (decor.verseFamily ?: regular) else regular
         addStyle(
             SpanStyle(fontFamily = fam, fontSize = (decor.arabicTextScale * decor.arabicScale).em),
             r.start,
             r.end
         )
-    }
-    if (decor.coloredHarakat) {
-        for (idx in text.indices) {
-            val c = text[idx]
-            if (isHarakat(c)) addStyle(SpanStyle(color = decor.palette.colorForDiacritic(c, decor.isDark)), idx, idx + 1)
-        }
     }
 }
 

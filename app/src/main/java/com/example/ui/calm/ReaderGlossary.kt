@@ -151,11 +151,9 @@ fun AnnotatedString.withGlossaryTerms(
             val i = src.indexOf(term, from)
             if (i < 0) break
             val r = i until (i + term.length)
-            // مرز واژه: پیش و پس از اصطلاح حرف فارسی/عربی نچسبیده باشد (تا «مسند» داخل «مسندالیه» علامت نخورد)
-            val beforeOk = i == 0 || !src[i - 1].isLetter()
-            val afterIdx = i + term.length
-            val afterOk = afterIdx >= src.length || !src[afterIdx].isLetter() || src[afterIdx] == '\u200C'
-            if (beforeOk && afterOk && taken.none { it.first <= r.last && r.first <= it.last } &&
+            // مرز کلمه؛ حرکت یا «ـ» پس از اصطلاح جزو همان کلمه است (تا بازه هرگز بین حرف و حرکتش نیفتد)
+            val whole = com.example.ui.calm.reading.QuietReading.isWholeWord(src, i, i + term.length)
+            if (whole && taken.none { it.first <= r.last && r.first <= it.last } &&
                 styledTaken.none { it.first <= r.last && r.first <= it.last }) {
                 taken += r
                 hits += r to term
@@ -167,28 +165,13 @@ fun AnnotatedString.withGlossaryTerms(
     }
     if (hits.isEmpty()) return this
     val base = this
-    // بندی که خودش خط دارد («نکتهٔ من») خط دوم روی اصطلاح نمی‌گیرد
-    val lined = com.example.ui.calm.reading.importantLineRanges(this)
     return buildAnnotatedString {
         append(base)
         hits.forEach { (r, term) ->
             if (palette == null) {
                 addStyle(SpanStyle(color = color, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), r.first, r.last + 1)
-            } else {
-                // سبک معنایی: اصطلاح فارسی = «اصطلاح کلیدی»، کلمهٔ عربی حرکت‌دار = «واژهٔ عربی»
-                val cat = if (com.example.ui.calm.reading.AnnotationStyles.looksArabic(term))
-                    com.example.ui.calm.reading.AnnotationCategory.ARABIC_WORD else com.example.ui.calm.reading.AnnotationCategory.KEY_TERM
-                addStyle(SpanStyle(color = palette.text[cat] ?: color), r.first, r.last + 1)
-                addStringAnnotation(com.example.ui.calm.reading.ANNOTATION_STYLE_TAG, cat.name, r.first, r.last + 1)
-                if (cat == com.example.ui.calm.reading.AnnotationCategory.KEY_TERM && palette.underlineOn &&
-                    lined.none { it.first <= r.last && r.first <= it.last }) {
-                    addStringAnnotation(
-                        com.example.ui.calm.reading.IMPORTANT_LINE_TAG,
-                        com.example.ui.calm.reading.ImportantUnderline.encode(palette.lineFor(cat)),
-                        r.first, r.last + 1
-                    )
-                }
             }
+            // با پالت (متن درس): اصطلاح فقط لمس‌پذیر است — بدون رنگ، بدون خط زیر، بدون زمینه (صفحهٔ کتاب آرام)
             addStringAnnotation(GLOSSARY_TAG, term, r.first, r.last + 1)
         }
     }
