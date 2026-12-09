@@ -276,13 +276,15 @@ fun ColorScheme.amoledBlack(): ColorScheme = copy(
 
 /*
  * ─────────────────────────────────────────────────────────────────────────────
- *  ظاهر «مینیمال مدرن» (تنظیمات › ظاهر؛ پیش‌فرض روشن)
+ *  ظاهر «مینیمال مدرن» به سبک رابط پیکسل (اندروید تازه، حس Material 3 Expressive)
+ *  تنظیمات › ظاهر؛ پیش‌فرض روشن. خاموش‌کردن کلید ظاهر قبلی را دقیقاً برمی‌گرداند.
  * ─────────────────────────────────────────────────────────────────────────────
- *  • رنگ: پلکان خنثی (زمینه ← سطح ← سطح بالاتر ← خط ← متن دوم ← متن) + فقط یک رنگ تأکیدی
- *    (رنگ اصلی پالت انتخابی یا رنگ پویا). رنگ‌های دوم و سوم خنثی/هم‌رنگ تأکید می‌شوند.
- *  • عمق: سطح تخت + خط مویی واقعی ۱ پیکسل؛ سایهٔ نرم فقط برای نوار شناور پایین.
- *  • گوشه‌ها: کارت ۱۲، دکمه/ورودی ۱۲، قاب بالای صفحه ۲۰، کپسول‌ها کامل.
- *  • خاموش‌کردن کلید، ظاهر قبلی را دقیقاً برمی‌گرداند (همه‌چیز فقط با همین پرچم شاخه می‌شود).
+ *  • رنگ: رنگ پویا (Material You) اگر کاربر انتخاب کرده، وگرنه پالت انتخابی؛ سطح‌ها پله‌های
+ *    تُنال (surfaceContainer) به‌جای کادر و سایه.
+ *  • شکل: کارت‌ها ۲۴، قاب بالای صفحه ۲۸، دکمه‌ها و حالت‌های انتخاب کپسولی، ردیف‌های گروهی
+ *    با گوشهٔ داخلی ۴ و فاصلهٔ ۲.
+ *  • تصویر و گرافیک سنگین ندارد؛ فقط آیکون‌های خطی کوچک.
+ *  • حرکت: فنرهای کشسان ملایم؛ «کاهش حرکت» همه را خاموش می‌کند.
  */
 
 /** آیا ظاهر «مینیمال مدرن» فعال است؟ در CalmTheme از CalmPrefs فراهم می‌شود. */
@@ -293,26 +295,33 @@ val LocalMinimalModern = androidx.compose.runtime.staticCompositionLocalOf { fal
 @androidx.compose.runtime.ReadOnlyComposable
 fun minimalModern(): Boolean = LocalMinimalModern.current
 
-/** توکن‌های ظاهر مینیمال مدرن. */
+/** توکن‌های ظاهر مینیمال مدرن (سبک پیکسل). */
 object Minimal {
-    /** گوشهٔ کارت‌ها. */
-    val card = 12.dp
-    /** گوشهٔ دکمه‌ها و ورودی‌ها. */
-    val control = 12.dp
-    /** گوشهٔ قاب بالای صفحه (قهرمان). */
-    val hero = 20.dp
-    /** ارتفاع دکمهٔ اصلی. */
-    val buttonHeight = 50.dp
+    /** گوشهٔ کارت‌ها و گروه‌ها. */
+    val card = 24.dp
+    /** گوشهٔ قاب بالای صفحه. */
+    val hero = 28.dp
+    /** گوشهٔ داخلی ردیف‌های یک گروه. */
+    val groupInner = 4.dp
+    /** فاصلهٔ بین ردیف‌های یک گروه. */
+    val groupGap = 2.dp
+    /** ارتفاع دکمهٔ اصلی کپسولی. */
+    val buttonHeight = 52.dp
+    /** شکل کپسولی دکمه‌ها و حالت‌های انتخاب. */
+    val pill = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50)
 
-    /** سطح «وارونهٔ» قاب بالای صفحه: زغالی در روز، یک پله روشن‌تر از زمینه در شب. */
-    val heroInkLight = Color(0xFF18181B)
-    val heroInkDark = Color(0xFF1C1C1F)
-    val heroInkAmoled = Color(0xFF111113)
-
-    /** فنرهای جدول حرکت (نسبت میرایی / سختی). */
+    /** فنرهای کشسان (Expressive). */
     fun <T> pressSpring() = spring<T>(dampingRatio = 0.55f, stiffness = 900f)
-    fun <T> tabSpring() = spring<T>(dampingRatio = 0.72f, stiffness = 480f)
+    fun <T> tabSpring() = spring<T>(dampingRatio = 0.65f, stiffness = 500f)
 }
+
+/** سطح قاب بالای صفحه: رنگ اصلی (روز) / ظرف رنگ اصلی (شب)؛ متن سفید در هر دو خوانا می‌ماند. */
+fun ColorScheme.minimalHeroColor(dark: Boolean): Color =
+    if (dark) androidx.compose.ui.graphics.lerp(primaryContainer, Color.Black, 0.15f)
+    else androidx.compose.ui.graphics.lerp(primary, Color.Black, 0.08f)
+
+/** همان [minimalHeroColor] برای فراخوانی بدون import. */
+fun minimalHeroColorOf(scheme: ColorScheme, dark: Boolean): Color = scheme.minimalHeroColor(dark)
 
 /** خط مویی واقعی ۱ پیکسل فیزیکی. */
 @androidx.compose.runtime.Composable
@@ -320,60 +329,21 @@ object Minimal {
 fun hairline(): androidx.compose.ui.unit.Dp = (1f / androidx.compose.ui.platform.LocalDensity.current.density).dp
 
 /**
- * طرح رنگ مینیمال مدرن: پلکان خنثی + یک رنگ تأکیدی از [base] (پالت یا رنگ پویا).
- * فقط نقش‌های سطح/متن/خط بازنویسی می‌شوند؛ رنگ‌های معنایی (خطا) دست نمی‌خورند.
+ * طرح رنگ سبک پیکسل: رنگ پویا دست‌نخورده می‌ماند (پله‌های تُنال خودش را دارد)؛ برای پالت‌ها
+ * در حالت روز زمینه روشن‌تر و پله‌های ظرف کمی واضح‌تر می‌شوند تا کارت‌ها بدون کادر جدا شوند.
  */
-fun ColorScheme.toMinimalModern(dark: Boolean, amoled: Boolean): ColorScheme {
-    val accent = primary
-    return if (!dark) copy(
-        primaryContainer = androidx.compose.ui.graphics.lerp(Color.White, accent, 0.10f),
-        secondary = Color(0xFF52525B),
-        onSecondary = Color.White,
-        secondaryContainer = Color(0xFFF1F1EF),
-        onSecondaryContainer = Color(0xFF27272A),
-        tertiary = accent,
-        onTertiary = onPrimary,
-        tertiaryContainer = androidx.compose.ui.graphics.lerp(Color.White, accent, 0.10f),
-        onTertiaryContainer = onPrimaryContainer,
-        background = Color(0xFFF7F7F5),
-        onBackground = Color(0xFF18181B),
-        surface = Color.White,
-        onSurface = Color(0xFF18181B),
-        surfaceVariant = Color(0xFFEFEFED),
-        onSurfaceVariant = Color(0xFF63636A),
-        outline = Color(0xFFA1A1A8),
-        outlineVariant = Color(0xFFE5E5E2),
-        inverseSurface = Color(0xFF18181B),
-        inverseOnSurface = Color(0xFFFAFAF9),
+fun ColorScheme.toMinimalModern(dark: Boolean, dynamic: Boolean): ColorScheme {
+    if (dynamic || dark) return this
+    val bg = androidx.compose.ui.graphics.lerp(background, Color.White, 0.55f)
+    fun step(t: Float) = androidx.compose.ui.graphics.lerp(bg, primary, t)
+    return copy(
+        background = bg,
+        surface = bg,
         surfaceContainerLowest = Color.White,
-        surfaceContainerLow = Color(0xFFFBFBFA),
-        surfaceContainer = Color(0xFFF3F3F1),
-        surfaceContainerHigh = Color(0xFFEDEDEB),
-        surfaceContainerHighest = Color(0xFFE6E6E3)
-    ) else copy(
-        primaryContainer = androidx.compose.ui.graphics.lerp(Color(0xFF161618), accent, 0.16f),
-        secondary = Color(0xFFB4B4BB),
-        onSecondary = Color(0xFF18181B),
-        secondaryContainer = Color(0xFF26262A),
-        onSecondaryContainer = Color(0xFFE4E4E7),
-        tertiary = accent,
-        onTertiary = onPrimary,
-        tertiaryContainer = androidx.compose.ui.graphics.lerp(Color(0xFF161618), accent, 0.16f),
-        onTertiaryContainer = onPrimaryContainer,
-        background = if (amoled) Color.Black else Color(0xFF0A0A0B),
-        onBackground = Color(0xFFF5F5F4),
-        surface = if (amoled) Color(0xFF0E0E10) else Color(0xFF161618),
-        onSurface = Color(0xFFF5F5F4),
-        surfaceVariant = Color(0xFF232326),
-        onSurfaceVariant = Color(0xFFA6A6AE),
-        outline = Color(0xFF6B6B73),
-        outlineVariant = if (amoled) Color(0xFF222225) else Color(0xFF28282C),
-        inverseSurface = Color(0xFFF5F5F4),
-        inverseOnSurface = Color(0xFF18181B),
-        surfaceContainerLowest = if (amoled) Color.Black else Color(0xFF0A0A0B),
-        surfaceContainerLow = if (amoled) Color(0xFF0A0A0B) else Color(0xFF111113),
-        surfaceContainer = if (amoled) Color(0xFF0E0E10) else Color(0xFF161618),
-        surfaceContainerHigh = if (amoled) Color(0xFF141416) else Color(0xFF1B1B1E),
-        surfaceContainerHighest = if (amoled) Color(0xFF1C1C1F) else Color(0xFF232326)
+        surfaceContainerLow = step(0.035f),
+        surfaceContainer = step(0.065f),
+        surfaceContainerHigh = step(0.095f),
+        surfaceContainerHighest = step(0.13f),
+        surfaceVariant = step(0.13f)
     )
 }

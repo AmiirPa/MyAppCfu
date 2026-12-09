@@ -258,10 +258,9 @@ private fun NavItem(
 
 
 /**
- * نوار پایین «مینیمال مدرن»: کپسول شناور (گوشهٔ کامل) با فاصلهٔ ۱۶ از لبه‌ها، سطح خنثی،
- * خط مویی ۱ پیکسل و تنها سایهٔ نرم برنامه (فقط روز). تب فعال یک کپسول پرِ رنگ تأکیدی است که
- * با فنر «لغزش تب» (۰٫۷۲/۴۸۰) جابه‌جا می‌شود؛ بدون گرادیان، هاله و چندرنگی.
- * perf: مثل نوار اصلی، موقعیت کپسول فقط در مرحلهٔ رسم خوانده می‌شود.
+ * نوار پایین «مینیمال مدرن» (سبک پیکسل): نوار تمام‌عرض روی سطح تُنال، بدون کادر و سایه؛
+ * تب فعال یک کپسول «ظرف رنگ دوم» پشت آیکون که با فنر کشسان جابه‌جا می‌شود و وسط راه کمی کش می‌آید.
+ * perf: موقعیت کپسول فقط در مرحلهٔ رسم خوانده می‌شود.
  */
 @Composable
 private fun MinimalBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
@@ -277,24 +276,20 @@ private fun MinimalBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
     )
     val centers = remember { List(tabs.size) { mutableStateOf(Offset.Unspecified) } }
     val rowOrigin = remember { mutableStateOf(Offset.Zero) }
-    val pill = c.primary
-    val line = com.example.ui.calm.ds.hairline()
+    val pill = c.secondaryContainer
     Surface(
-        shape = RoundedCornerShape(percent = 50),
-        color = if (dark) c.surfaceContainerHigh else c.surface,
-        shadowElevation = if (dark) 0.dp else 10.dp,
-        border = androidx.compose.foundation.BorderStroke(line, c.outlineVariant),
+        color = if (dark) c.surfaceContainer else c.surfaceContainer,
+        shadowElevation = 0.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 12.dp)
             .testTag("app_bottom_nav_bar")
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 60.dp else 64.dp)
-                .padding(horizontal = 6.dp)
+                .navigationBarsPadding()
+                .height(if (prefs.navLabelMode == NavLabelMode.NEVER) 64.dp else 80.dp)
+                .padding(horizontal = 8.dp)
                 .onGloballyPositioned { rowOrigin.value = it.positionInRoot() }
                 .drawBehind {
                     val pos = indicatorPos.value.coerceIn(0f, (tabs.size - 1).toFloat())
@@ -305,8 +300,9 @@ private fun MinimalBottomBar(selected: CalmTab, onSelect: (CalmTab) -> Unit) {
                     val b = centers[i1].value
                     if (!a.isSpecified || !b.isSpecified) return@drawBehind
                     val center = androidx.compose.ui.geometry.lerp(a, b, f) - rowOrigin.value
+                    // کپسول نشانگر با کشش فنری ملایم وسط حرکت (حس Expressive)
                     val h = 32.dp.toPx()
-                    val w = 56.dp.toPx()
+                    val w = 64.dp.toPx() * (1f + 0.25f * kotlin.math.sin(f * Math.PI.toFloat()))
                     drawRoundRect(
                         color = pill,
                         topLeft = Offset(center.x - w / 2f, center.y - h / 2f),
@@ -364,7 +360,7 @@ private fun MinimalNavItem(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .width(56.dp)
+                .width(64.dp)
                 .height(32.dp)
                 .onGloballyPositioned { coords ->
                     val pos = coords.positionInRoot()
@@ -374,9 +370,9 @@ private fun MinimalNavItem(
             NavGlyphIcon(
                 glyph = tab.glyph(),
                 progress = p.coerceIn(0f, 1f),
-                color = androidx.compose.ui.graphics.lerp(c.onSurfaceVariant, c.onPrimary, p.coerceIn(0f, 1f)),
+                color = androidx.compose.ui.graphics.lerp(c.onSurfaceVariant, c.onSecondaryContainer, p.coerceIn(0f, 1f)),
                 accent = androidx.compose.ui.graphics.Color.Transparent,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
         val showLabel = when (labelMode) {
@@ -390,11 +386,11 @@ private fun MinimalNavItem(
             exit = fadeOut(tween(120))
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = tab.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = if (selected) c.onSurface else c.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false

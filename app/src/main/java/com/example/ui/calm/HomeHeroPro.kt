@@ -92,7 +92,8 @@ fun StudyInsightsCard(
     today: Long,
     modifier: Modifier = Modifier
 ) {
-    val konkoor = remember(summaries) { summaries.filter { countsInKonkoor1406(it.meta.id) && it.total > 0 } }
+    val sort = currentSubjectSort()
+    val konkoor = remember(summaries, sort) { summaries.filter { countsInKonkoor1406(it.meta.id) && it.total > 0 }.sortedForList(sort) }
     if (konkoor.isEmpty()) return
     val c = MaterialTheme.colorScheme
     val active28 = remember(studyDays, today) { (0 until 28).count { (today - it) in studyDays } }

@@ -117,7 +117,7 @@ fun IllustratedSubjectCard(
 ) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
-    val showArt = rememberUiPrefs().showIllustrations
+    val showArt = illustrationsOn()
     // perf: کارت‌های فهرست هیچ حلقهٔ انیمیشنی ندارند (LazyColumn بلند، اسکرول روان).
     val tint = remember(accent, dark) { if (dark) lerp(accent, Color.White, 0.35f) else lerp(accent, Color(0xFF3A4140), 0.15f) }
     // مینیمال مدرن: کارت تخت با خط مویی خنثی؛ بدون موج رنگی، هاله و سایه. جلد کتاب تنها رنگِ محتواست.
@@ -126,9 +126,8 @@ fun IllustratedSubjectCard(
     Surface(
         onClick = onClick,
         shape = shape,
-        color = if (minimal) c.surface else if (dark) c.surfaceContainer else c.surfaceContainerLowest,
-        border = if (minimal) BorderStroke(com.example.ui.calm.ds.hairline(), c.outlineVariant)
-        else BorderStroke(0.8.dp, tint.copy(alpha = if (dark) 0.40f else 0.22f)),
+        color = if (minimal) (if (dark) c.surfaceContainerHigh else c.surfaceContainer) else if (dark) c.surfaceContainer else c.surfaceContainerLowest,
+        border = if (minimal) null else BorderStroke(0.8.dp, tint.copy(alpha = if (dark) 0.40f else 0.22f)),
         shadowElevation = if (dark || minimal) 0.dp else 4.dp,
         modifier = if (minimal) modifier else modifier.darkGlow(tint, dark, radius = 26.dp, spread = 8.dp)
     ) {
@@ -172,8 +171,8 @@ fun IllustratedSubjectCard(
                             Modifier
                                 .size(60.dp)
                                 .clip(CircleShape)
-                                .background(tint.copy(alpha = if (dark) 0.22f else 0.12f))
-                                .border(1.dp, tint.copy(alpha = 0.35f), CircleShape),
+                                .background(if (minimal) c.surfaceContainerHighest else tint.copy(alpha = if (dark) 0.22f else 0.12f))
+                                .border(1.dp, if (minimal) Color.Transparent else tint.copy(alpha = 0.35f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) { com.example.ui.calm.SubjectSvgBadge(subjectId = subjectId, size = 46.dp, iconSize = 23.dp) }
                     }
@@ -202,10 +201,10 @@ fun IllustratedSubjectCard(
                             badge,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (minimal) FontWeight.Medium else FontWeight.Bold,
-                            color = if (minimal) c.onSurfaceVariant else tint,
+                            color = if (minimal) c.onSecondaryContainer else tint,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (minimal) c.surfaceContainer else tint.copy(alpha = if (dark) 0.18f else 0.10f))
+                                .background(if (minimal) c.secondaryContainer else tint.copy(alpha = if (dark) 0.18f else 0.10f))
                                 .padding(horizontal = 10.dp, vertical = 3.dp)
                         )
                     }
