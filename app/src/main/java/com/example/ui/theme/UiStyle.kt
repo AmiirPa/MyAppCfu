@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalContext
  * مقدار در SharedPreferences جدا ذخیره می‌شود و چون State است، تغییرش بی‌درنگ کل درخت را بازترکیب می‌کند.
  */
 enum class UiStyle(val label: String, val subtitle: String) {
-    MINIMAL("مینیمال", "ساده، تخت و بی‌تزئین"),
+    MINIMAL("مینیمال", "ساده، گرم و آرام"),
     CLASSIC("کلاسیک", "گرافیک‌های کامل، رنگ‌ها و انیمیشن‌ها")
 }
 

@@ -128,8 +128,8 @@ private fun isDarkScheme(): Boolean {
 /** minimal-ui: رنگ پوستهٔ کارت‌ها = تنها رنگ تأکیدی؛ «دام تستی» تنها استثنا (رنگ هشدار). */
 @Composable
 private fun minimalChromeAccent(part: LessonPart): Color {
-    val c = MaterialTheme.colorScheme
-    return if (part == LessonPart.TRAP) c.error else c.primary
+    // مینیمال گرم: هر بخش درس رنگ معنایی خودش را برمی‌گرداند (نرم‌شده)، نه یک رنگ واحد.
+    return com.example.ui.calm.warmAccent(lessonPartAccent(part))
 }
 
 /** نوار تأکیدی باریک در لبهٔ آغازین کارت (در RTL سمت راست). */
@@ -237,8 +237,9 @@ private fun LessonPartCardMinimal(
             .fillMaxWidth()
             .clip(shape)
             .background(c.surface)
-            .border(BorderStroke(1.dp, c.outlineVariant), shape)
-            .startAccentBar(accent.copy(alpha = 0.7f), width = 3.dp)
+            .background(com.example.ui.calm.warmTint(accent, 0.35f))
+            .border(BorderStroke(1.dp, accent.copy(alpha = 0.16f)), shape)
+            .startAccentBar(accent.copy(alpha = 0.75f), width = 3.dp)
             .let { if (tag != null) it.testTag(tag) else it }
             .padding(start = 18.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)
     ) {
@@ -351,7 +352,8 @@ private fun CollapsiblePartCardMinimal(
             .fillMaxWidth()
             .clip(shape)
             .background(c.surface)
-            .border(BorderStroke(1.dp, c.outlineVariant), shape)
+            .background(com.example.ui.calm.warmTint(accent, if (open) 0.35f else 0.2f))
+            .border(BorderStroke(1.dp, accent.copy(alpha = if (open) 0.2f else 0.12f)), shape)
             .startAccentBar(accent.copy(alpha = if (open) 0.7f else 0.35f), width = 3.dp)
             .let { if (tag != null) it.testTag(tag) else it }
     ) {
@@ -494,7 +496,7 @@ private fun LessonStepTrackMinimal(
 ) {
     // minimal-ui: نوار پیشرفت تک‌رنگ (تنها رنگ تأکیدی)
     val accents = parts.map { minimalChromeAccent(it) }
-    val track = MaterialTheme.colorScheme.surfaceVariant
+    val track = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
     val reduce = com.example.ui.calm.art.reduceMotion()
     val pos by animateFloatAsState(
         if (finished) parts.size.toFloat() else current.toFloat(),

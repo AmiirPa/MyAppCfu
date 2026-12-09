@@ -525,7 +525,7 @@ private fun ReviewScreenMinimal(viewModel: KonkoorViewModel, uiState: KonkoorUiS
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
         item { BackHeader("مرور امروز", subtitle = if (queue.isEmpty()) null else "${faDigits(queue.size)} مورد", onBack = { nav.pop() }) }
         if (queue.isEmpty()) {
-            item { EmptyStateView("برای امروز مروری نمانده. فردا دوباره سر بزن.") }
+            item { EmptyStateView("برای امروز مروری نمانده. فردا دوباره سر بزن.", art = { m -> com.example.ui.calm.art.TrophyArt(m) }) }
         }
         items(queue, key = { it.itemId }) { card ->
             val lesson = lessonById[card.topicId]
@@ -715,7 +715,7 @@ private fun FlashcardScreenMinimal(subjectId: String?, viewModel: KonkoorViewMod
     var index by rememberSaveable(subjectId) { mutableIntStateOf(0) }
     var flipped by rememberSaveable(subjectId) { mutableStateOf(false) }
     val title = subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle } ?: "همهٔ دروس"
-    val accent = MaterialTheme.colorScheme.primary // minimal-ui: یک رنگ تأکیدی برای همهٔ دروس
+    val accent = subjectId?.let { readableAccent(SubjectCatalog.getSubjectById(it).color) } ?: MaterialTheme.colorScheme.primary // مینیمال گرم: رنگ نرم همان درس
 
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader("فلش‌کارت", subtitle = title, onBack = { nav.pop() })
@@ -1094,7 +1094,7 @@ private fun QuizScreenMinimal(subjectId: String?, viewModel: KonkoorViewModel, u
     }
     var submitted by rememberSaveable(subjectId, quizSeed) { mutableStateOf(false) }
     val title = subjectId?.let { SubjectCatalog.getSubjectById(it).shortTitle } ?: "همهٔ دروس"
-    val accent = MaterialTheme.colorScheme.primary // minimal-ui: یک رنگ تأکیدی برای همهٔ دروس
+    val accent = subjectId?.let { readableAccent(SubjectCatalog.getSubjectById(it).color) } ?: MaterialTheme.colorScheme.primary // مینیمال گرم: رنگ نرم همان درس
 
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader("آزمون کوتاه", subtitle = title, onBack = { nav.pop() })

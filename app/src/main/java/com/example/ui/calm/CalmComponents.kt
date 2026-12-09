@@ -308,15 +308,23 @@ private fun CalmCardMinimal(
     contentPadding: PaddingValues = PaddingValues(Gap.l),
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // مینیمال گرم: سطح سفید با خط مویی گرم و سایهٔ بسیار نرم (فقط روشن)؛ کارت تُنال = زمینهٔ رنگی ملایم.
     val colors = MaterialTheme.colorScheme
     val haptic = rememberHaptic()
     val shape = MaterialTheme.shapes.large
-    val base = modifier.fillMaxWidth().clip(shape)
+    val dark = colors.background.red < 0.5f
+    val lifted = modifier.fillMaxWidth().then(
+        if (!dark && !tonal) Modifier.shadow(
+            com.example.ui.calm.ds.MinimalTokens.cardElevation, shape, clip = false,
+            ambientColor = colors.primary.copy(alpha = 0.22f), spotColor = colors.primary.copy(alpha = 0.22f)
+        ) else Modifier
+    )
+    val base = lifted.clip(shape)
     val interactiveModifier = if (onClick != null) {
         base.clickable { haptic(); onClick() }
     } else base
     val border = when {
-        accentBorder != null -> BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f))
+        accentBorder != null -> BorderStroke(1.dp, accentBorder.copy(alpha = 0.45f))
         tonal -> null
         else -> BorderStroke(1.dp, colors.outlineVariant)
     }
@@ -598,8 +606,11 @@ private fun GroupRowMinimal(
         when {
             leading != null -> { leading(); Spacer(Modifier.width(Gap.m)) }
             icon != null -> {
-                GemTile(accent = tint, size = 24.dp, shape = RoundedCornerShape(6.dp)) {
-                    Icon(icon, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                Box(
+                    Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(warmTint(tint)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(icon, contentDescription = null, tint = warmAccent(tint), modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.width(Gap.m))
             }
@@ -736,7 +747,12 @@ private fun ShortcutTileMinimal(
     onClick: () -> Unit
 ) {
     CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(16.dp)) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+        Box(
+            Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(warmTint(tint)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = warmAccent(tint), modifier = Modifier.size(22.dp))
+        }
         Spacer(Modifier.height(Gap.m))
         Text(
             text = title,
@@ -800,21 +816,21 @@ private fun StatusPillClassic(
 private fun StatusPillMinimal(
     text: String,
     color: Color = MaterialTheme.colorScheme.primary,
-    containerColor: Color = Color.Transparent,
+    containerColor: Color = color.copy(alpha = 0.12f),
     modifier: Modifier = Modifier
 ) {
-    // minimal-ui: کپسول خطی خنثی؛ رنگ فقط روی متن (و فقط اگر صریحاً داده شود).
+    // مینیمال گرم: کپسول رنگی ملایم (زمینهٔ کم‌رنگ همان رنگ) بدون کادر.
+    val solid = containerColor.alpha >= 0.3f
     Surface(
         shape = RoundedCornerShape(999.dp),
-        color = if (containerColor.alpha < 0.3f) Color.Transparent else containerColor,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = if (solid) containerColor else warmTint(color),
         modifier = modifier
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
-            color = if (containerColor.alpha < 0.3f) color else MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.SemiBold,
+            color = if (solid) MaterialTheme.colorScheme.onSurface else warmAccent(color),
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
@@ -1081,7 +1097,7 @@ private fun ScreenTitleMinimal(
     trailing: (@Composable () -> Unit)? = null,
     art: (@Composable (Modifier) -> Unit)? = null
 ) {
-    val showArt = art != null && rememberUiPrefs().showIllustrations
+    val showArt = art != null && warmArtOn()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1110,7 +1126,7 @@ private fun ScreenTitleMinimal(
         }
         if (showArt) {
             Spacer(Modifier.width(12.dp))
-            art?.invoke(Modifier.size(56.dp))
+            WarmArtTile(size = 56.dp, accent = MaterialTheme.colorScheme.primary) { m -> art?.invoke(m) }
         }
         if (trailing != null) {
             Spacer(Modifier.width(12.dp))
@@ -1360,7 +1376,7 @@ private fun ThinProgressMinimal(
         animationSpec = if (reduceMotion) tween(0) else tween(800, easing = FastOutSlowInEasing),
         label = "thinProgress"
     )
-    val track = MaterialTheme.colorScheme.surfaceVariant
+    val track = barColor.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.5f) 0.18f else 0.12f)
     val gradient = false // minimal-ui: نوار تک‌رنگ و تخت
     val end = MaterialTheme.colorScheme.tertiary
     Canvas(
@@ -1445,7 +1461,7 @@ private fun ProgressRingMinimal(
     barColor: Color = MaterialTheme.colorScheme.primary
 ) {
     // v7 گرافیکی: حلقهٔ گرادیانی (رنگ اصلی ← سوم) که با فنر پر می‌شود و سر درخشان دارد
-    val track = MaterialTheme.colorScheme.surfaceVariant
+    val track = barColor.copy(alpha = if (MaterialTheme.colorScheme.background.red < 0.5f) 0.18f else 0.12f)
     val end = MaterialTheme.colorScheme.tertiary
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(size)) {
         com.example.ui.calm.art.GradientProgressRing(
@@ -1553,12 +1569,17 @@ private fun IconBubbleClassic(icon: ImageVector, size: Dp = 42.dp, tint: Color =
     }
 }
 
-@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun IconBubbleMinimal(icon: ImageVector, size: Dp = 42.dp, tint: Color = MaterialTheme.colorScheme.primary) {
-    // minimal-ui: آیکون خطی خنثی بدون حباب رنگی.
-    Box(modifier = Modifier.size(size * 0.6f), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(size * 0.55f))
+    // مینیمال گرم: کاشی گرد نرم با زمینهٔ کم‌رنگ و آیکون رنگی.
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(RoundedCornerShape(size * 0.32f))
+            .background(warmTint(tint)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = null, tint = warmAccent(tint), modifier = Modifier.size(size * 0.5f))
     }
 }
 
@@ -1607,6 +1628,40 @@ private fun QuietNoteMinimal(text: String, modifier: Modifier = Modifier) {
 /** حالت خالی با تصویر برداری متحرک و پیام. */
 @Composable
 fun EmptyStateView(
+    message: String,
+    modifier: Modifier = Modifier,
+    art: @Composable (Modifier) -> Unit = { m -> com.example.ui.calm.art.EmptyBoxArt(m) }
+) {
+    if (com.example.ui.theme.isMinimalUi()) EmptyStateViewMinimal(message = message, modifier = modifier, art = art) else EmptyStateViewClassic(message = message, modifier = modifier, art = art)
+}
+
+@Composable
+private fun EmptyStateViewMinimal(
+    message: String,
+    modifier: Modifier = Modifier,
+    art: @Composable (Modifier) -> Unit = { m -> com.example.ui.calm.art.EmptyBoxArt(m) }
+) {
+    // مینیمال گرم: همان تصویر حالت خالی، کوچک و ایستا داخل یک کاشی گرد نرم.
+    val showArt = warmArtOn()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = ScreenPadding, vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        if (showArt) WarmArtTile(size = 112.dp, accent = MaterialTheme.colorScheme.primary, corner = 32.dp, artScale = 0.72f) { m -> art(m) }
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun EmptyStateViewClassic(
     message: String,
     modifier: Modifier = Modifier,
     art: @Composable (Modifier) -> Unit = { m -> com.example.ui.calm.art.EmptyBoxArt(m) }
@@ -1694,7 +1749,7 @@ private fun HeroBannerMinimal(
 ) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
-    val showArt = art != null && rememberUiPrefs().showIllustrations
+    val showArt = art != null && warmArtOn()
     val brush = androidx.compose.ui.graphics.SolidColor(Color.Transparent) // minimal-ui: بدون رنگ زمینه
     CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(0.dp)) {
         Box(Modifier.fillMaxWidth().background(brush)) {
@@ -1709,7 +1764,7 @@ private fun HeroBannerMinimal(
                     }
                     if (showArt) {
                         Spacer(Modifier.width(12.dp))
-                        art?.invoke(Modifier.size(88.dp))
+                        WarmArtTile(size = 72.dp, accent = c.primary, corner = 18.dp) { m -> art?.invoke(m) }
                     }
                 }
                 if (footer != null) {
@@ -1910,11 +1965,10 @@ private fun readableAccentClassic(color: Color): Color {
     else androidx.compose.ui.graphics.lerp(color, Color(0xFF4F5853), 0.22f)
 }
 
-@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun readableAccentMinimal(color: Color): Color {
-    // minimal-ui: فقط یک رنگ تأکیدی در کل برنامه؛ رنگ‌های اختصاصی درس‌ها کنار گذاشته می‌شوند.
-    return MaterialTheme.colorScheme.primary
+    // مینیمال گرم: رنگ اختصاصی هر درس برمی‌گردد، کمی نرم‌تر تا کنار زمینهٔ کاغذی آرام بماند.
+    return warmAccent(color)
 }
 
 /**

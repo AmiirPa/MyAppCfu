@@ -267,7 +267,7 @@ private fun SubjectBarsChartMinimal(items: List<SubjectSummary>) {
             verticalAlignment = Alignment.Bottom
         ) {
             items.forEachIndexed { i, s ->
-                val accent = c.primary // minimal-ui: نمودار تک‌رنگ
+                val accent = readableAccent(s.meta.color) // مینیمال گرم: رنگ نرم هر درس
                 val target = if (started) s.fraction.coerceIn(0f, 1f) else 0f
                 val v by animateFloatAsState(
                     targetValue = target,

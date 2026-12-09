@@ -307,8 +307,8 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val calmPalette = prefs.palette
     val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled, minimalUi) {
         val base = if (minimalUi) {
-            // مینیمال: یک پالت خنثی با یک رنگ تأکیدی (رنگ پویا و پالت انتخابی فقط در کلاسیک).
-            if (dark) com.example.ui.calm.ds.MinimalScheme.dark else com.example.ui.calm.ds.MinimalScheme.light
+            // مینیمال گرم: زمینهٔ کاغذی/زغالی‌سبز با رنگ تأکیدی پالت انتخابی کاربر (رنگ پویا فقط در کلاسیک).
+            if (dark) com.example.ui.calm.ds.MinimalScheme.dark(calmPalette) else com.example.ui.calm.ds.MinimalScheme.light(calmPalette)
         } else if (dynamicEnabled) {
             // Material You واقعی: همهٔ نقش‌های رنگ از تصویر زمینه می‌آیند.
             (if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
