@@ -600,15 +600,18 @@ object FlashcardAndQuizBank {
         onlySubject: String?
     ): PreparedLessonMeta? {
         if (com.example.data.catalog.OptionalLibrary1406.isPrunedFromCore(lesson.id)) return null // v7: فقط در کتابخانهٔ اختیاری
-        if (BookIndex1406.isRetired(lesson.id)) return null
-        // نگاشت‌شده = ادغام‌شده در درس دیگر: هیچ کلید LessonIdAliases درس زنده نیست (متنش در کتابخانهٔ اختیاری، بخش «نسخه‌های قبلی»).
-        if (com.example.data.LessonIdAliases.all.containsKey(lesson.id)) return null
-        if (PhiloMathBookIndex1406.isRetired(lesson.id)) return null
-        if (ArabicBookIndex1406.isRetired(lesson.id)) return null
-        if (PersianBookIndex1406.isRetired(lesson.id)) return null
-        if (SocialBookIndex1406.isRetired(lesson.id)) return null
-        if (FarhangianBookIndex1406.isRetired(lesson.id)) return null
-        if (DiniEnglishBookIndex1406.isRetired(lesson.id)) return null
+        // درس تکمیلی تألیفیِ بازگردانده (RestoredSupplementary1406): نگاشت‌های قدیمی‌اش آن را از مسیر اصلی بیرون نمی‌برند.
+        if (!RestoredSupplementary1406.isRestored(lesson.id)) {
+            if (BookIndex1406.isRetired(lesson.id)) return null
+            // نگاشت‌شده = ادغام‌شده در درس دیگر: هیچ کلید LessonIdAliases درس زنده نیست (متنش در کتابخانهٔ اختیاری، بخش «نسخه‌های قبلی»).
+            if (com.example.data.LessonIdAliases.all.containsKey(lesson.id)) return null
+            if (PhiloMathBookIndex1406.isRetired(lesson.id)) return null
+            if (ArabicBookIndex1406.isRetired(lesson.id)) return null
+            if (PersianBookIndex1406.isRetired(lesson.id)) return null
+            if (SocialBookIndex1406.isRetired(lesson.id)) return null
+            if (FarhangianBookIndex1406.isRetired(lesson.id)) return null
+            if (DiniEnglishBookIndex1406.isRetired(lesson.id)) return null
+        }
         val normSubjectId = lesson.normalizedSubjectId()
         if (normSubjectId !in allowedSubjects) return null
         if (onlySubject != null && normSubjectId != onlySubject) return null
@@ -654,6 +657,9 @@ object FlashcardAndQuizBank {
         subjectGroup.sortWith(LESSON_META_COMPARATOR)
         val topoOrdered = enforceTopologicalPrerequisiteOrder(subjectGroup)
         val perFolderCounter = HashMap<Int, Int>()
+        // درس تکمیلی بازگردانده هم‌شمارهٔ درس کتابِ هدفش می‌شود (RestoredSupplementary1406.anchorTarget).
+        val rawSectionById = HashMap<String, Int>()
+        for (m in subjectGroup) if (m.lesson.sectionNumber > 0) rawSectionById[m.lesson.id] = m.lesson.sectionNumber
         for (globalIdx in topoOrdered.indices) {
             val meta = topoOrdered[globalIdx]
             val lesson = meta.lesson
@@ -662,6 +668,7 @@ object FlashcardAndQuizBank {
             perFolderCounter[folderNum] = bookLessonNum
 
             val bookSlot = BookIndex1406.slot(lesson.id)
+            val restoredAnchor = RestoredSupplementary1406.anchorTarget(lesson.id)?.let { rawSectionById[it] }
             val effectiveLessonNum = if (bookSlot != null && bookSlot.isBookLesson) bookSlot.lesson else bookLessonNum
             val persianStep = intToPersianDigits(effectiveLessonNum)
             val cleanBadge = LEADING_BADGE_REGEX.replace(lesson.levelBadge, "").trim()
@@ -745,6 +752,7 @@ object FlashcardAndQuizBank {
                 orderIndex = globalIdx + 1,
                 // شمارهٔ رسمی کتاب از جایگاه BookIndex1406 (60fe515)؛ درس‌های نمایه‌های v7 شمارهٔ خودشان را دارند.
                 sectionNumber = when {
+                    restoredAnchor != null -> restoredAnchor
                     bookSlot != null -> bookSlot.lesson
                     v7Book -> lesson.sectionNumber
                     else -> bookLessonNum
@@ -752,6 +760,7 @@ object FlashcardAndQuizBank {
                 title = normalizedTitle,
                 subtitle = normalizedSubtitle,
                 levelBadge = when {
+                    RestoredSupplementary1406.isRestored(lesson.id) -> "${RestoredSupplementary1406.BADGE} • $cleanBadge"
                     bookSlot != null && bookSlot.isBookLesson -> "درس ${intToPersianDigits(bookSlot.lesson)} کتاب • $cleanBadge"
                     bookSlot != null -> "تکمیلی • $cleanBadge"
                     v7Book -> lesson.levelBadge
