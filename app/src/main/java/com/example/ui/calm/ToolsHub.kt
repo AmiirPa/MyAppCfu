@@ -224,7 +224,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.hubSectionMinimal(
         }
     }
 }
-}
 
 private fun androidx.compose.foundation.lazy.LazyListScope.hubSection(
     key: String,
