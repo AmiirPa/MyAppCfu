@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +63,28 @@ fun ArtHeaderStrip(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null
 ) {
+    if (com.example.ui.calm.ds.minimalModern()) {
+        // مینیمال مدرن: سربرگ روی همان سطح کارت، با نقطهٔ رنگی کوچک؛ بدون گرادیان، بافت و تصویر متحرک.
+        val c = MaterialTheme.colorScheme
+        Row(
+            modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(com.example.ui.calm.readableAccent(accent)))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!subtitle.isNullOrBlank()) {
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            if (trailing != null) {
+                Spacer(Modifier.width(8.dp))
+                trailing()
+            }
+        }
+        return
+    }
     val gradient = rememberHeroGradient(accent)
     Box(modifier.fillMaxWidth().background(Brush.linearGradient(gradient)).heightIn(min = 76.dp)) {
         HeroTexture(Modifier.matchParentSize())
@@ -100,13 +123,16 @@ fun ArtSectionFrame(
 ) {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
-    val shape = RoundedCornerShape(28.dp)
+    val minimal = com.example.ui.calm.ds.minimalModern()
+    val shape = RoundedCornerShape(if (minimal) com.example.ui.calm.ds.Minimal.card else 28.dp)
+    val line = com.example.ui.calm.ds.hairline()
     Column(
         modifier
             .fillMaxWidth()
-            .darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 28.dp, spread = 8.dp)
+            .then(if (minimal) Modifier else Modifier.darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 28.dp, spread = 8.dp))
             .clip(shape)
-            .background(if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest)
+            .background(if (minimal) c.surface else if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest)
+            .then(if (minimal) Modifier.border(line, c.outlineVariant, shape) else Modifier)
             .let { if (tag != null) it.testTag(tag) else it }
     ) {
         ArtHeaderStrip(title, subtitle, accent, glyph)
@@ -134,13 +160,16 @@ fun ExpandableArtEntry(
     val turn by animateFloatAsState(if (open) 180f else 0f, if (reduce) tween(0) else tween(220), label = "artEntryChevron")
     val c = MaterialTheme.colorScheme
     val dark = c.background.red < 0.5f
-    val shape = RoundedCornerShape(26.dp)
+    val minimal = com.example.ui.calm.ds.minimalModern()
+    val shape = RoundedCornerShape(if (minimal) com.example.ui.calm.ds.Minimal.card else 26.dp)
+    val line = com.example.ui.calm.ds.hairline()
     Column(
         modifier
             .fillMaxWidth()
-            .darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 26.dp, spread = 8.dp)
+            .then(if (minimal) Modifier else Modifier.darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 26.dp, spread = 8.dp))
             .clip(shape)
-            .background(if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest)
+            .background(if (minimal) c.surface else if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest)
+            .then(if (minimal) Modifier.border(line, c.outlineVariant, shape) else Modifier)
             .let { if (tag != null) it.testTag(tag) else it }
     ) {
         ArtHeaderStrip(
@@ -152,8 +181,8 @@ fun ExpandableArtEntry(
                 .clickable(role = Role.Button) { open = !open }
                 .semantics { stateDescription = if (open) "باز" else "بسته" },
             trailing = {
-                Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = Color.White, modifier = Modifier.rotate(turn))
+                Box(Modifier.size(34.dp).clip(CircleShape).background(if (minimal) c.surfaceContainer else Color.White.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = if (minimal) c.onSurfaceVariant else Color.White, modifier = Modifier.rotate(turn))
                 }
             }
         )

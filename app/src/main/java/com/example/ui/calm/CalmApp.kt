@@ -379,7 +379,9 @@ fun CalmAppRoot(
             else -> 840.dp
         }
 
-        if (!immersive) {
+        // مینیمال مدرن: زمینهٔ تخت و آرام؛ صحنه‌های پس‌زمینه و هالهٔ شب کشیده نمی‌شوند
+        // (انتخاب پس‌زمینهٔ کاربر حفظ می‌شود و با خاموش‌کردن کلید برمی‌گردد).
+        if (!immersive && !com.example.ui.calm.ds.minimalModern()) {
             // شب: هالهٔ رنگی و ذرات نور بسیار ظریف زیر همهٔ صفحه‌ها (فقط تم تیره/مشکی).
             com.example.ui.calm.art.NightAmbience(Modifier.fillMaxSize())
             com.example.ui.calm.art.backgrounds.AppBackgroundHost(com.example.ui.calm.art.backgrounds.backgroundSubjectOf(top))

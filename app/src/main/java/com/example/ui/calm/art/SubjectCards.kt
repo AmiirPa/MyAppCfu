@@ -120,16 +120,20 @@ fun IllustratedSubjectCard(
     val showArt = rememberUiPrefs().showIllustrations
     // perf: کارت‌های فهرست هیچ حلقهٔ انیمیشنی ندارند (LazyColumn بلند، اسکرول روان).
     val tint = remember(accent, dark) { if (dark) lerp(accent, Color.White, 0.35f) else lerp(accent, Color(0xFF3A4140), 0.15f) }
-    val shape = RoundedCornerShape(26.dp)
+    // مینیمال مدرن: کارت تخت با خط مویی خنثی؛ بدون موج رنگی، هاله و سایه. جلد کتاب تنها رنگِ محتواست.
+    val minimal = com.example.ui.calm.ds.minimalModern()
+    val shape = RoundedCornerShape(if (minimal) com.example.ui.calm.ds.Minimal.card else 26.dp)
     Surface(
         onClick = onClick,
         shape = shape,
-        color = if (dark) c.surfaceContainer else c.surfaceContainerLowest,
-        border = BorderStroke(0.8.dp, tint.copy(alpha = if (dark) 0.40f else 0.22f)),
-        shadowElevation = if (dark) 0.dp else 4.dp,
-        modifier = modifier.darkGlow(tint, dark, radius = 26.dp, spread = 8.dp)
+        color = if (minimal) c.surface else if (dark) c.surfaceContainer else c.surfaceContainerLowest,
+        border = if (minimal) BorderStroke(com.example.ui.calm.ds.hairline(), c.outlineVariant)
+        else BorderStroke(0.8.dp, tint.copy(alpha = if (dark) 0.40f else 0.22f)),
+        shadowElevation = if (dark || minimal) 0.dp else 4.dp,
+        modifier = if (minimal) modifier else modifier.darkGlow(tint, dark, radius = 26.dp, spread = 8.dp)
     ) {
         Box(Modifier.fillMaxWidth().heightIn(min = 104.dp)) {
+            if (!minimal) {
             // موج رنگی درس در سمت شروع (راست در RTL) + دایره‌های عمق
             // perf: گرادیان‌ها یک بار برای هر اندازه/جهت ساخته می‌شوند (drawWithCache)؛ هر رسم بدون تخصیص.
             Box(
@@ -151,6 +155,7 @@ fun IllustratedSubjectCard(
                     }
                 }
             )
+            }
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -178,7 +183,7 @@ fun IllustratedSubjectCard(
                     Text(
                         title,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.ExtraBold,
                         color = c.onSurface,
                         maxLines = 4,
                         overflow = TextOverflow.Ellipsis
@@ -196,17 +201,17 @@ fun IllustratedSubjectCard(
                         Text(
                             badge,
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = tint,
+                            fontWeight = if (minimal) FontWeight.Medium else FontWeight.Bold,
+                            color = if (minimal) c.onSurfaceVariant else tint,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(tint.copy(alpha = if (dark) 0.18f else 0.10f))
+                                .background(if (minimal) c.surfaceContainer else tint.copy(alpha = if (dark) 0.18f else 0.10f))
                                 .padding(horizontal = 10.dp, vertical = 3.dp)
                         )
                     }
                 }
                 Spacer(Modifier.width(10.dp))
-                MiniProgressRing(fraction, tint, Modifier.size(44.dp))
+                MiniProgressRing(fraction, if (minimal) c.primary else tint, Modifier.size(44.dp))
             }
         }
     }
@@ -217,7 +222,8 @@ fun IllustratedSubjectCard(
 fun MiniProgressRing(fraction: Float, color: Color, modifier: Modifier = Modifier) {
     val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val f = fraction.coerceIn(0f, 1f)
-    val colors = remember(color) { listOf(color, Vivid.hueShift(color, 40f)) }
+    val minimal = com.example.ui.calm.ds.minimalModern()
+    val colors = remember(color, minimal) { if (minimal) listOf(color, color) else listOf(color, Vivid.hueShift(color, 40f)) }
     Box(modifier, contentAlignment = Alignment.Center) {
         GradientProgressRing(fraction = f, colors = colors, track = track, stroke = 4.dp, modifier = Modifier.fillMaxSize())
         Text(

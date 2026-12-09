@@ -16,6 +16,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.PathFillType
@@ -1386,6 +1388,10 @@ fun SubjectSvgBadge(
 /** کاشی گرادیانی براق (پایهٔ همهٔ آیکون‌های رنگی). */
 @Composable
 fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    if (com.example.ui.calm.ds.minimalModern()) {
+        MinimalIconTile(size = size, shape = shape, modifier = modifier, content = content)
+        return
+    }
     // رنگ‌های روشن (پالت‌های تیره) کمی تیره می‌شوند تا آیکون سفید همیشه خوانا باشد.
     val lum = accent.luminance()
     val base = if (lum > 0.40f) androidx.compose.ui.graphics.lerp(accent, Color.Black, ((lum - 0.40f) * 1.6f + 0.25f).coerceAtMost(0.6f)) else accent
@@ -1416,6 +1422,35 @@ fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, 
             },
         contentAlignment = Alignment.Center
     ) { content() }
+}
+
+/**
+ * کاشی آیکون «مینیمال مدرن»: سطح خنثی تخت + خط مویی، آیکون به رنگ متن (تک‌رنگ).
+ * آیکون‌های سفیدِ فراخوان‌ها با ترکیب SrcIn در یک لایهٔ کوچک به رنگ متن درمی‌آیند؛
+ * فقط در مرحلهٔ رسم و بدون تخصیص در هر فریم.
+ */
+@Composable
+private fun MinimalIconTile(size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier, content: @Composable () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val ink = c.onSurface
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(c.surfaceContainer)
+            .border(com.example.ui.calm.ds.hairline(), c.outlineVariant, shape),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            Modifier
+                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(ink, blendMode = androidx.compose.ui.graphics.BlendMode.SrcIn)
+                },
+            contentAlignment = Alignment.Center
+        ) { content() }
+    }
 }
 
 /**
