@@ -43,6 +43,10 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -60,6 +64,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -173,6 +178,47 @@ fun SmartPlannerAndRoadmapScreen(
         }
     }
 
+    // ── برنامه‌ریز کنکور (ماژول :planner) یکپارچه با همین صفحه: «امروز»، «درس‌ها»، «آزمون و ابزار» و «تنظیمات» بخش‌های
+    // برنامهٔ کتاب‌محور (کتاب‌ها و صفحه‌های رسمی، تاریخ‌های exam.json، مرور فاصله‌دار، زنگ‌ها، ویجت‌ها و همهٔ تنظیمات)
+    // هستند؛ «نقشهٔ راه» و «هفتگی و ضرایب» همان بخش‌های قبلی‌اند. هدف آزمون (کنکور/فرهنگیان/هر دو) فقط این‌جا در
+    // پروفایل برنامه‌ریز تنظیم می‌شود و به برنامهٔ کتاب‌محور می‌رسد. زیر اندروید ۸ فقط سه بخش قبلی هست. ──
+    val plannerRoute by com.example.planner.bridge.PlannerLaunch.pendingRoute.collectAsState()
+    val konkurAvailable = com.example.planner.bridge.PlannerLaunch.available
+    androidx.compose.runtime.LaunchedEffect(plannerRoute) { if (plannerRoute != null && konkurAvailable) selectedSection = 0 }
+    androidx.compose.runtime.LaunchedEffect(profile.goal, konkurAvailable) {
+        if (konkurAvailable) com.example.planner.bridge.PlannerLaunch.applyGoal(context, profile.goal)
+    }
+    val konkurTab: String? = when (selectedSection) {
+        0 -> "today"; KONKUR_LESSONS -> "lessons"; KONKUR_TESTS -> "tests"; KONKUR_SETTINGS -> "settings"; else -> null
+    }
+    if (konkurAvailable && konkurTab != null) {
+        androidx.compose.foundation.layout.Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("smart_planner_roadmap_screen")
+        ) {
+            Spacer(Modifier.height(8.dp))
+            PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it }, konkur = true)
+            Spacer(Modifier.height(8.dp))
+            ir.konkur.planner.ui.KonkurPlannerSection(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .testTag("konkur_planner_section"),
+                tab = konkurTab,
+                onTab = { t ->
+                    selectedSection = when (t) {
+                        "lessons" -> KONKUR_LESSONS; "tests" -> KONKUR_TESTS; "settings" -> KONKUR_SETTINGS; else -> 0
+                    }
+                },
+                route = plannerRoute?.route,
+                trusted = plannerRoute?.trusted == true,
+                onRouteConsumed = { com.example.planner.bridge.PlannerLaunch.consumeRoute() }
+            )
+        }
+        return
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -209,7 +255,8 @@ fun SmartPlannerAndRoadmapScreen(
             Spacer(Modifier.height(14.dp))
             PlannerSectionSwitcher(
                 selected = selectedSection,
-                onSelect = { selectedSection = it }
+                onSelect = { selectedSection = it },
+                konkur = konkurAvailable
             )
             Spacer(Modifier.height(14.dp))
         }
@@ -658,13 +705,26 @@ private fun SmartProfileConfiguratorCard(
     }
 }
 
+/** بخش‌های برنامه‌ریز کنکور در همین صفحه (۰ = امروز؛ ۱ و ۲ نقشهٔ راه و هفتگیِ قبلی) */
+private const val KONKUR_LESSONS = 10
+private const val KONKUR_TESTS = 11
+private const val KONKUR_SETTINGS = 12
+
 @Composable
 private fun PlannerSectionSwitcher(
     selected: Int,
-    onSelect: (Int) -> Unit
+    onSelect: (Int) -> Unit,
+    konkur: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
-    val tabs = listOf(
+    val tabs = if (konkur) listOf(
+        Triple(0, "امروز", Icons.Filled.Schedule),
+        Triple(KONKUR_LESSONS, "درس‌ها و پیشرفت", Icons.AutoMirrored.Filled.MenuBook),
+        Triple(KONKUR_TESTS, "آزمون و ابزار", Icons.Filled.Quiz),
+        Triple(1, "نقشهٔ راه ۱۴۰۶", Icons.Filled.Explore),
+        Triple(2, "هفتگی و ضرایب", Icons.Filled.CalendarMonth),
+        Triple(KONKUR_SETTINGS, "تنظیمات برنامه", Icons.Filled.Settings)
+    ) else listOf(
         Triple(0, "برنامهٔ امروز", Icons.Filled.Schedule),
         Triple(1, "نقشهٔ راه ۱۴۰۶", Icons.Filled.Explore),
         Triple(2, "هفتگی و ضرایب", Icons.Filled.CalendarMonth)
@@ -680,6 +740,7 @@ private fun PlannerSectionSwitcher(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (konkur) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -690,7 +751,7 @@ private fun PlannerSectionSwitcher(
                     shape = RoundedCornerShape(14.dp),
                     color = if (isSelected) colors.primary else Color.Transparent,
                     modifier = Modifier
-                        .weight(1f)
+                        .then(if (konkur) Modifier.widthIn(min = 92.dp) else Modifier.weight(1f))
                         .height(44.dp)
                         .testTag("planner_tab_$idx")
                 ) {

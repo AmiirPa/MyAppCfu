@@ -382,7 +382,15 @@ class KonkoorViewModel(
     private fun refreshFocusState() {
         val sessions = focusStore?.sessions?.value ?: emptyList()
         val today = StreakCalculator.todayEpochDay()
-        _focusMinutesToday.value = FocusSessionLogic.netFocusMinutes(sessions, today)
+        val own = FocusSessionLogic.netFocusMinutes(sessions, today)
+        _focusMinutesToday.value = own
+        // one focus timer (Android 8+): the planner's focus sessions are today's study minutes; the larger count wins
+        com.example.planner.bridge.PlannerLaunch.context()?.takeIf { com.example.planner.bridge.PlannerLaunch.available }?.let { c ->
+            viewModelScope.launch {
+                val p = com.example.planner.bridge.PlannerLaunch.plannerMinutesToday(c)
+                if (p > _focusMinutesToday.value) _focusMinutesToday.value = maxOf(own, p)
+            }
+        }
         _focusSessionsToday.value = FocusSessionLogic.sessionsForDay(sessions, today).size
         _focusInterruptionsToday.value = FocusSessionLogic.interruptionsForDay(sessions, today)
     }
@@ -542,7 +550,10 @@ class KonkoorViewModel(
         refreshAchievements()
         val engine = adaptiveEngine ?: return
         val today = StreakCalculator.todayEpochDay()
-        _adaptiveReviewQueue.value = engine.todaysReviewQueue(MAX_ADAPTIVE_QUEUE_ITEMS, today)
+        // one review system (Android 8+): textbook lessons are reviewed in the planner's «برنامه‌ی امروز», not listed here again
+        _adaptiveReviewQueue.value = engine.todaysReviewQueue(MAX_ADAPTIVE_QUEUE_ITEMS, today).let { q ->
+            com.example.planner.bridge.PlannerLaunch.context()?.let { c -> com.example.planner.bridge.PlannerReviewOwner.withoutPlannerLessons(c, q) } ?: q
+        }
         _adaptiveReviewCards.value = engine.reviewCards.value
         _adaptiveDailyPlan.value = engine.todaysPlan(today)
         _adaptiveExamAttempts.value = engine.examAttempts.value
@@ -965,6 +976,8 @@ class KonkoorViewModel(
         userNote: String,
         masteryPercent: Int
     ) {
+        // v58.1: was it complete before? unticking «تمام شد» also reaches the planner (it takes back what it added)
+        val wasCompleted = uiState.value.lessonProgressMap[lesson.id]?.isCompleted == true
         localStore?.saveLessonProgress(
             lessonId = lesson.id,
             subjectId = lesson.subjectId,
@@ -987,7 +1000,58 @@ class KonkoorViewModel(
         // تکمیل درس به‌تنهایی «تلاش سؤال» نیست؛ هیچ تلاشی ساخته نمی‌شود،
         // فقط وضعیت تطبیقی با شواهد تازه در پس‌زمینه بازخوانی می‌شود.
         scheduleAdaptiveRefresh()
+        // merge: a lesson finished here closes / credits the matching Konkur planner sessions right away (not only on onStop)
+        if (isCompleted || wasCompleted) com.example.planner.bridge.PlannerLaunch.onProgressMaybeChanged()
         _statusMessage.value = if (isCompleted) "درس با موفقیت تکمیل و ذخیره شد!" else "یادداشت و وضعیت درس ذخیره شد."
+    }
+
+    /**
+     * Merge (Konkur planner → app): the student logged this lesson's textbook reading as done in the planner. Completes it
+     * here exactly like the lesson screen does (local + cloud + adaptive refresh), keeping bookmark / note / mastery, and
+     * never un-completes. Called on the main thread by PlannerProgressHub. No toast: the student acted in the planner.
+     */
+    fun applyPlannerLessonDone(lesson: ZeroLesson) {
+        val current = uiState.value.lessonProgressMap[lesson.id]
+        if (current?.isCompleted == true) return
+        val note = current?.userNote ?: ""
+        val mastery = current?.masteryPercent ?: 0
+        val bookmarked = current?.isBookmarked ?: false
+        localStore?.saveLessonProgress(lesson.id, lesson.subjectId, true, bookmarked, note, mastery)
+        launchCloudWrite(
+            PendingCloudWrite(
+                kind = CloudWriteKind.SAVE_LESSON,
+                lessonId = lesson.id,
+                subjectId = lesson.subjectId,
+                isCompleted = true,
+                isBookmarked = bookmarked,
+                userNote = note,
+                masteryPercent = mastery
+            )
+        )
+        scheduleAdaptiveRefresh()
+    }
+
+    /** Merge (Konkur planner → app): a planner review of [lessonId] moves this lesson's review box once (see AdaptiveEngine.recordPlannerReview). */
+    fun applyPlannerReview(lessonId: String) {
+        val moved = adaptiveEngine?.recordPlannerReview(lessonId) ?: false
+        if (moved) scheduleAdaptiveRefresh()
+    }
+
+    /** Merge (Konkur planner → app): a planner test block logged with answers becomes one of this app's test results. */
+    fun recordPlannerTestResult(subjectId: String, title: String, correct: Int, total: Int) {
+        if (total <= 0) return
+        localStore?.recordExamResult(subjectId = subjectId, subjectTitle = title, correctCount = correct, totalCount = total)
+        launchCloudWrite(
+            PendingCloudWrite(
+                kind = CloudWriteKind.RECORD_EXAM,
+                subjectId = subjectId,
+                subjectTitle = title,
+                correctCount = correct,
+                totalCount = total,
+                docId = PendingCloudWrite.newDocId("exam_")
+            )
+        )
+        scheduleAdaptiveRefresh()
     }
 
     fun toggleBookmark(lesson: ZeroLesson) {

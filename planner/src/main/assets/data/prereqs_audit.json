@@ -1,0 +1,1651 @@
+{
+ "schema": "prereqs_audit.v1",
+ "generated": "1405-09-09",
+ "node_format": "bookId:lessonN (از books.json) یا PREREQ:<foundation_id>",
+ "kind_legend": {
+  "hard": "قفل: قبل از تمام شدن pass1 پیش‌نیاز برنامه نشود",
+  "soft": "ترجیح ترتیب؛ اگر زمان کم است می‌شکند",
+  "none": "آزاد"
+ },
+ "confidence_legend": {
+  "high": "از منبع fetched صریح (darsbama) یا ساختار کتاب",
+  "medium": "منبع snippet یا منطق محتوای کتاب",
+  "low": "حدس مشاور"
+ },
+ "sources": {
+  "darsbama_fetched": "https://darsbama.com/humanities-konkur-study-order/",
+  "book_snippet": "https://media.faab.ir/blog/pdf/1403/06/21/arabi-yazdahom-ensani.pdf (snippet پیش‌گفتار عربی ۱۱)",
+  "book": "data/books.json + strategy_v5.topic_maps",
+  "derived": "استنتاج مشاور"
+ },
+ "global_rules_fa": [
+  "هر مادهٔ دارای جریان نهایی (دوازدهم، و یازدهم برای ترمیم) دو جریان موازی دارد: پایه (دهم→یازدهم) و نهایی؛ نسبت ۱:۱ تا پایان دی، ۲:۱ به نفع نهایی تا خرداد.",
+  "یال hard را موتور باید به‌صورت قفل اجرا کند؛ soft فقط روی ترتیب اثر دارد.",
+  "دریل/MICRO/تشریحی یک درس پس از unlocked شدن (pass1 همان درس) مجاز است.",
+  "پیش‌نیازهای پایهٔ ۷–۹ (ریاضی، عربی، Prospect) ≤ ۳ هفته و همیشه موازی با یک درس کتاب پایهٔ ۱۰."
+ ],
+ "subjects": {
+  "literature": {
+   "title_fa": "علوم و فنون ادبی",
+   "tracks": {
+    "aroz": [
+     "fonoon10:2",
+     "fonoon10:5",
+     "fonoon10:8",
+     "fonoon10:11",
+     "fonoon11:2",
+     "fonoon11:5",
+     "fonoon11:8",
+     "fonoon11:11",
+     "fonoon12:2",
+     "fonoon12:5",
+     "fonoon12:8",
+     "fonoon12:11"
+    ],
+    "arayeh": [
+     "fonoon10:3",
+     "fonoon10:6",
+     "fonoon10:9",
+     "fonoon10:12",
+     "fonoon11:3",
+     "fonoon11:6",
+     "fonoon11:9",
+     "fonoon11:12",
+     "fonoon12:3",
+     "fonoon12:6",
+     "fonoon12:9",
+     "fonoon12:12"
+    ],
+    "tarikh_sabk": [
+     "fonoon10:1",
+     "fonoon10:4",
+     "fonoon10:7",
+     "fonoon10:10",
+     "fonoon11:1",
+     "fonoon11:4",
+     "fonoon11:7",
+     "fonoon11:10",
+     "fonoon12:1",
+     "fonoon12:4",
+     "fonoon12:7",
+     "fonoon12:10"
+    ]
+   },
+   "edges": [
+    {
+     "lesson": "fonoon10:8",
+     "requires": [
+      "PREREQ:aroz_haja",
+      "fonoon10:2",
+      "fonoon10:5"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "وزن بعد از سازه‌های شعر و هماهنگی پاره‌ها؛ هجا و خط عروضی پایه"
+    },
+    {
+     "lesson": "fonoon10:11",
+     "requires": [
+      "fonoon10:8"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "fonoon11:2",
+     "requires": [
+      "fonoon10:8"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "پایه‌های آوایی روی تقطیع و وزن دهم سوار است"
+    },
+    {
+     "lesson": "fonoon11:5",
+     "requires": [
+      "fonoon11:2"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "fonoon11:8",
+     "requires": [
+      "fonoon11:5"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "fonoon11:11",
+     "requires": [
+      "fonoon11:8"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "fonoon12:2",
+     "requires": [
+      "fonoon11:2",
+      "fonoon11:5",
+      "fonoon11:8"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "ناهمسان بعد از همسان"
+    },
+    {
+     "lesson": "fonoon12:5",
+     "requires": [
+      "fonoon12:2"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "fonoon12:8",
+     "requires": [
+      "fonoon12:5"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "fonoon12:11",
+     "requires": [
+      "fonoon12:2"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": "وزن نیمایی بعد از ناهمسان"
+    },
+    {
+     "lesson": "fonoon11:9",
+     "requires": [
+      "fonoon11:3"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "استعاره بعد از تشبیه"
+    },
+    {
+     "lesson": "fonoon11:12",
+     "requires": [
+      "fonoon11:6"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": "کنایه بعد از مجاز"
+    },
+    {
+     "lesson": "fonoon12:3",
+     "requires": [
+      "fonoon11:3",
+      "fonoon11:9"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "آرایه‌های معنایی دوازدهم چند آرایه را در یک بیت ترکیب می‌کنند"
+    },
+    {
+     "lesson": "fonoon10:12",
+     "requires": [
+      "fonoon10:3"
+     ],
+     "kind": "soft",
+     "confidence": "low",
+     "source": "derived",
+     "why_fa": "جناس از واژه‌آرایی؛ وابستگی ضعیف (darsbama: جناس به استعاره نیاز ندارد)"
+    },
+    {
+     "lesson": "fonoon10:4",
+     "requires": [
+      "fonoon10:1"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "مبانی تحلیل متن اول، سپس دوره‌ها به ترتیب زمانی"
+    },
+    {
+     "lesson": "fonoon11:1",
+     "requires": [
+      "fonoon10:10"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "ترتیب زمانی سبک‌ها: خراسانی → عراقی → هندی → بازگشت → معاصر"
+    },
+    {
+     "lesson": "fonoon12:1",
+     "requires": [
+      "fonoon11:10"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    }
+   ],
+   "zero_start_fa": "سه مسیر موازی: هفته ۱–۳ عروض پایه (هجا) + فنون ۱۰ درس ۲ و ۵؛ آرایه از فنون ۱۰ درس ۳؛ تاریخ ادبیات از فنون ۱۰ درس ۱. فنون ۱۲ درس ۲ تا تسلط بر همسان‌ها قفل.",
+   "engine_observed_fa": "موتور fonoon10:8 را بدون 2 و 5 آورد و دریل تقطیع را قبل از آن فعال کرد."
+  },
+  "math": {
+   "title_fa": "ریاضی و آمار",
+   "tracks": {
+    "algebra_function": [
+     "PREREQ:math7_integers",
+     "PREREQ:math7_algebra",
+     "PREREQ:math8_powers_roots",
+     "PREREQ:math8_fractions",
+     "PREREQ:math9_identities",
+     "riazi10:1",
+     "riazi10:2",
+     "riazi10:3",
+     "riazi10:4",
+     "riazi10:5",
+     "riazi10:6",
+     "riazi10:7",
+     "riazi11:3",
+     "riazi11:4",
+     "riazi11:5",
+     "riazi12:4",
+     "riazi12:5",
+     "riazi12:6",
+     "riazi12:7",
+     "riazi12:8"
+    ],
+    "statistics_probability": [
+     "riazi10:8",
+     "riazi10:9",
+     "riazi10:10",
+     "riazi10:11",
+     "riazi10:12",
+     "riazi11:6",
+     "riazi11:7",
+     "riazi12:1",
+     "riazi12:2",
+     "riazi12:3"
+    ],
+    "logic": [
+     "riazi11:1",
+     "riazi11:2"
+    ]
+   },
+   "edges": [
+    {
+     "lesson": "riazi10:1",
+     "requires": [
+      "PREREQ:math7_algebra",
+      "PREREQ:math9_identities"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "عبارت جبری و معادله روی توان، اتحاد و محاسبات پایه"
+    },
+    {
+     "lesson": "riazi10:2",
+     "requires": [
+      "riazi10:1"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi10:3",
+     "requires": [
+      "riazi10:2"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi10:4",
+     "requires": [
+      "riazi10:1"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "تابع بعد از معادله و مختصات"
+    },
+    {
+     "lesson": "riazi10:5",
+     "requires": [
+      "riazi10:4"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi10:6",
+     "requires": [
+      "riazi10:5"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi10:7",
+     "requires": [
+      "riazi10:6",
+      "riazi10:2"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi11:3",
+     "requires": [
+      "riazi10:4",
+      "riazi10:5",
+      "riazi10:6"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "توابع چندضابطه‌ای بعد از مفهوم و نمودار تابع دهم"
+    },
+    {
+     "lesson": "riazi11:4",
+     "requires": [
+      "riazi11:3"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi11:5",
+     "requires": [
+      "riazi11:3"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi11:1",
+     "requires": [
+      "mantegh10:6"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": "گزاره‌ها با منطق دهم ارتباط مفهومی دارند (darsbama)"
+    },
+    {
+     "lesson": "riazi11:6",
+     "requires": [
+      "riazi10:9",
+      "riazi10:10"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "شاخص‌های آماری روی گرایش به مرکز و پراکندگی دهم"
+    },
+    {
+     "lesson": "riazi12:1",
+     "requires": [
+      "PREREQ:math7_integers"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "شمارش فقط حساب پایه می‌خواهد؛ مناسب شروع زودهنگام برای ZERO"
+    },
+    {
+     "lesson": "riazi12:2",
+     "requires": [
+      "riazi12:1"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi12:3",
+     "requires": [
+      "riazi10:8",
+      "riazi11:6"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi12:4",
+     "requires": [
+      "riazi10:6"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "الگوی خطی روی تابع خطی"
+    },
+    {
+     "lesson": "riazi12:5",
+     "requires": [
+      "riazi12:4"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi12:6",
+     "requires": [
+      "riazi12:5"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi12:7",
+     "requires": [
+      "PREREQ:math8_powers_roots"
+     ],
+     "kind": "hard",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": ""
+    },
+    {
+     "lesson": "riazi12:8",
+     "requires": [
+      "riazi12:7",
+      "riazi12:6"
+     ],
+     "kind": "hard",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": ""
+    }
+   ],
+   "zero_start_fa": "دو جریان موازی از هفته ۲: (الف) جبر پایه ۷–۹ ← ریاضی ۱۰ فصل ۱ (ب) آمار: ریاضی ۱۰ درس ۸–۱۲ و ریاضی ۱۲ شمارش/احتمال که پیش‌نیاز جبری کمی دارند.",
+   "engine_observed_fa": "۴ هفته فقط پیش‌نیاز هفتم/هشتم؛ مسیر آمار اصلاً فعال نشد."
+  },
+  "arabic": {
+   "title_fa": "عربی تخصصی",
+   "tracks": {
+    "main": [
+     "PREREQ:ar7_ism",
+     "PREREQ:ar7_fel_mazi",
+     "PREREQ:ar8_mozare_amr",
+     "PREREQ:ar9_naghsh",
+     "arabi10:1",
+     "arabi10:2",
+     "arabi10:3",
+     "arabi10:4",
+     "arabi10:5",
+     "arabi10:6",
+     "arabi10:7",
+     "arabi10:8",
+     "arabi11:1",
+     "arabi11:2",
+     "arabi11:3",
+     "arabi11:4",
+     "arabi11:5",
+     "arabi11:6",
+     "arabi11:7",
+     "arabi12:1",
+     "arabi12:2",
+     "arabi12:3",
+     "arabi12:4",
+     "arabi12:5"
+    ],
+    "vocab_translation": "موازی و روزانه از واژه‌نامهٔ درس‌های خوانده‌شده"
+   },
+   "edges": [
+    {
+     "lesson": "arabi10:1",
+     "requires": [
+      "PREREQ:ar7_ism",
+      "PREREQ:ar7_fel_mazi"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "book+darsbama",
+     "why_fa": "درس ۱ دهم مرور صیغه‌هاست؛ پیش‌نیاز هفتم را موازی با آن بخوان"
+    },
+    {
+     "lesson": "arabi10:3",
+     "requires": [
+      "arabi10:1"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "ثلاثی مجرد/مزید روی صیغه‌ها"
+    },
+    {
+     "lesson": "arabi10:4",
+     "requires": [
+      "arabi10:3"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "arabi10:5",
+     "requires": [
+      "arabi10:1"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "ساختار جمله"
+    },
+    {
+     "lesson": "arabi10:6",
+     "requires": [
+      "arabi10:5"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "اعراب اجزای جمله بعد از جملهٔ اسمیه/فعلیه"
+    },
+    {
+     "lesson": "arabi10:7",
+     "requires": [
+      "arabi10:3",
+      "arabi10:4",
+      "arabi10:6"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "مجهول: ساخت فعل + فاعل/نائب فاعل"
+    },
+    {
+     "lesson": "arabi11:1",
+     "requires": [
+      "arabi10:3",
+      "arabi10:4"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "book_snippet",
+     "why_fa": "اسم تفضیل/مکان روی وزن و ریشه (پیش‌گفتار کتاب ۱۱: دانش‌آموز وزن و ریشه را دیده)"
+    },
+    {
+     "lesson": "arabi11:2",
+     "requires": [
+      "arabi10:3",
+      "arabi10:4"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "book_snippet",
+     "why_fa": ""
+    },
+    {
+     "lesson": "arabi11:3",
+     "requires": [
+      "arabi10:1",
+      "arabi10:6"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": ""
+    },
+    {
+     "lesson": "arabi11:4",
+     "requires": [
+      "arabi10:6",
+      "PREREQ:ar8_mozare_amr"
+     ],
+     "kind": "hard",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "مضارع منصوب روی اعراب و صیغهٔ مضارع"
+    },
+    {
+     "lesson": "arabi11:6",
+     "requires": [
+      "arabi11:4"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": ""
+    },
+    {
+     "lesson": "arabi11:7",
+     "requires": [
+      "arabi10:5",
+      "arabi10:6"
+     ],
+     "kind": "hard",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "افعال ناقصه روی مبتدا/خبر"
+    },
+    {
+     "lesson": "arabi12:1",
+     "requires": [
+      "arabi10:5",
+      "arabi10:6",
+      "arabi11:7"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "book_snippet+derived",
+     "why_fa": "حروف مشبهه: اسم و خبر؛ قرینهٔ افعال ناقصه"
+    },
+    {
+     "lesson": "arabi12:2",
+     "requires": [
+      "arabi11:2",
+      "arabi10:6"
+     ],
+     "kind": "hard",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "حال اغلب اسم فاعل/مفعول منصوب"
+    },
+    {
+     "lesson": "arabi12:3",
+     "requires": [
+      "arabi10:6"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": ""
+    },
+    {
+     "lesson": "arabi12:4",
+     "requires": [
+      "arabi10:3",
+      "arabi10:4"
+     ],
+     "kind": "hard",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "مفعول مطلق از مصدر همان فعل (باب‌ها)"
+    },
+    {
+     "lesson": "arabi12:5",
+     "requires": [
+      "arabi10:6"
+     ],
+     "kind": "soft",
+     "confidence": "low",
+     "source": "derived",
+     "why_fa": ""
+    }
+   ],
+   "zero_start_fa": "پیش‌نیاز ۷–۹ حداکثر ۳ هفته و موازی با عربی ۱۰ درس ۱ (متن+لغت). عربی ۱۲ (نهایی) از درس ۱ فقط بعد از عربی ۱۰ درس ۵–۶ و ۱۱ درس ۷؛ تا آن موقع جریان نهایی = ترجمهٔ متن‌های عربی ۱۲.",
+   "engine_observed_fa": "۴ هفته هیچ درس کتاب دهم/یازدهم/دوازدهم؛ دریل «۲۰ لغت درس‌های خوانده‌شده» قبل از هر درس."
+  },
+  "philosophy_logic": {
+   "title_fa": "فلسفه و منطق",
+   "tracks": {
+    "logic": [
+     "mantegh10:1",
+     "mantegh10:2",
+     "mantegh10:3",
+     "mantegh10:4",
+     "mantegh10:5",
+     "mantegh10:6",
+     "mantegh10:7",
+     "mantegh10:8",
+     "mantegh10:9",
+     "mantegh10:10"
+    ],
+    "falsafe11": [
+     "falsafe11:1",
+     "falsafe11:2",
+     "falsafe11:3",
+     "falsafe11:4",
+     "falsafe11:5",
+     "falsafe11:6",
+     "falsafe11:7",
+     "falsafe11:8",
+     "falsafe11:9",
+     "falsafe11:10",
+     "falsafe11:11"
+    ],
+    "falsafe12": [
+     "falsafe12:1",
+     "falsafe12:2",
+     "falsafe12:3",
+     "falsafe12:4",
+     "falsafe12:5",
+     "falsafe12:6",
+     "falsafe12:7",
+     "falsafe12:8",
+     "falsafe12:9",
+     "falsafe12:10",
+     "falsafe12:11",
+     "falsafe12:12"
+    ]
+   },
+   "edges": [
+    {
+     "lesson": "mantegh10:3",
+     "requires": [
+      "mantegh10:2"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "mantegh10:4",
+     "requires": [
+      "mantegh10:3"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "لفظ و معنا ← مفهوم و مصداق ← تعریف"
+    },
+    {
+     "lesson": "mantegh10:7",
+     "requires": [
+      "mantegh10:6"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "mantegh10:8",
+     "requires": [
+      "mantegh10:6",
+      "mantegh10:7"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "قضیهٔ حملی ← احکام ← قیاس اقترانی"
+    },
+    {
+     "lesson": "mantegh10:9",
+     "requires": [
+      "mantegh10:8"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "mantegh10:10",
+     "requires": [
+      "mantegh10:5",
+      "mantegh10:8"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "falsafe11:6",
+     "requires": [
+      "falsafe11:1",
+      "falsafe11:2"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "falsafe11:9",
+     "requires": [
+      "falsafe11:6",
+      "falsafe11:7"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "falsafe12:1",
+     "requires": [
+      "falsafe11:1",
+      "falsafe11:2"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": "شناخت قلمرو فلسفه پیش از هستی و چیستی"
+    },
+    {
+     "lesson": "falsafe12:2",
+     "requires": [
+      "falsafe12:1"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "falsafe12:3",
+     "requires": [
+      "falsafe12:2"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "امکان/ضرورت پیش‌نیاز علیت"
+    },
+    {
+     "lesson": "falsafe12:4",
+     "requires": [
+      "falsafe12:3"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "falsafe12:5",
+     "requires": [
+      "falsafe12:2",
+      "falsafe12:3"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "falsafe12:6",
+     "requires": [
+      "falsafe12:5"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "falsafe12:8",
+     "requires": [
+      "falsafe12:7"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "falsafe12:9",
+     "requires": [
+      "falsafe11:4"
+     ],
+     "kind": "soft",
+     "confidence": "low",
+     "source": "derived",
+     "why_fa": "تاریخ فلسفهٔ اسلامی؛ مستقل‌تر"
+    }
+   ],
+   "zero_start_fa": "منطق ۱۰ از اول به ترتیب کتاب؛ فلسفه ۱۱ درس ۱–۲ قبل از فلسفه ۱۲ درس ۱. درس ۵ (استقرا) مستقل است.",
+   "engine_observed_fa": "منطق ۱۰ درس ۱ در دو تکهٔ ۵ روز فاصله؛ ۳۲ تست از همان یک درس در یک عصر."
+  },
+  "sociology": {
+   "title_fa": "علوم اجتماعی (جامعه‌شناسی)",
+   "tracks": {
+    "j10": [
+     "jameeh10:1",
+     "jameeh10:2",
+     "jameeh10:3",
+     "jameeh10:4",
+     "jameeh10:5",
+     "jameeh10:6",
+     "jameeh10:7",
+     "jameeh10:8",
+     "jameeh10:9",
+     "jameeh10:10",
+     "jameeh10:11",
+     "jameeh10:12",
+     "jameeh10:13",
+     "jameeh10:14",
+     "jameeh10:15",
+     "jameeh10:16"
+    ],
+    "j11": [
+     "jameeh11:1",
+     "jameeh11:2",
+     "jameeh11:3",
+     "jameeh11:4",
+     "jameeh11:5",
+     "jameeh11:6",
+     "jameeh11:7",
+     "jameeh11:8",
+     "jameeh11:9",
+     "jameeh11:10",
+     "jameeh11:11",
+     "jameeh11:12",
+     "jameeh11:13",
+     "jameeh11:14",
+     "jameeh11:15"
+    ],
+    "j12": [
+     "jameeh12:1",
+     "jameeh12:2",
+     "jameeh12:3",
+     "jameeh12:4",
+     "jameeh12:5",
+     "jameeh12:6",
+     "jameeh12:7",
+     "jameeh12:8",
+     "jameeh12:9",
+     "jameeh12:10"
+    ]
+   },
+   "edges": [
+    {
+     "lesson": "jameeh10:2",
+     "requires": [
+      "jameeh10:1"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "jameeh10:3",
+     "requires": [
+      "jameeh10:2"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "jameeh10:8",
+     "requires": [
+      "jameeh10:3",
+      "jameeh10:4"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "هویت بعد از جهان اجتماعی"
+    },
+    {
+     "lesson": "jameeh11:1",
+     "requires": [
+      "jameeh10:3",
+      "jameeh10:5"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "یازدهم بعد از مفاهیم بنیادی دهم"
+    },
+    {
+     "lesson": "jameeh12:3",
+     "requires": [
+      "jameeh10:1",
+      "jameeh10:3"
+     ],
+     "kind": "hard",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": "نظم اجتماعی/کنش اجتماعی دوازدهم با کنش و جهان اجتماعی دهم مقایسه می‌شود"
+    },
+    {
+     "lesson": "jameeh12:4",
+     "requires": [
+      "jameeh10:1"
+     ],
+     "kind": "hard",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "jameeh12:1",
+     "requires": [],
+     "kind": "none",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "ذخیرهٔ دانشی و علوم اجتماعی (۱–۲) را می‌توان مستقل شروع کرد"
+    },
+    {
+     "lesson": "jameeh12:8",
+     "requires": [
+      "jameeh10:8",
+      "jameeh10:9"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "سیاست هویت روی هویت دهم"
+    }
+   ],
+   "zero_start_fa": "جریان پایه: جامعه ۱۰ درس ۱–۳ در هفته ۱–۳. جریان نهایی: جامعه ۱۲ درس ۱–۲ مجاز؛ درس ۳–۴ پس از جامعه ۱۰ درس ۱–۳.",
+   "engine_observed_fa": "موتور فقط jameeh12 را از درس ۱ آورد؛ jameeh10 در ۴ هفته غایب."
+  },
+  "history": {
+   "title_fa": "تاریخ",
+   "tracks": {
+    "t10": [
+     "tarikh10:1",
+     "tarikh10:2",
+     "tarikh10:3",
+     "tarikh10:4",
+     "tarikh10:5",
+     "tarikh10:6",
+     "tarikh10:7",
+     "tarikh10:8",
+     "tarikh10:9",
+     "tarikh10:10",
+     "tarikh10:11",
+     "tarikh10:12",
+     "tarikh10:13",
+     "tarikh10:14",
+     "tarikh10:15",
+     "tarikh10:16"
+    ],
+    "t11": [
+     "tarikh11:1",
+     "tarikh11:2",
+     "tarikh11:3",
+     "tarikh11:4",
+     "tarikh11:5",
+     "tarikh11:6",
+     "tarikh11:7",
+     "tarikh11:8",
+     "tarikh11:9",
+     "tarikh11:10",
+     "tarikh11:11",
+     "tarikh11:12",
+     "tarikh11:13",
+     "tarikh11:14",
+     "tarikh11:15",
+     "tarikh11:16"
+    ],
+    "t12": [
+     "tarikh12:1",
+     "tarikh12:2",
+     "tarikh12:3",
+     "tarikh12:4",
+     "tarikh12:5",
+     "tarikh12:6",
+     "tarikh12:7",
+     "tarikh12:8",
+     "tarikh12:9",
+     "tarikh12:10",
+     "tarikh12:11",
+     "tarikh12:12"
+    ]
+   },
+   "edges": [
+    {
+     "lesson": "tarikh10:4",
+     "requires": [
+      "tarikh10:1",
+      "tarikh10:2"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "مبانی تاریخ‌شناسی پیش از دوره‌ها"
+    },
+    {
+     "lesson": "tarikh11:3",
+     "requires": [
+      "tarikh11:1",
+      "tarikh11:2"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "tarikh12:3",
+     "requires": [
+      "tarikh12:1",
+      "tarikh12:2"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "ترتیب زمانی درون کتاب"
+    },
+    {
+     "lesson": "tarikh12:1",
+     "requires": [],
+     "kind": "none",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "تاریخ ۱۲ (معاصر) به محتوای ۱۰/۱۱ وابستگی محتوایی ندارد؛ فقط روش (تاریخ‌نگاری) مشترک است"
+    }
+   ],
+   "zero_start_fa": "تاریخ ۱۲ (نهایی) از اول مجاز، موازی با تاریخ ۱۰ درس ۱–۳؛ تاریخ ۱۱ (نهایی ترمیم) از هفتهٔ ۳. همیشه ترتیب کتابی؛ خط زمان.",
+   "engine_observed_fa": "tarikh12 درس ۱ تشریحی ۴ بار تکرار؛ tarikh10/11 غایب."
+  },
+  "geography": {
+   "title_fa": "جغرافیا",
+   "tracks": {
+    "g10": [
+     "joghrafi10:1",
+     "joghrafi10:2",
+     "joghrafi10:3",
+     "joghrafi10:4",
+     "joghrafi10:5",
+     "joghrafi10:6",
+     "joghrafi10:7",
+     "joghrafi10:8",
+     "joghrafi10:9",
+     "joghrafi10:10"
+    ],
+    "g11": [
+     "joghrafi11:1",
+     "joghrafi11:2",
+     "joghrafi11:3",
+     "joghrafi11:4",
+     "joghrafi11:5",
+     "joghrafi11:6",
+     "joghrafi11:7",
+     "joghrafi11:8",
+     "joghrafi11:9",
+     "joghrafi11:10",
+     "joghrafi11:11"
+    ],
+    "g12": [
+     "joghrafi12:1",
+     "joghrafi12:2",
+     "joghrafi12:3",
+     "joghrafi12:4",
+     "joghrafi12:5",
+     "joghrafi12:6"
+    ]
+   },
+   "edges": [
+    {
+     "lesson": "joghrafi10:3",
+     "requires": [
+      "joghrafi10:1",
+      "joghrafi10:2"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "joghrafi11:2",
+     "requires": [
+      "joghrafi11:1"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "joghrafi11:9",
+     "requires": [
+      "joghrafi11:1"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "joghrafi12:1",
+     "requires": [
+      "joghrafi10:9"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": "سکونتگاه دهم ↔ شهرها و روستاهای دوازدهم"
+    },
+    {
+     "lesson": "joghrafi12:2",
+     "requires": [
+      "joghrafi12:1"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "joghrafi12:4",
+     "requires": [
+      "joghrafi12:3"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "joghrafi12:6",
+     "requires": [
+      "joghrafi12:5"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "joghrafi12:5",
+     "requires": [
+      "joghrafi10:4",
+      "joghrafi10:5"
+     ],
+     "kind": "soft",
+     "confidence": "low",
+     "source": "derived",
+     "why_fa": "مخاطرات طبیعی با ناهمواری/آب‌وهوای ایران"
+    }
+   ],
+   "zero_start_fa": "جغرافیا ۱۲ مجاز از اول (نهایی)؛ پیش از درس ۱ آن، جغرافیا ۱۰ درس ۹ (سکونتگاه‌ها) را یک بار بخوان.",
+   "engine_observed_fa": "فقط joghrafi12."
+  },
+  "economy": {
+   "title_fa": "اقتصاد (فقط دهم)",
+   "tracks": {
+    "e10": [
+     "eqtesad10:1",
+     "eqtesad10:2",
+     "eqtesad10:3",
+     "eqtesad10:4",
+     "eqtesad10:5",
+     "eqtesad10:6",
+     "eqtesad10:7",
+     "eqtesad10:8",
+     "eqtesad10:9",
+     "eqtesad10:10",
+     "eqtesad10:11",
+     "eqtesad10:12",
+     "eqtesad10:13",
+     "eqtesad10:14"
+    ]
+   },
+   "edges": [
+    {
+     "lesson": "eqtesad10:4",
+     "requires": [
+      "eqtesad10:3"
+     ],
+     "kind": "hard",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "مرز امکانات تولید بعد از اصول انتخاب"
+    },
+    {
+     "lesson": "eqtesad10:5",
+     "requires": [
+      "eqtesad10:3"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "eqtesad10:9",
+     "requires": [
+      "eqtesad10:8"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "eqtesad10:11",
+     "requires": [
+      "eqtesad10:8",
+      "eqtesad10:9"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    },
+    {
+     "lesson": "eqtesad10:12",
+     "requires": [
+      "eqtesad10:6"
+     ],
+     "kind": "soft",
+     "confidence": "low",
+     "source": "derived",
+     "why_fa": ""
+    }
+   ],
+   "zero_start_fa": "ترتیب کتابی؛ مسائل محاسباتی (درس ۳، ۴، ۹، ۱۳–۱۴) بعد از پیش‌نیاز حساب پایه (درصد/کسر) — همان PREREQ:math8_fractions.",
+   "cross": [
+    {
+     "lesson": "eqtesad10:9",
+     "requires": [
+      "PREREQ:math8_fractions"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "درصد و نرخ تورم"
+    }
+   ]
+  },
+  "psychology": {
+   "title_fa": "روان‌شناسی (فقط یازدهم)",
+   "tracks": {
+    "r11": [
+     "ravan11:1",
+     "ravan11:2",
+     "ravan11:3",
+     "ravan11:4",
+     "ravan11:5",
+     "ravan11:6",
+     "ravan11:7",
+     "ravan11:8"
+    ]
+   },
+   "edges": [
+    {
+     "lesson": "ravan11:4",
+     "requires": [
+      "ravan11:3"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "احساس/توجه/ادراک کنار حافظه"
+    },
+    {
+     "lesson": "ravan11:6",
+     "requires": [
+      "ravan11:5"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": "حل مسئله و تصمیم‌گیری کنار هم"
+    },
+    {
+     "lesson": "ravan11:2",
+     "requires": [
+      "ravan11:1"
+     ],
+     "kind": "soft",
+     "confidence": "high",
+     "source": "darsbama_fetched",
+     "why_fa": ""
+    }
+   ],
+   "zero_start_fa": "ترتیب کتابی؛ پربازده و مستقل — بهترین درس «پیروزی زودهنگام» هفتهٔ ۱."
+  },
+  "farsi": {
+   "title_fa": "فارسی (عمومی، نهایی)",
+   "tracks": {
+    "f12": [
+     "farsi12:1",
+     "farsi12:2",
+     "farsi12:3",
+     "farsi12:4",
+     "farsi12:5",
+     "farsi12:6",
+     "farsi12:7",
+     "farsi12:8",
+     "farsi12:9",
+     "farsi12:10",
+     "farsi12:11",
+     "farsi12:12",
+     "farsi12:13",
+     "farsi12:14",
+     "farsi12:15",
+     "farsi12:16",
+     "farsi12:17",
+     "farsi12:18"
+    ],
+    "f11": [
+     "farsi11:1",
+     "farsi11:2",
+     "farsi11:3",
+     "farsi11:4",
+     "farsi11:5",
+     "farsi11:6",
+     "farsi11:7",
+     "farsi11:8",
+     "farsi11:9",
+     "farsi11:10",
+     "farsi11:11",
+     "farsi11:12",
+     "farsi11:13",
+     "farsi11:14",
+     "farsi11:15",
+     "farsi11:16",
+     "farsi11:17",
+     "farsi11:18"
+    ]
+   },
+   "edges": [
+    {
+     "lesson": "farsi12:1",
+     "requires": [],
+     "kind": "none",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "درس‌های فارسی مستقل‌اند؛ فقط قلمرو زبانی (دستور) انباشتی است"
+    }
+   ],
+   "zero_start_fa": "فقط برای نهایی؛ هر درس: معنی واژه + قلمرو زبانی + حفظ شعرهای حفظی. تشریحی فقط بعد از خواندن."
+  },
+  "dini": {
+   "title_fa": "دین و زندگی (نهایی)",
+   "tracks": {
+    "d12": [
+     "dini12:1",
+     "dini12:2",
+     "dini12:3",
+     "dini12:4",
+     "dini12:5",
+     "dini12:6",
+     "dini12:7",
+     "dini12:8",
+     "dini12:9",
+     "dini12:10",
+     "dini12:11",
+     "dini12:12",
+     "dini12:13"
+    ],
+    "d11": [
+     "dini11:1",
+     "dini11:2",
+     "dini11:3",
+     "dini11:4",
+     "dini11:5",
+     "dini11:6",
+     "dini11:7",
+     "dini11:8",
+     "dini11:9",
+     "dini11:10",
+     "dini11:11",
+     "dini11:12",
+     "dini11:13",
+     "dini11:14",
+     "dini11:15",
+     "dini11:16",
+     "dini11:17",
+     "dini11:18"
+    ]
+   },
+   "edges": [
+    {
+     "lesson": "dini12:2",
+     "requires": [
+      "dini12:1"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": ""
+    },
+    {
+     "lesson": "dini12:3",
+     "requires": [
+      "dini12:2"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "توحید ← سبک زندگی توحیدی"
+    }
+   ],
+   "zero_start_fa": "آیات و ترجمه در MICRO؛ ترتیب کتابی."
+  },
+  "english": {
+   "title_fa": "زبان انگلیسی (نهایی)",
+   "tracks": {
+    "found": [
+     "PREREQ:prospect1",
+     "PREREQ:prospect2",
+     "PREREQ:prospect3"
+    ],
+    "e10": [
+     "english10:1",
+     "english10:2",
+     "english10:3",
+     "english10:4"
+    ],
+    "e11": [
+     "english11:1",
+     "english11:2",
+     "english11:3"
+    ],
+    "e12": [
+     "english12:1",
+     "english12:2",
+     "english12:3"
+    ]
+   },
+   "edges": [
+    {
+     "lesson": "english10:1",
+     "requires": [
+      "PREREQ:prospect1"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": ""
+    },
+    {
+     "lesson": "english12:1",
+     "requires": [
+      "english10:1",
+      "PREREQ:prospect3"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "passive نیاز به past participle و زمان‌ها"
+    },
+    {
+     "lesson": "english11:2",
+     "requires": [
+      "PREREQ:prospect3"
+     ],
+     "kind": "soft",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "present perfect"
+    },
+    {
+     "lesson": "english12:3",
+     "requires": [
+      "english12:1",
+      "english11:2"
+     ],
+     "kind": "hard",
+     "confidence": "medium",
+     "source": "derived",
+     "why_fa": "passive with modals + past perfect"
+    }
+   ],
+   "zero_start_fa": "Prospect 1–3 فشرده (هر هفته یک درس Prospect) موازی با english11 درس ۱ از هفتهٔ ۳؛ english10 فقط برای پایهٔ گرامر/لغت، نهایی ندارد."
+  }
+ },
+ "cross_subject": [
+  {
+   "lesson": "riazi11:1",
+   "requires": [
+    "mantegh10:6",
+    "mantegh10:9"
+   ],
+   "kind": "soft",
+   "confidence": "medium",
+   "source": "darsbama_fetched",
+   "why_fa": "گزاره و استدلال"
+  },
+  {
+   "lesson": "fonoon10:8",
+   "requires": [
+    "farsi10:1"
+   ],
+   "kind": "none",
+   "confidence": "low",
+   "source": "derived",
+   "why_fa": "بلندخوانی شعر؛ کمکی"
+  }
+ ]
+}

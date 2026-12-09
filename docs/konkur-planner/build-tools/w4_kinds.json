@@ -1,0 +1,212 @@
+[
+ {
+  "key": "TODAY",
+  "cls": "WSchedule",
+  "fa": "برنامه‌ی امروز",
+  "w": 4,
+  "h": 3
+ },
+ {
+  "key": "NEXT",
+  "cls": "WNext",
+  "fa": "جلسه‌ی بعدی",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "CLOCK",
+  "cls": "WClock",
+  "fa": "ساعت و تاریخ",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "RING",
+  "cls": "WRing",
+  "fa": "پیشرفت امروز",
+  "w": 2,
+  "h": 2
+ },
+ {
+  "key": "WEEK",
+  "cls": "WWeek",
+  "fa": "نمودار هفته",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "QUICK",
+  "cls": "WQuick",
+  "fa": "ثبت و ادامه‌ی جلسه",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "REVIEWS",
+  "cls": "WReviews",
+  "fa": "مرورهای امروز",
+  "w": 3,
+  "h": 2
+ },
+ {
+  "key": "TESTS",
+  "cls": "WTests",
+  "fa": "تست‌های امروز",
+  "w": 3,
+  "h": 2
+ },
+ {
+  "key": "STREAK",
+  "cls": "WStreak",
+  "fa": "زنجیره‌ی روزها",
+  "w": 2,
+  "h": 2
+ },
+ {
+  "key": "MONTH",
+  "cls": "WMonth",
+  "fa": "تقویم ماه",
+  "w": 4,
+  "h": 3
+ },
+ {
+  "key": "QUOTE",
+  "cls": "WQuote",
+  "fa": "جمله‌ی امید",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "TIMER",
+  "cls": "WTimer",
+  "fa": "زمان‌سنج جلسه",
+  "w": 3,
+  "h": 2
+ },
+ {
+  "key": "SUBJECTS",
+  "cls": "WSubjects",
+  "fa": "حلقه‌ی درس‌ها",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "OVERALL",
+  "cls": "WOverall",
+  "fa": "درصد کل خوانده",
+  "w": 2,
+  "h": 2
+ },
+ {
+  "key": "KONKUR",
+  "cls": "WKonkur",
+  "fa": "روزهای تا کنکور",
+  "w": 2,
+  "h": 2
+ },
+ {
+  "key": "NAHAEI",
+  "cls": "WNahaei",
+  "fa": "روزهای تا نهایی",
+  "w": 2,
+  "h": 2
+ },
+ {
+  "key": "FEEDBACK",
+  "cls": "WFeedback",
+  "fa": "پیام امروز",
+  "w": 4,
+  "h": 1
+ },
+ {
+  "key": "TOMORROW",
+  "cls": "WTomorrow",
+  "fa": "خلاصه‌ی فردا",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "DAYPROG",
+  "cls": "WDayProg",
+  "fa": "ساعت امروز و جلسه",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "HEAT",
+  "cls": "WHeat",
+  "fa": "نقشه‌ی تلاش",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "REPORT",
+  "cls": "WReport",
+  "fa": "گزارش کوتاه امروز",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "SARBAZ",
+  "cls": "WSarbaz",
+  "fa": "روز سرباز معلم",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "SARBAZ_QUICK",
+  "cls": "WSarbazQuick",
+  "fa": "دکمه‌های سرباز",
+  "w": 4,
+  "h": 1
+ },
+ {
+  "key": "TIP",
+  "cls": "WTip",
+  "fa": "نکته‌ی روز",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "BARS",
+  "cls": "WBars",
+  "fa": "میله‌ی درس‌ها",
+  "w": 4,
+  "h": 3
+ },
+ {
+  "key": "TIMELINE",
+  "cls": "WTimeline",
+  "fa": "خط زمانی امروز",
+  "w": 4,
+  "h": 1
+ },
+ {
+  "key": "NEXT3",
+  "cls": "WNext3",
+  "fa": "سه جلسه‌ی بعد",
+  "w": 4,
+  "h": 2
+ },
+ {
+  "key": "DATE",
+  "cls": "WDate",
+  "fa": "تاریخ امروز",
+  "w": 3,
+  "h": 1
+ },
+ {
+  "key": "PASS",
+  "cls": "WPass",
+  "fa": "دور مطالعه",
+  "w": 3,
+  "h": 2
+ },
+ {
+  "key": "BOOK",
+  "cls": "WBook",
+  "fa": "کتاب در دست",
+  "w": 3,
+  "h": 2
+ }
+]

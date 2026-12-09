@@ -116,6 +116,8 @@ class MainActivity : ComponentActivity() {
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
+        // v58.1: App Check (Play Integrity in release, debug provider in debug builds) before any Firebase AI Logic call
+        com.example.data.ai.AppCheckSetup.install(applicationContext)
 
         // ui-beauty: خروج نرم از صفحهٔ آغازین (Android 12+): نشان کمی بزرگ می‌شود و کل لایه
         // در ۲۸۰ میلی‌ثانیه محو می‌شود، به‌جای پرش ناگهانی به اولین قاب برنامه.
@@ -159,6 +161,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showContent(activityViewModel: KonkoorViewModel) {
+        shownViewModel = activityViewModel
+        // merge «چفت و سینک»: planner logs write into this ViewModel (one source of truth for lesson progress)
+        com.example.planner.bridge.PlannerLaunch.init(applicationContext)
+        com.example.planner.bridge.PlannerProgressHub.attach(activityViewModel)
+        handlePlannerIntent(intent, activityViewModel)
         setContent {
             // fast-startup: گرم‌کردن کم‌اولویت و تکه‌تکهٔ فهرست درس‌ها درست پس از اولین قاب.
             LaunchedEffect(Unit) {
@@ -234,10 +241,35 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** the ViewModel [showContent] is showing; used by [onNewIntent] (Konkur planner lesson deep link) */
+    private var shownViewModel: KonkoorViewModel? = null
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val vm = shownViewModel ?: return
+        handlePlannerIntent(intent, vm)
+    }
+
+    /** Konkur planner deep links: a lesson to open, or a planner route (notification / widget / tile) */
+    private fun handlePlannerIntent(intent: android.content.Intent?, vm: KonkoorViewModel) {
+        com.example.planner.bridge.PlannerLaunch.takeLessonId(intent)?.let { vm.openLesson(it); return }
+        // CalmAppRoot opens the planner screen when a route is pending
+        com.example.planner.bridge.PlannerLaunch.takePlannerRoute(applicationContext, intent)
+    }
+
     override fun onStop() {
         super.onStop()
         runCatching {
             com.example.widget.StudyWidgetProvider.updateAllWidgets(applicationContext)
         }
+        // Konkur planner: lessons completed here close the matching planner sessions and refresh its widgets
+        com.example.planner.bridge.PlannerLaunch.onProgressMaybeChanged(applicationContext)
+    }
+
+    override fun onDestroy() {
+        // merge: when the screen really goes away, planner writes go straight to the local store until the next start
+        if (isFinishing) shownViewModel?.let { com.example.planner.bridge.PlannerProgressHub.detach(it) }
+        super.onDestroy()
     }
 }

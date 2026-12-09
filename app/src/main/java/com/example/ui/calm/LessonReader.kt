@@ -313,6 +313,14 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         if (isOptional) {
             OptionalBadge(Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp))
         }
+        // merge (Konkur planner): how much of this lesson's textbook reading the planner logged, while not finished yet
+        val plannerReadShare = remember(lesson.id, progress?.isCompleted) {
+            if (progress?.isCompleted == true) 0
+            else runCatching { com.example.planner.bridge.PlannerProgressHub.readShare(appContext, lesson.id) }.getOrDefault(0)
+        }
+        if (plannerReadShare in 1..97) {
+            PlannerReadShareLine(plannerReadShare, Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp))
+        }
 
         // ── عنوان بخش فعلی + «مشکل دارم / پیش‌نیازها» + فهرست بخش‌ها، در یک ردیف ──
         var showStuck by remember(lesson.id) { mutableStateOf(false) }
@@ -541,6 +549,23 @@ private fun readingStyle(): androidx.compose.ui.text.TextStyle {
         fontSize = (18f * controller.fontScale * scale).sp,
         lineHeight = (34f * controller.fontScale * scale * controller.lineSpacingScale).sp
     )
+}
+
+/** «در برنامه، ۴۰٪ متن کتاب این درس را خوانده‌ای» — a partial reading logged in the Konkur planner (PlannerProgressHub.readShare) */
+@Composable
+internal fun PlannerReadShareLine(percent: Int, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.testTag("planner_read_share"),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+    ) {
+        Text(
+            "در برنامه، ${faDigits(percent)}٪ متن کتاب این درس را خوانده‌ای",
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+        )
+    }
 }
 
 private const val BoxChars = "│┌┐└┘├┤┬┴┼═║╔╗╚╝─|"

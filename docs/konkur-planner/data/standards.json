@@ -1,0 +1,1614 @@
+{
+    "schema": "standards v2",
+    "generated": "1405/09/07",
+    "legend_fa": "status: sourced = عدد مستقیم از منبع؛ derived = محاسبهٔ اپ بر پایهٔ منابع با استدلال؛ null = پیدا نشد. verified در sources: fetched = صفحه باز و خوانده شد؛ search_excerpt = فقط متن نتیجهٔ جست‌وجو دیده شد.",
+    "sources": {
+        "darsema": {
+            "url": "https://darsema.com/study-planning/best-konkur-curriculum-model/",
+            "verified": "fetched"
+        },
+        "sebti": {
+            "url": "https://sebti.ir/the-latest-articles/13401/",
+            "verified": "fetched"
+        },
+        "rabin": {
+            "url": "https://rabinedu.com/planning/",
+            "verified": "fetched"
+        },
+        "rabin_emp": {
+            "url": "https://rabinedu.com/planning/planning-employed-people/",
+            "verified": "search_excerpt"
+        },
+        "rabin_ensani": {
+            "url": "https://rabinedu.com/planning/ensani-planning",
+            "verified": "search_excerpt"
+        },
+        "rabin_math": {
+            "url": "https://rabinedu.com/ensani-counseling/ensani-study-method/math-and-statistics/",
+            "verified": "search_excerpt"
+        },
+        "aref": {
+            "url": "https://www.arefonline.ir/maghalat-6/",
+            "verified": "search_excerpt"
+        },
+        "bahareman": {
+            "url": "https://bahareman.com/study-plan-konkur/",
+            "verified": "search_excerpt"
+        },
+        "irt_daily": {
+            "url": "https://irantahsil.org/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%B1%DB%8C%D8%B2%DB%8C-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%D8%AA%D8%AC%D8%B1%D8%A8%DB%8C",
+            "verified": "search_excerpt"
+        },
+        "irt_4m": {
+            "url": "https://irantahsil.org/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%B1%DB%8C%D8%B2%DB%8C-4-%D9%85%D8%A7%D9%87%D9%87-%D8%A8%D8%B1%D8%A7%DB%8C-%DA%A9%D9%86%DA%A9%D9%88%D8%B1",
+            "verified": "search_excerpt"
+        },
+        "chekhabar": {
+            "url": "https://chekhabar.info/konkur-study-planning-guide",
+            "verified": "search_excerpt"
+        },
+        "kavir": {
+            "url": "https://kavircounseling.ir/%d8%b1%d9%88%d8%b4-%d9%85%d8%b1%d9%88%d8%b1-%d8%af%d8%b1%d9%88%d8%b3-%da%a9%d9%86%da%a9%d9%88%d8%b1-%d8%a7%d8%b1%d8%b4%d8%af-%d9%85%d8%b4%d8%a7%d9%88%d8%b1%d9%87/",
+            "verified": "search_excerpt"
+        },
+        "safiraflak": {
+            "url": "https://safiraflak.ir/?p=42829",
+            "verified": "from methodology.json (v1)"
+        },
+        "cepeda": {
+            "url": "https://escholarship.org/content/qt0kp5q19x/qt0kp5q19x.pdf",
+            "verified": "from methodology.json (v1)"
+        },
+        "bahadori": {
+            "url": "https://ebrahimbahadori.com/daily-test-count-for-entrance-exam/",
+            "verified": "fetched"
+        },
+        "notruphil": {
+            "url": "https://notruphil.com/wp-content/uploads/2024/11/Humanities-major-planning-for-college-entrance-exams-starting-in-December.pdf",
+            "verified": "from methodology.json (v1)"
+        },
+        "harfeakhar": {
+            "url": "https://harfeakhar.com/%D8%AA%D8%AD%D9%84%DB%8C%D9%84-%D8%AA%D8%B3%D8%AA%D8%9B-%DA%86%D8%B7%D9%88%D8%B1-%D8%AF%D8%B1%D8%B3%D8%AA-%D8%AA%D8%AD%D9%84%DB%8C%D9%84-%DA%A9%D9%86%DB%8C%D9%85-%D8%A8%D8%AF%D9%88%D9%86-%D8%A7%DB%8C/",
+            "verified": "fetched"
+        },
+        "konkurirani": {
+            "url": "https://konkurirani.ir/rahnama/barname-rizi-konkur/",
+            "verified": "search_excerpt"
+        },
+        "ostadline": {
+            "url": "https://ostadline.ir/testing/",
+            "verified": "search_excerpt"
+        },
+        "blitz_booklets": {
+            "url": "https://blitzstudy.net/konkur/guides/zarayeb-konkur-ensani",
+            "verified": "search_excerpt"
+        },
+        "aligebra1405": {
+            "url": "https://www.aligebra.com/konkur/ensani/dakhel-1405/",
+            "verified": "search_excerpt"
+        },
+        "shepherd": {
+            "url": "https://catalog.shepherd.edu/mime/media/12/913/SU+Credit+Hour+Policy+Appendix+B.pdf",
+            "verified": "search_excerpt"
+        },
+        "brandeis": {
+            "url": "https://www.brandeis.edu/academic-services/peer-support/study-skills/read-textbooks.html",
+            "verified": "search_excerpt"
+        },
+        "salamsch_speed": {
+            "url": "https://salamsch.org/blog/speed-reading-for-konkour/",
+            "verified": "search_excerpt"
+        },
+        "dourkhiz": {
+            "url": "https://dourkhiz.com/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-%D8%B1%DB%8C%D8%B2%DB%8C-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%D8%A7%D9%86%D8%B3%D8%A7%D9%86%DB%8C",
+            "verified": "search_excerpt"
+        },
+        "afshar50": {
+            "url": "https://alirezaafshar.org/%D9%85%D9%88%D9%81%D9%82%DB%8C%D8%AA-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%D8%AF%D8%B1-%D8%AF%D9%88-%D9%85%D8%A7%D9%87/",
+            "verified": "search_excerpt"
+        },
+        "mana": {
+            "url": "https://manaacademi.ir/%d9%87%d9%85%d9%87-%da%86%db%8c%d8%b2-%d8%af%d8%b1%d8%a8%d8%a7%d8%b1%d9%87-%d8%b9%d9%84%d9%88%d9%85-%d9%88-%d9%81%d9%86%d9%88%d9%86-%d8%a7%d8%af%d8%a8%db%8c-%d8%a7%d9%86%d8%b3%d8%a7%d9%86%db%8c/",
+            "verified": "search_excerpt"
+        },
+        "bamilet": {
+            "url": "https://bamilet.com/best-qafye-ensani-konkur-books/",
+            "verified": "search_excerpt"
+        },
+        "irysc": {
+            "url": "https://e.irysc.com/packages/%D8%B9%D8%B1%D9%88%D8%B6-%D9%82%D8%A7%D9%81%DB%8C%D9%87-%D8%A7%D9%84%D9%85%D9%BE%DB%8C%D8%A7%D8%AF-%D8%A7%D8%AF%D8%A8%DB%8C",
+            "verified": "search_excerpt"
+        },
+        "bama_arabi10": {
+            "url": "https://www.bamaclass.com/courses/ketab10ensani-arabi-torabi",
+            "verified": "search_excerpt"
+        },
+        "alaa_arabi110": {
+            "url": "https://alaatv.com/product/800",
+            "verified": "search_excerpt"
+        },
+        "harfakhar_arabi": {
+            "url": "https://harfakher.ir/product/arabi-ensani/",
+            "verified": "search_excerpt"
+        },
+        "kanoon_arabi": {
+            "url": "https://www.amoozesh.ir/course/12793/",
+            "verified": "search_excerpt"
+        },
+        "vazifeh": {
+            "url": "https://www.vazifehmoshaver.ir/%d8%b3%d8%b1%d8%a8%d8%a7%d8%b2%db%8c-%d9%88-%da%a9%d9%86%da%a9%d9%88%d8%b1/",
+            "verified": "search_excerpt"
+        },
+        "alef": {
+            "url": "https://alefmoshaver.com/%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%d8%b1%db%8c%d8%b2%db%8c-%da%a9%d9%86%da%a9%d9%88%d8%b1/",
+            "verified": "search_excerpt"
+        },
+        "konkurin_jam": {
+            "url": "http://konkur.in/43710/",
+            "verified": "search_excerpt (page fetch returned site chrome only)"
+        },
+        "konkurin_739": {
+            "url": "https://konkur.in/739/739.html",
+            "verified": "search_excerpt"
+        },
+        "daneshbejo": {
+            "url": "https://daneshbejo.ir/2025/05/23/%d8%a8%d8%b1%d9%86%d8%a7%d9%85%d9%87-%db%8c%da%a9-%d9%85%d8%a7%d9%87%d9%87-%da%a9%d9%86%da%a9%d9%88%d8%b1-%d8%a7%d9%86%d8%b3%d8%a7%d9%86%db%8c-1405%d8%9b-%d8%b5%d9%81%d8%b1-%d8%aa%d8%a7/",
+            "verified": "search_excerpt"
+        },
+        "blitz100": {
+            "url": "https://blitzstudy.net/konkur/guides/barname-100-rooz-konkur",
+            "verified": "search_excerpt"
+        },
+        "bahareman_plan": {
+            "url": "https://bahareman.com/plan-konkur/",
+            "verified": "search_excerpt"
+        },
+        "rochester": {
+            "url": "https://boardmaster.ai/blog/build-exam-day-routine/",
+            "verified": "search_excerpt (cites Univ. Rochester Learning Center)"
+        },
+        "nowruz": {
+            "url": "https://konkur.in/65154/",
+            "verified": "from methodology.json (v1)"
+        },
+        "alpha_hours": {
+            "url": "https://alphaschool.ir/mag/%D8%A8%D8%B1%D8%A7%DB%8C-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%DA%86%D9%86%D8%AF-%D8%B3%D8%A7%D8%B9%D8%AA-%D8%AF%D8%B1%D8%B3-%D8%A8%D8%AE%D9%88%D8%A7%D9%86%DB%8C%D9%85",
+            "verified": "search_excerpt"
+        },
+        "sleep": {
+            "url": "https://soroushjabbari.com/tanzim-khab-konkur/",
+            "verified": "search_excerpt (cites NHLBI 8-10h for 13-18y)"
+        },
+        "pomodoro": {
+            "url": "https://arc.duke.edu/pomodoro-technique",
+            "verified": "from methodology.json (v1)"
+        },
+        "exam_json": {
+            "url": "exam.json (این پوشه): ۱۶۰ سؤال/۱۶۰ دقیقه؛ دفترچه ۱: ۸۰/۸۵، دفترچه ۲: ۸۰/۷۵؛ شروع ۸:۰۰",
+            "verified": "internal"
+        }
+    },
+    "levels": [
+        "very_weak",
+        "weak",
+        "medium",
+        "good",
+        "excellent"
+    ],
+    "blocks": {
+        "general": [
+            {
+                "claim_fa": "هر پارت ۴۵ تا ۹۰ دقیقه، استراحت بین پارت‌ها ۱۰ تا ۲۰ دقیقه؛ تازه‌کارها ۳۵ دقیقه + ۱۰-۱۵ استراحت؛ جاافتاده‌ها ۷۵-۹۰ دقیقه با خروجی روشن",
+                "block_min": [
+                    45,
+                    90
+                ],
+                "break_min": [
+                    10,
+                    20
+                ],
+                "beginner_block_min": 35,
+                "advanced_block_min": [
+                    75,
+                    90
+                ],
+                "status": "sourced",
+                "src": "darsema"
+            },
+            {
+                "claim_fa": "هر جلسه ۷۵-۹۰ دقیقه و بعد ۱۵ دقیقه استراحت؛ مرور هفتگی و ماهانه؛ بعد از هر درس ≥۲۰ تست استاندارد",
+                "block_min": [
+                    75,
+                    90
+                ],
+                "break_min": 15,
+                "status": "sourced",
+                "src": "sebti"
+            },
+            {
+                "claim_fa": "هر درس در هر نوبت ۱٫۵ تا ۳ ساعت؛ کمتر از ۱٫۵ ساعت (مثلاً ۳۰-۴۵ دقیقه ریاضی) کم‌اثر و بیش از ۳ ساعت افت بازدهی؛ استراحت ~۵ دقیقه به ازای هر ۳۰ دقیقه، بر اساس خستگی",
+                "subject_sitting_h": [
+                    1.5,
+                    3
+                ],
+                "status": "sourced",
+                "src": "rabin"
+            },
+            {
+                "claim_fa": "شاغل‌ها: عمومی ۱-۱٫۵ ساعت، اختصاصی ۱٫۵-۲ ساعت در هر نوبت",
+                "general_sitting_h": [
+                    1,
+                    1.5
+                ],
+                "specialized_sitting_h": [
+                    1.5,
+                    2
+                ],
+                "status": "sourced",
+                "src": "rabin_emp"
+            },
+            {
+                "claim_fa": "بلاک ۹۰-۱۲۰ دقیقه + ۱۰-۱۵ استراحت",
+                "block_min": [
+                    90,
+                    120
+                ],
+                "break_min": [
+                    10,
+                    15
+                ],
+                "status": "sourced",
+                "src": "aref"
+            },
+            {
+                "claim_fa": "بلوک‌های ۵۰ تا ۹۰ دقیقه‌ای؛ ۲۰-۳۰ دقیقهٔ آخر روز مرور + ثبت عملکرد",
+                "block_min": [
+                    50,
+                    90
+                ],
+                "daily_end_review_min": [
+                    20,
+                    30
+                ],
+                "status": "sourced",
+                "src": "bahareman"
+            },
+            {
+                "claim_fa": "پومودورو ۲۵/۵ و استراحت بلند ۱۵-۳۰ دقیقه پس از ۴ پومودورو",
+                "status": "sourced",
+                "src": "pomodoro"
+            }
+        ],
+        "app_default_by_level": {
+            "status": "derived",
+            "reason_fa": "اشتراک منابع: ۴۵-۹۰ دقیقه؛ تازه‌کار/ضعیف از ۳۵ شروع؛ قوی ۷۵-۹۰. استراحت ۱۰-۲۰؛ پس از ۲ تا ۳ بلوک یک استراحت بلند (۳۰-۶۰ دقیقه/وعدهٔ غذا) چون مجموع ۲-۳ بلوک ≈ سقف ۳ ساعت پیوستهٔ رابین است.",
+            "very_weak": {
+                "block": 35,
+                "break": 10,
+                "long_break_after_blocks": 2,
+                "long_break": 30
+            },
+            "weak": {
+                "block": 45,
+                "break": 10,
+                "long_break_after_blocks": 2,
+                "long_break": 30
+            },
+            "medium": {
+                "block": 60,
+                "break": 15,
+                "long_break_after_blocks": 3,
+                "long_break": 45
+            },
+            "good": {
+                "block": 75,
+                "break": 15,
+                "long_break_after_blocks": 3,
+                "long_break": 45
+            },
+            "excellent": {
+                "block": 90,
+                "break": 15,
+                "long_break_after_blocks": 2,
+                "long_break": 60
+            }
+        },
+        "max_same_subject_consecutive_min": {
+            "value": 180,
+            "min_useful": 90,
+            "status": "sourced",
+            "src": "rabin",
+            "note_fa": "رابین: ۱٫۵ تا ۳ ساعت برای هر درس در هر نوبت؛ چکه‌خبر: پس از ۱-۲ ساعت پیوسته روی یک موضوع افت تمرکز (search_excerpt)."
+        },
+        "by_activity_min": {
+            "status": "derived",
+            "reason_fa": "نمونهٔ بازهٔ کنکورایرانی: یادگیری ۴۵ + تست آموزشی ۳۰ + بررسی پاسخ/نکته ۱۵ (search_excerpt: konkurirani)؛ تست زمان‌دار = زمان کنکور آن درس؛ تشریحی بر اساس زمان امتحان نهایی (۲ ساعت هر امتحان—ارزش derived) و دو برابر کمتر از مطالعهٔ اول.",
+            "first_reading": {
+                "very_weak": [
+                    35,
+                    45
+                ],
+                "weak": [
+                    45,
+                    60
+                ],
+                "medium": [
+                    60,
+                    75
+                ],
+                "good": [
+                    60,
+                    90
+                ],
+                "excellent": [
+                    60,
+                    90
+                ]
+            },
+            "educational_test_plus_analysis": {
+                "very_weak": [
+                    25,
+                    35
+                ],
+                "weak": [
+                    30,
+                    45
+                ],
+                "medium": [
+                    30,
+                    45
+                ],
+                "good": [
+                    40,
+                    60
+                ],
+                "excellent": [
+                    45,
+                    60
+                ]
+            },
+            "timed_test": "= تعداد تست × زمان کنکوری هر تست (pacing) + ۱۰۰٪ همان زمان برای تحلیل",
+            "review": {
+                "same_day": 10,
+                "next_day": [
+                    10,
+                    15
+                ],
+                "weekly_per_subject": [
+                    20,
+                    30
+                ],
+                "status": "sourced",
+                "src": "kavir"
+            },
+            "tashrihi_nahaei": {
+                "very_weak": [
+                    45,
+                    60
+                ],
+                "weak": [
+                    45,
+                    60
+                ],
+                "medium": [
+                    45,
+                    60
+                ],
+                "good": [
+                    40,
+                    50
+                ],
+                "excellent": [
+                    30,
+                    45
+                ],
+                "note_fa": "حل سؤالات امتحان نهایی سال‌های قبل/تمرین‌های کتاب؛ از اردیبهشت سهم بیشتر (derived)"
+            }
+        },
+        "by_subject": {
+            "status": "derived",
+            "reason_fa": "سقف/کف هر نوبت از رابین (عمومی ۱-۱٫۵ ساعت، اختصاصی ۱٫۵-۲ ساعت؛ هر درس ≥۹۰ دقیقه برای کارایی)؛ دروس مهارتی (ریاضی، عربی، عروض) روزانه و کوتاه‌تر به‌شرط تکرار روزانه (rabin_math: «روزی یک وعدهٔ کوتاه ریاضی بهتر از یک جلسهٔ طولانی در هفته»)؛ دروس حفظی حجیم با بلوک بلندتر و صفحات بیشتر.",
+            "math": {
+                "type": "skill",
+                "sitting_min": [
+                    60,
+                    120
+                ],
+                "frequency": "daily or 5/week",
+                "note_fa": "مطالعه+مثال حل‌شده+تمرین کتاب، بعد تست"
+            },
+            "literature": {
+                "type": "mixed",
+                "sitting_min": [
+                    60,
+                    120
+                ],
+                "parts": {
+                    "tarikh_adabiat_sabk": "حفظی؛ کدگذاری",
+                    "aruz_qafie": "مهارتی؛ ۱۰-۲۰ دقیقه هر شب جدا از بلوک اصلی",
+                    "arayeh": "مفهومی-تمرینی"
+                }
+            },
+            "arabic": {
+                "type": "skill",
+                "sitting_min": [
+                    60,
+                    90
+                ],
+                "frequency": "daily (ترجمه/لغت ۱۵-۲۰ دقیقه حتی روزهای بدون عربی)"
+            },
+            "sociology": {
+                "type": "concept_memory",
+                "sitting_min": [
+                    60,
+                    120
+                ]
+            },
+            "psychology": {
+                "type": "concept_memory",
+                "sitting_min": [
+                    60,
+                    90
+                ]
+            },
+            "philosophy_logic": {
+                "type": "concept_reasoning",
+                "sitting_min": [
+                    60,
+                    90
+                ],
+                "note_fa": "منطق مهارتی‌تر؛ فلسفه مفهومی"
+            },
+            "history": {
+                "type": "memory_heavy",
+                "sitting_min": [
+                    75,
+                    120
+                ]
+            },
+            "geography": {
+                "type": "memory_heavy",
+                "sitting_min": [
+                    60,
+                    90
+                ]
+            },
+            "economy": {
+                "type": "mixed_calc",
+                "sitting_min": [
+                    60,
+                    90
+                ]
+            },
+            "general_nahaei(farsi,dini,english,arabi-nahaei)": {
+                "type": "tashrihi",
+                "sitting_min": [
+                    60,
+                    90
+                ],
+                "src": "rabin_emp"
+            }
+        }
+    },
+    "subjects_per_day": [
+        {
+            "claim_fa": "استاندارد حدود ۲ درس عمومی و ۳ درس اختصاصی در روز؛ روز کاری کم‌وقت: ۱ عمومی + ۲ اختصاصی (کوتاه کردن زمان به‌جای حذف تنوع)",
+            "standard": 5,
+            "busy_day": 3,
+            "status": "sourced",
+            "src": "rabin_emp"
+        },
+        {
+            "claim_fa": "روز را به ۳ یا ۴ بلوک تقسیم کن، هر بلوک یک درس متفاوت (صبح پرضریب سخت، عصر متوسط، شب سبک/مرور)",
+            "range": [
+                3,
+                4
+            ],
+            "status": "sourced",
+            "src": "chekhabar"
+        },
+        {
+            "app_default": {
+                "very_weak": [
+                    2,
+                    3
+                ],
+                "weak": [
+                    2,
+                    3
+                ],
+                "medium": [
+                    3,
+                    4
+                ],
+                "good": [
+                    3,
+                    4
+                ],
+                "excellent": [
+                    3,
+                    5
+                ]
+            },
+            "status": "derived",
+            "reason_fa": "کنکور ۱۴۰۶ دروس عمومی تستی ندارد؛ «عمومی» = دروس نهایی تشریحی. حداقل ۱ درس مهارتی (ریاضی/عربی) + ۱ حفظی + ۱ مفهومی در روز."
+        }
+    ],
+    "review_schedule": {
+        "same_day": {
+            "value_min": [
+                10,
+                20
+            ],
+            "note_fa": "۱۵-۳۰ دقیقه هر شب مرور همان روز در دفتر (irt_daily)؛ ۲۰ دقیقه پس از مطالعه (safiraflak)",
+            "status": "sourced",
+            "src": [
+                "irt_daily",
+                "safiraflak"
+            ]
+        },
+        "spaced": {
+            "steps": [
+                "فردا ۱۰-۱۵ دقیقه",
+                "۳ روز بعد ۱۰ دقیقه",
+                "یک هفته بعد",
+                "دو هفته بعد",
+                "یک ماه بعد"
+            ],
+            "status": "sourced",
+            "src": "kavir"
+        },
+        "before_new_topic_min": [
+            15,
+            20
+        ],
+        "before_new_topic_src": "darsema",
+        "weekly": {
+            "day_fa": "جمعه (یا پنجشنبه مرور + جمعه تحلیل/جبران)",
+            "content_fa": "مرور اشتباهات هفته + یک آزمونک ۴۰ تستی (kavir)؛ جمعه خالی برای جبران، تحلیل آزمون و استراحت (rabin)",
+            "status": "sourced",
+            "src": [
+                "kavir",
+                "rabin",
+                "irt_4m"
+            ]
+        },
+        "monthly": {
+            "value": "یک مرور جامع در ماه",
+            "status": "sourced",
+            "src": "sebti"
+        },
+        "app_intervals_days": [
+            1,
+            3,
+            7,
+            14,
+            30
+        ],
+        "app_intervals_status": "derived (هم‌خوان با kavir و safiraflak)"
+    },
+    "tests": {
+        "daily_total_by_phase": {
+            "learning": [
+                30,
+                50
+            ],
+            "consolidation": [
+                60,
+                80
+            ],
+            "review_jambandi": [
+                80,
+                150
+            ],
+            "mock_period": [
+                200,
+                null
+            ],
+            "by_hours": {
+                "4h": [
+                    30,
+                    50
+                ],
+                "10h": [
+                    80,
+                    120
+                ]
+            },
+            "new_topic_start": [
+                15,
+                20
+            ],
+            "status": "sourced",
+            "src": "bahadori"
+        },
+        "strong_example_per_subject": {
+            "literature": 15,
+            "arabic": 15,
+            "sociology": 10,
+            "psychology": 10,
+            "philosophy_logic": 10,
+            "history_geography": 10,
+            "math_economy": 10,
+            "total_min": 70,
+            "hours": "10-12",
+            "status": "sourced",
+            "src": "notruphil"
+        },
+        "level_multiplier": {
+            "very_weak": 0.5,
+            "weak": 0.7,
+            "medium": 1.0,
+            "good": 1.2,
+            "excellent": 1.4,
+            "status": "derived (v1)"
+        },
+        "test_to_reading_time_ratio": {
+            "learning": "≈1:2 (۳۰ دقیقه تست به ۴۵ دقیقه یادگیری + ۱۵ تحلیل)",
+            "consolidation": "≈1:1",
+            "jambandi": "≈2:1 تا 3:1",
+            "mock": "آزمون کامل + تحلیل هم‌اندازه",
+            "status": "derived",
+            "reason_fa": "از نمونهٔ konkurirani (۴۵/۳۰/۱۵) و افزایش سهم تست در جدول بهادری"
+        },
+        "per_subject_daily_derived": {
+            "status": "derived",
+            "reason_fa": "میانهٔ بازهٔ روزانهٔ هر فاز (بهادری: ۴۰، ۷۰، ۱۱۵، ۲۰۰) × سهم سؤالات درس در کنکور (exam.json) × ضریب سطح. فقط برای روزهایی که آن درس در برنامه است: عدد روز آن درس = عدد جدول × (تعداد دروس هفته ÷ تعداد روزهای آن درس در هفته)، با سقف ۴۰ تست در یک نوبت. با نمونهٔ notruphil برای قوی (ادبیات ۱۵، عربی ۱۵ ...) هم‌خوان است.",
+            "table": {
+                "learning": {
+                    "literature": {
+                        "very_weak": 4,
+                        "weak": 5,
+                        "medium": 8,
+                        "good": 9,
+                        "excellent": 10
+                    },
+                    "math": {
+                        "very_weak": 2,
+                        "weak": 4,
+                        "medium": 5,
+                        "good": 6,
+                        "excellent": 7
+                    },
+                    "arabic": {
+                        "very_weak": 2,
+                        "weak": 4,
+                        "medium": 5,
+                        "good": 6,
+                        "excellent": 7
+                    },
+                    "philosophy_logic": {
+                        "very_weak": 2,
+                        "weak": 4,
+                        "medium": 5,
+                        "good": 6,
+                        "excellent": 7
+                    },
+                    "sociology": {
+                        "very_weak": 2,
+                        "weak": 3,
+                        "medium": 4,
+                        "good": 4,
+                        "excellent": 5
+                    },
+                    "psychology": {
+                        "very_weak": 2,
+                        "weak": 3,
+                        "medium": 4,
+                        "good": 4,
+                        "excellent": 5
+                    },
+                    "economy": {
+                        "very_weak": 2,
+                        "weak": 3,
+                        "medium": 4,
+                        "good": 4,
+                        "excellent": 5
+                    },
+                    "history": {
+                        "very_weak": 2,
+                        "weak": 2,
+                        "medium": 3,
+                        "good": 4,
+                        "excellent": 5
+                    },
+                    "geography": {
+                        "very_weak": 2,
+                        "weak": 2,
+                        "medium": 3,
+                        "good": 4,
+                        "excellent": 4
+                    }
+                },
+                "consolidation": {
+                    "literature": {
+                        "very_weak": 7,
+                        "weak": 9,
+                        "medium": 13,
+                        "good": 16,
+                        "excellent": 18
+                    },
+                    "math": {
+                        "very_weak": 4,
+                        "weak": 6,
+                        "medium": 9,
+                        "good": 10,
+                        "excellent": 12
+                    },
+                    "arabic": {
+                        "very_weak": 4,
+                        "weak": 6,
+                        "medium": 9,
+                        "good": 10,
+                        "excellent": 12
+                    },
+                    "philosophy_logic": {
+                        "very_weak": 4,
+                        "weak": 6,
+                        "medium": 9,
+                        "good": 10,
+                        "excellent": 12
+                    },
+                    "sociology": {
+                        "very_weak": 3,
+                        "weak": 5,
+                        "medium": 7,
+                        "good": 8,
+                        "excellent": 9
+                    },
+                    "psychology": {
+                        "very_weak": 3,
+                        "weak": 5,
+                        "medium": 7,
+                        "good": 8,
+                        "excellent": 9
+                    },
+                    "economy": {
+                        "very_weak": 3,
+                        "weak": 5,
+                        "medium": 7,
+                        "good": 8,
+                        "excellent": 9
+                    },
+                    "history": {
+                        "very_weak": 3,
+                        "weak": 4,
+                        "medium": 6,
+                        "good": 7,
+                        "excellent": 8
+                    },
+                    "geography": {
+                        "very_weak": 3,
+                        "weak": 4,
+                        "medium": 5,
+                        "good": 6,
+                        "excellent": 7
+                    }
+                },
+                "review_jambandi": {
+                    "literature": {
+                        "very_weak": 11,
+                        "weak": 15,
+                        "medium": 22,
+                        "good": 26,
+                        "excellent": 30
+                    },
+                    "math": {
+                        "very_weak": 7,
+                        "weak": 10,
+                        "medium": 14,
+                        "good": 17,
+                        "excellent": 20
+                    },
+                    "arabic": {
+                        "very_weak": 7,
+                        "weak": 10,
+                        "medium": 14,
+                        "good": 17,
+                        "excellent": 20
+                    },
+                    "philosophy_logic": {
+                        "very_weak": 7,
+                        "weak": 10,
+                        "medium": 14,
+                        "good": 17,
+                        "excellent": 20
+                    },
+                    "sociology": {
+                        "very_weak": 5,
+                        "weak": 8,
+                        "medium": 11,
+                        "good": 13,
+                        "excellent": 15
+                    },
+                    "psychology": {
+                        "very_weak": 5,
+                        "weak": 8,
+                        "medium": 11,
+                        "good": 13,
+                        "excellent": 15
+                    },
+                    "economy": {
+                        "very_weak": 5,
+                        "weak": 8,
+                        "medium": 11,
+                        "good": 13,
+                        "excellent": 15
+                    },
+                    "history": {
+                        "very_weak": 5,
+                        "weak": 7,
+                        "medium": 9,
+                        "good": 11,
+                        "excellent": 13
+                    },
+                    "geography": {
+                        "very_weak": 4,
+                        "weak": 6,
+                        "medium": 9,
+                        "good": 10,
+                        "excellent": 12
+                    }
+                },
+                "mock_period": {
+                    "literature": {
+                        "very_weak": 19,
+                        "weak": 26,
+                        "medium": 38,
+                        "good": 45,
+                        "excellent": 52
+                    },
+                    "math": {
+                        "very_weak": 12,
+                        "weak": 18,
+                        "medium": 25,
+                        "good": 30,
+                        "excellent": 35
+                    },
+                    "arabic": {
+                        "very_weak": 12,
+                        "weak": 18,
+                        "medium": 25,
+                        "good": 30,
+                        "excellent": 35
+                    },
+                    "philosophy_logic": {
+                        "very_weak": 12,
+                        "weak": 18,
+                        "medium": 25,
+                        "good": 30,
+                        "excellent": 35
+                    },
+                    "sociology": {
+                        "very_weak": 9,
+                        "weak": 13,
+                        "medium": 19,
+                        "good": 22,
+                        "excellent": 26
+                    },
+                    "psychology": {
+                        "very_weak": 9,
+                        "weak": 13,
+                        "medium": 19,
+                        "good": 22,
+                        "excellent": 26
+                    },
+                    "economy": {
+                        "very_weak": 9,
+                        "weak": 13,
+                        "medium": 19,
+                        "good": 22,
+                        "excellent": 26
+                    },
+                    "history": {
+                        "very_weak": 8,
+                        "weak": 11,
+                        "medium": 16,
+                        "good": 20,
+                        "excellent": 23
+                    },
+                    "geography": {
+                        "very_weak": 8,
+                        "weak": 10,
+                        "medium": 15,
+                        "good": 18,
+                        "excellent": 21
+                    }
+                }
+            }
+        }
+    },
+    "pacing_sec_per_test": {
+        "status": "derived from official booklet times",
+        "src": [
+            "exam_json",
+            "aligebra1405",
+            "blitz_booklets"
+        ],
+        "math": 90,
+        "literature": 60,
+        "sociology_psychology": 50,
+        "arabic": 60,
+        "history_geography": 48,
+        "philosophy_logic": 60,
+        "economy": 60,
+        "booklet1_avg": 64,
+        "booklet2_avg": 56,
+        "note_fa": "زمان هر درس «پیشنهادی» و غیررسمی است؛ سنجش فقط زمان کل دفترچه را می‌دهد (۸۵ و ۷۵ دقیقه)."
+    },
+    "training_time_multiplier": {
+        "claim_fa": "در تست آموزشی منطقی است ۳ تا ۴ برابر زمان کنکور به هر تست بدهیم؛ حل + تحلیل هر تست حداکثر ۵-۶ دقیقه؛ نه ۱۰-۱۵ دقیقه روی یک تست",
+        "multiplier": [
+            3,
+            4
+        ],
+        "solve_plus_analysis_max_min": [
+            5,
+            6
+        ],
+        "status": "sourced",
+        "src": "harfeakhar"
+    },
+    "timed_ramp": {
+        "claim_fa": "تست زمان‌دار را با ۱٫۵ برابر زمان استاندارد شروع و کم‌کم به زمان استاندارد برسان",
+        "start_multiplier": 1.5,
+        "status": "sourced",
+        "src": "ostadline"
+    },
+    "analysis_ratio_of_solve_time": {
+        "status": "derived",
+        "reason_fa": "سقف ۵-۶ دقیقه حل+تحلیل (harfeakhar) منهای زمان حل آموزشی (۳-۴× پیس، مثلاً ۳-۴ دقیقه برای تست ۶۰ ثانیه‌ای) ⇒ تحلیل ≈ ۰٫۵-۱× زمان حل در فاز آموزشی؛ در تست زمان‌دار، تحلیل فقط برای غلط/نزده/مشکوک ⇒ ≈ ۱× زمان آزمون (آزمون ۲ ساعته ⇒ ~۲ ساعت تحلیل؛ konkurin_739: ۴ ساعت آزمون + ۴ ساعت ارزیابی).",
+        "learning": {
+            "very_weak": 1.0,
+            "weak": 1.0,
+            "medium": 0.75,
+            "good": 0.6,
+            "excellent": 0.5
+        },
+        "timed": {
+            "very_weak": 1.2,
+            "weak": 1.0,
+            "medium": 1.0,
+            "good": 0.8,
+            "excellent": 0.7
+        }
+    },
+    "reading_time_per_page": {
+        "evidence": [
+            {
+                "claim_fa": "دانشجوی متوسط ۲۵۰ کلمه/دقیقه، صفحهٔ درسی ~۸۰۰ کلمه ⇒ ۳٫۲ دقیقه/صفحه؛ خوانندهٔ کند ۱۵۰ کلمه؛ متون علمی کندتر",
+                "status": "sourced",
+                "src": "shepherd"
+            },
+            {
+                "claim_fa": "مطالعهٔ فعال: تعداد صفحه × ۵ دقیقه؛ ~۱۰ صفحه در یک بلوک ۱ ساعته",
+                "status": "sourced",
+                "src": "brandeis"
+            },
+            {
+                "claim_fa": "سرعت معمول ۱۵۰-۲۵۰ کلمه/دقیقه؛ صفحه ۳۰۰-۳۵۰ کلمه‌ای",
+                "status": "sourced",
+                "src": "salamsch_speed"
+            }
+        ],
+        "app_min_per_page_first_pass": {
+            "status": "derived",
+            "reason_fa": "صفحهٔ کتاب درسی ایرانی ~۳۰۰ کلمه (salamsch) ⇒ خواندن صرف ۱٫۵-۲ دقیقه؛ با یادداشت/درک ×۲-۳ (brandeis ۵ دقیقه/صفحه برای ۸۰۰ کلمه ⇒ ~۲ دقیقه/صفحه برای ۳۰۰ کلمه + حاشیه‌نویسی). دروس مهارتی (ریاضی، عربی، فنون، منطق) با حل مثال و تمرین چند برابر. مقادیر با میانگین minutes_by_level فعلی books.json هم‌خوان شده (مثلاً تاریخ ~۶، ریاضی ~۱۳ دقیقه/صفحه در سطح متوسط).",
+            "columns": [
+                "very_weak",
+                "weak",
+                "medium",
+                "good",
+                "excellent"
+            ],
+            "math": [
+                24,
+                18,
+                13,
+                10,
+                8
+            ],
+            "arabic": [
+                20,
+                15,
+                11,
+                9,
+                7
+            ],
+            "literature_fonoon": [
+                17,
+                13,
+                9,
+                7,
+                6
+            ],
+            "philosophy": [
+                18,
+                14,
+                10,
+                8,
+                6
+            ],
+            "logic": [
+                21,
+                16,
+                11,
+                9,
+                7
+            ],
+            "economy": [
+                14,
+                11,
+                8,
+                6,
+                5
+            ],
+            "sociology": [
+                11,
+                8,
+                6,
+                5,
+                4
+            ],
+            "psychology": [
+                11,
+                8,
+                6,
+                5,
+                4
+            ],
+            "history": [
+                11,
+                8,
+                6,
+                5,
+                4
+            ],
+            "geography": [
+                8,
+                6,
+                4,
+                3.5,
+                3
+            ],
+            "farsi_general": [
+                9,
+                7,
+                5,
+                4,
+                3.5
+            ],
+            "dini": [
+                7,
+                5,
+                4,
+                3,
+                2.5
+            ],
+            "english": [
+                13,
+                10,
+                7,
+                6,
+                5
+            ],
+            "negaresh": [
+                6,
+                4.5,
+                3.3,
+                2.5,
+                2
+            ],
+            "review_pass_multiplier": {
+                "pass2": 0.5,
+                "pass3": 0.3,
+                "tavarogh_fast": 0.1
+            }
+        }
+    },
+    "weak_students": {
+        "principle_fa": "آزمون تشخیصی کوتاه → ترمیم فقط پیش‌نیاز همان گلوگاه → آموزش (ترجیحاً ویدیو/درسنامه) → تمرین کتاب → تست آموزشی → زمان‌دار. ابتدا کتاب درسی + یک درسنامهٔ آموزشی، سپس تست.",
+        "src": [
+            "irantahsil_weak:https://irantahsil.org/do-you-have-a-poor-grade-on-the-entrance-exam (search_excerpt)",
+            "https://soroushjabbari.com/riazi-zaeef-az-koja-shoroo-konim/ (search_excerpt)"
+        ],
+        "prerequisites": {
+            "status": "sourced",
+            "src": "dourkhiz",
+            "arabic": "کل مباحث متوسطهٔ اول (عربی ۷-۹: صرف ماضی/مضارع/امر/نهی، وزن کلمات) + نکات ترجمه",
+            "literature": "مباحث پایهٔ دهم + آرایه‌ها",
+            "fonoon": "عروض و قافیه و آرایه (دهم)",
+            "philosophy_logic": "مباحث پایهٔ دهم (منطق)",
+            "math": "متوسطهٔ اول + پایهٔ دهم (عملیات، جبر، معادله، تابع)"
+        },
+        "math_chain": {
+            "order": [
+                "دهم فصل ۱-۳",
+                "تابع یازدهم",
+                "آمار یازدهم (فصل ۳ درس ۱؛ سری زمانی حذف)",
+                "احتمال و الگوهای خطی",
+                "بقیه"
+            ],
+            "independent_quick_wins": [
+                "گزاره‌ها و ترکیب گزاره‌ها",
+                "استدلال ریاضی"
+            ],
+            "quick_wins_hours": [
+                5,
+                6
+            ],
+            "status": "sourced",
+            "src": [
+                "afshar50",
+                "https://medicalstus.ir/blog/faslhaye-mohem-riyazi-ensani (search_excerpt)"
+            ]
+        },
+        "arabic_chain": {
+            "order": [
+                "دهم درس ۱ و ۲",
+                "دهم درس ۵ و ۶ (جملهٔ فعلیه/اسمیه)",
+                "یازدهم درس ۱، ۲، ۴، ۵",
+                "دهم درس ۳ و ۴",
+                "بقیه + ترجمه"
+            ],
+            "status": "sourced",
+            "src": "afshar50",
+            "note_fa": "ترجمه ≈۴۰٪ سؤالات (۸ از ۲۰)"
+        },
+        "aruz": {
+            "claim_fa": "هر شب ۱۰-۱۵ دقیقه تمرین سماعی؛ پس از ۱-۲ ماه تسلط نسبتاً خوب؛ از تست ساده دهم شروع",
+            "nightly_min": [
+                10,
+                15
+            ],
+            "months_to_competence": [
+                1,
+                2
+            ],
+            "alt": "روتین ۲۰ دقیقه/شب، ۱۰ بیت (bamilet)",
+            "prereq": "دانش ادبی در حد نهم کافی است (irysc)",
+            "status": "sourced",
+            "src": [
+                "mana",
+                "bamilet",
+                "irysc"
+            ]
+        },
+        "english": {
+            "value": null,
+            "note_fa": "زبان در کنکور ۱۴۰۶ انسانی تستی نیست؛ فقط نهایی. توصیهٔ derived: لغت روزانه ۱۰-۱۵ دقیقه + گرامر هر درس؛ منبع مشخص پیدا نشد."
+        },
+        "video_first": {
+            "status": "derived",
+            "reason_fa": "برای پایه‌ضعیف در دروس مهارتی ویدیوی آموزشی قبل از کتاب؛ زمان ویدیو ×۱٫۵ تا ۲ (توقف و یادداشت) در برنامه لحاظ شود."
+        },
+        "video_course_lengths": {
+            "arabic": [
+                {
+                    "course": "عربی دهم انسانی باماکلاس (خط‌به‌خط)",
+                    "total_h": 16.55,
+                    "parts": 29,
+                    "lessons": 8,
+                    "per_lesson_h": 2.1,
+                    "src": "bama_arabi10"
+                },
+                {
+                    "course": "عربی انسانی فوریت ۱۱۰ آلاء (۳ پایه)",
+                    "total_h": 20.95,
+                    "per_lesson_h_approx": 1.1,
+                    "src": "alaa_arabi110"
+                },
+                {
+                    "course": "عربی حرف آخر (۳ پایه)",
+                    "total_h": 45,
+                    "per_lesson_h_approx": 2.4,
+                    "src": "harfakhar_arabi"
+                },
+                {
+                    "course": "کلاس سالانهٔ عربی کانون (حسین‌نژاد)",
+                    "total_h": 22,
+                    "sessions": 34,
+                    "src": "kanoon_arabi"
+                }
+            ],
+            "other_subjects": null,
+            "app_default_h_per_lesson": {
+                "very_weak": [
+                    2,
+                    3
+                ],
+                "weak": [
+                    1.5,
+                    2.5
+                ],
+                "medium": [
+                    1,
+                    1.5
+                ],
+                "good": [
+                    0.5,
+                    1
+                ],
+                "excellent": 0
+            },
+            "app_default_status": "derived from Arabic data (1.1-2.4 h/lesson)"
+        }
+    },
+    "busy_soldier_teacher": {
+        "evidence": [
+            {
+                "claim_fa": "سرباز: به‌طور پایدار روزی ۲ تا ۴ ساعت مفید؛ «حداقل یک مقدار مشخص هر روز»؛ زمان‌های مرده (۲۰ دقیقه صبح، ۳۰ دقیقه استراحت، ۶۰ دقیقه بعد خدمت، ۹۰ دقیقه شب)",
+                "daily_h": [
+                    2,
+                    4
+                ],
+                "status": "sourced",
+                "src": "vazifeh"
+            },
+            {
+                "claim_fa": "شاغل: روز کاری ۱ درس عمومی + ۲ اختصاصی؛ هر روز تنوع درسی",
+                "status": "sourced",
+                "src": "rabin_emp"
+            },
+            {
+                "claim_fa": "شاغل/متأهل: ۴ تا ۶ ساعت زمان مفید روزانه",
+                "daily_h": [
+                    4,
+                    6
+                ],
+                "status": "sourced",
+                "src": "alef"
+            },
+            {
+                "claim_fa": "نوجوانان ۱۳-۱۸ سال ۸-۱۰ ساعت خواب (NHLBI)؛ بیداری ثابت و هماهنگ با ساعت آزمون",
+                "status": "sourced",
+                "src": "sleep"
+            }
+        ],
+        "template_workday": {
+            "status": "derived",
+            "reason_fa": "کار ۷:۰۰-۱۴:۰۰؛ ناهار و استراحت ۹۰ دقیقه؛ ۳ بلوک (۲ سنگین + ۱ سبک) ≈ ۴ ساعت خالص، در بازهٔ vazifeh/alef؛ خواب ≥۷٫۵ ساعت",
+            "slots": [
+                [
+                    "06:00",
+                    "06:20",
+                    "مرور ۱۵-۲۰ دقیقه‌ای فلش‌کارت/لغت (اختیاری)"
+                ],
+                [
+                    "07:00",
+                    "14:00",
+                    "خدمت؛ زمان مرده: مرور خلاصه، ۵-۱۰ تست کوتاه"
+                ],
+                [
+                    "14:00",
+                    "15:30",
+                    "رفت‌وآمد، ناهار، استراحت/چرت ≤۳۰ دقیقه"
+                ],
+                [
+                    "15:30",
+                    "17:00",
+                    "بلوک ۱: درس سنگین/مهارتی (ریاضی یا عربی یا فنون) ۹۰ دقیقه"
+                ],
+                [
+                    "17:00",
+                    "17:15",
+                    "استراحت"
+                ],
+                [
+                    "17:15",
+                    "18:30",
+                    "بلوک ۲: درس اختصاصی دوم ۷۵ دقیقه (مطالعه + تست آموزشی)"
+                ],
+                [
+                    "18:30",
+                    "19:30",
+                    "شام/ورزش/خانواده"
+                ],
+                [
+                    "19:30",
+                    "20:45",
+                    "بلوک ۳: حفظی سبک یا تشریحی نهایی ۷۵ دقیقه"
+                ],
+                [
+                    "20:45",
+                    "21:00",
+                    "استراحت"
+                ],
+                [
+                    "21:00",
+                    "21:30",
+                    "تست/تحلیل کوتاه یا عروض ۱۵ دقیقه"
+                ],
+                [
+                    "21:30",
+                    "21:50",
+                    "مرور همان روز + ثبت"
+                ],
+                [
+                    "22:30",
+                    "06:00",
+                    "خواب ۷٫۵ ساعت"
+                ]
+            ],
+            "net_study_h": 4.3
+        },
+        "friday_holiday_template": {
+            "status": "derived",
+            "net_study_h": [
+                7,
+                9
+            ],
+            "note_fa": "۲ بلوک صبح (با شروع ۸:۰۰ هم‌زمان کنکور)، آزمون/تحلیل، جبران عقب‌ماندگی"
+        }
+    },
+    "one_hour_day": {
+        "status": "derived",
+        "reason_fa": "vazifeh: حداقل ثابت روزانه؛ پومودورو ۲۵/۵؛ مرور فاصله‌دار مقدم بر مطلب جدید",
+        "plan": [
+            [
+                "0",
+                "10",
+                "مرور سررسید (spaced) دیروز/۳ روز قبل"
+            ],
+            [
+                "10",
+                "45",
+                "یک بلوک تک‌درس اولویت‌دار: مطالعه ۲۰ + ۸-۱۲ تست آموزشی"
+            ],
+            [
+                "45",
+                "55",
+                "تحلیل غلط‌ها و ثبت در دفتر خطا"
+            ],
+            [
+                "55",
+                "60",
+                "برنامهٔ فردا"
+            ]
+        ],
+        "rule_fa": "در روز یک‌ساعته فقط یک درس؛ مطلب جدید فقط اگر مرور سررسید صفر باشد."
+    },
+    "phases": {
+        "today_to_konkur_days": 266,
+        "konkur_date": "1406/05/30 (برآورد exam.json)",
+        "nowruz": {
+            "window": "هفتهٔ آخر اسفند تا ۲۰ فروردین؛ استراحت محدود (مثلاً ۲۹ اسفند، ۱ و ۷ فروردین)",
+            "focus_fa": "جمع‌بندی پایه‌ها و رفع ضعف",
+            "daily_h_weak_students": [
+                10,
+                12
+            ],
+            "status": "sourced",
+            "src": [
+                "nowruz",
+                "alpha_hours"
+            ]
+        },
+        "jambandi": {
+            "start_fa": "از اواخر اسفند/فروردین تدریجی؛ پس از نهایی‌ها تمام‌وقت",
+            "status": "sourced (v1 methodology)"
+        },
+        "last_30_days": {
+            "items_fa": [
+                "کنکورهای سراسری ۵ سال اخیر در شرایط واقعی: رأس ساعت ۸ صبح، همان زمان دفترچه‌ها، پاسخنامهٔ مشابه (konkurin_jam)",
+                "هفته‌ای یک آزمون شبیه‌ساز در ماه آخر (daneshbejo)؛ یا چرخهٔ ۳ روزه: روز ۱: ۴ ساعت آزمون + ۴ ساعت ارزیابی، بقیه مرور بر اساس خطاها (konkurin_739)",
+                "هفتهٔ چهارم: آزمون جامع، مرور اشتباهات، تنظیم خواب، کاهش ورودی جدید (bahareman_plan)",
+                "آخرین آزمون کامل ۷-۱۰ روز قبل؛ ۲ روز آخر بدون مطلب جدید (rochester)"
+            ],
+            "mock_frequency": {
+                "last_100_days": "هر ۲ هفته یک جامع (blitz100)",
+                "last_30_days": "هفته‌ای ۱ تا ۳ (derived از daneshbejo و konkurin_739)"
+            },
+            "status": "sourced"
+        },
+        "last_14_days": {
+            "value_fa": "۲-۳ آزمون کامل ۱۶۰ سؤالی ساعت ۸:۰۰ + تحلیل همان روز؛ تورق سریع خلاصه/دفتر خطا (pass ×۰٫۱ زمان مطالعهٔ اول)؛ بدون منبع جدید",
+            "status": "derived"
+        },
+        "last_7_days": {
+            "value_fa": "آخرین جامع حداکثر ۷ روز قبل؛ فقط تورق و دفتر خطا؛ بیداری ثابت ~۶:۰۰ (شروع آزمون ۸:۰۰، حضور ۷:۳۰)؛ روز قبل سبک و خواب زود",
+            "status": "sourced+derived",
+            "src": [
+                "rochester",
+                "daneshbejo",
+                "exam_json"
+            ]
+        },
+        "sleep_alignment": {
+            "wake": "06:00-06:30",
+            "start_shift_days_before": [
+                7,
+                14
+            ],
+            "shift_step_min": [
+                15,
+                30
+            ],
+            "status": "derived",
+            "reason_fa": "آزمون انسانی ۸:۰۰؛ تغییر تدریجی ساعت خواب ۳-۴ روز با گام کوچک (rochester) — اپ ۷-۱۴ روز را محافظه‌کارانه می‌گیرد"
+        }
+    },
+    "passes": {
+        "recommended": [
+            3,
+            5
+        ],
+        "status": "sourced",
+        "src": "safiraflak",
+        "realistic_for_266_days": {
+            "very_weak": 2,
+            "weak": 3,
+            "medium": 3,
+            "good": 4,
+            "excellent": 4,
+            "status": "derived",
+            "reason_fa": "۲۶۶ روز تا کنکور (۷ آذر ۱۴۰۵ تا ۳۰ مرداد ۱۴۰۶) منهای ~۴۵ روز امتحان نهایی/آزمون جامع؛ دور ۱ کامل (یادگیری) ≈ ۴-۵ ماه برای ضعیف، دورهای بعد ×۰٫۵ و ×۰٫۳ زمان دور اول."
+        }
+    },
+    "v3_refs": {
+        "evidence_rules": "strategy.json#/evidence_rules",
+        "weekly_syllabus": "strategy.json#/weekly_syllabus",
+        "assessment": "strategy.json#/assessment",
+        "note_fa": "v3: قوانین شاهدمحور و برنامهٔ هفتگی در strategy.json"
+    },
+    "reading_rates_v9": {
+        "status": "researched (notes/v9_benchmarks.md §3/§4, 2026-12-03), applied by main 21:14",
+        "note_fa": "یک جدول برای همهٔ نرخ‌ها: دقیقه بر صفحهٔ دور اول کتاب درسی در سطح «از صفر»؛ سطح‌های دیگر با همان نسبت ستون‌های reading_time_per_page. زمان هر تست آموزشی = حل + تحلیل در سطح «از صفر»؛ سطح‌های دیگر با نسبت training/analysis همان سطح. ضریب دورها نسبت به دور اول.",
+        "level": "zero",
+        "min_per_page_first_pass": {
+            "math": {
+                "v": 14,
+                "range": [
+                    10,
+                    18
+                ],
+                "src": "v9_benchmarks §3: standards medium 13 + «از صفر» uplift (no page-level Persian source)"
+            },
+            "economy": {
+                "v": 6,
+                "range": [
+                    4,
+                    8
+                ],
+                "src": "v9_benchmarks §3: Dourkhiz net 1.2–2.4′/p × 2–2.5 «از صفر»; Nazemi beginner ≈15′/p all-in"
+            },
+            "literature_fonoon": {
+                "v": 13,
+                "range": [
+                    10,
+                    16
+                ],
+                "src": "v9_benchmarks §3: Dourkhiz فنون ≈11.7′/p all-in; standards medium 9 + uplift"
+            },
+            "arabic": {
+                "v": 12,
+                "range": [
+                    9,
+                    15
+                ],
+                "src": "v9_benchmarks §3: standards medium 11 + «از صفر» uplift (no page-level source)"
+            },
+            "history": {
+                "v": 6,
+                "range": [
+                    4.5,
+                    8
+                ],
+                "src": "v9_benchmarks §3: heyva/ketabonline 5 h/week check; Dourkhiz-derived"
+            },
+            "geography": {
+                "v": 4.5,
+                "range": [
+                    3.5,
+                    6
+                ],
+                "src": "v9_benchmarks §3: Dourkhiz-derived; 5 h/week norm"
+            },
+            "sociology": {
+                "v": 6,
+                "range": [
+                    4.5,
+                    8
+                ],
+                "src": "v9_benchmarks §3: Dourkhiz-derived; 5 h/week norm"
+            },
+            "philosophy": {
+                "v": 9.5,
+                "range": [
+                    7,
+                    12
+                ],
+                "src": "v9_benchmarks §3: Dourkhiz فلسفه 3.3–7.5′/p net × «از صفر»; philosophy + logic one rate (main 21:14)"
+            },
+            "logic": {
+                "v": 9.5,
+                "range": [
+                    7,
+                    12
+                ],
+                "src": "v9_benchmarks §3: Dourkhiz منطق 2.1–5.5′/p net × «از صفر»; philosophy + logic one rate (main 21:14)"
+            },
+            "psychology": {
+                "v": 5,
+                "range": [
+                    4,
+                    7
+                ],
+                "src": "v9_benchmarks §3: Dourkhiz روانشناسی 1.9–2.9′/p net × «از صفر»"
+            },
+            "farsi_general": {
+                "v": 7,
+                "range": [
+                    5.5,
+                    8.5
+                ],
+                "src": "engine5 2026-12-04, derived with the v9_benchmarks §3 method (no page-level source for نهایی-only books): old «از صفر» 10.35′/p (reading_time_per_page farsi_general very_weak 9 × 1.15) × the literature family ratio researched/old of فنون (13 ÷ 19.55 = 0.665) = 6.9 → 7"
+            },
+            "english": {
+                "v": 8,
+                "range": [
+                    6,
+                    10
+                ],
+                "src": "engine5 2026-12-04, derived with the v9_benchmarks §3 method: old «از صفر» 14.95′/p (english very_weak 13 × 1.15) × the skill-subject ratio researched/old of Arabic (12 ÷ 23 = 0.52) = 7.8 → 8; the lesson video is priced separately"
+            },
+            "negaresh": {
+                "v": 4.6,
+                "range": [
+                    3.5,
+                    5.5
+                ],
+                "src": "engine5 2026-12-04, derived with the v9_benchmarks §3 method: old «از صفر» 6.9′/p (negaresh very_weak 6 × 1.15) × the literature family ratio of فنون (0.665) = 4.6"
+            },
+            "salamat": {
+                "v": 6,
+                "range": [
+                    4.5,
+                    8
+                ],
+                "src": "engine5 2026-12-04: سلامت has no row of its own (the engine priced it with the OLD sociology row, 12.65′/p «از صفر»); same memorization category → the researched sociology rate (v9_benchmarks §3: 6, range 4.5–8)"
+            },
+            "dini": {
+                "v": 6,
+                "range": [
+                    4.5,
+                    8
+                ],
+                "src": "engine6 2026-12-04, derived with the v9_benchmarks §3 method (no page-level Persian source for the نهایی-only دین و زندگی): old «از صفر» 8.05′/p (reading_time_per_page dini very_weak 7 × 1.15) is a memorization subject like سلامت → the researched memorization rate (sociology/history 6, range 4.5–8, v9_benchmarks §3), as engine5 did for salamat; check: Nazemi's beginner pace for one دینی lesson is ≈15′/p all-in including tests (v9_benchmarks §2a, https://konkur.in/86215), so 6′/p reading alone sits inside it"
+            }
+        },
+        "learning_test_min_per_question": {
+            "src": "v9_benchmarks §2e/§4: Kanoon «پیمانه» 3′/test all-in, harfeakhar ceiling 5–6′; main 21:14: memorization 3.5′, math 5′ (solve + analysis)",
+            "default": {
+                "solve": 2.0,
+                "analysis": 1.5,
+                "note": "memorization subjects"
+            },
+            "math": {
+                "solve": 3.0,
+                "analysis": 2.0
+            },
+            "arabic": {
+                "solve": 3.0,
+                "analysis": 2.0,
+                "note": "skill subject, ENGINE CHOICE (not stated by main): kept at the math value, the engine's old ≈5′"
+            },
+            "literature": {
+                "solve": 3.0,
+                "analysis": 2.0,
+                "note": "فنون, skill subject, ENGINE CHOICE (not stated by main): kept at the math value, the engine's old ≈5′"
+            }
+        },
+        "pass_multipliers": {
+            "v": [
+                0.4,
+                0.2,
+                0.1,
+                0.1
+            ],
+            "v10_note": "v10 2026-12-06: passes 2/3/4 = 0.40/0.20/0.10 of pass 1 reading, weighted per lesson by coefficient x (1 + 2 error rate) in the planner (HEURISTIC, Amir sign-off pending); was 0.5/0.3/0.15/0.1",
+            "src": "pass 2/3: standards reading_time_per_page.review_pass_multiplier (virgool ×0.5); pass 4/5 0.15/0.10 main 21:14 («تورق» level, v9_benchmarks §4); pass ≥ 6 = pass 5"
+        },
+        "nahaei_only_note": "engine5 2026-12-04: دینی kept at the old table (v9_benchmarks §3: 7.4′/p is below Nazemi's beginner 15′/p all-in, so not inflated); فارسی، انگلیسی، نگارش، سلامت priced above with the §3 method"
+    }
+}

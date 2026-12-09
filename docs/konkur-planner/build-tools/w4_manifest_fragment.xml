@@ -1,0 +1,120 @@
+        <receiver android:name=".widget.WSchedule" android:exported="true" android:label="@string/w4_today">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_today" />
+        </receiver>
+        <receiver android:name=".widget.WNext" android:exported="true" android:label="@string/w4_next">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_next" />
+        </receiver>
+        <receiver android:name=".widget.WClock" android:exported="true" android:label="@string/w4_clock">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_clock" />
+        </receiver>
+        <receiver android:name=".widget.WRing" android:exported="true" android:label="@string/w4_ring">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_ring" />
+        </receiver>
+        <receiver android:name=".widget.WWeek" android:exported="true" android:label="@string/w4_week">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_week" />
+        </receiver>
+        <receiver android:name=".widget.WQuick" android:exported="true" android:label="@string/w4_quick">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_quick" />
+        </receiver>
+        <receiver android:name=".widget.WReviews" android:exported="true" android:label="@string/w4_reviews">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_reviews" />
+        </receiver>
+        <receiver android:name=".widget.WTests" android:exported="true" android:label="@string/w4_tests">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_tests" />
+        </receiver>
+        <receiver android:name=".widget.WStreak" android:exported="true" android:label="@string/w4_streak">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_streak" />
+        </receiver>
+        <receiver android:name=".widget.WMonth" android:exported="true" android:label="@string/w4_month">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_month" />
+        </receiver>
+        <receiver android:name=".widget.WQuote" android:exported="true" android:label="@string/w4_quote">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_quote" />
+        </receiver>
+        <receiver android:name=".widget.WTimer" android:exported="true" android:label="@string/w4_timer">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_timer" />
+        </receiver>
+        <receiver android:name=".widget.WSubjects" android:exported="true" android:label="@string/w4_subjects">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_subjects" />
+        </receiver>
+        <receiver android:name=".widget.WOverall" android:exported="true" android:label="@string/w4_overall">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_overall" />
+        </receiver>
+        <receiver android:name=".widget.WKonkur" android:exported="true" android:label="@string/w4_konkur">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_konkur" />
+        </receiver>
+        <receiver android:name=".widget.WNahaei" android:exported="true" android:label="@string/w4_nahaei">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_nahaei" />
+        </receiver>
+        <receiver android:name=".widget.WFeedback" android:exported="true" android:label="@string/w4_feedback">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_feedback" />
+        </receiver>
+        <receiver android:name=".widget.WTomorrow" android:exported="true" android:label="@string/w4_tomorrow">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_tomorrow" />
+        </receiver>
+        <receiver android:name=".widget.WDayProg" android:exported="true" android:label="@string/w4_dayprog">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_dayprog" />
+        </receiver>
+        <receiver android:name=".widget.WHeat" android:exported="true" android:label="@string/w4_heat">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_heat" />
+        </receiver>
+        <receiver android:name=".widget.WReport" android:exported="true" android:label="@string/w4_report">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_report" />
+        </receiver>
+        <receiver android:name=".widget.WSarbaz" android:exported="true" android:label="@string/w4_sarbaz">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_sarbaz" />
+        </receiver>
+        <receiver android:name=".widget.WSarbazQuick" android:exported="true" android:label="@string/w4_sarbaz_quick">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_sarbaz_quick" />
+        </receiver>
+        <receiver android:name=".widget.WTip" android:exported="true" android:label="@string/w4_tip">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_tip" />
+        </receiver>
+        <receiver android:name=".widget.WBars" android:exported="true" android:label="@string/w4_bars">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_bars" />
+        </receiver>
+        <receiver android:name=".widget.WTimeline" android:exported="true" android:label="@string/w4_timeline">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_timeline" />
+        </receiver>
+        <receiver android:name=".widget.WNext3" android:exported="true" android:label="@string/w4_next3">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_next3" />
+        </receiver>
+        <receiver android:name=".widget.WDate" android:exported="true" android:label="@string/w4_date">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_date" />
+        </receiver>
+        <receiver android:name=".widget.WPass" android:exported="true" android:label="@string/w4_pass">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_pass" />
+        </receiver>
+        <receiver android:name=".widget.WBook" android:exported="true" android:label="@string/w4_book">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w4_book" />
+        </receiver>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- integration (MyAppCfu): the planner keeps its private files under filesDir/konkur_planner and cacheDir/konkur_planner -->
+<paths>
+    <cache-path name="pdf" path="konkur_planner/pdf/" />
+    <files-path name="backups" path="konkur_planner/backups/" />
+    <files-path name="v14photos" path="konkur_planner/v14photos/" />
+</paths>
