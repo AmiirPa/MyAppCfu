@@ -186,8 +186,14 @@ fun SmartPlannerAndRoadmapScreen(
     val plannerRoute by com.example.planner.bridge.PlannerLaunch.pendingRoute.collectAsState()
     val konkurAvailable = com.example.planner.bridge.PlannerLaunch.available
     androidx.compose.runtime.LaunchedEffect(plannerRoute) { if (plannerRoute != null && konkurAvailable) selectedSection = 0 }
+    // planner repair: the host goal reaches the planner only when the student changed it here (it used to overwrite the
+    // planner's own target with the host's default «فرهنگیان» on every open and re-plan each time)
     androidx.compose.runtime.LaunchedEffect(profile.goal, konkurAvailable) {
-        if (konkurAvailable) com.example.planner.bridge.PlannerLaunch.applyGoal(context, profile.goal)
+        if (konkurAvailable) {
+            val d = com.example.planner.bridge.GoalPushRule.decide(store.savedGoalName(), store.lastPushedGoal())
+            if (d.push) com.example.planner.bridge.PlannerLaunch.applyGoal(context, profile.goal)
+            if (d.marker != store.lastPushedGoal()) store.setLastPushedGoal(d.marker)
+        }
     }
     val konkurTab: String? = when (selectedSection) {
         0 -> "today"; KONKUR_LESSONS -> "lessons"; KONKUR_TESTS -> "tests"; KONKUR_SETTINGS -> "settings"; else -> null
