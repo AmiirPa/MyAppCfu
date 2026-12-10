@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -148,7 +149,7 @@ private fun lateText(m: Int): String = if (m >= 60) (if (m % 60 == 0) "${Fa.digi
 @Composable
 fun ColumnScope.FocusContent(bb: BlockEntity, name: String, portions: List<Portion>, data: StudyData, nowMs: Long, startMs: Long, unseen: Int, pinned: Boolean,
                  showFilterTip: Boolean, clockOf: (Long) -> String, onStart: () -> Unit, onLog: () -> Unit, onPin: () -> Unit, onBlocked: () -> Unit) {
-    val c = subjectColor(bb.subjectId)
+    val c = subjectInk(bb.subjectId)
     Text(name, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
     Text(Fa.range(bb.start, bb.end), style = MaterialTheme.typography.titleSmall, color = c.ink())
     Spacer(Modifier.height(18.dp))

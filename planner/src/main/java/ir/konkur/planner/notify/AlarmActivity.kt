@@ -115,23 +115,25 @@ class AlarmActivity : ComponentActivity() {
 private fun AlarmContent(title: String, text: String, onStart: () -> Unit, onSnooze: () -> Unit, onDismiss: () -> Unit) {
     val pulse by rememberInfiniteTransition(label = "p").animateFloat(1f, 1.12f,
         infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "s")
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF3D4BA8), Color(0xFF151A45)))), contentAlignment = Alignment.Center) {
+    // Pixel / Material 3 Expressive: the plain tonal surface, a pulsing round primaryContainer badge, pill buttons
+    val cs = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxSize().background(cs.surface), contentAlignment = Alignment.Center) {
         Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Surface(shape = MaterialTheme.shapes.extraLarge, color = Color.White.copy(alpha = 0.15f), modifier = Modifier.size(120.dp).scale(pulse)) {
-                Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = Color.White, modifier = Modifier.size(64.dp)) }
+            Surface(shape = androidx.compose.foundation.shape.CircleShape, color = cs.primaryContainer, modifier = Modifier.size(128.dp).scale(pulse)) {
+                Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.MenuBook, null, tint = cs.onPrimaryContainer, modifier = Modifier.size(60.dp)) }
             }
             Spacer(Modifier.height(28.dp))
-            Text(title, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(title, color = cs.onSurface, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
-            Text(text, color = Color.White.copy(alpha = 0.85f), fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 8)
+            Text(text, color = cs.onSurfaceVariant, fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 8)
             Spacer(Modifier.height(36.dp))
-            Button(onStart, Modifier.fillMaxWidth().height(56.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF2A541), contentColor = Color(0xFF151A45))) {
+            Button(onStart, Modifier.fillMaxWidth().height(60.dp), shape = androidx.compose.foundation.shape.CircleShape, colors = ButtonDefaults.buttonColors()) {
                 Text("شروع مطالعه", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onSnooze, Modifier.weight(1f), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)) { Text("۵ دقیقه بعد") }
-                OutlinedButton(onDismiss, Modifier.weight(1f), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)) { Text("بستن") }
+                androidx.compose.material3.FilledTonalButton(onSnooze, Modifier.weight(1f).height(52.dp)) { Text("۵ دقیقه بعد") }
+                androidx.compose.material3.FilledTonalButton(onDismiss, Modifier.weight(1f).height(52.dp)) { Text("بستن") }
             }
         }
     }
