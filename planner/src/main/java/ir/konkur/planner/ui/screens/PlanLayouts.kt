@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -60,14 +61,14 @@ private fun TimeBar(b: BlockEntity, minute: Int, isToday: Boolean, color: Color)
 fun CompactList(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int, isToday: Boolean, onLog: (BlockEntity) -> Unit) {
     LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 100.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items(blocks, key = { it.id }) { b ->
-            val c = subjectColor(b.subjectId)
-            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).background(c.copy(alpha = 0.10f)).tap { onLog(b) }.padding(horizontal = 12.dp, vertical = 10.dp),
+            val c = ir.konkur.planner.ui.components.subjectInk(b.subjectId)
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).tap { onLog(b) }.padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (b.logged) Box(Modifier.size(10.dp).clip(CircleShape).background(statusColor(b))) else SubjectBadge(b.subjectId, 26.dp)
                 Spacer(Modifier.width(10.dp))
-                AutoText(Fa.range(b.start, b.end), Modifier.width(96.dp), style = MaterialTheme.typography.labelLarge, color = c.ink(), singleLine = true, minScale = 0.6f)
+                AutoText(Fa.range(b.start, b.end), Modifier.width(96.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, singleLine = true, minScale = 0.6f)
                 AutoText(blockName(vm, b), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                if (highYield(vm, b)) Icon(Icons.Filled.Star, "پرامتیاز", Modifier.size(16.dp), tint = Color(0xFFF2A93B))
+                if (highYield(vm, b)) Icon(Icons.Filled.Star, "پرامتیاز", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.tertiary)
             }
         }
     }
@@ -79,19 +80,24 @@ fun CardsGrid(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int, isToday
     LazyVerticalGrid(GridCells.Adaptive(160.dp), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 100.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items(blocks, key = { it.id }) { b ->
-            val c = subjectColor(b.subjectId)
+            val c = ir.konkur.planner.ui.components.subjectInk(b.subjectId)
+            val cs = MaterialTheme.colorScheme
             val f = remember(b.id, b.portionsJson) { BlockFacts.of(vm.repo, b) }
-            Column(Modifier.clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(listOf(c, lerp(c, Color.Black, 0.12f))))
-                .tap(RoundedCornerShape(22.dp)) { onLog(b) }.padding(14.dp).heightIn(min = 150.dp)) {
+            Column(Modifier.clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainer)
+                .tap(RoundedCornerShape(24.dp)) { onLog(b) }.padding(16.dp).heightIn(min = 150.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(Fa.range(b.start, b.end), style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.9f), modifier = Modifier.weight(1f))
-                    if (highYield(vm, b)) Icon(Icons.Filled.Star, "پرامتیاز", Modifier.size(18.dp), tint = Color(0xFFFFE08A))
+                    Box(Modifier.size(36.dp).clip(CircleShape).background(cs.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                        Icon(ir.konkur.planner.ui.components.SubjectIcons.of(b.subjectId), null, Modifier.size(20.dp), tint = c)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(Fa.range(b.start, b.end), style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    if (highYield(vm, b)) Icon(Icons.Filled.Star, "پرامتیاز", Modifier.size(18.dp), tint = cs.tertiary)
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(blockName(vm, b), style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                Text(blockName(vm, b), style = MaterialTheme.typography.titleMedium, color = cs.onSurface, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f, fill = false))
-                if (f.line().isNotBlank()) Text(f.line(), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.9f), modifier = Modifier.padding(top = 6.dp))
-                if (b.logged) Text(statusText(b), style = MaterialTheme.typography.labelMedium, color = Color.White, modifier = Modifier.padding(top = 4.dp))
+                if (f.line().isNotBlank()) Text(f.line(), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                if (b.logged) Text(statusText(b), style = MaterialTheme.typography.labelMedium, color = cs.primary, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }
@@ -105,29 +111,34 @@ fun LessonPager(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int, isTod
     val k = LocalK.current
     VerticalPager(pager, Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp), pageSpacing = 10.dp) { i ->
         val b = blocks[i]
-        val c = subjectColor(b.subjectId)
+        val c = ir.konkur.planner.ui.components.subjectInk(b.subjectId)
         val ps = remember(b.id, b.portionsJson) { vm.portions(b) }
         val f = remember(b.id, b.portionsJson) { BlockFacts.of(vm.repo, b) }
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer).verticalScroll(rememberScrollState())) {
-            Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(c, lerp(c, Color.Black, 0.12f)))).padding(20.dp)) {
-                Text("${Fa.digits(i + 1)} از ${Fa.digits(blocks.size)}، ${Fa.range(b.start, b.end)}، ${Fa.duration(b.minutes)}",
-                    style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.9f))
-                Spacer(Modifier.height(8.dp))
-                Text(blockName(vm, b), style = MaterialTheme.typography.headlineSmall, color = Color.White, fontWeight = FontWeight.Bold)
-                if (highYield(vm, b)) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                    Icon(Icons.Filled.Star, null, Modifier.size(16.dp), tint = Color(0xFFFFE08A)); Spacer(Modifier.width(4.dp))
-                    Text("درس پرامتیاز", style = MaterialTheme.typography.labelMedium, color = Color.White)
+            val pcs = MaterialTheme.colorScheme
+            Column(Modifier.fillMaxWidth().background(pcs.primaryContainer).padding(20.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(ir.konkur.planner.ui.components.subjectInk(b.subjectId)))
+                    Spacer(Modifier.width(8.dp))
+                    Text("${Fa.digits(i + 1)} از ${Fa.digits(blocks.size)}، ${Fa.range(b.start, b.end)}، ${Fa.duration(b.minutes)}",
+                        style = MaterialTheme.typography.labelLarge, color = pcs.onPrimaryContainer.copy(alpha = 0.85f))
                 }
-                if (f.line().isNotBlank()) Text(f.line(), style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.padding(top = 8.dp))
+                Spacer(Modifier.height(8.dp))
+                Text(blockName(vm, b), style = MaterialTheme.typography.headlineSmall, color = pcs.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                if (highYield(vm, b)) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                    Icon(Icons.Filled.Star, null, Modifier.size(16.dp), tint = pcs.onPrimaryContainer); Spacer(Modifier.width(4.dp))
+                    Text("درس پرامتیاز", style = MaterialTheme.typography.labelMedium, color = pcs.onPrimaryContainer)
+                }
+                if (f.line().isNotBlank()) Text(f.line(), style = MaterialTheme.typography.titleSmall, color = pcs.onPrimaryContainer, modifier = Modifier.padding(top = 8.dp))
             }
             Column(Modifier.padding(16.dp)) {
                 TimeBar(b, minute, isToday, c)
                 SectionTitle("گام‌ها")
                 ps.forEachIndexed { n, p ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                        Box(Modifier.size(28.dp).clip(CircleShape).background(c.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
-                            Text(Fa.digits(n + 1), style = MaterialTheme.typography.labelLarge, color = c.ink())
+                        Box(Modifier.size(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
+                            Text(Fa.digits(n + 1), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         }
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) { PortionRow(vm, p, true) }
@@ -162,7 +173,7 @@ fun ReviewsSection(vm: MainViewModel, blocks: List<BlockEntity>) {
         rows.forEachIndexed { i, (b, p) ->
             if (i > 0) HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
             Row(verticalAlignment = Alignment.Top) {
-                Box(Modifier.padding(top = 6.dp).size(8.dp).clip(CircleShape).background(subjectColor(b.subjectId)))
+                Box(Modifier.padding(top = 6.dp).size(8.dp).clip(CircleShape).background(subjectInk(b.subjectId)))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(Titles.portion(p), style = MaterialTheme.typography.bodyLarge)

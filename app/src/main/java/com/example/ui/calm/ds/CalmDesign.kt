@@ -92,16 +92,26 @@ object Motion {
  * تا مطالعهٔ طولانی چشم را خسته نکند.
  */
 enum class CalmPalette(val title: String, val swatch: Color) {
+    /** پیش‌فرض تازه (Pixel): آبی آرام اندروید؛ همهٔ نقش‌ها از همین یک رنگ پایه ساخته می‌شوند. */
+    PIXEL("آبی پیکسل", Color(0xFF4C6FB3)),
     SAGE("مریمی", Color(0xFF4F7A68)),
     OCEAN("آبی آرام", Color(0xFF3F6E95)),
     LAVENDER("اسطوخودوس", Color(0xFF6B62A8)),
     SAND("شنی گرم", Color(0xFF9A6B3F)),
     ROSE("گلبهی", Color(0xFFA35866));
 
-    fun scheme(dark: Boolean): ColorScheme = if (dark) darkScheme() else lightScheme()
+    /**
+     * طرح رنگ تُنال Material 3 از رنگ پایهٔ همین پالت (یک رنگ پایه ← همهٔ نقش‌ها).
+     * پالت‌های دستی قدیمی پایین فقط برای سازگاری نگه داشته شده‌اند و دیگر استفاده نمی‌شوند.
+     */
+    fun scheme(dark: Boolean, black: Boolean = false): ColorScheme =
+        ir.konkur.planner.ui.theme.tonalColorScheme(swatch, dark, black)
+
+    @Suppress("unused")
+    private fun legacyScheme(dark: Boolean): ColorScheme = if (dark) darkScheme() else lightScheme()
 
     private fun lightScheme(): ColorScheme = when (this) {
-        SAGE -> light(
+        PIXEL, SAGE -> light(
             primary = 0xFF3F6E5B, primaryContainer = 0xFFD3EADF, onPrimaryContainer = 0xFF0F2A1F,
             secondary = 0xFF5C6F86, secondaryContainer = 0xFFDDE6F1,
             tertiary = 0xFFA0703A, tertiaryContainer = 0xFFF6E3CB,
@@ -134,7 +144,7 @@ enum class CalmPalette(val title: String, val swatch: Color) {
     }
 
     private fun darkScheme(): ColorScheme = when (this) {
-        SAGE -> dark(
+        PIXEL, SAGE -> dark(
             primary = 0xFF9DD3BC, onPrimary = 0xFF0C2B20, primaryContainer = 0xFF2A4A3D,
             secondary = 0xFFB3C6DD, secondaryContainer = 0xFF34445A,
             tertiary = 0xFFE7C08E, tertiaryContainer = 0xFF4E3A22,
@@ -167,7 +177,7 @@ enum class CalmPalette(val title: String, val swatch: Color) {
     }
 
     companion object {
-        fun fromName(name: String?): CalmPalette = entries.firstOrNull { it.name == name } ?: SAGE
+        fun fromName(name: String?): CalmPalette = entries.firstOrNull { it.name == name } ?: PIXEL
     }
 }
 
@@ -288,12 +298,12 @@ fun ColorScheme.amoledBlack(): ColorScheme = copy(
  */
 
 /** آیا ظاهر «مینیمال مدرن» فعال است؟ در CalmTheme از CalmPrefs فراهم می‌شود. */
-val LocalMinimalModern = androidx.compose.runtime.staticCompositionLocalOf { false }
+val LocalMinimalModern = androidx.compose.runtime.staticCompositionLocalOf { true }
 
 /** میان‌بر خواندن پرچم مینیمال مدرن. */
 @androidx.compose.runtime.Composable
 @androidx.compose.runtime.ReadOnlyComposable
-fun minimalModern(): Boolean = LocalMinimalModern.current
+fun minimalModern(): Boolean = true // Pixel / Material 3 Expressive تنها ظاهر برنامه است (نسخهٔ ۵۹)
 
 /** توکن‌های ظاهر مینیمال مدرن (سبک پیکسل). */
 object Minimal {
@@ -315,10 +325,22 @@ object Minimal {
     fun <T> tabSpring() = spring<T>(dampingRatio = 0.65f, stiffness = 500f)
 }
 
-/** سطح قاب بالای صفحه: رنگ اصلی (روز) / ظرف رنگ اصلی (شب)؛ متن سفید در هر دو خوانا می‌ماند. */
-fun ColorScheme.minimalHeroColor(dark: Boolean): Color =
-    if (dark) androidx.compose.ui.graphics.lerp(primaryContainer, Color.Black, 0.15f)
-    else androidx.compose.ui.graphics.lerp(primary, Color.Black, 0.08f)
+/** سطح قاب بالای صفحه (Expressive): ظرف رنگ اصلی تُنال؛ متن روی آن [minimalHeroInk]. */
+@Suppress("UNUSED_PARAMETER")
+fun ColorScheme.minimalHeroColor(dark: Boolean): Color = primaryContainer
+
+/** رنگ متن و نشانگرهای روی قاب بالای صفحه. */
+fun ColorScheme.minimalHeroInk(): Color = onPrimaryContainer
+
+/** رنگ محتوای قاب‌های تأکیدی (قاب بالا، کارت‌های قهرمان): داخل قاب = onPrimaryContainer. */
+val LocalHeroInk = androidx.compose.runtime.compositionLocalOf { Color.Unspecified }
+
+/** رنگ متن/نشانگر روی قاب فعلی (اگر داخل قاب نیستیم onSurface). */
+@androidx.compose.runtime.Composable
+@androidx.compose.runtime.ReadOnlyComposable
+fun heroInk(): Color = LocalHeroInk.current.takeOrElse { androidx.compose.material3.MaterialTheme.colorScheme.onSurface }
+
+private inline fun Color.takeOrElse(block: () -> Color): Color = if (this != Color.Unspecified) this else block()
 
 /** همان [minimalHeroColor] برای فراخوانی بدون import. */
 fun minimalHeroColorOf(scheme: ColorScheme, dark: Boolean): Color = scheme.minimalHeroColor(dark)
@@ -332,7 +354,14 @@ fun hairline(): androidx.compose.ui.unit.Dp = (1f / androidx.compose.ui.platform
  * طرح رنگ سبک پیکسل: رنگ پویا دست‌نخورده می‌ماند (پله‌های تُنال خودش را دارد)؛ برای پالت‌ها
  * در حالت روز زمینه روشن‌تر و پله‌های ظرف کمی واضح‌تر می‌شوند تا کارت‌ها بدون کادر جدا شوند.
  */
+@Suppress("UNUSED_PARAMETER")
 fun ColorScheme.toMinimalModern(dark: Boolean, dynamic: Boolean): ColorScheme {
+    // طرح تُنال خودش پله‌های درست surfaceContainer را دارد؛ دیگر چیزی دستی عوض نمی‌شود.
+    return this
+}
+
+@Suppress("unused")
+private fun ColorScheme.legacyMinimal(dark: Boolean, dynamic: Boolean): ColorScheme {
     if (dynamic || dark) return this
     val bg = androidx.compose.ui.graphics.lerp(background, Color.White, 0.55f)
     fun step(t: Float) = androidx.compose.ui.graphics.lerp(bg, primary, t)

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Stairs
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.Icon
@@ -135,16 +136,20 @@ fun FoundationsEntryCard(uiState: KonkoorUiState, onClick: () -> Unit) {
     val subjects = remember(uiState.allLessons) { LessonPrerequisites.build(uiState.allLessons) }
     val p = remember(subjects, uiState.lessonProgressMap) { LessonPrerequisites.progress(subjects, uiState.lessonProgressMap) }
     val c = MaterialTheme.colorScheme
-    val dark = c.background.red < 0.5f
-    androidx.compose.material3.Surface(
+    // Expressive: کارت تُنال surfaceContainer با نشان کوکی ظرف رنگ سوم؛ بدون زمینهٔ رنگی دستی.
+    CalmCard(
         onClick = onClick,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-        color = c.tertiaryContainer.copy(alpha = if (dark) 0.35f else 0.55f),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("foundations_entry")
+        modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("foundations_entry"),
+        contentPadding = PaddingValues(16.dp)
     ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            com.example.ui.calm.ds.CookieIcon(
+                Icons.Filled.Stairs, size = 52.dp,
+                container = c.tertiaryContainer, content = c.onTertiaryContainer
+            )
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("پایه‌های لازم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = c.onSurface)
+                Text("پایه‌های لازم", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface)
                 Spacer(Modifier.height(2.dp))
                 Text(
                     "درس‌های دهم که پیش‌نیاز یازدهم و دوازدهم‌اند",
@@ -154,10 +159,10 @@ fun FoundationsEntryCard(uiState: KonkoorUiState, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("${faDigits(p.done)} از ${faDigits(p.total)}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.tertiary)
+                Text("${faDigits(p.done)} از ${faDigits(p.total)}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.primary)
+                Spacer(Modifier.height(6.dp))
+                ThinProgress(if (p.total == 0) 0f else p.done.toFloat() / p.total, height = 4.dp)
             }
-            Spacer(Modifier.width(8.dp))
-            com.example.ui.calm.art.SteppingPathArt(done = p.done, total = p.total, accent = c.tertiary, modifier = Modifier.size(width = 112.dp, height = 72.dp))
         }
     }
 }
@@ -184,7 +189,7 @@ fun FarhangianHeroCard(summary: SubjectSummary, onClick: () -> Unit) {
                     "${faDigits(summary.done)} از ${faDigits(summary.total)} درس",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = com.example.ui.calm.ds.heroInk()
                 )
                 Spacer(Modifier.width(12.dp))
                 com.example.ui.calm.art.HeroBar(summary.fraction, Modifier.weight(1f))

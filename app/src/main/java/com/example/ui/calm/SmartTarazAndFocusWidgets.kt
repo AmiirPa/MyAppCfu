@@ -77,9 +77,10 @@ internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
     val totalForPhase = if (timerState.isBreak) PomodoroState.BREAK_SECONDS else PomodoroState.FOCUS_SECONDS
     val elapsedFraction = (1f - (timerState.secondsLeft.toFloat() / totalForPhase)).coerceIn(0f, 1f)
     val accent = when {
-        timerState.isBreak -> CalmSuccess
-        timerState.isRunning -> Color(0xFFDC2626)
-        else -> Color(0xFF4F46E5)
+        // Pixel: tonal roles of the seed palette (no fixed red / indigo)
+        timerState.isBreak -> colors.tertiary
+        timerState.isRunning -> colors.error
+        else -> colors.primary
     }
 
     CalmCard(
@@ -122,21 +123,21 @@ internal fun LiveFocusTimerStripCard(viewModel: KonkoorViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = accent.copy(alpha = 0.14f)
+                    shape = RoundedCornerShape(16.dp),
+                    color = colors.secondaryContainer
                 ) {
                     Text(
                         text = clockText,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = accent,
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
+                        color = colors.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
                 Button(
                     onClick = { sharedPomodoroTimer.toggle() },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White),
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    colors = ButtonDefaults.buttonColors(),
                     contentPadding = PaddingValues(horizontal = 10.dp),
                     modifier = Modifier
                         .height(42.dp)
@@ -201,7 +202,7 @@ internal fun Taraz1406EstimatorCard(examResults: List<CloudExamResult>) {
         modifier = Modifier
             .padding(horizontal = ScreenPadding)
             .testTag("taraz_1406_estimator_card"),
-        accentBorder = Color(0xFF7C3AED),
+        accentBorder = null,
         contentPadding = PaddingValues(16.dp)
     ) {
         Row(
@@ -218,7 +219,7 @@ internal fun Taraz1406EstimatorCard(examResults: List<CloudExamResult>) {
             ) {
                 SvgIconBox(
                     icon = Icons.Filled.Calculate,
-                    tint = Color(0xFF7C3AED),
+                    tint = colors.primary,
                     size = 40.dp,
                     iconSize = 20.dp
                 )
@@ -253,19 +254,19 @@ internal fun Taraz1406EstimatorCard(examResults: List<CloudExamResult>) {
             TarazStatBox(
                 title = "تراز کل برآوردی",
                 value = faDigits(sim.estimatedTotalTaraz),
-                accent = Color(0xFF7C3AED),
+                accent = colors.primary,
                 modifier = Modifier.weight(1f)
             )
             TarazStatBox(
                 title = "معدل وزنی نهایی",
                 value = faDigits("%.2f".format(sim.weightedNahaeeGpa)),
-                accent = Color(0xFF0D9488),
+                accent = colors.tertiary,
                 modifier = Modifier.weight(1f)
             )
             TarazStatBox(
                 title = "میانگین کنکور",
                 value = "${faDigits(sim.weightedKonkoorPercent.roundToInt())}٪",
-                accent = Color(0xFF2563EB),
+                accent = colors.secondary,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -274,8 +275,8 @@ internal fun Taraz1406EstimatorCard(examResults: List<CloudExamResult>) {
 
         // تحلیل وضعیت فرهنگیان و بیشترین اهرم رشد تراز
         Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = Color(0xFF7C3AED).copy(alpha = 0.08f),
+            shape = RoundedCornerShape(20.dp),
+            color = colors.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -289,7 +290,7 @@ internal fun Taraz1406EstimatorCard(examResults: List<CloudExamResult>) {
                     Icon(
                         imageVector = Icons.Filled.TrendingUp,
                         contentDescription = null,
-                        tint = Color(0xFF7C3AED),
+                        tint = colors.primary,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
@@ -314,7 +315,7 @@ internal fun Taraz1406EstimatorCard(examResults: List<CloudExamResult>) {
             text = if (expandedSliders) "بستن اسلایدرهای نمره و درصد ▲" else "تنظیم نمرات نهایی و درصد کنکور برای شبیه‌سازی دقیق‌تر ▼",
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF7C3AED),
+            color = colors.primary,
             modifier = Modifier
                 .clickable { expandedSliders = !expandedSliders }
                 .padding(vertical = 4.dp)
@@ -394,8 +395,8 @@ private fun TarazStatBox(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(accent.copy(alpha = 0.10f))
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(horizontal = 6.dp, vertical = 10.dp)
     ) {
         Text(

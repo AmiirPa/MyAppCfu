@@ -259,7 +259,7 @@ fun GoldenKeyPointCalloutCard(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = backgroundColor),
             border = BorderStroke(1.5.dp, animatedBorderColor),
-            elevation = CardDefaults.cardElevation(defaultElevation = if (localHighlightActive) 2.dp else 1.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth()
@@ -269,12 +269,7 @@ fun GoldenKeyPointCalloutCard(
                     modifier = Modifier
                         .width(6.dp)
                         .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    accentColor,
-                                    accentColor.copy(alpha = 0.5f)
-                                )
-                            )
+                            androidx.compose.ui.graphics.SolidColor(accentColor)
                         )
                 )
 
@@ -454,76 +449,3 @@ fun GoldenKeyPointCalloutCard(
     }
 }
 
-/**
- * کامپوننت گروهی نمایش چراغ‌های راهنمای درسنامه:
- * مجموعه‌ای فشرده از ۳ چراغ راهنما (قرمز، زرد، سبز) در یک قاب جذاب
- */
-@Composable
-fun TrafficLightsLessonSummaryCard(
-    redTrapPoint: String,
-    yellowCautionPoint: String,
-    greenGuaranteedPoint: String,
-    modifier: Modifier = Modifier,
-    cardTitle: String = "🚦 چراغ راهنمای کنکور: تله‌ها، احتیاط‌ها و قواعد قطعی"
-) {
-    val responsive = LocalResponsiveDimens.current
-
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(responsive.cardCornerRadius),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
-        tonalElevation = 2.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(responsive.cardInnerPadding),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // سربرگ چراغ راهنما
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    color = Color(0xFF1E293B),
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.size(28.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "🚦",
-                            fontSize = 15.sp
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = cardTitle,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
-            // ۱. چراغ قرمز: تله خطرناک
-            GoldenKeyPointCalloutCard(
-                keyPointText = redTrapPoint,
-                level = GoldenPointLevel.TRAFFIC_RED,
-                tags = listOf("تله_طراح", "چراغ_قرمز", "کنکور")
-            )
-
-            // ۲. چراغ زرد: احتیاط و رد گزینه
-            GoldenKeyPointCalloutCard(
-                keyPointText = yellowCautionPoint,
-                level = GoldenPointLevel.TRAFFIC_YELLOW,
-                tags = listOf("شگرد_رد_گزینه", "چراغ_زرد")
-            )
-
-            // ۳. چراغ سبز: قاعده قطعی
-            GoldenKeyPointCalloutCard(
-                keyPointText = greenGuaranteedPoint,
-                level = GoldenPointLevel.TRAFFIC_GREEN,
-                tags = listOf("قاعده_قطعی", "چراغ_سبز", "۱۰۰_درصد")
-            )
-        }
-    }
-}
