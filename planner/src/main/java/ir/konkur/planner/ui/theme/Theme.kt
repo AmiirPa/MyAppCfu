@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
@@ -110,8 +111,9 @@ data class KColors(
     /** v10 «رنگارنگ» / «شفق»: cards carry a soft accent wash, headers a stronger gradient */
     val vivid: Boolean = false
 ) {
-    val gradient: Brush get() = Brush.linearGradient(listOf(grad1, grad2))
-    val softGradient: Brush get() = Brush.linearGradient(listOf(grad1.copy(alpha = 0.18f), grad2.copy(alpha = 0.10f)))
+    /** Expressive: تخت (دیگر گرادیانی کشیده نمی‌شود). */
+    val gradient: Brush get() = SolidColor(grad1)
+    val softGradient: Brush get() = SolidColor(grad1.copy(alpha = 0.12f))
 }
 
 val LocalK = staticCompositionLocalOf {
@@ -267,9 +269,10 @@ fun KonkurTheme(
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val family = remember(fontPath, fontId, englishDigits) { customFamily(fontPath) ?: bundledFamily(fontId, englishDigits) }
     val typography = appTypography(family)
+    // Material 3 Expressive: ۸/۱۲/۲۰/۲۴/۳۲
     val shapes = Shapes(
-        extraSmall = RoundedCornerShape(10.dp), small = RoundedCornerShape(14.dp), medium = RoundedCornerShape(20.dp),
-        large = RoundedCornerShape(26.dp), extraLarge = RoundedCornerShape(34.dp)
+        extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp),
+        large = RoundedCornerShape(24.dp), extraLarge = RoundedCornerShape(32.dp)
     )
     val useDynamic = dynamic && android.os.Build.VERSION.SDK_INT >= 31
     val cs = if (useDynamic) {
@@ -277,15 +280,16 @@ fun KonkurTheme(
         if (amoled) d.copy(background = Color.Black, surface = Color(0xFF050506), surfaceContainerLowest = Color.Black,
             surfaceContainerLow = Color(0xFF0A0A0C), surfaceContainer = Color(0xFF101013), surfaceContainerHigh = Color(0xFF16161A),
             surfaceContainerHighest = Color(0xFF1C1C21)) else d
-    } else scheme(a, dark, amoled, vivid)
+    } else tonalColorScheme(a.c1, dark, amoled) // یک رنگ پایه ← طرح تُنال کامل (پالت‌های دستی قدیمی کنار رفتند)
     // v9: the gradient carries white text (buttons, header cards, selected segments) in light AND dark mode, so both
     // ends are darkened until white reads ≥ 4.6:1 (amber/saffron/lime ends were 1.6–2.6:1; dynamic dark primary ~1.5:1)
-    val g1 = Color(ir.konkur.planner.art.Col.fillForWhite((if (useDynamic) cs.primary else a.c1).toArgb()))
-    val g2 = Color(ir.konkur.planner.art.Col.fillForWhite((if (useDynamic) cs.tertiary else a.c2).toArgb()))
+    // Expressive: «گرادیان» قدیمی حالا یک رنگ تخت است (رنگ اصلی، تیره‌شده تا متن سفید روی آن خوانا بماند)
+    val g1 = Color(ir.konkur.planner.art.Col.fillForWhite(cs.primary.toArgb()))
+    val g2 = g1
     fun st(k: String) = Color(status[k] ?: ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS[k] ?: 0xFF888888.toInt())
     val k = KColors(
         g1, g2, st("done"), st("partial"), st("missed"),
-        cs.surfaceContainerLow, Color.Transparent, dark, amoled, st("running"), st("tested"), st("untested"), vivid
+        cs.surfaceContainer, Color.Transparent, dark, amoled, st("running"), st("tested"), st("untested"), false
     )
     val d = LocalDensity.current
     MaterialTheme(colorScheme = cs, typography = typography, shapes = shapes) {
@@ -296,9 +300,7 @@ fun KonkurTheme(
         ) {
             Surface(color = MaterialTheme.colorScheme.background) {
                 // v10 colourful themes: a soft accent gradient behind every screen
-                if (vivid) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(Brush.verticalGradient(listOf(
-                    g1.copy(alpha = if (dark) 0.30f else 0.22f), g2.copy(alpha = if (dark) 0.16f else 0.10f), Color.Transparent)))) { content() }
-                else content()
+                content()
             }
         }
     }
@@ -314,10 +316,11 @@ fun KonkurTheme(
 fun KonkurThemeHosted(status: Map<String, Int> = ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS, content: @Composable () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val dark = cs.background.luminance() < 0.5f
+    // Expressive: یک رنگ تخت به‌جای گرادیان دورنگ (رنگ اصلی میزبان، تیره‌شده برای متن سفید)
     val g1 = Color(ir.konkur.planner.art.Col.fillForWhite(cs.primary.toArgb()))
-    val g2 = Color(ir.konkur.planner.art.Col.fillForWhite(cs.tertiary.toArgb()))
+    val g2 = g1
     fun st(k: String) = Color(status[k] ?: ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS[k] ?: 0xFF888888.toInt())
-    val k = KColors(g1, g2, st("done"), st("partial"), st("missed"), cs.surfaceContainerLow, Color.Transparent, dark, false,
+    val k = KColors(g1, g2, st("done"), st("partial"), st("missed"), cs.surfaceContainer, Color.Transparent, dark, false,
         st("running"), st("tested"), st("untested"), false)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalK provides k) { content() }
 }

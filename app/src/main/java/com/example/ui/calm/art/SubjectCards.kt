@@ -128,7 +128,7 @@ fun IllustratedSubjectCard(
         shape = shape,
         color = if (minimal) (if (dark) c.surfaceContainerHigh else c.surfaceContainer) else if (dark) c.surfaceContainer else c.surfaceContainerLowest,
         border = if (minimal) null else BorderStroke(0.8.dp, tint.copy(alpha = if (dark) 0.40f else 0.22f)),
-        shadowElevation = if (dark || minimal) 0.dp else 4.dp,
+        shadowElevation = 0.dp,
         modifier = if (minimal) modifier else modifier.darkGlow(tint, dark, radius = 26.dp, spread = 8.dp)
     ) {
         Box(Modifier.fillMaxWidth().heightIn(min = 104.dp)) {
