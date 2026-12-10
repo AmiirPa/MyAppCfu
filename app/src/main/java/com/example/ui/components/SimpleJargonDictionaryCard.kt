@@ -722,18 +722,13 @@ fun SimpleJargonDictionaryCard(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.38f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            accentColor.copy(alpha = 0.12f),
-                            MaterialTheme.colorScheme.surface
-                        )
-                    )
+                    androidx.compose.ui.graphics.SolidColor(accentColor.copy(alpha = 0.12f))
                 )
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -801,10 +796,7 @@ fun SimpleJargonDictionaryCard(
                                     fontWeight = if (!showAllSubjects) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = accentColor.copy(alpha = 0.2f),
-                                selectedLabelColor = accentColor
-                            )
+                            colors = FilterChipDefaults.filterChipColors()
                         )
                         FilterChip(
                             selected = showAllSubjects,
@@ -819,10 +811,7 @@ fun SimpleJargonDictionaryCard(
                                     fontWeight = if (showAllSubjects) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = accentColor.copy(alpha = 0.2f),
-                                selectedLabelColor = accentColor
-                            )
+                            colors = FilterChipDefaults.filterChipColors()
                         )
                     }
 
@@ -870,10 +859,7 @@ fun SimpleJargonDictionaryCard(
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                                         )
                                     },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = accentColor,
-                                        selectedLabelColor = Color.White
-                                    ),
+                                    colors = FilterChipDefaults.filterChipColors(),
                                     shape = RoundedCornerShape(10.dp)
                                 )
                             }
