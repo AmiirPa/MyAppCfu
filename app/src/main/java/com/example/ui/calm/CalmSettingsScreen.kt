@@ -441,36 +441,3 @@ private fun Modifier.androidx_drawSwatch(
     drawRect(right.copy(alpha = a), topLeft = androidx.compose.ui.geometry.Offset(size.width / 2, size.height / 2), size = androidx.compose.ui.geometry.Size(size.width / 2, size.height / 2))
 }
 
-@Composable
-private fun BackgroundPicker(selected: BackgroundStyle, onSelect: (BackgroundStyle) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.s), contentPadding = PaddingValues(vertical = Space.xs)) {
-        items(BackgroundStyle.entries, key = { it.name }) { style ->
-            val sel = style == selected
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(Radius.m))
-                    .clickable(role = Role.RadioButton) { onSelect(style) }
-                    .testTag("bg_${style.name.lowercase()}")
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(Radius.m),
-                    color = c.background,
-                    border = BorderStroke(if (sel) 2.dp else 0.8.dp, if (sel) c.primary else c.outlineVariant),
-                    modifier = Modifier.size(width = 72.dp, height = 96.dp)
-                ) {
-                    // پیش‌نمایش زنده همان پس‌زمینه (فقط وقتی این ردیف دیده می‌شود ترکیب می‌شود)
-                    com.example.ui.calm.art.AppBackdrop(style, Modifier.fillMaxSize())
-                }
-                Spacer(Modifier.height(Space.xs))
-                Text(
-                    style.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                    color = if (sel) c.primary else c.onSurfaceVariant
-                )
-            }
-        }
-    }
-}

@@ -107,12 +107,6 @@ object MoreMenu {
             MoreItem("about", "درباره", "نسخه و منابع", Icons.Filled.Info))))
 }
 
-@Composable
-fun MoreScreen(vm: MainViewModel, go: (String) -> Unit) {
-    val unseen by vm.unseen.collectAsStateWithLifecycle()
-    MoreContent(MoreMenu.sections(unseen), go)
-}
-
 /** stateless (screenshots): sections as cards, one tap opens a section */
 @Composable
 fun MoreContent(sections: List<MoreSection>, go: (String) -> Unit, openAll: Boolean = false) {

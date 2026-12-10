@@ -278,11 +278,6 @@ private fun MinimalCard(
     }
 }
 
-/** سایه‌ها حذف شده‌اند (Expressive تخت و تُنال است)؛ برای سازگاری نگه داشته شده. */
-@Suppress("UNUSED_PARAMETER")
-@Composable
-fun Modifier.softShadow(isDark: Boolean, tonal: Boolean = false): Modifier = this
-
 /** فاصله‌گذاری یکدست نسخهٔ ۶ (همهٔ صفحه‌ها از همین مقادیر استفاده می‌کنند). */
 object Gap {
     val xs = 4.dp
@@ -331,11 +326,6 @@ fun SectionHeader(
         }
     }
 }
-
-/** نشانهٔ کنار سرتیتر — در Expressive کشیده نمی‌شود (برای سازگاری). */
-@Suppress("UNUSED_PARAMETER")
-@Composable
-fun SectionAccentTick(modifier: Modifier = Modifier) {}
 
 /**
  * گروه ردیف‌ها (سبک تنظیمات پیکسل / Expressive): ردیف‌ها سطح‌های جدا با گوشهٔ داخلی ۴ و فاصلهٔ ۲،
@@ -449,49 +439,6 @@ fun GroupRow(
 fun GroupDivider(inset: Dp = 62.dp) {
     if (LocalInGroupCard.current) return
     Spacer(Modifier.height(com.example.ui.calm.ds.Minimal.groupGap).padding(start = inset))
-}
-
-/** کاشی میان‌بر کوچک (دو یا سه در یک ردیف). */
-@Composable
-fun ShortcutTile(
-    title: String,
-    subtitle: String?,
-    icon: ImageVector,
-    modifier: Modifier = Modifier,
-    tint: Color = MaterialTheme.colorScheme.primary,
-    onClick: () -> Unit
-) {
-    CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(14.dp)) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(22.dp))
-        }
-        Spacer(Modifier.height(Gap.m))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis
-        )
-        if (!subtitle.isNullOrBlank()) {
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 4,
-                minLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
 }
 
 /**

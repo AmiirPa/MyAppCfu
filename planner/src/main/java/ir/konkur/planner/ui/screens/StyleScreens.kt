@@ -289,18 +289,6 @@ private data class Quad(val a: String, val b: String, val c: List<Pair<String, I
 val PREVIEW_SIZES = listOf(2 to 1, 2 to 2, 4 to 1, 4 to 2, 4 to 3, 4 to 4, 5 to 5)
 
 
-/** v12: font chips, each label drawn in its own font ([fam] maps a chip id to a Fonts family) */
-@Composable
-fun FontChipRow(ids: List<String>, selected: String, label: (String) -> String, fam: (String) -> String, onPick: (String) -> Unit) {
-    val ctx = LocalContext.current
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ids.forEach { id ->
-            val ff = remember(id, fam(id)) { runCatching { androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Typeface(ir.konkur.planner.art.Fonts.get(ctx, fam(id), 0))) }.getOrNull() }
-            FilterChip(selected == id, { onPick(id) }, { Text(label(id), fontFamily = ff, maxLines = 1) }, shape = RoundedCornerShape(12.dp))
-        }
-    }
-}
-
 /** v12 «پیشرفته»: notification + widget font (with live preview), verse font + size (with preview), custom font file */
 @Composable
 private fun AdvancedFonts(vm: MainViewModel, a: ir.konkur.planner.data.AppPrefs) {
