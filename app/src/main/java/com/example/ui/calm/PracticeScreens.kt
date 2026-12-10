@@ -97,21 +97,22 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                         Text(
                             "مرور هوشمند امروز",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
+                            fontWeight = FontWeight.Bold,
+                            color = com.example.ui.calm.ds.heroInk()
                         )
                         Text(
                             if (queue.isEmpty()) "مرور با فاصله · امروز خالی"
                             else "مرور با فاصله · ${faDigits(queue.size)} مورد",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.82f)
+                            color = com.example.ui.calm.ds.heroInk().copy(alpha = 0.8f)
                         )
                     }
                     Spacer(Modifier.width(12.dp))
                     Surface(
                         onClick = { nav.push(Route.Review) },
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color.White,
+                        shape = com.example.ui.calm.ds.Minimal.pill,
+                        color = colors.primary,
+                        contentColor = colors.onPrimary,
                         modifier = Modifier.heightIn(min = 46.dp).testTag("practice_review_button")
                     ) {
                         Box(Modifier.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
@@ -119,7 +120,7 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
                                 text = if (queue.isEmpty()) "وضعیت مرور" else "شروع مرور",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = com.example.ui.calm.art.rememberHeroGradient(colors.primary)[1]
+                                color = colors.onPrimary
                             )
                         }
                     }
