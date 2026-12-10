@@ -711,7 +711,7 @@ private fun DiagnosticSearchAndFilterCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -952,7 +952,7 @@ private fun TopRankerTransformationFormulaCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
@@ -1650,7 +1650,7 @@ fun InteractiveRoadmapTreeNavigationCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
@@ -1785,7 +1785,7 @@ private fun RoadmapTreeNodeBranchItem(
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = if (isMastered) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, node.badgeColor.copy(alpha = if (depth == 0) 0.5f else 0.25f)),
+            border = null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(

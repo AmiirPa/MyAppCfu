@@ -550,9 +550,9 @@ fun TopRankersAndSocialTricksHub(
             .fillMaxWidth()
             .testTag("top_rankers_social_tricks_hub"),
         shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.2.dp, currentPlaybook.accentColor.copy(alpha = 0.45f)),
-        tonalElevation = 2.dp
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = null,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -679,7 +679,7 @@ fun TopRankersAndSocialTricksHub(
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = pb.accentColor.copy(alpha = 0.08f),
-                        border = BorderStroke(0.8.dp, pb.accentColor.copy(alpha = 0.35f)),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -724,7 +724,7 @@ fun TopRankersAndSocialTricksHub(
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(1.dp, pb.accentColor.copy(alpha = 0.4f)),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -751,8 +751,8 @@ fun TopRankersAndSocialTricksHub(
                                 val stepFa = BidiFormatter.toPersianDigits((stepIdx + 1).toString())
                                 Surface(
                                     shape = RoundedCornerShape(9.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(0.6.dp, pb.accentColor.copy(alpha = 0.22f)),
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    border = null,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Row(
@@ -792,7 +792,7 @@ fun TopRankersAndSocialTricksHub(
                             Surface(
                                 shape = RoundedCornerShape(11.dp),
                                 color = pb.accentColor.copy(alpha = 0.05f),
-                                border = BorderStroke(0.7.dp, pb.accentColor.copy(alpha = 0.28f)),
+                                border = null,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(

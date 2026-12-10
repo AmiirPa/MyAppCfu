@@ -1709,7 +1709,7 @@ fun InAppTextbookPdfViewerDialog(
                 // ==================== ۱. هدر Pixel UI Expressive ====================
                 Surface(
                     color = accentColor,
-                    tonalElevation = 6.dp,
+                    tonalElevation = 0.dp,
                     shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1885,7 +1885,7 @@ fun InAppTextbookPdfViewerDialog(
                                     ),
                                 shape = RoundedCornerShape(22.dp),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surface
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                                 ),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
@@ -1909,7 +1909,7 @@ fun InAppTextbookPdfViewerDialog(
                                             Surface(
                                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                                                 shape = RoundedCornerShape(18.dp),
-                                                border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.45f)),
+                                                border = null,
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
                                                 Column(
@@ -1942,7 +1942,7 @@ fun InAppTextbookPdfViewerDialog(
                                                             Surface(
                                                                 color = pCol.copy(alpha = 0.12f),
                                                                 shape = RoundedCornerShape(14.dp),
-                                                                border = BorderStroke(1.5.dp, pCol.copy(alpha = 0.45f)),
+                                                                border = null,
                                                                 modifier = Modifier.weight(1f)
                                                             ) {
                                                                 Column(
@@ -1992,7 +1992,7 @@ fun InAppTextbookPdfViewerDialog(
                                             Surface(
                                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                                                 shape = RoundedCornerShape(16.dp),
-                                                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.25f)),
+                                                border = null,
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
                                                 Row(
@@ -2114,7 +2114,7 @@ fun InAppTextbookPdfViewerDialog(
                                                 Surface(
                                                     color = accentColor.copy(alpha = 0.08f),
                                                     shape = RoundedCornerShape(18.dp),
-                                                    border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.4f)),
+                                                    border = null,
                                                     modifier = Modifier.fillMaxWidth()
                                                 ) {
                                                     Column(
@@ -2177,7 +2177,7 @@ fun InAppTextbookPdfViewerDialog(
                                                 Surface(
                                                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                                                     shape = RoundedCornerShape(20.dp),
-                                                    border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.35f)),
+                                                    border = null,
                                                     modifier = Modifier.fillMaxWidth()
                                                 ) {
                                                     Column(
@@ -2228,7 +2228,7 @@ fun InAppTextbookPdfViewerDialog(
                                                             Surface(
                                                                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
                                                                 shape = RoundedCornerShape(14.dp),
-                                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
+                                                                border = null,
                                                                 modifier = Modifier.fillMaxWidth()
                                                             ) {
                                                                 BiDiText(
@@ -2249,7 +2249,7 @@ fun InAppTextbookPdfViewerDialog(
                                                 Surface(
                                                     color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
                                                     shape = RoundedCornerShape(20.dp),
-                                                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f)),
+                                                    border = null,
                                                     modifier = Modifier.fillMaxWidth()
                                                 ) {
                                                     Column(
@@ -2283,7 +2283,7 @@ fun InAppTextbookPdfViewerDialog(
                                                     Surface(
                                                         color = accentColor.copy(alpha = 0.1f),
                                                         shape = RoundedCornerShape(20.dp),
-                                                        border = BorderStroke(1.5.dp, accentColor),
+                                                        border = null,
                                                         modifier = Modifier.fillMaxWidth()
                                                     ) {
                                                         Column(
@@ -2321,7 +2321,7 @@ fun InAppTextbookPdfViewerDialog(
                                                     Surface(
                                                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                         shape = RoundedCornerShape(18.dp),
-                                                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f)),
+                                                        border = null,
                                                         modifier = Modifier.fillMaxWidth()
                                                     ) {
                                                         Column(
@@ -2366,7 +2366,7 @@ fun InAppTextbookPdfViewerDialog(
 
                     // ==================== ۳. نوار پایین Pixel UI برای ورق زدن صفحات و اسکرول افقی صفحات ====================
                     Surface(
-                        tonalElevation = 8.dp,
+                        tonalElevation = 0.dp,
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -2511,7 +2511,7 @@ fun InAppTextbookPdfViewerDialog(
                                         shape = RoundedCornerShape(16.dp),
                                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
-                                        border = BorderStroke(2.dp, accentColor)
+                                        border = null
                                     ) {
                                         Image(
                                             bitmap = bmp.asImageBitmap(),
@@ -2528,7 +2528,7 @@ fun InAppTextbookPdfViewerDialog(
                     }
 
                     Surface(
-                        tonalElevation = 6.dp,
+                        tonalElevation = 0.dp,
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -2619,7 +2619,7 @@ private fun FramedTextbookGraphicHeaderBanner(
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = accentColor.copy(alpha = 0.12f),
-        border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.45f)),
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -2672,9 +2672,9 @@ private fun FramedTextbookGraphicHeaderBanner(
                         )
                     }
                     Surface(
-                        color = MaterialTheme.colorScheme.surface,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                         shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f))
+                        border = null
                     ) {
                         Text(
                             text = BidiFormatter.formatMixedPersianText("کد کتاب: ${book.ministryCode}"),
@@ -2813,8 +2813,8 @@ fun LibraryAndResourcesCatalogView(
         item(key = "library_header") {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -2924,8 +2924,8 @@ fun LibraryAndResourcesCatalogView(
             item(key = "library_empty_state") {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -2958,8 +2958,8 @@ fun LibraryAndResourcesCatalogView(
                 val isExpanded = expandedBookId == book.bookId
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = null,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("library_book_card_${book.bookId}")

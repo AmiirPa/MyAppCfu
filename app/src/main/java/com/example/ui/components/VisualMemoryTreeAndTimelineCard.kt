@@ -220,21 +220,16 @@ fun VisualMemoryTreeAndTimelineCard(
                 .testTag("visual_memory_tree_card"),
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
-            border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.45f)),
+            border = null,
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                accentColor.copy(alpha = 0.09f),
-                                MaterialTheme.colorScheme.surface
-                            )
-                        )
+                        androidx.compose.ui.graphics.SolidColor(accentColor.copy(alpha = 0.09f))
                     )
                     .padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -255,12 +250,7 @@ fun VisualMemoryTreeAndTimelineCard(
                             modifier = Modifier
                                 .size(46.dp)
                                 .background(
-                                    Brush.linearGradient(
-                                        listOf(
-                                            accentColor,
-                                            MaterialTheme.colorScheme.secondaryContainer
-                                        )
-                                    ),
+                                    androidx.compose.ui.graphics.SolidColor(accentColor),
                                     RoundedCornerShape(14.dp)
                                 ),
                             contentAlignment = Alignment.Center
@@ -302,12 +292,7 @@ fun VisualMemoryTreeAndTimelineCard(
                         .fillMaxWidth()
                         .height(4.dp)
                         .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    accentColor.copy(alpha = 0.4f),
-                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)
-                                )
-                            ),
+                            androidx.compose.ui.graphics.SolidColor(accentColor.copy(alpha = 0.4f)),
                             RoundedCornerShape(2.dp)
                         )
                 )
@@ -475,7 +460,7 @@ private fun InteractiveZoomPanTreeExplorer(
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-            border = BorderStroke(0.7.dp, activeTree.rootColor.copy(alpha = 0.35f)),
+            border = null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -554,12 +539,7 @@ private fun InteractiveZoomPanTreeExplorer(
                 .clip(RoundedCornerShape(16.dp))
                 .clipToBounds()
                 .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            activeTree.rootColor.copy(alpha = 0.10f),
-                            MaterialTheme.colorScheme.surfaceContainerLow
-                        )
-                    )
+                    androidx.compose.ui.graphics.SolidColor(activeTree.rootColor.copy(alpha = 0.10f))
                 )
                 .border(
                     width = 1.dp,
@@ -800,7 +780,7 @@ private fun InteractiveZoomPanTreeExplorer(
         Surface(
             shape = RoundedCornerShape(14.dp),
             color = activeBranch.color.copy(alpha = 0.08f),
-            border = BorderStroke(1.dp, activeBranch.color.copy(alpha = 0.45f)),
+            border = null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -812,12 +792,7 @@ private fun InteractiveZoomPanTreeExplorer(
                         .fillMaxWidth()
                         .height(5.dp)
                         .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    activeBranch.color.copy(alpha = 0.35f),
-                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
-                                )
-                            ),
+                            androidx.compose.ui.graphics.SolidColor(activeBranch.color.copy(alpha = 0.35f)),
                             RoundedCornerShape(3.dp)
                         )
                 )
@@ -838,8 +813,8 @@ private fun InteractiveZoomPanTreeExplorer(
                     activeBranch.leaves.forEach { (lTitle, lSub) ->
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(0.7.dp, activeBranch.color.copy(alpha = 0.35f)),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = null,
                             modifier = Modifier.weight(1f)
                         ) {
                             Column(
@@ -863,9 +838,9 @@ private fun InteractiveZoomPanTreeExplorer(
                     }
                 }
                 Surface(
-                    color = MaterialTheme.colorScheme.surface,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                     shape = RoundedCornerShape(8.dp),
-                    border = BorderStroke(0.8.dp, activeBranch.color.copy(alpha = 0.4f)),
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     BiDiText(
@@ -942,7 +917,7 @@ private fun StepByStepComposeGrammarAnimator(
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = activeScenario.accentColor.copy(alpha = 0.07f),
-            border = BorderStroke(1.2.dp, activeScenario.accentColor.copy(alpha = 0.45f)),
+            border = null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -1075,7 +1050,7 @@ private fun StepByStepComposeGrammarAnimator(
                         Surface(
                             color = activeScenario.accentColor.copy(alpha = 0.14f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(0.8.dp, activeScenario.accentColor.copy(alpha = 0.4f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             BiDiText(
@@ -1092,7 +1067,7 @@ private fun StepByStepComposeGrammarAnimator(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(
-                                    color = MaterialTheme.colorScheme.surface,
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                                     shape = RoundedCornerShape(12.dp)
                                 )
                                 .border(
@@ -1108,10 +1083,7 @@ private fun StepByStepComposeGrammarAnimator(
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
                                     color = if (token.isHighlighted) token.color else token.color.copy(alpha = 0.14f),
-                                    border = BorderStroke(
-                                        width = if (token.isHighlighted) 2.dp else 1.dp,
-                                        color = token.color
-                                    ),
+                                    border = null,
                                     shadowElevation = 0.dp,
                                     modifier = Modifier.offset {
                                         IntOffset(0, if (token.isHighlighted) (-3f * pulseFraction()).roundToInt() else 0)
@@ -1139,9 +1111,9 @@ private fun StepByStepComposeGrammarAnimator(
 
                         // Step Explanation & Trick
                         Surface(
-                            color = MaterialTheme.colorScheme.surface,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(

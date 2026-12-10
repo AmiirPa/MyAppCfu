@@ -130,7 +130,7 @@ fun LessonFigureCard(figure: LessonFigure, modifier: Modifier = Modifier) {
             
             .border(
                 1.4.dp,
-                Brush.linearGradient(listOf(accent.copy(alpha = 0.75f), accent2.copy(alpha = 0.45f), accent.copy(alpha = 0.15f))),
+                androidx.compose.ui.graphics.SolidColor(accent.copy(alpha = 0.75f)),
                 outer
             ),
         shape = outer,
@@ -155,9 +155,7 @@ fun LessonFigureCard(figure: LessonFigure, modifier: Modifier = Modifier) {
                     .fillMaxWidth()
                     .clip(inner)
                     .background(
-                        Brush.verticalGradient(
-                            listOf(accent.copy(alpha = if (dark) 0.10f else 0.06f), cs.surfaceVariant.copy(alpha = if (dark) 0.35f else 0.45f))
-                        )
+                        androidx.compose.ui.graphics.SolidColor(accent.copy(alpha = if (dark) 0.10f else 0.06f))
                     )
                     .drawBehind {
                         // شبکهٔ نقطه‌ای کاغذ شطرنجی
@@ -200,7 +198,7 @@ private fun FigureBadge(a: Color, b: Color) {
         Modifier
             .size(30.dp)
             .clip(RoundedCornerShape(9.dp))
-            .background(Brush.linearGradient(listOf(a, b)))
+            .background(androidx.compose.ui.graphics.SolidColor(a))
     ) {
         val w = size.width
         val white = Color.White.copy(alpha = 0.95f)
@@ -235,13 +233,7 @@ fun InlineAnimatedSvgDiagramCard(
             .fillMaxWidth()
             .border(
                 1.2.dp,
-                Brush.linearGradient(
-                    listOf(
-                        accentColor.copy(alpha = 0.7f),
-                        cs.tertiary.copy(alpha = 0.45f),
-                        accentColor.copy(alpha = 0.2f)
-                    )
-                ),
+                androidx.compose.ui.graphics.SolidColor(accentColor.copy(alpha = 0.7f)),
                 outer
             ),
         shape = outer,
@@ -277,12 +269,7 @@ fun InlineAnimatedSvgDiagramCard(
                     .fillMaxWidth()
                     .clip(inner)
                     .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                accentColor.copy(alpha = if (dark) 0.10f else 0.06f),
-                                cs.surfaceVariant.copy(alpha = if (dark) 0.30f else 0.42f)
-                            )
-                        )
+                        androidx.compose.ui.graphics.SolidColor(accentColor.copy(alpha = if (dark) 0.10f else 0.06f))
                     )
                     .drawBehind {
                         val step = 16.dp.toPx()

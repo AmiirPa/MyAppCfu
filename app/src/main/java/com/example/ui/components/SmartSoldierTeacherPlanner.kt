@@ -759,8 +759,8 @@ fun SmartStudyPlannerCard(
                 .fillMaxWidth()
                 .testTag("smart_study_planner_card"),
             shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = null,
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
@@ -842,10 +842,7 @@ fun SmartStudyPlannerCard(
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = if (overdueCount > 0) pxTone(0xFFEF4444).copy(alpha = 0.08f) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
-                    border = BorderStroke(
-                        1.dp,
-                        if (overdueCount > 0) pxTone(0xFFEF4444).copy(alpha = 0.45f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-                    ),
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -1066,8 +1063,8 @@ fun SmartStudyPlannerCard(
                                     overdueLessons.take(3).forEach { odLesson ->
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),
-                                            color = MaterialTheme.colorScheme.surface,
-                                            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                            border = null,
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Row(
@@ -1118,7 +1115,7 @@ fun SmartStudyPlannerCard(
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f),
-                    border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)),
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -1171,7 +1168,7 @@ fun SmartStudyPlannerCard(
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
-                    border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -1229,7 +1226,7 @@ fun SmartStudyPlannerCard(
                             Surface(
                                 onClick = { sharedPomodoroTimer.reset() },
                                 shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.surface,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.primary)
                             ) {
                                 Icon(
@@ -1247,7 +1244,7 @@ fun SmartStudyPlannerCard(
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -1482,10 +1479,7 @@ fun SmartStudyPlannerCard(
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = if (isWeekendSchedule) pxTone(0xFFE11D48).copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(
-                        0.8.dp,
-                        if (isWeekendSchedule) pxTone(0xFFE11D48).copy(alpha = 0.45f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-                    ),
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -1541,8 +1535,8 @@ fun SmartStudyPlannerCard(
                             // کنترل ساعت
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = null,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -1907,10 +1901,7 @@ fun SmartStudyPlannerCard(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = slot.accentColor.copy(alpha = if (slot.isStudySlot) 0.07f else 0.04f),
-                            border = BorderStroke(
-                                width = if (slot.isStudySlot) 0.9.dp else 0.5.dp,
-                                color = slot.accentColor.copy(alpha = 0.35f)
-                            ),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(

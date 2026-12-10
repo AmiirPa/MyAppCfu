@@ -89,10 +89,10 @@ internal fun DrawScope.nodeShadow(left: Float, top: Float, w: Float, h: Float, r
 }
 
 internal fun DrawScope.nodeBody(left: Float, top: Float, w: Float, h: Float, r: Float, style: NodeStyle, dark: Boolean, a: Float) {
-    drawRoundRect(Brush.verticalGradient(listOf(style.fillTop, style.fillBottom), top, top + h), Offset(left, top), Size(w, h), CornerRadius(r), alpha = a)
+    drawRoundRect(androidx.compose.ui.graphics.SolidColor(style.fillTop), Offset(left, top), Size(w, h), CornerRadius(r), alpha = a)
     // برق شیشه‌ای ملایم فقط در یک‌سوم بالایی
     drawRoundRect(
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = if (style.solid) 0.08f else if (dark) 0.05f else 0.35f), Color.Transparent), top, top + h * 0.38f),
+        androidx.compose.ui.graphics.SolidColor(Color.White.copy(alpha = if (style.solid) 0.08f else if (dark) 0.05f else 0.35f)),
         Offset(left, top), Size(w, h * 0.38f), CornerRadius(r), alpha = a
     )
     drawRoundRect(style.rim, Offset(left, top), Size(w, h), CornerRadius(r), style = Stroke(1.2f * density), alpha = a)

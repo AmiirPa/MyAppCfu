@@ -133,12 +133,9 @@ fun LessonColorMindMapAndCodingSuite(
                 .testTag("lesson_color_mindmap_coding_suite"),
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
-            border = BorderStroke(
-                1.5.dp,
-                androidx.compose.ui.graphics.SolidColor(pxTone(0xFF2563EB).copy(alpha = 0.65f))
-            ),
+            border = null,
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
@@ -468,10 +465,7 @@ private fun MindMapBranchTreeCard(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = branchColor.copy(alpha = if (isHighlighted) 0.11f else 0.06f),
-        border = BorderStroke(
-            width = if (isHighlighted) 1.8.dp else 1.dp,
-            color = branchColor.copy(alpha = if (isHighlighted) 0.85f else 0.38f)
-        ),
+        border = null,
         modifier = Modifier
             .fillMaxWidth()
             .scale(scale)
@@ -525,9 +519,9 @@ private fun MindMapBranchTreeCard(
             // «کد عصاره شاخه» ساخت موتور است (قالبی) — دیگر نمایش داده نمی‌شود.
             if (false && branch.summaryCode.isNotBlank()) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surface,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, branchColor.copy(alpha = 0.32f)),
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     BiDiText(
@@ -587,8 +581,8 @@ private fun MindMapBranchTreeCard(
 
                         Surface(
                             shape = RoundedCornerShape(11.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, branchColor.copy(alpha = 0.28f)),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = null,
                             modifier = Modifier.weight(1f)
                         ) {
                             Column(
@@ -641,7 +635,7 @@ private fun AcronymCodingCard(acronym: LessonAcronymCode) {
     Surface(
         shape = RoundedCornerShape(15.dp),
         color = cColor.copy(alpha = 0.08f),
-        border = BorderStroke(1.3.dp, cColor.copy(alpha = 0.48f)),
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -705,8 +699,8 @@ private fun AcronymCodingCard(acronym: LessonAcronymCode) {
 private fun ContrastCodingCard(contrast: LessonContrastCode) {
     Surface(
         shape = RoundedCornerShape(15.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.2.dp, pxTone(0xFFE11D48).copy(alpha = 0.42f)),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -729,7 +723,7 @@ private fun ContrastCodingCard(contrast: LessonContrastCode) {
                 Surface(
                     color = pxTone(0xFF2563EB).copy(alpha = 0.10f),
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, pxTone(0xFF2563EB).copy(alpha = 0.32f)),
+                    border = null,
                     modifier = Modifier.weight(1f)
                 ) {
                     BiDiText(
@@ -743,7 +737,7 @@ private fun ContrastCodingCard(contrast: LessonContrastCode) {
                 Surface(
                     color = pxTone(0xFFE11D48).copy(alpha = 0.10f),
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, pxTone(0xFFE11D48).copy(alpha = 0.32f)),
+                    border = null,
                     modifier = Modifier.weight(1f)
                 ) {
                     BiDiText(
@@ -768,7 +762,7 @@ private fun StepCodingItemCard(card: LessonStepCodingCard) {
     Surface(
         shape = RoundedCornerShape(15.dp),
         color = cColor.copy(alpha = 0.08f),
-        border = BorderStroke(1.2.dp, cColor.copy(alpha = 0.42f)),
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -803,9 +797,9 @@ private fun StepCodingItemCard(card: LessonStepCodingCard) {
 
             // رمز حافظه گام
             Surface(
-                color = MaterialTheme.colorScheme.surface,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
                 shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, cColor.copy(alpha = 0.30f)),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 BiDiText(
@@ -896,9 +890,9 @@ private fun StepCodingItemCard(card: LessonStepCodingCard) {
                         }
                         card.visualTableHints.forEach { hint ->
                             Surface(
-                                color = MaterialTheme.colorScheme.surface,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 shape = RoundedCornerShape(8.dp),
-                                border = BorderStroke(1.dp, cColor.copy(alpha = 0.2f)),
+                                border = null,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 BiDiText(
@@ -922,7 +916,7 @@ private fun FormulaCodingCard(fc: LessonFormulaCoding) {
     Surface(
         shape = RoundedCornerShape(13.dp),
         color = col.copy(alpha = 0.08f),
-        border = BorderStroke(1.dp, col.copy(alpha = 0.35f)),
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -968,7 +962,7 @@ private fun ExampleCodingCard(ex: LessonExampleCoding) {
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = col.copy(alpha = 0.07f),
-        border = BorderStroke(1.dp, col.copy(alpha = 0.35f)),
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -1023,7 +1017,7 @@ private fun ReflexSeeAndPickRadarSection(
         Surface(
             shape = RoundedCornerShape(14.dp),
             color = pxTone(0xFF059669).copy(alpha = 0.12f),
-            border = BorderStroke(1.dp, pxTone(0xFF059669).copy(alpha = 0.4f)),
+            border = null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -1039,7 +1033,7 @@ private fun ReflexSeeAndPickRadarSection(
                 Surface(
                     color = if (selfTestMode) pxTone(0xFF059669) else MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(9.dp),
-                    border = BorderStroke(1.dp, pxTone(0xFF059669).copy(alpha = 0.5f)),
+                    border = null,
                     modifier = Modifier
                         .clip(RoundedCornerShape(9.dp))
                         .clickable {
@@ -1099,8 +1093,8 @@ private fun ReflexSeeAndPickRadarSection(
             val isAnswerVisible = !selfTestMode || (revealedIndices[idx] == true)
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.2.dp, pColor.copy(alpha = 0.45f)),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
@@ -1239,9 +1233,9 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                 .testTag("all_subjects_mindmap_coding_explorer"),
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
-            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+            border = null,
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
@@ -1379,10 +1373,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                             Surface(
                                 color = if (isSel) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surfaceContainerLow,
                                 shape = RoundedCornerShape(9.dp),
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (isSel) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant
-                                ),
+                                border = null,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(9.dp))
                                     .clickable {
@@ -1466,10 +1457,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                             Surface(
                                 color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
                                 shape = RoundedCornerShape(9.dp),
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                                ),
+                                border = null,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(9.dp))
                                     .clickable { selectedLessonIndex = idx }

@@ -643,12 +643,7 @@ private fun WidgetLivePreviewCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(
-                Brush.linearGradient(
-                    listOf(
-                        Color(theme.bgStartColor).copy(alpha = alphaFactor),
-                        Color(theme.bgEndColor).copy(alpha = alphaFactor)
-                    )
-                )
+                androidx.compose.ui.graphics.SolidColor(Color(theme.bgStartColor).copy(alpha = alphaFactor))
             )
             .border(
                 width = 1.2.dp,

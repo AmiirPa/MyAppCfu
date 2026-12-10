@@ -2465,7 +2465,7 @@ fun SvgVectorMathFormulaDiagram(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         color = accentColor.copy(alpha = 0.08f),
-        border = BorderStroke(0.9.dp, accentColor.copy(alpha = 0.30f))
+        border = null
     ) {
         Box(
             modifier = Modifier
@@ -2586,8 +2586,8 @@ fun EducationalStructuredTable(
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, outlineColor)
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = null
                         ) {
                             Column(
                                 modifier = Modifier.padding(12.dp),

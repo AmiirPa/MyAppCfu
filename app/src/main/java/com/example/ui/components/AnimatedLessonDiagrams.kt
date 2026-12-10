@@ -205,18 +205,9 @@ fun LessonInteractiveVisualCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
-        border = BorderStroke(
-            1.dp,
-            Brush.linearGradient(
-                listOf(
-                    diagramAccent.copy(alpha = 0.45f),
-                    MaterialTheme.colorScheme.primaryContainer,
-                    diagramAccent.copy(alpha = 0.25f)
-                )
-            )
-        ),
+        border = null,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
@@ -236,12 +227,7 @@ fun LessonInteractiveVisualCard(
                         .size(32.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    diagramAccent.copy(alpha = 0.85f),
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-                                )
-                            )
+                            androidx.compose.ui.graphics.SolidColor(diagramAccent.copy(alpha = 0.85f))
                         )
                 ) {
                     Icon(
@@ -349,15 +335,7 @@ fun LessonInteractiveVisualCard(
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
                         shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(
-                            1.dp,
-                            Brush.linearGradient(
-                                listOf(
-                                    diagramAccent.copy(alpha = 0.35f),
-                                    MaterialTheme.colorScheme.outlineVariant
-                                )
-                            )
-                        ),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -408,7 +386,7 @@ fun LessonInteractiveVisualCard(
                                         stepIndex = 0
                                     },
                                     shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.surface,
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                     modifier = Modifier.testTag("anim_restart_btn")
                                 ) {
@@ -440,7 +418,7 @@ fun LessonInteractiveVisualCard(
                                 Surface(
                                     onClick = { speedMode = (speedMode + 1) % 3 },
                                     shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.surface,
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                     modifier = Modifier.testTag("anim_speed_btn")
                                 ) {
@@ -476,9 +454,9 @@ fun LessonInteractiveVisualCard(
 
                             // کادر توضیح متنی کاملاً همگام با مرحله فعلی انیمیشن
                             Surface(
-                                color = MaterialTheme.colorScheme.surface,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
+                                border = null,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
@@ -506,17 +484,9 @@ fun LessonInteractiveVisualCard(
                     if (skipAnimationToText) {
                         // حالت مطالعه متنی تمام مراحل بدون انیمیشن (برای کسانی که می‌خواهند انیمیشن را رد کنند)
                         Surface(
-                            color = MaterialTheme.colorScheme.surface,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                             shape = RoundedCornerShape(20.dp),
-                            border = BorderStroke(
-                                1.dp,
-                                Brush.linearGradient(
-                                    listOf(
-                                        diagramAccent.copy(alpha = 0.35f),
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    )
-                                )
-                            ),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -542,15 +512,7 @@ fun LessonInteractiveVisualCard(
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f),
                             shape = RoundedCornerShape(20.dp),
-                            border = BorderStroke(
-                                1.dp,
-                                Brush.linearGradient(
-                                    listOf(
-                                        diagramAccent.copy(alpha = 0.35f),
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    )
-                                )
-                            ),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -897,7 +859,7 @@ private fun InteractiveMathVisualAnimator(
             Surface(
                 color = activeCol.copy(alpha = 0.12f),
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.5.dp, activeCol.copy(alpha = 0.5f)),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 BiDiText(
@@ -953,12 +915,7 @@ private fun InteractiveMathVisualAnimator(
                                 .height(h)
                                 .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 6.dp, bottomEnd = 6.dp))
                                 .background(
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            if (isSelected) col.copy(alpha = 0.85f) else col.copy(alpha = 0.65f),
-                                            col.copy(alpha = 0.35f)
-                                        )
-                                    )
+                                    androidx.compose.ui.graphics.SolidColor(if (isSelected) col.copy(alpha = 0.85f) else col.copy(alpha = 0.65f))
                                 )
                                 .border(
                                     width = if (isSelected) 2.dp else 1.dp,
@@ -1096,7 +1053,7 @@ private fun InteractiveMathVisualAnimator(
                     Surface(
                         color = pxTone(0xFF059669).copy(alpha = 0.15f),
                         shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, pxTone(0xFF059669)),
+                        border = null,
                         modifier = Modifier.clickable { onSelectStep(3) }
                     ) {
                         Text(
@@ -1111,7 +1068,7 @@ private fun InteractiveMathVisualAnimator(
                     Surface(
                         color = pxTone(0xFFE11D48).copy(alpha = 0.15f),
                         shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, pxTone(0xFFE11D48)),
+                        border = null,
                         modifier = Modifier.clickable { onSelectStep(2) }
                     ) {
                         Text(
@@ -1764,8 +1721,8 @@ private fun InteractiveArabicVisualAnimator(
                         roomData.forEach { item ->
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(0.7.dp, accentColor.copy(alpha = 0.35f)),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = null,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -1886,7 +1843,7 @@ private fun InteractiveArabicVisualAnimator(
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = accentColor.copy(alpha = 0.08f),
-                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f)),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -1919,8 +1876,8 @@ private fun InteractiveArabicVisualAnimator(
                             phalanxes.forEach { (pTitle, pText) ->
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(0.6.dp, accentColor.copy(alpha = 0.3f)),
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    border = null,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Row(
@@ -1994,7 +1951,7 @@ private fun InteractiveArabicVisualAnimator(
                             Surface(
                                 color = pxTone(0xFF2563EB).copy(alpha = 0.14f),
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.2.dp, pxTone(0xFF2563EB)),
+                                border = null,
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
@@ -2024,7 +1981,7 @@ private fun InteractiveArabicVisualAnimator(
                             Surface(
                                 color = accentColor.copy(alpha = 0.16f),
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.5.dp, accentColor),
+                                border = null,
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
@@ -2054,7 +2011,7 @@ private fun InteractiveArabicVisualAnimator(
                             Surface(
                                 color = pxTone(0xFFD97706).copy(alpha = 0.14f),
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.2.dp, pxTone(0xFFD97706)),
+                                border = null,
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
@@ -2285,8 +2242,8 @@ private fun InteractiveEnglishVisualAnimator(
                     // Visual SVG Timeline Card
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -2433,7 +2390,7 @@ private fun InteractiveEnglishVisualAnimator(
                                 Surface(
                                     color = wCol.copy(alpha = 0.12f),
                                     shape = RoundedCornerShape(10.dp),
-                                    border = BorderStroke(1.2.dp, wCol),
+                                    border = null,
                                     modifier = Modifier
                                         .weight(1f)
                                         .clip(RoundedCornerShape(10.dp))
@@ -2499,8 +2456,8 @@ private fun InteractiveEnglishVisualAnimator(
                     clueCards.forEach { (trigger, action, ex) ->
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(0.7.dp, accentColor.copy(alpha = 0.35f)),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -2850,7 +2807,7 @@ private fun InteractiveFarhangianVisualAnimator(
             Surface(
                 color = if (highlighted) col.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(if (highlighted) 2.dp else 1.dp, col.copy(alpha = 0.45f)),
+                border = null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
@@ -3153,7 +3110,7 @@ private fun InteractiveSocialPsychEconVisualAnimator(
                     Surface(
                         color = col.copy(alpha = 0.14f),
                         shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, col.copy(alpha = 0.45f))
+                        border = null
                     ) {
                         Text(
                             text = BidiFormatter.formatMixedPersianText(lbl),
@@ -3186,7 +3143,7 @@ private fun InteractiveSocialPsychEconVisualAnimator(
         Surface(
             color = accentColor.copy(alpha = 0.12f),
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
+            border = null,
             modifier = Modifier.fillMaxWidth()
         ) {
             BiDiText(
@@ -3253,9 +3210,9 @@ private fun InteractiveHistoryGeoVisualAnimator(
         }
 
         Surface(
-            color = MaterialTheme.colorScheme.surface,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.30f)),
+            border = null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -3405,9 +3362,9 @@ private fun InteractiveDiniVisualAnimator(
         }
 
         Surface(
-            color = MaterialTheme.colorScheme.surface,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.30f)),
+            border = null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -3432,7 +3389,7 @@ private fun InteractiveDiniVisualAnimator(
                             Surface(
                                 color = col.copy(alpha = 0.10f),
                                 shape = RoundedCornerShape(8.dp),
-                                border = BorderStroke(0.8.dp, col.copy(alpha = 0.35f)),
+                                border = null,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -3559,9 +3516,9 @@ private fun InteractiveFarsiVisualAnimator(
         }
 
         Surface(
-            color = MaterialTheme.colorScheme.surface,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.30f)),
+            border = null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -3591,7 +3548,7 @@ private fun InteractiveFarsiVisualAnimator(
                                 Surface(
                                     color = col.copy(alpha = 0.12f),
                                     shape = RoundedCornerShape(8.dp),
-                                    border = BorderStroke(1.dp, col),
+                                    border = null,
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Column(
@@ -3715,9 +3672,9 @@ private fun InteractiveGeneralHumanitiesVisualAnimator(
         }
 
         Surface(
-            color = MaterialTheme.colorScheme.surface,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.30f)),
+            border = null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -3861,7 +3818,7 @@ fun SubjectGraphicalMasterTable(
                     Surface(
                         color = row.highlightColor.copy(alpha = 0.08f),
                         shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, row.highlightColor.copy(alpha = 0.30f)),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -3900,7 +3857,7 @@ fun SubjectGraphicalMasterTable(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Surface(
-                                    color = MaterialTheme.colorScheme.surface,
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier
                                         .weight(1f)
@@ -4064,7 +4021,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
     }
 
     Surface(
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(18.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -4186,7 +4143,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(0.9.dp, accentColor.copy(alpha = 0.25f)),
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -4281,7 +4238,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                     Surface(
                         color = r.roomColor.copy(alpha = 0.08f),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, r.roomColor.copy(alpha = 0.28f)),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -5618,7 +5575,7 @@ fun WorkedExampleVisualDiagram(
     Surface(
         color = accentColor.copy(alpha = 0.07f),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.32f)),
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -5829,7 +5786,7 @@ fun WorkedExampleVisualDiagram(
                             Surface(
                                 color = stepColor.copy(alpha = 0.10f),
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, stepColor.copy(alpha = 0.30f)),
+                                border = null,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -5867,9 +5824,9 @@ fun WorkedExampleVisualDiagram(
 
             // Active Node Detail Box
             Surface(
-                color = MaterialTheme.colorScheme.surface,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.25f)),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 val activeText = when (activeNode) {
@@ -5927,8 +5884,8 @@ fun FifteenChartFamiliesGalleryCard(
 
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, activeFamily.color.copy(alpha = 0.5f)),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = null,
         modifier = modifier
             .fillMaxWidth()
             .testTag("card_fifteen_chart_families")
@@ -6021,7 +5978,7 @@ fun FifteenChartFamiliesGalleryCard(
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = activeFamily.color.copy(alpha = 0.06f),
-                border = BorderStroke(1.dp, activeFamily.color.copy(alpha = 0.3f)),
+                border = null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(180.dp)
@@ -6122,7 +6079,7 @@ fun FifteenChartFamiliesGalleryCard(
                                     lineTo(w * 0.95f, h)
                                     close()
                                 }
-                                drawPath(path, Brush.verticalGradient(listOf(c.copy(alpha = 0.65f), c.copy(alpha = 0.1f))))
+                                drawPath(path, androidx.compose.ui.graphics.SolidColor(c.copy(alpha = 0.65f)))
                             }
                             8 -> { // Radar Chart
                                 val center = Offset(w / 2f, h / 2f)
@@ -6236,7 +6193,7 @@ fun FifteenChartFamiliesGalleryCard(
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = activeFamily.color.copy(alpha = 0.08f),
-                border = BorderStroke(1.dp, activeFamily.color.copy(alpha = 0.3f)),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -6260,7 +6217,7 @@ fun FifteenChartFamiliesGalleryCard(
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = pxTone(0xFFF59E0B).copy(alpha = 0.1f),
-                border = BorderStroke(1.dp, pxTone(0xFFF59E0B).copy(alpha = 0.4f)),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(

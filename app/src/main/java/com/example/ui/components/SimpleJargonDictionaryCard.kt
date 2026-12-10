@@ -720,9 +720,9 @@ fun SimpleJargonDictionaryCard(
             .testTag("simple_jargon_dictionary_card"),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
-        border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.38f)),
+        border = null,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
@@ -893,7 +893,7 @@ private fun PlainJargonItemCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.25f))
+        border = null
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -949,7 +949,7 @@ private fun PlainJargonItemCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 color = pxTone(0xFF059669).copy(alpha = 0.13f),
-                border = BorderStroke(1.dp, pxTone(0xFF059669).copy(alpha = 0.35f))
+                border = null
             ) {
                 Row(
                     modifier = Modifier.padding(10.dp),
@@ -1017,9 +1017,9 @@ private fun PlainJargonItemCard(
                 ) {
                     entry.relatedKeywords.forEach { kw ->
                         Surface(
-                            color = MaterialTheme.colorScheme.surface,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                             shape = RoundedCornerShape(6.dp),
-                            border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant)
+                            border = null
                         ) {
                             Text(
                                 text = BidiFormatter.formatMixedPersianText("# $kw"),

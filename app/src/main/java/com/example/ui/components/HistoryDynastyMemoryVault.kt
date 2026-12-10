@@ -126,8 +126,8 @@ fun HistoryDynastyMemoryVault(
             .fillMaxWidth()
             .testTag("history_dynasty_memory_vault"),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.5f)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = null,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
@@ -245,7 +245,7 @@ fun HistoryDynastyMemoryVault(
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = pxTone(0xFFF59E0B).copy(alpha = 0.1f),
-                    border = BorderStroke(0.8.dp, pxTone(0xFFF59E0B).copy(alpha = 0.35f)),
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -279,7 +279,7 @@ fun HistoryDynastyMemoryVault(
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = accentColor.copy(alpha = 0.08f),
-                    border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.3f)),
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -313,7 +313,7 @@ fun HistoryDynastyMemoryVault(
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = pxTone(0xFFEF4444).copy(alpha = 0.08f),
-                    border = BorderStroke(0.8.dp, pxTone(0xFFEF4444).copy(alpha = 0.3f)),
+                    border = null,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(

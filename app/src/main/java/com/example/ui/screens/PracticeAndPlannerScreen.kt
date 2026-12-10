@@ -188,7 +188,7 @@ fun PracticeLeitnerAndQuizScreen(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             shape = RoundedCornerShape(14.dp),
             color = PlannerSurface,
-            border = BorderStroke(1.dp, PlannerBorder)
+            border = null
         ) {
             Row(
                 modifier = Modifier
@@ -593,7 +593,7 @@ private fun KonkoorQuizEngineView(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                     border = androidx.compose.foundation.BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
@@ -752,7 +752,7 @@ private fun KonkoorQuizEngineView(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
                 ) {
                     Row(
                         modifier = Modifier
@@ -850,7 +850,7 @@ fun StudyPlannerAndFarhangianScreen(
                     ),
                 shape = RoundedCornerShape(16.dp),
                 color = Color.Transparent,
-                border = BorderStroke(1.dp, PlannerBorder)
+                border = null
             ) {
                 Row(
                     modifier = Modifier
@@ -909,7 +909,7 @@ fun StudyPlannerAndFarhangianScreen(
                                     .background(plannerHeaderBrush),
                                 shape = RoundedCornerShape(20.dp),
                                 color = Color.Transparent,
-                                border = BorderStroke(1.dp, PlannerOnPrimary.copy(alpha = 0.35f))
+                                border = null
                             ) {
                                 Column(
                                     modifier = Modifier.padding(18.dp),
@@ -975,7 +975,7 @@ fun StudyPlannerAndFarhangianScreen(
                                     Surface(
                                         shape = RoundedCornerShape(16.dp),
                                         color = PlannerSurface,
-                                        border = BorderStroke(1.dp, PlannerBorder),
+                                        border = null,
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
@@ -1090,7 +1090,7 @@ fun StudyPlannerAndFarhangianScreen(
                                         .testTag("study_task_card_${task.id}"),
                                     shape = RoundedCornerShape(20.dp),
                                     color = if (task.isCompleted) MaterialTheme.colorScheme.tertiaryContainer else PlannerSurface,
-                                    border = BorderStroke(1.dp, PlannerBorder)
+                                    border = null
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -1262,7 +1262,7 @@ private fun VerticalSubjectSelectorCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = androidx.compose.foundation.BorderStroke(
             0.7.dp,
             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
@@ -1667,7 +1667,7 @@ private fun KonkoorPastExamsArchiveView(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                    border = null
                 ) {
                     Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(
@@ -1740,7 +1740,7 @@ private fun KonkoorPastExamsArchiveView(
                             Surface(
                                 color = pxTone(0xFFD97706).copy(alpha = 0.15f),
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, pxTone(0xFFD97706).copy(alpha = 0.4f)),
+                                border = null,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -1885,7 +1885,7 @@ private fun KonkoorPastExamsArchiveView(
                                     .padding(top = 6.dp),
                                 shape = RoundedCornerShape(12.dp),
                                 color = subject.color.copy(alpha = 0.14f),
-                                border = BorderStroke(1.dp, subject.color.copy(alpha = 0.45f))
+                                border = null
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -1922,8 +1922,8 @@ private fun KonkoorPastExamsArchiveView(
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(0.8.dp, subject.color.copy(alpha = 0.4f))
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                            border = null
                         ) {
                             Column(
                                 modifier = Modifier.padding(14.dp),
@@ -2078,7 +2078,7 @@ private fun KonkoorPastExamsArchiveView(
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
                         ) {
                             Column(
@@ -2212,7 +2212,7 @@ private fun KonkoorPastExamsArchiveView(
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                             border = androidx.compose.foundation.BorderStroke(0.8.dp, subject.color.copy(alpha = 0.35f))
                         ) {
                             Column(
@@ -2521,7 +2521,7 @@ private fun KonkoorPastExamsArchiveView(
                     colors = CardDefaults.cardColors(
                         containerColor = PlannerSurface
                     ),
-                    border = BorderStroke(1.dp, PlannerBorder)
+                    border = null
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -2719,7 +2719,7 @@ private fun KonkoorPastExamsArchiveView(
                                 isExamFinished = false
                             },
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                         border = BorderStroke(1.4.dp, emeraldMid.copy(alpha = 0.65f)),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
@@ -2807,7 +2807,7 @@ private fun KonkoorPastExamsArchiveView(
                                         Surface(
                                             color = Color.White.copy(alpha = 0.18f),
                                             shape = RoundedCornerShape(50),
-                                            border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.35f))
+                                            border = null
                                         ) {
                                             Text(
                                                 text = BidiFormatter.formatMixedPersianText("کنکور ${paper.year}"),
@@ -2856,7 +2856,7 @@ private fun KonkoorPastExamsArchiveView(
                                                 modifier = Modifier.weight(1f),
                                                 shape = RoundedCornerShape(16.dp),
                                                 color = boxColor.copy(alpha = 0.08f),
-                                                border = BorderStroke(1.dp, boxColor.copy(alpha = 0.35f))
+                                                border = null
                                             ) {
                                                 Column(
                                                     modifier = Modifier.padding(10.dp),
@@ -2911,9 +2911,9 @@ private fun KonkoorPastExamsArchiveView(
                                                     }
 
                                                     Surface(
-                                                        color = MaterialTheme.colorScheme.surface,
+                                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                                                         shape = RoundedCornerShape(50),
-                                                        border = BorderStroke(0.6.dp, boxColor.copy(alpha = 0.3f)),
+                                                        border = null,
                                                         modifier = Modifier.fillMaxWidth()
                                                     ) {
                                                         Text(
@@ -2989,7 +2989,7 @@ private fun KonkoorPastExamsArchiveView(
                                 isExamFinished = false
                             },
                         shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                         border = androidx.compose.foundation.BorderStroke(
                             0.9.dp,
                             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
@@ -3221,7 +3221,7 @@ private fun NahaeeExamsAndTarmimView() {
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = PlannerSurface,
-                border = BorderStroke(1.dp, PlannerBorder),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -3276,7 +3276,7 @@ private fun NahaeeExamsAndTarmimView() {
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = PlannerSurface,
-                border = BorderStroke(1.dp, PlannerBorder),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -3358,7 +3358,7 @@ private fun NahaeeExamsAndTarmimView() {
                     Surface(
                         shape = RoundedCornerShape(24.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -3543,12 +3543,8 @@ private fun NahaeeExamsAndTarmimView() {
                     val isBookletExpanded = expandedBookletMap[booklet.id] ?: (matchingBooklets.size <= 2)
                     Card(
                         shape = RoundedCornerShape(26.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(
-                            if (isBookletExpanded) 1.2.dp else 0.8.dp,
-                            if (isBookletExpanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-                            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        ),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -3633,7 +3629,7 @@ private fun NahaeeExamsAndTarmimView() {
                                 Surface(
                                     shape = RoundedCornerShape(18.dp),
                                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                    border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                                    border = null,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(
@@ -3700,7 +3696,7 @@ private fun NahaeeExamsAndTarmimView() {
                     Surface(
                         shape = RoundedCornerShape(24.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -3988,8 +3984,8 @@ private fun NahaeeExamsAndTarmimView() {
 
                     Card(
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -4180,7 +4176,7 @@ private fun NahaeeExamsAndTarmimView() {
                         Surface(
                             shape = RoundedCornerShape(28.dp),
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -4200,7 +4196,7 @@ private fun NahaeeExamsAndTarmimView() {
                                 ) {
                                     Surface(
                                         shape = RoundedCornerShape(20.dp),
-                                        color = MaterialTheme.colorScheme.surface,
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Column(
@@ -4228,7 +4224,7 @@ private fun NahaeeExamsAndTarmimView() {
 
                                     Surface(
                                         shape = RoundedCornerShape(20.dp),
-                                        color = MaterialTheme.colorScheme.surface,
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Column(
@@ -4312,8 +4308,8 @@ private fun NahaeeExamsAndTarmimView() {
                             val curScore = userSubjectScores[spec.subjectId] ?: spec.defaultScore
                             Surface(
                                 shape = RoundedCornerShape(20.dp),
-                                color = MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = null,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -4444,8 +4440,8 @@ private fun NahaeeExamsAndTarmimView() {
                 ) { summary ->
                     Card(
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -4557,8 +4553,8 @@ private fun NahaeeExamsAndTarmimView() {
                 items(matchingBarems, key = { "barem_${it.gradeLevel}_${it.subjectTitle}" }) { barem ->
                     Card(
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -4645,8 +4641,8 @@ private fun NahaeeExamsAndTarmimView() {
                 items(NahaeeExamsAndTarmimArchive.tarmimMoadelGuideRules, key = { "tarmim_rule_${it.stepIndex}" }) { rule ->
                     Card(
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -4711,8 +4707,8 @@ private fun NahaeeExamsAndTarmimView() {
                 item(key = "nahaee_coefficients_deck") {
                     Card(
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -4793,7 +4789,7 @@ private fun MinusZeroDiagnosticView() {
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = PlannerSurface,
-                border = BorderStroke(1.dp, PlannerBorder),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -4820,7 +4816,7 @@ private fun MinusZeroDiagnosticView() {
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = PlannerSurface,
-                border = BorderStroke(1.dp, PlannerBorder),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -4871,7 +4867,7 @@ private fun MinusZeroDiagnosticView() {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = PlannerBg,
-                            border = BorderStroke(1.dp, PlannerBorder),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -4922,7 +4918,7 @@ private fun ContentCoverageMatrixView(uiState: KonkoorUiState) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = PlannerSurface,
-                border = BorderStroke(1.dp, PlannerBorder),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -4948,7 +4944,7 @@ private fun ContentCoverageMatrixView(uiState: KonkoorUiState) {
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = PlannerSurface,
-                border = BorderStroke(1.dp, PlannerBorder),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -5030,7 +5026,7 @@ private fun AdaptiveDailyPlanBuilderCard(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = PlannerSurface,
-        border = BorderStroke(1.dp, PlannerBorder),
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -5087,7 +5083,7 @@ private fun AdaptiveDailyPlanItemCard(
         enabled = canOpen,
         shape = RoundedCornerShape(16.dp),
         color = PlannerSurface,
-        border = BorderStroke(1.dp, if (done) PlannerGreen.copy(alpha = 0.5f) else PlannerBorder),
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
