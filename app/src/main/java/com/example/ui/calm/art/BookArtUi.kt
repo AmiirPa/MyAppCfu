@@ -1,7 +1,10 @@
 package com.example.ui.calm.art
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import com.example.data.curriculum.normalizedSubjectId
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -72,7 +75,7 @@ fun BookArt(spec: BookArtSpec, mode: ArtMode, modifier: Modifier = Modifier, ani
         } ?: value
     }
     val placeholder = remember(spec, dark) {
-        val deep = Color(0xFF070A12)
+        val deep = pxHue(0xFF070A12)
         if (dark) Brush.linearGradient(listOf(lerp(spec.c0, deep, 0.28f), lerp(spec.c1, deep, 0.2f), lerp(spec.c2, deep, 0.12f)))
         else Brush.linearGradient(listOf(spec.c0, spec.c1, spec.c2))
     }
@@ -100,19 +103,36 @@ fun BookArt(spec: BookArtSpec, mode: ArtMode, modifier: Modifier = Modifier, ani
     )
 }
 
-/** جلد اختصاصی یک کتاب (درس × پایه). */
+/**
+ * جلد کتاب (Expressive): کاشی تُنال ظرف رنگ دوم با آیکون همان درس؛ بدون تصویر، گرادیان و حرکت.
+ * ([animated] برای سازگاری؛ دیگر کاری نمی‌کند.)
+ */
 @Composable
 fun BookCover(subjectId: String, grade: Grade, modifier: Modifier = Modifier, animated: Boolean = false) {
-    val spec = remember(subjectId, grade) { bookArtSpec(subjectId, grade) }
-    BookArt(spec, ArtMode.COVER, modifier, animated)
+    val c = MaterialTheme.colorScheme
+    Box(modifier.background(c.secondaryContainer), contentAlignment = Alignment.Center) {
+        androidx.compose.material3.Icon(
+            com.example.ui.calm.CalmSvgIcons.forSubject(subjectId), contentDescription = null,
+            tint = c.onSecondaryContainer, modifier = Modifier.fillMaxSize(0.42f)
+        )
+    }
+    @Suppress("UNUSED_VARIABLE") val unused = grade to animated
 }
 
-/** تصویرک ایستای یکتای یک درس برای فهرست‌ها. */
+/** تصویرک درس (Expressive): کاشی تُنال با آیکون درس. */
 @Composable
 fun LessonThumb(lesson: ZeroLesson, modifier: Modifier = Modifier) {
-    val spec = remember(lesson.id) { lessonArtSpec(lesson) }
-    BookArt(spec, ArtMode.THUMB, modifier)
+    val c = MaterialTheme.colorScheme
+    val sid = remember(lesson.id) { lesson.normalizedSubjectIdSafe() }
+    Box(modifier.background(c.secondaryContainer), contentAlignment = Alignment.Center) {
+        androidx.compose.material3.Icon(
+            com.example.ui.calm.CalmSvgIcons.forSubject(sid), contentDescription = null,
+            tint = c.onSecondaryContainer, modifier = Modifier.fillMaxSize(0.5f)
+        )
+    }
 }
+
+private fun ZeroLesson.normalizedSubjectIdSafe(): String = runCatching { normalizedSubjectId() }.getOrDefault(subjectId)
 
 /**
  * پس‌زمینهٔ متحرک قاب بالای درس (خواننده و کارت «درس بعدی» امروز).
@@ -151,16 +171,15 @@ fun SubjectCoverObject(subjectId: String, width: Dp, modifier: Modifier = Modifi
     BookCoverObject(subjectId, subjectCoverGrade(subjectId), width, modifier, corner)
 }
 
-/** جلد کوچک با سایهٔ نرم (برای قاب‌ها و تراشه‌ها). */
+/** جلد کوچک (Expressive): کاشی تُنال گوشه‌گرد، بدون سایه. */
 @Composable
 fun BookCoverObject(subjectId: String, grade: Grade, width: Dp, modifier: Modifier = Modifier, corner: Dp = 10.dp) {
-    val shape = RoundedCornerShape(corner)
+    val shape = RoundedCornerShape(corner.coerceAtLeast(12.dp))
     BookCover(
         subjectId, grade,
         modifier
             .width(width)
             .aspectRatio(0.74f)
-            .shadow(if (width > 40.dp) 12.dp else 3.dp, shape, clip = false)
             .clip(shape)
     )
 }
@@ -191,21 +210,21 @@ fun BookHero(
                     Spacer(Modifier.height(12.dp))
                     MinimalEyebrow(eyebrow, bookArtSpec(subjectId, grade).c1)
                     Spacer(Modifier.height(6.dp))
-                    Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = com.example.ui.calm.ds.heroInk(), maxLines = 3, overflow = TextOverflow.Ellipsis)
                     if (!subtitle.isNullOrBlank()) {
                         Spacer(Modifier.height(4.dp))
-                        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.72f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = com.example.ui.calm.ds.heroInk().copy(alpha = 0.78f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 Spacer(Modifier.width(16.dp))
                 val coverShape = RoundedCornerShape(8.dp)
-                BookCover(subjectId, grade, Modifier.width(64.dp).aspectRatio(0.74f).clip(coverShape))
+                BookCover(subjectId, grade, Modifier.width(64.dp).aspectRatio(0.74f).clip(RoundedCornerShape(16.dp)))
             }
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 HeroBar(fraction, Modifier.weight(1f))
                 Spacer(Modifier.width(10.dp))
-                Text(progressLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text(progressLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = com.example.ui.calm.ds.heroInk())
             }
             if (footer != null) {
                 Spacer(Modifier.height(10.dp))
@@ -221,7 +240,7 @@ fun BookHero(
         modifier
             .fillMaxWidth()
             .darkGlow(lerp(spec.c1, Color.White, 0.25f), dark, radius = 28.dp, spread = 12.dp)
-            .shadow(if (dark) 0.dp else 14.dp, shape, clip = false, ambientColor = spec.c0, spotColor = spec.c0)
+            
             .clip(shape)
             .heightIn(min = 208.dp)
             .testTag("book_hero_${subjectId}_${grade.name}")

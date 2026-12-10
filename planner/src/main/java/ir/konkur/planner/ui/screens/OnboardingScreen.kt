@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -105,9 +106,9 @@ private fun WelcomeStep(p: UserProfile, set: (UserProfile) -> Unit) {
 @Composable
 fun OptionCard(title: String, sub: String?, selected: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
     val k = LocalK.current
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(18.dp))
-        .background(if (selected) k.softGradient else SolidColor(MaterialTheme.colorScheme.surfaceContainerHigh))
-        .border(if (selected) 2.dp else 0.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(18.dp))
+    // Pixel: a selected option is the tonal secondaryContainer (no outline ring), others surfaceContainerHigh
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(20.dp))
+        .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh)
         .clickable(onClick = onClick).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) { IconBadge(icon); Spacer(Modifier.width(12.dp)) }
         Column(Modifier.weight(1f)) {
@@ -238,7 +239,7 @@ fun MasteryEditor(vm: MainViewModel, p: UserProfile, answers: Map<String, Master
         var open by remember { mutableStateOf(false) }
         KCard(Modifier.fillMaxWidth().padding(vertical = 5.dp).animateContentSize(), onClick = { open = !open }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(12.dp).clip(CircleShape).background(subjectColor(if (key == "aruz") "literature" else key)))
+                Box(Modifier.size(12.dp).clip(CircleShape).background(subjectInk(if (key == "aruz") "literature" else key)))
                 Spacer(Modifier.width(8.dp))
                 Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 StatusPill(level?.fa ?: "پاسخ نداده", if (level == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary)
@@ -306,8 +307,8 @@ private fun DiagnosticDialog(qs: List<ir.konkur.planner.data.DiagQuestion>, a: M
                 (q.options.indices.toList() + (-1)).forEach { o ->
                     val chosen = cur.diag[q.id] == o
                     val color = when { reveal && o == q.answer -> k.success; reveal && chosen -> k.danger; chosen -> MaterialTheme.colorScheme.primary; else -> MaterialTheme.colorScheme.outlineVariant }
-                    Text(if (o == -1) "نمی‌دانم" else Fa.text(q.options[o]), Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp))
-                        .border(2.dp, color, RoundedCornerShape(14.dp)).clickable(!reveal) {
+                    Text(if (o == -1) "نمی‌دانم" else Fa.text(q.options[o]), Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(16.dp))
+                        .background(if (color == MaterialTheme.colorScheme.outlineVariant) MaterialTheme.colorScheme.surfaceContainerHigh else color.copy(alpha = 0.16f)).clickable(!reveal) {
                             cur = cur.copy(diag = cur.diag + (q.id to o)); reveal = true
                         }.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -438,7 +439,7 @@ private fun QuickMastery(vm: MainViewModel, p: UserProfile, answers: Map<String,
         LaunchedEffect(key) { if (a.selfLevel == null) set(answers + (key to a.copy(selfLevel = cur.key))) }
         KCard(Modifier.fillMaxWidth().padding(vertical = 4.dp), padding = 12.dp) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(subjectColor(if (key == "aruz") "literature" else key)))
+                Box(Modifier.size(10.dp).clip(CircleShape).background(subjectInk(if (key == "aruz") "literature" else key)))
                 Spacer(Modifier.width(8.dp))
                 AutoText(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
             }

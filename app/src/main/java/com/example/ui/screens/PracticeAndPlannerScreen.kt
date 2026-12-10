@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import ir.konkur.planner.ui.theme.pxTone
+import ir.konkur.planner.ui.theme.pxHue
 import com.example.data.adaptive.DailyPlanItem
 import com.example.data.adaptive.PlanItemKind
 import com.example.ui.calm.PrimaryAction
@@ -342,7 +344,7 @@ private fun LeitnerDeckView(
                         else MaterialTheme.colorScheme.surface
                     ),
                     border = androidx.compose.foundation.BorderStroke(1.dp, PlannerBorder),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -593,7 +595,7 @@ private fun KonkoorQuizEngineView(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = androidx.compose.foundation.BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
@@ -632,7 +634,7 @@ private fun KonkoorQuizEngineView(
                             val isCorrect = idx == q.correctOptionIndex
                             val isChosen = idx == selectedOption
                             val bg = when {
-                                answered && isCorrect -> Color(0xFF16A34A).copy(alpha = 0.16f)
+                                answered && isCorrect -> pxTone(0xFF16A34A).copy(alpha = 0.16f)
                                 answered && isChosen && !isCorrect -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
                                 else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                             }
@@ -650,7 +652,7 @@ private fun KonkoorQuizEngineView(
                                 shape = RoundedCornerShape(9.dp),
                                 border = androidx.compose.foundation.BorderStroke(
                                     0.6.dp,
-                                    if (answered && isCorrect) Color(0xFF16A34A) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                    if (answered && isCorrect) pxTone(0xFF16A34A) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                                 ),
                                 color = bg
                             ) {
@@ -815,13 +817,7 @@ fun StudyPlannerAndFarhangianScreen(
     val today = StreakCalculator.todayEpochDay()
 
     val plannerAccent = resolveDynamicAccent(MaterialTheme.colorScheme.tertiary)
-    val plannerHeaderBrush = Brush.linearGradient(
-        listOf(
-            plannerAccent.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f)
-        )
-    )
+    val plannerHeaderBrush = androidx.compose.ui.graphics.SolidColor(plannerAccent.copy(alpha = 0.85f))
 
     Scaffold(
         containerColor = PlannerBg,
@@ -850,12 +846,7 @@ fun StudyPlannerAndFarhangianScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.secondaryContainer
-                            )
-                        )
+                        androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer)
                     ),
                 shape = RoundedCornerShape(16.dp),
                 color = Color.Transparent,
@@ -1707,7 +1698,7 @@ private fun KonkoorPastExamsArchiveView(
                                 modifier = Modifier.weight(1f).height(40.dp),
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (activeExamMode == 1) Color(0xFFD97706) else MaterialTheme.colorScheme.surface
+                                    containerColor = if (activeExamMode == 1) pxTone(0xFFD97706) else MaterialTheme.colorScheme.surface
                                 )
                             ) {
                                 Text(
@@ -1747,9 +1738,9 @@ private fun KonkoorPastExamsArchiveView(
                                 String.format(java.util.Locale.US, "%02d:%02d", mins, secs)
                             }
                             Surface(
-                                color = Color(0xFFD97706).copy(alpha = 0.15f),
+                                color = pxTone(0xFFD97706).copy(alpha = 0.15f),
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, Color(0xFFD97706).copy(alpha = 0.4f)),
+                                border = BorderStroke(1.dp, pxTone(0xFFD97706).copy(alpha = 0.4f)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -1761,7 +1752,7 @@ private fun KonkoorPastExamsArchiveView(
                                         Icon(
                                             imageVector = Icons.Default.Timer,
                                             contentDescription = null,
-                                            tint = Color(0xFFD97706),
+                                            tint = pxTone(0xFFD97706),
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
@@ -1769,7 +1760,7 @@ private fun KonkoorPastExamsArchiveView(
                                             text = BidiFormatter.formatMixedPersianText("زمان باقی‌مانده: $timeFormatted"),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Black,
-                                            color = Color(0xFFD97706)
+                                            color = pxTone(0xFFD97706)
                                         )
                                     }
 
@@ -1781,7 +1772,7 @@ private fun KonkoorPastExamsArchiveView(
                                             Icon(
                                                 imageVector = if (isTimerRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
                                                 contentDescription = null,
-                                                tint = Color(0xFFD97706)
+                                                tint = pxTone(0xFFD97706)
                                             )
                                         }
                                         Button(
@@ -1978,7 +1969,7 @@ private fun KonkoorPastExamsArchiveView(
                                     val isCorrect = optIdx == q.correctOptionIndex
                                     val isChosen = optIdx == answeredIdx
                                     val bg = when {
-                                        answered && isCorrect -> Color(0xFF16A34A).copy(alpha = 0.18f)
+                                        answered && isCorrect -> pxTone(0xFF16A34A).copy(alpha = 0.18f)
                                         answered && isChosen && !isCorrect -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
                                         else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
                                     }
@@ -1994,7 +1985,7 @@ private fun KonkoorPastExamsArchiveView(
                                         shape = RoundedCornerShape(8.dp),
                                         border = BorderStroke(
                                             0.6.dp,
-                                            if (answered && isCorrect) Color(0xFF16A34A)
+                                            if (answered && isCorrect) pxTone(0xFF16A34A)
                                             else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
                                         )
                                     ) {
@@ -2105,7 +2096,7 @@ private fun KonkoorPastExamsArchiveView(
                                 )
 
                                 Surface(
-                                    color = if (percentage >= 50f) Color(0xFF16A34A).copy(alpha = 0.15f) else Color(0xFFD97706).copy(alpha = 0.15f),
+                                    color = if (percentage >= 50f) pxTone(0xFF16A34A).copy(alpha = 0.15f) else pxTone(0xFFD97706).copy(alpha = 0.15f),
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.padding(vertical = 4.dp)
                                 ) {
@@ -2113,7 +2104,7 @@ private fun KonkoorPastExamsArchiveView(
                                         text = BidiFormatter.formatMixedPersianText("درصد کل با نمره منفی: $pctFormatted ٪"),
                                         style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.Black,
-                                        color = if (percentage >= 50f) Color(0xFF16A34A) else Color(0xFFD97706),
+                                        color = if (percentage >= 50f) pxTone(0xFF16A34A) else pxTone(0xFFD97706),
                                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                                     )
                                 }
@@ -2123,7 +2114,7 @@ private fun KonkoorPastExamsArchiveView(
                                     horizontalArrangement = Arrangement.SpaceEvenly
                                 ) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(text = "✅ پاسخ درست", style = MaterialTheme.typography.labelSmall, color = Color(0xFF16A34A))
+                                        Text(text = "✅ پاسخ درست", style = MaterialTheme.typography.labelSmall, color = pxTone(0xFF16A34A))
                                         Text(text = BidiFormatter.toPersianDigits(correctCount.toString()), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -2189,7 +2180,7 @@ private fun KonkoorPastExamsArchiveView(
                                     shape = CircleShape,
                                     color = when {
                                         isCurr -> MaterialTheme.colorScheme.primary
-                                        isAns -> Color(0xFF15803D).copy(alpha = 0.2f)
+                                        isAns -> pxTone(0xFF15803D).copy(alpha = 0.2f)
                                         else -> MaterialTheme.colorScheme.surfaceVariant
                                     },
                                     border = BorderStroke(
@@ -2271,7 +2262,7 @@ private fun KonkoorPastExamsArchiveView(
                                     val isCorrect = idx == q.correctOptionIndex
                                     val isChosen = idx == selectedOptionIdx
                                     val bg = when {
-                                        revealAllowed && answered && isCorrect -> Color(0xFF16A34A).copy(alpha = 0.18f)
+                                        revealAllowed && answered && isCorrect -> pxTone(0xFF16A34A).copy(alpha = 0.18f)
                                         revealAllowed && answered && isChosen && !isCorrect -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
                                         isChosen -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
                                         else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.40f)
@@ -2290,7 +2281,7 @@ private fun KonkoorPastExamsArchiveView(
                                         border = androidx.compose.foundation.BorderStroke(
                                             0.6.dp,
                                             when {
-                                                revealAllowed && answered && isCorrect -> Color(0xFF16A34A)
+                                                revealAllowed && answered && isCorrect -> pxTone(0xFF16A34A)
                                                 isChosen -> MaterialTheme.colorScheme.primary
                                                 else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
                                             }
@@ -2712,10 +2703,10 @@ private fun KonkoorPastExamsArchiveView(
                 val paperNumber = BidiFormatter.toPersianDigits((paperIndex + 1).toString())
                 if (paper.isFarhangianSpecial) {
                     // طراحی کاملاً جدید، گرافیکی و متمایز ویژه دفترچه اختصاصی دانشگاه فرهنگیان
-                    val emeraldDark = Color(0xFF064E3B)
-                    val emeraldMid = Color(0xFF047857)
-                    val tealBright = Color(0xFF0D9488)
-                    val goldAccent = Color(0xFFF59E0B)
+                    val emeraldDark = pxHue(0xFF064E3B)
+                    val emeraldMid = pxTone(0xFF047857)
+                    val tealBright = pxTone(0xFF0D9488)
+                    val goldAccent = pxTone(0xFFF59E0B)
 
                     Card(
                         modifier = Modifier
@@ -2730,7 +2721,7 @@ private fun KonkoorPastExamsArchiveView(
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = BorderStroke(1.4.dp, emeraldMid.copy(alpha = 0.65f)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             // ۱. بنر گرافیکی برداری (SVG Canvas) بالای کارت فرهنگیان
@@ -2738,13 +2729,7 @@ private fun KonkoorPastExamsArchiveView(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .background(
-                                        Brush.linearGradient(
-                                            colors = listOf(
-                                                emeraldDark.copy(alpha = 0.85f),
-                                                emeraldMid.copy(alpha = 0.85f),
-                                                tealBright.copy(alpha = 0.85f)
-                                            )
-                                        )
+                                        androidx.compose.ui.graphics.SolidColor(emeraldDark.copy(alpha = 0.85f))
                                     )
                             ) {
                                 Canvas(
@@ -2805,14 +2790,14 @@ private fun KonkoorPastExamsArchiveView(
                                                 Icon(
                                                     imageVector = Icons.Default.School,
                                                     contentDescription = null,
-                                                    tint = Color(0xFF1E293B),
+                                                    tint = pxTone(0xFF1E293B),
                                                     modifier = Modifier.size(15.dp)
                                                 )
                                                 Text(
                                                     text = "🎓 ${paper.badge}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Black,
-                                                    color = Color(0xFF1E293B),
+                                                    color = pxTone(0xFF1E293B),
                                                     maxLines = 1,
                                                     softWrap = false
                                                 )
@@ -2866,7 +2851,7 @@ private fun KonkoorPastExamsArchiveView(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         paper.subjectTimings.forEachIndexed { tIdx, timing ->
-                                            val boxColor = if (tIdx == 0) emeraldMid else Color(0xFFD97706)
+                                            val boxColor = if (tIdx == 0) emeraldMid else pxTone(0xFFD97706)
                                             Surface(
                                                 modifier = Modifier.weight(1f),
                                                 shape = RoundedCornerShape(16.dp),
@@ -2976,10 +2961,7 @@ private fun KonkoorPastExamsArchiveView(
                                             isExamFinished = false
                                         },
                                         shape = RoundedCornerShape(50),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = emeraldMid,
-                                            contentColor = Color.White
-                                        )
+                                        colors = ButtonDefaults.buttonColors()
                                     ) {
                                         Text(
                                             text = "شروع آزمون فرهنگیان ⟵",
@@ -3012,7 +2994,7 @@ private fun KonkoorPastExamsArchiveView(
                             0.9.dp,
                             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
                         ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(
                             modifier = Modifier
@@ -4134,9 +4116,9 @@ private fun NahaeeExamsAndTarmimView() {
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     listOf(
-                                        Triple(2, "✅ نمره کامل", Color(0xFF16A34A)),
-                                        Triple(1, "⚠️ نصف بارم", Color(0xFFD97706)),
-                                        Triple(0, "❌ نیاز به مرور", Color(0xFFDC2626))
+                                        Triple(2, "✅ نمره کامل", pxTone(0xFF16A34A)),
+                                        Triple(1, "⚠️ نصف بارم", pxTone(0xFFD97706)),
+                                        Triple(0, "❌ نیاز به مرور", pxTone(0xFFDC2626))
                                     ).forEach { (gradeVal, label, badgeColor) ->
                                         val isPicked = currentSelfGrade == gradeVal
                                         Surface(
@@ -4268,7 +4250,7 @@ private fun NahaeeExamsAndTarmimView() {
                                                 text = if (estimatedTaraz >= 9500) "🔥 عالی برای فرهنگیان" else "⚠️ نیازمند ترمیم معدل",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (estimatedTaraz >= 9500) Color(0xFF16A34A) else Color(0xFFD97706)
+                                                color = if (estimatedTaraz >= 9500) pxTone(0xFF16A34A) else pxTone(0xFFD97706)
                                             )
                                         }
                                     }
@@ -4307,13 +4289,13 @@ private fun NahaeeExamsAndTarmimView() {
                                                     )
                                                     Surface(
                                                         shape = RoundedCornerShape(50),
-                                                        color = Color(0xFF16A34A).copy(alpha = 0.15f)
+                                                        color = pxTone(0xFF16A34A).copy(alpha = 0.15f)
                                                     ) {
                                                         Text(
                                                             text = "+${BidiFormatter.toPersianDigits(gain.toString())} واحد تراز",
                                                             style = MaterialTheme.typography.labelSmall,
                                                             fontWeight = FontWeight.Black,
-                                                            color = Color(0xFF16A34A),
+                                                            color = pxTone(0xFF16A34A),
                                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                                         )
                                                     }

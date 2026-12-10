@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -39,17 +40,17 @@ import kotlin.math.sin
  */
 object Vivid {
     /** جفت‌رنگ‌های گرادیان شاد (شروع، پایان). */
-    val gradients: List<List<Color>> = listOf(
-        listOf(Color(0xFF7C4DFF), Color(0xFFB388FF)), // بنفش
-        listOf(Color(0xFFFF4F8B), Color(0xFFFF8A65)), // صورتی ← مرجانی
-        listOf(Color(0xFF00B8D4), Color(0xFF2979FF)), // فیروزه‌ای ← آبی
-        listOf(Color(0xFF00C853), Color(0xFF00BFA5)), // سبز ← سبزآبی
-        listOf(Color(0xFFFF9100), Color(0xFFFFC400)), // نارنجی ← زرد
-        listOf(Color(0xFFD500F9), Color(0xFF651FFF)), // ارغوانی
-        listOf(Color(0xFFFF1744), Color(0xFFFF6E40)), // قرمز ← نارنجی
-        listOf(Color(0xFF2962FF), Color(0xFF00B0FF)), // آبی پررنگ
-        listOf(Color(0xFF00BFA5), Color(0xFF64DD17)), // سبزآبی ← لیمویی
-        listOf(Color(0xFFF50057), Color(0xFFAA00FF))  // سرخابی ← بنفش
+    val gradients: List<List<Color>> get() = listOf(
+        listOf(pxHue(0xFF7C4DFF), pxHue(0xFFB388FF)), // بنفش
+        listOf(pxHue(0xFFFF4F8B), pxHue(0xFFFF8A65)), // صورتی ← مرجانی
+        listOf(pxHue(0xFF00B8D4), pxHue(0xFF2979FF)), // فیروزه‌ای ← آبی
+        listOf(pxHue(0xFF00C853), pxHue(0xFF00BFA5)), // سبز ← سبزآبی
+        listOf(pxHue(0xFFFF9100), pxHue(0xFFFFC400)), // نارنجی ← زرد
+        listOf(pxHue(0xFFD500F9), pxHue(0xFF651FFF)), // ارغوانی
+        listOf(pxHue(0xFFFF1744), pxHue(0xFFFF6E40)), // قرمز ← نارنجی
+        listOf(pxHue(0xFF2962FF), pxHue(0xFF00B0FF)), // آبی پررنگ
+        listOf(pxHue(0xFF00BFA5), pxHue(0xFF64DD17)), // سبزآبی ← لیمویی
+        listOf(pxHue(0xFFF50057), pxHue(0xFFAA00FF))  // سرخابی ← بنفش
     )
 
     /** گرادیان پایدار برای یک کلید (شناسهٔ ابزار، عنوان و …). */
@@ -58,20 +59,20 @@ object Vivid {
     /** گرادیان اختصاصی هر درس: رنگ خود درس، اشباع‌شده، به‌اضافهٔ یک رنگ هم‌خانوادهٔ چرخیده. */
     fun subject(subjectId: String, base: Color): List<Color> {
         val fixed = when (subjectId) {
-            "math" -> listOf(Color(0xFF2979FF), Color(0xFF00B8D4))
-            "farsi" -> listOf(Color(0xFFFF4F8B), Color(0xFFFF8A65))
-            "fonoon", "arooz" -> listOf(Color(0xFFD500F9), Color(0xFFFF4081))
-            "arabic" -> listOf(Color(0xFF00C853), Color(0xFF00BFA5))
-            "history", "history_geo" -> listOf(Color(0xFFFF9100), Color(0xFFFF5252))
-            "geography", "social_studies" -> listOf(Color(0xFF00BFA5), Color(0xFF2979FF))
-            "sociology", "social_psych_econ" -> listOf(Color(0xFF7C4DFF), Color(0xFF448AFF))
-            "philosophy", "logic" -> listOf(Color(0xFF651FFF), Color(0xFFD500F9))
-            "psychology", "tafakkor" -> listOf(Color(0xFFFF4081), Color(0xFFAA00FF))
-            "economics" -> listOf(Color(0xFF00C853), Color(0xFFFFC400))
-            "english" -> listOf(Color(0xFF2962FF), Color(0xFFFF4081))
-            "dini", "quran", "payam", "hedyeh" -> listOf(Color(0xFF00BFA5), Color(0xFF00C853))
-            "farhangian", "study_methods" -> listOf(Color(0xFFFF6D00), Color(0xFFFFC400))
-            "science" -> listOf(Color(0xFF00B0FF), Color(0xFF64DD17))
+            "math" -> listOf(pxHue(0xFF2979FF), pxHue(0xFF00B8D4))
+            "farsi" -> listOf(pxHue(0xFFFF4F8B), pxHue(0xFFFF8A65))
+            "fonoon", "arooz" -> listOf(pxHue(0xFFD500F9), pxHue(0xFFFF4081))
+            "arabic" -> listOf(pxHue(0xFF00C853), pxHue(0xFF00BFA5))
+            "history", "history_geo" -> listOf(pxHue(0xFFFF9100), pxHue(0xFFFF5252))
+            "geography", "social_studies" -> listOf(pxHue(0xFF00BFA5), pxHue(0xFF2979FF))
+            "sociology", "social_psych_econ" -> listOf(pxHue(0xFF7C4DFF), pxHue(0xFF448AFF))
+            "philosophy", "logic" -> listOf(pxHue(0xFF651FFF), pxHue(0xFFD500F9))
+            "psychology", "tafakkor" -> listOf(pxHue(0xFFFF4081), pxHue(0xFFAA00FF))
+            "economics" -> listOf(pxHue(0xFF00C853), pxHue(0xFFFFC400))
+            "english" -> listOf(pxHue(0xFF2962FF), pxHue(0xFFFF4081))
+            "dini", "quran", "payam", "hedyeh" -> listOf(pxHue(0xFF00BFA5), pxHue(0xFF00C853))
+            "farhangian", "study_methods" -> listOf(pxHue(0xFFFF6D00), pxHue(0xFFFFC400))
+            "science" -> listOf(pxHue(0xFF00B0FF), pxHue(0xFF64DD17))
             else -> null
         }
         return fixed ?: gradientFrom(base)
@@ -102,12 +103,12 @@ object Vivid {
 
     /** رنگ هر تب نوار پایین. */
     fun forGlyph(g: NavGlyph): List<Color> = when (g) {
-        NavGlyph.TODAY -> listOf(Color(0xFFFF9100), Color(0xFFFF4F8B))
-        NavGlyph.PLAN -> listOf(Color(0xFF7C4DFF), Color(0xFF2979FF))
-        NavGlyph.SUBJECTS -> listOf(Color(0xFF2979FF), Color(0xFF00B8D4))
-        NavGlyph.PRACTICE -> listOf(Color(0xFF00C853), Color(0xFF00BFA5))
-        NavGlyph.TOOLS -> listOf(Color(0xFF7C4DFF), Color(0xFFD500F9))
-        NavGlyph.ME -> listOf(Color(0xFFFF4F8B), Color(0xFFAA00FF))
+        NavGlyph.TODAY -> listOf(pxHue(0xFFFF9100), pxHue(0xFFFF4F8B))
+        NavGlyph.PLAN -> listOf(pxHue(0xFF7C4DFF), pxHue(0xFF2979FF))
+        NavGlyph.SUBJECTS -> listOf(pxHue(0xFF2979FF), pxHue(0xFF00B8D4))
+        NavGlyph.PRACTICE -> listOf(pxHue(0xFF00C853), pxHue(0xFF00BFA5))
+        NavGlyph.TOOLS -> listOf(pxHue(0xFF7C4DFF), pxHue(0xFFD500F9))
+        NavGlyph.ME -> listOf(pxHue(0xFFFF4F8B), pxHue(0xFFAA00FF))
     }
 }
 
@@ -167,54 +168,6 @@ fun Modifier.shimmerSweep(seed: Int = 0): Modifier = composed {
 }
 
 /**
- * کاشی آیکون رنگی: پس‌زمینهٔ گرادیان اشباع‌شده، نور ملایم بالای کاشی و آیکون سفید متحرک.
- */
-@Composable
-fun AnimatedIconTile(
-    icon: ImageVector,
-    colors: List<Color>,
-    modifier: Modifier = Modifier,
-    size: Dp = 44.dp,
-    iconSize: Dp = 22.dp,
-    motion: IconMotion = IconMotion.BOUNCE,
-    shape: Shape = RoundedCornerShape(size * 0.32f),
-    seed: Int = 0,
-    contentDescription: String? = null
-) {
-    val brush = remember(colors) { Brush.linearGradient(colors.ifEmpty { listOf(Color(0xFF7C4DFF), Color(0xFFB388FF)) }) }
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(brush)
-            .then(if (motion == IconMotion.SHIMMER) Modifier.shimmerSweep(seed) else Modifier)
-            .drawWithContent {
-                // نور نرم گوشهٔ بالا برای حس برجستگی
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        listOf(Color.White.copy(alpha = 0.30f), Color.Transparent),
-                        center = Offset(this.size.width * 0.25f, this.size.height * 0.15f),
-                        radius = this.size.minDimension * 0.75f
-                    ),
-                    radius = this.size.minDimension * 0.75f,
-                    center = Offset(this.size.width * 0.25f, this.size.height * 0.15f)
-                )
-                drawContent()
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = Color.White,
-            modifier = Modifier
-                .size(iconSize)
-                .iconLoop(motion, seed)
-        )
-    }
-}
-
-/**
  * کاغذرنگی جشن (یک‌بار، ~۱٫۸ ثانیه). فقط وقتی انیمیشن تزئینی مجاز است رسم می‌شود.
  */
 @Composable
@@ -251,19 +204,3 @@ fun ConfettiBurst(modifier: Modifier = Modifier, key: Any = Unit, pieces: Int = 
     }
 }
 
-/** حلقهٔ پیشرفت گرادیانی چندرنگ با درخشش سر قوس (برای جشن پیشرفت). */
-@Composable
-fun GradientRingCanvas(fraction: Float, modifier: Modifier, strokePx: Float, track: Color, colors: List<Color>) {
-    Canvas(modifier) {
-        val d = size.minDimension - strokePx
-        val tl = Offset(strokePx / 2, strokePx / 2)
-        drawArc(track, 0f, 360f, false, tl, Size(d, d), style = androidx.compose.ui.graphics.drawscope.Stroke(strokePx, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-        if (fraction > 0f) {
-            drawArc(
-                Brush.sweepGradient(colors + colors.first(), center),
-                -90f, 360f * fraction, false, tl, Size(d, d),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(strokePx, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-            )
-        }
-    }
-}

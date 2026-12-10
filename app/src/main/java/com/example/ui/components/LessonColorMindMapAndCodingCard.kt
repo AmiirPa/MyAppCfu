@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -136,27 +137,15 @@ fun LessonColorMindMapAndCodingSuite(
             ),
             border = BorderStroke(
                 1.5.dp,
-                Brush.linearGradient(
-                    listOf(
-                        Color(0xFF2563EB).copy(alpha = 0.65f),
-                        Color(0xFF7C3AED).copy(alpha = 0.65f),
-                        Color(0xFF059669).copy(alpha = 0.65f),
-                        Color(0xFFD97706).copy(alpha = 0.65f)
-                    )
-                )
+                androidx.compose.ui.graphics.SolidColor(pxTone(0xFF2563EB).copy(alpha = 0.65f))
             ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                accentColor.copy(alpha = 0.08f),
-                                MaterialTheme.colorScheme.surface
-                            )
-                        )
+                        androidx.compose.ui.graphics.SolidColor(accentColor.copy(alpha = 0.08f))
                     )
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -405,7 +394,7 @@ private fun FullDetailMindMapSection(
                             modifier = Modifier
                                 .size(8.dp)
                                 .clip(CircleShape)
-                                .background(if (isSelected) Color.White else bColor)
+                                .background(if (isSelected) pxTone(0xFFFFFFFF) else bColor)
                         )
                         Text(
                             text = BidiFormatter.formatMixedPersianText(
@@ -413,7 +402,7 @@ private fun FullDetailMindMapSection(
                             ),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = if (isSelected) Color.White else readableInk(bColor)
+                            color = if (isSelected) pxTone(0xFFFFFFFF) else readableInk(bColor)
                         )
                     }
                 }
@@ -511,7 +500,7 @@ private fun MindMapBranchTreeCard(
                             text = BidiFormatter.formatMixedPersianText(branch.badge),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color.White,
+                            color = pxTone(0xFFFFFFFF),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
@@ -645,246 +634,6 @@ private fun MindMapBranchTreeCard(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ColorfulCodingVaultSection(
-    blueprint: LessonMindMapAndCodingBlueprint
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // ۱. کارت سرواژه‌های رمزی اختصاصی همین درس (Acronyms)
-        if (blueprint.acronyms.isNotEmpty()) {
-            Text(
-                text = if (blueprint.acronyms.all { it.isAutoLetters }) "🔢 فهرست‌های ترتیب‌دار این درس:" else "🔤 کدهای سرواژه‌ای اختصاصی این درس:",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF7C3AED)
-            )
-            blueprint.acronyms.forEach { ac ->
-                AcronymCodingCard(acronym = ac)
-            }
-        }
-
-        // ۲. ترازوهای تفکیک (با هم قاطی نکن!)
-        if (blueprint.contrastPairs.isNotEmpty()) {
-            Text(
-                text = "⚖️ ترازوی تفکیک مفاهیم دوقلو (با هم قاطی نکن!):",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFFE11D48)
-            )
-            blueprint.contrastPairs.forEach { contrast ->
-                ContrastCodingCard(contrast = contrast)
-            }
-        }
-
-        // ۳. زنجیره کدینگ کلیدواژه‌های کل درس
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = Color(0xFF7C3AED).copy(alpha = 0.10f),
-            border = BorderStroke(1.5.dp, Color(0xFF7C3AED).copy(alpha = 0.45f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Surface(
-                        color = solidFill(Color(0xFF7C3AED)),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = "🔐 زنجیرهٔ ذهنی درس",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                    Text(
-                        text = BidiFormatter.formatMixedPersianText(blueprint.masterCodingTitle),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = readableInk(Color(0xFF7C3AED)),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                BiDiText(
-                    text = blueprint.keywordChainCode,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-
-        // ۴. رمز طلایی مبحث و الگوریتم ۵ ثانیه‌ای + بانک کدینگ کتاب
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = Color(0xFFD97706).copy(alpha = 0.10f),
-            border = BorderStroke(1.2.dp, Color(0xFFD97706).copy(alpha = 0.45f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = "⚡ کد رمزی و الگوریتم ۵ ثانیه‌ای حل تست و نهایی:",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = readableInk(Color(0xFFB45309))
-                )
-                BiDiText(
-                    text = blueprint.masterMnemonicCode,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                if (blueprint.fiveSecondAlgorithm.isNotEmpty()) {
-                    HorizontalDivider(color = Color(0xFFD97706).copy(alpha = 0.25f))
-                    blueprint.fiveSecondAlgorithm.forEach { stepLine ->
-                        BiDiText(
-                            text = stepLine,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-                if (blueprint.exampleShortcut.isNotBlank()) {
-                    Surface(
-                        color = Color(0xFF059669).copy(alpha = 0.14f),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        BiDiText(
-                            text = "🎯 مثال ۳ ثانیه‌ای: ${blueprint.exampleShortcut}",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = readableInk(Color(0xFF065F46)),
-                            modifier = Modifier.padding(9.dp)
-                        )
-                    }
-                }
-            }
-        }
-
-        if (blueprint.matchedBookMnemonics.isNotEmpty()) {
-            Text(
-                text = "💎 رمزهای مرجع منطبق با مبحث از بانک کدینگ:",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF0891B2)
-            )
-            blueprint.matchedBookMnemonics.forEach { mn ->
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFF0891B2).copy(alpha = 0.08f),
-                    border = BorderStroke(1.dp, Color(0xFF0891B2).copy(alpha = 0.35f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(11.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(color = Color(0xFF0891B2), shape = RoundedCornerShape(7.dp)) {
-                                Text(
-                                    text = BidiFormatter.formatMixedPersianText(mn.acronymCode),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
-                            Text(
-                                text = BidiFormatter.formatMixedPersianText(mn.topicTitle),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF0E7490),
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                        val parsed = remember(mn.decodedMeaning) { com.example.ui.calm.art.CodeLetterParser.parse(mn.decodedMeaning) }
-                        if (parsed.isCode) {
-                            com.example.ui.calm.art.MnemonicCodeTiles(letters = parsed.letters, base = Color(0xFF0891B2))
-                            if (parsed.rest.isNotEmpty()) {
-                                BiDiText(
-                                    text = parsed.rest.joinToString("\n"),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        } else {
-                            BiDiText(
-                                text = mn.decodedMeaning,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        BiDiText(
-                            text = "⚡ کاربرد فوری در تست: ${mn.instantTestApplication}",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = readableInk(Color(0xFF065F46))
-                        )
-                    }
-                }
-            }
-        }
-
-        // ۵. کارت‌های کدینگ کامل تک‌تک گام‌های درس
-        Text(
-            text = BidiFormatter.formatMixedPersianText(
-                "🧩 کدینگ کامل تمام گام‌های درس (${intToPersianDigits(blueprint.stepCodings.size)} گام):"
-            ),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.ExtraBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        blueprint.stepCodings.forEach { card ->
-            StepCodingItemCard(card = card)
-        }
-
-        // ۶. کدینگ فرمول‌ها و کلیدهای طلایی
-        if (blueprint.formulaCodings.isNotEmpty()) {
-            Text(
-                text = BidiFormatter.formatMixedPersianText(
-                    "📐 کدینگ فرمول‌ها و کلیدهای طلایی (${intToPersianDigits(blueprint.formulaCodings.size)} مورد):"
-                ),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFFD97706)
-            )
-            blueprint.formulaCodings.forEach { fc ->
-                FormulaCodingCard(fc = fc)
-            }
-        }
-
-        // ۷. کدینگ مثال‌های حل‌شده
-        if (blueprint.exampleCodings.isNotEmpty()) {
-            Text(
-                text = BidiFormatter.formatMixedPersianText(
-                    "🧪 کدینگ و میانبر مثال‌های حل‌شده (${intToPersianDigits(blueprint.exampleCodings.size)} مثال):"
-                ),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF059669)
-            )
-            blueprint.exampleCodings.forEach { ex ->
-                ExampleCodingCard(ex = ex)
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
 private fun AcronymCodingCard(acronym: LessonAcronymCode) {
     val cColor = Color(acronym.colorHex)
     Surface(
@@ -907,7 +656,7 @@ private fun AcronymCodingCard(acronym: LessonAcronymCode) {
                         text = BidiFormatter.formatMixedPersianText(if (acronym.isAutoLetters) acronym.displayLabel else acronym.acronym),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
+                        color = pxTone(0xFFFFFFFF),
                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                     )
                 }
@@ -955,19 +704,19 @@ private fun ContrastCodingCard(contrast: LessonContrastCode) {
     Surface(
         shape = RoundedCornerShape(15.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.2.dp, Color(0xFFE11D48).copy(alpha = 0.42f)),
+        border = BorderStroke(1.2.dp, pxTone(0xFFE11D48).copy(alpha = 0.42f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier.padding(11.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Surface(color = Color(0xFFE11D48), shape = RoundedCornerShape(7.dp)) {
+            Surface(color = pxTone(0xFFE11D48), shape = RoundedCornerShape(7.dp)) {
                 Text(
                     text = BidiFormatter.formatMixedPersianText("⚖️ ${contrast.badge}"),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White,
+                    color = pxTone(0xFFFFFFFF),
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                 )
             }
@@ -976,30 +725,30 @@ private fun ContrastCodingCard(contrast: LessonContrastCode) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Surface(
-                    color = Color(0xFF2563EB).copy(alpha = 0.10f),
+                    color = pxTone(0xFF2563EB).copy(alpha = 0.10f),
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, Color(0xFF2563EB).copy(alpha = 0.32f)),
+                    border = BorderStroke(1.dp, pxTone(0xFF2563EB).copy(alpha = 0.32f)),
                     modifier = Modifier.weight(1f)
                 ) {
                     BiDiText(
                         text = contrast.leftConcept,
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E3A8A),
+                        color = pxTone(0xFF1E3A8A),
                         modifier = Modifier.padding(8.dp)
                     )
                 }
                 Surface(
-                    color = Color(0xFFE11D48).copy(alpha = 0.10f),
+                    color = pxTone(0xFFE11D48).copy(alpha = 0.10f),
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, Color(0xFFE11D48).copy(alpha = 0.32f)),
+                    border = BorderStroke(1.dp, pxTone(0xFFE11D48).copy(alpha = 0.32f)),
                     modifier = Modifier.weight(1f)
                 ) {
                     BiDiText(
                         text = contrast.rightConcept,
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF881337),
+                        color = pxTone(0xFF881337),
                         modifier = Modifier.padding(8.dp)
                     )
                 }
@@ -1037,7 +786,7 @@ private fun StepCodingItemCard(card: LessonStepCodingCard) {
                         text = BidiFormatter.formatMixedPersianText(card.codeBadge),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
+                        color = pxTone(0xFFFFFFFF),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -1078,7 +827,7 @@ private fun StepCodingItemCard(card: LessonStepCodingCard) {
             // سرواژه یا ترازوی تفکیک اختصاصی گام
             card.stepAcronym?.let { ac ->
                 Surface(
-                    color = Color(0xFF7C3AED).copy(alpha = 0.11f),
+                    color = pxTone(0xFF7C3AED).copy(alpha = 0.11f),
                     shape = RoundedCornerShape(9.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1086,14 +835,14 @@ private fun StepCodingItemCard(card: LessonStepCodingCard) {
                         text = if (ac.isAutoLetters) "🔢 ${ac.orderedText}" else "🔤 سرواژه «${ac.acronym}»: ${ac.items.joinToString(" | ") { "${it.first}=${it.second}" }}",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF5B21B6),
+                        color = pxTone(0xFF5B21B6),
                         modifier = Modifier.padding(8.dp)
                     )
                 }
             }
             card.stepContrast?.let { ct ->
                 Surface(
-                    color = Color(0xFFE11D48).copy(alpha = 0.10f),
+                    color = pxTone(0xFFE11D48).copy(alpha = 0.10f),
                     shape = RoundedCornerShape(9.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1101,7 +850,7 @@ private fun StepCodingItemCard(card: LessonStepCodingCard) {
                         text = "⚖️ تفکیک: ${ct.leftConcept} ⚖️ ${ct.rightConcept}",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF9F1239),
+                        color = pxTone(0xFF9F1239),
                         modifier = Modifier.padding(8.dp)
                     )
                 }
@@ -1187,7 +936,7 @@ private fun FormulaCodingCard(fc: LessonFormulaCoding) {
                         text = BidiFormatter.formatMixedPersianText(fc.badge),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
+                        color = pxTone(0xFFFFFFFF),
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                     )
                 }
@@ -1241,7 +990,7 @@ private fun ExampleCodingCard(ex: LessonExampleCoding) {
                     text = "⚠️ دام طراح: ${ex.trapAlert}",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFB91C1C)
+                    color = pxTone(0xFFB91C1C)
                 )
             }
         }
@@ -1271,8 +1020,8 @@ private fun ReflexSeeAndPickRadarSection(
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Surface(
             shape = RoundedCornerShape(14.dp),
-            color = Color(0xFF059669).copy(alpha = 0.12f),
-            border = BorderStroke(1.dp, Color(0xFF059669).copy(alpha = 0.4f)),
+            color = pxTone(0xFF059669).copy(alpha = 0.12f),
+            border = BorderStroke(1.dp, pxTone(0xFF059669).copy(alpha = 0.4f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -1283,12 +1032,12 @@ private fun ReflexSeeAndPickRadarSection(
                     text = "⚡ تکنیک «دیدن = زدن» در ۵ ثانیه (${intToPersianDigits(blueprint.reflexPairs.size)} جفت کلیدواژه و حکم): به محض دیدن نشانگر اول در سؤال، حکم دوم را شلیک کن!",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = readableInk(Color(0xFF065F46))
+                    color = readableInk(pxTone(0xFF065F46))
                 )
                 Surface(
-                    color = if (selfTestMode) Color(0xFF059669) else MaterialTheme.colorScheme.surface,
+                    color = if (selfTestMode) pxTone(0xFF059669) else MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(9.dp),
-                    border = BorderStroke(1.dp, Color(0xFF059669).copy(alpha = 0.5f)),
+                    border = BorderStroke(1.dp, pxTone(0xFF059669).copy(alpha = 0.5f)),
                     modifier = Modifier
                         .clip(RoundedCornerShape(9.dp))
                         .clickable {
@@ -1304,14 +1053,14 @@ private fun ReflexSeeAndPickRadarSection(
                         Icon(
                             imageVector = if (selfTestMode) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                             contentDescription = null,
-                            tint = if (selfTestMode) Color.White else Color(0xFF065F46),
+                            tint = if (selfTestMode) pxTone(0xFFFFFFFF) else pxTone(0xFF065F46),
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = if (selfTestMode) "حالت خودآزمایی فعال است (روی هر کارت بزن تا جواب باز شود)" else "فعالسازی حالت خودآزمایی (مخفی کردن پاسخ‌ها)",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = if (selfTestMode) Color.White else Color(0xFF065F46)
+                            color = if (selfTestMode) pxTone(0xFFFFFFFF) else pxTone(0xFF065F46)
                         )
                     }
                 }
@@ -1375,7 +1124,7 @@ private fun ReflexSeeAndPickRadarSection(
                                     text = BidiFormatter.formatMixedPersianText(pair.badge),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White,
+                                    color = pxTone(0xFFFFFFFF),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
                             }
@@ -1391,7 +1140,7 @@ private fun ReflexSeeAndPickRadarSection(
                                 text = if (isAnswerVisible) "پنهان کردن" else "مشاهده پاسخ",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF059669)
+                                color = pxTone(0xFF059669)
                             )
                         }
                     }
@@ -1412,7 +1161,7 @@ private fun ReflexSeeAndPickRadarSection(
 
                     AnimatedVisibility(visible = isAnswerVisible) {
                         Surface(
-                            color = Color(0xFF059669).copy(alpha = 0.11f),
+                            color = pxTone(0xFF059669).copy(alpha = 0.11f),
                             shape = RoundedCornerShape(9.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -1420,7 +1169,7 @@ private fun ReflexSeeAndPickRadarSection(
                                 text = "✅ فوراً بزن: ${pair.immediatelyPick}",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = Color(0xFF065F46),
+                                color = pxTone(0xFF065F46),
                                 modifier = Modifier.padding(8.dp)
                             )
                         }
@@ -1491,7 +1240,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                 containerColor = MaterialTheme.colorScheme.surface
             ),
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -1512,7 +1261,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                             Icon(
                                 imageVector = Icons.Default.AutoAwesome,
                                 contentDescription = "اطلس مایندمپ و کدینگ",
-                                tint = Color.White,
+                                tint = pxTone(0xFFFFFFFF),
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -1568,12 +1317,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                                     fontSize = 12.sp
                                 )
                             },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = col,
-                                selectedLabelColor = Color.White,
-                                containerColor = col.copy(alpha = 0.08f),
-                                labelColor = col
-                            ),
+                            colors = FilterChipDefaults.filterChipColors(),
                             shape = RoundedCornerShape(10.dp)
                         )
                     }
@@ -1811,7 +1555,7 @@ internal fun LessonToolsSegmentedBar(activeTab: Int, accent: Color, onSelect: (I
                                 Icon(
                                     imageVector = icon,
                                     contentDescription = null,
-                                    tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = if (selected) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -1820,7 +1564,7 @@ internal fun LessonToolsSegmentedBar(activeTab: Int, accent: Color, onSelect: (I
                                 text = label,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                color = if (selected) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.Center,
                                 maxLines = 2
                             )

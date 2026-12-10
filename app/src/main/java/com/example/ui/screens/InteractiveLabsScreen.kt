@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -190,13 +191,7 @@ fun InteractiveLabsScreen(initialLab: Int = -1, initialMode: Int = 0) {
                                 .fillMaxWidth()
                                 .height(6.dp)
                                 .background(
-                                    Brush.linearGradient(
-                                        listOf(
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f),
-                                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
-                                        )
-                                    ),
+                                    androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
                                     RoundedCornerShape(3.dp)
                                 )
                         )
@@ -290,12 +285,7 @@ fun InteractiveLabsScreen(initialLab: Int = -1, initialMode: Int = 0) {
                                 modifier = Modifier
                                     .size(46.dp)
                                     .background(
-                                        Brush.linearGradient(
-                                            listOf(
-                                                MaterialTheme.colorScheme.primaryContainer,
-                                                MaterialTheme.colorScheme.secondaryContainer
-                                            )
-                                        ),
+                                        androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer),
                                         RoundedCornerShape(14.dp)
                                     ),
                                 contentAlignment = Alignment.Center
@@ -437,12 +427,7 @@ private fun AroozProsodyLabView() {
                             .fillMaxWidth()
                             .height(6.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        SubjectAroozColor.copy(alpha = 0.25f),
-                                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.25f)
-                                    )
-                                ),
+                                androidx.compose.ui.graphics.SolidColor(SubjectAroozColor.copy(alpha = 0.25f)),
                                 RoundedCornerShape(3.dp)
                             )
                     )
@@ -502,7 +487,7 @@ private fun AroozProsodyLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -519,7 +504,7 @@ private fun AroozProsodyLabView() {
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         currentVerse.phoneticSyllables.forEach { (syl, sign) ->
-                            val badgeColor = if (sign == "U") Color(0xFF0284C7) else SubjectAroozColor
+                            val badgeColor = if (sign == "U") pxTone(0xFF0284C7) else SubjectAroozColor
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
                                 color = badgeColor.copy(alpha = 0.14f)
@@ -595,7 +580,7 @@ private fun AroozProsodyLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -705,7 +690,7 @@ private fun MathStepByStepSolverView() {
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -897,7 +882,7 @@ private fun MathStepByStepSolverView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -1010,7 +995,7 @@ private fun MathStepByStepSolverView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -1373,7 +1358,7 @@ private fun ArabicPatternAnalyzerView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -1504,7 +1489,7 @@ private fun ArabicPatternAnalyzerView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -2189,7 +2174,7 @@ private fun MnemonicAcronymVaultLabView() {
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -2320,7 +2305,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFBE185D).copy(alpha = 0.10f)
+                    containerColor = pxTone(0xFFBE185D).copy(alpha = 0.10f)
                 )
             ) {
                 Column(
@@ -2331,7 +2316,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                         text = BidiFormatter.formatMixedPersianText("💰 ۱. ماشین حل مسائل اقتصاد دهم (سود حسابداری و سود ویژه اقتصادی)"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFFBE185D)
+                        color = pxTone(0xFFBE185D)
                     )
                     Text(
                         text = BidiFormatter.formatMixedPersianText(
@@ -2381,7 +2366,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (economicProfit >= 0) Color(0xFF059669) else Color(0xFFDC2626)
+                                color = if (economicProfit >= 0) pxTone(0xFF059669) else pxTone(0xFFDC2626)
                             )
                             Text(
                                 text = BidiFormatter.formatMixedPersianText(
@@ -2404,7 +2389,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF7C3AED).copy(alpha = 0.10f)
+                    containerColor = pxTone(0xFF7C3AED).copy(alpha = 0.10f)
                 )
             ) {
                 Column(
@@ -2415,7 +2400,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                         text = BidiFormatter.formatMixedPersianText("🧠 ۲. رادار ضد قاطی کردن روان‌شناسی یازدهم (تداخل حافظه و مراحل پیاژه)"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF7C3AED)
+                        color = pxTone(0xFF7C3AED)
                     )
                     val scenarios = listOf(
                         "تداخل پیش‌گستر (قدیم -> جدید)",
@@ -2466,7 +2451,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF059669).copy(alpha = 0.10f)
+                    containerColor = pxTone(0xFF059669).copy(alpha = 0.10f)
                 )
             ) {
                 Column(
@@ -2477,7 +2462,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                         text = BidiFormatter.formatMixedPersianText("🏛️ ۳. رادار ۳ رویکرد جامعه‌شناسی ۳ دوازدهم (تبیینی، تفسیری، انتقادی)"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF059669)
+                        color = pxTone(0xFF059669)
                     )
                     val approaches = listOf(
                         "۱. تبیینی / پوزیتیویستی (کنت و دورکیم)",
@@ -2536,7 +2521,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFB45309).copy(alpha = 0.10f)
+                    containerColor = pxTone(0xFFB45309).copy(alpha = 0.10f)
                 )
             ) {
                 Column(
@@ -2547,7 +2532,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                         text = BidiFormatter.formatMixedPersianText("🌍 ۴. ماشین تبدیل سال به قرن (تاریخ) و اختلاف ساعت دو نصف‌النهار (جغرافیا)"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFFB45309)
+                        color = pxTone(0xFFB45309)
                     )
                     SliderRow(
                         label = "انتخاب سال تاریخی (مثلاً امضای فرمان مشروطه ۱۲۸۵ ش): سال $historicalYear",
@@ -2584,7 +2569,7 @@ private fun HumanitiesComprehensiveSuperLabView() {
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFB45309)
+                                color = pxTone(0xFFB45309)
                             )
                         }
                     }

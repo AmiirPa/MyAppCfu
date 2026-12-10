@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -127,7 +128,7 @@ fun HistoryDynastyMemoryVault(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.5f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -184,7 +185,7 @@ fun HistoryDynastyMemoryVault(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (isSelected) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -243,8 +244,8 @@ fun HistoryDynastyMemoryVault(
                 // پیش‌نیاز ترتیب تاریخی
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color(0xFFF59E0B).copy(alpha = 0.1f),
-                    border = BorderStroke(0.8.dp, Color(0xFFF59E0B).copy(alpha = 0.35f)),
+                    color = pxTone(0xFFF59E0B).copy(alpha = 0.1f),
+                    border = BorderStroke(0.8.dp, pxTone(0xFFF59E0B).copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -254,7 +255,7 @@ fun HistoryDynastyMemoryVault(
                         Icon(
                             imageVector = Icons.Default.Timeline,
                             contentDescription = null,
-                            tint = Color(0xFFD97706),
+                            tint = pxTone(0xFFD97706),
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -263,12 +264,12 @@ fun HistoryDynastyMemoryVault(
                                 text = "🔗 زنجیره و پیش‌نیاز ترتیب تاریخی:",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFB45309)
+                                color = pxTone(0xFFB45309)
                             )
                             Text(
                                 text = item.chronologicalPrerequisite,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF78350F)
+                                color = pxTone(0xFF78350F)
                             )
                         }
                     }
@@ -311,8 +312,8 @@ fun HistoryDynastyMemoryVault(
                 // تله کنکوری
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color(0xFFEF4444).copy(alpha = 0.08f),
-                    border = BorderStroke(0.8.dp, Color(0xFFEF4444).copy(alpha = 0.3f)),
+                    color = pxTone(0xFFEF4444).copy(alpha = 0.08f),
+                    border = BorderStroke(0.8.dp, pxTone(0xFFEF4444).copy(alpha = 0.3f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -322,7 +323,7 @@ fun HistoryDynastyMemoryVault(
                         Icon(
                             imageVector = Icons.Default.WarningAmber,
                             contentDescription = null,
-                            tint = Color(0xFFDC2626),
+                            tint = pxTone(0xFFDC2626),
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -331,12 +332,12 @@ fun HistoryDynastyMemoryVault(
                                 text = "🔴 دام مرگبار طراح سوال کنکور در این سلسله:",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFB91C1C)
+                                color = pxTone(0xFFB91C1C)
                             )
                             Text(
                                 text = item.konkoorTrap,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF7F1D1D)
+                                color = pxTone(0xFF7F1D1D)
                             )
                         }
                     }

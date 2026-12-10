@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -387,7 +388,7 @@ fun BooksScreen(vm: MainViewModel, onBack: () -> Unit) {
                             val r = bs.sumOf { b -> b.lessons.sumOf { l -> done["${b.id}:${l.n}"] ?: 0 } }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 AutoText(vm.subjectTitle(sid), Modifier.width(110.dp), style = MaterialTheme.typography.labelLarge)
-                                SplitBar(r.toFloat() / t, subjectColor(sid), Modifier.weight(1f))
+                                SplitBar(r.toFloat() / t, subjectInk(sid), Modifier.weight(1f))
                                 AutoText("${Fa.digits(r)}/${Fa.digits(t)}", Modifier.width(70.dp), style = MaterialTheme.typography.labelSmall)
                             }
                         }
@@ -405,7 +406,7 @@ fun BooksScreen(vm: MainViewModel, onBack: () -> Unit) {
             val bRead = b.lessons.sumOf { l -> done["${b.id}:${l.n}"] ?: 0 }
             KCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).animateContentSize(), onClick = { open = !open }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(subjectColor(b.subjectId))); Spacer(Modifier.width(8.dp))
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(subjectInk(b.subjectId))); Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         AutoText(Fa.text(b.title), style = MaterialTheme.typography.titleMedium)
                         AutoText("پایه‌ی ${Fa.digits(b.grade)}، ${Fa.digits(b.lessons.size)} درس، ${Fa.digits(b.contentPages)} صفحه · برای کنکور ${Fa.digits(bTotal)} صفحه",
@@ -413,7 +414,7 @@ fun BooksScreen(vm: MainViewModel, onBack: () -> Unit) {
                     }
                     AutoText(ir.konkur.planner.ui.components.Pct.of(if (bTotal == 0) 0.0 else bRead.toDouble() / bTotal), style = MaterialTheme.typography.labelLarge, color = k.success)
                 }
-                SplitBar(if (bTotal == 0) 0f else bRead.toFloat() / bTotal, subjectColor(b.subjectId), Modifier.padding(top = 8.dp))
+                SplitBar(if (bTotal == 0) 0f else bRead.toFloat() / bTotal, subjectInk(b.subjectId), Modifier.padding(top = 8.dp))
                 if (open) {
                     b.bookNotesKonkur.forEach { Text("نخوان (کل کتاب): ${Fa.text(it)}", style = MaterialTheme.typography.bodySmall, color = k.danger, modifier = Modifier.padding(top = 4.dp)) }
                     b.lessons.forEach { l ->
@@ -424,7 +425,7 @@ fun BooksScreen(vm: MainViewModel, onBack: () -> Unit) {
                                 AutoText("درس ${Fa.digits(l.n)}: ${Fa.text(l.title)}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
                                 AutoText("${Fa.digits(lr)} از ${Fa.digits(lp)} ص", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             }
-                            SplitBar(if (lp == 0) 0f else lr.toFloat() / lp, subjectColor(b.subjectId), Modifier.padding(vertical = 6.dp), 6.dp)
+                            SplitBar(if (lp == 0) 0f else lr.toFloat() / lp, subjectInk(b.subjectId), Modifier.padding(vertical = 6.dp), 6.dp)
                             AutoText("صفحه ${Fa.digits(l.startPage)} تا ${Fa.digits(l.endPage)}، ${Fa.digits(l.pages)} صفحه · سختی ${Fa.digits(l.difficulty)} از ۵",
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (l.excludedWhole) Text("نخوان: کل این درس در کنکور نمی‌آید (فقط برای نهایی).", style = MaterialTheme.typography.labelMedium, color = k.danger)
@@ -566,18 +567,6 @@ fun SoldierScreen(vm: MainViewModel, onBack: () -> Unit) {
 }
 
 
-/** v9: font chips, each label rendered in its own family */
-@Composable
-fun FontChips(selected: String?, onSelect: (String) -> Unit) {
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("vazirmatn" to "وزیرمتن", "shabnam" to "شبنم", "sahel" to "ساحل", "samim" to "صمیم").forEach { (id, fa) ->
-            FilterChip(selected = selected == id, onClick = { onSelect(id) }, shape = RoundedCornerShape(12.dp),
-                label = { Text(fa, fontFamily = ir.konkur.planner.ui.theme.bundledFamily(id, ir.konkur.engine.Fa.englishDigits), maxLines = 1) },
-                modifier = Modifier.testTag("font_$id"))
-        }
-    }
-}
-
 /** v9: «اعداد فارسی / اعداد انگلیسی» (default Persian) — applies to every screen, notification, widget and timer */
 /** v9.2: the one hint line under «اعداد» (Amir 2026-12-05) */
 const val DIGITS_HINT = "با اعداد فارسی، شمارشگر اعلان دقیقه‌ای است؛ با انگلیسی، ثانیه‌ای."
@@ -585,49 +574,6 @@ const val DIGITS_HINT = "با اعداد فارسی، شمارشگر اعلان 
 @Composable
 fun DigitsChoice(english: Boolean, onChange: (Boolean) -> Unit) {
     Segmented(listOf(false, true), english, { if (it) "اعداد انگلیسی" else "اعداد فارسی" }) { onChange(it) }
-}
-
-
-/** v10: theme preview tiles — a small mock card in each theme's own colours, 3 per row, ≥ 48dp touch targets */
-@Composable
-fun ThemeTiles(selected: String, accent: String, onPick: (String) -> Unit) {
-    val ac = ir.konkur.planner.ui.theme.accentOf(accent)
-    val rows = ir.konkur.planner.ui.theme.ThemeOptions.chunked(3)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { t ->
-                    val (bg, card, fg) = when (t.id) {
-                        "light" -> Triple(Color(0xFFF4F5FA), Color.White, Color(0xFF1A1C24))
-                        "dark" -> Triple(Color(0xFF0E1018), Color(0xFF1B1E2C), Color(0xFFE6E7F0))
-                        "amoled" -> Triple(Color.Black, Color(0xFF101013), Color(0xFFE6E7F0))
-                        "vivid" -> Triple(androidx.compose.ui.graphics.lerp(ac.c2, Color.White, 0.8f), androidx.compose.ui.graphics.lerp(ac.c1, Color.White, 0.9f), Color(0xFF15131F))
-                        "aurora" -> Triple(androidx.compose.ui.graphics.lerp(ac.c1, Color(0xFF0B0820), 0.8f), androidx.compose.ui.graphics.lerp(ac.c1, Color(0xFF1B1638), 0.76f), Color(0xFFEDEAF8))
-                        else -> Triple(Color(0xFFF4F5FA), Color(0xFF1B1E2C), Color(0xFF1A1C24))
-                    }
-                    val sel = t.id == selected
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                        .border(if (sel) 3.dp else 1.dp, if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-                        .tap(RoundedCornerShape(18.dp)) { onPick(t.id) }.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(12.dp))
-                            .background(if (t.id == "system") Brush.horizontalGradient(listOf(Color(0xFFF4F5FA), Color(0xFFF4F5FA), Color(0xFF0E1018), Color(0xFF0E1018))) else Brush.linearGradient(listOf(bg, bg)))
-                            .padding(8.dp)) {
-                            Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(card).padding(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Box(Modifier.fillMaxWidth(0.8f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(Brush.horizontalGradient(listOf(ac.c1, ac.c2))))
-                                Box(Modifier.fillMaxWidth(0.55f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(fg.copy(alpha = 0.5f)))
-                                Box(Modifier.fillMaxWidth(0.4f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(fg.copy(alpha = 0.3f)))
-                            }
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (sel) { Icon(Icons.Filled.CheckCircle, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(4.dp)) }
-                            AutoText(t.title, style = MaterialTheme.typography.labelLarge, singleLine = true)
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 

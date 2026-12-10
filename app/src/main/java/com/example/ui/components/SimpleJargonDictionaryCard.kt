@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -722,18 +723,13 @@ fun SimpleJargonDictionaryCard(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.38f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            accentColor.copy(alpha = 0.12f),
-                            MaterialTheme.colorScheme.surface
-                        )
-                    )
+                    androidx.compose.ui.graphics.SolidColor(accentColor.copy(alpha = 0.12f))
                 )
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -757,7 +753,7 @@ fun SimpleJargonDictionaryCard(
                             Icon(
                                 imageVector = Icons.Default.Translate,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = pxTone(0xFFFFFFFF),
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -801,10 +797,7 @@ fun SimpleJargonDictionaryCard(
                                     fontWeight = if (!showAllSubjects) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = accentColor.copy(alpha = 0.2f),
-                                selectedLabelColor = accentColor
-                            )
+                            colors = FilterChipDefaults.filterChipColors()
                         )
                         FilterChip(
                             selected = showAllSubjects,
@@ -819,10 +812,7 @@ fun SimpleJargonDictionaryCard(
                                     fontWeight = if (showAllSubjects) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = accentColor.copy(alpha = 0.2f),
-                                selectedLabelColor = accentColor
-                            )
+                            colors = FilterChipDefaults.filterChipColors()
                         )
                     }
 
@@ -870,10 +860,7 @@ fun SimpleJargonDictionaryCard(
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                                         )
                                     },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = accentColor,
-                                        selectedLabelColor = Color.White
-                                    ),
+                                    colors = FilterChipDefaults.filterChipColors(),
                                     shape = RoundedCornerShape(10.dp)
                                 )
                             }
@@ -921,14 +908,14 @@ private fun PlainJargonItemCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Surface(
-                        color = Color(0xFFDC2626).copy(alpha = 0.14f),
+                        color = pxTone(0xFFDC2626).copy(alpha = 0.14f),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = "کلمه کتاب:",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFFDC2626),
+                            color = pxTone(0xFFDC2626),
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                         )
                     }
@@ -959,8 +946,8 @@ private fun PlainJargonItemCard(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                color = Color(0xFF059669).copy(alpha = 0.13f),
-                border = BorderStroke(1.dp, Color(0xFF059669).copy(alpha = 0.35f))
+                color = pxTone(0xFF059669).copy(alpha = 0.13f),
+                border = BorderStroke(1.dp, pxTone(0xFF059669).copy(alpha = 0.35f))
             ) {
                 Row(
                     modifier = Modifier.padding(10.dp),
@@ -969,7 +956,7 @@ private fun PlainJargonItemCard(
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
                         contentDescription = null,
-                        tint = Color(0xFF059669),
+                        tint = pxTone(0xFF059669),
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))

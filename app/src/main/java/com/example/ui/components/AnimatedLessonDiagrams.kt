@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.theme.resolveDynamicAccent
 import androidx.compose.animation.AnimatedContent
@@ -216,7 +217,7 @@ fun LessonInteractiveVisualCard(
                 )
             )
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -797,10 +798,10 @@ private fun InteractiveMathVisualAnimator(
         )
     if (isSetsLesson) {
         val setsList = listOf(
-            Triple("۱. اعداد طبیعی (ℕ)", "{ ۱، ۲، ۳، ۴، ... } — شمارش با انگشتان دست از عدد ۱ به بالا", Color(0xFF2563EB)),
-            Triple("۲. اعداد حسابی (𝕎)", "{ ۰، ۱، ۲، ۳، ... } — اعداد طبیعی به اضافهٔ عدد صفر (۰)", Color(0xFF0891B2)),
-            Triple("۳. اعداد صحیح (ℤ)", "{ ...، −۲، −۱، ۰، +۱، +۲، ... } — آسانسور طبقات مثبت، صفر و زیرزمین منفی", Color(0xFF059669)),
-            Triple("۴. اعداد گویا (ℚ) و حقیقی (ℝ)", "کسرهای a/b (مثل ۱/۲ و −۳/۴) + رادیکال‌ها (√۲ و π) روی کل محور اعداد", Color(0xFF7C3AED))
+            Triple("۱. اعداد طبیعی (ℕ)", "{ ۱، ۲، ۳، ۴، ... } — شمارش با انگشتان دست از عدد ۱ به بالا", pxTone(0xFF2563EB)),
+            Triple("۲. اعداد حسابی (𝕎)", "{ ۰، ۱، ۲، ۳، ... } — اعداد طبیعی به اضافهٔ عدد صفر (۰)", pxTone(0xFF0891B2)),
+            Triple("۳. اعداد صحیح (ℤ)", "{ ...، −۲، −۱، ۰، +۱، +۲، ... } — آسانسور طبقات مثبت، صفر و زیرزمین منفی", pxTone(0xFF059669)),
+            Triple("۴. اعداد گویا (ℚ) و حقیقی (ℝ)", "کسرهای a/b (مثل ۱/۲ و −۳/۴) + رادیکال‌ها (√۲ و π) روی کل محور اعداد", pxTone(0xFF7C3AED))
         )
         val stepDeepDives = listOf(
             "🔍 کالبدشکافی گام ۱ (اعداد طبیعی ℕ): کوچک‌ترین عضو عدد ۱ است. صفر، اعداد منفی و کسرهای غیرساده در ℕ نیستند! • تله کنکور: عدد ۱ نه اول است و نه مرکب؛ کوچک‌ترین عدد اول و تنها عدد اولِ زوج، عدد ۲ است.",
@@ -876,7 +877,7 @@ private fun InteractiveMathVisualAnimator(
                                 Text(
                                     text = BidiFormatter.formatMixedPersianText(if (isSelected) "✓ گام فعال (${idx + 1})" else "انتخاب گام ${idx + 1}"),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (isSelected) Color.White else col,
+                                    color = if (isSelected) pxTone(0xFFFFFFFF) else col,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                 )
@@ -911,9 +912,9 @@ private fun InteractiveMathVisualAnimator(
     } else if (isSequenceLesson) {
         // Visual Arithmetic & Geometric Sequence Staircase (دنباله حسابی +d و هندسی ×q)
         val seqSteps = listOf(
-            Triple("جمله اول (a₁)", "شروع پلکان: مثلاً a₁ = ۳", Color(0xFF2563EB)),
-            Triple("جمله دوم (a₂)", "حسابی (+d): ۳ + ۴ = ۷  |  هندسی (×q): ۳ × ۲ = ۶", Color(0xFF0891B2)),
-            Triple("جمله سوم (a₃)", "حسابی (+2d): ۳ + ۸ = ۱۱  |  هندسی (×q²): ۳ × ۴ = ۱۲", Color(0xFF059669)),
+            Triple("جمله اول (a₁)", "شروع پلکان: مثلاً a₁ = ۳", pxTone(0xFF2563EB)),
+            Triple("جمله دوم (a₂)", "حسابی (+d): ۳ + ۴ = ۷  |  هندسی (×q): ۳ × ۲ = ۶", pxTone(0xFF0891B2)),
+            Triple("جمله سوم (a₃)", "حسابی (+2d): ۳ + ۸ = ۱۱  |  هندسی (×q²): ۳ × ۴ = ۱۲", pxTone(0xFF059669)),
             Triple("فرمول جمله nام (aₙ)", "حسابی: aₙ = a₁ + (n−1)d  |  واسطه حسابی: وسطی = میانگین چپ و راست!", accentColor)
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -971,7 +972,7 @@ private fun InteractiveMathVisualAnimator(
                                     text = BidiFormatter.formatLtrFormula(labels[idx]),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White,
+                                    color = pxTone(0xFFFFFFFF),
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(horizontal = 2.dp)
                                 )
@@ -998,9 +999,9 @@ private fun InteractiveMathVisualAnimator(
     } else if (isStatsLesson) {
         // Visual Probability & Statistics Interactive Chart (آمار، واریانس، شمارش و احتمال)
         val statSteps = listOf(
-            Triple("گام ۱: میانگین (ترازوی تعادل داده‌ها)", "جمع کل داده‌ها تقسیم بر تعداد؛ اگر همه +c شوند میانگین هم +c می‌شود.", Color(0xFF2563EB)),
-            Triple("گام ۲: واریانس (σ²) و انحراف معیار (σ)", "جمع و تفریق عدد ثابت در واریانس بی‌اثر است! فقط در ضرب در k، واریانس ×k² می‌شود.", Color(0xFF059669)),
-            Triple("گام ۳: اصل ضرب و ترکیب C(n,r)", "انتخاب با ترتیب = جایگشت | انتخاب گروهی بدون ترتیب = ترکیب C(n,r).", Color(0xFF7C3AED)),
+            Triple("گام ۱: میانگین (ترازوی تعادل داده‌ها)", "جمع کل داده‌ها تقسیم بر تعداد؛ اگر همه +c شوند میانگین هم +c می‌شود.", pxTone(0xFF2563EB)),
+            Triple("گام ۲: واریانس (σ²) و انحراف معیار (σ)", "جمع و تفریق عدد ثابت در واریانس بی‌اثر است! فقط در ضرب در k، واریانس ×k² می‌شود.", pxTone(0xFF059669)),
+            Triple("گام ۳: اصل ضرب و ترکیب C(n,r)", "انتخاب با ترتیب = جایگشت | انتخاب گروهی بدون ترتیب = ترکیب C(n,r).", pxTone(0xFF7C3AED)),
             Triple("گام ۴: فرمول احتمال P(A) = n(A) / n(S)", "تعداد حالت‌های مطلوب تقسیم بر کل حالت‌ها (همیشه بین ۰ و ۱).", accentColor)
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1014,9 +1015,9 @@ private fun InteractiveMathVisualAnimator(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 val bars = listOf(
-                    Triple("۱. میانگین: x̄ جدید = x̄ + c", 0.72f, Color(0xFF2563EB)),
-                    Triple("۲. واریانس: σ² جدید = k² × σ²", 0.56f, Color(0xFF059669)),
-                    Triple("۳. ترکیب گروهی: C(n,r)", 0.84f, Color(0xFF7C3AED)),
+                    Triple("۱. میانگین: x̄ جدید = x̄ + c", 0.72f, pxTone(0xFF2563EB)),
+                    Triple("۲. واریانس: σ² جدید = k² × σ²", 0.56f, pxTone(0xFF059669)),
+                    Triple("۳. ترکیب گروهی: C(n,r)", 0.84f, pxTone(0xFF7C3AED)),
                     Triple("۴. احتمال: P(A) = n(A) / n(S)", 0.92f, accentColor)
                 )
                 bars.forEachIndexed { idx, (label, ratio, col) ->
@@ -1093,30 +1094,30 @@ private fun InteractiveMathVisualAnimator(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        color = Color(0xFF059669).copy(alpha = 0.15f),
+                        color = pxTone(0xFF059669).copy(alpha = 0.15f),
                         shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, Color(0xFF059669)),
+                        border = BorderStroke(1.dp, pxTone(0xFF059669)),
                         modifier = Modifier.clickable { onSelectStep(3) }
                     ) {
                         Text(
                             text = "🟢 نقطه سبز = رأس سهمی (S)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFF059669),
+                            color = pxTone(0xFF059669),
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
 
                     Surface(
-                        color = Color(0xFFE11D48).copy(alpha = 0.15f),
+                        color = pxTone(0xFFE11D48).copy(alpha = 0.15f),
                         shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, Color(0xFFE11D48)),
+                        border = BorderStroke(1.dp, pxTone(0xFFE11D48)),
                         modifier = Modifier.clickable { onSelectStep(2) }
                     ) {
                         Text(
                             text = BidiFormatter.formatMixedPersianText("🔴 نقاط قرمز = ریشه‌ها (x₁ , x₂)"),
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFE11D48),
+                            color = pxTone(0xFFE11D48),
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
@@ -1162,7 +1163,7 @@ private fun InteractiveMathVisualAnimator(
                         val rootOffset = span * 0.78f
                         if (activeStep >= 1) {
                             drawLine(
-                                color = Color(0xFFD97706).copy(alpha = 0.7f),
+                                color = pxTone(0xFFD97706).copy(alpha = 0.7f),
                                 start = Offset(originX - rootOffset, originY),
                                 end = Offset(originX + rootOffset, originY),
                                 strokeWidth = 5f,
@@ -1171,19 +1172,19 @@ private fun InteractiveMathVisualAnimator(
                         }
                         // Step 2: Red roots x1, x2
                         if (activeStep >= 2) {
-                            drawCircle(Color(0xFFE11D48), radius = 10f * pulseScale, center = Offset(originX - rootOffset, originY))
-                            drawCircle(Color(0xFFE11D48), radius = 10f * pulseScale, center = Offset(originX + rootOffset, originY))
+                            drawCircle(pxTone(0xFFE11D48), radius = 10f * pulseScale, center = Offset(originX - rootOffset, originY))
+                            drawCircle(pxTone(0xFFE11D48), radius = 10f * pulseScale, center = Offset(originX + rootOffset, originY))
                         }
                         // Step 3: Green vertex S
                         if (activeStep >= 3) {
-                            drawCircle(Color(0xFF059669), radius = 11f * pulseScale, center = Offset(originX, originY - h * 0.58f))
+                            drawCircle(pxTone(0xFF059669), radius = 11f * pulseScale, center = Offset(originX, originY - h * 0.58f))
                         }
                     }
 
                     // Coordinate Labels Overlay matched strictly to step descriptions
                     if (activeStep >= 3) {
                         Surface(
-                            color = Color(0xFF059669),
+                            color = pxTone(0xFF059669),
                             shape = RoundedCornerShape(50),
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
@@ -1192,7 +1193,7 @@ private fun InteractiveMathVisualAnimator(
                             Text(
                                 text = BidiFormatter.formatMixedPersianText("رأس S = (-b/2a)"),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
+                                color = pxTone(0xFFFFFFFF),
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                             )
@@ -1207,25 +1208,25 @@ private fun InteractiveMathVisualAnimator(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Surface(
-                                color = Color(0xFFE11D48).copy(alpha = 0.14f),
+                                color = pxTone(0xFFE11D48).copy(alpha = 0.14f),
                                 shape = RoundedCornerShape(6.dp)
                             ) {
                                 Text(
                                     text = BidiFormatter.formatMixedPersianText("ریشه x₂"),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFE11D48),
+                                    color = pxTone(0xFFE11D48),
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                                 )
                             }
                             Surface(
-                                color = Color(0xFFE11D48).copy(alpha = 0.14f),
+                                color = pxTone(0xFFE11D48).copy(alpha = 0.14f),
                                 shape = RoundedCornerShape(6.dp)
                             ) {
                                 Text(
                                     text = BidiFormatter.formatMixedPersianText("ریشه x₁"),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFE11D48),
+                                    color = pxTone(0xFFE11D48),
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                                 )
@@ -1420,7 +1421,7 @@ private fun InteractiveAroozVisualAnimator(
                                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                                     label = "arooz_bar_h"
                                 )
-                                val barColor = if (isLong) accentColor else Color(0xFF0284C7)
+                                val barColor = if (isLong) accentColor else pxTone(0xFF0284C7)
                                 val shortTag = when {
                                     code.contains("–U") -> "کشیده"
                                     isLong -> "بلند"
@@ -1462,7 +1463,7 @@ private fun InteractiveAroozVisualAnimator(
                                     ) {
                                         Text(
                                             text = if (code.contains("–U")) "\u2067\u202E– U\u202C\u2069" else if (isLong) "–" else "U",
-                                            color = Color.White,
+                                            color = pxTone(0xFFFFFFFF),
                                             fontWeight = FontWeight.ExtraBold,
                                             fontSize = 14.sp
                                         )
@@ -1525,7 +1526,7 @@ private fun InteractiveFonoonVisualAnimator(
             "هر دو طرف حاضرند!",
             "مشبه (حاضر) + مشبه‌به (حاضر) = تشبیه",
             "مثال: «دل چو آیینه است» یا اضافه تشبیهی «چراغِ عقل»",
-            Color(0xFF2563EB)
+            pxTone(0xFF2563EB)
         ),
         PillarCard(
             "۲",
@@ -1541,7 +1542,7 @@ private fun InteractiveFonoonVisualAnimator(
             "رابطه جزء و کل / محل",
             "کلمه در غیر معنی اصلی به‌کار رفته اما شباهتی نیست!",
             "مثال: «سَر آن ندارد امشب» (سر = قصد و نیت) | «جهان خرم از او»",
-            Color(0xFF059669)
+            pxTone(0xFF059669)
         ),
         PillarCard(
             "۴",
@@ -1549,7 +1550,7 @@ private fun InteractiveFonoonVisualAnimator(
             "ضرب‌المثل و دوپهلو",
             "کنایه = جمله ضرب‌المثلی | ایهام = ۱ کلمه با ۲ معنی درست",
             "مثال کنایه: «دهان به دندان گزیدن» (پشیمانی) | «آب در غربال کردن»",
-            Color(0xFFD97706)
+            pxTone(0xFFD97706)
         )
     )
 
@@ -1582,13 +1583,13 @@ private fun InteractiveFonoonVisualAnimator(
                                 text = BidiFormatter.formatMixedPersianText("${p.num}. ${p.title}"),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (isSelected) Color.White else p.color,
+                                color = if (isSelected) pxTone(0xFFFFFFFF) else p.color,
                                 textAlign = TextAlign.Center
                             )
                             Text(
                                 text = BidiFormatter.formatMixedPersianText(p.badge),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isSelected) Color.White.copy(alpha = 0.92f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (isSelected) pxTone(0xFFFFFFFF).copy(alpha = 0.92f) else MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -1683,7 +1684,7 @@ private fun InteractiveArabicVisualAnimator(
                         text = label,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (isSelected) Color.White else accentColor,
+                        color = if (isSelected) pxTone(0xFFFFFFFF) else accentColor,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -1795,7 +1796,7 @@ private fun InteractiveArabicVisualAnimator(
                                             text = "ماضی: ${item.t3}",
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFFB45309)
+                                            color = pxTone(0xFFB45309)
                                         )
                                         Text(
                                             text = "رمز: ${item.t4}",
@@ -1811,7 +1812,7 @@ private fun InteractiveArabicVisualAnimator(
                                             text = "مضارع: ${item.t5}",
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF1D4ED8)
+                                            color = pxTone(0xFF1D4ED8)
                                         )
                                         Text(
                                             text = "نشانه: ${item.t6}",
@@ -1866,7 +1867,7 @@ private fun InteractiveArabicVisualAnimator(
                                     text = fName,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isFSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                    color = if (isFSelected) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp)
                                 )
                             }
@@ -1991,9 +1992,9 @@ private fun InteractiveArabicVisualAnimator(
                         ) {
                             // 1. Right Box: Prefix
                             Surface(
-                                color = Color(0xFF2563EB).copy(alpha = 0.14f),
+                                color = pxTone(0xFF2563EB).copy(alpha = 0.14f),
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.2.dp, Color(0xFF2563EB)),
+                                border = BorderStroke(1.2.dp, pxTone(0xFF2563EB)),
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
@@ -2006,7 +2007,7 @@ private fun InteractiveArabicVisualAnimator(
                                     Text(
                                         text = "۱. سرِ فعل",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFF2563EB),
+                                        color = pxTone(0xFF2563EB),
                                         fontWeight = FontWeight.Bold
                                     )
                                     Spacer(modifier = Modifier.height(3.dp))
@@ -2014,7 +2015,7 @@ private fun InteractiveArabicVisualAnimator(
                                         text = current.prefix,
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFF1D4ED8)
+                                        color = pxTone(0xFF1D4ED8)
                                     )
                                 }
                             }
@@ -2051,9 +2052,9 @@ private fun InteractiveArabicVisualAnimator(
 
                             // 3. Left Box: Suffix
                             Surface(
-                                color = Color(0xFFD97706).copy(alpha = 0.14f),
+                                color = pxTone(0xFFD97706).copy(alpha = 0.14f),
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.2.dp, Color(0xFFD97706)),
+                                border = BorderStroke(1.2.dp, pxTone(0xFFD97706)),
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
@@ -2066,7 +2067,7 @@ private fun InteractiveArabicVisualAnimator(
                                     Text(
                                         text = "۳. دمِ فعل (ضمیر)",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFFD97706),
+                                        color = pxTone(0xFFD97706),
                                         fontWeight = FontWeight.Bold
                                     )
                                     Spacer(modifier = Modifier.height(3.dp))
@@ -2074,7 +2075,7 @@ private fun InteractiveArabicVisualAnimator(
                                         text = current.suffix,
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFFB45309)
+                                        color = pxTone(0xFFB45309)
                                     )
                                 }
                             }
@@ -2114,7 +2115,7 @@ private fun InteractiveArabicVisualAnimator(
                                     text = current.fullWord,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White,
+                                    color = pxTone(0xFFFFFFFF),
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                                 )
                             }
@@ -2188,7 +2189,7 @@ private fun InteractiveEnglishVisualAnimator(
                         text = label,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (isSelected) Color.White else accentColor,
+                        color = if (isSelected) pxTone(0xFFFFFFFF) else accentColor,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -2274,7 +2275,7 @@ private fun InteractiveEnglishVisualAnimator(
                                     text = item.name.substringBefore(" ("),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isTSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                    color = if (isTSelected) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp)
                                 )
                             }
@@ -2335,7 +2336,7 @@ private fun InteractiveEnglishVisualAnimator(
                                         text = "🔑 کلمات کلیدی شکار تست: ${curTense.clues}",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF16A34A)
+                                        color = pxTone(0xFF16A34A)
                                     )
                                 }
                             }
@@ -2423,10 +2424,10 @@ private fun InteractiveEnglishVisualAnimator(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val wagons = listOf(
-                                Triple(curSentence.w1, curSentence.w1Role, Color(0xFF2563EB)),
-                                Triple(curSentence.w2, curSentence.w2Role, Color(0xFFD97706)),
+                                Triple(curSentence.w1, curSentence.w1Role, pxTone(0xFF2563EB)),
+                                Triple(curSentence.w2, curSentence.w2Role, pxTone(0xFFD97706)),
                                 Triple(curSentence.w3, curSentence.w3Role, accentColor),
-                                Triple(curSentence.w4, curSentence.w4Role, Color(0xFF059669))
+                                Triple(curSentence.w4, curSentence.w4Role, pxTone(0xFF059669))
                             )
                             wagons.forEachIndexed { wIdx, (wWord, wRole, wCol) ->
                                 Surface(
@@ -2517,7 +2518,7 @@ private fun InteractiveEnglishVisualAnimator(
                                         text = "⚡ در ۱ ثانیه",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF16A34A)
+                                        color = pxTone(0xFF16A34A)
                                     )
                                 }
                                 Text(
@@ -2582,10 +2583,10 @@ private fun InteractivePhilosophyVisualAnimator(
 
     if (isOntologicalLesson) {
         val levels = listOf(
-            Triple("☀️ سرچشمه نور: واجب‌الوجود (خداوند)", "بی‌نهایت، غنی بالذات و علتِ هستی‌بخش همه مراتب", Color(0xFFD97706)),
-            Triple("۱. مرتبه شدید: عالم عقل (فرشتگان)", "موجودات مجردِ کامل؛ نزدیک‌ترین مرتبه به سرچشمه نور", Color(0xFF0891B2)),
-            Triple("۲. مرتبه متوسط: عالم مثال (برزخ)", "دارای شکل و اندازه اما بدون ماده فیزیکی و زمان", Color(0xFF7C3AED)),
-            Triple("۳. مرتبه ضعیف: عالم ماده (طبیعت)", "ضعیف‌ترین پرتو نور وجود همراه با حرکت، زمان و تغییر", Color(0xFF059669))
+            Triple("☀️ سرچشمه نور: واجب‌الوجود (خداوند)", "بی‌نهایت، غنی بالذات و علتِ هستی‌بخش همه مراتب", pxTone(0xFFD97706)),
+            Triple("۱. مرتبه شدید: عالم عقل (فرشتگان)", "موجودات مجردِ کامل؛ نزدیک‌ترین مرتبه به سرچشمه نور", pxTone(0xFF0891B2)),
+            Triple("۲. مرتبه متوسط: عالم مثال (برزخ)", "دارای شکل و اندازه اما بدون ماده فیزیکی و زمان", pxTone(0xFF7C3AED)),
+            Triple("۳. مرتبه ضعیف: عالم ماده (طبیعت)", "ضعیف‌ترین پرتو نور وجود همراه با حرکت، زمان و تغییر", pxTone(0xFF059669))
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             levels.forEachIndexed { idx, (title, desc, col) ->
@@ -2633,7 +2634,7 @@ private fun InteractivePhilosophyVisualAnimator(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Surface(
-                        color = Color(0xFF2563EB),
+                        color = pxTone(0xFF2563EB),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -2642,7 +2643,7 @@ private fun InteractivePhilosophyVisualAnimator(
                         Text(
                             text = "م.ک (هر الف ب است)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
+                            color = pxTone(0xFFFFFFFF),
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
@@ -2650,21 +2651,21 @@ private fun InteractivePhilosophyVisualAnimator(
                     }
 
                     Surface(
-                        color = if (activeStep == 1) Color(0xFFD97706) else Color(0xFFD97706).copy(alpha = 0.16f),
+                        color = if (activeStep == 1) pxTone(0xFFD97706) else pxTone(0xFFD97706).copy(alpha = 0.16f),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.clickable { onSelectStep(1) }
                     ) {
                         Text(
                             text = "↔ تضاد (سقف)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (activeStep == 1) Color.White else Color(0xFFD97706),
+                            color = if (activeStep == 1) pxTone(0xFFFFFFFF) else pxTone(0xFFD97706),
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
 
                     Surface(
-                        color = Color(0xFF7C3AED),
+                        color = pxTone(0xFF7C3AED),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -2673,7 +2674,7 @@ private fun InteractivePhilosophyVisualAnimator(
                         Text(
                             text = "س.ک (هیچ الف ب نیست)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
+                            color = pxTone(0xFFFFFFFF),
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
@@ -2693,8 +2694,8 @@ private fun InteractivePhilosophyVisualAnimator(
                         val top = 4f
                         val bottom = size.height - 4f
                         val diagWidth = if (activeStep == 0) 7f else 3.5f
-                        drawLine(Color(0xFFE11D48), Offset(left, top), Offset(right, bottom), strokeWidth = diagWidth)
-                        drawLine(Color(0xFFE11D48), Offset(right, top), Offset(left, bottom), strokeWidth = diagWidth)
+                        drawLine(pxTone(0xFFE11D48), Offset(left, top), Offset(right, bottom), strokeWidth = diagWidth)
+                        drawLine(pxTone(0xFFE11D48), Offset(right, top), Offset(left, bottom), strokeWidth = diagWidth)
                         val sideWidth = if (activeStep == 3) 7f else 3f
                         drawLine(accentColor, Offset(left, top), Offset(left, bottom), strokeWidth = sideWidth)
                         drawLine(accentColor, Offset(right, top), Offset(right, bottom), strokeWidth = sideWidth)
@@ -2713,16 +2714,16 @@ private fun InteractivePhilosophyVisualAnimator(
                             Text(
                                 text = "⬇ تداخل",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (activeStep == 3) Color.White else accentColor,
+                                color = if (activeStep == 3) pxTone(0xFFFFFFFF) else accentColor,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
 
                         Surface(
-                            color = Color(0xFFE11D48),
+                            color = pxTone(0xFFE11D48),
                             shape = RoundedCornerShape(50),
-                            shadowElevation = 2.dp,
+                            shadowElevation = 0.dp,
                             modifier = Modifier
                                 .scale(if (activeStep == 0) pulseScale else 1f)
                                 .clickable { onSelectStep(0) }
@@ -2730,7 +2731,7 @@ private fun InteractivePhilosophyVisualAnimator(
                             Text(
                                 text = "✖ ضربدر = تناقض",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
+                                color = pxTone(0xFFFFFFFF),
                                 fontWeight = FontWeight.ExtraBold,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                             )
@@ -2744,7 +2745,7 @@ private fun InteractivePhilosophyVisualAnimator(
                             Text(
                                 text = "⬇ تداخل",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (activeStep == 3) Color.White else accentColor,
+                                color = if (activeStep == 3) pxTone(0xFFFFFFFF) else accentColor,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
@@ -2759,7 +2760,7 @@ private fun InteractivePhilosophyVisualAnimator(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Surface(
-                        color = Color(0xFF059669),
+                        color = pxTone(0xFF059669),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -2768,7 +2769,7 @@ private fun InteractivePhilosophyVisualAnimator(
                         Text(
                             text = "م.ج (بعضی الف ب است)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
+                            color = pxTone(0xFFFFFFFF),
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
@@ -2776,21 +2777,21 @@ private fun InteractivePhilosophyVisualAnimator(
                     }
 
                     Surface(
-                        color = if (activeStep == 2) Color(0xFF059669) else Color(0xFF059669).copy(alpha = 0.16f),
+                        color = if (activeStep == 2) pxTone(0xFF059669) else pxTone(0xFF059669).copy(alpha = 0.16f),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.clickable { onSelectStep(2) }
                     ) {
                         Text(
                             text = "↔ تحت تضاد",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (activeStep == 2) Color.White else Color(0xFF059669),
+                            color = if (activeStep == 2) pxTone(0xFFFFFFFF) else pxTone(0xFF059669),
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
 
                     Surface(
-                        color = Color(0xFFD97706),
+                        color = pxTone(0xFFD97706),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -2799,7 +2800,7 @@ private fun InteractivePhilosophyVisualAnimator(
                         Text(
                             text = "س.ج (بعضی الف ب نیست)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
+                            color = pxTone(0xFFFFFFFF),
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
@@ -2837,10 +2838,10 @@ private fun InteractiveFarhangianVisualAnimator(
     val items = listOf(
         // قاعده ۱۴۰۶: نمره کل = ۶۰٪ سوابق تحصیلی (امتحانات نهایی) + ۴۰٪ کنکور سراسری.
         // مصاحبه/گزینش فرهنگیان سهمی در تراز ندارد و فقط شرط قبولی است.
-        Triple("گام ۱: سوابق تحصیلی — امتحانات نهایی (۶۰٪ نمره کل)", 0.60f, Color(0xFF059669)),
-        Triple("گام ۲: کنکور سراسری علوم انسانی (۴۰٪ نمره کل)", 0.40f, Color(0xFF2563EB)),
+        Triple("گام ۱: سوابق تحصیلی — امتحانات نهایی (۶۰٪ نمره کل)", 0.60f, pxTone(0xFF059669)),
+        Triple("گام ۲: کنکور سراسری علوم انسانی (۴۰٪ نمره کل)", 0.40f, pxTone(0xFF2563EB)),
         Triple("گام ۳: آمادگی فرهنگیان (دینی، مهارت معلمی) برای مصاحبه", 0f, accentColor),
-        Triple("گام ۴: مصاحبه تخصصی و گزینش (شرط قبولی، بدون سهم در تراز)", 0f, Color(0xFF7C3AED))
+        Triple("گام ۴: مصاحبه تخصصی و گزینش (شرط قبولی، بدون سهم در تراز)", 0f, pxTone(0xFF7C3AED))
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2875,7 +2876,7 @@ private fun InteractiveFarhangianVisualAnimator(
                             Text(
                                 text = BidiFormatter.formatMixedPersianText(if (fraction > 0f) "${(fraction * 100).toInt()}٪ سهم" else "شرط قبولی"),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
+                                color = pxTone(0xFFFFFFFF),
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
@@ -2944,7 +2945,7 @@ private fun InteractiveSocialPsychEconVisualAnimator(
                                 text = BidiFormatter.formatMixedPersianText(label),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (selected) Color.White else accentColor,
+                                color = if (selected) pxTone(0xFFFFFFFF) else accentColor,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp)
                             )
@@ -3009,10 +3010,10 @@ private fun InteractiveSocialPsychEconVisualAnimator(
                                 val barW = w * 0.16f
                                 val baseY = h * 0.88f
                                 val bars = listOf(
-                                    Triple(w * 0.78f, h * 0.68f, Color(0xFF2563EB)),
-                                    Triple(w * 0.54f, h * 0.42f, Color(0xFFEA580C)),
-                                    Triple(w * 0.30f, h * 0.24f, Color(0xFFD97706)),
-                                    Triple(w * 0.08f, h * 0.18f * pulseScale.coerceIn(0.95f, 1.08f), Color(0xFF059669))
+                                    Triple(w * 0.78f, h * 0.68f, pxTone(0xFF2563EB)),
+                                    Triple(w * 0.54f, h * 0.42f, pxTone(0xFFEA580C)),
+                                    Triple(w * 0.30f, h * 0.24f, pxTone(0xFFD97706)),
+                                    Triple(w * 0.08f, h * 0.18f * pulseScale.coerceIn(0.95f, 1.08f), pxTone(0xFF059669))
                                 )
                                 bars.forEach { (x, barH, col) ->
                                     drawRoundRect(
@@ -3035,26 +3036,26 @@ private fun InteractiveSocialPsychEconVisualAnimator(
                                 val topY = h * 0.14f
                                 val botY = h * 0.86f
                                 drawLine(
-                                    color = Color(0xFF2563EB),
+                                    color = pxTone(0xFF2563EB),
                                     start = Offset(startX, topY),
                                     end = Offset(endX, botY),
                                     strokeWidth = 6f,
                                     cap = StrokeCap.Round
                                 )
                                 drawLine(
-                                    color = Color(0xFF059669),
+                                    color = pxTone(0xFF059669),
                                     start = Offset(startX, botY),
                                     end = Offset(endX, topY),
                                     strokeWidth = 6f,
                                     cap = StrokeCap.Round
                                 )
                                 drawCircle(
-                                    color = Color(0xFFD97706).copy(alpha = 0.28f),
+                                    color = pxTone(0xFFD97706).copy(alpha = 0.28f),
                                     radius = 22f * pulseScale,
                                     center = Offset(w * 0.5f, h * 0.5f)
                                 )
                                 drawCircle(
-                                    color = Color(0xFFD97706),
+                                    color = pxTone(0xFFD97706),
                                     radius = 9f,
                                     center = Offset(w * 0.5f, h * 0.5f)
                                 )
@@ -3063,7 +3064,7 @@ private fun InteractiveSocialPsychEconVisualAnimator(
                                 val boxW = w * 0.25f
                                 val boxH = h * 0.56f
                                 val topY = h * 0.22f
-                                val cols = listOf(Color(0xFF2563EB), Color(0xFF7C3AED), Color(0xFF059669))
+                                val cols = listOf(pxTone(0xFF2563EB), pxTone(0xFF7C3AED), pxTone(0xFF059669))
                                 val xs = listOf(w * 0.68f, w * 0.37f, w * 0.06f)
                                 xs.forEachIndexed { i, x ->
                                     drawRoundRect(
@@ -3086,7 +3087,7 @@ private fun InteractiveSocialPsychEconVisualAnimator(
                         val nodeW = w * 0.20f
                         val nodeH = h * 0.56f
                         val topY = h * 0.22f
-                        val cols = listOf(Color(0xFF2563EB), Color(0xFF7C3AED), Color(0xFFD97706), Color(0xFF059669))
+                        val cols = listOf(pxTone(0xFF2563EB), pxTone(0xFF7C3AED), pxTone(0xFFD97706), pxTone(0xFF059669))
                         for (i in 0..3) {
                             val rtlIdx = 3 - i
                             val x = w * (0.04f + i * 0.24f)
@@ -3112,32 +3113,32 @@ private fun InteractiveSocialPsychEconVisualAnimator(
             // Explicit Legend & Shape Labels directly underneath the shapes so nothing is unlabeled
             val shapeLabels: List<Pair<String, Color>> = when {
                 !isPsych && !isSoc && stepIndex == 0 -> listOf(
-                    "درآمد کل (۱۰۰)" to Color(0xFF2563EB),
-                    "هزینه آشکار (۶۰)" to Color(0xFFEA580C),
-                    "هزینه پنهان (۲۵)" to Color(0xFFD97706),
-                    "سود اقتصادی (۱۵)" to Color(0xFF059669)
+                    "درآمد کل (۱۰۰)" to pxTone(0xFF2563EB),
+                    "هزینه آشکار (۶۰)" to pxTone(0xFFEA580C),
+                    "هزینه پنهان (۲۵)" to pxTone(0xFFD97706),
+                    "سود اقتصادی (۱۵)" to pxTone(0xFF059669)
                 )
                 !isPsych && !isSoc && stepIndex == 1 -> listOf(
-                    "منحنی تقاضا (نزولی)" to Color(0xFF2563EB),
-                    "نقطه تعادل بازار (Qs=Qd)" to Color(0xFFD97706),
-                    "منحنی عرضه (صعودی)" to Color(0xFF059669)
+                    "منحنی تقاضا (نزولی)" to pxTone(0xFF2563EB),
+                    "نقطه تعادل بازار (Qs=Qd)" to pxTone(0xFFD97706),
+                    "منحنی عرضه (صعودی)" to pxTone(0xFF059669)
                 )
                 !isPsych && !isSoc -> listOf(
-                    "۱. فروش کل کالا" to Color(0xFF2563EB),
-                    "۲. کسر کالاهای واسطه‌ای" to Color(0xFF7C3AED),
-                    "۳. ارزش افزوده خالص" to Color(0xFF059669)
+                    "۱. فروش کل کالا" to pxTone(0xFF2563EB),
+                    "۲. کسر کالاهای واسطه‌ای" to pxTone(0xFF7C3AED),
+                    "۳. ارزش افزوده خالص" to pxTone(0xFF059669)
                 )
                 isPsych -> listOf(
-                    "مرحله ۱ (آغازین)" to Color(0xFF2563EB),
-                    "مرحله ۲ (میانی)" to Color(0xFF7C3AED),
-                    "مرحله ۳ (پیشرفته)" to Color(0xFFD97706),
-                    "مرحله ۴ (تثبیت)" to Color(0xFF059669)
+                    "مرحله ۱ (آغازین)" to pxTone(0xFF2563EB),
+                    "مرحله ۲ (میانی)" to pxTone(0xFF7C3AED),
+                    "مرحله ۳ (پیشرفته)" to pxTone(0xFFD97706),
+                    "مرحله ۴ (تثبیت)" to pxTone(0xFF059669)
                 )
                 else -> listOf(
-                    "۱. کنش اجتماعی" to Color(0xFF2563EB),
-                    "۲. پدیده و هنجار" to Color(0xFF7C3AED),
-                    "۳. رویکرد تبیینی/تفسیری" to Color(0xFFD97706),
-                    "۴. رویکرد انتقادی" to Color(0xFF059669)
+                    "۱. کنش اجتماعی" to pxTone(0xFF2563EB),
+                    "۲. پدیده و هنجار" to pxTone(0xFF7C3AED),
+                    "۳. رویکرد تبیینی/تفسیری" to pxTone(0xFFD97706),
+                    "۴. رویکرد انتقادی" to pxTone(0xFF059669)
                 )
             }
 
@@ -3242,7 +3243,7 @@ private fun InteractiveHistoryGeoVisualAnimator(
                             text = BidiFormatter.formatMixedPersianText(label),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = if (selected) Color.White else accentColor,
+                            color = if (selected) pxTone(0xFFFFFFFF) else accentColor,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp)
                         )
@@ -3275,7 +3276,7 @@ private fun InteractiveHistoryGeoVisualAnimator(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Surface(
-                                color = Color(0xFF2563EB).copy(alpha = 0.14f),
+                                color = pxTone(0xFF2563EB).copy(alpha = 0.14f),
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
@@ -3283,14 +3284,14 @@ private fun InteractiveHistoryGeoVisualAnimator(
                                     text = BidiFormatter.formatMixedPersianText("سال ۱۳۵۷\nحذف دو رقم آخر (۵۷)"),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF2563EB),
+                                    color = pxTone(0xFF2563EB),
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(8.dp)
                                 )
                             }
                             Text("⬅", fontWeight = FontWeight.ExtraBold, color = accentColor)
                             Surface(
-                                color = Color(0xFF059669).copy(alpha = 0.14f),
+                                color = pxTone(0xFF059669).copy(alpha = 0.14f),
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
@@ -3298,7 +3299,7 @@ private fun InteractiveHistoryGeoVisualAnimator(
                                     text = BidiFormatter.formatMixedPersianText("می‌ماند: ۱۳\n۱۳ + ۱ = قرن ۱۴"),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFF059669),
+                                    color = pxTone(0xFF059669),
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(8.dp)
                                 )
@@ -3394,7 +3395,7 @@ private fun InteractiveDiniVisualAnimator(
                             text = BidiFormatter.formatMixedPersianText(label),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = if (selected) Color.White else accentColor,
+                            color = if (selected) pxTone(0xFFFFFFFF) else accentColor,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp)
                         )
@@ -3422,10 +3423,10 @@ private fun InteractiveDiniVisualAnimator(
                             color = accentColor
                         )
                         val tawheedList = listOf(
-                            Triple("توحید ذاتی", "خداوند یکتا و بی‌همتاست (قُلْ هُوَ اللَّهُ أَحَدٌ)", Color(0xFF2563EB)),
-                            Triple("توحید صفاتی", "صفات خدا عین ذات اوست (بی‌نهایت در علم و قدرت)", Color(0xFF059669)),
-                            Triple("توحید افعالی", "خالقیت، مالکیت، ربوبیت و ولایت فقط از آن اوست", Color(0xFFD97706)),
-                            Triple("توحید عملی (عبادی)", "اخلاص در بندگی، اطاعت و توکل (شرک خفی = جلب توجه)", Color(0xFF7C3AED))
+                            Triple("توحید ذاتی", "خداوند یکتا و بی‌همتاست (قُلْ هُوَ اللَّهُ أَحَدٌ)", pxTone(0xFF2563EB)),
+                            Triple("توحید صفاتی", "صفات خدا عین ذات اوست (بی‌نهایت در علم و قدرت)", pxTone(0xFF059669)),
+                            Triple("توحید افعالی", "خالقیت، مالکیت، ربوبیت و ولایت فقط از آن اوست", pxTone(0xFFD97706)),
+                            Triple("توحید عملی (عبادی)", "اخلاص در بندگی، اطاعت و توکل (شرک خفی = جلب توجه)", pxTone(0xFF7C3AED))
                         )
                         tawheedList.forEach { (t, d, col) ->
                             Surface(
@@ -3443,7 +3444,7 @@ private fun InteractiveDiniVisualAnimator(
                                         Text(
                                             text = BidiFormatter.formatMixedPersianText(t),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color.White,
+                                            color = pxTone(0xFFFFFFFF),
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                                         )
@@ -3548,7 +3549,7 @@ private fun InteractiveFarsiVisualAnimator(
                             text = BidiFormatter.formatMixedPersianText(label),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = if (selected) Color.White else accentColor,
+                            color = if (selected) pxTone(0xFFFFFFFF) else accentColor,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp)
                         )
@@ -3581,10 +3582,10 @@ private fun InteractiveFarsiVisualAnimator(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val sentenceParts = listOf(
-                                Triple("دانش‌آموز", "نهاد (چه کسی؟)", Color(0xFF2563EB)),
-                                Triple("کتاب را", "مفعول (+ را)", Color(0xFF059669)),
-                                Triple("به دوستش", "متمم (بعد از به/از/در)", Color(0xFFD97706)),
-                                Triple("داد", "فعل اصلی", Color(0xFF7C3AED))
+                                Triple("دانش‌آموز", "نهاد (چه کسی؟)", pxTone(0xFF2563EB)),
+                                Triple("کتاب را", "مفعول (+ را)", pxTone(0xFF059669)),
+                                Triple("به دوستش", "متمم (بعد از به/از/در)", pxTone(0xFFD97706)),
+                                Triple("داد", "فعل اصلی", pxTone(0xFF7C3AED))
                             )
                             sentenceParts.forEach { (word, role, col) ->
                                 Surface(
@@ -3704,7 +3705,7 @@ private fun InteractiveGeneralHumanitiesVisualAnimator(
                             text = BidiFormatter.formatMixedPersianText(label),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = if (selected) Color.White else accentColor,
+                            color = if (selected) pxTone(0xFFFFFFFF) else accentColor,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp)
                         )
@@ -3881,7 +3882,7 @@ fun SubjectGraphicalMasterTable(
                                         text = BidiFormatter.formatMixedPersianText(row.badge),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = Color.White,
+                                        color = pxTone(0xFFFFFFFF),
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
@@ -3965,7 +3966,7 @@ fun SubjectGraphicalMasterTable(
                                 text = BidiFormatter.formatMixedPersianText(row.badge),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White,
+                                color = pxTone(0xFFFFFFFF),
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
                             )
@@ -4033,9 +4034,9 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
         val roomColor: Color
     )
 
-    val ghayebColor = Color(0xFF2563EB)     // Blue Room: غایب (او / آن‌ها)
-    val mokhatabColor = Color(0xFF059669)   // Emerald Room: مخاطب (تو / شما)
-    val motakallemColor = Color(0xFFD97706) // Gold Room: متکلم (من / ما)
+    val ghayebColor = pxTone(0xFF2563EB)     // Blue Room: غایب (او / آن‌ها)
+    val mokhatabColor = pxTone(0xFF059669)   // Emerald Room: مخاطب (تو / شما)
+    val motakallemColor = pxTone(0xFFD97706) // Gold Room: متکلم (من / ما)
 
     val sighaRows = remember(selectedRootIdx) {
         listOf(
@@ -4139,7 +4140,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                             text = rootSpec.label,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                            color = if (selected) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
                         )
@@ -4171,7 +4172,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                         Text(
                             text = BidiFormatter.formatMixedPersianText(txt),
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (active) Color.White else col,
+                            color = if (active) pxTone(0xFFFFFFFF) else col,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(vertical = 7.dp, horizontal = 2.dp)
@@ -4199,8 +4200,8 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                         ) {
                             Text("#", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = accentColor, textAlign = TextAlign.Center, modifier = Modifier.weight(0.38f))
                             Text("ضمیر و صیغه", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = accentColor, modifier = Modifier.weight(1.25f))
-                            Text("ماضی", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = Color(0xFFB45309), textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
-                            Text("مضارع", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = Color(0xFF1D4ED8), textAlign = TextAlign.Center, modifier = Modifier.weight(1.0f))
+                            Text("ماضی", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = pxTone(0xFFB45309), textAlign = TextAlign.Center, modifier = Modifier.weight(0.9f))
+                            Text("مضارع", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = pxTone(0xFF1D4ED8), textAlign = TextAlign.Center, modifier = Modifier.weight(1.0f))
                             Text("امر", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = accentColor, textAlign = TextAlign.Center, modifier = Modifier.weight(0.8f))
                         }
 
@@ -4228,7 +4229,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                                             Text(
                                                 text = BidiFormatter.applyPreferredDigits(r.num),
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = Color.White,
+                                                color = pxTone(0xFFFFFFFF),
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -4251,7 +4252,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                                     text = r.mazi,
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFB45309),
+                                    color = pxTone(0xFFB45309),
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.weight(0.9f)
                                 )
@@ -4259,7 +4260,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                                     text = r.mozare,
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF1D4ED8),
+                                    color = pxTone(0xFF1D4ED8),
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.weight(1.0f)
                                 )
@@ -4303,7 +4304,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                                             Text(
                                                 text = BidiFormatter.applyPreferredDigits(r.num),
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = Color.White,
+                                                color = pxTone(0xFFFFFFFF),
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -4324,7 +4325,7 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Surface(
-                                    color = Color(0xFFD97706).copy(alpha = 0.15f),
+                                    color = pxTone(0xFFD97706).copy(alpha = 0.15f),
                                     shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier.weight(1f)
                                 ) {
@@ -4332,18 +4333,18 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                                         modifier = Modifier.padding(vertical = 5.dp, horizontal = 4.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
-                                        Text("ماضی", style = MaterialTheme.typography.labelSmall, color = Color(0xFFB45309))
+                                        Text("ماضی", style = MaterialTheme.typography.labelSmall, color = pxTone(0xFFB45309))
                                         Text(
                                             text = r.mazi,
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = Color(0xFFB45309)
+                                            color = pxTone(0xFFB45309)
                                         )
                                     }
                                 }
 
                                 Surface(
-                                    color = Color(0xFF2563EB).copy(alpha = 0.15f),
+                                    color = pxTone(0xFF2563EB).copy(alpha = 0.15f),
                                     shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier.weight(1f)
                                 ) {
@@ -4351,12 +4352,12 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
                                         modifier = Modifier.padding(vertical = 5.dp, horizontal = 4.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
-                                        Text("مضارع", style = MaterialTheme.typography.labelSmall, color = Color(0xFF1D4ED8))
+                                        Text("مضارع", style = MaterialTheme.typography.labelSmall, color = pxTone(0xFF1D4ED8))
                                         Text(
                                             text = r.mozare,
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = Color(0xFF1D4ED8)
+                                            color = pxTone(0xFF1D4ED8)
                                         )
                                     }
                                 }
@@ -4435,13 +4436,13 @@ private fun buildSubjectTableData(
         "جدول گرافیکی مجموعه‌های اعداد (پایه اول تا نهم) و کلیدهای ریاضی دهم تا دوازدهم",
         listOf("مجموعه / مبحث", "تعریف به زبان ساده", "اعضا و مثال", "نکته طلایی کنکور"),
         listOf(
-            VisualTableRowData("طبیعی (ℕ)", "اعداد شمارش انگشتان دست از ۱ به بالا", "{۱، ۲، ۳، ۴، ...}", "صفر و منفی و کسر ندارد!", Color(0xFF2563EB)),
-            VisualTableRowData("حسابی (𝕎)", "اعداد طبیعی به اضافهٔ عدد صفر (۰)", "{۰، ۱، ۲، ۳، ...}", "𝕎 = ℕ ∪ {۰} (شروع از صفر)", Color(0xFF0891B2)),
-            VisualTableRowData("صحیح (ℤ)", "طبقات بالا (+)، همکف (۰) و زیرزمین (−)", "{...، −۲، −۱، ۰، +۱، +۲، ...}", "ℤ = اعداد مثبت + صفر + منفی‌ها", Color(0xFF059669)),
-            VisualTableRowData("گویا (ℚ)", "هر عددی که به شکل کسر a/b نوشته شود", "۱/۲ ، −۳/۴ ، ۰/۲۵ ، ۵", "شامل تمام صحیح‌ها، کسرها و اعشاری‌ها", Color(0xFF7C3AED)),
-            VisualTableRowData("گنگ / اصم (ℚ')", "رادیکال‌های بدون جذر کامل و عدد پی", "√۲ ، √۳ ، √۵ ، π", "زیر رادیکال از زندان بیرون نمی‌آید!", Color(0xFFDB2777)),
-            VisualTableRowData("حقیقی (ℝ)", "اجتماع تمام اعداد گویا و گنگ روی محور", "ℝ = ℚ ∪ ℚ' (کل محور اعداد)", "بین هر دو عدد بی‌شمار عدد حقیقی هست", Color(0xFFD97706)),
-            VisualTableRowData("اول و مرکب", "عدد اول فقط بر ۱ و خودش بخش‌پذیر است", "اول: {۲، ۳، ۵، ۷، ۱۱، ۱۳، ...}", "عدد ۱ نه اول است نه مرکب! تنها اولِ زوج = ۲", Color(0xFFE11D48))
+            VisualTableRowData("طبیعی (ℕ)", "اعداد شمارش انگشتان دست از ۱ به بالا", "{۱، ۲، ۳، ۴، ...}", "صفر و منفی و کسر ندارد!", pxTone(0xFF2563EB)),
+            VisualTableRowData("حسابی (𝕎)", "اعداد طبیعی به اضافهٔ عدد صفر (۰)", "{۰، ۱، ۲، ۳، ...}", "𝕎 = ℕ ∪ {۰} (شروع از صفر)", pxTone(0xFF0891B2)),
+            VisualTableRowData("صحیح (ℤ)", "طبقات بالا (+)، همکف (۰) و زیرزمین (−)", "{...، −۲، −۱، ۰، +۱، +۲، ...}", "ℤ = اعداد مثبت + صفر + منفی‌ها", pxTone(0xFF059669)),
+            VisualTableRowData("گویا (ℚ)", "هر عددی که به شکل کسر a/b نوشته شود", "۱/۲ ، −۳/۴ ، ۰/۲۵ ، ۵", "شامل تمام صحیح‌ها، کسرها و اعشاری‌ها", pxTone(0xFF7C3AED)),
+            VisualTableRowData("گنگ / اصم (ℚ')", "رادیکال‌های بدون جذر کامل و عدد پی", "√۲ ، √۳ ، √۵ ، π", "زیر رادیکال از زندان بیرون نمی‌آید!", pxTone(0xFFDB2777)),
+            VisualTableRowData("حقیقی (ℝ)", "اجتماع تمام اعداد گویا و گنگ روی محور", "ℝ = ℚ ∪ ℚ' (کل محور اعداد)", "بین هر دو عدد بی‌شمار عدد حقیقی هست", pxTone(0xFFD97706)),
+            VisualTableRowData("اول و مرکب", "عدد اول فقط بر ۱ و خودش بخش‌پذیر است", "اول: {۲، ۳، ۵، ۷، ۱۱، ۱۳، ...}", "عدد ۱ نه اول است نه مرکب! تنها اولِ زوج = ۲", pxTone(0xFFE11D48))
         )
     )
 
@@ -4449,9 +4450,9 @@ private fun buildSubjectTableData(
         "جدول گرافیکی جامع فلسفه ۱ (یازدهم) و فلسفه ۲ (دوازدهم انسانی)",
         listOf("مبحث / فیلسوف", "کلیدواژه کتاب درسی", "تمثیل و داستان تصویری", "حکم قطعی کنکور و نهایی"),
         listOf(
-            VisualTableRowData("یونان باستان (۱۱)", "طالس (آب)، هراکلیتوس (تغییر)، پارمنیدس", "رودخانه تغییر vs صخره ثابت", "افلاطون = عالم مُثُل | ارسطو = ۴ علت", Color(0xFF7C3AED)),
-            VisualTableRowData("اصالت وجود (۱۲)", "وجود = نور واقعی | ماهیت = قاب شیشه‌ای", "خورشید و شیشه‌های رنگی", "ملاصدرا = اصالت و تشکیک وجود | سهروردی = ماهیت", Color(0xFFD97706)),
-            VisualTableRowData("علیت (۱۲)", "سنخیت، ضرورت علّی و وابستگی وجودی معلول", "تشنگان و آب (رابطه حقیقی)", "فلسفه اسلامی (ابن‌سینا/صدرا) = علیت حقیقی | هیوم = عادت ذهنی و تداعی", Color(0xFF059669)),
+            VisualTableRowData("یونان باستان (۱۱)", "طالس (آب)، هراکلیتوس (تغییر)، پارمنیدس", "رودخانه تغییر vs صخره ثابت", "افلاطون = عالم مُثُل | ارسطو = ۴ علت", pxTone(0xFF7C3AED)),
+            VisualTableRowData("اصالت وجود (۱۲)", "وجود = نور واقعی | ماهیت = قاب شیشه‌ای", "خورشید و شیشه‌های رنگی", "ملاصدرا = اصالت و تشکیک وجود | سهروردی = ماهیت", pxTone(0xFFD97706)),
+            VisualTableRowData("علیت (۱۲)", "سنخیت، ضرورت علّی و وابستگی وجودی معلول", "تشنگان و آب (رابطه حقیقی)", "فلسفه اسلامی (ابن‌سینا/صدرا) = علیت حقیقی | هیوم = عادت ذهنی و تداعی", pxTone(0xFF059669)),
             VisualTableRowData("۴ مکتب اسلامی", "مشاء، اشراق، عرفان، حکمت متعالیه", "رمز مَفا / سَشَن / صَقَبَع", "صدرا = وحدت قرآن (وحی) + برهان + عرفان", accentColor)
         )
     )
@@ -4460,10 +4461,10 @@ private fun buildSubjectTableData(
         "جدول گرافیکی جامع منطق پایه دهم انسانی (تصورات و تصدیقات)",
         listOf("مبحث منطق", "کلیدواژه کتاب درسی", "تمثیل و داستان تصویری", "حکم قطعی کنکور"),
         listOf(
-            VisualTableRowData("کلیات خمس و تعریف", "جنس، فصل، نوع، عرض خاص، عرض عام", "حد تام = جنس نزدیک + فصل", "رسم تام = جنس نزدیک + عرض خاص", Color(0xFF0891B2)),
-            VisualTableRowData("مربع تقابل (ضربدر)", "تناقض: م.ک با س.ج | س.ک با م.ج", "دو دشمن خونی روبه‌روی هم", "یکی صادق ⟹ دیگری ۱۰۰٪ کاذب (و برعکس)", Color(0xFFE11D48)),
-            VisualTableRowData("مربع تقابل (سقف/کف)", "سقف = تضاد (کلی‌ها) | کف = تحت تضاد", "سقف با هم راست نمی‌گویند", "کذب در تضاد = نامعلوم | صدق در تحت تضاد = نامعلوم", Color(0xFF2563EB)),
-            VisualTableRowData("عکس مستوی و قیاس", "جابه‌جایی موضوع و محمول با حفظ کیف", "م.ک آب می‌رود و می‌شود م.ج!", "س.ج عکس مستوی ندارد | استثنایی: وضع مقدم و رفع تالی", Color(0xFF059669))
+            VisualTableRowData("کلیات خمس و تعریف", "جنس، فصل، نوع، عرض خاص، عرض عام", "حد تام = جنس نزدیک + فصل", "رسم تام = جنس نزدیک + عرض خاص", pxTone(0xFF0891B2)),
+            VisualTableRowData("مربع تقابل (ضربدر)", "تناقض: م.ک با س.ج | س.ک با م.ج", "دو دشمن خونی روبه‌روی هم", "یکی صادق ⟹ دیگری ۱۰۰٪ کاذب (و برعکس)", pxTone(0xFFE11D48)),
+            VisualTableRowData("مربع تقابل (سقف/کف)", "سقف = تضاد (کلی‌ها) | کف = تحت تضاد", "سقف با هم راست نمی‌گویند", "کذب در تضاد = نامعلوم | صدق در تحت تضاد = نامعلوم", pxTone(0xFF2563EB)),
+            VisualTableRowData("عکس مستوی و قیاس", "جابه‌جایی موضوع و محمول با حفظ کیف", "م.ک آب می‌رود و می‌شود م.ج!", "س.ج عکس مستوی ندارد | استثنایی: وضع مقدم و رفع تالی", pxTone(0xFF059669))
         )
     )
 
@@ -4471,13 +4472,13 @@ private fun buildSubjectTableData(
         "جدول گرافیکی گرامر زبان انگلیسی به زبان خودمونی (با معنی فارسی تمام اصطلاحات)",
         listOf("نام گرامر به فارسی", "فرمول چشمی (با معنی)", "نشانه در سوال", "مثال با ترجمه"),
         listOf(
-            VisualTableRowData("اصطلاحات پایه گرامر", "Subject = فاعل (انجام‌دهنده) | Verb = فعل (کار) | Object = مفعول", "ترتیب چپ به راست: فاعل + فعل + مفعول", "Ali (فاعل) eats (فعل) an apple (مفعول).", Color(0xFFEA580C)),
-            VisualTableRowData("حال ساده و استمراری", "فعل ساده یا با s (عادت) vs am/is/are + فعل با ing (الان)", "every day (هر روز) vs now (الان)", "She studies (می‌خواند) / She is studying (دارد می‌خواند)", Color(0xFF2563EB)),
-            VisualTableRowData("گذشته ساده و بعید", "فعل با ed (گذشته) vs had + شکل سوم فعل (قبل از گذشته)", "yesterday (دیروز) vs before / after", "After he had eaten (خورده بود), he slept (خوابید).", Color(0xFF0891B2)),
-            VisualTableRowData("حال کامل (ماضی نقلی)", "have / has + شکل سوم فعل (فعلی که ed گرفته یا بی‌قاعده است)", "دیدن کلمات since (از زمانِ) و for (به مدتِ)", "Ali has lived here since ۲۰۲۰ (زندگی کرده است).", Color(0xFF059669)),
-            VisualTableRowData("جمله مجهول (Passive)", "اول جمله شیء است + am/is/are/was/were + شکل سوم فعل", "وقتی اول جمله انسان نیست یا کلمه by (توسط) دارد", "The bridge was built (پل ساخته شد) by engineers.", Color(0xFF7C3AED)),
-            VisualTableRowData("شرطی نوع ۱ و ۲ (If)", "نوع ۱: If + حال ساده ⟹ will | نوع ۲: If + گذشته ⟹ would", "نوع ۲ (خیالی): If I were you (اگر جای تو بودم)", "If I were you, I would study hard.", Color(0xFFDB2777)),
-            VisualTableRowData("سوال دم‌چسبیده (Tag)", "جمله مثبت باشد ⟹ آخرش منفی؟ | جمله منفی ⟹ آخرش مثبت؟", "برعکس کردن فعل کمکی در انتهای جمله بعد از ویرگول", "Sara can swim, can't she? (مگه نه؟)", Color(0xFFD97706))
+            VisualTableRowData("اصطلاحات پایه گرامر", "Subject = فاعل (انجام‌دهنده) | Verb = فعل (کار) | Object = مفعول", "ترتیب چپ به راست: فاعل + فعل + مفعول", "Ali (فاعل) eats (فعل) an apple (مفعول).", pxTone(0xFFEA580C)),
+            VisualTableRowData("حال ساده و استمراری", "فعل ساده یا با s (عادت) vs am/is/are + فعل با ing (الان)", "every day (هر روز) vs now (الان)", "She studies (می‌خواند) / She is studying (دارد می‌خواند)", pxTone(0xFF2563EB)),
+            VisualTableRowData("گذشته ساده و بعید", "فعل با ed (گذشته) vs had + شکل سوم فعل (قبل از گذشته)", "yesterday (دیروز) vs before / after", "After he had eaten (خورده بود), he slept (خوابید).", pxTone(0xFF0891B2)),
+            VisualTableRowData("حال کامل (ماضی نقلی)", "have / has + شکل سوم فعل (فعلی که ed گرفته یا بی‌قاعده است)", "دیدن کلمات since (از زمانِ) و for (به مدتِ)", "Ali has lived here since ۲۰۲۰ (زندگی کرده است).", pxTone(0xFF059669)),
+            VisualTableRowData("جمله مجهول (Passive)", "اول جمله شیء است + am/is/are/was/were + شکل سوم فعل", "وقتی اول جمله انسان نیست یا کلمه by (توسط) دارد", "The bridge was built (پل ساخته شد) by engineers.", pxTone(0xFF7C3AED)),
+            VisualTableRowData("شرطی نوع ۱ و ۲ (If)", "نوع ۱: If + حال ساده ⟹ will | نوع ۲: If + گذشته ⟹ would", "نوع ۲ (خیالی): If I were you (اگر جای تو بودم)", "If I were you, I would study hard.", pxTone(0xFFDB2777)),
+            VisualTableRowData("سوال دم‌چسبیده (Tag)", "جمله مثبت باشد ⟹ آخرش منفی؟ | جمله منفی ⟹ آخرش مثبت؟", "برعکس کردن فعل کمکی در انتهای جمله بعد از ویرگول", "Sara can swim, can't she? (مگه نه؟)", pxTone(0xFFD97706))
         )
     )
 
@@ -4485,12 +4486,12 @@ private fun buildSubjectTableData(
         "جدول گرافیکی بارکد ۴ هجای اول تمام بحرهای عروض و قواعد قافیه",
         listOf("کد ۴ هجای اول", "نام رکن عروضی", "نام بحر و ریتم سماعی", "مثال مشهور کتاب درسی"),
         listOf(
-            VisualTableRowData("U – – – (۱ کوتاه)", "مَفاعیلُن (تَ تَن تَن تَن)", "بحر هَزَج مثمن سالم", "که عشق آسان نمود اول ولی افتاد مشکل‌ها", Color(0xFFDB2777)),
-            VisualTableRowData("– U – – (۲ کوتاه)", "فاعِلاتُن (تَن تَ تَن تَن)", "بحر رَمَل مسدس محذوف / مثمن سالم", "بشنو از نی چون حکایت می‌کند", Color(0xFF7C3AED)),
-            VisualTableRowData("– – U – (۳ کوتاه)", "مُستَفعِلُن (تَن تَن تَ تَن)", "بحر رَجَز مثمن سالم", "ای ساربان آهسته ران کارام جانم می‌رود", Color(0xFF2563EB)),
-            VisualTableRowData("U – – (۳ هجایی)", "فَعولُن فَعولُن فَعولُن فَعَل", "بحر مُتَقارِب (وزن حماسی شاهنامه)", "بنی آدم اعضای یکدیگرند / توانا بود هر که دانا بود", Color(0xFF059669)),
-            VisualTableRowData("U U – – (۱ و ۲ کوتاه)", "فَعِلاتُن فَعِلاتُن فَعِلاتُن فَعِلاتُن", "بحر رمل مثمن مخبون", "ملکا ذکر تو گویم که تو پاکی و خدایی", Color(0xFFD97706)),
-            VisualTableRowData("– U U – (۲ و ۳ کوتاه)", "مُفتَعِلُن مُفتَعِلُن مُفتَعِلُن مُفتَعِلُن", "بحر رجز مثمن مطوی (وزن همسان)", "مرده بدم زنده شدم گریه بدم خنده شدم", Color(0xFF0891B2)),
+            VisualTableRowData("U – – – (۱ کوتاه)", "مَفاعیلُن (تَ تَن تَن تَن)", "بحر هَزَج مثمن سالم", "که عشق آسان نمود اول ولی افتاد مشکل‌ها", pxTone(0xFFDB2777)),
+            VisualTableRowData("– U – – (۲ کوتاه)", "فاعِلاتُن (تَن تَ تَن تَن)", "بحر رَمَل مسدس محذوف / مثمن سالم", "بشنو از نی چون حکایت می‌کند", pxTone(0xFF7C3AED)),
+            VisualTableRowData("– – U – (۳ کوتاه)", "مُستَفعِلُن (تَن تَن تَ تَن)", "بحر رَجَز مثمن سالم", "ای ساربان آهسته ران کارام جانم می‌رود", pxTone(0xFF2563EB)),
+            VisualTableRowData("U – – (۳ هجایی)", "فَعولُن فَعولُن فَعولُن فَعَل", "بحر مُتَقارِب (وزن حماسی شاهنامه)", "بنی آدم اعضای یکدیگرند / توانا بود هر که دانا بود", pxTone(0xFF059669)),
+            VisualTableRowData("U U – – (۱ و ۲ کوتاه)", "فَعِلاتُن فَعِلاتُن فَعِلاتُن فَعِلاتُن", "بحر رمل مثمن مخبون", "ملکا ذکر تو گویم که تو پاکی و خدایی", pxTone(0xFFD97706)),
+            VisualTableRowData("– U U – (۲ و ۳ کوتاه)", "مُفتَعِلُن مُفتَعِلُن مُفتَعِلُن مُفتَعِلُن", "بحر رجز مثمن مطوی (وزن همسان)", "مرده بدم زنده شدم گریه بدم خنده شدم", pxTone(0xFF0891B2)),
             VisualTableRowData("– – U U (۳ و ۴ کوتاه)", "مَفعولُ مَفاعیلُ مَفاعیلُ فَعولُن", "بحر هزج مثمن اخرب مکفوف محذوف (ناهمسان)", "ای پادشه خوبان داد از غم تنهایی", accentColor)
         )
     )
@@ -4499,12 +4500,12 @@ private fun buildSubjectTableData(
         "جدول گرافیکی آرایه‌های ادبی و مقایسه ۳ سبک شعر فارسی (خراسانی، عراقی، هندی)",
         listOf("آرایه / سبک", "فرمول تشخیص ۲ ثانیه‌ای", "تفاوت با رقیب (ضد تله)", "مثال استاندارد کتاب درسی"),
         listOf(
-            VisualTableRowData("تشبیه (۴ رکن)", "مشبه و مشبه‌به هر دو در بیت حاضرند!", "اضافه تشبیهی: چراغِ عقل، لبِ لعل", "دل چو آیینه است / درخت دوستی بنشان", Color(0xFF2563EB)),
-            VisualTableRowData("استعاره (شباهت+حذف)", "یک طرف غایب است + رابطه شباهت", "اضافه استعاری: دستِ روزگار (تشخیص)", "ای آفتاب خوبان (آفتاب = استعاره از معشوق)", Color(0xFF7C3AED)),
-            VisualTableRowData("مجاز (غیرشباهت)", "کلمه در غیر معنی اصلی با علاقه جزء/کل/محل", "برعکس استعاره، شباهتی در کار نیست!", "سر (قصد) آن ندارد امشب / جهان (مردم) خرم از او", Color(0xFF059669)),
-            VisualTableRowData("کنایه و ایهام", "کنایه = جمله ضرب‌المثلی | ایهام = ۱ واژه ۲ معنی", "در ایهام هر دو معنی در شعر درست است", "دهان به دندان گزیدن (پشیمانی) / بگذشت (گذشت/مرد)", Color(0xFFD97706)),
-            VisualTableRowData("سبک خراسانی (رودِ فرّخ)", "قرن ۴ و ۵: رودکی، فردوسی، فرخی، منوچهری", "قصیده، حماسه، تشبیه حسی، واژه کهن فارسی", "بوی جوی مولیان آید همی / شاهنامه فردوسی", Color(0xFF0891B2)),
-            VisualTableRowData("سبک عراقی (مسح)", "قرن ۷ تا ۹: سعدی، مولوی، حافظ", "اوج غزل عاشقانه و عارفانه، استعاره و ایهام", "غزلیات سعدی و حافظ و مثنوی مولوی", Color(0xFFDB2777)),
+            VisualTableRowData("تشبیه (۴ رکن)", "مشبه و مشبه‌به هر دو در بیت حاضرند!", "اضافه تشبیهی: چراغِ عقل، لبِ لعل", "دل چو آیینه است / درخت دوستی بنشان", pxTone(0xFF2563EB)),
+            VisualTableRowData("استعاره (شباهت+حذف)", "یک طرف غایب است + رابطه شباهت", "اضافه استعاری: دستِ روزگار (تشخیص)", "ای آفتاب خوبان (آفتاب = استعاره از معشوق)", pxTone(0xFF7C3AED)),
+            VisualTableRowData("مجاز (غیرشباهت)", "کلمه در غیر معنی اصلی با علاقه جزء/کل/محل", "برعکس استعاره، شباهتی در کار نیست!", "سر (قصد) آن ندارد امشب / جهان (مردم) خرم از او", pxTone(0xFF059669)),
+            VisualTableRowData("کنایه و ایهام", "کنایه = جمله ضرب‌المثلی | ایهام = ۱ واژه ۲ معنی", "در ایهام هر دو معنی در شعر درست است", "دهان به دندان گزیدن (پشیمانی) / بگذشت (گذشت/مرد)", pxTone(0xFFD97706)),
+            VisualTableRowData("سبک خراسانی (رودِ فرّخ)", "قرن ۴ و ۵: رودکی، فردوسی، فرخی، منوچهری", "قصیده، حماسه، تشبیه حسی، واژه کهن فارسی", "بوی جوی مولیان آید همی / شاهنامه فردوسی", pxTone(0xFF0891B2)),
+            VisualTableRowData("سبک عراقی (مسح)", "قرن ۷ تا ۹: سعدی، مولوی، حافظ", "اوج غزل عاشقانه و عارفانه، استعاره و ایهام", "غزلیات سعدی و حافظ و مثنوی مولوی", pxTone(0xFFDB2777)),
             VisualTableRowData("سبک هندی (صائبِ کلیم، بیدل شد)", "قرن ۱۰ تا ۱۲: صائب، کلیم، بیدل، عرفی", "اسلوب معادله (دو مصراع مستقل)، حس‌آمیزی", "عیب پاکان زود بر مردم هویدا می‌شود // موی اندر شیر...", accentColor)
         )
     )
@@ -4513,9 +4514,9 @@ private fun buildSubjectTableData(
         "جدول گرافیکی جامع تاریخ ۱، ۲ و ۳ انسانی (دهم ۱۴۰۳، یازدهم ۱۴۰۴، دوازدهم ۱۴۰۵)",
         listOf("کتاب و پایه", "موضوع و دوره تاریخی", "مهم‌ترین کلیدواژه کنکور ۱۴۰۶", "نکته طلایی و حکم قطعی"),
         listOf(
-            VisualTableRowData("تاریخ دهم (چاپ ۱۴۰۳)", "ایران باستان (ماد، هخامنشی، اشکانی، ساسانی)", "کورش، داریوش (چاپارخانه/ساتراپ)، مهرداد، انوشیروان", "ساتراپ = هخامنشی | مجلس مهستان = اشکانی | دین رسمی زرتشت = ساسانی", Color(0xFFD97706)),
-            VisualTableRowData("تاریخ یازدهم (چاپ ۱۴۰۴)", "اسلام، طاهریان تا صفویه و رنسانس اروپا", "طاهریان، سلجوقیان (نظامیه)، مغول، شاه عباس صفوی", "اولین حکومت نیمه‌مستقل = طاهریان | مذهب رسمی شیعه = صفویه", Color(0xFF2563EB)),
-            VisualTableRowData("تاریخ دوازدهم (چاپ ۱۴۰۵)", "قاجار، مشروطه، پهلوی، انقلاب اسلامی و جنگ‌های جهانی", "امیرکبیر (دارالفنون)، قرارداد ۱۹۰۷ و ۱۹۱۹، ملی شدن نفت", "دارالفنون = امیرکبیر | لغو تنباکو = میرزای شیرازی | مشروطه = مظفرالدین‌شاه", Color(0xFF059669))
+            VisualTableRowData("تاریخ دهم (چاپ ۱۴۰۳)", "ایران باستان (ماد، هخامنشی، اشکانی، ساسانی)", "کورش، داریوش (چاپارخانه/ساتراپ)، مهرداد، انوشیروان", "ساتراپ = هخامنشی | مجلس مهستان = اشکانی | دین رسمی زرتشت = ساسانی", pxTone(0xFFD97706)),
+            VisualTableRowData("تاریخ یازدهم (چاپ ۱۴۰۴)", "اسلام، طاهریان تا صفویه و رنسانس اروپا", "طاهریان، سلجوقیان (نظامیه)، مغول، شاه عباس صفوی", "اولین حکومت نیمه‌مستقل = طاهریان | مذهب رسمی شیعه = صفویه", pxTone(0xFF2563EB)),
+            VisualTableRowData("تاریخ دوازدهم (چاپ ۱۴۰۵)", "قاجار، مشروطه، پهلوی، انقلاب اسلامی و جنگ‌های جهانی", "امیرکبیر (دارالفنون)، قرارداد ۱۹۰۷ و ۱۹۱۹، ملی شدن نفت", "دارالفنون = امیرکبیر | لغو تنباکو = میرزای شیرازی | مشروطه = مظفرالدین‌شاه", pxTone(0xFF059669))
         )
     )
 
@@ -4523,9 +4524,9 @@ private fun buildSubjectTableData(
         "جدول گرافیکی جامع جغرافیا ۱، ۲ و ۳ انسانی (دهم ۱۴۰۳، یازدهم ۱۴۰۴، دوازدهم ۱۴۰۵)",
         listOf("کتاب و پایه", "موضوع جغرافیایی", "مهم‌ترین کلیدواژه کنکور ۱۴۰۶", "نکته طلایی و حکم قطعی"),
         listOf(
-            VisualTableRowData("جغرافیا دهم (چاپ ۱۴۰۳)", "جغرافیای ایران: آب‌وهوا، ناهمواری‌ها، جمعیت و تقسیمات", "توده‌های هوای ایران، زاگرس و البرز، هرم سنی", "پرباران‌ترین = خزری | وسیع‌ترین کوهستان = زاگرس", Color(0xFF0891B2)),
-            VisualTableRowData("جغرافیا یازدهم (چاپ ۱۴۰۴)", "جغرافیای ناحیه‌ای: نواحی طبیعی، فرهنگی، سیاسی و اقتصادی", "ناحیه، مرز سیاسی، تجارت جهانی و انرژی‌های نو", "مرز طبیعی (رود/کوه) vs مرز هندسی و قراردادی", Color(0xFF7C3AED)),
-            VisualTableRowData("جغرافیا دوازدهم (چاپ ۱۴۰۵)", "جغرافیای کاربردی: شهرسازی، حمل‌ونقل، مخاطرات و GIS", "سیستم اطلاعات جغرافیایی (GIS)، سنجش از دور (RS)", "داده‌های مکانی + توصیفی = GIS | ماهواره و عکس هوایی = سنجش از دور", Color(0xFFE11D48))
+            VisualTableRowData("جغرافیا دهم (چاپ ۱۴۰۳)", "جغرافیای ایران: آب‌وهوا، ناهمواری‌ها، جمعیت و تقسیمات", "توده‌های هوای ایران، زاگرس و البرز، هرم سنی", "پرباران‌ترین = خزری | وسیع‌ترین کوهستان = زاگرس", pxTone(0xFF0891B2)),
+            VisualTableRowData("جغرافیا یازدهم (چاپ ۱۴۰۴)", "جغرافیای ناحیه‌ای: نواحی طبیعی، فرهنگی، سیاسی و اقتصادی", "ناحیه، مرز سیاسی، تجارت جهانی و انرژی‌های نو", "مرز طبیعی (رود/کوه) vs مرز هندسی و قراردادی", pxTone(0xFF7C3AED)),
+            VisualTableRowData("جغرافیا دوازدهم (چاپ ۱۴۰۵)", "جغرافیای کاربردی: شهرسازی، حمل‌ونقل، مخاطرات و GIS", "سیستم اطلاعات جغرافیایی (GIS)، سنجش از دور (RS)", "داده‌های مکانی + توصیفی = GIS | ماهواره و عکس هوایی = سنجش از دور", pxTone(0xFFE11D48))
         )
     )
 
@@ -4533,9 +4534,9 @@ private fun buildSubjectTableData(
         "جدول گرافیکی جامع اقتصاد پایه دهم انسانی (مفاهیم و مسائل)",
         listOf("بخش اقتصاد", "مفهوم کلیدی کتاب درسی", "فرمول و نشانه تستی", "حکم قطعی کنکور ۱۴۰۶"),
         listOf(
-            VisualTableRowData("هزینه فرصت و سود", "هزینه فرصت، سود حسابداری و سود اقتصادی", "هزینه فرصت = ارزش بهترین گزینه رهاشده", "سود اقتصادی = سود حسابداری − هزینه فرصت (پنهان)", Color(0xFF059669)),
-            VisualTableRowData("بازار و تعادل", "عرضه و تقاضا، مازاد عرضه و مازاد تقاضا", "قیمت بالاتر از تعادل = مازاد عرضه", "قیمت پایین‌تر از تعادل = مازاد تقاضا (کمبود)", Color(0xFF0D9488)),
-            VisualTableRowData("شاخص‌های کلان و بانک", "تورم، نقدینگی، مالیات مستقیم و غیرمستقیم، GDP", "مالیات بر درآمد/دارایی = مستقیم | ارزش افزوده = غیرمستقیم", "قرض‌الحسنه و جعاله = عقود بانکی | شاخص توسعه انسانی = HDI", Color(0xFF2563EB))
+            VisualTableRowData("هزینه فرصت و سود", "هزینه فرصت، سود حسابداری و سود اقتصادی", "هزینه فرصت = ارزش بهترین گزینه رهاشده", "سود اقتصادی = سود حسابداری − هزینه فرصت (پنهان)", pxTone(0xFF059669)),
+            VisualTableRowData("بازار و تعادل", "عرضه و تقاضا، مازاد عرضه و مازاد تقاضا", "قیمت بالاتر از تعادل = مازاد عرضه", "قیمت پایین‌تر از تعادل = مازاد تقاضا (کمبود)", pxTone(0xFF0D9488)),
+            VisualTableRowData("شاخص‌های کلان و بانک", "تورم، نقدینگی، مالیات مستقیم و غیرمستقیم، GDP", "مالیات بر درآمد/دارایی = مستقیم | ارزش افزوده = غیرمستقیم", "قرض‌الحسنه و جعاله = عقود بانکی | شاخص توسعه انسانی = HDI", pxTone(0xFF2563EB))
         )
     )
 
@@ -4543,9 +4544,9 @@ private fun buildSubjectTableData(
         "جدول گرافیکی جامع روان‌شناسی پایه یازدهم انسانی",
         listOf("فصل روان‌شناسی", "مفهوم کلیدی کتاب درسی", "کلیدواژه و نشانه تستی", "حکم قطعی کنکور ۱۴۰۶"),
         listOf(
-            VisualTableRowData("رشد (پیاژه)", "۴ مرحله رشد شناختی پیاژه", "حسی-حرکتی، پیش‌عملیاتی، عینی، انتزاعی", "پایداری شیء = حسی-حرکتی | نگهداری ذهنی = عملیاتی عینی", Color(0xFF2563EB)),
-            VisualTableRowData("حافظه و فراموشی", "حسی، کوتاه‌مدت (۷±۲) و بلندمدت", "تداخل پیش‌گستر vs تداخل پس‌گستر", "فراموشی مطلب جدید = پیش‌گستر | فراموشی قدیم = پس‌گستر", Color(0xFF7C3AED)),
-            VisualTableRowData("یادگیری و استرس", "شرطی‌شدن کلاسیک و کنشی، مقابله با استرس", "پاولف (محرک) | اسکینر (پاداش/تنبیه)", "مقابله مسئله‌مدار (حذف عامل) vs هیجان‌مدار (آرام‌سازی)", Color(0xFF059669))
+            VisualTableRowData("رشد (پیاژه)", "۴ مرحله رشد شناختی پیاژه", "حسی-حرکتی، پیش‌عملیاتی، عینی، انتزاعی", "پایداری شیء = حسی-حرکتی | نگهداری ذهنی = عملیاتی عینی", pxTone(0xFF2563EB)),
+            VisualTableRowData("حافظه و فراموشی", "حسی، کوتاه‌مدت (۷±۲) و بلندمدت", "تداخل پیش‌گستر vs تداخل پس‌گستر", "فراموشی مطلب جدید = پیش‌گستر | فراموشی قدیم = پس‌گستر", pxTone(0xFF7C3AED)),
+            VisualTableRowData("یادگیری و استرس", "شرطی‌شدن کلاسیک و کنشی، مقابله با استرس", "پاولف (محرک) | اسکینر (پاداش/تنبیه)", "مقابله مسئله‌مدار (حذف عامل) vs هیجان‌مدار (آرام‌سازی)", pxTone(0xFF059669))
         )
     )
 
@@ -4553,9 +4554,9 @@ private fun buildSubjectTableData(
         "جدول گرافیکی جامع جامعه‌شناسی ۱، ۲ و ۳ انسانی (چاپ ۱۴۰۳-۱۴۰۵)",
         listOf("پایه و کتاب", "مفهوم کلیدی کتاب درسی", "فرمول و نشانه تستی", "حکم قطعی کنکور ۱۴۰۶"),
         listOf(
-            VisualTableRowData("جامعه‌شناسی ۱ (دهم)", "کنش اجتماعی، فرهنگ، هویت فردی و اجتماعی", "کنش = آگاهانه + ارادی + هدفدار + معنادار", "کنش اجتماعی = معطوف به دیگران | پدیده‌های طبیعی کنش نیستند!", Color(0xFF7C3AED)),
-            VisualTableRowData("جامعه‌شناسی ۲ (یازدهم)", "فرهنگ جهانی، غرب‌زدگی، استعمار و بیداری اسلامی", "دنیوی‌شدن (سکولاریسم)، روشنگری، استعمار کهن و نو", "بحران‌های مدرنیته = بحران معنا، هویت، محیط‌زیست و خانواده", Color(0xFFD97706)),
-            VisualTableRowData("جامعه‌شناسی ۳ (دوازدهم)", "۴ پارادایم علوم اجتماعی: اثباتی، تفسیری، انتقادی، اسلامی", "اثباتی (کنت/دورکیم) | تفسیری (وبر) | انتقادی (مارکس)", "تبیین علّی = اثباتی | فهم معنا = تفسیری | رهایی‌بخشی = انتقادی", Color(0xFFE11D48))
+            VisualTableRowData("جامعه‌شناسی ۱ (دهم)", "کنش اجتماعی، فرهنگ، هویت فردی و اجتماعی", "کنش = آگاهانه + ارادی + هدفدار + معنادار", "کنش اجتماعی = معطوف به دیگران | پدیده‌های طبیعی کنش نیستند!", pxTone(0xFF7C3AED)),
+            VisualTableRowData("جامعه‌شناسی ۲ (یازدهم)", "فرهنگ جهانی، غرب‌زدگی، استعمار و بیداری اسلامی", "دنیوی‌شدن (سکولاریسم)، روشنگری، استعمار کهن و نو", "بحران‌های مدرنیته = بحران معنا، هویت، محیط‌زیست و خانواده", pxTone(0xFFD97706)),
+            VisualTableRowData("جامعه‌شناسی ۳ (دوازدهم)", "۴ پارادایم علوم اجتماعی: اثباتی، تفسیری، انتقادی، اسلامی", "اثباتی (کنت/دورکیم) | تفسیری (وبر) | انتقادی (مارکس)", "تبیین علّی = اثباتی | فهم معنا = تفسیری | رهایی‌بخشی = انتقادی", pxTone(0xFFE11D48))
         )
     )
 
@@ -4563,10 +4564,10 @@ private fun buildSubjectTableData(
         "جدول گرافیکی جامع دین و زندگی ۱، ۲ و ۳ (دهم ۱۴۰۳، یازدهم ۱۴۰۴، دوازدهم ۱۴۰۵)",
         listOf("پایه و درس", "مفهوم کلیدی کتاب درسی", "آیه و نشانه پرتکرار", "حکم قطعی نهایی و کنکور"),
         listOf(
-            VisualTableRowData("دینی دهم (چاپ ۱۴۰۳)", "هدف خلقت، توفّی، برزخ، قیامت و تجسم اعمال", "اللَّهُ یَتَوَفَّی الْأَنْفُسَ / فَمَنْ یَعْمَلْ مِثْقالَ ذَرَّةٍ", "توفّی = دریافت کامل روح | دیدن خودِ عمل در قیامت = تجسم اعمال", Color(0xFF047857)),
-            VisualTableRowData("دینی یازدهم (چاپ ۱۴۰۴)", "هدایت عامه و خاصه، اعجاز قرآن، امامت و ولایت فقیه", "رَبُّنَا الَّذِی أَعْطَی کُلَّ شَیْءٍ خَلْقَهُ ثُمَّ هَدَی", "هدایت تکوینی (غریزی/طبیعی) = عامه | هدایت تشریعی (پیامبران) = خاصه", Color(0xFF059669)),
-            VisualTableRowData("دینی دوازدهم (چاپ ۱۴۰۵)", "توحید ذاتی، صفاتی، افعالی و عملی + شرک خفی", "قُلْ هُوَ اللَّهُ أَحَدٌ / وَ عَلَی اللَّهِ فَتَوَکَّلُوا", "تدبیر و روزی و مالکیت جهان = توحید افعالی (ریشه توکل)", Color(0xFF0891B2)),
-            VisualTableRowData("دینی دوازدهم (اختیار)", "الامر بین الامرین، قضا و قدر الهی، توبه و تقوا", "إِنَّا هَدَیْنَاهُ السَّبِیلَ إِمَّا شَاکِرًا وَ إِمَّا کَفُورًا", "نه جبر و نه تفویض = اختیار انسان در طول اراده الهی", Color(0xFF7C3AED))
+            VisualTableRowData("دینی دهم (چاپ ۱۴۰۳)", "هدف خلقت، توفّی، برزخ، قیامت و تجسم اعمال", "اللَّهُ یَتَوَفَّی الْأَنْفُسَ / فَمَنْ یَعْمَلْ مِثْقالَ ذَرَّةٍ", "توفّی = دریافت کامل روح | دیدن خودِ عمل در قیامت = تجسم اعمال", pxTone(0xFF047857)),
+            VisualTableRowData("دینی یازدهم (چاپ ۱۴۰۴)", "هدایت عامه و خاصه، اعجاز قرآن، امامت و ولایت فقیه", "رَبُّنَا الَّذِی أَعْطَی کُلَّ شَیْءٍ خَلْقَهُ ثُمَّ هَدَی", "هدایت تکوینی (غریزی/طبیعی) = عامه | هدایت تشریعی (پیامبران) = خاصه", pxTone(0xFF059669)),
+            VisualTableRowData("دینی دوازدهم (چاپ ۱۴۰۵)", "توحید ذاتی، صفاتی، افعالی و عملی + شرک خفی", "قُلْ هُوَ اللَّهُ أَحَدٌ / وَ عَلَی اللَّهِ فَتَوَکَّلُوا", "تدبیر و روزی و مالکیت جهان = توحید افعالی (ریشه توکل)", pxTone(0xFF0891B2)),
+            VisualTableRowData("دینی دوازدهم (اختیار)", "الامر بین الامرین، قضا و قدر الهی، توبه و تقوا", "إِنَّا هَدَیْنَاهُ السَّبِیلَ إِمَّا شَاکِرًا وَ إِمَّا کَفُورًا", "نه جبر و نه تفویض = اختیار انسان در طول اراده الهی", pxTone(0xFF7C3AED))
         )
     )
 
@@ -4574,10 +4575,10 @@ private fun buildSubjectTableData(
         "جدول گرافیکی جامع فارسی و نگارش ۱، ۲ و ۳ (دستور، قلمروها و ۲۰ نهایی)",
         listOf("مبحث فارسی", "فرمول تشخیص ۲ ثانیه‌ای", "تفاوت با رقیب", "مثال استاندارد امتحان نهایی"),
         listOf(
-            VisualTableRowData("نقش‌های اصلی جمله", "نهاد (چه کسی؟) | مفعول (+ را) | متمم (بعد از حرف اضافه) | مسند", "مسند قبل از (است، بود، شد، گشت، گردید) می‌آید", "هوا (نهاد) سرد (مسند) شد (فعل اسنادی).", Color(0xFF0284C7)),
-            VisualTableRowData("گروه اسمی (هسته و وابسته)", "هسته = کلمه اصلی | وابسته پیشین (قبل) | وابسته پسین (بعد با کسره)", "بین دو کلمه «است» بگذار: معنی داد = صفت بیانی، نداد = مضاف‌الیه", "دلِ شاد (دل شاد است = صفت بیانی) vs کتابِ علی (مضاف‌الیه)", Color(0xFF2563EB)),
-            VisualTableRowData("ساختمان واژه", "ساده (۱ جزء) | مشتق (بن/اسم + وند) | مرکب (۲ جزء معنادار) | مشتق-مرکب", "تکواژهای تصریفی (ها، ان، تر، م/ت/ش) مشتق نمی‌سازند!", "کتاب‌ها (ساده) | دانشمند (مشتق) | گلاب (مرکب) | خوش‌اخلاق‌ها (مرکب)", Color(0xFF059669)),
-            VisualTableRowData("نگارش ۱، ۲ و ۳ (نهایی ۲۰)", "مقدمه (جملات آغازین) + بدنه (استدلال و مصداق) + نتیجه‌گیری", "حفظ املای واژه‌های هم‌آوا (خوار/خار، صواب/ثواب، فترت/فطرت)", "بازگردانی ضرب‌المثل + درک متن + انشای استدلالی = ۲۰ قطعی", Color(0xFFD97706))
+            VisualTableRowData("نقش‌های اصلی جمله", "نهاد (چه کسی؟) | مفعول (+ را) | متمم (بعد از حرف اضافه) | مسند", "مسند قبل از (است، بود، شد، گشت، گردید) می‌آید", "هوا (نهاد) سرد (مسند) شد (فعل اسنادی).", pxTone(0xFF0284C7)),
+            VisualTableRowData("گروه اسمی (هسته و وابسته)", "هسته = کلمه اصلی | وابسته پیشین (قبل) | وابسته پسین (بعد با کسره)", "بین دو کلمه «است» بگذار: معنی داد = صفت بیانی، نداد = مضاف‌الیه", "دلِ شاد (دل شاد است = صفت بیانی) vs کتابِ علی (مضاف‌الیه)", pxTone(0xFF2563EB)),
+            VisualTableRowData("ساختمان واژه", "ساده (۱ جزء) | مشتق (بن/اسم + وند) | مرکب (۲ جزء معنادار) | مشتق-مرکب", "تکواژهای تصریفی (ها، ان، تر، م/ت/ش) مشتق نمی‌سازند!", "کتاب‌ها (ساده) | دانشمند (مشتق) | گلاب (مرکب) | خوش‌اخلاق‌ها (مرکب)", pxTone(0xFF059669)),
+            VisualTableRowData("نگارش ۱، ۲ و ۳ (نهایی ۲۰)", "مقدمه (جملات آغازین) + بدنه (استدلال و مصداق) + نتیجه‌گیری", "حفظ املای واژه‌های هم‌آوا (خوار/خار، صواب/ثواب، فترت/فطرت)", "بازگردانی ضرب‌المثل + درک متن + انشای استدلالی = ۲۰ قطعی", pxTone(0xFFD97706))
         )
     )
 
@@ -4585,10 +4586,10 @@ private fun buildSubjectTableData(
         "جدول گرافیکی کتب عمومی انسانی (سلامت ۱۲، هویت ۱۲، خانواده ۱۲، محیط زیست ۱۱، سواد رسانه‌ای ۱۰)",
         listOf("نام کتاب رسمی", "مهم‌ترین فرمول و مفهوم", "کلیدواژه امتحان نهایی", "حکم قطعی نمره ۲۰"),
         listOf(
-            VisualTableRowData("سلامت و بهداشت ۱۲ (۱۴۰۵)", "نمایه توده بدنی: BMI = وزن (kg) ÷ قد² (m²)", "بیماری‌های واگیر vs غیرواگیر (دیابت، قلبی، سرطان)", "BMI بین ۱۸/۵ تا ۲۵ طبیعی | پیشگیری سطح ۱ = واکسیناسیون", Color(0xFF4F46E5)),
-            VisualTableRowData("هویت اجتماعی ۱۲ (۱۴۰۵)", "هویت فردی و اجتماعی، بحران هویت، جهانی‌شدن و هویت ملی-اسلامی", "تغییرات هویتی ارادی vs غیرارادی", "عقاید و ارزش‌های اسلامی + زبان فارسی و تاریخ = ارکان هویت ملی ایران", Color(0xFF7C3AED)),
-            VisualTableRowData("انسان و محیط زیست ۱۱ (۱۴۰۴)", "آب مجازی، ردپای اکولوژیک، توسعه پایدار، پسماند و تنوع زیستی", "آب پنهان مصرف‌شده در کل زنجیره تولید = آب مجازی", "انرژی خورشیدی و بادی = پاک و تجدیدپذیر | کود شیمیایی = آلودگی آب", Color(0xFF059669)),
-            VisualTableRowData("سواد رسانه‌ای ۱۰ (۱۴۰۳)", "رژیم مصرف رسانه‌ای، فنون اقناع (شهادت، همنوایی، کلی‌گویی درخشان)", "استفاده از سلبریتی = شهادت | همه می‌خرند = همنوایی", "دروازه‌بانی خبر = انتخاب و برجسته‌سازی برخی اخبار توسط رسانه", Color(0xFFD97706))
+            VisualTableRowData("سلامت و بهداشت ۱۲ (۱۴۰۵)", "نمایه توده بدنی: BMI = وزن (kg) ÷ قد² (m²)", "بیماری‌های واگیر vs غیرواگیر (دیابت، قلبی، سرطان)", "BMI بین ۱۸/۵ تا ۲۵ طبیعی | پیشگیری سطح ۱ = واکسیناسیون", pxTone(0xFF4F46E5)),
+            VisualTableRowData("هویت اجتماعی ۱۲ (۱۴۰۵)", "هویت فردی و اجتماعی، بحران هویت، جهانی‌شدن و هویت ملی-اسلامی", "تغییرات هویتی ارادی vs غیرارادی", "عقاید و ارزش‌های اسلامی + زبان فارسی و تاریخ = ارکان هویت ملی ایران", pxTone(0xFF7C3AED)),
+            VisualTableRowData("انسان و محیط زیست ۱۱ (۱۴۰۴)", "آب مجازی، ردپای اکولوژیک، توسعه پایدار، پسماند و تنوع زیستی", "آب پنهان مصرف‌شده در کل زنجیره تولید = آب مجازی", "انرژی خورشیدی و بادی = پاک و تجدیدپذیر | کود شیمیایی = آلودگی آب", pxTone(0xFF059669)),
+            VisualTableRowData("سواد رسانه‌ای ۱۰ (۱۴۰۳)", "رژیم مصرف رسانه‌ای، فنون اقناع (شهادت، همنوایی، کلی‌گویی درخشان)", "استفاده از سلبریتی = شهادت | همه می‌خرند = همنوایی", "دروازه‌بانی خبر = انتخاب و برجسته‌سازی برخی اخبار توسط رسانه", pxTone(0xFFD97706))
         )
     )
 
@@ -4596,12 +4597,12 @@ private fun buildSubjectTableData(
         "جدول گرافیکی منابع و ضرایب قبولی قطعی دانشگاه فرهنگیان ۱۴۰۶",
         listOf("بخش آزمون", "سهم و ضریب", "منبع رسمی کتاب درسی", "فرمول طلایی ۱۰۰ زدن"),
         listOf(
-            VisualTableRowData("امتحانات نهایی (سوابق تحصیلی)", "۶۰٪ نمره کل (قاعده ۱۴۰۶)", "کتب رسمی پایه دوازدهم انسانی (چاپ ۱۴۰۵)", "نوشتن فرمول و کلیدواژه کتاب درسی = نمره ۲۰", Color(0xFF059669)),
-            VisualTableRowData("کنکور اختصاصی انسانی", "۴۰٪ نمره کل (قاعده ۱۴۰۶)", "فارسی و فنون (۸)، ریاضی (۶)، عربی، تاریخ و جغرافیا، علوم اجتماعی، فلسفه و منطق (۵)، اقتصاد و روان‌شناسی (۲)", "تمرکز روی درس‌نامه‌های گام‌به‌گام همین برنامه", Color(0xFF2563EB)),
-            VisualTableRowData("مهارت معلمی قرائتی", "ضریب ۳ دفترچه فرهنگیان", "۳ فصل اول کتاب مهارت‌های معلمی استاد قرائتی", "رمز «پیش، میان، پس از کلاس»: قبل از تدریس، حین تدریس، بعد از تدریس", Color(0xFFD97706)),
-            VisualTableRowData("سند تحول بنیادین", "بخش مهارت معلمی و مصاحبه", "۶ ساحت تربیتی سند تحول بنیادین آموزش و پرورش", "رمز «دین و جامعه، تن و هنر، کار و علم» (محوری‌ترین = ساحت اعتقادی، عبادی و اخلاقی)", Color(0xFF7C3AED)),
-            VisualTableRowData("دینی فرهنگیان", "ضریب ۳ دفترچه فرهنگیان", "گزیده درس‌های دین و زندگی دهم و یازدهم انسانی", "تطبیق آیات با پیام‌ها (توکل، تقوا، عدل، امامت)", Color(0xFF0891B2)),
-            VisualTableRowData("هوش و استعداد معلمی", "ضریب ۲ دفترچه فرهنگیان", "استدلال منطقی، درک مطلب، حل مسئله کلاسی", "اولین قدم معلم در مواجهه با خطا: گفت‌وگوی خصوصی!", Color(0xFFDB2777))
+            VisualTableRowData("امتحانات نهایی (سوابق تحصیلی)", "۶۰٪ نمره کل (قاعده ۱۴۰۶)", "کتب رسمی پایه دوازدهم انسانی (چاپ ۱۴۰۵)", "نوشتن فرمول و کلیدواژه کتاب درسی = نمره ۲۰", pxTone(0xFF059669)),
+            VisualTableRowData("کنکور اختصاصی انسانی", "۴۰٪ نمره کل (قاعده ۱۴۰۶)", "فارسی و فنون (۸)، ریاضی (۶)، عربی، تاریخ و جغرافیا، علوم اجتماعی، فلسفه و منطق (۵)، اقتصاد و روان‌شناسی (۲)", "تمرکز روی درس‌نامه‌های گام‌به‌گام همین برنامه", pxTone(0xFF2563EB)),
+            VisualTableRowData("مهارت معلمی قرائتی", "ضریب ۳ دفترچه فرهنگیان", "۳ فصل اول کتاب مهارت‌های معلمی استاد قرائتی", "رمز «پیش، میان، پس از کلاس»: قبل از تدریس، حین تدریس، بعد از تدریس", pxTone(0xFFD97706)),
+            VisualTableRowData("سند تحول بنیادین", "بخش مهارت معلمی و مصاحبه", "۶ ساحت تربیتی سند تحول بنیادین آموزش و پرورش", "رمز «دین و جامعه، تن و هنر، کار و علم» (محوری‌ترین = ساحت اعتقادی، عبادی و اخلاقی)", pxTone(0xFF7C3AED)),
+            VisualTableRowData("دینی فرهنگیان", "ضریب ۳ دفترچه فرهنگیان", "گزیده درس‌های دین و زندگی دهم و یازدهم انسانی", "تطبیق آیات با پیام‌ها (توکل، تقوا، عدل، امامت)", pxTone(0xFF0891B2)),
+            VisualTableRowData("هوش و استعداد معلمی", "ضریب ۲ دفترچه فرهنگیان", "استدلال منطقی، درک مطلب، حل مسئله کلاسی", "اولین قدم معلم در مواجهه با خطا: گفت‌وگوی خصوصی!", pxTone(0xFFDB2777))
         )
     )
 }
@@ -4617,7 +4618,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "مجموعه‌های اعداد (پایه اول ابتدایی تا نهم)",
                 branchBadge = "پیش‌نیاز صفر مطلق",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "طبیعی ℕ = {۱، ۲، ۳، ...}",
                     "حسابی 𝕎 = {۰، ۱، ۲، ...}",
@@ -4631,7 +4632,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "ریاضی و آمار ۱ (کتاب پایه دهم انسانی)",
                 branchBadge = "دهم انسانی",
-                branchColor = Color(0xFF0891B2),
+                branchColor = pxTone(0xFF0891B2),
                 leaves = listOf(
                     "فصل ۱: عبارت‌های جبری و معادله درجه دوم",
                     "فصل ۲: مفهوم تابع، تابع خطی، ثابت و درجه ۲",
@@ -4642,7 +4643,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "ریاضی و آمار ۲ (کتاب پایه یازدهم انسانی)",
                 branchBadge = "یازدهم انسانی",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "فصل ۱: آشنایی با منطق و استدلال ریاضی (∧ ، ∨ ، ⟹)",
                     "فصل ۲: تابع (تابع پله‌ای، قدرمطلق، وارون و اعمال روی توابع)",
@@ -4652,7 +4653,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "ریاضی و آمار ۳ (کتاب پایه دوازدهم انسانی + نهایی)",
                 branchBadge = "دوازدهم و ۲۰ نهایی",
-                branchColor = Color(0xFFD97706),
+                branchColor = pxTone(0xFFD97706),
                 leaves = listOf(
                     "فصل ۱: آمار و احتمال (شمارش، جایگشت، ترکیب و احتمال)",
                     "فصل ۲: الگوهای خطی (دنباله حسابی +d و مدل‌سازی خطی)",
@@ -4669,7 +4670,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: تشخیص ۱ ثانیه‌ای اسم، فعل و حرف (پایه هفتم تا نهم)",
                 branchBadge = "پایه هفتم تا نهم",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "۴ نشانه قطعی اسم: الـ | تنوین (ـً ـٍ ـٌ) | ة گرد | بعد از حرف جر",
                     "مثنی (۲ نفر): انِ / َینِ (با فتحه)",
@@ -4680,7 +4681,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: درخت ۳ اتاقه ۱۴ صیغه فعل (ماضی، مضارع، امر و نهی)",
                 branchBadge = "کلید صیغه‌ها",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "اتاق غایب (۱ تا ۶): ذَهَبَ، ذَهَبا، ذَهَبوا، ذَهَبَتْ، ذَهَبَتا، ذَهَبنَ",
                     "اتاق مخاطب (۷ تا ۱۲): ذَهَبتَ، ذَهَبتُما، ذَهَبتُم، ذَهَبتِ، ذَهَبتُما، ذَهَبتُنَّ",
@@ -4691,7 +4692,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۳: قواعد دهم و یازدهم (۸ باب، مجهول، مشتقات، شرط و ناقصه)",
                 branchBadge = "دهم و یازدهم انسانی",
-                branchColor = Color(0xFF7C3AED),
+                branchColor = pxTone(0xFF7C3AED),
                 leaves = listOf(
                     "۸ باب ثلاثی مزید: إفعال، تفعیل، مفاعله، تفعّل، تفاعل، افتعال، انفعال، استفعال",
                     "فعل مجهول: ضمه (ـُ) روی حرف اول فعل (کُتِبَ / یُکتَبُ)",
@@ -4702,7 +4703,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۴: قواعد دوازدهم انسانی و ۲۰ امتحان نهایی (منصوبات)",
                 branchBadge = "دوازدهم و نهایی",
-                branchColor = Color(0xFFD97706),
+                branchColor = pxTone(0xFFD97706),
                 leaves = listOf(
                     "مفعول مطلق (هم‌ریشه با فعل): تأکیدی (بدون ادامه) و نوعی (با صفت/مضاف‌الیه)",
                     "حال (قید حالت منصوب و نکره در جواب چطور؟)",
@@ -4720,7 +4721,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: منطق پایه دهم — بخش تصورات (معرف / تعریف)",
                 branchBadge = "منطق دهم (نیمه اول)",
-                branchColor = Color(0xFF0891B2),
+                branchColor = pxTone(0xFF0891B2),
                 leaves = listOf(
                     "اقسام دلالت لفظی: مطابقی (کل) | تضمنی (جزء) | التزامی (خارج همراه)",
                     "نسبت‌های چهارگانه: تساوی | تباین | عموم و خصوص مطلق | عموم و خصوص من‌وجه",
@@ -4731,7 +4732,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: منطق پایه دهم — بخش تصدیقات (قضایا و قیاس)",
                 branchBadge = "منطق دهم (نیمه دوم)",
-                branchColor = Color(0xFFE11D48),
+                branchColor = pxTone(0xFFE11D48),
                 leaves = listOf(
                     "قضایای حملی محصوره: موجبه کلی (هر+) | سالبه کلی (هیچ−) | موجبه جزئی (بعضی+) | سالبه جزئی (بعضی−)",
                     "مربع تقابل: تناقض (ضربدر) | تضاد (سقف) | دخول تحت تضاد (کف) | تداخل (ستون‌ها)",
@@ -4748,7 +4749,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: فلسفه پایه یازدهم انسانی (یونان و معرفت‌شناسی)",
                 branchBadge = "فلسفه یازدهم",
-                branchColor = Color(0xFF7C3AED),
+                branchColor = pxTone(0xFF7C3AED),
                 leaves = listOf(
                     "پیشاسقراطیان: طالس (آب) | هراکلیتوس (تغییر و لوگوس) | پارمنیدس (ثبات هستی)",
                     "سه‌گانه آتن: سقراط (دیالوگ) | افلاطون (عالم مُثُل و غار) | ارسطو (منطق و علل اربعه)",
@@ -4758,7 +4759,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: فلسفه پایه دوازدهم انسانی (هستی‌شناسی، علیت و مکاتب اسلامی)",
                 branchBadge = "فلسفه دوازدهم",
-                branchColor = Color(0xFFD97706),
+                branchColor = pxTone(0xFFD97706),
                 leaves = listOf(
                     "فصل ۱: وجود و ماهیت + اصالت وجود (ملاصدرا) + تشکیک در مراتب وجود (شدت و ضعف نور)",
                     "فصل ۲: علیت (ضرورت علی، سنخیت، وابستگی وجودی معلول به علت)",
@@ -4775,7 +4776,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: پایه هفتم تا نهم (فرمول قطار ۳ واگنه جمله انگلیسی)",
                 branchBadge = "پایه هفتم تا نهم",
-                branchColor = Color(0xFFEA580C),
+                branchColor = pxTone(0xFFEA580C),
                 leaves = listOf(
                     "واگن ۱: Subject (فاعل: I, You, He, She, It, We, They)",
                     "واگن ۲: Verb (فعل کمکی + فعل اصلی: am/is/are, was/were, do/does/did)",
@@ -4785,7 +4786,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: زبان دهم (Vision 1 — زمان‌ها، صفات و افعال کمکی)",
                 branchBadge = "پایه دهم",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "آینده: will + V ساده vs be going to + V ساده",
                     "صفت برتر (-er than / more ... than) و صفت عالی (the -est / the most)",
@@ -4795,7 +4796,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۳: زبان یازدهم (Vision 2 — ماضی نقلی، شرطی نوع ۱ و مصدر/اسم مصدر)",
                 branchBadge = "پایه یازدهم",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "Present Perfect: have/has + P.P (با نشانه‌های زمان: since, for, just, yet)",
                     "شرطی نوع ۱: If + حال ساده , will + فعل ساده",
@@ -4806,7 +4807,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۴: زبان دوازدهم (Vision 3 — مجهول، Tag، شرطی نوع ۲ و موصولی)",
                 branchBadge = "پایه دوازدهم و نهایی",
-                branchColor = Color(0xFF7C3AED),
+                branchColor = pxTone(0xFF7C3AED),
                 leaves = listOf(
                     "مجهول (Passive): Object + am/is/are/was/were/have been + P.P + by",
                     "Tag Questions: جمله مثبت ⟹ تگ منفی | جمله منفی ⟹ تگ مثبت",
@@ -4824,7 +4825,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: پایه عروض — ۳ نوع هجا و خط عروضی",
                 branchBadge = "پایه دهم",
-                branchColor = Color(0xFFDB2777),
+                branchColor = pxTone(0xFFDB2777),
                 leaves = listOf(
                     "هجای کوتاه (U): ۱ صامت + ۱ مصوت کوتاه (بَ، دِ، تُ)",
                     "هجای بلند (–): صامت + مصوت بلند (با، بو، بی) یا ۳ واجی (شَب، دِل)",
@@ -4835,7 +4836,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: قافیه و ردیف (قواعد ۱ و ۲ قافیه)",
                 branchBadge = "علوم و فنون ۱",
-                branchColor = Color(0xFF7C3AED),
+                branchColor = pxTone(0xFF7C3AED),
                 leaves = listOf(
                     "ردیف: کلمه تکراری با معنی و لفظ یکسان در پایان مصراع‌ها",
                     "قاعده ۱ قافیه: ختم به مصوت بلند (آ ، او ، ای)",
@@ -4845,7 +4846,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۳: جدول درختی ۴ بحر اصلی و اوزان دوری",
                 branchBadge = "فنون ۲ و ۳",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "بحر هزج (کوتاه در ۱): U – – – (مفاعیلن)",
                     "بحر رمل (کوتاه در ۲): – U – – (فاعلاتن) و U U – – (فعلاتن)",
@@ -4863,7 +4864,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: آرایه‌های لفظی (بدیع لفظی - دهم)",
                 branchBadge = "فنون دهم",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "سجع: متوازی (وزن و قافیه)، مطرّف (فقط قافیه)، متوازن (فقط وزن)",
                     "جناس: تام (یکسان با دو معنی) و ناقص (اختلاف در حرکت، حرف یا افزایشی)",
@@ -4873,7 +4874,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: ۴ ستون آرایه‌های بیانی (یازدهم)",
                 branchBadge = "فنون یازدهم",
-                branchColor = Color(0xFF7C3AED),
+                branchColor = pxTone(0xFF7C3AED),
                 leaves = listOf(
                     "تشبیه: هر دو طرف (مشبه و مشبه‌به) در بیت حاضرند",
                     "استعاره: یک طرف حذف شده + رابطه شباهت (شامل تشخیص/جان‌بخشی)",
@@ -4884,7 +4885,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۳: آرایه‌های معنوی و سبک‌شناسی (دوازدهم)",
                 branchBadge = "فنون دوازدهم",
-                branchColor = Color(0xFFD97706),
+                branchColor = pxTone(0xFFD97706),
                 leaves = listOf(
                     "ایهام (۱ واژه با ۲ معنی درست) | پارادوکس (متناقض‌نما) | حس‌آمیزی",
                     "اسلوب معادله (دو مصراع مستقل با «همان‌طور که» — امضای سبک هندی)",
@@ -4901,7 +4902,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: تاریخ پایه دهم (ایران باستان)",
                 branchBadge = "دهم انسانی",
-                branchColor = Color(0xFFD97706),
+                branchColor = pxTone(0xFFD97706),
                 leaves = listOf(
                     "ماد (دیاکو)، هخامنشی (کورش و داریوش، ساتراپ، چاپارخانه)",
                     "اشکانی (مهستان، مهرداد) و ساسانی (اردشیر، انوشیروان، دین رسمی زرتشت)"
@@ -4910,7 +4911,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: تاریخ پایه یازدهم (اسلام و ایران تا صفویه)",
                 branchBadge = "یازدهم انسانی",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "طاهریان، سامانیان، غزنویان، سلجوقیان (خواجه نظام‌الملک و نظامیه)",
                     "حمله مغول، ایلخانان، تیموریان و صفویه (شاه اسماعیل و شاه عباس)"
@@ -4919,7 +4920,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۳: تاریخ پایه دوازدهم (معاصر ایران و جهان)",
                 branchBadge = "دوازدهم انسانی",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "قاجار: عهدنامه گلستان، ترکمانچای، پاریس، اصلاحات امیرکبیر، نهضت تنباکو و مشروطه",
                     "پهلوی، ملی شدن صنعت نفت، انقلاب اسلامی و جنگ‌های جهانی اول و دوم"
@@ -4935,7 +4936,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: جغرافیای پایه دهم (جغرافیای ایران)",
                 branchBadge = "دهم انسانی",
-                branchColor = Color(0xFF0891B2),
+                branchColor = pxTone(0xFF0891B2),
                 leaves = listOf(
                     "مرزهای ایران: طولانی‌ترین مرز خشکی (عراق)، کوتاه‌ترین (ارمنستان)، رود کارون",
                     "تقسیمات کشوری: دهستان ⬅ بخش (بخشدار) ⬅ شهرستان (فرماندار) ⬅ استان (استاندار)"
@@ -4944,7 +4945,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: جغرافیای پایه یازدهم (ناحیه‌ای)",
                 branchBadge = "یازدهم انسانی",
-                branchColor = Color(0xFF7C3AED),
+                branchColor = pxTone(0xFF7C3AED),
                 leaves = listOf(
                     "زیست‌بوم‌های جهان: استوایی (خاک لاتریتی)، بیابان مداری (پرفشار جنب حاره)، تایگا، توندرا",
                     "حقوق دریاها: دریای سرزمینی (۱۲ مایل دریایی) | فلات قاره و انحصاری اقتصادی (۲۰۰ مایل)"
@@ -4953,7 +4954,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۳: جغرافیای پایه دوازدهم (کاربردی)",
                 branchBadge = "دوازدهم انسانی",
-                branchColor = Color(0xFFE11D48),
+                branchColor = pxTone(0xFFE11D48),
                 leaves = listOf(
                     "مخاطرات و شهر: وارونگی دما، جزیره حرارتی، آمایش سرزمین (انسان، فضا، فعالیت)",
                     "سنجش از دور (RS) و سیستم اطلاعات جغرافیایی (GIS)"
@@ -4969,7 +4970,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: شگردهای ۵ ثانیه‌ای تمام مسائل اقتصاد دهم (چاپ ۱۴۰۳)",
                 branchBadge = "اقتصاد ۱۰۰٪",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "سود حسابداری = درآمد کل − هزینه آشکار | سود اقتصادی = سود حسابداری − هزینه پنهان (فرصت)",
                     "تعادل بازار: Qs = Qd | قیمت بالاتر از تعادل = مازاد عرضه | قیمت پایین‌تر = مازاد تقاضا",
@@ -4987,7 +4988,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: روان‌شناسی یازدهم انسانی (چاپ ۱۴۰۴)",
                 branchBadge = "روان‌شناسی ۱۱",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "۴ مرحله رشد پیاژه: ۱. حسی-حرکتی (پایداری شیء) ۲. پیش‌عملیاتی ۳. عینی (نگهداری ذهنی) ۴. صوری",
                     "حافظه حسی ⬅ کوتاه‌مدت (۷±۲ قطعه با تقطیع) ⬅ بلندمدت (رویدادی، معنایی، روندی)",
@@ -5004,7 +5005,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: جامعه‌شناسی ۱، ۲ و ۳ (چاپ ۱۴۰۳ تا ۱۴۰۵)",
                 branchBadge = "جامعه‌شناسی ۱-۳",
-                branchColor = Color(0xFF7C3AED),
+                branchColor = pxTone(0xFF7C3AED),
                 leaves = listOf(
                     "جامعه‌شناسی ۱: کنش (آگاهانه، ارادی، هدفدار، معنادار) + فرهنگ (نماد، هنجار، ارزش، عقاید) + هویت",
                     "جامعه‌شناسی ۲: دنیوی‌شدن (سکولاریسم)، استعمار کهن/نو/فرانو، بیداری اسلامی",
@@ -5021,7 +5022,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: دین و زندگی ۱ (دهم — ۱۴ درس)",
                 branchBadge = "دهم انسانی",
-                branchColor = Color(0xFF0891B2),
+                branchColor = pxTone(0xFF0891B2),
                 leaves = listOf(
                     "هدفمندی آفرینش، سرمایه عمر، مرگ (توفّی = دریافت کامل روح توسط فرشتگان)",
                     "عالم برزخ، واقعه بزرگ قیامت، تجسم اعمال، شفاعت و دوستی با خدا"
@@ -5030,7 +5031,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: دین و زندگی ۲ (یازدهم — ۱۸ درس)",
                 branchBadge = "یازدهم انسانی",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "هدایت الهی، نیاز به وحی، معجزه جاودان قرآن و عصمت پیامبر (ص)",
                     "آیات غدیر و امامت: تبلیغ (مائده ۶۷)، اکمال (مائده ۳)، اولی‌الامر (نساء ۵۹)، ولایت (مائده ۵۵)"
@@ -5039,7 +5040,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۳: دین و زندگی ۳ (دوازدهم — ۱۰ درس)",
                 branchBadge = "دوازدهم و نهایی",
-                branchColor = Color(0xFF7C3AED),
+                branchColor = pxTone(0xFF7C3AED),
                 leaves = listOf(
                     "۴ مرتبه توحید: ذاتی (بی‌همتایی)، صفاتی (عین ذات)، افعالی (ربوبیت و تدبیر)، عملی (عبادت و اخلاص)",
                     "قضا و قدر الهی، سنت‌های الهی (امداد عام، استدراج، املاء)، توبه و تمدن اسلامی"
@@ -5055,7 +5056,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: قلمرو زبانی (واژه‌شناسی و دستور)",
                 branchBadge = "قلمرو زبانی",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "ساختمان واژه: ساده (۱ بن)، مشتق (بن+وند اشتقاقی)، مرکب (۲ بن)، مشتق-مرکب",
                     "گروه اسمی: پیشین (صفت اشاره/پرسشی/شمارشی) + هسته + پسین (صفت بیانی با تست «است» / مضاف‌الیه)",
@@ -5065,7 +5066,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: قلمرو ادبی و فکری (آرایه‌ها و مفاهیم)",
                 branchBadge = "ادبی و فکری",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "آرایه‌های پرتکرار نهایی: تشبیه، استعاره، تشخیص، مجاز، کنایه، ایهام، حس‌آمیزی، متناقض‌نما، تلمیح و تضمین",
                     "قلمرو فکری: استخراج پیام معنوی ابیات و قرابت معنایی با آیات و احادیث"
@@ -5081,7 +5082,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: نگارش ۱ (دهم — ۸ درس)",
                 branchBadge = "نگارش دهم",
-                branchColor = Color(0xFF0D9488),
+                branchColor = pxTone(0xFF0D9488),
                 leaves = listOf(
                     "درس ۱ تا ۴: پرورش موضوع، عینک نوشتن، نوشته‌های عینی و گزارش‌گونه",
                     "درس ۵ تا ۸: نوشته ذهنی (جانشین‌سازی، سنجش و مقایسه، ناسازی معنایی) و داستان‌گونه"
@@ -5090,7 +5091,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: نگارش ۲ و ۳ (یازدهم و دوازدهم)",
                 branchBadge = "یازدهم و دوازدهم",
-                branchColor = Color(0xFF7C3AED),
+                branchColor = pxTone(0xFF7C3AED),
                 leaves = listOf(
                     "نگارش ۲: ساختار و محتوا، گسترش زمان/مکان، شخصیت، گفت‌وگو، سفرنامه و خلاصه‌نویسی",
                     "نگارش ۳: خاطره‌نگاری، نثر ادبی، قطعه ادبی، نامه‌نگاری و مقاله‌نویسی استدلالی"
@@ -5106,7 +5107,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: کنش و ابعاد هویت (فصل ۱ تا ۳)",
                 branchBadge = "مبانی هویت",
-                branchColor = Color(0xFF7C3AED),
+                branchColor = pxTone(0xFF7C3AED),
                 leaves = listOf(
                     "کنش انسانی (آگاهانه، ارادی، هدفدار، معنادار) ⟹ کنش اجتماعی ⟹ فرهنگ و هویت",
                     "هویت انتسابی (بدون انتخاب از تولد) vs هویت اکتسابی (با تلاش و انتخاب ارادی)"
@@ -5115,7 +5116,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: هویت ملی ایرانیان (فصل ۴ تا ۶)",
                 branchBadge = "هویت ایرانی-اسلامی",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "سه رکن هویت ایران: اسلامیت، ایرانیت (زبان فارسی و تاریخ مشترک) و جغرافیای سیاسی",
                     "انقلاب اسلامی، بیداری اسلامی و تعامل فعال با جهان"
@@ -5131,7 +5132,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: ابعاد سلامت، تغذیه و BMI",
                 branchBadge = "سلامت و تغذیه",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "۴ بعد سلامت: جسمی، روانی، اجتماعی و معنوی",
                     "فرمول BMI = وزن (کیلوگرم) ÷ مجذور قد (متر به توان ۲) | ۱۸.۵ تا ۲۴.۹ = وزن طبیعی"
@@ -5140,7 +5141,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: سه سطح پیشگیری و بیماری‌ها",
                 branchBadge = "پیشگیری ۱-۲-۳",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "سطح اول: پیش از بروز بیماری (واکسیناسیون، تغذیه سالم، ورزش)",
                     "سطح دوم: تشخیص زودهنگام و غربالگری | سطح سوم: بازتوانی و کاهش عوارض"
@@ -5156,7 +5157,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: تفکر و سواد رسانه‌ای",
                 branchBadge = "سواد رسانه‌ای",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "دروازه‌بانی خبر: گزینش، حذف یا برجسته‌سازی واقعیت توسط رسانه",
                     "فنون اقناع: شهادت (سلبریتی/متخصص)، همنوایی (همه می‌خرند)، کلی‌گویی درخشان، انتقال و تکرار"
@@ -5165,7 +5166,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: انسان و محیط زیست و مدیریت خانواده",
                 branchBadge = "محیط زیست و خانواده",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "آب مجازی (آب پنهان در زنجیره تولید کالا)، ردپای بوم‌شناختی و مدیریت پسماند",
                     "ارتباط مؤثر در خانواده: گوش دادن فعال، همدلی و مدیریت مصرف"
@@ -5181,7 +5182,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: کارآفرینی و بوم مدل کسب‌وکار",
                 branchBadge = "کسب‌وکار",
-                branchColor = Color(0xFFD97706),
+                branchColor = pxTone(0xFFD97706),
                 leaves = listOf(
                     "خلاقیت (تولید ایده نو در ذهن) vs نوآوری (تبدیل ایده به محصول تجاری در بازار)",
                     "ارکان بوم کسب‌وکار: ارزش پیشنهادی، مشتریان هدف، کانال‌ها، منابع کلیدی، درآمد و هزینه"
@@ -5190,7 +5191,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: ایمنی (HSE) و بازاریابی (4P)",
                 branchBadge = "ایمنی و بازار",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "استاندارد HSE: بهداشت (Health)، ایمنی (Safety) و محیط زیست (Environment)",
                     "آمیخته بازاریابی (4P): محصول، قیمت، مکان توزیع و ترویج"
@@ -5206,7 +5207,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: پدافند عامل و غیرعامل",
                 branchBadge = "پدافند",
-                branchColor = Color(0xFFE11D48),
+                branchColor = pxTone(0xFFE11D48),
                 leaves = listOf(
                     "پدافند عامل: دفاع مسلحانه با تجهیزات نظامی (موشک، رادار، ضدهوایی)",
                     "پدافند غیرعامل: دفاع بدون سلاح برای کاهش آسیب‌پذیری (استتار، اختفا، پناهگاه، مقاوم‌سازی)"
@@ -5215,7 +5216,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: جنگ نرم و مدیریت بحران",
                 branchBadge = "امنیت و بحران",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "جنگ سخت (تصرف خاک با سلاح) vs جنگ نرم (تغییر باورها و هویت با رسانه)",
                     "۴ مرحله مدیریت بحران: ۱. پیشگیری ۲. آمادگی (مانور) ۳. مقابله (امداد) ۴. بازسازی"
@@ -5231,7 +5232,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: مبانی هنرهای تجسمی و رنگ‌ها",
                 branchBadge = "تجسمی و رنگ",
-                branchColor = Color(0xFF7C3AED),
+                branchColor = pxTone(0xFF7C3AED),
                 leaves = listOf(
                     "۳ رنگ اصلی: زرد، قرمز، آبی | ۳ رنگ فرعی/مکمل: سبز (مکمل قرمز)، نارنجی (مکمل آبی)، بنفش (مکمل زرد)",
                     "عناصر بصری: نقطه ⟵ خط ⟵ سطح ⟵ حجم"
@@ -5240,7 +5241,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: خوشنویسی، نقوش و معماری ایرانی",
                 branchBadge = "میراث هنری",
-                branchColor = Color(0xFFD97706),
+                branchColor = pxTone(0xFFD97706),
                 leaves = listOf(
                     "خوشنویسی: کوفی، خطوط شش‌گانه (ابن‌مقله)، نستعلیق (میرعلی تبریزی — عروس خطوط اسلامی)",
                     "نقوش اسلیمی (منحنی‌های گیاهی) و ختایی (گل و غنچه) در کاشی‌کاری و فرش"
@@ -5256,7 +5257,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: مدیریت جلسه آزمون (تکنیک × و −)",
                 branchBadge = "مدیریت زمان",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "سؤال ساده = حل در دور اول | سؤال وقت‌گیر و بلد = علامت × برای دور دوم",
                     "سؤال شک‌دار یا ناآشنا = علامت − (حذف ریسک نمره منفی؛ ۳ غلط ۱ درست را می‌سوزاند)"
@@ -5265,7 +5266,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: چرخه مرور ضد فراموشی (ابینگهاوس)",
                 branchBadge = "تثبیت حافظه",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "مرور اول: ۲۴ ساعت بعد | مرور دوم: ۱ هفته بعد | مرور سوم: ۱ ماه بعد",
                     "تکنیک فاینمن (توضیح به زبان ساده) و بازیابی فعال با تست و فلش‌کارت"
@@ -5281,7 +5282,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: تاریخ و تمدن ایران",
                 branchBadge = "تاریخ",
-                branchColor = Color(0xFFB45309),
+                branchColor = pxTone(0xFFB45309),
                 leaves = listOf(
                     "دوره باستان (ماد، هخامنشی، اشکانی، ساسانی) تا دوران اسلامی و معاصر",
                     "شناخت آثار تمدنی، پایتخت‌ها و رویدادهای سرنوشت‌ساز ایران"
@@ -5290,7 +5291,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: جغرافیا و زندگی اجتماعی",
                 branchBadge = "جغرافیا و مدنی",
-                branchColor = Color(0xFF0284C7),
+                branchColor = pxTone(0xFF0284C7),
                 leaves = listOf(
                     "موقعیت ایران، اقلیم‌ها، قاره‌ها و چرخهٔ تولید و مصرف اقتصادی",
                     "حقوق و مسئولیت‌های فرد در خانواده، مدرسه، قانون و جامعه"
@@ -5306,7 +5307,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: نشانه‌های خدا و سیرهٔ معصومان",
                 branchBadge = "معارف پایه",
-                branchColor = Color(0xFF16A34A),
+                branchColor = pxTone(0xFF16A34A),
                 leaves = listOf(
                     "شناخت مهربانی و حکمت خدا در نشانه‌های طبیعت و نعمت‌ها",
                     "داستان‌های قرآنی پیامبران و الگوهای رفتاری امامان معصوم (ع)"
@@ -5315,7 +5316,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: اخلاق و آداب عبادت",
                 branchBadge = "اخلاق و نماز",
-                branchColor = Color(0xFF0891B2),
+                branchColor = pxTone(0xFF0891B2),
                 leaves = listOf(
                     "راست‌گویی، امانت‌داری، احترام به والدین و کمک به نیازمندان",
                     "آشنایی با وضو، نماز و آداب جشن تکلیف"
@@ -5331,7 +5332,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: اصول دین و جهان‌بینی",
                 branchBadge = "عقاید",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "توحید، عدل، نبوت، امامت و معاد به زبان روشن و با مستند قرآنی",
                     "آمادگی مستقیم برای دین و زندگی دهم، یازدهم و دوازدهم"
@@ -5340,7 +5341,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: احکام عملی و تهذیب اخلاق",
                 branchBadge = "احکام و اخلاق",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "بلوغ و تکلیف، تقلید، مطهرات، وضو، غسل و احکام نماز و روزه",
                     "عفت، کنترل خشم، انتخاب دوست خوب و مسئولیت‌پذیری"
@@ -5356,7 +5357,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: حرکات و نشانه‌های روان‌خوانی",
                 branchBadge = "روان‌خوانی",
-                branchColor = Color(0xFF047857),
+                branchColor = pxTone(0xFF047857),
                 leaves = listOf(
                     "حرکات کوتاه (فتحه، کسره، ضمه)، ساکن، تشدید و تنوین در ترکیب کلمات",
                     "حروف ناخوانا (الف زینت و واو رسم‌الخط) و تلفظ دقیق حروف مدی"
@@ -5365,7 +5366,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: اتصال، وقف و درک عبارت‌ها",
                 branchBadge = "تجوید و معنا",
-                branchColor = Color(0xFF0D9488),
+                branchColor = pxTone(0xFF0D9488),
                 leaves = listOf(
                     "قاعده همزهٔ وصل در میان جمله و علامت‌های وقف در تلاوت",
                     "درک معنای واژه‌های پربسامد قرآن به عنوان پایهٔ عربی و دینی"
@@ -5381,7 +5382,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: فیزیک و شیمی پایه",
                 branchBadge = "ماده و انرژی",
-                branchColor = Color(0xFF0E7490),
+                branchColor = pxTone(0xFF0E7490),
                 leaves = listOf(
                     "حالت‌های ماده، تبدیل انرژی، نیرو، کار، ماشین‌های ساده، نور و الکتریسیته",
                     "تغییرات فیزیکی و شیمیایی، اتم‌ها، مخلوط‌ها و اسید و باز"
@@ -5390,7 +5391,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: زیست‌شناسی و زمین‌شناسی",
                 branchBadge = "حیات و زمین",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "سلول، دستگاه‌های بدن انسان (گوارش، تنفس، گردش خون و عصبی)",
                     "سنگ‌ها، لایه‌های زمین، هواشناسی و زنجیرهٔ غذایی طبیعت"
@@ -5406,7 +5407,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۱: چرخهٔ تفکر نقادانه و پژوهش",
                 branchBadge = "تفکر و منطق",
-                branchColor = Color(0xFF6D28D9),
+                branchColor = pxTone(0xFF6D28D9),
                 leaves = listOf(
                     "مشاهده ⟵ پرسش ⟵ فرضیه ⟵ جمع‌آوری شواهد ⟵ نتیجه‌گیری بدون شتاب",
                     "تفکیک «مشاهده عینی» از «حدس و پیش‌داوری» (پیش‌نیاز منطق دهم)"
@@ -5415,7 +5416,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "شاخه ۲: سبک زندگی، ارتباط مؤثر و تصمیم‌گیری",
                 branchBadge = "مهارت زندگی",
-                branchColor = Color(0xFF0891B2),
+                branchColor = pxTone(0xFF0891B2),
                 leaves = listOf(
                     "گوش دادن فعال، همدلی، مهارت «نه گفتن» و مدیریت تعارض",
                     "اولویت‌بندی کارهای مهم و فوری در برنامه‌ریزی روزانه"
@@ -5431,7 +5432,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "ضلع ۱: سوابق تحصیلی امتحانات نهایی (۶۰٪ نمره کل)",
                 branchBadge = "۶۰٪ سوابق",
-                branchColor = Color(0xFF059669),
+                branchColor = pxTone(0xFF059669),
                 leaves = listOf(
                     "دروس عمومی نهایی (فارسی، عربی، دینی، زبان انگلیسی)",
                     "دروس تخصصی نهایی انسانی (ریاضی، فنون، فلسفه، تاریخ، جغرافیا، جامعه‌شناسی)"
@@ -5440,7 +5441,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "ضلع ۲: مصاحبه و گزینش فرهنگیان (شرط قبولی، بدون سهم در تراز)",
                 branchBadge = "شرط قبولی",
-                branchColor = Color(0xFFD97706),
+                branchColor = pxTone(0xFFD97706),
                 leaves = listOf(
                     "مهارت‌های معلمی استاد قرائتی (۳ فصل اول: «پیش، میان، پس از کلاس»)",
                     "سند تحول بنیادین (۶ ساحت تربیتی: «دین و جامعه، تن و هنر، کار و علم»)",
@@ -5450,7 +5451,7 @@ private fun buildSubjectTreeData(
             VisualTreeBranchData(
                 branchTitle = "ضلع ۳: کنکور اختصاصی علوم انسانی (۴۰٪ نمره کل)",
                 branchBadge = "۴۰٪ کنکور",
-                branchColor = Color(0xFF2563EB),
+                branchColor = pxTone(0xFF2563EB),
                 leaves = listOf(
                     "زبان و ادبیات فارسی/فنون (ضریب ۸)، ریاضی (ضریب ۶)",
                     "عربی، تاریخ و جغرافیا، علوم اجتماعی، فلسفه و منطق (ضریب ۵)؛ اقتصاد و روان‌شناسی (ضریب ۲)"
@@ -5642,7 +5643,7 @@ fun WorkedExampleVisualDiagram(
                         Text(
                             text = BidiFormatter.formatMixedPersianText("🖼️ شکل مثال ${exampleIndex + 1}"),
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
+                            color = pxTone(0xFFFFFFFF),
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
@@ -5662,9 +5663,9 @@ fun WorkedExampleVisualDiagram(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 val nodes = listOf(
-                    Triple("۱. شکار سرنخ", "🔎 ورودی سوال", Color(0xFF2563EB)),
+                    Triple("۱. شکار سرنخ", "🔎 ورودی سوال", pxTone(0xFF2563EB)),
                     Triple("۲. قفل فرمول", "⚙️ گام‌های حل", accentColor),
-                    Triple("۳. جواب قطعی", "🏆 ضد تله کنکور", Color(0xFF059669))
+                    Triple("۳. جواب قطعی", "🏆 ضد تله کنکور", pxTone(0xFF059669))
                 )
                 nodes.forEachIndexed { idx, (title, sub, col) ->
                     val selected = activeNode == idx
@@ -5686,13 +5687,13 @@ fun WorkedExampleVisualDiagram(
                                 text = BidiFormatter.formatMixedPersianText(title),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (selected) Color.White else col,
+                                color = if (selected) pxTone(0xFFFFFFFF) else col,
                                 textAlign = TextAlign.Center
                             )
                             Text(
                                 text = BidiFormatter.formatMixedPersianText(sub),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (selected) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (selected) pxTone(0xFFFFFFFF).copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -5734,7 +5735,7 @@ fun WorkedExampleVisualDiagram(
                                 patternTokens.forEach { sym ->
                                     val isLong = sym == "–"
                                     Surface(
-                                        color = if (isLong) accentColor else Color(0xFF0284C7),
+                                        color = if (isLong) accentColor else pxTone(0xFF0284C7),
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier.weight(1f)
                                     ) {
@@ -5744,14 +5745,14 @@ fun WorkedExampleVisualDiagram(
                                         ) {
                                             Text(
                                                 text = sym,
-                                                color = Color.White,
+                                                color = pxTone(0xFFFFFFFF),
                                                 fontWeight = FontWeight.ExtraBold,
                                                 textAlign = TextAlign.Center
                                             )
                                             Text(
                                                 text = if (isLong) "بلند" else "کوتاه",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = Color.White.copy(alpha = 0.9f)
+                                                color = pxTone(0xFFFFFFFF).copy(alpha = 0.9f)
                                             )
                                         }
                                     }
@@ -5777,28 +5778,28 @@ fun WorkedExampleVisualDiagram(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Surface(
-                                    color = Color(0xFF2563EB).copy(alpha = 0.14f),
+                                    color = pxTone(0xFF2563EB).copy(alpha = 0.14f),
                                     shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     BiDiText(
                                         text = "۱. شکار نشانه زمان یا ساختار در جمله",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFF2563EB),
+                                        color = pxTone(0xFF2563EB),
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(8.dp)
                                     )
                                 }
                                 Text("⬅", color = accentColor, fontWeight = FontWeight.ExtraBold)
                                 Surface(
-                                    color = Color(0xFF059669).copy(alpha = 0.14f),
+                                    color = pxTone(0xFF059669).copy(alpha = 0.14f),
                                     shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     BiDiText(
                                         text = "۲. قفل کردن فاعل با شکل درست فعل",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFF059669),
+                                        color = pxTone(0xFF059669),
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(8.dp)
                                     )
@@ -5821,8 +5822,8 @@ fun WorkedExampleVisualDiagram(
                         solutionSteps.forEachIndexed { idx, stepLine ->
                             val isLast = idx == solutionSteps.lastIndex
                             val stepColor = when {
-                                idx == 0 -> Color(0xFF2563EB)
-                                isLast -> Color(0xFF059669)
+                                idx == 0 -> pxTone(0xFF2563EB)
+                                isLast -> pxTone(0xFF059669)
                                 else -> accentColor
                             }
                             Surface(
@@ -5845,7 +5846,7 @@ fun WorkedExampleVisualDiagram(
                                                 if (isLast && solutionSteps.size > 1) "✅ نتیجه" else "گام ${idx + 1}"
                                             ),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color.White,
+                                            color = pxTone(0xFFFFFFFF),
                                             fontWeight = FontWeight.ExtraBold,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                                         )
@@ -5887,409 +5888,6 @@ fun WorkedExampleVisualDiagram(
     }
 }
 
-/**
- * 9. INVENTIVE SLOW-LEARNER 100% MASTERY COACH CARD (متد اختراعی ویژه دیرآموز برای ۱۰۰ زدن بدون فراموشی)
- * Breaks every lesson into:
- * Tab 0: 🧩 لقمه ۳ ثانیه‌ای (فرمول تک‌خطی بدون فرمول‌نویسی پیچیده)
- * Tab 1: 🎬 قصر حافظه و کارتون ذهنی (تصویرسازی داستانی ضد فراموشی)
- * Tab 2: ⚡ رادار چشم‌خوانی (این کلمه را دیدی = این گزینه را بزن!)
- * Tab 3: 🎮 قفل حافظه بلندمدت (تیک زدن لقمه‌ها تا رسیدن به ۱۰۰٪ تسلط)
- */
-@Composable
-fun SlowLearnerSuperMethodCard(
-    lesson: ZeroLesson,
-    accentColor: Color
-) {
-    var selectedMode by remember(lesson.id) { mutableIntStateOf(0) }
-    val lockedItems = remember(lesson.id) { mutableStateListOf<Int>() }
-
-    val modes = listOf(
-        "🧩 لقمه ۳ ثانیه‌ای",
-        "🎬 داستان تصویری",
-        "⚡ دیدن = زدن",
-        "🎮 قفل ۱۰۰٪ حافظه"
-    )
-
-    val totalChunks = lesson.steps.size.coerceAtLeast(1)
-    val masteryRatio = (lockedItems.size.toFloat() / totalChunks).coerceIn(0f, 1f)
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("slow_learner_super_method_card"),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            accentColor.copy(alpha = 0.14f),
-                            MaterialTheme.colorScheme.surface
-                        )
-                    )
-                )
-                .border(1.5.dp, accentColor.copy(alpha = 0.38f), RoundedCornerShape(22.dp))
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Top Title Banner
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Surface(
-                        color = accentColor,
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = "🚀 متد اختراعی دیرآموز (تضمین ۱۰۰٪ کنکور)",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
-                            fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = BidiFormatter.formatMixedPersianText("یادگیری بدون فرمول‌های سنگین: با تصویر، داستان و شکار کلیدواژه!"),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
-                Surface(
-                    color = Color(0xFF059669).copy(alpha = 0.15f),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFF059669))
-                ) {
-                    Text(
-                        text = BidiFormatter.formatMixedPersianText("تثبیت: ${(masteryRatio * 100).toInt()}٪"),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF059669),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
-                }
-            }
-
-            // 4 Interactive Mode Tabs (Sleek Horizontal Scroll Row)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                modes.forEachIndexed { idx, title ->
-                    val isSelected = selectedMode == idx
-                    Surface(
-                        color = if (isSelected) accentColor else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(
-                            width = if (isSelected) 1.dp else 0.5.dp,
-                            color = if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant
-                        ),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable { selectedMode = idx }
-                    ) {
-                        Text(
-                            text = BidiFormatter.formatMixedPersianText(title),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(vertical = 6.dp, horizontal = 10.dp)
-                        )
-                    }
-                }
-            }
-
-            // Mode Content
-            when (selectedMode) {
-                0 -> {
-                    // Tab 0: لقمه ۳ ثانیه‌ای (Ultra-short 1-line digest of each step)
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            BiDiText(
-                                text = "💡 قانون دیرآموز: خلاصه کلیدی و ۱ خطی هر بخش را به خاطر بسپار:",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(8.dp)
-                            )
-                        }
-                        lesson.steps.forEachIndexed { idx, step ->
-                            val colors = listOf(Color(0xFF2563EB), Color(0xFF059669), Color(0xFFD97706), Color(0xFF7C3AED))
-                            val stepCol = colors[idx % colors.size]
-                            Surface(
-                                color = stepCol.copy(alpha = 0.09f),
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, stepCol.copy(alpha = 0.35f)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(10.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(
-                                        text = BidiFormatter.formatMixedPersianText("لقمه ${idx + 1}: ${step.title}"),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = stepCol
-                                    )
-                                    val summaryLine = remember(step.memoryTrick, step.simpleExplanation) {
-                                        if (com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick).isNotBlank()) {
-                                            "🎯 خلاصه ۱ خطی: ${com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick)}"
-                                        } else {
-                                            val raw = step.simpleExplanation.trim()
-                                            var depth = 0
-                                            var cutIdx = -1
-                                            for (idx in raw.indices) {
-                                                when (val ch = raw[idx]) {
-                                                    '(', '«' -> depth++
-                                                    ')', '»' -> if (depth > 0) depth--
-                                                    '\n' -> if (depth == 0 && idx > 8) {
-                                                        cutIdx = idx
-                                                        break
-                                                    }
-                                                    '.', '؟', '!' -> if (depth == 0) {
-                                                        val prev = if (idx > 0) raw[idx - 1] else ' '
-                                                        val next = if (idx + 1 < raw.length) raw[idx + 1] else ' '
-                                                        val isDecimal = ch == '.' && (prev in '0'..'9' || prev in '۰'..'۹') && (next in '0'..'9' || next in '۰'..'۹')
-                                                        val isEllipsis = ch == '.' && (prev == '.' || next == '.')
-                                                        val isAbbrev = ch == '.' && idx > 1 && idx + 2 < raw.length && raw[idx - 1] != ' ' && raw[idx + 1] != ' ' && raw[idx + 2] == '.'
-                                                        if (!isDecimal && !isEllipsis && !isAbbrev) {
-                                                            cutIdx = idx + 1
-                                                            break
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            val extracted = (if (cutIdx > 0) raw.substring(0, cutIdx) else raw.lines().firstOrNull().orEmpty()).trim()
-                                            val cleanSentence = if (extracted.endsWith(".") || extracted.endsWith("؟") || extracted.endsWith("!") || extracted.endsWith("…")) extracted else "$extracted."
-                                            "🎯 خلاصه ۱ خطی: $cleanSentence"
-                                        }
-                                    }
-                                    BiDiText(
-                                        text = summaryLine,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                1 -> {
-                    // Tab 1: قصر حافظه و داستان تصویری (Visual Story & Everyday Analogy)
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Surface(
-                            color = Color(0xFF7C3AED).copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            BiDiText(
-                                text = "🎬 تکنیک قصر حافظه (Memory Palace): چشم‌هایت را ۲ ثانیه ببند و این صحنه‌های کارتونی را در ذهنت مجسم کن تا تا روز کنکور یادت نرود:",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF7C3AED),
-                                modifier = Modifier.padding(10.dp)
-                            )
-                        }
-                        lesson.steps.forEachIndexed { idx, step ->
-                            Surface(
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, Color(0xFF7C3AED).copy(alpha = 0.3f)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(10.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(
-                                        text = BidiFormatter.formatMixedPersianText("🖼️ صحنه کارتونی گام ${idx + 1}:"),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFF7C3AED)
-                                    )
-                                    BiDiText(
-                                        text = step.simpleExplanation,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                    if (com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick).isNotBlank()) {
-                                        Surface(
-                                            color = Color(0xFFD97706).copy(alpha = 0.14f),
-                                            shape = RoundedCornerShape(8.dp),
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            BiDiText(
-                                                text = "🔑 رمز تصویری: ${com.example.data.curriculum.MnemonicPurge1406.display(step.memoryTrick)}",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = Color(0xFFB45309),
-                                                modifier = Modifier.padding(8.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                2 -> {
-                    // Tab 2: رادار دیدن = زدن (5-second Keyword -> Answer Reflex)
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Surface(
-                            color = Color(0xFF059669).copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            BiDiText(
-                                text = "⚡ تکنیک «دیدن = زدن» در ۵ ثانیه: در جلسه کنکور لازم نیست کل صورت سوال را تحلیل کنی؛ به محض دیدن نشانهٔ سمت راست، حکم سمت چپ را بزن!",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF059669),
-                                modifier = Modifier.padding(10.dp)
-                            )
-                        }
-                        lesson.goldenFormulas.forEachIndexed { idx, formula ->
-                            Surface(
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, Color(0xFF059669).copy(alpha = 0.35f)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Surface(
-                                        color = Color(0xFF059669),
-                                        shape = RoundedCornerShape(8.dp)
-                                    ) {
-                                        Text(
-                                            text = BidiFormatter.formatMixedPersianText("کلید ${idx + 1}"),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Color.White,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                        )
-                                    }
-                                    BiDiText(
-                                        text = formula,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                else -> {
-                    // Tab 3: قفل ۱۰۰٪ حافظه بلندمدت (Interactive Check-off Game for Slow Learners)
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Surface(
-                            color = Color(0xFFD97706).copy(alpha = 0.14f),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            BiDiText(
-                                text = "🎮 بازی قفل حافظه: روی هر گامی که یاد گرفتی ضربه بزن تا سبز شود و در حافظه بلندمدتت قفل شود! هدفت رسیدن به ۱۰۰٪ است:",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFB45309),
-                                modifier = Modifier.padding(10.dp)
-                            )
-                        }
-
-                        LinearProgressIndicator(
-                            progress = { masteryRatio },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(10.dp)
-                                .clip(RoundedCornerShape(5.dp)),
-                            color = Color(0xFF059669),
-                            trackColor = Color(0xFF059669).copy(alpha = 0.15f)
-                        )
-
-                        lesson.steps.forEachIndexed { idx, step ->
-                            val isLocked = lockedItems.contains(idx)
-                            Surface(
-                                color = if (isLocked) Color(0xFF059669).copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(
-                                    width = if (isLocked) 2.dp else 1.dp,
-                                    color = if (isLocked) Color(0xFF059669) else accentColor.copy(alpha = 0.3f)
-                                ),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .clickable {
-                                        if (isLocked) lockedItems.remove(idx) else lockedItems.add(idx)
-                                    }
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = BidiFormatter.formatMixedPersianText("گام ${idx + 1}: ${step.title}"),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = if (isLocked) Color(0xFF059669) else MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = BidiFormatter.formatMixedPersianText(
-                                                if (isLocked) "✅ عالی! این لقمه در حافظه‌ات قفل شد." else "👆 بعد از خواندن این لقمه، اینجا بزن تا قفل شود"
-                                            ),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (isLocked) Color(0xFF059669) else MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Surface(
-                                        color = if (isLocked) Color(0xFF059669) else accentColor.copy(alpha = 0.15f),
-                                        shape = RoundedCornerShape(10.dp)
-                                    ) {
-                                        Text(
-                                            text = if (isLocked) "قفل شد ✓" else "تثبیت کن",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (isLocked) Color.White else accentColor,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 data class ChartFamilyInfo(
     val id: Int,
     val nameFa: String,
@@ -6304,23 +5902,23 @@ data class ChartFamilyInfo(
 fun FifteenChartFamiliesGalleryCard(
     modifier: Modifier = Modifier
 ) {
-    val chartFamilies = remember {
+    val chartFamilies = run {
         listOf(
-            ChartFamilyInfo(1, "نمودار ستونی", "میله‌ای مقایسه‌ای", "مقایسه تولید ناخالص داخلی (GDP) در اقتصاد دهم و توزیع فراوانی داده‌های منفصل آمار", "ارتفاع ستون = مقدار متغیر؛ سریع‌ترین راه مقایسه مقادیر گسسته در ۱۰ ثانیه!", Color(0xFF3B82F6)),
-            ChartFamilyInfo(2, "نمودار خطی", "روند زمانی پیوسته", "سری‌های زمانی ریاضی و آمار ۳، تغییرات نرخ تورم و رشد جمعیت در جغرافیا", "شیب صعودی = رشد مثبت؛ شیب نزولی = افت؛ نقطه عطف = تغییر روند کلیدی!", Color(0xFF10B981)),
-            ChartFamilyInfo(3, "نمودار دایره‌ای", "قطاعی نسبتی ۳۶۰ درجه", "توزیع درصد سهم بازار در اقتصاد، ترکیب نیروهای کار و سهم حافظه در روان‌شناسی", "مجموع زوایا = ۳۶۰ درجه؛ درصد هر بخش = (زاویه / ۳۶۰) × ۱۰۰٪!", Color(0xFFF59E0B)),
-            ChartFamilyInfo(4, "نمودار میله‌ای افقی", "مقایسه سطحی طولی", "رتبه‌بندی هزینه‌های صریح و فرصت در اقتصاد و مقایسه متغیرها با کلمات طولانی", "مناسب برچسب‌های متنی بلند؛ طراحان کنکور برای رتبه‌بندی کشوری از آن استفاده می‌کنند.", Color(0xFF8B5CF6)),
-            ChartFamilyInfo(5, "نمودار پراکندگی", "پراکنش نقطه‌ای همبستگی", "بررسی همبستگی مستقیم و معکوس بین دو متغیر در آمار دهم و روان‌شناسی", "نقاط متمایل به بالا و راست = همبستگی مثبت (مستقیم)؛ متمایل به پایین = همبستگی منفی (معکوس)!", Color(0xFFEC4899)),
-            ChartFamilyInfo(6, "نمودار هیستوگرام", "توزیع فراوانی پیوسته", "دسته‌بندی داده‌های پیوسته و نمایش فراوانی گروه‌های سنی یا درصدهای امتحانات نهایی", "ستون‌های چسبیده به هم نشان‌دهنده پیوستگی متغیرها هستند؛ مساحت ستون = فراوانی دسته!", Color(0xFF06B6D4)),
-            ChartFamilyInfo(7, "نمودار مساحتی", "سطحی انباشته زیر خط", "نمایش تغییرات انباشته بودجه دولت، رشد کل تولید و منابع آب در جغرافیا", "فضای رنگی زیر خط = مقدار کل انباشته‌شده در طول زمان!", Color(0xFF14B8A6)),
-            ChartFamilyInfo(8, "نمودار راداری", "چندضلعی ارزیابی شایستگی", "ارزیابی شایستگی‌های ۶ ساحت سند تحول بنیادین در مصاحبه و آزمون فرهنگیان", "شعاع‌های چندضلعی = ابعاد مختلف؛ مساحت بیشتر = شایستگی همه‌جانبه معلمی!", Color(0xFF6366F1)),
-            ChartFamilyInfo(9, "نمودار حبابی", "حبابی سه‌متغیره", "مقایسه هم‌زمان ۳ متغیر (سود، ریسک و حجم سرمایه‌گذاری) در مسائل ریاضی اقتصاد", "مختصات مرکز حباب = دو متغیر اول؛ اندازه و قطر حباب = متغیر سوم (حجم/سرمایه)!", Color(0xFFD97706)),
-            ChartFamilyInfo(10, "نمودار جعبه‌ای", "جعبه‌ای پنج‌عددی و چارک‌ها", "نمایش چارک اول (Q1)، میانه (Q2)، چارک سوم (Q3)، دامنه میان‌چارکی و داده‌های پرت آمار", "خط وسط جعبه = میانه (Q2)؛ عرض جعبه = IQR = Q3 - Q1؛ نقاط بیرون = داده‌های پرت!", Color(0xFFEF4444)),
-            ChartFamilyInfo(11, "نمودار حرارتی", "طیفی شدت و تراکم", "تراکم جمعیت زیست‌بوم‌ها در جغرافیا و شدت استرس و هیجان در روان‌شناسی", "رنگ‌های گرم (قرمز/نارنجی) = تراکم و شدت بالا؛ رنگ‌های سرد (آبی) = شدت پایین!", Color(0xFFDC2626)),
-            ChartFamilyInfo(12, "نمودار قیفی", "قیف ریزش و فیلترهای گزینش", "مراحل تبادل هنجاری، جامعه‌پذیری و فیلترهای ۴ مرحله‌ای کانون ارزیابی فرهنگیان", "عرض هر مرحله در طول مسیر کاهش می‌یابد؛ نشان‌دهنده ریزش و خروجی نهایی!", Color(0xFF9333EA)),
-            ChartFamilyInfo(13, "نمودار درختی", "شاخه‌ای و پیش‌نیازها", "درختواره پیش‌نیازها، صیغه‌های ۱۴ گانه عربی، بحور عروضی و ساختار جامعه‌شناسی", "تقسیم کل به شاخه‌ها و برگ‌ها؛ ارتباط منطقی مفاهیم پایه با درسنامه!", Color(0xFF059669)),
-            ChartFamilyInfo(14, "نمودار گانت", "گاه‌شمار افقی زمان‌بندی", "خط زمانی عهدنامه‌های تاریخ، سبک‌های ادبی و برنامه‌ریزی هوشمند مطالعه", "محور افقی = زمان (ساعت/روز)؛ نوارهای رنگی = تقدم و تاخر فعالیت‌ها!", Color(0xFF2563EB)),
-            ChartFamilyInfo(15, "نمودار آبشاری", "مرحله‌ای سود و زیان", "تحلیل گام‌به‌گام سود ناخالص، هزینه‌های صریح، مالیات، استهلاک و سود ویژه در اقتصاد", "ستون‌های شناور مثبت و منفی تاثیر هر عامل را روی سود نهایی نشان می‌دهند!", Color(0xFF0284C7))
+            ChartFamilyInfo(1, "نمودار ستونی", "میله‌ای مقایسه‌ای", "مقایسه تولید ناخالص داخلی (GDP) در اقتصاد دهم و توزیع فراوانی داده‌های منفصل آمار", "ارتفاع ستون = مقدار متغیر؛ سریع‌ترین راه مقایسه مقادیر گسسته در ۱۰ ثانیه!", pxTone(0xFF3B82F6)),
+            ChartFamilyInfo(2, "نمودار خطی", "روند زمانی پیوسته", "سری‌های زمانی ریاضی و آمار ۳، تغییرات نرخ تورم و رشد جمعیت در جغرافیا", "شیب صعودی = رشد مثبت؛ شیب نزولی = افت؛ نقطه عطف = تغییر روند کلیدی!", pxTone(0xFF10B981)),
+            ChartFamilyInfo(3, "نمودار دایره‌ای", "قطاعی نسبتی ۳۶۰ درجه", "توزیع درصد سهم بازار در اقتصاد، ترکیب نیروهای کار و سهم حافظه در روان‌شناسی", "مجموع زوایا = ۳۶۰ درجه؛ درصد هر بخش = (زاویه / ۳۶۰) × ۱۰۰٪!", pxTone(0xFFF59E0B)),
+            ChartFamilyInfo(4, "نمودار میله‌ای افقی", "مقایسه سطحی طولی", "رتبه‌بندی هزینه‌های صریح و فرصت در اقتصاد و مقایسه متغیرها با کلمات طولانی", "مناسب برچسب‌های متنی بلند؛ طراحان کنکور برای رتبه‌بندی کشوری از آن استفاده می‌کنند.", pxTone(0xFF8B5CF6)),
+            ChartFamilyInfo(5, "نمودار پراکندگی", "پراکنش نقطه‌ای همبستگی", "بررسی همبستگی مستقیم و معکوس بین دو متغیر در آمار دهم و روان‌شناسی", "نقاط متمایل به بالا و راست = همبستگی مثبت (مستقیم)؛ متمایل به پایین = همبستگی منفی (معکوس)!", pxTone(0xFFEC4899)),
+            ChartFamilyInfo(6, "نمودار هیستوگرام", "توزیع فراوانی پیوسته", "دسته‌بندی داده‌های پیوسته و نمایش فراوانی گروه‌های سنی یا درصدهای امتحانات نهایی", "ستون‌های چسبیده به هم نشان‌دهنده پیوستگی متغیرها هستند؛ مساحت ستون = فراوانی دسته!", pxTone(0xFF06B6D4)),
+            ChartFamilyInfo(7, "نمودار مساحتی", "سطحی انباشته زیر خط", "نمایش تغییرات انباشته بودجه دولت، رشد کل تولید و منابع آب در جغرافیا", "فضای رنگی زیر خط = مقدار کل انباشته‌شده در طول زمان!", pxTone(0xFF14B8A6)),
+            ChartFamilyInfo(8, "نمودار راداری", "چندضلعی ارزیابی شایستگی", "ارزیابی شایستگی‌های ۶ ساحت سند تحول بنیادین در مصاحبه و آزمون فرهنگیان", "شعاع‌های چندضلعی = ابعاد مختلف؛ مساحت بیشتر = شایستگی همه‌جانبه معلمی!", pxTone(0xFF6366F1)),
+            ChartFamilyInfo(9, "نمودار حبابی", "حبابی سه‌متغیره", "مقایسه هم‌زمان ۳ متغیر (سود، ریسک و حجم سرمایه‌گذاری) در مسائل ریاضی اقتصاد", "مختصات مرکز حباب = دو متغیر اول؛ اندازه و قطر حباب = متغیر سوم (حجم/سرمایه)!", pxTone(0xFFD97706)),
+            ChartFamilyInfo(10, "نمودار جعبه‌ای", "جعبه‌ای پنج‌عددی و چارک‌ها", "نمایش چارک اول (Q1)، میانه (Q2)، چارک سوم (Q3)، دامنه میان‌چارکی و داده‌های پرت آمار", "خط وسط جعبه = میانه (Q2)؛ عرض جعبه = IQR = Q3 - Q1؛ نقاط بیرون = داده‌های پرت!", pxTone(0xFFEF4444)),
+            ChartFamilyInfo(11, "نمودار حرارتی", "طیفی شدت و تراکم", "تراکم جمعیت زیست‌بوم‌ها در جغرافیا و شدت استرس و هیجان در روان‌شناسی", "رنگ‌های گرم (قرمز/نارنجی) = تراکم و شدت بالا؛ رنگ‌های سرد (آبی) = شدت پایین!", pxTone(0xFFDC2626)),
+            ChartFamilyInfo(12, "نمودار قیفی", "قیف ریزش و فیلترهای گزینش", "مراحل تبادل هنجاری، جامعه‌پذیری و فیلترهای ۴ مرحله‌ای کانون ارزیابی فرهنگیان", "عرض هر مرحله در طول مسیر کاهش می‌یابد؛ نشان‌دهنده ریزش و خروجی نهایی!", pxTone(0xFF9333EA)),
+            ChartFamilyInfo(13, "نمودار درختی", "شاخه‌ای و پیش‌نیازها", "درختواره پیش‌نیازها، صیغه‌های ۱۴ گانه عربی، بحور عروضی و ساختار جامعه‌شناسی", "تقسیم کل به شاخه‌ها و برگ‌ها؛ ارتباط منطقی مفاهیم پایه با درسنامه!", pxTone(0xFF059669)),
+            ChartFamilyInfo(14, "نمودار گانت", "گاه‌شمار افقی زمان‌بندی", "خط زمانی عهدنامه‌های تاریخ، سبک‌های ادبی و برنامه‌ریزی هوشمند مطالعه", "محور افقی = زمان (ساعت/روز)؛ نوارهای رنگی = تقدم و تاخر فعالیت‌ها!", pxTone(0xFF2563EB)),
+            ChartFamilyInfo(15, "نمودار آبشاری", "مرحله‌ای سود و زیان", "تحلیل گام‌به‌گام سود ناخالص، هزینه‌های صریح، مالیات، استهلاک و سود ویژه در اقتصاد", "ستون‌های شناور مثبت و منفی تاثیر هر عامل را روی سود نهایی نشان می‌دهند!", pxTone(0xFF0284C7))
         )
     }
 
@@ -6357,7 +5955,7 @@ fun FifteenChartFamiliesGalleryCard(
                             Icon(
                                 imageVector = Icons.Default.BarChart,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = pxTone(0xFFFFFFFF),
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -6413,12 +6011,7 @@ fun FifteenChartFamiliesGalleryCard(
                                 fontSize = 12.sp
                             )
                         },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = item.color,
-                            selectedLabelColor = Color.White,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                            labelColor = MaterialTheme.colorScheme.onSurface
-                        ),
+                        colors = FilterChipDefaults.filterChipColors(),
                         shape = RoundedCornerShape(10.dp)
                     )
                 }
@@ -6512,7 +6105,7 @@ fun FifteenChartFamiliesGalleryCard(
                                         size = Size(barW, bh)
                                     )
                                     drawRect(
-                                        color = Color.White.copy(alpha = 0.4f),
+                                        color = pxTone(0xFFFFFFFF).copy(alpha = 0.4f),
                                         topLeft = Offset((i + 0.5f) * barW, h - bh),
                                         size = Size(barW, bh),
                                         style = Stroke(width = 2f)
@@ -6616,8 +6209,8 @@ fun FifteenChartFamiliesGalleryCard(
                             15 -> { // Waterfall Chart
                                 val barW = w / 6f
                                 drawRect(c.copy(alpha = 0.9f), Offset(barW * 0.5f, h * 0.4f), Size(barW * 0.8f, h * 0.5f))
-                                drawRect(Color(0xFFEF4444).copy(alpha = 0.8f), Offset(barW * 1.8f, h * 0.4f), Size(barW * 0.8f, h * 0.2f))
-                                drawRect(Color(0xFFEF4444).copy(alpha = 0.8f), Offset(barW * 3.1f, h * 0.6f), Size(barW * 0.8f, h * 0.15f))
+                                drawRect(pxTone(0xFFEF4444).copy(alpha = 0.8f), Offset(barW * 1.8f, h * 0.4f), Size(barW * 0.8f, h * 0.2f))
+                                drawRect(pxTone(0xFFEF4444).copy(alpha = 0.8f), Offset(barW * 3.1f, h * 0.6f), Size(barW * 0.8f, h * 0.15f))
                                 drawRect(c, Offset(barW * 4.4f, h * 0.55f), Size(barW * 0.8f, h * 0.35f))
                             }
                         }
@@ -6625,14 +6218,14 @@ fun FifteenChartFamiliesGalleryCard(
 
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color.Black.copy(alpha = 0.65f),
+                        color = pxTone(0xFF000000).copy(alpha = 0.65f),
                         modifier = Modifier.align(Alignment.BottomEnd)
                     ) {
                         Text(
                             text = "${activeFamily.nameFa} • ${activeFamily.typeDescriptorFa}",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = pxTone(0xFFFFFFFF),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
@@ -6666,8 +6259,8 @@ fun FifteenChartFamiliesGalleryCard(
 
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = Color(0xFFF59E0B).copy(alpha = 0.1f),
-                border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.4f)),
+                color = pxTone(0xFFF59E0B).copy(alpha = 0.1f),
+                border = BorderStroke(1.dp, pxTone(0xFFF59E0B).copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -6678,13 +6271,13 @@ fun FifteenChartFamiliesGalleryCard(
                         text = "⚡ شگرد تست‌زنی و کد رمزی:",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFFB45309)
+                        color = pxTone(0xFFB45309)
                     )
                     Text(
                         text = activeFamily.shortcutTip,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF78350F)
+                        color = pxTone(0xFF78350F)
                     )
                 }
             }

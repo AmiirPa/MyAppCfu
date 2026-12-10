@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -92,11 +93,11 @@ enum class GoldenPointLevel(
     TRAFFIC_RED(
         levelNameFa = "چراغ قرمز: دام و تله مرگبار طراح",
         iconVector = Icons.Default.WarningAmber,
-        primaryColor = Color(0xFFDC2626),
-        darkPrimaryColor = Color(0xFFF87171),
-        lightBgColor = Color(0xFFFEF2F2),
-        darkBgColor = Color(0xFF2A1215),
-        markerHighlightColor = Color(0xFFFECACA),
+        primaryColor = pxHue(0xFFDC2626),
+        darkPrimaryColor = pxHue(0xFFF87171),
+        lightBgColor = pxHue(0xFFFEF2F2),
+        darkBgColor = pxHue(0xFF2A1215),
+        markerHighlightColor = pxHue(0xFFFECACA),
         trafficEmoji = "🔴"
     ),
 
@@ -106,11 +107,11 @@ enum class GoldenPointLevel(
     TRAFFIC_YELLOW(
         levelNameFa = "چراغ زرد: نکته احتیاطی و شگرد رد گزینه",
         iconVector = Icons.Default.Bolt,
-        primaryColor = Color(0xFFD97706),
-        darkPrimaryColor = Color(0xFFFBBF24),
-        lightBgColor = Color(0xFFFFFBEB),
-        darkBgColor = Color(0xFF2B1D0E),
-        markerHighlightColor = Color(0xFFFEF08A),
+        primaryColor = pxHue(0xFFD97706),
+        darkPrimaryColor = pxHue(0xFFFBBF24),
+        lightBgColor = pxHue(0xFFFFFBEB),
+        darkBgColor = pxHue(0xFF2B1D0E),
+        markerHighlightColor = pxHue(0xFFFEF08A),
         trafficEmoji = "🟡"
     ),
 
@@ -120,11 +121,11 @@ enum class GoldenPointLevel(
     TRAFFIC_GREEN(
         levelNameFa = "چراغ سبز: قاعده قطعی و تست‌ساز",
         iconVector = Icons.Default.CheckCircle,
-        primaryColor = Color(0xFF059669),
-        darkPrimaryColor = Color(0xFF34D399),
-        lightBgColor = Color(0xFFECFDF5),
-        darkBgColor = Color(0xFF0D2820),
-        markerHighlightColor = Color(0xFFA7F3D0),
+        primaryColor = pxHue(0xFF059669),
+        darkPrimaryColor = pxHue(0xFF34D399),
+        lightBgColor = pxHue(0xFFECFDF5),
+        darkBgColor = pxHue(0xFF0D2820),
+        markerHighlightColor = pxHue(0xFFA7F3D0),
         trafficEmoji = "🟢"
     ),
 
@@ -134,11 +135,11 @@ enum class GoldenPointLevel(
     GOLDEN_STAR(
         levelNameFa = "ستاره طلایی: شاه‌کلید رتبه‌ساز کنکور",
         iconVector = Icons.Default.Star,
-        primaryColor = Color(0xFFCA8A04),
-        darkPrimaryColor = Color(0xFFFACC15),
-        lightBgColor = Color(0xFFFFFBEB),
-        darkBgColor = Color(0xFF2B210E),
-        markerHighlightColor = Color(0xFFFDE68A),
+        primaryColor = pxHue(0xFFCA8A04),
+        darkPrimaryColor = pxHue(0xFFFACC15),
+        lightBgColor = pxHue(0xFFFFFBEB),
+        darkBgColor = pxHue(0xFF2B210E),
+        markerHighlightColor = pxHue(0xFFFDE68A),
         trafficEmoji = "⭐"
     ),
 
@@ -148,11 +149,11 @@ enum class GoldenPointLevel(
     CONCEPT_LAMP(
         levelNameFa = "چراغ اندیشه: نکته مفهومی عمیق",
         iconVector = Icons.Default.Lightbulb,
-        primaryColor = Color(0xFF2563EB),
-        darkPrimaryColor = Color(0xFF60A5FA),
-        lightBgColor = Color(0xFFEFF6FF),
-        darkBgColor = Color(0xFF112240),
-        markerHighlightColor = Color(0xFFBFDBFE),
+        primaryColor = pxHue(0xFF2563EB),
+        darkPrimaryColor = pxHue(0xFF60A5FA),
+        lightBgColor = pxHue(0xFFEFF6FF),
+        darkBgColor = pxHue(0xFF112240),
+        markerHighlightColor = pxHue(0xFFBFDBFE),
         trafficEmoji = "💡"
     );
 
@@ -259,7 +260,7 @@ fun GoldenKeyPointCalloutCard(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = backgroundColor),
             border = BorderStroke(1.5.dp, animatedBorderColor),
-            elevation = CardDefaults.cardElevation(defaultElevation = if (localHighlightActive) 2.dp else 1.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth()
@@ -269,12 +270,7 @@ fun GoldenKeyPointCalloutCard(
                     modifier = Modifier
                         .width(6.dp)
                         .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    accentColor,
-                                    accentColor.copy(alpha = 0.5f)
-                                )
-                            )
+                            androidx.compose.ui.graphics.SolidColor(accentColor)
                         )
                 )
 
@@ -454,76 +450,3 @@ fun GoldenKeyPointCalloutCard(
     }
 }
 
-/**
- * کامپوننت گروهی نمایش چراغ‌های راهنمای درسنامه:
- * مجموعه‌ای فشرده از ۳ چراغ راهنما (قرمز، زرد، سبز) در یک قاب جذاب
- */
-@Composable
-fun TrafficLightsLessonSummaryCard(
-    redTrapPoint: String,
-    yellowCautionPoint: String,
-    greenGuaranteedPoint: String,
-    modifier: Modifier = Modifier,
-    cardTitle: String = "🚦 چراغ راهنمای کنکور: تله‌ها، احتیاط‌ها و قواعد قطعی"
-) {
-    val responsive = LocalResponsiveDimens.current
-
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(responsive.cardCornerRadius),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
-        tonalElevation = 2.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(responsive.cardInnerPadding),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // سربرگ چراغ راهنما
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    color = Color(0xFF1E293B),
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.size(28.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "🚦",
-                            fontSize = 15.sp
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = cardTitle,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
-            // ۱. چراغ قرمز: تله خطرناک
-            GoldenKeyPointCalloutCard(
-                keyPointText = redTrapPoint,
-                level = GoldenPointLevel.TRAFFIC_RED,
-                tags = listOf("تله_طراح", "چراغ_قرمز", "کنکور")
-            )
-
-            // ۲. چراغ زرد: احتیاط و رد گزینه
-            GoldenKeyPointCalloutCard(
-                keyPointText = yellowCautionPoint,
-                level = GoldenPointLevel.TRAFFIC_YELLOW,
-                tags = listOf("شگرد_رد_گزینه", "چراغ_زرد")
-            )
-
-            // ۳. چراغ سبز: قاعده قطعی
-            GoldenKeyPointCalloutCard(
-                keyPointText = greenGuaranteedPoint,
-                level = GoldenPointLevel.TRAFFIC_GREEN,
-                tags = listOf("قاعده_قطعی", "چراغ_سبز", "۱۰۰_درصد")
-            )
-        }
-    }
-}

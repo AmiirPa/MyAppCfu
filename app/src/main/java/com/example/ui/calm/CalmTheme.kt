@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.example.ui.theme.LocalAppThemeController
 import com.example.ui.calm.ds.amoledBlack
 import com.example.ui.calm.ds.toMinimalModern
+import ir.konkur.planner.ui.theme.blackSurfaces
 
 /*
  * طراحی مدرن و خوانا (Modern Editorial Academic UI)
@@ -117,8 +118,10 @@ private val CalmDark: ColorScheme = darkColorScheme(
 )
 
 /** رنگ «درست» واضح برای بازخورد سؤال‌ها و تکمیل درس‌ها. */
-val CalmSuccess: Color @Composable get() =
-    if (MaterialTheme.colorScheme.background.red < 0.5f) Color(0xFF34D399) else Color(0xFF059669)
+val CalmSuccess: Color @Composable get() = with(ir.konkur.planner.ui.theme.HarmonyHelper) {
+    // سبز «درست» هماهنگ با طرح تُنال (فام کمی به‌سوی رنگ اصلی، تُن مناسب روز/شب)
+    Color(0xFF1E8E4E).harmonizedFor(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.background.red < 0.5f)
+}
 
 val CalmShapes = calmShapes(1f)
 
@@ -132,13 +135,16 @@ fun calmShapes(factor: Float): Shapes = Shapes(
     extraLarge = RoundedCornerShape((32 * factor).dp)
 )
 
-/** گوشه‌های مینیمال مدرن (سبک پیکسل): ۸/۱۲/۱۶/۲۴/۲۸ — برگه‌ها و پنجره‌ها ۲۸. */
+/**
+ * گوشه‌های Material 3 Expressive (سبک پیکسل): ۸/۱۲/۲۰/۲۴/۳۲ — کارت‌ها ۲۴، پنجره‌ها و برگه‌های پایین ۳۲،
+ * دکمه‌ها کپسولی (پیش‌فرض خود Button).
+ */
 val minimalShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
+    medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    extraLarge = RoundedCornerShape(32.dp)
 )
 
 /** نسخهٔ مشکی خالص (AMOLED) سطح‌های تیره برای صفحه‌های OLED. */
@@ -200,20 +206,21 @@ private fun calmTypography(
     }
     // ui-beauty: مقیاس تایپوگرافی فارسی — عنوان‌ها با پله‌های واضح‌تر، متن بدنه با فاصلهٔ خط
     // سخاوتمندانه (~۱٫۷۵ برابر) چون حروف فارسی نقطه و دندانه‌های زیاد بالا/پایین خط دارند.
+    // Material 3 Expressive: عنوان‌ها درشت‌تر و پررنگ‌تر (emphasized)، متن بدنه با فاصلهٔ خط سخاوتمندانهٔ فارسی.
     return Typography(
-        displayLarge = s(40, 54, FontWeight.Bold, isUiChrome = true),
-        displayMedium = s(34, 46, FontWeight.Bold, isUiChrome = true),
-        displaySmall = s(28, 40, FontWeight.Bold, isUiChrome = true),
-        headlineLarge = s(26, 38, FontWeight.Bold, isUiChrome = true),
-        headlineMedium = s(22, 33, FontWeight.Bold, isUiChrome = true),
-        headlineSmall = s(19, 29, FontWeight.Bold, isUiChrome = true),
-        titleLarge = s(18, 27, FontWeight.Bold, isUiChrome = true),
-        titleMedium = s(15, 24, FontWeight.SemiBold, isUiChrome = true),
-        titleSmall = s(13, 21, FontWeight.Medium, isUiChrome = true),
+        displayLarge = s(44, 58, FontWeight.Bold, isUiChrome = true),
+        displayMedium = s(38, 52, FontWeight.Bold, isUiChrome = true),
+        displaySmall = s(32, 44, FontWeight.Bold, isUiChrome = true),
+        headlineLarge = s(30, 42, FontWeight.Bold, isUiChrome = true),
+        headlineMedium = s(26, 37, FontWeight.Bold, isUiChrome = true),
+        headlineSmall = s(22, 32, FontWeight.Bold, isUiChrome = true),
+        titleLarge = s(19, 29, FontWeight.Bold, isUiChrome = true),
+        titleMedium = s(16, 25, FontWeight.SemiBold, isUiChrome = true),
+        titleSmall = s(14, 22, FontWeight.SemiBold, isUiChrome = true),
         bodyLarge = s(16, 28),
         bodyMedium = s(14, 24),
         bodySmall = s(12, 20, isUiChrome = true),
-        labelLarge = s(13, 20, FontWeight.Medium, isUiChrome = true),
+        labelLarge = s(14, 20, FontWeight.SemiBold, isUiChrome = true),
         labelMedium = s(12, 18, FontWeight.Medium, isUiChrome = true),
         labelSmall = s(11, 16, FontWeight.Medium, isUiChrome = true)
     )
@@ -249,9 +256,8 @@ class CalmPrefs(context: Context) {
     /** پیش‌فرض برای کاربر تازه «از صفر» است (درخواست امیر، ۱۰ آذر ۱۴۰۵): فقط انتخاب صریح «بلدم» آن را خاموش می‌کند. */
     val fromZero: Boolean get() = startLevel != StartLevel.KNOWS_BASICS
 
-    /** ظاهر «مینیمال مدرن» (پیش‌فرض روشن). خاموش ← ظاهر قبلی دقیقاً برمی‌گردد. */
-    var minimalModern by mutableStateOf(prefs.getBoolean(KEY_MINIMAL_MODERN, true))
-        private set
+    /** نسخهٔ ۵۹: ظاهر پیکسل / Material 3 Expressive تنها ظاهر برنامه است (کلید قدیمی دیگر اثری ندارد). */
+    val minimalModern: Boolean get() = true
 
     /** ترتیب فهرست درس‌ها (مشترک بین همهٔ فهرست‌ها)؛ پیش‌فرض «ضریب». */
     var subjectSort by mutableStateOf(SubjectSort.fromName(prefs.getString(KEY_SUBJECT_SORT, null)))
@@ -262,10 +268,6 @@ class CalmPrefs(context: Context) {
         prefs.edit().putString(KEY_SUBJECT_SORT, value.name).apply()
     }
 
-    fun updateMinimalModern(value: Boolean) {
-        minimalModern = value
-        prefs.edit().putBoolean(KEY_MINIMAL_MODERN, value).apply()
-    }
 
     fun updatePalette(value: com.example.ui.calm.ds.CalmPalette) {
         palette = value
@@ -330,23 +332,20 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val ui = com.example.ui.theme.rememberUiPrefs()
     val amoled = dark && ui.amoledBlack
     val calmPalette = prefs.palette
-    val minimal = prefs.minimalModern
-    val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled, minimal) {
-        val base = if (dynamicEnabled) {
-            // Material You واقعی: همهٔ نقش‌های رنگ از تصویر زمینه می‌آیند.
-            (if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
-            else androidx.compose.material3.dynamicLightColorScheme(context)).copy(surfaceTint = Color.Transparent)
+    val colorScheme = remember(dark, dynamicEnabled, calmPalette, context, amoled) {
+        // Pixel / Material 3 Expressive: یک طرح تُنال کامل — یا رنگ پویای سیستم (Material You)، یا ساخته‌شده از
+        // رنگ پایهٔ پالت انتخابی. همهٔ سطح‌ها نقش‌های surfaceContainer*، تأکیدها فقط اصلی/دوم/سوم.
+        if (dynamicEnabled) {
+            val d = if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
+            else androidx.compose.material3.dynamicLightColorScheme(context)
+            if (amoled) d.blackSurfaces() else d
         } else {
-            calmPalette.scheme(dark)
-        }
-        when {
-            // مینیمال مدرن: پلکان خنثی + فقط یک رنگ تأکیدی (رنگ اصلی پالت/رنگ پویا).
-            // مینیمال مدرن (سبک پیکسل): رنگ پویا یا پالت، با پله‌های تُنال واضح‌تر
-            minimal -> if (amoled) base.amoledBlack() else base.toMinimalModern(dark, dynamicEnabled)
-            amoled -> base.amoledBlack()
-            else -> base
+            calmPalette.scheme(dark, black = amoled)
         }
     }
+
+    // Pixel: رنگ‌های معنایی ثابت (نمودارها، نقشه‌ها) با همین طرح هماهنگ و در شب وارونه می‌شوند
+    ir.konkur.planner.ui.theme.PxToneSync(colorScheme)
 
     // تایپوگرافی: فونت، اندازه، فاصلهٔ خطوط و پررنگی از تنظیمات می‌آیند.
     val layoutDirection = if (controller.appLanguage == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
@@ -382,7 +381,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
         LocalCalmPrefs provides prefs,
-        com.example.ui.calm.ds.LocalMinimalModern provides minimal,
+        com.example.ui.calm.ds.LocalMinimalModern provides true,
         com.example.ui.calm.reading.LocalArabicFont provides arabicFontSpec,
         androidx.compose.ui.platform.LocalDensity provides responsiveDensity,
         com.example.ui.calm.art.backgrounds.LocalAppBackground provides com.example.ui.calm.art.backgrounds.rememberBackgroundPrefs().kind
@@ -390,7 +389,7 @@ fun CalmTheme(content: @Composable () -> Unit) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
-            shapes = remember(ui.cornerStyle, minimal) { if (minimal) minimalShapes else calmShapes(ui.cornerStyle.factor) }
+            shapes = minimalShapes
         ) {
             ProvideTextStyle(typography.bodyMedium) { content() }
         }

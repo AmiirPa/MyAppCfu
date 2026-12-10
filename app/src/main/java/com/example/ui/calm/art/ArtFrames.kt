@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -93,7 +94,7 @@ fun ArtHeaderStrip(
                 Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.92f)),
                 contentAlignment = Alignment.Center
             ) {
-                AnimatedGlyph(glyph, gradient[0], Modifier.size(32.dp), color2 = lerp(accent, Color(0xFFFFB300), 0.5f))
+                AnimatedGlyph(glyph, gradient[0], Modifier.size(32.dp), color2 = lerp(accent, pxHue(0xFFFFB300), 0.5f))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -107,34 +108,6 @@ fun ArtHeaderStrip(
                 trailing()
             }
         }
-    }
-}
-
-/** قاب کامل: سربرگ مصوّر + بدنهٔ روی سطح، گوشه‌های ۲۸ و هالهٔ تیره. */
-@Composable
-fun ArtSectionFrame(
-    title: String,
-    subtitle: String?,
-    accent: Color,
-    glyph: GlyphKind,
-    modifier: Modifier = Modifier,
-    tag: String? = null,
-    content: @Composable () -> Unit
-) {
-    val c = MaterialTheme.colorScheme
-    val dark = c.background.red < 0.5f
-    val minimal = com.example.ui.calm.ds.minimalModern()
-    val shape = RoundedCornerShape(if (minimal) com.example.ui.calm.ds.Minimal.card else 28.dp)
-    Column(
-        modifier
-            .fillMaxWidth()
-            .then(if (minimal) Modifier else Modifier.darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 28.dp, spread = 8.dp))
-            .clip(shape)
-            .background(if (minimal) (if (dark) c.surfaceContainerHigh else c.surfaceContainer) else if (dark) c.surfaceContainerHigh else c.surfaceContainerLowest)
-            .let { if (tag != null) it.testTag(tag) else it }
-    ) {
-        ArtHeaderStrip(title, subtitle, accent, glyph)
-        Box(Modifier.fillMaxWidth().padding(12.dp)) { content() }
     }
 }
 

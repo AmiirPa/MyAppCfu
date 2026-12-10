@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -207,12 +208,7 @@ fun MasterKonkoorRoadmapScreen(
             val activeNavItem = roadmapNavItems.firstOrNull { it.first == selectedMainTab } ?: roadmapNavItems[0]
             val secondaryContainerColor = MaterialTheme.colorScheme.secondaryContainer
             val headerBrush = remember(headerAccent, secondaryContainerColor) {
-                Brush.linearGradient(
-                    listOf(
-                        headerAccent.copy(alpha = 0.16f),
-                        secondaryContainerColor.copy(alpha = 0.28f)
-                    )
-                )
+                androidx.compose.ui.graphics.SolidColor(headerAccent.copy(alpha = 0.16f))
             }
 
             Row(
@@ -452,232 +448,6 @@ fun MasterKonkoorRoadmapScreen(
     }
 }
 
-// ==========================================
-// COMPONENT 1: HERO PROGRESS CARD
-// ==========================================
-@Composable
-private fun RoadmapHeroProgressCard(
-    completedSteps: Int,
-    totalSteps: Int,
-    progressPct: Int
-) {
-    val heroAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.70f)
-                    )
-                ),
-                RoundedCornerShape(24.dp)
-            ),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.primary,
-                        shape = CircleShape,
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Default.Explore,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
-                    Column {
-                        Text(
-                            text = "نقشه راه رتبه‌ساز کنکور و فرهنگیان",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                        Text(
-                            text = "مسیر زنجیره‌ای از زیرِ منفی صفر تا تراز بالای ۹۵۰۰",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = heroAccent
-                ) {
-                    Text(
-                        text = "${BidiFormatter.toPersianDigits(progressPct.toString())}٪ طی شده",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black,
-                        maxLines = 1,
-                        softWrap = false,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
-                }
-            }
-
-            LinearProgressIndicator(
-                progress = { (progressPct / 100f).coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(9.dp)
-                    .clip(RoundedCornerShape(6.dp)),
-                color = heroAccent,
-                trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "گام‌های فتح‌شده: ${BidiFormatter.toPersianDigits(completedSteps.toString())} از ${BidiFormatter.toPersianDigits(totalSteps.toString())} ایستگاه",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Text(
-                    text = if (progressPct >= 80) "🏆 در آستانه رتبه تک‌رقمی!" else if (progressPct >= 40) "🚀 موتور روشن شد، ادامه بده!" else "🌱 قدم اول رو محکم بردار",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-    }
-}
-
-// ==========================================
-// COMPONENT 2: STUDENT LEVEL SELECTOR
-// ==========================================
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun StudentLevelDetectorCard(
-    selectedLevel: Int,
-    onSelectLevel: (Int) -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Default.AltRoute,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "الان در چه سطحی هستی؟ (انتخاب کن تا مسیرت روشن بشه):",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                FilterChip(
-                    selected = selectedLevel == 0,
-                    onClick = { onSelectLevel(0) },
-                    label = { Text("🌟 کل مسیر (۲۰ گام)") }
-                )
-                FilterChip(
-                    selected = selectedLevel == 1,
-                    onClick = { onSelectLevel(1) },
-                    label = { Text("🔴 زیرِ زیرِ صفر (همه چی یادم رفته)") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                )
-                FilterChip(
-                    selected = selectedLevel == 2,
-                    onClick = { onSelectLevel(2) },
-                    label = { Text("🟡 متوسط (قواعد رو قاطی می‌کنم)") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
-                )
-                FilterChip(
-                    selected = selectedLevel == 3,
-                    onClick = { onSelectLevel(3) },
-                    label = { Text("🟢 هدفم فقط فرهنگیانه") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                )
-                FilterChip(
-                    selected = selectedLevel == 4,
-                    onClick = { onSelectLevel(4) },
-                    label = { Text("🟣 دنبال رتبه زیر ۱۰۰ هستم") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                )
-            }
-
-            AnimatedVisibility(
-                visible = selectedLevel != 0,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    val adviceText = when (selectedLevel) {
-                        1 -> "🎯 نقشه راه به فاز ۰ (پیش‌نیازهای شالوده بتنی) محدود شد: از عربی و زبان صفر شروع کن، تا وقتی صیغه‌ها و ساختار جمله را نفهمیدی سراغ تست نرو!"
-                        2 -> "🎯 نقشه راه به فاز ۱ (ستون‌های دهم و یازدهم) محدود شد: تمرکزت را بگذار روی ۸ باب عربی، ۲۴ آرایه ادبی فنون و مسائل چشمی ۵ ثانیه‌ای اقتصاد!"
-                        3 -> "🎯 نقشه راه به فاز فرهنگیان محدود شد: پکیج طلایی آزمون اختصاصی تربیت معلم، هوش تحلیلی و مهارت‌های معلمی استاد قرائتی هایلایت شد!"
-                        4 -> "🎯 نقشه راه به فاز ۳ (جعبه‌ابزار سرعت و رتبه تک‌رقمی) محدود شد: تکنیک ضربدر-منها، زمان‌های نقصانی و شبیه‌سازی کنکورهای اخیر را اجرا کن!"
-                        else -> ""
-                    }
-                    Text(
-                        text = adviceText,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(10.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-    }
-}
-
-// ==========================================
-// COMPONENT 3: ROADMAP INTRO CARD
-// ==========================================
 @Composable
 private fun RoadmapGuidanceIntroCard() {
     Card(
@@ -718,13 +488,7 @@ private fun RoadmapStepCard(
     onNavigateLab: () -> Unit
 ) {
     val stepAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
-    val stepBrush = Brush.verticalGradient(
-        listOf(
-            MaterialTheme.colorScheme.surface,
-            if (isCompleted) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-        )
-    )
+    val stepBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.surface)
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -732,7 +496,7 @@ private fun RoadmapStepCard(
             .testTag("step_card_${step.id}"),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isCompleted) 0.dp else 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -791,9 +555,7 @@ private fun RoadmapStepCard(
                     modifier = Modifier
                         .size(36.dp)
                         .background(
-                            Brush.linearGradient(
-                                listOf(stepAccent.copy(alpha = 0.85f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                            ),
+                            androidx.compose.ui.graphics.SolidColor(stepAccent.copy(alpha = 0.85f)),
                             CircleShape
                         ),
                     contentAlignment = Alignment.Center
@@ -882,9 +644,7 @@ private fun RoadmapStepCard(
                             .weight(1f)
                             .height(48.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(stepAccent.copy(alpha = 0.90f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                                ),
+                                androidx.compose.ui.graphics.SolidColor(stepAccent.copy(alpha = 0.90f)),
                                 RoundedCornerShape(16.dp)
                             ),
                         shape = RoundedCornerShape(16.dp),
@@ -901,9 +661,7 @@ private fun RoadmapStepCard(
                             .weight(1f)
                             .height(48.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(stepAccent.copy(alpha = 0.90f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                                ),
+                                androidx.compose.ui.graphics.SolidColor(stepAccent.copy(alpha = 0.90f)),
                                 RoundedCornerShape(16.dp)
                             ),
                         shape = RoundedCornerShape(16.dp),
@@ -1024,18 +782,13 @@ private fun DiagnosticTroubleCard(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.surface,
-                        trouble.badgeColor.copy(alpha = 0.12f)
-                    )
-                ),
+                androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.surface),
                 RoundedCornerShape(20.dp)
             )
             .testTag("diagnostic_card_${trouble.id}"),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1335,7 +1088,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_01_arabic_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 1,
         stepTitle = "الفبای عربی، ۶ علامت ریز، فاعل و مفعول، ضمایر متصل و منفصل",
         subjectId = "arabic",
@@ -1351,7 +1104,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_02_english_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 2,
         stepTitle = "قطار ۳ واگنه انگلیسی (Subject-Verb-Object) + رادار زمان‌ها بدون ترجمه",
         subjectId = "english",
@@ -1367,7 +1120,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_03_fonoon_arooz_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 3,
         stepTitle = "عروض و قافیه از کلاس اول دبستان: هجابندی صامت و مصوت بدون خواندن آواز",
         subjectId = "arooz",
@@ -1383,7 +1136,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_04_math_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 4,
         stepTitle = "ریاضی از اول دبستان: جدول ضرب، کسرها، پرانتزها و علامت منفی",
         subjectId = "math",
@@ -1399,7 +1152,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_05_logic_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 5,
         stepTitle = "منطق دهم از صفر: تصور در برابر تصدیق، تعریف لغوی و مفهومی",
         subjectId = "logic",
@@ -1415,7 +1168,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_06_history_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 6,
         stepTitle = "خط زمان زنجیره‌ای تاریخ ایران: از هخامنشی تا پایان قاجار",
         subjectId = "history",
@@ -1433,7 +1186,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_07_arabic_8_baabs",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 7,
         stepTitle = "۸ باب ثلاثی مزید عربی با قالب‌های روزمره فارسی + تشخیص ماضی/مضارع/مصدر",
         subjectId = "arabic",
@@ -1449,7 +1202,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_08_fonoon_arayeha",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 8,
         stepTitle = "۲۴ آرایه ادبی (تشبیه، استعاره، مجاز، کنایه، ایهام) و سبک خراسانی و عراقی",
         subjectId = "fonoon",
@@ -1465,7 +1218,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_09_sociology_1_2",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 9,
         stepTitle = "جامعه‌شناسی ۱ و ۲: ۳ عینک تبیینی، تفسیری و انتقادی + کنش و جهان‌های اجتماعی",
         subjectId = "sociology",
@@ -1481,7 +1234,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_10_psychology_11",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 10,
         stepTitle = "روان‌شناسی یازدهم: رشد پیاژه، حافظه، فراموشی، انگیزش و استرس",
         subjectId = "psychology",
@@ -1497,7 +1250,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_11_economics_10",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 11,
         stepTitle = "اقتصاد دهم: حل ۵ ثانیه‌ای مسائل مالیات تصاعدی، نقطه سربه‌سر، سود و استهلاک",
         subjectId = "economics",
@@ -1513,7 +1266,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_12_philosophy_11",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 12,
         stepTitle = "فلسفه یازدهم: حیرت، چیستی معرفت، سقراط، افلاطون و ارسطو",
         subjectId = "philosophy",
@@ -1531,7 +1284,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_13_twelfth_nahaee",
         phaseNumber = 2,
         phaseTitle = "فاز ۲: دوازدهم و آزمون فرهنگیان",
-        phaseBadgeColor = Color(0xFF10B981),
+        phaseBadgeColor = pxTone(0xFF10B981),
         stepIndex = 13,
         stepTitle = "دروس دوازدهم برای معدل ۲۰ نهایی (عربی ۳، فنون ۳، فلسفه ۲، سلامت و هویت)",
         subjectId = "fonoon",
@@ -1547,7 +1300,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_14_farhangian_aptitude",
         phaseNumber = 2,
         phaseTitle = "فاز ۲: دوازدهم و آزمون فرهنگیان",
-        phaseBadgeColor = Color(0xFF10B981),
+        phaseBadgeColor = pxTone(0xFF10B981),
         stepIndex = 14,
         stepTitle = "بسته هوش و استعداد معلمی: درک متن، استدلال تحلیلی، تجسم فضایی و روابط منطقی",
         subjectId = "farhangian",
@@ -1563,7 +1316,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_15_farhangian_tarbiat",
         phaseNumber = 2,
         phaseTitle = "فاز ۲: دوازدهم و آزمون فرهنگیان",
-        phaseBadgeColor = Color(0xFF10B981),
+        phaseBadgeColor = pxTone(0xFF10B981),
         stepIndex = 15,
         stepTitle = "تعلیم و تربیت اسلامی + کتاب مهارت معلمی استاد قرائتی",
         subjectId = "farhangian",
@@ -1579,7 +1332,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_16_dini_comprehensive",
         phaseNumber = 2,
         phaseTitle = "فاز ۲: دوازدهم و آزمون فرهنگیان",
-        phaseBadgeColor = Color(0xFF10B981),
+        phaseBadgeColor = pxTone(0xFF10B981),
         stepIndex = 16,
         stepTitle = "دین و زندگی جامع: کدگذاری پیام آیات، روابط علت و معلولی و شأن نزول",
         subjectId = "dini",
@@ -1597,7 +1350,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_17_cross_minus_technique",
         phaseNumber = 3,
         phaseTitle = "فاز ۳: جعبه‌ابزار رتبه برتری",
-        phaseBadgeColor = Color(0xFF8B5CF6),
+        phaseBadgeColor = pxTone(0xFF8B5CF6),
         stepIndex = 17,
         stepTitle = "استراتژی زمان‌های نقصانی و تکنیک ضربدر-منها در دفترچه ۱ و ۲",
         subjectId = "farhangian",
@@ -1613,7 +1366,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_18_exam_analysis_journal",
         phaseNumber = 3,
         phaseTitle = "فاز ۳: جعبه‌ابزار رتبه برتری",
-        phaseBadgeColor = Color(0xFF8B5CF6),
+        phaseBadgeColor = pxTone(0xFF8B5CF6),
         stepIndex = 18,
         stepTitle = "تحلیل آزمون به سبک رتبه ۱: ساخت دفترچه یادداشت اشتباهات و تله‌ها",
         subjectId = "farhangian",
@@ -1629,7 +1382,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_19_quick_tree_review",
         phaseNumber = 3,
         phaseTitle = "فاز ۳: جعبه‌ابزار رتبه برتری",
-        phaseBadgeColor = Color(0xFF8B5CF6),
+        phaseBadgeColor = pxTone(0xFF8B5CF6),
         stepIndex = 19,
         stepTitle = "تورق سریع با درختواره‌های مفهومی و انیمیشن‌های قواعد در ۲۴ ساعت پایانی",
         subjectId = "farhangian",
@@ -1645,7 +1398,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_20_full_simulation_exam",
         phaseNumber = 3,
         phaseTitle = "فاز ۳: جعبه‌ابزار رتبه برتری",
-        phaseBadgeColor = Color(0xFF8B5CF6),
+        phaseBadgeColor = pxTone(0xFF8B5CF6),
         stepIndex = 20,
         stepTitle = "شبیه‌سازی کامل کنکورهای سراسری ۱۴۰۲ تا ۱۴۰۴ با کارنامه درصدی و شبیه‌ساز تراز",
         subjectId = "farhangian",
@@ -1757,7 +1510,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "در مالیات تصاعدی جدول پله‌ای بکش و فقط مازاد هر پله را در درصد ضرب کن؛ در نقطه سربه‌سر، هزینه ثابت را تقسیم بر (قیمت فروش - هزینه متغیر) کن!",
         targetLessonId = null,
         targetLabTab = false,
-        badgeColor = Color(0xFF059669)
+        badgeColor = pxTone(0xFF059669)
     ),
     DiagnosticTroubleItem(
         id = "diag_logic_square_of_opposition",
@@ -1769,7 +1522,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "یک مربع بکش: گوشه بالا چپ = هر الف ب است (موجبه کلی) | قطر روبرو = بعضی الف ب نیست (سالبه جزئی). قطرها همیشه با هم «متناقض» هستند (یکی راست، آن یکی حتماً دروغ)!",
         targetLessonId = "phil_00_khodemoni_logic_10_complete",
         targetLabTab = false,
-        badgeColor = Color(0xFF6366F1)
+        badgeColor = pxTone(0xFF6366F1)
     ),
     DiagnosticTroubleItem(
         id = "diag_philosophy_12_mollasadra",
@@ -1793,7 +1546,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "عینک تبیینی = انسان را مثل سنگ و آزمایشگاه می‌بیند (طبیعت‌گرا) | عینک تفسیری = دنبال معنی و نیت انسان در کنش است | عینک انتقادی = دنبال رهایی از ظلم و نابرابری سرمایه‌داری است!",
         targetLessonId = null,
         targetLabTab = false,
-        badgeColor = Color(0xFF0D9488)
+        badgeColor = pxTone(0xFF0D9488)
     ),
     DiagnosticTroubleItem(
         id = "diag_history_dynasties_order",
@@ -1805,7 +1558,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "رمز ۵ سلسله باستان: «مهشس» (ماد ⬅️ هخامنشی ⬅️ سلوکی ⬅️ اشکانی ⬅️ ساسانی). با همین ۱ رمز ۳ تست توالی کنکور را در ۳ ثانیه می‌زنی!",
         targetLessonId = "hist_10_ch1_ancient_world_mesopotamia_egypt",
         targetLabTab = false,
-        badgeColor = Color(0xFFD97706)
+        badgeColor = pxTone(0xFFD97706)
     ),
     DiagnosticTroubleItem(
         id = "diag_dini_ayah_link",
@@ -1817,7 +1570,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "در هر آیه ۱ کلمه شاه‌کلید است؛ مثلاً کلمه «یُسَبِّحُ» ⬅️ توحید در خالقیت و تسبیح همگانی؛ کلمه «ذلِکَ لِمَن لَم یَکُن...» ⬅️ ارسال رسل و اتمام حجت!",
         targetLessonId = null,
         targetLabTab = false,
-        badgeColor = Color(0xFFF59E0B)
+        badgeColor = pxTone(0xFFF59E0B)
     ),
     DiagnosticTroubleItem(
         id = "diag_farhangian_aptitude_test",
@@ -1841,7 +1594,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "حسی‌حرکتی (۰ تا ۲ سال: پایداری شیء) | پیش‌عملیاتی (۲ تا ۷ سال: خودمیان‌بینی) | عینی (۷ تا ۱۱ سال: نگهداری ذهنی حجم و وزن) | صوری (۱۲ سال به بالا: فرضیه‌سازی و انتزاعی)!",
         targetLessonId = null,
         targetLabTab = false,
-        badgeColor = Color(0xFF0891B2)
+        badgeColor = pxTone(0xFF0891B2)
     )
 )
 
@@ -1896,7 +1649,7 @@ fun InteractiveRoadmapTreeNavigationCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -2063,13 +1816,13 @@ private fun RoadmapTreeNodeBranchItem(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (isMastered) Color(0xFF10B981).copy(alpha = 0.15f) else Color(0xFFEF4444).copy(alpha = 0.12f)
+                            color = if (isMastered) pxTone(0xFF10B981).copy(alpha = 0.15f) else pxTone(0xFFEF4444).copy(alpha = 0.12f)
                         ) {
                             Text(
                                 text = if (isMastered) "✅ فتح‌شده" else "⚠️ پیش‌نیاز کلیدی",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isMastered) Color(0xFF047857) else Color(0xFFB91C1C),
+                                color = if (isMastered) pxTone(0xFF047857) else pxTone(0xFFB91C1C),
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -2357,7 +2110,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         levelBadge = "پیش‌نیاز ریشه‌ای",
         subjectId = "history",
         subjectTitle = "تاریخ و جغرافیا",
-        badgeColor = Color(0xFFD97706),
+        badgeColor = pxTone(0xFFD97706),
         conceptSummary = "خط زمان مصور سلسله‌های ایران باستان (رمز «مهشس») و تاریخ اسلام و معاصر",
         targetLessonId = "hist_10_ch1_ancient_world_mesopotamia_egypt",
         hasLab = false
@@ -2370,7 +2123,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         levelBadge = "پیش‌نیاز ریشه‌ای",
         subjectId = "sociology",
         subjectTitle = "جامعه و روان",
-        badgeColor = Color(0xFF0D9488),
+        badgeColor = pxTone(0xFF0D9488),
         conceptSummary = "۳ عینک جامعه‌شناسی (تبیینی، تفسیری، انتقادی) + مراحل رشد پیاژه در روان‌شناسی",
         targetLessonId = null,
         hasLab = false

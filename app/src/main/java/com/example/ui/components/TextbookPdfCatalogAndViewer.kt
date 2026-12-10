@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import com.example.ui.components.gestures.twoFingerZoom
 
 import com.example.data.curriculum.Grade
@@ -1789,10 +1790,7 @@ fun InAppTextbookPdfViewerDialog(
                                 onClick = {
                                     savePdfLauncher.launch("${book.title.replace(" ", "_")}.pdf")
                                 },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.White,
-                                    contentColor = accentColor
-                                ),
+                                colors = ButtonDefaults.buttonColors(),
                                 shape = RoundedCornerShape(50),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                 modifier = Modifier.weight(1f)
@@ -1816,10 +1814,7 @@ fun InAppTextbookPdfViewerDialog(
                                 onClick = {
                                     NativeTextbookPdfGenerator.startOfficialMinistryPdfDownload(context, book)
                                 },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.Black.copy(alpha = 0.25f),
-                                    contentColor = Color.White
-                                ),
+                                colors = ButtonDefaults.buttonColors(),
                                 shape = RoundedCornerShape(50),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                 modifier = Modifier.weight(1f)
@@ -1844,10 +1839,7 @@ fun InAppTextbookPdfViewerDialog(
                                     onClick = {
                                         scope.launch { pagerState.animateScrollToPage(0) }
                                     },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color.White.copy(alpha = 0.22f),
-                                        contentColor = Color.White
-                                    ),
+                                    colors = ButtonDefaults.buttonColors(),
                                     shape = RoundedCornerShape(50),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
@@ -1895,7 +1887,7 @@ fun InAppTextbookPdfViewerDialog(
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surface
                                 ),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 if (pageIdx == 0) {
                                     // صفحه اول: جلد گرافیکی کادربندی‌شده + فهرست رسمی فصول + فهرست درسنامه‌ها
@@ -1942,9 +1934,9 @@ fun InAppTextbookPdfViewerDialog(
                                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                                     ) {
                                                         val pillars = listOf(
-                                                            Triple("۱. درسنامه کادربندی", "${lessons.size} فصل کامل", Color(0xFF2563EB)),
-                                                            Triple("۲. نمودار و جدول", "گرافیک برداری", Color(0xFF7C3AED)),
-                                                            Triple("۳. فرمول و تست", "تکنیک ۵ ثانیه‌ای", Color(0xFF059669))
+                                                            Triple("۱. درسنامه کادربندی", "${lessons.size} فصل کامل", pxTone(0xFF2563EB)),
+                                                            Triple("۲. نمودار و جدول", "گرافیک برداری", pxTone(0xFF7C3AED)),
+                                                            Triple("۳. فرمول و تست", "تکنیک ۵ ثانیه‌ای", pxTone(0xFF059669))
                                                         )
                                                         pillars.forEach { (pTitle, pSub, pCol) ->
                                                             Surface(
@@ -2517,7 +2509,7 @@ fun InAppTextbookPdfViewerDialog(
                                 ) {
                                     Card(
                                         shape = RoundedCornerShape(16.dp),
-                                        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
                                         border = BorderStroke(2.dp, accentColor)
                                     ) {

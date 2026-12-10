@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -131,12 +132,7 @@ fun CounselingAndMentorshipScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.secondaryContainer
-                            )
-                        ),
+                        androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer),
                         RoundedCornerShape(20.dp)
                     )
                     .padding(16.dp)
@@ -224,13 +220,7 @@ fun CounselingAndMentorshipScreen(
                     .fillMaxWidth()
                     .height(4.dp)
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                resolveDynamicAccent(MaterialTheme.colorScheme.primary).copy(alpha = 0.45f),
-                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
-                            )
-                        ),
+                        androidx.compose.ui.graphics.SolidColor(resolveDynamicAccent(MaterialTheme.colorScheme.primary).copy(alpha = 0.45f)),
                         RoundedCornerShape(2.dp)
                     )
             )
@@ -277,12 +267,7 @@ private fun CounselingArticleCard(
                     .fillMaxWidth()
                     .height(5.dp)
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.secondaryContainer
-                            )
-                        ),
+                        androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer),
                         RoundedCornerShape(3.dp)
                     )
             )
@@ -437,7 +422,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۱. تکنیک یادگیری فاینمن (توضیح به زبان ساده)",
         subtitle = "چگونه سخت‌ترین مباحث فلسفه، عربی و منطق را طوری یاد بگیریم که هرگز فراموش نشود؟",
         badgeTag = "تکنیک یادگیری",
-        badgeColor = Color(0xFF8B5CF6),
+        badgeColor = pxTone(0xFF8B5CF6),
         coreConcept = "ریچارد فاینمن (برنده جایزه نوبل) معتقد بود اگر نتوانید مبحثی را به زبان ساده برای یک فرد دیگر توضیح دهید، خودتان هم آن را کاملاً نفهمیده‌اید!",
         stepByStepInstructions = listOf(
             "مبحث مورد نظر (مثلاً باب‌های مزید عربی یا مربع تقابل منطق) را ۵ دقیقه بخوانید.",
@@ -454,7 +439,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۲. خلاصه‌نویسی به روش استاندارد کرنل (Cornell)",
         subtitle = "جایگزین کردن دفترچه‌های شلوغ و وقت‌گیر با برگه ۳ بخش کرنل",
         badgeTag = "خلاصه‌نویسی",
-        badgeColor = Color(0xFF3B82F6),
+        badgeColor = pxTone(0xFF3B82F6),
         coreConcept = "خلاصه‌نویسی به سبک کپی کردن از روی کتاب بزرگ‌ترین اشتباه است. روش کرنل برگه کاغذ را به ۳ ستون اصلی تقسیم می‌کند.",
         stepByStepInstructions = listOf(
             "ستون سمت راست (بزرگ): فقط فرمول‌ها، نمودارها و نکات اصلی درس را فشرده بنویسید.",
@@ -470,7 +455,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۳. مدیریت زمان و بلوک‌بندی استاندارد مطالعه روزانه",
         subtitle = "چگونه با تقسیم روز به پارت‌های ۹۰ دقیقه‌ای و مرور شبانه، بازدهی مطالعه را دو برابر کنیم؟",
         badgeTag = "مدیریت زمان",
-        badgeColor = Color(0xFF10B981),
+        badgeColor = pxTone(0xFF10B981),
         coreConcept = "کیفیت مطالعه و استمرار روزانه بسیار مهم‌تر از ساعت‌های طولانی و بی‌کیفیت است. مطالعه در پارت‌های استاندارد ۹۰ دقیقه‌ای با استراحت کوتاه بین هر پارت، تمرکز مغز را در بالاترین سطح نگه می‌دارد.",
         stepByStepInstructions = listOf(
             "پارت اول: سنگین‌ترین درس تحلیلی یا اختصاصی (عربی، ریاضی یا علوم و فنون ادبی).",
@@ -488,7 +473,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۴. استراتژی زمان‌های نقصانی و تکنیک ضربدر-منها",
         subtitle = "چگونه در جلسه کنکور ۱۵ تا ۲۰ دقیقه زمان ذخیره بوجود آوریم؟",
         badgeTag = "تکنیک آزمون",
-        badgeColor = Color(0xFFF59E0B),
+        badgeColor = pxTone(0xFFF59E0B),
         coreConcept = "همه سوالات کنکور هم‌نمره هستند! حل یک سوال سخت ریاضی که ۵ دقیقه وقت می‌برد با یک سوال ۲۰ ثانیه‌ای جامعه‌شناسی دقیقا یک درصد دارد.",
         stepByStepInstructions = listOf(
             "دور اول: فقط سوالاتی که در کمتر از ۳۰ ثانیه جوابشان را بلدید را حل کنید.",
@@ -505,7 +490,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۵. غلبه بر استرس جلسه کنکور و شب قبل از آزمون",
         subtitle = "تنفس ۴-۷-۸ و پاکسازی ذهن از افکار منفی ناتوانی",
         badgeTag = "مدیریت استرس",
-        badgeColor = Color(0xFFEF4444),
+        badgeColor = pxTone(0xFFEF4444),
         coreConcept = "استرس شدید ترشح کورتیزول را بالا برده و دسترسی به حافظه بلندمدت را موقتاً مسدود می‌کند. با تکنیک‌های فیزیولوژیک می‌توان در ۲۰ ثانیه ضربان قلب را آرام کرد.",
         stepByStepInstructions = listOf(
             "تکنیک تنفس ۴-۷-۸: ۴ ثانیه دم عمیق از بینی ⬅️ ۷ ثانیه حبس نفس ⬅️ ۸ ثانیه بازدم آرام از دهان.",
@@ -521,7 +506,7 @@ private fun buildComprehensiveCounselingArticles(): List<CounselingArticle> = li
         title = "۶. روایت رتبه ۳ کنکور انسانی: از درصد منفی عربی تا ۱۰۰٪ کنکور",
         subtitle = "داوطلبی که در آزمون اول عربی را منفی ۱۵٪ زده بود ولی به رتبه تک‌رقمی رسید!",
         badgeTag = "روایت رتبه برتر",
-        badgeColor = Color(0xFFD97706),
+        badgeColor = pxTone(0xFFD97706),
         coreConcept = "«من تا پاییز دوازدهم فکر می‌کردم عربی سخت‌ترین درس جهان است؛ چون همه قواعد را با هم می‌خواندم. وقتی صیغه‌ها را با انگشتان دست یاد گرفتم و ۸ باب را به کلمات فارسی ربط دادم، عربی شیرین‌ترین درسم شد.»",
         stepByStepInstructions = listOf(
             "ابتدا ۱ هفته فقط روی ضمایر و صیغه‌ها وقت گذاشت.",

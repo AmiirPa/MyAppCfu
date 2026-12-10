@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -630,7 +631,7 @@ fun SmartStudyPlannerCard(
                     badge = "شروع صبحگاهی",
                     requiredTestCount = 0,
                     isStudySlot = false,
-                    accentColor = Color(0xFFE11D48)
+                    accentColor = pxTone(0xFFE11D48)
                 )
             )
         } else if (sh >= 13) {
@@ -642,7 +643,7 @@ fun SmartStudyPlannerCard(
                     badge = "مدرسه / کلاس",
                     requiredTestCount = 0,
                     isStudySlot = false,
-                    accentColor = Color(0xFF0D9488)
+                    accentColor = pxTone(0xFF0D9488)
                 )
             )
         }
@@ -656,7 +657,7 @@ fun SmartStudyPlannerCard(
                 badge = "${BidiFormatter.toPersianDigits(slotDur1.toString())} دقیقه",
                 requiredTestCount = (45 * testMultiplier).toInt(),
                 isStudySlot = true,
-                accentColor = Color(0xFF2563EB),
+                accentColor = pxTone(0xFF2563EB),
                 linkedLesson = l0
             )
         )
@@ -670,7 +671,7 @@ fun SmartStudyPlannerCard(
                 badge = "${BidiFormatter.toPersianDigits(slotDur2.toString())} دقیقه",
                 requiredTestCount = (40 * testMultiplier).toInt(),
                 isStudySlot = true,
-                accentColor = Color(0xFF7C3AED),
+                accentColor = pxTone(0xFF7C3AED),
                 linkedLesson = l1
             )
         )
@@ -684,7 +685,7 @@ fun SmartStudyPlannerCard(
                 badge = "${BidiFormatter.toPersianDigits(slotDur3.toString())} دقیقه",
                 requiredTestCount = (30 * testMultiplier).toInt(),
                 isStudySlot = true,
-                accentColor = Color(0xFF059669),
+                accentColor = pxTone(0xFF059669),
                 linkedLesson = l2
             )
         )
@@ -698,7 +699,7 @@ fun SmartStudyPlannerCard(
                 badge = "${BidiFormatter.toPersianDigits(slotDur4.toString())} دقیقه",
                 requiredTestCount = (30 * testMultiplier).toInt(),
                 isStudySlot = true,
-                accentColor = Color(0xFFD97706),
+                accentColor = pxTone(0xFFD97706),
                 linkedLesson = l3
             )
         )
@@ -716,7 +717,7 @@ fun SmartStudyPlannerCard(
                         badge = "۶۰ دقیقه جبرانی",
                         requiredTestCount = (35 * testMultiplier).toInt(),
                         isStudySlot = true,
-                        accentColor = Color(0xFFDC2626),
+                        accentColor = pxTone(0xFFDC2626),
                         linkedLesson = firstOverdue
                     )
                 )
@@ -732,7 +733,7 @@ fun SmartStudyPlannerCard(
                 badge = "۵۰ دقیقه",
                 requiredTestCount = (20 * testMultiplier).toInt(),
                 isStudySlot = false,
-                accentColor = Color(0xFFE11D48)
+                accentColor = pxTone(0xFFE11D48)
             )
         )
 
@@ -760,7 +761,7 @@ fun SmartStudyPlannerCard(
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -840,10 +841,10 @@ fun SmartStudyPlannerCard(
                 val overdueCount = overdueLessons.size
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (overdueCount > 0) Color(0xFFEF4444).copy(alpha = 0.08f) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
+                    color = if (overdueCount > 0) pxTone(0xFFEF4444).copy(alpha = 0.08f) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
                     border = BorderStroke(
                         1.dp,
-                        if (overdueCount > 0) Color(0xFFEF4444).copy(alpha = 0.45f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                        if (overdueCount > 0) pxTone(0xFFEF4444).copy(alpha = 0.45f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -864,7 +865,7 @@ fun SmartStudyPlannerCard(
                                 Icon(
                                     imageVector = if (overdueCount > 0) Icons.Default.Warning else Icons.Default.CheckCircle,
                                     contentDescription = null,
-                                    tint = if (overdueCount > 0) Color(0xFFDC2626) else Color(0xFF16A34A),
+                                    tint = if (overdueCount > 0) pxTone(0xFFDC2626) else pxTone(0xFF16A34A),
                                     modifier = Modifier.size(22.dp)
                                 )
                                 Column {
@@ -875,7 +876,7 @@ fun SmartStudyPlannerCard(
                                             "وضعیت مطالعه: کاملاً منطبق بر برنامه و بدون عقب‌افتادگی ✨",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Black,
-                                        color = if (overdueCount > 0) Color(0xFFDC2626) else MaterialTheme.colorScheme.onSurface
+                                        color = if (overdueCount > 0) pxTone(0xFFDC2626) else MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = if (overdueCount > 0)
@@ -976,7 +977,7 @@ fun SmartStudyPlannerCard(
                                         Icon(
                                             imageVector = Icons.Default.FastForward,
                                             contentDescription = null,
-                                            tint = Color(0xFFDC2626),
+                                            tint = pxTone(0xFFDC2626),
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
@@ -1005,7 +1006,7 @@ fun SmartStudyPlannerCard(
                                         Icon(
                                             imageVector = Icons.Default.FastForward,
                                             contentDescription = null,
-                                            tint = Color(0xFFD97706),
+                                            tint = pxTone(0xFFD97706),
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
@@ -1059,7 +1060,7 @@ fun SmartStudyPlannerCard(
                                     text = "مباحث اولویت‌دار جهت جبران سریع:",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFDC2626)
+                                    color = pxTone(0xFFDC2626)
                                 )
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     overdueLessons.take(3).forEach { odLesson ->
@@ -1094,13 +1095,13 @@ fun SmartStudyPlannerCard(
                                                 Surface(
                                                     onClick = { onOpenLesson(odLesson.id) },
                                                     shape = RoundedCornerShape(6.dp),
-                                                    color = Color(0xFFDC2626)
+                                                    color = pxTone(0xFFDC2626)
                                                 ) {
                                                     Text(
                                                         text = "مطالعه فوری",
                                                         style = MaterialTheme.typography.labelSmall,
                                                         fontWeight = FontWeight.Black,
-                                                        color = Color.White,
+                                                        color = pxTone(0xFFFFFFFF),
                                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                                     )
                                                 }
@@ -1134,7 +1135,7 @@ fun SmartStudyPlannerCard(
                             Icon(
                                 imageVector = Icons.Default.LocalFireDepartment,
                                 contentDescription = null,
-                                tint = Color(0xFFEA580C),
+                                tint = pxTone(0xFFEA580C),
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
@@ -1152,7 +1153,7 @@ fun SmartStudyPlannerCard(
                             Icon(
                                 imageVector = Icons.Default.EmojiEvents,
                                 contentDescription = null,
-                                tint = Color(0xFFD97706),
+                                tint = pxTone(0xFFD97706),
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
@@ -1338,7 +1339,7 @@ fun SmartStudyPlannerCard(
                                     text = dName,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (idx >= 5) Color(0xFFD97706) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = if (idx >= 5) pxTone(0xFFD97706) else MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
                                     modifier = Modifier.weight(1f)
@@ -1370,16 +1371,16 @@ fun SmartStudyPlannerCard(
 
                                             val bg = when {
                                                 isSelected -> MaterialTheme.colorScheme.primary
-                                                allDoneInDay -> Color(0xFF16A34A).copy(alpha = 0.16f)
-                                                plan.isOfficialHoliday -> Color(0xFFE11D48).copy(alpha = 0.14f)
-                                                plan.isWeekendOff -> Color(0xFFD97706).copy(alpha = 0.12f)
+                                                allDoneInDay -> pxTone(0xFF16A34A).copy(alpha = 0.16f)
+                                                plan.isOfficialHoliday -> pxTone(0xFFE11D48).copy(alpha = 0.14f)
+                                                plan.isWeekendOff -> pxTone(0xFFD97706).copy(alpha = 0.12f)
                                                 else -> MaterialTheme.colorScheme.surface
                                             }
                                             val textCol = when {
                                                 isSelected -> MaterialTheme.colorScheme.onPrimary
                                                 allDoneInDay -> MaterialTheme.colorScheme.tertiary
-                                                plan.isOfficialHoliday -> Color(0xFFE11D48)
-                                                plan.isWeekendOff -> Color(0xFFD97706)
+                                                plan.isOfficialHoliday -> pxTone(0xFFE11D48)
+                                                plan.isWeekendOff -> pxTone(0xFFD97706)
                                                 else -> MaterialTheme.colorScheme.onSurface
                                             }
 
@@ -1391,8 +1392,8 @@ fun SmartStudyPlannerCard(
                                                     width = if (isToday || isSelected || plan.isOfficialHoliday) 1.3.dp else 0.5.dp,
                                                     color = when {
                                                         isSelected -> MaterialTheme.colorScheme.primary
-                                                        isToday -> Color(0xFFE11D48)
-                                                        plan.isOfficialHoliday -> Color(0xFFE11D48).copy(alpha = 0.55f)
+                                                        isToday -> pxTone(0xFFE11D48)
+                                                        plan.isOfficialHoliday -> pxTone(0xFFE11D48).copy(alpha = 0.55f)
                                                         else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
                                                     }
                                                 ),
@@ -1448,7 +1449,7 @@ fun SmartStudyPlannerCard(
                                     text = "🔴 تعطیلات رسمی $selectedShamsiMonthName:",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Black,
-                                    color = Color(0xFFE11D48),
+                                    color = pxTone(0xFFE11D48),
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -1457,14 +1458,14 @@ fun SmartStudyPlannerCard(
                                     Surface(
                                         onClick = { selectedDayNumber = hDay },
                                         shape = RoundedCornerShape(50),
-                                        color = if (isChosenHol) Color(0xFFE11D48) else Color(0xFFE11D48).copy(alpha = 0.1f),
-                                        border = BorderStroke(0.6.dp, Color(0xFFE11D48).copy(alpha = 0.45f))
+                                        color = if (isChosenHol) pxTone(0xFFE11D48) else pxTone(0xFFE11D48).copy(alpha = 0.1f),
+                                        border = BorderStroke(0.6.dp, pxTone(0xFFE11D48).copy(alpha = 0.45f))
                                     ) {
                                         Text(
                                             text = "${BidiFormatter.toPersianDigits(hDay.toString())} $selectedShamsiMonthName: ${hTitle.substringBefore(" (")}",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isChosenHol) Color.White else Color(0xFFE11D48),
+                                            color = if (isChosenHol) pxTone(0xFFFFFFFF) else pxTone(0xFFE11D48),
                                             maxLines = 1,
                                             softWrap = false,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -1480,10 +1481,10 @@ fun SmartStudyPlannerCard(
                 val formattedStartClock = "${BidiFormatter.toPersianDigits(String.format(java.util.Locale.US, "%02d", customStudyStartHour))}:${BidiFormatter.toPersianDigits(String.format(java.util.Locale.US, "%02d", customStudyStartMinute))}"
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (isWeekendSchedule) Color(0xFFE11D48).copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceContainerLow,
+                    color = if (isWeekendSchedule) pxTone(0xFFE11D48).copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceContainerLow,
                     border = BorderStroke(
                         0.8.dp,
-                        if (isWeekendSchedule) Color(0xFFE11D48).copy(alpha = 0.45f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                        if (isWeekendSchedule) pxTone(0xFFE11D48).copy(alpha = 0.45f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1501,7 +1502,7 @@ fun SmartStudyPlannerCard(
                                     text = "⏰ ساعت شروع مطالعه دلخواه من: $formattedStartClock",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Black,
-                                    color = if (isWeekendSchedule) Color(0xFFE11D48) else MaterialTheme.colorScheme.primary,
+                                    color = if (isWeekendSchedule) pxTone(0xFFE11D48) else MaterialTheme.colorScheme.primary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -1518,13 +1519,13 @@ fun SmartStudyPlannerCard(
                                     scheduleModeOverride = if (isWeekendSchedule) 0 else 1
                                 },
                                 shape = RoundedCornerShape(50),
-                                color = if (isWeekendSchedule) Color(0xFFE11D48) else MaterialTheme.colorScheme.primaryContainer
+                                color = if (isWeekendSchedule) pxTone(0xFFE11D48) else MaterialTheme.colorScheme.primaryContainer
                             ) {
                                 Text(
                                     text = if (isWeekendSchedule) "حالت تعطیل" else "حالت عادی",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isWeekendSchedule) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
+                                    color = if (isWeekendSchedule) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onPrimaryContainer,
                                     maxLines = 1,
                                     softWrap = false,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -1929,7 +1930,7 @@ fun SmartStudyPlannerCard(
                                             text = slot.timeRange,
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Black,
-                                            color = Color.White,
+                                            color = pxTone(0xFFFFFFFF),
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
@@ -1979,7 +1980,7 @@ fun SmartStudyPlannerCard(
                                             Icon(
                                                 imageVector = if (isDone) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
                                                 contentDescription = "تکمیل درس",
-                                                tint = if (isDone) Color(0xFF16A34A) else slot.accentColor,
+                                                tint = if (isDone) pxTone(0xFF16A34A) else slot.accentColor,
                                                 modifier = Modifier.size(20.dp)
                                             )
                                         }
@@ -2009,7 +2010,7 @@ fun SmartStudyPlannerCard(
                                             Icon(
                                                 imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                                                 contentDescription = "نشان کردن",
-                                                tint = if (isBookmarked) Color(0xFFD97706) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                tint = if (isBookmarked) pxTone(0xFFD97706) else MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -2022,7 +2023,7 @@ fun SmartStudyPlannerCard(
                                                 text = "مطالعه ◀",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color.White,
+                                                color = pxTone(0xFFFFFFFF),
                                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
                                             )
                                         }
@@ -2037,14 +2038,14 @@ fun SmartStudyPlannerCard(
                                         Surface(
                                             onClick = { lessonMasteryStatus[lesson.id] = true },
                                             shape = RoundedCornerShape(6.dp),
-                                            color = if (isMastered) Color(0xFF16A34A) else Color(0xFF16A34A).copy(alpha = 0.15f),
+                                            color = if (isMastered) pxTone(0xFF16A34A) else pxTone(0xFF16A34A).copy(alpha = 0.15f),
                                             modifier = Modifier.weight(1f)
                                         ) {
                                             Text(
                                                 text = if (isMastered) "🟢 بلد شدم (تسلط کامل)" else "✓ بلد شدم",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (isMastered) Color.White else Color(0xFF16A34A),
+                                                color = if (isMastered) pxTone(0xFFFFFFFF) else pxTone(0xFF16A34A),
                                                 textAlign = TextAlign.Center,
                                                 modifier = Modifier.padding(vertical = 5.dp)
                                             )
@@ -2055,14 +2056,14 @@ fun SmartStudyPlannerCard(
                                                 missedDaysShift += 1 // انتقال خودکار به برنامه فردا
                                             },
                                             shape = RoundedCornerShape(6.dp),
-                                            color = Color(0xFFDC2626).copy(alpha = 0.15f),
+                                            color = pxTone(0xFFDC2626).copy(alpha = 0.15f),
                                             modifier = Modifier.weight(1f)
                                         ) {
                                             Text(
                                                 text = "✗ بلد نشدم (انتقال به فردا)",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFFDC2626),
+                                                color = pxTone(0xFFDC2626),
                                                 textAlign = TextAlign.Center,
                                                 modifier = Modifier.padding(vertical = 5.dp)
                                             )

@@ -73,7 +73,7 @@ internal fun PaperCard(
                     Modifier
                         .fillMaxWidth()
                         .height(4.dp)
-                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(wash, wash.copy(alpha = 0.35f))))
+                        .background(androidx.compose.ui.graphics.SolidColor(wash))
                 )
             }
             Box(Modifier.padding(18.dp)) { content() }
@@ -174,7 +174,7 @@ internal fun SectionTitle(text: String, trailing: String? = null) {
         // Graphics Pro (2): نشانهٔ گرادیانی هم‌خانوادهٔ سرتیترهای بخش‌های دیگر
         Box(
             Modifier.width(4.dp).height(16.dp).clip(RoundedCornerShape(2.dp))
-                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(t.accent, t.accent.copy(alpha = 0.45f))))
+                .background(androidx.compose.ui.graphics.SolidColor(t.accent))
         )
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = t.inkSoft, modifier = Modifier.weight(1f))

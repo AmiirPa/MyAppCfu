@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.theme.pxHue
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -129,8 +130,8 @@ private fun TypoPreview(fa: String, ar: String, faCol: Int?, arCol: Int?) {
     val fFa = rememberFamily(fa.takeIf { it != "system" }); val fAr = rememberFamily(ar)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(false, true).forEach { dark ->
-            val bg = if (dark) Color(0xFF16171D) else Color.White
-            val auto = if (dark) Color(0xFFF2F3F8) else Color(0xFF15171F)
+            val bg = if (dark) pxHue(0xFF16171D) else Color.White
+            val auto = if (dark) pxHue(0xFFF2F3F8) else pxHue(0xFF15171F)
             Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(bg).border(hairline(), v14Border(), RoundedCornerShape(12.dp)).padding(12.dp)) {
                 Text("جلسه‌ی بعد: عربی ۱۲، ۱۷:۰۶ تا ۱۷:۴۰", fontFamily = fFa, fontSize = 14.sp, color = faCol?.let { Color(it) } ?: auto)
                 Spacer(Modifier.height(6.dp))

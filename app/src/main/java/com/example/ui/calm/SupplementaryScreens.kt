@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -139,7 +140,7 @@ fun OptionalLibrarySectionScreen(sectionId: String, uiState: KonkoorUiState, nav
 fun OptionalBadge(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.testTag("optional_badge"),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer
     ) {
@@ -152,7 +153,7 @@ fun OptionalBadge(modifier: Modifier = Modifier) {
     }
 }
 
-private val LibraryViolet = Color(0xFF6D5BD0)
+private val LibraryViolet get() = pxTone(0xFF6D5BD0)
 
 /** ورودی یگانهٔ کتابخانهٔ اختیاری در پایین تب «دروس» (کارت مصوّر قفسهٔ کتاب). */
 @Composable
@@ -164,14 +165,15 @@ fun OptionalLibraryEntryRow(onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(24.dp),
-        color = LibraryViolet.copy(alpha = if (dark) 0.20f else 0.09f).compositeOver(c.surfaceContainerLow),
+        // Pixel: plain tonal card (no violet wash); the shelf illustration became a round tonal icon badge
+        color = c.surfaceContainer,
         modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("optional_library_entry")
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(c.surface.copy(alpha = 0.85f)),
+                Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.tertiaryContainer),
                 contentAlignment = Alignment.Center
-            ) { com.example.ui.calm.art.PageFlipBookArt(Modifier.size(56.dp), accent = accent) }
+            ) { androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.LibraryBooks, null, Modifier.size(26.dp), tint = c.onTertiaryContainer) }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -181,8 +183,8 @@ fun OptionalLibraryEntryRow(onClick: () -> Unit) {
                         "اختیاری",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = accent,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(accent.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 2.dp)
+                        color = c.onTertiaryContainer,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(c.tertiaryContainer).padding(horizontal = 10.dp, vertical = 2.dp)
                     )
                 }
                 Spacer(Modifier.height(2.dp))
@@ -200,16 +202,16 @@ fun OptionalLibraryEntryRow(onClick: () -> Unit) {
 
 /** هر بخش رنگ و آیکون جدای خودش را دارد. */
 private fun sectionLook(id: String): Pair<ImageVector, Color> = when (id) {
-    "elementary" -> Icons.Filled.ChildCare to Color(0xFFE08A1E)
-    "middle" -> Icons.Filled.School to Color(0xFF2F6FDB)
-    "foundations" -> Icons.Filled.AutoStories to Color(0xFF0E8F6F)
-    "negaresh" -> Icons.Filled.EditNote to Color(0xFFD9485F)
-    "media_environment", "social_studies", "social_identity" -> Icons.Filled.Public to Color(0xFF0B9A8C)
-    "honar" -> Icons.Filled.Palette to Color(0xFFB0529E)
-    "karfan" -> Icons.Filled.Build to Color(0xFFD97706)
-    "defa" -> Icons.Filled.Shield to Color(0xFF16A06A)
-    "science" -> Icons.Filled.Science to Color(0xFF1C8FB5)
-    "study_methods" -> Icons.Filled.School to Color(0xFF2F6FDB)
-    "legacy" -> Icons.Filled.History to Color(0xFF7A6F9B)
-    else -> Icons.AutoMirrored.Filled.LibraryBooks to Color(0xFF6D5BD0)
+    "elementary" -> Icons.Filled.ChildCare to pxTone(0xFFE08A1E)
+    "middle" -> Icons.Filled.School to pxTone(0xFF2F6FDB)
+    "foundations" -> Icons.Filled.AutoStories to pxTone(0xFF0E8F6F)
+    "negaresh" -> Icons.Filled.EditNote to pxTone(0xFFD9485F)
+    "media_environment", "social_studies", "social_identity" -> Icons.Filled.Public to pxTone(0xFF0B9A8C)
+    "honar" -> Icons.Filled.Palette to pxTone(0xFFB0529E)
+    "karfan" -> Icons.Filled.Build to pxTone(0xFFD97706)
+    "defa" -> Icons.Filled.Shield to pxTone(0xFF16A06A)
+    "science" -> Icons.Filled.Science to pxTone(0xFF1C8FB5)
+    "study_methods" -> Icons.Filled.School to pxTone(0xFF2F6FDB)
+    "legacy" -> Icons.Filled.History to pxTone(0xFF7A6F9B)
+    else -> Icons.AutoMirrored.Filled.LibraryBooks to pxTone(0xFF6D5BD0)
 }
