@@ -199,10 +199,14 @@ object AlarmScheduler {
             if (!inexact && canExact(ctx)) {
                 if (alarmClock) am.setAlarmClock(AlarmManager.AlarmClockInfo(at, Notifications.openAppIntent(ctx)), pi)
                 else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-            } else am.setWindow(AlarmManager.RTC_WAKEUP, at, if (inexact) 10 * 60_000L else 60_000L, pi)
+            } else if (inexact) am.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60_000L, pi)
+            // planner repair: without exact alarms a plain window is held back by deep sleep (Doze / Samsung) for hours, so
+            // the start alert never came; «while idle» still fires in deep sleep (a few minutes late at worst)
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
         } catch (e: Exception) {
-            // v13.1: any failure of the exact path (SecurityException, One UI limits) falls back to a 1-minute window
-            am.setWindow(AlarmManager.RTC_WAKEUP, at, 60_000L, pi)
+            // v13.1: any failure of the exact path (SecurityException, One UI limits) falls back to a while-idle alarm
+            runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }
+                .onFailure { am.setWindow(AlarmManager.RTC_WAKEUP, at, 60_000L, pi) }
         }
     }
 }
