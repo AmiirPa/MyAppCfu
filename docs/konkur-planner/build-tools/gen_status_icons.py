@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v9 row 56: status icons «کامل» / «ناقص» / «نخواندم» — distinct SHAPES (filled disc + check, half-filled ring,
-empty ring + cross), gradient fills, the same rounded 1.9-stroke style as the row-49 set. Day and night variants
+empty ring + cross), flat fills (Pixel: no gradients; was gradient fills), the same rounded 1.9-stroke style as the row-49 set. Day and night variants
 (drawable / drawable-night); every colour checked ≥ 4.5:1 against the card it sits on. Run from app/."""
 import os
 RES = os.path.join(os.path.dirname(__file__), '..', 'app', 'src', 'main', 'res')
@@ -33,7 +33,12 @@ def partial(a,b,on):  # ring + right half filled (RTL: the read part starts on t
 def missed(a,b,on):  # empty ring + cross
     return (f'  <path android:fillColor="#00000000" android:strokeWidth="1.9" android:pathData="M12,12m-8.6,0a8.6,8.6 0,1 1,17.2 0a8.6,8.6 0,1 1,-17.2 0">{GRAD.format(attr="strokeColor",a=a,b=b)}</path>\n'
             f'  <path android:fillColor="#00000000" android:strokeWidth="2.1" android:strokeLineCap="round" android:pathData="M9,9L15,15M15,9L9,15">{GRAD.format(attr="strokeColor",a=a,b=b)}</path>\n')
-FN = {'done': done, 'partial': partial, 'missed': missed}
+FN0 = {'done': done, 'partial': partial, 'missed': missed}
+import re as _re
+_PAT = _re.compile(r'<path ([^>]*)><aapt:attr name="android:(\w+)"><gradient [^>]*android:startColor="([^"]+)"[^>]*/></aapt:attr></path>')
+def _flat(x):  # Pixel: one flat colour (the gradient start) instead of a gradient
+    return _PAT.sub(lambda m: f'<path {m.group(1)} android:{m.group(2)}="{m.group(3)}"/>', x)
+FN = {k: (lambda f: (lambda a, b, on: _flat(f(a, b, on))))(v) for k, v in FN0.items()}
 for mode, d in (('day', 'drawable'), ('night', 'drawable-night')):
     os.makedirs(os.path.join(RES, d), exist_ok=True)
     for k, (a, b) in PAL[mode].items():
