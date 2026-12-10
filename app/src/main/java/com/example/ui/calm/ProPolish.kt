@@ -173,23 +173,6 @@ fun ResultStatRow(correct: Int, wrong: Int, skipped: Int, modifier: Modifier = M
     }
 }
 
-/** نوار رنگی باریک گرادیانی بالای کارت‌های مهم (رنگ تأکیدی ← سوم). */
-@Composable
-fun AccentStrip(accent: Color, modifier: Modifier = Modifier, height: Dp = 4.dp) {
-    val c = MaterialTheme.colorScheme
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(height)
-            .clip(RoundedCornerShape(50))
-            .background(Brush.horizontalGradient(listOf(accent, androidx.compose.ui.graphics.lerp(accent, c.tertiary, 0.6f))))
-    )
-}
-
-/** فاصلهٔ کوچک افقی (کمکی). */
-@Composable
-fun HGap(w: Dp = Space.s) = Box(Modifier.width(w))
-
 /**
  * نوار ترکیبی درست / نادرست / بی‌پاسخ (سهم هر کدام از کل) برای کارنامه‌ها.
  * در RTL از راست پر می‌شود؛ قطعه‌های صفر حذف می‌شوند.

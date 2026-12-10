@@ -252,14 +252,9 @@ enum class WidgetThemeStyle(
             Configuration.UI_MODE_NIGHT_YES
         // «هوشمند» = ظاهر پیکسل: سطح تُنال تخت با گوشهٔ ۲۴ و رنگ پویای سیستم (اندروید ۱۲+)،
         // روز/شب همراه سیستم (منابع values-night/values-v31). پوسته‌های دیگر دست‌نخورده‌اند.
-        if (this == AUTO_SYSTEM) return pixelTheme(context, systemDark)
-        val appDark = runCatching {
-            AppThemeController(context).resolveIsDarkTheme(systemDark)
-        }.getOrDefault(systemDark)
-        val preferAmoled = runCatching {
-            UiPersonalization.get(context).amoledBlack
-        }.getOrDefault(false)
-        return resolve(isDarkMode = systemDark || appDark, preferAmoled = preferAmoled || systemDark)
+        // نسخهٔ ۵۹ (Pixel / Material 3 Expressive همه‌جا): همهٔ پوسته‌ها ظاهر پیکسل می‌گیرند؛ پوسته‌های قدیمی
+        // فقط برای خواندن تنظیم ذخیره‌شده می‌مانند و ابزارک‌های قبلاً گذاشته‌شده هم عوض می‌شوند.
+        return pixelTheme(context, systemDark)
     }
 }
 
@@ -386,7 +381,7 @@ object WidgetPrefs {
             WidgetThemeStyle.valueOf(
                 prefs.getString("$KEY_THEME$suffix", WidgetThemeStyle.AUTO_SYSTEM.name)!!
             )
-        }.getOrDefault(WidgetThemeStyle.AUTO_SYSTEM)
+        }.getOrDefault(WidgetThemeStyle.AUTO_SYSTEM).let { WidgetThemeStyle.AUTO_SYSTEM } // همه پیکسل
         val font = runCatching {
             WidgetFontChoice.valueOf(
                 prefs.getString("$KEY_FONT$suffix", WidgetFontChoice.IRANSANSX.name)!!
@@ -430,6 +425,19 @@ object WidgetPrefs {
             .putInt("$KEY_OPACITY$suffix", config.backgroundOpacityPercent.coerceIn(60, 100))
             .putString("$KEY_CUSTOM_NOTE$suffix", config.customNote.trim())
             .apply()
+    }
+
+    /**
+     * مهاجرت یک‌بارهٔ نسخهٔ ۵۹: پوستهٔ ذخیره‌شدهٔ همهٔ ابزارک‌ها «هوشمند» (پیکسل) می‌شود تا ابزارک‌هایی که
+     * قبلاً روی صفحه گذاشته شده‌اند هم ظاهر تازه بگیرند. true = چیزی عوض شد.
+     */
+    fun migrateAllToPixel(context: Context): Boolean {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (prefs.getBoolean("pixel_v59_migrated", false)) return false
+        val e = prefs.edit()
+        prefs.all.keys.filter { it.startsWith(KEY_THEME) }.forEach { e.putString(it, WidgetThemeStyle.AUTO_SYSTEM.name) }
+        e.putBoolean("pixel_v59_migrated", true).apply()
+        return true
     }
 
     fun delete(context: Context, appWidgetId: Int) {
