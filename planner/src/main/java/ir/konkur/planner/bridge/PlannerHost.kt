@@ -17,6 +17,9 @@ interface PlannerHost {
     /** the host lesson that teaches textbook lesson [ref], or null when the host has none */
     fun findLesson(context: Context, ref: TextbookLessonRef): HostLesson?
 
+    /** the host's own short name of subject [hostSubjectId] (its «دروس» tab), so the planner shows the same names; null = unknown */
+    fun subjectName(context: Context, hostSubjectId: String): String? = null
+
     /**
      * the host lessons the student marked complete, each with the textbook lesson it teaches when known. May throw when the
      * host cannot read its progress: a failed read must never look like «nothing is complete» (v58.1 undo of an untick).
