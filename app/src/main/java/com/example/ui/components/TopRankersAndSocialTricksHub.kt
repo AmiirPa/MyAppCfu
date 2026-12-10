@@ -616,7 +616,7 @@ fun TopRankersAndSocialTricksHub(
             )
 
             // 1.5 Search Bar across all 15 playbooks
-            androidx.compose.material3.OutlinedTextField(
+            androidx.compose.material3.TextField(
                 value = searchQuery,
                 onValueChange = {
                     searchQuery = it
@@ -629,7 +629,6 @@ fun TopRankersAndSocialTricksHub(
                     )
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("playbooks_search_input")

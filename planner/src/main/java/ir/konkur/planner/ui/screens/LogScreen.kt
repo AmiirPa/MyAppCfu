@@ -25,7 +25,7 @@ import ir.konkur.planner.ui.theme.LocalK
 @Composable
 fun LogSheet(vm: MainViewModel, b: BlockEntity, onDone: () -> Unit) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDone, sheetState = state, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    ModalBottomSheet(onDismissRequest = onDone, sheetState = state, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         LogPanel(vm, b, Modifier.padding(horizontal = 18.dp).padding(bottom = 24.dp), onDone)
     }
 }
@@ -216,7 +216,7 @@ private fun DetailedLog(vm: MainViewModel, b: BlockEntity, hasReading: Boolean, 
             }
         }
         Spacer(Modifier.height(12.dp))
-        OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { AutoText("یادداشت (اختیاری)") }, shape = RoundedCornerShape(16.dp))
+        TextField(note, { note = it }, Modifier.fillMaxWidth(), label = { AutoText("یادداشت (اختیاری)") })
         Spacer(Modifier.height(14.dp))
         GradientButton("ثبت", Modifier.fillMaxWidth(), Icons.Filled.Check) {
             val pagesRead = if (read == ReadStatus.PARTIAL && byPages && pages > 0) partialVal?.coerceAtMost(pages) else null

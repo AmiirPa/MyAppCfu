@@ -295,7 +295,7 @@ private fun CustomSessionDialog(onDismiss: () -> Unit, onAdd: (String, Int) -> U
         title = { Text("جلسه‌ی دستی") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(title, { title = it.take(160) }, Modifier.fillMaxWidth(), label = { Text("چه کاری؟") }, singleLine = true)
+                TextField(title, { title = it.take(160) }, Modifier.fillMaxWidth(), label = { Text("چه کاری؟") }, singleLine = true)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton({ minutes = (minutes - 5).coerceAtLeast(10) }, Modifier.size(48.dp)) { Icon(Icons.Filled.Remove, "کمتر") }
                     Text(Fa.duration(minutes), Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)

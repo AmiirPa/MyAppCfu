@@ -135,7 +135,7 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
                     Text("قلم قرآنی برای آیه‌ها", style = MaterialTheme.typography.bodyLarge, color = c.onSurface)
                     Text(if (cfg.quranFontForVerses) "روشن: آیه‌های داخل ﴿ ﴾ همیشه با «امیری قرآن»" else "خاموش: آیه‌ها هم با همین فونت انتخابی", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
                 }
-                Switch(checked = cfg.quranFontForVerses, onCheckedChange = null, modifier = Modifier.testTag("switch_quran_font"))
+                com.example.ui.calm.ds.ExpressiveSwitch(checked = cfg.quranFontForVerses, onCheckedChange = null, modifier = Modifier.testTag("switch_quran_font"))
             }
             if (open) {
                 Spacer(Modifier.padding(top = Space.s))

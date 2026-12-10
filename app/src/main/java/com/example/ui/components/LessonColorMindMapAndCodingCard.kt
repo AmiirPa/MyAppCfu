@@ -56,7 +56,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.Surface
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
@@ -284,7 +284,7 @@ private fun FullDetailMindMapSection(
         )
 
         // ۲. جعبه جست‌وجو در شاخه‌ها و نکات مایندمپ
-        OutlinedTextField(
+        TextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             singleLine = true,
@@ -314,10 +314,12 @@ private fun FullDetailMindMapSection(
                     style = MaterialTheme.typography.bodySmall
                 )
             },
-            shape = RoundedCornerShape(14.dp),
+            shape = ir.konkur.planner.ui.components.PixelSearchShape,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("mindmap_search_field")
+        ,
+            colors = ir.konkur.planner.ui.components.pixelSearchColors()
         )
 
         // ۳. نوار کنترل درخت کامل شاخه‌ها + چیپ‌های پرش سریع
@@ -1325,7 +1327,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
 
                 // ۲. جست‌وجو + فیلتر فصل/کتاب برای دسترسی سریع حتی در کتاب‌های ۳۰۰ درسی
                 if (subjectLessons.size > 6) {
-                    OutlinedTextField(
+                    TextField(
                         value = lessonSearchQuery,
                         onValueChange = {
                             lessonSearchQuery = it
@@ -1358,8 +1360,10 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                                 style = MaterialTheme.typography.bodySmall
                             )
                         },
-                        shape = RoundedCornerShape(13.dp),
+                        shape = ir.konkur.planner.ui.components.PixelSearchShape,
                         modifier = Modifier.fillMaxWidth()
+                    ,
+                        colors = ir.konkur.planner.ui.components.pixelSearchColors()
                     )
                 }
 

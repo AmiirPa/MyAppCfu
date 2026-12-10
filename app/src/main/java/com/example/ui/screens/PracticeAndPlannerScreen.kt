@@ -85,7 +85,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import com.example.ui.calm.reading.ArabicAwareText as Text
@@ -1183,7 +1183,7 @@ fun StudyPlannerAndFarhangianScreen(
             title = { Text("افزودن مبحث به برنامه مطالعه") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
+                    TextField(
                         value = newTitle,
                         onValueChange = { newTitle = it },
                         label = { Text("عنوان مبحث (مثلاً: علوم و فنون درس ۱)") },
@@ -1191,7 +1191,7 @@ fun StudyPlannerAndFarhangianScreen(
                             .fillMaxWidth()
                             .testTag("new_task_title_input")
                     )
-                    OutlinedTextField(
+                    TextField(
                         value = newDuration,
                         onValueChange = { newDuration = it },
                         label = { Text("مدت زمان به دقیقه (مثلاً 45)") },
@@ -2378,7 +2378,7 @@ private fun KonkoorPastExamsArchiveView(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.padding(24.dp)
             ) {
-                CircularProgressIndicator(color = PlannerPrimary)
+                ir.konkur.planner.ui.components.LoadingIndicator(contained = true)
                 Text(
                     text = "در حال آماده‌سازی دفترچه‌های کنکور…",
                     style = MaterialTheme.typography.bodyMedium,

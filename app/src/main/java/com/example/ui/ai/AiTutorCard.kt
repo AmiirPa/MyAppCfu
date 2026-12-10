@@ -20,7 +20,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -99,18 +99,17 @@ fun AiTutorCard(modifier: Modifier = Modifier) {
         streaming?.let { Bubble(false, it) }
         if (busy && streaming == null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                ir.konkur.planner.ui.components.LoadingIndicator(size = 20.dp)
                 Spacer(Modifier.width(8.dp))
                 Text("در حال نوشتن…", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
         }
         error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.error) }
-        OutlinedTextField(
+        TextField(
             value = input,
             onValueChange = { input = it },
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("ai_tutor_input"),
-            placeholder = { Text("مثلاً: صیغه‌های ماضی عربی را ساده توضیح بده") },
-            shape = RoundedCornerShape(10.dp)
+            placeholder = { Text("مثلاً: صیغه‌های ماضی عربی را ساده توضیح بده") }
         )
         FilledTonalButton(
             onClick = {
@@ -139,8 +138,8 @@ fun AiTutorCard(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(4.dp))
         Text("چهار تست تمرینی", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(subject, { subject = it }, Modifier.weight(1f), label = { Text("درس") }, singleLine = true, shape = RoundedCornerShape(10.dp))
-            OutlinedTextField(topic, { topic = it }, Modifier.weight(1f), label = { Text("مبحث") }, singleLine = true, shape = RoundedCornerShape(10.dp))
+            TextField(subject, { subject = it }, Modifier.weight(1f), label = { Text("درس") }, singleLine = true)
+            TextField(topic, { topic = it }, Modifier.weight(1f), label = { Text("مبحث") }, singleLine = true)
         }
         FilledTonalButton(
             onClick = {
@@ -157,7 +156,7 @@ fun AiTutorCard(modifier: Modifier = Modifier) {
             shape = RoundedCornerShape(10.dp),
             modifier = Modifier.fillMaxWidth().height(48.dp)
         ) {
-            if (quizBusy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text("بساز")
+            if (quizBusy) ir.konkur.planner.ui.components.LoadingIndicator(size = 20.dp) else Text("بساز")
         }
         if (quiz.isNotEmpty()) {
             Text("ساخته‌ی هوش مصنوعی — بررسی‌نشده", style = MaterialTheme.typography.labelMedium, color = c.tertiary)

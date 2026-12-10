@@ -2485,7 +2485,7 @@ fun InAppTextbookPdfViewerDialog(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                CircularProgressIndicator(color = accentColor)
+                                ir.konkur.planner.ui.components.LoadingIndicator(contained = true)
                                 Text(
                                     text = BidiFormatter.formatMixedPersianText("در حال صفحه‌آرایی و کادربندی PDF با فونت وزیرمتن..."),
                                     style = MaterialTheme.typography.bodyMedium,
@@ -2861,7 +2861,7 @@ fun LibraryAndResourcesCatalogView(
                         }
                     }
 
-                    androidx.compose.material3.OutlinedTextField(
+                    androidx.compose.material3.TextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         placeholder = {
@@ -2874,7 +2874,6 @@ fun LibraryAndResourcesCatalogView(
                             )
                         },
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("library_search_input")

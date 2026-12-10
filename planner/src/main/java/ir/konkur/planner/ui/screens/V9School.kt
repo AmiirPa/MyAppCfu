@@ -69,7 +69,7 @@ fun SchoolContent(p: UserProfile, onChange: (UserProfile) -> Unit, modifier: Mod
                         TextButton({ pick = Triple(wd, i, "start") }) { AutoText(Fa.clock(sp.start), singleLine = true) }
                         AutoText("تا", style = MaterialTheme.typography.labelMedium)
                         TextButton({ pick = Triple(wd, i, "end") }) { AutoText(Fa.clock(sp.end), singleLine = true) }
-                        OutlinedTextField(sp.className, { t -> onChange(p.setPeriod(wd, i, sp.copy(className = t.take(20)))) }, Modifier.weight(1f), singleLine = true,
+                        TextField(sp.className, { t -> onChange(p.setPeriod(wd, i, sp.copy(className = t.take(20)))) }, Modifier.weight(1f), singleLine = true,
                             placeholder = { Text("اسم کلاس") })
                         IconButton({ onChange(p.copy(schoolTimetable = p.schoolTimetable + (wd to periods.filterIndexed { j, _ -> j != i }))) }) { Icon(Icons.Filled.Delete, "حذف") }
                     }
@@ -128,7 +128,7 @@ fun OnlineSchoolCard(saved: OnlineSchool, today: Long, onSave: (OnlineSchool) ->
                         TextButton({ pick = Triple(wd, i, "start") }) { AutoText(Fa.clock(c.start), singleLine = true) }
                         AutoText("تا", style = MaterialTheme.typography.labelMedium)
                         TextButton({ pick = Triple(wd, i, "end") }) { AutoText(Fa.clock(c.end), singleLine = true) }
-                        OutlinedTextField(c.label, { t -> o = o.setClass(wd, i, c.copy(label = t.take(24))) }, Modifier.weight(1f), singleLine = true,
+                        TextField(c.label, { t -> o = o.setClass(wd, i, c.copy(label = t.take(24))) }, Modifier.weight(1f), singleLine = true,
                             placeholder = { Text("اسم کلاس") })
                         IconButton({ o = o.copy(week = o.week + (wd to list.filterIndexed { j, _ -> j != i })) }) { Icon(Icons.Filled.Delete, "حذف کلاس") }
                     }

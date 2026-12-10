@@ -104,7 +104,7 @@ fun MethodWalkthrough(vm: MainViewModel) {
     val pager = rememberPagerState { MethodGuide.cards.size }
     val scope = rememberCoroutineScope()
     Dialog(onDismissRequest = done) {
-        Card(Modifier.fillMaxWidth()) {
+        Surface(Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Column(Modifier.padding(20.dp)) {
                 HorizontalPager(pager, Modifier.height(150.dp)) { p ->
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {

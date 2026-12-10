@@ -272,7 +272,7 @@ fun KonkurTheme(
     // Material 3 Expressive: ۸/۱۲/۲۰/۲۴/۳۲
     val shapes = Shapes(
         extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp),
-        large = RoundedCornerShape(24.dp), extraLarge = RoundedCornerShape(32.dp)
+        large = RoundedCornerShape(24.dp), extraLarge = RoundedCornerShape(28.dp)
     )
     val useDynamic = dynamic && android.os.Build.VERSION.SDK_INT >= 31
     val cs = if (useDynamic) {
