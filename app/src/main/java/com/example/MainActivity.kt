@@ -118,6 +118,14 @@ class MainActivity : ComponentActivity() {
         CrashReporter.install(applicationContext)
         // v58.1: App Check (Play Integrity in release, debug provider in debug builds) before any Firebase AI Logic call
         com.example.data.ai.AppCheckSetup.install(applicationContext)
+        // نسخهٔ ۵۹: یک‌بار پوستهٔ ابزارک‌های قبلی را پیکسل کن و ابزارک‌ها را دوباره بکش.
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching {
+                if (com.example.widget.WidgetPrefs.migrateAllToPixel(applicationContext)) {
+                    com.example.widget.StudyWidgetProvider.updateAllWidgets(applicationContext)
+                }
+            }
+        }
 
         // ui-beauty: خروج نرم از صفحهٔ آغازین (Android 12+): نشان کمی بزرگ می‌شود و کل لایه
         // در ۲۸۰ میلی‌ثانیه محو می‌شود، به‌جای پرش ناگهانی به اولین قاب برنامه.

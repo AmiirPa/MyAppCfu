@@ -35,21 +35,24 @@ import ir.konkur.planner.bridge.PlannerToday
 fun KonkurTodayCard(sessions: List<PlannerToday.Session>?, onOpenLesson: (String) -> Unit, onOpenPlan: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = c.surfaceContainerLow,
-        border = androidx.compose.foundation.BorderStroke(0.7.dp, c.outlineVariant.copy(alpha = 0.6f)),
+        // Pixel / Material 3 Expressive: tonal surfaceContainer card, 24dp corners, no outline
+        shape = RoundedCornerShape(24.dp),
+        color = c.surfaceContainer,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Space.screen, vertical = Space.s)
             .testTag("konkur_today_card")
     ) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("برنامه‌ی امروز", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 val list = sessions.orEmpty()
                 if (list.isNotEmpty()) {
                     val done = list.count { it.status == "done" }
-                    Text("${kpFa(done)} از ${kpFa(list.size)}", style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+                    Surface(shape = CircleShape, color = c.secondaryContainer) {
+                        Text("${kpFa(done)} از ${kpFa(list.size)}", style = MaterialTheme.typography.labelLarge, color = c.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
+                    }
                 }
             }
             Spacer(Modifier.padding(top = 6.dp))
@@ -61,7 +64,7 @@ fun KonkurTodayCard(sessions: List<PlannerToday.Session>?, onOpenLesson: (String
                     if (sessions.size > 6) Text("و ${kpFa(sessions.size - 6)} جلسه‌ی دیگر", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            TextButton(onClick = onOpenPlan, modifier = Modifier.align(Alignment.End).testTag("konkur_today_open")) { Text("همه‌ی برنامه") }
+            androidx.compose.material3.FilledTonalButton(onClick = onOpenPlan, modifier = Modifier.align(Alignment.End).padding(top = 8.dp).testTag("konkur_today_open")) { Text("همه‌ی برنامه") }
         }
     }
 }
@@ -70,7 +73,8 @@ fun KonkurTodayCard(sessions: List<PlannerToday.Session>?, onOpenLesson: (String
 private fun SessionRow(s: PlannerToday.Session, onOpenLesson: (String) -> Unit) {
     val c = MaterialTheme.colorScheme
     val dot = when (s.status) {
-        "done" -> Color(0xFF2E7D32); "partial" -> Color(0xFFF9A825); "missed" -> c.error; else -> c.outline
+        // tonal roles instead of fixed green / amber (they follow the seed colour, light and dark)
+        "done" -> c.primary; "partial" -> c.tertiary; "missed" -> c.error; else -> c.outline
     }
     val state = when (s.status) {
         "done" -> "انجام شد"; "partial" -> "${kpFa(s.donePct)}٪"; "missed" -> "مانده"; else -> ""
@@ -82,7 +86,7 @@ private fun SessionRow(s: PlannerToday.Session, onOpenLesson: (String) -> Unit) 
             .then(if (s.hostLessonId != null) Modifier.clickable { s.hostLessonId?.let(onOpenLesson) } else Modifier)
             .padding(vertical = 2.dp)
     ) {
-        Surface(shape = CircleShape, color = dot, modifier = Modifier.size(8.dp)) {}
+        Surface(shape = CircleShape, color = dot, modifier = Modifier.size(10.dp)) {}
         Spacer(Modifier.width(8.dp))
         Text(kpClock(s.start), style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
         Spacer(Modifier.width(8.dp))

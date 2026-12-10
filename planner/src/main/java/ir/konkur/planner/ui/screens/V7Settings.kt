@@ -42,12 +42,6 @@ fun V7SettingsScreen(vm: MainViewModel, onBack: () -> Unit, go: (String) -> Unit
     }
 }
 
-/** for the screenshot test: the content with a sample «قفل سخت» state */
-@Composable
-fun V7SettingsContent0(scope: ColumnScope, app: AppPrefs, now: Long) = with(scope) {
-    V7SettingsContent(app, "high", {}, {}, {}, guardState = GuardRules.State(hard = true), now = now)
-}
-
 /** the content without the view model (also rendered by the screenshot test) */
 @Composable
 fun ColumnScope.V7SettingsContent(app: AppPrefs, reviewLevel: String, onApp: ((AppPrefs) -> AppPrefs) -> Unit, onReviewLevel: (String) -> Unit,

@@ -234,7 +234,7 @@ private fun StudyWidgetConfigureScreen(
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 2.dp,
-                shadowElevation = 6.dp
+                shadowElevation = 0.dp
             ) {
                 Row(
                     modifier = Modifier
@@ -372,41 +372,13 @@ private fun StudyWidgetConfigureScreen(
                     title = "ظاهر، حالت مشکی و شفافیت ویجت",
                     icon = Icons.Filled.Palette
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        WidgetThemeStyle.entries.forEach { themeStyle ->
-                            val selected = config.theme == themeStyle
-                            val resolvedPreview = themeStyle.resolve(
-                                isDarkMode = isHostDarkMode,
-                                preferAmoled = uiPrefs.amoledBlack || isHostDarkMode
-                            )
-                            FilterChip(
-                                selected = selected,
-                                onClick = { config = config.copy(theme = themeStyle) },
-                                modifier = Modifier.testTag("widget_theme_${themeStyle.name.lowercase()}"),
-                                label = { Text(themeStyle.persianTitle) },
-                                leadingIcon = {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(14.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(resolvedPreview.bgStartColor))
-                                            .border(
-                                                width = 1.dp,
-                                                color = Color(resolvedPreview.cardBorderColor),
-                                                shape = CircleShape
-                                            )
-                                    )
-                                },
-                                colors = FilterChipDefaults.filterChipColors()
-                            )
-                        }
-                    }
-
+                    // نسخهٔ ۵۹: یک ظاهر برای همهٔ ابزارک‌ها — پیکسل (کارت تُنال گرد، رنگ پویای اندروید ۱۲+، روز/شب همراه گوشی)
+                    Text(
+                        text = "ظاهر پیکسل: کارت تُنال گرد با رنگ‌های گوشی، روز و شب خودکار.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("widget_theme_pixel_note")
+                    )
                     Spacer(Modifier.height(10.dp))
                     Text(
                         text = "شفافیت پس‌زمینه: ${BidiFormatter.toPersianDigits(config.backgroundOpacityPercent.toString())}٪",

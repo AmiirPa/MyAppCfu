@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
@@ -85,7 +86,7 @@ fun rememberNow(periodMs: Long = 1000): State<LocalDateTime> {
 
 /* ------------------------------------------------------------------ local tokens (all from the theme, no ad-hoc hex) */
 
-private val R_HERO = 16.dp
+private val R_HERO = 28.dp
 @Composable private fun text2(): Color = v14Text2()
 @Composable private fun t1Style() = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
 @Composable private fun titleStyle() = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -322,7 +323,7 @@ private fun Header(now: LocalDateTime, name: String?, daysLeft: Long, day: Long,
         LaunchedEffect(unseen) { ring = false; delay(300); ring = unseen > 0 }
         val shape = RoundedCornerShape(V14.R_BTN)
         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(44.dp).clip(shape).border(BorderStroke(hairline(), v14Border()), shape).clickable(role = Role.Button, onClick = onBell),
+            Box(Modifier.size(44.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(role = Role.Button, onClick = onBell),
                 contentAlignment = Alignment.Center) {
                 AvdIcon(R.drawable.avd_bell, ring, size = 22.dp, contentDescription = "اعلان‌های نگه‌داشته")
             }
@@ -336,11 +337,11 @@ private fun Header(now: LocalDateTime, name: String?, daysLeft: Long, day: Long,
 
 /* ------------------------------------------------------------------ the hero */
 
-/** v15: the one hero surface — radius 16, surface + 1px hairline, padding 20 (the screen's single primary action lives here) */
+/** v15: the one hero surface — Pixel: tonal surfaceContainerHigh, large radius, no border, padding 20 (the screen's single primary action lives here) */
 @Composable
 private fun HeroCard(content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(R_HERO)
-    Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surface).border(BorderStroke(hairline(), v14Border()), shape)
+    Column(Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
         .padding(20.dp), content = content)
 }
 
@@ -457,7 +458,7 @@ private fun NowNextCard(vm: MainViewModel, blocks: List<BlockEntity>, minute: In
             }
             return@HeroCard
         }
-        val color = subjectColor(next.subjectId)
+        val color = subjectInk(next.subjectId)
         val ps = remember(next.id) { vm.portions(next) }
         val short = remember(next.id) { ir.konkur.planner.data.SubjectFa.sep(next.shortDetail ?: ShortText.block(ps)) }
         if (running != null) {
@@ -525,7 +526,7 @@ private fun NextAfterCard(vm: MainViewModel, blocks: List<BlockEntity>, minute: 
     val nx = blocks.filter { it.status == BlockStatus.PENDING && it.id != cur.id && it.start >= cur.start }.minByOrNull { it.start } ?: return
     Spacer(Modifier.height(16.dp)); V14Hairline(); Spacer(Modifier.height(12.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(subjectColor(nx.subjectId)))
+        Box(Modifier.size(8.dp).clip(CircleShape).background(subjectInk(nx.subjectId)))
         Spacer(Modifier.width(8.dp))
         AutoText("بعدی ${Fa.clockIso(nx.start)}", style = captionStyle(), color = text2(), singleLine = true)
         Spacer(Modifier.width(8.dp))
@@ -637,7 +638,7 @@ private fun CompactToggle(compact: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(V14.R_INPUT)
     val desc = "نمای فشرده‌ی برنامه‌ی امروز"
     Box(Modifier.size(48.dp).toggleable(compact, src, null, role = Role.Switch) { onClick() }, contentAlignment = Alignment.Center) {
-        Box(Modifier.size(40.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).border(BorderStroke(hairline(), v14Border()), shape),
+        Box(Modifier.size(40.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).background(if (compact) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center) {
             Icon(androidx.compose.ui.res.painterResource(if (compact) R.drawable.ic_today_unfold else R.drawable.ic_today_fold), desc,
                 Modifier.size(20.dp), tint = text2())
@@ -897,7 +898,7 @@ fun DayModeBar(vm: MainViewModel, day: Long, @Suppress("UNUSED_PARAMETER") showL
 private fun MoreRow(open: Boolean, attention: Boolean, onClick: () -> Unit) {
     val rot by animateFloatAsState(if (open) 180f else 0f, spring(dampingRatio = 0.72f, stiffness = 480f), label = "moreRot")
     val shape = RoundedCornerShape(V14.R_CARD)
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape).background(MaterialTheme.colorScheme.surface).border(BorderStroke(hairline(), v14Border()), shape)
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Outlined.Apps, null, Modifier.size(20.dp), tint = text2())
         Spacer(Modifier.width(12.dp))
@@ -1104,8 +1105,7 @@ fun TimeLeftFoldContent(items: List<ir.konkur.planner.data.DayTime.Item>, minute
         } else {
             val shape = RoundedCornerShape(V14.R_CARD)
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape)
-                .background(if (short) k.warning.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surface)
-                .border(BorderStroke(hairline(), if (short) k.warning.copy(alpha = 0.35f) else v14Border()), shape)
+                .background(if (short) k.warning.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainer)
                 .clickable(role = Role.Button) { open = true }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Bedtime, null, Modifier.size(20.dp), tint = if (short) k.warning.ink() else text2())
                 Spacer(Modifier.width(12.dp))
