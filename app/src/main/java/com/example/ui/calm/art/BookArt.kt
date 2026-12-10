@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -886,7 +887,7 @@ internal fun builtArt(spec: BookArtSpec, mode: ArtMode, size: Size, rtl: Boolean
 private fun buildArt(spec: BookArtSpec, mode: ArtMode, size: Size, rtl: Boolean, dark: Boolean, density: Float): BuiltArt {
     val w = size.width.coerceAtLeast(1f); val h = size.height.coerceAtLeast(1f)
     val u = min(w, h)
-    val deep = Color(0xFF070A12)
+    val deep = pxHue(0xFF070A12)
     val c0 = if (dark) lerp(spec.c0, deep, 0.28f) else spec.c0
     val c1 = if (dark) lerp(spec.c1, deep, 0.2f) else spec.c1
     val c2 = if (dark) lerp(spec.c2, deep, 0.12f) else spec.c2

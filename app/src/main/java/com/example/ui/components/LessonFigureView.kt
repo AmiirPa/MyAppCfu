@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -87,10 +88,10 @@ fun rememberFigurePalette(): FigurePalette {
             soft = cs.primary.copy(alpha = 0.14f),
             surface = cs.surfaceVariant,
             onAccent = cs.onPrimary,
-            good = if (dark) Color(0xFF6EE7B7) else Color(0xFF047857),
-            bad = if (dark) Color(0xFFFCA5A5) else Color(0xFFB91C1C),
-            warn = if (dark) Color(0xFFFCD34D) else Color(0xFFB45309),
-            info = if (dark) Color(0xFF93C5FD) else Color(0xFF1D4ED8)
+            good = if (dark) pxHue(0xFF6EE7B7) else pxHue(0xFF047857),
+            bad = if (dark) pxHue(0xFFFCA5A5) else pxHue(0xFFB91C1C),
+            warn = if (dark) pxHue(0xFFFCD34D) else pxHue(0xFFB45309),
+            info = if (dark) pxHue(0xFF93C5FD) else pxHue(0xFF1D4ED8)
         )
     }
 }

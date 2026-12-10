@@ -228,8 +228,6 @@ class WakeActivity : ComponentActivity() {
     }
 }
 
-val SunriseGradient = listOf(Color(0xFF1B2A5C), Color(0xFF7B4B94), Color(0xFFF08A5D), Color(0xFFFFD58A))
-val MoonGradient = listOf(Color(0xFF0B1026), Color(0xFF1C2453), Color(0xFF2E3A78))
 
 @Composable
 fun WakeContent(text: String, s: WakePlan.Settings, snoozeAllowed: Boolean, onSnooze: () -> Unit, onAwake: () -> Unit) {

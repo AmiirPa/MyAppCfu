@@ -1,5 +1,6 @@
 package com.example.ui.answers
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,11 +57,11 @@ private val MIN_BODY = 15.sp
 
 @Composable
 private fun answerGreen(): Color =
-    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF6FBF94) else Color(0xFF2F8F63)
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) pxHue(0xFF6FBF94) else pxHue(0xFF2F8F63)
 
 @Composable
 private fun answerRed(): Color =
-    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFFE08A63) else Color(0xFFB04A3D)
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) pxHue(0xFFE08A63) else pxHue(0xFFB04A3D)
 
 /** فقط پوشش نازکی روی موتور ریاضی اپ (MathAwareText)؛ رندر فرمول و BiDi مال همان موتور است، نه این فایل. */
 @Composable
@@ -223,7 +224,7 @@ fun QuestionFigure(questionId: String, description: String? = null, modifier: Mo
 fun VennFigure(spec: VennFigures1406.Spec, description: String, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     val dark = c.surface.luminance() < 0.5f
-    val line = if (dark) Color(0xFFDCE4EE) else Color(0xFF26303C)
+    val line = if (dark) pxHue(0xFFDCE4EE) else pxHue(0xFF26303C)
     val hatch = c.primary
     val measurer = rememberTextMeasurer()
     Box(

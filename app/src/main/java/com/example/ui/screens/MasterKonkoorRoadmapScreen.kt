@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -1087,7 +1088,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_01_arabic_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 1,
         stepTitle = "الفبای عربی، ۶ علامت ریز، فاعل و مفعول، ضمایر متصل و منفصل",
         subjectId = "arabic",
@@ -1103,7 +1104,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_02_english_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 2,
         stepTitle = "قطار ۳ واگنه انگلیسی (Subject-Verb-Object) + رادار زمان‌ها بدون ترجمه",
         subjectId = "english",
@@ -1119,7 +1120,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_03_fonoon_arooz_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 3,
         stepTitle = "عروض و قافیه از کلاس اول دبستان: هجابندی صامت و مصوت بدون خواندن آواز",
         subjectId = "arooz",
@@ -1135,7 +1136,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_04_math_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 4,
         stepTitle = "ریاضی از اول دبستان: جدول ضرب، کسرها، پرانتزها و علامت منفی",
         subjectId = "math",
@@ -1151,7 +1152,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_05_logic_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 5,
         stepTitle = "منطق دهم از صفر: تصور در برابر تصدیق، تعریف لغوی و مفهومی",
         subjectId = "logic",
@@ -1167,7 +1168,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_06_history_zero",
         phaseNumber = 0,
         phaseTitle = "فاز ۰: شالوده بتنی زیرِ صفر",
-        phaseBadgeColor = Color(0xFFEF4444),
+        phaseBadgeColor = pxTone(0xFFEF4444),
         stepIndex = 6,
         stepTitle = "خط زمان زنجیره‌ای تاریخ ایران: از هخامنشی تا پایان قاجار",
         subjectId = "history",
@@ -1185,7 +1186,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_07_arabic_8_baabs",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 7,
         stepTitle = "۸ باب ثلاثی مزید عربی با قالب‌های روزمره فارسی + تشخیص ماضی/مضارع/مصدر",
         subjectId = "arabic",
@@ -1201,7 +1202,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_08_fonoon_arayeha",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 8,
         stepTitle = "۲۴ آرایه ادبی (تشبیه، استعاره، مجاز، کنایه، ایهام) و سبک خراسانی و عراقی",
         subjectId = "fonoon",
@@ -1217,7 +1218,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_09_sociology_1_2",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 9,
         stepTitle = "جامعه‌شناسی ۱ و ۲: ۳ عینک تبیینی، تفسیری و انتقادی + کنش و جهان‌های اجتماعی",
         subjectId = "sociology",
@@ -1233,7 +1234,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_10_psychology_11",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 10,
         stepTitle = "روان‌شناسی یازدهم: رشد پیاژه، حافظه، فراموشی، انگیزش و استرس",
         subjectId = "psychology",
@@ -1249,7 +1250,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_11_economics_10",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 11,
         stepTitle = "اقتصاد دهم: حل ۵ ثانیه‌ای مسائل مالیات تصاعدی، نقطه سربه‌سر، سود و استهلاک",
         subjectId = "economics",
@@ -1265,7 +1266,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_12_philosophy_11",
         phaseNumber = 1,
         phaseTitle = "فاز ۱: ستون‌های ترازساز دهم و یازدهم",
-        phaseBadgeColor = Color(0xFFF59E0B),
+        phaseBadgeColor = pxTone(0xFFF59E0B),
         stepIndex = 12,
         stepTitle = "فلسفه یازدهم: حیرت، چیستی معرفت، سقراط، افلاطون و ارسطو",
         subjectId = "philosophy",
@@ -1283,7 +1284,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_13_twelfth_nahaee",
         phaseNumber = 2,
         phaseTitle = "فاز ۲: دوازدهم و آزمون فرهنگیان",
-        phaseBadgeColor = Color(0xFF10B981),
+        phaseBadgeColor = pxTone(0xFF10B981),
         stepIndex = 13,
         stepTitle = "دروس دوازدهم برای معدل ۲۰ نهایی (عربی ۳، فنون ۳، فلسفه ۲، سلامت و هویت)",
         subjectId = "fonoon",
@@ -1299,7 +1300,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_14_farhangian_aptitude",
         phaseNumber = 2,
         phaseTitle = "فاز ۲: دوازدهم و آزمون فرهنگیان",
-        phaseBadgeColor = Color(0xFF10B981),
+        phaseBadgeColor = pxTone(0xFF10B981),
         stepIndex = 14,
         stepTitle = "بسته هوش و استعداد معلمی: درک متن، استدلال تحلیلی، تجسم فضایی و روابط منطقی",
         subjectId = "farhangian",
@@ -1315,7 +1316,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_15_farhangian_tarbiat",
         phaseNumber = 2,
         phaseTitle = "فاز ۲: دوازدهم و آزمون فرهنگیان",
-        phaseBadgeColor = Color(0xFF10B981),
+        phaseBadgeColor = pxTone(0xFF10B981),
         stepIndex = 15,
         stepTitle = "تعلیم و تربیت اسلامی + کتاب مهارت معلمی استاد قرائتی",
         subjectId = "farhangian",
@@ -1331,7 +1332,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_16_dini_comprehensive",
         phaseNumber = 2,
         phaseTitle = "فاز ۲: دوازدهم و آزمون فرهنگیان",
-        phaseBadgeColor = Color(0xFF10B981),
+        phaseBadgeColor = pxTone(0xFF10B981),
         stepIndex = 16,
         stepTitle = "دین و زندگی جامع: کدگذاری پیام آیات، روابط علت و معلولی و شأن نزول",
         subjectId = "dini",
@@ -1349,7 +1350,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_17_cross_minus_technique",
         phaseNumber = 3,
         phaseTitle = "فاز ۳: جعبه‌ابزار رتبه برتری",
-        phaseBadgeColor = Color(0xFF8B5CF6),
+        phaseBadgeColor = pxTone(0xFF8B5CF6),
         stepIndex = 17,
         stepTitle = "استراتژی زمان‌های نقصانی و تکنیک ضربدر-منها در دفترچه ۱ و ۲",
         subjectId = "farhangian",
@@ -1365,7 +1366,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_18_exam_analysis_journal",
         phaseNumber = 3,
         phaseTitle = "فاز ۳: جعبه‌ابزار رتبه برتری",
-        phaseBadgeColor = Color(0xFF8B5CF6),
+        phaseBadgeColor = pxTone(0xFF8B5CF6),
         stepIndex = 18,
         stepTitle = "تحلیل آزمون به سبک رتبه ۱: ساخت دفترچه یادداشت اشتباهات و تله‌ها",
         subjectId = "farhangian",
@@ -1381,7 +1382,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_19_quick_tree_review",
         phaseNumber = 3,
         phaseTitle = "فاز ۳: جعبه‌ابزار رتبه برتری",
-        phaseBadgeColor = Color(0xFF8B5CF6),
+        phaseBadgeColor = pxTone(0xFF8B5CF6),
         stepIndex = 19,
         stepTitle = "تورق سریع با درختواره‌های مفهومی و انیمیشن‌های قواعد در ۲۴ ساعت پایانی",
         subjectId = "farhangian",
@@ -1397,7 +1398,7 @@ private fun buildChronologicalRoadmapSteps(): List<RoadmapStepItem> = listOf(
         id = "step_20_full_simulation_exam",
         phaseNumber = 3,
         phaseTitle = "فاز ۳: جعبه‌ابزار رتبه برتری",
-        phaseBadgeColor = Color(0xFF8B5CF6),
+        phaseBadgeColor = pxTone(0xFF8B5CF6),
         stepIndex = 20,
         stepTitle = "شبیه‌سازی کامل کنکورهای سراسری ۱۴۰۲ تا ۱۴۰۴ با کارنامه درصدی و شبیه‌ساز تراز",
         subjectId = "farhangian",
@@ -1509,7 +1510,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "در مالیات تصاعدی جدول پله‌ای بکش و فقط مازاد هر پله را در درصد ضرب کن؛ در نقطه سربه‌سر، هزینه ثابت را تقسیم بر (قیمت فروش - هزینه متغیر) کن!",
         targetLessonId = null,
         targetLabTab = false,
-        badgeColor = Color(0xFF059669)
+        badgeColor = pxTone(0xFF059669)
     ),
     DiagnosticTroubleItem(
         id = "diag_logic_square_of_opposition",
@@ -1521,7 +1522,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "یک مربع بکش: گوشه بالا چپ = هر الف ب است (موجبه کلی) | قطر روبرو = بعضی الف ب نیست (سالبه جزئی). قطرها همیشه با هم «متناقض» هستند (یکی راست، آن یکی حتماً دروغ)!",
         targetLessonId = "phil_00_khodemoni_logic_10_complete",
         targetLabTab = false,
-        badgeColor = Color(0xFF6366F1)
+        badgeColor = pxTone(0xFF6366F1)
     ),
     DiagnosticTroubleItem(
         id = "diag_philosophy_12_mollasadra",
@@ -1545,7 +1546,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "عینک تبیینی = انسان را مثل سنگ و آزمایشگاه می‌بیند (طبیعت‌گرا) | عینک تفسیری = دنبال معنی و نیت انسان در کنش است | عینک انتقادی = دنبال رهایی از ظلم و نابرابری سرمایه‌داری است!",
         targetLessonId = null,
         targetLabTab = false,
-        badgeColor = Color(0xFF0D9488)
+        badgeColor = pxTone(0xFF0D9488)
     ),
     DiagnosticTroubleItem(
         id = "diag_history_dynasties_order",
@@ -1557,7 +1558,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "رمز ۵ سلسله باستان: «مهشس» (ماد ⬅️ هخامنشی ⬅️ سلوکی ⬅️ اشکانی ⬅️ ساسانی). با همین ۱ رمز ۳ تست توالی کنکور را در ۳ ثانیه می‌زنی!",
         targetLessonId = "hist_10_ch1_ancient_world_mesopotamia_egypt",
         targetLabTab = false,
-        badgeColor = Color(0xFFD97706)
+        badgeColor = pxTone(0xFFD97706)
     ),
     DiagnosticTroubleItem(
         id = "diag_dini_ayah_link",
@@ -1569,7 +1570,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "در هر آیه ۱ کلمه شاه‌کلید است؛ مثلاً کلمه «یُسَبِّحُ» ⬅️ توحید در خالقیت و تسبیح همگانی؛ کلمه «ذلِکَ لِمَن لَم یَکُن...» ⬅️ ارسال رسل و اتمام حجت!",
         targetLessonId = null,
         targetLabTab = false,
-        badgeColor = Color(0xFFF59E0B)
+        badgeColor = pxTone(0xFFF59E0B)
     ),
     DiagnosticTroubleItem(
         id = "diag_farhangian_aptitude_test",
@@ -1593,7 +1594,7 @@ private fun buildAllDiagnosticTroubles(): List<DiagnosticTroubleItem> = listOf(
         quickFiveMinuteCure = "حسی‌حرکتی (۰ تا ۲ سال: پایداری شیء) | پیش‌عملیاتی (۲ تا ۷ سال: خودمیان‌بینی) | عینی (۷ تا ۱۱ سال: نگهداری ذهنی حجم و وزن) | صوری (۱۲ سال به بالا: فرضیه‌سازی و انتزاعی)!",
         targetLessonId = null,
         targetLabTab = false,
-        badgeColor = Color(0xFF0891B2)
+        badgeColor = pxTone(0xFF0891B2)
     )
 )
 
@@ -1815,13 +1816,13 @@ private fun RoadmapTreeNodeBranchItem(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (isMastered) Color(0xFF10B981).copy(alpha = 0.15f) else Color(0xFFEF4444).copy(alpha = 0.12f)
+                            color = if (isMastered) pxTone(0xFF10B981).copy(alpha = 0.15f) else pxTone(0xFFEF4444).copy(alpha = 0.12f)
                         ) {
                             Text(
                                 text = if (isMastered) "✅ فتح‌شده" else "⚠️ پیش‌نیاز کلیدی",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isMastered) Color(0xFF047857) else Color(0xFFB91C1C),
+                                color = if (isMastered) pxTone(0xFF047857) else pxTone(0xFFB91C1C),
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -2109,7 +2110,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         levelBadge = "پیش‌نیاز ریشه‌ای",
         subjectId = "history",
         subjectTitle = "تاریخ و جغرافیا",
-        badgeColor = Color(0xFFD97706),
+        badgeColor = pxTone(0xFFD97706),
         conceptSummary = "خط زمان مصور سلسله‌های ایران باستان (رمز «مهشس») و تاریخ اسلام و معاصر",
         targetLessonId = "hist_10_ch1_ancient_world_mesopotamia_egypt",
         hasLab = false
@@ -2122,7 +2123,7 @@ private fun buildRoadmapPrerequisiteTree(): List<RoadmapPrerequisiteNode> = list
         levelBadge = "پیش‌نیاز ریشه‌ای",
         subjectId = "sociology",
         subjectTitle = "جامعه و روان",
-        badgeColor = Color(0xFF0D9488),
+        badgeColor = pxTone(0xFF0D9488),
         conceptSummary = "۳ عینک جامعه‌شناسی (تبیینی، تفسیری، انتقادی) + مراحل رشد پیاژه در روان‌شناسی",
         targetLessonId = null,
         hasLab = false

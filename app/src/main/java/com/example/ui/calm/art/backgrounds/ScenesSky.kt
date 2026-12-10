@@ -1,5 +1,6 @@
 package com.example.ui.calm.art.backgrounds
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -25,12 +26,12 @@ internal fun AuroraScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawAuroraCanvas(t: Float, dark: Boolean) {
-    if (dark) skyGradient(0f to Color(0xFF02050E), 0.6f to Color(0xFF071A2A), 1f to Color(0xFF0B2530))
-    else skyGradient(0f to Color(0xFFC7E0EA), 0.6f to Color(0xFFE6F1EF), 1f to Color(0xFFF7F2E6))
+    if (dark) skyGradient(0f to pxHue(0xFF02050E), 0.6f to pxHue(0xFF071A2A), 1f to pxHue(0xFF0B2530))
+    else skyGradient(0f to pxHue(0xFFC7E0EA), 0.6f to pxHue(0xFFE6F1EF), 1f to pxHue(0xFFF7F2E6))
     if (dark) stars(70, t, 11, 0.7f, 0.8f)
     for (k in 0 until 3) auroraRibbon(t, k, dark)
     val hill = ridgePath(size, size.height * 0.88f, size.height * 0.03f, 4, 0f, 0.6f)
-    drawPath(hill, if (dark) Color(0xFF03090D) else Color(0xFFDCE6EC))
+    drawPath(hill, if (dark) pxHue(0xFF03090D) else pxHue(0xFFDCE6EC))
 }
 
 private fun auroraY(x: Float, w: Float, t: Float, k: Int, h: Float): Float {
@@ -58,10 +59,10 @@ private fun DrawScope.auroraRibbon(t: Float, k: Int, dark: Boolean) {
     val base = h * (0.30f + 0.09f * k)
     val a = if (dark) 0.55f - 0.12f * k else 0.32f - 0.07f * k
     val brush = Brush.verticalGradient(
-        0f to Color(0xFF9A5CFF).copy(alpha = 0f),
-        0.55f to Color(0xFF7C6BFF).copy(alpha = a * 0.35f),
-        0.9f to Color(0xFF3CFFA8).copy(alpha = a),
-        1f to Color(0xFF3CFFA8).copy(alpha = 0f),
+        0f to pxHue(0xFF9A5CFF).copy(alpha = 0f),
+        0.55f to pxHue(0xFF7C6BFF).copy(alpha = a * 0.35f),
+        0.9f to pxHue(0xFF3CFFA8).copy(alpha = a),
+        1f to pxHue(0xFF3CFFA8).copy(alpha = 0f),
         startY = base - thick - h * 0.06f,
         endY = base + h * 0.07f
     )
@@ -77,15 +78,15 @@ internal fun StarfieldScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawStarSky(dark: Boolean) {
-    if (dark) skyGradient(0f to Color(0xFF01030B), 0.55f to Color(0xFF0A1030), 1f to Color(0xFF1B1840))
-    else skyGradient(0f to Color(0xFF8E9CC8), 0.5f to Color(0xFFC9C6E2), 1f to Color(0xFFF4DCD2))
+    if (dark) skyGradient(0f to pxHue(0xFF01030B), 0.55f to pxHue(0xFF0A1030), 1f to pxHue(0xFF1B1840))
+    else skyGradient(0f to pxHue(0xFF8E9CC8), 0.5f to pxHue(0xFFC9C6E2), 1f to pxHue(0xFFF4DCD2))
     // کهکشان راه شیری: نوار مورب نرم با چند هالهٔ رنگی
     rotate(-28f) {
         val bandA = if (dark) 0.22f else 0.12f
         drawRect(
             Brush.verticalGradient(
                 0f to Color.Transparent,
-                0.5f to Color(0xFFE8DDFF).copy(alpha = bandA),
+                0.5f to pxHue(0xFFE8DDFF).copy(alpha = bandA),
                 1f to Color.Transparent,
                 startY = size.height * 0.30f,
                 endY = size.height * 0.62f
@@ -136,8 +137,8 @@ internal fun NebulaScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawNebulaCanvas(t: Float, dark: Boolean) {
-    if (dark) skyGradient(0f to Color(0xFF040312), 1f to Color(0xFF0C0622))
-    else skyGradient(0f to Color(0xFFE6E2F4), 1f to Color(0xFFF6E7EE))
+    if (dark) skyGradient(0f to pxHue(0xFF040312), 1f to pxHue(0xFF0C0622))
+    else skyGradient(0f to pxHue(0xFFE6E2F4), 1f to pxHue(0xFFF6E7EE))
     val cols = longArrayOf(0xFF9B2C9E, 0xFF2D5FB8, 0xFFE0567A, 0xFF1F8C9C, 0xFF6A3FD0)
     for (i in 0 until 5) {
         val ph = t * 0.05f + i * 1.3f
@@ -159,14 +160,14 @@ internal fun SunsetScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawSunsetSky(dark: Boolean) {
-    if (dark) skyGradient(0f to Color(0xFF141238), 0.5f to Color(0xFF3B2557), 0.78f to Color(0xFF9A4A5E), 1f to Color(0xFFE08A5A))
-    else skyGradient(0f to Color(0xFF6C8FD6), 0.45f to Color(0xFFF2B6A0), 0.75f to Color(0xFFFFC97A), 1f to Color(0xFFFFE3B0))
+    if (dark) skyGradient(0f to pxHue(0xFF141238), 0.5f to pxHue(0xFF3B2557), 0.78f to pxHue(0xFF9A4A5E), 1f to pxHue(0xFFE08A5A))
+    else skyGradient(0f to pxHue(0xFF6C8FD6), 0.45f to pxHue(0xFFF2B6A0), 0.75f to pxHue(0xFFFFC97A), 1f to pxHue(0xFFFFE3B0))
     val sun = Offset(size.width * 0.68f, size.height * (if (dark) 0.93f else 0.80f))
-    glow(Color(0xFFFFD58A).copy(alpha = if (dark) 0.45f else 0.85f), sun, size.minDimension * 0.75f)
-    drawCircle(Color(0xFFFFF1C9).copy(alpha = if (dark) 0.5f else 0.95f), size.minDimension * 0.07f, sun)
+    glow(pxHue(0xFFFFD58A).copy(alpha = if (dark) 0.45f else 0.85f), sun, size.minDimension * 0.75f)
+    drawCircle(pxHue(0xFFFFF1C9).copy(alpha = if (dark) 0.5f else 0.95f), size.minDimension * 0.07f, sun)
     if (dark) stars(40, STILL_T, 71, 0.45f, 0.6f)
     val sea = ridgePath(size, size.height * 0.95f, size.height * 0.012f, 9, 0f, 0.3f)
-    drawPath(sea, if (dark) Color(0xFF1C1430) else Color(0xFF7D6A8C))
+    drawPath(sea, if (dark) pxHue(0xFF1C1430) else pxHue(0xFF7D6A8C))
 }
 
 private fun DrawScope.drawSunsetClouds(t: Float, dark: Boolean) {
@@ -178,8 +179,8 @@ private fun DrawScope.cloud(i: Int, t: Float, dark: Boolean) {
     val w = size.width * (0.35f + 0.3f * depth)
     val x = fract(h1(i, 1) + t * 0.003f * depth) * (size.width + w) - w * 0.5f
     val y = size.height * (0.12f + 0.55f * h1(i, 3))
-    val lit = if (dark) Color(0xFFE39A8A) else Color(0xFFFFE2CC)
-    val shade = if (dark) Color(0xFF3A2A55) else Color(0xFFB98AA8)
+    val lit = if (dark) pxHue(0xFFE39A8A) else pxHue(0xFFFFE2CC)
+    val shade = if (dark) pxHue(0xFF3A2A55) else pxHue(0xFFB98AA8)
     val brush = Brush.verticalGradient(
         listOf(lit.copy(alpha = 0.85f * depth), shade.copy(alpha = 0.75f * depth)),
         startY = y - w * 0.18f,

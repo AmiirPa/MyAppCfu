@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.foundation.Canvas
@@ -47,13 +48,13 @@ fun StudyDeskScene(modifier: Modifier = Modifier, night: Boolean = false) {
         // آسمان: خورشید یا ماه
         val sky = Offset(w * 0.78f, h * 0.24f)
         if (night) {
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF3C4).copy(alpha = 0.55f), Color.Transparent), sky, u * 0.30f), u * 0.30f, sky)
-            drawCircle(Color(0xFFFFF3C4), u * 0.10f, sky)
+            drawCircle(Brush.radialGradient(listOf(pxHue(0xFFFFF3C4).copy(alpha = 0.55f), Color.Transparent), sky, u * 0.30f), u * 0.30f, sky)
+            drawCircle(pxHue(0xFFFFF3C4), u * 0.10f, sky)
             val bite = Offset(sky.x + u * 0.045f, sky.y - u * 0.03f)
-            drawCircle(Color(0xFF1E2A4A).copy(alpha = 0.85f), u * 0.085f, bite)
+            drawCircle(pxHue(0xFF1E2A4A).copy(alpha = 0.85f), u * 0.085f, bite)
         } else {
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFC857).copy(alpha = 0.6f), Color.Transparent), sky, u * 0.34f), u * 0.34f, sky)
-            drawCircle(Color(0xFFFFB627), u * 0.10f, sky)
+            drawCircle(Brush.radialGradient(listOf(pxHue(0xFFFFC857).copy(alpha = 0.6f), Color.Transparent), sky, u * 0.34f), u * 0.34f, sky)
+            drawCircle(pxHue(0xFFFFB627), u * 0.10f, sky)
         }
         // ابرهای لغزان
         val cloudX = (drift.value * 1.4f % 1.4f - 0.2f) * w
@@ -84,7 +85,7 @@ fun StudyDeskScene(modifier: Modifier = Modifier, night: Boolean = false) {
         val cupTop = deskY - u * 0.16f
         drawRoundRect(p.paper, Offset(cupX, cupTop), Size(u * 0.13f, u * 0.16f), CornerRadius(u * 0.03f))
         drawRoundRect(p.accent2, Offset(cupX, cupTop), Size(u * 0.13f, u * 0.16f), CornerRadius(u * 0.03f), style = Stroke(u * 0.012f))
-        drawRect(Color(0xFFB45309).copy(alpha = 0.8f), Offset(cupX + u * 0.012f, cupTop + u * 0.03f), Size(u * 0.106f, u * 0.05f))
+        drawRect(pxHue(0xFFB45309).copy(alpha = 0.8f), Offset(cupX + u * 0.012f, cupTop + u * 0.03f), Size(u * 0.106f, u * 0.05f))
         drawArc(p.accent2, -90f, 180f, false, Offset(cupX + u * 0.10f, cupTop + u * 0.04f), Size(u * 0.07f, u * 0.07f), style = Stroke(u * 0.012f))
         for (k in 0 until 3) {
             val ph = (steam.value + k / 3f) % 1f
@@ -103,7 +104,7 @@ fun StudyDeskScene(modifier: Modifier = Modifier, night: Boolean = false) {
         val pot = Path().apply {
             moveTo(potX - u * 0.06f, potTop); lineTo(potX + u * 0.06f, potTop); lineTo(potX + u * 0.045f, deskY); lineTo(potX - u * 0.045f, deskY); close()
         }
-        drawPath(pot, Color(0xFFC2410C).copy(alpha = 0.85f))
+        drawPath(pot, pxHue(0xFFC2410C).copy(alpha = 0.85f))
         rotate(-8f + 16f * sway.value, Offset(potX, potTop)) {
             for (k in -1..1) {
                 val leaf = Path().apply {
@@ -112,7 +113,7 @@ fun StudyDeskScene(modifier: Modifier = Modifier, night: Boolean = false) {
                     quadraticTo(potX + k * u * 0.01f, potTop - u * 0.08f, potX, potTop)
                     close()
                 }
-                drawPath(leaf, Color(0xFF16A34A).copy(alpha = 0.9f))
+                drawPath(leaf, pxHue(0xFF16A34A).copy(alpha = 0.9f))
             }
         }
     }
@@ -138,17 +139,17 @@ fun StreakFlame(modifier: Modifier = Modifier, lit: Boolean = true) {
             close()
         }
         if (!lit) {
-            drawPath(flame(1f, 1f, 0f), Color(0xFF94A3B8).copy(alpha = 0.5f))
+            drawPath(flame(1f, 1f, 0f), pxHue(0xFF94A3B8).copy(alpha = 0.5f))
             return@Canvas
         }
-        drawCircle(Brush.radialGradient(listOf(Color(0xFFFF8A00).copy(alpha = 0.35f), Color.Transparent), Offset(cx, base - u * 0.35f), u * 0.5f), u * 0.5f, Offset(cx, base - u * 0.35f))
+        drawCircle(Brush.radialGradient(listOf(pxHue(0xFFFF8A00).copy(alpha = 0.35f), Color.Transparent), Offset(cx, base - u * 0.35f), u * 0.5f), u * 0.5f, Offset(cx, base - u * 0.35f))
         drawPath(
             flame(1f + 0.05f * f.value, 0.95f + 0.08f * g.value, u * (0.04f * f.value - 0.02f)),
-            Brush.verticalGradient(listOf(Color(0xFFFFD166), Color(0xFFFF7A00), Color(0xFFE63946)), base - u * 0.8f, base)
+            Brush.verticalGradient(listOf(pxHue(0xFFFFD166), pxHue(0xFFFF7A00), pxHue(0xFFE63946)), base - u * 0.8f, base)
         )
         drawPath(
             flame(0.55f, 0.55f + 0.08f * f.value, -u * 0.02f * g.value),
-            Brush.verticalGradient(listOf(Color(0xFFFFF4C2), Color(0xFFFFC14D)), base - u * 0.5f, base)
+            Brush.verticalGradient(listOf(pxHue(0xFFFFF4C2), pxHue(0xFFFFC14D)), base - u * 0.5f, base)
         )
     }
 }
@@ -159,7 +160,7 @@ fun TrophyArt(modifier: Modifier = Modifier) {
     if (com.example.ui.calm.ds.minimalModern()) return
     val bounce = rememberBreath(1500)
     val tw = rememberLoop(2000)
-    val gold = Color(0xFFF5B301)
+    val gold = pxHue(0xFFF5B301)
     Canvas(modifier) {
         val u = size.minDimension
         translate(top = -u * 0.04f * bounce.value) {
@@ -172,7 +173,7 @@ fun TrophyArt(modifier: Modifier = Modifier) {
             }
             drawArc(gold, 90f, 180f, false, Offset(center.x - u * 0.34f, center.y - u * 0.24f), Size(u * 0.18f, u * 0.18f), style = Stroke(u * 0.03f))
             drawArc(gold, -90f, 180f, false, Offset(center.x + u * 0.16f, center.y - u * 0.24f), Size(u * 0.18f, u * 0.18f), style = Stroke(u * 0.03f))
-            drawPath(cup, Brush.horizontalGradient(listOf(Color(0xFFFFE08A), gold, Color(0xFFC98A00))))
+            drawPath(cup, Brush.horizontalGradient(listOf(pxHue(0xFFFFE08A), gold, pxHue(0xFFC98A00))))
             drawRect(gold.mix(Color.Black, 0.15f), Offset(center.x - u * 0.04f, center.y + u * 0.08f), Size(u * 0.08f, u * 0.12f))
             drawRoundRect(gold.mix(Color.Black, 0.25f), Offset(center.x - u * 0.16f, center.y + u * 0.20f), Size(u * 0.32f, u * 0.08f), CornerRadius(u * 0.02f))
         }

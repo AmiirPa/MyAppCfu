@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -102,10 +103,10 @@ enum class LessonPart(val glyph: GlyphKind) {
 fun lessonPartAccent(part: LessonPart): Color {
     val c = MaterialTheme.colorScheme
     val dark = c.background.red + c.background.green + c.background.blue < 1.5f
-    val amber = if (dark) Color(0xFFFFB74D) else Color(0xFFB26A00)
-    val gold = if (dark) Color(0xFFFFD54F) else Color(0xFF9A7400)
-    val violet = if (dark) Color(0xFFCE93D8) else Color(0xFF7B3FA0)
-    val green = if (dark) Color(0xFF81C784) else Color(0xFF2E7D32)
+    val amber = if (dark) pxHue(0xFFFFB74D) else pxHue(0xFFB26A00)
+    val gold = if (dark) pxHue(0xFFFFD54F) else pxHue(0xFF9A7400)
+    val violet = if (dark) pxHue(0xFFCE93D8) else pxHue(0xFF7B3FA0)
+    val green = if (dark) pxHue(0xFF81C784) else pxHue(0xFF2E7D32)
     return when (part) {
         LessonPart.INTRO, LessonPart.STEP, LessonPart.SUMMARY, LessonPart.NOTE -> c.primary
         LessonPart.EXAMPLE -> c.tertiary

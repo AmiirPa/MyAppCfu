@@ -39,6 +39,7 @@ package com.example.ui.design
  * ═══════════════════════════════════════════════════════════════════════════
  */
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -124,24 +125,24 @@ data class SubjectTint(val light: Color, val dark: Color) {
 }
 
 object SubjectPalette {
-    val math = SubjectTint(Color(0xFF1F5FA8), Color(0xFF7FB3E8))
-    val arabic = SubjectTint(Color(0xFF17706A), Color(0xFF6FD3C8))
-    val farsi = SubjectTint(Color(0xFFA24B1E), Color(0xFFF0A97C))
-    val fonoon = SubjectTint(Color(0xFF7A4A16), Color(0xFFE0AE72))
-    val dini = SubjectTint(Color(0xFF2F6B45), Color(0xFF86D3A5))
-    val english = SubjectTint(Color(0xFF2E5AA8), Color(0xFF8FB6F0))
-    val sociology = SubjectTint(Color(0xFF3B6B5A), Color(0xFF93CBB8))
-    val psychology = SubjectTint(Color(0xFF8A3B62), Color(0xFFE79FC0))
-    val history = SubjectTint(Color(0xFF6B4A2A), Color(0xFFD8B58C))
-    val geography = SubjectTint(Color(0xFF1F6B7A), Color(0xFF7FD0DC))
-    val philosophy = SubjectTint(Color(0xFF5B3F7A), Color(0xFFC0A6E0))
-    val logic = SubjectTint(Color(0xFF6B5A1F), Color(0xFFDCC97F))
-    val economics = SubjectTint(Color(0xFF8A5A1F), Color(0xFFE8BC7C))
-    val farhangian = SubjectTint(Color(0xFF3A4A7A), Color(0xFFA9B8E8))
-    val health = SubjectTint(Color(0xFF2F6B6B), Color(0xFF8FD8D8))
-    val negaresh = SubjectTint(Color(0xFF7A4A4A), Color(0xFFE0A8A8))
-    val honar = SubjectTint(Color(0xFF6B5A4A), Color(0xFFD0BFA8))
-    val fallback = SubjectTint(Color(0xFF4A5568), Color(0xFFA9B6C6))
+    val math = SubjectTint(pxHue(0xFF1F5FA8), pxHue(0xFF7FB3E8))
+    val arabic = SubjectTint(pxHue(0xFF17706A), pxHue(0xFF6FD3C8))
+    val farsi = SubjectTint(pxHue(0xFFA24B1E), pxHue(0xFFF0A97C))
+    val fonoon = SubjectTint(pxHue(0xFF7A4A16), pxHue(0xFFE0AE72))
+    val dini = SubjectTint(pxHue(0xFF2F6B45), pxHue(0xFF86D3A5))
+    val english = SubjectTint(pxHue(0xFF2E5AA8), pxHue(0xFF8FB6F0))
+    val sociology = SubjectTint(pxHue(0xFF3B6B5A), pxHue(0xFF93CBB8))
+    val psychology = SubjectTint(pxHue(0xFF8A3B62), pxHue(0xFFE79FC0))
+    val history = SubjectTint(pxHue(0xFF6B4A2A), pxHue(0xFFD8B58C))
+    val geography = SubjectTint(pxHue(0xFF1F6B7A), pxHue(0xFF7FD0DC))
+    val philosophy = SubjectTint(pxHue(0xFF5B3F7A), pxHue(0xFFC0A6E0))
+    val logic = SubjectTint(pxHue(0xFF6B5A1F), pxHue(0xFFDCC97F))
+    val economics = SubjectTint(pxHue(0xFF8A5A1F), pxHue(0xFFE8BC7C))
+    val farhangian = SubjectTint(pxHue(0xFF3A4A7A), pxHue(0xFFA9B8E8))
+    val health = SubjectTint(pxHue(0xFF2F6B6B), pxHue(0xFF8FD8D8))
+    val negaresh = SubjectTint(pxHue(0xFF7A4A4A), pxHue(0xFFE0A8A8))
+    val honar = SubjectTint(pxHue(0xFF6B5A4A), pxHue(0xFFD0BFA8))
+    val fallback = SubjectTint(pxHue(0xFF4A5568), pxHue(0xFFA9B6C6))
 
     fun of(subjectId: String): SubjectTint = when (subjectId) {
         "math", "riyazi" -> math
@@ -186,44 +187,28 @@ private val LocalTokens = staticCompositionLocalOf<AppTokens> {
     error("AppDesignScope را بالای محتوا بگذار")
 }
 
-/** رنگ تاکیدی را از تم بگیر، ولی روشنایی سطوح را خودمان کنترل می‌کنیم. */
+/** Pixel: همهٔ توکن‌ها نقش‌های طرح رنگ (Material 3) هستند؛ هیچ رنگ ثابتی برای سطح یا جوهر نیست. */
 private fun buildTokens(scheme: ColorScheme): AppTokens {
     val isDark = scheme.surface.luminance() < 0.5f
-    return if (isDark) {
-        AppTokens(
-            isDark = true,
-            surface = Color(0xFF111A24),
-            surfaceAlt = Color(0xFF16212D),
-            hairline = Color(0xFF22303F),
-            ink = Color(0xFFE9EFF7),
-            inkSoft = Color(0xFFA7B4C4),
-            inkFaint = Color(0xFF6E7C8B),
-            accent = scheme.primary,
-            accentSoft = scheme.primary.copy(alpha = 0.16f),
-            positive = Color(0xFF6FBF94),
-            warning = Color(0xFFE08A63)
-        )
-    } else {
-        AppTokens(
-            isDark = false,
-            surface = Color(0xFFFFFDF9),
-            surfaceAlt = Color(0xFFF5F1E8),
-            hairline = Color(0xFFE4DBCB),
-            ink = Color(0xFF141A22),
-            inkSoft = Color(0xFF4C5563),
-            inkFaint = Color(0xFF8B93A1),
-            accent = scheme.primary,
-            accentSoft = scheme.primary.copy(alpha = 0.12f),
-            positive = Color(0xFF2F8F63),
-            warning = Color(0xFFB04A3D)
-        )
-    }
+    return AppTokens(
+        isDark = isDark,
+        surface = scheme.surfaceContainerLow,
+        surfaceAlt = scheme.surfaceContainer,
+        hairline = scheme.outlineVariant,
+        ink = scheme.onSurface,
+        inkSoft = scheme.onSurfaceVariant,
+        inkFaint = scheme.outline,
+        accent = scheme.primary,
+        accentSoft = scheme.secondaryContainer,
+        positive = ir.konkur.planner.ui.theme.pxHue(if (isDark) 0xFF8FD3AE else 0xFF2E7D57),
+        warning = scheme.error
+    )
 }
 
 @Composable
 fun AppDesignScope(content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val tokens = remember(scheme.surface, scheme.primary, scheme.secondary) {
+    val tokens = remember(scheme) {
         buildTokens(scheme)
     }
     CompositionLocalProvider(LocalTokens provides tokens) { content() }
@@ -729,4 +714,4 @@ fun Modifier.describedAs(description: String): Modifier =
 
 /** رنگ متن روی یک پس‌زمینه‌ی دلخواه؛ اگر تیره بود سفید، وگرنه مشکی. */
 fun onColorFor(background: Color): Color =
-    if (background.luminance() > 0.55f) Color(0xFF11181F) else Color.White
+    if (background.luminance() > 0.55f) pxHue(0xFF11181F) else Color.White

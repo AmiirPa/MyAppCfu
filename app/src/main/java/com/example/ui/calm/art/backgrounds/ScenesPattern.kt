@@ -1,5 +1,6 @@
 package com.example.ui.calm.art.backgrounds
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -34,10 +35,10 @@ private fun starPath(cx: Float, cy: Float, r: Float, inner: Float): Path = Path(
 }
 
 private fun DrawScope.drawGirihTiles(dark: Boolean) {
-    val base = if (dark) Color(0xFF0B1A3A) else Color(0xFFF1E9DA)
-    val star = if (dark) Color(0xFF1C6C78) else Color(0xFF2B8C9A)
-    val cross = if (dark) Color(0xFF16306A) else Color(0xFF2A4C9A)
-    val line = if (dark) Color(0xFFC9A24A) else Color(0xFFB08A3A)
+    val base = if (dark) pxHue(0xFF0B1A3A) else pxHue(0xFFF1E9DA)
+    val star = if (dark) pxHue(0xFF1C6C78) else pxHue(0xFF2B8C9A)
+    val cross = if (dark) pxHue(0xFF16306A) else pxHue(0xFF2A4C9A)
+    val line = if (dark) pxHue(0xFFC9A24A) else pxHue(0xFFB08A3A)
     drawRect(base)
     val cell = 64f * density
     val cols = (size.width / cell).toInt() + 2
@@ -72,7 +73,7 @@ private fun DrawScope.drawGlazeShimmer(t: Float, dark: Boolean) {
     for (i in 0 until 10) {
         val c = Offset(((h1(i, 3) * w / cell).toInt()) * cell, ((h1(i, 4) * size.height / cell).toInt()) * cell)
         val a = (sin(t * 1.3f + i * 2.1f)).coerceAtLeast(0f) * (if (dark) 0.45f else 0.6f)
-        glow(Color(0xFFFFF3C4).copy(alpha = a), c, cell * 0.35f)
+        glow(pxHue(0xFFFFF3C4).copy(alpha = a), c, cell * 0.35f)
     }
 }
 
@@ -81,8 +82,8 @@ private fun DrawScope.drawGlazeShimmer(t: Float, dark: Boolean) {
 internal fun BokehScene(dark: Boolean) {
     val t = rememberBgTime(20)
     StaticLayer {
-        if (dark) skyGradient(0f to Color(0xFF0A0A16), 1f to Color(0xFF1A1226))
-        else skyGradient(0f to Color(0xFFF6EFE6), 1f to Color(0xFFE6EEF6))
+        if (dark) skyGradient(0f to pxHue(0xFF0A0A16), 1f to pxHue(0xFF1A1226))
+        else skyGradient(0f to pxHue(0xFFF6EFE6), 1f to pxHue(0xFFE6EEF6))
     }
     AnimLayer { drawBokeh(t.value, dark) }
 }
@@ -113,9 +114,9 @@ internal fun PaperInkScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawPaper(dark: Boolean) {
-    if (dark) skyGradient(0f to Color(0xFF26221E), 1f to Color(0xFF1C1916))
-    else skyGradient(0f to Color(0xFFF7F0E1), 1f to Color(0xFFEEE3CC))
-    val fiber = if (dark) Color(0xFFD8C8A8) else Color(0xFF8A7350)
+    if (dark) skyGradient(0f to pxHue(0xFF26221E), 1f to pxHue(0xFF1C1916))
+    else skyGradient(0f to pxHue(0xFFF7F0E1), 1f to pxHue(0xFFEEE3CC))
+    val fiber = if (dark) pxHue(0xFFD8C8A8) else pxHue(0xFF8A7350)
     for (i in 0 until 260) {
         val x = size.width * h1(i, 201)
         val y = size.height * h1(i, 202)
@@ -128,7 +129,7 @@ private fun DrawScope.drawPaper(dark: Boolean) {
 }
 
 private fun DrawScope.drawInk(t: Float, dark: Boolean) {
-    val ink = if (dark) Color(0xFF9FB8E0) else Color(0xFF1E2A4A)
+    val ink = if (dark) pxHue(0xFF9FB8E0) else pxHue(0xFF1E2A4A)
     for (k in 0 until 3) inkBloom(t + k * 5f, k, ink)
     calligraphy(t, ink.copy(alpha = if (dark) 0.35f else 0.45f))
 }
@@ -184,7 +185,7 @@ internal fun MeshScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawMeshCanvas(t: Float, dark: Boolean) {
-    drawRect(if (dark) Color(0xFF14102A) else Color(0xFFFBEFE6))
+    drawRect(if (dark) pxHue(0xFF14102A) else pxHue(0xFFFBEFE6))
     val cols = if (dark) longArrayOf(0xFF52196F, 0xFF0D3A73, 0xFF055A5A, 0xFF73351A)
     else longArrayOf(0xFFFFC7B0, 0xFFB5D7FF, 0xFFC7F5D6, 0xFFFFEBBF)
     val tt = t * 0.07f

@@ -1,5 +1,6 @@
 package com.example.ui.calm.art.backgrounds
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -22,8 +23,8 @@ internal fun OceanScene(dark: Boolean) {
 private const val HORIZON = 0.46f
 
 private fun DrawScope.drawOceanSky(dark: Boolean) {
-    if (dark) skyGradient(0f to Color(0xFF050B1C), 0.46f to Color(0xFF1B2A4A), 1f to Color(0xFF02060F))
-    else skyGradient(0f to Color(0xFF7FB4E6), 0.46f to Color(0xFFE9F1F4), 1f to Color(0xFF0E4B6E))
+    if (dark) skyGradient(0f to pxHue(0xFF050B1C), 0.46f to pxHue(0xFF1B2A4A), 1f to pxHue(0xFF02060F))
+    else skyGradient(0f to pxHue(0xFF7FB4E6), 0.46f to pxHue(0xFFE9F1F4), 1f to pxHue(0xFF0E4B6E))
     val light = Offset(size.width * 0.7f, size.height * (HORIZON - 0.12f))
     glow(Color(if (dark) 0xFFDDE7FF else 0xFFFFF4D6).copy(alpha = if (dark) 0.35f else 0.7f), light, size.minDimension * 0.5f)
     drawCircle(Color(if (dark) 0xFFF2F4FF else 0xFFFFFBEA).copy(alpha = 0.9f), size.minDimension * 0.045f, light)
@@ -31,8 +32,8 @@ private fun DrawScope.drawOceanSky(dark: Boolean) {
 }
 
 private fun DrawScope.drawOceanWaves(t: Float, dark: Boolean) {
-    val far = if (dark) Color(0xFF1C2E52) else Color(0xFF6FA6C4)
-    val near = if (dark) Color(0xFF040A16) else Color(0xFF0B3F5E)
+    val far = if (dark) pxHue(0xFF1C2E52) else pxHue(0xFF6FA6C4)
+    val near = if (dark) pxHue(0xFF040A16) else pxHue(0xFF0B3F5E)
     val n = 7
     for (k in 0 until n) {
         val d = k / (n - 1f)
@@ -82,13 +83,13 @@ internal fun RainGlassScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawRainBehind(dark: Boolean) {
-    if (dark) skyGradient(0f to Color(0xFF0B1220), 1f to Color(0xFF1A1F2E))
-    else skyGradient(0f to Color(0xFF9AAABB), 1f to Color(0xFFC9D2DA))
+    if (dark) skyGradient(0f to pxHue(0xFF0B1220), 1f to pxHue(0xFF1A1F2E))
+    else skyGradient(0f to pxHue(0xFF9AAABB), 1f to pxHue(0xFFC9D2DA))
     // شهر محوِ پشت شیشه: هاله‌های نور گرم/سرد
     for (i in 0 until 22) {
         val c = Offset(size.width * h1(i, 1), size.height * (0.35f + 0.6f * h1(i, 2)))
         val warm = h1(i, 3) > 0.4f
-        val col = if (warm) Color(0xFFFFB86B) else Color(0xFF7CC4FF)
+        val col = if (warm) pxHue(0xFFFFB86B) else pxHue(0xFF7CC4FF)
         glow(col.copy(alpha = if (dark) 0.35f else 0.18f), c, size.minDimension * (0.05f + 0.10f * h1(i, 4)))
     }
     // قطره‌های ساکن (بزرگ‌نمایی عدسی‌وار: لبهٔ تیره + برق بالا)

@@ -1,5 +1,6 @@
 package com.example.ui.calm.art.backgrounds
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -20,7 +21,7 @@ internal fun LibraryScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawShelves(dark: Boolean) {
-    drawRect(Brush.verticalGradient(listOf(if (dark) Color(0xFF1E140E) else Color(0xFFCDB08C), if (dark) Color(0xFF0E0906) else Color(0xFFA88660))))
+    drawRect(Brush.verticalGradient(listOf(if (dark) pxHue(0xFF1E140E) else pxHue(0xFFCDB08C), if (dark) pxHue(0xFF0E0906) else pxHue(0xFFA88660))))
     val shelfH = 118f * density
     val rows = (size.height / shelfH).toInt() + 1
     for (r in 0 until rows) shelfRow(r, r * shelfH, shelfH, dark)
@@ -44,7 +45,7 @@ private fun DrawScope.shelfRow(r: Int, top: Float, shelfH: Float, dark: Boolean)
             topLeft = Offset(x, bottom - bh),
             size = Size(bw - 1.5f * density, bh)
         )
-        val band = Color(0xFFD9B25A).copy(alpha = if (dark) 0.35f else 0.6f)
+        val band = pxHue(0xFFD9B25A).copy(alpha = if (dark) 0.35f else 0.6f)
         drawRect(band, Offset(x + 2f, bottom - bh * 0.85f), Size(bw - 5f * density, 1.6f * density))
         drawRect(band, Offset(x + 2f, bottom - bh * 0.2f), Size(bw - 5f * density, 1.6f * density))
         x += bw + (if (h1(seed, 4) > 0.9f) 10f * density else 0f)
@@ -52,7 +53,7 @@ private fun DrawScope.shelfRow(r: Int, top: Float, shelfH: Float, dark: Boolean)
     }
     drawRect(Color.Black.copy(alpha = 0.35f), Offset(0f, top), Size(size.width, 6f * density))
     drawRect(
-        Brush.verticalGradient(listOf(if (dark) Color(0xFF4A3220) else Color(0xFF8A6440), if (dark) Color(0xFF2A1C12) else Color(0xFF5E4228)), bottom, bottom + plank),
+        Brush.verticalGradient(listOf(if (dark) pxHue(0xFF4A3220) else pxHue(0xFF8A6440), if (dark) pxHue(0xFF2A1C12) else pxHue(0xFF5E4228)), bottom, bottom + plank),
         Offset(0f, bottom), Size(size.width, plank)
     )
 }
@@ -60,7 +61,7 @@ private fun DrawScope.shelfRow(r: Int, top: Float, shelfH: Float, dark: Boolean)
 private fun DrawScope.drawLibraryLight(t: Float, dark: Boolean) {
     val lamp = Offset(size.width * 0.72f, size.height * 0.18f)
     val breathe = 0.9f + 0.1f * sin(t * 0.8f) + 0.03f * sin(t * 5.3f)
-    glow(Color(0xFFFFC879).copy(alpha = (if (dark) 0.42f else 0.30f) * breathe), lamp, size.maxDimension * 0.55f)
+    glow(pxHue(0xFFFFC879).copy(alpha = (if (dark) 0.42f else 0.30f) * breathe), lamp, size.maxDimension * 0.55f)
     // پرتوی نور مورب با ذرات غبار معلق
     val beam = Path().apply {
         moveTo(size.width * 0.55f, 0f)
@@ -69,13 +70,13 @@ private fun DrawScope.drawLibraryLight(t: Float, dark: Boolean) {
         lineTo(size.width * 0.05f, size.height)
         close()
     }
-    drawPath(beam, Brush.verticalGradient(listOf(Color(0xFFFFE6B0).copy(alpha = if (dark) 0.10f else 0.18f), Color.Transparent)))
+    drawPath(beam, Brush.verticalGradient(listOf(pxHue(0xFFFFE6B0).copy(alpha = if (dark) 0.10f else 0.18f), Color.Transparent)))
     for (i in 0 until 26) {
         val v = fract(h1(i, 301) + t * 0.006f * (1f + h1(i, 302)))
         val y = size.height * (1f - v)
         val x = size.width * (0.75f - 0.55f * (y / size.height)) + size.width * 0.18f * (h1(i, 303) - 0.5f) + 8f * density * sin(t * 0.4f + i)
         val a = 0.25f + 0.35f * sin(t * 1.1f + i).coerceAtLeast(0f)
-        drawCircle(Color(0xFFFFF1D0).copy(alpha = a), (0.8f + 1.4f * h1(i, 304)) * density, Offset(x, y))
+        drawCircle(pxHue(0xFFFFF1D0).copy(alpha = a), (0.8f + 1.4f * h1(i, 304)) * density, Offset(x, y))
     }
 }
 
@@ -88,20 +89,20 @@ internal fun NightCityScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawCity(dark: Boolean) {
-    if (dark) skyGradient(0f to Color(0xFF030614), 0.55f to Color(0xFF0D1838), 1f to Color(0xFF26294A))
-    else skyGradient(0f to Color(0xFF3E5C9A), 0.55f to Color(0xFF9DA9D8), 1f to Color(0xFFF2C4A8))
+    if (dark) skyGradient(0f to pxHue(0xFF030614), 0.55f to pxHue(0xFF0D1838), 1f to pxHue(0xFF26294A))
+    else skyGradient(0f to pxHue(0xFF3E5C9A), 0.55f to pxHue(0xFF9DA9D8), 1f to pxHue(0xFFF2C4A8))
     stars(60, STILL_T, 401, 0.45f, if (dark) 0.8f else 0.35f)
-    glow(Color(0xFF3CFFA8).copy(alpha = if (dark) 0.10f else 0.06f), Offset(size.width * 0.4f, size.height * 0.12f), size.maxDimension * 0.4f)
+    glow(pxHue(0xFF3CFFA8).copy(alpha = if (dark) 0.10f else 0.06f), Offset(size.width * 0.4f, size.height * 0.12f), size.maxDimension * 0.4f)
     skyline(0, size.height * 0.70f, 0.55f, dark)
     skyline(1, size.height * 0.82f, 0.85f, dark)
     skyline(2, size.height * 0.95f, 1f, dark)
 }
 
 private fun DrawScope.skyline(layer: Int, baseY: Float, near: Float, dark: Boolean) {
-    val bodyFar = if (dark) Color(0xFF1A2348) else Color(0xFF6E7AAE)
-    val bodyNear = if (dark) Color(0xFF05070F) else Color(0xFF2A2F4E)
+    val bodyFar = if (dark) pxHue(0xFF1A2348) else pxHue(0xFF6E7AAE)
+    val bodyNear = if (dark) pxHue(0xFF05070F) else pxHue(0xFF2A2F4E)
     val body = mix(bodyFar, bodyNear, near)
-    val win = Color(0xFFFFD58A)
+    val win = pxHue(0xFFFFD58A)
     var x = 0f
     var i = 0
     while (x < size.width) {
@@ -135,13 +136,13 @@ private fun DrawScope.skyline(layer: Int, baseY: Float, near: Float, dark: Boole
 private fun DrawScope.drawCityLife(t: Float, dark: Boolean) {
     // شفق کم‌رنگ شمالی که آرام نفس می‌کشد
     val a = (0.06f + 0.05f * sin(t * 0.2f)) * (if (dark) 1.4f else 0.8f)
-    glow(Color(0xFF7C6BFF).copy(alpha = a), Offset(size.width * (0.6f + 0.1f * sin(t * 0.05f)), size.height * 0.2f), size.maxDimension * 0.35f)
+    glow(pxHue(0xFF7C6BFF).copy(alpha = a), Offset(size.width * (0.6f + 0.1f * sin(t * 0.05f)), size.height * 0.2f), size.maxDimension * 0.35f)
     // چراغ چشمک‌زن هواپیما
     val ph = fract(t * 0.012f)
     val p = Offset(size.width * (1.1f - 1.2f * ph), size.height * (0.18f + 0.05f * ph))
     val blink = if ((t * 1.4f % 1f) < 0.15f) 1f else 0.25f
-    drawCircle(Color(0xFFFF5A5A).copy(alpha = blink), 2.2f * density, p)
-    glow(Color(0xFFFF5A5A).copy(alpha = blink * 0.4f), p, 9f * density)
+    drawCircle(pxHue(0xFFFF5A5A).copy(alpha = blink), 2.2f * density, p)
+    glow(pxHue(0xFFFF5A5A).copy(alpha = blink * 0.4f), p, 9f * density)
     // مهِ نور شهر روی افق
-    drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFFFFB070).copy(alpha = if (dark) 0.12f else 0.08f)), size.height * 0.6f, size.height))
+    drawRect(Brush.verticalGradient(listOf(Color.Transparent, pxHue(0xFFFFB070).copy(alpha = if (dark) 0.12f else 0.08f)), size.height * 0.6f, size.height))
 }

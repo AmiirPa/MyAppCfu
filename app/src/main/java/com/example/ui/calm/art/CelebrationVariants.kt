@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -29,8 +30,8 @@ import kotlin.math.sin
  */
 enum class CelebrationVariant { CONFETTI, FIREWORKS, STAR_SHOWER, RIBBONS }
 
-private val festive = listOf(
-    Color(0xFFFFC53D), Color(0xFF34D399), Color(0xFF60A5FA), Color(0xFFFB7185), Color(0xFFA78BFA), Color(0xFF2DD4BF)
+private val festive get() = listOf(
+    pxHue(0xFFFFC53D), pxHue(0xFF34D399), pxHue(0xFF60A5FA), pxHue(0xFFFB7185), pxHue(0xFFA78BFA), pxHue(0xFF2DD4BF)
 )
 
 /** گونهٔ جشن بعدی (چرخشی بین اجراها تا تکراری نشود). */
@@ -119,7 +120,7 @@ private fun DrawScope.starShower(p: Float, intensity: Int) {
         val y = -20f + (size.height + 40f) * local * speed
         val x = size.width * x0 + 18f * density * sin(local * TAU + i)
         val fade = if (local > 0.8f) (1f - local) / 0.2f else 1f
-        val gold = if (i % 4 == 0) Color.White else Color(0xFFFFD27A)
+        val gold = if (i % 4 == 0) Color.White else pxHue(0xFFFFD27A)
         drawLine(Brush.verticalGradient(listOf(Color.Transparent, gold.copy(alpha = 0.5f * fade)), y - 40f * density, y), Offset(x, y - 40f * density), Offset(x, y), r * 0.5f, StrokeCap.Round)
         drawStar(Offset(x, y), r * (1f + 0.25f * sin(local * 20f + i)), gold.copy(alpha = fade))
     }
