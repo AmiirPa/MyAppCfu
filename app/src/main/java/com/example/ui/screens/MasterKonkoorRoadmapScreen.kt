@@ -207,12 +207,7 @@ fun MasterKonkoorRoadmapScreen(
             val activeNavItem = roadmapNavItems.firstOrNull { it.first == selectedMainTab } ?: roadmapNavItems[0]
             val secondaryContainerColor = MaterialTheme.colorScheme.secondaryContainer
             val headerBrush = remember(headerAccent, secondaryContainerColor) {
-                Brush.linearGradient(
-                    listOf(
-                        headerAccent.copy(alpha = 0.16f),
-                        secondaryContainerColor.copy(alpha = 0.28f)
-                    )
-                )
+                androidx.compose.ui.graphics.SolidColor(headerAccent.copy(alpha = 0.16f))
             }
 
             Row(
@@ -452,232 +447,6 @@ fun MasterKonkoorRoadmapScreen(
     }
 }
 
-// ==========================================
-// COMPONENT 1: HERO PROGRESS CARD
-// ==========================================
-@Composable
-private fun RoadmapHeroProgressCard(
-    completedSteps: Int,
-    totalSteps: Int,
-    progressPct: Int
-) {
-    val heroAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.70f)
-                    )
-                ),
-                RoundedCornerShape(24.dp)
-            ),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.primary,
-                        shape = CircleShape,
-                        modifier = Modifier.size(40.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Default.Explore,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
-                    Column {
-                        Text(
-                            text = "نقشه راه رتبه‌ساز کنکور و فرهنگیان",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                        Text(
-                            text = "مسیر زنجیره‌ای از زیرِ منفی صفر تا تراز بالای ۹۵۰۰",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = heroAccent
-                ) {
-                    Text(
-                        text = "${BidiFormatter.toPersianDigits(progressPct.toString())}٪ طی شده",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black,
-                        maxLines = 1,
-                        softWrap = false,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
-                }
-            }
-
-            LinearProgressIndicator(
-                progress = { (progressPct / 100f).coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(9.dp)
-                    .clip(RoundedCornerShape(6.dp)),
-                color = heroAccent,
-                trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "گام‌های فتح‌شده: ${BidiFormatter.toPersianDigits(completedSteps.toString())} از ${BidiFormatter.toPersianDigits(totalSteps.toString())} ایستگاه",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Text(
-                    text = if (progressPct >= 80) "🏆 در آستانه رتبه تک‌رقمی!" else if (progressPct >= 40) "🚀 موتور روشن شد، ادامه بده!" else "🌱 قدم اول رو محکم بردار",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-    }
-}
-
-// ==========================================
-// COMPONENT 2: STUDENT LEVEL SELECTOR
-// ==========================================
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun StudentLevelDetectorCard(
-    selectedLevel: Int,
-    onSelectLevel: (Int) -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Default.AltRoute,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "الان در چه سطحی هستی؟ (انتخاب کن تا مسیرت روشن بشه):",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                FilterChip(
-                    selected = selectedLevel == 0,
-                    onClick = { onSelectLevel(0) },
-                    label = { Text("🌟 کل مسیر (۲۰ گام)") }
-                )
-                FilterChip(
-                    selected = selectedLevel == 1,
-                    onClick = { onSelectLevel(1) },
-                    label = { Text("🔴 زیرِ زیرِ صفر (همه چی یادم رفته)") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                )
-                FilterChip(
-                    selected = selectedLevel == 2,
-                    onClick = { onSelectLevel(2) },
-                    label = { Text("🟡 متوسط (قواعد رو قاطی می‌کنم)") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
-                )
-                FilterChip(
-                    selected = selectedLevel == 3,
-                    onClick = { onSelectLevel(3) },
-                    label = { Text("🟢 هدفم فقط فرهنگیانه") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                )
-                FilterChip(
-                    selected = selectedLevel == 4,
-                    onClick = { onSelectLevel(4) },
-                    label = { Text("🟣 دنبال رتبه زیر ۱۰۰ هستم") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                )
-            }
-
-            AnimatedVisibility(
-                visible = selectedLevel != 0,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    val adviceText = when (selectedLevel) {
-                        1 -> "🎯 نقشه راه به فاز ۰ (پیش‌نیازهای شالوده بتنی) محدود شد: از عربی و زبان صفر شروع کن، تا وقتی صیغه‌ها و ساختار جمله را نفهمیدی سراغ تست نرو!"
-                        2 -> "🎯 نقشه راه به فاز ۱ (ستون‌های دهم و یازدهم) محدود شد: تمرکزت را بگذار روی ۸ باب عربی، ۲۴ آرایه ادبی فنون و مسائل چشمی ۵ ثانیه‌ای اقتصاد!"
-                        3 -> "🎯 نقشه راه به فاز فرهنگیان محدود شد: پکیج طلایی آزمون اختصاصی تربیت معلم، هوش تحلیلی و مهارت‌های معلمی استاد قرائتی هایلایت شد!"
-                        4 -> "🎯 نقشه راه به فاز ۳ (جعبه‌ابزار سرعت و رتبه تک‌رقمی) محدود شد: تکنیک ضربدر-منها، زمان‌های نقصانی و شبیه‌سازی کنکورهای اخیر را اجرا کن!"
-                        else -> ""
-                    }
-                    Text(
-                        text = adviceText,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(10.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-    }
-}
-
-// ==========================================
-// COMPONENT 3: ROADMAP INTRO CARD
-// ==========================================
 @Composable
 private fun RoadmapGuidanceIntroCard() {
     Card(
@@ -718,13 +487,7 @@ private fun RoadmapStepCard(
     onNavigateLab: () -> Unit
 ) {
     val stepAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
-    val stepBrush = Brush.verticalGradient(
-        listOf(
-            MaterialTheme.colorScheme.surface,
-            if (isCompleted) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-        )
-    )
+    val stepBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.surface)
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -732,7 +495,7 @@ private fun RoadmapStepCard(
             .testTag("step_card_${step.id}"),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isCompleted) 0.dp else 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -791,9 +554,7 @@ private fun RoadmapStepCard(
                     modifier = Modifier
                         .size(36.dp)
                         .background(
-                            Brush.linearGradient(
-                                listOf(stepAccent.copy(alpha = 0.85f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                            ),
+                            androidx.compose.ui.graphics.SolidColor(stepAccent.copy(alpha = 0.85f)),
                             CircleShape
                         ),
                     contentAlignment = Alignment.Center
@@ -882,9 +643,7 @@ private fun RoadmapStepCard(
                             .weight(1f)
                             .height(48.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(stepAccent.copy(alpha = 0.90f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                                ),
+                                androidx.compose.ui.graphics.SolidColor(stepAccent.copy(alpha = 0.90f)),
                                 RoundedCornerShape(16.dp)
                             ),
                         shape = RoundedCornerShape(16.dp),
@@ -901,9 +660,7 @@ private fun RoadmapStepCard(
                             .weight(1f)
                             .height(48.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(stepAccent.copy(alpha = 0.90f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                                ),
+                                androidx.compose.ui.graphics.SolidColor(stepAccent.copy(alpha = 0.90f)),
                                 RoundedCornerShape(16.dp)
                             ),
                         shape = RoundedCornerShape(16.dp),
@@ -1024,18 +781,13 @@ private fun DiagnosticTroubleCard(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.surface,
-                        trouble.badgeColor.copy(alpha = 0.12f)
-                    )
-                ),
+                androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.surface),
                 RoundedCornerShape(20.dp)
             )
             .testTag("diagnostic_card_${trouble.id}"),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1896,7 +1648,7 @@ fun InteractiveRoadmapTreeNavigationCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
