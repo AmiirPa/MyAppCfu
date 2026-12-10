@@ -123,7 +123,11 @@ fun SmartPlannerAndRoadmapScreen(
 
     val reviewQueue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
 
-    val masterPlan = remember(
+    // ── roadmap merge: on Android 8+ the Konkur planner (:planner) is the ONE planner. «نقشهٔ راه» and «هفتگی و ضرایب»
+    // are views of it (its sessions, today's progress, subject names, coefficients); the old engine below (its own daily
+    // hours, today ring, time-blocks) runs only where the planner is not available (below Android 8). ──
+    val onePlanner = com.example.planner.bridge.PlannerLaunch.available
+    val masterPlan: MasterSmartPlan? = if (onePlanner) null else remember(
         profile,
         uiState.allLessons,
         uiState.lessonProgressMap,
@@ -140,6 +144,25 @@ fun SmartPlannerAndRoadmapScreen(
             completedTodaySlotIds = completedSlotIds
         )
     }
+    val roadmapPhases = remember(onePlanner, uiState.allLessons, uiState.lessonProgressMap) {
+        if (onePlanner) SmartRoadmapPlannerEngine.buildRoadmapOnly(uiState.allLessons, uiState.lessonProgressMap) else emptyList()
+    }
+    val plannerChanges by com.example.planner.bridge.PlannerLaunch.plannerChanges().collectAsState()
+    var plannerWeek by remember { mutableStateOf<ir.konkur.planner.bridge.PlannerWeek.Snapshot?>(null) }
+    var plannerWeekLoaded by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(onePlanner, selectedSection, plannerChanges, uiState.lessonProgressMap) {
+        if (onePlanner && selectedSection == 2) {
+            plannerWeek = com.example.planner.bridge.PlannerLaunch.weekSnapshot(context)
+            plannerWeekLoaded = true
+        }
+    }
+    // the old planner's weak subjects move into the planner once (only subjects the student set no level for there)
+    androidx.compose.runtime.LaunchedEffect(onePlanner, plannerChanges, plannerWeek != null) {
+        if (onePlanner && profile.weakSubjectIds.isNotEmpty()) {
+            com.example.planner.bridge.PlannerLaunch.moveOldWeakSubjects(context, profile.weakSubjectIds)
+        }
+    }
+    val legacyProfile = remember(onePlanner, profile) { if (onePlanner && store.hasSaved()) profile else null }
 
     val colors = MaterialTheme.colorScheme
     val isDark = colors.background.red < 0.5f
@@ -232,8 +255,8 @@ fun SmartPlannerAndRoadmapScreen(
             .testTag("smart_planner_roadmap_screen"),
         contentPadding = PaddingValues(bottom = 36.dp)
     ) {
-        // ── سربرگ و کارت فرماندهی هوشمند ──
-        item(key = "planner_hero") {
+        // ── سربرگ و کارت فرماندهی هوشمند (فقط برنامه‌ریز کلاسیک زیر اندروید ۸) ──
+        if (masterPlan != null) item(key = "planner_hero") {
             SmartPlannerHeroHeader(
                 plan = masterPlan,
                 isDark = isDark,
@@ -242,8 +265,8 @@ fun SmartPlannerAndRoadmapScreen(
             )
         }
 
-        // ── پنل شخصی‌سازی هوشمند (هدف، سطح، ساعت روزانه، ساعت شروع، نقاط ضعف) ──
-        item(key = "planner_configurator") {
+        // ── پنل شخصی‌سازی هوشمند (هدف، سطح، ساعت روزانه، ساعت شروع، نقاط ضعف) — فقط برنامه‌ریز کلاسیک ──
+        if (masterPlan != null) item(key = "planner_configurator") {
             AnimatedVisibility(
                 visible = showConfigurator,
                 enter = fadeIn() + expandVertically(),
@@ -268,7 +291,48 @@ fun SmartPlannerAndRoadmapScreen(
             Spacer(Modifier.height(14.dp))
         }
 
-        when (selectedSection) {
+        when {
+            onePlanner && selectedSection == 1 -> {
+                // ── هدف آزمون: فقط این‌جا تنظیم می‌شود و به برنامه‌ریز می‌رسد (بدون ساعت روزانه) ──
+                item(key = "planner_goal_only") {
+                    SmartProfileConfiguratorCard(
+                        profile = profile,
+                        onUpdate = updateProfile,
+                        onClose = {},
+                        goalOnly = true
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
+                // ── نقشهٔ راه ۵ فازی: نمای پیشرفت درس‌ها (همان پیشرفت «دروس» و برنامه‌ریز) ──
+                smartRoadmapSectionItems(
+                    phases = roadmapPhases,
+                    paceLine = null,
+                    onOpenLesson = { nav.openLesson(it) },
+                    onOpenLegacyTree = { nav.push(Route.Tool(ToolId.ROADMAP)) },
+                    onOpenFullPath100 = { nav.push(Route.Tool(ToolId.PATH_100)) }
+                )
+            }
+
+            onePlanner -> {
+                // ── هفتگی و ضرایب: نمای همان برنامه‌ریز (جلسه‌ها، پیشرفت امروز، نام درس‌ها و ضریب‌ها) ──
+                plannerWeekSectionItems(
+                    week = plannerWeek,
+                    loaded = plannerWeekLoaded,
+                    examResults = uiState.examResults,
+                    legacy = legacyProfile,
+                    onOpenToday = { selectedSection = 0 },
+                    onOpenSession = { s ->
+                        val lid = s.hostLessonId
+                        if (lid != null) nav.openLesson(lid)
+                        else com.example.planner.bridge.PlannerLaunch.openRoute("plan")
+                    },
+                    onOpenPlanDays = { com.example.planner.bridge.PlannerLaunch.openRoute("plan") },
+                    onOpenCoefficients = { com.example.planner.bridge.PlannerLaunch.openRoute("coefficients") }
+                )
+            }
+
+            // ── برنامه‌ریز کلاسیک (زیر اندروید ۸) ──
+            masterPlan != null -> when (selectedSection) {
             0 -> {
                 // ── تایمر زندهٔ تمرکز (پومودورو) متصل به گزارش تمرکز امروز ──
                 item(key = "today_live_focus_timer") {
@@ -352,6 +416,7 @@ fun SmartPlannerAndRoadmapScreen(
                     onOpenExamArchive = { nav.push(Route.Tool(ToolId.EXAM_ARCHIVE)) },
                     onOpenShamsiCalendar = { nav.push(Route.Tool(ToolId.DAILY_PLAN)) }
                 )
+            }
             }
         }
     }
@@ -468,7 +533,9 @@ private fun HeroMetricPill(label: String, value: String, modifier: Modifier = Mo
 private fun SmartProfileConfiguratorCard(
     profile: PlannerProfile,
     onUpdate: (PlannerProfile) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    /** roadmap merge (Android 8+): only the exam goal; time, level and weak subjects belong to the ONE planner */
+    goalOnly: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
     val weakOptions = remember {
@@ -494,7 +561,7 @@ private fun SmartProfileConfiguratorCard(
         contentPadding = PaddingValues(16.dp)
     ) {
         Text(
-            text = "۱. هدف اصلی تو در ۱۴۰۶ چیست؟",
+            text = if (goalOnly) "هدف اصلی تو در ۱۴۰۶ چیست؟" else "۱. هدف اصلی تو در ۱۴۰۶ چیست؟",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = colors.onSurface
@@ -517,6 +584,7 @@ private fun SmartProfileConfiguratorCard(
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant
         )
+        if (!goalOnly) {
 
         Spacer(Modifier.height(14.dp))
         Text(
@@ -624,6 +692,7 @@ private fun SmartProfileConfiguratorCard(
                 .height(48.dp)
         ) {
             Text("ذخیره و به‌روزرسانی آنی برنامه", fontWeight = FontWeight.Bold)
+        }
         }
     }
 }
