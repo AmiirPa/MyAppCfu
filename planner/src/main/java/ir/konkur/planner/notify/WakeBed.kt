@@ -96,8 +96,8 @@ object WakeBed {
                 // the wake alarm is a real alarm clock: never deferred by Doze, shown in the status bar
                 if (f.kind == WakePlan.Kind.WAKE && AlarmScheduler.canExact(ctx)) am.setAlarmClock(AlarmManager.AlarmClockInfo(ms(f.at), WakeActivity.pending(ctx)), p)
                 else if (AlarmScheduler.canExact(ctx)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms(f.at), p)
-                else am.setWindow(AlarmManager.RTC_WAKEUP, ms(f.at), 60_000L, p)
-            }.onFailure { am.setWindow(AlarmManager.RTC_WAKEUP, ms(f.at), 60_000L, p) }
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms(f.at), p)
+            }.onFailure { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms(f.at), p) }
         }
     }
 
@@ -109,8 +109,8 @@ object WakeBed {
         val p = pi(ctx, RC_REPEAT, "wake")
         runCatching {
             if (AlarmScheduler.canExact(ctx)) am.setAlarmClock(AlarmManager.AlarmClockInfo(at, WakeActivity.pending(ctx)), p)
-            else am.setWindow(AlarmManager.RTC_WAKEUP, at, 60_000L, p)
-        }.onFailure { runCatching { am.setWindow(AlarmManager.RTC_WAKEUP, at, 60_000L, p) } }
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p)
+        }.onFailure { runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p) } }
     }
 
     fun line(ctx: Context, key: String, pool: List<String>): String {
