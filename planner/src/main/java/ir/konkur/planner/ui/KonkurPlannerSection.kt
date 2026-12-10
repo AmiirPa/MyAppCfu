@@ -71,6 +71,7 @@ fun KonkurPlannerSection(
             when (e) {
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
                     ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx); vm.refreshDashboard()
+                    ir.konkur.planner.bridge.PlannerSync.onAppOpened(ctx)
                     act?.let { ir.konkur.planner.island.IslandController.setAppInFront(it, true) }
                 }
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> act?.let { ir.konkur.planner.island.IslandController.setAppInFront(it, false) }
