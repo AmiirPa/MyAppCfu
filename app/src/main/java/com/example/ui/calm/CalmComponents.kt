@@ -150,7 +150,10 @@ fun Modifier.pressScale(interaction: MutableInteractionSource, amount: Float = 0
 /** ورود پلکانی: هر آیتم با کمی تأخیر از پایین و با محوشدگی ظاهر می‌شود (فقط بار اول). */
 fun Modifier.staggerIn(index: Int): Modifier = composed {
     val enabled = transitionsEnabled()
-    val progress = remember { Animatable(if (enabled) 0f else 1f) }
+    // perf-jank: فقط بار اول. آیتم فهرست Lazy که بیرون می‌رود و برمی‌گردد دوباره ساخته می‌شود؛ با remember ساده هر بار
+    // از شفافیت صفر محو می‌شد (لایهٔ alpha خارج از صفحه در هر اسکرول). rememberSaveable با بیرون‌رفتن از صفحه می‌ماند.
+    var played by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(!enabled) }
+    val progress = remember { Animatable(if (played) 1f else 0f) }
     LaunchedEffect(Unit) {
         if (progress.value < 1f) {
             progress.animateTo(
@@ -158,6 +161,7 @@ fun Modifier.staggerIn(index: Int): Modifier = composed {
                 tween(durationMillis = 340, delayMillis = (index.coerceAtMost(8)) * 40, easing = com.example.ui.calm.ds.Motion.Emphasized)
             )
         }
+        played = true
     }
     this.graphicsLayer {
         val p = progress.value
