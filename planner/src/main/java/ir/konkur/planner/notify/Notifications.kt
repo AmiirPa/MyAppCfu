@@ -44,6 +44,7 @@ object Notifications {
     const val CH_FOCUS = "kp_focus"
     const val CH_NUDGE = "kp_nudge"
     const val CH_GENERAL = "kp_general"
+    const val GROUP_CHANNELS = "kp_group_planner"
 
     /** v7: the status notification shares the block chain's id — one app notification on screen at a time */
     const val ID_ONGOING = 4300
@@ -75,7 +76,9 @@ object Notifications {
             NotificationChannel(CH_NUDGE, "هشدار حواس‌پرتی", NotificationManager.IMPORTANCE_HIGH).apply { description = "وقتی در جلسه‌ی مطالعه برنامه‌ی سرگرمی باز شود" },
             NotificationChannel(CH_GENERAL, "عمومی", NotificationManager.IMPORTANCE_DEFAULT)
         )
-        chans.forEach { nm.createNotificationChannel(it) }
+        // Pixel: همهٔ کانال‌ها زیر یک گروه با نام فارسی در تنظیمات اعلان گوشی
+        runCatching { nm.createNotificationChannelGroup(android.app.NotificationChannelGroup(GROUP_CHANNELS, "برنامهٔ مطالعه")) }
+        chans.forEach { ch -> runCatching { ch.group = GROUP_CHANNELS }; nm.createNotificationChannel(ch) }
     }
 
     fun openAppIntent(ctx: Context, route: String? = null): PendingIntent {
@@ -328,6 +331,8 @@ object Notifications {
         // v13: the notification accent is the SUBJECT colour (same as the widget dot, the focus ring and the Today list)
         ir.konkur.planner.ui.theme.SubjectColors.overrides = a.subjectColors
         val accent = card.subject?.let { ir.konkur.planner.ui.theme.subjectArgb(it) } ?: ir.konkur.planner.ui.theme.accentArgb(ctx, a).first
+        // Pixel: نشان کوچک تک‌رنگ و سرتیتر با رنگ اصلی (Material You وقتی رنگ پویا روشن است)؛ رنگ درس فقط در نشان بزرگ
+        val primary = PixelNotif.primary(ctx, a)
         val type = card.kind.type
         val b = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(statusIcon(card))
@@ -338,7 +343,7 @@ object Notifications {
             .setAutoCancel(!ongoing).setOngoing(ongoing)
             // v7: alert (sound / heads-up) once per state; a re-post of the same chain never peeks again
             .setOnlyAlertOnce(ongoing || quiet)
-            .setColor(accent)
+            .setColor(primary)
             .setCategory(if (channel == CH_ALARM) NotificationCompat.CATEGORY_ALARM else if (ongoing) NotificationCompat.CATEGORY_PROGRESS else NotificationCompat.CATEGORY_REMINDER)
             .setPriority(if (ongoing) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -386,13 +391,11 @@ object Notifications {
         val sysRtl = android.content.res.Resources.getSystem().configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
         ActionOrder.addOrder(card.actions.take(3), sysRtl).forEach { act ->
             resolve(act)?.let { pi ->
-                val t = android.text.SpannableString(rtl(ActionOrder.label(act)))
-                ActionOrder.color(act)?.let { c -> t.setSpan(android.text.style.ForegroundColorSpan(c), 0, t.length, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE) }
-                b.addAction(0, t, pi)
+                // Pixel: برچسب ساده؛ سیستم دکمه‌ها را با رنگ اصلی [primary] می‌کشد (بدون سبز/قرمز دستی)
+                b.addAction(0, rtl(ActionOrder.label(act)), pi)
             }
         }
-        // the ongoing session is a foreground-service notification: colourize it with the subject colour where allowed
-        if (ongoing && card.subject != null) b.setColorized(true)
+        // Pixel: اعلان ثابت جلسه رنگ‌آمیزی کامل نمی‌شود (مثل زمان‌سنج ساعت پیکسل)؛ فقط نشان و دکمه‌ها رنگ اصلی دارند
         // v9 row 57: colored large icon (static — the shade cannot animate it); the small status-bar icon above stays a
         // one-colour silhouette (Android draws it as a mask)
         runCatching { NotifRender.largeIcon(ctx, card) }.getOrNull()?.let { b.setLargeIcon(it) }
@@ -404,7 +407,9 @@ object Notifications {
         if (fullScreen != null && !quiet) b.setFullScreenIntent(fullScreen, true)
         if (deleteIntent != null) b.setDeleteIntent(deleteIntent)
         if (timeoutAfterMs != null && timeoutAfterMs > 0 && !ongoing) b.setTimeoutAfter(timeoutAfterMs)
-        return b.build()
+        val n = b.build()
+        // Pixel / Android 16: جلسهٔ در حال اجرا = اعلان پیشرفت (ProgressStyle) با زمان‌سنج
+        return if (ongoing && card.progress != null) PixelNotif.progress(ctx, n, card, primary, rtl(sub)) else n
     }
 
     /** v7: the one way to post — one card, at most 3 actions, re-posted only when what the user sees changes */
