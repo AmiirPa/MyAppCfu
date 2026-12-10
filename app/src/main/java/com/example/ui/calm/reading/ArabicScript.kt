@@ -5,7 +5,7 @@ package com.example.ui.calm.reading
  * فارسی و عربی یک خط مشترک دارند؛ برای اینکه فونت عربی فقط روی عربی بنشیند و قلم فارسی
  * برنامه هرگز عوض نشود، یک کلمه «عربی» است اگر:
  *   • حرکت (فتحه، کسره، ضمه، تنوین، سکون، تشدید، الف خنجری) داشته باشد، یا
- *   • حرف مخصوص عربی داشته باشد (ة ي ك ى أ إ ؤ ئ ٱ) — و در هر دو حالت حرف ویژهٔ فارسی (پ چ ژ گ) نداشته باشد.
+ *   • حرف مخصوص عربی داشته باشد (ة ي ك ى إ ٱ؛ همزه‌های أ ؤ ئ چون در فارسی هم هستند، به‌تنهایی کافی نیستند) — و در هر دو حالت حرف ویژهٔ فارسی (پ چ ژ گ) نداشته باشد.
  * کلمه‌های عربیِ پشت‌سرهم (با فاصله یا نشانهٔ کوتاه) یک تکه می‌شوند؛ یک کلمهٔ کوتاه بی‌نشانه
  * (مثل «في»، «و»، «من») که بین دو کلمهٔ عربی افتاده هم جزو همان عبارت حساب می‌شود.
  * تکهٔ داخل ﴿ … ﴾ «آیه» است تا بتوان قلم قرآنی را رویش گذاشت.
@@ -23,7 +23,8 @@ object ArabicScript {
     fun isArabicScriptLetter(c: Char): Boolean =
         c in '\u0621'..'\u064A' || c in '\u0671'..'\u06D3' || c == '\u0640' || c in '\u06FA'..'\u06FF'
 
-    private const val ARABIC_ONLY = "ةيكىأإؤئٱ"
+    // «أ ؤ ئ» عمداً نیستند: در فارسی هم زیادند (قرائت، مسئله، رئیس، مؤثر، تأثیر)
+    private const val ARABIC_ONLY = "ةيكىإٱ"
     private const val PERSIAN_ONLY = "پچژگ"
     private const val GAP = " \u00A0،؛؟.!:«»()[]-–\u200F\u200E"
 
@@ -37,7 +38,8 @@ object ArabicScript {
         if (w.any { it in PERSIAN_ONLY }) return false
         val letters = w.count { isArabicScriptLetter(it) }
         if (letters == 0) return false
-        return w.any { isHarakat(it) } || w.any { it in ARABIC_ONLY }
+        // یک حرکتِ تنها (مثل «دَر»، «سَ» برای تلفظ فارسی) کافی نیست؛ عربیِ حرکت‌دار معمولاً دست‌کم دو حرکت دارد
+        return w.count { isHarakat(it) } >= 2 || w.any { it in ARABIC_ONLY }
     }
 
     /** تکه‌های عربی [text]، مرتب و بی‌هم‌پوشانی. */
@@ -95,7 +97,7 @@ object ArabicScript {
     }
 
     /** نشانه‌هایی که فقط در عربی‌اند (ي و ك عمداً نیستند: در متن فارسی گاهی اشتباهی تایپ می‌شوند). */
-    private const val STRONG_ARABIC = "ةىأإؤئٱ"
+    private const val STRONG_ARABIC = "ةىإٱ"
 
     /**
      * تکه‌هایی که فونت عربی می‌گیرند. strict=false همان [runs] است (متن درس).
@@ -107,7 +109,7 @@ object ArabicScript {
         if (!strict || all.isEmpty()) return all
         val persianText = text.any { it == '\u06CC' || it == '\u06A9' }
         return all.filter { r ->
-            r.isVerse || !persianText || (r.start until r.end).any { i -> isHarakat(text[i]) || text[i] in STRONG_ARABIC }
+            r.isVerse || !persianText || ((r.start until r.end).count { i -> isHarakat(text[i]) } >= 2 || (r.start until r.end).any { i -> text[i] in STRONG_ARABIC })
         }
     }
 
