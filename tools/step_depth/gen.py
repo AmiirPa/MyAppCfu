@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '../..')
 SRC = os.path.join(ROOT, 'app/src/main/java/com/example/data/curriculum')
 OUT = os.path.join(SRC, 'LessonStepDepth1406.kt')
-BOOKS = ['ar10', 'ar11', 'ar12', 'logic10', 'econ10', 'arooz', 'soc', 'geo0', 'psych', 'hist', 'phil', 'farsi', 'farsi0', 'fonoon', 'geo', 'restc', 'restb', 'math13', 'hoviyat', 'dini', 'salamat', 'mohit', 'negaresh', 'math0', 'arabic0', 'english0', 'adab0', 'hoviyat2', 'gaps1', 'gaps2', 'gaps3', 'elem_m1', 'elem_m2', 'elem_m3', 'elem_m4', 'elem_m5', 'elem_m6', 'elem_mp56', 'mid_m7', 'mid_m8', 'mid_m9', 'mid_mp', 'res', 'elem_mp14', 'soc3', 'soc4', 'kar', 'soc4p', 'soc5', 'fam', 'soc5p', 'soc6', 'soc7', 'me', 'soc8', 'pre_a', 'pre_b', 'pre_c', 'soc9', 'far9', 'fonA', 'fon3a', 'fon3c', 'fon3b', 'far8', 'far7']
+BOOKS = ['ar10', 'ar11', 'ar12', 'logic10', 'econ10', 'arooz', 'soc', 'geo0', 'psych', 'hist', 'phil', 'farsi', 'farsi0', 'fonoon', 'geo', 'restc', 'restb', 'math13', 'hoviyat', 'dini', 'salamat', 'mohit', 'negaresh', 'math0', 'arabic0', 'english0', 'adab0', 'hoviyat2', 'gaps1', 'gaps2', 'gaps3', 'elem_m1', 'elem_m2', 'elem_m3', 'elem_m4', 'elem_m5', 'elem_m6', 'elem_mp56', 'mid_m7', 'mid_m8', 'mid_m9', 'mid_mp', 'res', 'elem_mp14', 'soc3', 'soc4', 'kar', 'soc4p', 'soc5', 'fam', 'soc5p', 'soc6', 'soc7', 'me', 'soc8', 'pre_a', 'pre_b', 'pre_c', 'soc9', 'far9', 'fonA', 'fon3a', 'fon3c', 'fon3b', 'far8', 'far7', 'arB', 'arA', 'fonC']
 FA = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
 def kq(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n') + '"'
