@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -387,7 +388,7 @@ fun BooksScreen(vm: MainViewModel, onBack: () -> Unit) {
                             val r = bs.sumOf { b -> b.lessons.sumOf { l -> done["${b.id}:${l.n}"] ?: 0 } }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 AutoText(vm.subjectTitle(sid), Modifier.width(110.dp), style = MaterialTheme.typography.labelLarge)
-                                SplitBar(r.toFloat() / t, subjectColor(sid), Modifier.weight(1f))
+                                SplitBar(r.toFloat() / t, subjectInk(sid), Modifier.weight(1f))
                                 AutoText("${Fa.digits(r)}/${Fa.digits(t)}", Modifier.width(70.dp), style = MaterialTheme.typography.labelSmall)
                             }
                         }
@@ -405,7 +406,7 @@ fun BooksScreen(vm: MainViewModel, onBack: () -> Unit) {
             val bRead = b.lessons.sumOf { l -> done["${b.id}:${l.n}"] ?: 0 }
             KCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).animateContentSize(), onClick = { open = !open }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(subjectColor(b.subjectId))); Spacer(Modifier.width(8.dp))
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(subjectInk(b.subjectId))); Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         AutoText(Fa.text(b.title), style = MaterialTheme.typography.titleMedium)
                         AutoText("پایه‌ی ${Fa.digits(b.grade)}، ${Fa.digits(b.lessons.size)} درس، ${Fa.digits(b.contentPages)} صفحه · برای کنکور ${Fa.digits(bTotal)} صفحه",
@@ -413,7 +414,7 @@ fun BooksScreen(vm: MainViewModel, onBack: () -> Unit) {
                     }
                     AutoText(ir.konkur.planner.ui.components.Pct.of(if (bTotal == 0) 0.0 else bRead.toDouble() / bTotal), style = MaterialTheme.typography.labelLarge, color = k.success)
                 }
-                SplitBar(if (bTotal == 0) 0f else bRead.toFloat() / bTotal, subjectColor(b.subjectId), Modifier.padding(top = 8.dp))
+                SplitBar(if (bTotal == 0) 0f else bRead.toFloat() / bTotal, subjectInk(b.subjectId), Modifier.padding(top = 8.dp))
                 if (open) {
                     b.bookNotesKonkur.forEach { Text("نخوان (کل کتاب): ${Fa.text(it)}", style = MaterialTheme.typography.bodySmall, color = k.danger, modifier = Modifier.padding(top = 4.dp)) }
                     b.lessons.forEach { l ->
@@ -424,7 +425,7 @@ fun BooksScreen(vm: MainViewModel, onBack: () -> Unit) {
                                 AutoText("درس ${Fa.digits(l.n)}: ${Fa.text(l.title)}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
                                 AutoText("${Fa.digits(lr)} از ${Fa.digits(lp)} ص", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             }
-                            SplitBar(if (lp == 0) 0f else lr.toFloat() / lp, subjectColor(b.subjectId), Modifier.padding(vertical = 6.dp), 6.dp)
+                            SplitBar(if (lp == 0) 0f else lr.toFloat() / lp, subjectInk(b.subjectId), Modifier.padding(vertical = 6.dp), 6.dp)
                             AutoText("صفحه ${Fa.digits(l.startPage)} تا ${Fa.digits(l.endPage)}، ${Fa.digits(l.pages)} صفحه · سختی ${Fa.digits(l.difficulty)} از ۵",
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (l.excludedWhole) Text("نخوان: کل این درس در کنکور نمی‌آید (فقط برای نهایی).", style = MaterialTheme.typography.labelMedium, color = k.danger)

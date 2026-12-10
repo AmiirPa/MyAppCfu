@@ -90,69 +90,51 @@ object StateIcons {
     val ALL = listOf("read" to "خوانده", "partial" to "ناقص", "unread" to "نخوانده", "review" to "مرور", "test" to "تست", "mock" to "آزمون جامع", "rest" to "استراحت", "commute" to "رفت‌وآمد")
 }
 
-/** subject colour + icon as a round gradient badge (white glyph on the subject fill, ≥ 4.6:1) */
+/** نشان درس (Expressive): دایرهٔ تُنال با آیکون درس به رنگ هماهنگ‌شدهٔ همان درس. */
 @Composable
 fun SubjectBadge(subjectId: String?, size: Dp = 32.dp, modifier: Modifier = Modifier) {
-    val c = subjectColor(subjectId)
-    Box(modifier.size(size).clip(CircleShape).background(Brush.linearGradient(listOf(c, lerp(c, Color.Black, 0.18f)))),
+    val c = subjectInk(subjectId)
+    Box(modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center) {
-        Icon(SubjectIcons.of(subjectId), null, Modifier.size(size * 0.56f), tint = Color.White)
+        Icon(SubjectIcons.of(subjectId), null, Modifier.size(size * 0.56f), tint = c)
     }
 }
 
-/** card with depth: soft shadow, rounded 24dp, optional gradient header strip */
+/** کارت Expressive: سطح تُنال surfaceContainer، گوشهٔ ۲۴، بدون سایه و کادر. */
 @Composable
 fun DepthCard(modifier: Modifier = Modifier, padding: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) {
-    val k = LocalK.current
-    val shape = RoundedCornerShape(24.dp)
-    val bg = if (k.dark) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLowest
-    Column(modifier.shadow(if (k.dark) 0.dp else 6.dp, shape, ambientColor = k.grad1.copy(alpha = 0.25f), spotColor = k.grad1.copy(alpha = 0.25f))
-        .clip(shape).background(bg)
-        .let { if (k.vivid) it.background(Brush.verticalGradient(listOf(k.grad1.copy(alpha = 0.16f), k.grad2.copy(alpha = 0.06f)))) else it }
-        .let { if (k.dark) it.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape) else it }
+    Column(modifier
+        .clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
         .padding(padding), content = content)
 }
 
-/** gradient header card: white text on the accent gradient (both ends darkened for ≥ 4.6:1) */
+/** قاب تأکیدی Expressive: ظرف رنگ اصلی تُنال با متن onPrimaryContainer ([brush] برای سازگاری؛ نادیده). */
 @Composable
 fun GradientHeader(modifier: Modifier = Modifier, brush: Brush? = null, padding: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) {
-    val k = LocalK.current
-    val shape = RoundedCornerShape(26.dp)
-    CompositionLocalProvider(LocalContentColor provides Color.White) {
-        Column(modifier.shadow(8.dp, shape, ambientColor = k.grad1.copy(alpha = 0.4f), spotColor = k.grad1.copy(alpha = 0.4f)).clip(shape)
-            .background(brush ?: k.gradient).padding(padding), content = content)
+    val cs = MaterialTheme.colorScheme
+    CompositionLocalProvider(LocalContentColor provides cs.onPrimaryContainer) {
+        Column(modifier.clip(RoundedCornerShape(32.dp))
+            .background(cs.primaryContainer).padding(padding), content = content)
     }
+    @Suppress("UNUSED_VARIABLE") val unused = brush
 }
 
-/**
- * Progress ring with a colour sweep and its value in the middle. [progress] 0..1; [color] null = accent gradient.
- * The centre text is the caller's (engine numbers, [Pct]).
- */
+/** حلقهٔ پیشرفت Expressive (قوس موجی تک‌رنگ با فاصله از ریل)؛ [color] null = رنگ اصلی. */
 @Composable
 fun BigRing(progress: Float, modifier: Modifier = Modifier, size: Dp = 120.dp, stroke: Dp = 12.dp, color: Color? = null,
-            track: Color = MaterialTheme.colorScheme.surfaceContainerHighest, content: @Composable BoxScope.() -> Unit = {}) {
-    val k = LocalK.current
-    val still = reduceMotion()
-    val anim by animateFloatAsState(progress.coerceIn(0f, 1f), if (still) snap() else tween(900, easing = FastOutSlowInEasing), label = "bigring")
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val sw = stroke.toPx()
-            val r = Size(this.size.width - sw, this.size.height - sw)
-            drawArc(track, 0f, 360f, false, Offset(sw / 2, sw / 2), r, style = Stroke(sw, cap = StrokeCap.Round))
-            val brush = if (color != null) Brush.sweepGradient(listOf(lerp(color, Color.White, 0.25f), color, lerp(color, Color.White, 0.25f)))
-            else Brush.sweepGradient(listOf(k.grad1, k.grad2, k.grad1))
-            // RTL: the ring fills clockwise from the top, like a clock
-            if (anim > 0f) drawArc(brush, -90f, 360f * anim, false, Offset(sw / 2, sw / 2), r, style = Stroke(sw, cap = StrokeCap.Round))
-        }
-        content()
-    }
+            track: Color = MaterialTheme.colorScheme.secondaryContainer, content: @Composable BoxScope.() -> Unit = {}) {
+    val cs = MaterialTheme.colorScheme
+    val onHeader = LocalContentColor.current == cs.onPrimaryContainer
+    XpRing(progress, size, stroke.coerceAtMost(10.dp), modifier,
+        color = color ?: (if (onHeader) cs.onPrimaryContainer else cs.primary),
+        track = if (onHeader) cs.onPrimaryContainer.copy(alpha = 0.16f) else track, content = content)
 }
 
 /** horizontal value bar with subject badge (pass-1 % per subject) */
 @Composable
 fun SubjectBar(subjectId: String?, title: String, frac: Float, value: String, modifier: Modifier = Modifier) {
-    val c = subjectColor(subjectId)
-    val anim by animateFloatAsState(frac.coerceIn(0f, 1f), tween(800), label = "sbar")
+    val anim = frac
+    val c = subjectInk(subjectId)
     Row(modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         SubjectBadge(subjectId, 30.dp)
         Spacer(Modifier.width(10.dp))
@@ -163,10 +145,8 @@ fun SubjectBar(subjectId: String?, title: String, frac: Float, value: String, mo
                 AutoText(value, style = MaterialTheme.typography.labelLarge, singleLine = true, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(Modifier.height(4.dp))
-            Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(c.copy(alpha = 0.16f))) {
-                Box(Modifier.fillMaxWidth(anim).fillMaxHeight().clip(RoundedCornerShape(5.dp))
-                    .background(Brush.horizontalGradient(listOf(lerp(c, Color.White, 0.2f), c))))
-            }
+            XpBar(anim, color = MaterialTheme.colorScheme.primary, thickness = 6.dp)
+            @Suppress("UNUSED_VARIABLE") val unused = c
         }
     }
 }

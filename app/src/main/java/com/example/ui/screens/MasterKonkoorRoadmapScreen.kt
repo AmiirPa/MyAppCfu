@@ -476,7 +476,7 @@ private fun RoadmapHeroProgressCard(
             ),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
@@ -612,37 +612,25 @@ private fun StudentLevelDetectorCard(
                     selected = selectedLevel == 1,
                     onClick = { onSelectLevel(1) },
                     label = { Text("🔴 زیرِ زیرِ صفر (همه چی یادم رفته)") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer
-                    )
+                    colors = FilterChipDefaults.filterChipColors()
                 )
                 FilterChip(
                     selected = selectedLevel == 2,
                     onClick = { onSelectLevel(2) },
                     label = { Text("🟡 متوسط (قواعد رو قاطی می‌کنم)") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
+                    colors = FilterChipDefaults.filterChipColors()
                 )
                 FilterChip(
                     selected = selectedLevel == 3,
                     onClick = { onSelectLevel(3) },
                     label = { Text("🟢 هدفم فقط فرهنگیانه") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                    colors = FilterChipDefaults.filterChipColors()
                 )
                 FilterChip(
                     selected = selectedLevel == 4,
                     onClick = { onSelectLevel(4) },
                     label = { Text("🟣 دنبال رتبه زیر ۱۰۰ هستم") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
+                    colors = FilterChipDefaults.filterChipColors()
                 )
             }
 
@@ -732,7 +720,7 @@ private fun RoadmapStepCard(
             .testTag("step_card_${step.id}"),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isCompleted) 0.dp else 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1035,7 +1023,7 @@ private fun DiagnosticTroubleCard(
             .testTag("diagnostic_card_${trouble.id}"),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1896,7 +1884,7 @@ fun InteractiveRoadmapTreeNavigationCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

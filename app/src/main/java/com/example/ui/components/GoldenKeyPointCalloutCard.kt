@@ -259,7 +259,7 @@ fun GoldenKeyPointCalloutCard(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = backgroundColor),
             border = BorderStroke(1.5.dp, animatedBorderColor),
-            elevation = CardDefaults.cardElevation(defaultElevation = if (localHighlightActive) 2.dp else 1.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth()
