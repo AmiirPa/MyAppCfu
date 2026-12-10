@@ -56,16 +56,18 @@ fun bundledFamily(id: String?, englishDigits: Boolean = false): FontFamily = if 
 fun appTypography(family: FontFamily): Typography {
     val base = Typography()
     // v13: Persian locale on every style (OpenType locl → Persian ک / ی / digits in fonts that also carry Arabic forms)
-    fun TextStyle.f() = copy(fontFamily = family, localeList = androidx.compose.ui.text.intl.LocaleList("fa-IR"))
+    fun TextStyle.f() = copy(fontFamily = family, localeList = androidx.compose.ui.text.intl.LocaleList("fa-IR"), letterSpacing = 0.sp)
+    // Pixel / M3 type scale: اندازه‌های M3، وزن Medium برای نمایش/سرتیتر/عنوان (نه Black/Bold)، خط فارسی کمی بلندتر
+    val m = FontWeight.Medium
     return Typography(
-        displayLarge = base.displayLarge.f().copy(fontWeight = FontWeight.Black), displayMedium = base.displayMedium.f().copy(fontWeight = FontWeight.Black),
-        displaySmall = base.displaySmall.f().copy(fontWeight = FontWeight.Bold),
-        headlineLarge = base.headlineLarge.f().copy(fontWeight = FontWeight.Black), headlineMedium = base.headlineMedium.f().copy(fontWeight = FontWeight.Bold),
-        headlineSmall = base.headlineSmall.f().copy(fontWeight = FontWeight.Bold),
-        titleLarge = base.titleLarge.f().copy(fontWeight = FontWeight.Bold), titleMedium = base.titleMedium.f().copy(fontWeight = FontWeight.Bold),
-        titleSmall = base.titleSmall.f().copy(fontWeight = FontWeight.Medium),
+        displayLarge = base.displayLarge.f().copy(fontWeight = m, lineHeight = 68.sp), displayMedium = base.displayMedium.f().copy(fontWeight = m, lineHeight = 56.sp),
+        displaySmall = base.displaySmall.f().copy(fontWeight = m, lineHeight = 48.sp),
+        headlineLarge = base.headlineLarge.f().copy(fontWeight = m, lineHeight = 44.sp), headlineMedium = base.headlineMedium.f().copy(fontWeight = m, lineHeight = 39.sp),
+        headlineSmall = base.headlineSmall.f().copy(fontWeight = m, lineHeight = 34.sp),
+        titleLarge = base.titleLarge.f().copy(fontWeight = m, lineHeight = 31.sp), titleMedium = base.titleMedium.f().copy(fontWeight = m, lineHeight = 25.sp),
+        titleSmall = base.titleSmall.f().copy(fontWeight = m, lineHeight = 22.sp),
         bodyLarge = base.bodyLarge.f().copy(lineHeight = 27.sp), bodyMedium = base.bodyMedium.f().copy(lineHeight = 23.sp), bodySmall = base.bodySmall.f().copy(lineHeight = 19.sp),
-        labelLarge = base.labelLarge.f().copy(fontWeight = FontWeight.Bold), labelMedium = base.labelMedium.f().copy(fontWeight = FontWeight.Medium), labelSmall = base.labelSmall.f()
+        labelLarge = base.labelLarge.f().copy(fontWeight = m), labelMedium = base.labelMedium.f().copy(fontWeight = m), labelSmall = base.labelSmall.f()
     )
 }
 
