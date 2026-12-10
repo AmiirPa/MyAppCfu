@@ -793,39 +793,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.chapterItems(
 }
 
 @Composable
-private fun SubjectViewModePill(
-    label: String,
-    selected: Boolean,
-    accent: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) colors.surface else Color.Transparent,
-        shadowElevation = 0.dp,
-        modifier = modifier.heightIn(min = 42.dp)
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp)
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) accent else colors.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
 fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)

@@ -108,17 +108,6 @@ fun DepthCard(modifier: Modifier = Modifier, padding: Dp = 18.dp, content: @Comp
         .padding(padding), content = content)
 }
 
-/** قاب تأکیدی Expressive: ظرف رنگ اصلی تُنال با متن onPrimaryContainer ([brush] برای سازگاری؛ نادیده). */
-@Composable
-fun GradientHeader(modifier: Modifier = Modifier, brush: Brush? = null, padding: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    CompositionLocalProvider(LocalContentColor provides cs.onPrimaryContainer) {
-        Column(modifier.clip(RoundedCornerShape(32.dp))
-            .background(cs.primaryContainer).padding(padding), content = content)
-    }
-    @Suppress("UNUSED_VARIABLE") val unused = brush
-}
-
 /** حلقهٔ پیشرفت Expressive (قوس موجی تک‌رنگ با فاصله از ریل)؛ [color] null = رنگ اصلی. */
 @Composable
 fun BigRing(progress: Float, modifier: Modifier = Modifier, size: Dp = 120.dp, stroke: Dp = 12.dp, color: Color? = null,

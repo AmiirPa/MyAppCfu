@@ -303,29 +303,6 @@ fun MinimalEyebrow(text: String, accent: Color, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * پردهٔ ایستای خوانایی: گرادیان تیره از لبهٔ شروع (سمت متن) تا ۷۰٪ پهنا.
- * drawWithCache ← قلم فقط با تغییر اندازه/جهت ساخته می‌شود؛ هیچ بازترکیب یا تخصیصی در هر فریم.
- */
-@Composable
-private fun HeroTextScrim(base: Color, modifier: Modifier) {
-    val ink = remember(base) { lerp(base, Color.Black, 0.55f) }
-    Box(
-        modifier.drawWithCache {
-            val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
-            val w = size.width
-            val brush = Brush.horizontalGradient(
-                0f to ink.copy(alpha = 0.42f),
-                0.45f to ink.copy(alpha = 0.30f),
-                0.75f to Color.Transparent,
-                startX = if (rtl) w else 0f,
-                endX = if (rtl) 0f else w
-            )
-            onDrawBehind { drawRect(brush) }
-        }
-    )
-}
-
 /** نور کره‌ای مدال: برق بالای چپ، سایهٔ درونی پایین و لبهٔ نور (rim). */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.medallionLighting() {
     val r = size.minDimension / 2f
@@ -448,11 +425,6 @@ fun HeroStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) 
         }
     }
 }
-
-/** لایهٔ محیطی شب — در Expressive کشیده نمی‌شود. */
-@Suppress("UNUSED_PARAMETER")
-@Composable
-fun NightAmbience(modifier: Modifier = Modifier) {}
 
 /** تصویر مسیر گام‌ها — در Expressive کشیده نمی‌شود. */
 @Suppress("UNUSED_PARAMETER")

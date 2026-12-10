@@ -567,18 +567,6 @@ fun SoldierScreen(vm: MainViewModel, onBack: () -> Unit) {
 }
 
 
-/** v9: font chips, each label rendered in its own family */
-@Composable
-fun FontChips(selected: String?, onSelect: (String) -> Unit) {
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("vazirmatn" to "وزیرمتن", "shabnam" to "شبنم", "sahel" to "ساحل", "samim" to "صمیم").forEach { (id, fa) ->
-            FilterChip(selected = selected == id, onClick = { onSelect(id) }, shape = RoundedCornerShape(12.dp),
-                label = { Text(fa, fontFamily = ir.konkur.planner.ui.theme.bundledFamily(id, ir.konkur.engine.Fa.englishDigits), maxLines = 1) },
-                modifier = Modifier.testTag("font_$id"))
-        }
-    }
-}
-
 /** v9: «اعداد فارسی / اعداد انگلیسی» (default Persian) — applies to every screen, notification, widget and timer */
 /** v9.2: the one hint line under «اعداد» (Amir 2026-12-05) */
 const val DIGITS_HINT = "با اعداد فارسی، شمارشگر اعلان دقیقه‌ای است؛ با انگلیسی، ثانیه‌ای."
@@ -586,49 +574,6 @@ const val DIGITS_HINT = "با اعداد فارسی، شمارشگر اعلان 
 @Composable
 fun DigitsChoice(english: Boolean, onChange: (Boolean) -> Unit) {
     Segmented(listOf(false, true), english, { if (it) "اعداد انگلیسی" else "اعداد فارسی" }) { onChange(it) }
-}
-
-
-/** v10: theme preview tiles — a small mock card in each theme's own colours, 3 per row, ≥ 48dp touch targets */
-@Composable
-fun ThemeTiles(selected: String, accent: String, onPick: (String) -> Unit) {
-    val ac = ir.konkur.planner.ui.theme.accentOf(accent)
-    val rows = ir.konkur.planner.ui.theme.ThemeOptions.chunked(3)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { t ->
-                    val (bg, card, fg) = when (t.id) {
-                        "light" -> Triple(Color(0xFFF4F5FA), Color.White, Color(0xFF1A1C24))
-                        "dark" -> Triple(Color(0xFF0E1018), Color(0xFF1B1E2C), Color(0xFFE6E7F0))
-                        "amoled" -> Triple(Color.Black, Color(0xFF101013), Color(0xFFE6E7F0))
-                        "vivid" -> Triple(androidx.compose.ui.graphics.lerp(ac.c2, Color.White, 0.8f), androidx.compose.ui.graphics.lerp(ac.c1, Color.White, 0.9f), Color(0xFF15131F))
-                        "aurora" -> Triple(androidx.compose.ui.graphics.lerp(ac.c1, Color(0xFF0B0820), 0.8f), androidx.compose.ui.graphics.lerp(ac.c1, Color(0xFF1B1638), 0.76f), Color(0xFFEDEAF8))
-                        else -> Triple(Color(0xFFF4F5FA), Color(0xFF1B1E2C), Color(0xFF1A1C24))
-                    }
-                    val sel = t.id == selected
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                        .border(if (sel) 3.dp else 1.dp, if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-                        .tap(RoundedCornerShape(18.dp)) { onPick(t.id) }.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(12.dp))
-                            .background(if (t.id == "system") Brush.horizontalGradient(listOf(Color(0xFFF4F5FA), Color(0xFFF4F5FA), Color(0xFF0E1018), Color(0xFF0E1018))) else Brush.linearGradient(listOf(bg, bg)))
-                            .padding(8.dp)) {
-                            Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(card).padding(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Box(Modifier.fillMaxWidth(0.8f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(Brush.horizontalGradient(listOf(ac.c1, ac.c2))))
-                                Box(Modifier.fillMaxWidth(0.55f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(fg.copy(alpha = 0.5f)))
-                                Box(Modifier.fillMaxWidth(0.4f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(fg.copy(alpha = 0.3f)))
-                            }
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (sel) { Icon(Icons.Filled.CheckCircle, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(4.dp)) }
-                            AutoText(t.title, style = MaterialTheme.typography.labelLarge, singleLine = true)
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 

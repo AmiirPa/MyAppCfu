@@ -486,46 +486,6 @@ fun CookieIcon(
     }
 }
 
-/** حالت خالی Expressive: کوکی تُنال، عنوان پررنگ، توضیح، دکمهٔ اختیاری. */
-@Composable
-fun ExpressiveEmptyState(
-    title: String,
-    message: String? = null,
-    icon: ImageVector = Icons.Outlined.Inbox,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
-) {
-    val c = MaterialTheme.colorScheme
-    Column(
-        modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        CookieIcon(icon, size = 88.dp, container = c.secondaryContainer, content = c.onSecondaryContainer)
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.onSurface, textAlign = TextAlign.Center)
-        if (!message.isNullOrBlank()) {
-            Text(message, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
-        }
-        if (actionLabel != null && onAction != null) {
-            androidx.compose.material3.FilledTonalButton(onClick = onAction, shape = Expressive.cornerFull, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(actionLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-            }
-        }
-    }
-}
-
-/** سطح تُنال گروهی (کارت Expressive) با گوشهٔ ۲۴ و رنگ surfaceContainer. */
-@Composable
-fun TonalSurface(
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.surfaceContainer,
-    shape: Shape = RoundedCornerShape(24.dp),
-    content: @Composable () -> Unit
-) {
-    Surface(modifier = modifier, shape = shape, color = color, tonalElevation = 0.dp, shadowElevation = 0.dp, content = content)
-}
-
 /** آیا رنگ‌ها تیره‌اند؟ */
 @Composable
 fun isDarkScheme(): Boolean = MaterialTheme.colorScheme.surface.red + MaterialTheme.colorScheme.surface.green + MaterialTheme.colorScheme.surface.blue < 1.5f
