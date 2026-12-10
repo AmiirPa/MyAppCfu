@@ -171,7 +171,7 @@ fun BlockCardContent(
     val running = isToday && b.status == BlockStatus.PENDING && (b.actualStart != null || (b.start <= now && b.end > now))
     KCard(modifier.fillMaxWidth().animateContentSize(), onClick = { expanded = !expanded }, padding = 0.dp) {
         Row(Modifier.height(IntrinsicSize.Min)) {
-            Box(Modifier.width(6.dp).fillMaxHeight().background(Brush.verticalGradient(listOf(color, color.copy(alpha = 0.5f)))))
+            Box(Modifier.width(6.dp).fillMaxHeight().background(color))
             Column(Modifier.weight(1f).padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ir.konkur.planner.ui.components.SubjectBadge(b.subjectId, 28.dp)
