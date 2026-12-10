@@ -60,6 +60,7 @@ private class KonkoorDeps(
 ) {
     companion object {
         fun build(appContext: Context): KonkoorDeps {
+            com.example.data.ai.AppCheckSetup.install(appContext)
             val user = try { Firebase.auth.currentUser } catch (_: Exception) { null }
             // Per-account local data: the signed-in uid gets its own store (guest = null).
             // App-wide singletons (memorised items, lesson marks) read the active account too.
@@ -139,8 +140,9 @@ class MainActivity : ComponentActivity() {
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
-        // v58.1: App Check (Play Integrity in release, debug provider in debug builds) before any Firebase AI Logic call
-        com.example.data.ai.AppCheckSetup.install(applicationContext)
+        // v58.1: App Check (Play Integrity in release, debug provider in debug builds) before any Firebase AI Logic call.
+        // perf-jank: installed on the IO thread that builds the ViewModel's dependencies (KonkoorDeps.build, which already
+        // starts Firebase there), still before any screen — and so before any AI tutor call — is shown.
 
         // ui-beauty: خروج نرم از صفحهٔ آغازین (Android 12+): نشان کمی بزرگ می‌شود و کل لایه
         // در ۲۸۰ میلی‌ثانیه محو می‌شود، به‌جای پرش ناگهانی به اولین قاب برنامه.
@@ -172,6 +174,7 @@ class MainActivity : ComponentActivity() {
         // (معمولاً چند ده میلی‌ثانیه) صفحهٔ آغازین/پس‌زمینهٔ پنجره دیده می‌شود — نه کل فهرست درس‌ها.
         val existing = existingViewModelOrNull()
         if (existing != null) {
+            com.example.data.ai.AppCheckSetup.install(applicationContext)
             showContent(existing)
         } else {
             val appContext = applicationContext
