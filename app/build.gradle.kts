@@ -1,4 +1,7 @@
 import java.time.Duration
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 plugins {
     alias(libs.plugins.android.application)
@@ -115,6 +118,82 @@ android {
     includeInApk = false
     includeInBundle = true
   }
+}
+
+
+// perf-jank: install-time AOT for the APK Amir installs by hand.
+// AGP puts the baseline profile only at assets/dexopt/baseline.prof, which androidx.profileinstaller hands to ART for
+// the phone's *idle* background compile. A sideloaded APK therefore runs interpreted/JIT ("verify") after every
+// install until the phone is idle and charging — and every new build starts that over. ART Service (Android 14+)
+// also reads an embedded profile at assets/art-profile/baseline.prof and compiles it during the install itself.
+// This task transcodes AGP's compiled profile (keyed to the final R8 dex) to ART's v0.1.5 format with AGP's own
+// profgen and adds it as that asset. If anything is missing it adds nothing (the APK is then exactly as before).
+abstract class EmbeddedArtProfileTask : DefaultTask() {
+    @get:InputFiles
+    abstract val compiledProfileDirs: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun run() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        out.mkdirs()
+        val files = compiledProfileDirs.asFileTree.files
+        val prof = files.firstOrNull { it.name == "baseline.prof" }
+        val profm = files.firstOrNull { it.name == "baseline.profm" }
+        if (prof == null || profm == null) {
+            logger.warn("embedded ART profile: compiled baseline.prof/.profm not found, APK keeps only assets/dexopt")
+            return
+        }
+        // profgen's extractor reads the two files from an APK-shaped zip and writes a .dm (zip with primary.prof).
+        val src = File(temporaryDir, "profile-src.zip")
+        ZipOutputStream(src.outputStream()).use { z ->
+            for ((name, f) in listOf("assets/dexopt/baseline.prof" to prof, "assets/dexopt/baseline.profm" to profm)) {
+                z.putNextEntry(ZipEntry(name)); f.inputStream().use { it.copyTo(z) }; z.closeEntry()
+            }
+        }
+        val dm = java.io.ByteArrayOutputStream()
+        com.android.tools.profgen.extractProfileAsDm(
+            src,
+            com.android.tools.profgen.ArtProfileSerializer.V0_1_5_S,
+            com.android.tools.profgen.ArtProfileSerializer.METADATA_0_0_2,
+            dm
+        )
+        var written = 0L
+        ZipInputStream(dm.toByteArray().inputStream()).use { zin ->
+            while (true) {
+                val e = zin.nextEntry ?: break
+                if (e.name == "primary.prof") {
+                    val dest = File(out, "art-profile/baseline.prof")
+                    dest.parentFile.mkdirs()
+                    dest.outputStream().use { zin.copyTo(it) }
+                    written = dest.length()
+                }
+            }
+        }
+        if (written <= 0L) {
+            File(out, "art-profile").deleteRecursively()
+            logger.warn("embedded ART profile: profgen produced no primary.prof")
+        } else {
+            logger.lifecycle("embedded ART profile: assets/art-profile/baseline.prof ($written bytes)")
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val cap = variant.name.replaceFirstChar { it.uppercase() }
+        val embed = tasks.register<EmbeddedArtProfileTask>("embed${cap}ArtProfile") {
+            dependsOn("compile${cap}ArtProfile")
+            compiledProfileDirs.from(
+                layout.buildDirectory.dir("intermediates/binary_art_profile/${variant.name}"),
+                layout.buildDirectory.dir("intermediates/binary_art_profile_metadata/${variant.name}")
+            )
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(embed, EmbeddedArtProfileTask::outputDir)
+    }
 }
 
 tasks.withType<Test> {

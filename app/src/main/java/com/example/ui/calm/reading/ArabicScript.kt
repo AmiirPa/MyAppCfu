@@ -44,6 +44,10 @@ object ArabicScript {
 
     /** تکه‌های عربی [text]، مرتب و بی‌هم‌پوشانی. */
     fun runs(text: String): List<ArabicRun> {
+        // perf-jank: a word counts as Arabic only with ≥ 2 harakat or a letter from ARABIC_ONLY, and a bridge word only
+        // between two Arabic words; so a text with neither (almost every Persian label) has no run. One pass, no
+        // allocation — this runs for every Text on every screen.
+        if (!mayHaveArabic(text)) return emptyList()
         data class W(val s: Int, val e: Int, val arabic: Boolean)
         val words = ArrayList<W>()
         var i = 0
@@ -79,6 +83,16 @@ object ArabicScript {
         }
         if (curS >= 0) out.add(ArabicRun(curS, curE, insideVerse(text, curS, curE)))
         return out
+    }
+
+    /** false only when [text] has no harakat and no Arabic-only letter, i.e. [runs] is certainly empty. */
+    fun mayHaveArabic(text: String): Boolean {
+        for (i in 0 until text.length) {
+            val c = text[i]
+            if (c < '\u0621') continue
+            if (isHarakat(c) || ARABIC_ONLY.indexOf(c) >= 0) return true
+        }
+        return false
     }
 
     private fun gapOk(text: String, from: Int, to: Int): Boolean {
