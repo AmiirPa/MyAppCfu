@@ -62,6 +62,14 @@ class PlannerProfileStore(context: Context) {
     fun hasSaved(): Boolean = prefs.contains(KEY_DAILY_HOURS) || prefs.contains(KEY_LEVEL) ||
         prefs.contains(KEY_START_HOUR) || prefs.contains(KEY_WEAK_SUBJECTS)
 
+    /** planner repair: the goal the student saved here (null = never saved, only the default) */
+    fun savedGoalName(): String? = prefs.getString(KEY_GOAL, null)
+
+    /** planner repair: the goal last handed to the planner ([com.example.planner.bridge.GoalPushRule]) */
+    fun lastPushedGoal(): String? = prefs.getString(KEY_GOAL_PUSHED, null)
+
+    fun setLastPushedGoal(goal: String?) { prefs.edit().putString(KEY_GOAL_PUSHED, goal).apply() }
+
     fun loadTodayCompletedSlots(): Set<String> {
         val today = StreakCalculator.todayEpochDay()
         val savedDay = prefs.getLong(KEY_SLOTS_DAY, -1L)
@@ -94,5 +102,6 @@ class PlannerProfileStore(context: Context) {
         private const val KEY_EMERGENCY_HALF = "emergency_half"
         private const val KEY_SLOTS_DAY = "slots_day"
         private const val KEY_COMPLETED_SLOTS = "completed_slots"
+        private const val KEY_GOAL_PUSHED = "goal_pushed_to_planner"
     }
 }
