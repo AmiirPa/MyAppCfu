@@ -659,6 +659,238 @@ adb shell wm density reset
 }
 
 # ======================================================================================================
+# PERF (jank): per-scenario frame stats + cold start, A/B on the SAME emulator.
+#   «main»   = APK of the latest GitHub release (built from main by build-apk), the baseline;
+#   «branch» = this run's APK.
+# Runner speed differs a lot between runs, so only the two rows of ONE run are compared.
+# Both are installed fresh and compiled with `cmd package compile -f -m speed-profile` (what a phone reaches
+# after idle dexopt with the app's baseline profile), then measured with system animations ON.
+# Per scenario: `dumpsys gfxinfo <pkg> reset`, the gesture, `dumpsys gfxinfo <pkg> framestats`. Columns:
+#   janky_pct, p50/p90/p99 = HWUI numbers (with `-gpu guest` the guest rasterises in software: absolute values are
+#   much worse than on a phone, mostly renderer cost);
+#   slow_ui = HWUI «Number Slow UI thread»; ui_p50/ui_p90/ui_max = main-thread ms per frame from framestats
+#   (SyncQueued − Vsync: input, animation, composition, layout, draw recording — the part app code controls);
+#   ui_over16 = frames whose main-thread part alone missed a 60 Hz frame;
+#   *_idle scenarios: no input for 10 s — every frame there is an animation that never stops.
+# Results: screens/perf/perf.csv, perf.txt, startup.csv, and a table printed into the log («PERF TABLE»).
+# ======================================================================================================
+PERF_DIR="$OUT/perf"
+mkdir -p "$PERF_DIR"
+PERF_PASS=branch
+perf_begin() { adb shell dumpsys gfxinfo $PKG reset > /dev/null 2>&1; }
+perf_end() {   # perf_end NAME
+  local f="$PERF_DIR/${PERF_PASS}_$1.txt"
+  adb shell dumpsys gfxinfo $PKG framestats > "$f" 2>&1
+  python3 - "$f" "$PERF_PASS" "$1" "$PERF_DIR/perf.csv" <<'PY'
+import os, re, sys
+path, pss, name, csv = sys.argv[1:5]
+raw = open(path, encoding="utf-8", errors="ignore").read()
+# Only the app's own window(s); framestats lists one block per window after «Window:».
+def first(rx, cast=float):
+    m = re.search(rx, raw)
+    return cast(m.group(1)) if m else -1
+total = first(r"Total frames rendered: (\d+)", int)
+janky = first(r"Janky frames: \d+ \(([\d.]+)%\)")
+slow_ui = first(r"Number Slow UI thread: (\d+)", int)
+pct = {p: first(r"\n\s*%sth percentile: (\d+)ms" % p, int) for p in (50, 90, 99)}
+ui, hdr = [], None
+for line in raw.splitlines():
+    line = line.strip()
+    if line.startswith("Flags,"):
+        hdr = line.rstrip(",").split(","); continue
+    if hdr and line and line[0].isdigit() and "," in line:
+        v = line.rstrip(",").split(",")
+        if len(v) < len(hdr): continue
+        d = dict(zip(hdr, v))
+        try:
+            if int(d["Flags"]) != 0: continue
+            vs = int(d["Vsync"]); sq = int(d["SyncQueued"])
+        except Exception:
+            continue
+        if sq > vs > 0: ui.append((sq - vs) / 1e6)
+def q(a, p):
+    if not a: return -1
+    a = sorted(a); return round(a[min(len(a) - 1, int(round(p / 100.0 * (len(a) - 1))))], 1)
+row = [pss, name, total, janky, pct[50], pct[90], pct[99], slow_ui, q(ui, 50), q(ui, 90),
+       round(max(ui), 1) if ui else -1, sum(1 for x in ui if x > 16.7)]
+new = not os.path.exists(csv)
+with open(csv, "a") as fh:
+    if new:
+        fh.write("apk,scenario,frames,janky_pct,p50_ms,p90_ms,p99_ms,slow_ui,ui_p50_ms,ui_p90_ms,ui_max_ms,ui_over16\n")
+    fh.write(",".join(str(x) for x in row) + "\n")
+print("PERF", " ".join(str(x) for x in row))
+PY
+  return 0
+}
+# nav_xy LABEL [top] -> "x y" of the bottom-most (or with «top», the top-most) node whose text/content-desc is
+# exactly LABEL (bottom-most = the bottom bar). Read BEFORE a measured window so no UI dump runs inside it.
+nav_xy() {
+  adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import re, sys, xml.etree.ElementTree as ET
+lab = sys.argv[1]
+try:
+    root = ET.fromstring(sys.stdin.buffer.read().decode("utf-8", "ignore") or "<hierarchy/>")
+except Exception:
+    sys.exit(1)
+best = None
+top = len(sys.argv) > 2 and sys.argv[2] == "top"
+for n in root.iter("node"):
+    if (n.get("text") or "").strip() == lab or (n.get("content-desc") or "").strip() == lab:
+        m = re.findall(r"\d+", n.get("bounds") or "")
+        if len(m) == 4:
+            x1, y1, x2, y2 = map(int, m)
+            if x2 > x1 and y2 > y1 and (best is None or (y1 < best[2] if top else y1 > best[2])):
+                best = ((x1 + x2) // 2, (y1 + y2) // 2, y1)
+if not best: sys.exit(1)
+print(best[0], best[1])
+' "$@"
+}
+tap_xy() { [ -n "$1" ] && adb shell input tap $1; }
+scroll_up() { drag $((W/2)) $((H*3/10)) $((H*7/10)); }
+anim_scales() { for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k "$1" || true; done; }
+
+perf_cold_start() {
+  local i out tt
+  for i in 1 2 3 4 5; do
+    adb shell am force-stop $PKG; sleep 3
+    out=$(adb shell am start -W -n $PKG/com.example.MainActivity 2>&1 | tr -d '\r')
+    echo "$out" >> "$PERF_DIR/${PERF_PASS}_cold_start.txt"
+    tt=$(echo "$out" | sed -n 's/^TotalTime: //p')
+    echo "$PERF_PASS,$i,${tt:--1}" >> "$PERF_DIR/startup.csv"
+    echo "PERF cold_start $PERF_PASS #$i TotalTime=${tt:-?}ms"
+    sleep 8
+  done
+}
+
+perf_scenarios() {
+  reset_display
+  adb shell cmd uimode night no
+  anim_scales 1.0
+  local xp xs xt xm xd xset xstart
+  # Today: idle (no input), then scroll
+  launch; sleep 4
+  perf_begin; sleep 10; perf_end today_idle
+  perf_begin; scroll_down; scroll_down; scroll_up; scroll_down; perf_end today_scroll
+  # Tab switches through the bottom bar (positions read first)
+  launch; sleep 3
+  xp=$(nav_xy "برنامه‌ی امروز"); xs=$(nav_xy "دروس"); xt=$(nav_xy "ابزارها"); xm=$(nav_xy "من"); xd=$(nav_xy "امروز")
+  echo "$PERF_PASS nav: plan=$xp subjects=$xs tools=$xt me=$xm today=$xd" >> "$PERF_DIR/nav.txt"
+  perf_begin
+  tap_xy "$xs"; sleep 4; tap_xy "$xt"; sleep 4; tap_xy "$xm"; sleep 4; tap_xy "$xp"; sleep 4; tap_xy "$xd"; sleep 4
+  perf_end tab_switch
+  # Subjects list scroll
+  tap_xy "$xs"; sleep 4
+  perf_begin; scroll_down; scroll_down; scroll_down; scroll_up; perf_end subjects_scroll
+  # Planner: open + scroll
+  launch; sleep 3
+  [ -n "$xp" ] || xp=$(nav_xy "برنامه‌ی امروز")
+  perf_begin; tap_xy "$xp"; sleep 6; perf_end planner_open
+  perf_begin; scroll_down; scroll_down; scroll_up; perf_end planner_scroll
+  # Settings: open + scroll
+  launch; sleep 3
+  tap_xy "$xm"; sleep 3
+  xset=$(nav_xy "تنظیمات" top)
+  echo "$PERF_PASS settings entry at: $xset" >> "$PERF_DIR/nav.txt"
+  perf_begin; tap_xy "$xset"; sleep 5; perf_end settings_open
+  perf_begin; scroll_down; scroll_down; scroll_down; scroll_down; perf_end settings_scroll
+  # Lesson reader: open from «امروز › شروع», idle, scroll
+  launch; scroll_small; sleep 2
+  xstart=$(on_screen "شروع|ادامه" | awk '{print $(NF-1), $NF}')
+  perf_begin; tap_xy "$xstart"; sleep 7; perf_end lesson_open
+  if ! in_reader; then
+    echo "$PERF_PASS lesson_open: reader not reached by the measured tap; reopening" >> "$PERF_DIR/nav.txt"
+    open_arabic10_lesson
+  fi
+  perf_begin; sleep 10; perf_end lesson_idle
+  perf_begin; scroll_down; scroll_down; scroll_down; scroll_up; perf_end lesson_scroll
+  shot "P_${PERF_PASS}_lesson_end" 1
+  anim_scales 0.0
+}
+
+MAIN_APK=/tmp/main-release.apk
+fetch_main_apk() {
+  local json url
+  json=$(curl -sL --max-time 60 "https://api.github.com/repos/${GITHUB_REPOSITORY:-AmiirPa/MyAppCfu}/releases/latest")
+  url=$(echo "$json" | python3 -c 'import json,sys
+try:
+    d=json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+print(next((a["browser_download_url"] for a in d.get("assets",[]) if a.get("name","").endswith(".apk")), ""))')
+  echo "main = release $(echo "$json" | python3 -c 'import json,sys
+try: print(json.load(sys.stdin).get("tag_name",""))
+except Exception: print("")') $url" | tee -a "$PERF_DIR/compile.txt"
+  [ -n "$url" ] && curl -sL --max-time 300 -o "$MAIN_APK" "$url" && [ "$(wc -c < "$MAIN_APK")" -gt 1000000 ]
+}
+install_fresh() {  # install_fresh APK
+  adb uninstall $PKG > /dev/null 2>&1 || true
+  timeout 240 "$ADB_BIN" install -g "$1" 2>&1 | tail -2
+}
+perf_one() {  # perf_one NAME APK
+  PERF_PASS=$1
+  install_fresh "$2"
+  launch; sleep 3   # first start (onboarding is skipped by launch)
+  adb shell cmd package compile -f -m speed-profile $PKG >> "$PERF_DIR/compile.txt" 2>&1 || true
+  adb logcat -c || true
+  perf_cold_start
+  perf_scenarios
+  echo "$1 Choreographer skipped-frame lines: $(adb logcat -d | grep -cE 'Choreographer.*Skipped [0-9]+ frames')" | tee -a "$PERF_DIR/compile.txt"
+}
+perf_table() {
+  python3 - "$PERF_DIR" <<'PY'
+import csv, os, statistics, sys
+d = sys.argv[1]
+rows = list(csv.DictReader(open(os.path.join(d, "perf.csv")))) if os.path.exists(os.path.join(d, "perf.csv")) else []
+st = {}
+if os.path.exists(os.path.join(d, "startup.csv")):
+    for line in open(os.path.join(d, "startup.csv")):
+        a = line.strip().split(",")
+        if len(a) == 3 and a[2].lstrip("-").isdigit() and int(a[2]) > 0:
+            st.setdefault(a[0], []).append(int(a[2]))
+apks = []
+for r in rows:
+    if r["apk"] not in apks: apks.append(r["apk"])
+by = {(r["apk"], r["scenario"]): r for r in rows}
+scen = []
+for r in rows:
+    if r["scenario"] not in scen: scen.append(r["scenario"])
+out = ["| scenario | " + " | ".join("%s janky%% / frames / slowUI / ui_p90ms / ui>16" % a for a in apks) + " |",
+       "|---|" + "---|" * len(apks)]
+for s in scen:
+    cells = []
+    for a in apks:
+        r = by.get((a, s))
+        cells.append("%s%% / %s / %s / %s / %s" % (r["janky_pct"], r["frames"], r["slow_ui"], r["ui_p90_ms"], r["ui_over16"]) if r else "-")
+    out.append("| %s | %s |" % (s, " | ".join(cells)))
+cells = []
+for a in apks:
+    v = st.get(a, [])
+    cells.append("median %s ms (%s)" % (int(statistics.median(v)), " ".join(map(str, v))) if v else "-")
+out.append("| cold start TotalTime | %s |" % " | ".join(cells))
+txt = "\n".join(out)
+open(os.path.join(d, "perf_table.md"), "w").write(txt + "\n")
+print("===== PERF TABLE =====\n" + txt + "\n===== END PERF TABLE =====")
+PY
+}
+perf_measure() {
+  : > "$PERF_DIR/compile.txt"
+  if fetch_main_apk; then
+    perf_one main "$MAIN_APK"
+  else
+    echo "main release APK not available: branch only" | tee -a "$PERF_DIR/compile.txt"
+  fi
+  perf_one branch "$APK"
+  perf_table
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -s "$PERF_DIR/perf_table.md" ]; then
+    { echo "### Perf (same emulator): main = latest release, branch = this run"; cat "$PERF_DIR/perf_table.md"; } >> "$GITHUB_STEP_SUMMARY"
+  fi
+  # The rest of the run uses this run's APK (already installed by the branch pass), onboarding state fresh.
+  install_fresh "$APK"
+}
+
+# ======================================================================================================
 # RUN
 # ======================================================================================================
 timeout 120 "$ADB_BIN" wait-for-device
@@ -670,7 +902,14 @@ adb logcat -c
 adb logcat -b crash -c || true
 start_logcat
 
+# Perf first (fresh device, before the long tour heats it up). PERF_ONLY (branch name contains «perf-only»): only
+# perf + onboarding for a quick measurement run; every other branch runs the full tour as well.
+PERF_ONLY=0
+case "${GITHUB_REF_NAME:-}" in *perf-only*) PERF_ONLY=1 ;; esac
+echo "PERF_ONLY=$PERF_ONLY ref=${GITHUB_REF_NAME:-}"
+run_section perf_measure
 run_section key_onboarding
+if [ "$PERF_ONLY" = 0 ]; then
 run_section key_lesson_light_360
 run_section key_lesson_dark_360
 run_section key_settings_360
@@ -680,6 +919,7 @@ run_section tour_light
 run_section tour_dark
 run_section tour_landscape
 run_section tour_tablet
+fi
 
 # ======================================================================================================
 # COLLECT + VERIFY
@@ -705,18 +945,23 @@ ZERO_PNG=$(find "$OUT" -name '*.png' ! -size +2k | wc -l)
 ls -la "$OUT"
 
 FAIL=0
+[ -s "$PERF_DIR/perf_table.md" ] && cat "$PERF_DIR/perf_table.md"
+[ -s "$PERF_DIR/perf.csv" ] || echo "::warning::no perf numbers recorded (see perf/)" | tee -a "$OUT/summary.txt"
+KEY_SHOTS="01_today K1_lesson_reader_light_360dp_top K1_lesson_reader_dark_360dp_top K2_settings_underline_light_360dp K3_exam_review_sets"
+[ "$PERF_ONLY" = 1 ] && KEY_SHOTS="01_today"
 # Key shots that must exist as real images.
-for k in 01_today K1_lesson_reader_light_360dp_top K1_lesson_reader_dark_360dp_top K2_settings_underline_light_360dp K3_exam_review_sets; do
+for k in $KEY_SHOTS; do
   f="$OUT/$k.png"
   if [ ! -s "$f" ] || [ "$(wc -c < "$f")" -lt 2000 ]; then
     echo "::error::key screenshot missing or empty: $k.png" | tee -a "$OUT/summary.txt"
     FAIL=1
   fi
 done
-for k in K1_lesson_underline_light_360dp K1_lesson_underline_dark_360dp; do
+[ "$PERF_ONLY" = 1 ] || for k in K1_lesson_underline_light_360dp K1_lesson_underline_dark_360dp; do
   [ -s "$OUT/$k.png" ] || echo "::warning::no very-important underline found on screen for $k (see K_found.txt)" | tee -a "$OUT/summary.txt"
 done
-if [ "$OK_PNG" -lt 20 ] || [ "$ZERO_PNG" -gt "$OK_PNG" ]; then
+MIN_PNG=20; [ "$PERF_ONLY" = 1 ] && MIN_PNG=2
+if [ "$OK_PNG" -lt "$MIN_PNG" ] || [ "$ZERO_PNG" -gt "$OK_PNG" ]; then
   echo "::error::too few real screenshots (good=$OK_PNG empty=$ZERO_PNG)" | tee -a "$OUT/summary.txt"
   FAIL=1
 fi
