@@ -136,14 +136,7 @@ fun LessonColorMindMapAndCodingSuite(
             ),
             border = BorderStroke(
                 1.5.dp,
-                Brush.linearGradient(
-                    listOf(
-                        Color(0xFF2563EB).copy(alpha = 0.65f),
-                        Color(0xFF7C3AED).copy(alpha = 0.65f),
-                        Color(0xFF059669).copy(alpha = 0.65f),
-                        Color(0xFFD97706).copy(alpha = 0.65f)
-                    )
-                )
+                androidx.compose.ui.graphics.SolidColor(Color(0xFF2563EB).copy(alpha = 0.65f))
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
@@ -151,12 +144,7 @@ fun LessonColorMindMapAndCodingSuite(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                accentColor.copy(alpha = 0.08f),
-                                MaterialTheme.colorScheme.surface
-                            )
-                        )
+                        androidx.compose.ui.graphics.SolidColor(accentColor.copy(alpha = 0.08f))
                     )
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)

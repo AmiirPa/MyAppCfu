@@ -207,12 +207,7 @@ fun MasterKonkoorRoadmapScreen(
             val activeNavItem = roadmapNavItems.firstOrNull { it.first == selectedMainTab } ?: roadmapNavItems[0]
             val secondaryContainerColor = MaterialTheme.colorScheme.secondaryContainer
             val headerBrush = remember(headerAccent, secondaryContainerColor) {
-                Brush.linearGradient(
-                    listOf(
-                        headerAccent.copy(alpha = 0.16f),
-                        secondaryContainerColor.copy(alpha = 0.28f)
-                    )
-                )
+                androidx.compose.ui.graphics.SolidColor(headerAccent.copy(alpha = 0.16f))
             }
 
             Row(
@@ -492,13 +487,7 @@ private fun RoadmapStepCard(
     onNavigateLab: () -> Unit
 ) {
     val stepAccent = resolveDynamicAccent(MaterialTheme.colorScheme.primary)
-    val stepBrush = Brush.verticalGradient(
-        listOf(
-            MaterialTheme.colorScheme.surface,
-            if (isCompleted) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-        )
-    )
+    val stepBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.surface)
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -565,9 +554,7 @@ private fun RoadmapStepCard(
                     modifier = Modifier
                         .size(36.dp)
                         .background(
-                            Brush.linearGradient(
-                                listOf(stepAccent.copy(alpha = 0.85f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                            ),
+                            androidx.compose.ui.graphics.SolidColor(stepAccent.copy(alpha = 0.85f)),
                             CircleShape
                         ),
                     contentAlignment = Alignment.Center
@@ -656,9 +643,7 @@ private fun RoadmapStepCard(
                             .weight(1f)
                             .height(48.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(stepAccent.copy(alpha = 0.90f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                                ),
+                                androidx.compose.ui.graphics.SolidColor(stepAccent.copy(alpha = 0.90f)),
                                 RoundedCornerShape(16.dp)
                             ),
                         shape = RoundedCornerShape(16.dp),
@@ -675,9 +660,7 @@ private fun RoadmapStepCard(
                             .weight(1f)
                             .height(48.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(stepAccent.copy(alpha = 0.90f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                                ),
+                                androidx.compose.ui.graphics.SolidColor(stepAccent.copy(alpha = 0.90f)),
                                 RoundedCornerShape(16.dp)
                             ),
                         shape = RoundedCornerShape(16.dp),
@@ -798,12 +781,7 @@ private fun DiagnosticTroubleCard(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.surface,
-                        trouble.badgeColor.copy(alpha = 0.12f)
-                    )
-                ),
+                androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.surface),
                 RoundedCornerShape(20.dp)
             )
             .testTag("diagnostic_card_${trouble.id}"),

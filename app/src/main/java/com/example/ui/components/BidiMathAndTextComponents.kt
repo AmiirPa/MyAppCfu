@@ -2822,13 +2822,7 @@ fun SmartDiagramAndFormulaBlock(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        accentColor.copy(alpha = 0.14f),
-                        accentColor.copy(alpha = 0.06f),
-                        MaterialTheme.colorScheme.surfaceContainerLow
-                    )
-                )
+                androidx.compose.ui.graphics.SolidColor(accentColor.copy(alpha = 0.14f))
             )
             .border(
                 width = 1.dp,

@@ -131,12 +131,7 @@ fun CounselingAndMentorshipScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.secondaryContainer
-                            )
-                        ),
+                        androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer),
                         RoundedCornerShape(20.dp)
                     )
                     .padding(16.dp)
@@ -224,13 +219,7 @@ fun CounselingAndMentorshipScreen(
                     .fillMaxWidth()
                     .height(4.dp)
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                resolveDynamicAccent(MaterialTheme.colorScheme.primary).copy(alpha = 0.45f),
-                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
-                            )
-                        ),
+                        androidx.compose.ui.graphics.SolidColor(resolveDynamicAccent(MaterialTheme.colorScheme.primary).copy(alpha = 0.45f)),
                         RoundedCornerShape(2.dp)
                     )
             )
@@ -277,12 +266,7 @@ private fun CounselingArticleCard(
                     .fillMaxWidth()
                     .height(5.dp)
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.secondaryContainer
-                            )
-                        ),
+                        androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer),
                         RoundedCornerShape(3.dp)
                     )
             )

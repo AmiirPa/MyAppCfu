@@ -52,9 +52,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF1E1B4B) else Color(0xFFEEF2FF),
                 onContainerColor = if (isDark) Color(0xFFE0E7FF) else Color(0xFF312E81),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF312E81), Color(0xFF1E1B4B)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF312E81))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFEEF2FF), Color(0xFFE0E7FF)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFEEF2FF))
                 },
                 shortBadge = "ریاضی و آمار"
             )
@@ -66,9 +66,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF4C0519) else Color(0xFFFFE4E6),
                 onContainerColor = if (isDark) Color(0xFFFFE4E6) else Color(0xFF4C0519),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF4C0519), Color(0xFF1F030B)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF4C0519))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFFFF1F2), Color(0xFFFFE4E6)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFFFF1F2))
                 },
                 shortBadge = "علوم و فنون"
             )
@@ -80,9 +80,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF115E59) else Color(0xFFCCFBF1),
                 onContainerColor = if (isDark) Color(0xFFCCFBF1) else Color(0xFF042F2E),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF0F766E), Color(0xFF042F2E)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF0F766E))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFE6FFFA), Color(0xFFCCFBF1)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFE6FFFA))
                 },
                 shortBadge = "عربی تخصصی"
             )
@@ -94,9 +94,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF451A03) else Color(0xFFFEF3C7),
                 onContainerColor = if (isDark) Color(0xFFFEF3C7) else Color(0xFF451A03),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF78350F), Color(0xFF451A03)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF78350F))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFFFFBEB), Color(0xFFFEF3C7)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFFFFBEB))
                 },
                 shortBadge = "فلسفه"
             )
@@ -108,9 +108,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF2E1065) else Color(0xFFEDE9FE),
                 onContainerColor = if (isDark) Color(0xFFEDE9FE) else Color(0xFF2E1065),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF3B0764), Color(0xFF1E1035)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF3B0764))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFF5F3FF), Color(0xFFEDE9FE)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFF5F3FF))
                 },
                 shortBadge = "منطق"
             )
@@ -122,9 +122,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF3B0764) else Color(0xFFF3E8FF),
                 onContainerColor = if (isDark) Color(0xFFF3E8FF) else Color(0xFF3B0764),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF4A044E), Color(0xFF2A002E)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF4A044E))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFFAF5FF), Color(0xFFF3E8FF)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFFAF5FF))
                 },
                 shortBadge = "روان‌شناسی"
             )
@@ -136,9 +136,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF0C4A6E) else Color(0xFFE0F2FE),
                 onContainerColor = if (isDark) Color(0xFFE0F2FE) else Color(0xFF082F49),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF075985), Color(0xFF082F49)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF075985))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFF0F9FF), Color(0xFFE0F2FE)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFF0F9FF))
                 },
                 shortBadge = "اقتصاد"
             )
@@ -150,9 +150,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF064E3B) else Color(0xFFD1FAE5),
                 onContainerColor = if (isDark) Color(0xFFD1FAE5) else Color(0xFF022C22),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF065F46), Color(0xFF022C22)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF065F46))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFECFDF5), Color(0xFFD1FAE5)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFECFDF5))
                 },
                 shortBadge = "فرهنگیان"
             )
@@ -164,9 +164,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF052E16) else Color(0xFFDCFCE7),
                 onContainerColor = if (isDark) Color(0xFFDCFCE7) else Color(0xFF052E16),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF166534), Color(0xFF052E16)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF166534))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFF0FDF4), Color(0xFFDCFCE7)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFF0FDF4))
                 },
                 shortBadge = "دین و زندگی"
             )
@@ -178,9 +178,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF134E4A) else Color(0xFFCCFBF1),
                 onContainerColor = if (isDark) Color(0xFFCCFBF1) else Color(0xFF042F2E),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF115E59), Color(0xFF042F2E)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF115E59))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFF0FDFA), Color(0xFFCCFBF1)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFF0FDFA))
                 },
                 shortBadge = "جامعه‌شناسی"
             )
@@ -192,9 +192,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF431407) else Color(0xFFFFEDD5),
                 onContainerColor = if (isDark) Color(0xFFFFEDD5) else Color(0xFF431407),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF7C2D12), Color(0xFF431407)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF7C2D12))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFFFF7ED), Color(0xFFFFEDD5)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFFFF7ED))
                 },
                 shortBadge = "تاریخ"
             )
@@ -206,9 +206,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF431407) else Color(0xFFFFEDD5),
                 onContainerColor = if (isDark) Color(0xFFFFEDD5) else Color(0xFF431407),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF9A3412), Color(0xFF431407)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF9A3412))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFFFF7ED), Color(0xFFFFEDD5)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFFFF7ED))
                 },
                 shortBadge = "جغرافیا"
             )
@@ -220,9 +220,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF500724) else Color(0xFFFCE7F3),
                 onContainerColor = if (isDark) Color(0xFFFCE7F3) else Color(0xFF500724),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF831843), Color(0xFF500724)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF831843))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFFDF2F8), Color(0xFFFCE7F3)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFFDF2F8))
                 },
                 shortBadge = "ادبیات فارسی"
             )
@@ -234,9 +234,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF700B33) else Color(0xFFFCE7F3),
                 onContainerColor = if (isDark) Color(0xFFFCE7F3) else Color(0xFF500724),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF9D174D), Color(0xFF500724)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF9D174D))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFFDF2F8), Color(0xFFFCE7F3)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFFDF2F8))
                 },
                 shortBadge = "نگارش"
             )
@@ -248,9 +248,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF1E3A8A) else Color(0xFFDBEAFE),
                 onContainerColor = if (isDark) Color(0xFFDBEAFE) else Color(0xFF1E3A8A),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF1D4ED8), Color(0xFF1E3A8A)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF1D4ED8))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFEFF6FF), Color(0xFFDBEAFE)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFEFF6FF))
                 },
                 shortBadge = "زبان انگلیسی"
             )
@@ -262,9 +262,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF1E1B4B) else Color(0xFFEEF2FF),
                 onContainerColor = if (isDark) Color(0xFFEEF2FF) else Color(0xFF1E1B4B),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF3730A3), Color(0xFF1E1B4B)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF3730A3))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFEEF2FF), Color(0xFFE0E7FF)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFEEF2FF))
                 },
                 shortBadge = "هویت اجتماعی"
             )
@@ -276,9 +276,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF082F49) else Color(0xFFE0F2FE),
                 onContainerColor = if (isDark) Color(0xFFE0F2FE) else Color(0xFF082F49),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF0369A1), Color(0xFF082F49)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF0369A1))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFF0F9FF), Color(0xFFE0F2FE)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFF0F9FF))
                 },
                 shortBadge = "سلامت و بهداشت"
             )
@@ -290,9 +290,9 @@ object SubjectDesignSystem {
                 containerColor = if (isDark) Color(0xFF005048) else Color(0xFF9EF2E4),
                 onContainerColor = if (isDark) Color(0xFF9EF2E4) else Color(0xFF00201C),
                 gradientBrush = if (isDark) {
-                    Brush.linearGradient(listOf(Color(0xFF005048), Color(0xFF00201C)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFF005048))
                 } else {
-                    Brush.linearGradient(listOf(Color(0xFFF0FDF4), Color(0xFFDCFCE7)))
+                    androidx.compose.ui.graphics.SolidColor(Color(0xFFF0FDF4))
                 },
                 shortBadge = "درس عمومی"
             )

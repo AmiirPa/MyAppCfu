@@ -728,12 +728,7 @@ fun SimpleJargonDictionaryCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            accentColor.copy(alpha = 0.12f),
-                            MaterialTheme.colorScheme.surface
-                        )
-                    )
+                    androidx.compose.ui.graphics.SolidColor(accentColor.copy(alpha = 0.12f))
                 )
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
