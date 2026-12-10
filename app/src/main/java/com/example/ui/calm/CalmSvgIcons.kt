@@ -1363,7 +1363,8 @@ object CalmSvgIcons {
 }
 
 /**
- * قاب آیکون SVG رنگی برای هر درس با پس‌زمینهٔ ملایم و کادر ظریف هم‌رنگ درس.
+ * نشان درس (Expressive): دایرهٔ تُنال surfaceContainerHighest با آیکون درس به رنگ همان درس، هماهنگ‌شده با طرح
+ * (رنگ درس فقط در آیکون کوچک؛ زمینه همیشه از نقش‌های طرح).
  */
 @Composable
 fun SubjectSvgBadge(
@@ -1373,55 +1374,25 @@ fun SubjectSvgBadge(
     modifier: Modifier = Modifier
 ) {
     val meta = androidx.compose.runtime.remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val accent = readableAccent(meta.color)
-    // v7 فوق‌گرافیکی: کاشی «جواهری» با گرادیان رنگ درس، برق ملایم بالای کاشی و آیکون سفید.
-    GemTile(accent = meta.color, size = size, shape = RoundedCornerShape(size * 0.32f), modifier = modifier) {
+    val tint = readableAccent(meta.color)
+    Box(
+        modifier = modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        contentAlignment = Alignment.Center
+    ) {
         Icon(
             imageVector = CalmSvgIcons.forSubject(subjectId),
             contentDescription = meta.shortTitle,
-            tint = Color.White,
+            tint = tint,
             modifier = Modifier.size(iconSize)
         )
     }
 }
 
-/** کاشی گرادیانی براق (پایهٔ همهٔ آیکون‌های رنگی). */
+/** کاشی آیکون (Expressive): دایرهٔ تُنال ظرف رنگ دوم؛ آیکون سفیدِ فراخوان‌ها به رنگ onSecondaryContainer درمی‌آید. */
 @Composable
 fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    if (com.example.ui.calm.ds.minimalModern()) {
-        MinimalIconTile(size = size, shape = shape, modifier = modifier, content = content)
-        return
-    }
-    // رنگ‌های روشن (پالت‌های تیره) کمی تیره می‌شوند تا آیکون سفید همیشه خوانا باشد.
-    val lum = accent.luminance()
-    val base = if (lum > 0.40f) androidx.compose.ui.graphics.lerp(accent, Color.Black, ((lum - 0.40f) * 1.6f + 0.25f).coerceAtMost(0.6f)) else accent
-    val top = androidx.compose.ui.graphics.lerp(base, Color.White, 0.18f)
-    // v7 گرافیکی: گرادیان دورنگ (فام چرخیده) + سایهٔ رنگی نرم + لبهٔ نوری
-    val bottom = androidx.compose.ui.graphics.lerp(com.example.ui.calm.art.Vivid.hueShift(base, 26f), Color.Black, 0.24f)
-    Box(
-        modifier = modifier
-            .size(size)
-            .shadow(size * 0.14f, shape, ambientColor = base.copy(alpha = 0.55f), spotColor = base.copy(alpha = 0.55f))
-            .clip(shape)
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(top, bottom)))
-            .border(
-                0.8.dp,
-                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.50f), Color.White.copy(alpha = 0.04f))),
-                shape
-            )
-            .drawBehind {
-                drawCircle(
-                    androidx.compose.ui.graphics.Brush.radialGradient(
-                        listOf(Color.White.copy(alpha = 0.32f), Color.Transparent),
-                        center = androidx.compose.ui.geometry.Offset(this.size.width * 0.75f, this.size.height * 0.1f),
-                        radius = this.size.maxDimension * 0.7f
-                    ),
-                    radius = this.size.maxDimension * 0.7f,
-                    center = androidx.compose.ui.geometry.Offset(this.size.width * 0.75f, this.size.height * 0.1f)
-                )
-            },
-        contentAlignment = Alignment.Center
-    ) { content() }
+    MinimalIconTile(size = size, shape = shape, modifier = modifier, content = content)
+    @Suppress("UNUSED_VARIABLE") val unused = accent
 }
 
 /**
@@ -1432,12 +1403,12 @@ fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, 
 @Composable
 private fun MinimalIconTile(size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier, content: @Composable () -> Unit) {
     val c = MaterialTheme.colorScheme
-    val ink = c.onPrimaryContainer
+    val ink = c.onSecondaryContainer
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(c.primaryContainer),
+            .background(c.secondaryContainer),
         contentAlignment = Alignment.Center
     ) {
         Box(

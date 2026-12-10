@@ -139,7 +139,7 @@ fun OptionalLibrarySectionScreen(sectionId: String, uiState: KonkoorUiState, nav
 fun OptionalBadge(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.testTag("optional_badge"),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer
     ) {
@@ -164,14 +164,15 @@ fun OptionalLibraryEntryRow(onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(24.dp),
-        color = LibraryViolet.copy(alpha = if (dark) 0.20f else 0.09f).compositeOver(c.surfaceContainerLow),
+        // Pixel: plain tonal card (no violet wash); the shelf illustration became a round tonal icon badge
+        color = c.surfaceContainer,
         modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 6.dp).testTag("optional_library_entry")
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(c.surface.copy(alpha = 0.85f)),
+                Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.tertiaryContainer),
                 contentAlignment = Alignment.Center
-            ) { com.example.ui.calm.art.PageFlipBookArt(Modifier.size(56.dp), accent = accent) }
+            ) { androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.LibraryBooks, null, Modifier.size(26.dp), tint = c.onTertiaryContainer) }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -181,8 +182,8 @@ fun OptionalLibraryEntryRow(onClick: () -> Unit) {
                         "اختیاری",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = accent,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(accent.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 2.dp)
+                        color = c.onTertiaryContainer,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(c.tertiaryContainer).padding(horizontal = 10.dp, vertical = 2.dp)
                     )
                 }
                 Spacer(Modifier.height(2.dp))
