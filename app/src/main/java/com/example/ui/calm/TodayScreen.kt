@@ -455,25 +455,6 @@ private fun MinimalNextLessonCard(
     }
 }
 
-/** سرتیتر کوچک بخش با یک برچسب تُنال در انتها. */
-@Composable
-private fun SectionLabelRow(title: String, badge: String, @Suppress("UNUSED_PARAMETER") accent: Color) {
-    val c = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onBackground, modifier = Modifier.weight(1f))
-        Text(
-            badge,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = c.onSecondaryContainer,
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(c.secondaryContainer)
-                .padding(horizontal = Space.m, vertical = Space.xs)
-        )
-    }
-}
-
 @Composable
 private fun FinishedCard(onPractice: () -> Unit) {
     HeroBanner(

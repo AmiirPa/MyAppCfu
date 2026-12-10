@@ -1004,16 +1004,6 @@ private fun SectionKicker(text: String, kind: com.example.ui.calm.art.GlyphKind 
     Spacer(Modifier.height(10.dp))
 }
 
-/** سرتیتر زیربخش جمع‌بندی با نشانهٔ مصوّر (دام، رمز حافظه، واژه‌نامه). */
-@Composable
-private fun SubSectionTitle(text: String, kind: com.example.ui.calm.art.GlyphKind) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        com.example.ui.calm.art.GlyphBadge(kind, MaterialTheme.colorScheme.primary, size = 30.dp)
-        Spacer(Modifier.width(10.dp))
-        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-    }
-}
-
 @Composable
 private fun SectionHeading(text: String) {
     val formatted = remember(text) { runCatching { BidiFormatter.formatMixedPersianText(text) }.getOrDefault(text) }
