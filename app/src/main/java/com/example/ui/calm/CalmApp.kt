@@ -562,6 +562,7 @@ fun CalmAppRoot(
                                 }
                             } else {
                                 saveableHolder.SaveableStateProvider(route.key + "#" + s.depth) {
+                                  com.example.ui.calm.ds.CollapsingTitleHost(key = route.key + "#" + s.depth) {
                                     RouteContent(
                                         route = route,
                                         viewModel = viewModel,
@@ -572,6 +573,7 @@ fun CalmAppRoot(
                                         onSelectTab = selectTab,
                                         onMessage = { viewModel.showMessage(it) }
                                     )
+                                  }
                                 }
                             }
                           }

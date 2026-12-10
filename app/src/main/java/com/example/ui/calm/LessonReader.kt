@@ -269,8 +269,9 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { nav.pop() }) {
-                Icon(Icons.Outlined.Close, contentDescription = "بستن درس", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Pixel: close is a round tonal icon button; the other actions stay standard icon buttons
+            androidx.compose.material3.FilledTonalIconButton(onClick = { nav.pop() }) {
+                Icon(Icons.Outlined.Close, contentDescription = "بستن درس")
             }
             SubjectSvgBadge(
                 subjectId = subject.id,
@@ -639,9 +640,9 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                     ) {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            color = accent.copy(alpha = 0.08f),
-                            border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
+                            // Pixel: tonal formula box (surfaceContainerHigh, 16dp), no outline
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
                         ) {
                             Text(
                                 text = styledFormula,
@@ -661,9 +662,8 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                 is ReadingBlock.MathDisplay -> {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        color = accent.copy(alpha = 0.08f),
-                        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh
                     ) {
                         com.example.ui.math.MathFormula(
                             source = block.source,
@@ -681,14 +681,14 @@ fun ReadingText(raw: String, accent: Color = MaterialTheme.colorScheme.primary, 
                             val title = linker?.titles?.get(id).orEmpty()
                             Surface(
                                 modifier = Modifier.fillMaxWidth().clickable { linker?.open?.invoke(id) },
-                                shape = RoundedCornerShape(14.dp),
-                                color = accent.copy(alpha = 0.10f)
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.secondaryContainer
                             ) {
                                 Text(
                                     text = "پیش‌نیاز: رفتن به درس «$title»  ←",
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
                                     style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Rtl),
-                                    color = accent,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -988,11 +988,8 @@ private fun SectionKicker(text: String, kind: com.example.ui.calm.art.GlyphKind 
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(
-                androidx.compose.ui.graphics.Brush.horizontalGradient(
-                    listOf(c.primary.copy(alpha = if (dark) 0.24f else 0.12f), c.tertiary.copy(alpha = if (dark) 0.18f else 0.08f))
-                )
-            )
+            // Pixel: flat tonal pill (secondaryContainer), no gradient
+            .background(c.secondaryContainer)
             .padding(start = 5.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)
     ) {
         com.example.ui.calm.art.GlyphBadge(kind, c.primary, size = 24.dp)
@@ -1001,7 +998,7 @@ private fun SectionKicker(text: String, kind: com.example.ui.calm.art.GlyphKind 
             text,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = c.primary
+            color = c.onSecondaryContainer
         )
     }
     Spacer(Modifier.height(10.dp))
@@ -1506,15 +1503,16 @@ fun OptionCard(
     onClick: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
+    // Pixel: options are tonal containers; the answer state shows as a coloured container + edge, idle has no outline
     val border = when (state) {
         OptionState.CORRECT -> BorderStroke(2.dp, CalmSuccess)
         OptionState.WRONG -> BorderStroke(2.dp, c.error)
-        else -> BorderStroke(1.dp, c.outlineVariant)
+        else -> null
     }
     val containerColor = when (state) {
-        OptionState.CORRECT -> CalmSuccess.copy(alpha = 0.11f)
-        OptionState.WRONG -> c.error.copy(alpha = 0.10f)
-        else -> c.surface
+        OptionState.CORRECT -> CalmSuccess.copy(alpha = 0.14f)
+        OptionState.WRONG -> c.errorContainer
+        else -> c.surfaceContainerHigh
     }
     val arabicFont = com.example.ui.calm.reading.currentArabicFont()
     val formatted = remember(text, arabicFont) {
@@ -1524,7 +1522,7 @@ fun OptionCard(
     Surface(
         onClick = onClick,
         enabled = state == OptionState.IDLE,
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(20.dp),
         color = containerColor,
         border = border,
         modifier = Modifier.fillMaxWidth()
@@ -1542,7 +1540,7 @@ fun OptionCard(
                     color = when (state) {
                         OptionState.CORRECT -> CalmSuccess
                         OptionState.WRONG -> c.error
-                        else -> c.surfaceVariant
+                        else -> c.secondaryContainer
                     },
                     modifier = Modifier.size(30.dp)
                 ) {
@@ -1551,20 +1549,20 @@ fun OptionCard(
                             OptionState.CORRECT -> Icon(
                                 imageVector = Icons.Filled.Check,
                                 contentDescription = "درست",
-                                tint = Color.White,
+                                tint = c.surface,
                                 modifier = Modifier.size(16.dp)
                             )
                             OptionState.WRONG -> Icon(
                                 imageVector = Icons.Filled.Close,
                                 contentDescription = "نادرست",
-                                tint = Color.White,
+                                tint = c.surface,
                                 modifier = Modifier.size(16.dp)
                             )
                             else -> Text(
                                 text = faDigits(optionNumber ?: 1),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = c.onSurfaceVariant
+                                color = c.onSecondaryContainer
                             )
                         }
                     }
