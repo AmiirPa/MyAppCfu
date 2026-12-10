@@ -129,7 +129,7 @@ private fun InsightChip(value: String, label: String, accent: Color, modifier: M
     Row(
         modifier
             .clip(RoundedCornerShape(Radius.m))
-            .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.16f), accent.copy(alpha = 0.05f))))
+            .background(androidx.compose.ui.graphics.SolidColor(accent.copy(alpha = 0.16f)))
             .padding(horizontal = Space.m, vertical = Space.s)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically
@@ -196,13 +196,11 @@ private fun SubjectBarsChart(items: List<SubjectSummary>) {
                             val h = (size.height * v).coerceAtLeast(size.width)
                             val top = size.height - h
                             drawRoundRect(
-                                Brush.verticalGradient(listOf(lerp(accent, Color.White, 0.25f), accent), startY = top, endY = size.height),
+                                accent,
                                 topLeft = Offset(0f, top),
                                 size = Size(size.width, h),
                                 cornerRadius = cr
                             )
-                            // سر درخشان
-                            drawCircle(Color.White.copy(alpha = 0.85f), radius = size.width * 0.18f, center = Offset(size.width / 2f, top + size.width / 2f))
                         }
                     }
                     Spacer(Modifier.height(Space.xs))
@@ -252,7 +250,7 @@ private fun ActivityStrip(studyDays: Set<Long>, today: Long) {
             val cr = CornerRadius(cell * 0.3f, cell * 0.3f)
             if (studied) {
                 drawRoundRect(
-                    Brush.linearGradient(listOf(fill, lerp(fill, fill2, 0.6f)), start = Offset(x, y), end = Offset(x + cell, y + cell)),
+                    androidx.compose.ui.graphics.SolidColor(fill),
                     topLeft = Offset(x, y), size = Size(cell, cell), cornerRadius = cr
                 )
             } else {

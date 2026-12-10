@@ -42,20 +42,22 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import ir.konkur.planner.ui.theme.ink
 
 /**
- * v14 component kit for the new screens, after Amir's «advanced-modern-ui» skill (AmPa Studio): custom components (no stock
- * Material look), neutrals + ONE accent (the theme's primary), radius 12 for cards / 10–12 for buttons and inputs / 8 for chips,
- * true 1-physical-pixel hairlines in the border token, spring press feedback (0.55 / 900), toggles 0.62 / 700, numbers by tween.
- * Spacing on the 4-grid only. Every interactive element ≥ 48dp touch.
+ * v14 component kit, restyled to the Pixel / Material 3 Expressive look (2026-12): tonal containers instead of hairline
+ * borders, 24dp cards, pill buttons, filled rounded inputs, soft chips, the theme's tonal roles (primary / secondary
+ * containers) for emphasis. Spring press feedback (0.55 / 900), toggles 0.62 / 700, numbers by tween. Every interactive
+ * element ≥ 48dp touch.
  */
 object V14 {
-    val R_CARD = 12.dp; val R_BTN = 12.dp; val R_INPUT = 10.dp; val R_CHIP = 8.dp
+    // Pixel / Material 3 Expressive: large card corners, pill buttons, rounded filled inputs, soft chips
+    val R_CARD = 24.dp; val R_BTN = 100.dp; val R_INPUT = 16.dp; val R_CHIP = 12.dp
     val PRESS = spring<Float>(dampingRatio = 0.55f, stiffness = 900f)
     val TOGGLE = spring<Float>(dampingRatio = 0.62f, stiffness = 700f)
 }
 
 /** one physical pixel */
 @Composable fun hairline(): Dp = with(LocalDensity.current) { 1f.toDp() }
-@Composable fun v14Border(): Color = if (ir.konkur.planner.ui.theme.LocalK.current.dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.08f)
+/** Pixel: dividers use the tonal outlineVariant (no grey hairline borders around surfaces) */
+@Composable fun v14Border(): Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
 @Composable fun v14Accent(): Color = MaterialTheme.colorScheme.primary
 @Composable fun v14Text2(): Color = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -64,15 +66,14 @@ fun V14Hairline(modifier: Modifier = Modifier, inset: Dp = 0.dp) {
     Box(modifier.fillMaxWidth().padding(start = inset).height(hairline()).background(v14Border()))
 }
 
-/** the signature card: surface, radius 12, 1px border, padding 16; clickable → scale .99 spring */
+/** the signature card (Pixel): tonal surfaceContainer, radius 24, no border, padding 16; clickable → scale .99 spring */
 @Composable
 fun V14Card(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed && onClick != null) 0.99f else 1f, V14.PRESS, label = "v14card")
     val shape = RoundedCornerShape(V14.R_CARD)
-    Column(modifier.graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).background(MaterialTheme.colorScheme.surface)
-        .border(BorderStroke(hairline(), v14Border()), shape)
+    Column(modifier.graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
         .then(if (onClick != null) Modifier.clickable(src, null, role = Role.Button, onClick = onClick) else Modifier)
         .padding(padding), content = content)
 }
@@ -86,10 +87,10 @@ fun V14Button(text: String, modifier: Modifier = Modifier, icon: ImageVector? = 
     val sc by animateFloatAsState(if (pressed) 0.98f else 1f, V14.PRESS, label = "v14btn")
     val shape = RoundedCornerShape(V14.R_BTN)
     val acc = v14Accent()
-    val bg = if (secondary) MaterialTheme.colorScheme.surface else acc
-    val fg = if (secondary) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimary
-    Row(modifier.heightIn(min = 50.dp).graphicsLayer { scaleX = sc; scaleY = sc; alpha = if (enabled) 1f else 0.4f }.clip(shape).background(bg)
-        .then(if (secondary) Modifier.border(BorderStroke(hairline(), v14Border()), shape) else Modifier)
+    // Pixel: primary = filled pill, secondary = tonal pill (secondaryContainer), no borders
+    val bg = if (secondary) MaterialTheme.colorScheme.secondaryContainer else acc
+    val fg = if (secondary) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimary
+    Row(modifier.heightIn(min = 52.dp).graphicsLayer { scaleX = sc; scaleY = sc; alpha = if (enabled) 1f else 0.4f }.clip(shape).background(bg)
         .clickable(src, null, enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = if (singleLine) 12.dp else 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) { Icon(icon, null, Modifier.size(20.dp), tint = fg); Spacer(Modifier.width(8.dp)) }
@@ -112,16 +113,16 @@ fun V14Ghost(text: String, modifier: Modifier = Modifier, color: Color = Color.U
 @Composable
 fun V14Chip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val acc = v14Accent()
-    val bg by animateColorAsState(if (selected) acc.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface, label = "chip")
+    val bg by animateColorAsState(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, label = "chip")
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed) 0.96f else 1f, V14.PRESS, label = "chipP")
     val shape = RoundedCornerShape(V14.R_CHIP)
     Box(modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.heightIn(min = 36.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).background(bg)
-            .border(BorderStroke(if (selected) 1.5.dp else hairline(), if (selected) acc else v14Border()), shape)
-            .clickable(src, null, role = Role.Tab, onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
-            Text(text, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, color = if (selected) acc else MaterialTheme.colorScheme.onSurface)
+            .clickable(src, null, role = Role.Tab, onClick = onClick).padding(horizontal = 14.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+            Text(text, fontSize = 13.5.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -143,8 +144,9 @@ fun V14Input(label: String, value: String, onChange: (String) -> Unit, modifier:
         Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = v14Text2())
         Spacer(Modifier.height(4.dp))
         val shape = RoundedCornerShape(V14.R_INPUT)
-        BasicTextField(value, onChange, Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(shape).background(MaterialTheme.colorScheme.surface)
-            .border(BorderStroke(if (focused || error != null) 1.5.dp else hairline(), if (error != null) danger else if (focused) acc else v14Border()), shape)
+        // Pixel filled field: tonal container, a 2dp accent (or error) edge only while focused / wrong
+        BasicTextField(value, onChange, Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .then(if (focused || error != null) Modifier.border(BorderStroke(2.dp, if (error != null) danger else acc), shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }.padding(horizontal = 14.dp, vertical = 14.dp),
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
             cursorBrush = SolidColor(acc), minLines = minLines,
@@ -169,7 +171,7 @@ fun V14Stepper(label: String, value: Int, range: IntRange, modifier: Modifier = 
 private fun V14Round(t: String, enabled: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(V14.R_BTN)
     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(40.dp).graphicsLayer { alpha = if (enabled) 1f else 0.4f }.clip(shape).border(BorderStroke(hairline(), v14Border()), shape)
+        Box(Modifier.size(40.dp).graphicsLayer { alpha = if (enabled) 1f else 0.4f }.clip(shape).background(MaterialTheme.colorScheme.secondaryContainer)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
             Text(t, fontSize = 20.sp, fontWeight = FontWeight.Medium)
         }
@@ -221,20 +223,20 @@ fun V14Row(title: String, sub: String? = null, icon: ImageVector? = null, traili
 /** big quiet number on the hero surface */
 @Composable
 fun V14Hero(value: String, caption: String, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.onSurface).padding(20.dp)) {
-        Text(value, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.surface)
-        Text(caption, fontSize = 13.sp, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(20.dp)) {
+        Text(value, fontSize = 32.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        Text(caption, fontSize = 13.sp, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f))
     }
 }
 
-/** screen header: bordered back button (48dp), title 20/600 that wraps, optional one-line subtitle; actions at the end */
+/** screen header: tonal round back button (48dp), title 22/600 that wraps, optional one-line subtitle; actions at the end */
 @Composable
 fun V14Header(title: String, sub: String? = null, onBack: (() -> Unit)?, actions: @Composable RowScope.() -> Unit = {}) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
             val shape = RoundedCornerShape(V14.R_BTN)
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(42.dp).clip(shape).border(BorderStroke(hairline(), v14Border()), shape).clickable(role = Role.Button, onClick = onBack),
+                Box(Modifier.size(42.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(role = Role.Button, onClick = onBack),
                     contentAlignment = Alignment.Center) {
                     Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowLeft, "بازگشت", Modifier.size(24.dp))
                 }
@@ -242,19 +244,19 @@ fun V14Header(title: String, sub: String? = null, onBack: (() -> Unit)?, actions
             Spacer(Modifier.width(8.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text(title, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             if (sub != null) Text(sub, fontSize = 13.sp, color = v14Text2())
         }
         actions()
     }
 }
 
-/** bordered icon button: 42 visual / 48 touch */
+/** tonal round icon button: 42 visual / 48 touch */
 @Composable
 fun V14IconButton(icon: ImageVector, desc: String, tint: Color = Color.Unspecified, onClick: () -> Unit) {
     val shape = RoundedCornerShape(V14.R_BTN)
     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(42.dp).clip(shape).border(BorderStroke(hairline(), v14Border()), shape).clickable(role = Role.Button, onClick = onClick),
+        Box(Modifier.size(42.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(role = Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center) { Icon(icon, desc, Modifier.size(22.dp), tint = if (tint == Color.Unspecified) LocalContentColor.current else tint) }
     }
 }
@@ -293,7 +295,7 @@ fun V14LineChart(values: List<Float>, labels: List<String>, modifier: Modifier =
 /* ---------------------------------------------------------------- v15 additions (Today redesign, AmPa) */
 
 /** soft track (onSurface 6–8 %) used by segmented controls, progress tracks and skeletons */
-@Composable fun v14Track(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (ir.konkur.planner.ui.theme.LocalK.current.dark) 0.08f else 0.05f)
+@Composable fun v14Track(): Color = MaterialTheme.colorScheme.surfaceContainerHighest
 
 /**
  * progress bar: h 4–6, full radius, accent on a soft track. The fraction tweens (700ms FastOutSlowIn, numbers never bounce)
@@ -324,18 +326,18 @@ fun V14Progress(frac: Float, modifier: Modifier = Modifier, color: Color = Color
 fun <T> V14Segmented(options: List<T>, selected: T, label: (T) -> String, modifier: Modifier = Modifier, icon: ((T) -> ImageVector?)? = null, onSelect: (T) -> Unit) {
     val idx = options.indexOf(selected).coerceAtLeast(0)
     val pos by animateFloatAsState(idx.toFloat(), spring(dampingRatio = 0.72f, stiffness = 480f), label = "seg")
-    val shape = RoundedCornerShape(V14.R_BTN); val inner = RoundedCornerShape(V14.R_CHIP)
+    val shape = RoundedCornerShape(V14.R_BTN); val inner = RoundedCornerShape(V14.R_BTN)
     BoxWithConstraints(modifier.fillMaxWidth().heightIn(min = 48.dp).clip(shape).background(v14Track()).padding(4.dp)) {
         val segW = maxWidth / options.size
         val segPx = with(LocalDensity.current) { segW.roundToPx() }
         Box(Modifier.width(segW).height(40.dp).offset { androidx.compose.ui.unit.IntOffset((pos * segPx).toInt(), 0) }
-            .clip(inner).background(MaterialTheme.colorScheme.surface).border(BorderStroke(hairline(), v14Border()), inner))
+            .clip(inner).background(MaterialTheme.colorScheme.secondaryContainer))
         Row(Modifier.fillMaxWidth().height(40.dp)) {
             options.forEachIndexed { i, o ->
                 val sel = i == idx
                 Row(Modifier.weight(1f).fillMaxHeight().clip(inner).clickable(role = Role.Tab) { onSelect(o) }.padding(horizontal = 6.dp),
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    val c = if (sel) MaterialTheme.colorScheme.onSurface else v14Text2()
+                    val c = if (sel) MaterialTheme.colorScheme.onSecondaryContainer else v14Text2()
                     icon?.invoke(o)?.let { Icon(it, null, Modifier.size(18.dp), tint = if (sel) v14Accent() else c); Spacer(Modifier.width(6.dp)) }
                     AutoText(label(o), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium),
                         color = c, singleLine = true)
@@ -361,8 +363,8 @@ fun V14SoftButton(text: String, color: Color, modifier: Modifier = Modifier, onC
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed) 0.97f else 1f, V14.PRESS, label = "soft")
-    val shape = RoundedCornerShape(V14.R_INPUT)
-    Box(modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).background(color.copy(alpha = 0.12f))
+    val shape = RoundedCornerShape(V14.R_BTN)
+    Box(modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(shape).background(color.copy(alpha = 0.14f))
         .clickable(src, null, role = Role.Button, onClick = onClick).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
         AutoText(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
             color = color.ink(), singleLine = true)

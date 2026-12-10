@@ -1,5 +1,7 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectStripe
+import ir.konkur.planner.ui.components.subjectInk
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
@@ -168,7 +170,7 @@ private fun ArrangeDaySheet(vm: MainViewModel, day: Long, onDone: () -> Unit) {
                             }
                         }.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.DragIndicator, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Box(Modifier.padding(horizontal = 8.dp).size(10.dp).clip(CircleShape).background(subjectColor(b.subjectId)))
+                        Box(Modifier.padding(horizontal = 8.dp).size(10.dp).clip(CircleShape).background(subjectInk(b.subjectId)))
                         AutoText(blockName(vm, b), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                         IconButton({ mins = mins + (id to ((mins[id] ?: b.minutes) - 5).coerceAtLeast(15)) }, Modifier.size(48.dp)) { Icon(Icons.Filled.Remove, "کمتر") }
                         AutoText(Fa.duration(mins[id] ?: b.minutes), Modifier.width(78.dp), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
@@ -197,12 +199,12 @@ private fun DayStrip(vm: MainViewModel, start: Long, count: Int, settled: Int, p
             val sel = i == page
             val red = hol.containsKey(d) || ld.dayOfWeek == java.time.DayOfWeek.FRIDAY
             Column(Modifier.width(48.dp).clip(RoundedCornerShape(16.dp))
-                .background(if (sel) k.gradient else SolidColor(if (d == today) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceContainer))
+                .background(if (sel) SolidColor(MaterialTheme.colorScheme.primary) else SolidColor(if (d == today) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer))
                 .clickable { onPick(i) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(Fa.weekdayShort(ld.dayOfWeek), style = MaterialTheme.typography.labelMedium,
-                    color = if (sel) Color.White else if (red) k.danger else MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = if (sel) MaterialTheme.colorScheme.onPrimary else if (red) k.danger else MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(Fa.digits(ir.konkur.engine.JalaliDate.ofEpochDay(d).day), style = MaterialTheme.typography.titleMedium,
-                    color = if (sel) Color.White else if (red) k.danger else MaterialTheme.colorScheme.onSurface)
+                    color = if (sel) MaterialTheme.colorScheme.onPrimary else if (red) k.danger else MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -244,9 +246,9 @@ private fun TableView(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int,
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 100.dp)) {
         item {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)).background(LocalK.current.gradient).padding(10.dp)) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(12.dp)) {
                 listOf("ساعت" to 1.1f, "درس" to 1.3f, "محتوا" to 2.2f, "وضعیت" to 0.9f).forEach { (t, w) ->
-                    Text(t, Modifier.weight(w), color = Color.White, style = MaterialTheme.typography.labelLarge)
+                    Text(t, Modifier.weight(w), color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -260,7 +262,7 @@ private fun TableView(vm: MainViewModel, blocks: List<BlockEntity>, minute: Int,
                     Text("تا ${Fa.clockIso(b.end)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Row(Modifier.weight(1.3f), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(subjectColor(b.subjectId))); Spacer(Modifier.width(4.dp))
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(subjectInk(b.subjectId))); Spacer(Modifier.width(4.dp))
                     Text(blockName(vm, b), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, maxLines = 2)
                 }
                 Text(ps.joinToString("\n") { Fa.text(it.title) + (it.pageFrom?.let { p -> " (ص ${Fa.digits(p)}–${Fa.digits(it.pageTo ?: p)})" } ?: "") },
@@ -280,13 +282,13 @@ private fun VerticalTimeline(vm: MainViewModel, blocks: List<BlockEntity>, minut
     val k = LocalK.current
     LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 100.dp)) {
         items(blocks, key = { it.id }) { b ->
-            val c = subjectColor(b.subjectId)
+            val c = subjectInk(b.subjectId)
             val past = isToday && b.end <= minute
             Row(Modifier.height(IntrinsicSize.Min)) {
                 Column(Modifier.width(56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(Fa.clockIso(b.start), style = MaterialTheme.typography.labelLarge, color = c.ink())
+                    Text(Fa.clockIso(b.start), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                     Box(Modifier.padding(vertical = 4.dp).size(14.dp).clip(CircleShape).background(if (b.logged) statusColor(b) else c))
-                    Box(Modifier.width(3.dp).weight(1f).clip(RoundedCornerShape(2.dp)).background(Brush.verticalGradient(listOf(c, c.copy(alpha = 0.2f)))))
+                    Box(Modifier.width(3.dp).weight(1f).clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.outlineVariant))
                     Text(Fa.clockIso(b.end), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.width(8.dp))
@@ -319,14 +321,14 @@ private fun HorizontalTimeline(vm: MainViewModel, blocks: List<BlockEntity>, min
                 Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
                     for (h in startH..endH) Box(Modifier.offset(x = ((h - startH) * 60 * pxPerMin).dp).width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
                     blocks.forEach { b ->
-                        val c = subjectColor(b.subjectId)
+                        val c = subjectInk(b.subjectId)
                         Column(Modifier.offset(x = ((b.start - startH * 60) * pxPerMin).dp).padding(vertical = 14.dp).width((b.minutes * pxPerMin).dp).fillMaxHeight()
-                            .clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(c, lerp(c, Color.Black, 0.12f)))).clickable { onLog(b) }.padding(8.dp)) {
-                            Text(blockName(vm, b), color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 2)
-                            Text(Fa.range(b.start, b.end), color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                            if (b.logged) Text(pillText(b), color = Color.White, style = MaterialTheme.typography.labelSmall)
+                            .clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).subjectStripe(c).clickable { onLog(b) }.padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)) {
+                            Text(blockName(vm, b), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge, maxLines = 2)
+                            Text(Fa.range(b.start, b.end), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            if (b.logged) Text(pillText(b), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
                             else if (ir.konkur.planner.data.SuspectStore.open(androidx.compose.ui.platform.LocalContext.current, b.id) != null)
-                                Text(ir.konkur.planner.data.ReportGate.LABEL, color = Color.White, style = MaterialTheme.typography.labelSmall)
+                                Text(ir.konkur.planner.data.ReportGate.LABEL, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     if (isToday && minute in startH * 60..endH * 60) Box(Modifier.offset(x = ((minute - startH * 60) * pxPerMin).dp).width(2.dp).fillMaxHeight().background(k.danger))
@@ -359,8 +361,8 @@ private fun WeekGrid(vm: MainViewModel, anyDay: Long, onDay: (Long) -> Unit, onL
             for (i in 0..6) {
                 val d = weekStart + i
                 Column(Modifier.weight(1f).clickable { onDay(d) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(Fa.weekdayShort(Fa.WEEK[i]), style = MaterialTheme.typography.labelMedium, color = if (d == vm.today()) k.grad1 else MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(Fa.digits(ir.konkur.engine.JalaliDate.ofEpochDay(d).day), style = MaterialTheme.typography.titleSmall, color = if (d == vm.today()) k.grad1 else MaterialTheme.colorScheme.onSurface)
+                    Text(Fa.weekdayShort(Fa.WEEK[i]), style = MaterialTheme.typography.labelMedium, color = if (d == vm.today()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(Fa.digits(ir.konkur.engine.JalaliDate.ofEpochDay(d).day), style = MaterialTheme.typography.titleSmall, color = if (d == vm.today()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                     Text(Fa.durationShort(byDay[d].orEmpty().sumOf { it.minutes }), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -374,11 +376,11 @@ private fun WeekGrid(vm: MainViewModel, anyDay: Long, onDay: (Long) -> Unit, onL
                     Box(Modifier.weight(1f).height(hourH * (endH - startH)).padding(horizontal = 1.dp)
                         .clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
                         byDay[d].orEmpty().forEach { b ->
-                            val c = subjectColor(b.subjectId)
+                            val c = subjectInk(b.subjectId)
                             Box(Modifier.offset(y = hourH * ((b.start - startH * 60) / 60f)).fillMaxWidth().height(hourH * (b.minutes / 60f))
                                 .padding(1.dp).clip(RoundedCornerShape(8.dp)).background(if (b.logged) statusColor(b).fill() else c)
                                 .clickable { onLog(b) }.padding(2.dp)) {
-                                Text(blockName(vm, b), color = Color.White, style = MaterialTheme.typography.labelSmall, maxLines = 3, overflow = TextOverflow.Clip)
+                                Text(blockName(vm, b), color = MaterialTheme.colorScheme.surface, style = MaterialTheme.typography.labelSmall, maxLines = 3, overflow = TextOverflow.Clip)
                             }
                         }
                     }
