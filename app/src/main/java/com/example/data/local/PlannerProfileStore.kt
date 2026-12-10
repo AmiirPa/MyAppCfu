@@ -55,6 +55,13 @@ class PlannerProfileStore(context: Context) {
             .apply()
     }
 
+    /**
+     * true when the student ever saved the old planner's settings (anything besides its default). Roadmap merge: on
+     * Android 8+ these are kept (never deleted) and shown read-only under «بیشتر»; the ONE planner owns the time.
+     */
+    fun hasSaved(): Boolean = prefs.contains(KEY_DAILY_HOURS) || prefs.contains(KEY_LEVEL) ||
+        prefs.contains(KEY_START_HOUR) || prefs.contains(KEY_WEAK_SUBJECTS)
+
     /** planner repair: the goal the student saved here (null = never saved, only the default) */
     fun savedGoalName(): String? = prefs.getString(KEY_GOAL, null)
 
