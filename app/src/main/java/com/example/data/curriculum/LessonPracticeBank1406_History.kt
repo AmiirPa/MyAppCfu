@@ -1351,7 +1351,7 @@ internal object LessonPracticeBank1406History {
             number = 7,
             sourceTag = "تاریخ ۲ · درس ۱ منابع پژوهش در تاریخ اسلام و ایران",
             question = "«حدودالعالم» به چه زبانی است؟",
-            options = listOf("فارسی", "عربی", "پهلوی", ""),
+            options = listOf("فارسی", "عربی", "پهلوی", "ترکی"),
             correctIndex = 0,
             explanation = "البلدان یعقوبی عربی است؛ حدودالعالم نخستین جغرافیای فارسی."
         ),

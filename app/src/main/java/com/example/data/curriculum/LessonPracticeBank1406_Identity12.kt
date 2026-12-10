@@ -351,7 +351,7 @@ internal object LessonPracticeBank1406Identity12 {
             number = 3,
             sourceTag = "هویت اجتماعی (دوازدهم) · درس ۵ هویت ایرانی",
             question = "زبان مشترک ایرانیان که از ستون‌های هویت است کدام است؟",
-            options = listOf("عربی", "", "انگلیسی", "فارسی"),
+            options = listOf("عربی", "ترکی", "انگلیسی", "فارسی"),
             correctIndex = 3,
             explanation = "زبان فارسی پیوند دهندهٔ اقوام ایرانی است."
         ),
