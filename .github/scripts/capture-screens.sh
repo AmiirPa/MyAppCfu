@@ -720,7 +720,7 @@ with open(csv, "a") as fh:
 print("PERF", " ".join(str(x) for x in row))
 PY
   # what the measured screen looked like (taken after the numbers, outside the measured window)
-  [ "$PERF_PASS" = installed ] && shot "P_$1" 0
+  case "$PERF_PASS" in main-installed|branch-installed) shot "P_${PERF_PASS%%-*}_$1" 0 ;; esac
   return 0
 }
 # nav_xy LABEL [top] -> "x y" of the bottom-most (or with «top», the top-most) node whose text/content-desc is
@@ -762,6 +762,24 @@ perf_cold_start() {
   done
 }
 
+# trace_start NAME / trace_stop NAME: a Perfetto system trace (scheduling, GC, frames, the app's own trace sections)
+# around one scenario of the «branch-dminstall» pass, pulled to perf/NAME.pftrace for offline analysis.
+TRACE_PID=""
+trace_start() {
+  [ "$PERF_PASS" = branch-dminstall ] || return 0
+  adb shell rm -f "/data/misc/perfetto-traces/$1.pftrace" > /dev/null 2>&1
+  timeout 150 "$ADB_BIN" shell perfetto -o "/data/misc/perfetto-traces/$1.pftrace" -t 90s -b 64mb -a $PKG \
+    sched freq gfx view dalvik am wm input binder_driver > "$PERF_DIR/trace_$1.log" 2>&1 &
+  TRACE_PID=$!
+  sleep 3
+}
+trace_stop() {
+  [ "$PERF_PASS" = branch-dminstall ] || return 0
+  adb shell pkill -INT -x perfetto > /dev/null 2>&1 || true
+  [ -n "$TRACE_PID" ] && wait "$TRACE_PID" 2>/dev/null
+  TRACE_PID=""
+  timeout 120 "$ADB_BIN" pull "/data/misc/perfetto-traces/$1.pftrace" "$PERF_DIR/$1.pftrace" > /dev/null 2>&1 || echo "trace $1 not pulled" >> "$PERF_DIR/nav.txt"
+}
 anim_scales() { for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k "$1" || true; done; }
 perf_scenarios() {
   reset_display
@@ -770,15 +788,19 @@ perf_scenarios() {
   anim_scales 1.0
   # Today: scroll down/up
   launch; sleep 3
+  trace_start today_scroll
   perf_begin; scroll_down; scroll_down; scroll_up; scroll_down; perf_end today_scroll
+  trace_stop today_scroll
   # Tab switches through the bottom bar (positions read first, so no UI dump runs inside the measured window)
   launch; sleep 2
   local xp xs xt xm xd
   xp=$(nav_xy "برنامه‌ی امروز"); xs=$(nav_xy "دروس"); xt=$(nav_xy "ابزارها"); xm=$(nav_xy "من"); xd=$(nav_xy "امروز")
   echo "nav: plan=$xp subjects=$xs tools=$xt me=$xm today=$xd" >> "$PERF_DIR/nav.txt"
+  trace_start tab_switch
   perf_begin
   tap_xy "$xp"; sleep 4; tap_xy "$xs"; sleep 4; tap_xy "$xt"; sleep 4; tap_xy "$xm"; sleep 4; tap_xy "$xd"; sleep 4
   perf_end tab_switch
+  trace_stop tab_switch
   # Subjects list
   tap_xy "$xs"; sleep 4
   perf_begin; scroll_down; scroll_down; scroll_down; scroll_up; perf_end subjects_scroll
@@ -803,28 +825,90 @@ perf_scenarios() {
     echo "$PERF_PASS lesson_open: reader not reached by the measured tap; reopening" >> "$PERF_DIR/nav.txt"
     open_arabic10_lesson
   fi
+  trace_start lesson_scroll
   perf_begin; scroll_down; scroll_down; scroll_down; scroll_up; perf_end lesson_scroll
+  trace_stop lesson_scroll
   anim_scales 0.0
 }
 
+# A/B on the SAME emulator (runner speed differs a lot between runs, so numbers of two runs are not comparable):
+# «main» = the APK of the latest public release (what is installed on phones now), «branch» = this run's APK.
+# Each is installed fresh (uninstall first), measured as adb install leaves it, then again after
+# `cmd package compile -m speed-profile`. Last, the branch APK is installed together with a .dm holding its embedded
+# profile (assets/art-profile/baseline.prof): this proves ART accepts that profile, and is what Android 15+ phones get at
+# install time from the APK alone (this API 34 image ignores the embedded profile).
+MAIN_APK=/tmp/main-release.apk
+fetch_main_apk() {
+  local json url
+  json=$(curl -sL --max-time 60 "https://api.github.com/repos/${GITHUB_REPOSITORY:-AmiirPa/MyAppCfu}/releases/latest")
+  url=$(echo "$json" | python3 -c 'import json,sys
+try:
+    d=json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+print(next((a["browser_download_url"] for a in d.get("assets",[]) if a.get("name","").endswith(".apk")), ""))')
+  echo "main release: $(echo "$json" | python3 -c 'import json,sys
+try: print(json.load(sys.stdin).get("tag_name",""))
+except Exception: print("")') $url" | tee -a "$PERF_DIR/compile.txt"
+  [ -n "$url" ] && curl -sL --max-time 300 -o "$MAIN_APK" "$url" && [ "$(wc -c < "$MAIN_APK")" -gt 1000000 ]
+}
+install_fresh() {  # install_fresh APK [DM]
+  adb uninstall $PKG > /dev/null 2>&1 || true
+  if [ -n "$2" ]; then
+    timeout 240 "$ADB_BIN" install-multiple -g "$1" "$2" 2>&1 | tail -3 | tee -a "$PERF_DIR/compile.txt"
+  else
+    timeout 240 "$ADB_BIN" install -g "$1" 2>&1 | tail -2
+  fi
+  echo "--- after install $(basename "$1") ${2:++ $(basename "$2")}" >> "$PERF_DIR/compile.txt"
+  adb shell dumpsys package dexopt 2>/dev/null | grep -A3 "\[$PKG\]" | grep -m1 "status=" >> "$PERF_DIR/compile.txt" || true
+}
+perf_pass() {  # perf_pass NAME
+  PERF_PASS=$1
+  adb logcat -c || true
+  perf_cold_start
+  perf_scenarios
+  echo "$1 skipped-frame lines: $(adb logcat -d | grep -cE 'Choreographer.*Skipped [0-9]+ frames')" >> "$PERF_DIR/compile.txt"
+}
+perf_two_passes() {  # perf_two_passes LABEL APK
+  install_fresh "$2"
+  launch; sleep 3   # first start (onboarding is skipped by launch)
+  perf_pass "$1-installed"
+  adb shell cmd package compile -f -m speed-profile $PKG >> "$PERF_DIR/compile.txt" 2>&1 || true
+  perf_pass "$1-speedprofile"
+}
 perf_measure() {
   : > "$PERF_DIR/compile.txt"
-  adb shell dumpsys package dexopt 2>/dev/null | grep -A4 "\[$PKG\]" >> "$PERF_DIR/compile.txt" || true
-  adb logcat -c || true
-  PERF_PASS=installed
-  perf_cold_start
-  perf_scenarios
-  adb logcat -d | grep -cE "Choreographer.*Skipped [0-9]+ frames" | sed "s/^/installed skipped-frame lines: /" >> "$PERF_DIR/compile.txt"
-  # Same again after the profile-guided compile a phone does when idle.
-  adb shell cmd package compile -f -m speed-profile $PKG >> "$PERF_DIR/compile.txt" 2>&1 || true
-  adb shell dumpsys package dexopt 2>/dev/null | grep -A4 "\[$PKG\]" >> "$PERF_DIR/compile.txt" || true
-  adb logcat -c || true
-  PERF_PASS=speed-profile
-  perf_cold_start
-  perf_scenarios
-  adb logcat -d | grep -cE "Choreographer.*Skipped [0-9]+ frames" | sed "s/^/speed-profile skipped-frame lines: /" >> "$PERF_DIR/compile.txt"
+  if fetch_main_apk; then
+    perf_two_passes main "$MAIN_APK"
+  else
+    echo "main release APK not available: branch only" | tee -a "$PERF_DIR/compile.txt"
+  fi
+  perf_two_passes branch "$APK"
+  # Embedded profile → .dm next to the APK (same base name), installed together.
+  local dm=/tmp/app-release.dm apkcopy=/tmp/app-release.apk
+  cp "$APK" "$apkcopy"
+  if python3 - "$apkcopy" "$dm" <<'DMPY'
+import sys, zipfile
+apk, dm = sys.argv[1], sys.argv[2]
+z = zipfile.ZipFile(apk)
+if "assets/art-profile/baseline.prof" not in z.namelist():
+    print("no embedded profile in the APK"); sys.exit(1)
+with zipfile.ZipFile(dm, "w", zipfile.ZIP_DEFLATED) as out:
+    out.writestr("primary.prof", z.read("assets/art-profile/baseline.prof"))
+print("dm written")
+DMPY
+  then
+    install_fresh "$apkcopy" "$dm"
+    launch; sleep 3
+    perf_pass branch-dminstall
+  else
+    echo "embedded profile missing: no dm pass" | tee -a "$PERF_DIR/compile.txt"
+  fi
+  # The rest of the run (smoke test, tour) uses this run's APK, installed as before.
+  install_fresh "$APK"
+  launch; sleep 2
   column -s, -t "$PERF_DIR/perf.csv" > "$PERF_DIR/perf.txt" 2>/dev/null || cp "$PERF_DIR/perf.csv" "$PERF_DIR/perf.txt"
-  cat "$PERF_DIR/perf.txt" "$PERF_DIR/startup.csv"
+  cat "$PERF_DIR/perf.txt" "$PERF_DIR/startup.csv" "$PERF_DIR/compile.txt"
 }
 
 # Settings must visibly work (Amir's rule): «حالت نمایش › تیره» must change the settings page, and
