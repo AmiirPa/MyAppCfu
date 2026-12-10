@@ -2,21 +2,27 @@
 """tools/step_depth/<book>.py -> app/.../LessonStepDepth1406.kt
 عمق گام: «توضیح بیشتر» + «راه حل» + «نکته کنکوری (الگوی پرتکرار)» + «تمرینی» به پایان simpleExplanation یک گام افزوده می‌شود
 (فقط افزودنی؛ متن موجود و شناسه‌ها دست نمی‌خورند). عنوان کامل گام از فایل Kotlin درس خوانده می‌شود."""
-import os, re, sys, glob, importlib.util
+import os, re, sys, glob, importlib.util, functools
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '../..')
 SRC = os.path.join(ROOT, 'app/src/main/java/com/example/data/curriculum')
 OUT = os.path.join(SRC, 'LessonStepDepth1406.kt')
-BOOKS = ['ar10', 'ar11', 'ar12', 'logic10', 'econ10', 'arooz', 'soc', 'geo0', 'psych', 'hist', 'phil', 'farsi', 'farsi0', 'fonoon', 'geo', 'restc', 'restb', 'math13', 'hoviyat', 'dini', 'salamat', 'mohit', 'negaresh', 'math0', 'arabic0', 'english0', 'adab0', 'hoviyat2', 'gaps1', 'gaps2', 'gaps3']
+BOOKS = ['ar10', 'ar11', 'ar12', 'logic10', 'econ10', 'arooz', 'soc', 'geo0', 'psych', 'hist', 'phil', 'farsi', 'farsi0', 'fonoon', 'geo', 'restc', 'restb', 'math13', 'hoviyat', 'dini', 'salamat', 'mohit', 'negaresh', 'math0', 'arabic0', 'english0', 'adab0', 'hoviyat2', 'gaps1', 'gaps2', 'gaps3', 'elem_m1', 'elem_m2', 'elem_m3', 'elem_m4', 'elem_m5', 'elem_m6']
 FA = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
 def kq(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('\n', '\\n') + '"'
+@functools.lru_cache(maxsize=None)
+def _read(p):
+    return open(p, encoding='utf8').read()
+@functools.lru_cache(maxsize=None)
+def _paths():
+    return sorted(glob.glob(os.path.join(SRC, 'v7', '*.kt'))) + sorted(glob.glob(os.path.join(SRC, '*.kt')))
 def titles(lid, src=None):
     # درس v7 (پوشهٔ v7) بر درس قدیمی هم‌شناسه مقدم است، چون در کاتالوگ زودتر ثبت می‌شود.
     # src: نام فایل درسی که در کاتالوگ برنده است، وقتی دو فایل یک شناسه دارند و ترتیب الفبایی فایل‌ها با ترتیب کاتالوگ فرق دارد.
-    paths = [os.path.join(SRC, src)] if src else sorted(glob.glob(os.path.join(SRC, 'v7', '*.kt'))) + sorted(glob.glob(os.path.join(SRC, '*.kt')))
+    paths = [os.path.join(SRC, src)] if src else _paths()
     for p in paths:
-        t = open(p, encoding='utf8').read()
+        t = _read(p)
         m = re.search(r'id = "' + re.escape(lid) + r'",', t)
         if not m: continue
         end = t.find('ZeroLesson(', m.end())
