@@ -60,8 +60,7 @@ fun NormFontChip(label: String, family: String, selected: Boolean, onClick: () -
     val shape = RoundedCornerShape(14.dp)
     Row(
         Modifier.heightIn(min = minH).clip(shape)
-            .background(if (selected) cs.secondaryContainer else Color.Transparent)
-            .border(BorderStroke(1.dp, if (selected) cs.secondary else cs.outline), shape)
+            .background(if (selected) cs.secondaryContainer else cs.surfaceContainerHigh)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -122,8 +121,8 @@ private fun CustomFontChip(label: String, path: String, selected: Boolean, onCli
     val ff = remember(path) { runCatching { FontFamily(androidx.compose.ui.text.font.Typeface(android.graphics.Typeface.createFromFile(path))) }.getOrNull() }
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
-    Row(Modifier.heightIn(min = 44.dp).clip(shape).background(if (selected) cs.secondaryContainer else Color.Transparent)
-        .border(1.dp, if (selected) cs.secondary else cs.outline, shape).combinedClickable(onClick = onClick, onLongClick = onLong)
+    Row(Modifier.heightIn(min = 44.dp).clip(shape).background(if (selected) cs.secondaryContainer else cs.surfaceContainerHigh)
+        .combinedClickable(onClick = onClick, onLongClick = onLong)
         .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (selected) { Icon(Icons.Filled.Check, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
         Text(label, fontFamily = ff, maxLines = 1, softWrap = false)

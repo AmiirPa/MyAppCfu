@@ -42,6 +42,7 @@ class StudyWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
+        runCatching { WidgetPrefs.migrateAllToPixel(context) } // نسخهٔ ۵۹: پوستهٔ قدیمی → پیکسل
         for (appWidgetId in appWidgetIds) {
             updateWidget(context, appWidgetManager, appWidgetId)
         }

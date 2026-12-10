@@ -112,11 +112,7 @@ internal fun MemoStudyControlsRow(
                     )
                 },
                 shape = RoundedCornerShape(14.dp),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = accent,
-                    selectedLabelColor = Color.White,
-                    selectedLeadingIconColor = Color.White
-                ),
+                colors = FilterChipDefaults.filterChipColors(),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .testTag("memo_recall_toggle")
@@ -135,11 +131,7 @@ internal fun MemoStudyControlsRow(
                 },
                 label = { Text("فقط حفظ‌نشده‌ها", maxLines = 1, softWrap = false) },
                 shape = RoundedCornerShape(14.dp),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = c.secondary,
-                    selectedLabelColor = c.onSecondary,
-                    selectedLeadingIconColor = c.onSecondary
-                ),
+                colors = FilterChipDefaults.filterChipColors(),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .testTag("memo_unlearned_toggle")
@@ -170,10 +162,7 @@ internal fun MemoKindFilterRow(
                 onClick = { onSelectKind(null) },
                 label = { Text("همه", maxLines = 1, softWrap = false) },
                 shape = RoundedCornerShape(14.dp),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = accent,
-                    selectedLabelColor = Color.White
-                ),
+                colors = FilterChipDefaults.filterChipColors(),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .testTag("memo_kind_all")
@@ -185,10 +174,7 @@ internal fun MemoKindFilterRow(
                 onClick = { onSelectKind(if (selectedKind == kind) null else kind) },
                 label = { Text(kind.label, maxLines = 1, softWrap = false) },
                 shape = RoundedCornerShape(14.dp),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = accent,
-                    selectedLabelColor = Color.White
-                ),
+                colors = FilterChipDefaults.filterChipColors(),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .testTag("memo_kind_${kind.name.lowercase()}")
@@ -615,50 +601,3 @@ fun MemorizablesQuickCard(
     }
 }
 
-/** کارت «پیش از درس بعدی، این‌ها را حفظ کن» (نگه‌داشته‌شده برای سازگاری). */
-@Composable
-fun MemorizeBeforeCard(next: ZeroLesson, nav: CalmNavigator, modifier: Modifier = Modifier) {
-    val subjectId = remember(next.id) { next.normalizedSubjectId() }
-    val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val preview: MemoGroup? = remember(next.id) {
-        LessonMemo.groupsFor(next, enrich = false).firstOrNull() ?: MemorizationCatalog.subjectEssentials(subjectId).firstOrNull()
-    }
-    val c = MaterialTheme.colorScheme
-    val warm = Tone.tertiary
-    CalmCard(
-        modifier = modifier.testTag("today_memorize_card"),
-        onClick = { nav.push(Route.LessonMemorize(next.id)) },
-        contentPadding = PaddingValues(16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(warm.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = warm, modifier = Modifier.size(19.dp))
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("اول این‌ها را حفظ کن", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface)
-                Text(preview?.title ?: "حفظ‌کردنی‌های ${meta.shortTitle}", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        val items = preview?.items.orEmpty().take(3)
-        if (items.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            items.forEach { item ->
-                Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
-                    Box(Modifier.padding(top = 8.dp).size(5.dp).clip(CircleShape).background(readableAccent(meta.color)))
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(if (item.detail.isBlank()) item.title else "${item.title}: ${item.detail}")),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = c.onSurface,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        }
-    }
-}
