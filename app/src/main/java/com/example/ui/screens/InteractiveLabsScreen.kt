@@ -36,7 +36,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import com.example.ui.calm.reading.ArabicAwareText as Text
@@ -591,7 +591,7 @@ private fun AroozProsodyLabView() {
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    OutlinedTextField(
+                    TextField(
                         value = customWordInput,
                         onValueChange = { customWordInput = it },
                         label = { Text("یک کلمه یا ترکیب بنویس (مثل: خواب، خویش، آسمان، خواهر)") },
@@ -909,19 +909,19 @@ private fun MathStepByStepSolverView() {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedTextField(
+                        TextField(
                             value = coefA,
                             onValueChange = { coefA = it },
                             label = { Text("ضریب a (پشت x²)") },
                             modifier = Modifier.weight(1f)
                         )
-                        OutlinedTextField(
+                        TextField(
                             value = coefB,
                             onValueChange = { coefB = it },
                             label = { Text("ضریب b (پشت x)") },
                             modifier = Modifier.weight(1f)
                         )
-                        OutlinedTextField(
+                        TextField(
                             value = coefC,
                             onValueChange = { coefC = it },
                             label = { Text("عدد ثابت c") },
@@ -1009,13 +1009,13 @@ private fun MathStepByStepSolverView() {
                     )
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
+                        TextField(
                             value = seqTerm1Index,
                             onValueChange = { seqTerm1Index = it },
                             label = { Text("شماره جمله اول (m)") },
                             modifier = Modifier.weight(1f)
                         )
-                        OutlinedTextField(
+                        TextField(
                             value = seqTerm1Value,
                             onValueChange = { seqTerm1Value = it },
                             label = { Text("مقدار جمله (aₘ)") },
@@ -1023,20 +1023,20 @@ private fun MathStepByStepSolverView() {
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
+                        TextField(
                             value = seqTerm2Index,
                             onValueChange = { seqTerm2Index = it },
                             label = { Text("شماره جمله دوم (n)") },
                             modifier = Modifier.weight(1f)
                         )
-                        OutlinedTextField(
+                        TextField(
                             value = seqTerm2Value,
                             onValueChange = { seqTerm2Value = it },
                             label = { Text("مقدار جمله (aₙ)") },
                             modifier = Modifier.weight(1f)
                         )
                     }
-                    OutlinedTextField(
+                    TextField(
                         value = seqTargetIndex,
                         onValueChange = { seqTargetIndex = it },
                         label = { Text("کدام جمله دنباله را می‌خواهی پیدا کنی؟ (مثلاً جمله ۱۰)") },
@@ -2137,7 +2137,7 @@ private fun MnemonicAcronymVaultLabView() {
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
 
-                    OutlinedTextField(
+                    TextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         label = { Text("جستجوی رمز یا مبحث (مثلاً: کصامل، افعال، سبک، فیلسوف...)") },

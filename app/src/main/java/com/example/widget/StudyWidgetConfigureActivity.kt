@@ -54,7 +54,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -484,7 +484,7 @@ private fun StudyWidgetConfigureScreen(
 
                     if (config.displayMode == WidgetDisplayMode.CUSTOM_MOTIVATION) {
                         Spacer(Modifier.height(10.dp))
-                        OutlinedTextField(
+                        TextField(
                             value = config.customNote,
                             onValueChange = { config = config.copy(customNote = it) },
                             label = { Text("متن دلخواه روی ویجت") },
@@ -515,7 +515,7 @@ private fun StudyWidgetConfigureScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        com.example.ui.calm.ds.ExpressiveSwitch(
                             checked = config.showActionButtons,
                             onCheckedChange = { config = config.copy(showActionButtons = it) },
                             modifier = Modifier.testTag("widget_actions_switch")
@@ -545,7 +545,7 @@ private fun StudyWidgetConfigureScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        com.example.ui.calm.ds.ExpressiveSwitch(
                             checked = config.syncGoalFromPlanner,
                             onCheckedChange = { config = config.copy(syncGoalFromPlanner = it) },
                             modifier = Modifier.testTag("widget_sync_goal_switch")

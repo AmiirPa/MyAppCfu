@@ -43,8 +43,8 @@ fun QuotesScreen(vm: MainViewModel, onBack: () -> Unit) {
     }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("آیه، حدیث و انگیزه", "${Fa.digits(all.size)} مورد", onBack, icon = Icons.Filled.FormatQuote)
-        OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), placeholder = { AutoText("جست‌وجو در متن، منبع یا موضوع") },
-            leadingIcon = { Icon(Icons.Filled.Search, null) }, singleLine = true, shape = RoundedCornerShape(16.dp))
+        TextField(q, { q = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), placeholder = { AutoText("جست‌وجو در متن، منبع یا موضوع") },
+            leadingIcon = { Icon(Icons.Filled.Search, null) }, singleLine = true, shape = ir.konkur.planner.ui.components.PixelSearchShape, colors = ir.konkur.planner.ui.components.pixelSearchColors())
         LazyRow(contentPadding = PaddingValues(16.dp, 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item { FilterChip(favOnly, { favOnly = !favOnly }, { AutoText("علاقه‌مندی‌ها", singleLine = true) }, leadingIcon = { Icon(Icons.Filled.Favorite, null, Modifier.size(16.dp)) }, shape = RoundedCornerShape(12.dp)) }
             items(listOf("all" to "همه") + Quotes.TYPES) { (k, t) ->

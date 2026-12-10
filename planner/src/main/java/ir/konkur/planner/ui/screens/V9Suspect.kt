@@ -32,7 +32,7 @@ import ir.konkur.planner.ui.theme.ink
 @Composable
 fun SuspectSheet(vm: MainViewModel, b: BlockEntity, onDone: () -> Unit) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDone, sheetState = state, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    ModalBottomSheet(onDismissRequest = onDone, sheetState = state, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         SuspectPanel(vm, b, Modifier.padding(horizontal = 18.dp).padding(bottom = 24.dp), onDone)
     }
 }
@@ -69,7 +69,7 @@ fun SuspectContent(title: String, planned: Int, elapsed: Int, why: String?, modi
             quick.forEach { m -> FilledTonalButton({ onMinutes(m) }, Modifier.weight(1f).height(48.dp)) { AutoText("${Fa.digits(m)} دقیقه", singleLine = true) } }
         }
         Spacer(Modifier.height(10.dp))
-        OutlinedTextField(text, { t -> text = t.filter { it.isDigit() }.take(3) }, Modifier.fillMaxWidth(), singleLine = true,
+        TextField(text, { t -> text = t.filter { it.isDigit() }.take(3) }, Modifier.fillMaxWidth(), singleLine = true,
             label = { Text("دقیقه‌ی واقعی") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             supportingText = { Text("اگه ${Fa.duration((planned * ReportGate.FULL_SHARE).toInt())} یا بیشتر خوندی کامل حساب می‌شه، کمتر از اون به همون نسبت") })
         Spacer(Modifier.height(10.dp))

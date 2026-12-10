@@ -55,7 +55,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
@@ -295,7 +295,7 @@ private fun AccountPage(currentUserId: String?, userDisplayName: String?, onShow
                             Text("پشتیبان‌گیری ابری پیشرفت (اختیاری)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (isSigningIn) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                            ir.konkur.planner.ui.components.LoadingIndicator(size = 20.dp)
                         } else {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
@@ -467,12 +467,11 @@ private fun DiagnosticsPage(
         }
 
         item {
-            OutlinedTextField(
+            TextField(
                 value = bugText,
                 onValueChange = { bugText = it },
                 placeholder = { Text("توضیح کوتاه خطا…", style = MaterialTheme.typography.bodyMedium) },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("bug_logger_input")

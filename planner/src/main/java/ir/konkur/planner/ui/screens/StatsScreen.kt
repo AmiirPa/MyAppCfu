@@ -272,7 +272,7 @@ fun UsageScreen(vm: MainViewModel, onBack: () -> Unit) {
                             HBar(Usage.appLabel(ctx, p), m / max, Fa.duration(m), k.danger)
                         }
                     }
-                } ?: CircularProgressIndicator(Modifier.padding(30.dp))
+                } ?: ir.konkur.planner.ui.components.LoadingIndicator(Modifier.padding(30.dp))
                 Text("اعداد تقریبی‌اند و از رویدادهای سیستم محاسبه می‌شوند؛ اندروید فقط چند روز اخیر را نگه می‌دارد و برنامه هر روز آن را ذخیره می‌کند.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp))
             }

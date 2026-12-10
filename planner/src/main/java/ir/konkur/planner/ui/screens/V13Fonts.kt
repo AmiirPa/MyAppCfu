@@ -109,7 +109,7 @@ fun GroupedFontChips(selected: String, lead: List<FontChoice>, customs: Map<Stri
     renameFor?.let { path ->
         var t by remember(path) { mutableStateOf(customs[path].orEmpty()) }
         AlertDialog({ renameFor = null }, title = { AutoText("نام فونت") },
-            text = { OutlinedTextField(t, { t = it }, singleLine = true) },
+            text = { TextField(t, { t = it }, singleLine = true) },
             confirmButton = { Button({ onRename(path, t); renameFor = null }) { AutoText("ذخیره") } },
             dismissButton = { TextButton({ renameFor = null }) { AutoText("انصراف") } })
     }
