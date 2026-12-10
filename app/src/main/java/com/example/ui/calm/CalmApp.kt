@@ -289,6 +289,8 @@ fun CalmAppRoot(
     val uiPrefs = com.example.ui.theme.rememberUiPrefs()
     val reduceMotion = com.example.ui.calm.art.reduceMotion() || !uiPrefs.transitionMotion
 
+    // perf-jank: the tab a tap is moving to, while the pager jumps there (the bar never shows the page in between)
+    var jumpTarget by remember { mutableStateOf<CalmTab?>(null) }
     // انتخاب تب از هر جا (نوار پایین، ریل کناری، ابزارهای قدیمی): پشته خالی و صفحه‌گردان همگام می‌شود.
     val selectTab: (CalmTab) -> Unit = { t ->
         val hadStack = nav.stack.isNotEmpty()
@@ -298,7 +300,18 @@ fun CalmAppRoot(
             pagerState.requestScrollToPage(t.ordinal)
         } else if (pagerState.currentPage != t.ordinal) {
             scope.launch {
-                pagerState.animateScrollToPage(t.ordinal, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
+                // perf-jank: a tap on a far tab (e.g. «امروز» → «من») slid through every tab in between, composing each
+                // whole screen for a few frames. Jump next to the target first; the visible slide is the last page only.
+                val from = pagerState.currentPage
+                jumpTarget = t
+                try {
+                    if (kotlin.math.abs(t.ordinal - from) > 1) {
+                        pagerState.scrollToPage(if (t.ordinal > from) t.ordinal - 1 else t.ordinal + 1)
+                    }
+                    pagerState.animateScrollToPage(t.ordinal, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
+                } finally {
+                    if (jumpTarget == t) jumpTarget = null
+                }
             }
         }
     }
@@ -320,7 +333,7 @@ fun CalmAppRoot(
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
             val t = CalmTab.entries.getOrNull(page) ?: return@collect
-            if (t.name != tabName && nav.stack.isEmpty()) tabName = t.name
+            if (t.name != tabName && nav.stack.isEmpty() && jumpTarget == null) tabName = t.name
         }
     }
 
@@ -375,7 +388,7 @@ fun CalmAppRoot(
         ToolId.LIBRARY, ToolId.LABS, ToolId.ROADMAP, ToolId.PATH_100, ToolId.EXAM_ARCHIVE
     )
     val selectedTab = if (nav.stack.isEmpty()) {
-        CalmTab.entries.getOrElse(pagerState.targetPage) { tab }
+        jumpTarget ?: CalmTab.entries.getOrElse(pagerState.targetPage) { tab }
     } else tab
 
     BoxWithConstraints(
