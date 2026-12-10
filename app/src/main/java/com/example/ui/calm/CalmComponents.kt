@@ -184,13 +184,14 @@ fun LazyListScope.staggerItem(
 /** افکت درخشش اسکلتی (shimmer) برای حالت بارگذاری. */
 fun Modifier.shimmer(): Modifier = composed {
     val t = rememberLoop(1300, still = 0.5f)
-    val base = MaterialTheme.colorScheme.surfaceVariant
-    val hi = MaterialTheme.colorScheme.surface
+    // Pixel: درخشش تُنال روی ظرف سطح (surfaceContainerHigh ← Highest)، بی‌سفیدی
+    val base = MaterialTheme.colorScheme.surfaceContainerHigh
+    val hi = MaterialTheme.colorScheme.surfaceContainerHighest
     this.drawWithContent {
         val x = -size.width + t.value * size.width * 3f
         drawRect(
             Brush.linearGradient(
-                listOf(base, hi.copy(alpha = 0.9f), base),
+                listOf(base, hi, base),
                 start = Offset(x, 0f),
                 end = Offset(x + size.width, size.height)
             )

@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
@@ -180,18 +181,29 @@ fun JalaliMonthGrid(
                 val enabled = (minDay == null || day >= minDay) && (maxDay == null || day <= maxDay)
                 val hol = holidays.containsKey(day) || LocalDate.ofEpochDay(day).dayOfWeek == DayOfWeek.FRIDAY
                 val h = heat[day]
-                val heatColor = when { h == null || h < 0 -> Color.Transparent; h >= 0.8 -> k.success; h >= 0.4 -> k.warning; else -> k.danger }
+                // Pixel: نقشهٔ گرمایی = پله‌های تُنال رنگ اصلی (نه قرمز/زرد/سبز)؛ انتخاب‌شده = قرص پر رنگ اصلی
+                val cs = MaterialTheme.colorScheme
+                val heatStep = when { h == null || h < 0 -> -1; h >= 0.8 -> 3; h >= 0.4 -> 2; h > 0.0 -> 1; else -> 0 }
+                val heatBg = when (heatStep) {
+                    3 -> cs.primary
+                    2 -> androidx.compose.ui.graphics.lerp(cs.primaryContainer, cs.primary, 0.45f)
+                    1 -> cs.primaryContainer
+                    0 -> cs.surfaceContainerHighest
+                    else -> Color.Transparent
+                }
+                val heatInk = when (heatStep) { 3 -> cs.onPrimary; 2 -> if (heatBg.luminance() < 0.42f) cs.onPrimary else cs.onPrimaryContainer; 1 -> cs.onPrimaryContainer; else -> cs.onSurface }
                 val isSel = day == selected
-                Box(Modifier.weight(1f).height(cellHeight).padding(2.dp).clip(RoundedCornerShape(12.dp))
-                    .background(when { isSel -> k.gradient; else -> SolidColor(heatColor.copy(alpha = if (h != null && h >= 0) 0.28f else 0f)) })
-                    .let { if (day == today && !isSel) it.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)) else it }
+                val cellShape = RoundedCornerShape(50)
+                Box(Modifier.weight(1f).height(cellHeight).padding(2.dp).clip(cellShape)
+                    .background(if (isSel) cs.primary else heatBg)
+                    .let { if (day == today && !isSel) it.border(1.dp, cs.primary, cellShape) else it }
                     .clickable(enabled) { onPick(day) },
                     contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(Fa.digits(idx + 1), fontWeight = FontWeight.Bold,
-                            color = when { isSel -> Color.White; !enabled -> MaterialTheme.colorScheme.outline; hol -> k.danger; else -> MaterialTheme.colorScheme.onSurface })
+                            color = when { isSel -> cs.onPrimary; !enabled -> cs.outline; heatStep >= 1 -> heatInk; hol -> cs.error; else -> cs.onSurface })
                         val n = dots[day] ?: 0
-                        if (n > 0) Row { repeat(n.coerceAtMost(4)) { Box(Modifier.padding(1.dp).size(4.dp).clip(CircleShape).background(if (isSel) Color.White else MaterialTheme.colorScheme.primary)) } }
+                        if (n > 0) Row { repeat(n.coerceAtMost(4)) { Box(Modifier.padding(1.dp).size(4.dp).clip(CircleShape).background(if (isSel) cs.onPrimary else if (heatStep >= 2) heatInk else cs.primary)) } }
                     }
                 }
             }
@@ -212,13 +224,13 @@ fun NumericKeypad(onDigit: (Int) -> Unit, onBackspace: () -> Unit, onDone: (() -
                         val k = LocalK.current
                         val isOk = key == "ok"
                         Box(Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(18.dp))
-                            .background(if (isOk) k.gradient else SolidColor(MaterialTheme.colorScheme.surfaceContainerHighest))
+                            .background(if (isOk) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest)
                             .clickable {
                                 when (key) { "<" -> onBackspace(); "ok" -> onDone?.invoke(); else -> onDigit(key.toInt()) }
                             }, contentAlignment = Alignment.Center) {
                             when (key) {
                                 "<" -> Icon(Icons.AutoMirrored.Filled.Backspace, "پاک کردن")
-                                "ok" -> Icon(Icons.Filled.Check, "تأیید", tint = Color.White)
+                                "ok" -> Icon(Icons.Filled.Check, "تأیید", tint = MaterialTheme.colorScheme.onPrimary)
                                 else -> Text(Fa.digits(key), fontSize = 24.sp, fontWeight = FontWeight.Bold)
                             }
                         }

@@ -258,8 +258,15 @@ fun AppearanceScreen(vm: MainViewModel, onBack: () -> Unit) {
             text = {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     (SWATCHES + listOf(0xFF00897B, 0xFF43A047, 0xFFFFB300, 0xFFFB8C00, 0xFFD81B60, 0xFF8E24AA).map { it.toInt() }).distinct().forEach { c ->
-                        Box(Modifier.size(40.dp).clip(CircleShape).background(Color(c)).border(if (a.status(key) == c) 3.dp else 1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                            .tap(CircleShape) { vm.updateApp { it.copy(statusColors = it.statusColors + (key to c)) }; colorFor = null })
+                        // Pixel «سبک و رنگ»: دایرهٔ ۴۸، انتخاب‌شده = حلقهٔ رنگ اصلی با فاصله + تیک
+                        val picked = a.status(key) == c
+                        Box(Modifier.size(48.dp).clip(CircleShape)
+                            .border(if (picked) 2.dp else 0.dp, if (picked) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)
+                            .padding(if (picked) 5.dp else 0.dp).clip(CircleShape).background(Color(c))
+                            .tap(CircleShape) { vm.updateApp { it.copy(statusColors = it.statusColors + (key to c)) }; colorFor = null },
+                            contentAlignment = Alignment.Center) {
+                            if (picked) Icon(Icons.Filled.Check, null, tint = Color(ir.konkur.planner.art.Col.readable(0xFFFFFFFF.toInt(), c)), modifier = Modifier.size(20.dp))
+                        }
                     }
                 }
             }, confirmButton = { TextButton({ colorFor = null }) { AutoText("بستن") } })
@@ -643,7 +650,7 @@ fun IslandPreview(st: ir.konkur.planner.island.Island.Settings) {
     ChoiceChips(listOf("run", "pause", "break", "last", "end"), state, { when (it) { "run" -> "در حال مطالعه"; "pause" -> "مکث"; "break" -> "استراحت"; "last" -> "دقیقه‌ی آخر"; else -> "پایان" } }) { state = it }
     val dark = androidx.compose.foundation.isSystemInDarkTheme()
     val accent = MaterialTheme.colorScheme.primary.toArgb()
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (dark) Color(0xFF15161A) else Color(0xFFE6E8EE)).padding(vertical = 18.dp),
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(vertical = 18.dp),
         contentAlignment = Alignment.Center) {
         val wPx = with(androidx.compose.ui.platform.LocalDensity.current) { maxWidth.toPx() }.toInt()
         androidx.compose.ui.viewinterop.AndroidView(factory = { c ->
