@@ -1849,3 +1849,7 @@ site-res-02	به زبان خیلی ساده: کتاب تست یعنی اول د�
 site-res-02	درسنامه فعال: با مثال بخوان و با زبان خودت یادداشت کن
 site-res-02	تست پایه تا دشوار: اول ساده، بعد متوسط، بعد چالشی
 site-res-02	تحلیل خطا و مرور نکته‌ها: هر تست غلط یک درس است
+# Hidden from the reader: ArabicTextProcessor.enrichLessonContent drops these old synthetic steps (boilerplate «ویژگی‌های « … رو به «»), so depth on them is never shown (LessonStepDepthEnrichedTest). Listed until the step is rewritten or removed.
+fon12-04-eghragh-talmih	کارگاه دست‌به‌قلم: تکنیک حل سوال تشریحی نهایی و تست «اغراق و تلمیح»
+fon12-03-iham-tanasob	کارگاه دست‌به‌قلم: تکنیک حل سوال تشریحی نهایی و تست «ایهام تناسب»
+fon12-02-oslub-moadele-hosn-talil	کارگاه دست‌به‌قلم: تکنیک حل سوال تشریحی نهایی و تست «معادله و حسن تعلیل»
