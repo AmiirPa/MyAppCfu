@@ -126,7 +126,7 @@ fun LessonFigureCard(figure: LessonFigure, modifier: Modifier = Modifier) {
                 scaleX = sc; scaleY = sc
                 translationY = (1f - v) * 12.dp.toPx()
             }
-            .shadow(if (dark) 0.dp else 6.dp, outer, ambientColor = accent.copy(alpha = 0.35f), spotColor = accent.copy(alpha = 0.35f))
+            
             .border(
                 1.4.dp,
                 Brush.linearGradient(listOf(accent.copy(alpha = 0.75f), accent2.copy(alpha = 0.45f), accent.copy(alpha = 0.15f))),
@@ -209,28 +209,6 @@ private fun FigureBadge(a: Color, b: Color) {
         }
         drawPath(tri, white)
         drawRect(white.copy(alpha = 0.75f), topLeft = Offset(w * 0.56f, w * 0.56f), size = androidx.compose.ui.geometry.Size(w * 0.24f, w * 0.24f))
-    }
-}
-
-/**
- * نمایشگر مستقیم یک SVG متحرک (MiniSvg) داخل کارت‌های تعاملی و راهنماهای تصویری درس.
- */
-@Composable
-fun InlineAnimatedSvgDiagram(
-    svg: String,
-    modifier: Modifier = Modifier
-) {
-    val doc = remember(svg) { runCatching { MiniSvg.parse(svg) }.getOrNull() }
-    val cs = MaterialTheme.colorScheme
-    if (doc != null) {
-        MiniSvgImage(doc = doc, modifier = modifier.fillMaxWidth())
-    } else {
-        Text(
-            text = "نمودار قابل نمایش نیست.",
-            style = MaterialTheme.typography.bodySmall,
-            color = cs.error,
-            modifier = modifier
-        )
     }
 }
 
