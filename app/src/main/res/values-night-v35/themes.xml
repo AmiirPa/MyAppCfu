@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 15 / 16 / 17 (API 35+) dark theme: omits deprecated statusBarColor & navigationBarColor
      because edge-to-edge is enforced by the platform and controlled via enableEdgeToEdge(). -->
+<!-- Pixel: پس‌زمینهٔ پنجره و صفحهٔ آغازین از رنگ پویای سیستم (سطح خنثی)، بدون دایرهٔ پشت نشان -->
 <resources>
     <style name="Theme.MyApplication" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#FF131416</item>
-        <item name="android:colorBackground">#FF131416</item>
-        <item name="android:windowSplashScreenBackground">#FF131416</item>
+        <item name="android:windowBackground">@android:color/system_neutral1_900</item>
+        <item name="android:colorBackground">@android:color/system_neutral1_900</item>
+        <item name="android:windowSplashScreenBackground">@android:color/system_neutral1_900</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">#FF0E1318</item>
     </style>
 </resources>
