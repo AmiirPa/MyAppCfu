@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -53,7 +54,7 @@ object CalmSvgIcons {
     /** دروس تخصصی: کلاه فارغ‌التحصیلی و نشان علمی */
     val CategorySpecialized: ImageVector by lazy {
         svgBuilder("CategorySpecialized") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 3f)
                 lineTo(1f, 9f)
                 lineTo(12f, 15f)
@@ -78,7 +79,7 @@ object CalmSvgIcons {
     /** دروس عمومی: کتاب باز دوبرگی همراه با نشانک ستاره‌دار */
     val CategoryGeneral: ImageVector by lazy {
         svgBuilder("CategoryGeneral") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(21f, 5f)
                 curveTo(19.89f, 4.65f, 18.67f, 4.5f, 17.5f, 4.5f)
                 curveTo(15.55f, 4.5f, 13.45f, 4.9f, 12f, 6f)
@@ -111,7 +112,7 @@ object CalmSvgIcons {
     /** دروس نهایی: برگهٔ رسمی امتحان نهایی با تیک نمرهٔ ۲۰ */
     val CategoryFinalExam: ImageVector by lazy {
         svgBuilder("CategoryFinalExam") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(14f, 2f)
                 horizontalLineTo(6f)
                 curveTo(4.9f, 2f, 4f, 2.9f, 4f, 4f)
@@ -145,7 +146,7 @@ object CalmSvgIcons {
     /** منابع فرهنگیان: سردر دانشگاه و ستارهٔ معلمی */
     val CategoryFarhangian: ImageVector by lazy {
         svgBuilder("CategoryFarhangian") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 2f)
                 lineTo(2f, 7f)
                 verticalLineTo(9f)
@@ -184,7 +185,7 @@ object CalmSvgIcons {
     /** پایه و پیش‌نیاز: جوانهٔ رشد و پله‌های یادگیری */
     val CategoryFoundation: ImageVector by lazy {
         svgBuilder("CategoryFoundation") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(17f, 8f)
                 curveTo(8f, 10f, 5.9f, 16.17f, 3.82f, 21.34f)
                 lineTo(5.71f, 22f)
@@ -203,7 +204,7 @@ object CalmSvgIcons {
     /** همهٔ دروس: شبکهٔ چهارخانه‌ای منظم */
     val CategoryAllGrid: ImageVector by lazy {
         svgBuilder("CategoryAllGrid") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(3f, 3f)
                 horizontalLineTo(11f)
                 verticalLineTo(11f)
@@ -237,7 +238,7 @@ object CalmSvgIcons {
     /** ریاضی و آمار: نمودار تابع و نماد سیگما */
     val SubjectMath: ImageVector by lazy {
         svgBuilder("SubjectMath") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(18f, 4f)
                 horizontalLineTo(6f)
                 verticalLineTo(6f)
@@ -259,7 +260,7 @@ object CalmSvgIcons {
     /** اقتصاد: نمودار رشد و تعادل عرضه و تقاضا */
     val SubjectEconomics: ImageVector by lazy {
         svgBuilder("SubjectEconomics") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(16f, 6f)
                 lineTo(18.29f, 8.29f)
                 lineTo(13.41f, 13.17f)
@@ -286,7 +287,7 @@ object CalmSvgIcons {
     /** علوم و فنون ادبی: سرقلم ادیبانه و قوس وزن عروضی */
     val SubjectFonoon: ImageVector by lazy {
         svgBuilder("SubjectFonoon") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 2f)
                 lineTo(6.5f, 11f)
                 lineTo(9f, 17f)
@@ -320,7 +321,7 @@ object CalmSvgIcons {
     /** عربی: طاق محرابی و کتاب زبان قرآن */
     val SubjectArabic: ImageVector by lazy {
         svgBuilder("SubjectArabic") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 2f)
                 curveTo(7.58f, 2f, 4f, 5.58f, 4f, 10f)
                 verticalLineTo(21f)
@@ -353,7 +354,7 @@ object CalmSvgIcons {
     /** تاریخ: ساعت شنی زمان و میراث تمدن */
     val SubjectHistory: ImageVector by lazy {
         svgBuilder("SubjectHistory") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(6f, 2f)
                 verticalLineTo(8f)
                 horizontalLineTo(6.01f)
@@ -395,7 +396,7 @@ object CalmSvgIcons {
     /** جغرافیا: کرهٔ زمین با مدارها و نصف‌النهار */
     val SubjectGeography: ImageVector by lazy {
         svgBuilder("SubjectGeography") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 2f)
                 curveTo(6.48f, 2f, 2f, 6.48f, 2f, 12f)
                 curveTo(2f, 17.52f, 6.48f, 22f, 12f, 22f)
@@ -433,7 +434,7 @@ object CalmSvgIcons {
     /** جامعه‌شناسی: شبکهٔ ارتباطی انسان‌ها و جامعه */
     val SubjectSociology: ImageVector by lazy {
         svgBuilder("SubjectSociology") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(16f, 11f)
                 curveTo(17.66f, 11f, 18.99f, 9.66f, 18.99f, 8f)
                 curveTo(18.99f, 6.34f, 17.66f, 5f, 16f, 5f)
@@ -468,7 +469,7 @@ object CalmSvgIcons {
     /** فلسفه و منطق: ترازوی استدلال منطقی و حکمت */
     val SubjectPhilosophy: ImageVector by lazy {
         svgBuilder("SubjectPhilosophy") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(13f, 7.83f)
                 curveTo(13.85f, 7.5f, 14.5f, 6.85f, 14.83f, 6f)
                 horizontalLineTo(18f)
@@ -505,7 +506,7 @@ object CalmSvgIcons {
     /** روان‌شناسی: ذهن و شناخت */
     val SubjectPsychology: ImageVector by lazy {
         svgBuilder("SubjectPsychology") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 2f)
                 curveTo(7.58f, 2f, 4f, 5.58f, 4f, 10f)
                 curveTo(4f, 12.78f, 5.42f, 15.23f, 7.58f, 16.66f)
@@ -532,7 +533,7 @@ object CalmSvgIcons {
     /** فارسی: کتاب ادب و پر نگارش */
     val SubjectFarsi: ImageVector by lazy {
         svgBuilder("SubjectFarsi") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(18f, 2f)
                 horizontalLineTo(6f)
                 curveTo(4.9f, 2f, 4f, 2.9f, 4f, 4f)
@@ -563,7 +564,7 @@ object CalmSvgIcons {
     /** دین و زندگی: ستارهٔ هشت‌پر اسلامی و معرفت */
     val SubjectDini: ImageVector by lazy {
         svgBuilder("SubjectDini") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 1.5f)
                 lineTo(15.09f, 4.91f)
                 lineTo(19.5f, 4.5f)
@@ -595,7 +596,7 @@ object CalmSvgIcons {
     /** قرآن: کتاب آسمانی و آیات نورانی */
     val SubjectQuran: ImageVector by lazy {
         svgBuilder("SubjectQuran") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(18.2f, 3.01f)
                 curveTo(16.75f, 2.57f, 15.04f, 3f, 13.5f, 3.94f)
                 curveTo(11.96f, 3f, 10.25f, 2.57f, 8.8f, 3.01f)
@@ -624,7 +625,7 @@ object CalmSvgIcons {
     /** تسبیح و دعا: مهره‌های ذکر و عبادت */
     val SubjectTasbih: ImageVector by lazy {
         svgBuilder("SubjectTasbih") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 2f)
                 curveTo(6.48f, 2f, 2f, 6.48f, 2f, 12f)
                 curveTo(2f, 17.52f, 6.48f, 22f, 12f, 22f)
@@ -650,7 +651,7 @@ object CalmSvgIcons {
     /** پیام‌های آسمان: پیام نور و هدایت */
     val SubjectPayam: ImageVector by lazy {
         svgBuilder("SubjectPayam") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 2f)
                 lineTo(15.09f, 8.26f)
                 lineTo(22f, 9.27f)
@@ -670,7 +671,7 @@ object CalmSvgIcons {
     /** هدیه‌های آسمان: هدیه الهی و معنوی */
     val SubjectHedyeh: ImageVector by lazy {
         svgBuilder("SubjectHedyeh") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(20f, 6f)
                 horizontalLineTo(16.83f)
                 curveTo(17.4f, 4.92f, 17.75f, 3.7f, 17.75f, 2.5f)
@@ -721,7 +722,7 @@ object CalmSvgIcons {
     /** زبان انگلیسی: گفت‌وگوی بین‌المللی و ترجمه */
     val SubjectEnglish: ImageVector by lazy {
         svgBuilder("SubjectEnglish") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12.87f, 15.07f)
                 lineTo(10.33f, 12.56f)
                 lineTo(10.36f, 12.53f)
@@ -767,7 +768,7 @@ object CalmSvgIcons {
     /** نگارش و انشا: قلم خلاق و طومار نگارش */
     val SubjectNegaresh: ImageVector by lazy {
         svgBuilder("SubjectNegaresh") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(3f, 17.25f)
                 verticalLineTo(21f)
                 horizontalLineTo(6.75f)
@@ -796,7 +797,7 @@ object CalmSvgIcons {
     /** هویت اجتماعی ۱۲: سپر هویت و همبستگی ملی */
     val SubjectSocialIdentity: ImageVector by lazy {
         svgBuilder("SubjectSocialIdentity") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 1f)
                 lineTo(3f, 5f)
                 verticalLineTo(11f)
@@ -824,7 +825,7 @@ object CalmSvgIcons {
     /** سلامت و بهداشت ۱۲: قلب سلامت و ضربان حیات */
     val SubjectHealth: ImageVector by lazy {
         svgBuilder("SubjectHealth") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(16.5f, 3f)
                 curveTo(14.76f, 3f, 13.09f, 3.81f, 12f, 5.09f)
                 curveTo(10.91f, 3.81f, 9.24f, 3f, 7.5f, 3f)
@@ -856,7 +857,7 @@ object CalmSvgIcons {
     /** رسانه، محیط زیست و خانواده: برگ طبیعت و موج ارتباطات */
     val SubjectMediaEnvironment: ImageVector by lazy {
         svgBuilder("SubjectMediaEnvironment") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 3f)
                 lineTo(2f, 12f)
                 horizontalLineTo(5f)
@@ -879,7 +880,7 @@ object CalmSvgIcons {
     /** روش‌های نوین یادگیری: موشک شتاب و ستارهٔ تندخوانی */
     val SubjectStudyMethods: ImageVector by lazy {
         svgBuilder("SubjectStudyMethods") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 2.5f)
                 curveTo(9.5f, 5.5f, 8f, 9f, 8f, 13f)
                 lineTo(5f, 16f)
@@ -906,7 +907,7 @@ object CalmSvgIcons {
     /** علوم تجربی: ارلن آزمایشگاهی */
     val SubjectScience: ImageVector by lazy {
         svgBuilder("SubjectScience") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(6f, 22f)
                 curveTo(4.34f, 22f, 3f, 20.66f, 3f, 19f)
                 curveTo(3f, 18.4f, 3.18f, 17.8f, 3.55f, 17.28f)
@@ -938,7 +939,7 @@ object CalmSvgIcons {
     /** شعلهٔ استمرار (Streak Flame SVG) */
     val StreakFlame: ImageVector by lazy {
         svgBuilder("StreakFlame") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(13.5f, 0.67f)
                 curveTo(13.5f, 0.67f, 14.24f, 3.32f, 14.24f, 5.47f)
                 curveTo(14.24f, 7.53f, 12.89f, 9.2f, 10.83f, 9.2f)
@@ -963,7 +964,7 @@ object CalmSvgIcons {
     /** جام قهرمانی آزمون‌ها (Exam Trophy SVG) */
     val ExamTrophy: ImageVector by lazy {
         svgBuilder("ExamTrophy") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(19f, 5f)
                 horizontalLineTo(17f)
                 verticalLineTo(3f)
@@ -1005,7 +1006,7 @@ object CalmSvgIcons {
     /** نشان‌شده‌های ستاره‌دار (Bookmark Star SVG) */
     val BookmarkStar: ImageVector by lazy {
         svgBuilder("BookmarkStar") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(17f, 3f)
                 horizontalLineTo(7f)
                 curveTo(5.9f, 3f, 5f, 3.9f, 5f, 5f)
@@ -1034,7 +1035,7 @@ object CalmSvgIcons {
     /** تیک تکمیل درس (Completed Book Check SVG) */
     val CompletedCheckBadge: ImageVector by lazy {
         svgBuilder("CompletedCheckBadge") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 2f)
                 curveTo(6.48f, 2f, 2f, 6.48f, 2f, 12f)
                 curveTo(2f, 17.52f, 6.48f, 22f, 12f, 22f)
@@ -1056,7 +1057,7 @@ object CalmSvgIcons {
     /** آیکون SVG تم و حالت شب/روز */
     val ThemeSunMoon: ImageVector by lazy {
         svgBuilder("ThemeSunMoon") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 3f)
                 curveTo(7.03f, 3f, 3f, 7.03f, 3f, 12f)
                 curveTo(3f, 16.97f, 7.03f, 21f, 12f, 21f)
@@ -1074,7 +1075,7 @@ object CalmSvgIcons {
     /** آیکون SVG اندازهٔ فونت و تایپوگرافی */
     val TypographyScale: ImageVector by lazy {
         svgBuilder("TypographyScale") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(9f, 4f)
                 verticalLineTo(7f)
                 horizontalLineTo(14f)
@@ -1102,7 +1103,7 @@ object CalmSvgIcons {
     /** آیکون SVG مسیر یادگیری و قطب‌نما */
     val PathCompass: ImageVector by lazy {
         svgBuilder("PathCompass") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 2f)
                 curveTo(6.48f, 2f, 2f, 6.48f, 2f, 12f)
                 curveTo(2f, 17.52f, 6.48f, 22f, 12f, 22f)
@@ -1122,7 +1123,7 @@ object CalmSvgIcons {
     /** آیکون SVG بخش‌های درسنامه: پرچم مقدمه */
     val SectionIntroFlag: ImageVector by lazy {
         svgBuilder("SectionIntroFlag") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(14.4f, 6f)
                 lineTo(14f, 4f)
                 horizontalLineTo(5f)
@@ -1142,7 +1143,7 @@ object CalmSvgIcons {
     /** آیکون SVG بخش‌های درسنامه: لایه‌های گام آموزشی */
     val SectionStepLayers: ImageVector by lazy {
         svgBuilder("SectionStepLayers") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(11.99f, 18.54f)
                 lineTo(4.62f, 12.81f)
                 lineTo(3f, 14.07f)
@@ -1166,7 +1167,7 @@ object CalmSvgIcons {
     /** آیکون SVG بخش‌های درسنامه: لامپ مثال حل‌شده */
     val SectionExampleBulb: ImageVector by lazy {
         svgBuilder("SectionExampleBulb") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(9f, 21f)
                 curveTo(9f, 21.55f, 9.45f, 22f, 10f, 22f)
                 horizontalLineTo(14f)
@@ -1193,7 +1194,7 @@ object CalmSvgIcons {
     /** آیکون SVG بخش‌های درسنامه: الماس جمع‌بندی */
     val SectionSummaryGem: ImageVector by lazy {
         svgBuilder("SectionSummaryGem") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(19f, 3f)
                 horizontalLineTo(5f)
                 lineTo(2f, 9f)
@@ -1224,7 +1225,7 @@ object CalmSvgIcons {
     /** آیکون SVG بخش‌های درسنامه: هدف سؤال پایانی */
     val SectionCheckTarget: ImageVector by lazy {
         svgBuilder("SectionCheckTarget") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 2f)
                 curveTo(6.48f, 2f, 2f, 6.48f, 2f, 12f)
                 curveTo(2f, 17.52f, 6.48f, 22f, 12f, 22f)
@@ -1250,7 +1251,7 @@ object CalmSvgIcons {
     /** پوشهٔ فصل درسی (Chapter Folder SVG) */
     val ChapterFolder: ImageVector by lazy {
         svgBuilder("ChapterFolder") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(10f, 4f)
                 horizontalLineTo(4f)
                 curveTo(2.9f, 4f, 2.01f, 4.9f, 2.01f, 6f)
@@ -1270,7 +1271,7 @@ object CalmSvgIcons {
     /** ساعت زمان مطالعه (Clock Timer SVG) */
     val ClockTimer: ImageVector by lazy {
         svgBuilder("ClockTimer") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(11.99f, 2f)
                 curveTo(6.47f, 2f, 2f, 6.48f, 2f, 12f)
                 curveTo(2f, 17.52f, 6.47f, 22f, 11.99f, 22f)
@@ -1298,7 +1299,7 @@ object CalmSvgIcons {
     /** آیکون SVG پروفایل دانش‌آموز («من») */
     val StudentBadge: ImageVector by lazy {
         svgBuilder("StudentBadge") {
-            path(fill = SolidColor(Color.Black)) {
+            path(fill = SolidColor(pxTone(0xFF000000))) {
                 moveTo(12f, 3f)
                 lineTo(2f, 8f)
                 lineTo(12f, 13f)
@@ -1327,11 +1328,11 @@ object CalmSvgIcons {
 
     /** رنگ متمایز هر دسته‌بندی اصلی دروس */
     fun colorForCategory(group: SubjectGroup): Color = when (group) {
-        SubjectGroup.SPECIALIZED -> Color(0xFF0D9488)
-        SubjectGroup.GENERAL -> Color(0xFF2563EB)
-        SubjectGroup.FINAL_EXAM -> Color(0xFFD97706)
-        SubjectGroup.FARHANGIAN -> Color(0xFF7C3AED)
-        SubjectGroup.FOUNDATION -> Color(0xFF10B981)
+        SubjectGroup.SPECIALIZED -> pxTone(0xFF0D9488)
+        SubjectGroup.GENERAL -> pxTone(0xFF2563EB)
+        SubjectGroup.FINAL_EXAM -> pxTone(0xFFD97706)
+        SubjectGroup.FARHANGIAN -> pxTone(0xFF7C3AED)
+        SubjectGroup.FOUNDATION -> pxTone(0xFF10B981)
     }
 
     /** بازگرداندن آیکون SVG اختصاصی هر درس بر اساس شناسه */
@@ -1440,7 +1441,7 @@ fun SvgIconBox(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color.White,
+            tint = pxTone(0xFFFFFFFF),
             modifier = Modifier.size(iconSize)
         )
     }

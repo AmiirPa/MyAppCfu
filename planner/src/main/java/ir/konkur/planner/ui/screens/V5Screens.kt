@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.theme.pxTone
 import ir.konkur.planner.ui.components.subjectInk
 import android.content.Intent
 import android.net.Uri
@@ -159,12 +160,12 @@ fun ReportScreen(vm: MainViewModel, week: Boolean, onBack: () -> Unit, go: (Stri
         val tests = days.sumOf { it.correct + it.wrong + it.blank }; val correct = days.sumOf { it.correct }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatTile("مطالعه", Fa.durationShort(done), "از ${Fa.durationShort(planned)}", modifier = Modifier.weight(1f))
-            StatTile("انجام برنامه", if (planned > 0) ir.konkur.planner.ui.components.Pct.of(done.toDouble() / planned) else "—", null, Color(0xFF2BB673), Modifier.weight(1f))
+            StatTile("انجام برنامه", if (planned > 0) ir.konkur.planner.ui.components.Pct.of(done.toDouble() / planned) else "—", null, pxTone(0xFF2BB673), Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatTile("تست", Fa.digits(tests), if (tests > 0) "${ir.konkur.planner.ui.components.Pct.of(correct.toDouble() / tests)} درست" else null, Color(0xFF1E88E5), Modifier.weight(1f))
-            StatTile("صفحه", Fa.digits(days.sumOf { it.pages }), null, Color(0xFF8E5CF0), Modifier.weight(1f))
+            StatTile("تست", Fa.digits(tests), if (tests > 0) "${ir.konkur.planner.ui.components.Pct.of(correct.toDouble() / tests)} درست" else null, pxTone(0xFF1E88E5), Modifier.weight(1f))
+            StatTile("صفحه", Fa.digits(days.sumOf { it.pages }), null, pxTone(0xFF8E5CF0), Modifier.weight(1f))
         }
         Spacer(Modifier.height(10.dp))
         // v7 blocker: attempts and «برگرد سر درس» minutes, never shaming
@@ -191,7 +192,7 @@ fun ReportScreen(vm: MainViewModel, week: Boolean, onBack: () -> Unit, go: (Stri
                 days.forEach { d ->
                     val f = if (d.planned > 0) d.done.toFloat() / d.planned else 0f
                     HBar(Fa.weekday(LocalDate.ofEpochDay(d.day).dayOfWeek), f, "${Fa.durationShort(d.done)} از ${Fa.durationShort(d.planned)}",
-                        if (f >= 0.75f) Color(0xFF2BB673) else if (f >= 0.4f) Color(0xFFF2A93B) else Color(0xFFE5484D))
+                        if (f >= 0.75f) pxTone(0xFF2BB673) else if (f >= 0.4f) pxTone(0xFFF2A93B) else pxTone(0xFFE5484D))
                 }
             }
         }
@@ -379,7 +380,7 @@ fun NahaeiScreen(vm: MainViewModel, onBack: () -> Unit, go: (String) -> Unit) {
                     Text(if (r.coefficient > 0) Fa.text("%.1f".format(r.coefficient)) else "—", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                     Text(Fa.text("%.1f".format(r.difficulty)), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                     Text(ir.konkur.planner.ui.components.Pct.of(r.share), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
-                        color = if (hi) Color(0xFFE5484D) else MaterialTheme.colorScheme.onSurface)
+                        color = if (hi) pxTone(0xFFE5484D) else MaterialTheme.colorScheme.onSurface)
                     Text(Fa.digits(r.minutes), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 }
             }
@@ -616,7 +617,7 @@ fun PermissionsScreen(onBack: () -> Unit) {
             KCard(Modifier.fillMaxWidth().padding(vertical = 5.dp).tap { runCatching { ctx.startActivity(p.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (p.granted) Icons.Filled.CheckCircle else Icons.Filled.ErrorOutline, null,
-                        tint = if (p.granted) Color(0xFF2BB673) else if (p.important) Color(0xFFE5484D) else Color(0xFFF2A93B))
+                        tint = if (p.granted) pxTone(0xFF2BB673) else if (p.important) pxTone(0xFFE5484D) else pxTone(0xFFF2A93B))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(p.title, style = MaterialTheme.typography.titleSmall)

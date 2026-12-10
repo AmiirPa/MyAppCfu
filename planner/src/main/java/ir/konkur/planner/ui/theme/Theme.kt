@@ -281,6 +281,7 @@ fun KonkurTheme(
             surfaceContainerLow = Color(0xFF0A0A0C), surfaceContainer = Color(0xFF101013), surfaceContainerHigh = Color(0xFF16161A),
             surfaceContainerHighest = Color(0xFF1C1C21)) else d
     } else tonalColorScheme(a.c1, dark, amoled) // یک رنگ پایه ← طرح تُنال کامل (پالت‌های دستی قدیمی کنار رفتند)
+    PxToneSync(cs)
     // v9: the gradient carries white text (buttons, header cards, selected segments) in light AND dark mode, so both
     // ends are darkened until white reads ≥ 4.6:1 (amber/saffron/lime ends were 1.6–2.6:1; dynamic dark primary ~1.5:1)
     // Expressive: «گرادیان» قدیمی حالا یک رنگ تخت است (رنگ اصلی، تیره‌شده تا متن سفید روی آن خوانا بماند)

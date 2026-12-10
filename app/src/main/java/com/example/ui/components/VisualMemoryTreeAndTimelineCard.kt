@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import com.example.ui.components.gestures.canvasPanZoom
 
 import androidx.compose.animation.AnimatedContent
@@ -162,7 +163,7 @@ data class StepByStepGrammarScenario(
 fun VisualMemoryTreeAndTimelineCard(
     lesson: ZeroLesson? = null,
     subjectIdFilter: String? = lesson?.normalizedSubjectId(),
-    accentColor: Color = Color(0xFF2563EB),
+    accentColor: Color = pxTone(0xFF2563EB),
     modifier: Modifier = Modifier
 ) {
     val normalizedSub = subjectIdFilter?.trim()?.lowercase()
@@ -267,7 +268,7 @@ fun VisualMemoryTreeAndTimelineCard(
                             Icon(
                                 imageVector = Icons.Default.AccountTree,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = pxTone(0xFFFFFFFF),
                                 modifier = Modifier.size(26.dp)
                             )
                         }
@@ -322,7 +323,7 @@ fun VisualMemoryTreeAndTimelineCard(
                                 ) {
                                     val singleSubjectTabs = listOf(
                                         "🌳 ۱. نمودار درختی این درس (Zoom/Pan)" to accentColor,
-                                        "🎬 ۲. انیمیشن مرحله‌به‌مرحله این درس" to Color(0xFF2563EB)
+                                        "🎬 ۲. انیمیشن مرحله‌به‌مرحله این درس" to pxTone(0xFF2563EB)
                                     )
                                     singleSubjectTabs.forEachIndexed { idx, (label, tabColor) ->
                                         val selected = selectedMainTab == idx
@@ -367,10 +368,10 @@ fun VisualMemoryTreeAndTimelineCard(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 val tabs = listOf(
-                                    "🏛️ درختواره تاریخ (Zoom/Pan)" to Color(0xFFD97706),
-                                    "🕌 درختواره عربی و ۱۴ صیغه (Zoom/Pan)" to Color(0xFF059669),
-                                    "📐 درختواره ریاضی، فنون، زبان و انسانی (Zoom/Pan)" to Color(0xFF7C3AED),
-                                    "🎬 انیمیشن صیغه‌ها، زبان، ریاضی و فنون" to Color(0xFF2563EB)
+                                    "🏛️ درختواره تاریخ (Zoom/Pan)" to pxTone(0xFFD97706),
+                                    "🕌 درختواره عربی و ۱۴ صیغه (Zoom/Pan)" to pxTone(0xFF059669),
+                                    "📐 درختواره ریاضی، فنون، زبان و انسانی (Zoom/Pan)" to pxTone(0xFF7C3AED),
+                                    "🎬 انیمیشن صیغه‌ها، زبان، ریاضی و فنون" to pxTone(0xFF2563EB)
                                 )
                                 tabs.forEachIndexed { idx, (label, tabColor) ->
                                     val selected = selectedMainTab == idx
@@ -463,7 +464,7 @@ private fun InteractiveZoomPanTreeExplorer(
                         text = tree.tabLabel,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                        color = if (isSelected) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -683,12 +684,12 @@ private fun InteractiveZoomPanTreeExplorer(
                                 text = "🌳 ${activeTree.rootTitle}",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Black,
-                                color = Color.White
+                                color = pxTone(0xFFFFFFFF)
                             )
                             Text(
                                 text = activeTree.rootSubtitle,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.9f)
+                                color = pxTone(0xFFFFFFFF).copy(alpha = 0.9f)
                             )
                         }
                     }
@@ -721,7 +722,7 @@ private fun InteractiveZoomPanTreeExplorer(
                                         text = BidiFormatter.formatMixedPersianText(branch.badge),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) Color.White.copy(alpha = 0.9f) else branch.color,
+                                        color = if (isSelected) pxTone(0xFFFFFFFF).copy(alpha = 0.9f) else branch.color,
                                         textAlign = TextAlign.Center,
                                         maxLines = 1
                                     )
@@ -729,7 +730,7 @@ private fun InteractiveZoomPanTreeExplorer(
                                         text = BidiFormatter.formatMixedPersianText(branch.title),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Black,
-                                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                        color = if (isSelected) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onSurface,
                                         textAlign = TextAlign.Center,
                                         maxLines = 2
                                     )
@@ -930,7 +931,7 @@ private fun StepByStepComposeGrammarAnimator(
                         text = "${sc.categoryBadge}: ${sc.title}",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                        color = if (isSelected) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -998,7 +999,7 @@ private fun StepByStepComposeGrammarAnimator(
                                 Icon(
                                     imageVector = if (isAutoPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                                     contentDescription = if (isAutoPlaying) "توقف" else "پخش خودکار",
-                                    tint = Color.White,
+                                    tint = pxTone(0xFFFFFFFF),
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -1006,7 +1007,7 @@ private fun StepByStepComposeGrammarAnimator(
                                     text = if (isAutoPlaying) "توقف" else "پخش انیمیشن",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = pxTone(0xFFFFFFFF)
                                 )
                             }
                         }
@@ -1051,7 +1052,7 @@ private fun StepByStepComposeGrammarAnimator(
                                     text = BidiFormatter.formatMixedPersianText("گام ${frame.stepNumber}"),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isCurrent) Color.White else activeScenario.accentColor
+                                    color = if (isCurrent) pxTone(0xFFFFFFFF) else activeScenario.accentColor
                                 )
                             }
                         }
@@ -1124,12 +1125,12 @@ private fun StepByStepComposeGrammarAnimator(
                                             text = token.text,
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Black,
-                                            color = if (token.isHighlighted) Color.White else token.color
+                                            color = if (token.isHighlighted) pxTone(0xFFFFFFFF) else token.color
                                         )
                                         BiDiText(
                                             text = token.roleLabel,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = if (token.isHighlighted) Color.White.copy(alpha = 0.92f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = if (token.isHighlighted) pxTone(0xFFFFFFFF).copy(alpha = 0.92f) else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -1173,13 +1174,13 @@ private fun buildHistoryZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
         tabLabel = "۱. درختواره ایران باستان (دهم)",
         rootTitle = "سلسله‌های ایران باستان (تاریخ دهم)",
         rootSubtitle = "از ۷۰۸ ق.م (مادها) تا ۶۵۱ م (سقوط ساسانیان)",
-        rootColor = Color(0xFFD97706),
+        rootColor = pxTone(0xFFD97706),
         branches = listOf(
             ZoomPanTreeBranch(
                 id = "medes",
                 title = "مادها",
                 badge = "۷۰۸ تا ۵۵۰ ق.م",
-                color = Color(0xFFD97706),
+                color = pxTone(0xFFD97706),
                 detailRule = "بنیان‌گذار: دیاکو • پایتخت: هگمتانه (همدان) • هووخشتره با اتحاد بابل در ۶۱۲ ق.م امپراتوری آشور (نینوا) را نابود کرد.",
                 memoryCode = "🔑 کد رمزی ماد: «دیاکو در همدان + هووخشتره فاتح نینوا (۶۱۲ ق.م)»",
                 leaves = listOf(
@@ -1191,7 +1192,7 @@ private fun buildHistoryZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "achaemenids",
                 title = "هخامنشیان",
                 badge = "۵۵۰ تا ۳۳۰ ق.م",
-                color = Color(0xFF0284C7),
+                color = pxTone(0xFF0284C7),
                 detailRule = "کوروش بزرگ (منشور حقوق بشر و فتح بابل ۵۳۹ ق.م) • داریوش اول (شهربانی/ساتراپی، بازرسان چشم و گوش شاه، سکه دریک و راه شاهی).",
                 memoryCode = "🔑 کد رمزی هخامنشی: «کوروش ۵۳۹ بابل • داریوش = دریک + ساتراپ + راه شاهی»",
                 leaves = listOf(
@@ -1203,7 +1204,7 @@ private fun buildHistoryZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "parthians",
                 title = "اشکانیان",
                 badge = "۲۴۷ ق.م تا ۲۲۴ م",
-                color = Color(0xFF7C3AED),
+                color = pxTone(0xFF7C3AED),
                 detailRule = "بنیان‌گذار: ارشک • طولانی‌ترین سلسله ایران (۴۷۱ سال) • حکومت غیرمتمرکز ملوک‌الطوایفی • مجلس مهستان • پیروزی سورنا بر کراسوس در حران (۵۳ ق.م).",
                 memoryCode = "🔑 کد رمزی اشکانی: «مهستان + ملوک‌الطوایفی + سورنا در حران (۵۳ ق.م)»",
                 leaves = listOf(
@@ -1215,7 +1216,7 @@ private fun buildHistoryZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "sasanians",
                 title = "ساسانیان",
                 badge = "۲۲۴ تا ۶۵۱ م",
-                color = Color(0xFFDC2626),
+                color = pxTone(0xFFDC2626),
                 detailRule = "بنیان‌گذار: اردشیر بابکان • پایتخت: تیسفون • دین رسمی زرتشت (کرتیر) • اسارت والریان توسط شاپور اول • اصلاحات مالیاتی انوشیروان و جندی‌شاپور.",
                 memoryCode = "🔑 کد رمزی ساسانی: «اردشیر تیسفون + شاپور و والریان + انوشیروان و جندی‌شاپور»",
                 leaves = listOf(
@@ -1230,13 +1231,13 @@ private fun buildHistoryZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
         tabLabel = "۲. درختواره ایران اسلامی (یازدهم)",
         rootTitle = "حکومت‌های ایران اسلامی (تاریخ یازدهم)",
         rootSubtitle = "از طاهریان (۲۰۵ ق) تا صفویه (۹۰۷ ق)",
-        rootColor = Color(0xFF059669),
+        rootColor = pxTone(0xFF059669),
         branches = listOf(
             ZoomPanTreeBranch(
                 id = "tahir_saffar_saman",
                 title = "طاهریان، صفاریان، سامانیان",
                 badge = "قرن ۳ و ۴ ق",
-                color = Color(0xFF059669),
+                color = pxTone(0xFF059669),
                 detailRule = "طاهریان (نیشابور، نخستین حکومت نیمه‌مستقل) • صفاریان (یعقوب لیث در سیستان، احیای زبان فارسی) • سامانیان (بخارا، وزیران دانشمند و رودکی/ابن‌سینا).",
                 memoryCode = "🔑 کد رمزی ترتیب: «طاص» = طاهری (نیشابور) ➔ صفاری (زرنج) ➔ سامانی (بخارا)",
                 leaves = listOf(
@@ -1248,7 +1249,7 @@ private fun buildHistoryZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "buyid_ghazna_seljuk",
                 title = "آل‌بویه، غزنویان، سلجوقیان",
                 badge = "قرن ۴ تا ۶ ق",
-                color = Color(0xFF2563EB),
+                color = pxTone(0xFF2563EB),
                 detailRule = "آل‌بویه (حکومت شیعی، فتح بغداد ۳۳۴ ق) • غزنویان (محمود غزنوی و لشکرکشی به هند) • سلجوقیان (طغرل، خواجه نظام‌الملک، مدارس نظامیه و ملازگرد ۴۶۳ ق).",
                 memoryCode = "🔑 کد رمزی: «آل‌بویه ۳۳۴ بغداد • سلجوقی ۴۶۳ ملازگرد + خواجه نظام‌الملک»",
                 leaves = listOf(
@@ -1260,7 +1261,7 @@ private fun buildHistoryZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "khwarazm_ilkhan_safavid",
                 title = "خوارزمشاهیان، ایلخانان، صفویه",
                 badge = "قرن ۷ تا ۱۰ ق",
-                color = Color(0xFF9333EA),
+                color = pxTone(0xFF9333EA),
                 detailRule = "حادثه اترار (۶۱۶ ق) و حمله مغول • ایلخانان (رصدخانه مراغه با خواجه نصیر و اصلاحات غازان‌خان با رشیدالدین فضل‌الله) • شاه اسماعیل صفوی (۹۰۷ ق تبریز).",
                 memoryCode = "🔑 کد رمزی: «اترار ۶۱۶ ق ➔ مراغه خواجه نصیر ➔ غازان‌خان ➔ ۹۰۷ ق صفویه»",
                 leaves = listOf(
@@ -1275,13 +1276,13 @@ private fun buildHistoryZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
         tabLabel = "۳. درختواره معاصر و عهدنامه‌ها (دوازدهم)",
         rootTitle = "تاریخ معاصر ایران (قاجار، پهلوی و انقلاب)",
         rootSubtitle = "عهدنامه‌ها، مشروطه (۱۲۸۵)، نفت (۱۳۲۹) و انقلاب (۱۳۵۷)",
-        rootColor = Color(0xFFE11D48),
+        rootColor = pxTone(0xFFE11D48),
         branches = listOf(
             ZoomPanTreeBranch(
                 id = "qajar_treaties",
                 title = "قاجار و مشروطه",
                 badge = "۱۸۱۳ تا ۱۲۸۵ ش",
-                color = Color(0xFFE11D48),
+                color = pxTone(0xFFE11D48),
                 detailRule = "گلستان (۱۸۱۳ م / ۱۱۹۲ ش: قفقاز و حق کشتیرانی خزر) • ترکمانچای (۱۸۲۸ م / ۱۲۰۶ ش: ایروان و نخجوان + کاپیتولاسیون) • پاریس (۱۸۵۷ م: هرات) • مشروطه (۱۴ مرداد ۱۲۸۵).",
                 memoryCode = "🔑 کد رمزی: «گلستان = خزر • ترکمانچای = ارس و کاپیتولاسیون • پاریس = هرات»",
                 leaves = listOf(
@@ -1293,7 +1294,7 @@ private fun buildHistoryZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "pahlavi_first",
                 title = "کودتا و پهلوی اول",
                 badge = "۱۲۹۹ تا ۱۳۲۰ ش",
-                color = Color(0xFFD97706),
+                color = pxTone(0xFFD97706),
                 detailRule = "کودتای ۳ اسفند ۱۲۹۹ (سیدضیاء و رضاخان) • انقراض قاجار (آبان ۱۳۰۴) • دانشگاه تهران (۱۳۱۳) • واقعه مسجد گوهرشاد (تیر ۱۳۱۴) • اشغال ایران (۳ شهریور ۱۳۲۰).",
                 memoryCode = "🔑 کد رمزی: «۱۲۹۹ کودتا • ۱۳۰۴ پهلوی • ۱۳۱۴ گوهرشاد • ۱۳۲۰ اشغال متفقین»",
                 leaves = listOf(
@@ -1305,7 +1306,7 @@ private fun buildHistoryZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "oil_to_revolution",
                 title = "نفت ملی تا انقلاب",
                 badge = "۱۳۲۹ تا ۱۳۵۷ ش",
-                color = Color(0xFF0D9488),
+                color = pxTone(0xFF0D9488),
                 detailRule = "ملی شدن صنعت نفت (۲۹ اسفند ۱۳۲۹ — مصدق و کاشانی) • قیام ۳۰ تیر ۱۳۳۱ • کودتای ۲۸ مرداد ۱۳۳۲ (آژاکس) • قیام ۱۵ خرداد ۱۳۴۲ • پیروزی انقلاب (۲۲ بهمن ۱۳۵۷).",
                 memoryCode = "🔑 کد رمزی: «۲۹ اسفند ۲۹ نفت • ۳۰ تیر ۳۱ • ۲۸ مرداد ۳۲ کودتا • ۱۵ خرداد ۴۲»",
                 leaves = listOf(
@@ -1323,13 +1324,13 @@ private fun buildArabicZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
         tabLabel = "۰. درختواره ۱۴ صیغه با ۵ انگشت دست (از زیر صفر)",
         rootTitle = "شجره‌نامه تصویری ۱۴ صیغه عربی (ماضی، مضارع، امر و نهی)",
         rootSubtitle = "تشخیص ۱ ثانیه‌ای صیغه فقط از روی حرف اول و آخر فعل (بدون نیاز به معنی)",
-        rootColor = Color(0xFF047857),
+        rootColor = pxTone(0xFF047857),
         branches = listOf(
             ZoomPanTreeBranch(
                 id = "sigha_ghayeb",
                 title = "۱. غایب (او / آن‌ها)",
                 badge = "انگشت شست و اشاره",
-                color = Color(0xFF0284C7),
+                color = pxTone(0xFF0284C7),
                 detailRule = "غایب یعنی کسی که حضور ندارد (او / آن‌ها):\n• ماضی: ذَهَبَ (او مرد رفت)، ذَهَبَتْ (او زن رفت)، ذَهَبا/ذَهَبَتا (آن دو رفتند)، ذَهَبوا (آن مردان رفتند)، ذَهَبْنَ (آن زنان رفتند).\n• مضارع: یَذْهَبُ (می‌رود مرد)، تَذْهَبُ (می‌رود زن)، یَذْهَبونَ (می‌روند مردان)، یَذْهَبْنَ (می‌روند زنان).",
                 memoryCode = "🔑 کد ۱ ثانیه‌ای غایب: «ـوا و یـ...ونَ = آن‌ها (مردان) • ـَتْ = او زن در گذشته • یـ اول فعل = غایب!»",
                 leaves = listOf(
@@ -1341,7 +1342,7 @@ private fun buildArabicZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "sigha_mokhatab",
                 title = "۲. مخاطب (تو / شما)",
                 badge = "انگشت وسط و حلقه",
-                color = Color(0xFFD97706),
+                color = pxTone(0xFFD97706),
                 detailRule = "مخاطب یعنی کسی که روبه‌روی توست (تو / شما):\n• ماضی با «ت» در آخر: ذَهَبْتَ (تو مرد رفتی)، ذَهَبْتِ (تو زن رفتی)، ذَهَبْتُما (شما دو نفر)، ذَهَبْتُمْ (شما مردان رفتید)، ذَهَبْتُنَّ (شما زنان).\n• مضارع با «تـ» در اول: تَذْهَبُ (می‌روی مرد)، تَذْهَبینَ (می‌روی زن)، تَذْهَبونَ (می‌روید شما).",
                 memoryCode = "🔑 کد ۱ ثانیه‌ای مخاطب: «ـتَ = تو مرد • ـتِ / تـ...ینَ = تو زن • ـتُم / تـ...ونَ = شما!»",
                 leaves = listOf(
@@ -1353,7 +1354,7 @@ private fun buildArabicZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "sigha_motakallem_amr",
                 title = "۳. متکلم (من/ما) + امر و نهی",
                 badge = "انگشت کوچک",
-                color = Color(0xFFE11D48),
+                color = pxTone(0xFFE11D48),
                 detailRule = "متکلم یعنی گوینده (من و ما):\n• ماضی: ذَهَبْتُ (من رفتم)، ذَهَبْنا (ما رفتیم).\n• مضارع: أَذْهَبُ (من می‌روم)، نَذْهَبُ (ما می‌رویم).\n• امر و نهی: إِذْهَبْ / إِذْهَبوا (برو / بروید!) • لا تَذْهَبْ / لا تَذْهَبوا (نرو / نروید!).",
                 memoryCode = "🔑 کد ۱ ثانیه‌ای متکلم: «ـتُ = من رفتم • أَ = من می‌روم • ـنا = ما رفتیم • نَـ = ما می‌رویم!»",
                 leaves = listOf(
@@ -1368,13 +1369,13 @@ private fun buildArabicZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
         tabLabel = "۱. درختواره جامع اعراب و نقش‌ها",
         rootTitle = "شجره‌نامه نقش‌ها و اعراب در جمله عربی",
         rootSubtitle = "تشخیص ۳ ثانیه‌ای مرفوع (ـُ)، منصوب (ـَ) و مجرور (ـِ)",
-        rootColor = Color(0xFF059669),
+        rootColor = pxTone(0xFF059669),
         branches = listOf(
             ZoomPanTreeBranch(
                 id = "marfooat",
                 title = "مرفوعات (ـُ / ونَ)",
                 badge = "ضمه و تنوین رفع",
-                color = Color(0xFF0284C7),
+                color = pxTone(0xFF0284C7),
                 detailRule = "هر اسمی که کار را انجام دهد (فاعل)، جانشین فاعل در فعل مجهول (نایب فاعل)، دو رکن جمله اسمیه (مبتدا و خبر)، اسمِ کانَ و خبرِ إِنَّ مرفوع است.",
                 memoryCode = "🔑 کد رمزی مرفوعات: «فاعل + نایب فاعل + مبتدا و خبر + اسم کان + خبر إنّ = همیشه مرفوع!»",
                 leaves = listOf(
@@ -1386,7 +1387,7 @@ private fun buildArabicZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "mansoobat",
                 title = "منصوبات (ـَ / ینَ)",
                 badge = "فتحه و تنوین نصب",
-                color = Color(0xFFE11D48),
+                color = pxTone(0xFFE11D48),
                 detailRule = "مفعول‌به (چه چیزی را؟)، حال (چگونه؟ مشتق نکره)، تمییز (رفع ابهام عدد/نسبت)، مفعول مطلق (مصدر هم‌ریشه فعل)، مستثنی بعد از إلّا، اسمِ إِنَّ و خبرِ کانَ.",
                 memoryCode = "🔑 کد رمزی منصوبات: «مفعول + حال + تمییز + اسم إنّ + خبر کان + اسم لای نفی جنس = منصوب!»",
                 leaves = listOf(
@@ -1398,7 +1399,7 @@ private fun buildArabicZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "majroorat",
                 title = "مجرورات (ـِ / ینَ)",
                 badge = "کسره و تنوین جر",
-                color = Color(0xFF059669),
+                color = pxTone(0xFF059669),
                 detailRule = "فقط در ۲ حالت اسم مجرور می‌شود: ۱. بعد از حروف جر (مِن، إلی، عَن، عَلی، فی، بِـ، کَـ، لِـ) • ۲. مضاف‌الیه (اسم دوم در ترکیب اضافی، بعد از اسم بدون ال و تنوین).",
                 memoryCode = "🔑 کد رمزی مجرورات: «حرف جر + مضاف‌الیه = فقط همین ۲ مورد کسره (ـِ) می‌گیرند!»",
                 leaves = listOf(
@@ -1413,13 +1414,13 @@ private fun buildArabicZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
         tabLabel = "۲. درختواره ۸ باب ثلاثی مزید و مشتقات",
         rootTitle = "ماشین تشخیص ۸ باب مزید و مشتقات عربی",
         rootSubtitle = "فرمول چشمی ماضی، مضارع، مصدر و اسم فاعل/مفعول",
-        rootColor = Color(0xFF7C3AED),
+        rootColor = pxTone(0xFF7C3AED),
         branches = listOf(
             ZoomPanTreeBranch(
                 id = "abwab_hamza_shadda",
                 title = "إفعال، تفعیل، مفاعلة",
                 badge = "مضارع با «یُـ»",
-                color = Color(0xFF2563EB),
+                color = pxTone(0xFF2563EB),
                 detailRule = "هر ۳ باب در مضارع با «یُـ» شروع می‌شوند! إفعال (أَفْعَلَ/یُفْعِلُ/إِفْعال) • تفعیل (فَعَّلَ/یُفَعِّلُ/تَفْعیل) • مفاعلة (فاعَلَ/یُفاعِلُ/مُفاعَلَة).",
                 memoryCode = "🔑 کد رمزی: «دیدن یُـ در اول مضارع = یکی از ۳ باب إفعال، تفعیل یا مفاعلة (یا مجهول)!»",
                 leaves = listOf(
@@ -1431,7 +1432,7 @@ private fun buildArabicZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "abwab_ta_starting",
                 title = "تفعّل و تفاعل",
                 badge = "مصدر با ضمه قبل از آخر",
-                color = Color(0xFFD97706),
+                color = pxTone(0xFFD97706),
                 detailRule = "تفعّل (تَفَعَّلَ/یَتَفَعَّلُ/تَفَعُّل) و تفاعل (تَفاعَلَ/یَتَفاعَلُ/تَفاعُل): تنها باب‌هایی هستند که مصدرشان با «تَـ» شروع شده و حرف یکی مانده به آخرش ضمه (ـُ) دارد!",
                 memoryCode = "🔑 تله کنکور: «تَعَلُّم و تَعاوُن فعل مضارع نیستند؛ مصدر باب تفعّل و تفاعل هستند!»",
                 leaves = listOf(
@@ -1443,7 +1444,7 @@ private fun buildArabicZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "abwab_hamza_wasl",
                 title = "افتعال، انفعال، استفعال",
                 badge = "همزه وصل «اِ»",
-                color = Color(0xFF059669),
+                color = pxTone(0xFF059669),
                 detailRule = "افتعال (اِفْتَعَلَ: ت بعد از حرف اول ریشه مثل اِکْتَسَبَ) • انفعال (اِنْفَعَلَ: ن قبل از ریشه، معنی مجهول مثل اِنْکَسَرَ) • استفعال (اِسْتَفْعَلَ: پیشوند استـ مثل اِسْتَغْفَرَ).",
                 memoryCode = "🔑 کد رمزی: «اِنْـ = انفعال (مجهول) • اِسْتـ = استفعال (طلب) • ت وسط = افتعال»",
                 leaves = listOf(
@@ -1461,13 +1462,13 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
         tabLabel = "۱. درختواره زبان انگلیسی (از زیر صفر تا نهایی)",
         rootTitle = "شجره‌نامه تصویری زبان انگلیسی (جمله‌سازی، زمان‌ها و گرامر)",
         rootSubtitle = "فرمول قطار ۳ واگنه S+V+O، ۸ زمان، مجهول، شرطی و Tag Question",
-        rootColor = Color(0xFF0284C7),
+        rootColor = pxTone(0xFF0284C7),
         branches = listOf(
             ZoomPanTreeBranch(
                 id = "eng_train_tenses",
                 title = "قطار جمله‌سازی و زمان‌ها",
                 badge = "Subject + Verb + Object",
-                color = Color(0xFF0284C7),
+                color = pxTone(0xFF0284C7),
                 detailRule = "در انگلیسی برعکس فارسی، «فعل» بلافاصله بعد از «فاعل» می‌آید: Subject (فاعل) + Verb (فعل) + Object (مفعول) + Place (مکان) + Time (زمان).\n• حال ساده: V / V+s (every day)\n• گذشته ساده: V-ed / V2 (yesterday, last, ago)\n• ماضی نقلی: have/has + P.P. (since, for, already, yet)\n• ماضی بعید: had + P.P. (قبل از گذشته ساده با before/after/because).",
                 memoryCode = "🔑 کد رمزی زمان‌ها: «yesterday = گذشته ساده • since/for = have/has + P.P. • before/after با گذشته = had + P.P.!»",
                 leaves = listOf(
@@ -1479,7 +1480,7 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "eng_passive_tag",
                 title = "مجهول و Tag Question",
                 badge = "Be + P.P. و آینه",
-                color = Color(0xFFE11D48),
+                color = pxTone(0xFFE11D48),
                 detailRule = "• جملات مجهول (Passive): وقتی شیء بی‌جان اول جمله بیاید یا کلمه «by» بعد از جای خالی باشد ⬅ فرمول قطعی: am/is/are/was/were/been + P.P. (قسمت سوم فعل).\n• دنباله سؤالی (Tag Question): قانون آینه! جمله مثبت ⬅ تگ منفی؛ جمله منفی (یا دارای never, hardly, seldom, little, few) ⬅ تگ مثبت!",
                 memoryCode = "🔑 کد رمزی: «دیدن by = گزینه دارای to be + P.P. • دیدن never/hardly = تگ مثبت!»",
                 leaves = listOf(
@@ -1491,7 +1492,7 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "eng_conditionals_relatives",
                 title = "شرطی ۱ و ۲ + ضمایر موصولی",
                 badge = "If و who/whom/which",
-                color = Color(0xFF059669),
+                color = pxTone(0xFF059669),
                 detailRule = "• شرطی نوع ۱: If + حال ساده ⬅ will/can + فعل ساده.\n• شرطی نوع ۲ (خیالی): If + گذشته ساده (یا were برای همه اشخاص!) ⬅ would/could + فعل ساده.\n• ضمایر موصولی: انسان + فعل = who • انسان + فاعل (ضمیر/اسم) = whom • شیء یا حیوان = which.",
                 memoryCode = "🔑 کد رمزی: «انسان + فعل = who • انسان + فاعل = whom • If I were you = I would...»",
                 leaves = listOf(
@@ -1506,13 +1507,13 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
         tabLabel = "۲. درختواره ضدقفل ریاضی و آمار انسانی",
         rootTitle = "شجره‌نامه تیپ‌شناسی ریاضی و آمار کنکور انسانی",
         rootSubtitle = "شگردهای ۵ ثانیه‌ای بدون فرمول برای معادله، تابع، منطق، دنباله و آمار",
-        rootColor = Color(0xFF1D4ED8),
+        rootColor = pxTone(0xFF1D4ED8),
         branches = listOf(
             ZoomPanTreeBranch(
                 id = "math_eq_func",
                 title = "معادله درجه ۲ و تابع",
                 badge = "پایه دهم و یازدهم",
-                color = Color(0xFF1D4ED8),
+                color = pxTone(0xFF1D4ED8),
                 detailRule = "• معادله ax² + bx + c = 0: اگر جمع ضرایب صفر شد (a+b+c=0) ریشه‌ها ۱ و c/a هستند! اگر a−b+c=0 شد ریشه‌ها −۱ و −c/a هستند! جمع ریشه‌ها S = −b/a و ضرب ریشه‌ها P = c/a.\n• تابع: در زوج‌مرتب‌ها مؤلفه اول تکراری با مؤلفه دوم متفاوت نباشد! دامنه رادیکالی: زیر رادیکال ≥ ۰؛ کسری: مخرج ≠ ۰.",
                 memoryCode = "🔑 کد رمزی: «جمع ضرایب صفر = یکی ۱ و یکی آخر به اول (c/a)!»",
                 leaves = listOf(
@@ -1524,7 +1525,7 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "math_logic_seq",
                 title = "منطق ریاضی و دنباله‌ها",
                 badge = "یازدهم و دوازدهم",
-                color = Color(0xFF7C3AED),
+                color = pxTone(0xFF7C3AED),
                 detailRule = "• منطق ریاضی: گزاره شرطی (p ⟹ q) فقط وقتی نادرست (F) است که p درست (T) و q نادرست (F) باشد!\n• دنباله حسابی: هر جمله با جمع عددی ثابت (d) ساخته می‌شود (2b = a + c).\n• دنباله هندسی: هر جمله با ضرب در عددی ثابت (q) ساخته می‌شود (b² = a × c).",
                 memoryCode = "🔑 کد رمزی: «در دنباله‌ها به جای n عدد ۱ و ۲ بگذار و گزینه‌ها را خط بزن!»",
                 leaves = listOf(
@@ -1536,7 +1537,7 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "math_stats_prob",
                 title = "آمار، واریانس و احتمال",
                 badge = "دهم و دوازدهم",
-                color = Color(0xFF059669),
+                color = pxTone(0xFF059669),
                 detailRule = "• تغییر داده‌ها (y = kx + b): میانگین و میانه در k ضرب و با b جمع می‌شوند؛ اما انحراف معیار فقط در |k| و واریانس در k² ضرب می‌شود (جمع b هیچ اثری ندارد!).\n• شمارش و احتمال: کلمه «وَ» یعنی ضرب (×) و «یا» یعنی جمع (+). احتمالِ حداقل یکی = ۱ منهای احتمالِ هیچ‌کدام.",
                 memoryCode = "🔑 کد رمزی آمار: «جمع و تفریق عدد ثابت، واریانس و انحراف معیار را تکان نمی‌دهد!»",
                 leaves = listOf(
@@ -1551,13 +1552,13 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
         tabLabel = "۳. درختواره علوم و فنون ادبی و عروض",
         rootTitle = "شجره‌نامه جامع علوم و فنون ۱، ۲ و ۳ (آرایه، عروض و سبک)",
         rootSubtitle = "تشخیص چشمی آرایه‌ها، تقطیع ۴ هجای اول و کلیدواژه سبک‌ها",
-        rootColor = Color(0xFF9333EA),
+        rootColor = pxTone(0xFF9333EA),
         branches = listOf(
             ZoomPanTreeBranch(
                 id = "fonoon_bayan",
                 title = "تشبیه، استعاره، مجاز، کنایه",
                 badge = "آرایه‌های بیان (یازدهم)",
-                color = Color(0xFF9333EA),
+                color = pxTone(0xFF9333EA),
                 detailRule = "• تفکیک تشبیه بلیغ و استعاره مکنیه در ترکیب اضافی (Aِ B): جای دو کلمه را برعکس کن و بینشان «مثلِ» بگذار (B مثلِ A است): اگر معنی داد (دریای عشق ⬅ عشق مثل دریاست) = تشبیه بلیغ؛ اگر معنی نداد (دست روزگار ⬅ روزگار مثل دست است!) = استعاره مکنیه.\n• کنایه: جمله یا ترکیبی که معنی ظاهری‌اش مقصود نیست (پشت پا زدن، دهان دوختن).",
                 memoryCode = "🔑 کد رمزی: «برعکس کن + مثلِ بگذار: معنی داد = تشبیه بلیغ • معنی نداد = استعاره مکنیه!»",
                 leaves = listOf(
@@ -1569,7 +1570,7 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "fonoon_badie",
                 title = "اسلوب معادله، ایهام، پارادوکس",
                 badge = "آرایه‌های دوازدهم",
-                color = Color(0xFFE11D48),
+                color = pxTone(0xFFE11D48),
                 detailRule = "• اسلوب معادله: دو مصراع مستقل که بینشان کلمه «همان‌طور که / آری» قرار می‌گیرد و جای دو مصراع قابل تعویض است.\n• متناقض‌نما (پارادوکس): دو واژه متضاد در یک ترکیب به یک چیز نسبت داده شوند (دولتِ فقر، گنجِ غم).\n• ایهام: ۱ واژه با ۲ معنی که هر دو به بیت می‌آید.",
                 memoryCode = "🔑 کد رمزی: «قرار گرفتن همان‌طور که بین دو مصراع = ۱۰۰٪ اسلوب معادله!»",
                 leaves = listOf(
@@ -1581,7 +1582,7 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "fonoon_arooz_styles",
                 title = "عروض ۴ هجایی و ۴ سبک ادبی",
                 badge = "عروض و تاریخ ادبیات",
-                color = Color(0xFFD97706),
+                color = pxTone(0xFFD97706),
                 detailRule = "• عروض: فقط ۴ هجای اول بیت را تقطیع کن! U – – – (مفاعیلن) • – U – – (فاعلاتن) • – – U – (مستفعلن) • U – – (فعولن). اگر وسط مصراع مکث و تقارن داشت = وزن دوری!\n• سبک‌ها: قرن ۴و۵ خراسانی (حماسه و طبیعت) • ۶تا۹ عراقی (عشق و عرفان) • ۱۰تا۱۲ هندی (اسلوب معادله و تک‌بیت) • ۱۳ بازگشت • ۱۴ مشروطه.",
                 memoryCode = "🔑 کد رمزی عروض: «مکث وسط مصراع = وزن دوری • U – – = فعولن (شاهنامه و بوستان)!»",
                 leaves = listOf(
@@ -1596,13 +1597,13 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
         tabLabel = "۴. درختواره فلسفه، منطق، جامعه‌شناسی و اقتصاد",
         rootTitle = "شجره‌نامه دروس تحلیلی انسانی (فلسفه، منطق، جامعه‌شناسی، روان‌شناسی، اقتصاد)",
         rootSubtitle = "کلیدواژه‌های ۱۰۰٪ تضمینی برای شکار تست‌های مفهومی در ۱۰ ثانیه",
-        rootColor = Color(0xFF0D9488),
+        rootColor = pxTone(0xFF0D9488),
         branches = listOf(
             ZoomPanTreeBranch(
                 id = "phil_logic_branch",
                 title = "منطق ۱۰ و فلسفه ۱۱ و ۱۲",
                 badge = "کلیات خمس تا ملاصدرا",
-                color = Color(0xFF6D28D9),
+                color = pxTone(0xFF6D28D9),
                 detailRule = "• منطق ۱۰: کلیات خمس (نوع=انسان، جنس=حیوان، فصل=ناطق، عرض خاص=ضاحک، عرض عام=ماشی) • قیاس استثنایی (فقط وضع مقدم و رفع تالی معتبرند).\n• فلسفه ۱۲: مشاء (ابن‌سینا: عقل استدلالی) • اشراق (سهروردی: عقل + شهود) • حکمت متعالیه (ملاصدرا: اصالت وجود، تشکیک وجود، حرکت جوهری).",
                 memoryCode = "🔑 کد رمزی: «وضع مقدم و رفع تالی = صحیح • ملاصدرا = اصالت وجود و حرکت جوهری!»",
                 leaves = listOf(
@@ -1614,7 +1615,7 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "soc_3_approaches",
                 title = "۳ رویکرد جامعه‌شناسی",
                 badge = "تبیینی، تفسیری، انتقادی",
-                color = Color(0xFF0D9488),
+                color = pxTone(0xFF0D9488),
                 detailRule = "• تبیینی (پوزیتیویستی - کنت و دورکیم): شبیه‌سازی جامعه با طبیعت، کشف قوانین تجربی و کمی، نادیده گرفتن معنا.\n• تفسیری (وبر): فهم معنا و نیت کنشگران، نسبی‌گرایی فرهنگی.\n• انتقادی (مارکس): نقد سلطه و سرمایه‌داری و رهایی محرومان.",
                 memoryCode = "🔑 کد رمزی جامعه‌شناسی: «قانون طبیعی = تبیینی • فهم معنا = تفسیری • نقد سلطه = انتقادی!»",
                 leaves = listOf(
@@ -1626,7 +1627,7 @@ private fun buildAllSubjectsZoomPanTrees(): List<ZoomPanTreeModel> = listOf(
                 id = "psych_econ_branch",
                 title = "روان‌شناسی ۱۱ و اقتصاد ۱۰",
                 badge = "شرطی‌سازی و مسائل اقتصاد",
-                color = Color(0xFFD97706),
+                color = pxTone(0xFFD97706),
                 detailRule = "• روان‌شناسی: شرطی‌سازی کلاسیک پاولف (بازتاب غیرارادی) در برابر کنشی اسکینر (تقویت/تنبیه رفتار ارادی) • تداخل پیش‌گستر (قدیم مانع جدید) و پس‌گستر (جدید مانع قدیم).\n• اقتصاد: سود حسابداری = درآمد − هزینه آشکار • سود اقتصادی = سود حسابداری − هزینه فرصت (پنهان).",
                 memoryCode = "🔑 کد رمزی: «پاولف = غیرارادی • اسکینر = تقویت/تنبیه • سود اقتصادی = کسر هر دو هزینه!»",
                 leaves = listOf(
@@ -1644,16 +1645,16 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
         id = "arabic_8_baabs_mold_anim",
         categoryBadge = "🧱 عربی از زیرِ صفر",
         title = "انیمیشن قالب کیک‌پزی ۸ باب ثلاثی مزید (با ۸ کلمه روزمره فارسی!)",
-        accentColor = Color(0xFF047857),
+        accentColor = pxTone(0xFF047857),
         frames = listOf(
             AnimatedGrammarStepFrame(
                 stepNumber = 1,
                 stepTitle = "گام ۱: فرق «ثلاثی مجرد» و «ثلاثی مزید» چیست؟",
                 formulaBadge = "مجرد = ۳ حرف لُخت (سبز) | مزید = ۳ حرف اصلی (سبز) + حروف اضافه (قرمز)",
                 tokens = listOf(
-                    AnimatedGrammarToken("خَرَجَ (خ+ر+ج)", "ثلاثی مجرد (بیرون رفت)", Color(0xFF059669), true),
-                    AnimatedGrammarToken("+ أَ (اضافه) ➔ أَخْرَجَ", "باب إفعال (اخراج کرد!)", Color(0xFFDC2626), true),
-                    AnimatedGrammarToken("+ اِسْتَـ (اضافه) ➔ اِسْتَخْرَجَ", "باب استفعال (استخراج کرد!)", Color(0xFF7C3AED), true)
+                    AnimatedGrammarToken("خَرَجَ (خ+ر+ج)", "ثلاثی مجرد (بیرون رفت)", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("+ أَ (اضافه) ➔ أَخْرَجَ", "باب إفعال (اخراج کرد!)", pxTone(0xFFDC2626), true),
+                    AnimatedGrammarToken("+ اِسْتَـ (اضافه) ➔ اِسْتَخْرَجَ", "باب استفعال (استخراج کرد!)", pxTone(0xFF7C3AED), true)
                 ),
                 explanation = "«ثلاثی» یعنی ۳ حرفی! وقتی ۳ حرف اصلی (خ-ر-ج) تنها باشند به آن «ثلاثی مجرد» می‌گویند؛ وقتی آن‌ها را در یکی از ۸ قالب آماده بریزیم و حرف اضافه (قرمز) به آن بچسبانیم، به آن «ثلاثی مزید (باب)» می‌گویند!",
                 memoryTrick = "کد ۱ ثانیه‌ای: «مجرد = ۳ حرف تنها • مزید = ۳ حرف اصلی + ۱ تا ۳ حرف اضافه!»"
@@ -1663,9 +1664,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۲: ۳ باب اول که مضارعشان با «یُـ» (ضمه) شروع می‌شود!",
                 formulaBadge = "إفعال (اِخراج) • تفعیل (تَعلیم) • مفاعلة (مُسابِقه) ⬅ مضارع با «یُـ»!",
                 tokens = listOf(
-                    AnimatedGrammarToken("أَخْرَجَ / یُخْرِجُ / إِخْراج", "۱. باب إفعال (رمز: اخراج)", Color(0xFF047857), true),
-                    AnimatedGrammarToken("عَلَّمَ / یُعَلِّمُ / تَعْلیم", "۲. باب تفعیل (رمز: تعلیم - تشدید وسط)", Color(0xFF2563EB), true),
-                    AnimatedGrammarToken("شاهَدَ / یُشاهِدُ / مُشاهَدَة", "۳. باب مفاعلة (رمز: مشاهده - الف دوم)", Color(0xFFD97706), true)
+                    AnimatedGrammarToken("أَخْرَجَ / یُخْرِجُ / إِخْراج", "۱. باب إفعال (رمز: اخراج)", pxTone(0xFF047857), true),
+                    AnimatedGrammarToken("عَلَّمَ / یُعَلِّمُ / تَعْلیم", "۲. باب تفعیل (رمز: تعلیم - تشدید وسط)", pxTone(0xFF2563EB), true),
+                    AnimatedGrammarToken("شاهَدَ / یُشاهِدُ / مُشاهَدَة", "۳. باب مفاعلة (رمز: مشاهده - الف دوم)", pxTone(0xFFD97706), true)
                 ),
                 explanation = "در هر ۳ بابِ إفعال، تفعیل و مفاعلة، فعل مضارع با «یُـ» (ضمه) شروع می‌شود! اگر تشدید وسط داشت = تفعیل؛ اگر الف بعد از حرف اول داشت = مفاعلة؛ اگر هیچ‌کدام را نداشت = إفعال!",
                 memoryTrick = "کد رمزی: «دیدن یُـ در اول مضارع معلوم = شک نکن یکی از ۳ باب إفعال، تفعیل یا مفاعلة است!»"
@@ -1675,8 +1676,8 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۳: ۲ باب خواهر که اولشان «تَـ» دارد (تَفَعُّل و تَفاعُل)",
                 formulaBadge = "تَفَعُّل (تَشَکُّر: ت + تشدید) • تَفاعُل (تَصادُف: ت + الف)",
                 tokens = listOf(
-                    AnimatedGrammarToken("تَعَلَّمَ / یَتَعَلَّمُ / تَعَلُّم", "۴. باب تفعّل (ت + تشدید)", Color(0xFF7C3AED), true),
-                    AnimatedGrammarToken("تَکاتَبَ / یَتَکاتَبُ / تَکاتُب", "۵. باب تفاعل (ت + الف)", Color(0xFFE11D48), true)
+                    AnimatedGrammarToken("تَعَلَّمَ / یَتَعَلَّمُ / تَعَلُّم", "۴. باب تفعّل (ت + تشدید)", pxTone(0xFF7C3AED), true),
+                    AnimatedGrammarToken("تَکاتَبَ / یَتَکاتَبُ / تَکاتُب", "۵. باب تفاعل (ت + الف)", pxTone(0xFFE11D48), true)
                 ),
                 explanation = "هر دو با «تَـ» شروع می‌شوند! اگر وسطش تشدید داشت باب تفعّل (مثل تشکّر) است؛ اگر بعد از حرف اول الف داشت باب تفاعل (مثل تصادف) است. مصدر هر دو با ضمه (تَعَلُّم / تَکاتُب) ساخته می‌شود!",
                 memoryTrick = "تله کنکور: «تَعَلَّمَ (با فتحه) = فعل ماضی • تَعَلُّم (با ضمه) = مصدر!»"
@@ -1686,9 +1687,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۴: ۳ باب با همزه وصل در اول (افتعال، انفعال، استفعال)",
                 formulaBadge = "افتعال (اِحتِرام) • انفعال (اِنفِجار) • استفعال (اِستِخدام)",
                 tokens = listOf(
-                    AnimatedGrammarToken("اِحْتَرَمَ / یَحْتَرِمُ / اِحْتِرام", "۶. باب افتعال (ت بعد از حرف اول ریشه)", Color(0xFF0284C7), true),
-                    AnimatedGrammarToken("اِنْکَسَرَ / یَنْکَسِرُ / اِنْکِسار", "۷. باب انفعال (اِنـ / یَنـ = شد!)", Color(0xFF059669), true),
-                    AnimatedGrammarToken("اِسْتَخْرَجَ / یَسْتَخْرِجُ / اِسْتِخْراج", "۸. باب استفعال (اِسْتَـ / یَسْتَـ)", Color(0xFFD97706), true)
+                    AnimatedGrammarToken("اِحْتَرَمَ / یَحْتَرِمُ / اِحْتِرام", "۶. باب افتعال (ت بعد از حرف اول ریشه)", pxTone(0xFF0284C7), true),
+                    AnimatedGrammarToken("اِنْکَسَرَ / یَنْکَسِرُ / اِنْکِسار", "۷. باب انفعال (اِنـ / یَنـ = شد!)", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("اِسْتَخْرَجَ / یَسْتَخْرِجُ / اِسْتِخْراج", "۸. باب استفعال (اِسْتَـ / یَسْتَـ)", pxTone(0xFFD97706), true)
                 ),
                 explanation = "در باب افتعال یک «ت» بعد از حرف اول ریشه قایم شده (اِحْتَرَمَ)؛ در باب انفعال اولش «اِنـ» دارد و معنی «شدن» می‌دهد (اِنْکَسَرَ = شکسته شد)؛ در باب استفعال اولش «اِسْتَـ» دارد!",
                 memoryTrick = "کد رمزی: «اِنـ = انفعال (شدن) • اِسْتَـ = استفعال • ت بعد از حرف اول = افتعال!»"
@@ -1699,16 +1700,16 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
         id = "english_relative_pronouns_box_anim",
         categoryBadge = "🇬🇧 زبان یازدهم و دوازدهم",
         title = "انیمیشن جعبه‌های چپ و راست در ضمایر موصولی (who / whom / which / whose)",
-        accentColor = Color(0xFF0284C7),
+        accentColor = pxTone(0xFF0284C7),
         frames = listOf(
             AnimatedGrammarStepFrame(
                 stepNumber = 1,
                 stepTitle = "فرمول ۱: وقتی کلمهٔ سمت چپِ جای خالی «شیء یا حیوان» است!",
                 formulaBadge = "[شیء / حیوان: book, car, cat] + 👉 which + [هر چیزی]",
                 tokens = listOf(
-                    AnimatedGrammarToken("The book (کتاب = شیء)", "۱. نگاه به چپِ جای خالی", Color(0xFF059669), true),
-                    AnimatedGrammarToken("👉 which", "پاسخ ۱۰۰٪ قطعی!", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("is on the desk", "ادامه جمله", Color(0xFF64748B), false)
+                    AnimatedGrammarToken("The book (کتاب = شیء)", "۱. نگاه به چپِ جای خالی", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("👉 which", "پاسخ ۱۰۰٪ قطعی!", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("is on the desk", "ادامه جمله", pxTone(0xFF64748B), false)
                 ),
                 explanation = "اصلاً لازم نیست جمله را ترجمه کنی! به کلمه قبل از جای خالی نگاه کن: اگر انسان نبود (شیء، مکان یا حیوان بود مثل book, car, cat, dictionary)، در ۱ ثانیه گزینه «which» را بزن!",
                 memoryTrick = "کد ۱ ثانیه‌ای: «غیرانسان قبل از جای خالی = which!»"
@@ -1718,9 +1719,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "فرمول ۲: وقتی سمت چپ «انسان» و سمت راست «فعل» است!",
                 formulaBadge = "[انسان: man, woman, doctor] + 👉 who + [فعل: is, was, works, helped]",
                 tokens = listOf(
-                    AnimatedGrammarToken("The woman (انسان)", "۱. سمت چپ = آدم", Color(0xFF059669), true),
-                    AnimatedGrammarToken("👉 who", "پاسخ قطعی فاعلی!", Color(0xFF0284C7), true),
-                    AnimatedGrammarToken("helped us (فعل)", "۲. سمت راست = فعل!", Color(0xFF7C3AED), true)
+                    AnimatedGrammarToken("The woman (انسان)", "۱. سمت چپ = آدم", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("👉 who", "پاسخ قطعی فاعلی!", pxTone(0xFF0284C7), true),
+                    AnimatedGrammarToken("helped us (فعل)", "۲. سمت راست = فعل!", pxTone(0xFF7C3AED), true)
                 ),
                 explanation = "اگر قبل از جای خالی انسان بود (The woman, The boy, The teacher) و بلافاصله بعد از جای خالی فعل آمد (is, was, can, works, helped)، گزینه «who» ۱۰۰٪ درست است!",
                 memoryTrick = "کد رمزی: «انسان + who + فعل!»"
@@ -1730,9 +1731,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "فرمول ۳: وقتی سمت چپ «انسان» و سمت راست «فاعل (I/you/we/they...)» است!",
                 formulaBadge = "[انسان (یا حرف اضافه to/with)] + 👉 whom + [فاعل: I, you, we, they, he, she]",
                 tokens = listOf(
-                    AnimatedGrammarToken("The doctor (انسان)", "۱. سمت چپ = آدم", Color(0xFF059669), true),
-                    AnimatedGrammarToken("👉 whom", "پاسخ قطعی مفعولی!", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("we met (ضمیر فاعلی we)", "۲. سمت راست = فاعل!", Color(0xFFD97706), true)
+                    AnimatedGrammarToken("The doctor (انسان)", "۱. سمت چپ = آدم", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("👉 whom", "پاسخ قطعی مفعولی!", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("we met (ضمیر فاعلی we)", "۲. سمت راست = فاعل!", pxTone(0xFFD97706), true)
                 ),
                 explanation = "اگر قبل از جای خالی انسان بود و بعد از جای خالی یک ضمیر فاعلی (I, you, he, she, we, they) یا اسم آمد، یا قبل از جای خالی حرف اضافه (to/with/for) بود، گزینه «whom» درست است!",
                 memoryTrick = "کد رمزی: «انسان + whom + ضمیر فاعلی (I/you/we/they) یا بعد از to/with!»"
@@ -1742,9 +1743,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "فرمول ۴: وقتی بعد از جای خالی «اسمِ بدون a/the (مالکیت)» می‌آید!",
                 formulaBadge = "[انسان / شیء] + 👉 whose (که ...اش) + [اسم ملکی: car, father, name]",
                 tokens = listOf(
-                    AnimatedGrammarToken("The boy (پسر)", "۱. سمت چپ = صاحب", Color(0xFF059669), false),
-                    AnimatedGrammarToken("👉 whose", "پاسخ قطعی ملکی!", Color(0xFF7C3AED), true),
-                    AnimatedGrammarToken("car was stolen (ماشینش)", "۲. سمت راست = اسم بدون a/the!", Color(0xFFE11D48), true)
+                    AnimatedGrammarToken("The boy (پسر)", "۱. سمت چپ = صاحب", pxTone(0xFF059669), false),
+                    AnimatedGrammarToken("👉 whose", "پاسخ قطعی ملکی!", pxTone(0xFF7C3AED), true),
+                    AnimatedGrammarToken("car was stolen (ماشینش)", "۲. سمت راست = اسم بدون a/the!", pxTone(0xFFE11D48), true)
                 ),
                 explanation = "اگر بعد از جای خالی یک اسم بدون a/an/the آمد که متعلق به کلمه قبل است (مثلاً The boy whose car... = پسری که ماشینش...)، گزینه «whose» را بزن!",
                 memoryTrick = "کد رمزی: «انسان + whose + اسمِ لُخت (بدون a/an/the)!»"
@@ -1755,16 +1756,16 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
         id = "arabic_14_sigha_hand_anim",
         categoryBadge = "🖐️ عربی از زیرِ صفر",
         title = "انیمیشن ۱۴ صیغه عربی با کد ۵ انگشت دست و برش رنگی اول و آخر فعل",
-        accentColor = Color(0xFF047857),
+        accentColor = pxTone(0xFF047857),
         frames = listOf(
             AnimatedGrammarStepFrame(
                 stepNumber = 1,
                 stepTitle = "گام ۱: راز طلایی تشخیص ماضی و مضارع در ۱ ثانیه!",
                 formulaBadge = "ماضی = علامت فقط در آخرِ فعل | مضارع = (أ / نـ / یـ / تـ) در اولِ فعل",
                 tokens = listOf(
-                    AnimatedGrammarToken("ذَهَبْـ + ـتُ", "ماضی (نشانه در آخر = رفتم)", Color(0xFF047857), true),
-                    AnimatedGrammarToken("أَ + ـذْهَبُ", "مضارع (نشانه در اول = می‌روم)", Color(0xFF2563EB), true),
-                    AnimatedGrammarToken("سَـ + یَذْهَبُ", "مستقبل (سـ = خواهد رفت)", Color(0xFFD97706), false)
+                    AnimatedGrammarToken("ذَهَبْـ + ـتُ", "ماضی (نشانه در آخر = رفتم)", pxTone(0xFF047857), true),
+                    AnimatedGrammarToken("أَ + ـذْهَبُ", "مضارع (نشانه در اول = می‌روم)", pxTone(0xFF2563EB), true),
+                    AnimatedGrammarToken("سَـ + یَذْهَبُ", "مستقبل (سـ = خواهد رفت)", pxTone(0xFFD97706), false)
                 ),
                 explanation = "اگر اولِ فعل یکی از ۴ حرف «أ، نـ، یـ، تـ» را نداشت، ۱۰۰٪ فعل ماضی (گذشته) است و فقط باید به آخرش نگاه کنی! اگر اولش أ/نـ/یـ/تـ داشت، فعل مضارع (حال/آینده) است!",
                 memoryTrick = "کد ۱ ثانیه‌ای: «ماضی = نگاه به آخر فعل • مضارع = نگاه به اول و آخر فعل!»"
@@ -1774,9 +1775,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۲: انگشت شست و اشاره — غایب (او مرد، او زن، آن‌ها)",
                 formulaBadge = "غایب = کسی که اینجا نیست (او / آن‌ها)",
                 tokens = listOf(
-                    AnimatedGrammarToken("ذَهَبَ / یَذْهَبُ", "او ۱ مرد (رفت / می‌رود)", Color(0xFF0284C7), true),
-                    AnimatedGrammarToken("ذَهَبَتْ / تَذْهَبُ", "او ۱ زن (ـَتْ ساکن در ماضی)", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("ذَهَبوا / یَذْهَبونَ", "آن‌ها مردان (ـوا / یـ...ونَ)", Color(0xFF059669), true)
+                    AnimatedGrammarToken("ذَهَبَ / یَذْهَبُ", "او ۱ مرد (رفت / می‌رود)", pxTone(0xFF0284C7), true),
+                    AnimatedGrammarToken("ذَهَبَتْ / تَذْهَبُ", "او ۱ زن (ـَتْ ساکن در ماضی)", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("ذَهَبوا / یَذْهَبونَ", "آن‌ها مردان (ـوا / یـ...ونَ)", pxTone(0xFF059669), true)
                 ),
                 explanation = "در غایب: بدون پسوند (ذَهَبَ) یعنی «او مرد رفت»؛ «ـَتْ» ساکن (ذَهَبَتْ) یعنی «او زن رفت»؛ «ـوا» در ماضی و «یـ...ونَ» در مضارع یعنی «آن‌ها رفتند / می‌روند».",
                 memoryTrick = "کد رمزی: «ـوا و یـ...ونَ = آن‌ها • ـَتْ (با سکون) = او زن!»"
@@ -1786,9 +1787,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۳: انگشت وسط و حلقه — مخاطب (تو مرد، تو زن، شما)",
                 formulaBadge = "مخاطب = کسی که روبه‌روی توست (همیشه «ت» دارد!)",
                 tokens = listOf(
-                    AnimatedGrammarToken("ذَهَبْتَ / تَذْهَبُ", "تو ۱ مرد (ـتَ / تـ)", Color(0xFFD97706), true),
-                    AnimatedGrammarToken("ذَهَبْتِ / تَذْهَبینَ", "تو ۱ زن (ـتِ / تـ...ینَ)", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("ذَهَبْتُمْ / تَذْهَبونَ", "شما مردان (ـتُم / تـ...ونَ)", Color(0xFF7C3AED), true)
+                    AnimatedGrammarToken("ذَهَبْتَ / تَذْهَبُ", "تو ۱ مرد (ـتَ / تـ)", pxTone(0xFFD97706), true),
+                    AnimatedGrammarToken("ذَهَبْتِ / تَذْهَبینَ", "تو ۱ زن (ـتِ / تـ...ینَ)", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("ذَهَبْتُمْ / تَذْهَبونَ", "شما مردان (ـتُم / تـ...ونَ)", pxTone(0xFF7C3AED), true)
                 ),
                 explanation = "تمام صیغه‌های مخاطب (تو و شما) چه در ماضی و چه در مضارع حرف «ت» دارند! در ماضی «ـتَ/ـتِ/ـتُم» در آخر فعل می‌آید و در مضارع «تـ» در اول فعل می‌آید.",
                 memoryTrick = "کد رمزی: «تَ = تو مرد • تِ / ینَ = تو زن • تُم / تـ...ونَ = شما!»"
@@ -1798,9 +1799,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۴: انگشت کوچک — متکلم (من و ما) + امر و نهی",
                 formulaBadge = "من = (ـتُ / أَ) | ما = (ـنا / نَـ) | امر = حذف تـ و ساکن کردن آخر",
                 tokens = listOf(
-                    AnimatedGrammarToken("ذَهَبْتُ / أَذْهَبُ", "من (رفتم / می‌روم)", Color(0xFF047857), true),
-                    AnimatedGrammarToken("ذَهَبْنا / نَذْهَبُ", "ما (رفتیم / می‌رویم)", Color(0xFF2563EB), true),
-                    AnimatedGrammarToken("اِذْهَبْ / لا تَذْهَبْ", "امر (برو!) و نهی (نرو!)", Color(0xFFE11D48), true)
+                    AnimatedGrammarToken("ذَهَبْتُ / أَذْهَبُ", "من (رفتم / می‌روم)", pxTone(0xFF047857), true),
+                    AnimatedGrammarToken("ذَهَبْنا / نَذْهَبُ", "ما (رفتیم / می‌رویم)", pxTone(0xFF2563EB), true),
+                    AnimatedGrammarToken("اِذْهَبْ / لا تَذْهَبْ", "امر (برو!) و نهی (نرو!)", pxTone(0xFFE11D48), true)
                 ),
                 explanation = "برای «من»: در ماضی «ـتُ» (ذَهَبْتُ = رفتم) و در مضارع «أَ» (أَذْهَبُ = می‌روم). برای «ما»: در ماضی «ـنا» (ذَهَبْنا = رفتیم) و در مضارع «نَـ» (نَذْهَبُ = می‌رویم)!",
                 memoryTrick = "کد طلایی کنکور: «تُ با ضمه = من رفتم • أَ اول مضارع = من می‌روم • نا و نـ = ما!»"
@@ -1811,16 +1812,16 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
         id = "english_visual_train_anim",
         categoryBadge = "🚂 زبان انگلیسی از زیر صفر",
         title = "انیمیشن قطار ۳ واگنه جمله‌سازی و تشخیص تصویری ۸ زمان انگلیسی",
-        accentColor = Color(0xFF0284C7),
+        accentColor = pxTone(0xFF0284C7),
         frames = listOf(
             AnimatedGrammarStepFrame(
                 stepNumber = 1,
                 stepTitle = "گام ۱: قطار ۳ واگنه انگلیسی (برعکس فارسی!)",
                 formulaBadge = "واگن ۱: Subject (فاعل) ➔ واگن ۲: Verb (فعل) ➔ واگن ۳: Object (مفعول)",
                 tokens = listOf(
-                    AnimatedGrammarToken("🚂 Ali (فاعل)", "واگن ۱: چه‌کسی؟", Color(0xFF0284C7), true),
-                    AnimatedGrammarToken("🚃 studies (فعل)", "واگن ۲: چه‌کار می‌کند؟", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("🚋 Arabic (مفعول)", "واگن ۳: چه‌چیزی را؟", Color(0xFF059669), true)
+                    AnimatedGrammarToken("🚂 Ali (فاعل)", "واگن ۱: چه‌کسی؟", pxTone(0xFF0284C7), true),
+                    AnimatedGrammarToken("🚃 studies (فعل)", "واگن ۲: چه‌کار می‌کند؟", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("🚋 Arabic (مفعول)", "واگن ۳: چه‌چیزی را؟", pxTone(0xFF059669), true)
                 ),
                 explanation = "در فارسی می‌گوییم «علی (فاعل) عربی را (مفعول) می‌خواند (فعل آخر جمله)»، اما در انگلیسی فعل همیشه واگن دوم است و بلافاصله بعد از فاعل می‌نشیند!",
                 memoryTrick = "فرمول قطار انگلیسی: «اول فاعل، بلافاصله بعدش فعل، بعدش مفعول، و قید زمان در آخر!»"
@@ -1830,8 +1831,8 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۲: تشخیص زمان حال ساده و حال استمراری با کلیدواژه",
                 formulaBadge = "every day ➔ V / V+s (حال ساده) | now / Look! ➔ am/is/are + ing (استمراری)",
                 tokens = listOf(
-                    AnimatedGrammarToken("She plays (every day)", "حال ساده: سوم‌شخص مفرد + s", Color(0xFF0284C7), true),
-                    AnimatedGrammarToken("She is playing (now)", "حال استمراری: am/is/are + ing", Color(0xFF059669), true)
+                    AnimatedGrammarToken("She plays (every day)", "حال ساده: سوم‌شخص مفرد + s", pxTone(0xFF0284C7), true),
+                    AnimatedGrammarToken("She is playing (now)", "حال استمراری: am/is/are + ing", pxTone(0xFF059669), true)
                 ),
                 explanation = "اگر آخر جمله every day, usually, always دیدی زمان حال ساده است (برای he/she/it فعل s می‌گیرد). اگر now, at the moment, Look! دیدی زمان حال استمراری (am/is/are + ing) است.",
                 memoryTrick = "کد رمزی: «he/she/it در حال ساده عاشق حرف s است! • now = am/is/are + ing»"
@@ -1841,8 +1842,8 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۳: تشخیص گذشته ساده و گذشته استمراری",
                 formulaBadge = "yesterday / last / ago ➔ V-ed / V2 | when / while ➔ was/were + ing",
                 tokens = listOf(
-                    AnimatedGrammarToken("visited / went", "گذشته ساده (با yesterday)", Color(0xFFD97706), true),
-                    AnimatedGrammarToken("was / were studying", "گذشته استمراری (در حین کار دیگر)", Color(0xFF7C3AED), true)
+                    AnimatedGrammarToken("visited / went", "گذشته ساده (با yesterday)", pxTone(0xFFD97706), true),
+                    AnimatedGrammarToken("was / were studying", "گذشته استمراری (در حین کار دیگر)", pxTone(0xFF7C3AED), true)
                 ),
                 explanation = "با دیدن yesterday, last week, 2 days ago گزینه گذشته ساده (-ed یا شکل دوم فعل) را بزن. اگر دو کار در گذشته با when/while قطع شده باشند، کار طولانی‌تر was/were + ing می‌گیرد.",
                 memoryTrick = "کد رمزی: «while + was/were + ing • yesterday/last/ago = گذشته ساده!»"
@@ -1852,8 +1853,8 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۴: ماضی نقلی (have/has + P.P.) در برابر ماضی بعید (had + P.P.)",
                 formulaBadge = "since / for ➔ have/has + P.P. (Vision 2) | before / after + Past ➔ had + P.P. (Vision 3)",
                 tokens = listOf(
-                    AnimatedGrammarToken("have / has lived (since 2020)", "ماضی نقلی: از گذشته تا الان", Color(0xFF059669), true),
-                    AnimatedGrammarToken("had eaten (before he arrived)", "ماضی بعید: گذشتهٔ دورتر!", Color(0xFFE11D48), true)
+                    AnimatedGrammarToken("have / has lived (since 2020)", "ماضی نقلی: از گذشته تا الان", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("had eaten (before he arrived)", "ماضی بعید: گذشتهٔ دورتر!", pxTone(0xFFE11D48), true)
                 ),
                 explanation = "اگر در جمله since یا for دیدی، گزینه have/has + P.P. درست است. اگر در جمله before، after یا because همراه با یک فعل گذشته ساده دیدی، گزینه «had + P.P.» (ماضی بعید) ۱۰۰٪ درست است!",
                 memoryTrick = "کد طلایی امتحان نهایی: «since/for = have/has + P.P. • before/after با گذشته = had + P.P.!»"
@@ -1864,16 +1865,16 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
         id = "math_unlocker_anim",
         categoryBadge = "📐 ریاضی انسانی بدون فرمول",
         title = "انیمیشن ضدقفل دفترچه ریاضی انسانی (معادله، منطق، دنباله و آمار)",
-        accentColor = Color(0xFF1D4ED8),
+        accentColor = pxTone(0xFF1D4ED8),
         frames = listOf(
             AnimatedGrammarStepFrame(
                 stepNumber = 1,
                 stepTitle = "شگرد ۱: حل معادله درجه ۲ در ۳ ثانیه (قانون جمع ضرایب)",
                 formulaBadge = "ax² + bx + c = 0 ➔ اگر a + b + c = 0 شد: ریشه‌ها ۱ و c/a هستند!",
                 tokens = listOf(
-                    AnimatedGrammarToken("2x² - 9x + 7 = 0", "جمع ضرایب: 2 - 9 + 7 = 0 ✅", Color(0xFF1D4ED8), true),
-                    AnimatedGrammarToken("x = 1", "ریشه اول همیشه ۱", Color(0xFF059669), true),
-                    AnimatedGrammarToken("x = 7/2", "ریشه دوم: آخر تقسیم بر اول (c/a)", Color(0xFFE11D48), true)
+                    AnimatedGrammarToken("2x² - 9x + 7 = 0", "جمع ضرایب: 2 - 9 + 7 = 0 ✅", pxTone(0xFF1D4ED8), true),
+                    AnimatedGrammarToken("x = 1", "ریشه اول همیشه ۱", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("x = 7/2", "ریشه دوم: آخر تقسیم بر اول (c/a)", pxTone(0xFFE11D48), true)
                 ),
                 explanation = "بدون دلتا و فرمول! فقط اعداد پشت x² و x و عدد ثابت را جمع کن: ۲ منهای ۹ به اضافه ۷ می‌شود صفر! پس یک جواب ۱ و جواب دیگر ۷/۲ است!",
                 memoryTrick = "کد رمزی: «جمع ضرایب شد صفر؟ یکی ۱، یکی آخر به اول (c/a)!»"
@@ -1883,9 +1884,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "شگرد ۲: منطق ریاضی یازدهم (قانون قول و قرار در p ⟹ q)",
                 formulaBadge = "گزاره شرطی (p ⟹ q) فقط در حالت (T ⟹ F) نادرست است!",
                 tokens = listOf(
-                    AnimatedGrammarToken("T ⟹ F  ≡  F ❌", "تنها حالت نادرست (قول دادی و عمل نکردی!)", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("F ⟹ T  ≡  T ✅", "مقدم نادرست = همیشه درست!", Color(0xFF059669), true),
-                    AnimatedGrammarToken("F ⟹ F  ≡  T ✅", "مقدم نادرست = همیشه درست!", Color(0xFF0284C7), true)
+                    AnimatedGrammarToken("T ⟹ F  ≡  F ❌", "تنها حالت نادرست (قول دادی و عمل نکردی!)", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("F ⟹ T  ≡  T ✅", "مقدم نادرست = همیشه درست!", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("F ⟹ F  ≡  T ✅", "مقدم نادرست = همیشه درست!", pxTone(0xFF0284C7), true)
                 ),
                 explanation = "در تست‌های منطق ریاضی، گزاره شرطی p ⟹ q در همه حالات درست (T) است به جز ۱ حالت: وقتی سمت چپ درست (T) و سمت راست نادرست (F) باشد!",
                 memoryTrick = "کد رمزی: «در شرطی فقط T ⟹ F غلط است؛ بقیه همه درست‌اند!»"
@@ -1895,9 +1896,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "شگرد ۳: آمار دهم (اثر جمع و ضرب روی میانگین و واریانس)",
                 formulaBadge = "داده‌های جدید y = kx + b ➔ واریانس فقط در k² ضرب می‌شود (جمع b بی‌اثر است!)",
                 tokens = listOf(
-                    AnimatedGrammarToken("میانگین جدید = k x̄ + b", "هم ضرب و هم جمع اثر دارد", Color(0xFF0284C7), false),
-                    AnimatedGrammarToken("انحراف معیار جدید = |k| σ", "جمع b هیچ اثری ندارد!", Color(0xFFD97706), true),
-                    AnimatedGrammarToken("واریانس جدید = k² σ²", "فقط در مجذور k ضرب می‌شود!", Color(0xFFE11D48), true)
+                    AnimatedGrammarToken("میانگین جدید = k x̄ + b", "هم ضرب و هم جمع اثر دارد", pxTone(0xFF0284C7), false),
+                    AnimatedGrammarToken("انحراف معیار جدید = |k| σ", "جمع b هیچ اثری ندارد!", pxTone(0xFFD97706), true),
+                    AnimatedGrammarToken("واریانس جدید = k² σ²", "فقط در مجذور k ضرب می‌شود!", pxTone(0xFFE11D48), true)
                 ),
                 explanation = "اگر به همه داده‌ها ۱۰ واحد اضافه کنیم، واریانس و انحراف معیار اصلاً تغییر نمی‌کنند! فقط وقتی داده‌ها در k ضرب شوند، انحراف معیار در |k| و واریانس در k² ضرب می‌شود.",
                 memoryTrick = "کد رمزی: «جمع و تفریق زورش به واریانس و انحراف معیار نمی‌رسد!»"
@@ -1908,15 +1909,15 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
         id = "fonoon_unlocker_anim",
         categoryBadge = "🎭 علوم و فنون و عروض",
         title = "انیمیشن ضدقفل علوم و فنون (تشبیه/استعاره، اسلوب معادله و عروض)",
-        accentColor = Color(0xFF9333EA),
+        accentColor = pxTone(0xFF9333EA),
         frames = listOf(
             AnimatedGrammarStepFrame(
                 stepNumber = 1,
                 stepTitle = "شگرد ۱: تفکیک ۱ ثانیه‌ای تشبیه بلیغ و استعاره مکنیه",
                 formulaBadge = "ترکیب اضافی (Aِ B) را برعکس کن و «مثلِ» بگذار: (B مثلِ A است)",
                 tokens = listOf(
-                    AnimatedGrammarToken("دریایِ عشق ➔ عشق مثلِ دریاست ✅", "معنی داد = تشبیه بلیغ!", Color(0xFF059669), true),
-                    AnimatedGrammarToken("دستِ روزگار ➔ روزگار مثلِ دست است ❌", "معنی نداد = استعاره مکنیه!", Color(0xFFE11D48), true)
+                    AnimatedGrammarToken("دریایِ عشق ➔ عشق مثلِ دریاست ✅", "معنی داد = تشبیه بلیغ!", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("دستِ روزگار ➔ روزگار مثلِ دست است ❌", "معنی نداد = استعاره مکنیه!", pxTone(0xFFE11D48), true)
                 ),
                 explanation = "هر وقت بین تشبیه بلیغ و استعاره مکنیه شک کردی، جای دو کلمه را عوض کن و «مثلِ» بگذار؛ اگر جمله منطقی بود تشبیه است و اگر بی‌معنی شد استعاره مکنیه (تشخیص) است!",
                 memoryTrick = "کد رمزی: «برعکس + مثلِ: معنی داد = تشبیه • معنی نداد = استعاره مکنیه!»"
@@ -1926,9 +1927,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "شگرد ۲: تشخیص اسلوب معادله در ۳ ثانیه (سبک هندی / دوازدهم)",
                 formulaBadge = "مصراع اول (پیام عقلی) + [همان‌طور که / آری] + مصراع دوم (مثال حسی از طبیعت)",
                 tokens = listOf(
-                    AnimatedGrammarToken("عیب پاکان زود بر مردم هویدا می‌شود", "مصراع ۱: حکم اخلاقی", Color(0xFF2563EB), false),
-                    AnimatedGrammarToken("«همان‌طور که / آری»", "پل ارتباطی معادله!", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("موی در شیر خالص زود پیدا می‌شود", "مصراع ۲: مصداق حسی", Color(0xFF059669), true)
+                    AnimatedGrammarToken("عیب پاکان زود بر مردم هویدا می‌شود", "مصراع ۱: حکم اخلاقی", pxTone(0xFF2563EB), false),
+                    AnimatedGrammarToken("«همان‌طور که / آری»", "پل ارتباطی معادله!", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("موی در شیر خالص زود پیدا می‌شود", "مصراع ۲: مصداق حسی", pxTone(0xFF059669), true)
                 ),
                 explanation = "اگر دو مصراع از نظر دستوری کاملاً مستقل باشند، بتوان جای دو مصراع را عوض کرد و بینشان «همان‌طور که» گذاشت، آرایه ۱۰۰٪ اسلوب معادله است!",
                 memoryTrick = "کد رمزی: «دو مصراع مستقل + همان‌طور که = اسلوب معادله (مخصوص صائب تبریزی)!»"
@@ -1938,10 +1939,10 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "شگرد ۳: تقطیع فقط ۴ هجای اول در عروض کنکور!",
                 formulaBadge = "هرگز کل بیت را تقطیع نکن! ۴ هجای اول وزن را لو می‌دهد:",
                 tokens = listOf(
-                    AnimatedGrammarToken("U – – –", "مفاعیلن (بحر هزج)", Color(0xFF0284C7), true),
-                    AnimatedGrammarToken("– U – –", "فاعلاتن (بحر رمل)", Color(0xFF059669), true),
-                    AnimatedGrammarToken("– – U –", "مستفعلن (بحر رجز)", Color(0xFFD97706), true),
-                    AnimatedGrammarToken("U – –", "فعولن (متقارب / شاهنامه)", Color(0xFFE11D48), true)
+                    AnimatedGrammarToken("U – – –", "مفاعیلن (بحر هزج)", pxTone(0xFF0284C7), true),
+                    AnimatedGrammarToken("– U – –", "فاعلاتن (بحر رمل)", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("– – U –", "مستفعلن (بحر رجز)", pxTone(0xFFD97706), true),
+                    AnimatedGrammarToken("U – –", "فعولن (متقارب / شاهنامه)", pxTone(0xFFE11D48), true)
                 ),
                 explanation = "با تقطیع فقط ۴ هجای ابتدایی مصراع اول و بررسی وجود یا عدم وجود مکث در وسط مصراع (وزن دوری)، در کمتر از ۱۰ ثانیه گزینه صحیح عروض پیدا می‌شود.",
                 memoryTrick = "کد رمزی: «مکث وسط مصراع = وزن دوری • شروع با U – – = فعولن!»"
@@ -1952,16 +1953,16 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
         id = "eng_passive",
         categoryBadge = "🌍 زبان دوازدهم",
         title = "تبدیل مرحله‌به‌مرحله معلوم به مجهول (Active ➔ Passive)",
-        accentColor = Color(0xFF2563EB),
+        accentColor = pxTone(0xFF2563EB),
         frames = listOf(
             AnimatedGrammarStepFrame(
                 stepNumber = 1,
                 stepTitle = "کالبدشکافی جمله معلوم (Active)",
                 formulaBadge = "Subject (فاعل) + Verb (فعل) + Object (مفعول)",
                 tokens = listOf(
-                    AnimatedGrammarToken("The mechanic", "۱. فاعل (Subject)", Color(0xFF64748B), false),
-                    AnimatedGrammarToken("repaired", "۲. فعل گذشته ساده", Color(0xFF2563EB), true),
-                    AnimatedGrammarToken("the car", "۳. مفعول (Object)", Color(0xFF059669), true)
+                    AnimatedGrammarToken("The mechanic", "۱. فاعل (Subject)", pxTone(0xFF64748B), false),
+                    AnimatedGrammarToken("repaired", "۲. فعل گذشته ساده", pxTone(0xFF2563EB), true),
+                    AnimatedGrammarToken("the car", "۳. مفعول (Object)", pxTone(0xFF059669), true)
                 ),
                 explanation = "ابتدا ۳ بخش اصلی جمله معلوم را پیدا می‌کنیم: فاعل (The mechanic)، فعل در زمان گذشته ساده (repaired) و مفعول (the car).",
                 memoryTrick = "مفعول همیشه دقیقاً بعد از فعل اصلی قرار دارد!"
@@ -1971,9 +1972,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "پرواز مفعول به ابتدای جمله!",
                 formulaBadge = "Object (مفعول در صدر) + [ ___ ] + by Subject",
                 tokens = listOf(
-                    AnimatedGrammarToken("The car", "مفعول در جایگاه فاعل!", Color(0xFF059669), true),
-                    AnimatedGrammarToken("[ ? Be + P.P. ? ]", "جای خالی فعل مجهول", Color(0xFFD97706), true),
-                    AnimatedGrammarToken("by the mechanic", "فاعل در انتها با by", Color(0xFF64748B), false)
+                    AnimatedGrammarToken("The car", "مفعول در جایگاه فاعل!", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("[ ? Be + P.P. ? ]", "جای خالی فعل مجهول", pxTone(0xFFD97706), true),
+                    AnimatedGrammarToken("by the mechanic", "فاعل در انتها با by", pxTone(0xFF64748B), false)
                 ),
                 explanation = "مفعول (The car) با انیمیشن به اول جمله می‌آید و فاعل قبلی با حرف اضافه «by» به آخر جمله منتقل می‌شود.",
                 memoryTrick = "در کنکور اگر بعد از جای خالی «by + شخص» دیدی، ۱۰۰٪ گزینه مجهول است!"
@@ -1983,10 +1984,10 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "تزریق موتور مجهول (Be + P.P.)",
                 formulaBadge = "Past Passive = was / were + Past Participle (P.P.)",
                 tokens = listOf(
-                    AnimatedGrammarToken("The car", "مفرد (Singular)", Color(0xFF059669), false),
-                    AnimatedGrammarToken("was", "فعل Be گذشته مفرد", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("repaired", "قسمت سوم فعل (P.P.)", Color(0xFF2563EB), true),
-                    AnimatedGrammarToken("by the mechanic.", "قید عامل", Color(0xFF64748B), false)
+                    AnimatedGrammarToken("The car", "مفرد (Singular)", pxTone(0xFF059669), false),
+                    AnimatedGrammarToken("was", "فعل Be گذشته مفرد", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("repaired", "قسمت سوم فعل (P.P.)", pxTone(0xFF2563EB), true),
+                    AnimatedGrammarToken("by the mechanic.", "قید عامل", pxTone(0xFF64748B), false)
                 ),
                 explanation = "چون زمان جمله گذشته ساده و «The car» مفرد است، از «was» به علاوه قسمت سوم فعل (repaired) استفاده می‌کنیم.",
                 memoryTrick = "مجهول بدون یکی از اعضای خانواده Be (am/is/are/was/were/been/be) محال است!"
@@ -1996,10 +1997,10 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "فرمول ۵ زمان مجهول در کنکور و نهایی",
                 formulaBadge = "All Tenses Passive = To Be (هم‌زمان با فعل) + P.P.",
                 tokens = listOf(
-                    AnimatedGrammarToken("am/is/are + P.P.", "حال ساده مجهول", Color(0xFF0284C7), false),
-                    AnimatedGrammarToken("was/were + P.P.", "گذشته ساده مجهول", Color(0xFF2563EB), true),
-                    AnimatedGrammarToken("have/has been + P.P.", "ماضی نقلی مجهول", Color(0xFF059669), true),
-                    AnimatedGrammarToken("will/can be + P.P.", "آینده و مدال مجهول", Color(0xFF7C3AED), false)
+                    AnimatedGrammarToken("am/is/are + P.P.", "حال ساده مجهول", pxTone(0xFF0284C7), false),
+                    AnimatedGrammarToken("was/were + P.P.", "گذشته ساده مجهول", pxTone(0xFF2563EB), true),
+                    AnimatedGrammarToken("have/has been + P.P.", "ماضی نقلی مجهول", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("will/can be + P.P.", "آینده و مدال مجهول", pxTone(0xFF7C3AED), false)
                 ),
                 explanation = "با همین الگو تمام ۵ زمان کتاب دوازدهم در ۳ ثانیه به مجهول تبدیل می‌شوند.",
                 memoryTrick = "کد رمزی: «Yesterday ➔ was/were + P.P. | Since/For ➔ has/have been + P.P.»"
@@ -2010,17 +2011,17 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
         id = "eng_conditionals_tags",
         categoryBadge = "🌍 زبان دوازدهم",
         title = "انیمیشن جملات شرطی (Type 1 & 2) و Tag Questions",
-        accentColor = Color(0xFF7C3AED),
+        accentColor = pxTone(0xFF7C3AED),
         frames = listOf(
             AnimatedGrammarStepFrame(
                 stepNumber = 1,
                 stepTitle = "شرطی نوع اول (ممکن در آینده — Type 1)",
                 formulaBadge = "If + Simple Present (حال ساده) , will / can + Simple Verb",
                 tokens = listOf(
-                    AnimatedGrammarToken("If", "حرف شرط", Color(0xFF7C3AED), false),
-                    AnimatedGrammarToken("you study hard,", "حال ساده (V / V+s)", Color(0xFF059669), true),
-                    AnimatedGrammarToken("you will pass", "will + فعل ساده", Color(0xFF2563EB), true),
-                    AnimatedGrammarToken("the exam.", "ادامه جمله", Color(0xFF64748B), false)
+                    AnimatedGrammarToken("If", "حرف شرط", pxTone(0xFF7C3AED), false),
+                    AnimatedGrammarToken("you study hard,", "حال ساده (V / V+s)", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("you will pass", "will + فعل ساده", pxTone(0xFF2563EB), true),
+                    AnimatedGrammarToken("the exam.", "ادامه جمله", pxTone(0xFF64748B), false)
                 ),
                 explanation = "در شرطی نوع ۱، سمت If همیشه حال ساده است و سمت جواب شرط «will / can / may + فعل ساده» می‌آید.",
                 memoryTrick = "هرگز در جملهٔ دارای If از will استفاده نکن! (If you will study = غلط!)"
@@ -2030,9 +2031,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "شرطی نوع دوم (خیالی در حال — Type 2)",
                 formulaBadge = "If + Simple Past (گذشته ساده / were) , would / could + Simple Verb",
                 tokens = listOf(
-                    AnimatedGrammarToken("If I were you,", "were برای همه ضمایر!", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("I would buy", "would + فعل ساده", Color(0xFF7C3AED), true),
-                    AnimatedGrammarToken("that book.", "مفعول", Color(0xFF64748B), false)
+                    AnimatedGrammarToken("If I were you,", "were برای همه ضمایر!", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("I would buy", "would + فعل ساده", pxTone(0xFF7C3AED), true),
+                    AnimatedGrammarToken("that book.", "مفعول", pxTone(0xFF64748B), false)
                 ),
                 explanation = "وقتی یک پله به گذشته می‌رویم (تخیل در زمان حال)، فعل شرط گذشته ساده (یا were) و جواب شرط «would / could + فعل ساده» می‌شود.",
                 memoryTrick = "در شرطی نوع ۲ حتی برای I / he / she / it هم به جای was از «were» استفاده کن!"
@@ -2042,9 +2043,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "قانون آینه برعکس در Tag Questions",
                 formulaBadge = "Positive Sentence (+) , Negative Tag (-)? | Negative (-) , Positive (+)?",
                 tokens = listOf(
-                    AnimatedGrammarToken("Sina plays tennis,", "جمله مثبت (گذشته/حال)", Color(0xFF059669), false),
-                    AnimatedGrammarToken("doesn't", "منفیِ فعل کمکی!", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("he?", "ضمیر فاعلی هم‌جنس", Color(0xFF2563EB), true)
+                    AnimatedGrammarToken("Sina plays tennis,", "جمله مثبت (گذشته/حال)", pxTone(0xFF059669), false),
+                    AnimatedGrammarToken("doesn't", "منفیِ فعل کمکی!", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("he?", "ضمیر فاعلی هم‌جنس", pxTone(0xFF2563EB), true)
                 ),
                 explanation = "جمله اصلی مثبت است (plays = حال ساده با s)، پس در آینهٔ انتهای جمله به «doesn't» تبدیل شده و Sina به ضمیر «he» تبدیل می‌شود.",
                 memoryTrick = "کلمات never, hardly, seldom, rarely, little جمله را منفی می‌کنند ⬅ دنباله سؤالی باید مثبت باشد!"
@@ -2054,9 +2055,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "استثناهای طلایی Tag Questions در امتحان نهایی",
                 formulaBadge = "I am ➔ aren't I? | Let's ➔ shall we? | Imperative ➔ will you?",
                 tokens = listOf(
-                    AnimatedGrammarToken("I am late ➔ aren't I?", "استثنای اول", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("Let's go ➔ shall we?", "استثنای دوم", Color(0xFF059669), true),
-                    AnimatedGrammarToken("Open the door ➔ will you?", "استثنای سوم (امری)", Color(0xFF2563EB), true)
+                    AnimatedGrammarToken("I am late ➔ aren't I?", "استثنای اول", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("Let's go ➔ shall we?", "استثنای دوم", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("Open the door ➔ will you?", "استثنای سوم (امری)", pxTone(0xFF2563EB), true)
                 ),
                 explanation = "این ۳ استثنا پرتکرارترین سؤالات امتحان نهایی زبان دوازدهم و کنکور فرهنگیان هستند.",
                 memoryTrick = "کد رمزی: «I am = aren't I • Let's = shall we • امری = will you»"
@@ -2067,15 +2068,15 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
         id = "arabic_nawasikh_anim",
         categoryBadge = "🕌 عربی دهم تا دوازدهم",
         title = "انیمیشن ورود «إِنَّ»، «کانَ» و «لای نفی جنس» به جمله اسمیه",
-        accentColor = Color(0xFF059669),
+        accentColor = pxTone(0xFF059669),
         frames = listOf(
             AnimatedGrammarStepFrame(
                 stepNumber = 1,
                 stepTitle = "جمله اسمیه پایه (مبتدا و خبر مرفوع)",
                 formulaBadge = "المبتدأ (مرفوع 🔵 ـُ) + الخبر (مرفوع 🔵 ـٌ)",
                 tokens = listOf(
-                    AnimatedGrammarToken("الْمُعَلِّمُ", "مبتدا (مرفوع با ضمه ـُ)", Color(0xFF0284C7), true),
-                    AnimatedGrammarToken("مُخْلِصٌ", "خبر (مرفوع با تنوین ـٌ)", Color(0xFF0284C7), true)
+                    AnimatedGrammarToken("الْمُعَلِّمُ", "مبتدا (مرفوع با ضمه ـُ)", pxTone(0xFF0284C7), true),
+                    AnimatedGrammarToken("مُخْلِصٌ", "خبر (مرفوع با تنوین ـٌ)", pxTone(0xFF0284C7), true)
                 ),
                 explanation = "در حالت عادی، هم مبتدا و هم خبر هر دو مرفوع (دارای ضمه ـُ / ـٌ یا ونَ) هستند.",
                 memoryTrick = "مبتدا و خبر در حالت پایه دو برادر مرفوع (آبی 🔵) هستند!"
@@ -2085,9 +2086,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "ورود «إِنَّ» (حروف مشبهة بالفعل)",
                 formulaBadge = "إِنَّ / أَنَّ / لَعَلَّ / لَیْتَ / لکِنَّ + اسم (منصوب 🔴 ـَ) + خبر (مرفوع 🔵 ـٌ)",
                 tokens = listOf(
-                    AnimatedGrammarToken("إِنَّ", "حرف مشبهة بالفعل", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("الْمُعَلِّمَ", "اسم إنّ (منصوب با فتحه ـَ)", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("مُخْلِصٌ", "خبر إنّ (مرفوع با ـٌ)", Color(0xFF0284C7), false)
+                    AnimatedGrammarToken("إِنَّ", "حرف مشبهة بالفعل", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("الْمُعَلِّمَ", "اسم إنّ (منصوب با فتحه ـَ)", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("مُخْلِصٌ", "خبر إنّ (مرفوع با ـٌ)", pxTone(0xFF0284C7), false)
                 ),
                 explanation = "بلافاصله پس از ورود «إِنَّ»، کلمه اول (مبتدا) تبدیل به «اسم إنّ» شده و فتحه (ـَ) می‌گیرد، اما خبر مرفوع باقی می‌ماند!",
                 memoryTrick = "کد رمزی: «إِنَّ اولی را فتحه (ـَ) می‌دهد، دومی را ضمه (ـُ)!»"
@@ -2097,9 +2098,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "ورود «کانَ» (افعال ناقصه — برعکس إنّ!)",
                 formulaBadge = "کانَ / أَصْبَحَ / صارَ / لَیْسَ + اسم (مرفوع 🔵 ـُ) + خبر (منصوب 🔴 ـً)",
                 tokens = listOf(
-                    AnimatedGrammarToken("کانَ", "فعل ناقصه", Color(0xFF0284C7), true),
-                    AnimatedGrammarToken("الْمُعَلِّمُ", "اسم کان (مرفوع با ـُ)", Color(0xFF0284C7), false),
-                    AnimatedGrammarToken("مُخْلِصاً", "خبر کان (منصوب با ـً)", Color(0xFFE11D48), true)
+                    AnimatedGrammarToken("کانَ", "فعل ناقصه", pxTone(0xFF0284C7), true),
+                    AnimatedGrammarToken("الْمُعَلِّمُ", "اسم کان (مرفوع با ـُ)", pxTone(0xFF0284C7), false),
+                    AnimatedGrammarToken("مُخْلِصاً", "خبر کان (منصوب با ـً)", pxTone(0xFFE11D48), true)
                 ),
                 explanation = "افعال ناقصه (کان، صار، أصبح، لیس) دقیقاً برعکسِ إنّ عمل می‌کنند: اسمشان مرفوع (ـُ) می‌ماند و خبرشان منصوب (ـً) می‌شود!",
                 memoryTrick = "کد رمزی: «کانَ اولی را ضمه (ـُ) می‌دهد، دومی را فتحه (ـً)!»"
@@ -2109,9 +2110,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "ورود «لای نفی جنس» (نفی مطلق در عربی دوازدهم)",
                 formulaBadge = "لا + اسم نکره مفرد (مبنی بر فتحه بدون تنوین 🔴 ـَ) + خبر (مرفوع 🔵)",
                 tokens = listOf(
-                    AnimatedGrammarToken("لا", "لای نفی جنس (هیچ ... نیست)", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("یَأْسَ", "اسم لا (فتحه بدون تنوین!)", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("مَعَ الْأَمَلِ", "خبر لا (جار و مجرور)", Color(0xFF059669), false)
+                    AnimatedGrammarToken("لا", "لای نفی جنس (هیچ ... نیست)", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("یَأْسَ", "اسم لا (فتحه بدون تنوین!)", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("مَعَ الْأَمَلِ", "خبر لا (جار و مجرور)", pxTone(0xFF059669), false)
                 ),
                 explanation = "لای نفی جنس بر سر اسم نکره می‌آید، تنوین آن را حذف کرده و یک فتحه (ـَ) به آن می‌دهد و معنی «هیچ ... وجود ندارد» می‌سازد.",
                 memoryTrick = "کد رمزی: «لا + اسم بدون ال با یک فتحه (لا رَیْبَ / لا شَکَّ / لا فَقْرَ) = لای نفی جنس!»"
@@ -2122,17 +2123,17 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
         id = "arabic_mansoobat_anim",
         categoryBadge = "🕌 عربی دوازدهم",
         title = "انیمیشن تشخیص ۵ ثانیه‌ای «مفعول مطلق»، «حال» و «تمییز»",
-        accentColor = Color(0xFFD97706),
+        accentColor = pxTone(0xFFD97706),
         frames = listOf(
             AnimatedGrammarStepFrame(
                 stepNumber = 1,
                 stepTitle = "گام ۱: شکار مفعول مطلق (مصدر هم‌ریشه با فعل)",
                 formulaBadge = "فعل + مصدر منصوب از همان ریشه = مفعول مطلق",
                 tokens = listOf(
-                    AnimatedGrammarToken("یَجْتَهِدُ", "فعل از ریشه (ج ه د)", Color(0xFF2563EB), false),
-                    AnimatedGrammarToken("الطّالِبُ", "فاعل مرفوع", Color(0xFF64748B), false),
-                    AnimatedGrammarToken("اِجْتِهاداً", "مفعول مطلق (مصدر هم‌ریشه!)", Color(0xFFE11D48), true),
-                    AnimatedGrammarToken("کَثیراً", "صفت ⬅ مفعول مطلق نوعی", Color(0xFFD97706), true)
+                    AnimatedGrammarToken("یَجْتَهِدُ", "فعل از ریشه (ج ه د)", pxTone(0xFF2563EB), false),
+                    AnimatedGrammarToken("الطّالِبُ", "فاعل مرفوع", pxTone(0xFF64748B), false),
+                    AnimatedGrammarToken("اِجْتِهاداً", "مفعول مطلق (مصدر هم‌ریشه!)", pxTone(0xFFE11D48), true),
+                    AnimatedGrammarToken("کَثیراً", "صفت ⬅ مفعول مطلق نوعی", pxTone(0xFFD97706), true)
                 ),
                 explanation = "وقتی مصدر منصوب دقیقاً از حروف ریشهٔ فعلِ جمله ساخته شود، «مفعول مطلق» است. اگر بعدش صفت یا مضاف‌الیه بیاید «نوعی» و اگر تنها باشد «تأکیدی» است.",
                 memoryTrick = "کد رمزی: «مصدر هم‌ریشه + تنها = تأکیدی (خیلی/قطعاً) | + صفت/مضاف‌الیه = نوعی (نوعی از...)»"
@@ -2142,9 +2143,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۲: شکار «حال» (اسم مشتق نکره در جواب چگونه؟)",
                 formulaBadge = "ذوالحال (معرفه) + اسم مشتق نکره منصوب (ـً / ینَ) = حال",
                 tokens = listOf(
-                    AnimatedGrammarToken("رَجَعَ", "فعل (برگشت)", Color(0xFF64748B), false),
-                    AnimatedGrammarToken("الْجُنْدِیُّ", "ذوالحال (معرفه با ال)", Color(0xFF0284C7), true),
-                    AnimatedGrammarToken("مُنْتَصِراً", "حال (چگونه؟ پیروزمندانه!)", Color(0xFF059669), true)
+                    AnimatedGrammarToken("رَجَعَ", "فعل (برگشت)", pxTone(0xFF64748B), false),
+                    AnimatedGrammarToken("الْجُنْدِیُّ", "ذوالحال (معرفه با ال)", pxTone(0xFF0284C7), true),
+                    AnimatedGrammarToken("مُنْتَصِراً", "حال (چگونه؟ پیروزمندانه!)", pxTone(0xFF059669), true)
                 ),
                 explanation = "کلمه «مُنْتَصِراً» اسم فاعل (مشتق)، نکره و منصوب است و حالتِ «الْجُنْدِیُّ» (سرباز) را در هنگام بازگشت بیان می‌کند.",
                 memoryTrick = "کد رمزی حال: «مشتق (مُـ / فاعل) + نکره منصوب + جواب چطور/چگونه = حال!»"
@@ -2154,9 +2155,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۳: شکار «تمییز» (اسم جامد رفع‌کننده ابهام)",
                 formulaBadge = "عدد / وزن / مساحت / اسم تفضیل (أَفْعَل) + اسم نکره جامد منصوب = تمییز",
                 tokens = listOf(
-                    AnimatedGrammarToken("أَنا", "مبتدا", Color(0xFF64748B), false),
-                    AnimatedGrammarToken("أَکْثَرُ مِنْکَ", "اسم تفضیل (دارای ابهام نسبت)", Color(0xFF7C3AED), true),
-                    AnimatedGrammarToken("مالاً", "تمییز (از چه نظر؟ از نظر مال!)", Color(0xFFD97706), true)
+                    AnimatedGrammarToken("أَنا", "مبتدا", pxTone(0xFF64748B), false),
+                    AnimatedGrammarToken("أَکْثَرُ مِنْکَ", "اسم تفضیل (دارای ابهام نسبت)", pxTone(0xFF7C3AED), true),
+                    AnimatedGrammarToken("مالاً", "تمییز (از چه نظر؟ از نظر مال!)", pxTone(0xFFD97706), true)
                 ),
                 explanation = "کلمه «مالاً» اسم جامد، نکره و منصوب است که ابهامِ «أَکْثَرُ» (بیشتر از چه نظر؟) را برطرف کرده است.",
                 memoryTrick = "کد رمزی تمییز: «اسم نکره منصوب بعد از أَفْعَل (أکثر، أشدّ، أفضل) یا بعد از اعداد ۱۱ تا ۹۹ = ۱۰۰٪ تمییز!»"
@@ -2166,9 +2167,9 @@ private fun buildStepByStepGrammarScenarios(): List<StepByStepGrammarScenario> =
                 stepTitle = "گام ۴: مقایسه نهایی حال 🆚 تمییز در ۱ نگاه",
                 formulaBadge = "حال = مشتق و توصیف حالت | تمییز = جامد و بیان جنس/نسبت",
                 tokens = listOf(
-                    AnimatedGrammarToken("جاءَ ضاحِکاً", "مشتق (چگونه؟) ⬅ حال", Color(0xFF059669), true),
-                    AnimatedGrammarToken("عِشْرُونَ کِتاباً", "بعد از عدد ⬅ تمییز", Color(0xFFD97706), true),
-                    AnimatedGrammarToken("أَحْسَنُ أَخْلاقاً", "بعد از أَفْعَل ⬅ تمییز", Color(0xFFE11D48), true)
+                    AnimatedGrammarToken("جاءَ ضاحِکاً", "مشتق (چگونه؟) ⬅ حال", pxTone(0xFF059669), true),
+                    AnimatedGrammarToken("عِشْرُونَ کِتاباً", "بعد از عدد ⬅ تمییز", pxTone(0xFFD97706), true),
+                    AnimatedGrammarToken("أَحْسَنُ أَخْلاقاً", "بعد از أَفْعَل ⬅ تمییز", pxTone(0xFFE11D48), true)
                 ),
                 explanation = "با این ۳ بلوک مقایسه‌ای دیگر هرگز در تست‌های کنکور «حال» و «تمییز» را با هم اشتباه نمی‌گیرید.",
                 memoryTrick = "کد طلایی: «ضاحِکاً / باکِیاً / مُسْرِعاً = حال | مالاً / عِلْماً / کِتاباً = تمییز»"

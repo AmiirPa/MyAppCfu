@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -119,7 +120,7 @@ fun IllustratedSubjectCard(
     val dark = c.background.red < 0.5f
     val showArt = illustrationsOn()
     // perf: کارت‌های فهرست هیچ حلقهٔ انیمیشنی ندارند (LazyColumn بلند، اسکرول روان).
-    val tint = remember(accent, dark) { if (dark) lerp(accent, Color.White, 0.35f) else lerp(accent, Color(0xFF3A4140), 0.15f) }
+    val tint = remember(accent, dark) { if (dark) lerp(accent, Color.White, 0.35f) else lerp(accent, pxHue(0xFF3A4140), 0.15f) }
     // مینیمال مدرن: کارت تخت با خط مویی خنثی؛ بدون موج رنگی، هاله و سایه. جلد کتاب تنها رنگِ محتواست.
     val minimal = com.example.ui.calm.ds.minimalModern()
     val shape = RoundedCornerShape(if (minimal) com.example.ui.calm.ds.Minimal.card else 26.dp)

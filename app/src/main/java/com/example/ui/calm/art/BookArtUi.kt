@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -74,7 +75,7 @@ fun BookArt(spec: BookArtSpec, mode: ArtMode, modifier: Modifier = Modifier, ani
         } ?: value
     }
     val placeholder = remember(spec, dark) {
-        val deep = Color(0xFF070A12)
+        val deep = pxHue(0xFF070A12)
         if (dark) Brush.linearGradient(listOf(lerp(spec.c0, deep, 0.28f), lerp(spec.c1, deep, 0.2f), lerp(spec.c2, deep, 0.12f)))
         else Brush.linearGradient(listOf(spec.c0, spec.c1, spec.c2))
     }

@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -73,12 +74,12 @@ data class SubjectTopRankerPlaybook(
 
 object TopRankersPlaybookRepository {
 
-    val allPlaybooks: List<SubjectTopRankerPlaybook> = listOf(
+    val allPlaybooks: List<SubjectTopRankerPlaybook> get() = listOf(
         // 1. ARABIC
         SubjectTopRankerPlaybook(
             subjectId = "arabic",
             subjectTitle = "عربی اختصاصی انسانی (از زیرِ صفر تا ۱۰۰٪)",
-            accentColor = Color(0xFF047857),
+            accentColor = pxTone(0xFF047857),
             rankerQuote = "رتبه ۳ کنکور انسانی: «من تا آذرماه از عربی می‌ترسیدم چون فکر می‌کردم باید معنی همه کلمات عربی رو حفظ باشم! روزی که فهمیدم ۸۵٪ تست‌های ترجمه و قواعد عربی فقط با نگاه کردن به حرف اول و آخر فعل، ال و تنوین، و ضمایر حل می‌شن، درصدم از ۱۰٪ رسید به ۹۲٪!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل دفترچه عربی سر جلسه کنکور (وقتی دفترچه رو باز می‌کنی از کجا شروع کنی؟)",
             bookletUnlockerSteps = listOf(
@@ -110,7 +111,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "math",
             subjectTitle = "ریاضی و آمار انسانی (شکار تست بدون فرمول)",
-            accentColor = Color(0xFF1D4ED8),
+            accentColor = pxTone(0xFF1D4ED8),
             rankerQuote = "رتبه ۱ کنکور انسانی: «بزرگ‌ترین اشتباه بچه‌های انسانی اینه که می‌خوان ریاضی رو مثل رشته ریاضی-فیزیک با فرمول‌های طولانی حل کنن! در کنکور انسانی حداقل ۱۰ تا ۱۲ تست ریاضی با عددگذاری ۱ و ۰، رد گزینه و ۴ شگرد چشمی در کمتر از ۳۰ ثانیه حل می‌شه!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل دفترچه ریاضی سر جلسه کنکور (ترتیب طلایی زدن تست‌ها برای کسی که ریاضی‌اش صفر است)",
             bookletUnlockerSteps = listOf(
@@ -139,7 +140,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "fonoon",
             subjectTitle = "علوم و فنون ادبی و عروض (تکنیک‌های چشمی و سماعی)",
-            accentColor = Color(0xFF7C3AED),
+            accentColor = pxTone(0xFF7C3AED),
             rankerQuote = "رتبه ۲ کنکور انسانی: «در علوم و فنون، هیچ‌وقت سر جلسه کل بیت رو تقطیع نکن و هیچ‌وقت دنبال معنی لغات سخت شعر نگرد! با تقطیع فقط ۴ هجای اول، فرمول برعکس کردن تشبیه/استعاره، و کلیدواژه‌های قرن‌ها، بالای ۸۵٪ فنون رو در ۱۵ دقیقه می‌زنی!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل دفترچه علوم و فنون سر جلسه کنکور (وقتی شعرها رو می‌بینی و قفل می‌کنی چه کنی؟)",
             bookletUnlockerSteps = listOf(
@@ -168,7 +169,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "english",
             subjectTitle = "زبان انگلیسی (از زیرِ صفر به زبان کاملاً فارسی)",
-            accentColor = Color(0xFF0284C7),
+            accentColor = pxTone(0xFF0284C7),
             rankerQuote = "رتبه ۵ کنکور انسانی و فرهنگیان: «برای ۲۰ گرفتن در امتحان نهایی زبان دوازدهم، حتی اگر معنی جمله رو نفهمیدی، فقط کلمه‌های قبل و بعد از جای خالی (رادار جای خالی) رو نگاه کن؛ گرامر انگلیسی ۱۰۰٪ مثل پازل ریاضی با کلیدواژه حل می‌شه!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل زبان انگلیسی (رادار جای خالی بدون نیاز به ترجمه جمله)",
             bookletUnlockerSteps = listOf(
@@ -195,7 +196,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "history",
             subjectTitle = "تاریخ و جغرافیا (شگردهای رمزگذاری قرن‌ها، سلسله‌ها و معاهدات)",
-            accentColor = Color(0xFFB45309),
+            accentColor = pxTone(0xFFB45309),
             rankerQuote = "رتبه ۴ کنکور انسانی: «برای تاریخ، هیچ‌وقت سال‌ها رو تک‌تک حفظ نکن! تاریخ رو با ۳ نمودار درختی (ایران باستان، ایران اسلامی، معاصر و عهدنامه‌ها) و علت‌والمعلولِ سقوط و تأسیس هر سلسله یاد بگیر تا هیچ تستی در کنکور غافلگیرت نکنه!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل تاریخ و جغرافیا سر جلسه کنکور",
             bookletUnlockerSteps = listOf(
@@ -220,7 +221,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "philosophy",
             subjectTitle = "فلسفه و منطق (کلیدواژه‌های طلایی و مربع تضاد)",
-            accentColor = Color(0xFF6D28D9),
+            accentColor = pxTone(0xFF6D28D9),
             rankerQuote = "رتبه ۶ کنکور انسانی: «منطق دهم و فلسفه ۱۱ و ۱۲ با کلیدواژه ۱۰۰٪ زده می‌شن! در منطق فقط جدول کلیات خمس، مربع تضاد و شرایط قیاس رو تصویری یاد بگیر؛ در فلسفه هر فیلسوف رو با ۱ کلیدواژه اختصاصی قفل کن!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل فلسفه و منطق سر جلسه کنکور",
             bookletUnlockerSteps = listOf(
@@ -247,7 +248,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "sociology",
             subjectTitle = "جامعه‌شناسی، روان‌شناسی و اقتصاد (کلیدواژه‌های ۱۰۰٪ تضمینی)",
-            accentColor = Color(0xFF0D9488),
+            accentColor = pxTone(0xFF0D9488),
             rankerQuote = "رتبه ۲ کنکور انسانی: «جامعه‌شناسی، روان‌شناسی و اقتصاد رویایی‌ترین درس‌های کنکور انسانی هستن؛ چون اگر جدول ۳ رویکرد جامعه‌شناسی (تبیینی، تفسیری، انتقادی)، شرطی‌سازی کلاسیک/کنشی در روان‌شناسی و ۵ فرمول چشمی اقتصاد رو بلد باشی، هر سه درس رو بالای ۹۰٪ می‌زنی!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل جامعه‌شناسی، روان‌شناسی و اقتصاد سر جلسه کنکور",
             bookletUnlockerSteps = listOf(
@@ -274,7 +275,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "dini",
             subjectTitle = "دین و زندگی و منابع اختصاصی فرهنگیان (قرائتی، هوش و آیات)",
-            accentColor = Color(0xFF15803D),
+            accentColor = pxTone(0xFF15803D),
             rankerQuote = "رتبه ۱ کنکور فرهنگیان: «برای ۱۰۰ زدن دینی و دفترچه فرهنگیان، هر آیه رو با ۱ کلمه عربی کلیدی به پیام فارسی‌اش قفل کن، و در توحید (دوازدهم) فقط بپرس: بحث سرِ وجود و بی‌همتایی خداست (ذاتی)، کارگردانی و تدبیر جهان است (افعالی) یا پرستش و نیت انسان در عمل است (عملی)؟»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل دین و زندگی و دفترچه فرهنگیان سر جلسه کنکور",
             bookletUnlockerSteps = listOf(
@@ -299,7 +300,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "psychology",
             subjectTitle = "روان‌شناسی پایه یازدهم انسانی (چاپ ۱۴۰۴)",
-            accentColor = Color(0xFFDB2777),
+            accentColor = pxTone(0xFFDB2777),
             rankerQuote = "رتبه ۲ کنکور انسانی: «روان‌شناسی یازدهم ضریب ۲ کنکور دارد و با تفکیک مراحل رشد پیاژه، شرطی‌سازی کلاسیک/کنشی و تداخل حافظه می‌توان ۱۰۰٪ تست‌هایش را در ۱۰ دقیقه زد!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل روان‌شناسی یازدهم سر جلسه کنکور",
             bookletUnlockerSteps = listOf(
@@ -325,7 +326,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "economics",
             subjectTitle = "اقتصاد پایه دهم انسانی (مفاهیم و مسائل محاسباتی)",
-            accentColor = Color(0xFF059669),
+            accentColor = pxTone(0xFF059669),
             rankerQuote = "رتبه ۱ کنکور انسانی: «مسائل اقتصاد دهم با ۵ فرمول یک‌خطی حل می‌شوند: سود اقتصادی، نقطه تعادل، تولید ناخالص داخلی (GDP)، نرخ بیکاری و عقود بانکی!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل مسائل و مفاهیم اقتصاد دهم",
             bookletUnlockerSteps = listOf(
@@ -351,7 +352,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "logic",
             subjectTitle = "منطق پایه دهم انسانی (تصورات و تصدیقات)",
-            accentColor = Color(0xFF0891B2),
+            accentColor = pxTone(0xFF0891B2),
             rankerQuote = "رتبه ۳ کنکور انسانی: «منطق دهم شامل کلیات خمس، تعریف، مربع تقابل، عکس مستوی، قیاس اقترانی و استثنایی و مغالطات است که با جدول تصویری ۱۰۰٪ تست‌هایش زده می‌شود!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل منطق دهم سر جلسه کنکور",
             bookletUnlockerSteps = listOf(
@@ -374,7 +375,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "geography",
             subjectTitle = "جغرافیا ۱، ۲ و ۳ انسانی (ایران، ناحیه‌ای و کاربردی)",
-            accentColor = Color(0xFF0284C7),
+            accentColor = pxTone(0xFF0284C7),
             rankerQuote = "رتبه ۴ کنکور انسانی: «در جغرافیا مسائل اختلاف ساعت (۱۵ درجه = ۱ ساعت)، مقیاس نقشه، نواحی آب‌وهوایی و تفاوت سنجش از دور (RS) با GIS کلید نمره ۲۰ نهایی و کنکور هستند!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل جغرافیا ۱۰، ۱۱ و ۱۲",
             bookletUnlockerSteps = listOf(
@@ -397,7 +398,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "farsi",
             subjectTitle = "فارسی و نگارش ۱، ۲ و ۳ (ویژه امتحان نهایی ۲۰ نمره‌ای)",
-            accentColor = Color(0xFF2563EB),
+            accentColor = pxTone(0xFF2563EB),
             rankerQuote = "رتبه ۱ کنکور انسانی: «فارسی و نگارش دوازدهم بالاترین ضریب را در ۵۰٪ سوابق تحصیلی امتحان نهایی دارند! با تسلط بر ۳ قلمرو (زبانی، ادبی، فکری) و قالب نگارش، نمره ۲۰ قطعی است!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل امتحان نهایی فارسی و نگارش",
             bookletUnlockerSteps = listOf(
@@ -420,7 +421,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "arooz",
             subjectTitle = "کارگاه تخصصی عروض و قافیه (سماعی و تقطیع هجایی)",
-            accentColor = Color(0xFF9333EA),
+            accentColor = pxTone(0xFF9333EA),
             rankerQuote = "رتبه ۲ کنکور انسانی: «۴ تست عروض و قافیه در کنکور انسانی فقط با تقطیع ۴ هجای اول مصراع و تشخیص مکث میانی (وزن دوری) در کمتر از ۲ دقیقه حل می‌شود!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل عروض و قافیه سر جلسه کنکور",
             bookletUnlockerSteps = listOf(
@@ -444,7 +445,7 @@ object TopRankersPlaybookRepository {
         SubjectTopRankerPlaybook(
             subjectId = "farhangian",
             subjectTitle = "منابع اختصاصی دانشگاه فرهنگیان (قرائتی، هوش معلمی و سند تحول)",
-            accentColor = Color(0xFF0D9488),
+            accentColor = pxTone(0xFF0D9488),
             rankerQuote = "رتبه ۱ کنکور فرهنگیان: «دفترچه اختصاصی فرهنگیان شامل ۳ بخش است: مهارت‌های معلمی استاد قرائتی (ضریب ۳)، دین و زندگی (ضریب ۳) و هوش و استعداد معلمی (ضریب ۲)!»",
             bookletUnlockerTitle = "🔓 فرمول ضدقفل دفترچه اختصاصی دانشگاه فرهنگیان",
             bookletUnlockerSteps = listOf(
@@ -464,10 +465,10 @@ object TopRankersPlaybookRepository {
         )
     )
 
-    val generalStudyPlaybook = SubjectTopRankerPlaybook(
+    val generalStudyPlaybook get() = SubjectTopRankerPlaybook(
         subjectId = "general",
         subjectTitle = "راهنمای جامع مطالعه و تکنیک‌های تست‌زنی انسانی و فرهنگیان",
-        accentColor = Color(0xFF2563EB),
+        accentColor = pxTone(0xFF2563EB),
         rankerQuote = "چارچوب استاندارد مطالعه دروس علوم انسانی و فرهنگیان: اولویت با تسلط بر متن کتاب درسی، دسته‌بندی مفهومی کلیدواژه‌ها، مرور فعال با فلش‌کارت و حل تست‌های زمان‌دار دو مرحله‌ای است.",
         bookletUnlockerTitle = "🔓 گام‌های اجرایی مطالعه و مدیریت جلسه آزمون",
         bookletUnlockerSteps = listOf(
@@ -658,7 +659,7 @@ fun TopRankersAndSocialTricksHub(
                             text = BidiFormatter.formatMixedPersianText(pb.subjectTitle.substringBefore(" (")),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                            color = if (isSelected) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                         )
                     }
@@ -769,7 +770,7 @@ fun TopRankersAndSocialTricksHub(
                                                     text = stepFa,
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = Color.White
+                                                    color = pxTone(0xFFFFFFFF)
                                                 )
                                             }
                                         }

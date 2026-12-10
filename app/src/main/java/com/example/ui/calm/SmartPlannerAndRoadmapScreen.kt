@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -779,7 +780,7 @@ internal fun TimeBlockedSlotCard(
                     Icon(
                         imageVector = Icons.Filled.Coffee,
                         contentDescription = null,
-                        tint = Color(0xFFD97706),
+                        tint = pxTone(0xFFD97706),
                         modifier = Modifier.size(15.dp)
                     )
                     Text(
@@ -796,13 +797,13 @@ internal fun TimeBlockedSlotCard(
     }
 
     val kindAccent = readableAccent(when (slot.kind) {
-        SmartBlockKind.SPACED_REVIEW -> Color(0xFFD97706)
-        SmartBlockKind.PREREQUISITE_FIX -> Color(0xFFDC2626)
+        SmartBlockKind.SPACED_REVIEW -> pxTone(0xFFD97706)
+        SmartBlockKind.PREREQUISITE_FIX -> pxTone(0xFFDC2626)
         SmartBlockKind.DEEP_STUDY -> SubjectCatalog.getSubjectById(slot.subjectId).color
-        SmartBlockKind.TIMED_TEST -> Color(0xFF7C3AED)
-        SmartBlockKind.NAHAEE_WRITING -> Color(0xFF0D9488)
-        SmartBlockKind.FARHANGIAN_SPECIAL -> Color(0xFF2563EB)
-        SmartBlockKind.MOCK_AND_ANALYSIS -> Color(0xFF4F46E5)
+        SmartBlockKind.TIMED_TEST -> pxTone(0xFF7C3AED)
+        SmartBlockKind.NAHAEE_WRITING -> pxTone(0xFF0D9488)
+        SmartBlockKind.FARHANGIAN_SPECIAL -> pxTone(0xFF2563EB)
+        SmartBlockKind.MOCK_AND_ANALYSIS -> pxTone(0xFF4F46E5)
         SmartBlockKind.SHORT_BREAK -> colors.outline
     })
 

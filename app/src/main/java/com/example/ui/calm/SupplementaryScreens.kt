@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -152,7 +153,7 @@ fun OptionalBadge(modifier: Modifier = Modifier) {
     }
 }
 
-private val LibraryViolet = Color(0xFF6D5BD0)
+private val LibraryViolet get() = pxTone(0xFF6D5BD0)
 
 /** ورودی یگانهٔ کتابخانهٔ اختیاری در پایین تب «دروس» (کارت مصوّر قفسهٔ کتاب). */
 @Composable
@@ -201,16 +202,16 @@ fun OptionalLibraryEntryRow(onClick: () -> Unit) {
 
 /** هر بخش رنگ و آیکون جدای خودش را دارد. */
 private fun sectionLook(id: String): Pair<ImageVector, Color> = when (id) {
-    "elementary" -> Icons.Filled.ChildCare to Color(0xFFE08A1E)
-    "middle" -> Icons.Filled.School to Color(0xFF2F6FDB)
-    "foundations" -> Icons.Filled.AutoStories to Color(0xFF0E8F6F)
-    "negaresh" -> Icons.Filled.EditNote to Color(0xFFD9485F)
-    "media_environment", "social_studies", "social_identity" -> Icons.Filled.Public to Color(0xFF0B9A8C)
-    "honar" -> Icons.Filled.Palette to Color(0xFFB0529E)
-    "karfan" -> Icons.Filled.Build to Color(0xFFD97706)
-    "defa" -> Icons.Filled.Shield to Color(0xFF16A06A)
-    "science" -> Icons.Filled.Science to Color(0xFF1C8FB5)
-    "study_methods" -> Icons.Filled.School to Color(0xFF2F6FDB)
-    "legacy" -> Icons.Filled.History to Color(0xFF7A6F9B)
-    else -> Icons.AutoMirrored.Filled.LibraryBooks to Color(0xFF6D5BD0)
+    "elementary" -> Icons.Filled.ChildCare to pxTone(0xFFE08A1E)
+    "middle" -> Icons.Filled.School to pxTone(0xFF2F6FDB)
+    "foundations" -> Icons.Filled.AutoStories to pxTone(0xFF0E8F6F)
+    "negaresh" -> Icons.Filled.EditNote to pxTone(0xFFD9485F)
+    "media_environment", "social_studies", "social_identity" -> Icons.Filled.Public to pxTone(0xFF0B9A8C)
+    "honar" -> Icons.Filled.Palette to pxTone(0xFFB0529E)
+    "karfan" -> Icons.Filled.Build to pxTone(0xFFD97706)
+    "defa" -> Icons.Filled.Shield to pxTone(0xFF16A06A)
+    "science" -> Icons.Filled.Science to pxTone(0xFF1C8FB5)
+    "study_methods" -> Icons.Filled.School to pxTone(0xFF2F6FDB)
+    "legacy" -> Icons.Filled.History to pxTone(0xFF7A6F9B)
+    else -> Icons.AutoMirrored.Filled.LibraryBooks to pxTone(0xFF6D5BD0)
 }

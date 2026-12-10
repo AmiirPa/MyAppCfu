@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxHue
 import java.util.Collections
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -1695,7 +1696,7 @@ private fun buildRichHighlightedPersianText(
                     val spanDecoration = TextDecoration.None
                     val spanBg = if (effectiveHighlightActive && !isArabicWithDiacritics) markerPrimaryBg else Color.Transparent
                     val spanColor = if (isArabicWithDiacritics) {
-                        if (isDarkTheme) Color(0xFF34D399) else Color(0xFF047857)
+                        if (isDarkTheme) pxHue(0xFF34D399) else pxHue(0xFF047857)
                     } else if (effectiveHighlightActive) {
                         textOnMarker
                     } else if (isUnderlineMode) {
@@ -1868,7 +1869,7 @@ private fun BiDiProseBlock(
     val secondaryEmphasisColor = if (color != Color.Unspecified && color != colorScheme.onSurface && color != colorScheme.onSurfaceVariant) {
         color
     } else {
-        if (isDarkTheme) Color(0xFFFBBF24) else Color(0xFF9A3412)
+        if (isDarkTheme) pxHue(0xFFFBBF24) else pxHue(0xFF9A3412)
     }
     val highlightBgColor = if (effectiveHighlightActive) {
         highlighterPalette.resolveBackground(isDarkTheme, highlightIntensity)

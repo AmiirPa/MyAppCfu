@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,8 +47,8 @@ fun StudyBadgePill(badge: StudyBadge, modifier: Modifier = Modifier) {
     val dark = c.background.red + c.background.green + c.background.blue < 1.5f
     val color = when (badge) {
         StudyBadge.KONKOOR -> c.primary
-        StudyBadge.RECORDS -> if (dark) Color(0xFF81C784) else Color(0xFF2E7D32)
-        StudyBadge.FINAL_ONLY -> if (dark) Color(0xFFFFB74D) else Color(0xFFB26A00)
+        StudyBadge.RECORDS -> if (dark) pxHue(0xFF81C784) else pxHue(0xFF2E7D32)
+        StudyBadge.FINAL_ONLY -> if (dark) pxHue(0xFFFFB74D) else pxHue(0xFFB26A00)
         StudyBadge.FARHANGIAN -> c.tertiary
         StudyBadge.OPTIONAL -> c.onSurfaceVariant
     }

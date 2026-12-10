@@ -1,5 +1,6 @@
 package com.example.ui.calm.art.backgrounds
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -22,19 +23,19 @@ internal fun PetalsScene(dark: Boolean, autumn: Boolean) {
 
 private fun DrawScope.drawPetalBackdrop(dark: Boolean, autumn: Boolean) {
     when {
-        autumn && dark -> skyGradient(0f to Color(0xFF1A1220), 0.6f to Color(0xFF3A2424), 1f to Color(0xFF241812))
-        autumn -> skyGradient(0f to Color(0xFFF3D9B8), 0.6f to Color(0xFFF6E7D2), 1f to Color(0xFFE2C29A))
-        dark -> skyGradient(0f to Color(0xFF14122A), 0.6f to Color(0xFF2A1E3A), 1f to Color(0xFF1C1424))
-        else -> skyGradient(0f to Color(0xFFDDEBF7), 0.6f to Color(0xFFF8E9EF), 1f to Color(0xFFF2DCE4))
+        autumn && dark -> skyGradient(0f to pxHue(0xFF1A1220), 0.6f to pxHue(0xFF3A2424), 1f to pxHue(0xFF241812))
+        autumn -> skyGradient(0f to pxHue(0xFFF3D9B8), 0.6f to pxHue(0xFFF6E7D2), 1f to pxHue(0xFFE2C29A))
+        dark -> skyGradient(0f to pxHue(0xFF14122A), 0.6f to pxHue(0xFF2A1E3A), 1f to pxHue(0xFF1C1424))
+        else -> skyGradient(0f to pxHue(0xFFDDEBF7), 0.6f to pxHue(0xFFF8E9EF), 1f to pxHue(0xFFF2DCE4))
     }
     // تاج درختان محو در دوردست (عمق میدان)
-    val canopy = if (autumn) Color(0xFFD9822B) else Color(0xFFF3A6C0)
+    val canopy = if (autumn) pxHue(0xFFD9822B) else pxHue(0xFFF3A6C0)
     for (i in 0 until 14) {
         val c = Offset(size.width * h1(i, 31), size.height * (0.05f + 0.25f * h1(i, 32)))
         glow(canopy.copy(alpha = if (dark) 0.22f else 0.35f), c, size.minDimension * (0.15f + 0.15f * h1(i, 33)))
     }
     val ground = ridgePath(size, size.height * 0.93f, size.height * 0.015f, 12, 0f, 0.4f)
-    drawPath(ground, if (dark) Color(0xFF120E16) else (if (autumn) Color(0xFFC9A27A) else Color(0xFFE7CBD6)))
+    drawPath(ground, if (dark) pxHue(0xFF120E16) else (if (autumn) pxHue(0xFFC9A27A) else pxHue(0xFFE7CBD6)))
 }
 
 private fun DrawScope.drawPetals(t: Float, dark: Boolean, autumn: Boolean) {
@@ -81,14 +82,14 @@ internal fun SnowScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawWinter(dark: Boolean) {
-    if (dark) skyGradient(0f to Color(0xFF0A1424), 0.7f to Color(0xFF22324A), 1f to Color(0xFF3A4A60))
-    else skyGradient(0f to Color(0xFFB9C9D9), 0.7f to Color(0xFFE6ECF1), 1f to Color(0xFFF7F9FB))
+    if (dark) skyGradient(0f to pxHue(0xFF0A1424), 0.7f to pxHue(0xFF22324A), 1f to pxHue(0xFF3A4A60))
+    else skyGradient(0f to pxHue(0xFFB9C9D9), 0.7f to pxHue(0xFFE6ECF1), 1f to pxHue(0xFFF7F9FB))
     val far = ridgePath(size, size.height * 0.70f, size.height * 0.05f, 21, 0f, 1f)
-    drawPath(far, if (dark) Color(0xFF2E3D55) else Color(0xFFD3DDE6))
-    pines(size.height * 0.80f, 0.6f, if (dark) Color(0xFF16222F) else Color(0xFF7D8F9C), 23)
+    drawPath(far, if (dark) pxHue(0xFF2E3D55) else pxHue(0xFFD3DDE6))
+    pines(size.height * 0.80f, 0.6f, if (dark) pxHue(0xFF16222F) else pxHue(0xFF7D8F9C), 23)
     val ground = ridgePath(size, size.height * 0.88f, size.height * 0.02f, 25, 0f, 0.5f)
     drawPath(ground, Brush.verticalGradient(
-        listOf(if (dark) Color(0xFFB5C3D6) else Color.White, if (dark) Color(0xFF6E7F96) else Color(0xFFDCE6EF)),
+        listOf(if (dark) pxHue(0xFFB5C3D6) else Color.White, if (dark) pxHue(0xFF6E7F96) else pxHue(0xFFDCE6EF)),
         size.height * 0.85f, size.height
     ))
 }
@@ -131,21 +132,21 @@ internal fun DunesScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawDuneSky(dark: Boolean) {
-    if (dark) skyGradient(0f to Color(0xFF070A1E), 0.55f to Color(0xFF1E2244), 1f to Color(0xFF3A2E3E))
-    else skyGradient(0f to Color(0xFF8FB8DD), 0.55f to Color(0xFFF3E2C4), 1f to Color(0xFFF6D3A0))
+    if (dark) skyGradient(0f to pxHue(0xFF070A1E), 0.55f to pxHue(0xFF1E2244), 1f to pxHue(0xFF3A2E3E))
+    else skyGradient(0f to pxHue(0xFF8FB8DD), 0.55f to pxHue(0xFFF3E2C4), 1f to pxHue(0xFFF6D3A0))
     if (dark) {
         stars(80, STILL_T, 91, 0.55f, 0.8f)
         val moon = Offset(size.width * 0.25f, size.height * 0.16f)
-        glow(Color(0xFFF2EAD0).copy(alpha = 0.3f), moon, size.minDimension * 0.25f)
-        drawCircle(Color(0xFFF7F1DD), size.minDimension * 0.04f, moon)
+        glow(pxHue(0xFFF2EAD0).copy(alpha = 0.3f), moon, size.minDimension * 0.25f)
+        drawCircle(pxHue(0xFFF7F1DD), size.minDimension * 0.04f, moon)
     } else {
-        glow(Color(0xFFFFF2C8).copy(alpha = 0.8f), Offset(size.width * 0.8f, size.height * 0.12f), size.minDimension * 0.45f)
+        glow(pxHue(0xFFFFF2C8).copy(alpha = 0.8f), Offset(size.width * 0.8f, size.height * 0.12f), size.minDimension * 0.45f)
     }
 }
 
 private fun DrawScope.drawDunes(t: Float, dark: Boolean) {
-    val far = if (dark) Color(0xFF4A3B4A) else Color(0xFFF0C995)
-    val near = if (dark) Color(0xFF231A22) else Color(0xFFC98446)
+    val far = if (dark) pxHue(0xFF4A3B4A) else pxHue(0xFFF0C995)
+    val near = if (dark) pxHue(0xFF231A22) else pxHue(0xFFC98446)
     for (k in 0 until 5) {
         val d = k / 4f
         val baseY = size.height * (0.55f + 0.1f * k)
@@ -157,7 +158,7 @@ private fun DrawScope.drawDunes(t: Float, dark: Boolean) {
     for (i in 0 until 28) {
         val x = fract(h1(i, 71) + t * (0.01f + 0.02f * h1(i, 72))) * size.width
         val y = size.height * (0.6f + 0.35f * h1(i, 73)) + 4f * density * sin(t + i)
-        drawCircle((if (dark) Color(0xFFE6D2B8) else Color(0xFFFFF3DC)).copy(alpha = 0.35f), (0.8f + 1.2f * h1(i, 74)) * density, Offset(x, y))
+        drawCircle((if (dark) pxHue(0xFFE6D2B8) else pxHue(0xFFFFF3DC)).copy(alpha = 0.35f), (0.8f + 1.2f * h1(i, 74)) * density, Offset(x, y))
     }
 }
 
@@ -170,16 +171,16 @@ internal fun MountainsScene(dark: Boolean) {
 }
 
 private fun DrawScope.drawMountainSky(dark: Boolean) {
-    if (dark) skyGradient(0f to Color(0xFF060B18), 0.6f to Color(0xFF1A2A40), 1f to Color(0xFF2A3A4E))
-    else skyGradient(0f to Color(0xFF9EC3E6), 0.6f to Color(0xFFE5EEF3), 1f to Color(0xFFF5F1E8))
+    if (dark) skyGradient(0f to pxHue(0xFF060B18), 0.6f to pxHue(0xFF1A2A40), 1f to pxHue(0xFF2A3A4E))
+    else skyGradient(0f to pxHue(0xFF9EC3E6), 0.6f to pxHue(0xFFE5EEF3), 1f to pxHue(0xFFF5F1E8))
     val light = Offset(size.width * 0.3f, size.height * 0.22f)
     glow(Color(if (dark) 0xFFCFDcFF else 0xFFFFF1D0).copy(alpha = if (dark) 0.25f else 0.7f), light, size.minDimension * 0.5f)
     if (dark) stars(60, STILL_T, 101, 0.5f, 0.7f)
 }
 
 private fun DrawScope.drawMountainLayers(t: Float, dark: Boolean) {
-    val far = if (dark) Color(0xFF34465E) else Color(0xFFB9CCDD)
-    val near = if (dark) Color(0xFF070C14) else Color(0xFF2E4A5C)
+    val far = if (dark) pxHue(0xFF34465E) else pxHue(0xFFB9CCDD)
+    val near = if (dark) pxHue(0xFF070C14) else pxHue(0xFF2E4A5C)
     for (k in 0 until 6) {
         val d = k / 5f
         val baseY = size.height * (0.42f + 0.11f * k)
@@ -190,7 +191,7 @@ private fun DrawScope.drawMountainLayers(t: Float, dark: Boolean) {
         val drift = sin(t * 0.07f + k) * size.width * 0.05f
         drawRect(
             Brush.verticalGradient(
-                listOf(Color.Transparent, (if (dark) Color(0xFF8DA2BD) else Color.White).copy(alpha = 0.22f - 0.025f * k), Color.Transparent),
+                listOf(Color.Transparent, (if (dark) pxHue(0xFF8DA2BD) else Color.White).copy(alpha = 0.22f - 0.025f * k), Color.Transparent),
                 mistY - size.height * 0.05f, mistY + size.height * 0.05f
             ),
             topLeft = Offset(drift - size.width * 0.1f, mistY - size.height * 0.05f),

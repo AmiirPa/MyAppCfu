@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import com.example.ui.components.gestures.twoFingerZoom
 
 import com.example.data.curriculum.Grade
@@ -1933,9 +1934,9 @@ fun InAppTextbookPdfViewerDialog(
                                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                                     ) {
                                                         val pillars = listOf(
-                                                            Triple("۱. درسنامه کادربندی", "${lessons.size} فصل کامل", Color(0xFF2563EB)),
-                                                            Triple("۲. نمودار و جدول", "گرافیک برداری", Color(0xFF7C3AED)),
-                                                            Triple("۳. فرمول و تست", "تکنیک ۵ ثانیه‌ای", Color(0xFF059669))
+                                                            Triple("۱. درسنامه کادربندی", "${lessons.size} فصل کامل", pxTone(0xFF2563EB)),
+                                                            Triple("۲. نمودار و جدول", "گرافیک برداری", pxTone(0xFF7C3AED)),
+                                                            Triple("۳. فرمول و تست", "تکنیک ۵ ثانیه‌ای", pxTone(0xFF059669))
                                                         )
                                                         pillars.forEach { (pTitle, pSub, pCol) ->
                                                             Surface(

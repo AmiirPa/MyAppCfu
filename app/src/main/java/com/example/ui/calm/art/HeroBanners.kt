@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -89,7 +90,7 @@ fun rememberHeroGradient(accent: Color): List<Color> {
         val lum = accent.luminance()
         val k = (0.18f + (lum - 0.30f).coerceAtLeast(0f) * 0.9f + if (dark) 0.18f else 0f).coerceAtMost(0.62f)
         val start = lerp(accent, Color.Black, k)
-        val end = lerp(lerp(accent, Color(0xFF241B4D), 0.45f), Color.Black, (k + 0.08f).coerceAtMost(0.7f))
+        val end = lerp(lerp(accent, pxHue(0xFF241B4D), 0.45f), Color.Black, (k + 0.08f).coerceAtMost(0.7f))
         listOf(start, end)
     }
 }
@@ -143,7 +144,7 @@ fun HeroTexture(modifier: Modifier = Modifier, strong: Boolean = false) {
         // درخشش رنگی پایین
         val low = Offset(w * (0.15f + 0.1f * p), h * 1.05f)
         drawCircle(
-            Brush.radialGradient(listOf(Color(0xFFFFD27A).copy(alpha = if (dark) 0.16f else 0.20f), Color.Transparent), low, h * 0.9f),
+            Brush.radialGradient(listOf(pxHue(0xFFFFD27A).copy(alpha = if (dark) 0.16f else 0.20f), Color.Transparent), low, h * 0.9f),
             h * 0.9f, low
         )
         // گره‌چینی
