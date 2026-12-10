@@ -207,7 +207,7 @@ fun LetterGem(letter: String, color: Color, index: Int, small: Boolean, modifier
         modifier
             .heightIn(min = size)
             .widthIn(min = size)
-            .shadow(if (small) 3.dp else 7.dp, shape, ambientColor = color, spotColor = color)
+            
             .clip(shape)
             .background(Brush.linearGradient(listOf(top, bottom)))
             .drawBehind {

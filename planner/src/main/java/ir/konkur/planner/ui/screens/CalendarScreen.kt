@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -190,7 +191,7 @@ private fun DayDetailSheet(vm: MainViewModel, day: Long, holiday: String?, mock:
             blocks.forEach { b ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(subjectColor(b.subjectId)))
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(subjectInk(b.subjectId)))
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         Text(blockName(vm, b), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)

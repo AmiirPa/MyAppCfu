@@ -98,7 +98,7 @@ fun BarChart(
                         val h = (chartH * v / nice).coerceAtLeast(if (v > 0) 3f else 0f)
                         // first series at the right inside the group
                         val x = xSlot + (slot - groupW) / 2 + (series.size - 1 - si) * bw
-                        drawRoundRect(Brush.verticalGradient(listOf(s.color, s.color.copy(alpha = 0.65f)), startY = chartH - h, endY = chartH),
+                        drawRoundRect(androidx.compose.ui.graphics.SolidColor(s.color),
                             Offset(x + bw * 0.1f, chartH - h), Size(bw * 0.8f, h), CornerRadius(bw * 0.3f))
                     }
                 }
@@ -150,7 +150,7 @@ fun LineChart(labels: List<String>, values: List<Float>, color: Color, modifier:
             }
         }
         val fill = Path().apply { addPath(path); lineTo(pts.last().x, h); lineTo(pts[0].x, h); close() }
-        drawPath(fill, Brush.verticalGradient(listOf(color.copy(alpha = 0.35f), Color.Transparent), 0f, h))
+        drawPath(fill, androidx.compose.ui.graphics.SolidColor(color.copy(alpha = 0.16f)))
         drawPath(path, color, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
         pts.forEachIndexed { i, p ->
             drawCircle(color, 3.5.dp.toPx(), p)
@@ -175,7 +175,7 @@ fun HBar(label: String, fraction: Float, valueText: String, color: Color, modifi
         Spacer(Modifier.height(4.dp))
         Box(Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(5.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
             Box(Modifier.fillMaxWidth(anim).fillMaxHeight().clip(RoundedCornerShape(5.dp))
-                .background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.7f), color))))
+                .background(color))
         }
     }
 }
@@ -222,6 +222,6 @@ fun DonutChart(parts: List<Pair<Float, Color>>, modifier: Modifier = Modifier, s
 fun SplitBar(done: Float, color: Color, modifier: Modifier = Modifier, height: Dp = 8.dp) {
     val anim by androidx.compose.animation.core.animateFloatAsState(done.coerceIn(0f, 1f), tween(700), label = "sb")
     Box(modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(height)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
-        Box(Modifier.fillMaxWidth(anim).fillMaxHeight().clip(RoundedCornerShape(height)).background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.75f), color))))
+        Box(Modifier.fillMaxWidth(anim).fillMaxHeight().clip(RoundedCornerShape(height)).background(color))
     }
 }

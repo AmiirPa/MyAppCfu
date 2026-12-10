@@ -240,28 +240,31 @@ fun WakeContent(text: String, s: WakePlan.Settings, snoozeAllowed: Boolean, onSn
     LaunchedEffect(holding) {
         if (holding && s.holdSeconds > 0) { while (holding && held < 1f) { delay(50); held += 50f / (s.holdSeconds * 1000f) }; if (held >= 1f) onAwake() } else held = 0f
     }
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(SunriseGradient)), contentAlignment = Alignment.Center) {
+    // Pixel / Material 3 Expressive: tonal surface (no sunrise gradient), a round tertiaryContainer sun, a large clock,
+    // the hold-to-wake pill fills with primary
+    val cs = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxSize().background(cs.surface), contentAlignment = Alignment.Center) {
         Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(84.dp).clip(CircleShape).background(Color(0xFFFFE3A3)))
+            Box(Modifier.size(84.dp).clip(CircleShape).background(cs.tertiaryContainer))
             Spacer(Modifier.height(24.dp))
-            Text(Fa.clockIso(now.hour * 60 + now.minute), color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.Bold)
+            Text(Fa.clockIso(now.hour * 60 + now.minute), color = cs.onSurface, fontSize = 76.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
-            Text(text, color = Color.White, fontSize = 18.sp, maxLines = 1)
+            Text(text, color = cs.onSurfaceVariant, fontSize = 18.sp, maxLines = 1)
             Spacer(Modifier.height(40.dp))
             val label = if (s.holdSeconds > 0) "بیدار شدم · ${Fa.digits(s.holdSeconds)} ثانیه نگه دار" else "بیدار شدم"
-            Box(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(30.dp)).background(Color(0xFF1B2A5C))
+            Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(32.dp)).background(cs.primaryContainer)
                 .pointerInput(s.holdSeconds) {
                     detectTapGestures(onPress = {
                         if (s.holdSeconds == 0) { onAwake(); return@detectTapGestures }
                         holding = true; tryAwaitRelease(); holding = false
                     })
                 }, contentAlignment = Alignment.Center) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(held.coerceIn(0f, 1f)).align(Alignment.CenterStart).background(Color(0xFF3E57B8)))
-                Text(label, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Box(Modifier.fillMaxHeight().fillMaxWidth(held.coerceIn(0f, 1f)).align(Alignment.CenterStart).background(cs.primary))
+                Text(label, color = if (held > 0.5f) cs.onPrimary else cs.onPrimaryContainer, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
             if (snoozeAllowed) {
                 Spacer(Modifier.height(12.dp))
-                OutlinedButton(onSnooze, Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF1B2A5C))) {
+                androidx.compose.material3.FilledTonalButton(onSnooze, Modifier.fillMaxWidth().height(52.dp)) {
                     Text("${Fa.digits(s.snoozeMinutes)} دقیقه دیگه", fontSize = 16.sp)
                 }
             }

@@ -31,16 +31,6 @@ import kotlin.math.sin
  *  با «کاهش حرکت» یک حالت ایستا می‌ماند (rememberLoop).
  */
 
-/** لایهٔ نقش‌مایهٔ درس؛ مقدار حلقه فقط در مرحلهٔ رسم خوانده می‌شود. */
-@Composable
-fun SubjectMotifLayer(subjectId: String, modifier: Modifier = Modifier, tint: Color = Color.White) {
-    val kind = remember(subjectId) { subjectArtKind(subjectId) }
-    val t = rememberLoop(18000, still = 0.3f)
-    Canvas(modifier) {
-        drawSubjectMotif(kind, t.value, tint)
-    }
-}
-
 /** نسخهٔ DrawScope تا در هر Canvas دیگری هم بشود استفاده کرد. */
 fun DrawScope.drawSubjectMotif(kind: SubjectArtKind, t: Float, tint: Color) {
     val ink = tint.copy(alpha = 0.16f)

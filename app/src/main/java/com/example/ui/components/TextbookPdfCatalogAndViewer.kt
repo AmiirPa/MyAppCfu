@@ -1789,10 +1789,7 @@ fun InAppTextbookPdfViewerDialog(
                                 onClick = {
                                     savePdfLauncher.launch("${book.title.replace(" ", "_")}.pdf")
                                 },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.White,
-                                    contentColor = accentColor
-                                ),
+                                colors = ButtonDefaults.buttonColors(),
                                 shape = RoundedCornerShape(50),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                 modifier = Modifier.weight(1f)
@@ -1816,10 +1813,7 @@ fun InAppTextbookPdfViewerDialog(
                                 onClick = {
                                     NativeTextbookPdfGenerator.startOfficialMinistryPdfDownload(context, book)
                                 },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.Black.copy(alpha = 0.25f),
-                                    contentColor = Color.White
-                                ),
+                                colors = ButtonDefaults.buttonColors(),
                                 shape = RoundedCornerShape(50),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                 modifier = Modifier.weight(1f)
@@ -1844,10 +1838,7 @@ fun InAppTextbookPdfViewerDialog(
                                     onClick = {
                                         scope.launch { pagerState.animateScrollToPage(0) }
                                     },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color.White.copy(alpha = 0.22f),
-                                        contentColor = Color.White
-                                    ),
+                                    colors = ButtonDefaults.buttonColors(),
                                     shape = RoundedCornerShape(50),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
@@ -1895,7 +1886,7 @@ fun InAppTextbookPdfViewerDialog(
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surface
                                 ),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 if (pageIdx == 0) {
                                     // صفحه اول: جلد گرافیکی کادربندی‌شده + فهرست رسمی فصول + فهرست درسنامه‌ها
@@ -2517,7 +2508,7 @@ fun InAppTextbookPdfViewerDialog(
                                 ) {
                                     Card(
                                         shape = RoundedCornerShape(16.dp),
-                                        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
                                         border = BorderStroke(2.dp, accentColor)
                                     ) {
