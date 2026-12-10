@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -150,7 +151,7 @@ fun ComprehensiveLexiconAndPoetryHubCard(
                             Icon(
                                 imageVector = Icons.Default.MenuBook,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = pxTone(0xFFFFFFFF),
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -355,7 +356,7 @@ fun VocabularyCardItemView(item: VocabularyWordItem) {
                                 text = "🔗 مترادف‌ها: ",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF059669)
+                                color = pxTone(0xFF059669)
                             )
                             Text(
                                 text = item.synonyms.joinToString("، "),
@@ -371,7 +372,7 @@ fun VocabularyCardItemView(item: VocabularyWordItem) {
                                 text = "↔️ متضادها: ",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFDC2626)
+                                color = pxTone(0xFFDC2626)
                             )
                             Text(
                                 text = item.antonyms.joinToString("، "),
@@ -384,15 +385,15 @@ fun VocabularyCardItemView(item: VocabularyWordItem) {
                     if (item.spellingWarning.isNotEmpty()) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = Color(0xFFEF4444).copy(alpha = 0.1f),
-                            border = BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.3f)),
+                            color = pxTone(0xFFEF4444).copy(alpha = 0.1f),
+                            border = BorderStroke(1.dp, pxTone(0xFFEF4444).copy(alpha = 0.3f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = item.spellingWarning,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFB91C1C),
+                                color = pxTone(0xFFB91C1C),
                                 modifier = Modifier.padding(10.dp)
                             )
                         }
@@ -401,14 +402,14 @@ fun VocabularyCardItemView(item: VocabularyWordItem) {
                     if (com.example.data.curriculum.MnemonicPurge1406.display(item.memoryTrick).isNotEmpty()) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = Color(0xFFF59E0B).copy(alpha = 0.12f),
+                            color = pxTone(0xFFF59E0B).copy(alpha = 0.12f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = "💡 کد رمزی حفظ: ${com.example.data.curriculum.MnemonicPurge1406.display(item.memoryTrick)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFB45309),
+                                color = pxTone(0xFFB45309),
                                 modifier = Modifier.padding(10.dp)
                             )
                         }
@@ -476,7 +477,7 @@ fun PoemVerseCardItemView(poem: KonkoorPoemVerseItem) {
                     withStyle(
                         SpanStyle(
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF059669)
+                            color = pxTone(0xFF059669)
                         )
                     ) {
                         append("🎯 موضوع قرابت معنایی: ")
@@ -489,15 +490,15 @@ fun PoemVerseCardItemView(poem: KonkoorPoemVerseItem) {
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = Color(0xFFDC2626).copy(alpha = 0.08f),
-                border = BorderStroke(1.dp, Color(0xFFDC2626).copy(alpha = 0.25f)),
+                color = pxTone(0xFFDC2626).copy(alpha = 0.08f),
+                border = BorderStroke(1.dp, pxTone(0xFFDC2626).copy(alpha = 0.25f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = poem.konkoorTrapAlert,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF991B1B),
+                    color = pxTone(0xFF991B1B),
                     modifier = Modifier.padding(10.dp)
                 )
             }

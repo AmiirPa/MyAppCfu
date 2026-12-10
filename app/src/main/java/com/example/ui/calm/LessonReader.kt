@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import ir.konkur.planner.ui.theme.pxTone
 import com.example.ui.calm.art.sharedArt
 import com.example.ui.calm.art.lessonArtKey
 
@@ -1621,7 +1622,7 @@ private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onB
         // v7 فوق‌گرافیکی ۲: پرتوهای نور + انفجار کاغذ رنگی + جام شناور
         Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
             com.example.ui.calm.art.ConfettiBurst(Modifier.fillMaxSize(), count = 56)
-            com.example.ui.calm.art.ArtStage(Modifier.size(180.dp), accent = Color(0xFFF59E0B)) { m ->
+            com.example.ui.calm.art.ArtStage(Modifier.size(180.dp), accent = pxTone(0xFFF59E0B)) { m ->
                 com.example.ui.calm.art.TrophyArt(m)
             }
         }

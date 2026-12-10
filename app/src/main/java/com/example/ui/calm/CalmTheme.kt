@@ -344,6 +344,9 @@ fun CalmTheme(content: @Composable () -> Unit) {
         }
     }
 
+    // Pixel: رنگ‌های معنایی ثابت (نمودارها، نقشه‌ها) با همین طرح هماهنگ و در شب وارونه می‌شوند
+    ir.konkur.planner.ui.theme.PxToneSync(colorScheme)
+
     // تایپوگرافی: فونت، اندازه، فاصلهٔ خطوط و پررنگی از تنظیمات می‌آیند.
     val layoutDirection = if (controller.appLanguage == "en") LayoutDirection.Ltr else LayoutDirection.Rtl
     val textDirection = if (layoutDirection == LayoutDirection.Ltr) TextDirection.Ltr else TextDirection.Rtl

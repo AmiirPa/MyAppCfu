@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -93,7 +94,7 @@ fun ArtHeaderStrip(
                 Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.92f)),
                 contentAlignment = Alignment.Center
             ) {
-                AnimatedGlyph(glyph, gradient[0], Modifier.size(32.dp), color2 = lerp(accent, Color(0xFFFFB300), 0.5f))
+                AnimatedGlyph(glyph, gradient[0], Modifier.size(32.dp), color2 = lerp(accent, pxHue(0xFFFFB300), 0.5f))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

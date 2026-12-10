@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -735,7 +736,7 @@ private fun SubjectAllocationBarRow(alloc: SubjectTimeAllocation) {
                         if (alloc.isWeakBoosted) {
                             StatusPill(
                                 text = "+۴۰٪ تقویت ضعف",
-                                color = Color(0xFFDC2626)
+                                color = pxTone(0xFFDC2626)
                             )
                         }
                     }

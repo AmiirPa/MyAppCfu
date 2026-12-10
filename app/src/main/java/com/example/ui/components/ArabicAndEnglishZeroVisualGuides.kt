@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -206,7 +207,7 @@ private val eightArabicBaabs = listOf(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ArabicZeroToMasterVisualGuide(
-    accentColor: Color = Color(0xFF047857),
+    accentColor: Color = pxTone(0xFF047857),
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -287,7 +288,7 @@ fun ArabicZeroToMasterVisualGuide(
                             text = label,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) Color.White else accentColor,
+                            color = if (isSelected) pxTone(0xFFFFFFFF) else accentColor,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                         )
                     }
@@ -364,15 +365,15 @@ fun ArabicZeroToMasterVisualGuide(
                                     ) {
                                         listOf("خَ (حرف ۱)", "رَ (حرف ۲)", "جَ (حرف ۳)").forEach { brick ->
                                             Surface(
-                                                color = Color(0xFF059669).copy(alpha = 0.15f),
-                                                border = BorderStroke(1.dp, Color(0xFF059669)),
+                                                color = pxTone(0xFF059669).copy(alpha = 0.15f),
+                                                border = BorderStroke(1.dp, pxTone(0xFF059669)),
                                                 shape = RoundedCornerShape(8.dp)
                                             ) {
                                                 Text(
                                                     text = brick,
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = Color(0xFF059669),
+                                                    color = pxTone(0xFF059669),
                                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                                 )
                                             }
@@ -395,28 +396,28 @@ fun ArabicZeroToMasterVisualGuide(
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Surface(
-                                            color = Color(0xFFDC2626),
+                                            color = pxTone(0xFFDC2626),
                                             shape = RoundedCornerShape(8.dp)
                                         ) {
                                             Text(
                                                 text = "+ أَ (اضافه)",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color.White,
+                                                color = pxTone(0xFFFFFFFF),
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                             )
                                         }
                                         listOf("خْ (۱)", "رَ (۲)", "جَ (۳)").forEach { brick ->
                                             Surface(
-                                                color = Color(0xFF059669).copy(alpha = 0.15f),
-                                                border = BorderStroke(1.dp, Color(0xFF059669)),
+                                                color = pxTone(0xFF059669).copy(alpha = 0.15f),
+                                                border = BorderStroke(1.dp, pxTone(0xFF059669)),
                                                 shape = RoundedCornerShape(8.dp)
                                             ) {
                                                 Text(
                                                     text = brick,
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = Color(0xFF059669),
+                                                    color = pxTone(0xFF059669),
                                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
                                                 )
                                             }
@@ -425,7 +426,7 @@ fun ArabicZeroToMasterVisualGuide(
                                             text = "⬅️ أَخْرَجَ (اخراج کرد / بیرون راند!)",
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Black,
-                                            color = Color(0xFFDC2626),
+                                            color = pxTone(0xFFDC2626),
                                             modifier = Modifier.align(Alignment.CenterVertically)
                                         )
                                     }
@@ -445,28 +446,28 @@ fun ArabicZeroToMasterVisualGuide(
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Surface(
-                                            color = Color(0xFFDC2626),
+                                            color = pxTone(0xFFDC2626),
                                             shape = RoundedCornerShape(8.dp)
                                         ) {
                                             Text(
                                                 text = "+ اِسْتَـ (اضافه)",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color.White,
+                                                color = pxTone(0xFFFFFFFF),
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                             )
                                         }
                                         listOf("خْ (۱)", "رَ (۲)", "جَ (۳)").forEach { brick ->
                                             Surface(
-                                                color = Color(0xFF059669).copy(alpha = 0.15f),
-                                                border = BorderStroke(1.dp, Color(0xFF059669)),
+                                                color = pxTone(0xFF059669).copy(alpha = 0.15f),
+                                                border = BorderStroke(1.dp, pxTone(0xFF059669)),
                                                 shape = RoundedCornerShape(8.dp)
                                             ) {
                                                 Text(
                                                     text = brick,
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = Color(0xFF059669),
+                                                    color = pxTone(0xFF059669),
                                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
                                                 )
                                             }
@@ -475,7 +476,7 @@ fun ArabicZeroToMasterVisualGuide(
                                             text = "⬅️ اِسْتَخْرَجَ (استخراج کرد!)",
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Black,
-                                            color = Color(0xFFDC2626),
+                                            color = pxTone(0xFFDC2626),
                                             modifier = Modifier.align(Alignment.CenterVertically)
                                         )
                                     }
@@ -527,7 +528,7 @@ fun ArabicZeroToMasterVisualGuide(
                                         text = item.baabName,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                        color = if (selected) pxTone(0xFFFFFFFF) else MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                                     )
                                 }
@@ -618,7 +619,7 @@ fun ArabicZeroToMasterVisualGuide(
                                                         text = exampleText,
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.Black,
-                                                        color = Color(0xFFB45309)
+                                                        color = pxTone(0xFFB45309)
                                                     )
                                                 }
                                                 FlowRow(
@@ -626,7 +627,7 @@ fun ArabicZeroToMasterVisualGuide(
                                                     verticalArrangement = Arrangement.spacedBy(5.dp)
                                                 ) {
                                                     bricks.forEach { (brickText, isExtra) ->
-                                                        val brickColor = if (isExtra) Color(0xFFDC2626) else Color(0xFF059669)
+                                                        val brickColor = if (isExtra) pxTone(0xFFDC2626) else pxTone(0xFF059669)
                                                         Surface(
                                                             shape = RoundedCornerShape(7.dp),
                                                             color = brickColor.copy(alpha = 0.14f),
@@ -648,15 +649,15 @@ fun ArabicZeroToMasterVisualGuide(
 
                                     Surface(
                                         shape = RoundedCornerShape(10.dp),
-                                        color = Color(0xFFFEF2F2),
-                                        border = BorderStroke(0.8.dp, Color(0xFFDC2626).copy(alpha = 0.5f)),
+                                        color = pxTone(0xFFFEF2F2),
+                                        border = BorderStroke(0.8.dp, pxTone(0xFFDC2626).copy(alpha = 0.5f)),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         BiDiText(
                                             text = b.konkoorTrapAlert,
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF991B1B),
+                                            color = pxTone(0xFF991B1B),
                                             modifier = Modifier.padding(10.dp)
                                         )
                                     }
@@ -846,7 +847,7 @@ private val relativePronounSlotTests = listOf(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EnglishZeroToMasterVisualGuide(
-    accentColor: Color = Color(0xFF0284C7),
+    accentColor: Color = pxTone(0xFF0284C7),
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -927,7 +928,7 @@ fun EnglishZeroToMasterVisualGuide(
                             text = label,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) Color.White else accentColor,
+                            color = if (isSelected) pxTone(0xFFFFFFFF) else accentColor,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                         )
                     }
@@ -1013,7 +1014,7 @@ fun EnglishZeroToMasterVisualGuide(
                                                 text = "تست ${BidiFormatter.toPersianDigits((idx + 1).toString())}",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (isSelected) Color.White else accentColor,
+                                                color = if (isSelected) pxTone(0xFFFFFFFF) else accentColor,
                                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                                             )
                                         }
@@ -1037,8 +1038,8 @@ fun EnglishZeroToMasterVisualGuide(
                                     // Left Box
                                     Surface(
                                         shape = RoundedCornerShape(10.dp),
-                                        color = Color(0xFF059669).copy(alpha = 0.12f),
-                                        border = BorderStroke(1.dp, Color(0xFF059669)),
+                                        color = pxTone(0xFF059669).copy(alpha = 0.12f),
+                                        border = BorderStroke(1.dp, pxTone(0xFF059669)),
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Column(
@@ -1048,7 +1049,7 @@ fun EnglishZeroToMasterVisualGuide(
                                             Text(
                                                 text = "۱. کلمه قبل از جای خالی",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = Color(0xFF059669),
+                                                color = pxTone(0xFF059669),
                                                 fontWeight = FontWeight.Bold
                                             )
                                             BiDiText(
@@ -1063,7 +1064,7 @@ fun EnglishZeroToMasterVisualGuide(
                                     // Middle Answer Box
                                     Surface(
                                         shape = RoundedCornerShape(10.dp),
-                                        color = Color(0xFFDC2626),
+                                        color = pxTone(0xFFDC2626),
                                         modifier = Modifier.width(86.dp)
                                     ) {
                                         Column(
@@ -1073,13 +1074,13 @@ fun EnglishZeroToMasterVisualGuide(
                                             Text(
                                                 text = "پاسخ قطعی",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = Color.White.copy(alpha = 0.9f)
+                                                color = pxTone(0xFFFFFFFF).copy(alpha = 0.9f)
                                             )
                                             Text(
                                                 text = slotTest.answerPronoun,
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.Black,
-                                                color = Color.White
+                                                color = pxTone(0xFFFFFFFF)
                                             )
                                         }
                                     }
@@ -1087,8 +1088,8 @@ fun EnglishZeroToMasterVisualGuide(
                                     // Right Box
                                     Surface(
                                         shape = RoundedCornerShape(10.dp),
-                                        color = Color(0xFF7C3AED).copy(alpha = 0.12f),
-                                        border = BorderStroke(1.dp, Color(0xFF7C3AED)),
+                                        color = pxTone(0xFF7C3AED).copy(alpha = 0.12f),
+                                        border = BorderStroke(1.dp, pxTone(0xFF7C3AED)),
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Column(
@@ -1098,7 +1099,7 @@ fun EnglishZeroToMasterVisualGuide(
                                             Text(
                                                 text = "۲. کلمه بعد از جای خالی",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = Color(0xFF7C3AED),
+                                                color = pxTone(0xFF7C3AED),
                                                 fontWeight = FontWeight.Bold
                                             )
                                             BiDiText(

@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxTone
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -639,7 +640,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "استاد محسن قرائتی — انتشارات ستاد اقامه نماز",
             coefficientOrWeight = "ضریب ۲ دفترچه فرهنگیان",
             gradeOrTarget = "آزمون کتبی تربیت معلم",
-            badgeColor = Color(0xFFD97706),
+            badgeColor = pxTone(0xFFD97706),
             summary = "منبع اصلی و رسمی سازمان سنجش در بخش «تعلیم و تربیت اسلامی». شامل فصول منتخب پیرامون اخلاق، روش‌های تدریس و ارتباط موثر معلم با دانش‌آموزان.",
             exactChaptersOrTopics = listOf(
                 "فصل ۱: جایگاه و عظمت تعلیم و تربیت، نیت الهی و اخلاص معلمی",
@@ -659,7 +660,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "استاد شهید مرتضی مطهری — انتشارات صدرا",
             coefficientOrWeight = "ضریب ۲ دفترچه فرهنگیان",
             gradeOrTarget = "آزمون کتبی تربیت معلم",
-            badgeColor = Color(0xFF059669),
+            badgeColor = pxTone(0xFF059669),
             summary = "منبع رسمی مصوب سازمان سنجش برای بخش تربیت اسلامی. این کتاب به بررسی بنیادین عقل، اراده، عادت، تقوا و کرامت انسانی از منظر اسلام می‌پردازد.",
             exactChaptersOrTopics = listOf(
                 "بخش اول: پرورش عقل و تفکر مستقل (تفاوت حفظ کردن طوطی‌وار با استدلال و تعقل)",
@@ -679,7 +680,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "منابع استاندارد هوش کلامی، استدلال و دفترچه‌های سنجش",
             coefficientOrWeight = "ضریب ۳ دفترچه فرهنگیان",
             gradeOrTarget = "آزمون کتبی فرهنگیان",
-            badgeColor = Color(0xFF2563EB),
+            badgeColor = pxTone(0xFF2563EB),
             summary = "بالاترین ضریب در دفترچه فرهنگیان (ضریب ۳). شامل سنجش استدلال منطقی، درک متن‌های طولانی کلاسی، تحلیل مسائل ریاضی کاربردی و حل مسئله.",
             exactChaptersOrTopics = listOf(
                 "بخش ۱: هوش کلامی (تناسب واژگان، مترادف و متضاد، درک مطلب تحلیلی و استخراج نتیجه منطقی)",
@@ -699,7 +700,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "کتب دین و زندگی دهم و یازدهم متوسطه — وزارت آموزش و پرورش",
             coefficientOrWeight = "ضریب ۲ دفترچه فرهنگیان",
             gradeOrTarget = "آزمون اختصاصی فرهنگیان",
-            badgeColor = Color(0xFF7C3AED),
+            badgeColor = pxTone(0xFF7C3AED),
             summary = "پرسش‌های معارف اسلامی در کنکور فرهنگیان تمرکز ویژه بر پیام آیات دهم و یازدهم پیرامون هدف خلقت، اخلاص، توکل، مراتب توحید و امامت دارد.",
             exactChaptersOrTopics = listOf(
                 "پایه دهم: دروس ۱ تا ۵ (هدف زندگی، کاروان هستی، فرجام برزخ و قیامت)",
@@ -720,7 +721,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "کتب رسمی درسی پایه‌های دهم، یازدهم و دوازدهم علوم انسانی",
             coefficientOrWeight = "۳۰ تست • ضریب ۸ کنکور",
             gradeOrTarget = "دفترچه ۱ کنکور سراسری",
-            badgeColor = Color(0xFFDC2626),
+            badgeColor = pxTone(0xFFDC2626),
             summary = "مهم‌ترین و رتبه‌سازترین درس تخصصی انسانی با ضریب ۸. شامل تاریخ ادبیات، سبک‌شناسی، عروض و قافیه، آرایه‌های ادبی و قرابت معنایی.",
             exactChaptersOrTopics = listOf(
                 "پایه دهم: تقطیع هجایی، علائم عروضی، فصاحت و بلاغت، تشبیه، مجاز و سبک خراسانی",
@@ -739,7 +740,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "کتب درسی پایه‌های دهم، یازدهم و دوازدهم علوم انسانی",
             coefficientOrWeight = "۲۰ تست • ضریب ۶ کنکور",
             gradeOrTarget = "دفترچه ۱ کنکور سراسری",
-            badgeColor = Color(0xFF0284C7),
+            badgeColor = pxTone(0xFF0284C7),
             summary = "درس ترازآور کنکور که اکثر داوطلبان انسانی درصد پایینی دارند. کسب درصد بالای ۴۰ در این درس رتبه شما را چند هزار نفر ارتقا می‌دهد.",
             exactChaptersOrTopics = listOf(
                 "دهم: معادله درجه دو، دلتا، نامعادلات، حل مسئله و آمار توصیفی (نمودارها و شاخص‌های پراکندگی)",
@@ -758,7 +759,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "کتب درسی پایه‌های دهم، یازدهم و دوازدهم علوم انسانی",
             coefficientOrWeight = "۲۰ تست • ضریب ۵ کنکور",
             gradeOrTarget = "دفترچه ۱ کنکور سراسری",
-            badgeColor = Color(0xFF0D9488),
+            badgeColor = pxTone(0xFF0D9488),
             summary = "درسی کاملاً مفهومی و زنجیره‌ای. درصد بالای ۸۰ برای داوطلبان هدف فرهنگیان و دانشگاه تهران الزامی است.",
             exactChaptersOrTopics = listOf(
                 "دهم: کنش اجتماعی، پدیده‌ها، نظام‌های اجتماعی، هویت، بازتولید هویتی و کج‌روی",
@@ -777,7 +778,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "کتاب تک‌جلدی پایه یازدهم علوم انسانی",
             coefficientOrWeight = "۱۵ تست • ضریب ۲ کنکور",
             gradeOrTarget = "دفترچه ۱ کنکور سراسری",
-            badgeColor = Color(0xFFE11D48),
+            badgeColor = pxTone(0xFFE11D48),
             summary = "درسی تک‌کتاب و بسیار زودبازده. با مطالعه استاندارد می‌توانید در این درس به درصد ۱۰۰ در کنکور دست پیدا کنید.",
             exactChaptersOrTopics = listOf(
                 "درس ۱ و ۲: چیستی روان‌شناسی، روش‌های علمی تحقیق و مراحل رشد جسمی و شناختی پیاژه",
@@ -797,7 +798,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "کتب درسی پایه‌های دهم، یازدهم و دوازدهم انسانی",
             coefficientOrWeight = "۲۰ تست • ضریب ۵ کنکور",
             gradeOrTarget = "دفترچه ۲ کنکور سراسری",
-            badgeColor = Color(0xFF16A34A),
+            badgeColor = pxTone(0xFF16A34A),
             summary = "ترکیب قواعد صرف و نحو، تحلیل صرفی، ضبط حرکات و درک مطلب ترجمه. ترازسازترین درس دفترچه دوم.",
             exactChaptersOrTopics = listOf(
                 "دهم: اوزان ثلاثی مزید، عدد و معدود، ترکیب وصفی و اضافی و جمله اسمیه و فعلیه",
@@ -816,7 +817,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "کتب ۳ جلدی منطق ۱۰، فلسفه ۱۱ و فلسفه ۱۲",
             coefficientOrWeight = "۲۰ تست • ضریب ۵ کنکور",
             gradeOrTarget = "دفترچه ۲ کنکور سراسری",
-            badgeColor = Color(0xFF4F46E5),
+            badgeColor = pxTone(0xFF4F46E5),
             summary = "مفهومی‌ترین مجموعه دروس علوم انسانی. نیازمند فهم زنجیره‌ای از تصورات و تصدیقات تا حکمت صدرایی و سهروردی.",
             exactChaptersOrTopics = listOf(
                 "منطق دهم: تعریف و مغالطات تعریف، قضایا، مربع تقابل، عکس مستوی و قیاس اقترانی شکل اول تا چهارم",
@@ -835,7 +836,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "کتاب تک‌جلدی اقتصاد دهم انسانی",
             coefficientOrWeight = "۱۵ تست • ضریب ۲ کنکور",
             gradeOrTarget = "دفترچه ۲ کنکور سراسری",
-            badgeColor = Color(0xFFEA580C),
+            badgeColor = pxTone(0xFFEA580C),
             summary = "شامل دو بخش مجزا: متن کتاب (تعاریف بازاریابی، تورم، پول) و مسائل ریاضی (مالیات تصاعدی، استهلاک، درآمد ملی و دهک‌های درآمدی).",
             exactChaptersOrTopics = listOf(
                 "فصل ۱ و ۲: اصول انتخاب در کسب‌وکار، بازار، عرضه و تقاضا، تعادل و سود خالص و ناخالص",
@@ -854,7 +855,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "کتب ۶ جلدی تاریخ و جغرافیا پایه‌های دهم، یازدهم و دوازدهم",
             coefficientOrWeight = "۲۵ تست (۱۳ تاریخ + ۱۲ جغرافیا) • ضریب ۵",
             gradeOrTarget = "دفترچه ۲ کنکور سراسری",
-            badgeColor = Color(0xFFCA8A04),
+            badgeColor = pxTone(0xFFCA8A04),
             summary = "مجموعه دروس حفظی-تحلیلی. دارای بودجه‌بندی ثابت در کنکور که با استفاده از نمودارهای زمانی و اطلس نقشه‌ها به راحتی تثبیت می‌شود.",
             exactChaptersOrTopics = listOf(
                 "تاریخ ۱۰، ۱۱ و ۱۲: ایران باستان، دوران اسلامی و صفویه، قاجار، مشروطه، پهلوی و انقلاب اسلامی",
@@ -874,7 +875,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "خیلی سبز جامع • مشاوران آموزش جامع • نشر الگو",
             coefficientOrWeight = "سطح‌بندی پیشنهادی",
             gradeOrTarget = "آموزش + تست سراسری و تالیفی",
-            badgeColor = Color(0xFFDC2626),
+            badgeColor = pxTone(0xFFDC2626),
             summary = "برای درس فنون دو منبع لازم است: یک کتاب جامع برای درس‌نامه و تست‌های مبحثی، و یک کتاب جیبی برای عروض سماعی و آرایه‌ها.",
             exactChaptersOrTopics = listOf(
                 "سطح ۱ (شروع از صفر): علوم و فنون ادبی خیلی سبز جامع (درس‌نامه‌های روان و جدول‌های مقایسه‌ای)",
@@ -893,7 +894,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "خیلی سبز جامع • مهروماه لقمه • نشر الگو",
             coefficientOrWeight = "سطح‌بندی پیشنهادی",
             gradeOrTarget = "آموزش گام‌به‌گام از پایه",
-            badgeColor = Color(0xFF0284C7),
+            badgeColor = pxTone(0xFF0284C7),
             summary = "کتابی برای ریاضی مناسب است که راه‌حل‌های کوتاه داشته باشد و فرمول‌های سنگین و غیرکاربردی ارائه ندهد.",
             exactChaptersOrTopics = listOf(
                 "سطح ۱ (از منفی صفر): ریاضی و آمار جامع خیلی سبز (پاسخ‌های تشریحی بسیار روان و قدم‌به‌قدم)",
@@ -912,7 +913,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "مشاوران آموزش جامع • خیلی سبز جامع • مهروماه",
             coefficientOrWeight = "سطح‌بندی پیشنهادی",
             gradeOrTarget = "تست‌های مفهومی و دام‌دار",
-            badgeColor = Color(0xFF4F46E5),
+            badgeColor = pxTone(0xFF4F46E5),
             summary = "کتاب فلسفه و منطق باید دام‌های گزینه‌ای و کلمات چندپهلو را افشا کند تا داوطلب در گزینه‌های شبیه به هم فریب نخورد.",
             exactChaptersOrTopics = listOf(
                 "سطح اول و برتر: فلسفه و منطق جامع مشاوران آموزش (احمد خداداد حسینی) — بهترین درس‌نامه تحلیلی بازار",
@@ -931,7 +932,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "کتاب ویژه فرهنگیان قلم‌چی • خیلی سبز فرهنگیان • انتشارات پویش",
             coefficientOrWeight = "تخصصی تربیت معلم",
             gradeOrTarget = "شبیه‌ساز کنکور فرهنگیان",
-            badgeColor = Color(0xFFD97706),
+            badgeColor = pxTone(0xFFD97706),
             summary = "مجموعه‌هایی که دقیقاً بر اساس دو دفترچه اختصاصی فرهنگیان (هوش + تعلیم و تربیت اسلامی) و مصاحبه تالیف شده‌اند.",
             exactChaptersOrTopics = listOf(
                 "کتاب ۱۰ کنکور فرهنگیان کانون قلم‌چی: آزمون‌های شبیه‌ساز استاندارد با سوالات عینا تطبیقی",
@@ -951,7 +952,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "فرمول بیست گاج • شب امتحان خیلی سبز • ماجراهای من و درسام",
             coefficientOrWeight = "ضریب نهایی: ۱۸.۶٪",
             gradeOrTarget = "امتحان نهایی خرداد",
-            badgeColor = Color(0xFF059669),
+            badgeColor = pxTone(0xFF059669),
             summary = "بالاترین ضریب در میان تمام دروس عمومی و اختصاصی در سابقه تحصیلی نهایی (حدود ۱۸.۶ درصد تراز سابقه قطعی).",
             exactChaptersOrTopics = listOf(
                 "قلمرو زبانی: معنی واژگان ستاره‌دار انتهای کتاب، املای کلمات، تکواژ و واژه، وابسته‌های وابسته و حذف",
@@ -971,7 +972,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "فرمول بیست گاج • شب امتحان خیلی سبز",
             coefficientOrWeight = "ضریب نهایی: ۱۴.۲٪",
             gradeOrTarget = "امتحان نهایی خرداد",
-            badgeColor = Color(0xFF7C3AED),
+            badgeColor = pxTone(0xFF7C3AED),
             summary = "دومین درس پرضریب امتحان نهایی. تصحیح برگه نهایی بسیار دقیق است و باید کلمات کلیدی آیات در پاسخ باشد.",
             exactChaptersOrTopics = listOf(
                 "درس ۱ تا ۴: هستی‌بخش، یگانگی خداوند (توحید در خالقیت، مالکیت، ربوبیت، ولایت و توحید افعالی)",
@@ -991,7 +992,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "کتب درسی رسمی + نمونه سوالات نهایی ۵ سال اخیر سنجش",
             coefficientOrWeight = "مجموعاً بیش از ۲۵٪ تراز سوابق",
             gradeOrTarget = "امتحان نهایی خرداد",
-            badgeColor = Color(0xFF0284C7),
+            badgeColor = pxTone(0xFF0284C7),
             summary = "عربی ۳ (ضریب ۷.۸)، زبان انگلیسی ۳ (ضریب ۱۰.۱)، سلامت و بهداشت ۱۲ (ضریب ۳.۵) و علوم اجتماعی ۱۲ (ضریب ۸.۵).",
             exactChaptersOrTopics = listOf(
                 "عربی ۳: قواعد حروف مشبهة بالفعل، لای نفی جنس، حال، استثنا و ترجمه لغات کارگاه‌ها",
@@ -1012,7 +1013,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "توضیح‌المسائل مراجع عظام تقلید + کتابچه احکام ستاد گزینش",
             coefficientOrWeight = "فیلتر صلاحیت عمومی و گزینش",
             gradeOrTarget = "گزینش عقیدتی-سیاسی",
-            badgeColor = Color(0xFF16A34A),
+            badgeColor = pxTone(0xFF16A34A),
             summary = "پرتکرارترین سوالات در مصاحبه گزینش آموزش و پرورش مربوط به احکام شرعی مبتلابه است که داوطلب باید با تسلط کامل پاسخ دهد.",
             exactChaptersOrTopics = listOf(
                 "احکام طهارت و نجاسات: مطهرات، تفاوت وضو ارتماسی و ترتیبی، جبیره و انواع غسل‌ها",
@@ -1032,7 +1033,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "سند تحول بنیادین + مدل سنجش شایستگی معلمان سنجش",
             coefficientOrWeight = "سهم ۲۵ تا ۳۰ درصدی تراز نهایی",
             gradeOrTarget = "مصاحبه تخصصی و کانون ارزیابی",
-            badgeColor = Color(0xFF9333EA),
+            badgeColor = pxTone(0xFF9333EA),
             summary = "مرحله کانون‌های ارزیابی شامل تدریس زنده (طرح درس)، ایفای نقش سناریوی کلاسی، مصاحبه روان‌شناختی و کارگروهی است.",
             exactChaptersOrTopics = listOf(
                 "ایستگاه ۱: ارائه تدریس (طراحی پلن درسی ۱۰ دقیقه‌ای، شروع جذاب، درگیر کردن دانش‌آموز، ارزشیابی)",
@@ -1052,7 +1053,7 @@ private fun buildComprehensiveResourceDataset(): List<ComprehensiveResourceItem>
             authorOrPublisher = "قانون اساسی جمهوری اسلامی ایران + رویدادهای سال",
             coefficientOrWeight = "مصاحبه عمومی گزینش",
             gradeOrTarget = "گزینش عقیدتی-سیاسی",
-            badgeColor = Color(0xFFEA580C),
+            badgeColor = pxTone(0xFFEA580C),
             summary = "آشنایی با ساختار ارکان نظام، شورای نگهبان، مجمع تشخیص مصلحت، قوه قضاییه و رویدادهای مهم سال جاری و تاریخ انقلاب اسلامی.",
             exactChaptersOrTopics = listOf(
                 "قانون اساسی: وظایف و اختیارات رهبری (اصل ۱۱۰)، شورای نگهبان، مجلس خبرگان رهبری",

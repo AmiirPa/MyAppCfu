@@ -1,5 +1,6 @@
 package com.example.ui.calm.art.backgrounds
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -56,7 +57,7 @@ internal fun DrawScope.stars(count: Int, t: Float, salt: Int, maxY: Float, alpha
         val r = 0.6f + 1.6f * h1(i, salt + 3) * h1(i, salt + 3)
         val a = (alpha * tw * (0.4f + 0.6f * h1(i, salt + 4))).coerceIn(0f, 1f)
         drawCircle(Color.White.copy(alpha = a), r * density, Offset(x, y))
-        if (r > 1.7f) glow(Color(0xFFCFE0FF).copy(alpha = a * 0.35f), Offset(x, y), r * density * 5f)
+        if (r > 1.7f) glow(pxHue(0xFFCFE0FF).copy(alpha = a * 0.35f), Offset(x, y), r * density * 5f)
     }
 }
 

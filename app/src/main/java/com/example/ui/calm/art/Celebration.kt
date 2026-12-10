@@ -1,5 +1,6 @@
 package com.example.ui.calm.art
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -52,9 +53,9 @@ import kotlin.math.sin
  *  همهٔ مقدارهای متحرک فقط در مرحلهٔ رسم خوانده می‌شوند.
  */
 
-private val confettiColors = listOf(
-    Color(0xFFF59E0B), Color(0xFF10B981), Color(0xFF3B82F6), Color(0xFFF43F5E),
-    Color(0xFF8B5CF6), Color(0xFF14B8A6), Color(0xFFFFD27A)
+private val confettiColors get() = listOf(
+    pxHue(0xFFF59E0B), pxHue(0xFF10B981), pxHue(0xFF3B82F6), pxHue(0xFFF43F5E),
+    pxHue(0xFF8B5CF6), pxHue(0xFF14B8A6), pxHue(0xFFFFD27A)
 )
 
 /** انفجار یک‌بارهٔ کاغذ رنگی از مرکز (بالای) کادر. */
@@ -166,11 +167,11 @@ fun ResultCelebration(
         f > 0f -> 1
         else -> 0
     }
-    val ringColor = if (good) Color(0xFF10B981) else accent
+    val ringColor = if (good) pxHue(0xFF10B981) else accent
     val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
     Box(modifier.fillMaxWidth().height(height).testTag("result_celebration"), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            sunburst(if (good) Color(0xFFFFC53D) else accent, turn.value)
+            sunburst(if (good) pxHue(0xFFFFC53D) else accent, turn.value)
             val r = size.minDimension * (0.42f + 0.03f * pulse.value)
             drawCircle(
                 Brush.radialGradient(listOf(ringColor.copy(alpha = if (dark) 0.34f else 0.22f), Color.Transparent), center, r),
@@ -192,7 +193,7 @@ fun ResultCelebration(
                     if (animated > 0f) {
                         drawArc(ringColor.copy(alpha = 0.22f), -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w * 2.0f, cap = StrokeCap.Round))
                         drawArc(
-                            Brush.sweepGradient(listOf(ringColor, Color(0xFFFFD27A), ringColor), center),
+                            Brush.sweepGradient(listOf(ringColor, pxHue(0xFFFFD27A), ringColor), center),
                             -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round)
                         )
                         val ang = Math.toRadians((-90f + 360f * animated).toDouble())
@@ -231,11 +232,11 @@ fun StarGlyph(lit: Boolean, modifier: Modifier = Modifier) {
     val shine = rememberBreath(1800)
     Canvas(modifier.graphicsLayer { if (lit) { val s = 0.96f + 0.06f * shine.value; scaleX = s; scaleY = s } }) {
         val r = size.minDimension / 2f
-        if (lit) drawCircle(Brush.radialGradient(listOf(Color(0xFFFFD27A).copy(alpha = 0.45f), Color.Transparent), center, r), r, center)
+        if (lit) drawCircle(Brush.radialGradient(listOf(pxHue(0xFFFFD27A).copy(alpha = 0.45f), Color.Transparent), center, r), r, center)
         val path = starPath(center.x, center.y, r * 0.86f)
         if (lit) {
-            drawPath(path, Brush.linearGradient(listOf(Color(0xFFFFE08A), Color(0xFFF59E0B)), Offset(0f, 0f), Offset(size.width, size.height)))
-            drawPath(path, Color(0xFFB45309).copy(alpha = 0.55f), style = Stroke(1.2.dp.toPx()))
+            drawPath(path, Brush.linearGradient(listOf(pxHue(0xFFFFE08A), pxHue(0xFFF59E0B)), Offset(0f, 0f), Offset(size.width, size.height)))
+            drawPath(path, pxHue(0xFFB45309).copy(alpha = 0.55f), style = Stroke(1.2.dp.toPx()))
         } else {
             drawPath(path, off.copy(alpha = 0.7f))
         }

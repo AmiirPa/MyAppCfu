@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import ir.konkur.planner.ui.theme.pxHue
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -92,11 +93,11 @@ enum class GoldenPointLevel(
     TRAFFIC_RED(
         levelNameFa = "چراغ قرمز: دام و تله مرگبار طراح",
         iconVector = Icons.Default.WarningAmber,
-        primaryColor = Color(0xFFDC2626),
-        darkPrimaryColor = Color(0xFFF87171),
-        lightBgColor = Color(0xFFFEF2F2),
-        darkBgColor = Color(0xFF2A1215),
-        markerHighlightColor = Color(0xFFFECACA),
+        primaryColor = pxHue(0xFFDC2626),
+        darkPrimaryColor = pxHue(0xFFF87171),
+        lightBgColor = pxHue(0xFFFEF2F2),
+        darkBgColor = pxHue(0xFF2A1215),
+        markerHighlightColor = pxHue(0xFFFECACA),
         trafficEmoji = "🔴"
     ),
 
@@ -106,11 +107,11 @@ enum class GoldenPointLevel(
     TRAFFIC_YELLOW(
         levelNameFa = "چراغ زرد: نکته احتیاطی و شگرد رد گزینه",
         iconVector = Icons.Default.Bolt,
-        primaryColor = Color(0xFFD97706),
-        darkPrimaryColor = Color(0xFFFBBF24),
-        lightBgColor = Color(0xFFFFFBEB),
-        darkBgColor = Color(0xFF2B1D0E),
-        markerHighlightColor = Color(0xFFFEF08A),
+        primaryColor = pxHue(0xFFD97706),
+        darkPrimaryColor = pxHue(0xFFFBBF24),
+        lightBgColor = pxHue(0xFFFFFBEB),
+        darkBgColor = pxHue(0xFF2B1D0E),
+        markerHighlightColor = pxHue(0xFFFEF08A),
         trafficEmoji = "🟡"
     ),
 
@@ -120,11 +121,11 @@ enum class GoldenPointLevel(
     TRAFFIC_GREEN(
         levelNameFa = "چراغ سبز: قاعده قطعی و تست‌ساز",
         iconVector = Icons.Default.CheckCircle,
-        primaryColor = Color(0xFF059669),
-        darkPrimaryColor = Color(0xFF34D399),
-        lightBgColor = Color(0xFFECFDF5),
-        darkBgColor = Color(0xFF0D2820),
-        markerHighlightColor = Color(0xFFA7F3D0),
+        primaryColor = pxHue(0xFF059669),
+        darkPrimaryColor = pxHue(0xFF34D399),
+        lightBgColor = pxHue(0xFFECFDF5),
+        darkBgColor = pxHue(0xFF0D2820),
+        markerHighlightColor = pxHue(0xFFA7F3D0),
         trafficEmoji = "🟢"
     ),
 
@@ -134,11 +135,11 @@ enum class GoldenPointLevel(
     GOLDEN_STAR(
         levelNameFa = "ستاره طلایی: شاه‌کلید رتبه‌ساز کنکور",
         iconVector = Icons.Default.Star,
-        primaryColor = Color(0xFFCA8A04),
-        darkPrimaryColor = Color(0xFFFACC15),
-        lightBgColor = Color(0xFFFFFBEB),
-        darkBgColor = Color(0xFF2B210E),
-        markerHighlightColor = Color(0xFFFDE68A),
+        primaryColor = pxHue(0xFFCA8A04),
+        darkPrimaryColor = pxHue(0xFFFACC15),
+        lightBgColor = pxHue(0xFFFFFBEB),
+        darkBgColor = pxHue(0xFF2B210E),
+        markerHighlightColor = pxHue(0xFFFDE68A),
         trafficEmoji = "⭐"
     ),
 
@@ -148,11 +149,11 @@ enum class GoldenPointLevel(
     CONCEPT_LAMP(
         levelNameFa = "چراغ اندیشه: نکته مفهومی عمیق",
         iconVector = Icons.Default.Lightbulb,
-        primaryColor = Color(0xFF2563EB),
-        darkPrimaryColor = Color(0xFF60A5FA),
-        lightBgColor = Color(0xFFEFF6FF),
-        darkBgColor = Color(0xFF112240),
-        markerHighlightColor = Color(0xFFBFDBFE),
+        primaryColor = pxHue(0xFF2563EB),
+        darkPrimaryColor = pxHue(0xFF60A5FA),
+        lightBgColor = pxHue(0xFFEFF6FF),
+        darkBgColor = pxHue(0xFF112240),
+        markerHighlightColor = pxHue(0xFFBFDBFE),
         trafficEmoji = "💡"
     );
 
