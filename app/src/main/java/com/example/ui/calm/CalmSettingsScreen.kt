@@ -38,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -79,13 +81,6 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         // ───────── ظاهر ─────────
         item(key = "appearance") {
             SettingsGroup("ظاهر") {
-                SwitchRow(
-                    title = "ظاهر مینیمال مدرن",
-                    subtitle = "ساده و تمیز به سبک اندروید تازه، بدون تصویرهای شلوغ",
-                    checked = prefs.minimalModern,
-                    tag = "switch_minimal_modern"
-                ) { prefs.updateMinimalModern(it) }
-                SettingDivider()
                 SettingLabel("حالت نمایش")
                 val modeIndex = when {
                     controller.themeMode == AppThemeMode.DARK && ui.amoledBlack -> 3
@@ -124,13 +119,6 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                         tag = "switch_dynamic_color"
                     ) { controller.updateDynamicColor(it) }
                 }
-                SettingDivider()
-                SettingLabel("پس‌زمینه")
-                com.example.ui.calm.art.backgrounds.AppBackgroundPicker()
-                SettingHint(
-                    if (prefs.minimalModern) "در ظاهر مینیمال مدرن زمینه ساده می‌ماند؛ پس‌زمینهٔ انتخابی با خاموش‌کردن آن دیده می‌شود."
-                    else "حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود."
-                )
             }
         }
 
@@ -328,77 +316,17 @@ private fun SettingHint(text: String) {
 
 @Composable
 private fun SettingDivider() {
-    if (com.example.ui.calm.ds.minimalModern()) {
-        // سبک پیکسل: فاصله به‌جای خط
-        Spacer(Modifier.height(Space.l))
-        return
-    }
-    androidx.compose.material3.HorizontalDivider(
-        modifier = Modifier.padding(vertical = Space.m),
-        thickness = if (com.example.ui.calm.ds.minimalModern()) com.example.ui.calm.ds.hairline() else 0.5.dp,
-        color = MaterialTheme.colorScheme.outlineVariant
-    )
+    // Expressive: فاصله به‌جای خط
+    Spacer(Modifier.height(Space.l))
 }
 
 /**
- * کنترل چندگزینه‌ای (همهٔ گزینه‌ها هم‌عرض).
- * Graphics Pro (2): گزینهٔ انتخاب‌شده سایهٔ نرم و رنگ تأکیدی کم‌رنگ دارد؛ در فونت خیلی درشت (≥۱٫۳)
- * یا عرض خیلی کم، گزینه‌های ۴تایی دوردیفه چیده می‌شوند تا هیچ برچسبی بریده نشود.
+ * کنترل چندگزینه‌ای (Expressive): گروه دکمه‌های به‌هم‌چسبیده؛ انتخاب‌شده پر و کاملاً گرد با تیک.
+ * در فونت درشت یا عرض کم دوردیفه می‌شود تا هیچ برچسبی بریده نشود.
  */
 @Composable
 fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect: (Int) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-    val minimal = com.example.ui.calm.ds.minimalModern()
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val perOption = maxWidth / options.size.coerceAtLeast(1)
-        val twoRows = options.size >= 4 && (fontScale >= 1.3f || perOption < 76.dp)
-        val rows = if (twoRows) options.indices.chunked((options.size + 1) / 2) else listOf(options.indices.toList())
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(if (minimal) com.example.ui.calm.ds.Minimal.pill else RoundedCornerShape(Radius.m))
-                .background(if (minimal) c.surfaceContainerHighest else c.surfaceContainerHighest)
-                .padding(Space.xs),
-            verticalArrangement = Arrangement.spacedBy(Space.xs)
-        ) {
-            rows.forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
-                    row.forEach { i ->
-                        val label = options[i]
-                        val sel = i == selected
-                        val shape = if (minimal) com.example.ui.calm.ds.Minimal.pill else RoundedCornerShape(Radius.s)
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .heightIn(min = 40.dp)
-                                .then(if (sel && !minimal) Modifier.shadow(1.5.dp, shape, clip = false) else Modifier)
-                                .clip(shape)
-                                .background(
-                                    if (sel) (if (minimal) c.secondaryContainer else androidx.compose.ui.graphics.lerp(c.surface, c.primary, 0.08f))
-                                    else androidx.compose.ui.graphics.Color.Transparent
-                                )
-                                .clickable(role = Role.RadioButton) { onSelect(i) }
-                                .semantics { contentDescription = label + if (sel) "، انتخاب‌شده" else "" }
-                                .testTag("${tagPrefix}_$i"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                label,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                                color = if (sel) (if (minimal) c.onSecondaryContainer else c.primary) else c.onSurfaceVariant,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = Space.xs)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
+    com.example.ui.calm.ds.ConnectedButtonGroup(options = options, selected = selected, tagPrefix = tagPrefix, onSelect = onSelect)
 }
 
 @Composable
@@ -407,20 +335,21 @@ private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, tag: S
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 64.dp)
+            .clip(RoundedCornerShape(16.dp))
             .clickable(role = Role.Switch) { onChange(!checked) }
-            .padding(vertical = Space.xs)
+            .padding(vertical = Space.s, horizontal = Space.xs)
             .testTag(tag),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = c.onSurface)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = c.onSurface)
             if (!subtitle.isNullOrBlank()) {
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
         }
         Spacer(Modifier.width(Space.m))
-        Switch(checked = checked, onCheckedChange = null)
+        com.example.ui.calm.ds.ExpressiveSwitch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -443,30 +372,48 @@ private fun SliderRow(
     }
 }
 
+/**
+ * انتخاب رنگ (سبک «سبک و رنگ» پیکسل): هر گزینه دایره‌ای سه‌تکه از رنگ‌های واقعی طرح تُنال همان رنگ پایه
+ * (ظرف اصلی بالا، دوم و سوم پایین)؛ انتخاب‌شده با شکل کوکی و تیک.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun PaletteRow(selected: CalmPalette, enabled: Boolean, onSelect: (CalmPalette) -> Unit) {
     val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    val dark = c.surface.red + c.surface.green + c.surface.blue < 1.5f
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        verticalArrangement = Arrangement.spacedBy(Space.s)
+    ) {
         CalmPalette.entries.forEach { p ->
             val sel = enabled && p == selected
+            val sch = remember(p, dark) { p.scheme(dark) }
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(Radius.s))
+                    .width(64.dp)
+                    .clip(RoundedCornerShape(Radius.m))
                     .clickable(role = Role.RadioButton) { onSelect(p) }
                     .padding(vertical = Space.s)
                     .testTag("palette_${p.name.lowercase()}")
             ) {
+                val shape = if (sel) com.example.ui.calm.ds.cookieShape(lobes = 8, depth = 0.07f) else CircleShape
                 Box(
                     Modifier
-                        .size(40.dp)
+                        .size(52.dp)
+                        .clip(shape)
+                        .background(c.surfaceContainerHighest)
+                        .padding(4.dp)
                         .clip(CircleShape)
-                        .background(p.swatch.copy(alpha = if (enabled) 1f else 0.45f))
-                        .then(if (sel) Modifier.border(BorderStroke(3.dp, c.surface), CircleShape) else Modifier),
+                        .androidx_drawSwatch(sch.primaryContainer, sch.secondaryContainer, sch.tertiaryContainer, enabled),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (sel) androidx.compose.material3.Icon(Icons.Filled.Check, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(20.dp))
+                    if (sel) {
+                        Box(Modifier.size(24.dp).clip(CircleShape).background(sch.primary), contentAlignment = Alignment.Center) {
+                            androidx.compose.material3.Icon(Icons.Filled.Check, null, tint = sch.onPrimary, modifier = Modifier.size(16.dp))
+                        }
+                    }
                 }
                 Spacer(Modifier.height(Space.xs))
                 Text(
@@ -481,36 +428,16 @@ private fun PaletteRow(selected: CalmPalette, enabled: Boolean, onSelect: (CalmP
     }
 }
 
-@Composable
-private fun BackgroundPicker(selected: BackgroundStyle, onSelect: (BackgroundStyle) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.s), contentPadding = PaddingValues(vertical = Space.xs)) {
-        items(BackgroundStyle.entries, key = { it.name }) { style ->
-            val sel = style == selected
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(Radius.m))
-                    .clickable(role = Role.RadioButton) { onSelect(style) }
-                    .testTag("bg_${style.name.lowercase()}")
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(Radius.m),
-                    color = c.background,
-                    border = BorderStroke(if (sel) 2.dp else 0.8.dp, if (sel) c.primary else c.outlineVariant),
-                    modifier = Modifier.size(width = 72.dp, height = 96.dp)
-                ) {
-                    // پیش‌نمایش زنده همان پس‌زمینه (فقط وقتی این ردیف دیده می‌شود ترکیب می‌شود)
-                    com.example.ui.calm.art.AppBackdrop(style, Modifier.fillMaxSize())
-                }
-                Spacer(Modifier.height(Space.xs))
-                Text(
-                    style.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                    color = if (sel) c.primary else c.onSurfaceVariant
-                )
-            }
-        }
-    }
+/** دایرهٔ سه‌تکه: نیمهٔ بالا [top]، ربع‌های پایین [left] و [right]. */
+private fun Modifier.androidx_drawSwatch(
+    top: androidx.compose.ui.graphics.Color,
+    left: androidx.compose.ui.graphics.Color,
+    right: androidx.compose.ui.graphics.Color,
+    enabled: Boolean
+): Modifier = this.drawBehind {
+    val a = if (enabled) 1f else 0.45f
+    drawRect(top.copy(alpha = a), size = androidx.compose.ui.geometry.Size(size.width, size.height / 2))
+    drawRect(left.copy(alpha = a), topLeft = androidx.compose.ui.geometry.Offset(0f, size.height / 2), size = androidx.compose.ui.geometry.Size(size.width / 2, size.height / 2))
+    drawRect(right.copy(alpha = a), topLeft = androidx.compose.ui.geometry.Offset(size.width / 2, size.height / 2), size = androidx.compose.ui.geometry.Size(size.width / 2, size.height / 2))
 }
+

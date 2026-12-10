@@ -115,6 +115,22 @@ object WidgetStyles {
         return if (id == null || id < 0) kind else (a.styles[idKey(id)] ?: ArtStyle()).over(kind)
     }
     private fun legacyKey(k: W4Kind) = when (k) { W4Kind.TODAY -> "w:SCHEDULE"; else -> "w:${k.name}" }
+    /**
+     * Pixel restyle: once, every saved widget style (all / kind / instance) drops its old colour, theme, opacity and corner
+     * choices so every widget takes the one Pixel look (phone palette, system corner, opaque card). Font, size, density,
+     * hidden fields and the chosen variant are kept. A flag in SharedPreferences makes it run only once.
+     */
+    suspend fun migratePixelOnce(ctx: Context) {
+        val sp = ctx.applicationContext.getSharedPreferences("w4_style_migration", Context.MODE_PRIVATE)
+        if (sp.getBoolean("pixel_v1", false)) return
+        KonkurApp.repo.prefs.updateApp { a ->
+            a.copy(styles = a.styles.mapValues { (k, v) -> if (k.startsWith("w:") || k.startsWith("wid:")) pixel(v) else v })
+        }
+        sp.edit().putBoolean("pixel_v1", true).apply()
+        ir.konkur.planner.data.FocusState.invalidate()
+    }
+    fun pixel(s: ArtStyle): ArtStyle = s.copy(theme = null, bgColor = null, bgOpacity = null, corner = null, accent = null, textColor = null)
+
     fun forget(ctx: Context, ids: IntArray) {
         Widgets.scope.launch { KonkurApp.repo.prefs.updateApp { a -> a.copy(styles = a.styles - ids.map { idKey(it) }.toSet()) } }
     }
