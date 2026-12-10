@@ -266,6 +266,12 @@ class MainActivity : ComponentActivity() {
         com.example.planner.bridge.PlannerLaunch.takePlannerRoute(applicationContext, intent)
     }
 
+    override fun onResume() {
+        super.onResume()
+        // planner repair: opening the app rebuilds a missing / stale planner day and re-arms its alarms (once a minute at most)
+        com.example.planner.bridge.PlannerLaunch.onAppOpened(applicationContext)
+    }
+
     override fun onStop() {
         super.onStop()
         runCatching {
