@@ -52,22 +52,9 @@ private const val WASH_DARK = 0.17f
  * بی‌آنکه کنتراست متن را کم کند (حداکثر شفافیت ۱۷٪ و فقط در یک گوشه).
  */
 @Composable
-fun Modifier.accentWash(accent: Color, strength: Float = 1f): Modifier {
-    val dark = MaterialTheme.colorScheme.background.luminanceApprox() < 0.5f
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val alpha = (if (dark) WASH_DARK else WASH_LIGHT) * strength
-    return this.drawBehind {
-        val center = Offset(if (rtl) size.width else 0f, 0f)
-        val radius = maxOf(size.minDimension * 1.1f, 1f)
-        drawRect(
-            Brush.radialGradient(
-                colors = listOf(accent.copy(alpha = alpha), accent.copy(alpha = alpha * 0.35f), Color.Transparent),
-                center = center,
-                radius = radius
-            )
-        )
-    }
-}
+@Suppress("UNUSED_PARAMETER")
+fun Modifier.accentWash(accent: Color, strength: Float = 1f): Modifier =
+    this // Pixel: بدون هالهٔ رنگی پشت کارت؛ سطح تُنال خودش کافی است
 
 private fun Color.luminanceApprox(): Float = 0.2126f * red + 0.7152f * green + 0.0722f * blue
 

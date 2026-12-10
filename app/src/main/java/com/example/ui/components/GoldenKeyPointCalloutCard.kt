@@ -259,7 +259,7 @@ fun GoldenKeyPointCalloutCard(
                 .testTag("golden_keypoint_card_${level.name.lowercase()}"),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = backgroundColor),
-            border = BorderStroke(1.5.dp, animatedBorderColor),
+            border = null,
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Row(
@@ -290,7 +290,7 @@ fun GoldenKeyPointCalloutCard(
                             modifier = Modifier.size(32.dp),
                             shape = CircleShape,
                             color = accentColor.copy(alpha = 0.16f),
-                            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f))
+                            border = null
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -405,7 +405,7 @@ fun GoldenKeyPointCalloutCard(
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
                                     color = accentColor.copy(alpha = 0.12f),
-                                    border = BorderStroke(0.5.dp, accentColor.copy(alpha = 0.3f))
+                                    border = null
                                 ) {
                                     Text(
                                         text = "#$tag",
@@ -425,7 +425,7 @@ fun GoldenKeyPointCalloutCard(
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
-                            border = BorderStroke(0.5.dp, accentColor.copy(alpha = 0.25f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                                 Column(

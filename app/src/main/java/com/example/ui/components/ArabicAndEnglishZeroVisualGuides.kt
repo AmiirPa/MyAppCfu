@@ -218,9 +218,9 @@ fun ArabicZeroToMasterVisualGuide(
             .fillMaxWidth()
             .testTag("arabic_zero_to_master_visual_guide"),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.45f)),
-        tonalElevation = 1.dp
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = null,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -302,7 +302,7 @@ fun ArabicZeroToMasterVisualGuide(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = accentColor.copy(alpha = 0.07f),
-                            border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.3f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -338,7 +338,7 @@ fun ArabicZeroToMasterVisualGuide(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -366,7 +366,7 @@ fun ArabicZeroToMasterVisualGuide(
                                         listOf("خَ (حرف ۱)", "رَ (حرف ۲)", "جَ (حرف ۳)").forEach { brick ->
                                             Surface(
                                                 color = pxTone(0xFF059669).copy(alpha = 0.15f),
-                                                border = BorderStroke(1.dp, pxTone(0xFF059669)),
+                                                border = null,
                                                 shape = RoundedCornerShape(8.dp)
                                             ) {
                                                 Text(
@@ -410,7 +410,7 @@ fun ArabicZeroToMasterVisualGuide(
                                         listOf("خْ (۱)", "رَ (۲)", "جَ (۳)").forEach { brick ->
                                             Surface(
                                                 color = pxTone(0xFF059669).copy(alpha = 0.15f),
-                                                border = BorderStroke(1.dp, pxTone(0xFF059669)),
+                                                border = null,
                                                 shape = RoundedCornerShape(8.dp)
                                             ) {
                                                 Text(
@@ -460,7 +460,7 @@ fun ArabicZeroToMasterVisualGuide(
                                         listOf("خْ (۱)", "رَ (۲)", "جَ (۳)").forEach { brick ->
                                             Surface(
                                                 color = pxTone(0xFF059669).copy(alpha = 0.15f),
-                                                border = BorderStroke(1.dp, pxTone(0xFF059669)),
+                                                border = null,
                                                 shape = RoundedCornerShape(8.dp)
                                             ) {
                                                 Text(
@@ -546,7 +546,7 @@ fun ArabicZeroToMasterVisualGuide(
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
                                 color = accentColor.copy(alpha = 0.06f),
-                                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f)),
+                                border = null,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
@@ -596,8 +596,8 @@ fun ArabicZeroToMasterVisualGuide(
                                     fourForms.forEach { (formLabel, bricks, exampleText) ->
                                         Surface(
                                             shape = RoundedCornerShape(10.dp),
-                                            color = MaterialTheme.colorScheme.surface,
-                                            border = BorderStroke(0.6.dp, accentColor.copy(alpha = 0.25f)),
+                                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                            border = null,
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Column(
@@ -631,7 +631,7 @@ fun ArabicZeroToMasterVisualGuide(
                                                         Surface(
                                                             shape = RoundedCornerShape(7.dp),
                                                             color = brickColor.copy(alpha = 0.14f),
-                                                            border = BorderStroke(1.dp, brickColor)
+                                                            border = null
                                                         ) {
                                                             Text(
                                                                 text = brickText,
@@ -650,7 +650,7 @@ fun ArabicZeroToMasterVisualGuide(
                                     Surface(
                                         shape = RoundedCornerShape(10.dp),
                                         color = pxTone(0xFFFEF2F2),
-                                        border = BorderStroke(0.8.dp, pxTone(0xFFDC2626).copy(alpha = 0.5f)),
+                                        border = null,
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         BiDiText(
@@ -679,7 +679,7 @@ fun ArabicZeroToMasterVisualGuide(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = accentColor.copy(alpha = 0.08f),
-                            border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.35f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -731,7 +731,7 @@ fun ArabicZeroToMasterVisualGuide(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = accentColor.copy(alpha = 0.08f),
-                            border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.35f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -858,9 +858,9 @@ fun EnglishZeroToMasterVisualGuide(
             .fillMaxWidth()
             .testTag("english_zero_to_master_visual_guide"),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.45f)),
-        tonalElevation = 1.dp
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = null,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
@@ -943,7 +943,7 @@ fun EnglishZeroToMasterVisualGuide(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = accentColor.copy(alpha = 0.07f),
-                            border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.3f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -979,7 +979,7 @@ fun EnglishZeroToMasterVisualGuide(
                         Surface(
                             shape = RoundedCornerShape(14.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -1039,7 +1039,7 @@ fun EnglishZeroToMasterVisualGuide(
                                     Surface(
                                         shape = RoundedCornerShape(10.dp),
                                         color = pxTone(0xFF059669).copy(alpha = 0.12f),
-                                        border = BorderStroke(1.dp, pxTone(0xFF059669)),
+                                        border = null,
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Column(
@@ -1089,7 +1089,7 @@ fun EnglishZeroToMasterVisualGuide(
                                     Surface(
                                         shape = RoundedCornerShape(10.dp),
                                         color = pxTone(0xFF7C3AED).copy(alpha = 0.12f),
-                                        border = BorderStroke(1.dp, pxTone(0xFF7C3AED)),
+                                        border = null,
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Column(
@@ -1114,8 +1114,8 @@ fun EnglishZeroToMasterVisualGuide(
 
                                 Surface(
                                     shape = RoundedCornerShape(9.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(0.6.dp, accentColor.copy(alpha = 0.3f)),
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    border = null,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     BiDiText(
@@ -1143,7 +1143,7 @@ fun EnglishZeroToMasterVisualGuide(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = accentColor.copy(alpha = 0.07f),
-                            border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.3f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -1193,7 +1193,7 @@ fun EnglishZeroToMasterVisualGuide(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = accentColor.copy(alpha = 0.07f),
-                            border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.3f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(

@@ -691,7 +691,7 @@ fun AdvisorHubScreen(vm: MainViewModel, onBack: () -> Unit, go: (String) -> Unit
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("مشاور", "پیشنهاد، نکته و روش خواندن", onBack)
         val tabs = listOf("پیشنهادها", "نکته‌ها", "روش خواندن", "آنلاین")
-        TabRow(tab) { tabs.forEachIndexed { i, t -> Tab(tab == i, { tab = i }, text = { AutoText(t) }) } }
+        PrimaryTabRow(tab) { tabs.forEachIndexed { i, t -> Tab(tab == i, { tab = i }, text = { AutoText(t) }) } }
         Box(Modifier.weight(1f)) {
             when (tab) {
                 0 -> AdvisorScreen(vm) { onBack() }

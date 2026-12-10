@@ -187,7 +187,7 @@ fun LessonPartCard(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(accent.copy(alpha = if (dark) 0.14f else 0.07f), c.surfaceContainerLow)))
+            .background(androidx.compose.ui.graphics.SolidColor(accent.copy(alpha = if (dark) 0.14f else 0.07f)))
             .border(BorderStroke(1.dp, accent.copy(alpha = if (dark) 0.30f else 0.18f)), shape)
             .startAccentBar(accent.copy(alpha = 0.85f))
             .let { if (tag != null) it.testTag(tag) else it }
