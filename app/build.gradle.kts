@@ -1,3 +1,6 @@
+import com.android.tools.profgen.ArtProfileSerializer
+import com.android.tools.profgen.extractProfileAsDm
+import java.io.ByteArrayOutputStream
 import java.time.Duration
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -154,11 +157,11 @@ abstract class EmbeddedArtProfileTask : DefaultTask() {
                 z.putNextEntry(ZipEntry(name)); f.inputStream().use { it.copyTo(z) }; z.closeEntry()
             }
         }
-        val dm = java.io.ByteArrayOutputStream()
-        com.android.tools.profgen.extractProfileAsDm(
+        val dm = ByteArrayOutputStream()
+        extractProfileAsDm(
             src,
-            com.android.tools.profgen.ArtProfileSerializer.V0_1_5_S,
-            com.android.tools.profgen.ArtProfileSerializer.METADATA_0_0_2,
+            ArtProfileSerializer.V0_1_5_S,
+            ArtProfileSerializer.METADATA_0_0_2,
             dm
         )
         var written = 0L
