@@ -5,14 +5,20 @@
   - Every component is enabled only on API 26+ (@bool/kp_planner_enabled, values-v26), so the host can keep minSdk 24.
   - Play-policy-sensitive features (overlay island, usage stats, device admin, accessibility, notification listener, call
     screening, full-screen intent, promoted notifications) stay OFF until the student turns each one on inside the planner;
-    the planner then sends the student to the matching system screen. USE_EXACT_ALARM is not requested: exact alarms use
-    SCHEDULE_EXACT_ALARM with a canScheduleExactAlarms() check and an inexact fallback.
+    the planner then sends the student to the matching system screen.
+    Planner repair (2026-12-10, Samsung: no alerts): the planner is a study alarm clock (session start / end, wake alarm), so it
+    holds USE_EXACT_ALARM (granted at install on Android 13+; Android 14 denies SCHEDULE_EXACT_ALARM to new installs by
+    default, which pushed every start alert into inexact windows that deep sleep delays for hours). SCHEDULE_EXACT_ALARM
+    stays for Android 12 / 12L. canScheduleExactAlarms() is still checked, with a while-idle fallback.
+    REQUEST_IGNORE_BATTERY_OPTIMIZATIONS lets the «اجازه بده» button open the direct allow dialog (it did nothing before).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />

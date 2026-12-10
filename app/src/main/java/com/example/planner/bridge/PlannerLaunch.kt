@@ -74,6 +74,12 @@ object PlannerLaunch {
 
     fun onProgressMaybeChanged() { appContext?.let { onProgressMaybeChanged(it) } }
 
+    /** planner repair: the app came to the front — rebuild a missing / stale plan and re-arm every planner alarm */
+    fun onAppOpened(context: Context) {
+        if (!available) return
+        runCatching { ir.konkur.planner.bridge.PlannerSync.onAppOpened(context.applicationContext) }
+    }
+
     /** the application context MainActivity handed over ([init]); null before that (tests) */
     fun context(): Context? = appContext
 
