@@ -573,12 +573,7 @@ fun TopRankersAndSocialTricksHub(
                         modifier = Modifier
                             .size(48.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        currentPlaybook.accentColor.copy(alpha = 0.22f),
-                                        MaterialTheme.colorScheme.secondaryContainer
-                                    )
-                                ),
+                                androidx.compose.ui.graphics.SolidColor(currentPlaybook.accentColor.copy(alpha = 0.22f)),
                                 CircleShape
                             ),
                         contentAlignment = Alignment.Center
@@ -614,12 +609,7 @@ fun TopRankersAndSocialTricksHub(
                     .fillMaxWidth()
                     .height(4.dp)
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                currentPlaybook.accentColor.copy(alpha = 0.4f),
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)
-                            )
-                        ),
+                        androidx.compose.ui.graphics.SolidColor(currentPlaybook.accentColor.copy(alpha = 0.4f)),
                         RoundedCornerShape(2.dp)
                     )
             )
@@ -701,12 +691,7 @@ fun TopRankersAndSocialTricksHub(
                                     .fillMaxWidth()
                                     .height(4.dp)
                                     .background(
-                                        Brush.linearGradient(
-                                            listOf(
-                                                pb.accentColor.copy(alpha = 0.35f),
-                                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
-                                            )
-                                        ),
+                                        androidx.compose.ui.graphics.SolidColor(pb.accentColor.copy(alpha = 0.35f)),
                                         RoundedCornerShape(2.dp)
                                     )
                             )

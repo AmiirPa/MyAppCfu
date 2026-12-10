@@ -140,10 +140,11 @@ fun HubHeader(title: String, icon: ImageVector) {
 /** one hub card: icon, a title that wraps, one short line, one action (the whole card opens the screen) */
 @Composable
 fun HubCard(e: HubEntry, accent: Color, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
         .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.7f)))), contentAlignment = Alignment.Center) {
-            Icon(e.icon, null, Modifier.size(22.dp), tint = Color.White)
+        // Pixel: round tonal icon badge (secondaryContainer + accent glyph), no gradient
+        Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
+            Icon(e.icon, null, Modifier.size(22.dp), tint = with(ir.konkur.planner.ui.theme.HarmonyHelper) { accent.harmonizedFor(MaterialTheme.colorScheme.primary, ir.konkur.planner.ui.theme.LocalK.current.dark) })
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
