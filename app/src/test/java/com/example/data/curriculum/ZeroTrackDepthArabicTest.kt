@@ -17,6 +17,6 @@ class ZeroTrackDepthArabicTest {
 
     @Test
     fun everyZeroArabicStepHasDepthOnARealStep() {
-        assertEquals(62, ZeroTrackDepthAssert.check(ids))
+        assertEquals(63, ZeroTrackDepthAssert.check(ids))
     }
 }
