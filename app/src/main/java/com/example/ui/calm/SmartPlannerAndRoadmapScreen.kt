@@ -122,24 +122,6 @@ fun SmartPlannerAndRoadmapScreen(
 
     val reviewQueue by viewModel.adaptiveReviewQueue.collectAsStateWithLifecycle()
 
-    val masterPlan = remember(
-        profile,
-        uiState.allLessons,
-        uiState.lessonProgressMap,
-        reviewQueue,
-        uiState.examResults,
-        completedSlotIds
-    ) {
-        SmartRoadmapPlannerEngine.buildMasterPlan(
-            profile = profile,
-            allLessons = uiState.allLessons,
-            lessonProgressMap = uiState.lessonProgressMap,
-            dueReviews = reviewQueue,
-            examResults = uiState.examResults,
-            completedTodaySlotIds = completedSlotIds
-        )
-    }
-
     val colors = MaterialTheme.colorScheme
     val isDark = colors.background.red < 0.5f
 
@@ -217,6 +199,27 @@ fun SmartPlannerAndRoadmapScreen(
             )
         }
         return
+    }
+
+    // perf-jank: the old master plan (a pass over every lesson) is built only where it is shown — below Android 8,
+    // without the Konkur planner. Before, it was built on the UI thread on every start (this tab is pre-composed next
+    // to «امروز») and again on every progress change, and then thrown away.
+    val masterPlan = remember(
+        profile,
+        uiState.allLessons,
+        uiState.lessonProgressMap,
+        reviewQueue,
+        uiState.examResults,
+        completedSlotIds
+    ) {
+        SmartRoadmapPlannerEngine.buildMasterPlan(
+            profile = profile,
+            allLessons = uiState.allLessons,
+            lessonProgressMap = uiState.lessonProgressMap,
+            dueReviews = reviewQueue,
+            examResults = uiState.examResults,
+            completedTodaySlotIds = completedSlotIds
+        )
     }
 
     LazyColumn(
