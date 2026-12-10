@@ -116,4 +116,29 @@ class SmartRoadmapPlannerEngineTest {
             assertTrue("Completed lesson $doneId should not be scheduled again as new study", doneId !in scheduledLessonIds)
         }
     }
+
+    /** roadmap merge: the roadmap-only view has the classic roadmap's progress but no daily hours / «روز تا اتمام» */
+    @Test
+    fun roadmapOnly_sameProgressAsClassicPlan_withoutPaceEstimates() {
+        val lessons = FlashcardAndQuizBank.allLessons
+        val firstStepLessonIds = LearningPath1406.steps.first().lessonIds
+        val progress = firstStepLessonIds.associateWith { id ->
+            CloudLessonProgress(id = id, userId = "test", lessonId = id, subjectId = "math", isCompleted = true, masteryPercent = 100)
+        }
+        val classic = SmartRoadmapPlannerEngine.buildMasterPlan(
+            profile = PlannerProfile(dailyHours = 5),
+            allLessons = lessons,
+            lessonProgressMap = progress,
+            todayDate = LocalDate.of(2026, 11, 28)
+        )
+        val only = SmartRoadmapPlannerEngine.buildRoadmapOnly(lessons, progress)
+
+        assertEquals(5, only.size)
+        assertEquals(classic.roadmapPhases.map { it.doneLessons }, only.map { it.doneLessons })
+        assertEquals(classic.roadmapPhases.map { it.totalLessons }, only.map { it.totalLessons })
+        assertEquals(classic.roadmapPhases.map { it.status }, only.map { it.status })
+        assertEquals(firstStepLessonIds.size, only.sumOf { it.doneLessons })
+        assertTrue("no pace estimate without daily hours", only.all { it.estimatedDaysAtCurrentPace == 0 })
+        assertTrue("classic plan still estimates", classic.roadmapPhases.any { it.estimatedDaysAtCurrentPace > 0 })
+    }
 }
