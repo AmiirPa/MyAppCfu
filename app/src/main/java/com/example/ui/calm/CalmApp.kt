@@ -18,6 +18,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.size
 import androidx.compose.animation.fadeIn
@@ -303,6 +304,18 @@ fun CalmAppRoot(
     }
     nav.onTabSelect = { t -> selectTab(t) }
 
+    // perf-jank: the pager pre-builds the tabs next to the visible one (beyondViewportPageCount = 1). At start that put
+    // «برنامه‌ی امروز» (the whole Konkur planner) into the very first frame, next to «امروز». The neighbours are now
+    // pre-built a moment after the lesson list is ready (or after 4 s at most), so the first frame only builds «امروز»;
+    // swiping later is exactly as before.
+    var pagerNeighbours by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (pagerNeighbours) return@LaunchedEffect
+        kotlinx.coroutines.withTimeoutOrNull(4_000) { viewModel.uiState.first { it.allLessons.isNotEmpty() } }
+        kotlinx.coroutines.delay(350)
+        pagerNeighbours = true
+    }
+
     // کشیدن افقی ← تب فعال نوار پایین (در RTL تب بعدی از سمت چپ می‌آید).
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
@@ -540,7 +553,7 @@ fun CalmAppRoot(
                                     HorizontalPager(
                                         state = pagerState,
                                         key = { CalmTab.entries[it].name },
-                                        beyondViewportPageCount = 1,
+                                        beyondViewportPageCount = if (pagerNeighbours) 1 else 0,
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .testTag("main_tabs_pager")

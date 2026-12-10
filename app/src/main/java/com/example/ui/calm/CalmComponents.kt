@@ -150,7 +150,11 @@ fun Modifier.pressScale(interaction: MutableInteractionSource, amount: Float = 0
 /** ورود پلکانی: هر آیتم با کمی تأخیر از پایین و با محوشدگی ظاهر می‌شود (فقط بار اول). */
 fun Modifier.staggerIn(index: Int): Modifier = composed {
     val enabled = transitionsEnabled()
-    val progress = remember { Animatable(if (enabled) 0f else 1f) }
+    // perf-jank: the entrance plays once. A lazy-list item that scrolls out and back is composed again; with a plain
+    // remember it faded in from alpha 0 on every return, so each scroll re-ran the animation through an offscreen
+    // alpha layer. rememberSaveable survives scrolling out (the list keeps item state), so a returning card just shows.
+    var played by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(!enabled) }
+    val progress = remember { Animatable(if (played) 1f else 0f) }
     LaunchedEffect(Unit) {
         if (progress.value < 1f) {
             progress.animateTo(
@@ -158,6 +162,7 @@ fun Modifier.staggerIn(index: Int): Modifier = composed {
                 tween(durationMillis = 340, delayMillis = (index.coerceAtMost(8)) * 40, easing = com.example.ui.calm.ds.Motion.Emphasized)
             )
         }
+        played = true
     }
     this.graphicsLayer {
         val p = progress.value
