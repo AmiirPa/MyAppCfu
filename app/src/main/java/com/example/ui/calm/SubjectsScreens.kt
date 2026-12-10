@@ -431,7 +431,7 @@ fun SubjectDetailScreen(subjectId: String, uiState: KonkoorUiState, nav: CalmNav
                                 "${faDigits(done)} از ${faDigits(lessons.size)} درس خوانده شده",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = com.example.ui.calm.ds.heroInk()
                             )
                             Spacer(Modifier.height(8.dp))
                             com.example.ui.calm.art.HeroBar(fraction)
@@ -555,8 +555,8 @@ private fun BookShelfCard(
     val c = MaterialTheme.colorScheme
     val spec = remember(subjectId, book.grade) { com.example.ui.calm.art.bookArtSpec(subjectId, book.grade) }
     val dark = c.background.red < 0.5f
-    val accent = if (dark) androidx.compose.ui.graphics.lerp(spec.c2, Color.White, 0.25f) else spec.c1
-    val coverShape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 16.dp, bottomEnd = 16.dp)
+    val accent = c.primary
+    val coverShape = RoundedCornerShape(20.dp)
     Column(
         modifier
             .width(132.dp)
@@ -568,7 +568,6 @@ private fun BookShelfCard(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(0.74f)
-                .shadow(if (dark) 0.dp else 10.dp, coverShape, clip = false, ambientColor = spec.c0, spotColor = spec.c0)
                 .clip(coverShape)
         ) {
             com.example.ui.calm.art.BookCover(subjectId, book.grade, Modifier.matchParentSize())
@@ -576,7 +575,7 @@ private fun BookShelfCard(
                 gradeNumeral(book.grade),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Black,
-                color = Color.White,
+                color = c.onSecondaryContainer,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp)
             )
         }
@@ -610,7 +609,7 @@ private fun BookFeatureCard(
     val c = MaterialTheme.colorScheme
     val spec = remember(subjectId, book.grade) { com.example.ui.calm.art.bookArtSpec(subjectId, book.grade) }
     val dark = c.background.red < 0.5f
-    val accent = if (dark) androidx.compose.ui.graphics.lerp(spec.c2, Color.White, 0.25f) else spec.c1
+    val accent = c.primary
     CalmCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             com.example.ui.calm.art.BookCoverObject(subjectId, book.grade, width = 64.dp)
@@ -794,39 +793,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.chapterItems(
 }
 
 @Composable
-private fun SubjectViewModePill(
-    label: String,
-    selected: Boolean,
-    accent: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) colors.surface else Color.Transparent,
-        shadowElevation = if (selected) 2.dp else 0.dp,
-        modifier = modifier.heightIn(min = 42.dp)
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp)
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) accent else colors.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
 fun ChapterScreen(subjectId: String, chapterKey: String, uiState: KonkoorUiState, nav: CalmNavigator) {
     val meta = remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
     val source = rememberSubjectLessonsSource(subjectId, uiState.allLessons)
@@ -919,7 +885,7 @@ internal fun LessonPathRow(
     val accent = readableAccent(rawColor)
     val success = CalmSuccess
     val lineColor = colors.outlineVariant.copy(alpha = 0.7f)
-    val doneLine = success.copy(alpha = 0.55f)
+    val doneLine = colors.primary.copy(alpha = 0.55f)
     val showArt = com.example.ui.calm.art.illustrationsOn()
     Row(
         Modifier
@@ -944,17 +910,16 @@ internal fun LessonPathRow(
             Surface(
                 shape = CircleShape,
                 color = when {
-                    done -> success
-                    isNext -> accent
-                    else -> colors.surfaceContainerHigh
+                    done -> colors.primaryContainer
+                    isNext -> colors.primary
+                    else -> colors.surfaceContainerHighest
                 },
-                border = if (!done && !isNext) BorderStroke(1.5.dp, lineColor) else null,
                 modifier = Modifier.size(if (isNext) 36.dp else 30.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     when {
-                        done -> Icon(Icons.Filled.Check, contentDescription = "تکمیل شده", tint = Color.White, modifier = Modifier.size(17.dp))
-                        isNext -> Icon(Icons.Filled.PlayArrow, contentDescription = "درس بعدی", tint = Color.White, modifier = Modifier.size(19.dp))
+                        done -> Icon(Icons.Filled.Check, contentDescription = "تکمیل شده", tint = colors.onPrimaryContainer, modifier = Modifier.size(17.dp))
+                        isNext -> Icon(Icons.Filled.PlayArrow, contentDescription = "درس بعدی", tint = colors.onPrimary, modifier = Modifier.size(19.dp))
                         else -> Text(faDigits(number), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = colors.onSurfaceVariant)
                     }
                 }
@@ -1081,10 +1046,7 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
                     onClick = { selectedCategory = "ALL" },
                     shape = RoundedCornerShape(14.dp),
                     label = { Text("همه", maxLines = 1, softWrap = false) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = accent,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                    )
+                    colors = FilterChipDefaults.filterChipColors()
                 ) }
                 items(SubjectGroup.entries.size, key = { SubjectGroup.entries[it].name }) { gi ->
                     val group = SubjectGroup.entries[gi]
@@ -1092,12 +1054,8 @@ fun PickSubjectScreen(forQuiz: Boolean, uiState: KonkoorUiState, nav: CalmNaviga
                     FilterChip(
                         selected = selectedCategory == group.name,
                         onClick = { selectedCategory = group.name },
-                        shape = RoundedCornerShape(14.dp),
-                        label = { Text(group.shortLabel, maxLines = 1, softWrap = false) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = gColor,
-                            selectedLabelColor = Color.White
-                        )
+                        shape = RoundedCornerShape(if (selectedCategory == group.name) 20.dp else 10.dp),
+                        label = { Text(group.shortLabel, maxLines = 1, softWrap = false) }
                     )
                 }
             }
@@ -1146,28 +1104,30 @@ private fun FromZeroPathBanner(done: Int, total: Int, rawColor: Color, modifier:
     val dark = c.background.red < 0.5f
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = rawColor.copy(alpha = if (dark) 0.18f else 0.10f).compositeOver(c.surfaceContainerLow),
+        color = c.tertiaryContainer,
+        contentColor = c.onTertiaryContainer,
         modifier = modifier.fillMaxWidth().testTag("from_zero_banner")
     ) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("پایه از صفر", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = accent)
+                Text("پایه از صفر", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.onTertiaryContainer)
                 Spacer(Modifier.height(2.dp))
                 Text(
                     "اگر این درس برایت تازه است از اینجا شروع کن؛ هیچ پیش‌زمینه‌ای لازم نیست.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = c.onSurfaceVariant
+                    color = c.onTertiaryContainer.copy(alpha = 0.8f)
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(
                     "${faDigits(done)} از ${faDigits(total)} گام",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = c.onSurface
+                    color = c.onTertiaryContainer
                 )
+                Spacer(Modifier.height(6.dp))
+                ThinProgress(if (total == 0) 0f else done.toFloat() / total, height = 4.dp, barColor = c.onTertiaryContainer)
             }
-            Spacer(Modifier.width(10.dp))
-            com.example.ui.calm.art.SteppingPathArt(done = done, total = total, accent = accent, modifier = Modifier.size(width = 120.dp, height = 84.dp))
+            @Suppress("UNUSED_VARIABLE") val unused = listOf(accent, dark, rawColor)
         }
     }
 }

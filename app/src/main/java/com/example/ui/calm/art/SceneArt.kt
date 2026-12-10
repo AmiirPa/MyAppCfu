@@ -153,54 +153,6 @@ fun StreakFlame(modifier: Modifier = Modifier, lit: Boolean = true) {
     }
 }
 
-/** نشان افتخار شش‌ضلعی با درخشش لغزان و روبان. */
-@Composable
-fun AchievementBadge(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.tertiary, earned: Boolean = true) {
-    val shine = rememberLoop(2800, still = 0.5f, delayMillis = 400)
-    Canvas(modifier) {
-        val u = size.minDimension
-        val c = Offset(center.x, center.y - u * 0.06f)
-        val hex = Path().apply {
-            for (k in 0 until 6) {
-                val a = (k * 60f - 90f) * (Math.PI / 180f).toFloat()
-                val r = u * 0.34f
-                if (k == 0) moveTo(c.x + r * cos(a), c.y + r * sin(a)) else lineTo(c.x + r * cos(a), c.y + r * sin(a))
-            }
-            close()
-        }
-        val base = if (earned) color else Color(0xFF94A3B8)
-        // روبان‌ها
-        val rib = Path().apply {
-            moveTo(c.x - u * 0.16f, c.y + u * 0.18f); lineTo(c.x - u * 0.22f, c.y + u * 0.48f); lineTo(c.x - u * 0.12f, c.y + u * 0.42f)
-            lineTo(c.x - u * 0.04f, c.y + u * 0.50f); lineTo(c.x, c.y + u * 0.24f); close()
-            moveTo(c.x + u * 0.16f, c.y + u * 0.18f); lineTo(c.x + u * 0.22f, c.y + u * 0.48f); lineTo(c.x + u * 0.12f, c.y + u * 0.42f)
-            lineTo(c.x + u * 0.04f, c.y + u * 0.50f); lineTo(c.x, c.y + u * 0.24f); close()
-        }
-        drawPath(rib, base.mix(Color.Black, 0.25f))
-        drawPath(hex, Brush.linearGradient(listOf(base.mix(Color.White, 0.35f), base, base.mix(Color.Black, 0.2f)), Offset(c.x - u * 0.3f, c.y - u * 0.3f), Offset(c.x + u * 0.3f, c.y + u * 0.3f)))
-        drawPath(hex, Color.White.copy(alpha = 0.5f), style = Stroke(u * 0.02f, join = StrokeJoin.Round))
-        // ستاره داخل نشان
-        val star = Path().apply {
-            for (k in 0 until 10) {
-                val r = if (k % 2 == 0) u * 0.15f else u * 0.065f
-                val a = (k * 36f - 90f) * (Math.PI / 180f).toFloat()
-                if (k == 0) moveTo(c.x + r * cos(a), c.y + r * sin(a)) else lineTo(c.x + r * cos(a), c.y + r * sin(a))
-            }
-            close()
-        }
-        drawPath(star, Color.White.copy(alpha = 0.92f))
-        // درخشش لغزان مورب
-        if (earned) {
-            clipRect(c.x - u * 0.34f, c.y - u * 0.34f, c.x + u * 0.34f, c.y + u * 0.34f) {
-                val x = c.x - u * 0.6f + shine.value * u * 1.2f
-                rotate(25f, c) {
-                    drawRect(Color.White.copy(alpha = 0.28f), Offset(x, c.y - u * 0.6f), Size(u * 0.08f, u * 1.2f))
-                }
-            }
-        }
-    }
-}
-
 /** جام قهرمانی با پرش آرام و جرقه. */
 @Composable
 fun TrophyArt(modifier: Modifier = Modifier) {
@@ -256,26 +208,6 @@ fun EmptySearchArt(modifier: Modifier = Modifier) {
         drawCircle(p.paper.copy(alpha = 0.6f), u * 0.11f, mc)
         drawCircle(p.accent, u * 0.11f, mc, style = Stroke(u * 0.025f))
         drawLine(p.accent, Offset(mc.x + u * 0.08f, mc.y + u * 0.08f), Offset(mc.x + u * 0.18f, mc.y + u * 0.18f), u * 0.04f, StrokeCap.Round)
-    }
-}
-
-/** حالت خالی آرام: جعبهٔ باز با ستاره‌ای که از آن بالا می‌آید. */
-@Composable
-fun EmptyBoxArt(modifier: Modifier = Modifier) {
-    val p = rememberArtPalette()
-    val rise = rememberLoop(3000, easing = LinearOutSlowInEasing, still = 0.6f)
-    Canvas(modifier) {
-        val u = size.minDimension
-        glowDisc(p)
-        val by = center.y + u * 0.05f
-        val sy = by - u * 0.05f - u * 0.30f * rise.value
-        drawCircle(p.accent2.copy(alpha = 1f - rise.value * 0.6f), u * 0.04f, Offset(center.x, sy))
-        drawRoundRect(p.accent.copy(alpha = 0.85f), Offset(center.x - u * 0.24f, by), Size(u * 0.48f, u * 0.26f), CornerRadius(u * 0.03f))
-        val flapL = Path().apply { moveTo(center.x - u * 0.24f, by); lineTo(center.x - u * 0.34f, by - u * 0.10f); lineTo(center.x - u * 0.08f, by - u * 0.10f); lineTo(center.x, by); close() }
-        val flapR = Path().apply { moveTo(center.x + u * 0.24f, by); lineTo(center.x + u * 0.34f, by - u * 0.10f); lineTo(center.x + u * 0.08f, by - u * 0.10f); lineTo(center.x, by); close() }
-        drawPath(flapL, p.accent.mix(p.ink, 0.2f))
-        drawPath(flapR, p.accent.mix(p.ink, 0.2f))
-        drawLine(p.paper.copy(alpha = 0.6f), Offset(center.x - u * 0.12f, by + u * 0.13f), Offset(center.x + u * 0.12f, by + u * 0.13f), u * 0.02f, StrokeCap.Round)
     }
 }
 
@@ -349,33 +281,6 @@ fun PageFlipBookArt(modifier: Modifier = Modifier, accent: Color = MaterialTheme
     }
 }
 
-/** تقویم برنامه با تیکی که خودش کشیده می‌شود. */
-@Composable
-fun PlannerCalendarArt(modifier: Modifier = Modifier) {
-    val p = rememberArtPalette()
-    val t = rememberLoop(2800, easing = FastOutSlowInEasing, still = 1f)
-    Canvas(modifier) {
-        val u = size.minDimension
-        glowDisc(p)
-        val tl = Offset(center.x - u * 0.30f, center.y - u * 0.26f)
-        val sz = Size(u * 0.60f, u * 0.56f)
-        drawRoundRect(p.paper, tl, sz, CornerRadius(u * 0.06f))
-        drawRoundRect(p.accent, tl, Size(sz.width, u * 0.14f), CornerRadius(u * 0.06f))
-        drawRect(p.accent, Offset(tl.x, tl.y + u * 0.08f), Size(sz.width, u * 0.06f))
-        drawRoundRect(p.accent.copy(alpha = 0.4f), tl, sz, CornerRadius(u * 0.06f), style = Stroke(u * 0.012f))
-        for (r in 0 until 3) for (c in 0 until 4) {
-            drawCircle(p.ink.copy(alpha = 0.15f), u * 0.025f, Offset(tl.x + u * (0.09f + c * 0.14f), tl.y + u * (0.22f + r * 0.11f)))
-        }
-        for (k in 0 until 2) drawRoundRect(p.accent.mix(p.ink, 0.3f), Offset(tl.x + u * (0.14f + k * 0.28f), tl.y - u * 0.05f), Size(u * 0.04f, u * 0.10f), CornerRadius(u * 0.02f))
-        val check = Path().apply {
-            moveTo(center.x - u * 0.10f, center.y + u * 0.12f)
-            lineTo(center.x - u * 0.02f, center.y + u * 0.20f)
-            lineTo(center.x + u * 0.14f, center.y + u * 0.02f)
-        }
-        drawTrimmed(check, t.value, p.accent2, u * 0.045f)
-    }
-}
-
 /** دو چرخ‌دندهٔ درگیر که در خلاف جهت هم می‌چرخند. */
 @Composable
 fun GearsArt(modifier: Modifier = Modifier) {
@@ -434,28 +339,6 @@ fun BookmarkHeartArt(modifier: Modifier = Modifier) {
                     close()
                 }
                 drawPath(heart, Color.White.copy(alpha = 0.95f))
-            }
-        }
-    }
-}
-
-/** کاغذ رنگی جشن که آرام فرو می‌ریزد و می‌چرخد. */
-@Composable
-fun ConfettiArt(modifier: Modifier = Modifier, count: Int = 22) {
-    val p = rememberArtPalette()
-    val t = rememberLoop(5000)
-    val seeds = remember(count) {
-        val rnd = java.util.Random(11)
-        List(count) { floatArrayOf(rnd.nextFloat(), rnd.nextFloat(), rnd.nextFloat(), 0.6f + rnd.nextFloat() * 0.8f) }
-    }
-    val palette = remember(p) { listOf(p.accent, p.accent2, Color(0xFFF43F5E), Color(0xFF22C55E), Color(0xFF3B82F6)) }
-    Canvas(modifier) {
-        seeds.forEachIndexed { i, s ->
-            val prog = (t.value * s[3] + s[1]) % 1f
-            val x = size.width * s[0] + 14f * sin((prog * 3f + s[2]) * TAU)
-            val y = size.height * (prog * 1.2f - 0.1f)
-            rotate(prog * 720f * (if (i % 2 == 0) 1 else -1), Offset(x, y)) {
-                drawRect(palette[i % palette.size].copy(alpha = 0.85f), Offset(x - 5f, y - 3f), Size(10f, 6f))
             }
         }
     }

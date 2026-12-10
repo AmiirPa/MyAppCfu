@@ -55,19 +55,8 @@ fun ProgressDashboardScreen(
     val focusInterruptions by viewModel.focusInterruptionsToday.collectAsStateWithLifecycle()
     val achievements by viewModel.achievements.collectAsStateWithLifecycle()
     val accent = resolveDynamicAccent(MaterialTheme.colorScheme.secondary)
-    val headerGradient = Brush.linearGradient(
-        listOf(
-            accent.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f)
-        )
-    )
-    val cardGradient = Brush.linearGradient(
-        listOf(
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.secondaryContainer
-        )
-    )
+    val headerGradient = androidx.compose.ui.graphics.SolidColor(accent.copy(alpha = 0.85f))
+    val cardGradient = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer)
 
     Column(
         modifier = Modifier

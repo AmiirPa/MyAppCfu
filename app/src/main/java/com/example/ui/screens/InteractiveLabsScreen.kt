@@ -190,13 +190,7 @@ fun InteractiveLabsScreen(initialLab: Int = -1, initialMode: Int = 0) {
                                 .fillMaxWidth()
                                 .height(6.dp)
                                 .background(
-                                    Brush.linearGradient(
-                                        listOf(
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f),
-                                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
-                                        )
-                                    ),
+                                    androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
                                     RoundedCornerShape(3.dp)
                                 )
                         )
@@ -290,12 +284,7 @@ fun InteractiveLabsScreen(initialLab: Int = -1, initialMode: Int = 0) {
                                 modifier = Modifier
                                     .size(46.dp)
                                     .background(
-                                        Brush.linearGradient(
-                                            listOf(
-                                                MaterialTheme.colorScheme.primaryContainer,
-                                                MaterialTheme.colorScheme.secondaryContainer
-                                            )
-                                        ),
+                                        androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer),
                                         RoundedCornerShape(14.dp)
                                     ),
                                 contentAlignment = Alignment.Center
@@ -437,12 +426,7 @@ private fun AroozProsodyLabView() {
                             .fillMaxWidth()
                             .height(6.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        SubjectAroozColor.copy(alpha = 0.25f),
-                                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.25f)
-                                    )
-                                ),
+                                androidx.compose.ui.graphics.SolidColor(SubjectAroozColor.copy(alpha = 0.25f)),
                                 RoundedCornerShape(3.dp)
                             )
                     )
@@ -502,7 +486,7 @@ private fun AroozProsodyLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -595,7 +579,7 @@ private fun AroozProsodyLabView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -705,7 +689,7 @@ private fun MathStepByStepSolverView() {
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -897,7 +881,7 @@ private fun MathStepByStepSolverView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -1010,7 +994,7 @@ private fun MathStepByStepSolverView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -1373,7 +1357,7 @@ private fun ArabicPatternAnalyzerView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -1504,7 +1488,7 @@ private fun ArabicPatternAnalyzerView() {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -2189,7 +2173,7 @@ private fun MnemonicAcronymVaultLabView() {
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
