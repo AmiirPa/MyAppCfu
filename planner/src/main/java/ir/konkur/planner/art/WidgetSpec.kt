@@ -23,26 +23,31 @@ data class WidgetSpec(
         /** v9 row 47/48: «رنگ‌های گوشی» (Material You / One UI palette) — accent value that means «the phone's accent» */
         const val ACCENT_DYNAMIC = 1
         /** v15.2 (AmPa corners 8–12): a widget card is 12dp unless its own style sets a corner (−1 = the launcher's system radius) */
-        const val DEFAULT_RADIUS = 12
+        /** Pixel / Material 3 Expressive: the launcher's own widget radius (−1 = system radius, ~28dp on Pixel) */
+        const val DEFAULT_RADIUS = -1
+        /** Pixel look defaults when no saved style sets them: the phone's palette, an opaque card */
+        const val DEFAULT_THEME = "you"
+        const val DEFAULT_OPACITY = 100
         /** the phone's dynamic palette (Android 12+), null on older phones */
         data class Dyn(val bgLight: Int, val bgDark: Int, val accentLight: Int, val accentDark: Int)
 
         fun resolve(style: ArtStyle, appFont: String, systemDark: Boolean, accentDefault: Int, sdk: Int, dyn: Dyn? = null): WidgetSpec {
-            val st = style.over(ArtStyle.DEFAULT)
-            val theme = st.theme ?: "auto"
+            // Pixel defaults (theme, opacity, corner) come from the widget's own chain, not ArtStyle.DEFAULT
+            val st = style.over(ArtStyle.DEFAULT.copy(theme = null, bgOpacity = null, corner = null))
+            val theme = st.theme ?: DEFAULT_THEME
             val transparent = theme == "transparent"
             val you = theme == "you" && dyn != null
             val dark = when (theme) { "light" -> false; "dark", "amoled" -> true; else -> systemDark }
             val bg = st.bgColor ?: when { theme == "amoled" -> 0xFF000000.toInt(); you && dark -> dyn!!.bgDark; you -> dyn!!.bgLight
-                dark -> 0xFF16171D.toInt(); else -> 0xFFFFFFFF.toInt() }
+                dark -> 0xFF1F1F23.toInt(); else -> 0xFFF3EFF4.toInt() }
             // v9 (audit WidgetSpec.kt:28): below 60 % opacity the wallpaper, not [bg], is what the text sits on — the
             // contrast against the opaque [bg] was meaningless there, so such widgets get light text like transparent ones
-            val seeThrough = transparent || (st.bgOpacity ?: 92) < SEE_THROUGH_BELOW
+            val seeThrough = transparent || (st.bgOpacity ?: DEFAULT_OPACITY) < SEE_THROUGH_BELOW
             val fg = if (seeThrough) (st.textColor ?: 0xFFFFFFFF.toInt())
                 else Col.readable(st.textColor ?: if (Col.relLum(bg) < 0.18) Col.PAPER else Col.INK, bg or (0xFF shl 24))
             val family = when (st.font) { null, "app" -> appFont; else -> st.font }
             val g = when (st.align) { "center" -> G_CENTER_H; "left" -> G_LEFT; else -> G_START } or G_CENTER_V
-            val opacity = if (transparent) 0 else (st.bgOpacity ?: 92).coerceIn(0, 100)
+            val opacity = if (transparent) 0 else (st.bgOpacity ?: DEFAULT_OPACITY).coerceIn(0, 100)
             val dense = when (st.density) { "compact" -> 0; "comfy" -> 2; else -> 1 }
             val auto = (theme == "auto" || theme == "you") && st.bgColor == null && st.textColor == null && !transparent && sdk >= 31
             val dynAccent = dyn?.let { if (dark) it.accentDark else it.accentLight }
