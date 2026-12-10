@@ -751,6 +751,8 @@ tap_xy() { [ -n "$1" ] && adb shell input tap $1; }
 scroll_up() { drag $((W/2)) $((H*3/10)) $((H*7/10)); }
 anim_scales() { for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k "$1" || true; done; }
 
+# Cold start: TotalTime of `am start -W` (process start → first frame), then the frame stats of the first 8 s of the
+# fresh process (no reset needed: the process is new), recorded as scenario «startup» — the jank while Today fills in.
 perf_cold_start() {
   local i out tt
   for i in 1 2 3 4 5; do
@@ -761,6 +763,7 @@ perf_cold_start() {
     echo "$PERF_PASS,$i,${tt:--1}" >> "$PERF_DIR/startup.csv"
     echo "PERF cold_start $PERF_PASS #$i TotalTime=${tt:-?}ms"
     sleep 8
+    perf_end startup
   done
 }
 
@@ -828,8 +831,9 @@ install_fresh() {  # install_fresh APK
   adb uninstall $PKG > /dev/null 2>&1 || true
   timeout 240 "$ADB_BIN" install -g "$1" 2>&1 | tail -2
 }
-perf_one() {  # perf_one NAME APK
+perf_one() {  # perf_one NAME APK [ROUND]
   PERF_PASS=$1
+  echo "##### perf $1 round ${3:-1} #####"
   install_fresh "$2"
   launch; sleep 3   # first start (onboarding is skipped by launch)
   adb shell cmd package compile -f -m speed-profile $PKG >> "$PERF_DIR/compile.txt" 2>&1 || true
@@ -852,17 +856,28 @@ if os.path.exists(os.path.join(d, "startup.csv")):
 apks = []
 for r in rows:
     if r["apk"] not in apks: apks.append(r["apk"])
-by = {(r["apk"], r["scenario"]): r for r in rows}
+def med(vals):
+    v = sorted(float(x) for x in vals if x not in ("", None) and float(x) >= 0)
+    if not v: return -1
+    m = statistics.median(v)
+    return int(m) if float(m).is_integer() else round(m, 1)
+groups = {}
+for r in rows:
+    groups.setdefault((r["apk"], r["scenario"]), []).append(r)
+by = {k: {c: med([x[c] for x in g]) for c in ("frames", "janky_pct", "slow_ui", "ui_p90_ms", "ui_max_ms", "ui_over16")} | {"n": len(g)}
+      for k, g in groups.items()}
 scen = []
 for r in rows:
     if r["scenario"] not in scen: scen.append(r["scenario"])
-out = ["| scenario | " + " | ".join("%s janky%% / frames / slowUI / ui_p90ms / ui>16" % a for a in apks) + " |",
+out = ["medians over %s; janky%% / frames / slowUI = HWUI totals; ui_* = main-thread ms per frame" % ", ".join("%s: %d runs" % (a, max(v["n"] for k, v in by.items() if k[0] == a)) for a in apks),
+       "",
+       "| scenario | " + " | ".join("%s janky%% / frames / slowUI / ui_p90 / ui_max / ui>16" % a for a in apks) + " |",
        "|---|" + "---|" * len(apks)]
 for s in scen:
     cells = []
     for a in apks:
         r = by.get((a, s))
-        cells.append("%s%% / %s / %s / %s / %s" % (r["janky_pct"], r["frames"], r["slow_ui"], r["ui_p90_ms"], r["ui_over16"]) if r else "-")
+        cells.append("%s%% / %s / %s / %s / %s / %s" % (r["janky_pct"], r["frames"], r["slow_ui"], r["ui_p90_ms"], r["ui_max_ms"], r["ui_over16"]) if r else "-")
     out.append("| %s | %s |" % (s, " | ".join(cells)))
 cells = []
 for a in apks:
@@ -876,12 +891,15 @@ PY
 }
 perf_measure() {
   : > "$PERF_DIR/compile.txt"
-  if fetch_main_apk; then
-    perf_one main "$MAIN_APK"
-  else
-    echo "main release APK not available: branch only" | tee -a "$PERF_DIR/compile.txt"
-  fi
-  perf_one branch "$APK"
+  # Interleaved rounds (main, branch, main, branch…) so a slow stretch of the runner hits both alike:
+  # 2 rounds in a perf-only run, 1 when the full screenshot tour follows.
+  local rounds=1 r have_main=0
+  [ "${PERF_ONLY:-0}" = 1 ] && rounds=2
+  if fetch_main_apk; then have_main=1; else echo "main release APK not available: branch only" | tee -a "$PERF_DIR/compile.txt"; fi
+  for r in $(seq 1 $rounds); do
+    [ "$have_main" = 1 ] && perf_one main "$MAIN_APK" "$r"
+    perf_one branch "$APK" "$r"
+  done
   perf_table
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -s "$PERF_DIR/perf_table.md" ]; then
     { echo "### Perf (same emulator): main = latest release, branch = this run"; cat "$PERF_DIR/perf_table.md"; } >> "$GITHUB_STEP_SUMMARY"
