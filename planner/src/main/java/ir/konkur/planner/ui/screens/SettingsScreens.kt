@@ -267,7 +267,7 @@ fun FocusSettingsScreen(vm: MainViewModel, onLog: () -> Unit, onBack: () -> Unit
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(number, { number = Fa.toLatinDigits(it).filter { c -> c.isDigit() || c == '+' } }, Modifier.weight(1f), label = { AutoText("شماره") }, singleLine = true,
+                TextField(number, { number = Fa.toLatinDigits(it).filter { c -> c.isDigit() || c == '+' } }, Modifier.weight(1f), label = { AutoText("شماره") }, singleLine = true,
                     visualTransformation = PersianDigitsTransformation, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone))
                 IconButton({ if (number.length >= 4) { vm.updateApp { it.copy(allowedNumbers = (it.allowedNumbers + number).distinct()) }; number = "" } }) { Icon(Icons.Filled.Add, "افزودن") }
             }
@@ -295,7 +295,7 @@ private fun AppPickerDialog(selected: Set<String>, onDismiss: () -> Unit, onSave
     var q by remember { mutableStateOf("") }
     AlertDialog(onDismissRequest = onDismiss, title = { AutoText("برنامه‌های مجاز") }, text = {
         Column {
-            OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), label = { AutoText("جست‌وجو") }, singleLine = true)
+            TextField(q, { q = it }, Modifier.fillMaxWidth(), label = { AutoText("جست‌وجو") }, singleLine = true)
             LazyColumn(Modifier.heightIn(max = 400.dp)) {
                 items(apps.filter { q.isBlank() || it.second.contains(q, true) }) { (pkg, label) ->
                     Row(Modifier.fillMaxWidth().clickable { sel = if (pkg in sel) sel - pkg else sel + pkg }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -319,9 +319,9 @@ fun LlmSettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
         SectionCard(title = "اتصال", icon = Icons.Filled.Cloud) {
             Text("مشاور داخلی بدون اینترنت کار می‌کند. اگر کلید یک سرویس سازگار با OpenAI داری، می‌توانی پیشنهادهای متنی بیشتری بگیری. فقط خلاصه‌ی عملکرد (بدون نام و اعلان‌ها) فرستاده می‌شود.", style = MaterialTheme.typography.bodySmall)
             SwitchRow("فعال", null, a.llmEnabled) { on -> vm.updateApp { it.copy(llmEnabled = on) } }
-            OutlinedTextField(ep, { ep = it }, Modifier.fillMaxWidth(), label = { AutoText("آدرس") }, singleLine = true)
-            OutlinedTextField(model, { model = it }, Modifier.fillMaxWidth(), label = { AutoText("مدل") }, singleLine = true)
-            OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), label = { AutoText("کلید") }, singleLine = true,
+            TextField(ep, { ep = it }, Modifier.fillMaxWidth(), label = { AutoText("آدرس") }, singleLine = true)
+            TextField(model, { model = it }, Modifier.fillMaxWidth(), label = { AutoText("مدل") }, singleLine = true)
+            TextField(key, { key = it }, Modifier.fillMaxWidth(), label = { AutoText("کلید") }, singleLine = true,
                 visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
             var saveErr by remember { mutableStateOf<String?>(null) }
             // v9 (audit): the old screen stored the key in plain DataStore; now the same SecureStore path as «مشاور آنلاین»

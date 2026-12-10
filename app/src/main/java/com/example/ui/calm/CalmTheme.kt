@@ -144,7 +144,7 @@ val minimalShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    extraLarge = RoundedCornerShape(28.dp) // Pixel: دیالوگ‌ها، برگه‌ها و انتخابگرها ۲۸
 )
 
 /** نسخهٔ مشکی خالص (AMOLED) سطح‌های تیره برای صفحه‌های OLED. */

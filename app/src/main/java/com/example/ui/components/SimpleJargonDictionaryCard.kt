@@ -36,7 +36,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.Surface
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
@@ -817,7 +817,7 @@ fun SimpleJargonDictionaryCard(
                     }
 
                     // Search Field for Scary Textbook Words
-                    OutlinedTextField(
+                    TextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         placeholder = {
@@ -836,10 +836,12 @@ fun SimpleJargonDictionaryCard(
                             )
                         },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = ir.konkur.planner.ui.components.PixelSearchShape,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("jargon_search_input")
+                    ,
+                        colors = ir.konkur.planner.ui.components.pixelSearchColors()
                     )
 
                     // Subcategory Filter Chips

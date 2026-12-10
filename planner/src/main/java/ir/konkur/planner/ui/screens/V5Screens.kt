@@ -713,7 +713,7 @@ private fun TipsTab() {
     LaunchedEffect(Unit) { cats = withContext(Dispatchers.Default) { Tips.categories(ctx) } }
     LaunchedEffect(cat, q) { list = withContext(Dispatchers.Default) { Tips.search(ctx, q, cat).take(200) } }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { AutoText("جستجو در نکته‌ها") }, singleLine = true)
+        TextField(q, { q = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { AutoText("جستجو در نکته‌ها") }, singleLine = true)
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
             item { FilterChip(cat == null, { cat = null }, { AutoText("همه", singleLine = true) }) }
             items(cats.size) { i -> FilterChip(cat == cats[i], { cat = cats[i] }, { AutoText(cats[i], singleLine = true) }) }
@@ -791,10 +791,10 @@ private fun OnlineAdvisorTab(vm: MainViewModel) {
         Text("کلید خودت را وارد کن؛ کلید فقط روی همین گوشی و رمزگذاری‌شده نگه داشته می‌شود. فقط خلاصه‌ی عملکرد بدون نام فرستاده می‌شود.", style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
         ChoiceChips(Providers.ALL, prov, { it.fa }) { prov = it }
-        OutlinedTextField(ep, { ep = it }, Modifier.fillMaxWidth(), label = { AutoText("آدرس") }, singleLine = true)
+        TextField(ep, { ep = it }, Modifier.fillMaxWidth(), label = { AutoText("آدرس") }, singleLine = true)
         if (prov.models.isNotEmpty()) ChoiceChips(prov.models, model, { it }) { model = it }
-        OutlinedTextField(model, { model = it }, Modifier.fillMaxWidth(), label = { AutoText("مدل") }, singleLine = true)
-        OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), label = { AutoText("کلید ${prov.keyHint}") }, singleLine = true,
+        TextField(model, { model = it }, Modifier.fillMaxWidth(), label = { AutoText("مدل") }, singleLine = true)
+        TextField(key, { key = it }, Modifier.fillMaxWidth(), label = { AutoText("کلید ${prov.keyHint}") }, singleLine = true,
             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
         SwitchRow("استفاده از مشاور آنلاین", null, a.llmEnabled) { on -> vm.updateApp { it.copy(llmEnabled = on) } }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

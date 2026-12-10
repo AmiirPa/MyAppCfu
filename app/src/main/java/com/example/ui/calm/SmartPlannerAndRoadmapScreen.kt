@@ -60,7 +60,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import com.example.ui.calm.reading.ArabicAwareText as Text
@@ -1104,21 +1104,19 @@ private fun AddPersonalStudyTaskDialog(
             }
         }
     ) {
-        OutlinedTextField(
+        TextField(
             value = title,
             onValueChange = { title = it },
             label = { Text("عنوان (مثلاً: تکلیف عربی درس ۲)") },
             singleLine = true,
-            shape = com.example.ui.calm.ds.ExpressiveFieldShape,
             colors = com.example.ui.calm.ds.expressiveFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
-        OutlinedTextField(
+        TextField(
             value = duration,
             onValueChange = { duration = it.filter { ch -> ch.isDigit() }.take(3) },
             label = { Text("مدت زمان (دقیقه)") },
             singleLine = true,
-            shape = com.example.ui.calm.ds.ExpressiveFieldShape,
             colors = com.example.ui.calm.ds.expressiveFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )

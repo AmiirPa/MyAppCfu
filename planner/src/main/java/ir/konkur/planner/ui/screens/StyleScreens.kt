@@ -393,7 +393,7 @@ private fun CustomFontMenu(open: Boolean, path: String, name: String, vm: MainVi
     }
     if (rename) {
         var t by remember(path) { mutableStateOf(name) }
-        AlertDialog({ rename = false }, title = { AutoText("نام فونت") }, text = { OutlinedTextField(t, { t = it }, singleLine = true) },
+        AlertDialog({ rename = false }, title = { AutoText("نام فونت") }, text = { TextField(t, { t = it }, singleLine = true) },
             confirmButton = { Button({ vm.renameCustomFont(path, t); rename = false }) { AutoText("ذخیره") } },
             dismissButton = { TextButton({ rename = false }) { AutoText("انصراف") } })
     }

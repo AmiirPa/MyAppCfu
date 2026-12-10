@@ -65,7 +65,7 @@ fun TimePickerDialog(title: String, initial: Int, onDismiss: () -> Unit, onConfi
     var tab by remember { mutableIntStateOf(0) }
     val k = LocalK.current
     Dialog(onDismiss) {
-        Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Column(Modifier.padding(20.dp)) {
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(14.dp))
@@ -85,10 +85,10 @@ fun TimePickerDialog(title: String, initial: Int, onDismiss: () -> Unit, onConfi
                         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(items) { v ->
                             val sel = if (tab == 0) v == h else v == m - m % 5
-                            Box(Modifier.height(44.dp).clip(RoundedCornerShape(14.dp))
-                                .background(if (sel) k.gradient else SolidColor(MaterialTheme.colorScheme.surfaceContainerHighest))
+                            Box(Modifier.height(44.dp).clip(RoundedCornerShape(50))
+                                .background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest)
                                 .clickable { if (tab == 0) { h = v; tab = 1 } else m = v }, contentAlignment = Alignment.Center) {
-                                Text(Fa.digits("%02d".format(v)), color = if (sel) Color.White else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                                Text(Fa.digits("%02d".format(v)), color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
                             }
                         }
                     }
@@ -111,10 +111,11 @@ fun TimePickerDialog(title: String, initial: Int, onDismiss: () -> Unit, onConfi
 @Composable
 private fun TimeBox(text: String, selected: Boolean, onClick: () -> Unit) {
     val k = LocalK.current
-    Box(Modifier.size(width = 104.dp, height = 84.dp).clip(RoundedCornerShape(22.dp))
-        .background(if (selected) k.gradient else SolidColor(MaterialTheme.colorScheme.surfaceContainerHighest)).clickable(onClick = onClick),
+    // Pixel (ورودی زمان M3): انتخاب‌شده = ظرف رنگ اصلی، بقیه = سطح بالاترین؛ گوشهٔ ۸، رقم‌ها displayLarge
+    Box(Modifier.size(width = 96.dp, height = 80.dp).clip(RoundedCornerShape(8.dp))
+        .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest).clickable(onClick = onClick),
         contentAlignment = Alignment.Center) {
-        Text(text, fontSize = 44.sp, fontWeight = FontWeight.Black, color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface)
+        Text(text, fontSize = 45.sp, fontWeight = FontWeight.Normal, color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -128,7 +129,7 @@ fun JalaliDatePickerDialog(
     var month by remember { mutableStateOf(JalaliDate.ofEpochDay(initial).let { it.year to it.month }) }
     var sel by remember { mutableLongStateOf(initial) }
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.widthIn(max = 420.dp).padding(16.dp)) {
+        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.widthIn(max = 420.dp).padding(16.dp)) {
             Column(Modifier.padding(18.dp)) {
                 Text("برو به تاریخ", style = MaterialTheme.typography.titleLarge)
                 Text(Fa.dateWithWeekday(sel), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
@@ -260,11 +261,11 @@ fun NumberField(label: String, value: Int?, useKeypad: Boolean, active: Boolean,
         }
     } else {
         var text by remember(value) { mutableStateOf(value?.toString() ?: "") }
-        OutlinedTextField(text, { s ->
+        TextField(text, { s ->
             val clean = Fa.toLatinDigits(s).filter { it.isDigit() }.take(4)
             text = clean; onChange(clean.toIntOrNull())
         }, modifier, label = { AutoText(label) }, singleLine = true, visualTransformation = PersianDigitsTransformation,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = RoundedCornerShape(16.dp))
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
     }
 }
 

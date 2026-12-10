@@ -53,7 +53,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import com.example.ui.calm.reading.ArabicAwareText as Text
@@ -488,7 +488,7 @@ fun ModernSearchField(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    OutlinedTextField(
+    TextField(
         value = value,
         onValueChange = onValueChange,
         placeholder = {
@@ -511,7 +511,7 @@ fun ModernSearchField(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(28.dp),
+        shape = ir.konkur.planner.ui.components.PixelSearchShape,
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = colors.surfaceContainerHigh,
             unfocusedContainerColor = colors.surfaceContainerHigh,

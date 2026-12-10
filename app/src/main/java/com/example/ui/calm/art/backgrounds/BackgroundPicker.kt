@@ -103,6 +103,6 @@ private fun PerSubjectRow(checked: Boolean, onChange: (Boolean) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Switch(checked = checked, onCheckedChange = onChange, modifier = Modifier.testTag("switch_bg_per_subject"))
+        com.example.ui.calm.ds.ExpressiveSwitch(checked = checked, onCheckedChange = onChange, modifier = Modifier.testTag("switch_bg_per_subject"))
     }
 }

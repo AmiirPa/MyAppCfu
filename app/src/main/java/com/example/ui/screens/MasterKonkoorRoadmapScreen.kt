@@ -59,7 +59,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -728,14 +728,16 @@ private fun DiagnosticSearchAndFilterCard(
                 style = MaterialTheme.typography.bodySmall
             )
 
-            OutlinedTextField(
+            TextField(
                 value = searchQuery,
                 onValueChange = onQueryChange,
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("مثلاً: ترجمه عربی، باب‌های مزید، who و whom، عروض، کسر، منطق...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                shape = RoundedCornerShape(14.dp),
+                shape = ir.konkur.planner.ui.components.PixelSearchShape,
                 singleLine = true
+            ,
+                colors = ir.konkur.planner.ui.components.pixelSearchColors()
             )
 
             // Subject Filter Chips
@@ -1688,14 +1690,16 @@ fun InteractiveRoadmapTreeNavigationCard(
             }
 
             // Search input
-            OutlinedTextField(
+            TextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("جستجو در درخت پیش‌نیازها (مثلاً: صیغه، ۷، who، عروض، کسر...)") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                shape = RoundedCornerShape(14.dp),
+                shape = ir.konkur.planner.ui.components.PixelSearchShape,
                 singleLine = true
+            ,
+                colors = ir.konkur.planner.ui.components.pixelSearchColors()
             )
 
             // Subject Filter Chips

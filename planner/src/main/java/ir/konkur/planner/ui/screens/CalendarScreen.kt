@@ -160,7 +160,7 @@ private fun DayDetailSheet(vm: MainViewModel, day: Long, holiday: String?, mock:
     var agg by remember { mutableStateOf<DayAgg?>(null) }
     LaunchedEffect(day, blocks) { agg = vm.days(day, day).firstOrNull() }
     val k = LocalK.current
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 30.dp).verticalScroll(rememberScrollState())) {
             Text(Fa.dateWithWeekday(day), style = MaterialTheme.typography.headlineSmall)
             Text(Fa.text(vm.phaseTitle(day)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

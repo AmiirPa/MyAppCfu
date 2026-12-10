@@ -565,13 +565,13 @@ fun ExpressiveSheet(
 
 private fun Modifier.androidxImeAndNav(): Modifier = this.imePadding()
 
-/** رنگ‌های فیلد متنی Expressive (کادر نرم، ظرف تُنال). */
+/** رنگ‌های فیلد متنی پر (Filled، سبک پیکسل): ظرف surfaceContainerHighest و خط زیرین. */
 @Composable
-fun expressiveFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+fun expressiveFieldColors() = androidx.compose.material3.TextFieldDefaults.colors(
     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-    unfocusedBorderColor = Color.Transparent,
-    focusedBorderColor = MaterialTheme.colorScheme.primary
+    unfocusedIndicatorColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    focusedIndicatorColor = MaterialTheme.colorScheme.primary
 )
 
 /** شکل فیلد متنی Expressive. */

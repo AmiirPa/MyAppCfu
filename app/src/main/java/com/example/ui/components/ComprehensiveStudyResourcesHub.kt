@@ -48,7 +48,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
@@ -232,7 +232,7 @@ fun ComprehensiveStudyResourcesHubCard(
             }
 
             // فیلد جستجوی سریع
-            OutlinedTextField(
+            TextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 modifier = Modifier
@@ -247,7 +247,8 @@ fun ComprehensiveStudyResourcesHubCard(
                     )
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp)
+                shape = ir.konkur.planner.ui.components.PixelSearchShape,
+                colors = ir.konkur.planner.ui.components.pixelSearchColors()
             )
 
             // توضیح سربرگ فعال

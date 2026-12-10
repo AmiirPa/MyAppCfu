@@ -404,8 +404,8 @@ fun BooksScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
         }
         item {
-            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(16.dp), placeholder = { AutoText("جست‌وجوی کتاب") },
-                leadingIcon = { Icon(Icons.Filled.Search, null) }, singleLine = true, shape = RoundedCornerShape(16.dp))
+            TextField(query, { query = it }, Modifier.fillMaxWidth().padding(16.dp), placeholder = { AutoText("جست‌وجوی کتاب") },
+                leadingIcon = { Icon(Icons.Filled.Search, null) }, singleLine = true, shape = ir.konkur.planner.ui.components.PixelSearchShape, colors = ir.konkur.planner.ui.components.pixelSearchColors())
         }
         items(books, key = { it.id }) { b ->
             var open by remember { mutableStateOf(false) }

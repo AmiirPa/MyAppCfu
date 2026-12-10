@@ -83,9 +83,9 @@ fun ColumnScope.V7SettingsContent(app: AppPrefs, reviewLevel: String, onApp: ((A
         }, style = MaterialTheme.typography.bodySmall)
         if (mode == ToneMode.HARSH) {
             Text("چرا می‌خوای قبول بشی؟", style = MaterialTheme.typography.labelLarge)
-            OutlinedTextField(v7.myWhy, { t -> v7 { it.copy(myWhy = t.take(80)) } }, Modifier.fillMaxWidth(), singleLine = true)
+            TextField(v7.myWhy, { t -> v7 { it.copy(myWhy = t.take(80)) } }, Modifier.fillMaxWidth(), singleLine = true)
             Text("برای کی؟", style = MaterialTheme.typography.labelLarge)
-            OutlinedTextField(v7.myWho, { t -> v7 { it.copy(myWho = t.take(40)) } }, Modifier.fillMaxWidth(), singleLine = true)
+            TextField(v7.myWho, { t -> v7 { it.copy(myWho = t.take(40)) } }, Modifier.fillMaxWidth(), singleLine = true)
         }
     }
     Spacer(Modifier.height(10.dp))
@@ -133,7 +133,7 @@ fun ColumnScope.V7SettingsContent(app: AppPrefs, reviewLevel: String, onApp: ((A
         }
         var add by remember { mutableStateOf("") }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(add, { add = it.trim() }, Modifier.weight(1f), placeholder = { Text("بسته‌ی برنامه یا سایت") }, singleLine = true,
+            TextField(add, { add = it.trim() }, Modifier.weight(1f), placeholder = { Text("بسته‌ی برنامه یا سایت") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(autoCorrect = false))
             IconButton({
                 if (add.isNotBlank()) {

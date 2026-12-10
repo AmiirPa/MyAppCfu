@@ -51,7 +51,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -223,7 +223,7 @@ fun ComprehensiveLexiconAndPoetryHubCard(
             }
 
             // Search Bar
-            OutlinedTextField(
+            TextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 modifier = Modifier.fillMaxWidth(),
@@ -244,8 +244,10 @@ fun ComprehensiveLexiconAndPoetryHubCard(
                         tint = MaterialTheme.colorScheme.primary
                     )
                 },
-                shape = RoundedCornerShape(14.dp),
+                shape = ir.konkur.planner.ui.components.PixelSearchShape,
                 singleLine = true
+            ,
+                colors = ir.konkur.planner.ui.components.pixelSearchColors()
             )
 
             // Content per Tab
