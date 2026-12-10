@@ -33,11 +33,11 @@ object Space {
     val xxl = 28.dp
     val xxxl = 40.dp
     /** حاشیهٔ افقی همهٔ صفحه‌ها. */
-    val screen = 20.dp
+    val screen = 16.dp // Pixel: حاشیهٔ ۱۶
     /** فاصلهٔ عمودی بین دو بخش. */
-    val section = 28.dp
+    val section = 24.dp // Pixel: فاصلهٔ بخش‌ها ۲۴
     /** فاصلهٔ بین کارت‌های پشت‌سرهم. */
-    val stack = 10.dp
+    val stack = 8.dp
 }
 
 /** شعاع گوشه‌ها. */
@@ -52,12 +52,12 @@ object Radius {
 /** ارتفاع (سایه) — طراحی تقریباً تخت است. */
 object Elevation {
     val none = 0.dp
-    val low = 1.dp
-    val mid = 3.dp
+    val low = 0.dp
+    val mid = 0.dp
     /** کارت‌های روز: سایهٔ دولایهٔ نرم (فقط حالت روشن). */
-    val card = 6.dp
+    val card = 0.dp // Pixel: کارت تُنال، بی‌سایه
     /** دکمهٔ اصلی: هالهٔ رنگی ملایم زیر دکمه. */
-    val button = 8.dp
+    val button = 0.dp
     val nav = 6.dp
 }
 

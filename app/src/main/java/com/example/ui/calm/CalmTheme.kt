@@ -208,19 +208,20 @@ private fun calmTypography(
     // سخاوتمندانه (~۱٫۷۵ برابر) چون حروف فارسی نقطه و دندانه‌های زیاد بالا/پایین خط دارند.
     // Material 3 Expressive: عنوان‌ها درشت‌تر و پررنگ‌تر (emphasized)، متن بدنه با فاصلهٔ خط سخاوتمندانهٔ فارسی.
     return Typography(
-        displayLarge = s(44, 58, FontWeight.Bold, isUiChrome = true),
-        displayMedium = s(38, 52, FontWeight.Bold, isUiChrome = true),
-        displaySmall = s(32, 44, FontWeight.Bold, isUiChrome = true),
-        headlineLarge = s(30, 42, FontWeight.Bold, isUiChrome = true),
-        headlineMedium = s(26, 37, FontWeight.Bold, isUiChrome = true),
-        headlineSmall = s(22, 32, FontWeight.Bold, isUiChrome = true),
-        titleLarge = s(19, 29, FontWeight.Bold, isUiChrome = true),
-        titleMedium = s(16, 25, FontWeight.SemiBold, isUiChrome = true),
-        titleSmall = s(14, 22, FontWeight.SemiBold, isUiChrome = true),
+        // Pixel / M3 type scale (اندازه‌ها همان M3؛ ارتفاع خط برای خط فارسی ~۲۰٪ بلندتر؛ وزن‌ها Medium مثل پیکسل)
+        displayLarge = s(52, 66, FontWeight.Medium, isUiChrome = true),
+        displayMedium = s(44, 56, FontWeight.Medium, isUiChrome = true),
+        displaySmall = s(36, 48, FontWeight.Medium, isUiChrome = true),
+        headlineLarge = s(32, 44, FontWeight.Medium, isUiChrome = true),
+        headlineMedium = s(28, 39, FontWeight.Medium, isUiChrome = true),
+        headlineSmall = s(24, 34, FontWeight.Medium, isUiChrome = true),
+        titleLarge = s(22, 31, FontWeight.Medium, isUiChrome = true),
+        titleMedium = s(16, 25, FontWeight.Medium, isUiChrome = true),
+        titleSmall = s(14, 22, FontWeight.Medium, isUiChrome = true),
         bodyLarge = s(16, 28),
         bodyMedium = s(14, 24),
         bodySmall = s(12, 20, isUiChrome = true),
-        labelLarge = s(14, 20, FontWeight.SemiBold, isUiChrome = true),
+        labelLarge = s(14, 20, FontWeight.Medium, isUiChrome = true),
         labelMedium = s(12, 18, FontWeight.Medium, isUiChrome = true),
         labelSmall = s(11, 16, FontWeight.Medium, isUiChrome = true)
     )
