@@ -137,6 +137,7 @@ object W4 {
         // v15.2: a snapshot that could not be read shows the calm error state (tap → refresh), not «برنامه‌ریز کنکور»
         val snap = loaded ?: runCatching { W4Snap.load(ctx) }.getOrElse { e -> android.util.Log.e("W4", "snapshot", e); null }
         if (snap == null) { for (id in ids) runCatching { mgr.updateAppWidget(id, fallback(ctx, kind, null)) }; return }
+        runCatching { WidgetStyles.migratePixelOnce(ctx) }
         val a = FocusState.app(ctx)
         for (id in ids) {
             val o = opts ?: runCatching { mgr.getAppWidgetOptions(id) }.getOrNull() ?: Bundle()
@@ -189,7 +190,8 @@ object W4 {
     /** v9 row 47/48: the phone's Material You / One UI palette (Android 12+) */
     fun dynamic(ctx: Context): ir.konkur.planner.art.WidgetSpec.Companion.Dyn? = if (Build.VERSION.SDK_INT < 31) null else runCatching {
         val r = ctx.resources
-        ir.konkur.planner.art.WidgetSpec.Companion.Dyn(r.getColor(android.R.color.system_neutral1_50, null), r.getColor(android.R.color.system_neutral1_900, null),
+        // Pixel widget surfaces: a lightly tinted container (accent2 50) by day, neutral 800 at night
+        ir.konkur.planner.art.WidgetSpec.Companion.Dyn(r.getColor(android.R.color.system_accent2_50, null), r.getColor(android.R.color.system_neutral1_800, null),
             r.getColor(android.R.color.system_accent1_600, null), r.getColor(android.R.color.system_accent1_200, null))
     }.getOrNull()
 
@@ -404,15 +406,17 @@ object W4 {
             val h = RemoteViews(pkg, W4Res.HEAD[f])
             // v9 row 57: colored static badge (gradient tile in the icon's hue + white glyph); RemoteViews can't animate
             // v15.2 (AmPa: neutrals + ONE accent): a plain glyph in the accent, no coloured gradient tile per widget
-            h.setImageViewResource(R.id.h_icon, icon); tint(h, R.id.h_icon, l.accent)
+            // Pixel / Material 3 Expressive: the glyph sits in a round tonal badge (accent at low alpha over the widget surface)
+            h.setImageViewResource(R.id.h_icon, icon); tint(h, R.id.h_icon, l.accent); tint(h, R.id.h_badge, l.accent, if (l.dark) 64 else 40)
+            val tsp = titleSp()
             // v13 ONE header rule ([ir.konkur.planner.art.HeaderFit], also used by the picker previews): whole title > sub > refresh;
             // the title is cut (at a word boundary, «…») only when it is wider than the whole header on its own
             val t = if (showTitle) title else ""
-            val hp = ir.konkur.planner.art.HeaderFit.plan((contentPx - W4Text.dpPx(ctx, 22f + 2f)).toFloat(), natural(t, 13f, true).toFloat(),
+            val hp = ir.konkur.planner.art.HeaderFit.plan((contentPx - W4Text.dpPx(ctx, BADGE_DP)).toFloat(), natural(t, tsp, true).toFloat(),
                 if (sub.isNotBlank() && cols > 0) natural(sub, 11f, false).toFloat() else 0f, W4Text.dpPx(ctx, 32f).toFloat(), W4Text.dpPx(ctx, 6f).toFloat(), narrow = cols <= 1)
-            val shownTitle = if (hp.titleFits) t else ir.konkur.planner.art.TextFit.wordEllipsize(t) { c -> natural(c, 13f, true) <= hp.titleWidthPx }
-            val th = text(h, R.id.h_title, shownTitle, 13f, widthPx = hp.titleWidthPx.toInt().coerceAtLeast(W4Text.dpPx(ctx, 24f)), ellipsize = false)
-            if (!showTitle) h.setViewVisibility(R.id.h_icon, View.INVISIBLE)
+            val shownTitle = if (hp.titleFits) t else ir.konkur.planner.art.TextFit.wordEllipsize(t) { c -> natural(c, tsp, true) <= hp.titleWidthPx }
+            val th = text(h, R.id.h_title, shownTitle, tsp, widthPx = hp.titleWidthPx.toInt().coerceAtLeast(W4Text.dpPx(ctx, 24f)), ellipsize = false)
+            if (!showTitle) h.setViewVisibility(R.id.h_badge_box, View.INVISIBLE)
             val sh = if (hp.showSub) text(h, R.id.h_sub, sub, 11f, l.fg2, true) else { h.setViewVisibility(R.id.h_sub, View.GONE); h.setViewVisibility(R.id.h_sub_img, View.GONE); 0 }
             if (hp.showRefresh) {
                 tint(h, R.id.h_refresh, l.fg2, 220)
@@ -420,7 +424,7 @@ object W4 {
                 h.setOnClickPendingIntent(R.id.h_refresh, if (kind == W4Kind.QUOTE && id >= 0) quoteNextIntent(ctx, kind, id) else refreshIntent(ctx, kind, id))
             } else h.setViewVisibility(R.id.h_refresh, View.GONE)
             h.setContentDescription(R.id.h_title_img, t)
-            addFixed(h, maxOf(dp(30f), th.toFloat(), sh.toFloat()), ir.konkur.planner.art.WidgetLayoutFitter.Role.HEAD)
+            addFixed(h, maxOf(dp(32f), th.toFloat(), sh.toFloat()), ir.konkur.planner.art.WidgetLayoutFitter.Role.HEAD)
         }
         /** v9 (widget sheets 2026-12-03): on a narrow header the sub took its 45 % and squeezed the title bitmap to a few
          *  px («جلسه‌ی بعدی» at 2×1) → the sub is only shown when title + sub fit beside icon (22dp) and refresh (32dp) */
@@ -430,13 +434,15 @@ object W4 {
             tp.typeface = W4Text.typeface(ctx, l.family, l.weight, bold); tp.textSize = sizePx(sp, l.family, bold); tp.textLocale = ir.konkur.planner.art.Fonts.FA
             return kotlin.math.ceil(android.text.Layout.getDesiredWidth(Fa.text(ir.konkur.planner.data.SubjectFa.sep(t)), tp)).toInt() + 2
         }
+        /** Pixel type scale fitted to the widget width: the header title grows with the widget (12 → 13 → 14.5sp) */
+        fun titleSp(): Float = when (cols) { 0 -> 12f; 1 -> 13f; else -> 14.5f }
         fun headFits(title: String, sub: String): Boolean {
             val tp = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG)
-            tp.typeface = W4Text.typeface(ctx, l.family, l.weight, true); tp.textSize = sizePx(13f, l.family, true); tp.textLocale = ir.konkur.planner.art.Fonts.FA
+            tp.typeface = W4Text.typeface(ctx, l.family, l.weight, true); tp.textSize = sizePx(titleSp(), l.family, true); tp.textLocale = ir.konkur.planner.art.Fonts.FA
             val tw = android.text.Layout.getDesiredWidth(Fa.text(title), tp)
             tp.typeface = W4Text.typeface(ctx, l.family, l.weight, false); tp.textSize = sizePx(11f)
             val sw = android.text.Layout.getDesiredWidth(Fa.text(ir.konkur.planner.data.SubjectFa.sep(sub)), tp)
-            return tw + sw + W4Text.dpPx(ctx, 22f + 32f + 6f + 4f) <= contentPx
+            return tw + sw + W4Text.dpPx(ctx, BADGE_DP + 32f + 6f + 2f) <= contentPx
         }
         /** for 1-row widgets: refresh as a tiny trailing icon on the same line */
         fun miniHead(title: String, sub: String) = head(title, sub)
@@ -614,6 +620,7 @@ object W4 {
         fun btn(box: RemoteViews, label: String, color: Int, pi: PendingIntent) {
             val v = RemoteViews(pkg, W4Res.BTN[f])
             // v9: opaque fill darkened until white reads ≥ 4.6:1 (was lum-threshold: white on green/orange 2.0–2.6:1)
+            // Pixel: the drawable is a full pill (999dp corners), filled like an M3 filled button
             val fill = Col.fillForWhite(color)
             tint(v, R.id.n_bg, fill, 255)
             text(v, R.id.n_text, label, null, Col.onFill(fill))
@@ -747,6 +754,8 @@ object W4 {
     const val RANGE_PROBE = "۲۰:۵۸\u00A0تا\u00A0۲۰:۵۸"
     /** v13 row title / time sizes: the time is ≈ 88 % of the title */
     const val ROW_SP = 13f
+    /** header badge (26dp) + its 8dp gap */
+    const val BADGE_DP = 34f
     const val TIME_SP = 11.5f
     private fun stateColor(l: WLook, st: Int, subject: Int) = when (st) { 1 -> l.done; 2 -> l.partial; 3 -> l.missed; 4 -> l.running; else -> subject }
     private fun stateWord(st: Int) = when (st) { 1 -> "کامل"; 2 -> "ناقص"; 3 -> "نخواندم"; 4 -> "در حال انجام"; else -> "" }

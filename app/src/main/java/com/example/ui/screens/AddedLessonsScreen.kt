@@ -148,12 +148,7 @@ fun AddedLessonsScreen(
                 modifier = Modifier
                     .clip(RoundedCornerShape(16.dp))
                     .background(
-                        brush = Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
-                            )
-                        ),
+                        brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
                         shape = RoundedCornerShape(16.dp)
                     )
                     .padding(horizontal = 12.dp, vertical = 4.dp),
@@ -198,10 +193,7 @@ fun AddedLessonsScreen(
                     )
                 },
                 label = { Text(text = "همهٔ دسته‌ها", maxLines = 1, softWrap = false) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                colors = FilterChipDefaults.filterChipColors()
             )
             SubjectGroup.entries.forEach { group ->
                 FilterChip(
@@ -215,10 +207,7 @@ fun AddedLessonsScreen(
                         )
                     },
                     label = { Text(text = group.shortLabel, maxLines = 1, softWrap = false) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                    colors = FilterChipDefaults.filterChipColors()
                 )
             }
         }
@@ -266,13 +255,7 @@ fun AddedLessonsScreen(
 
                     item(key = "header-$subjectId") {
                         val headerBrush = remember(subjectDotColor) {
-                            Brush.horizontalGradient(
-                                listOf(
-                                    subjectDotColor.copy(alpha = 0.20f),
-                                    subjectDotColor.copy(alpha = 0.05f),
-                                    subjectDotColor.copy(alpha = 0.12f)
-                                )
-                            )
+                            androidx.compose.ui.graphics.SolidColor(subjectDotColor.copy(alpha = 0.20f))
                         }
                         val formattedHeaderTitle = remember(subjectTitle, lessons.size) {
                             BidiFormatter.formatMixedPersianText("$subjectTitle (${lessons.size} درس)")
