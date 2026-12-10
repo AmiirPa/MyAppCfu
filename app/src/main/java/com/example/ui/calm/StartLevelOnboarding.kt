@@ -144,12 +144,12 @@ private fun ChoiceCard(
             Box(
                 Modifier
                     .size(if (showArt) 64.dp else 44.dp)
-                    .clip(if (showArt) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(Radius.s))
-                    .background(if (emphasized) c.surface.copy(alpha = 0.7f) else c.surface),
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(if (emphasized) c.primary else c.secondaryContainer),
                 contentAlignment = Alignment.Center
             ) {
                 if (showArt) art?.invoke(Modifier.size(56.dp))
-                else Icon(icon, null, tint = if (emphasized) c.onPrimaryContainer else c.primary, modifier = Modifier.size(24.dp))
+                else Icon(icon, null, tint = if (emphasized) c.onPrimary else c.onSecondaryContainer, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(Space.m))
             Column(Modifier.weight(1f)) {
