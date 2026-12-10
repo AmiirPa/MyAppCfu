@@ -35,12 +35,6 @@ fun DaysPager(state: PagerState, natural: Boolean, enabled: Boolean, modifier: M
         key = { it }, verticalAlignment = Alignment.Top, flingBehavior = PagerDefaults.flingBehavior(state)) { p -> page(p) }
 }
 
-@Composable
-fun TabsPager(state: PagerState, modifier: Modifier = Modifier, natural: Boolean = true, key: (Int) -> Any, page: @Composable (Int) -> Unit) {
-    HorizontalPager(state, modifier.testTag("tabs_pager"), beyondViewportPageCount = 0, reverseLayout = !natural, key = key,
-        verticalAlignment = Alignment.Top, flingBehavior = PagerDefaults.flingBehavior(state)) { p -> page(p) }
-}
-
 /**
  * v12: an open-ended step pager (months / weeks of the calendar) replacing the old custom swipe detector. [index] is the
  * absolute step (month number, week number); a settled swipe reports the new index, and an outside change of [index]
