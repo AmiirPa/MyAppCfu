@@ -188,25 +188,36 @@ class FocusService : Service() {
         val wm = getSystemService(WindowManager::class.java)
         val dp = resources.displayMetrics.density
         val font = runCatching { resources.getFont(R.font.kp_vazirmatn_bold) }.getOrDefault(Typeface.DEFAULT_BOLD)
+        // Pixel: کارت مثل دیالوگ M3 — سطح تُنال (رنگ پویای سیستم در اندروید ۱۲+)، گوشهٔ ۲۸، دکمه‌های قرصی
+        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        fun sys(day: Int, nightRes: Int, fallback: Int) = if (Build.VERSION.SDK_INT >= 31) getColor(if (night) nightRes else day) else fallback
+        val surf = sys(android.R.color.system_neutral1_50, android.R.color.system_neutral1_800, 0xF2232C6E.toInt())
+        val onSurf = sys(android.R.color.system_neutral1_900, android.R.color.system_neutral1_50, -1)
+        val onVar = sys(android.R.color.system_neutral2_700, android.R.color.system_neutral2_200, 0xFFDDE1FF.toInt())
+        val prim = sys(android.R.color.system_accent1_600, android.R.color.system_accent1_200, 0xFFDDE1FF.toInt())
+        val onPrim = sys(android.R.color.system_accent1_0, android.R.color.system_accent1_800, 0xFF232C6E.toInt())
+        fun pill(fill: Int) = GradientDrawable().apply { cornerRadius = 100 * dp; setColor(fill) }
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding((24 * dp).toInt(), (24 * dp).toInt(), (24 * dp).toInt(), (20 * dp).toInt())
-            background = GradientDrawable().apply { cornerRadius = 28 * dp; setColor(0xF2232C6E.toInt()) }
-            addView(TextView(context).apply { text = "⏳ الان وقت مطالعه است"; textSize = 20f; setTextColor(-1); typeface = font })
+            background = GradientDrawable().apply { cornerRadius = 28 * dp; setColor(surf) }
+            addView(TextView(context).apply { text = "⏳ الان وقت مطالعه است"; textSize = 22f; setTextColor(onSurf); typeface = font })
             addView(TextView(context).apply {
                 text = "«$app» در زمان جلسه باز شد. چند دقیقه‌ی دیگر صبر کن؛ بعد از جلسه وقت داری."
-                textSize = 15f; setTextColor(0xFFDDE1FF.toInt()); typeface = font; setPadding(0, (10 * dp).toInt(), 0, (16 * dp).toInt())
+                textSize = 15f; setTextColor(onVar); typeface = font; setPadding(0, (10 * dp).toInt(), 0, (16 * dp).toInt())
             })
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
             row.addView(Button(context).apply {
-                text = "برگرد به مطالعه"; typeface = font
+                text = "برگرد به مطالعه"; typeface = font; isAllCaps = false
+                background = pill(prim); setTextColor(onPrim); stateListAnimator = null
+                setPadding((24 * dp).toInt(), 0, (24 * dp).toInt(), 0)
                 setOnClickListener {
                     removeOverlay()
                     startActivity(ir.konkur.planner.PlannerEntry.intent(this@FocusService).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK; putExtra("route", "focus/${FocusState.activeBlock(this@FocusService)}") })
                 }
             })
-            row.addView(Button(context).apply { text = "بستن"; typeface = font; setOnClickListener { removeOverlay() } })
+            row.addView(Button(context).apply { text = "بستن"; typeface = font; isAllCaps = false; background = pill(android.graphics.Color.TRANSPARENT); setTextColor(prim); stateListAnimator = null; setOnClickListener { removeOverlay() } })
             addView(row)
         }
         val lp = WindowManager.LayoutParams(
