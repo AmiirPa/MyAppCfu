@@ -398,7 +398,8 @@ fun PillTabRow(
 
 /**
  * نوار بالای صفحهٔ بزرگ به سبک پیکسل (حالت باز LargeTopAppBar): دکمهٔ بازگشت تُنال و کنش‌ها در یک ردیف ۶۴dp،
- * زیرش عنوان درشت و پررنگ (Expressive emphasized). داخل فهرست قرار می‌گیرد و با آن بالا می‌رود.
+ * زیرش عنوان درشت و پررنگ (Expressive emphasized). داخل فهرست قرار می‌گیرد و با آن بالا می‌رود؛ وقتی عنوان زیر لبهٔ بالا
+ * رفت، [CollapsingTitleHost] نوار جمع‌شدهٔ کوچک (بازگشت + عنوان یک‌خطی) را بالای صفحه سنجاق می‌کند.
  */
 @Composable
 fun LargeTitleBar(
@@ -434,7 +435,8 @@ fun LargeTitleBar(
             color = c.onSurface,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp)
+            // collapsing: once this title scrolls under the top edge, the host pins a compact bar with it
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp).reportCollapse(title, onBack)
         )
         if (!subtitle.isNullOrBlank()) {
             Spacer(Modifier.height(4.dp))
