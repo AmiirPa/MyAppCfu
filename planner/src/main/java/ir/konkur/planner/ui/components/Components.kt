@@ -54,56 +54,53 @@ private val logoPaths by lazy {
     listOf(p(LogoPaths.LEFT), p(LogoPaths.RIGHT), p(LogoPaths.LINES), p(LogoPaths.PATH), p(LogoPaths.STAR), p(LogoPaths.STAR_CORE))
 }
 
-/** In-app logo: same geometry as the launcher icon, recoloured for the current theme (light/dark/AMOLED, accent). */
+/** نشان برنامه (Expressive): کوکی تُنال ظرف رنگ اصلی با نقش کتاب تک‌رنگ؛ بی‌گرادیان. */
 @Composable
 fun AppLogo(size: Dp = 48.dp, withBackground: Boolean = true, modifier: Modifier = Modifier) {
-    val k = LocalK.current
-    val left = if (k.dark) lerp(k.grad1, Color.White, 0.72f) else k.grad1
-    val right = if (k.dark) lerp(k.grad2, Color.White, 0.6f) else k.grad2
-    val gold = if (k.dark) Color(0xFFFFC65C) else Color(0xFFF2A93B)
-    val bg1 = if (k.dark) (if (k.amoled) Color(0xFF0B0B10) else Color(0xFF151A33)) else Color.White
-    val bg2 = if (k.dark) Color(0xFF271B4A) else lerp(k.grad1, Color.White, 0.88f)
-    val inf = rememberInfiniteTransition(label = "logo")
-    val glow by inf.animateFloat(0.85f, 1.1f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "g")
-    Canvas(modifier.size(size)) {
+    val cs = MaterialTheme.colorScheme
+    val cookie = remember { xpCookie(lobes = 12, depth = 0.05f) }
+    Canvas(modifier.size(size).then(if (withBackground) Modifier.clip(cookie).background(cs.primaryContainer) else Modifier)) {
         val s = this.size.minDimension
-        if (withBackground) {
-            drawRoundRect(Brush.linearGradient(listOf(bg1, bg2)), cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.28f))
-        }
-        // crop the 108 viewport to its inner 72 (like launchers)
         val sc = s / 72f
         translate(-18f * sc, -18f * sc) {
             scale(sc, sc, pivot = Offset.Zero) {
-                val (l, r, lines, path, star, core) = logoPaths
-                drawCircle(k.grad1.copy(alpha = if (k.dark) 0.22f else 0.12f), 30f, Offset(54f, 56f))
-                drawPath(l, left); drawPath(r, right)
-                drawPath(lines, if (k.dark) k.grad1.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.7f), style = Stroke(1.6f, cap = StrokeCap.Round))
-                drawPath(path, gold, style = Stroke(3f, cap = StrokeCap.Round))
-                scale(glow, glow, pivot = Offset(66.5f, 31.5f)) { drawPath(star, gold) }
-                drawPath(core, bg2)
+                val l = logoPaths[0]; val r = logoPaths[1]; val lines = logoPaths[2]; val path = logoPaths[3]; val star = logoPaths[4]
+                drawPath(l, cs.onPrimaryContainer); drawPath(r, cs.onPrimaryContainer.copy(alpha = 0.8f))
+                drawPath(lines, cs.primaryContainer, style = Stroke(1.6f, cap = StrokeCap.Round))
+                drawPath(path, cs.tertiary, style = Stroke(3f, cap = StrokeCap.Round))
+                drawPath(star, cs.tertiary)
             }
         }
     }
 }
-private operator fun <T> List<T>.component6() = this[5]
 
-/* ---------------- cards & layout ---------------- */
-
+/**
+ * کارت Material 3 Expressive: سطح تُنال surfaceContainer، گوشهٔ ۲۴ که با لمس به ۱۶ تغییر شکل می‌دهد.
+ * [gradient] = کارت تأکیدی (ظرف رنگ اصلی با متن onPrimaryContainer) — دیگر گرادیانی کشیده نمی‌شود.
+ * [accent] فقط یک نوار باریک هماهنگ‌شده در لبهٔ شروع است.
+ */
 @Composable
 fun KCard(
     modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, gradient: Boolean = false, accent: Color? = null,
     padding: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit
 ) {
-    val k = LocalK.current
-    val shape = RoundedCornerShape(24.dp)
+    val cs = MaterialTheme.colorScheme
     val src = remember { MutableInteractionSource() }
-    val pressed by src.collectIsPressedAsState()
-    val sc by animateFloatAsState(if (pressed) 0.985f else 1f, spring(stiffness = Spring.StiffnessMediumLow), label = "press")
-    var m = modifier.scale(sc).clip(shape)
-    m = if (gradient) m.background(k.gradient) else m.background(if (k.dark) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLowest)
-    if (accent != null) m = m.background(Brush.horizontalGradient(listOf(Color.Transparent, accent.copy(alpha = 0.10f))))
+    val shape = if (onClick != null) morphShape(src, 24.dp, 16.dp) else RoundedCornerShape(24.dp)
+    var m = modifier.then(if (onClick != null) Modifier.xpPress(src, 0.985f) else Modifier).clip(shape)
+    m = m.background(if (gradient) cs.primaryContainer else cs.surfaceContainer)
     if (onClick != null) m = m.clickable(src, LocalIndication.current, onClick = onClick)
-    CompositionLocalProvider(LocalContentColor provides if (gradient) Color.White else MaterialTheme.colorScheme.onSurface) {
+    val dark = cs.surface.luminance() < 0.5f
+    if (accent != null) {
+        val bar = with(ir.konkur.planner.ui.theme.HarmonyHelper) { accent.harmonizedFor(cs.primary, dark) }
+        m = m.drawWithContent {
+            drawContent()
+            val w = 4.dp.toPx(); val inset = 14.dp.toPx()
+            val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f
+            drawRoundRect(bar, Offset(x, inset), Size(w, (size.height - 2 * inset).coerceAtLeast(w)), androidx.compose.ui.geometry.CornerRadius(w / 2))
+        }
+    }
+    CompositionLocalProvider(LocalContentColor provides if (gradient) cs.onPrimaryContainer else cs.onSurface) {
         Column(m.padding(padding), content = content)
     }
 }
@@ -123,23 +120,23 @@ fun SectionCard(modifier: Modifier = Modifier, title: String? = null, icon: Imag
 }
 
 /**
- * v9 row 57: every section / menu icon is a colored, animated badge — a gradient tile in a hue picked per icon (stable
- * across screens), white glyph (white on every hue ≥ 4.5:1, [IconHues.ALL]), popping in with a small spring and a
- * slight turn the first time it is shown. With the phone's «حذف انیمیشن‌ها» ([reduceMotion]) it is static.
- * An explicit [color] keeps the caller's hue.
+ * نشان آیکون Expressive: دایرهٔ تُنال ظرف رنگ دوم با آیکون هم‌خانواده؛ با یک فنر کوچک ظاهر می‌شود
+ * (با «حذف انیمیشن‌ها» ایستا). رنگ صریح [color] فقط رنگ آیکون را (هماهنگ‌شده) می‌دهد.
  */
 @Composable
 fun IconBadge(icon: ImageVector, color: Color = Color.Unspecified, size: Dp = 36.dp) {
-    val hue = if (color != Color.Unspecified) color else IconHues.of(icon.name)
+    val cs = MaterialTheme.colorScheme
     val still = reduceMotion()
-    val pop = remember(icon.name) { androidx.compose.animation.core.Animatable(if (still) 1f else 0.55f) }
+    val pop = remember(icon.name) { androidx.compose.animation.core.Animatable(if (still) 1f else 0.7f) }
     LaunchedEffect(icon.name) {
-        if (!still) pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = androidx.compose.animation.core.Spring.StiffnessLow))
+        if (!still) pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 500f))
     }
-    val deep = Color(IconHues.deep(hue.toArgb()))
-    Box(Modifier.size(size).graphicsLayer { scaleX = pop.value; scaleY = pop.value; rotationZ = (1f - pop.value) * -40f }
-        .clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(hue, deep))), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(size * 0.58f))
+    val dark = cs.surface.luminance() < 0.5f
+    val tint = if (color != Color.Unspecified) with(ir.konkur.planner.ui.theme.HarmonyHelper) { color.harmonizedFor(cs.primary, dark) } else cs.onSecondaryContainer
+    Box(Modifier.size(size).graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+        .clip(CircleShape).background(if (color != Color.Unspecified) cs.surfaceContainerHighest else cs.secondaryContainer),
+        contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.56f))
     }
 }
 
@@ -152,118 +149,147 @@ object IconHues {
     fun deep(argb: Int): Int = ir.konkur.planner.art.Col.mix(argb or (0xFF shl 24), 0xFF000000.toInt(), 0.22f)
 }
 
+/** عنوان بخش (سبک پیکسل): برچسب پررنگ کوچک به رنگ اصلی. */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
-    Row(modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp, start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        AutoText(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+    Row(modifier.fillMaxWidth().padding(top = 20.dp, bottom = 8.dp, start = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        AutoText(text, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
         action?.invoke()
     }
 }
 
+/** سربرگ صفحه (نوار بالای بزرگ پیکسلی): دکمهٔ بازگشت تُنال گرد، عنوان درشت و پررنگ Expressive. */
 @Composable
 fun ScreenHeader(title: String, subtitle: String? = null, onBack: (() -> Unit)? = null, icon: ImageVector? = null, actions: @Composable RowScope.() -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (onBack != null) {
-            FilledTonalIconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "بازگشت")  /* v8b: AutoMirrored already points it right in RTL; the extra flip pointed it back left */ }
-            Spacer(Modifier.width(6.dp))
+    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(bottom = 8.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) {
+                FilledTonalIconButton(onClick = onBack, modifier = Modifier.size(48.dp),
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "بازگشت")
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            actions()
         }
-        // v9 row 57: colored animated badge for the screen
-        if (icon != null) { IconBadge(icon, size = 40.dp); Spacer(Modifier.width(4.dp)) }
-        Column(Modifier.weight(1f).padding(horizontal = 6.dp)) {
-            AutoText(title, style = MaterialTheme.typography.headlineSmall)
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) { IconBadge(icon, size = 40.dp); Spacer(Modifier.width(12.dp)) }
+            Column(Modifier.weight(1f)) {
+                AutoText(title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold))
+                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
-        actions()
     }
 }
 
+/** دکمهٔ اصلی Expressive: کپسول پر رنگ اصلی که با لمس گوشه‌اش جمع می‌شود (نام قدیمی برای سازگاری). */
 @Composable
 fun GradientButton(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, height: Dp = 56.dp, enabled: Boolean = true, onClick: () -> Unit) {
-    val k = LocalK.current
+    val cs = MaterialTheme.colorScheme
     val src = remember { MutableInteractionSource() }
-    val pressed by src.collectIsPressedAsState()
-    val sc by animateFloatAsState(if (pressed) 0.96f else 1f, label = "b")
+    val fg = if (enabled) cs.onPrimary else cs.onSurface.copy(alpha = 0.38f)
     Box(
-        modifier.scale(sc).height(height).clip(RoundedCornerShape(height / 2))
-            .background(if (enabled) k.gradient else SolidColor(MaterialTheme.colorScheme.surfaceVariant))
+        modifier.xpPress(src, 0.96f).height(height).clip(morphShape(src, height / 2, 14.dp))
+            .background(if (enabled) cs.primary else cs.onSurface.copy(alpha = 0.12f))
             .clickable(src, LocalIndication.current, enabled = enabled, onClick = onClick)
-            .padding(horizontal = 22.dp),
+            .padding(horizontal = 24.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) { Icon(icon, null, tint = Color.White); Spacer(Modifier.width(8.dp)) }
-            AutoText(text, color = if (enabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+            if (icon != null) { Icon(icon, null, tint = fg); Spacer(Modifier.width(8.dp)) }
+            AutoText(text, color = fg, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
         }
     }
 }
 
+/** دکمهٔ بزرگ انتخابی Expressive: انتخاب‌شده = رنگ اصلی پر و گوشهٔ کاملاً گرد؛ بقیه سطح تُنال. */
 @Composable
 fun BigActionButton(text: String, color: Color, icon: ImageVector?, modifier: Modifier = Modifier, selected: Boolean = false, onClick: () -> Unit) {
-    val bg by animateColorAsState(if (selected) color.fill() else color.copy(alpha = 0.14f), label = "c")
-    val fg = if (selected) Color.White else color.inkOnTint(0.14f)
+    val cs = MaterialTheme.colorScheme
+    val still = reduceMotion()
+    val bg by animateColorAsState(if (selected) cs.primary else cs.surfaceContainerHigh, label = "c")
+    val corner by animateDpAsState(if (selected) 32.dp else 20.dp, if (still) tween(0) else Xp.fast(), label = "bab")
+    val dark = cs.surface.luminance() < 0.5f
+    val iconTint = if (selected) cs.onPrimary else with(ir.konkur.planner.ui.theme.HarmonyHelper) { color.harmonizedFor(cs.primary, dark) }
+    val fg = if (selected) cs.onPrimary else cs.onSurface
     Column(
-        modifier.clip(RoundedCornerShape(22.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 16.dp, horizontal = 8.dp),
+        modifier.clip(RoundedCornerShape(corner)).background(bg).clickable(onClick = onClick).padding(vertical = 16.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(30.dp))
+        if (icon != null) Icon(icon, null, tint = iconTint, modifier = Modifier.size(30.dp))
         Spacer(Modifier.height(6.dp))
         AutoText(text, color = fg, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
     }
 }
 
+/** نشانک وضعیت Expressive: کپسول تُنال با یک نقطهٔ رنگی هماهنگ‌شده (رنگ وضعیت فقط در نقطه). */
 @Composable
 fun StatusPill(text: String, color: Color, modifier: Modifier = Modifier) {
-    AutoText(text, color = color.inkOnTint(0.14f), style = MaterialTheme.typography.labelMedium,
-        modifier = modifier.clip(CircleShape).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 4.dp))
+    val cs = MaterialTheme.colorScheme
+    val dark = cs.surface.luminance() < 0.5f
+    val dot = with(ir.konkur.planner.ui.theme.HarmonyHelper) { color.harmonizedFor(cs.primary, dark) }
+    Row(modifier.clip(CircleShape).background(cs.surfaceContainerHighest).padding(horizontal = 10.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
+        Spacer(Modifier.width(6.dp))
+        AutoText(text, color = cs.onSurface, style = MaterialTheme.typography.labelMedium)
+    }
 }
-
-/* ---------------- choices ---------------- */
 
 @Composable
 fun <T> ChoiceChips(options: List<T>, selected: T?, label: (T) -> String, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { o ->
             val sel = o == selected
-            FilterChip(selected = sel, onClick = { onSelect(o) }, label = { AutoText(label(o), singleLine = true) }, shape = RoundedCornerShape(12.dp),
+            FilterChip(selected = sel, onClick = { onSelect(o) }, label = { AutoText(label(o), singleLine = true) }, shape = RoundedCornerShape(if (sel) 20.dp else 10.dp),
                 leadingIcon = if (sel) ({ Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) }) else null)
         }
     }
 }
 
-/** Adaptive level selector: chips wrap to more lines instead of truncating («خیلی ضعیف» never becomes «خیلی»). */
+/** انتخاب سطح (Expressive): کپسول‌ها می‌پیچند و هرگز بریده نمی‌شوند؛ انتخاب‌شده رنگ اصلی پر با تیک. */
 @Composable
 fun LevelSelector(level: Level?, onChange: (Level) -> Unit, levels: List<Level> = Level.entries) {
-    val colors = mapOf(
-        Level.ZERO to Color(0xFFB0413E), Level.VERY_WEAK to Color(0xFFE0457B), Level.WEAK to Color(0xFFF2994A),
-        Level.MEDIUM to Color(0xFFE0B21E), Level.GOOD to Color(0xFF2BB673), Level.EXCELLENT to Color(0xFF1E88E5)
-    )
+    val cs = MaterialTheme.colorScheme
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         levels.forEach { l ->
             val sel = l == level
-            val c = colors[l] ?: MaterialTheme.colorScheme.primary
-            val bg by animateColorAsState(if (sel) c.fill() else c.copy(alpha = 0.12f), label = "l")
-            AutoText(l.fa, color = if (sel) Color.White else c.inkOnTint(0.12f), style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(bg).clickable { onChange(l) }.padding(horizontal = 14.dp, vertical = 10.dp))
+            val bg by animateColorAsState(if (sel) cs.primary else cs.surfaceContainerHigh, label = "l")
+            Row(Modifier.clip(RoundedCornerShape(if (sel) 22.dp else 12.dp)).background(bg).clickable { onChange(l) }.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                if (sel) { Icon(Icons.Filled.Check, null, tint = cs.onPrimary, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)) }
+                AutoText(l.fa, color = if (sel) cs.onPrimary else cs.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
 }
 
-/** Segmented control with icons, wraps on narrow screens. */
+/**
+ * گروه دکمه‌های به‌هم‌چسبیده Expressive: هم‌عرض، فاصلهٔ ۲dp، گوشه‌های بیرونی کپسولی و داخلی ۸؛ انتخاب‌شده
+ * رنگ اصلی پر و کاملاً گرد (فنری). برچسب‌ها با [AutoText] کوچک می‌شوند و بریده نمی‌شوند.
+ */
 @Composable
 fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, icon: ((T) -> ImageVector)? = null, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
-    val k = LocalK.current
-    Row(modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(4.dp)) {
-        options.forEach { o ->
+    val cs = MaterialTheme.colorScheme
+    val still = reduceMotion()
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        options.forEachIndexed { idx, o ->
             val sel = o == selected
+            val inner by animateDpAsState(if (sel) 22.dp else 8.dp, if (still) tween(0) else Xp.fast(), label = "seg")
+            val first = idx == 0; val last = idx == options.lastIndex
+            val shape = RoundedCornerShape(
+                topStart = if (first) 22.dp else inner, bottomStart = if (first) 22.dp else inner,
+                topEnd = if (last) 22.dp else inner, bottomEnd = if (last) 22.dp else inner
+            )
             Row(
-                Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                    .background(if (sel) k.gradient else SolidColor(Color.Transparent))
-                    .clickable { onSelect(o) }.padding(vertical = 9.dp, horizontal = 4.dp),
+                Modifier.weight(1f).heightIn(min = 44.dp).clip(shape)
+                    .background(if (sel) cs.primary else cs.surfaceContainerHighest)
+                    .clickable { onSelect(o) }.padding(vertical = 9.dp, horizontal = 6.dp),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
             ) {
-                val c = if (sel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                val c = if (sel) cs.onPrimary else cs.onSurfaceVariant
                 icon?.let { Icon(it(o), null, tint = c, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)) }
-                AutoText(label(o), color = c, style = MaterialTheme.typography.labelMedium)
+                AutoText(label(o), color = c, style = MaterialTheme.typography.labelLarge, singleLine = true)
             }
         }
     }
@@ -282,7 +308,7 @@ fun Stepper(label: String, value: Int, range: IntRange, step: Int = 1, format: (
 @Composable
 fun SettingRow(title: String, subtitle: String? = null, icon: ImageVector? = null, onClick: (() -> Unit)? = null, trailing: @Composable (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().let { if (onClick != null) it.tap(RoundedCornerShape(16.dp), onClick = onClick) else it }
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).let { if (onClick != null) it.tap(RoundedCornerShape(16.dp), onClick = onClick) else it }
             .padding(vertical = 10.dp, horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -306,7 +332,9 @@ fun ClearSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
         Switch(checked, onChange,
             thumbContent = if (checked) ({ Icon(androidx.compose.material.icons.Icons.Filled.Check, null, Modifier.size(SwitchDefaults.IconSize)) }) else null,
-            colors = SwitchDefaults.colors(uncheckedThumbColor = MaterialTheme.colorScheme.outline, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.onPrimary, checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                uncheckedThumbColor = MaterialTheme.colorScheme.outline, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 uncheckedBorderColor = MaterialTheme.colorScheme.outline))
     }
 }
@@ -319,40 +347,26 @@ fun PermissionExplainDialog(title: String, text: String, confirm: String = "اد
         dismissButton = { TextButton(onDismiss) { Text("بعداً") } })
 }
 
+/** حالت خالی Expressive: نشان کوکی تُنال (ظرف رنگ دوم)، عنوان پررنگ و توضیح. */
 @Composable
 fun EmptyState(icon: ImageVector, title: String, text: String, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val cookie = remember { xpCookie() }
     Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        // v9 row 57: colored disc, white glyph, slow float (static with «حذف انیمیشن‌ها»)
-        val hue = IconHues.of(icon.name)
-        val still = reduceMotion()
-        val float = if (still) 0f else androidx.compose.animation.core.rememberInfiniteTransition(label = "empty").animateFloat(0f, 1f,
-            androidx.compose.animation.core.infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "f").value
-        Box(Modifier.size(84.dp).graphicsLayer { translationY = -6.dp.toPx() * float }.clip(CircleShape)
-            .background(Brush.linearGradient(listOf(hue, Color(IconHues.deep(hue.toArgb()))))), contentAlignment = Alignment.Center) {
-            Icon(icon, null, Modifier.size(40.dp), tint = Color.White)
+        Box(Modifier.size(88.dp).clip(cookie).background(cs.secondaryContainer), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(40.dp), tint = cs.onSecondaryContainer)
         }
-        Spacer(Modifier.height(14.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(16.dp))
+        Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+        Spacer(Modifier.height(4.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 
-/* ---------------- rings ---------------- */
-
+/** حلقهٔ پیشرفت Expressive (قوس موجی تک‌رنگ با فاصله از ریل). */
 @Composable
 fun ProgressRing(progress: Float, size: Dp = 96.dp, stroke: Dp = 11.dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit = {}) {
-    val k = LocalK.current
-    val anim by animateFloatAsState(progress.coerceIn(0f, 1f), tween(900, easing = FastOutSlowInEasing), label = "ring")
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val sw = stroke.toPx()
-            val r = Size(this.size.width - sw, this.size.height - sw)
-            drawArc(track, 0f, 360f, false, Offset(sw / 2, sw / 2), r, style = Stroke(sw, cap = StrokeCap.Round))
-            drawArc(Brush.sweepGradient(listOf(k.grad1, k.grad2, k.grad1)), -90f, 360f * anim, false, Offset(sw / 2, sw / 2), r, style = Stroke(sw, cap = StrokeCap.Round))
-        }
-        content()
-    }
+    XpRing(progress, size, stroke.coerceAtMost(9.dp), modifier, content = content)
 }
 
 fun hoursText(minutes: Int): String = if (minutes % 60 == 0) "${Fa.digits(minutes / 60)} ساعت" else Fa.duration(minutes)
