@@ -102,6 +102,24 @@ private class KonkoorViewModelFactory(
 
 private class MissingDeps : RuntimeException()
 
+private fun prewarmSharedPreferences(appContext: Context) {
+    Thread({
+        runCatching {
+            val dir = java.io.File(appContext.applicationInfo.dataDir, "shared_prefs")
+            dir.listFiles()?.forEach { f ->
+                if (f.isFile && f.name.endsWith(".xml")) {
+                    // getAll waits for this file's parse on this thread, one file after another.
+                    runCatching { appContext.getSharedPreferences(f.name.removeSuffix(".xml"), Context.MODE_PRIVATE).all }
+                }
+            }
+        }
+    }, "prefs-prewarm").apply {
+        priority = Thread.NORM_PRIORITY - 1
+        isDaemon = true
+        start()
+    }
+}
+
 class MainActivity : ComponentActivity() {
 
     /** ViewModel موجود (تغییر پیکربندی) بدون ساخت وابستگی‌ها؛ null اگر هنوز ساخته نشده. */
@@ -113,6 +131,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // perf-jank: open every SharedPreferences file of the app on a background thread right away. The first read
+        // of a prefs file blocks the caller until the file is parsed; the screens read theirs during composition on
+        // the UI thread (settings, planner, Arabic font, backgrounds…), which StrictMode reports as disk reads.
+        // Opening them here starts the parse early, so by the first frame the UI thread finds them in memory.
+        prewarmSharedPreferences(applicationContext)
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
