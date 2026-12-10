@@ -658,6 +658,229 @@ adb shell wm size reset
 adb shell wm density reset
 }
 
+
+# ======================================================================================================
+# PERF (Amir: «خیلی هنگ می‌کنه»): per-screen frame stats + cold start, so every change is measured.
+# For each scenario: `dumpsys gfxinfo <pkg> reset`, the gesture, then `dumpsys gfxinfo <pkg> framestats`.
+# Recorded per scenario (perf/perf.csv, perf/perf.txt):
+#   * janky % and 50/90/95/99th percentile frame time (HWUI's own numbers; with `-gpu guest` the guest
+#     rasterises in software, so these are much worse than on a phone and mostly show the renderer);
+#   * ui_* = main-thread time per frame (framestats SyncQueued − Vsync: input + animation + composition/
+#     layout/draw recording), the part the app's code controls; ui_over16 = frames whose main-thread part alone
+#     missed a 60 Hz frame. Compare runs with these.
+# Two passes: «installed» (as adb install leaves it) and «speed-profile» (after `cmd package compile -m speed-profile`,
+# what a phone reaches after its idle dexopt using the app's baseline profile).
+# ======================================================================================================
+PERF_DIR="$OUT/perf"
+mkdir -p "$PERF_DIR"
+PERF_PASS=installed
+perf_begin() { adb shell dumpsys gfxinfo $PKG reset > /dev/null 2>&1; }
+perf_end() {   # perf_end NAME
+  local f="$PERF_DIR/${PERF_PASS}_$1.txt"
+  adb shell dumpsys gfxinfo $PKG framestats > "$f" 2>&1
+  python3 - "$f" "$PERF_PASS" "$1" "$PERF_DIR/perf.csv" <<'PY'
+import os, re, sys
+path, pss, name, csv = sys.argv[1:5]
+raw = open(path, encoding="utf-8", errors="ignore").read()
+def first(rx, cast=float):
+    m = re.search(rx, raw)
+    return cast(m.group(1)) if m else -1
+total = first(r"Total frames rendered: (\d+)", int)
+janky = first(r"Janky frames: \d+ \(([\d.]+)%\)")
+pct = {p: first(r"\n%sth percentile: (\d+)ms" % p, int) for p in (50, 90, 95, 99)}
+ui, tot = [], []
+hdr = None
+for line in raw.splitlines():
+    line = line.strip()
+    if line.startswith("Flags,"):
+        hdr = line.rstrip(",").split(","); continue
+    if hdr and line and line[0].isdigit() and "," in line:
+        v = line.rstrip(",").split(",")
+        if len(v) < len(hdr): continue
+        d = dict(zip(hdr, v))
+        try:
+            if int(d["Flags"]) != 0: continue
+            vs = int(d["Vsync"]); sq = int(d["SyncQueued"]); iv = int(d["IntendedVsync"]); fc = int(d["FrameCompleted"])
+        except Exception:
+            continue
+        if sq > vs > 0: ui.append((sq - vs) / 1e6)
+        if fc > iv > 0: tot.append((fc - iv) / 1e6)
+    elif line.startswith("---PROFILEDATA---"):
+        pass
+def q(a, p):
+    if not a: return -1
+    a = sorted(a); return round(a[min(len(a) - 1, int(round(p / 100.0 * (len(a) - 1))))], 1)
+row = [pss, name, total, janky, pct[50], pct[90], pct[95], pct[99], len(ui), q(ui, 50), q(ui, 90), q(ui, 95), q(ui, 99),
+       round(max(ui), 1) if ui else -1, sum(1 for x in ui if x > 16.7), sum(1 for x in ui if x > 33.4)]
+new = not os.path.exists(csv)
+with open(csv, "a") as fh:
+    if new:
+        fh.write("pass,scenario,frames,janky_pct,p50_ms,p90_ms,p95_ms,p99_ms,ui_frames,ui_p50_ms,ui_p90_ms,ui_p95_ms,ui_p99_ms,ui_max_ms,ui_over16,ui_over33\n")
+    fh.write(",".join(str(x) for x in row) + "\n")
+print("PERF", " ".join(str(x) for x in row))
+PY
+  # what the measured screen looked like (taken after the numbers, outside the measured window)
+  [ "$PERF_PASS" = installed ] && shot "P_$1" 0
+  return 0
+}
+# nav_xy LABEL [top] -> "x y" of the bottom-most (or with «top», the top-most) node whose text/content-desc is
+# exactly LABEL (bottom-most = the bottom bar).
+nav_xy() {
+  adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import re, sys, xml.etree.ElementTree as ET
+lab = sys.argv[1]
+try:
+    root = ET.fromstring(sys.stdin.buffer.read().decode("utf-8", "ignore") or "<hierarchy/>")
+except Exception:
+    sys.exit(1)
+best = None
+for n in root.iter("node"):
+    if (n.get("text") or "").strip() == lab or (n.get("content-desc") or "").strip() == lab:
+        m = re.findall(r"\d+", n.get("bounds") or "")
+        if len(m) == 4:
+            x1, y1, x2, y2 = map(int, m)
+            top = len(sys.argv) > 2 and sys.argv[2] == "top"
+            if x2 > x1 and y2 > y1 and (best is None or (y1 < best[2] if top else y1 > best[2])):
+                best = ((x1 + x2) // 2, (y1 + y2) // 2, y1)
+if not best: sys.exit(1)
+print(best[0], best[1])
+' "$@"
+}
+tap_xy() { [ -n "$1" ] && adb shell input tap $1; }
+scroll_up() { drag $((W/2)) $((H*3/10)) $((H*7/10)); }
+
+perf_cold_start() {
+  local i out
+  for i in 1 2 3; do
+    adb shell am force-stop $PKG; sleep 3
+    out=$(adb shell am start -W -n $PKG/com.example.MainActivity 2>&1 | tr -d '\r')
+    echo "$out" >> "$PERF_DIR/${PERF_PASS}_cold_start.txt"
+    echo "$PERF_PASS,cold_start_$i,TotalTime=$(echo "$out" | sed -n 's/^TotalTime: //p'),WaitTime=$(echo "$out" | sed -n 's/^WaitTime: //p')" | tee -a "$PERF_DIR/startup.csv"
+    sleep 8
+  done
+}
+
+anim_scales() { for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k "$1" || true; done; }
+perf_scenarios() {
+  reset_display
+  adb shell cmd uimode night no
+  # Measured like a phone: system animations ON (the rest of the run keeps them off for stable screenshots).
+  anim_scales 1.0
+  # Today: scroll down/up
+  launch; sleep 3
+  perf_begin; scroll_down; scroll_down; scroll_up; scroll_down; perf_end today_scroll
+  # Tab switches through the bottom bar (positions read first, so no UI dump runs inside the measured window)
+  launch; sleep 2
+  local xp xs xt xm xd
+  xp=$(nav_xy "برنامه‌ی امروز"); xs=$(nav_xy "دروس"); xt=$(nav_xy "ابزارها"); xm=$(nav_xy "من"); xd=$(nav_xy "امروز")
+  echo "nav: plan=$xp subjects=$xs tools=$xt me=$xm today=$xd" >> "$PERF_DIR/nav.txt"
+  perf_begin
+  tap_xy "$xp"; sleep 4; tap_xy "$xs"; sleep 4; tap_xy "$xt"; sleep 4; tap_xy "$xm"; sleep 4; tap_xy "$xd"; sleep 4
+  perf_end tab_switch
+  # Subjects list
+  tap_xy "$xs"; sleep 4
+  perf_begin; scroll_down; scroll_down; scroll_down; scroll_up; perf_end subjects_scroll
+  # Planner tab: open + scroll
+  launch; sleep 2
+  perf_begin; tap_xy "$xp"; sleep 6; perf_end planner_open
+  perf_begin; scroll_down; scroll_down; scroll_up; perf_end planner_scroll
+  # Settings: open + scroll
+  launch; sleep 2
+  tap_xy "$xm"; sleep 3
+  local xset
+  xset=$(nav_xy "تنظیمات" top)
+  echo "$PERF_PASS settings entry at: $xset" >> "$PERF_DIR/nav.txt"
+  perf_begin; tap_xy "$xset"; sleep 5; perf_end settings_open
+  perf_begin; scroll_down; scroll_down; scroll_down; scroll_down; perf_end settings_scroll
+  # Lesson reader: open from «امروز › شروع», then scroll
+  launch; scroll_small; sleep 2
+  local xstart
+  xstart=$(on_screen "شروع|ادامه" | awk '{print $(NF-1), $NF}')
+  perf_begin; tap_xy "$xstart"; sleep 7; perf_end lesson_open
+  if ! in_reader; then
+    echo "$PERF_PASS lesson_open: reader not reached by the measured tap; reopening" >> "$PERF_DIR/nav.txt"
+    open_arabic10_lesson
+  fi
+  perf_begin; scroll_down; scroll_down; scroll_down; scroll_up; perf_end lesson_scroll
+  anim_scales 0.0
+}
+
+perf_measure() {
+  : > "$PERF_DIR/compile.txt"
+  adb shell dumpsys package dexopt 2>/dev/null | grep -A4 "\[$PKG\]" >> "$PERF_DIR/compile.txt" || true
+  adb logcat -c || true
+  PERF_PASS=installed
+  perf_cold_start
+  perf_scenarios
+  adb logcat -d | grep -cE "Choreographer.*Skipped [0-9]+ frames" | sed "s/^/installed skipped-frame lines: /" >> "$PERF_DIR/compile.txt"
+  # Same again after the profile-guided compile a phone does when idle.
+  adb shell cmd package compile -f -m speed-profile $PKG >> "$PERF_DIR/compile.txt" 2>&1 || true
+  adb shell dumpsys package dexopt 2>/dev/null | grep -A4 "\[$PKG\]" >> "$PERF_DIR/compile.txt" || true
+  adb logcat -c || true
+  PERF_PASS=speed-profile
+  perf_cold_start
+  perf_scenarios
+  adb logcat -d | grep -cE "Choreographer.*Skipped [0-9]+ frames" | sed "s/^/speed-profile skipped-frame lines: /" >> "$PERF_DIR/compile.txt"
+  column -s, -t "$PERF_DIR/perf.csv" > "$PERF_DIR/perf.txt" 2>/dev/null || cp "$PERF_DIR/perf.csv" "$PERF_DIR/perf.txt"
+  cat "$PERF_DIR/perf.txt" "$PERF_DIR/startup.csv"
+}
+
+# Settings must visibly work (Amir's rule): «حالت نمایش › تیره» must change the settings page, and
+# «ظاهر مینیمال مدرن» must change «امروز». Raw screencap diff of the page body (status bar excluded).
+SMOKE_FAIL=0
+rawcap() { adb exec-out screencap > "$OUT/raw_$1.raw" 2>/dev/null; }
+pixel_diff() {
+  python3 - "$OUT/raw_$1.raw" "$OUT/raw_$2.raw" <<'PY'
+import sys, struct
+a = open(sys.argv[1], 'rb').read(); b = open(sys.argv[2], 'rb').read()
+w, h = struct.unpack('<II', a[:8]); hdr = 16 if len(a) >= 16 + w * h * 4 else 12
+row = w * 4; s = hdr + 320 * row; e = hdr + (h - 260) * row
+x, y = a[s:e], b[s:e]
+if len(x) != len(y) or not x:
+    print("1.0"); sys.exit(0)
+step = 16
+print("%.4f" % (sum(1 for i in range(0, len(x), step) if x[i] != y[i]) / (len(x) / step)))
+PY
+}
+smoke_check() {
+  local d; d=$(pixel_diff "$2" "$3" 2>/dev/null || echo "0")
+  echo "$1: changed=$d ($2 -> $3)" | tee -a "$OUT/smoke.txt"
+  if python3 -c "import sys; sys.exit(0 if float('$d') > 0.002 else 1)"; then
+    echo "SMOKE PASS $1" | tee -a "$OUT/smoke.txt"
+  else
+    echo "::error::SMOKE FAIL $1: the setting did not visibly change the page" | tee -a "$OUT/smoke.txt"; SMOKE_FAIL=1
+  fi
+}
+settings_open_at() {  # settings_open_at LABEL
+  launch
+  $TAP "من"; sleep 1.5
+  $TAP "تنظیمات"; sleep 2
+  local hit
+  if hit=$(scroll_find "$1" 16); then bring_up "$(echo "$hit" | awk '{print $NF}')"; sleep 1; return 0; fi
+  echo "smoke: settings «$1» not found" | tee -a "$OUT/smoke.txt"; return 1
+}
+settings_smoke() {
+  reset_display
+  adb shell cmd uimode night no
+  : > "$OUT/smoke.txt"
+  if settings_open_at "حالت نمایش"; then
+    $TAP "روشن"; sleep 2; shot S1_settings_light 1; rawcap S1
+    $TAP "تیره"; sleep 3; shot S2_settings_dark 1; rawcap S2
+    smoke_check theme_dark S1 S2
+    $TAP "روشن"; sleep 2
+  else SMOKE_FAIL=1; fi
+  launch; sleep 2; shot S3_today_before 1; rawcap S3
+  if settings_open_at "ظاهر مینیمال مدرن"; then
+    $TAP "ظاهر مینیمال مدرن"; sleep 2
+    launch; sleep 2; shot S4_today_toggled 1; rawcap S4
+    smoke_check minimal_modern_toggle S3 S4
+    settings_open_at "ظاهر مینیمال مدرن" && { $TAP "ظاهر مینیمال مدرن"; sleep 2; }
+  else SMOKE_FAIL=1; fi
+  rm -f "$OUT"/raw_*.raw
+}
+
 # ======================================================================================================
 # RUN
 # ======================================================================================================
@@ -670,7 +893,16 @@ adb logcat -c
 adb logcat -b crash -c || true
 start_logcat
 
+# PERF_ONLY (branch name contains «perf-only»): only onboarding, perf and the settings smoke test, for a quick
+# measurement run; every other branch runs the full tour as well.
+PERF_ONLY=0
+case "${GITHUB_REF_NAME:-}" in *perf-only*) PERF_ONLY=1 ;; esac
+echo "PERF_ONLY=$PERF_ONLY ref=${GITHUB_REF_NAME:-}"
+
 run_section key_onboarding
+run_section perf_measure
+run_section settings_smoke
+if [ "$PERF_ONLY" = 0 ]; then
 run_section key_lesson_light_360
 run_section key_lesson_dark_360
 run_section key_settings_360
@@ -680,6 +912,7 @@ run_section tour_light
 run_section tour_dark
 run_section tour_landscape
 run_section tour_tablet
+fi
 
 # ======================================================================================================
 # COLLECT + VERIFY
@@ -705,18 +938,24 @@ ZERO_PNG=$(find "$OUT" -name '*.png' ! -size +2k | wc -l)
 ls -la "$OUT"
 
 FAIL=0
+[ "$SMOKE_FAIL" = 1 ] && { echo "::error::settings smoke test failed (see smoke.txt)" | tee -a "$OUT/summary.txt"; FAIL=1; }
+[ -s "$PERF_DIR/perf.csv" ] || { echo "::error::no perf numbers recorded" | tee -a "$OUT/summary.txt"; FAIL=1; }
+if [ -s "$OUT/fatal.txt" ]; then echo "::error::FATAL exception in logcat (see fatal.txt)" | tee -a "$OUT/summary.txt"; FAIL=1; fi
+KEY_SHOTS="01_today K1_lesson_reader_light_360dp_top K1_lesson_reader_dark_360dp_top K2_settings_underline_light_360dp K3_exam_review_sets"
+[ "$PERF_ONLY" = 1 ] && KEY_SHOTS="01_today"
 # Key shots that must exist as real images.
-for k in 01_today K1_lesson_reader_light_360dp_top K1_lesson_reader_dark_360dp_top K2_settings_underline_light_360dp K3_exam_review_sets; do
+for k in $KEY_SHOTS; do
   f="$OUT/$k.png"
   if [ ! -s "$f" ] || [ "$(wc -c < "$f")" -lt 2000 ]; then
     echo "::error::key screenshot missing or empty: $k.png" | tee -a "$OUT/summary.txt"
     FAIL=1
   fi
 done
-for k in K1_lesson_underline_light_360dp K1_lesson_underline_dark_360dp; do
+[ "$PERF_ONLY" = 1 ] || for k in K1_lesson_underline_light_360dp K1_lesson_underline_dark_360dp; do
   [ -s "$OUT/$k.png" ] || echo "::warning::no very-important underline found on screen for $k (see K_found.txt)" | tee -a "$OUT/summary.txt"
 done
-if [ "$OK_PNG" -lt 20 ] || [ "$ZERO_PNG" -gt "$OK_PNG" ]; then
+MIN_PNG=20; [ "$PERF_ONLY" = 1 ] && MIN_PNG=4
+if [ "$OK_PNG" -lt "$MIN_PNG" ] || [ "$ZERO_PNG" -gt "$OK_PNG" ]; then
   echo "::error::too few real screenshots (good=$OK_PNG empty=$ZERO_PNG)" | tee -a "$OUT/summary.txt"
   FAIL=1
 fi
