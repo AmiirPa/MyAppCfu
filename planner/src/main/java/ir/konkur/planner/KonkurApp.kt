@@ -63,6 +63,15 @@ object KonkurApp {
         // integration: Persian digits everywhere, like the host app (the digit choice is the host's)
         ir.konkur.engine.Fa.englishDigits = false
         runCatching { Notifications.createChannels(app) }
+        // perf-jank: everything below used to run on the main thread inside the process-start content provider, i.e.
+        // before the first Activity frame of every cold start (WorkManager's database open + two unique enqueues, the
+        // launcher-shortcut binder call, the widget clock alarm). It now runs on a background thread right away; the
+        // digit mode and the notification channels above stay synchronous, so a receiver that started the process
+        // still formats and notifies exactly as before.
+        Thread { startInBackground(app) }.apply { name = "kp-start"; priority = Thread.NORM_PRIORITY - 1 }.start()
+    }
+
+    private fun startInBackground(app: Application) {
         // merge: the planner's launcher shortcuts on the app's single icon (dynamic, so they carry the install token)
         runCatching { PlannerShortcuts.publish(app) }
         // warm up content data off the main thread (v6: also tips, quotes, the v5 summary and the exam dates, parsed once

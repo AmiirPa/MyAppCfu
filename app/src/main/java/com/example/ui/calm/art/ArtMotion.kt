@@ -82,10 +82,14 @@ fun rememberLoop(
             return@LaunchedEffect
         }
         lifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
-            // perf-jank: decorative loops no longer redraw on every vsync (60–120 Hz). A slow loop (≥ 8 s, e.g. the
-            // default «سپیده‌دم» glow behind every screen) moves well under a pixel per frame, so 20 updates a second
-            // look the same; shorter loops get 30. The phase still follows the frame clock, so nothing jumps.
-            val stepMs = if (durationMillis >= 8_000) 50L else 33L
+            // perf-jank: decorative loops no longer redraw on every vsync (60–120 Hz). A very slow loop (≥ 16 s, e.g. the
+            // default «سپیده‌دم» glow behind every screen) moves under a pixel per step at 12 updates a second; ≥ 8 s gets
+            // 20, shorter loops 30. The phase still follows the frame clock, so nothing jumps.
+            val stepMs = when {
+                durationMillis >= 16_000 -> 83L
+                durationMillis >= 8_000 -> 50L
+                else -> 33L
+            }
             val total = durationMillis.coerceAtLeast(1).toLong() * 1_000_000L
             val delayN = delayMillis.coerceAtLeast(0).toLong() * 1_000_000L
             var origin = -1L
