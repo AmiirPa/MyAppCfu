@@ -815,13 +815,7 @@ fun StudyPlannerAndFarhangianScreen(
     val today = StreakCalculator.todayEpochDay()
 
     val plannerAccent = resolveDynamicAccent(MaterialTheme.colorScheme.tertiary)
-    val plannerHeaderBrush = Brush.linearGradient(
-        listOf(
-            plannerAccent.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f)
-        )
-    )
+    val plannerHeaderBrush = androidx.compose.ui.graphics.SolidColor(plannerAccent.copy(alpha = 0.85f))
 
     Scaffold(
         containerColor = PlannerBg,
@@ -850,12 +844,7 @@ fun StudyPlannerAndFarhangianScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(
-                        Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.secondaryContainer
-                            )
-                        )
+                        androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer)
                     ),
                 shape = RoundedCornerShape(16.dp),
                 color = Color.Transparent,
@@ -2738,13 +2727,7 @@ private fun KonkoorPastExamsArchiveView(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .background(
-                                        Brush.linearGradient(
-                                            colors = listOf(
-                                                emeraldDark.copy(alpha = 0.85f),
-                                                emeraldMid.copy(alpha = 0.85f),
-                                                tealBright.copy(alpha = 0.85f)
-                                            )
-                                        )
+                                        androidx.compose.ui.graphics.SolidColor(emeraldDark.copy(alpha = 0.85f))
                                     )
                             ) {
                                 Canvas(

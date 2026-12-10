@@ -190,13 +190,7 @@ fun InteractiveLabsScreen(initialLab: Int = -1, initialMode: Int = 0) {
                                 .fillMaxWidth()
                                 .height(6.dp)
                                 .background(
-                                    Brush.linearGradient(
-                                        listOf(
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f),
-                                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
-                                        )
-                                    ),
+                                    androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
                                     RoundedCornerShape(3.dp)
                                 )
                         )
@@ -290,12 +284,7 @@ fun InteractiveLabsScreen(initialLab: Int = -1, initialMode: Int = 0) {
                                 modifier = Modifier
                                     .size(46.dp)
                                     .background(
-                                        Brush.linearGradient(
-                                            listOf(
-                                                MaterialTheme.colorScheme.primaryContainer,
-                                                MaterialTheme.colorScheme.secondaryContainer
-                                            )
-                                        ),
+                                        androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer),
                                         RoundedCornerShape(14.dp)
                                     ),
                                 contentAlignment = Alignment.Center
@@ -437,12 +426,7 @@ private fun AroozProsodyLabView() {
                             .fillMaxWidth()
                             .height(6.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        SubjectAroozColor.copy(alpha = 0.25f),
-                                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.25f)
-                                    )
-                                ),
+                                androidx.compose.ui.graphics.SolidColor(SubjectAroozColor.copy(alpha = 0.25f)),
                                 RoundedCornerShape(3.dp)
                             )
                     )

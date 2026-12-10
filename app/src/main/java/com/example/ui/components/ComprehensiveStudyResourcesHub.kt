@@ -161,13 +161,7 @@ fun ComprehensiveStudyResourcesHubCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        brush = Brush.linearGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.70f),
-                                MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.70f)
-                            )
-                        ),
+                        brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)),
                         shape = RoundedCornerShape(20.dp)
                     )
             ) {
@@ -325,28 +319,14 @@ fun ComprehensiveStudyResourcesHubCard(
  */
 private fun resourceCardGradient(badgeColor: Color, base: Color, isExpanded: Boolean): Brush =
     if (isExpanded) {
-        Brush.verticalGradient(
-            listOf(
-                badgeColor.copy(alpha = 0.12f),
-                badgeColor.copy(alpha = 0.07f),
-                base
-            )
-        )
+        androidx.compose.ui.graphics.SolidColor(badgeColor.copy(alpha = 0.12f))
     } else {
-        Brush.verticalGradient(
-            listOf(
-                badgeColor.copy(alpha = 0.08f),
-                badgeColor.copy(alpha = 0.03f),
-                base
-            )
-        )
+        androidx.compose.ui.graphics.SolidColor(badgeColor.copy(alpha = 0.08f))
     }
 
 /** گرادیان ملایم چیپ (ضریب / نویسنده‌وناشر / دکمهٔ تهیهٔ کتاب) — هم‌خانوادهٔ رنگ accent. */
 private fun softChipGradient(accent: Color, fromAlpha: Float = 0.20f, toAlpha: Float = 0.08f): Brush =
-    Brush.horizontalGradient(
-        listOf(accent.copy(alpha = fromAlpha), accent.copy(alpha = toAlpha))
-    )
+    androidx.compose.ui.graphics.SolidColor(accent.copy(alpha = fromAlpha))
 
 @Composable
 private fun ResourceItemCard(
@@ -405,12 +385,7 @@ private fun ResourceItemCard(
                         modifier = Modifier
                             .size(34.dp)
                             .background(
-                                brush = Brush.linearGradient(
-                                    listOf(
-                                        cardAccent.copy(alpha = 0.30f),
-                                        cardAccent.copy(alpha = 0.10f)
-                                    )
-                                ),
+                                brush = androidx.compose.ui.graphics.SolidColor(cardAccent.copy(alpha = 0.30f)),
                                 shape = CircleShape
                             )
                     ) {
@@ -556,12 +531,7 @@ private fun ResourceItemCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                brush = Brush.verticalGradient(
-                                    listOf(
-                                        item.badgeColor.copy(alpha = 0.07f),
-                                        MaterialTheme.colorScheme.surface
-                                    )
-                                ),
+                                brush = androidx.compose.ui.graphics.SolidColor(item.badgeColor.copy(alpha = 0.07f)),
                                 shape = RoundedCornerShape(12.dp)
                             )
                     ) {
@@ -591,12 +561,7 @@ private fun ResourceItemCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                brush = Brush.verticalGradient(
-                                    listOf(
-                                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
-                                        MaterialTheme.colorScheme.surface
-                                    )
-                                ),
+                                brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)),
                                 shape = RoundedCornerShape(12.dp)
                             )
                     ) {
@@ -624,12 +589,7 @@ private fun ResourceItemCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                brush = Brush.verticalGradient(
-                                    listOf(
-                                        MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-                                        MaterialTheme.colorScheme.surface
-                                    )
-                                ),
+                                brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)),
                                 shape = RoundedCornerShape(12.dp)
                             )
                     ) {

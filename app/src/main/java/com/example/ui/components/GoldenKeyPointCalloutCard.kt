@@ -269,12 +269,7 @@ fun GoldenKeyPointCalloutCard(
                     modifier = Modifier
                         .width(6.dp)
                         .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    accentColor,
-                                    accentColor.copy(alpha = 0.5f)
-                                )
-                            )
+                            androidx.compose.ui.graphics.SolidColor(accentColor)
                         )
                 )
 

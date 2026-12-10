@@ -167,12 +167,7 @@ fun DiagnosticFlowScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.linearGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.70f)
-                        )
-                    ),
+                    androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)),
                     RoundedCornerShape(20.dp)
                 )
                 .padding(16.dp)
@@ -297,12 +292,7 @@ private fun DiagnosticLessonPicker(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.surfaceVariant,
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                            )
-                        ),
+                        androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.surfaceVariant),
                         RoundedCornerShape(16.dp)
                     )
                     .clickable { onStartDiagnostic(lesson) },
@@ -318,9 +308,7 @@ private fun DiagnosticLessonPicker(
                         modifier = Modifier
                             .size(36.dp)
                             .background(
-                                Brush.linearGradient(
-                                    listOf(pickerAccent.copy(alpha = 0.85f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                                ),
+                                androidx.compose.ui.graphics.SolidColor(pickerAccent.copy(alpha = 0.85f)),
                                 CircleShape
                             ),
                         contentAlignment = Alignment.Center
@@ -430,12 +418,7 @@ private fun DiagnosticResultView(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
-                    )
-                ),
+                androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)),
                 RoundedCornerShape(20.dp)
             ),
         shape = RoundedCornerShape(20.dp),
@@ -502,9 +485,7 @@ private fun DiagnosticResultView(
                     .fillMaxWidth()
                     .height(48.dp)
                     .background(
-                        Brush.linearGradient(
-                            listOf(resultAccent.copy(alpha = 0.90f), MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f))
-                        ),
+                        androidx.compose.ui.graphics.SolidColor(resultAccent.copy(alpha = 0.90f)),
                         RoundedCornerShape(16.dp)
                     ),
                 shape = RoundedCornerShape(16.dp),
