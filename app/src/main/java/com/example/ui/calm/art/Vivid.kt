@@ -167,54 +167,6 @@ fun Modifier.shimmerSweep(seed: Int = 0): Modifier = composed {
 }
 
 /**
- * کاشی آیکون رنگی: پس‌زمینهٔ گرادیان اشباع‌شده، نور ملایم بالای کاشی و آیکون سفید متحرک.
- */
-@Composable
-fun AnimatedIconTile(
-    icon: ImageVector,
-    colors: List<Color>,
-    modifier: Modifier = Modifier,
-    size: Dp = 44.dp,
-    iconSize: Dp = 22.dp,
-    motion: IconMotion = IconMotion.BOUNCE,
-    shape: Shape = RoundedCornerShape(size * 0.32f),
-    seed: Int = 0,
-    contentDescription: String? = null
-) {
-    val brush = remember(colors) { Brush.linearGradient(colors.ifEmpty { listOf(Color(0xFF7C4DFF), Color(0xFFB388FF)) }) }
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(brush)
-            .then(if (motion == IconMotion.SHIMMER) Modifier.shimmerSweep(seed) else Modifier)
-            .drawWithContent {
-                // نور نرم گوشهٔ بالا برای حس برجستگی
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        listOf(Color.White.copy(alpha = 0.30f), Color.Transparent),
-                        center = Offset(this.size.width * 0.25f, this.size.height * 0.15f),
-                        radius = this.size.minDimension * 0.75f
-                    ),
-                    radius = this.size.minDimension * 0.75f,
-                    center = Offset(this.size.width * 0.25f, this.size.height * 0.15f)
-                )
-                drawContent()
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = Color.White,
-            modifier = Modifier
-                .size(iconSize)
-                .iconLoop(motion, seed)
-        )
-    }
-}
-
-/**
  * کاغذرنگی جشن (یک‌بار، ~۱٫۸ ثانیه). فقط وقتی انیمیشن تزئینی مجاز است رسم می‌شود.
  */
 @Composable
@@ -251,19 +203,3 @@ fun ConfettiBurst(modifier: Modifier = Modifier, key: Any = Unit, pieces: Int = 
     }
 }
 
-/** حلقهٔ پیشرفت گرادیانی چندرنگ با درخشش سر قوس (برای جشن پیشرفت). */
-@Composable
-fun GradientRingCanvas(fraction: Float, modifier: Modifier, strokePx: Float, track: Color, colors: List<Color>) {
-    Canvas(modifier) {
-        val d = size.minDimension - strokePx
-        val tl = Offset(strokePx / 2, strokePx / 2)
-        drawArc(track, 0f, 360f, false, tl, Size(d, d), style = androidx.compose.ui.graphics.drawscope.Stroke(strokePx, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-        if (fraction > 0f) {
-            drawArc(
-                Brush.sweepGradient(colors + colors.first(), center),
-                -90f, 360f * fraction, false, tl, Size(d, d),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(strokePx, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-            )
-        }
-    }
-}

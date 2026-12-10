@@ -1,5 +1,6 @@
 package ir.konkur.planner.ui.screens
 
+import ir.konkur.planner.ui.components.subjectInk
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -416,7 +417,7 @@ private fun NahaeiCard(r: NahaeiCalc.Row, today: Long, isOpen: Boolean, onTap: (
     val left = r.day - today
     KCard(Modifier.fillMaxWidth().padding(vertical = 5.dp).tap(onClick = onTap)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(subjectColor(r.subjectId)))
+            Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(subjectInk(r.subjectId)))
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(r.title, style = MaterialTheme.typography.titleSmall)
