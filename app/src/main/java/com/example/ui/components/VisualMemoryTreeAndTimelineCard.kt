@@ -222,7 +222,7 @@ fun VisualMemoryTreeAndTimelineCard(
                 containerColor = MaterialTheme.colorScheme.surface
             ),
             border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.45f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -336,10 +336,7 @@ fun VisualMemoryTreeAndTimelineCard(
                                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                                 )
                                             },
-                                            colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = tabColor.copy(alpha = 0.18f),
-                                                selectedLabelColor = tabColor
-                                            ),
+                                            colors = FilterChipDefaults.filterChipColors(),
                                             modifier = Modifier.testTag("visual_tree_main_tab_$idx")
                                         )
                                     }
@@ -387,10 +384,7 @@ fun VisualMemoryTreeAndTimelineCard(
                                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                             )
                                         },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = tabColor.copy(alpha = 0.18f),
-                                            selectedLabelColor = tabColor
-                                        ),
+                                        colors = FilterChipDefaults.filterChipColors(),
                                         modifier = Modifier.testTag("visual_tree_main_tab_$idx")
                                     )
                                 }
@@ -679,7 +673,7 @@ private fun InteractiveZoomPanTreeExplorer(
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = activeTree.rootColor,
-                        shadowElevation = 4.dp
+                        shadowElevation = 0.dp
                     ) {
                         Column(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -714,7 +708,7 @@ private fun InteractiveZoomPanTreeExplorer(
                                     width = if (isSelected) 2.dp else 1.dp,
                                     color = branch.color
                                 ),
-                                shadowElevation = if (isSelected) 4.dp else 1.dp,
+                                shadowElevation = 0.dp,
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("tree_branch_node_$idx")
@@ -1117,7 +1111,7 @@ private fun StepByStepComposeGrammarAnimator(
                                         width = if (token.isHighlighted) 2.dp else 1.dp,
                                         color = token.color
                                     ),
-                                    shadowElevation = if (token.isHighlighted) 4.dp else 0.dp,
+                                    shadowElevation = 0.dp,
                                     modifier = Modifier.offset {
                                         IntOffset(0, if (token.isHighlighted) (-3f * pulseFraction()).roundToInt() else 0)
                                     }

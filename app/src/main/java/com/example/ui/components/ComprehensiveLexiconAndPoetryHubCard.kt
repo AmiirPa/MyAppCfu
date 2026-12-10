@@ -269,10 +269,7 @@ fun ComprehensiveLexiconAndPoetryHubCard(
                                 selected = isSelected,
                                 onClick = { selectedSubjectFilter = key },
                                 label = { Text(text = label, fontSize = 11.sp) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                    selectedLabelColor = Color.White
-                                )
+                                colors = FilterChipDefaults.filterChipColors()
                             )
                         }
                     }

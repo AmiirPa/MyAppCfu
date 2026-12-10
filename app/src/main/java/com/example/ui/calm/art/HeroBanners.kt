@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import com.example.ui.calm.ds.expressivePress
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -178,9 +179,9 @@ fun HeroTexture(modifier: Modifier = Modifier, strong: Boolean = false) {
 }
 
 /**
- * قاب قهرمانی مصوّر.
- * @param art تصویر برداری داخل مدال (اندازه را از Modifier می‌گیرد).
- * @param onBack اگر داده شود، دکمهٔ بازگشت گرد شیشه‌ای بالای قاب نشان داده می‌شود.
+ * قاب بالای صفحه / کارت قهرمان (Material 3 Expressive): ظرف رنگ اصلی تُنال با گوشهٔ ۳۲، عنوان درشت و پررنگ،
+ * بدون تصویر، گرادیان، بافت یا سایه. [accent] فقط یک نقطهٔ کوچک هماهنگ کنار برچسب بالایی است.
+ * محتوای [footer] رنگ [com.example.ui.calm.ds.heroInk] را می‌گیرد.
  */
 @Composable
 fun IllustratedHero(
@@ -202,128 +203,50 @@ fun IllustratedHero(
     backdrop: (@Composable (Modifier) -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null
 ) {
-    if (com.example.ui.calm.ds.minimalModern()) {
-        MinimalHeroSurface(
-            modifier = modifier,
-            onClick = onClick,
-            tag = tag
-        ) {
-            if (onBack != null) {
-                GlassIconButton(onClick = onBack, description = "بازگشت")
-                Spacer(Modifier.height(12.dp))
-            }
-            if (eyebrow != null) {
-                MinimalEyebrow(eyebrow, accent)
-                Spacer(Modifier.height(6.dp))
-            }
+    val ink = com.example.ui.calm.ds.heroInk()
+    MinimalHeroSurface(
+        modifier = modifier,
+        onClick = onClick,
+        tag = tag
+    ) {
+        val heroInk = com.example.ui.calm.ds.heroInk()
+        if (onBack != null) {
+            GlassIconButton(onClick = onBack, description = "بازگشت")
+            Spacer(Modifier.height(12.dp))
+        }
+        if (eyebrow != null) {
+            MinimalEyebrow(eyebrow, accent)
+            Spacer(Modifier.height(6.dp))
+        }
+        Text(
+            title,
+            style = if (titleLarge) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = heroInk,
+            maxLines = titleMaxLines,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (!subtitle.isNullOrBlank()) {
+            Spacer(Modifier.height(4.dp))
             Text(
-                title,
-                style = if (titleLarge) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                maxLines = titleMaxLines,
+                subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = heroInk.copy(alpha = 0.78f),
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
-            if (!subtitle.isNullOrBlank()) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.72f),
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            if (footer != null) {
-                Spacer(Modifier.height(16.dp))
-                footer()
-            }
         }
-        return
-    }
-    val gradient = rememberHeroGradient(accent)
-    val dark = MaterialTheme.colorScheme.background.red < 0.5f
-    val shape = RoundedCornerShape(28.dp)
-    val base = modifier
-        .fillMaxWidth()
-        // v7 فوق‌گرافیکی ۲: در تیره/AMOLED سایه دیده نمی‌شود؛ به‌جایش هالهٔ رنگی دور قاب.
-        .darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 28.dp, spread = 12.dp)
-        // v7 واقع‌گرا: سایهٔ دولایه (محیطی + تماسی) به‌جای یک سایهٔ تخت
-        .layeredShadow(shape, gradient[0], elevation = 16.dp, enabled = !dark)
-        .clip(shape)
-        .background(Brush.linearGradient(gradient))
-        .specular(28.dp, if (dark) 0.6f else 1f)
-        .grain(if (dark) 0.45f else 0.6f)
-        .let { m -> if (tag != null) m.testTag(tag) else m }
-    val clickable = if (onClick != null) {
-        val interaction = remember { MutableInteractionSource() }
-        base.clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick)
-    } else base
-    Box(clickable.heightIn(min = minHeight)) {
-        if (backdrop != null) {
-            // v8: هنر اختصاصی (مثلاً تصویر یکتای هر درس) جای بافت عمومی را می‌گیرد
-            backdrop(Modifier.matchParentSize())
-        } else {
-            HeroTexture(Modifier.matchParentSize(), strong = dark)
-            // v7 فوق‌گرافیکی ۶: نقش‌مایهٔ شناور مخصوص هر درس پشت متن
-            if (motifSubjectId != null) SubjectMotifLayer(motifSubjectId, Modifier.matchParentSize())
-        }
-        // پردهٔ خوانایی سمت متن برای بافت/نقش‌مایهٔ عمومی (هنر اختصاصی درس پردهٔ تطبیقی خودش را دارد).
-        if (backdrop == null || !illustrationsOn()) HeroTextScrim(gradient[0], Modifier.matchParentSize())
-        TwinkleStars(Modifier.matchParentSize(), color = Color.White, count = if (dark) 10 else 6)
-        Column(Modifier.fillMaxWidth().padding(20.dp)) {
-            if (onBack != null) {
-                GlassIconButton(onClick = onBack, description = "بازگشت")
-                Spacer(Modifier.height(10.dp))
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    if (eyebrow != null) {
-                        Text(
-                            eyebrow,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White.copy(alpha = 0.82f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(Modifier.height(2.dp))
-                    }
-                    Text(
-                        title,
-                        style = if (titleLarge) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
-                        maxLines = titleMaxLines,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (!subtitle.isNullOrBlank()) {
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            subtitle,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.86f),
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                if (art != null) {
-                    Spacer(Modifier.width(12.dp))
-                    ArtMedallion(size = artSize, modifier = artModifier, art = art)
-                }
-            }
-            if (footer != null) {
-                Spacer(Modifier.height(14.dp))
-                footer()
-            }
+        if (footer != null) {
+            Spacer(Modifier.height(16.dp))
+            footer()
         }
     }
+    @Suppress("UNUSED_VARIABLE") val unused = listOf(ink, artSize, minHeight, artModifier, motifSubjectId, art, backdrop)
 }
 
 /**
- * سطح قاب بالای صفحه در ظاهر «مینیمال مدرن» (سبک پیکسل): رنگ اصلی تخت (روز) یا ظرف رنگ
- * اصلی (شب)؛ گوشهٔ ۲۸، بدون گرادیان، بافت، درخشش، ستاره یا سایه.
- * متن روی آن همیشه سفید است، پس اجزای پایین قاب (حلقه، نوار، تراشه) در هر دو تم خوانا می‌مانند.
+ * سطح قاب بالای صفحه (Expressive): ظرف رنگ اصلی تُنال، گوشهٔ ۳۲؛ رنگ محتوا onPrimaryContainer
+ * (از راه LocalContentColor و [com.example.ui.calm.ds.LocalHeroInk]). لمس: تغییر شکل گوشه و کوچک‌شدن فنری.
  */
 @Composable
 fun MinimalHeroSurface(
@@ -335,59 +258,49 @@ fun MinimalHeroSurface(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    val dark = c.background.red < 0.5f
-    val ink = remember(c.primary, c.primaryContainer, dark) { c.minimalHeroColor(dark) }
-    val shape = RoundedCornerShape(com.example.ui.calm.ds.Minimal.hero)
-    var m = modifier
-        .fillMaxWidth()
-        .clip(shape)
-        .background(ink)
-        .let { if (tag != null) it.testTag(tag) else it }
+    val ink = c.onPrimaryContainer
+    val base = modifier.fillMaxWidth().let { if (tag != null) it.testTag(tag) else it }
+    val body: @Composable () -> Unit = {
+        androidx.compose.runtime.CompositionLocalProvider(com.example.ui.calm.ds.LocalHeroInk provides ink) {
+            Column(Modifier.heightIn(min = minHeight).padding(contentPadding), content = content)
+        }
+    }
     if (onClick != null) {
         val interaction = remember { MutableInteractionSource() }
-        m = m.clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick)
+        Surface(
+            onClick = onClick,
+            modifier = base.then(Modifier.expressivePressWrap(interaction)),
+            shape = com.example.ui.calm.ds.rememberMorphShape(interaction, 32.dp, 20.dp),
+            color = c.primaryContainer,
+            contentColor = ink,
+            interactionSource = interaction
+        ) { body() }
+    } else {
+        Surface(modifier = base, shape = RoundedCornerShape(32.dp), color = c.primaryContainer, contentColor = ink) { body() }
     }
-    Column(m.heightIn(min = minHeight).padding(contentPadding), content = content)
 }
 
-/** برچسب کوچک بالای عنوان با یک نقطهٔ رنگی کوچک (تنها لکهٔ رنگ قاب). */
+@Composable
+private fun Modifier.expressivePressWrap(interaction: MutableInteractionSource): Modifier =
+    this.expressivePress(interaction, 0.98f)
+
+/** برچسب کوچک بالای عنوان با یک نقطهٔ رنگی کوچک هماهنگ‌شده. */
 @Composable
 fun MinimalEyebrow(text: String, accent: Color, modifier: Modifier = Modifier) {
-    val dot = remember(accent) { lerp(accent, Color.White, 0.55f) }
+    val ink = com.example.ui.calm.ds.heroInk()
+    val dot = com.example.ui.calm.readableAccent(accent)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
+        Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
         Spacer(Modifier.width(8.dp))
         Text(
             text,
             style = MaterialTheme.typography.labelLarge,
-            color = Color.White.copy(alpha = 0.72f),
+            fontWeight = FontWeight.SemiBold,
+            color = ink.copy(alpha = 0.8f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
     }
-}
-
-/**
- * پردهٔ ایستای خوانایی: گرادیان تیره از لبهٔ شروع (سمت متن) تا ۷۰٪ پهنا.
- * drawWithCache ← قلم فقط با تغییر اندازه/جهت ساخته می‌شود؛ هیچ بازترکیب یا تخصیصی در هر فریم.
- */
-@Composable
-private fun HeroTextScrim(base: Color, modifier: Modifier) {
-    val ink = remember(base) { lerp(base, Color.Black, 0.55f) }
-    Box(
-        modifier.drawWithCache {
-            val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
-            val w = size.width
-            val brush = Brush.horizontalGradient(
-                0f to ink.copy(alpha = 0.42f),
-                0.45f to ink.copy(alpha = 0.30f),
-                0.75f to Color.Transparent,
-                startX = if (rtl) w else 0f,
-                endX = if (rtl) 0f else w
-            )
-            onDrawBehind { drawRect(brush) }
-        }
-    )
 }
 
 /** نور کره‌ای مدال: برق بالای چپ، سایهٔ درونی پایین و لبهٔ نور (rim). */
@@ -439,260 +352,86 @@ fun ArtMedallion(size: Dp, modifier: Modifier = Modifier, art: @Composable (Modi
     }
 }
 
-/** دکمهٔ گرد شیشه‌ای (بازگشت) روی قاب‌های رنگی. پیکان در RTL خودبه‌خود آینه می‌شود. */
+/** دکمهٔ بازگشت تُنال روی قاب. پیکان در RTL خودبه‌خود آینه می‌شود. */
 @Composable
 fun GlassIconButton(onClick: () -> Unit, description: String, modifier: Modifier = Modifier) {
+    val ink = com.example.ui.calm.ds.heroInk()
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = Color.White.copy(alpha = 0.18f),
-        modifier = modifier.size(40.dp).semantics { contentDescription = description }.testTag("hero_back")
+        color = ink.copy(alpha = 0.10f),
+        modifier = modifier.size(48.dp).semantics { contentDescription = description }.testTag("hero_back")
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp))
         }
     }
 }
 
-/** حلقهٔ پیشرفت درخشان برای روی قاب‌های رنگی (سفید روی گرادیان). */
+/** حلقهٔ پیشرفت موجی Expressive روی قاب (رنگ محتوای قاب). */
 @Composable
 fun HeroRing(fraction: Float, size: Dp = 64.dp, stroke: Dp = 6.dp, label: String? = null, modifier: Modifier = Modifier) {
-    val reduce = com.example.ui.calm.art.reduceMotion()
-    val animated by animateFloatAsState(
-        targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = if (reduce) tween(0) else tween(1200, easing = FastOutSlowInEasing),
-        label = "heroRing"
+    val ink = com.example.ui.calm.ds.heroInk()
+    com.example.ui.calm.ds.WavyRing(
+        fraction = fraction, size = size, stroke = stroke.coerceAtMost(6.dp), color = ink,
+        trackColor = ink.copy(alpha = 0.16f), label = label, labelColor = ink, modifier = modifier
     )
-    val minimal = com.example.ui.calm.ds.minimalModern()
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = stroke.toPx()
-            val d = this.size.minDimension - w
-            val tl = Offset(w / 2, w / 2)
-            drawArc(Color.White.copy(alpha = if (minimal) 0.14f else 0.22f), 0f, 360f, false, tl, Size(d, d), style = Stroke(w))
-            if (minimal) {
-                // مینیمال: قوس سفید تخت، بدون هاله و نقطهٔ درخشان
-                if (animated > 0f) drawArc(Color.White, -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
-            } else if (animated > 0f) {
-                // هالهٔ نرم زیر قوس
-                drawArc(Color.White.copy(alpha = 0.18f), -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w * 2.2f, cap = StrokeCap.Round))
-                drawArc(
-                    Brush.sweepGradient(listOf(Color(0xFFFFE6A8), Color.White, Color(0xFFFFE6A8)), center),
-                    -90f, 360f * animated, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round)
-                )
-                val ang = Math.toRadians((-90f + 360f * animated).toDouble())
-                val r = d / 2f
-                drawCircle(Color.White, w * 0.75f, Offset(center.x + r * cos(ang).toFloat(), center.y + r * sin(ang).toFloat()))
-            }
-        }
-        if (label != null) {
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.ExtraBold, color = Color.White)
-        }
-    }
 }
 
-/** نوار پیشرفت روی قاب رنگی. */
+/** نوار پیشرفت موجی Expressive روی قاب. */
 @Composable
 fun HeroBar(fraction: Float, modifier: Modifier = Modifier) {
-    val reduce = com.example.ui.calm.art.reduceMotion()
-    val animated by animateFloatAsState(
-        targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = if (reduce) tween(0) else tween(1000, easing = FastOutSlowInEasing),
-        label = "heroBar"
-    )
-    val minimal = com.example.ui.calm.ds.minimalModern()
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(if (minimal) 6.dp else 8.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .background(Color.White.copy(alpha = if (minimal) 0.14f else 0.22f))
-            .drawBehind {
-                if (animated > 0f) {
-                    val wpx = size.width * animated
-                    // RTL: پیشرفت از راست پر می‌شود
-                    val left = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - wpx else 0f
-                    if (minimal) {
-                        drawRoundRect(
-                            Color.White,
-                            topLeft = Offset(left, 0f),
-                            size = Size(wpx, size.height),
-                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2, size.height / 2)
-                        )
-                        return@drawBehind
-                    }
-                    drawRoundRect(
-                        Brush.horizontalGradient(listOf(Color(0xFFFFE6A8), Color.White), startX = left, endX = left + wpx),
-                        topLeft = Offset(left, 0f),
-                        size = Size(wpx, size.height),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2, size.height / 2)
-                    )
-                }
-            }
+    val ink = com.example.ui.calm.ds.heroInk()
+    com.example.ui.calm.ds.WavyProgress(
+        fraction = fraction, modifier = modifier, color = ink, trackColor = ink.copy(alpha = 0.16f),
+        thickness = 4.dp, wavy = true, height = 10.dp
     )
 }
 
-/** تراشهٔ شیشه‌ای کوچک روی قاب رنگی. */
+/** تراشهٔ کوچک تُنال روی قاب. */
 @Composable
 fun GlassChip(text: String, modifier: Modifier = Modifier, strong: Boolean = false) {
-    if (com.example.ui.calm.ds.minimalModern()) {
-        // مینیمال: کپسول تخت سفید شفاف، بدون شیشهٔ مات
-        Text(
-            text,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = Color.White,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = modifier
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.12f))
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-        )
-        return
-    }
+    val ink = com.example.ui.calm.ds.heroInk()
     Text(
         text,
         style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
-        color = Color.White,
+        fontWeight = FontWeight.SemiBold,
+        color = ink,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            // پایهٔ تیرهٔ نیمه‌مات زیر شیشه: متن سفید روی هر هنر/گرادیان روشنی خوانا می‌ماند
-            .background(Color.Black.copy(alpha = if (strong) 0.30f else 0.34f))
-            .frosted(12.dp, if (strong) 0.16f else 0.08f)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .clip(CircleShape)
+            .background(ink.copy(alpha = if (strong) 0.14f else 0.10f))
+            .padding(horizontal = 14.dp, vertical = 6.dp)
     )
 }
 
-/** ردیف آمار شیشه‌ای (عدد بزرگ + برچسب) برای پایین قاب‌ها. */
+/** ردیف آمار (عدد درشت + برچسب) روی قاب: کاشی‌های تُنال. */
 @Composable
 fun HeroStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) {
-    val minimal = com.example.ui.calm.ds.minimalModern()
+    val ink = com.example.ui.calm.ds.heroInk()
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         stats.forEach { (value, label) ->
             Column(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(if (minimal) 12.dp else 16.dp))
-                    .then(
-                        if (minimal) Modifier.background(Color.White.copy(alpha = 0.07f))
-                        else Modifier.frosted(16.dp, 0.11f)
-                    )
-                    .padding(horizontal = if (minimal) 12.dp else 10.dp, vertical = if (minimal) 10.dp else 8.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(ink.copy(alpha = 0.08f))
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
             ) {
-                Text(value, style = if (minimal) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium, fontWeight = if (minimal) FontWeight.SemiBold else FontWeight.ExtraBold, color = Color.White, maxLines = 3)
-                Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = ink, maxLines = 3)
+                Text(label, style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = 0.78f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 }
 
-/**
- * لایهٔ محیطی شب: هالهٔ رنگی بالای صفحه + ذرات نور بسیار ظریف. فقط در حالت تیره/مشکی رسم می‌شود.
- * ارزان: یک گرادیان شعاعی و ۱۸ دایرهٔ کوچک در هر فریم.
- */
+/** تصویر مسیر گام‌ها — در Expressive کشیده نمی‌شود. */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-fun NightAmbience(modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme
-    if (c.background.red >= 0.5f) return
-    // مینیمال مدرن: زمینهٔ تخت، بدون هاله و ذرات متحرک
-    if (com.example.ui.calm.ds.minimalModern()) return
-    // perf: زمانِ با نرخ محدود (۲۴ فریم) و توقف خودکار در پس‌زمینه/صرفه‌جویی باتری،
-    // به‌جای بازرسم تمام‌صفحه در هر vsync (۶۰/۱۲۰Hz) پشت همهٔ صفحه‌ها.
-    val time = com.example.ui.calm.art.backgrounds.rememberBgTime(fps = 24)
-    val seeds = remember {
-        val rnd = java.util.Random(1406)
-        List(18) { floatArrayOf(rnd.nextFloat(), rnd.nextFloat(), 0.3f + rnd.nextFloat() * 0.7f, rnd.nextFloat()) }
-    }
-    val glow = c.primary
-    val glow2 = c.tertiary
-    Canvas(modifier.graphicsLayer()) {
-        val p = (time.value / 26f) % 1f
-        val top = Offset(size.width * (0.7f - 0.2f * sin(p * TAU)), -size.height * 0.04f)
-        drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.16f), Color.Transparent), top, size.maxDimension * 0.55f), size.maxDimension * 0.55f, top)
-        val bottom = Offset(size.width * (0.2f + 0.1f * cos(p * TAU)), size.height * 1.02f)
-        drawCircle(Brush.radialGradient(listOf(glow2.copy(alpha = 0.10f), Color.Transparent), bottom, size.maxDimension * 0.45f), size.maxDimension * 0.45f, bottom)
-        seeds.forEach { s ->
-            val prog = (p * s[2] * 2f + s[1]) % 1f
-            val x = size.width * (s[0] + 0.02f * sin((prog + s[3]) * TAU * 2))
-            val y = size.height * (1.02f - prog * 1.04f)
-            val tw = 0.5f + 0.5f * sin((p * 9f + s[3]) * TAU)
-            val r = (1.2f + 2.2f * s[3]) * density
-            drawCircle(Color.White.copy(alpha = 0.10f + 0.22f * tw * s[2]), r, Offset(x, y))
-            drawCircle(glow.copy(alpha = 0.06f * tw), r * 4f, Offset(x, y))
-        }
-    }
-}
+fun SteppingPathArt(done: Int, total: Int, accent: Color, modifier: Modifier = Modifier, onDark: Boolean = false) {}
 
-/**
- * مسیر سنگ‌چین «از صفر»: یک راه پیچان با گره‌های گام؛ گام‌های طی‌شده پر و درخشان،
- * گام بعدی با تپش نرم. حداکثر ۷ گره کشیده می‌شود (نسبتی از کل).
- */
-@Composable
-fun SteppingPathArt(done: Int, total: Int, accent: Color, modifier: Modifier = Modifier, onDark: Boolean = false) {
-    // مینیمال مدرن: تصویر تزئینی مسیر حذف می‌شود (عدد پیشرفت کنارش نوشته شده است).
-    if (com.example.ui.calm.ds.minimalModern()) return
-    val pulse = rememberBreath(1800, still = 0.6f)
-    val track = if (onDark) Color.White.copy(alpha = 0.35f) else MaterialTheme.colorScheme.outlineVariant
-    val fill = if (onDark) Color.White else accent
-    val glow = if (onDark) Color(0xFFFFE6A8) else MaterialTheme.colorScheme.tertiary
-    Canvas(modifier) {
-        val n = 7
-        val doneNodes = if (total <= 0) 0 else ((done.toFloat() / total) * n).toInt().coerceIn(0, n)
-        val pts = List(n) { i ->
-            val fx = 1f - i / (n - 1f) // RTL: از راست شروع
-            val fy = 0.5f + 0.32f * sin(i * 1.15f)
-            Offset(size.width * (0.08f + 0.84f * fx), size.height * fy)
-        }
-        val path = Path().apply {
-            moveTo(pts[0].x, pts[0].y)
-            for (i in 1 until n) {
-                val a = pts[i - 1]; val b = pts[i]
-                val mx = (a.x + b.x) / 2f
-                cubicTo(mx, a.y, mx, b.y, b.x, b.y)
-            }
-        }
-        drawPath(
-            path, track,
-            style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 10f)))
-        )
-        if (doneNodes > 0) {
-            val frac = (doneNodes - 1).coerceAtLeast(0) / (n - 1f)
-            drawTrimmed(path, frac, fill.copy(alpha = 0.9f), 3.5.dp.toPx())
-        }
-        pts.forEachIndexed { i, p ->
-            val r = 6.dp.toPx()
-            when {
-                i < doneNodes -> {
-                    drawCircle(glow.copy(alpha = 0.35f), r * 1.9f, p)
-                    drawCircle(fill, r, p)
-                }
-                i == doneNodes -> {
-                    val k = pulse.value
-                    drawCircle(fill.copy(alpha = 0.25f * k), r * (1.6f + 0.8f * k), p)
-                    drawCircle(fill, r, p, style = Stroke(2.5.dp.toPx()))
-                }
-                else -> drawCircle(track, r * 0.7f, p)
-            }
-        }
-        // پرچم مقصد
-        val end = pts.last()
-        val pole = 16.dp.toPx()
-        drawLine(fill, Offset(end.x, end.y), Offset(end.x, end.y - pole), 2.dp.toPx(), cap = StrokeCap.Round)
-        val flag = Path().apply {
-            moveTo(end.x, end.y - pole)
-            lineTo(end.x - 11.dp.toPx(), end.y - pole + 4.dp.toPx())
-            lineTo(end.x, end.y - pole + 8.dp.toPx())
-            close()
-        }
-        drawPath(flag, glow)
-    }
-}
-
-/** کاشی مصوّر گرادیانی (برای ورودی‌های اصلی کنار هم). */
+/** کاشی ورودی (Expressive): کارت تُنال با نشان آیکون/نقطه، عنوان و توضیح؛ بدون تصویر و گرادیان. */
 @Composable
 fun ArtTile(
     title: String,
@@ -702,57 +441,24 @@ fun ArtTile(
     modifier: Modifier = Modifier,
     badge: String? = null,
     tag: String? = null,
-    art: @Composable (Modifier) -> Unit
+    @Suppress("UNUSED_PARAMETER") art: @Composable (Modifier) -> Unit
 ) {
-    if (com.example.ui.calm.ds.minimalModern()) {
-        // مینیمال: کارت تخت با خط مویی، یک نقطهٔ رنگی کوچک، عنوان و توضیح؛ بدون تصویر و گرادیان.
-        val c = MaterialTheme.colorScheme
-        com.example.ui.calm.CalmCard(
-            modifier = modifier
-                .heightIn(min = 120.dp)
-                .let { if (tag != null) it.testTag(tag) else it },
-            onClick = onClick
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(com.example.ui.calm.readableAccent(accent)))
-                Spacer(Modifier.weight(1f))
-                if (badge != null) com.example.ui.calm.StatusPill(badge, color = c.onSurfaceVariant, containerColor = c.surfaceContainer)
-            }
-            Spacer(Modifier.height(16.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(4.dp))
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
-        }
-        return
-    }
-    val gradient = rememberHeroGradient(accent)
-    val dark = MaterialTheme.colorScheme.background.red < 0.5f
-    val shape = RoundedCornerShape(26.dp)
-    val interaction = remember { MutableInteractionSource() }
-    Surface(
-        onClick = onClick,
-        shape = shape,
-        color = Color.Transparent,
-        interactionSource = interaction,
+    val c = MaterialTheme.colorScheme
+    com.example.ui.calm.CalmCard(
         modifier = modifier
-            .pressDepth(interaction)
-            .layeredShadow(shape, gradient[0], elevation = 10.dp, enabled = !dark)
-            .darkGlow(lerp(accent, Color.White, 0.25f), dark, radius = 26.dp, spread = 8.dp)
-            .let { if (tag != null) it.testTag(tag) else it }
+            .heightIn(min = 120.dp)
+            .let { if (tag != null) it.testTag(tag) else it },
+        onClick = onClick
     ) {
-        Box(Modifier.background(Brush.linearGradient(gradient)).specular(26.dp).grain(0.5f).heightIn(min = 196.dp)) {
-            HeroTexture(Modifier.matchParentSize())
-            Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Row(verticalAlignment = Alignment.Top) {
-                    ArtMedallion(size = 84.dp, art = art)
-                    Spacer(Modifier.weight(1f))
-                    if (badge != null) GlassChip(badge, strong = true)
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(2.dp))
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f), maxLines = 4, overflow = TextOverflow.Ellipsis)
-            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).clip(CircleShape).background(com.example.ui.calm.readableAccent(accent)))
+            Spacer(Modifier.weight(1f))
+            if (badge != null) com.example.ui.calm.StatusPill(badge, color = c.onSurfaceVariant)
         }
+        Spacer(Modifier.height(16.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(4.dp))
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
     }
 }
+
