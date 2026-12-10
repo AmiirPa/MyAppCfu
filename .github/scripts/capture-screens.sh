@@ -814,17 +814,22 @@ perf_scenarios() {
 
 MAIN_APK=/tmp/main-release.apk
 fetch_main_apk() {
-  local json url
-  json=$(curl -sL --max-time 60 "https://api.github.com/repos/${GITHUB_REPOSITORY:-AmiirPa/MyAppCfu}/releases/latest")
-  url=$(echo "$json" | python3 -c 'import json,sys
+  # The release page redirect gives the tag without the REST API (an unauthenticated API call from a shared runner
+  # often hits the rate limit and returned nothing in run 48599630275); build-apk names the asset after the tag.
+  local repo="${GITHUB_REPOSITORY:-AmiirPa/MyAppCfu}" tag url json
+  tag=$(curl -sI --max-time 60 "https://github.com/$repo/releases/latest" | tr -d '\r' | sed -n 's#^[Ll]ocation: .*/releases/tag/##p' | tail -1)
+  if [ -n "$tag" ]; then
+    url="https://github.com/$repo/releases/download/$tag/Sefr_Ta_Farhangian_$tag.apk"
+  else
+    json=$(curl -sL --max-time 60 "https://api.github.com/repos/$repo/releases/latest")
+    url=$(echo "$json" | python3 -c 'import json,sys
 try:
     d=json.load(sys.stdin)
 except Exception:
     sys.exit(0)
 print(next((a["browser_download_url"] for a in d.get("assets",[]) if a.get("name","").endswith(".apk")), ""))')
-  echo "main = release $(echo "$json" | python3 -c 'import json,sys
-try: print(json.load(sys.stdin).get("tag_name",""))
-except Exception: print("")') $url" | tee -a "$PERF_DIR/compile.txt"
+  fi
+  echo "main = release ${tag:-?} $url" | tee -a "$PERF_DIR/compile.txt"
   [ -n "$url" ] && curl -sL --max-time 300 -o "$MAIN_APK" "$url" && [ "$(wc -c < "$MAIN_APK")" -gt 1000000 ]
 }
 install_fresh() {  # install_fresh APK
