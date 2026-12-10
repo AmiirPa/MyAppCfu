@@ -300,7 +300,7 @@ object SmartRoadmapPlannerEngine {
 
         // ۱) ساخت نقشه راه ۵ فازی با وضعیت زنده هر ایستگاه
         val roadmapPhases = buildRoadmapPhases(
-            profile = profile,
+            dailyHours = profile.dailyHours,
             lessonById = lessonById,
             lessonProgressMap = lessonProgressMap
         )
@@ -380,8 +380,21 @@ object SmartRoadmapPlannerEngine {
         )
     }
 
+    /**
+     * Roadmap merge (Android 8+, the ONE planner owns time): the 5-phase roadmap as a view of lesson progress only — the
+     * same «دروس» progress the planner syncs with — with no daily hours and no «روز تا اتمام» estimate.
+     */
+    fun buildRoadmapOnly(
+        allLessons: List<ZeroLesson>,
+        lessonProgressMap: Map<String, CloudLessonProgress>
+    ): List<RoadmapPhaseView> = buildRoadmapPhases(
+        dailyHours = null,
+        lessonById = allLessons.associateBy { it.id },
+        lessonProgressMap = lessonProgressMap
+    )
+
     private fun buildRoadmapPhases(
-        profile: PlannerProfile,
+        dailyHours: Int?,
         lessonById: Map<String, ZeroLesson>,
         lessonProgressMap: Map<String, CloudLessonProgress>
     ): List<RoadmapPhaseView> {
@@ -392,7 +405,7 @@ object SmartRoadmapPlannerEngine {
             step.lessonIds.any { id -> lessonById.containsKey(id) && lessonProgressMap[id]?.isCompleted != true }
         }?.stepNumber ?: readySteps.lastOrNull()?.stepNumber ?: 1
 
-        val dailyStudyMinutes = (profile.dailyHours.coerceIn(2, 12) * 60 * 0.72).coerceAtLeast(60.0)
+        val dailyStudyMinutes = dailyHours?.let { (it.coerceIn(2, 12) * 60 * 0.72).coerceAtLeast(60.0) }
 
         var foundActivePhase = false
         return PHASE_SPECS.map { spec ->
@@ -419,7 +432,7 @@ object SmartRoadmapPlannerEngine {
             val totalLessons = milestones.sumOf { it.totalLessons }
             val doneLessons = milestones.sumOf { it.doneLessons }
             val remainingLessons = (totalLessons - doneLessons).coerceAtLeast(0)
-            val estDays = if (remainingLessons == 0) 0
+            val estDays = if (remainingLessons == 0 || dailyStudyMinutes == null) 0
             else ceil((remainingLessons * 42.0) / dailyStudyMinutes).toInt().coerceAtLeast(1)
 
             val status = when {
