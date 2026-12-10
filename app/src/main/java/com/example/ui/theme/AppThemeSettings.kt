@@ -264,8 +264,9 @@ class AppThemeController(context: Context) {
 
     // پیش‌فرض نسخهٔ ۶: پالت گرم و زندهٔ خود برنامه (زمردی) تا ظاهر روی هر تصویر زمینه‌ای
     // دلگیر و خاکستری نشود؛ رنگ پویا (Material You) در «ظاهر و نمایش» با یک کلید روشن می‌شود.
+    // Pixel: روی اندروید ۱۲ به بعد رنگ پویای سیستم (Material You) پیش‌فرض است؛ انتخاب صریح کاربر محفوظ می‌ماند.
     var useDynamicColor by mutableStateOf(
-        prefs.getBoolean(KEY_DYNAMIC_COLOR, false)
+        prefs.getBoolean(KEY_DYNAMIC_COLOR, DYNAMIC_DEFAULT)
     )
         private set
 
@@ -710,7 +711,7 @@ class AppThemeController(context: Context) {
     fun resetAllAppearanceToStandard() {
         themeMode = AppThemeMode.SYSTEM
         selectedColorPalette = AppColorPalette.EMERALD_PERSIAN_ROYAL
-        useDynamicColor = false
+        useDynamicColor = DYNAMIC_DEFAULT
         appLanguage = "fa"
         selectedFontPreset = BuiltInFontPreset.VAZIRMATN
         customFontFamily = null
@@ -884,6 +885,8 @@ class AppThemeController(context: Context) {
         private const val KEY_THEME_MODE = "theme_mode_auto_system_v3"
         private const val KEY_COLOR_PALETTE = "color_palette"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
+        /** رنگ پویا پیش‌فرض روی اندروید ۱۲+ (Pixel). */
+        val DYNAMIC_DEFAULT: Boolean = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
         private const val KEY_USE_PERSIAN_DIGITS = "use_persian_digits"
         private const val KEY_FONT_PRESET = "font_preset_v35"
         private const val KEY_CUSTOM_FONT_PATH = "custom_font_path"
