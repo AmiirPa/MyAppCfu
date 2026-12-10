@@ -60,6 +60,7 @@ private class KonkoorDeps(
 ) {
     companion object {
         fun build(appContext: Context): KonkoorDeps {
+            com.example.data.ai.AppCheckSetup.install(appContext)
             val user = try { Firebase.auth.currentUser } catch (_: Exception) { null }
             // Per-account local data: the signed-in uid gets its own store (guest = null).
             // App-wide singletons (memorised items, lesson marks) read the active account too.
@@ -102,6 +103,24 @@ private class KonkoorViewModelFactory(
 
 private class MissingDeps : RuntimeException()
 
+private fun prewarmSharedPreferences(appContext: Context) {
+    Thread({
+        runCatching {
+            val dir = java.io.File(appContext.applicationInfo.dataDir, "shared_prefs")
+            dir.listFiles()?.forEach { f ->
+                if (f.isFile && f.name.endsWith(".xml")) {
+                    // getAll waits for this file's parse on this thread, one file after another.
+                    runCatching { appContext.getSharedPreferences(f.name.removeSuffix(".xml"), Context.MODE_PRIVATE).all }
+                }
+            }
+        }
+    }, "prefs-prewarm").apply {
+        priority = Thread.NORM_PRIORITY - 1
+        isDaemon = true
+        start()
+    }
+}
+
 class MainActivity : ComponentActivity() {
 
     /** ViewModel موجود (تغییر پیکربندی) بدون ساخت وابستگی‌ها؛ null اگر هنوز ساخته نشده. */
@@ -113,11 +132,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // perf-jank: open every SharedPreferences file of the app on a background thread right away. The first read
+        // of a prefs file blocks the caller until the file is parsed; the screens read theirs during composition on
+        // the UI thread (settings, planner, Arabic font, backgrounds…), which StrictMode reports as disk reads.
+        // Opening them here starts the parse early, so by the first frame the UI thread finds them in memory.
+        prewarmSharedPreferences(applicationContext)
         // گزارش‌گیر خرابی: اگر برنامه به‌خاطر خطایی بمیرد، متن کامل خطا در
         // فایل crash-report.txt ذخیره می‌شود تا علت واقعی پیدا شود.
         CrashReporter.install(applicationContext)
-        // v58.1: App Check (Play Integrity in release, debug provider in debug builds) before any Firebase AI Logic call
-        com.example.data.ai.AppCheckSetup.install(applicationContext)
+        // v58.1: App Check (Play Integrity in release, debug provider in debug builds) before any Firebase AI Logic call.
+        // perf-jank: installed on the IO thread that builds the ViewModel's dependencies (KonkoorDeps.build, which already
+        // starts Firebase there), still before any screen — and so before any AI tutor call — is shown.
 
         // ui-beauty: خروج نرم از صفحهٔ آغازین (Android 12+): نشان کمی بزرگ می‌شود و کل لایه
         // در ۲۸۰ میلی‌ثانیه محو می‌شود، به‌جای پرش ناگهانی به اولین قاب برنامه.
@@ -149,6 +174,7 @@ class MainActivity : ComponentActivity() {
         // (معمولاً چند ده میلی‌ثانیه) صفحهٔ آغازین/پس‌زمینهٔ پنجره دیده می‌شود — نه کل فهرست درس‌ها.
         val existing = existingViewModelOrNull()
         if (existing != null) {
+            com.example.data.ai.AppCheckSetup.install(applicationContext)
             showContent(existing)
         } else {
             val appContext = applicationContext

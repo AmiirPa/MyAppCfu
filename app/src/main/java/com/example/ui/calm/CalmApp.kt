@@ -18,6 +18,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.size
 import androidx.compose.animation.fadeIn
@@ -288,6 +289,8 @@ fun CalmAppRoot(
     val uiPrefs = com.example.ui.theme.rememberUiPrefs()
     val reduceMotion = com.example.ui.calm.art.reduceMotion() || !uiPrefs.transitionMotion
 
+    // perf-jank: the tab a tap is moving to, while the pager jumps there (the bar never shows the page in between)
+    var jumpTarget by remember { mutableStateOf<CalmTab?>(null) }
     // انتخاب تب از هر جا (نوار پایین، ریل کناری، ابزارهای قدیمی): پشته خالی و صفحه‌گردان همگام می‌شود.
     val selectTab: (CalmTab) -> Unit = { t ->
         val hadStack = nav.stack.isNotEmpty()
@@ -297,17 +300,40 @@ fun CalmAppRoot(
             pagerState.requestScrollToPage(t.ordinal)
         } else if (pagerState.currentPage != t.ordinal) {
             scope.launch {
-                pagerState.animateScrollToPage(t.ordinal, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
+                // perf-jank: a tap on a far tab (e.g. «امروز» → «من») slid through every tab in between, composing each
+                // whole screen for a few frames. Jump next to the target first; the visible slide is the last page only.
+                val from = pagerState.currentPage
+                jumpTarget = t
+                try {
+                    if (kotlin.math.abs(t.ordinal - from) > 1) {
+                        pagerState.scrollToPage(if (t.ordinal > from) t.ordinal - 1 else t.ordinal + 1)
+                    }
+                    pagerState.animateScrollToPage(t.ordinal, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
+                } finally {
+                    if (jumpTarget == t) jumpTarget = null
+                }
             }
         }
     }
     nav.onTabSelect = { t -> selectTab(t) }
 
+    // perf-jank: the pager pre-builds the tabs next to the visible one (beyondViewportPageCount = 1). At start that put
+    // «برنامه‌ی امروز» (the whole Konkur planner) into the very first frames next to «امروز». The neighbours are now
+    // pre-built a moment after the lesson list is ready (4 s at most), so the first frames only build «امروز»;
+    // swiping later is exactly as before.
+    var pagerNeighbours by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (pagerNeighbours) return@LaunchedEffect
+        kotlinx.coroutines.withTimeoutOrNull(4_000) { viewModel.uiState.first { it.allLessons.isNotEmpty() } }
+        kotlinx.coroutines.delay(350)
+        pagerNeighbours = true
+    }
+
     // کشیدن افقی ← تب فعال نوار پایین (در RTL تب بعدی از سمت چپ می‌آید).
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
             val t = CalmTab.entries.getOrNull(page) ?: return@collect
-            if (t.name != tabName && nav.stack.isEmpty()) tabName = t.name
+            if (t.name != tabName && nav.stack.isEmpty() && jumpTarget == null) tabName = t.name
         }
     }
 
@@ -362,7 +388,7 @@ fun CalmAppRoot(
         ToolId.LIBRARY, ToolId.LABS, ToolId.ROADMAP, ToolId.PATH_100, ToolId.EXAM_ARCHIVE
     )
     val selectedTab = if (nav.stack.isEmpty()) {
-        CalmTab.entries.getOrElse(pagerState.targetPage) { tab }
+        jumpTarget ?: CalmTab.entries.getOrElse(pagerState.targetPage) { tab }
     } else tab
 
     BoxWithConstraints(
@@ -540,7 +566,7 @@ fun CalmAppRoot(
                                     HorizontalPager(
                                         state = pagerState,
                                         key = { CalmTab.entries[it].name },
-                                        beyondViewportPageCount = 1,
+                                        beyondViewportPageCount = if (pagerNeighbours) 1 else 0,
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .testTag("main_tabs_pager")
