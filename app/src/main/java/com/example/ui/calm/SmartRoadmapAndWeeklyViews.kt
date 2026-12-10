@@ -190,13 +190,7 @@ private fun RoadmapPhaseTimelineCard(
         mutableStateOf(phase.status == RoadmapPhaseStatus.CURRENT)
     }
 
-    val phaseColor = when (phase.phaseIndex) {
-        0 -> Color(0xFFDC2626)
-        1 -> Color(0xFFD97706)
-        2 -> Color(0xFF2563EB)
-        3 -> Color(0xFF0D9488)
-        else -> Color(0xFF7C3AED)
-    }
+    val phaseColor = colors.primary
     val statusBadgeText = when (phase.status) {
         RoadmapPhaseStatus.COMPLETED -> "فتح شد ✓"
         RoadmapPhaseStatus.CURRENT -> "ایستگاه فعلی تو"
@@ -227,9 +221,9 @@ private fun RoadmapPhaseTimelineCard(
                     .clip(CircleShape)
                     .background(
                         when (phase.status) {
-                            RoadmapPhaseStatus.COMPLETED -> CalmSuccess
-                            RoadmapPhaseStatus.CURRENT -> phaseColor
-                            RoadmapPhaseStatus.UPCOMING -> colors.surfaceVariant
+                            RoadmapPhaseStatus.COMPLETED -> colors.primaryContainer
+                            RoadmapPhaseStatus.CURRENT -> colors.primary
+                            RoadmapPhaseStatus.UPCOMING -> colors.surfaceContainerHighest
                         }
                     ),
                 contentAlignment = Alignment.Center
@@ -238,7 +232,7 @@ private fun RoadmapPhaseTimelineCard(
                     Icon(
                         imageVector = Icons.Filled.Check,
                         contentDescription = "تکمیل‌شده",
-                        tint = Color.White,
+                        tint = colors.onPrimaryContainer,
                         modifier = Modifier.size(16.dp)
                     )
                 } else {
@@ -246,7 +240,7 @@ private fun RoadmapPhaseTimelineCard(
                         text = faDigits(phase.phaseIndex),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = if (phase.status == RoadmapPhaseStatus.CURRENT) Color.White else colors.onSurfaceVariant
+                        color = if (phase.status == RoadmapPhaseStatus.CURRENT) colors.onPrimary else colors.onSurfaceVariant
                     )
                 }
             }
@@ -362,10 +356,7 @@ private fun RoadmapPhaseTimelineCard(
                 Button(
                     onClick = { onOpenLesson(phase.nextLessonId) },
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = phaseColor,
-                        contentColor = Color.White
-                    ),
+                    colors = ButtonDefaults.buttonColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(44.dp)
@@ -450,7 +441,7 @@ private fun RoadmapMilestoneRow(
             } else {
                 Surface(
                     shape = CircleShape,
-                    color = if (milestone.isCurrent) accent else colors.surface,
+                    color = if (milestone.isCurrent) colors.primary else colors.surfaceContainerHighest,
                     modifier = Modifier.size(22.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -458,7 +449,7 @@ private fun RoadmapMilestoneRow(
                             text = faDigits(milestone.stepNumber),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (milestone.isCurrent) Color.White else colors.onSurfaceVariant
+                            color = if (milestone.isCurrent) colors.onPrimary else colors.onSurfaceVariant
                         )
                     }
                 }
