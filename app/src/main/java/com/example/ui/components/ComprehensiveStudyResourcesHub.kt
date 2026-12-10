@@ -145,8 +145,8 @@ fun ComprehensiveStudyResourcesHubCard(
             .fillMaxWidth()
             .testTag("comprehensive_study_resources_hub_card"),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = null,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
@@ -158,7 +158,7 @@ fun ComprehensiveStudyResourcesHubCard(
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = Color.Transparent,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)),
+                border = null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
@@ -205,13 +205,10 @@ fun ComprehensiveStudyResourcesHubCard(
             // تب‌های دسته‌بندی منابع (قابل اسکرول و خوانا بدون شکستن کلمات و چندخطی شدن ناموزون)
             ScrollableTabRow(
                 selectedTabIndex = selectedCategoryTab,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 contentColor = MaterialTheme.colorScheme.primary,
                 edgePadding = 12.dp,
-                divider = {},
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                modifier = Modifier.fillMaxWidth()
             ) {
                 resourceCategoryTabs.forEachIndexed { index, title ->
                     val isSelected = selectedCategoryTab == index
@@ -348,12 +345,7 @@ private fun ResourceItemCard(
         // پس‌زمینهٔ گرادیانی روی خود کارت می‌نشیند، پس رنگ یکدست کارت شفاف است
         // تا گرادیان دیده شود؛ رنگ پایهٔ گرادیان همان surfaceContainerLow قبلی است.
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        border = BorderStroke(
-            1.dp,
-            if (isOwned) item.badgeColor.copy(alpha = 0.6f)
-            else if (isExpanded) item.badgeColor.copy(alpha = 0.45f)
-            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-        ),
+        border = null,
         modifier = Modifier
             .fillMaxWidth()
             .background(

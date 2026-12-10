@@ -123,8 +123,8 @@ fun ComprehensiveLexiconAndPoetryHubCard(
 
     Surface(
         shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = null,
         modifier = modifier
             .fillMaxWidth()
             .testTag("card_comprehensive_lexicon_poetry_hub")
@@ -301,7 +301,7 @@ fun VocabularyCardItemView(item: VocabularyWordItem) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -388,7 +388,7 @@ fun VocabularyCardItemView(item: VocabularyWordItem) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = pxTone(0xFFEF4444).copy(alpha = 0.1f),
-                            border = BorderStroke(1.dp, pxTone(0xFFEF4444).copy(alpha = 0.3f)),
+                            border = null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
@@ -426,7 +426,7 @@ fun PoemVerseCardItemView(poem: KonkoorPoemVerseItem) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -455,8 +455,8 @@ fun PoemVerseCardItemView(poem: KonkoorPoemVerseItem) {
             // Verse Display
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -493,7 +493,7 @@ fun PoemVerseCardItemView(poem: KonkoorPoemVerseItem) {
             Surface(
                 shape = RoundedCornerShape(10.dp),
                 color = pxTone(0xFFDC2626).copy(alpha = 0.08f),
-                border = BorderStroke(1.dp, pxTone(0xFFDC2626).copy(alpha = 0.25f)),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -513,7 +513,7 @@ fun RhetoricGuideCardItemView(guide: RhetoricTechniqueGuide) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)),
+        border = null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -549,7 +549,7 @@ fun RhetoricGuideCardItemView(guide: RhetoricTechniqueGuide) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)),
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -581,8 +581,8 @@ fun RhetoricGuideCardItemView(guide: RhetoricTechniqueGuide) {
             // Worked Example Verse
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(

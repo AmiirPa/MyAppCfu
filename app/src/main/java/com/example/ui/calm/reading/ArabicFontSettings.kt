@@ -231,7 +231,7 @@ private fun ArabicFontPreview(spec: ArabicFontSpec) {
     Surface(
         shape = RoundedCornerShape(Radius.m),
         color = c.surface,
-        border = BorderStroke(1.dp, c.outlineVariant),
+        border = null,
         modifier = Modifier.fillMaxWidth().padding(top = Space.s).testTag("arabic_font_preview")
     ) {
         Column(Modifier.padding(horizontal = Space.l, vertical = Space.m), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
