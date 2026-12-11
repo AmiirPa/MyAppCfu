@@ -15,9 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.example.R
@@ -34,10 +32,8 @@ import com.example.ui.theme.DiacriticsColorPalette
 object ArabicNaskh {
     /** تنها قلم عربی برنامه (SIL Scheherazade New، مجوز OFL). */
     val family: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        FontFamily(
-            Font(R.font.scheherazade_new, FontWeight.Normal),
-            Font(R.font.scheherazade_new, FontWeight.Bold)
-        )
+        // همان خانوادهٔ پیش‌فرض تنظیمات (با Bold واقعی) تا قلم عربی در درس و بقیهٔ صفحه‌ها یکی باشد
+        com.example.ui.calm.reading.ArabicFontStore.builtInFamily(com.example.ui.calm.reading.ArabicFontChoice.DEFAULT)
     }
 }
 
