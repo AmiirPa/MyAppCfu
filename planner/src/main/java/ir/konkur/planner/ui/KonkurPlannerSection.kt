@@ -50,6 +50,7 @@ import java.util.Locale
  * @param route a deep-link route («focus/12», «plan/20500», «pause», …) to open once; [onRouteConsumed] clears it
  * @param trusted false for a route that came from outside the app (another app's intent): only the read-only routes of
  *   [PlannerRoutes.EXTERNAL] are opened then (audit M15)
+ * @param hostVerseFont the host's Arabic font for verses (see [LocalHostVerseFont])
  * @param active false while the section is composed but not on screen (the host's tab pager builds the page next to the
  *   one shown): the planner's self-opening dialogs (permission explainer, method walkthrough, plan diff, capacity sheet,
  *   messages, «ثبت مشکوک») wait until it is shown, instead of popping up over another tab of the host
@@ -62,12 +63,18 @@ fun KonkurPlannerSection(
     route: String? = null,
     trusted: Boolean = false,
     onRouteConsumed: () -> Unit = {},
-    active: Boolean = true
+    active: Boolean = true,
+    hostVerseFont: androidx.compose.ui.text.font.FontFamily? = null
 ) {
     val ctx = LocalContext.current
     // opening the planner tab pulls what changed in «دروس» (a finished / unticked lesson) right away, not only on resume
     LaunchedEffect(Unit) { ir.konkur.planner.PlannerNs.activate(ctx.applicationContext); ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx.applicationContext) }
     val vm: MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    // the host's tab pager keeps this section composed while the student is on another tab, so neither the first
+    // composition nor ON_RESUME runs when they come back to it: what changed in «دروس» / مرورها meanwhile is pulled now
+    LaunchedEffect(active) {
+        if (active) { ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx.applicationContext); vm.refreshDashboard() }
+    }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
@@ -110,7 +117,8 @@ fun KonkurPlannerSection(
     }
     val backOwner: androidx.activity.OnBackPressedDispatcherOwner = if (active && hostBackOwner != null) hostBackOwner else idleBackOwner
     CompositionLocalProvider(LocalContext provides faCtx, androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
-        LocalPlannerActive provides active, androidx.activity.compose.LocalOnBackPressedDispatcherOwner provides backOwner) {
+        LocalPlannerActive provides active, androidx.activity.compose.LocalOnBackPressedDispatcherOwner provides backOwner,
+        LocalHostVerseFont provides hostVerseFont) {
         // the host screen already sits below the status bar (its header): the planner's own status-bar paddings are 0 here
         Box(modifier.consumeWindowInsets(WindowInsets.statusBars)) {
             val appState by vm.appPrefs.collectAsStateWithLifecycle()
@@ -164,6 +172,12 @@ fun KonkurPlannerSection(
         }
     }
 }
+
+/**
+ * the host app's font for Arabic verses / phrases (its «فونت عبارات عربی» setting), so a verse in the planner looks like
+ * the same verse anywhere else in the app; null = the planner's own verse font
+ */
+val LocalHostVerseFont = compositionLocalOf<androidx.compose.ui.text.font.FontFamily?> { null }
 
 /** false while the planner section is composed off screen (see [KonkurPlannerSection]'s `active`) */
 val LocalPlannerActive = compositionLocalOf { true }

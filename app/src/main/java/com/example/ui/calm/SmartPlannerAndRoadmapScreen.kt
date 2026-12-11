@@ -216,7 +216,9 @@ fun SmartPlannerAndRoadmapScreen(
                 route = plannerRoute?.route,
                 trusted = plannerRoute?.trusted == true,
                 onRouteConsumed = { com.example.planner.bridge.PlannerLaunch.consumeRoute() },
-                active = active
+                active = active,
+                // one Arabic font across the app: verses in the planner use the app's «فونت عبارات عربی»
+                hostVerseFont = com.example.ui.calm.reading.currentArabicFont().verseFamily
             )
         }
         return

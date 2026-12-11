@@ -490,6 +490,8 @@ class AppThemeController(context: Context) {
         themeMode = mode
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
         runCatching { com.example.widget.StudyWidgetProvider.updateAllWidgets(appContext) }
+        // the planner's widgets / session card follow this setting too
+        com.example.planner.bridge.PlannerLaunch.onAppearanceChanged(appContext)
     }
 
     fun selectColorPalette(palette: AppColorPalette) {
@@ -533,6 +535,7 @@ class AppThemeController(context: Context) {
             .remove(KEY_CUSTOM_FONT_PATH)
             .remove(KEY_CUSTOM_FONT_NAME)
             .apply()
+        com.example.planner.bridge.PlannerLaunch.onAppearanceChanged(appContext)
     }
 
     fun updateFontScale(scale: Float) {
@@ -912,6 +915,21 @@ class AppThemeController(context: Context) {
         private const val KEY_FONT_WEIGHT_LEVEL = "font_weight_level_v1"
         private const val KEY_HIGHLIGHT_INTENSITY = "highlight_intensity_v1"
         private const val KEY_WEEK_START_DAY = "week_start_day_v1"
+
+        /** the saved light / dark choice, read without a controller (Konkur planner bridge: widgets, notification cards) */
+        fun storedThemeMode(context: Context): AppThemeMode {
+            val saved = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
+            return AppThemeMode.entries.find { it.name == saved } ?: AppThemeMode.SYSTEM
+        }
+
+        /** the saved built-in Persian font, or null when the student imported a font of their own */
+        fun storedFontPreset(context: Context): BuiltInFontPreset? {
+            val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            if (!prefs.getString(KEY_CUSTOM_FONT_PATH, null).isNullOrBlank()) return null
+            val saved = prefs.getString(KEY_FONT_PRESET, null)
+            return BuiltInFontPreset.entries.find { it.name == saved } ?: BuiltInFontPreset.VAZIRMATN
+        }
     }
 }
 
