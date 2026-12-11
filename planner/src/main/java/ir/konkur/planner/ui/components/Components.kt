@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import ir.konkur.planner.ui.components.PlannerText as Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -382,9 +383,11 @@ fun AutoText(
     val shown = remember(text) { ir.konkur.planner.data.SubjectFa.sep(ir.konkur.planner.data.SubjectFa.clean(text)) }
     val measureStyle = LocalTextStyle.current.merge(drawStyle).let { if (textAlign != null) it.copy(textAlign = textAlign) else it }
     val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
-    val annotated = remember(shown) { androidx.compose.ui.text.AnnotatedString(shown) }
+    // measured exactly as drawn: with the user's Arabic font on Arabic runs (PlannerText)
+    val arStyler = PlannerArabicFont.styler
+    val annotated = remember(shown, arStyler) { PlannerArabicFont.style(androidx.compose.ui.text.AnnotatedString(shown)) }
     androidx.compose.ui.layout.Layout(content = {
-        Text(shown, color = color, textAlign = textAlign, style = drawStyle,
+        Text(annotated, color = color, textAlign = textAlign, style = drawStyle,
             maxLines = if (singleLine) 1 else 2, softWrap = !singleLine, overflow = TextOverflow.Clip)
     }, modifier = modifier) { measurables, c ->
         val child = measurables.first()
