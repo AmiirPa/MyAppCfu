@@ -15,10 +15,10 @@
  },
  "konkur_date_estimate_jalali": "1406/05/30",
  "konkur_date_estimate_gregorian": "2027-08-21",
- "konkur_date_estimate_note_fa": "تاریخ رسمی کنکور ۱۴۰۶ تا ۷ آذر ۱۴۰۵ اعلام نشده. طبق خواست کاربر، مبنا تاریخ برگزاری ۱۴۰۵ (۳۰ مرداد) گرفته شد؛ ۳۰ مرداد ۱۴۰۶ شنبه است و جمعهٔ نزدیک (۲۹ مرداد) تعطیل رسمی است. پیشنهاد: اپ امکان تغییر تاریخ را بدهد و یک «تاریخ محافظه‌کارانه» هم نگه دارد.",
+ "konkur_date_estimate_note_fa": "تخمینی؛ قابل ویرایش؛ با منبع رسمی چک کن. تاریخ رسمی کنکور ۱۴۰۶ تا ۷ آذر ۱۴۰۵ اعلام نشده. طبق خواست کاربر، مبنا تاریخ برگزاری ۱۴۰۵ (۳۰ مرداد) گرفته شد؛ ۳۰ مرداد ۱۴۰۶ شنبه است و جمعهٔ نزدیک (۲۹ مرداد) تعطیل رسمی است. پیشنهاد: اپ امکان تغییر تاریخ را بدهد و یک «تاریخ محافظه‌کارانه» هم نگه دارد.",
  "konkur_date_conservative_jalali": "1406/04/11",
  "konkur_date_conservative_gregorian": "2027-07-02",
- "konkur_date_conservative_note_fa": "برنامهٔ اولیهٔ سنجش برای ۱۴۰۵ اوایل تیر (۱۱-۱۲ تیر) بود؛ اگر ۱۴۰۶ به روال عادی برگردد کنکور حدود اوایل تیر خواهد بود. ۱۱ تیر ۱۴۰۶ جمعه است.",
+ "konkur_date_conservative_note_fa": "تخمینی؛ قابل ویرایش؛ با منبع رسمی چک کن. برنامهٔ اولیهٔ سنجش برای ۱۴۰۵ اوایل تیر (۱۱-۱۲ تیر) بود؛ اگر ۱۴۰۶ به روال عادی برگردد کنکور حدود اوایل تیر خواهد بود. ۱۱ تیر ۱۴۰۶ جمعه است.",
  "source_urls": [
   "https://www.yjc.ir/fa/news/9132127/%D8%B6%D8%B1%D8%A7%DB%8C%D8%A8-%DA%A9%D9%86%DA%A9%D9%88%D8%B1-%DB%B1%DB%B4%DB%B0%DB%B6-%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D8%B4%D8%AF",
   "https://www.tasnimnews.ir/fa/news/1405/07/22/3722464/",
@@ -58,8 +58,8 @@
  ],
  "total_questions": 160,
  "total_minutes": 160,
- "negative_marking_note_fa": null,
- "per_subject_note_fa": "تعداد سؤال هر درس از دفترچه‌های ۱۴۰۵ (منابع غیررسمی متعدد، هم‌خوان با مجموع رسمی ۸۰+۸۰). زمان هر درس «پیشنهادی» و غیررسمی است؛ سنجش فقط زمان کل هر دفترچه را اعلام می‌کند.",
+ "negative_marking_note_fa": "روی جلد دفترچه‌های سؤال ۱۴۰۵ آمده: «این آزمون نمره منفی دارد». قاعدهٔ رایج: هر پاسخ درست ۳ امتیاز، هر پاسخ غلط ۱ امتیاز منفی و سؤال بی‌پاسخ صفر؛ قابل ویرایش؛ با منبع رسمی چک کن.",
+ "per_subject_note_fa": "تعداد سؤال هر درس از دفترچه‌های ۱۴۰۵ است و با مجموع رسمی ۸۰+۸۰ می‌خواند. روی جلد دفترچه‌های ۱۴۰۵ زمان هر درس هم آمده است: ریاضی ۳۰، ادبیات ۳۰، علوم اجتماعی و روان‌شناسی با هم ۲۵، عربی ۲۰، تاریخ و جغرافیا با هم ۲۰، فلسفه و منطق ۲۰ و اقتصاد ۱۵ دقیقه. تقسیم زمانِ مشترک دو درس برآورد اپ است. زمان‌های ۱۴۰۶ هنوز اعلام نشده.",
  "coefficients_total": 38,
  "subjects": [
   {
@@ -506,16 +506,18 @@
    "grade12_start_jalali": "1406/03/02",
    "grade12_end_jalali": "1406/03/31",
    "estimate": true,
-   "note_fa": "برنامه خرداد ۱۴۰۶ هنوز منتشر نشده؛ برآورد بر اساس برنامه اولیهٔ ۱۴۰۵ (۳ تا ۳۱ خرداد) است. ۱۴۰۵ به‌دلیل شرایط خاص به ۲۱ تیر–۱۲ مرداد منتقل شد."
+   "note_fa": "تخمینی؛ قابل ویرایش؛ با منبع رسمی چک کن. برنامه خرداد ۱۴۰۶ هنوز منتشر نشده؛ برآورد بر اساس برنامه اولیهٔ ۱۴۰۵ (۳ تا ۳۱ خرداد) است. ۱۴۰۵ به‌دلیل شرایط خاص به ۲۱ تیر–۱۲ مرداد منتقل شد."
   },
-  "sabeghe_weight_note_fa": "سوابق ۶۰٪ (یازدهم ۱۷٪ + دوازدهم ۴۳٪) با تأثیر قطعی. فقط نمرات آزمون‌های نهایی خرداد سابقه محسوب می‌شوند؛ امتحانات شهریور و دی در سوابق اثر ندارند. ترمیم/ایجاد سابقه فقط در نوبت خرداد. از سال تحصیلی ۱۴۰۴-۱۴۰۵ ترمیم اولی می‌تواند تک‌درس یا همه دروس باشد؛ ترمیم مجدد (کسانی که از خرداد ۱۴۰۳ به بعد ترمیم کرده‌اند) بدون محدودیت دفعات ولی با انتخاب همهٔ دروس نهایی آن پایه؛ نمرهٔ ترمیم (نه بالاترین نمره) ملاک است و غیبت در یک درس، کل آن نوبت ترمیم را بی‌اثر می‌کند. ثبت‌نام ترمیم ۱۴۰۵: ۲ تا ۲۰ تیر در my.medu.ir / my.sanjesh.org؛ هزینه هر درس ۹۵۰ هزار ریال.",
+  "sabeghe_weight_note_fa": "سوابق ۶۰٪ (یازدهم ۱۷٪ + دوازدهم ۴۳٪) با تأثیر قطعی. فقط نمرات آزمون‌های نهایی خرداد سابقه محسوب می‌شوند؛ امتحانات شهریور و دی در سوابق اثر ندارند. ترمیم/ایجاد سابقه فقط در نوبت خرداد. از سال تحصیلی ۱۴۰۴-۱۴۰۵ ترمیم اولی می‌تواند تک‌درس یا همه دروس باشد؛ ترمیم مجدد (کسانی که از خرداد ۱۴۰۳ به بعد ترمیم کرده‌اند) بدون محدودیت دفعات ولی با انتخاب همهٔ دروس نهایی آن پایه؛ آخرین نمرهٔ هر درس، نه بالاترین نمره، ملاک است. غیبت: در ترمیم مجدد، نمرهٔ درسی که در آن غایب بوده‌ای صفر حساب می‌شود؛ در ترمیم بار اول، غیبت در درسِ انتخاب‌شده سابقهٔ معتبر قبلی همان درس را نگه می‌دارد، طبق شیوه‌نامهٔ ابلاغی تیر ۱۴۰۵. ثبت‌نام ترمیم ۱۴۰۵: ۲ تا ۲۰ تیر در my.medu.ir / my.sanjesh.org؛ هزینه هر درس ۹۵۰ هزار ریال.",
   "sources": [
    "https://ino.school/blog/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%A2%DB%8C-%D9%86%D9%88-507/",
    "https://kanoon.shop/emtehan-nahaei/",
    "https://www.khabaronline.ir/news/2268392/",
    "http://www.tasnimnews.ir/fa/news/1405/04/23/3647285/",
    "https://www.mehrnews.com/news/6838466/",
-   "https://khabarfarsi.com/u/250187381"
+   "https://khabarfarsi.com/u/250187381",
+   "https://www.mojnews.com/fa/tiny/news-718267",
+   "https://snn.ir/fa/news/1420840/"
   ]
  },
  "farhangian": {
@@ -526,7 +528,12 @@
     "questions": 20,
     "minutes": 40,
     "coefficient": 3,
-    "sources_fa": "فاقد منبع (درک متن، استدلال منطقی، طبقه‌بندی، مقایسه کمّی، مسائل عددی)"
+    "sources_fa": "فاقد منبع (درک متن، استدلال منطقی، طبقه‌بندی، مقایسه کمّی، مسائل عددی)",
+    "questions_minutes_status": "official_1405_booklet_603",
+    "questions_minutes_sources": [
+     "https://quantumedu.ir/uploads/konkur/konkur-ensani-1405.pdf",
+     "https://iranestekhdam.ir/storage/medias/2026-01-11/1768130153_Farhangian-Ekhtesasi-1404.pdf"
+    ]
    },
    {
     "id": "talim_tarbiat",
@@ -534,7 +541,17 @@
     "questions": 20,
     "minutes": 20,
     "coefficient": 2,
-    "sources_fa": "سه فصل اول «مهارت معلمی» (محسن قرائتی) + دین و زندگی ۱ انسانی (کد ۱۱۰۲۰۵، بخش دوم درس ۹ تا ۱۴، ص ۹۶-۱۵۸) + دین و زندگی ۲ انسانی (کد ۱۱۱۲۰۵، درس ۱۶ تا ۱۸، ص ۱۹۶-۲۳۰)"
+    "sources_fa": "سه فصل اول «مهارت معلمی» محسن قرائتی + دین و زندگی ۱ انسانی، کد ۱۱۰۲۰۵، چاپ ۱۴۰۲، بخش دوم درس ۹ تا ۱۴، ص ۹۶-۱۵۸ + دین و زندگی ۲ انسانی، کد ۱۱۱۲۰۵، چاپ ۱۴۰۳، بخش دوم درس ۱۶ تا ۱۸، ص ۱۹۶-۲۳۰؛ طبق دفترچهٔ ۱۴۰۵. منبع ۱۴۰۶ هنوز اعلام نشده.",
+    "questions_minutes_status": "official_1405_booklet_603",
+    "questions_minutes_sources": [
+     "https://quantumedu.ir/uploads/konkur/konkur-ensani-1405.pdf",
+     "https://iranestekhdam.ir/storage/medias/2026-01-11/1768130153_Farhangian-Ekhtesasi-1404.pdf"
+    ],
+    "sources_status": "official_1405_verified; 1406_not_announced",
+    "sources_refs": [
+     "https://dl.konkur.in/2025/12/Farhangian1405-[konkur.in].pdf",
+     "https://iranestekhdam.ir/storage/medias/2026-05-18/1779078392_NOTESar1405_v1.pdf"
+    ]
    }
   ],
   "uses_konkur_booklet": true,
@@ -544,7 +561,7 @@
    "sabeghe": 50,
    "shayestegi_interview": 25
   },
-  "interview_invite_rule_fa": "معرفی چندبرابر ظرفیت به ارزیابی شایستگی منحصراً بر اساس نمره کل کنکور + آزمون تربیت معلم؛ حداقل تراز ۵۰۰۰ در هر دو و حداقل ۵۰٪ نمره ارزیابی شایستگی الزامی.",
+  "interview_invite_rule_fa": "در ۱۴۰۵، طبق مصوبهٔ شورای عالی انقلاب فرهنگی که فقط برای همان سال است، معرفی چندبرابر ظرفیت به ارزیابی شایستگی بر اساس سه مؤلفه بود: آزمون سراسری، آزمون اختصاصی تربیت معلم و سوابق تحصیلی. حداقل ۵۰۰۰؛ با دفترچه رسمی چک کن. حداقل ۵۰٪ نمرهٔ ارزیابی شایستگی هم لازم بود. قاعدهٔ ۱۴۰۶ هنوز اعلام نشده.",
   "extra_stages_fa": [
    "ارزیابی شایستگی معلمی (عمومی و تخصصی؛ مصاحبه/کانون ارزیابی) توسط آموزش‌وپرورش",
    "بررسی صلاحیت عمومی (گزینش)",
@@ -556,7 +573,21 @@
    "https://iranestekhdam.ir/storage/medias/2026-05-18/1779078392_NOTESar1405_v1.pdf",
    "https://8meduct.cfu.ac.ir/data/cnf1777373317/uploads/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87_%D8%B1%DB%8C%D8%B2%DB%8C_%D8%AF%D8%B1_%D8%B1%D9%88%D8%B2%D9%87%D8%A7%DB%8C_%D9%86%D8%B2%D8%AF%DB%8C%DA%A9_%D8%A2%D8%B2%D9%85%D9%88%D9%86_%D8%B3%D8%B1%D8%A7%D8%B3%D8%B1%DB%8C.pdf",
    "https://ana.ir/fa/news/1076547/"
-  ]
+  ],
+  "interview_invite_rule_scope": "1405_council_ruling_3_components; 1406_not_announced",
+  "interview_invite_sources": [
+   "https://daftarvakil.ir/%d9%82%d9%88%d8%a7%d9%86%db%8c%d9%86-%d9%88-%d9%85%d8%b5%d9%88%d8%a8%d8%a7%d8%aa/212557/",
+   "https://www.mehrnews.com/news/6965995",
+   "https://farhangianpress.ir/%D9%BE%D8%B0%DB%8C%D8%B1%D8%B4-%D8%AF%D8%A7%D9%86%D8%B4%DA%AF%D8%A7%D9%87-%D9%81%D8%B1%D9%87%D9%86%DA%AF%DB%8C%D8%A7%D9%86-%D8%AF%D8%B1-%D8%B3%D8%A7%D9%84-%DB%B1%DB%B4%DB%B0%DB%B5-%D8%AA%D8%BA%DB%8C/",
+   "https://dl.konkur.in/2025/12/Farhangian1405-[konkur.in].pdf"
+  ],
+  "final_shares_status": "official_1405_verified; 1406_not_announced",
+  "final_shares_sources": [
+   "https://dl.konkur.in/2025/12/Farhangian1405-[konkur.in].pdf",
+   "https://www.khabaronline.ir/news/2261176",
+   "https://cfu.ac.ir/azarbaijangharbi/fa/news/281834"
+  ],
+  "booklet_split_note_fa": "طبق جلد دفترچهٔ سؤال ۱۴۰۵ گروه انسانی، کد ۶۰۳: تعلیم و تربیت اسلامی ۲۰ سؤال در ۲۰ دقیقه و هوش و استعداد معلمی ۲۰ سؤال در ۴۰ دقیقه؛ جمعاً ۴۰ سؤال در ۶۰ دقیقه. دفترچهٔ ۱۴۰۴ هم همین تقسیم را داشت. ۱۴۰۶ اعلام نشده."
  },
  "past_konkur_booklets": [
   {
@@ -763,5 +794,18 @@
   "https://www.aligebra.com/konkur/ensani/",
   "https://www.bargdanesh.ir/konkur",
   "https://abolfazlfatemi.ir/arshiv-soalat.html"
- ]
+ ],
+ "negative_marking": {
+  "correct": 3,
+  "wrong": -1,
+  "blank": 0,
+  "status": "editable_check_official",
+  "booklet_wording_source": "https://quantumedu.ir/uploads/konkur/konkur-ensani-1405.pdf",
+  "weights_source": "https://mag.tamland.com/تعداد-سوالات-کنکور-۱۴۰۵-چقدر-است؟-جزئی"
+ },
+ "per_subject_sources": [
+  "https://quantumedu.ir/uploads/konkur/konkur-ensani-1405.pdf",
+  "https://www.aligebra.com/konkur/ensani/dakhel-1405/"
+ ],
+ "konkur_date_status": "not_announced_estimate_editable"
 }
