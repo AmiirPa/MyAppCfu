@@ -404,7 +404,9 @@ class Planner(private val data: StudyData, private val sectionsApplied: Boolean 
     }
 
     /** v13.1: with [PlanSettings.fitAll] the FitAll solver (scaled durations, every lesson in every pass) runs [planOnce] */
-    fun plan(input: PlanInput): PlanResult = delegate(input)?.plan(input) ?: (if (input.settings.fitAll) FitAll.plan(this, input) else planOnce(input)).let { r ->
+    fun plan(input: PlanInput): PlanResult = delegate(input)?.plan(input) ?: (if (input.settings.fitAll) FitAll.plan(this, input) else planOnce(input)).let { r0 ->
+        // MyAppCfu 2026-12-11: sessions start on whole 5 minutes inside the study windows ([TimeGrid]; «۱۶:۱۱ تا ۱۶:۴۵» → «۱۶:۱۵ تا ۱۶:۴۹»)
+        val r = runCatching { TimeGrid.snap(r0) { day -> dayInfo(day, input).windows } }.getOrDefault(r0)
         // v15.2: the plain coverage numbers (first read, short reviews, passes 2..4, the lessons that do not fit) ride on the stats
         runCatching { r.copy(stats = r.stats.copy(syllabus = Coverage.of(r, input, data))) }.getOrDefault(r)
     }

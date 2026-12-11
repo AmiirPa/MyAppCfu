@@ -69,6 +69,8 @@ fun KonkurPlannerSection(
     val ctx = LocalContext.current
     // opening the planner tab pulls what changed in «دروس» (a finished / unticked lesson) right away, not only on resume
     LaunchedEffect(Unit) { ir.konkur.planner.PlannerNs.activate(ctx.applicationContext); ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx.applicationContext) }
+    // MyAppCfu: once, when exact alarms / the battery exemption are missing — what makes session notifications late
+    if (active) ir.konkur.planner.notify.DeliveryPrompt()
     val vm: MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     // the host's tab pager keeps this section composed while the student is on another tab, so neither the first
     // composition nor ON_RESUME runs when they come back to it: what changed in «دروس» / مرورها meanwhile is pulled now

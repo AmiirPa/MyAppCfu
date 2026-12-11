@@ -5,14 +5,18 @@
   - Every component is enabled only on API 26+ (@bool/kp_planner_enabled, values-v26), so the host can keep minSdk 24.
   - Play-policy-sensitive features (overlay island, usage stats, device admin, accessibility, notification listener, call
     screening, full-screen intent, promoted notifications) stay OFF until the student turns each one on inside the planner;
-    the planner then sends the student to the matching system screen. USE_EXACT_ALARM is not requested: exact alarms use
-    SCHEDULE_EXACT_ALARM with a canScheduleExactAlarms() check and an inexact fallback.
+    the planner then sends the student to the matching system screen. Exact alarms: USE_EXACT_ALARM (Android 13+, see below)
+    or SCHEDULE_EXACT_ALARM (Android 12), always behind a canScheduleExactAlarms() check with a Doze-proof inexact fallback.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- MyAppCfu 2026-12-11: session start / end alarms are the planner's core (alarm-clock-like) function. USE_EXACT_ALARM
+         (Android 13+) is granted at install, so the start / end notifications are exact even when «Alarms & reminders» was
+         never switched on (Android 14+ denies SCHEDULE_EXACT_ALARM by default); SCHEDULE_EXACT_ALARM stays for Android 12. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
