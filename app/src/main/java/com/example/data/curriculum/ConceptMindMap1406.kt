@@ -25,10 +25,26 @@ data class ConceptMap(
     val lessonId: String,
     val rootLabel: String,
     val rootDetail: String,
-    val branches: List<ConceptBranch>
+    val branches: List<ConceptBranch>,
+    /** true = از نقشهٔ دست‌نویس [HandConceptMap] ساخته شده (برچسب‌ها جملهٔ کامل‌اند و بریده نمی‌شوند). */
+    val handAuthored: Boolean = false
 ) {
     val leafCount: Int get() = branches.sumOf { it.leaves.size }
 }
+
+/** یک شاخهٔ نقشهٔ دست‌نویس: عنوان کوتاه + ۲ تا ۴ برگ که هر کدام یک جملهٔ کوتاهِ کامل است. */
+data class HandConceptBranch(val title: String, val leaves: List<String>)
+
+/**
+ * نقشهٔ مفهومیِ دست‌نویسِ یک درس (tools/conceptmap/<group>.py ← gen.py ← conceptmap/ConceptMapData_<group>.kt):
+ * ایدهٔ مرکزی یک جملهٔ کامل، ۳ تا ۶ شاخه با سلسله‌مراتب واقعی مفهوم (نه فقط عنوان گام‌ها) و منبع.
+ */
+data class HandConceptMap(
+    val lessonId: String,
+    val central: String,
+    val source: String,
+    val branches: List<HandConceptBranch>
+)
 
 object ConceptMindMap1406 {
 
@@ -37,6 +53,11 @@ object ConceptMindMap1406 {
     const val ROOT_LABEL_MAX = 30
     const val BRANCH_LABEL_MAX = 26
     const val LEAF_LABEL_MAX = 24
+
+    /** سقف طول برای نقشه‌های دست‌نویس: جمله‌ها کامل‌اند و هرگز بریده نمی‌شوند (نما متن را می‌شکند، نه می‌بُرد). */
+    const val HAND_ROOT_MAX = 80
+    const val HAND_BRANCH_MAX = 30
+    const val HAND_LEAF_MAX = 72
 
     private val palette = listOf(
         0xFF2563EB, 0xFF059669, 0xFFD97706, 0xFF7C3AED, 0xFFE11D48, 0xFF0891B2
@@ -54,6 +75,7 @@ object ConceptMindMap1406 {
     }
 
     fun build(lesson: ZeroLesson): ConceptMap {
+        com.example.data.curriculum.conceptmap.ConceptMapData1406.forLesson(lesson.id)?.let { return fromHand(lesson, it) }
         val all = lesson.steps.filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }
         val concept = all.filter { isConceptStep(it) }.ifEmpty { all }
         val curated = MnemonicPurge1406.visibleCurated(lesson).firstOrNull()
@@ -101,6 +123,22 @@ object ConceptMindMap1406 {
             branches = branches.take(MAX_BRANCHES)
         )
     }
+
+    /** نقشهٔ دست‌نویس، بی‌بُرش: برچسب هر برگ همان جملهٔ کامل است و لمس برگ شاخه و منبع را نشان می‌دهد. */
+    internal fun fromHand(lesson: ZeroLesson, h: HandConceptMap): ConceptMap = ConceptMap(
+        lessonId = lesson.id,
+        rootLabel = h.central,
+        rootDetail = lesson.title.trim() + "\nمنبع: " + h.source,
+        branches = h.branches.take(MAX_BRANCHES).mapIndexed { i, b ->
+            ConceptBranch(
+                label = b.title,
+                detail = b.leaves.joinToString("\n") { "• $it" },
+                colorHex = palette[i % palette.size],
+                leaves = b.leaves.take(MAX_LEAVES).map { ConceptLeaf(it, "${b.title} — منبع: ${h.source}") }
+            )
+        },
+        handAuthored = true
+    )
 
     // ───────────────────────────── برگ‌ها ─────────────────────────────
 
