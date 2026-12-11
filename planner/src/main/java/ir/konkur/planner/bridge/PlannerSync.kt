@@ -101,6 +101,22 @@ object PlannerSync {
         look
     }.getOrNull()
 
+    /**
+     * the host app's Persian font as a planner font id («vazirmatn», «estedad», «shabnam», or «file:/…» for «نون» / an
+     * imported font); null without a host or when it cannot be read
+     */
+    fun hostFontId(ctx: Context): String? = hostAppearance(ctx)?.font?.takeIf { it.isNotBlank() }
+
+    /** true inside the host app (a [PlannerHost] is installed) */
+    fun hosted(ctx: Context): Boolean = runCatching { host(ctx) != null }.getOrDefault(false)
+
+    /**
+     * the Typeface every non-Compose planner surface (focus overlays, island preview, widgets) draws text with: the host
+     * app's Persian font, else the planner's Vazirmatn — never the phone's default font
+     */
+    fun appTypeface(ctx: Context, weight: Int): android.graphics.Typeface =
+        ir.konkur.planner.art.Fonts.get(ctx, hostFontId(ctx) ?: "vazirmatn", weight)
+
     /** tests / hosts that prefer code over manifest meta-data */
     fun install(host: PlannerHost?) { override = host; linkCache.clear(); nameCache.clear() }
 
