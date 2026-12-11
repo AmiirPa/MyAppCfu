@@ -31,6 +31,17 @@ object Fonts {
     fun get(ctx: Context, family: String, weight: Int): Typeface {
         val key = "$family/$weight/${if (family == "custom") customPath else ""}"
         cache[key]?.let { return it }
+        // the host app's «فونت عبارات عربی» fonts (res/font of the app module) — [HostArabicFont]
+        HostArabicFont.resName(family, weight)?.let { n ->
+            val rid = ctx.resources.getIdentifier(n, "font", ctx.packageName)
+            val base = if (rid != 0) runCatching { ctx.resources.getFont(rid) }.getOrNull() else null
+            val tf = when {
+                base == null -> if (weight >= 2) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                weight >= 2 && !n.endsWith("_bold") -> Typeface.create(base, Typeface.BOLD)
+                else -> base
+            }
+            cache[key] = tf; return tf
+        }
         pathOf(family)?.let { p ->
             val base = fromFile(p) ?: return get(ctx, "vazirmatn", weight)
             val tf = if (weight >= 2) Typeface.create(base, Typeface.BOLD) else base

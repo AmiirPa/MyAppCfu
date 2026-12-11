@@ -366,9 +366,14 @@ object Notifications {
         b.setContentText(rtl(NotifStd.shortName(ShortText.clean(lines.name))))
         val sub = listOfNotNull(lines.range, left).joinToString("، ")
         // v14: the notification's own Persian / Arabic font and colours («مثل ویجت» when not set) — [ir.konkur.planner.art.TypoResolve]
-        val family = ir.konkur.planner.art.TypoResolve.notifFa(a.typo, FontPick.family(a))
+        // 2026-12-12: the Arabic runs in the app setting «فونت عبارات عربی» (HostArabicFont; the planner's own nAr / wAr / verse
+        // picks are retired). With «فونت گوشی» for Persian and Arabic in the text, the card is still drawn as bitmaps (Persian in
+        // the phone font) — the standard template cannot carry a custom font: a TypefaceSpan(Typeface) is not parcelled to SystemUI.
+        val arId = FontPick.arabic(ctx)
+        val hasAr = arId != "system" && (listOf(lines.title, lines.name, lines.range.orEmpty()) + lines.details).any { ir.konkur.planner.art.ArabicRuns.hasMarks(it) }
+        val family = ir.konkur.planner.art.TypoResolve.notifFa(a.typo, FontPick.family(a)) ?: (if (hasAr) "system" else null)
         NotifFace.typo = NotifFace.TypoNow(ir.konkur.planner.art.TypoResolve.notifFaColor(a.typo),
-            runCatching { ir.konkur.planner.art.Fonts.get(ctx, ir.konkur.planner.art.TypoResolve.notifAr(a.typo, FontPick.verse(a)), 0) }.getOrNull(),
+            runCatching { ir.konkur.planner.art.Fonts.get(ctx, arId, 0) }.getOrNull(),
             ir.konkur.planner.art.TypoResolve.notifArColor(a.typo).takeIf { a.typo.nArColor != null || a.typo.wArColor != null })
         val faced = family != null && runCatching {
             val (small, big) = NotifFace.views(ctx, tidy, family, FontPick.scale(a), FontPick.weight(a), listOfNotNull(left), lines)

@@ -216,12 +216,17 @@ object W4 {
         val allSt = a.styles["w:all"]; val kindSt = a.styles[WidgetStyles.kindKey4(kind)]; val instSt = id?.takeIf { it >= 0 }?.let { a.styles[WidgetStyles.idKey(it)] }
         val fam = if (override != null) (override.font?.takeIf { it != "app" } ?: typo.wFa ?: pick ?: sp.family)
             else ir.konkur.planner.art.TypoResolve.widgetFa(typo, allSt, kindSt, instSt, pick, sp.family.takeIf { st.font == null || st.font == "app" } ?: appFont)
-        val verseFam = if (override != null) (override.verseFont ?: typo.wAr ?: ir.konkur.planner.notify.FontPick.verse(a))
-            else ir.konkur.planner.art.TypoResolve.widgetAr(typo, kindSt, instSt, allSt, ir.konkur.planner.notify.FontPick.verse(a))
+        // 2026-12-12 one Arabic font everywhere: the Arabic runs follow the app setting «فونت عبارات عربی» (HostArabicFont);
+        // the old per-widget / all-widgets / v12 verse picks are no longer read
+        val verseFam = ir.konkur.planner.notify.FontPick.arabic(ctx)
         val faColor = ir.konkur.planner.art.TypoResolve.widgetFaColor(typo, st.textColor)
         val arColor = ir.konkur.planner.art.TypoResolve.widgetArColor(typo, st.textColor).takeIf { typo.wArColor != null }
         // a font is always drawn as a bitmap (launchers ignore @font in RemoteViews); only «فونت گوشی» with no choice keeps TextViews
-        val bmpOn = (pick != null || typo.wFa != null || typo.wAr != null || (st.font != null && st.font != "app") || st.verseFont != null || st.transFont != null) && W4Text.supported()
+        val bmpOld = pick != null || typo.wFa != null || (st.font != null && st.font != "app") || st.transFont != null
+        // «فونت گوشی» for Persian: still drawn as bitmaps (Persian in the phone font) so the Arabic runs can take the app's
+        // Arabic font — a RemoteViews TextView cannot be given a custom Typeface (setTypeface is not remotable)
+        val arBmp = !bmpOld && verseFam != "system"
+        val bmpOn = (bmpOld || arBmp) && W4Text.supported()
         if (fam == "custom") ir.konkur.planner.art.Fonts.customPath = a.customFontPath
         val fg = faColor ?: sp.fg
         val useAuto = sp.auto && faColor == null
@@ -229,7 +234,7 @@ object W4 {
             sp.bg, sp.alpha, sp.radius, sp.dense, sp.dark, sp.hidden, sp.arabic,
             useAuto, night.fg, Col.a(night.fg, 0.66f), night.bg,
             a.status("done"), a.status("partial"), a.status("missed"), a.status("running"),
-            fam, if (st.weight != null) sp.weight else ir.konkur.planner.notify.FontPick.weight(a), bmpOn, verseFam, st.transFont, arColor)
+            if (arBmp) "system" else fam, if (st.weight != null) sp.weight else ir.konkur.planner.notify.FontPick.weight(a), bmpOn, verseFam, st.transFont, arColor)
     }
 
     /* ------------------------------------------------------------------ intents */
@@ -1102,7 +1107,7 @@ object W4 {
         // (translation hidden, tap → the full text) · only then a word-boundary cut WITH «…»
         val a = ir.konkur.planner.data.FocusState.app(b.ctx)
         // v13.1: the widget's own «فونت آیه» (per widget, incl. imported fonts «file:…»), else the app-wide verse font
-        val verseFam = l.verseFont ?: ir.konkur.planner.notify.FontPick.verse(a)
+        val verseFam = ir.konkur.planner.notify.FontPick.verse(b.ctx) // the app's «فونت عبارات عربی» (quran switch → Amiri Quran)
         val verseSp = 16f * ir.konkur.planner.notify.FontPick.verseScale(a)
         val transSp = if (b.rows >= 2) 15f else 13.5f
         val room = b.remaining() - (if (l.on("source") && q.source.isNotBlank()) b.lineBmp(11f) + b.dp(2f) else 0f)
