@@ -225,10 +225,17 @@ val SubjectColorMap: Map<String, Color> = mapOf(
 object SubjectColors {
     /** subject id → ARGB chosen by the student (AppPrefs.subjectColors), set by the app and the widget renderer */
     @Volatile var overrides: Map<String, Int> = emptyMap()
+    /**
+     * integration: planner subject id → the HOST app's colour of the same subject (its lesson lists), so one subject has
+     * one colour across the app; filled by [ir.konkur.planner.bridge.PlannerSync.applyHostLook]. The student's own
+     * planner colour ([overrides]) still wins.
+     */
+    @Volatile var host: Map<String, Int> = emptyMap()
 }
 fun subjectColor(id: String?): Color {
     if (id == null || id == "all") return Color(0xFF5E6B7E)
     SubjectColors.overrides[id]?.let { return Color(it) }
+    SubjectColors.host[id]?.let { return Color(it) }
     SubjectColorMap[id]?.let { return it }
     val i = known.indexOf(id).takeIf { it >= 0 } ?: (id.hashCode() and 0x7fffffff)
     return SubjectPalette[i % SubjectPalette.size]
@@ -238,6 +245,17 @@ fun subjectArgb(id: String?): Int = subjectColor(id).toArgb()
 
 /** Accent pair as ARGB for widgets / notifications: Material You accents when dynamic colour is on (Android 12+). */
 fun accentArgb(ctx: android.content.Context, a: ir.konkur.planner.data.AppPrefs): Pair<Int, Int> {
+    // integration: inside the host the colour theme is the host's («ظاهر»: its palette or the wallpaper colours), so the
+    // widgets and notification cards carry the same colours as the app instead of the planner's old accent setting
+    val host = runCatching { ir.konkur.planner.bridge.PlannerSync.hostAppearance(ctx) }.getOrNull()
+    if (host != null) {
+        if (host.dynamicColor && android.os.Build.VERSION.SDK_INT >= 31) {
+            val r = ctx.resources
+            return r.getColor(android.R.color.system_accent1_500, null) to r.getColor(android.R.color.system_accent3_400, null)
+        }
+        val h1 = host.accent
+        if (h1 != null) return h1 to (host.accent2 ?: h1)
+    }
     if (a.dynamicColor && android.os.Build.VERSION.SDK_INT >= 31) {
         val r = ctx.resources
         return r.getColor(android.R.color.system_accent1_500, null) to r.getColor(android.R.color.system_accent3_400, null)
@@ -315,7 +333,9 @@ fun KonkurThemeHosted(status: Map<String, Int> = ir.konkur.planner.data.AppPrefs
     val cs = MaterialTheme.colorScheme
     val dark = cs.background.luminance() < 0.5f
     val g1 = Color(ir.konkur.planner.art.Col.fillForWhite(cs.primary.toArgb()))
-    val g2 = Color(ir.konkur.planner.art.Col.fillForWhite(cs.tertiary.toArgb()))
+    // the host's accent is one colour with only a hint of its tertiary (like its own progress bars / buttons), not a
+    // two-hue planner gradient; both ends stay dark enough for white text
+    val g2 = lerp(g1, Color(ir.konkur.planner.art.Col.fillForWhite(cs.tertiary.toArgb())), 0.22f)
     fun st(k: String) = Color(status[k] ?: ir.konkur.planner.data.AppPrefs.DEFAULT_STATUS[k] ?: 0xFF888888.toInt())
     val k = KColors(g1, g2, st("done"), st("partial"), st("missed"), cs.surfaceContainerLow, Color.Transparent, dark, false,
         st("running"), st("tested"), st("untested"), false)

@@ -94,6 +94,8 @@ fun KCard(
     modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, gradient: Boolean = false, accent: Color? = null,
     padding: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit
 ) {
+    // integration: inside the host app every planner card is the app's own card (same surface, corners, border, press)
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Card(modifier, onClick, gradient, padding, content); return }
     val k = LocalK.current
     val shape = RoundedCornerShape(24.dp)
     val src = remember { MutableInteractionSource() }
@@ -130,6 +132,8 @@ fun SectionCard(modifier: Modifier = Modifier, title: String? = null, icon: Imag
  */
 @Composable
 fun IconBadge(icon: ImageVector, color: Color = Color.Unspecified, size: Dp = 36.dp) {
+    // integration: the app's own icon tile (its accent, or the caller's colour) instead of the planner's rainbow badges
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.IconTile(icon, color, size); return }
     val hue = if (color != Color.Unspecified) color else IconHues.of(icon.name)
     val still = reduceMotion()
     val pop = remember(icon.name) { androidx.compose.animation.core.Animatable(if (still) 1f else 0.55f) }
@@ -154,6 +158,7 @@ object IconHues {
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.SectionTitle(text, modifier, action); return }
     Row(modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp, start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         AutoText(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         action?.invoke()
@@ -162,6 +167,8 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composab
 
 @Composable
 fun ScreenHeader(title: String, subtitle: String? = null, onBack: (() -> Unit)? = null, icon: ImageVector? = null, actions: @Composable RowScope.() -> Unit = {}) {
+    // integration: the app's own header of inner screens (its back button, title and subtitle styles)
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Header(title, subtitle, onBack, actions); return }
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
             FilledTonalIconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "بازگشت")  /* v8b: AutoMirrored already points it right in RTL; the extra flip pointed it back left */ }
@@ -179,6 +186,7 @@ fun ScreenHeader(title: String, subtitle: String? = null, onBack: (() -> Unit)? 
 
 @Composable
 fun GradientButton(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, height: Dp = 56.dp, enabled: Boolean = true, onClick: () -> Unit) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.PrimaryButton(text, modifier, icon, enabled, onClick); return }
     val k = LocalK.current
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
@@ -213,6 +221,7 @@ fun BigActionButton(text: String, color: Color, icon: ImageVector?, modifier: Mo
 
 @Composable
 fun StatusPill(text: String, color: Color, modifier: Modifier = Modifier) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Pill(text, color.inkOnTint(0.12f), modifier); return }
     AutoText(text, color = color.inkOnTint(0.14f), style = MaterialTheme.typography.labelMedium,
         modifier = modifier.clip(CircleShape).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 4.dp))
 }
@@ -321,6 +330,7 @@ fun PermissionExplainDialog(title: String, text: String, confirm: String = "اد
 
 @Composable
 fun EmptyState(icon: ImageVector, title: String, text: String, modifier: Modifier = Modifier) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Empty(icon, title, text, modifier); return }
     Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // v9 row 57: colored disc, white glyph, slow float (static with «حذف انیمیشن‌ها»)
         val hue = IconHues.of(icon.name)

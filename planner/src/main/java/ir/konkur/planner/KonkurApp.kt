@@ -62,6 +62,8 @@ object KonkurApp {
         // v9: digit mode before anything formats a number (widgets / receivers start the process too)
         // integration: Persian digits everywhere, like the host app (the digit choice is the host's)
         ir.konkur.engine.Fa.englishDigits = false
+        // integration: then the host app's own «اعداد فارسی», «شروع هفته» and subject colours (one app, one set of settings)
+        runCatching { ir.konkur.planner.bridge.PlannerSync.applyHostLook(app) }
         runCatching { Notifications.createChannels(app) }
         // merge: the planner's launcher shortcuts on the app's single icon (dynamic, so they carry the install token)
         runCatching { PlannerShortcuts.publish(app) }

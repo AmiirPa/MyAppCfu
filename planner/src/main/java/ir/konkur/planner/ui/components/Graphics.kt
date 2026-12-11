@@ -52,7 +52,19 @@ object Pct {
 
 /** v10: one icon per subject, used with [subjectColor] everywhere a subject is drawn */
 object SubjectIcons {
-    fun of(id: String?): ImageVector = when (id) {
+    /** integration: the host app's icon of a host subject id (set while the planner is shown inside the host); null = own icons */
+    @Volatile var host: ((String) -> ImageVector?)? = null
+
+    fun of(id: String?): ImageVector {
+        val h = host
+        if (h != null) {
+            val hostId = ir.konkur.planner.bridge.PlannerLinkRules.hostSubjectOfPlannerSubject(id)
+            if (hostId != null) runCatching { h(hostId) }.getOrNull()?.let { return it }
+        }
+        return own(id)
+    }
+
+    private fun own(id: String?): ImageVector = when (id) {
         "literature" -> Icons.Filled.HistoryEdu
         "arabic" -> Icons.Filled.Translate
         "math" -> Icons.Filled.ShowChart
@@ -93,6 +105,10 @@ object StateIcons {
 /** subject colour + icon as a round gradient badge (white glyph on the subject fill, ≥ 4.6:1) */
 @Composable
 fun SubjectBadge(subjectId: String?, size: Dp = 32.dp, modifier: Modifier = Modifier) {
+    // integration: the app's own subject badge (its icon and colour for the same subject) when it knows the subject
+    val kit = ir.konkur.planner.bridge.LocalPlannerUi.current
+    val hostId = ir.konkur.planner.bridge.PlannerLinkRules.hostSubjectOfPlannerSubject(subjectId)
+    if (kit != null && hostId != null && (subjectId == null || !ir.konkur.planner.ui.theme.SubjectColors.overrides.containsKey(subjectId))) { kit.SubjectBadge(hostId, size, modifier); return }
     val c = subjectColor(subjectId)
     Box(modifier.size(size).clip(CircleShape).background(Brush.linearGradient(listOf(c, lerp(c, Color.Black, 0.18f)))),
         contentAlignment = Alignment.Center) {
@@ -103,6 +119,7 @@ fun SubjectBadge(subjectId: String?, size: Dp = 32.dp, modifier: Modifier = Modi
 /** card with depth: soft shadow, rounded 24dp, optional gradient header strip */
 @Composable
 fun DepthCard(modifier: Modifier = Modifier, padding: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Card(modifier, null, false, padding, content); return }
     val k = LocalK.current
     val shape = RoundedCornerShape(24.dp)
     val bg = if (k.dark) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLowest

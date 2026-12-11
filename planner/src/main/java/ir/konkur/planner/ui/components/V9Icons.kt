@@ -18,6 +18,8 @@ import ir.konkur.planner.data.BlockStatus
 /** v9 row 57: the phone's «حذف انیمیشن‌ها» / animator scale 0 → no motion anywhere */
 @Composable
 fun reduceMotion(): Boolean {
+    // integration: the app's own «کاهش حرکت» (which also follows the phone) inside the host
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> return kit.reduceMotion() }
     val ctx = LocalContext.current
     return remember { runCatching { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false) }
 }

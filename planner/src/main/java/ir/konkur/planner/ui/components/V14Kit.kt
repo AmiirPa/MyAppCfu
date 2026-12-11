@@ -67,6 +67,7 @@ fun V14Hairline(modifier: Modifier = Modifier, inset: Dp = 0.dp) {
 /** the signature card: surface, radius 12, 1px border, padding 16; clickable → scale .99 spring */
 @Composable
 fun V14Card(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Card(modifier, onClick, false, padding, content); return }
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed && onClick != null) 0.99f else 1f, V14.PRESS, label = "v14card")
@@ -81,6 +82,10 @@ fun V14Card(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, paddin
 @Composable
 fun V14Button(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true, secondary: Boolean = false,
               singleLine: Boolean = false, onClick: () -> Unit) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit ->
+        if (secondary) kit.SecondaryButton(text, modifier, icon, enabled, onClick) else kit.PrimaryButton(text, modifier, icon, enabled, onClick)
+        return
+    }
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed) 0.98f else 1f, V14.PRESS, label = "v14btn")
@@ -179,6 +184,11 @@ private fun V14Round(t: String, enabled: Boolean, onClick: () -> Unit) {
 /** section title (Title 17/600) with an optional trailing ghost action */
 @Composable
 fun V14Section(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit ->
+        if (action != null) kit.SectionTitle(title, modifier) { androidx.compose.material3.TextButton(onAction) { Text(action) } }
+        else kit.SectionTitle(title, modifier, null)
+        return
+    }
     Row(modifier.fillMaxWidth().padding(top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         if (action != null) V14Ghost(action, onClick = onAction)
@@ -188,6 +198,13 @@ fun V14Section(title: String, modifier: Modifier = Modifier, action: String? = n
 /** empty state: icon 48 (secondary), one line, one action */
 @Composable
 fun V14Empty(icon: ImageVector, line: String, action: String? = null, onAction: () -> Unit = {}) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit ->
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            kit.Empty(icon, null, line, Modifier.fillMaxWidth())
+            if (action != null) kit.PrimaryButton(action, Modifier, null, true, onAction)
+        }
+        return
+    }
     Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, null, Modifier.size(48.dp), tint = v14Text2())
         Spacer(Modifier.height(12.dp))
@@ -199,6 +216,7 @@ fun V14Empty(icon: ImageVector, line: String, action: String? = null, onAction: 
 /** small semantic badge (11/600 pill) */
 @Composable
 fun V14Badge(text: String, color: Color) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Pill(text, color, Modifier); return }
     Box(Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 2.dp)) {
         Text(text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = color)
     }
@@ -230,6 +248,7 @@ fun V14Hero(value: String, caption: String, modifier: Modifier = Modifier) {
 /** screen header: bordered back button (48dp), title 20/600 that wraps, optional one-line subtitle; actions at the end */
 @Composable
 fun V14Header(title: String, sub: String? = null, onBack: (() -> Unit)?, actions: @Composable RowScope.() -> Unit = {}) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Header(title, sub, onBack, actions); return }
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
             val shape = RoundedCornerShape(V14.R_BTN)
@@ -301,6 +320,7 @@ fun V14LineChart(values: List<Float>, labels: List<String>, modifier: Modifier =
  */
 @Composable
 fun V14Progress(frac: Float, modifier: Modifier = Modifier, color: Color = Color.Unspecified, height: Dp = 6.dp) {
+    ir.konkur.planner.bridge.LocalPlannerUi.current?.let { kit -> kit.Progress(frac, modifier, color, height); return }
     val anim by animateFloatAsState(frac.coerceIn(0f, 1f), androidx.compose.animation.core.tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "v14prog")
     val track = v14Track(); val fill = if (color == Color.Unspecified) v14Accent() else color
     androidx.compose.foundation.Canvas(modifier.fillMaxWidth().height(height)) {
