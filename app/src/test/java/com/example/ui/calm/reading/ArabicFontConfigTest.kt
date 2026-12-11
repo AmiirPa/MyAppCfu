@@ -180,7 +180,7 @@ class ArabicFontConfigTest {
 
     @Test
     fun bundled_arabic_fonts_pass_inspection_with_harakat() {
-        for (f in listOf("scheherazade_new.ttf", "amiri.ttf", "amiri_quran.ttf", "droid_naskh.ttf", "lateef.ttf", "harmattan.ttf", "markazi_text.ttf")) {
+        for (f in listOf("scheherazade_new.ttf", "amiri.ttf", "amiri_quran.ttf", "noto_naskh_arabic.ttf", "lateef.ttf", "harmattan.ttf", "markazi_text.ttf", "noto_kufi_arabic.ttf", "mirza.ttf", "kufam.ttf", "ibm_plex_sans_arabic.ttf", "cairo.ttf", "almarai.ttf", "alexandria.ttf", "changa.ttf", "el_messiri.ttf", "aref_ruqaa.ttf", "noto_nastaliq_urdu.ttf", "reem_kufi.ttf", "vazirmatn.ttf")) {
             val r = FontFileInspector.inspect(font(f).readBytes())
             assertTrue("$f: $r", r.isFont && r.hasArabic && r.hasHarakat)
         }
