@@ -54,7 +54,6 @@ tasks.withType<Test>().configureEach {
         excludeTestsMatching("ir.konkur.engine.V9FreePeriodTest.freePeriodsAddPass1Reading")
         excludeTestsMatching("ir.konkur.engine.V9HoursTest.homeAllWeekWithoutBooks")
         excludeTestsMatching("ir.konkur.engine.V9InvariantsTest.i6_monotoneInHours")
-        excludeTestsMatching("ir.konkur.engine.V9InvariantsTest.i5_prereqAndFinals")
         // report writers (measurements for the planner's notes, no pass/fail meaning; minutes long): run by hand
         excludeTestsMatching("ir.konkur.engine.DumpTest")
         excludeTestsMatching("ir.konkur.engine.V9MeasureTest")
