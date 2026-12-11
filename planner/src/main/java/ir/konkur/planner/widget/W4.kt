@@ -207,6 +207,8 @@ object W4 {
         ir.konkur.planner.bridge.PlannerSync.hostAppearance(ctx)?.font?.takeIf { it.isNotBlank() } ?: fallback
 
     fun look(ctx: Context, a: AppPrefs, kind: W4Kind, id: Int?, override: ArtStyle? = null): WLook {
+        // integration: the host's week start, digits and subject colours (a widget can be drawn before any planner screen)
+        runCatching { ir.konkur.planner.bridge.PlannerSync.applyHostLook(ctx) }
         ir.konkur.planner.ui.theme.SubjectColors.overrides = a.subjectColors
         val st = override ?: WidgetStyles.style4(a, kind, id)
         val (a1, a2) = ir.konkur.planner.ui.theme.accentArgb(ctx, a)
@@ -1068,7 +1070,7 @@ object W4 {
         b.head(s.monthTitle, "", R.drawable.w4_ic_cal)
         if (l.on("weekdays") && b.rows >= 2) {
             val hb = b.hbox(wrap = true)
-            Fa.WEEK.forEach { b.cell(hb, Fa.weekdayShort(it).take(1), l.bg, 0, l.fg2) }
+            ir.konkur.planner.data.WeekStart.order().forEach { b.cell(hb, Fa.weekdayShort(it).take(1), l.bg, 0, l.fg2) }   // the host's «شروع هفته»
             b.boxAdd(hb)
         }
         val cells = ArrayList<W4Snap.Cell?>()
@@ -1494,7 +1496,7 @@ class W4Snap(
                 reviews = reviews,
                 week = week.map { Bar(Fa.weekdayShort(LocalDate.ofEpochDay(it.day).dayOfWeek), it.planned, it.done, it.day == today) },
                 weekTotal = Fa.durationShort(week.sumOf { it.done }), heat = heat,
-                monthTitle = Fa.monthYear(j.year, j.month), monthOffset = Fa.WEEK.indexOf(LocalDate.ofEpochDay(mStart).dayOfWeek),
+                monthTitle = Fa.monthYear(j.year, j.month), monthOffset = ir.konkur.planner.data.WeekStart.monthOffset(mStart),
                 cells = (0 until mLen).map { i ->
                     val day = mStart + i
                     Cell(Fa.digits(i + 1), month[day]?.ratio?.toFloat() ?: -1f, day == today, hol.containsKey(day) || LocalDate.ofEpochDay(day).dayOfWeek == DayOfWeek.FRIDAY)

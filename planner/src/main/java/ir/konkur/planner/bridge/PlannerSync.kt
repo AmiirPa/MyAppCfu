@@ -84,6 +84,23 @@ object PlannerSync {
     fun hostAppearance(ctx: Context): HostAppearance? =
         runCatching { host(ctx)?.appearance(ctx.applicationContext) }.getOrNull()
 
+    /**
+     * one look and one set of conventions (integration, «یکی باشند»): applies the host's week start, digit style and subject
+     * colours to the planner's process-wide state, so the in-app screens, widgets and notification cards follow the host's
+     * settings. Cheap (prefs reads + a static catalog), safe to call often; never throws. Returns the appearance read.
+     */
+    fun applyHostLook(ctx: Context): HostAppearance? = runCatching {
+        val h = host(ctx) ?: return@runCatching null
+        val app = ctx.applicationContext
+        val look = runCatching { h.appearance(app) }.getOrNull()
+        HostLook.apply(look)
+        if (ir.konkur.planner.ui.theme.SubjectColors.host.isEmpty()) {
+            val colors = HostLook.subjectColors(ir.konkur.planner.ui.theme.SubjectColorMap.keys + "aruz") { hid -> h.subjectColor(app, hid) }
+            if (colors.isNotEmpty()) ir.konkur.planner.ui.theme.SubjectColors.host = colors
+        }
+        look
+    }.getOrNull()
+
     /** tests / hosts that prefer code over manifest meta-data */
     fun install(host: PlannerHost?) { override = host; linkCache.clear(); nameCache.clear() }
 

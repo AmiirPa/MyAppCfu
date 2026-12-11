@@ -34,7 +34,7 @@ private data class Bucket(val label: String, val from: Long, val to: Long)
 
 private fun buckets(period: String, today: Long): List<Bucket> = when (period) {
     "week" -> (0 until 10).map { i ->
-        val sat = today - Fa.WEEK.indexOf(LocalDate.ofEpochDay(today).dayOfWeek) - 7L * i
+        val sat = ir.konkur.planner.data.WeekStart.startOf(today) - 7L * i
         Bucket(Fa.date(sat, false), sat, sat + 6)
     }
     "month" -> (0 until 6).map { i ->
