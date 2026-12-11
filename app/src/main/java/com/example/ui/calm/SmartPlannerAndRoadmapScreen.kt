@@ -193,15 +193,27 @@ fun SmartPlannerAndRoadmapScreen(
     val konkurTab: String? = when (selectedSection) {
         0 -> "today"; KONKUR_LESSONS -> "lessons"; KONKUR_TESTS -> "tests"; KONKUR_SETTINGS -> "settings"; else -> null
     }
+    // a pushed planner screen (a settings page, a tool, the focus timer) hides the section switcher: like every other
+    // inner screen of the app, its own header with the back button is the only bar
+    var plannerAtRoot by remember { mutableStateOf(true) }
     if (konkurAvailable && konkurTab != null) {
+        val appFont = MaterialTheme.typography.bodyLarge.fontFamily ?: androidx.compose.ui.text.font.FontFamily.Default
         androidx.compose.foundation.layout.Column(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("smart_planner_roadmap_screen")
         ) {
-            Spacer(Modifier.height(8.dp))
-            PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it }, konkur = true)
-            Spacer(Modifier.height(8.dp))
+            AnimatedVisibility(
+                visible = plannerAtRoot,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                androidx.compose.foundation.layout.Column {
+                    Spacer(Modifier.height(8.dp))
+                    PlannerSectionSwitcher(selected = selectedSection, onSelect = { selectedSection = it }, konkur = true)
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
             ir.konkur.planner.ui.KonkurPlannerSection(
                 modifier = Modifier
                     .weight(1f)
@@ -217,8 +229,12 @@ fun SmartPlannerAndRoadmapScreen(
                 trusted = plannerRoute?.trusted == true,
                 onRouteConsumed = { com.example.planner.bridge.PlannerLaunch.consumeRoute() },
                 active = active,
-                // one Arabic font across the app: verses in the planner use the app's «فونت عبارات عربی»
-                hostVerseFont = com.example.ui.calm.reading.currentArabicFont().verseFamily
+                // one Arabic font across the app: verses in the planner use the app's «فونت عبارات عربی» (or, when that
+                // setting says «same as the app font», the app's Persian font)
+                hostVerseFont = plannerVerseFont(com.example.ui.calm.reading.currentArabicFont().verseFamily, appFont),
+                // the app's own cards, headers, buttons, pills, progress bars, empty states and subject badges
+                ui = com.example.planner.bridge.CalmPlannerUiKit,
+                onRootChanged = { plannerAtRoot = it }
             )
         }
         return
@@ -1281,3 +1297,12 @@ private fun AddPersonalStudyTaskDialog(
         }
     )
 }
+
+/**
+ * the verse font handed to the planner: the app's Arabic verse font, or — when it has none of its own (null: «same as the
+ * app font») — the app's Persian font, never the planner's own verse font
+ */
+private fun plannerVerseFont(
+    verse: androidx.compose.ui.text.font.FontFamily?,
+    app: androidx.compose.ui.text.font.FontFamily
+): androidx.compose.ui.text.font.FontFamily = verse ?: app

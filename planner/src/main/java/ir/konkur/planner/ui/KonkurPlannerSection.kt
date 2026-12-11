@@ -28,6 +28,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import ir.konkur.engine.Fa
 import ir.konkur.planner.ui.components.AppLogo
@@ -54,6 +55,12 @@ import java.util.Locale
  * @param active false while the section is composed but not on screen (the host's tab pager builds the page next to the
  *   one shown): the planner's self-opening dialogs (permission explainer, method walkthrough, plan diff, capacity sheet,
  *   messages, «ثبت مشکوک») wait until it is shown, instead of popping up over another tab of the host
+ * @param ui the host app's own design-system components ([ir.konkur.planner.bridge.PlannerUiKit]): with it every planner
+ *   card, header, button, section title, pill, progress bar, empty state, icon tile and subject badge is the app's own, so
+ *   the planner reads as part of the app rather than a second app inside it; null = the planner's own look
+ * @param onRootChanged true while the planner shows one of its tab roots, false while a pushed planner screen (a settings
+ *   page, the focus timer, a tool …) is open — the host hides its section switcher then, like any other pushed screen of
+ *   the app (its header with the back button is the only bar)
  */
 @Composable
 fun KonkurPlannerSection(
@@ -64,9 +71,17 @@ fun KonkurPlannerSection(
     trusted: Boolean = false,
     onRouteConsumed: () -> Unit = {},
     active: Boolean = true,
-    hostVerseFont: androidx.compose.ui.text.font.FontFamily? = null
+    hostVerseFont: androidx.compose.ui.text.font.FontFamily? = null,
+    ui: ir.konkur.planner.bridge.PlannerUiKit? = null,
+    onRootChanged: (Boolean) -> Unit = {}
 ) {
     val ctx = LocalContext.current
+    // one app: the host's subject icons, and (on every show) its week start, digits and subject colours
+    DisposableEffect(ui) {
+        ir.konkur.planner.ui.components.SubjectIcons.host = ui?.let { k -> { id: String -> k.subjectIcon(id) } }
+        onDispose { }
+    }
+    LaunchedEffect(active) { if (active) ir.konkur.planner.bridge.PlannerSync.applyHostLook(ctx.applicationContext) }
     // opening the planner tab pulls what changed in «دروس» (a finished / unticked lesson) right away, not only on resume
     LaunchedEffect(Unit) { ir.konkur.planner.PlannerNs.activate(ctx.applicationContext); ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx.applicationContext) }
     val vm: MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
@@ -118,25 +133,31 @@ fun KonkurPlannerSection(
     val backOwner: androidx.activity.OnBackPressedDispatcherOwner = if (active && hostBackOwner != null) hostBackOwner else idleBackOwner
     CompositionLocalProvider(LocalContext provides faCtx, androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
         LocalPlannerActive provides active, androidx.activity.compose.LocalOnBackPressedDispatcherOwner provides backOwner,
-        LocalHostVerseFont provides hostVerseFont) {
+        LocalHostVerseFont provides hostVerseFont, ir.konkur.planner.bridge.LocalPlannerUi provides ui) {
         // the host screen already sits below the status bar (its header): the planner's own status-bar paddings are 0 here
         Box(modifier.consumeWindowInsets(WindowInsets.statusBars)) {
             val appState by vm.appPrefs.collectAsStateWithLifecycle()
             val app = appState
             if (app == null) {
-                ir.konkur.planner.ui.theme.KonkurThemeHosted { Splash() }
+                ir.konkur.planner.ui.theme.KonkurThemeHosted { if (ui == null) Splash() }
                 return@Box
             }
-            // one app: Persian digits like the host app everywhere (the planner's own digit / theme / font choices are
-            // the host's appearance settings now)
-            ir.konkur.engine.Fa.englishDigits = false
+            // one app: digits like the host app everywhere (its «اعداد فارسی»; Persian when it cannot be read) — the
+            // planner's own digit / theme / font choices are the host's appearance settings now
+            ir.konkur.engine.Fa.englishDigits = remember(active) {
+                ir.konkur.planner.bridge.PlannerSync.hostAppearance(ctx.applicationContext)?.persianDigits == false
+            }
             ir.konkur.planner.ui.theme.SubjectColors.overrides = app.subjectColors
             ir.konkur.planner.ui.theme.KonkurThemeHosted(app.statusColors) {
                 val profile by vm.profile.collectAsStateWithLifecycle()
                 val p = profile
-                if (p == null) Splash()
+                if (p == null) { if (ui == null) Splash() }
                 else {
                     val nav = rememberNavController()
+                    // a pushed planner screen hides the host's section switcher (one header, one navigation, like the app)
+                    val entry by nav.currentBackStackEntryAsState()
+                    val atRoot = entry?.destination?.route.let { it == null || it == "main" || it == "onboarding" }
+                    LaunchedEffect(atRoot) { onRootChanged(atRoot) }
                     val appP by vm.appPrefs.collectAsStateWithLifecycle()
                     // the host's section switcher picks the inner tab: back to the tab's root screen when it changes
                     LaunchedEffect(tab) { if (p.onboardingDone) runCatching { nav.popBackStack("main", false) } }
@@ -278,11 +299,15 @@ private fun NotificationPermissionAsk() {
 
 @Composable
 fun AppNav(nav: NavHostController, vm: MainViewModel, start: String, tab: String, onTab: (String) -> Unit) {
+    // the host app's own screen transitions (CalmApp: forward = a short slide in from the left in RTL + fade, 220 ms
+    // «emphasized»; back = from the right; the old screen fades out in 120 ms), none with reduce-motion
+    val still = ir.konkur.planner.ui.components.reduceMotion()
+    val emph = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
     NavHost(nav, startDestination = start,
-        enterTransition = { fadeIn(tween(160)) },
-        exitTransition = { fadeOut(tween(180)) },
-        popEnterTransition = { fadeIn(tween(160)) },
-        popExitTransition = { fadeOut(tween(140)) }
+        enterTransition = { if (still) EnterTransition.None else slideInHorizontally(tween(220, easing = emph)) { -it / 12 } + fadeIn(tween(220, easing = emph)) },
+        exitTransition = { if (still) ExitTransition.None else fadeOut(tween(120)) },
+        popEnterTransition = { if (still) EnterTransition.None else slideInHorizontally(tween(220, easing = emph)) { it / 12 } + fadeIn(tween(220, easing = emph)) },
+        popExitTransition = { if (still) ExitTransition.None else fadeOut(tween(120)) }
     ) {
         composable("onboarding") {
             OnboardingScreen(vm) { nav.navigate("main") { popUpTo("onboarding") { inclusive = true } } }
