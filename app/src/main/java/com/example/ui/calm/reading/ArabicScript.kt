@@ -58,10 +58,31 @@ object ArabicScript {
         if (words.isEmpty()) return emptyList()
         // پل: کلمهٔ کوتاه بی‌نشانه (≤ ۳ حرف، بدون حرف فارسی) بین دو کلمهٔ عربی
         val arabic = BooleanArray(words.size) { words[it].arabic }
-        for (k in 1 until words.size - 1) {
-            if (!arabic[k] && arabic[k - 1] && arabic[k + 1]) {
+        // یک‌دستی عبارت: تا وقتی چیزی عوض می‌شود، همسایه‌های عبارت عربی را به آن بچسبان تا یک عبارت
+        // (مثل «ذاکَ هُوَ اللّهُ» یا «تُ، نا، تَ، تِ، تُما») نیمی با قلم فارسی و نیمی با قلم عربی نوشته نشود.
+        // «نرم»: کلمهٔ دارای حرکت (حتی یک حرکت)، جز کسرهٔ اضافهٔ فارسی در آخر کلمه («فاعلِ»)
+        val soft = BooleanArray(words.size) { k ->
+            val w = text.substring(words[k].s, words[k].e)
+            val h = w.count { isHarakat(it) }
+            w.none { it in PERSIAN_ONLY } && h >= 1 && !(h == 1 && w.last() == '\u0650')
+        }
+        fun near(a: Int, b: Int) = gapOk(text, words[a].e, words[b].s)
+        var changed = true
+        while (changed) {
+            changed = false
+            for (k in words.indices) {
+                if (arabic[k]) continue
                 val w = text.substring(words[k].s, words[k].e)
-                if (w.length <= 3 && w.none { it in PERSIAN_ONLY } && gapOk(text, words[k - 1].e, words[k].s) && gapOk(text, words[k].e, words[k + 1].s)) arabic[k] = true
+                if (w.any { it in PERSIAN_ONLY }) continue
+                val leftA = k > 0 && arabic[k - 1] && near(k - 1, k)
+                val rightA = k < words.size - 1 && arabic[k + 1] && near(k, k + 1)
+                val leftS = k > 0 && (arabic[k - 1] || soft[k - 1]) && near(k - 1, k)
+                val rightS = k < words.size - 1 && (arabic[k + 1] || soft[k + 1]) && near(k, k + 1)
+                // ۱) کلمهٔ حرکت‌دار کنار عبارت عربی
+                val marked = soft[k] && (leftA || rightA)
+                // ۲) کلمهٔ کوتاه بی‌نشانه (≤ ۳ حرف) بین دو کلمهٔ عربی/حرکت‌دار که دست‌کم یکی عربی است
+                val bridge = w.length <= 3 && leftS && rightS && (leftA || rightA)
+                if (marked || bridge) { arabic[k] = true; changed = true }
             }
         }
         val out = ArrayList<ArabicRun>()
