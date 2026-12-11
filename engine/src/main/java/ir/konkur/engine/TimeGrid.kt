@@ -77,6 +77,8 @@ object TimeGrid {
             val g = out[i].start - out[i - 1].end
             val g0 = sorted[i].start - sorted[i - 1].end
             if (g < 0 || (g in 1 until STEP && g0 !in 1 until STEP)) return blocks
+            // a break the layout kept within 30 minutes stays a break (≤ 30), so breakAfter can always carry it
+            if (g > 30 && g0 in 0..30 && windows.any { out[i - 1].start >= it.start && out[i].end <= it.end }) return blocks
         }
         // breaks = the real gap to the next block of the same window (as PlanBuilder.finish writes them)
         return out.mapIndexed { i, b ->

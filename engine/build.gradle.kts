@@ -38,7 +38,7 @@ tasks.withType<Test>().configureEach {
     maxHeapSize = "2g"
     jvmArgs("-Xss16m")
     systemProperty("file.encoding", "UTF-8")
-    testLogging { events("failed", "skipped") }
+    testLogging { events("failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     // Known failures carried over from the planner's own source (they fail the same way in planner v14/v15.1 outside this
     // repo: 11 measured in the standalone planner build, 3 more in the copies here). Their plan expectations predate
     // later engine changes; they are excluded so they do not block the app's CI, and are listed in the merge report
