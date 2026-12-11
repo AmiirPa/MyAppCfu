@@ -221,20 +221,25 @@ object W4 {
         // v12 «فونت اعلان و ویجت»: the widgets follow the same font setting as the notifications — a font (default: like
         // the app) is ALWAYS drawn as bitmaps (launchers ignore @font in RemoteViews, so a TextView is the phone font);
         // «فونت گوشی» keeps the TextViews. A per-widget font chosen in its own style still wins.
-        val pick = ir.konkur.planner.notify.FontPick.family(a)
+        // integration: inside the host the widgets are never in the phone font — «فونت گوشی» (or nothing chosen) means the
+        // app's own Persian font (its «ظاهر», incl. «نون» / an imported font as a font file), always drawn as bitmaps
+        val hosted = ir.konkur.planner.bridge.PlannerSync.hosted(ctx)
+        val hostFont = if (hosted) (ir.konkur.planner.bridge.PlannerSync.hostFontId(ctx) ?: "vazirmatn") else null
+        val pick = ir.konkur.planner.notify.FontPick.family(a) ?: hostFont
         // v14 (Amir: «فونت ویجت عوض نمی‌شه»): ONE resolver for every widget kind — «app» at kind / instance level now means
         // inherit (in v13.1 a stored «مثل برنامه» shadowed the font chosen for all widgets) and the v14 «فونت و رنگ متن»
         // settings (Persian / Arabic font and colour) sit between the widget's own choice and the old global pick
         val typo = a.typo
         val allSt = a.styles["w:all"]; val kindSt = a.styles[WidgetStyles.kindKey4(kind)]; val instSt = id?.takeIf { it >= 0 }?.let { a.styles[WidgetStyles.idKey(it)] }
-        val fam = if (override != null) (override.font?.takeIf { it != "app" } ?: typo.wFa ?: pick ?: sp.family)
+        val fam0 = if (override != null) (override.font?.takeIf { it != "app" } ?: typo.wFa ?: pick ?: sp.family)
             else ir.konkur.planner.art.TypoResolve.widgetFa(typo, allSt, kindSt, instSt, pick, sp.family.takeIf { st.font == null || st.font == "app" } ?: appFont)
+        val fam = if (hostFont != null && fam0 == "system") hostFont else fam0
         val verseFam = if (override != null) (override.verseFont ?: typo.wAr ?: ir.konkur.planner.notify.FontPick.verse(a))
             else ir.konkur.planner.art.TypoResolve.widgetAr(typo, kindSt, instSt, allSt, ir.konkur.planner.notify.FontPick.verse(a))
         val faColor = ir.konkur.planner.art.TypoResolve.widgetFaColor(typo, st.textColor)
         val arColor = ir.konkur.planner.art.TypoResolve.widgetArColor(typo, st.textColor).takeIf { typo.wArColor != null }
         // a font is always drawn as a bitmap (launchers ignore @font in RemoteViews); only «فونت گوشی» with no choice keeps TextViews
-        val bmpOn = (pick != null || typo.wFa != null || typo.wAr != null || (st.font != null && st.font != "app") || st.verseFont != null || st.transFont != null) && W4Text.supported()
+        val bmpOn = hosted || ((pick != null || typo.wFa != null || typo.wAr != null || (st.font != null && st.font != "app") || st.verseFont != null || st.transFont != null) && W4Text.supported())
         if (fam == "custom") ir.konkur.planner.art.Fonts.customPath = a.customFontPath
         val fg = faColor ?: sp.fg
         val useAuto = sp.auto && faColor == null
