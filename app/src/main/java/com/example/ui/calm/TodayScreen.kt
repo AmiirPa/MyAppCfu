@@ -163,10 +163,20 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     // merge «یک امروز»: once the Konkur planner is set up, its sessions are THE daily plan on this screen (the older
     // adaptive daily card is shown only before that, or below Android 8 where the planner is not available)
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val konkurActive = remember { com.example.planner.bridge.PlannerLaunch.available && ir.konkur.planner.bridge.PlannerToday.isActive(ctx) }
-    val konkurSessions = androidx.compose.runtime.produceState<List<ir.konkur.planner.bridge.PlannerToday.Session>?>(null, konkurActive, progress) {
-        if (konkurActive) value = ir.konkur.planner.bridge.PlannerToday.sessions(ctx)
+    val konkurOpened = remember { com.example.planner.bridge.PlannerLaunch.available && ir.konkur.planner.bridge.PlannerToday.isActive(ctx) }
+    // only a planner that was SET UP (onboarding done) replaces the older daily card; one that was merely opened would show
+    // «امروز جلسه‌ای در برنامه نیست» forever
+    val konkurActive = androidx.compose.runtime.produceState(konkurOpened, konkurOpened) {
+        value = konkurOpened && ir.konkur.planner.bridge.PlannerToday.isSetUp(ctx)
     }.value
+    // live: re-read whenever the planner's sessions of today change (a log in the planner / notification / widget, a
+    // re-plan, a sync after a lesson finished here); was read once per app-progress change and went stale
+    val konkurSessionsFlow: kotlinx.coroutines.flow.Flow<List<ir.konkur.planner.bridge.PlannerToday.Session>?> = remember(konkurActive) {
+        if (konkurActive) ir.konkur.planner.bridge.PlannerToday.sessionsFlow(ctx)
+        else kotlinx.coroutines.flow.flowOf(emptyList())
+    }
+    val konkurSessions: List<ir.konkur.planner.bridge.PlannerToday.Session>? =
+        konkurSessionsFlow.collectAsStateWithLifecycle(initialValue = null).value
     val todayPlan: @Composable () -> Unit = {
         if (konkurActive) KonkurTodayCard(konkurSessions, onOpenLesson = { id -> nav.openLesson(id) }, onOpenPlan = { nav.selectTab(CalmTab.PLAN) })
         else TodayPlanCard(planItems, lessonById, onOpenLesson = { id -> nav.openLesson(id) })

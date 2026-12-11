@@ -110,7 +110,9 @@ fun SmartPlannerAndRoadmapScreen(
     viewModel: KonkoorViewModel,
     uiState: KonkoorUiState,
     nav: CalmNavigator,
-    initialSection: Int = 0
+    initialSection: Int = 0,
+    /** false while the tab pager keeps this page composed beside the one on screen (planner dialogs wait until shown) */
+    active: Boolean = true
 ) {
     val context = LocalContext.current
     val store = remember(context) { PlannerProfileStore(context) }
@@ -213,7 +215,10 @@ fun SmartPlannerAndRoadmapScreen(
                 },
                 route = plannerRoute?.route,
                 trusted = plannerRoute?.trusted == true,
-                onRouteConsumed = { com.example.planner.bridge.PlannerLaunch.consumeRoute() }
+                onRouteConsumed = { com.example.planner.bridge.PlannerLaunch.consumeRoute() },
+                active = active,
+                // one Arabic font across the app: verses in the planner use the app's «فونت عبارات عربی»
+                hostVerseFont = com.example.ui.calm.reading.currentArabicFont().verseFamily
             )
         }
         return
