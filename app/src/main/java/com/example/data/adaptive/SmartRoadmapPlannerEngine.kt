@@ -328,7 +328,11 @@ object SmartRoadmapPlannerEngine {
 
         // ۴) ساخت برنامهٔ مو به موی ۷ روز هفته (هر روز با درس‌های جدید و پیوسته از صف)
         val cursor = QueueCursor(prioritizedQueue)
-        val weeklySchedules = (0..6).map { dayIdx ->
+        // ترتیب ساخت از «امروز» شروع می‌شود (امروز، فردا، … و روزهای گذشتهٔ هفته در آخر) تا درس‌های بعدیِ صف اول به
+        // امروز برسند؛ قبلاً از شنبه ساخته می‌شد و مثلاً چهارشنبه، درس‌های بعدی را شنبه تا سه‌شنبهٔ گذشته برمی‌داشتند و
+        // برنامهٔ امروز از وسط صف شروع می‌شد. خروجی همچنان به ترتیب شنبه تا جمعه است.
+        val buildOrder = (0..6).map { (todayDayIndex + it) % 7 }
+        val weeklySchedules = buildOrder.map { dayIdx ->
             val isToday = dayIdx == todayDayIndex
             val isRestDay = dayIdx == profile.restDayIndex
             val targetMinutes = when {
@@ -349,7 +353,7 @@ object SmartRoadmapPlannerEngine {
                 completedTodaySlotIds = if (isToday) completedTodaySlotIds else emptySet(),
                 cursor = cursor
             )
-        }
+        }.sortedBy { it.dayIndex }
 
         val todaySchedule = weeklySchedules[todayDayIndex]
 
