@@ -102,7 +102,12 @@ class V8DataTest {
         assertTrue(f.contentMinutes > 0 && f.capacityMinutes > 0)
         val p1 = v.plan.catalog.filter { it.pass <= 1 && it.kind in setOf(TaskKind.READ_TEXTBOOK, TaskKind.READ_HELPER, TaskKind.VIDEO, TaskKind.PREREQ, TaskKind.TEST_TALIFI, TaskKind.ANALYSIS) }.map { it.id }.toSet()
         val planned1 = v.plan.blocks.filter { !it.optional }.flatMap { it.portions }.filter { it.itemId in p1 }.sumOf { it.minutes }
-        assertEquals("share = planned pass-1 minutes ÷ content", planned1.toDouble() / f.contentMinutes, f.passesFit, 0.01)
+        // integration (MyAppCfu): since v10 fix 6 (Feasibility.kt) passesFit is the plan's OWN number — whole passes scheduled
+        // (≥ 98 %) + the reading share of the next pass (PlanStats.passShares) — not pass-1 minutes incl. tests ÷ content. The two
+        // only agreed by chance; with pass 1 filled to the end (PassGoal) the reading share is higher than the minute share
+        val st = v.plan.stats
+        val expected = if (st.passShares.isEmpty()) planned1.toDouble() / f.contentMinutes else st.passesFullPlanned + (st.passShares.getOrNull(st.passesFullPlanned) ?: 0.0)
+        assertEquals("share = whole passes + the next pass's reading share (PlanStats)", expected, f.passesFit, 0.01)
         assertTrue("pass-1 minutes never exceed the capacity", planned1 <= f.capacityMinutes)
         assertTrue("never more passes than fit", f.realisticPasses <= f.passesFit)
         for (l in f.lines) {
