@@ -107,7 +107,11 @@ class V5FeaturesTest {
         // prerequisites: the dependent's first reading never starts before the prerequisite's last first-pass piece
         val all = v.plan.blocks.flatMap { b -> b.portions.map { (b.epochDay * 2000 + b.start) to it } }
         fun firstOf(key: String) = all.filter { (_, p) -> p.itemId == "rd:$key:1" || p.itemId == "vd:$key" }.minOfOrNull { it.first }
-        fun lastOf(key: String) = all.filter { (_, p) -> if (key.startsWith("pre:")) p.itemId.startsWith("$key:") else p.itemId == "rd:$key:1" || p.itemId == "tt:$key:1" }.maxOfOrNull { it.first }
+        // integration (MyAppCfu): the base counts as done once its first reading (text + video) AND its same-day «چک فوری»
+        // (ck:) are done — the engine's rule since v10 fix 2 (V9Prereq.kt, PrereqOrder.violations), which replaced
+        // «read + lesson test (tt:) on an earlier day». The 18–40-test lesson test (tt:) is spread over the next 1–3 days by
+        // design (V9ChecklistTest.row9), so requiring it before the dependent was stale; the reading order itself is unchanged.
+        fun lastOf(key: String) = all.filter { (_, p) -> if (key.startsWith("pre:")) p.itemId.startsWith("$key:") else p.itemId == "rd:$key:1" || p.itemId == "vd:$key" || p.itemId == "ck:$key" }.maxOfOrNull { it.first }
         val bad = mutableListOf<String>()
         for ((k, reqs) in v.d.prereqs.hard) {
             val f = firstOf(k) ?: continue
@@ -120,7 +124,9 @@ class V5FeaturesTest {
         for (b in v.plan.blocks.take(1500)) {
             assertFalse("paren: ${b.title}", b.title.contains('(') || b.shortTitle.contains('('))
             assertTrue("short ≤ 28: ${b.shortTitle}", b.shortTitle.length <= Presenter.TITLE_MAX)
-            assertFalse("no «سریع» on first pass: ${b.title}", b.pass <= 1 && b.title.contains("سریع"))
+            // integration (MyAppCfu): the rule is about first-pass READING («خواندن سریع» on pass 1). The optional dead-time
+            // MICRO block «مرور سریع حفظیات (صبح)» (v15.1 PlainWords, V151OnlineSchoolTest) is a flash-card review, not a reading
+            assertFalse("no «سریع» on first pass: ${b.title}", b.pass <= 1 && b.kind != TaskKind.MICRO && b.title.contains("سریع"))
             for (p in b.portions) {
                 val book = p.bookId?.let { v.d.bookById[it] } ?: continue
                 if (book.grade !in 10..12 || p.lessonN == null) continue
