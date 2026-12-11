@@ -44,7 +44,12 @@ object FontPick {
 
     /** v12 verse (آیه) font — the existing «verseArabicFont» / «verseSize» prefs, now applied: widget + home verse */
     val VERSE: List<Pair<String, String>> get() = ir.konkur.planner.art.VERSE_FONTS + listOf("system" to "فونت گوشی")
+    /** retired v12 planner verse pick (kept only for old previews / migration) */
     fun verse(a: AppPrefs): String = when (val v = a.v7.verseArabicFont) { "", "amiri" -> "amiriquran"; else -> v }
+    /** the verse (آیه) font = the app setting «فونت عبارات عربی» (one Arabic font everywhere) */
+    fun verse(ctx: Context): String = ir.konkur.planner.art.HostArabicFont.verse(ctx)
+    /** the Arabic runs of a mixed line = the app setting «فونت عبارات عربی» */
+    fun arabic(ctx: Context): String = ir.konkur.planner.art.HostArabicFont.arabic(ctx)
     fun verseScale(a: AppPrefs): Float = a.v7.verseSize.coerceIn(0.8f, 1.6f)
     fun weight(a: AppPrefs): Int = a.notifFontWeight.coerceIn(0, 3)
 }

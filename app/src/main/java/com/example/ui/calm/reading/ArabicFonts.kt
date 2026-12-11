@@ -171,6 +171,9 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
         @Volatile private var instance: ArabicFontStore? = null
 
         fun get(context: Context): ArabicFontStore = instance ?: synchronized(this) {
+            // once: an explicit Arabic font picked earlier in the planner («فونت آیه‌ها» / ویجت) becomes this setting
+            // (only when «فونت عبارات عربی» was never set) — widgets and notifications now read this one setting
+            if (instance == null) runCatching { ir.konkur.planner.art.HostArabicFont.migrateOnce(context.applicationContext) }
             instance ?: ArabicFontStore(
                 context.applicationContext,
                 SharedPrefsKeyValueStore(context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
