@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import ir.konkur.planner.ui.components.PlannerText as Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -1027,7 +1028,7 @@ private fun QuoteCard(vm: MainViewModel, go: (String) -> Unit) {
             Column {
                 if (app?.quoteArabic != false && !qq.ar.isNullOrBlank()) {
                     // v12: the verse in its own font and size (same setting as the verse widget); the translation keeps the app font
-                    val vf = app?.let { ir.konkur.planner.notify.FontPick.verse(it) } ?: "amiriquran"
+                    val vf = remember { ir.konkur.planner.notify.FontPick.verse(ctx) } // the app's «فونت عبارات عربی»
                     val vs = app?.let { ir.konkur.planner.notify.FontPick.verseScale(it) } ?: 1f
                     val fam = remember(vf) { androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Typeface(ir.konkur.planner.art.Fonts.get(ctx, vf, 0))) }
                     val base = MaterialTheme.typography.titleMedium

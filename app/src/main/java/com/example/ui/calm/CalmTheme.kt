@@ -379,6 +379,13 @@ fun CalmTheme(content: @Composable () -> Unit) {
     val arabicFontStore = com.example.ui.calm.reading.rememberArabicFontStore()
     val arabicFontConfig = arabicFontStore.config
     val arabicFontSpec = remember(arabicFontConfig) { arabicFontStore.spec(arabicFontConfig) }
+    // همان فونت عربی در صفحه‌ها، ردیف‌ها و چیپ‌های برنامه‌ریز (ماژول planner به تنظیمات برنامه دسترسی ندارد)
+    androidx.compose.runtime.SideEffect {
+        val cur = ir.konkur.planner.ui.components.PlannerArabicFont.styler
+        if (cur !is PlannerArabicStyler || cur.spec != arabicFontSpec) {
+            ir.konkur.planner.ui.components.PlannerArabicFont.styler = PlannerArabicStyler(arabicFontSpec)
+        }
+    }
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
         LocalCalmPrefs provides prefs,
@@ -395,4 +402,14 @@ fun CalmTheme(content: @Composable () -> Unit) {
             ProvideTextStyle(typography.bodyMedium) { content() }
         }
     }
+}
+
+
+/** «فونت عبارات عربی» کاربر برای متن‌های ماژول برنامه‌ریز؛ تشخیص همان ArabicScript (حالت strict) است. */
+private class PlannerArabicStyler(val spec: com.example.ui.calm.reading.ArabicFontSpec) :
+        (androidx.compose.ui.text.AnnotatedString) -> androidx.compose.ui.text.AnnotatedString {
+    override fun invoke(t: androidx.compose.ui.text.AnnotatedString): androidx.compose.ui.text.AnnotatedString =
+        com.example.ui.calm.reading.arabicStyled(t, spec, true)
+    override fun equals(other: Any?) = other is PlannerArabicStyler && other.spec == spec
+    override fun hashCode() = spec.hashCode()
 }

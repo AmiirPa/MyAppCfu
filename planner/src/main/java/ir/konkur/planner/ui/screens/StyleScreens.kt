@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import ir.konkur.planner.ui.components.PlannerText as Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -204,7 +205,7 @@ fun StyleEditor(vm: MainViewModel, group: String, key: String, widget: W4Kind?, 
             if (widget != null && (wk == W4Kind.QUOTE || wk == W4Kind.TIP)) {
                 val customs = a.customFonts.ifEmpty { a.customFontPath?.let { mapOf(it to (a.customFontName ?: "فونت من")) } ?: emptyMap() }
                 if (wk == W4Kind.QUOTE) SectionCard(title = "فونت آیه", icon = Icons.Filled.FontDownload) {
-                    VerseFontChips(st.verseFont, ir.konkur.planner.notify.FontPick.verse(a), customs, vm, sample = "آیه") { upd(st.copy(verseFont = it)) }
+                    AutoText("فونت عربی ویجت‌ها و اعلان‌ها همان «فونت عبارات عربی» در تنظیمات برنامه است؛ از همان‌جا عوضش کن.", style = MaterialTheme.typography.bodySmall)
                 }
                 Spacer(Modifier.height(10.dp))
                 SectionCard(title = if (wk == W4Kind.QUOTE) "فونت ترجمه" else "فونت متن نکته", icon = Icons.Filled.FontDownload) {
@@ -316,12 +317,8 @@ private fun AdvancedFonts(vm: MainViewModel, a: ir.konkur.planner.data.AppPrefs)
             NotifFontSection(vm, a)
             Spacer(Modifier.height(10.dp))
             SectionCard(title = "فونت آیه‌ها", icon = Icons.Filled.FontDownload) {
-                val cur = ir.konkur.planner.notify.FontPick.verse(a)
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ir.konkur.planner.notify.FontPick.VERSE.forEach { (id, label) ->
-                        NormFontChip(label, id, cur == id, { vm.updateApp { it.copy(v7 = it.v7.copy(verseArabicFont = id)) } })
-                    }
-                }
+                val cur = remember { ir.konkur.planner.notify.FontPick.verse(ctx) }
+                AutoText("فونت عربی ویجت‌ها و اعلان‌ها همان «فونت عبارات عربی» در تنظیمات برنامه است؛ از همان‌جا عوضش کن.", style = MaterialTheme.typography.bodySmall)
                 AutoText("اندازه‌ی آیه: ${ir.konkur.planner.ui.components.Pct.of(ir.konkur.planner.notify.FontPick.verseScale(a).toDouble())}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 Slider(ir.konkur.planner.notify.FontPick.verseScale(a), { v -> vm.updateApp { it.copy(v7 = it.v7.copy(verseSize = Math.round(v * 20) / 20f)) } }, valueRange = 0.8f..1.6f, steps = 15)
                 val ff = remember(cur) { androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Typeface(ir.konkur.planner.art.Fonts.get(ctx, cur, 0))) }

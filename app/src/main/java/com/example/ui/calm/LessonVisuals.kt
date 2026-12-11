@@ -369,6 +369,84 @@ private fun FlowArrow(color: Color, modifier: Modifier = Modifier) {
     }
 }
 
+/** پیکان رو به پایین: نتیجه زیر مبدأ آمده است. */
+@Composable
+private fun FlowDownArrow(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(width = 18.dp, height = 20.dp)) {
+        val x = size.width / 2f
+        val s = 2.dp.toPx()
+        val head = 5.dp.toPx()
+        val bottom = size.height - s
+        drawLine(color, Offset(x, s), Offset(x, bottom), strokeWidth = s, cap = StrokeCap.Round)
+        val p = Path().apply {
+            moveTo(x - head, bottom - head)
+            lineTo(x, bottom)
+            lineTo(x + head, bottom - head)
+        }
+        drawPath(p, color, style = Stroke(width = s, cap = StrokeCap.Round))
+    }
+}
+
+/**
+ * زنجیرهٔ «مبدأ → نتیجه»: پیکان فقط بین دو گرهٔ پشت‌سرهم و جهتش از چیدمان واقعی: اگر همهٔ زنجیره در یک ردیف جا شود،
+ * کنار هم با «←» (در RTL)؛ وگرنه هر گره زیر قبلی با «↓» (پیکانی که در فضای خالی آخر ردیف بماند دیگر رسم نمی‌شود).
+ */
+@Composable
+private fun FlowChain(
+    nodes: List<String>,
+    hArrow: @Composable () -> Unit,
+    vArrow: @Composable () -> Unit,
+    node: @Composable (Int, String) -> Unit
+) {
+    val n = nodes.size
+    androidx.compose.ui.layout.Layout(content = {
+        nodes.forEachIndexed { i, t -> Box { node(i, t) } }
+        repeat((n - 1).coerceAtLeast(0)) { Box { hArrow() } }
+        repeat((n - 1).coerceAtLeast(0)) { Box { vArrow() } }
+    }) { ms, cons ->
+        val gap = 4.dp.roundToPx()
+        val vGap = 2.dp.roundToPx()
+        val maxW = if (cons.hasBoundedWidth) cons.maxWidth else Int.MAX_VALUE
+        val loose = cons.copy(minWidth = 0, minHeight = 0)
+        val nodeP = ms.take(n).map { it.measure(loose) }
+        val hP = ms.drop(n).take(n - 1).map { it.measure(loose) }
+        val vP = ms.drop(n + (n - 1)).map { it.measure(loose) }
+        val rowW = nodeP.sumOf { it.width } + hP.sumOf { it.width + 2 * gap }
+        if (rowW <= maxW) {
+            val h = (nodeP.maxOfOrNull { it.height } ?: 0)
+            layout(rowW.coerceIn(cons.minWidth, maxW), h) {
+                var x = 0
+                nodeP.forEachIndexed { i, p ->
+                    p.placeRelative(x, 0)
+                    x += p.width
+                    if (i < hP.size) {
+                        val a = hP[i]
+                        a.placeRelative(x + gap, (minOf(h, 36.dp.roundToPx()) - a.height) / 2)
+                        x += a.width + 2 * gap
+                    }
+                }
+            }
+        } else {
+            val w = (nodeP.maxOfOrNull { it.width } ?: 0).coerceAtMost(maxW)
+            val h = nodeP.sumOf { it.height } + vP.sumOf { it.height + 2 * vGap }
+            layout(w.coerceAtLeast(cons.minWidth), h) {
+                var y = 0
+                nodeP.forEachIndexed { i, p ->
+                    p.placeRelative(0, y)
+                    y += p.height
+                    if (i < vP.size) {
+                        val a = vP[i]
+                        // زیر هر دو گره (مبدأ و نتیجه) تا پیکان به خانهٔ خالی اشاره نکند
+                        val cx = minOf(p.width, nodeP[i + 1].width) / 2
+                        a.placeRelative((cx - a.width / 2).coerceAtLeast(0), y + vGap)
+                        y += a.height + 2 * vGap
+                    }
+                }
+            }
+        }
+    }
+}
+
 private val FLOW_ARROW_SPLIT = Regex("\\s*(?:→|⟹|⇐|⇒|=>|-->|->|←)\\s*")
 private val FLOW_LABELS = listOf("الگو", "مثال کتاب", "مثال", "نتیجه", "نکته", "یادت باشد", "قاعده", "فرمول", "دام")
 private const val BOX_DRAWING = "│┌┐└┘├┤┬┴┼═║╔╗╚╝"
@@ -391,7 +469,7 @@ internal fun parseFlowDiagram(raw: String): FlowDiagram? {
     val first = lines.first()
     val title = first.takeIf { !FLOW_ARROW_SPLIT.containsMatchIn(it) && it.length <= 90 }
     val body = if (title != null) lines.drop(1) else lines
-    val parsed = body.map { line ->
+    val parsed = body.flatMap { line ->
         var text = line
         var label: String? = null
         val colon = text.indexOf(':').takeIf { it in 1..18 } ?: text.indexOf('：').takeIf { it in 1..18 }
@@ -402,10 +480,29 @@ internal fun parseFlowDiagram(raw: String): FlowDiagram? {
                 text = text.substring(colon + 1).trim()
             }
         }
-        FlowLine(label, text.split(FLOW_ARROW_SPLIT).map { it.trim() }.filter { it.isNotEmpty() })
+        splitParallelChains(text).mapIndexed { i, chain -> FlowLine(if (i == 0) label else null, chain) }
     }.filter { it.nodes.isNotEmpty() }
     if (parsed.isEmpty()) return null
     return FlowDiagram(title, parsed)
+}
+
+private val FLOW_CLAUSE_SPLIT = Regex("\\s*[؛;]\\s*")
+private fun flowNodes(text: String): List<String> =
+    text.split(FLOW_ARROW_SPLIT).map { it.trim().trimEnd('؛', ';').trim() }.filter { it.isNotEmpty() }
+
+/**
+ * «A → B؛ C → D» یعنی دو زنجیرهٔ موازی (مثل «کتاب» دو هجا دارد → «کِ» و «تاب»؛ «مدرسه» سه هجا دارد → …)، نه یک گرهٔ وسطی
+ * «B؛ C». فقط وقتی جدا می‌شود که هر تکهٔ «؛» خودش دست‌کم یک پیکان داشته باشد و سرِ هر زنجیرهٔ بعدی کوتاه باشد
+ * (توضیح بلندِ بعد از «؛» همان گرهٔ قبلی می‌ماند).
+ */
+internal fun splitParallelChains(text: String): List<List<String>> {
+    val whole = flowNodes(text)
+    val segs = text.split(FLOW_CLAUSE_SPLIT).map { it.trim() }.filter { it.isNotEmpty() }
+    if (segs.size < 2) return listOf(whole)
+    val chains = segs.map { flowNodes(it) }
+    if (chains.any { it.size < 2 }) return listOf(whole)
+    if (chains.drop(1).any { it.first().length > 30 }) return listOf(whole)
+    return chains
 }
 
 /**
@@ -457,34 +554,32 @@ fun LessonDiagramCard(rawText: String, modifier: Modifier = Modifier) {
                         }
                         Spacer(Modifier.height(8.dp))
                     }
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        line.nodes.forEachIndexed { ni, node ->
-                            val root = ni == 0 && line.nodes.size > 1
-                            Box(
-                                Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (root) accent.copy(alpha = if (dark) 0.28f else 0.16f) else c.surfaceContainerHigh)
-                                    .border(1.dp, accent.copy(alpha = if (root) 0.55f else 0.20f), RoundedCornerShape(12.dp))
-                                    .heightIn(min = 36.dp)
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                val formatted = remember(node) { fmt(node) }
-                                val ltr = remember(node) { BidiFormatter.isPredominantlyLtrFormulaOrEnglish(node) }
-                                Text(
-                                    formatted,
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        textDirection = if (ltr) TextDirection.Ltr else TextDirection.Rtl
-                                    ),
-                                    fontWeight = if (root) FontWeight.Bold else FontWeight.Medium,
-                                    color = c.onSurface,
-                                    textAlign = TextAlign.Start
-                                )
-                            }
-                            if (ni < line.nodes.lastIndex) FlowArrow(accent.copy(alpha = 0.8f), Modifier.padding(top = 9.dp))
+                    FlowChain(
+                        nodes = line.nodes,
+                        hArrow = { FlowArrow(accent.copy(alpha = 0.8f)) },
+                        vArrow = { FlowDownArrow(accent.copy(alpha = 0.8f)) }
+                    ) { ni, node ->
+                        val root = ni == 0 && line.nodes.size > 1
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (root) accent.copy(alpha = if (dark) 0.28f else 0.16f) else c.surfaceContainerHigh)
+                                .border(1.dp, accent.copy(alpha = if (root) 0.55f else 0.20f), RoundedCornerShape(12.dp))
+                                .heightIn(min = 36.dp)
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            val formatted = remember(node) { fmt(node) }
+                            val ltr = remember(node) { BidiFormatter.isPredominantlyLtrFormulaOrEnglish(node) }
+                            Text(
+                                formatted,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    textDirection = if (ltr) TextDirection.Ltr else TextDirection.Rtl
+                                ),
+                                fontWeight = if (root) FontWeight.Bold else FontWeight.Medium,
+                                color = c.onSurface,
+                                textAlign = TextAlign.Start
+                            )
                         }
                     }
                 }
