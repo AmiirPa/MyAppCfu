@@ -85,7 +85,9 @@ object TimeGrid {
             val n = out.getOrNull(i + 1) ?: return@mapIndexed b
             val w = windows.firstOrNull { b.start >= it.start && n.end <= it.end }
             val gap = n.start - b.end
-            if (w != null && gap in 0..30 && gap != b.breakAfter) b.copy(breakAfter = gap, longBreak = gap in 20..30) else b
+            // a break that was the real gap before the snap stays the real gap after it (also across touching windows)
+            val tracked = sorted[i].breakAfter == sorted[i + 1].start - sorted[i].end
+            if ((w != null || tracked) && gap in 0..30 && gap != b.breakAfter) b.copy(breakAfter = gap, longBreak = gap in 20..30) else b
         }
     }
 
