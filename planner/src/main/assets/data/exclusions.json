@@ -923,14 +923,18 @@
    "note_fa": "ویژهٔ داوطلبان دانشگاه فرهنگیان در کنکور ۱۴۰۵: درس ۹ تا ۱۴ دین و زندگی ۱ (ص ۹۶-۱۵۸) منبع «تعلیم و تربیت اسلامی» دفترچهٔ ۴ بود. این حذف نیست و برای ۱۴۰۶ تأیید نشده.",
    "source_url": "https://iranestekhdam.ir/storage/medias/2026-05-18/1779078392_NOTESar1405_v1.pdf",
    "source_type": "official",
-   "verified": false
+   "verified": true,
+   "verified_scope": "1405",
+   "source_url_1405_booklet": "https://dl.konkur.in/2025/12/Farhangian1405-[konkur.in].pdf"
   },
   {
    "book_id": "dini11",
    "note_fa": "ویژهٔ داوطلبان دانشگاه فرهنگیان در کنکور ۱۴۰۵: درس ۱۶ تا ۱۸ دین و زندگی ۲ (ص ۱۹۶-۲۳۰) منبع دفترچهٔ ۴ بود. این حذف نیست و برای ۱۴۰۶ تأیید نشده.",
    "source_url": "https://iranestekhdam.ir/storage/medias/2026-05-18/1779078392_NOTESar1405_v1.pdf",
    "source_type": "official",
-   "verified": false
+   "verified": true,
+   "verified_scope": "1405",
+   "source_url_1405_booklet": "https://dl.konkur.in/2025/12/Farhangian1405-[konkur.in].pdf"
   }
  ]
 }

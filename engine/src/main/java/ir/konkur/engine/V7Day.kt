@@ -111,6 +111,10 @@ object V7Day {
         // v9 C (PlannerV2Test.everySubjectEveryWeek): a week without a study block of a subject that still has reading ahead takes
         // one standard block of that reading moved earlier (safe moves only, see [WeekTouch])
         val withRv = if ("week" in skip) withRv0 else runCatching { WeekTouch.apply(planner, input, r.catalog, withRv0) }.getOrDefault(withRv0)
+        // hard invariant «هیچ درسی پیش از پیش‌نیازش»: a base counts as done only with its reading AND its same-day «چک فوری»;
+        // the post-steps above can leave that check after a dependent's first reading — [CheckOrder] moves it right after the reading
+        val ckBudget: (Long) -> Int = { d -> runCatching { planner.dayInfo(d, input).budget + planner.inClassWindows(d, input).sumOf { it.end - it.start } }.getOrDefault(0) }
+        val withCk = if ("ck" in skip) withRv else runCatching { CheckOrder.apply(planner.studyData, r.catalog, withRv, input.progress, ckBudget) }.getOrDefault(withRv)
         System.getProperty("konkur.traceDay")?.toLongOrNull()?.let { d -> fun m(l: List<PlannedBlock>) = l.filter { it.epochDay == d && !it.optional }.sumOf { it.minutes }
             println("TRACEDAY $d planner ${m(r.blocks)} touch ${m(withTouch0)} cov ${m(withTouch2)} topup ${m(withTouch1)} pass ${m(withPass)} prereq ${m(withTouch)} gap ${m(withGap)} fix ${m(withRv)}") }
         // diagnostics only (-Dkonkur.trace=<item id>): the item's planned minutes after each post-step
@@ -120,7 +124,7 @@ object V7Day {
         val data = planner.studyData
         // v9 engine2: portions the post-steps made (PassFirst, PrereqOrder, FirstTouch, CoverageGuard, LessonTests) get the
         // same presentation as the planner's own (short title with grade + lesson, importance 1..3, steps)
-        val decorated = withRv.map { b -> if (b.portions.none { it.shortTitle.isBlank() } && !b.title.contains('(')) b else
+        val decorated = withCk.map { b -> if (b.portions.none { it.shortTitle.isBlank() } && !b.title.contains('(')) b else
             b.copy(title = Tone.unparen(b.title), portions = b.portions.map { p -> if (p.shortTitle.isBlank()) Presenter.decoratePortion(p, data) else p }) }
         val withVideo = VideoBounds.apply(r.catalog, decorated)
         for ((day, list) in withVideo.groupBy { it.epochDay }.toSortedMap()) {
@@ -141,7 +145,9 @@ object V7Day {
         var st = pf?.let { r.stats.copy(pass1LeftMinutes = it.leftMinutes, pass1LessonsLeft = it.lessonsLeft) } ?: r.stats
         po?.let { o -> st = st.copy(prereqViolations = o.violations, prereqBridged = o.bridged)
             if (pf != null) st = st.copy(pass1LeftMinutes = o.leftMinutes, pass1LessonsLeft = o.lessonsLeft) }
-        val sorted = Tidy.apply(out.sortedWith(compareBy({ it.epochDay }, { it.start })))
+        val sorted0 = Tidy.apply(out.sortedWith(compareBy({ it.epochDay }, { it.start })))
+        // the same invariant once more on the final, laid-out blocks (polish / Tidy can shift a portion's minutes)
+        val sorted = if ("ck" in skip) sorted0 else runCatching { CheckOrder.apply(data, r.catalog, sorted0, input.progress, ckBudget) }.getOrDefault(sorted0)
         System.getProperty("konkur.trace")?.let { id -> val o = out.filter { !it.optional }.sortedWith(compareBy({ it.epochDay }, { it.start }))
             o.zipWithNext().filter { (a, b) -> a.epochDay == b.epochDay && a.end > b.start && a.portions.any { it.itemId == id } }.forEach { (a, b) ->
                 val before = withVideo.filter { it.epochDay == a.epochDay && !it.optional }.sortedBy { it.start }.joinToString(" | ") { "${it.start}-${it.end} ${it.kind} ${it.portions.map { p -> p.itemId + ":" + p.minutes }}" }
