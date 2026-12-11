@@ -33,7 +33,7 @@ object ArabicNaskh {
     /** تنها قلم عربی برنامه (SIL Scheherazade New، مجوز OFL). */
     val family: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) {
         // همان خانوادهٔ پیش‌فرض تنظیمات (با Bold واقعی) تا قلم عربی در درس و بقیهٔ صفحه‌ها یکی باشد
-        com.example.ui.calm.reading.ArabicFontStore.builtInFamily(com.example.ui.calm.reading.ArabicFontChoice.DEFAULT)
+        com.example.ui.calm.reading.ArabicFontStore.builtInFamily(com.example.ui.calm.reading.ArabicFontChoice.SCHEHERAZADE_NEW)
     }
 }
 
@@ -89,7 +89,7 @@ data class ReadingDecor(
     val arabicScale: Float,
     val underlineColor: Color?,
     val markBackground: Color,
-    /** فونت تکه‌های عربی (تنظیمات › فونت عربی)؛ null = شهرزاد جدید. */
+    /** فونت تکه‌های عربی (تنظیمات › فونت عربی)؛ null = همان قلم فارسی برنامه. */
     val arabicFamily: FontFamily? = null,
     /** فونت آیه‌های داخل ﴿﴾؛ null = همان [arabicFamily]. */
     val verseFamily: FontFamily? = null,
@@ -100,7 +100,8 @@ data class ReadingDecor(
 /** قلم نسخ برای عربیِ حرکت‌دار + رنگ حرکات (اگر «حرکات رنگی» روشن باشد). */
 fun AnnotatedString.Builder.applyArabicDecor(text: String, decor: ReadingDecor) {
     // فقط تکه‌های عربی (حرکت‌دار یا با حروف مخصوص عربی)؛ متن فارسی و قلم برنامه دست نمی‌خورد.
-    val regular = decor.arabicFamily ?: ArabicNaskh.family
+    // null = قلم فارسی خود برنامه (پیش‌فرض)؛ فقط فونتی که کاربر در تنظیمات انتخاب کرده روی عربی می‌نشیند
+    val regular = decor.arabicFamily
     for (r in com.example.ui.calm.reading.ArabicScript.runs(text)) {
         val fam = if (r.isVerse) (decor.verseFamily ?: regular) else regular
         addStyle(

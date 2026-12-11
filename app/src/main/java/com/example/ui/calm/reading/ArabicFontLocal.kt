@@ -19,18 +19,18 @@ import androidx.compose.ui.unit.em
 
 @Immutable
 data class ArabicFontSpec(
-    /** فونت تکه‌های عربی عادی. */
-    val family: FontFamily,
-    /** فونت آیه‌های داخل ﴿ ﴾. */
-    val verseFamily: FontFamily,
+    /** فونت تکه‌های عربی عادی؛ null = همان قلم فارسی برنامه. */
+    val family: FontFamily?,
+    /** فونت آیه‌های داخل ﴿ ﴾؛ null = همان قلم فارسی برنامه. */
+    val verseFamily: FontFamily?,
     /** ضریب اندازهٔ متن عربی نسبت به متن فارسی کنارش. */
     val scale: Float
 ) {
     companion object {
         val Default: ArabicFontSpec by lazy(LazyThreadSafetyMode.PUBLICATION) {
             ArabicFontSpec(
-                family = ArabicFontStore.builtInFamily(ArabicFontChoice.DEFAULT),
-                verseFamily = ArabicFontStore.builtInFamily(ArabicFontChoice.AMIRI_QURAN),
+                family = ArabicFontStore.familyOf(ArabicFontChoice.DEFAULT),
+                verseFamily = ArabicFontStore.familyOf(ArabicFontChoice.DEFAULT),
                 scale = ArabicFontConfig.DEFAULT_SCALE
             )
         }
