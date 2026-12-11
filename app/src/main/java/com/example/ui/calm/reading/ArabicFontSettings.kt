@@ -144,7 +144,7 @@ fun ArabicFontSettingsCard(modifier: Modifier = Modifier) {
                     FontRow(
                         title = ch.title,
                         note = ch.note,
-                        family = ArabicFontStore.builtInFamily(ch),
+                        family = ArabicFontStore.familyOf(ch),
                         selected = cfg.choice == ch,
                         tag = "arabic_font_${ch.id}"
                     ) { store.select(ch); message = null }

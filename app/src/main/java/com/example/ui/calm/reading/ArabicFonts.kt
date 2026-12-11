@@ -63,15 +63,15 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
     /** آیا فایل این فونت دلخواه هنوز در حافظهٔ برنامه هست و اندروید می‌تواند بخواندش؟ */
     fun isCustomUsable(font: CustomArabicFont): Boolean = customFamily(font.path) != null
 
-    /** فونتِ تکه‌های عربی عادی. */
-    fun family(c: ArabicFontConfig = config): FontFamily {
+    /** فونتِ تکه‌های عربی عادی؛ null = همان قلم فارسی برنامه (فونتی روی عربی گذاشته نمی‌شود). */
+    fun family(c: ArabicFontConfig = config): FontFamily? {
         val choice = c.effectiveChoice(selectedCustomFile(c) != null)
         if (choice == ArabicFontChoice.CUSTOM) c.selectedCustom?.let { f -> customFamily(f.path)?.let { return it } }
-        return builtInFamily(if (choice == ArabicFontChoice.CUSTOM) ArabicFontChoice.DEFAULT else choice)
+        return familyOf(if (choice == ArabicFontChoice.CUSTOM) ArabicFontChoice.DEFAULT else choice)
     }
 
     /** فونت آیه‌ها (﴿…﴾). */
-    fun verseFamily(c: ArabicFontConfig = config): FontFamily =
+    fun verseFamily(c: ArabicFontConfig = config): FontFamily? =
         if (c.quranFontForVerses) builtInFamily(ArabicFontChoice.AMIRI_QURAN) else family(c)
 
     /** همان فونت فهرست برای پیش‌نمایش ردیف هر فونت دلخواه. */
@@ -178,6 +178,10 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
         }
 
         private val families = HashMap<ArabicFontChoice, FontFamily>()
+
+        /** قلم یک گزینه؛ null برای «همان قلم فارسی برنامه». */
+        fun familyOf(choice: ArabicFontChoice): FontFamily? =
+            if (choice == ArabicFontChoice.APP_FONT) null else builtInFamily(choice)
 
         fun builtInFamily(choice: ArabicFontChoice): FontFamily = synchronized(families) {
             families.getOrPut(choice) {

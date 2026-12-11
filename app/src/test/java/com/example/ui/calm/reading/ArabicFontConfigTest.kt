@@ -12,9 +12,30 @@ class ArabicFontConfigTest {
     @Test
     fun defaults_when_nothing_saved() {
         val c = ArabicFontConfig.load(MapKeyValueStore())
-        assertEquals(ArabicFontChoice.SCHEHERAZADE_NEW, c.choice)
-        assertEquals(ArabicFontConfig.DEFAULT_SCALE, c.textScale, 0.0001f)
+        assertEquals(ArabicFontChoice.APP_FONT, c.choice)
+        assertEquals(1.0f, c.textScale, 0.0001f)
         assertFalse(c.quranFontForVerses)
+    }
+
+    @Test
+    fun old_scheherazade_default_migrates_once_to_app_font() {
+        val kv = MapKeyValueStore()
+        kv.put(mapOf(ArabicFontConfig.K_CHOICE to "scheherazade_new", ArabicFontConfig.K_SCALE to 1.12f))
+        val c = ArabicFontConfig.load(kv)
+        assertEquals(ArabicFontChoice.APP_FONT, c.choice)
+        assertEquals(1.0f, c.textScale, 0.0001f)
+        // بعد از مهاجرت، انتخاب دوبارهٔ شهرزاد توسط کاربر می‌ماند
+        ArabicFontConfig.save(kv, c.selectBuiltIn(ArabicFontChoice.SCHEHERAZADE_NEW))
+        assertEquals(ArabicFontChoice.SCHEHERAZADE_NEW, ArabicFontConfig.load(kv).choice)
+    }
+
+    @Test
+    fun other_saved_choices_survive_migration() {
+        val kv = MapKeyValueStore()
+        kv.put(mapOf(ArabicFontConfig.K_CHOICE to "amiri", ArabicFontConfig.K_SCALE to 1.3f))
+        val c = ArabicFontConfig.load(kv)
+        assertEquals(ArabicFontChoice.AMIRI, c.choice)
+        assertEquals(1.3f, c.textScale, 0.0001f)
     }
 
     @Test
