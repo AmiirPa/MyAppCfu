@@ -116,4 +116,26 @@ class SmartRoadmapPlannerEngineTest {
             assertTrue("Completed lesson $doneId should not be scheduled again as new study", doneId !in scheduledLessonIds)
         }
     }
+
+    @Test
+    fun todaySchedule_takesTheNextLessonsWhateverTheWeekday() {
+        val lessons = FlashcardAndQuizBank.allLessons
+        val profile = PlannerProfile(dailyHours = 5, level = StudentStartLevel.SUB_ZERO)
+        val saturday = SmartRoadmapPlannerEngine.buildMasterPlan(
+            profile = profile, allLessons = lessons, lessonProgressMap = emptyMap(),
+            todayDate = LocalDate.of(2026, 11, 28) // شنبه
+        )
+        val wednesday = SmartRoadmapPlannerEngine.buildMasterPlan(
+            profile = profile, allLessons = lessons, lessonProgressMap = emptyMap(),
+            todayDate = LocalDate.of(2026, 12, 2) // چهارشنبه
+        )
+        assertEquals(4, wednesday.todayDayIndex)
+        val satToday = saturday.todaySchedule.slots.mapNotNull { it.lessonId }
+        val wedToday = wednesday.todaySchedule.slots.mapNotNull { it.lessonId }
+        assertTrue("Today should have lessons", wedToday.isNotEmpty())
+        // the next lessons of the queue go to TODAY, not to the days of this week that already passed
+        assertEquals(satToday, wedToday)
+        // the week is still listed Saturday → Friday
+        assertEquals((0..6).toList(), wednesday.weeklySchedules.map { it.dayIndex })
+    }
 }

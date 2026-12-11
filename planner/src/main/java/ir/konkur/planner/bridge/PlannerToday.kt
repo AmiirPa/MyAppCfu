@@ -18,6 +18,19 @@ object PlannerToday {
 
     fun isActive(ctx: Context): Boolean = Build.VERSION.SDK_INT >= 26 && PlannerNs.isActivated(ctx)
 
+    /**
+     * true once the student finished the planner's onboarding (it has a plan). [isActive] alone turns true as soon as the
+     * planner tab was composed once — the host's tab pager builds it next to «امروز» on the first start — so the host's
+     * Today screen swapped its own daily card for an always-empty planner card for students who never set the planner up.
+     */
+    suspend fun isSetUp(ctx: Context): Boolean = withContext(Dispatchers.Default) {
+        if (!isActive(ctx)) return@withContext false
+        runCatching {
+            KonkurApp.attach(ctx.applicationContext)
+            KonkurApp.repo.prefs.profileNow().onboardingDone
+        }.getOrDefault(false)
+    }
+
     suspend fun sessions(ctx: Context): List<Session> = withContext(Dispatchers.Default) {
         if (!isActive(ctx)) return@withContext emptyList()
         runCatching {

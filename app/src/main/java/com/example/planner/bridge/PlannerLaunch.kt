@@ -42,7 +42,12 @@ object PlannerLaunch {
         val trusted = ir.konkur.planner.PlannerEntry.isTrusted(context, intent)
         intent.removeExtra(ir.konkur.planner.PlannerEntry.EXTRA_ROUTE)
         intent.removeExtra(ir.konkur.planner.PlannerEntry.EXTRA_TOKEN)
-        if (route == null) return trusted   // a bare planner intent (e.g. alarm-clock info) still opens the planner
+        // a bare planner intent (e.g. the alarm-clock icon of the status bar) still opens the planner: it was only
+        // returning true, and nothing opened the planner tab (CalmApp opens it only for a pending route)
+        if (route == null) {
+            if (trusted) _pendingRoute.value = PendingRoute("today", true)
+            return trusted
+        }
         _pendingRoute.value = PendingRoute(route, trusted)
         return true
     }
