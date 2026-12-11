@@ -1,9 +1,11 @@
 package com.example.ui.calm
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -53,11 +56,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.data.curriculum.FlashcardAndQuizBank
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.data.memorization.LessonMemo
+import com.example.data.memorization.MemoBank
 import com.example.data.memorization.MemoGroup
 import com.example.data.memorization.MemoItem
 import com.example.data.memorization.MemoKind
@@ -69,6 +72,35 @@ import kotlinx.coroutines.withContext
 
 internal const val SCOPE_ESS = "ess:"
 internal const val SCOPE_FLASH = "flash:"
+
+private const val MEMO_BOX_CHARS = "│┌┐└┘├┤┬┴┼═║╔╗╚╝"
+
+/** تبدیل رشته‌های به‌هم‌چسبیده با جداکنندهٔ `|` به سطرهای خوانا با نشانه‌گذاری نقطه‌ای. */
+internal fun formatMemoDetail(raw: String): String {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return ""
+    if (trimmed.any { it in MEMO_BOX_CHARS }) return trimmed
+    val lines = trimmed.lines()
+    // جدول مارک‌داون واقعی را دست نزن
+    if (lines.count { it.trim().startsWith("|") && it.trim().endsWith("|") } >= 2) return trimmed
+    val out = ArrayList<String>(lines.size)
+    for (line in lines) {
+        val t = line.trim()
+        if (t.isEmpty()) continue
+        if (t.contains(" | ")) {
+            val parts = t.split(Regex("\\s*\\|\\s*")).map { it.trim() }.filter { it.isNotEmpty() }
+            if (parts.size >= 2) {
+                parts.forEach { p ->
+                    val clean = p.trimStart('•', '-', '▪', ' ')
+                    out += "• $clean"
+                }
+                continue
+            }
+        }
+        out += t
+    }
+    return out.joinToString("\n")
+}
 
 @Composable
 internal fun rememberMemorizedStore(): MemorizedStore {
@@ -197,7 +229,7 @@ internal fun MemoKindFilterRow(
     }
 }
 
-/** کارت یک گروه حفظی؛ هر ردیف با لمس «حفظ شد» علامت می‌خورد و از خودآزمایی پشتیبانی می‌کند. */
+/** کارت یک گروه حفظی؛ هر ردیف با دکمهٔ «حفظ شد» علامت می‌خورد و از خودآزمایی پشتیبانی می‌کند. */
 @Composable
 fun MemoGroupCard(
     group: MemoGroup,
@@ -219,7 +251,7 @@ fun MemoGroupCard(
     }
     if (visibleItems.isEmpty()) return
 
-    CalmCard(modifier = modifier, contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 12.dp, bottom = 6.dp)) {
+    CalmCard(modifier = modifier, contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 12.dp, bottom = 8.dp)) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -261,6 +293,12 @@ fun MemoGroupCard(
         }
         Spacer(Modifier.height(4.dp))
         visibleItems.forEachIndexed { i, item ->
+            if (i > 0) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    color = c.outlineVariant.copy(alpha = 0.4f)
+                )
+            }
             MemoItemRow(
                 item = item,
                 index = i,
@@ -287,109 +325,155 @@ internal fun MemoItemRow(
     val key = remember(scope, item) { LessonMemo.itemKey(scope, item) }
     val done = store.isMemorized(key)
     var revealed by rememberSaveable(key, recallMode) { mutableStateOf(false) }
-    val showDetail = !recallMode || revealed
+    val hasDetail = item.detail.isNotBlank()
+    val showContent = !recallMode || revealed
+    val formattedDetail = remember(item.detail) { formatMemoDetail(item.detail) }
     val badgeBg by animateColorAsState(if (done) accent else accent.copy(alpha = 0.13f), spring(), label = "memoBadge")
 
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable {
-                if (recallMode && !revealed) {
-                    revealed = true
-                } else if (!recallMode) {
-                    store.toggle(key)
-                } else {
-                    revealed = false
-                }
-            }
+            .clip(RoundedCornerShape(14.dp))
+            .then(
+                if (recallMode) Modifier.clickable { revealed = !revealed }
+                else Modifier
+            )
             .padding(horizontal = 10.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.Top
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .clickable { store.toggle(key) },
-            contentAlignment = Alignment.Center
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top
         ) {
             Box(
                 modifier = Modifier
-                    .size(26.dp)
+                    .minimumInteractiveComponentSize()
                     .clip(CircleShape)
-                    .background(badgeBg),
+                    .clickable { store.toggle(key) },
                 contentAlignment = Alignment.Center
             ) {
-                if (done) Icon(Icons.Filled.Check, contentDescription = "حفظ شد", tint = c.surface, modifier = Modifier.size(15.dp))
-                else Text(faDigits(index + 1), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = accent)
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(badgeBg),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (done) Icon(Icons.Filled.Check, contentDescription = "حفظ شد", tint = c.surface, modifier = Modifier.size(16.dp))
+                    else Text(faDigits(index + 1), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = accent)
+                }
             }
-        }
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(
-                com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(item.title)),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = if (done) c.onSurfaceVariant else c.onSurface,
-                maxLines = if (compact) 3 else Int.MAX_VALUE,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (item.detail.isNotBlank()) {
-                if (!showDetail) {
+            Spacer(Modifier.width(6.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (hasDetail || !recallMode || revealed) {
+                    Text(
+                        com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(item.title)),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (done) c.onSurfaceVariant else c.onSurface,
+                        maxLines = if (compact) 3 else Int.MAX_VALUE,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                } else {
+                    // مورد تک‌جمله‌ای در حالت خودآزمایی: با لمس نشان داده می‌شود
                     Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = accent.copy(alpha = 0.10f),
-                        modifier = Modifier.padding(top = 4.dp)
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.25f))
                     ) {
                         Text(
-                            text = "برای دیدن پاسخ و بررسی حفظ‌بودن لمس کن",
-                            style = MaterialTheme.typography.labelMedium,
+                            text = "نکتهٔ ${faDigits(index + 1)}: لمس کن تا متن کامل را ببینی و خودت را بسنجی",
+                            style = MaterialTheme.typography.labelLarge,
                             color = accent,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
                         )
                     }
-                } else {
-                    val codeParse = remember(item.detail) { com.example.ui.calm.art.CodeLetterParser.parse(item.detail) }
-                    if (!compact && codeParse.isCode) {
-                        Spacer(Modifier.height(6.dp))
-                        com.example.ui.calm.art.MnemonicCodeTiles(letters = codeParse.letters, base = accent)
-                        if (codeParse.rest.isNotEmpty()) {
+                }
+
+                if (hasDetail) {
+                    if (!showContent) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = accent.copy(alpha = 0.10f),
+                            modifier = Modifier.padding(top = 2.dp)
+                        ) {
                             Text(
-                                com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(codeParse.rest.joinToString("\n"))),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = c.onSurfaceVariant
+                                text = "برای دیدن پاسخ لمس کن",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = accent,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
                     } else {
-                        Text(
-                            com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(item.detail)),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = c.onSurfaceVariant,
-                            maxLines = if (compact) 3 else Int.MAX_VALUE,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (recallMode) {
-                        Row(
-                            modifier = Modifier.padding(top = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                onClick = { if (!done) store.toggle(key) else revealed = false },
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (done) CalmSuccess.copy(alpha = 0.14f) else accent.copy(alpha = 0.14f),
-                                modifier = Modifier.heightIn(min = 36.dp)
-                            ) {
-                                Text(
-                                    text = if (done) "حفظ شد ✓" else "بلد بودم؛ تیک بزن",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (done) CalmSuccess else accent,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
-                                )
+                        AnimatedVisibility(visible = showContent) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                val codeParse = remember(item.detail) { com.example.ui.calm.art.CodeLetterParser.parse(item.detail) }
+                                val validTiles = !compact &&
+                                    codeParse.isCode &&
+                                    codeParse.letters.all { it.letter.length <= 4 && !it.letter.contains(' ') }
+                                if (validTiles) {
+                                    Spacer(Modifier.height(2.dp))
+                                    com.example.ui.calm.art.MnemonicCodeTiles(letters = codeParse.letters, base = accent)
+                                    if (codeParse.rest.isNotEmpty()) {
+                                        val restFormatted = remember(codeParse.rest) { formatMemoDetail(codeParse.rest.joinToString("\n")) }
+                                        Text(
+                                            com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(restFormatted)),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = c.onSurfaceVariant,
+                                            lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * 1.15f
+                                        )
+                                    }
+                                } else {
+                                    Text(
+                                        com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(formattedDetail)),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = c.onSurfaceVariant,
+                                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * 1.15f,
+                                        maxLines = if (compact) 4 else Int.MAX_VALUE,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        if (!recallMode || revealed) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 42.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    onClick = { store.toggle(key) },
+                    shape = RoundedCornerShape(50),
+                    color = if (done) CalmSuccess.copy(alpha = 0.16f) else accent.copy(alpha = 0.10f),
+                    border = BorderStroke(
+                        1.dp,
+                        if (done) CalmSuccess.copy(alpha = 0.45f) else accent.copy(alpha = 0.25f)
+                    ),
+                    modifier = Modifier.minimumInteractiveComponentSize()
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        if (done) {
+                            Icon(Icons.Filled.Check, contentDescription = null, tint = CalmSuccess, modifier = Modifier.size(14.dp))
+                        }
+                        Text(
+                            text = when {
+                                done -> "حفظ شد"
+                                recallMode -> "بلد بودم؛ حفظ شد"
+                                else -> "حفظ شد؟"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (done) CalmSuccess else accent
+                        )
                     }
                 }
             }
@@ -397,7 +481,7 @@ internal fun MemoItemRow(
     }
 }
 
-/** کارت تکی (نتیجهٔ جستجو یا فلش‌کارت) با تیک «حفظ شد». */
+/** کارت تکی (نتیجهٔ جستجو یا فلش‌کارت) با تیک «حفظ شد» و پشتیبانی کامل از خودآزمایی. */
 @Composable
 internal fun MemoStandaloneCard(
     source: String?,
@@ -410,18 +494,52 @@ internal fun MemoStandaloneCard(
     onOpen: (() -> Unit)?
 ) {
     val accent = readableAccent(rawColor)
-    CalmCard(modifier = modifier, onClick = onOpen, contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 4.dp)) {
-        if (source != null) {
-            Text(
-                source,
-                style = MaterialTheme.typography.labelMedium,
-                color = accent,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 10.dp)
-            )
+    CalmCard(
+        modifier = modifier,
+        onClick = if (!recallMode) onOpen else null,
+        contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 4.dp)
+    ) {
+        if (source != null || onOpen != null) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (source != null) {
+                    Text(
+                        source,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = accent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                if (onOpen != null) {
+                    TextButton(
+                        onClick = onOpen,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.minimumInteractiveComponentSize()
+                    ) {
+                        Text(
+                            "مشاهده در درس",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = accent
+                        )
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = "باز کردن درس",
+                            tint = accent,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
         }
-        MemoItemRow(item, 0, scope, accent, store, compact = onOpen != null, recallMode = recallMode && onOpen == null)
+        MemoItemRow(item, 0, scope, accent, store, compact = false, recallMode = recallMode)
     }
 }
 
@@ -437,14 +555,16 @@ fun SubjectMemorizablesCard(
     val store = rememberMemorizedStore()
     val accent = readableAccent(meta.color)
     val c = MaterialTheme.colorScheme
+    val bookEntries = remember(subjectId) { MemoBank.forSubject(subjectId) }
+    val bookCount = bookEntries.size
     val essCount = remember(subjectId) {
         MemorizationCatalog.subjectEssentialCount(subjectId) + (LessonMemo.goldenCodes(subjectId)?.items?.size ?: 0)
     }
     val flashCount = rememberFlashCount(subjectId)
     val allKeys by produceState<List<String>?>(null, subjectId, lessons) {
-        value = withContext(Dispatchers.Default) { LessonMemo.subjectAllKeys(subjectId, lessons) }
+        value = withContext(Dispatchers.Default) { LessonMemo.subjectUnifiedKeys(subjectId, lessons) }
     }
-    val totalCount = allKeys?.size ?: (essCount + flashCount)
+    val totalCount = allKeys?.size ?: (bookCount + essCount + flashCount)
     val doneCount = remember(allKeys, store.keys) {
         val keys = allKeys ?: return@remember 0
         LessonMemo.countMemorizedKeys(keys, store.keys)
@@ -491,7 +611,11 @@ fun SubjectMemorizablesCard(
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = buildString {
-                            if (essCount > 0) append("${faDigits(essCount)} نکته قطعی")
+                            if (bookCount > 0) append("${faDigits(bookCount)} جدول و نکته کتاب")
+                            if (essCount > 0) {
+                                if (isNotEmpty()) append(" • ")
+                                append("${faDigits(essCount)} نکته قطعی")
+                            }
                             if (flashCount > 0) {
                                 if (isNotEmpty()) append(" • ")
                                 append("${faDigits(flashCount)} فلش‌کارت")
@@ -536,6 +660,8 @@ fun MemorizablesQuickCard(
     val warm = Tone.tertiary
     val store = rememberMemorizedStore()
     val totalMemorized = store.keys.size
+    val totalBookEntries = remember { MemoBank.all.size }
+    val totalFigures = remember { MemoBank.all.count { it.figure != null } }
     CalmCard(
         modifier = modifier
             .padding(horizontal = ScreenPadding, vertical = 6.dp)
@@ -564,13 +690,13 @@ fun MemorizablesQuickCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     StatusPill(
-                        text = if (totalMemorized > 0) "${faDigits(totalMemorized)} حفظ شده" else "همهٔ دروس",
+                        text = if (totalMemorized > 0) "${faDigits(totalMemorized)} حفظ شده" else "${faDigits(totalBookEntries)}+ مورد",
                         color = warm
                     )
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "هرچیزی که قطعا باید حفظ کنی؛ تفکیک‌شده برای هر درس",
+                    "نکات قطعی کتاب‌ها، ${faDigits(totalFigures)} جدول و شکل برداری و کارت خودآزمایی به تفکیک هر درس",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.onSurfaceVariant,
                     maxLines = 2,
@@ -650,8 +776,9 @@ fun MemorizeBeforeCard(next: ZeroLesson, nav: CalmNavigator, modifier: Modifier 
                 Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
                     Box(Modifier.padding(top = 8.dp).size(5.dp).clip(CircleShape).background(readableAccent(meta.color)))
                     Spacer(Modifier.width(10.dp))
+                    val lineText = if (item.detail.isBlank()) item.title else "${item.title}: ${formatMemoDetail(item.detail)}"
                     Text(
-                        com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(if (item.detail.isBlank()) item.title else "${item.title}: ${item.detail}")),
+                        com.example.ui.calm.reading.rememberArabicStyled(BidiFormatter.formatMixedPersianText(lineText)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.onSurface,
                         maxLines = 4,

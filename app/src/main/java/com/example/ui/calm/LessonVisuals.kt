@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -558,9 +559,11 @@ fun MemorizedChip(memorized: Boolean, onToggle: () -> Unit) {
         onClick = onToggle,
         shape = RoundedCornerShape(50),
         color = if (memorized) c.primary else c.primary.copy(alpha = 0.08f),
-        modifier = Modifier.testTag("memorized_toggle")
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .testTag("memorized_toggle")
     ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             if (memorized) {
                 Icon(Icons.Filled.Check, null, tint = c.onPrimary, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))
