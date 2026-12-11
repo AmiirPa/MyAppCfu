@@ -67,7 +67,7 @@ object Titles {
     fun action(p: Portion): String {
         val sid = p.subjectId
         val book = bookOf(p)
-        val lesson = p.lessonN?.let { " درس ${Fa.digits(it)}" } ?: ""
+        val lesson = LessonName.label(p)   // MyAppCfu: «درس ۱: کسب و کار و کارآفرینی», the real lesson title
         // v7: one unambiguous format app-wide — «درس ۱ · ص ۱۲ تا ۱۳ · ۸ تست», never a bare number next to «درس»
         val pagesQ = ir.konkur.engine.V7Titles.pageRange(p)?.let { " · $it" } ?: ""
         val testsQ = (p.tests?.let { " · ${Fa.digits(it)} تست" } ?: "") + (ir.konkur.planner.notify.TaskCard.questions(p.qFrom, p.qTo)?.let { " · $it" } ?: "")
