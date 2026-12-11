@@ -110,7 +110,8 @@ object NotifWork {
     fun book(p: Portion): String {
         val raw = Fa.text(p.title).replace(Regex("\\s*[(（]\\s*([۰-۹0-9]{1,2})\\s*[)）]")) { " " + Fa.digits(it.groupValues[1]) }
             .replace(Regex("\\s*[(\\[][^)\\]]*[)\\]]"), "")
-        var first = raw.split(" — ", " · ", ":").map { it.trim() }.firstOrNull { it.isNotBlank() && it != "پیش‌نیاز" } ?: raw
+        // MyAppCfu: an analysis / timed-test portion titled «تحلیل — …» named its book «تحلیل» («تحلیل ۵ تست غلط تحلیل»)
+        var first = raw.split(" — ", " · ", ":").map { it.trim() }.firstOrNull { it.isNotBlank() && it != "پیش‌نیاز" && !it.startsWith("تحلیل") && !it.startsWith("تست زمان") } ?: raw
         first = first.removePrefix("پیش‌نیاز").trim().removePrefix("فیلم آموزشی").removePrefix("فیلم پایهٔ").removePrefix("فیلم").removePrefix("خواندن").trim()
         first = first.replace(Regex("\\s*درس\\s*[۰-۹0-9]+.*$"), "").trim()
         val g = p.bookId?.let { Regex("(10|11|12)$").find(it)?.value }
@@ -119,7 +120,8 @@ object NotifWork {
         return first.replace(Regex("\\s+"), " ").trim()
     }
 
-    private fun lesson(p: Portion) = p.lessonN?.let { " درس ${Fa.digits(it)}" } ?: ""
+    /** « درس ۱: کسب و کار و کارآفرینی» — the lesson with its real title ([ir.konkur.planner.data.LessonName]) */
+    private fun lesson(p: Portion) = ir.konkur.planner.data.LessonName.label(p)
     private fun pre(p: Portion) = p.itemId.startsWith("pre:") || p.kind == TaskKind.PREREQ || Fa.text(p.title).trim().startsWith("پیش‌نیاز")
     private fun pagesOf(p: Portion): String? {
         val a = p.pages.minOrNull() ?: p.pageFrom ?: return null

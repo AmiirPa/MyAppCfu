@@ -135,6 +135,7 @@ object AlarmScheduler {
             })
         }
         runCatching { Widgets.updateAll(ctx) }
+        runCatching { Notifications.reconcileShown(ctx) }
         runCatching { Ongoing.update(ctx) }.onFailure { if (err == null) err = "ongoing:" + it.javaClass.simpleName }
         lastError = err
         err?.let { e -> runCatching { repo.event("error", null, -7, extra = "reschedule:$e") } }
@@ -195,14 +196,19 @@ object AlarmScheduler {
 
     private fun set(ctx: Context, am: AlarmManager, code: Int, at: Long, i: Intent, alarmClock: Boolean, inexact: Boolean = false) {
         val pi = pending(ctx, code, i, PendingIntent.FLAG_UPDATE_CURRENT)!!
+        // MyAppCfu 2026-12-11 («اعلان‌ها سر وقت نمی‌آیند»): without the exact-alarm grant the fallback was setWindow, which
+        // Doze and One UI defer for many minutes. Now: USE_EXACT_ALARM (Android 13+) grants exact alarms to this study-alarm
+        // app; without it the fallback is setAndAllowWhileIdle (fires in Doze; at most a few minutes late), and the planner
+        // asks once in the app for the exact-alarm / battery exemption ([DeliveryCheck]).
         try {
             if (!inexact && canExact(ctx)) {
                 if (alarmClock) am.setAlarmClock(AlarmManager.AlarmClockInfo(at, Notifications.openAppIntent(ctx)), pi)
                 else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-            } else am.setWindow(AlarmManager.RTC_WAKEUP, at, if (inexact) 10 * 60_000L else 60_000L, pi)
+            } else if (inexact) am.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60_000L, pi)
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
         } catch (e: Exception) {
-            // v13.1: any failure of the exact path (SecurityException, One UI limits) falls back to a 1-minute window
-            am.setWindow(AlarmManager.RTC_WAKEUP, at, 60_000L, pi)
+            // v13.1: any failure of the exact path (SecurityException, One UI limits) falls back to the Doze-proof inexact alarm
+            runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }.onFailure { am.setWindow(AlarmManager.RTC_WAKEUP, at, 60_000L, pi) }
         }
     }
 }
@@ -277,25 +283,42 @@ object BlockNotifs {
 
     /* ---- the cards (pure content; posting is one call each) ---- */
 
-    suspend fun startCard(id: Long): NotifCard? {
+    /**
+     * MyAppCfu 2026-12-11: the ONE card of session [id] at [nowMs] ([SessionCard]): what (subject + the lesson's real title +
+     * amount) / when (the real range: the confirmed start + minutes once started) / status (only «در حال مطالعه» after
+     * «شروع کردم») + the exact countdown, and actions that run the session without opening the app. [force] = the state the
+     * caller knows (the START alarm → DUE / LATE, the END alarm → ENDED), else from the clock.
+     */
+    suspend fun sessionCard(id: Long, nowMs: Long = System.currentTimeMillis(), force: SessionCard.State? = null): NotifCard? {
         val (b, title, _) = info(id) ?: return null
-        val icon = iconFor(b)
-        if (icon == "review") {
-            // v7: «مرور درس X · ۱۵ دقیقه» with the active way of reviewing as the one line below
-            val ps = KonkurApp.repo.portions(b).filter { it.kind.isReview }
-            return NotifTexts.reviewStart(ps.map { Titles.unparen(it.title) }, b.minutes, Fa.clockIso(b.start + b.minutes), nextLine(nextOf(b), b.start + b.minutes), b.subjectId, Fa.clockIso(b.start)).copy(nextSubject = nextOf(b)?.subjectId)
-        }
-        return NotifTexts.start(title, Fa.digits(b.minutes), Fa.clockIso(b.start + b.minutes), nextLine(nextOf(b), b.start + b.minutes), b.subjectId, Fa.clockIso(b.start), phraseOf(b, title)).copy(icon = icon, nextSubject = nextOf(b)?.subjectId)
+        val repo = KonkurApp.repo
+        val planned = repo.millis(b.epochDay, b.start)
+        val startAt = b.actualStart ?: planned
+        val endAt = startAt + b.minutes * 60_000L
+        val st = force ?: SessionCard.state(nowMs, planned, endAt, b.actualStart)
+        val startMin = repo.minuteOf(startAt); val endMin = repo.minuteOf(endAt)
+        @Suppress("UNUSED_VARIABLE") val unusedTitle = title
+        val what = whatOf(b)
+        val nb = if (st == SessionCard.State.ENDED) nextOf(b) else null
+        return SessionCard.card(st, what, startMin, endMin, startAt, endAt, b.subjectId, b.id,
+            next = if (st == SessionCard.State.ENDED) SessionCard.nextLine(endMin, nb?.let { whatOf(it) }, nb?.start, nb?.let { (it.epochDay - repo.today()).toInt() } ?: 0) else null, lastOfDay = st == SessionCard.State.ENDED && nb == null,
+            icon = iconFor(b), nextSubject = nb?.subjectId)
+    }
+
+    suspend fun startCard(id: Long): NotifCard? {
+        val now = System.currentTimeMillis()
+        val b = KonkurApp.repo.db.blocks().byId(id) ?: return null
+        val planned = KonkurApp.repo.millis(b.epochDay, b.start)
+        val st = if (now - planned > SessionCard.LATE_MIN * 60_000L) SessionCard.State.LATE else SessionCard.State.DUE
+        return sessionCard(id, now, if (b.actualStart != null) SessionCard.State.RUNNING else st)
     }
 
     suspend fun runningCard(id: Long, nowMs: Long = System.currentTimeMillis()): NotifCard? {
-        val (b, title, _) = info(id) ?: return null
+        val b = KonkurApp.repo.db.blocks().byId(id) ?: return null
         val repo = KonkurApp.repo
-        val endAt = (b.actualStart ?: repo.millis(b.epochDay, b.start)) + b.minutes * 60_000L
-        val cp = ClockProgress.block(repo, b, nowMs)
-        val nowMin = repo.minuteOf(nowMs)
-        val sub = runCatching { ir.konkur.engine.Split.current(repo.split(b), nowMin)?.line }.getOrNull()?.let { Titles.unparen(it) }
-        val startMin = b.actualStart?.let { repo.minuteOf(it) } ?: b.start
+        val c = sessionCard(id, nowMs) ?: return null
+        if (b.actualStart == null) return c
+        val endAt = b.actualStart + b.minutes * 60_000L
         val endMin = repo.minuteOf(endAt)
         // v13 Live Update: the session, the break after it and the next session as coloured segments (points = the break)
         val nb = nextOf(b)
@@ -303,9 +326,7 @@ object BlockNotifs {
         val live = LiveSpec.plan(b.minutes, ir.konkur.planner.ui.theme.subjectArgb(b.subjectId), ((nowMs - startAt) / 60_000L).toInt(), endAt, nowMs,
             breakMin = if (nb != null) (nb.start - endMin).coerceAtLeast(0).coerceAtMost(60) else 0, nextMin = nb?.minutes,
             nextColor = nb?.let { ir.konkur.planner.ui.theme.subjectArgb(it.subjectId) })
-        // v15.1 (H): no «بعدی …» line in the running card (title + the session line + the time left; nothing else)
-        return NotifTexts.running(title, sub ?: "تا ${Fa.clockIso(endMin)}", null, b.subjectId, cp.frac, endAt,
-            Fa.clockIso(startMin), Fa.clockIso(endMin), phraseOf(b, title)).copy(icon = iconFor(b), nextSubject = nb?.subjectId, live = live)
+        return c.copy(progress = ClockProgress.block(repo, b, nowMs).frac, live = live.copy(shortText = ""), nextSubject = nb?.subjectId)  // chip = the live countdown
     }
 
     /** v13 «جزیره‌ی پویا»: the island's view of block [id] — the same line as the notification body */
@@ -321,22 +342,11 @@ object BlockNotifs {
             ir.konkur.planner.ui.theme.subjectArgb(b.subjectId), startAt, endAt)
     }
 
-    /** v7: neutral — no praise, no «تمام شد» until he taps «خواندم» */
-    suspend fun endCard(id: Long): NotifCard? {
-        val (b, title, _) = info(id) ?: return null
-        val nextB = nextOf(b)
-        // v12 timing fix: the range is the REAL session (actual start → actual start + minutes), the same instant the END
-        // alarm fires at; v11 always printed the planned b.start–b.end, wrong after a late start or an extension
-        val repo = KonkurApp.repo
-        val startAt = b.actualStart ?: repo.millis(b.epochDay, b.start)
-        val startMin = repo.minuteOf(startAt); val endMin = repo.minuteOf(startAt + b.minutes * 60_000L)
-        return NotifTexts.end(title, nextLine(nextB, endMin), b.subjectId, nextB == null, Fa.clockIso(startMin), Fa.clockIso(endMin), phraseOf(b, title)).copy(icon = iconFor(b), nextSubject = nextB?.subjectId)
-    }
+    /** v7: neutral — no praise; MyAppCfu: the session's outcome buttons and the next session with its start time */
+    suspend fun endCard(id: Long): NotifCard? = sessionCard(id, System.currentTimeMillis(), SessionCard.State.ENDED)
 
-    suspend fun beforeCard(id: Long): NotifCard? {
-        val (b, title, _) = info(id) ?: return null
-        return NotifTexts.before(title, Fa.clockIso(b.start), b.subjectId, KonkurApp.repo.millis(b.epochDay, b.start), Fa.clockIso(b.end), phraseOf(b, title)).copy(icon = iconFor(b))
-    }
+    /** the pre-reminder: the countdown runs to its start */
+    suspend fun beforeCard(id: Long): NotifCard? = sessionCard(id, System.currentTimeMillis(), SessionCard.State.BEFORE)
 
     /** v9 row 43: «خواندم» came much sooner than the block's time allows → not counted; ask for the real minutes */
     suspend fun suspect(ctx: Context, id: Long, v: ir.konkur.planner.data.ReportGate.Verdict) {
@@ -359,40 +369,34 @@ object BlockNotifs {
         val repo = KonkurApp.repo
         val b = repo.db.blocks().byId(id) ?: return
         val nextB = nextOf(b)
-        val praise = when (what) {
-            "done" -> {
-                val sp = ctx.getSharedPreferences(ir.konkur.planner.PlannerNs.sp("praise"), Context.MODE_PRIVATE)
-                val (c, i) = NotifTexts.afterDone((System.nanoTime() % 997).toInt(), sp.getInt("last", -1), false, null, null)
-                sp.edit().putInt("last", i).apply(); c.headline
-            }
-            "partial_quick" -> "ثبت شد؛ بقیه‌اش می‌رود برای بعد"
-            else -> toneLine ?: "ثبت شد"
+        // MyAppCfu 2026-12-11: what was recorded in two words, then the break as its OWN card («استراحت تا ۱۷:۰۵», the next
+        // session under it with the countdown to its start, «شروع کردم» to start early) — never a cup on a study card,
+        // never praise lines instead of what comes next
+        val logged = when (what) {
+            "done" -> "ثبت شد: کامل"
+            "partial_quick" -> "ثبت شد: نیمه‌کاره؛ بقیه‌اش در برنامه می‌آید"
+            else -> "ثبت شد: انجام نشد؛ دوباره در برنامه می‌آید"
         }
-        // «برنامه‌ی امروز تمام شد» only when EVERY planned session of the day is done ([DaySummary])
-        val allDone = runCatching {
-            val st = if (what == "done") BlockStatus.DONE else if (what == "partial_quick") BlockStatus.PARTIAL else BlockStatus.MISSED
-            val day = repo.db.blocks().range(b.epochDay, b.epochDay).map { x -> if (x.id == b.id) x.copy(status = st) else x }
-            ir.konkur.planner.data.DaySummary.state(day.map { x -> ir.konkur.planner.data.DaySummary.Session(x.start, x.end, x.status, x.actualStart != null, x.minutes, x.donePct, x.optional) }, 24 * 60) ==
-                ir.konkur.planner.data.DaySummary.State.ALL_DONE
-        }.getOrDefault(false)
-        val nx = nextB?.let { n -> info(n.id)?.second?.let { t -> NextUp.Next(SessionLines.compact(phraseOf(n, t)), n.epochDay, n.start, n.end) } }
-        val o = NextUp.of(repo.today(), repo.nowMinute(), nx, praise, allDone, repo.bedMinute(), repo.prefs.profileNow().wakeMinute)
-        // (H) the big countdown only under an hour (never h:mm labelled as minutes)
-        val startAt = nextB?.takeIf { o.sameDay && o.next != null }?.let { repo.millis(it.epochDay, it.start) }?.takeIf { it > System.currentTimeMillis() }
-        val acts = if (o.startSoon && nextB != null) listOf(NotifCard.Act("شروع", "start", true)) else emptyList()
-        // (H) quiet (sleep hours, or the next session > ~2 h away): shown briefly, never kept as a persistent card
-        val ongoingOn = FocusState.app(ctx).ongoingNotification && !o.quiet
-        val card = NotifCard(if (ongoingOn) NotifCard.Kind.IDLE else NotifCard.Kind.BREAK, o.title, o.meta, o.next, nextB?.subjectId,
-            countdownTo = startAt, actions = acts, nextSubject = nextB?.subjectId)
+        @Suppress("UNUSED_VARIABLE") val unusedTone = toneLine
+        val now = System.currentTimeMillis()
+        val nextStartMs = nextB?.let { repo.millis(it.epochDay, it.start) }?.takeIf { it > now }
+        val card = SessionCard.breakCard(logged, nextB?.let { whatOf(it) }, nextB?.start, nextB?.end, nextStartMs,
+            nextB?.let { (it.epochDay - repo.today()).toInt() } ?: 0, nextB?.subjectId, nextB?.id, repo.nowMinute())
+        val startAt = card.countdownTo
         // v13 island: a break after «خواندم» counts down; any other log ends the session's island (short ✓)
         LiveNotif.cancel(ctx)
         runCatching { ir.konkur.planner.island.IslandController.on(ctx, if (what == "done" && startAt != null) ir.konkur.planner.island.Island.Ev.Break(startAt) else ir.konkur.planner.island.Island.Ev.End(System.currentTimeMillis())) }
-        // the session slot itself (CH_ONGOING, ongoing) so Ongoing.update keeps it current; with the ongoing card switched off
-        // it is a normal card that stays until the next session starts
+        // a break card stays until the next session's start alert replaces it; «today is over» goes away by itself after 2 minutes
         val resolve: (NotifCard.Act) -> android.app.PendingIntent? = if (nextB != null) resolver(ctx, nextB.id) else { _ -> null }
-        Notifications.postCard(ctx, CHAIN_ID, card, if (ongoingOn || o.quiet) Notifications.CH_ONGOING else Notifications.CH_INFO,
-            nextB?.let { "focus/${it.id}" } ?: "home", resolve, ongoing = ongoingOn,
-            timeoutAfterMs = if (ongoingOn) null else if (o.quiet) 2 * 60_000L else (startAt?.let { it - System.currentTimeMillis() + 60_000L } ?: 30 * 60_000L), force = true)
+        Notifications.postCard(ctx, CHAIN_ID, card, Notifications.CH_ONGOING, nextB?.let { "focus/${it.id}" } ?: "home", resolve, ongoing = false,
+            timeoutAfterMs = startAt?.let { it - now + 60_000L } ?: 2 * 60_000L, force = true)
+    }
+
+    /** what a session is: subject + the exact task with the lesson's real title («اقتصاد · تحلیل ۵ تست غلط درس ۱: …») */
+    fun whatOf(b: BlockEntity): String {
+        val repo = KonkurApp.repo
+        val phrase = NotifStd.shortName(ShortText.clean(phraseOf(b, Titles.block(repo, b))))
+        return SessionCard.what(b.subjectId?.let { runCatching { repo.subjectTitle(it) }.getOrNull() }, phrase)
     }
 
     suspend fun start(ctx: Context, id: Long, alert: Boolean = true, fullScreen: PendingIntent? = null) {
@@ -401,7 +405,9 @@ object BlockNotifs {
         val b = KonkurApp.repo.db.blocks().byId(id) ?: return
         val a = FocusState.app(ctx)
         Notifications.postCard(ctx, CHAIN_ID, c, if (fullScreen != null) Notifications.CH_ALARM else Notifications.CH_STUDY, "focus/$id", resolver(ctx, id),
-            deleteIntent = actionPi(ctx, "ack", id), fullScreen = fullScreen, timeoutAfterMs = b.minutes * 60_000L, force = alert)
+            deleteIntent = actionPi(ctx, "ack", id), fullScreen = fullScreen,
+            // MyAppCfu: gone at the session's END (was: «minutes» counted from the post, so a late alert outlived its session)
+            timeoutAfterMs = c.countdownTo?.let { it - System.currentTimeMillis() + 5_000L }?.takeIf { it > 0 }, force = alert)
         if (alert) Sounds.alert(ctx, "study", a)
     }
 
@@ -458,14 +464,16 @@ object BlockNotifs {
         val hours = Fa.digits(Math.round(minutes / 60.0).toInt().coerceAtLeast(1))
         // v15.1 (H widened): a short title and ONE line — the first lesson and its time (no counts, no hours, no subject list)
         @Suppress("UNUSED_VARIABLE") val unused = Triple(subjects, hours, minutes)
+        // MyAppCfu: what / when / what to do — «امروز ۶ جلسه؛ اولی ساعت ۰۷:۰۰» + the first session in full
+        val real = bs.filter { !it.optional }
+        val first = real.minByOrNull { it.start }
         val title = when {
-            bs.isEmpty() -> if (night) "برنامه‌ی فردا هنوز چیده نشده" else "امروز هنوز جلسه‌ای چیده نشده"
-            night && type.free -> "فردا ${type.fa}"
-            night -> "برنامه‌ی فردا"
-            else -> "برنامه‌ی امروز"
+            bs.isEmpty() -> if (night) "برنامه‌ی فردا هنوز چیده نشده؛ برنامه را باز کن" else "امروز هنوز جلسه‌ای چیده نشده؛ برنامه را باز کن"
+            night && type.free && first == null -> "فردا ${type.fa}"
+            first == null -> if (night) "برنامه‌ی فردا" else "برنامه‌ی امروز"
+            else -> "${if (night) "فردا" else "امروز"} ${Fa.digits(real.size)} جلسه؛ اولی ساعت ${Fa.clock(first.start)}"
         }
-        val body = bs.filter { !it.optional }.minByOrNull { it.start }?.let { f ->
-            "${NextUp.plainName(BlockNotifs.phraseOf(f, Titles.block(repo, f)))} · ${Fa.clock(f.start)} تا ${Fa.clock(f.end)}" }.orEmpty()
+        val body = first?.let { f -> "اولی: ${BlockNotifs.whatOf(f)} · ${Fa.clock(f.start)} تا ${Fa.clock(f.end)}" }.orEmpty()
         val buttons = mutableListOf<Notifications.Btn>()
         if (night && a.checkins) CheckIn.question(a, day)?.let { q ->
             q.options.forEach { (label, value) -> buttons += Notifications.Btn(label, if (buttons.isEmpty()) a.status("running") else 0xFF6B7280.toInt(), actionPi(ctx, "checkin:${q.key}:$value", day)) }
@@ -566,8 +574,12 @@ class AlarmReceiver : BroadcastReceiver() {
                         // v12 timing fix: a STALE alarm of a block that was moved LATER (re-plan without a re-arm) fired at the
                         // old time with the new clock range; it is dropped now — the re-arm in `after` sets the real one
                         val early = b != null && b.actualStart == null && System.currentTimeMillis() < KonkurApp.repo.millis(b.epochDay, b.start) - 60_000L
+                        // MyAppCfu: a start alert that comes when the session is (almost) over is not shown — its end card follows
+                        val over = b != null && b.actualStart == null && !SessionCard.startAlertUseful(System.currentTimeMillis(),
+                            KonkurApp.repo.millis(b.epochDay, b.start) + b.minutes * 60_000L)
+                        if (b != null) SnoozeStore.clear(ctx, blockId)
                         // v9: a snoozed / late START of a block already logged or deleted never fires
-                        if (!early && notify && b != null && AlertGuard.shouldAlert(b.status, b.loggedAt != null)) {
+                        if (!early && !over && notify && b != null && AlertGuard.shouldAlert(b.status, b.loggedAt != null) && b.actualStart == null) {
                             if (a.alarmMode == "strong") {
                                 val full = AlarmActivity.pendingIntent(ctx, blockId, "الان شروع درس", "", System.currentTimeMillis() + (b?.minutes ?: 60) * 60_000L)
                                 BlockNotifs.start(ctx, blockId, fullScreen = if (Notifications.canUseFullScreen(ctx)) full else null)
@@ -589,8 +601,8 @@ class AlarmReceiver : BroadcastReceiver() {
                             BlockNotifs.end(ctx, blockId)
                             // v9 checklist 12: the «خوندی؟» report reminder of every lesson block is reminded once more
                             // after 10 minutes (insistent mode keeps its own repeats)
+                            // MyAppCfu: no second alert of the same end card unless «اصرار» is on (the card stays until a tap anyway)
                             if (a.insistent) AlarmScheduler.scheduleRepeat(ctx, blockId, AlarmScheduler.T_END, 1, a.insistSeconds)
-                            else AlarmScheduler.scheduleRepeat(ctx, blockId, AlarmScheduler.T_END, 0, AlertGuard.REREMIND_MINUTES * 60)
                         }
                     }
                     AlarmScheduler.T_REPEAT -> {
@@ -613,6 +625,17 @@ class AlarmReceiver : BroadcastReceiver() {
                 }
         }, { AlarmScheduler.rescheduleAll(ctx) }, { pr.finish() })
     }
+}
+
+/**
+ * MyAppCfu: «۱۰ دقیقه بعد» on a session that is due — its card goes away and comes back [SessionCard.SNOOZE_MIN] minutes later
+ * (an exact alarm). The ongoing card does not bring it back meanwhile (it did: the re-arm after the tap re-posted it at once).
+ */
+object SnoozeStore {
+    private fun sp(ctx: Context) = ctx.getSharedPreferences(ir.konkur.planner.PlannerNs.sp("snooze"), Context.MODE_PRIVATE)
+    fun set(ctx: Context, blockId: Long, untilMs: Long) { sp(ctx).edit().putLong("b$blockId", untilMs).apply() }
+    fun clear(ctx: Context, blockId: Long) { sp(ctx).edit().remove("b$blockId").apply() }
+    fun snoozed(ctx: Context, blockId: Long, nowMs: Long = System.currentTimeMillis()): Boolean = sp(ctx).getLong("b$blockId", 0L) > nowMs
 }
 
 /** Remembers acknowledged alerts (insistent mode stops). */
@@ -644,11 +667,11 @@ object Reports {
             val tx = ir.konkur.planner.data.DaySummary.text(st, c, t1?.let { Fa.clock(it.start) }, t1?.let { Titles.block(repo, it) })
             // v15.1 (H widened): no stats in the notification — the report itself is one tap away; the one line = tomorrow's start
             @Suppress("UNUSED_VARIABLE") val unusedTx = tx
-            Notifications.post(ctx, NotifIds.REPORT_DAY, "report", Notifications.CH_INFO, "گزارش امروز آماده است",
-                t1?.let { "فردا ${NextUp.timeLine(it.start, it.end)} · ${NextUp.plainName(BlockNotifs.phraseOf(it, Titles.block(repo, it)))}" } ?: "برای دیدن بزن", "report_day")
+            // MyAppCfu 2026-12-11 (Amir: «اعلان‌های مبهم و بی‌فایده»): «گزارش امروز آماده است · برای دیدن بزن» asked nothing and
+            // said nothing — not posted any more; the evening card ([Evening]) already carries today's result and tomorrow's start
+            @Suppress("UNUSED_VARIABLE") val unusedT1 = t1
         }
-        if (a.weeklyReport && LocalDate.ofEpochDay(day).dayOfWeek == java.time.DayOfWeek.FRIDAY)
-            Notifications.post(ctx, NotifIds.REPORT_WEEK, "report", Notifications.CH_INFO, "گزارش هفته آماده است", "برای دیدن بزن", "report_week")
+        // the weekly «گزارش هفته آماده است · برای دیدن بزن» likewise (the report is in the app; no notification without a purpose)
         if (a.backlogNotify) runCatching { Backlog.check(repo) }.getOrNull()?.maxByOrNull { it.level }?.takeIf { it.level >= 2 }?.let { al ->
             Notifications.post(ctx, NotifIds.BACKLOG, "backlog", Notifications.CH_INFO, al.title, al.text, al.action ?: "report_week")
         }
@@ -721,6 +744,7 @@ class ActionReceiver : BroadcastReceiver() {
                 // v13.1: «پنهان کردن جزیره» in the session notification — hidden until this session ends (it comes back next session)
                 "island_hide" -> { ir.konkur.planner.island.IslandController.on(ctx, ir.konkur.planner.island.Island.Ev.Hide); return }
                 "start" -> {
+                    SnoozeStore.clear(ctx, blockId)
                     Ack.ack(ctx, blockId, AlarmScheduler.T_START)
                     repo.startBlock(blockId)
                     BlockNotifs.running(ctx, blockId)
@@ -733,7 +757,12 @@ class ActionReceiver : BroadcastReceiver() {
                     if (FocusState.activeBlock(ctx) == blockId) FocusController.stop(ctx)
                     BlockNotifs.end(ctx, blockId, alert = false)
                 }
-                "snooze" -> { Notifications.cancel(ctx, BlockNotifs.CHAIN_ID); AlarmScheduler.snooze(ctx, blockId); return }
+                "snooze" -> {
+                    // MyAppCfu: «۱۰ دقیقه بعد» — the card goes and comes back exactly 10 minutes later (never at once via the ongoing card)
+                    val until = System.currentTimeMillis() + SessionCard.SNOOZE_MIN * 60_000L
+                    SnoozeStore.set(ctx, blockId, until)
+                    Notifications.cancel(ctx, BlockNotifs.CHAIN_ID); AlarmScheduler.snooze(ctx, blockId, SessionCard.SNOOZE_MIN); return
+                }
                 "pause15", "pause30", "pause60", "pause120" -> {
                     val lines = PlanPause.pause(ctx, what.removePrefix("pause").toInt())
                     PauseNotif.show(ctx, lines)

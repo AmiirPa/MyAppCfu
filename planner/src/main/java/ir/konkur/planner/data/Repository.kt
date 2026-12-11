@@ -168,9 +168,10 @@ class Repository(private val ctx: Context, val db: AppDatabase, val prefs: Prefs
 
     fun today(): Long = LocalDate.now().toEpochDay()
     fun nowMinute(): Int = LocalTime.now().let { it.hour * 60 + it.minute }
-    fun millis(day: Long, minute: Int): Long =
-        LocalDate.ofEpochDay(day).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() + minute * 60_000L
-    fun minuteOf(ms: Long): Int = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalTime().let { it.hour * 60 + it.minute }
+    // MyAppCfu: one tested clock ([ir.konkur.planner.notify.SessionClock]); a minute past midnight lands on the next day's
+    // wall clock (was start-of-day + minutes, which drifts by the offset change on a DST day in zones that still have one)
+    fun millis(day: Long, minute: Int): Long = ir.konkur.planner.notify.SessionClock.millis(day, minute, ZoneId.systemDefault())
+    fun minuteOf(ms: Long): Int = ir.konkur.planner.notify.SessionClock.minuteOf(ms, ZoneId.systemDefault())
 
     fun konkurDay(settings: PlanSettings): Long = meta().konkurDay.takeIf { it > 0 } ?: engine.konkurDay(settings)
 

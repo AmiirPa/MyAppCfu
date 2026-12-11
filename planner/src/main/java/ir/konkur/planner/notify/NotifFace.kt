@@ -36,9 +36,10 @@ object FontPick {
 
     /** font family for notifications / widgets; null = the phone font */
     fun family(a: AppPrefs): String? = when (a.notifFont) {
-        "system" -> null
+        // MyAppCfu 2026-12-11 (Amir: every planner notification in the APP's Persian font, never the phone's): the old
+        // «فونت گوشی» choice now also means the app's font; the system template stays only as the fallback if drawing fails.
         // integration: «like the app» = the host app's own Persian font (its «ظاهر» setting) when the planner has it
-        "app", "" -> if (a.customFontPath != null) "custom"
+        "app", "", "system" -> if (a.customFontPath != null) "custom"
             else runCatching { ir.konkur.planner.widget.W4.hostFontOr(ir.konkur.planner.KonkurApp.instance, a.appFont) }.getOrDefault(a.appFont)
         else -> a.notifFont
     }
@@ -130,10 +131,15 @@ object NotifFace {
     }
 
     /** collapsed + expanded views for [card] in [family]; extra = expanded-only lines (e.g. «۲۱ دقیقه مانده») */
-    fun views(ctx: Context, card: NotifCard, family: String, scale: Float, weight: Int, extra: List<String> = emptyList(), linesOverride: NotifLines.Lines? = null): Pair<RemoteViews, RemoteViews> {
+    fun views(ctx: Context, card: NotifCard, family: String, scale: Float, weight: Int, extra: List<String> = emptyList(), linesOverride: NotifLines.Lines? = null,
+              countdownTo: Long? = null): Pair<RemoteViews, RemoteViews> {
         val l = linesOverride ?: NotifLines.of(card)
         val dpx = ctx.resources.displayMetrics.scaledDensity
-        val cap = columnPx(ctx)
+        val now = System.currentTimeMillis()
+        // MyAppCfu: a live system countdown (Chronometer) beside the status line — exact, and never a frozen number
+        val chrono = countdownTo?.takeIf { it > now }
+        val cap0 = columnPx(ctx)
+        val cap = if (chrono != null) (cap0 - (64 * ctx.resources.displayMetrics.density).toInt()).coerceAtLeast((120 * ctx.resources.displayMetrics.density).toInt()) else cap0
         val tfTitle = Fonts.get(ctx, family, (weight + 2).coerceAtMost(3))
         val tfText = Fonts.get(ctx, family, weight)
         // v13: sizes normalized to Vazirmatn's look ([ir.konkur.planner.art.FontNorm]); the collapsed card (title + one line)
@@ -151,12 +157,19 @@ object NotifFace {
         val details = (l.details + extra).filter { it.isNotBlank() }.map { Notifications.rtl(it) }
         fun build(layout: Int, big: Boolean): RemoteViews {
             val rv = RemoteViews(ctx.packageName, layout)
-            put(ctx, rv, R.id.nf_title, render(ctx, title, tfTitle, titleSz, cap, if (big) 2 else 1, "t$family$weight"), title, DAY_FG, NIGHT_FG)
+            put(ctx, rv, R.id.nf_title, render(ctx, title, tfTitle, titleSz, cap0, if (big) 3 else 1, "t$family$weight")  /* MyAppCfu: the whole lesson title when expanded */, title, DAY_FG, NIGHT_FG)
             put(ctx, rv, R.id.nf_line, render(ctx, line, tfText, lineSz, cap, 1, "l$family$weight"), line, DAY_FG2, NIGHT_FG2)
+            if (chrono != null) {
+                rv.setViewVisibility(R.id.nf_chrono, android.view.View.VISIBLE)
+                rv.setChronometer(R.id.nf_chrono, android.os.SystemClock.elapsedRealtime() + (chrono - System.currentTimeMillis()), null, true)
+                rv.setChronometerCountDown(R.id.nf_chrono, true)
+                if (Build.VERSION.SDK_INT >= 31) rv.setColorInt(R.id.nf_chrono, "setTextColor", DAY_FG, NIGHT_FG)
+                else rv.setTextColor(R.id.nf_chrono, if (dark(ctx)) NIGHT_FG else DAY_FG)
+            } else rv.setViewVisibility(R.id.nf_chrono, android.view.View.GONE)
             if (big) {
-                put(ctx, rv, R.id.nf_detail, details.getOrNull(0)?.let { render(ctx, it, tfText, detSz, cap, 3, "d$family$weight") }, details.getOrNull(0).orEmpty(), DAY_FG2, NIGHT_FG2)
+                put(ctx, rv, R.id.nf_detail, details.getOrNull(0)?.let { render(ctx, it, tfText, detSz, cap0, 3, "d$family$weight") }, details.getOrNull(0).orEmpty(), DAY_FG2, NIGHT_FG2)
                 val rest = details.drop(1).joinToString("\n")
-                put(ctx, rv, R.id.nf_next, render(ctx, rest, tfText, detSz, cap, 3, "n$family$weight"), rest, DAY_FG2, NIGHT_FG2)
+                put(ctx, rv, R.id.nf_next, render(ctx, rest, tfText, detSz, cap0, 3, "n$family$weight"), rest, DAY_FG2, NIGHT_FG2)
             }
             return rv
         }
