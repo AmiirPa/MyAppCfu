@@ -68,7 +68,7 @@ fun TypoScreen(vm: MainViewModel, onBack: () -> Unit) {
     val pick = ir.konkur.planner.notify.FontPick.family(a)
     val appFont = if (a.customFontPath != null) "custom" else a.appFont
     val effFa = if (w) (t.wFa ?: pick ?: appFont) else (TypoResolve.notifFa(t, pick) ?: "system")
-    val effAr = if (w) (t.wAr ?: ir.konkur.planner.notify.FontPick.verse(a)) else TypoResolve.notifAr(t, ir.konkur.planner.notify.FontPick.verse(a))
+    val effAr = remember { ir.konkur.planner.notify.FontPick.arabic(ctx) } // one Arabic font: the app's «فونت عبارات عربی»
     val effFaCol = if (w) t.wFaColor else TypoResolve.notifFaColor(t)
     val effArCol = if (w) (t.wArColor ?: t.wFaColor) else TypoResolve.notifArColor(t)
     Column(Modifier.fillMaxSize()) {
@@ -83,7 +83,7 @@ fun TypoScreen(vm: MainViewModel, onBack: () -> Unit) {
             V14Section("فونت فارسی")
             FontList(faList, faSel, if (w) "پیش‌فرض (فونت برنامه)" else "مثل ویجت") { id -> set { if (w) it.copy(wFa = id) else it.copy(nFa = id) } }
             V14Section("فونت عربی (آیه و متن اعراب‌دار)")
-            FontList(arList, arSel, if (w) "پیش‌فرض (امیری قرآن)" else "مثل ویجت") { id -> set { if (w) it.copy(wAr = id) else it.copy(nAr = id) } }
+            Text("فونت عربی ویجت‌ها و اعلان‌ها همان «فونت عبارات عربی» در تنظیمات برنامه است؛ از همان‌جا عوضش کن.", style = MaterialTheme.typography.bodyMedium)
             V14Section("رنگ متن فارسی")
             ColorPick(faCol, if (w) "خودکار" else "مثل ویجت") { c -> set { if (w) it.copy(wFaColor = c) else it.copy(nFaColor = c) } }
             V14Section("رنگ متن عربی")
