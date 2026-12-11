@@ -118,8 +118,8 @@ fun MemoTableView(t: MemoTable, modifier: Modifier = Modifier) {
     val cols = t.headers.size
     val wide = cols > 3
     val colWidth: Dp = when {
-        cols >= 6 -> 92.dp
-        cols >= 4 -> 104.dp
+        cols >= 6 -> 100.dp
+        cols >= 4 -> 116.dp
         else -> 0.dp
     }
     // جدول عربی: فونت عبارات عربی از تنظیمات کاربر (۱۷sp در اندازهٔ پیش‌فرض)
@@ -127,19 +127,36 @@ fun MemoTableView(t: MemoTable, modifier: Modifier = Modifier) {
     val cellFont = if (t.arabic) arabicFont.family else null
     val cellSize = if (t.arabic) (15.2f * arabicFont.scale).sp else 14.sp
     val dir = if (t.ltr) LayoutDirection.Ltr else LayoutDirection.Rtl
-    CompositionLocalProvider(LocalLayoutDirection provides dir) {
-        val shape = RoundedCornerShape(10.dp)
-        Box(
-            modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .border(1.dp, cs.outlineVariant, shape)
-                .then(if (wide) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
-        ) {
-            Column {
-                MemoTableRow(t, t.headers, true, 0, wide, colWidth, cellFont, cellSize)
-                t.rows.forEachIndexed { i, r -> MemoTableRow(t, r, false, i, wide, colWidth, cellFont, cellSize) }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        CompositionLocalProvider(LocalLayoutDirection provides dir) {
+            val shape = RoundedCornerShape(10.dp)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .border(1.dp, cs.outlineVariant, shape)
+                    .then(if (wide) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
+            ) {
+                Column {
+                    MemoTableRow(t, t.headers, true, 0, wide, colWidth, cellFont, cellSize)
+                    t.rows.forEachIndexed { i, r ->
+                        Box(
+                            Modifier
+                                .then(if (wide) Modifier.width(colWidth * cols) else Modifier.fillMaxWidth())
+                                .height(1.dp)
+                                .background(cs.outlineVariant.copy(alpha = 0.45f))
+                        )
+                        MemoTableRow(t, r, false, i, wide, colWidth, cellFont, cellSize)
+                    }
+                }
             }
+        }
+        if (wide) {
+            Text(
+                text = "برای دیدن همهٔ ستون‌ها جدول را افقی بکشید",
+                style = MaterialTheme.typography.labelSmall,
+                color = cs.onSurfaceVariant.copy(alpha = 0.85f)
+            )
         }
     }
 }
@@ -157,48 +174,48 @@ private fun MemoTableRow(
 ) {
     val cs = MaterialTheme.colorScheme
     val cols = t.headers.size
-        Row(
-            Modifier
-                .then(if (wide) Modifier.width(colWidth * cols) else Modifier.fillMaxWidth())
-                .height(IntrinsicSize.Min)
-                .background(
-                    when {
-                        header -> cs.primary
-                        index % 2 == 1 -> cs.surfaceVariant.copy(alpha = 0.55f)
-                        else -> cs.surface
-                    }
+    Row(
+        Modifier
+            .then(if (wide) Modifier.width(colWidth * cols) else Modifier.fillMaxWidth())
+            .height(IntrinsicSize.Min)
+            .background(
+                when {
+                    header -> cs.primary
+                    index % 2 == 1 -> cs.surfaceVariant.copy(alpha = 0.55f)
+                    else -> cs.surface
+                }
+            )
+    ) {
+        cells.forEachIndexed { ci, cell ->
+            val isRowHead = !header && ci == 0 && t.firstColumnIsHeader
+            Box(
+                Modifier
+                    .then(if (wide) Modifier.width(colWidth) else Modifier.weight(1f))
+                    .fillMaxHeight()
+                    .background(if (isRowHead) cs.primary.copy(alpha = 0.10f) else androidx.compose.ui.graphics.Color.Transparent)
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = cell,
+                    color = if (header) cs.onPrimary else cs.onSurface,
+                    fontWeight = if (header || isRowHead) FontWeight.Bold else FontWeight.Normal,
+                    fontFamily = if (!header) cellFont else null,
+                    fontSize = if (header) 13.sp else cellSize,
+                    lineHeight = if (t.arabic && !header) 26.sp else 20.sp,
+                    textAlign = TextAlign.Center
                 )
-        ) {
-            cells.forEachIndexed { ci, cell ->
-                val isRowHead = !header && ci == 0 && t.firstColumnIsHeader
+            }
+            if (ci < cells.lastIndex) {
                 Box(
                     Modifier
-                        .then(if (wide) Modifier.width(colWidth) else Modifier.weight(1f))
+                        .width(1.dp)
                         .fillMaxHeight()
-                        .background(if (isRowHead) cs.primary.copy(alpha = 0.10f) else androidx.compose.ui.graphics.Color.Transparent)
-                        .padding(horizontal = 6.dp, vertical = 7.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = cell,
-                        color = if (header) cs.onPrimary else cs.onSurface,
-                        fontWeight = if (header || isRowHead) FontWeight.Bold else FontWeight.Normal,
-                        fontFamily = if (!header) cellFont else null,
-                        fontSize = if (header) 13.sp else cellSize,
-                        lineHeight = if (t.arabic && !header) 26.sp else 19.sp,
-                        textAlign = TextAlign.Center
-                    )
-                }
-                if (ci < cells.lastIndex) {
-                    Box(
-                        Modifier
-                            .width(1.dp)
-                            .fillMaxHeight()
-                            .background(if (header) cs.onPrimary.copy(alpha = 0.25f) else cs.outlineVariant.copy(alpha = 0.6f))
-                    )
-                }
+                        .background(if (header) cs.onPrimary.copy(alpha = 0.25f) else cs.outlineVariant.copy(alpha = 0.6f))
+                )
             }
         }
+    }
 }
 
 @Composable
