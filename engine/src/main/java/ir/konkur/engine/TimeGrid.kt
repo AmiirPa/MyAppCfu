@@ -44,6 +44,7 @@ object TimeGrid {
         if (sorted.indices.none { movable[it] && sorted[it].start % STEP != 0 }) return blocks
         val out = ArrayList<PlannedBlock>(sorted.size)
         var required = Int.MIN_VALUE
+        var chained = false
         for ((i, b) in sorted.withIndex()) {
             val m = b.end - b.start
             val next = sorted.getOrNull(i + 1)
@@ -57,7 +58,9 @@ object TimeGrid {
                 val fixedNext = sorted.withIndex().firstOrNull { (j, x) -> j > i && !movable[j] }?.value?.start ?: Int.MAX_VALUE
                 val limit = min(w.end, fixedNext)
                 val lower = maxOf(required, b.start - (STEP - 1), w.start)
-                val snapped = up(lower)
+                // a block that ran straight on from the previous one (a test and its analysis) stays straight on: a gap of
+                // 1–4 minutes would be a «break» too short to be one
+                val snapped = if (chained) lower else up(lower)
                 when {
                     snapped + m <= limit -> snapped
                     lower + m <= limit -> lower
@@ -67,6 +70,13 @@ object TimeGrid {
             val nb = if (start == b.start) b else b.copy(start = start, end = start + m, id = if (b.id == "${b.epochDay}-${b.start}") "${b.epochDay}-$start" else b.id)
             out += nb
             required = nb.end + minGap(origGap, slack)
+            chained = next != null && origGap == 0
+        }
+        // never a «break» of 1–4 minutes that the layout did not have (e.g. squeezed against a block that stays put)
+        for (i in 1 until out.size) {
+            val g = out[i].start - out[i - 1].end
+            val g0 = sorted[i].start - sorted[i - 1].end
+            if (g < 0 || (g in 1 until STEP && g0 !in 1 until STEP)) return blocks
         }
         // breaks = the real gap to the next block of the same window (as PlanBuilder.finish writes them)
         return out.mapIndexed { i, b ->
