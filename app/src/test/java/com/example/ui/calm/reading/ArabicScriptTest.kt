@@ -108,4 +108,14 @@ class ArabicScriptTest {
     fun persian_ezafe_kasra_next_to_arabic_stays_persian() {
         assertEquals(listOf("عَلِمَ"), texts("فاعلِ عَلِمَ را پیدا کن"))
     }
+
+    @Test
+    fun single_harakat_term_alone_or_quoted_is_arabic() {
+        // گزینهٔ تست و چیپ واژه‌نامه: «فاعِل» کنار «مَفْعول» نباید قلم دیگری بگیرد
+        assertEquals(listOf("فاعِل"), strict("فاعِل"))
+        assertEquals(listOf("غائِب"), strict("غائِب"))
+        assertEquals(listOf("فاعِل"), strict("«فاعِل» یعنی انجام‌دهنده"))
+        // تلفظ فارسی با خط تیره همچنان فارسی است
+        assertTrue(texts("«سَ-لام»").isEmpty())
+    }
 }

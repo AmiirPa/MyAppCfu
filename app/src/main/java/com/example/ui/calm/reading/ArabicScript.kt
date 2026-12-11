@@ -67,6 +67,18 @@ object ArabicScript {
             w.none { it in PERSIAN_ONLY } && h >= 1 && !(h == 1 && w.last() == '\u0650')
         }
         fun near(a: Int, b: Int) = gapOk(text, words[a].e, words[b].s)
+        // اصطلاح عربیِ تک‌حرکتی که تنها آمده (گزینهٔ تست، چیپ واژه‌نامه: «فاعِل»، «غائِب») یا تنها داخل «»:
+        // عربی است، مگر تکهٔ تلفظ فارسی با خط تیره باشد («سَ-لام»، «ما-دَر»)
+        for (k in words.indices) {
+            if (arabic[k] || !soft[k]) continue
+            val s = words[k].s
+            val e = words[k].e
+            val hyphen = (s > 0 && text[s - 1] == '-') || (e < text.length && text[e] == '-')
+            if (hyphen) continue
+            val alone = text.substring(0, s).isBlank() && text.substring(e).isBlank()
+            val quoted = text.substring(0, s).trimEnd().endsWith('«') && text.substring(e).trimStart().startsWith('»')
+            if (alone || quoted) arabic[k] = true
+        }
         var changed = true
         while (changed) {
             changed = false
@@ -130,8 +142,17 @@ object ArabicScript {
         if (!strict || all.isEmpty()) return all
         val persianText = text.any { it == '\u06CC' || it == '\u06A9' }
         return all.filter { r ->
-            r.isVerse || !persianText || ((r.start until r.end).count { i -> isHarakat(text[i]) } >= 2 || (r.start until r.end).any { i -> text[i] in STRONG_ARABIC })
+            r.isVerse || !persianText || ((r.start until r.end).count { i -> isHarakat(text[i]) } >= 2 || (r.start until r.end).any { i -> text[i] in STRONG_ARABIC }) ||
+                isQuotedOrAloneTerm(text, r)
         }
+    }
+
+    /** اصطلاح عربیِ حرکت‌دار که تنها آمده یا تنها داخل «» است (نه کلمهٔ فارسی با «ي/ك» بی‌حرکت). */
+    private fun isQuotedOrAloneTerm(text: String, r: ArabicRun): Boolean {
+        if ((r.start until r.end).none { i -> isHarakat(text[i]) }) return false
+        val before = text.substring(0, r.start)
+        val after = text.substring(r.end)
+        return (before.isBlank() && after.isBlank()) || (before.trimEnd().endsWith('«') && after.trimStart().startsWith('»'))
     }
 
     /** آیا متن دست‌کم یک تکهٔ عربی دارد؟ */
