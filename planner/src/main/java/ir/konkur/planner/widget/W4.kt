@@ -193,13 +193,24 @@ object W4 {
             r.getColor(android.R.color.system_accent1_600, null), r.getColor(android.R.color.system_accent1_200, null))
     }.getOrNull()
 
-    fun systemDark(ctx: Context) = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    /**
+     * integration (MyAppCfu): «the system» for the widgets is the host app's own light / dark choice when it forces one
+     * (its «ظاهر» setting); only «خودکار» there follows the phone. Was: always the phone, so a student who set the app to
+     * dark (or light) saw planner widgets in the other mode.
+     */
+    fun systemDark(ctx: Context): Boolean =
+        ir.konkur.planner.bridge.PlannerSync.hostAppearance(ctx)?.dark
+            ?: ((ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
+
+    /** integration: «like the app» = the host app's Persian font (its «ظاهر» setting) when the planner has that font */
+    fun hostFontOr(ctx: Context, fallback: String): String =
+        ir.konkur.planner.bridge.PlannerSync.hostAppearance(ctx)?.font?.takeIf { it.isNotBlank() } ?: fallback
 
     fun look(ctx: Context, a: AppPrefs, kind: W4Kind, id: Int?, override: ArtStyle? = null): WLook {
         ir.konkur.planner.ui.theme.SubjectColors.overrides = a.subjectColors
         val st = override ?: WidgetStyles.style4(a, kind, id)
         val (a1, a2) = ir.konkur.planner.ui.theme.accentArgb(ctx, a)
-        val appFont = if (a.customFontPath != null) "custom" else a.appFont
+        val appFont = if (a.customFontPath != null) "custom" else hostFontOr(ctx, a.appFont)
         val dyn = dynamic(ctx)
         val sp = ir.konkur.planner.art.WidgetSpec.resolve(st, appFont, systemDark(ctx), a1, Build.VERSION.SDK_INT, dyn)
         // v9: «رنگ‌های گوشی» keeps the phone's palette at night too (dark neutral + light accent)

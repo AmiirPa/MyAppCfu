@@ -1029,7 +1029,9 @@ private fun QuoteCard(vm: MainViewModel, go: (String) -> Unit) {
                     // v12: the verse in its own font and size (same setting as the verse widget); the translation keeps the app font
                     val vf = app?.let { ir.konkur.planner.notify.FontPick.verse(it) } ?: "amiriquran"
                     val vs = app?.let { ir.konkur.planner.notify.FontPick.verseScale(it) } ?: 1f
-                    val fam = remember(vf) { androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Typeface(ir.konkur.planner.art.Fonts.get(ctx, vf, 0))) }
+                    val ownFam = remember(vf) { androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Typeface(ir.konkur.planner.art.Fonts.get(ctx, vf, 0))) }
+                    // integration: inside the host app the verse uses the app's own Arabic font setting (one look everywhere)
+                    val fam = ir.konkur.planner.ui.LocalHostVerseFont.current ?: ownFam
                     val base = MaterialTheme.typography.titleMedium
                     HarakatText(qq.ar!!, style = base.copy(fontFamily = fam, fontSize = base.fontSize * vs, lineHeight = base.lineHeight * vs * 1.35f, localeList = androidx.compose.ui.text.intl.LocaleList("ar")), modifier = Modifier.padding(top = 4.dp))
                 }

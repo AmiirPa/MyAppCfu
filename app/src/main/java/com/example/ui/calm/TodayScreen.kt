@@ -169,9 +169,14 @@ fun TodayScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: CalmN
     val konkurActive = androidx.compose.runtime.produceState(konkurOpened, konkurOpened) {
         value = konkurOpened && ir.konkur.planner.bridge.PlannerToday.isSetUp(ctx)
     }.value
-    val konkurSessions = androidx.compose.runtime.produceState<List<ir.konkur.planner.bridge.PlannerToday.Session>?>(null, konkurActive, progress) {
-        if (konkurActive) value = ir.konkur.planner.bridge.PlannerToday.sessions(ctx)
-    }.value
+    // live: re-read whenever the planner's sessions of today change (a log in the planner / notification / widget, a
+    // re-plan, a sync after a lesson finished here); was read once per app-progress change and went stale
+    val konkurSessionsFlow: kotlinx.coroutines.flow.Flow<List<ir.konkur.planner.bridge.PlannerToday.Session>?> = remember(konkurActive) {
+        if (konkurActive) ir.konkur.planner.bridge.PlannerToday.sessionsFlow(ctx)
+        else kotlinx.coroutines.flow.flowOf(emptyList())
+    }
+    val konkurSessions: List<ir.konkur.planner.bridge.PlannerToday.Session>? =
+        konkurSessionsFlow.collectAsStateWithLifecycle(initialValue = null).value
     val todayPlan: @Composable () -> Unit = {
         if (konkurActive) KonkurTodayCard(konkurSessions, onOpenLesson = { id -> nav.openLesson(id) }, onOpenPlan = { nav.selectTab(CalmTab.PLAN) })
         else TodayPlanCard(planItems, lessonById, onOpenLesson = { id -> nav.openLesson(id) })
