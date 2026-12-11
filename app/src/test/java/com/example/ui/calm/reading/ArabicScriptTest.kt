@@ -94,4 +94,20 @@ class ArabicScriptTest {
         val s = "«سلام» را بگو: «سَ-لام»؛ «مادر» را بگو: «ما-دَر»؛ «هش-تُ-رود»."
         assertTrue(texts(s).isEmpty())
     }
+
+    @Test
+    fun one_arabic_phrase_gets_one_font_even_with_persian_kaf_or_single_haraka_words() {
+        // سرتیتر درس: «ذاکَ» با «ک» فارسی و یک حرکت؛ قبلاً فقط «هُوَ اللّٰهُ» قلم عربی می‌گرفت
+        assertEquals(listOf("ذاکَ هُوَ اللّٰهُ"), strict("بازگشت به «درس ۱: ذاکَ هُوَ اللّٰهُ — مرور صیغه‌ها، ضمیرها و اسم اشاره»"))
+        assertEquals(listOf("ذاكَ هُوَ اللّٰهُ"), strict("عربی دهم — درس ۱: ذاكَ هُوَ اللّٰهُ"))
+        assertEquals(listOf("الْفِعلُ الْماضی"), strict("الْفِعلُ الْماضی"))
+        // فهرست شناسه‌ها: همه یک تکه، نه نیمی فارسی نیمی عربی
+        val s = "شناسه‌های تُ، نا، تَ، تِ، تُما، تُمْ، تُنَّ؛ منفی با «ما»؛ فعلِ مفرد پیش از فاعلِ جمع."
+        assertEquals(listOf("تُ، نا، تَ، تِ، تُما، تُمْ، تُنَّ"), texts(s))
+    }
+
+    @Test
+    fun single_haraka_persian_ezafe_without_any_arabic_word_stays_persian() {
+        assertTrue(texts("فعلِ مفرد پیش از فاعلِ جمع").isEmpty())
+    }
 }

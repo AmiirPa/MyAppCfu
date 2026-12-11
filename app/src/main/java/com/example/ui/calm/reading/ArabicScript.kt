@@ -34,17 +34,29 @@ object ArabicScript {
     fun isArabicOnlyWord(w: String): Boolean =
         w.any { it in ARABIC_ONLY } && w.none { it in PERSIAN_ONLY }
 
-    private fun isArabicWord(w: String): Boolean {
-        if (w.any { it in PERSIAN_ONLY }) return false
+    /** نوع یک کلمه برای تشخیص: قطعاً عربی، عربیِ احتمالی (یک حرکت)، پلِ کوتاه بی‌نشانه، یا فارسی/نامربوط. */
+    internal enum class Kind { NONE, BRIDGE, WEAK, STRONG }
+
+    internal fun kindOf(w: String): Kind {
+        if (w.any { it in PERSIAN_ONLY }) return Kind.NONE
         val letters = w.count { isArabicScriptLetter(it) }
-        if (letters == 0) return false
-        // یک حرکتِ تنها (مثل «دَر»، «سَ» برای تلفظ فارسی) کافی نیست؛ عربیِ حرکت‌دار معمولاً دست‌کم دو حرکت دارد
-        return w.count { isHarakat(it) } >= 2 || w.any { it in ARABIC_ONLY }
+        if (letters == 0) return Kind.NONE
+        val marks = w.count { isHarakat(it) }
+        // یک حرکتِ تنها (مثل «دَر»، «سَ» برای تلفظ فارسی) به‌تنهایی کافی نیست؛ عربیِ حرکت‌دار معمولاً دست‌کم دو حرکت دارد
+        if (marks >= 2 || w.any { it in ARABIC_ONLY }) return Kind.STRONG
+        if (marks == 1) return Kind.WEAK
+        return if (w.length <= 3) Kind.BRIDGE else Kind.NONE
     }
 
-    /** تکه‌های عربی [text]، مرتب و بی‌هم‌پوشانی. */
+    /**
+     * تکه‌های عربی [text]، مرتب و بی‌هم‌پوشانی.
+     * ریشهٔ ناهماهنگی فونت (۱۴۰۵/۰۹): تشخیص کلمه‌به‌کلمه بود؛ در «ذاکَ هُوَ اللّٰهُ» (با «ک» فارسی و یک حرکت) یا
+     * «الْفِعلُ الْماضی» فقط بخشی از عبارت قلم عربی می‌گرفت. حالا «زنجیره»ٔ کلمه‌های پشت‌سرهم (با فاصلهٔ کوتاه) که
+     * دست‌کم یک کلمهٔ قطعاً عربی دارد، همهٔ کلمه‌های یک‌حرکتی‌اش را هم عربی می‌کند؛ پس یک عبارت عربی همیشه یک قلم دارد.
+     * کلمهٔ کوتاه بی‌نشانه (مثل «في»، «و»، «نا») فقط وقتی جزو عبارت است که بین دو کلمهٔ عربی افتاده باشد.
+     */
     fun runs(text: String): List<ArabicRun> {
-        data class W(val s: Int, val e: Int, val arabic: Boolean)
+        data class W(val s: Int, val e: Int, val kind: Kind)
         val words = ArrayList<W>()
         var i = 0
         val n = text.length
@@ -52,17 +64,23 @@ object ArabicScript {
             if (isWordChar(text[i]) && text[i] != '\u200C') {
                 val s = i
                 while (i < n && isWordChar(text[i])) i++
-                words.add(W(s, i, isArabicWord(text.substring(s, i))))
+                words.add(W(s, i, kindOf(text.substring(s, i))))
             } else i++
         }
         if (words.isEmpty()) return emptyList()
-        // پل: کلمهٔ کوتاه بی‌نشانه (≤ ۳ حرف، بدون حرف فارسی) بین دو کلمهٔ عربی
-        val arabic = BooleanArray(words.size) { words[it].arabic }
-        for (k in 1 until words.size - 1) {
-            if (!arabic[k] && arabic[k - 1] && arabic[k + 1]) {
-                val w = text.substring(words[k].s, words[k].e)
-                if (w.length <= 3 && w.none { it in PERSIAN_ONLY } && gapOk(text, words[k - 1].e, words[k].s) && gapOk(text, words[k].e, words[k + 1].s)) arabic[k] = true
+        val arabic = BooleanArray(words.size) { words[it].kind == Kind.STRONG }
+        // زنجیره‌ها: کلمه‌های غیر NONE که فاصلهٔ بینشان کوتاه است
+        var a = 0
+        while (a < words.size) {
+            if (words[a].kind == Kind.NONE) { a++; continue }
+            var b = a
+            while (b + 1 < words.size && words[b + 1].kind != Kind.NONE && gapOk(text, words[b].e, words[b + 1].s)) b++
+            if ((a..b).any { words[it].kind == Kind.STRONG }) {
+                for (k in a..b) if (words[k].kind == Kind.WEAK) arabic[k] = true
+                for (k in a..b) if (words[k].kind == Kind.BRIDGE &&
+                    (a until k).any { arabic[it] } && (k + 1..b).any { arabic[it] }) arabic[k] = true
             }
+            a = b + 1
         }
         val out = ArrayList<ArabicRun>()
         var curS = -1
