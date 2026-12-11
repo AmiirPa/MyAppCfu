@@ -1185,13 +1185,7 @@ fun PrimaryAction(
             Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis
-        )
+        ButtonLabel(text, MaterialTheme.typography.titleMedium, FontWeight.Bold)
     }
 }
 
@@ -1228,13 +1222,7 @@ private fun MinimalPrimaryAction(
             Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis
-        )
+        ButtonLabel(text, MaterialTheme.typography.titleMedium, FontWeight.SemiBold)
     }
 }
 
@@ -1272,19 +1260,13 @@ fun SecondaryAction(
             interactionSource = interaction,
             modifier = modifier.heightIn(min = com.example.ui.calm.ds.Minimal.buttonHeight).minimalPress(interaction),
             shape = com.example.ui.calm.ds.Minimal.pill,
-            contentPadding = PaddingValues(horizontal = 24.dp)
+            contentPadding = PaddingValues(horizontal = 12.dp)
         ) {
             if (icon != null) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
             }
-            Text(
-                text = text,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
+            ButtonLabel(text, MaterialTheme.typography.titleMedium, FontWeight.SemiBold)
         }
         return
     }
@@ -1294,19 +1276,13 @@ fun SecondaryAction(
         interactionSource = interaction,
         modifier = modifier.height(52.dp).pressScale(interaction),
         shape = RoundedCornerShape(18.dp),
-        contentPadding = PaddingValues(horizontal = 18.dp)
+        contentPadding = PaddingValues(horizontal = 12.dp)
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis
-        )
+        ButtonLabel(text, MaterialTheme.typography.titleMedium, FontWeight.SemiBold)
     }
 }
 
@@ -1329,4 +1305,50 @@ object Tone {
     val tertiary: Color @Composable get() = MaterialTheme.colorScheme.tertiary
     val error: Color @Composable get() = MaterialTheme.colorScheme.error
     val neutral: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+}
+
+
+/**
+ * برچسب دکمه که هیچ‌وقت وسط کلمه نمی‌شکند («۳ ساع ت» در دکمه‌های باریکِ کنار هم، مثل «امروز چند ساعت وقت داری؟» و «توقف برنامه»
+ * در برنامه‌ریز): اول در یک خط و تا ۷۵٪ کوچک می‌شود؛ اگر باز جا نشد، دو خط فقط سر فاصله‌ها، آن‌قدر کوچک که بلندترین کلمه کامل جا شود.
+ */
+@Composable
+fun ButtonLabel(text: String, style: androidx.compose.ui.text.TextStyle, fontWeight: FontWeight? = null) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 8)
+    val base = if (fontWeight != null) style.copy(fontWeight = fontWeight) else style
+    androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
+        val maxW = constraints.maxWidth
+        val bounded = constraints.hasBoundedWidth && maxW > 0
+        val fit = remember(text, maxW, base) {
+            if (!bounded || !base.fontSize.isSp) ButtonLabelFit(1f, 3)
+            else {
+                fun w(t: String, k: Float) = measurer.measure(t, base.copy(fontSize = base.fontSize * k), softWrap = false, maxLines = 1).size.width
+                ButtonLabelFit.choose(text, maxW, ::w)
+            }
+        }
+        Text(
+            text = text,
+            style = base.copy(fontSize = if (base.fontSize.isSp) base.fontSize * fit.scale else base.fontSize,
+                lineHeight = if (base.lineHeight.isSp && base.fontSize.isSp) base.lineHeight * fit.scale else base.lineHeight),
+            maxLines = fit.lines,
+            softWrap = fit.lines > 1,
+            overflow = TextOverflow.Clip,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+    }
+}
+
+/** انتخاب اندازه و تعداد خط برچسب دکمه (منطق خالص، آزمون روی JVM). */
+data class ButtonLabelFit(val scale: Float, val lines: Int) {
+    companion object {
+        fun choose(text: String, maxW: Int, width: (String, Float) -> Int): ButtonLabelFit {
+            var k = 1f
+            while (k > 0.75f && width(text, k) > maxW) k *= 0.93f
+            if (width(text, k) <= maxW) return ButtonLabelFit(k, 1)
+            val longest = text.split(' ', '\u00A0').filter { it.isNotEmpty() }.maxByOrNull { width(it, 1f) } ?: text
+            k = 1f
+            while (k > 0.5f && width(longest, k) > maxW) k *= 0.93f
+            return ButtonLabelFit(k, 2)
+        }
+    }
 }
