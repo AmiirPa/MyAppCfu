@@ -118,4 +118,20 @@ class ArabicScriptTest {
         // تلفظ فارسی با خط تیره همچنان فارسی است
         assertTrue(texts("«سَ-لام»").isEmpty())
     }
+
+    @Test
+    fun single_harakat_arabic_with_final_vowel_or_sukun_is_arabic() {
+        assertEquals(listOf("کانَ + قَدْ"), strict("کانَ + قَدْ + ماضی = ماضی بعید (نوشته بود)"))
+        assertEquals(listOf("قالَ ⟵ یَقولُ ⟵ قُلْ"), strict("قالَ ⟵ یَقولُ ⟵ قُلْ"))
+        assertEquals(listOf("أَنا"), strict("من (أَنا)"))
+    }
+
+    @Test
+    fun persian_adverbs_shadda_and_short_persian_words_stay_persian() {
+        assertTrue(strict("املا و تلفظ کاملاً یکسان + معنی کاملاً متفاوت (مثلاً روان = روح)").isEmpty())
+        assertTrue(strict("مؤثّر و اوّل و محبّت").isEmpty())
+        assertTrue(strict("کُشتی گرفتن").isEmpty())
+        // «خبر» میان دو کلمهٔ عربی فارسی می‌ماند
+        assertEquals(listOf("غَفورٌ", "إِنَّ"), strict("غَفورٌ خبر إِنَّ است"))
+    }
 }
