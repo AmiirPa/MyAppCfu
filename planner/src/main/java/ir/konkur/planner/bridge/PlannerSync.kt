@@ -80,6 +80,10 @@ object PlannerSync {
         return n
     }
 
+    /** the host app's appearance (dark mode, font) or null without a host / when it cannot be read; cheap (prefs read) */
+    fun hostAppearance(ctx: Context): HostAppearance? =
+        runCatching { host(ctx)?.appearance(ctx.applicationContext) }.getOrNull()
+
     /** tests / hosts that prefer code over manifest meta-data */
     fun install(host: PlannerHost?) { override = host; linkCache.clear(); nameCache.clear() }
 

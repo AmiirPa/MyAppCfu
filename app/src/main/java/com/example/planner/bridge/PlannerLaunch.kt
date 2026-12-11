@@ -79,6 +79,14 @@ object PlannerLaunch {
 
     fun onProgressMaybeChanged() { appContext?.let { onProgressMaybeChanged(it) } }
 
+    /** the app's light / dark mode or font changed: the planner's widgets and session card are drawn again in it */
+    fun onAppearanceChanged(context: Context) {
+        if (!available) return
+        val app = context.applicationContext
+        if (!ir.konkur.planner.PlannerNs.isActivated(app)) return
+        runCatching { ir.konkur.planner.notify.UiMode.check(app, force = true) }
+    }
+
     /** the application context MainActivity handed over ([init]); null before that (tests) */
     fun context(): Context? = appContext
 

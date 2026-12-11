@@ -80,7 +80,19 @@ interface PlannerHost {
 
     /** true when the host's old home-screen widget had been placed (the planner then says once where its widgets are) */
     fun hadOldWidget(context: Context): Boolean = false
+
+    /**
+     * the host's own appearance settings (its «ظاهر»: light / dark / follow the phone, and its Persian font), so the
+     * planner's widgets and notification cards look like the rest of the app instead of a separate app; null = unknown
+     */
+    fun appearance(context: Context): HostAppearance? = null
 }
+
+/**
+ * the host's look: [dark] true / false = the host forces dark / light, null = it follows the phone; [font] = the planner
+ * font id of the host's Persian font («vazirmatn», «estedad», «shabnam» …), null = none the planner has
+ */
+data class HostAppearance(val dark: Boolean?, val font: String?)
 
 /** one unfinished to-do task of the host: [id] is stable (used so a task is moved only once) */
 data class HostManualTask(val id: String, val title: String, val minutes: Int, val hostSubjectId: String, val note: String?)

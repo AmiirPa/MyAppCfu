@@ -50,14 +50,27 @@ class MainAppPlannerHost : PlannerHost {
     // v58.1: a failed read throws (the planner guards it): «could not read» must never look like «nothing complete»,
     // since lessons that left the completed list take back the planner progress the sync added for them
     override fun completedLessons(context: Context): List<HostCompletedLesson> {
-        val store = LocalKonkoorStore(context.applicationContext, currentAccount())
-        val done = store.lessonProgress.value.filter { it.isCompleted }
-        if (done.isEmpty()) return emptyList()
-        val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
-        return done.mapNotNull { p ->
-            val l = byId[p.lessonId] ?: return@mapNotNull null
+        val ids = completedLessonIds(context)
+        if (ids.isEmpty()) return emptyList()
+        val byId = FlashcardAndQuizBank.lessonsById
+        return ids.mapNotNull { id ->
+            val l = byId[id] ?: return@mapNotNull null
             HostCompletedLesson(l.id, l.normalizedSubjectId(), l.grade.number.takeIf { it in 10..12 }, PlannerLessonNumbers.bookLessonNo(l))
         }
+    }
+
+    /**
+     * The lessons the app itself shows as complete. Was: the raw local store only, so (1) progress saved under an OLD lesson
+     * id (LessonIdAliases — the app remaps it on load, the planner did not) and (2) a signed-in student's progress that
+     * lives only in the cloud copy (another phone, a reinstall) never reached the planner: «تمام شد» in «دروس», still open
+     * in the planner. Now: the local store remapped exactly like the app, plus — while the app's screen is alive — the
+     * ViewModel's own map (cloud included). A union, so a not-yet-loaded ViewModel can never hide a local completion.
+     */
+    private fun completedLessonIds(context: Context): Set<String> {
+        val store = LocalKonkoorStore(context.applicationContext, currentAccount())
+        val local = com.example.data.LessonIdAliases.remapProgress(store.lessonProgress.value)
+            .values.filter { it.isCompleted }.map { it.lessonId }
+        return (local + PlannerProgressHub.appCompletedLessonIds()).toSet()
     }
 
     override fun accountKey(context: Context): String = currentAccount() ?: ""
@@ -68,9 +81,12 @@ class MainAppPlannerHost : PlannerHost {
         val cards = PlannerReviewOwner.withoutPlannerLessons(context, cards0)
         val due = ReviewScheduler.buildReviewQueue(cards, epochDay, 40)
         if (due.isEmpty()) return emptyList()
-        val byId = if (FlashcardAndQuizBank.isLessonsLoaded) FlashcardAndQuizBank.allLessons.associateBy { it.id } else emptyMap()
+        // was: an empty map until the app's screen had warmed the catalog up, so in a process started by an alarm / widget
+        // every review lost its lesson (generic «مرور …» title, no link, and no de-duplication against the planner's own
+        // review of the same lesson). This runs off the main thread, so the catalog may load here.
+        val byId = FlashcardAndQuizBank.lessonsById
         due.map { c ->
-            val lesson = byId[c.topicId]
+            val lesson = byId[com.example.data.LessonIdAliases.resolve(c.topicId)]
             val title = lesson?.title ?: "مرور ${SubjectCatalog.getSubjectById(c.subjectId).shortTitle}"
             HostReview(c.itemId, lesson?.id, lesson?.normalizedSubjectId() ?: c.subjectId, title, c.nextReviewEpochDay)
         }
@@ -119,7 +135,7 @@ class MainAppPlannerHost : PlannerHost {
         if (scored.isEmpty()) return emptyList()
         val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
         scored.entries.sortedBy { it.value.first }.mapNotNull { (id, v) ->
-            val l = byId[id] ?: return@mapNotNull null
+            val l = byId[com.example.data.LessonIdAliases.resolve(id)] ?: return@mapNotNull null
             HostWeakLesson(l.id, l.normalizedSubjectId(), l.title, l.grade.number.takeIf { it in 10..12 }, PlannerLessonNumbers.bookLessonNo(l), v.first, v.second)
         }
     }.getOrDefault(emptyList())
@@ -140,7 +156,7 @@ class MainAppPlannerHost : PlannerHost {
         if (cards.isEmpty()) return emptyList()
         val byId = FlashcardAndQuizBank.allLessons.associateBy { it.id }
         cards.groupBy { it.topicId }.mapNotNull { (lessonId, cs) ->
-            val l = byId[lessonId] ?: return@mapNotNull null
+            val l = byId[com.example.data.LessonIdAliases.resolve(lessonId)] ?: return@mapNotNull null
             val good = (cs.minOf { it.leitnerBox } - 1).coerceAtLeast(0)
             ir.konkur.planner.bridge.HostReviewHistory(l.id, l.normalizedSubjectId(), l.grade.number.takeIf { it in 10..12 },
                 PlannerLessonNumbers.bookLessonNo(l), good, cs.maxOf { it.lastReviewEpochDay })
@@ -199,6 +215,23 @@ class MainAppPlannerHost : PlannerHost {
     override fun hadOldWidget(context: Context): Boolean = runCatching {
         context.applicationContext.getSharedPreferences("study_widget_prefs", Context.MODE_PRIVATE).all.keys.any { it.startsWith("mode_") }
     }.getOrDefault(false)
+
+    /** the app's «ظاهر» settings for the planner's widgets / notification cards (one look across the app) */
+    override fun appearance(context: Context): ir.konkur.planner.bridge.HostAppearance? = runCatching {
+        val dark = when (com.example.ui.theme.AppThemeController.storedThemeMode(context)) {
+            com.example.ui.theme.AppThemeMode.LIGHT -> false
+            com.example.ui.theme.AppThemeMode.DARK -> true
+            com.example.ui.theme.AppThemeMode.SYSTEM -> null
+        }
+        // planner font ids of the app's built-in fonts; «نون» and an imported font have no planner twin (planner default)
+        val font = when (com.example.ui.theme.AppThemeController.storedFontPreset(context)) {
+            com.example.ui.theme.BuiltInFontPreset.VAZIRMATN -> "vazirmatn"
+            com.example.ui.theme.BuiltInFontPreset.ESTEDAD -> "estedad"
+            com.example.ui.theme.BuiltInFontPreset.SHABNAM -> "shabnam"
+            com.example.ui.theme.BuiltInFontPreset.NOON, null -> null
+        }
+        ir.konkur.planner.bridge.HostAppearance(dark, font)
+    }.getOrNull()
 
     private fun fa(n: Int): String = n.toString().map { c -> if (c in '0'..'9') '۰' + (c - '0') else c }.joinToString("")
 

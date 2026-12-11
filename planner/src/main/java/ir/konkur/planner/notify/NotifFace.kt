@@ -37,7 +37,9 @@ object FontPick {
     /** font family for notifications / widgets; null = the phone font */
     fun family(a: AppPrefs): String? = when (a.notifFont) {
         "system" -> null
-        "app", "" -> if (a.customFontPath != null) "custom" else a.appFont
+        // integration: «like the app» = the host app's own Persian font (its «ظاهر» setting) when the planner has it
+        "app", "" -> if (a.customFontPath != null) "custom"
+            else runCatching { ir.konkur.planner.widget.W4.hostFontOr(ir.konkur.planner.KonkurApp.instance, a.appFont) }.getOrDefault(a.appFont)
         else -> a.notifFont
     }
     fun scale(a: AppPrefs): Float = a.notifFontScale.coerceIn(0.85f, 1.3f)
