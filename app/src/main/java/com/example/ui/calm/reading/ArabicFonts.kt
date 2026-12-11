@@ -189,7 +189,15 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
                     ArabicFontChoice.MARKAZI -> FontFamily(Font(R.font.markazi_text, FontWeight.Normal))
                     ArabicFontChoice.AMIRI_QURAN -> FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
                     ArabicFontChoice.SYSTEM -> FontFamily.Default
-                    else -> FontFamily(Font(R.font.scheherazade_new, FontWeight.Normal), Font(R.font.scheherazade_new, FontWeight.Bold))
+                    // Bold واقعی (scheherazade_bold = Scheherazade New Bold 700) تا عبارت عربی در عنوان‌های پررنگ کنار فارسیِ Bold نازک نماند
+                    else -> FontFamily(
+                        Font(R.font.scheherazade_new, FontWeight.Normal),
+                        Font(R.font.scheherazade_new, FontWeight.Medium),
+                        Font(R.font.scheherazade_bold, FontWeight.SemiBold),
+                        Font(R.font.scheherazade_bold, FontWeight.Bold),
+                        Font(R.font.scheherazade_bold, FontWeight.ExtraBold),
+                        Font(R.font.scheherazade_bold, FontWeight.Black)
+                    )
                 }
             }
         }
