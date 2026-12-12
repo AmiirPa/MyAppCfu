@@ -38,6 +38,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
@@ -4059,6 +4061,48 @@ private fun Arabic14SighaGraphicalTableFigureBody(accentColor: Color) {
             SighaRow("۱۳", 3, "متکلم وحده (من)", "أَنا (من)", "${maziStem}ْتُ", "أَ${mozareStem}ُ", "—", "ماضی: تُ (من) | مضارع: أ اول کلمه!", motakallemColor),
             SighaRow("۱۴", 3, "متکلم مع‌الغیر (ما)", "نَحنُ (ما)", "${maziStem}ْنا", "نَ${mozareStem}ُ", "—", "ماضی: نا (ما) | مضارع: نـ اول کلمه!", motakallemColor)
         )
+    }
+
+    // «جدول / نمای نموداری»: جدول موجود پیش‌فرض است؛ نمای نموداری همان ردیف‌ها را با آدمک‌های جنسیت‌دار نشان می‌دهد.
+    var sighaDiagramView by rememberSaveable { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("arabic_14_sigha_view_toggle"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        listOf("جدول" to false, "نمای نموداری" to true).forEach { (label, diagram) ->
+            val on = sighaDiagramView == diagram
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) { sighaDiagramView = diagram }
+                    .testTag(if (diagram) "arabic_14_sigha_view_diagram" else "arabic_14_sigha_view_table"),
+                shape = RoundedCornerShape(12.dp),
+                color = if (on) accentColor.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(if (on) 2.dp else 1.dp, if (on) accentColor else MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Medium,
+                        color = if (on) accentColor else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+    if (sighaDiagramView) {
+        com.example.ui.learn.SighaDiagramGrid(
+            rootLabels = roots.map { it.label },
+            selectedRoot = selectedRootIdx,
+            onRoot = { selectedRootIdx = it },
+            maziStem = maziStem,
+            mozareStem = mozareStem,
+            cells = sighaRows.map { com.example.ui.learn.SighaCell(it.num, it.roomIdx, it.roomName, it.pronoun, it.mazi, it.mozare, it.amr, it.keyHint) }
+        )
+        return
     }
 
     val filteredRows = remember(sighaRows, selectedRoomFilter) {

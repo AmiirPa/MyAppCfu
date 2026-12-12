@@ -241,6 +241,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * «حالت هانوفر / گوشی دکمه‌ای»: کلیدهای عددی، * / #، منو و ← → پیش از فوکوس به میان‌برهای برنامه می‌روند
+     * (فقط وقتی حالت روشن است و کاربر در حال تایپ نیست؛ وگرنه رفتار همیشگی).
+     */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (runCatching { com.example.ui.keypad.KeypadKeys.dispatch(event) }.getOrDefault(false)) return true
+        return super.dispatchKeyEvent(event)
+    }
+
     /** the ViewModel [showContent] is showing; used by [onNewIntent] (Konkur planner lesson deep link) */
     private var shownViewModel: KonkoorViewModel? = null
 

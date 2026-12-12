@@ -271,9 +271,21 @@ private data class ScreenKey(val route: Route?, val depth: Int) {
 
 private fun Route?.isImmersive(): Boolean = this is Route.Lesson || this is Route.Quiz || this is Route.Flashcards
 
-@OptIn(ExperimentalFoundationApi::class, androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
 fun CalmAppRoot(
+    viewModel: KonkoorViewModel,
+    currentUserId: String?,
+    userDisplayName: String?
+) {
+    // «حالت هانوفر / گوشی دکمه‌ای»: پرکنتراست، حروف درشت‌تر، حلقهٔ فوکوس و میان‌برها فقط وقتی روشن است.
+    com.example.ui.keypad.KeypadModeScope {
+        CalmAppRootBody(viewModel = viewModel, currentUserId = currentUserId, userDisplayName = userDisplayName)
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class, androidx.compose.animation.ExperimentalSharedTransitionApi::class)
+@Composable
+private fun CalmAppRootBody(
     viewModel: KonkoorViewModel,
     currentUserId: String?,
     userDisplayName: String?
@@ -366,6 +378,43 @@ fun CalmAppRoot(
     val selectedTab = if (nav.stack.isEmpty()) {
         CalmTab.entries.getOrElse(pagerState.targetPage) { tab }
     } else tab
+
+    // ── «حالت هانوفر»: میان‌برهای کلیدی به همان مقصدهای فعلی (نه وقتی در حال تایپ است؛ داخل درس، خواننده کلیدهای خودش را دارد) ──
+    val keypadOn = com.example.ui.keypad.LocalKeypadActive.current
+    val keypadNavFocus = com.example.ui.keypad.LocalKeypadNavFocus.current
+    val keyView = androidx.compose.ui.platform.LocalView.current
+    val keyImm = remember(keyView) {
+        keyView.context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+    }
+    val keyRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    com.example.ui.keypad.RegisterRootKeys(
+        enabled = keypadOn,
+        rtl = keyRtl,
+        typing = { runCatching { keyImm?.isAcceptingText == true }.getOrDefault(false) }
+    ) { k ->
+        val tabs = CalmTab.entries
+        val go: (Int) -> Boolean = { i -> tabs.getOrNull(i)?.let { selectTab(it) }; true }
+        when (k) {
+            com.example.ui.keypad.KeypadKey.D1 -> go(0)
+            com.example.ui.keypad.KeypadKey.D2 -> go(1)
+            com.example.ui.keypad.KeypadKey.D3 -> go(2)
+            com.example.ui.keypad.KeypadKey.D4 -> go(3)
+            com.example.ui.keypad.KeypadKey.D5 -> go(4)
+            com.example.ui.keypad.KeypadKey.D0, com.example.ui.keypad.KeypadKey.MENU -> {
+                // صفحه‌های تمام‌صفحه (درس، آزمون، فلش‌کارت) نوار پایین ندارند: اول به همان تب برمی‌گردیم.
+                if (nav.stack.lastOrNull().isImmersive()) selectTab(tab)
+                scope.launch {
+                    androidx.compose.runtime.withFrameNanos { }
+                    androidx.compose.runtime.withFrameNanos { }
+                    runCatching { keypadNavFocus.requestFocus() }
+                }
+                true
+            }
+            com.example.ui.keypad.KeypadKey.STAR -> { val cur = selectedTab.ordinal; if (cur > 0) go(cur - 1) else true }
+            com.example.ui.keypad.KeypadKey.POUND -> { val cur = selectedTab.ordinal; if (cur < tabs.lastIndex) go(cur + 1) else true }
+            else -> false
+        }
+    }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -592,6 +641,9 @@ fun CalmAppRoot(
                 }
             )
         }
+
+        // ── اولین اجرا روی گوشی دکمه‌ای / صفحهٔ کوچک: پیشنهاد یک‌بارهٔ «حالت هانوفر» ──
+        com.example.ui.keypad.KeypadFirstLaunchOffer(ready = calmPrefs.startLevel != null)
     }
 }
 
