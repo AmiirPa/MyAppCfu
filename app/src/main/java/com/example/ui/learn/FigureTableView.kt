@@ -288,6 +288,7 @@ fun NativeFigureTable(table: SvgTable) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val n = table.columnCount
             val grid = n <= 3 || maxWidth >= 600.dp
+            val wide = maxWidth >= 420.dp
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (grid) {
                     Row(
@@ -327,7 +328,7 @@ fun NativeFigureTable(table: SvgTable) {
                             Box(Modifier.width(6.dp).fillMaxHeight().background(accent))
                             Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 FigText(clean(row.firstOrNull().orEmpty()), style = valueStyle.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = accent)
-                                val perLine = if (maxWidth >= 420.dp) (n - 1).coerceAtMost(4) else 2
+                                val perLine = if (wide) (n - 1).coerceAtMost(4) else 2
                                 (1 until n).chunked(perLine).forEach { ks ->
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         ks.forEach { k ->
