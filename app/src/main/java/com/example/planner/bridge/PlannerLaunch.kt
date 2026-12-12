@@ -74,6 +74,12 @@ object PlannerLaunch {
 
     fun onProgressMaybeChanged() { appContext?.let { onProgressMaybeChanged(it) } }
 
+    /** planner repair: the app came to the front — rebuild a missing / stale plan and re-arm every planner alarm */
+    fun onAppOpened(context: Context) {
+        if (!available) return
+        runCatching { ir.konkur.planner.bridge.PlannerSync.onAppOpened(context.applicationContext) }
+    }
+
     /** the application context MainActivity handed over ([init]); null before that (tests) */
     fun context(): Context? = appContext
 
@@ -89,4 +95,21 @@ object PlannerLaunch {
      */
     suspend fun plannerMinutesToday(context: Context): Int =
         if (!available) 0 else runCatching { ir.konkur.planner.bridge.PlannerSync.studiedMinutesToday(context.applicationContext) }.getOrDefault(0)
+
+    /**
+     * Roadmap merge: the «هفتگی و ضرایب» section reads this week of the ONE planner (its sessions, today's progress, subject
+     * names and coefficients); null below Android 8 or before the planner is set up.
+     */
+    suspend fun weekSnapshot(context: Context): ir.konkur.planner.bridge.PlannerWeek.Snapshot? =
+        if (!available) null else runCatching { ir.konkur.planner.bridge.PlannerWeekLoader.load(context.applicationContext) }.getOrNull()
+
+    private val noChanges = MutableStateFlow(0L)
+
+    /** bumps when a sync changed planner data, so host views of the planner re-read it at once */
+    fun plannerChanges(): StateFlow<Long> = if (available) ir.konkur.planner.bridge.PlannerSync.changes else noChanges
+
+    /** the old planner's weak subjects move once into the planner (only subjects the student set no level for there) */
+    suspend fun moveOldWeakSubjects(context: Context, oldWeakSubjectIds: Set<String>): Int =
+        if (!available || oldWeakSubjectIds.isEmpty()) 0
+        else runCatching { ir.konkur.planner.bridge.PlannerWeekLoader.moveOldWeakSubjects(context.applicationContext, oldWeakSubjectIds) }.getOrDefault(0)
 }
