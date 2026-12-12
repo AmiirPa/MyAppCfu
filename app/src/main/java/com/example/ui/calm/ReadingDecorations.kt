@@ -25,15 +25,18 @@ import com.example.ui.theme.DiacriticsColorPalette
 
 /*
  * تزئین‌های متن درس (v7):
- *  ۱) متن عربیِ دارای حرکت → قلم Scheherazade New تا فتحه/کسره/ضمه/سکون/تشدید/تنوین درست بنشینند.
+ *  ۱) متن عربیِ دارای حرکت → قلم انتخابی «فونت عبارات عربی» (پیش‌فرض: همان قلم برنامه = فونت گوشی).
  *  ۲) حرکات رنگی (اختیاری) یا «حرکات معمولی» هم‌رنگ متن — تنظیمات › درس و مطالعه.
  *  ۳) زیرخط نکته‌های مهم با رنگ انتخابی کاربر (Compose رنگ زیرخط را پشتیبانی نمی‌کند؛ اینجا خودمان می‌کشیم).
  *  ۴) «نکتهٔ من»: لمس طولانی روی هر بند درس آن را هایلایت و زیرخط می‌کند و برای همیشه ذخیره می‌شود.
  */
 
 object ArabicNaskh {
-    /** تنها قلم عربی برنامه (SIL Scheherazade New، مجوز OFL). */
-    val family: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    /** قلم عربی پیش‌فرض وقتی فونتی داده نشده: فونت گوشی (قلم خود اندروید). */
+    val family: FontFamily get() = FontFamily.Default
+
+    /** شهرزاد جدید (SIL Scheherazade New، مجوز OFL)؛ هنوز در برنامه هست و از «فونت عبارات عربی» انتخاب می‌شود. */
+    val scheherazadeNew: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) {
         FontFamily(
             Font(R.font.scheherazade_new, FontWeight.Normal),
             Font(R.font.scheherazade_new, FontWeight.Bold)
@@ -93,7 +96,7 @@ data class ReadingDecor(
     val arabicScale: Float,
     val underlineColor: Color?,
     val markBackground: Color,
-    /** فونت تکه‌های عربی (تنظیمات › فونت عربی)؛ null = شهرزاد جدید. */
+    /** فونت تکه‌های عربی (تنظیمات › فونت عربی)؛ null = فونت گوشی. */
     val arabicFamily: FontFamily? = null,
     /** فونت آیه‌های داخل ﴿﴾؛ null = همان [arabicFamily]. */
     val verseFamily: FontFamily? = null,

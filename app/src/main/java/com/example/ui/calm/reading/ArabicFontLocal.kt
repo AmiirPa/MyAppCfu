@@ -30,7 +30,7 @@ data class ArabicFontSpec(
         val Default: ArabicFontSpec by lazy(LazyThreadSafetyMode.PUBLICATION) {
             ArabicFontSpec(
                 family = ArabicFontStore.builtInFamily(ArabicFontChoice.DEFAULT),
-                verseFamily = ArabicFontStore.builtInFamily(ArabicFontChoice.AMIRI_QURAN),
+                verseFamily = ArabicFontStore.builtInFamily(ArabicFontChoice.DEFAULT),
                 scale = ArabicFontConfig.DEFAULT_SCALE
             )
         }

@@ -63,16 +63,21 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
     /** آیا فایل این فونت دلخواه هنوز در حافظهٔ برنامه هست و اندروید می‌تواند بخواندش؟ */
     fun isCustomUsable(font: CustomArabicFont): Boolean = customFamily(font.path) != null
 
-    /** فونتِ تکه‌های عربی عادی. */
-    fun family(c: ArabicFontConfig = config): FontFamily {
+    /**
+     * فونتِ تکه‌های عربی عادی.
+     * @param appFamily قلم فعلی برنامه (پیش‌فرض «فونت گوشی»)؛ برای «همان فونت برنامه».
+     */
+    fun family(c: ArabicFontConfig = config, appFamily: FontFamily = FontFamily.Default): FontFamily {
         val choice = c.effectiveChoice(selectedCustomFile(c) != null)
         if (choice == ArabicFontChoice.CUSTOM) c.selectedCustom?.let { f -> customFamily(f.path)?.let { return it } }
-        return builtInFamily(if (choice == ArabicFontChoice.CUSTOM) ArabicFontChoice.DEFAULT else choice)
+        val builtIn = if (choice == ArabicFontChoice.CUSTOM) ArabicFontChoice.DEFAULT else choice
+        if (builtIn == ArabicFontChoice.FOLLOW_APP) return appFamily
+        return builtInFamily(builtIn)
     }
 
     /** فونت آیه‌ها (﴿…﴾). */
-    fun verseFamily(c: ArabicFontConfig = config): FontFamily =
-        if (c.quranFontForVerses) builtInFamily(ArabicFontChoice.AMIRI_QURAN) else family(c)
+    fun verseFamily(c: ArabicFontConfig = config, appFamily: FontFamily = FontFamily.Default): FontFamily =
+        if (c.quranFontForVerses) builtInFamily(ArabicFontChoice.AMIRI_QURAN) else family(c, appFamily)
 
     /** همان فونت فهرست برای پیش‌نمایش ردیف هر فونت دلخواه. */
     fun previewFamily(font: CustomArabicFont): FontFamily? = customFamily(font.path)
@@ -162,8 +167,8 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
     }
 
     /** مشخصات فونت عربی برای همهٔ صفحه‌ها (CompositionLocal). */
-    fun spec(c: ArabicFontConfig = config): ArabicFontSpec =
-        ArabicFontSpec(family = family(c), verseFamily = verseFamily(c), scale = c.textScale)
+    fun spec(c: ArabicFontConfig = config, appFamily: FontFamily = FontFamily.Default): ArabicFontSpec =
+        ArabicFontSpec(family = family(c, appFamily), verseFamily = verseFamily(c, appFamily), scale = c.textScale)
 
     companion object {
         const val PREFS = "arabic_font_prefs_v1"
@@ -171,6 +176,8 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
         @Volatile private var instance: ArabicFontStore? = null
 
         fun get(context: Context): ArabicFontStore = instance ?: synchronized(this) {
+            // نسخهٔ ۵۸٫۳: پیش از خواندن تنظیم، یک بار «همان فونت برنامه» (= فونت گوشی) پیش‌فرض می‌شود
+            com.example.ui.theme.SystemFontMigration.runOnce(context)
             instance ?: ArabicFontStore(
                 context.applicationContext,
                 SharedPrefsKeyValueStore(context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
@@ -188,7 +195,7 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
                     ArabicFontChoice.HARMATTAN -> FontFamily(Font(R.font.harmattan, FontWeight.Normal), Font(R.font.harmattan_bold, FontWeight.Bold))
                     ArabicFontChoice.MARKAZI -> FontFamily(Font(R.font.markazi_text, FontWeight.Normal))
                     ArabicFontChoice.AMIRI_QURAN -> FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
-                    ArabicFontChoice.SYSTEM -> FontFamily.Default
+                    ArabicFontChoice.SYSTEM, ArabicFontChoice.FOLLOW_APP -> FontFamily.Default
                     else -> FontFamily(Font(R.font.scheherazade_new, FontWeight.Normal), Font(R.font.scheherazade_new, FontWeight.Bold))
                 }
             }
