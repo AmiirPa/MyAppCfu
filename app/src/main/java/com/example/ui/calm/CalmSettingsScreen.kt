@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,26 +19,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -48,20 +52,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.ui.calm.ds.CalmPalette
+import com.example.ui.calm.ds.Minimal
 import com.example.ui.calm.ds.Radius
 import com.example.ui.calm.ds.Space
+import com.example.ui.calm.ds.contrastOn
+import com.example.ui.calm.ds.hairline
+import com.example.ui.calm.reading.ArabicAwareText as Text
 import com.example.ui.theme.AppThemeMode
-import com.example.ui.theme.BackgroundStyle
+import com.example.ui.theme.BuiltInFontPreset
 import com.example.ui.theme.LocalAppThemeController
 import com.example.ui.theme.rememberUiPrefs
 import kotlin.math.roundToInt
 
-/*
- * تنظیمات v7 — یک صفحهٔ گروه‌بندی‌شده و تمیز
- * ------------------------------------------
- * هر تنظیم فقط یک بار و همان‌جا قابل تغییر است (بدون زیرصفحه‌های تودرتو و کنترل‌های تکراری):
- *   ظاهر · متن و خواندن · درس و مطالعه · حرکت و لمس · حساب و داده
- * «حساب» و «داده و عیب‌یابی» صفحه‌های کامل قدیمی را باز می‌کنند (ورود گوگل، پشتیبان، APK، گزارش خطا).
+/**
+ * صفحهٔ تنظیمات یکپارچه و مینیمال.
  */
 @Composable
 fun CalmSettingsScreen(nav: CalmNavigator) {
@@ -79,13 +83,6 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         // ───────── ظاهر ─────────
         item(key = "appearance") {
             SettingsGroup("ظاهر") {
-                SwitchRow(
-                    title = "ظاهر مینیمال مدرن",
-                    subtitle = "ساده و تمیز به سبک اندروید تازه، بدون تصویرهای شلوغ",
-                    checked = prefs.minimalModern,
-                    tag = "switch_minimal_modern"
-                ) { prefs.updateMinimalModern(it) }
-                SettingDivider()
                 SettingLabel("حالت نمایش")
                 val modeIndex = when {
                     controller.themeMode == AppThemeMode.DARK && ui.amoledBlack -> 3
@@ -117,6 +114,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     }
                 )
                 if (dynamicSupported) {
+                    SettingDivider()
                     SwitchRow(
                         title = "رنگ پویا (Material You)",
                         subtitle = "رنگ‌ها از تصویر زمینهٔ گوشی",
@@ -124,13 +122,6 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                         tag = "switch_dynamic_color"
                     ) { controller.updateDynamicColor(it) }
                 }
-                SettingDivider()
-                SettingLabel("پس‌زمینه")
-                com.example.ui.calm.art.backgrounds.AppBackgroundPicker()
-                SettingHint(
-                    if (prefs.minimalModern) "در ظاهر مینیمال مدرن زمینه ساده می‌ماند؛ پس‌زمینهٔ انتخابی با خاموش‌کردن آن دیده می‌شود."
-                    else "حرکت پس‌زمینه‌ها بسیار آرام است و با «کاهش حرکت» ثابت می‌شود."
-                )
             }
         }
 
@@ -167,7 +158,6 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
             }
         }
 
-        // ───────── فونت عربی (فقط متن عربی؛ reading/ArabicFontSettings.kt) — بسته، کنار «متن و خواندن» ─────────
         item(key = "arabic_font") { com.example.ui.calm.reading.ArabicFontSettingsCard() }
 
         // ───────── درس و مطالعه ─────────
@@ -197,11 +187,10 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
             }
         }
 
-
         // ───────── حرکت و لمس ─────────
         item(key = "motion") {
             SettingsGroup("حرکت و لمس") {
-                SwitchRow("کاهش حرکت", "گذارها و پس‌زمینه‌ها بی‌حرکت می‌شوند", controller.reduceMotionEnabled, "switch_reduce_motion") { controller.updateReduceMotion(it) }
+                SwitchRow("کاهش حرکت", "گذارهای صفحه ساده و بی‌حرکت می‌شوند", controller.reduceMotionEnabled, "switch_reduce_motion") { controller.updateReduceMotion(it) }
                 SwitchRow("لرزش لمسی", "بازخورد سبک هنگام لمس", ui.hapticsEnabled, "switch_haptics") { ui.updateHaptics(it) }
             }
         }
@@ -227,10 +216,9 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                 )
             }
         }
-        // عیب‌یابی بدون adb: متن آخرین خرابی/هنگ ذخیره‌شده روی دستگاه، با دکمهٔ کپی.
-        item(key = "crash_report") {
-            CrashReportSection()
-        }
+
+        item(key = "crash_report") { CrashReportSection() }
+
         item(key = "ver") {
             Text(
                 "صفر تا فرهنگیان • نسخهٔ ${faDigits(BuildConfig.VERSION_NAME)}",
@@ -243,13 +231,10 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
     }
 }
 
-/* ───────────── اجزای تنظیمات ───────────── */
-
-/** قلم فارسی کل برنامه: وزیرمتن یا یک فایل ttf/otf از گوشی (فقط متن فارسی؛ عربی کارت جدا دارد). */
 @Composable
 private fun PersianFontRow() {
     val controller = LocalAppThemeController.current
-    var message by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var message by rememberSaveable { mutableStateOf<String?>(null) }
     val picker = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -262,11 +247,11 @@ private fun PersianFontRow() {
     }
     SettingLabel("قلم فارسی برنامه")
     SettingHint("روی همهٔ صفحه‌ها، از جمله «امروز»، اثر می‌گذارد")
-    com.example.ui.theme.BuiltInFontPreset.entries.forEach { preset ->
+    BuiltInFontPreset.entries.forEach { preset ->
         val selected = controller.customFontName == null && controller.selectedFontPreset == preset
         Row(
             Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { message = null; controller.selectBuiltInFontPreset(preset) }
+                .clickable(role = Role.RadioButton) { message = null; controller.selectBuiltInFontPreset(preset) }
                 .padding(vertical = Space.xs)
                 .testTag("persian_font_${preset.name.lowercase()}"),
             verticalAlignment = Alignment.CenterVertically
@@ -275,7 +260,7 @@ private fun PersianFontRow() {
                 Text(preset.persianTitle, style = MaterialTheme.typography.titleSmall.copy(fontFamily = preset.toFontFamily()), color = MaterialTheme.colorScheme.onSurface)
                 Text("${preset.persianSubtitle} · امروز ۴۵ دقیقه خواندم", style = MaterialTheme.typography.bodySmall.copy(fontFamily = preset.toFontFamily()), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            androidx.compose.material3.RadioButton(selected = selected, onClick = null)
+            RadioButton(selected = selected, onClick = null)
         }
     }
     controller.customFontName?.let {
@@ -283,12 +268,12 @@ private fun PersianFontRow() {
             modifier = Modifier.padding(top = Space.s).testTag("persian_font_current"))
     }
     Row(Modifier.fillMaxWidth().padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        androidx.compose.material3.OutlinedButton(
+        OutlinedButton(
             onClick = { message = null; picker.launch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream")) },
             modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("persian_font_import")
         ) { Text("فونت از گوشی") }
         if (controller.customFontName != null) {
-            androidx.compose.material3.OutlinedButton(
+            OutlinedButton(
                 onClick = { controller.resetToDefaultFont(); message = "برگشت به وزیرمتن" },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("persian_font_reset")
             ) { Text("برگشت به وزیرمتن") }
@@ -328,37 +313,26 @@ private fun SettingHint(text: String) {
 
 @Composable
 private fun SettingDivider() {
-    if (com.example.ui.calm.ds.minimalModern()) {
-        // سبک پیکسل: فاصله به‌جای خط
-        Spacer(Modifier.height(Space.l))
-        return
-    }
-    androidx.compose.material3.HorizontalDivider(
+    HorizontalDivider(
         modifier = Modifier.padding(vertical = Space.m),
-        thickness = if (com.example.ui.calm.ds.minimalModern()) com.example.ui.calm.ds.hairline() else 0.5.dp,
-        color = MaterialTheme.colorScheme.outlineVariant
+        thickness = hairline(),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
     )
 }
 
-/**
- * کنترل چندگزینه‌ای (همهٔ گزینه‌ها هم‌عرض).
- * Graphics Pro (2): گزینهٔ انتخاب‌شده سایهٔ نرم و رنگ تأکیدی کم‌رنگ دارد؛ در فونت خیلی درشت (≥۱٫۳)
- * یا عرض خیلی کم، گزینه‌های ۴تایی دوردیفه چیده می‌شوند تا هیچ برچسبی بریده نشود.
- */
 @Composable
 fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect: (Int) -> Unit) {
     val c = MaterialTheme.colorScheme
-    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-    val minimal = com.example.ui.calm.ds.minimalModern()
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
         val perOption = maxWidth / options.size.coerceAtLeast(1)
         val twoRows = options.size >= 4 && (fontScale >= 1.3f || perOption < 76.dp)
         val rows = if (twoRows) options.indices.chunked((options.size + 1) / 2) else listOf(options.indices.toList())
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(if (minimal) com.example.ui.calm.ds.Minimal.pill else RoundedCornerShape(Radius.m))
-                .background(if (minimal) c.surfaceContainerHighest else c.surfaceContainerHighest)
+                .clip(Minimal.pill)
+                .background(c.surfaceContainerHigh)
                 .padding(Space.xs),
             verticalArrangement = Arrangement.spacedBy(Space.xs)
         ) {
@@ -367,17 +341,13 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
                     row.forEach { i ->
                         val label = options[i]
                         val sel = i == selected
-                        val shape = if (minimal) com.example.ui.calm.ds.Minimal.pill else RoundedCornerShape(Radius.s)
+                        val shape = Minimal.pill
                         Box(
                             Modifier
                                 .weight(1f)
                                 .heightIn(min = 40.dp)
-                                .then(if (sel && !minimal) Modifier.shadow(1.5.dp, shape, clip = false) else Modifier)
                                 .clip(shape)
-                                .background(
-                                    if (sel) (if (minimal) c.secondaryContainer else androidx.compose.ui.graphics.lerp(c.surface, c.primary, 0.08f))
-                                    else androidx.compose.ui.graphics.Color.Transparent
-                                )
+                                .background(if (sel) c.secondaryContainer else Color.Transparent)
                                 .clickable(role = Role.RadioButton) { onSelect(i) }
                                 .semantics { contentDescription = label + if (sel) "، انتخاب‌شده" else "" }
                                 .testTag("${tagPrefix}_$i"),
@@ -387,7 +357,7 @@ fun Segmented(options: List<String>, selected: Int, tagPrefix: String, onSelect:
                                 label,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                                color = if (sel) (if (minimal) c.onSecondaryContainer else c.primary) else c.onSurfaceVariant,
+                                color = if (sel) c.onSecondaryContainer else c.onSurfaceVariant,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
@@ -460,13 +430,13 @@ private fun PaletteRow(selected: CalmPalette, enabled: Boolean, onSelect: (CalmP
             ) {
                 Box(
                     Modifier
-                        .size(40.dp)
+                        .size(38.dp)
                         .clip(CircleShape)
                         .background(p.swatch.copy(alpha = if (enabled) 1f else 0.45f))
-                        .then(if (sel) Modifier.border(BorderStroke(3.dp, c.surface), CircleShape) else Modifier),
+                        .then(if (sel) Modifier.border(BorderStroke(2.5.dp, c.surface), CircleShape) else Modifier),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (sel) androidx.compose.material3.Icon(Icons.Filled.Check, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(20.dp))
+                    if (sel) Icon(Icons.Filled.Check, null, tint = contrastOn(p.swatch), modifier = Modifier.size(18.dp))
                 }
                 Spacer(Modifier.height(Space.xs))
                 Text(
@@ -475,40 +445,6 @@ private fun PaletteRow(selected: CalmPalette, enabled: Boolean, onSelect: (CalmP
                     color = if (sel) c.onSurface else c.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BackgroundPicker(selected: BackgroundStyle, onSelect: (BackgroundStyle) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.s), contentPadding = PaddingValues(vertical = Space.xs)) {
-        items(BackgroundStyle.entries, key = { it.name }) { style ->
-            val sel = style == selected
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(Radius.m))
-                    .clickable(role = Role.RadioButton) { onSelect(style) }
-                    .testTag("bg_${style.name.lowercase()}")
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(Radius.m),
-                    color = c.background,
-                    border = BorderStroke(if (sel) 2.dp else 0.8.dp, if (sel) c.primary else c.outlineVariant),
-                    modifier = Modifier.size(width = 72.dp, height = 96.dp)
-                ) {
-                    // پیش‌نمایش زنده همان پس‌زمینه (فقط وقتی این ردیف دیده می‌شود ترکیب می‌شود)
-                    com.example.ui.calm.art.AppBackdrop(style, Modifier.fillMaxSize())
-                }
-                Spacer(Modifier.height(Space.xs))
-                Text(
-                    style.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                    color = if (sel) c.primary else c.onSurfaceVariant
                 )
             }
         }

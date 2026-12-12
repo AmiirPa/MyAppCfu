@@ -1,5 +1,6 @@
 package com.example.ui.calm
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,27 +23,30 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.ui.calm.ds.Minimal
 import com.example.ui.calm.ds.Space
+import com.example.ui.calm.ds.hairline
+import com.example.ui.calm.reading.ArabicAwareText as Text
 import ir.konkur.planner.bridge.PlannerToday
 
 /**
- * Merge «یک امروز»: the Konkur planner's sessions of today on the app's Today screen (replaces the older adaptive daily
- * card once the planner is set up). Tapping a session with a linked lesson opens that lesson; «همه‌ی برنامه» opens the
- * «برنامه‌ی امروز» tab, where sessions are started and logged.
+ * برنامه‌ی امروز (متصل به ماژول برنامه‌ریز کنکور).
  */
 @Composable
 fun KonkurTodayCard(sessions: List<PlannerToday.Session>?, onOpenLesson: (String) -> Unit, onOpenPlan: () -> Unit) {
     val c = MaterialTheme.colorScheme
+    val isDark = c.background.red < 0.5f
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = c.surfaceContainerLow,
-        border = androidx.compose.foundation.BorderStroke(0.7.dp, c.outlineVariant.copy(alpha = 0.6f)),
+        shape = RoundedCornerShape(Minimal.card),
+        color = if (isDark) c.surfaceContainerLow else c.surfaceContainerLowest,
+        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = if (isDark) 0.7f else 0.8f)),
+        shadowElevation = 0.dp,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Space.screen, vertical = Space.s)
             .testTag("konkur_today_card")
     ) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(Space.l)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("برنامه‌ی امروز", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 val list = sessions.orEmpty()

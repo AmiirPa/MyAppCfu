@@ -2,6 +2,7 @@ package com.example.ui.calm
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,69 +22,34 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.ui.calm.ds.Radius
 import com.example.ui.calm.ds.Space
+import com.example.ui.calm.ds.hairline
 
 /*
- * Graphics Pro (2): اجزای بصری مشترک صفحه‌های تمرین، آزمون، نتیجه، تنظیمات و فهرست‌ها.
- * فقط ظاهر — هیچ داده یا رفتاری را تغییر نمی‌دهد. همه از رنگ‌های تم ساخته می‌شوند
- * و در حالت روز/تیره/مشکی/رنگ پویا خوانا می‌مانند.
+ * اجزای بصری مینیمال و خوانا برای صفحه‌های تمرین، آزمون، نتیجه و فهرست‌ها.
  */
 
-/** شفافیت هالهٔ رنگی گوشهٔ کارت‌ها. */
-private const val WASH_LIGHT = 0.10f
-private const val WASH_DARK = 0.17f
-
-/**
- * «هالهٔ رنگی» نرم در گوشهٔ آغاز کارت (در RTL گوشهٔ راست بالا) — به کارت‌ها عمق و رنگ می‌دهد
- * بی‌آنکه کنتراست متن را کم کند (حداکثر شفافیت ۱۷٪ و فقط در یک گوشه).
- */
 @Composable
-fun Modifier.accentWash(accent: Color, strength: Float = 1f): Modifier {
-    val dark = MaterialTheme.colorScheme.background.luminanceApprox() < 0.5f
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val alpha = (if (dark) WASH_DARK else WASH_LIGHT) * strength
-    return this.drawBehind {
-        val center = Offset(if (rtl) size.width else 0f, 0f)
-        val radius = maxOf(size.minDimension * 1.1f, 1f)
-        drawRect(
-            Brush.radialGradient(
-                colors = listOf(accent.copy(alpha = alpha), accent.copy(alpha = alpha * 0.35f), Color.Transparent),
-                center = center,
-                radius = radius
-            )
-        )
-    }
-}
+fun Modifier.accentWash(accent: Color, strength: Float = 1f): Modifier = this
 
-private fun Color.luminanceApprox(): Float = 0.2126f * red + 0.7152f * green + 0.0722f * blue
-
-/** وضعیت هر خانهٔ نوار پیشرفت قطعه‌ای. */
 enum class SegmentState { PENDING, CURRENT, CORRECT, WRONG, SKIPPED }
 
-/**
- * نوار پیشرفت قطعه‌ای آزمون: هر سؤال یک قطعه؛ درست سبز، نادرست قرمز، ردشده کم‌رنگ، فعلی رنگ تأکیدی.
- * در RTL از راست شروع می‌شود (Row خودش جهت را رعایت می‌کند). برای بیش از ۱۶ قطعه، ThinProgress بهتر است.
- */
 @Composable
 fun SegmentedProgress(
     states: List<SegmentState>,
     accent: Color,
     modifier: Modifier = Modifier,
-    height: Dp = 6.dp
+    height: Dp = 5.dp
 ) {
     val c = MaterialTheme.colorScheme
     val done = states.count { it == SegmentState.CORRECT || it == SegmentState.WRONG || it == SegmentState.SKIPPED }
@@ -97,15 +63,15 @@ fun SegmentedProgress(
             val target = when (s) {
                 SegmentState.CORRECT -> CalmSuccess
                 SegmentState.WRONG -> c.error
-                SegmentState.SKIPPED -> c.onSurfaceVariant.copy(alpha = 0.45f)
+                SegmentState.SKIPPED -> c.onSurfaceVariant.copy(alpha = 0.40f)
                 SegmentState.CURRENT -> accent
                 SegmentState.PENDING -> c.surfaceVariant
             }
-            val color by animateColorAsState(target, tween(if (transitionsEnabled()) 260 else 0), label = "segment")
+            val color by animateColorAsState(target, tween(if (transitionsEnabled()) 180 else 0), label = "segment")
             Box(
                 Modifier
                     .weight(1f)
-                    .height(if (s == SegmentState.CURRENT) height + 2.dp else height)
+                    .height(if (s == SegmentState.CURRENT) height + 1.5.dp else height)
                     .clip(RoundedCornerShape(50))
                     .background(color)
                     .align(Alignment.CenterVertically)
@@ -114,7 +80,6 @@ fun SegmentedProgress(
     }
 }
 
-/** یک کاشی آمار کوچک (عدد درشت + برچسب) برای صفحه‌های نتیجه. */
 @Composable
 fun ResultStatTile(
     value: String,
@@ -125,7 +90,8 @@ fun ResultStatTile(
     val c = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(Radius.m),
-        color = color.copy(alpha = 0.10f),
+        color = c.surfaceContainerLow,
+        border = BorderStroke(hairline(), c.outlineVariant.copy(alpha = 0.7f)),
         modifier = modifier.heightIn(min = 72.dp)
     ) {
         Column(
@@ -136,7 +102,7 @@ fun ResultStatTile(
             Text(
                 value,
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = readableAccent(color),
                 maxLines = 1
             )
@@ -152,11 +118,10 @@ fun ResultStatTile(
     }
 }
 
-/** ردیف سه‌تایی درست / نادرست / بی‌پاسخ زیر نمودار نتیجه؛ در فونت خیلی درشت زیر هم می‌چیند. */
 @Composable
 fun ResultStatRow(correct: Int, wrong: Int, skipped: Int, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val fontScale = LocalDensity.current.fontScale
     val tiles: List<@Composable (Modifier) -> Unit> = listOf(
         { m -> ResultStatTile(faDigits(correct), "درست", CalmSuccess, m) },
         { m -> ResultStatTile(faDigits(wrong), "نادرست", c.error, m) },
@@ -173,32 +138,25 @@ fun ResultStatRow(correct: Int, wrong: Int, skipped: Int, modifier: Modifier = M
     }
 }
 
-/** نوار رنگی باریک گرادیانی بالای کارت‌های مهم (رنگ تأکیدی ← سوم). */
 @Composable
-fun AccentStrip(accent: Color, modifier: Modifier = Modifier, height: Dp = 4.dp) {
-    val c = MaterialTheme.colorScheme
+fun AccentStrip(accent: Color, modifier: Modifier = Modifier, height: Dp = 2.dp) {
     Box(
         modifier
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(50))
-            .background(Brush.horizontalGradient(listOf(accent, androidx.compose.ui.graphics.lerp(accent, c.tertiary, 0.6f))))
+            .background(accent.copy(alpha = 0.55f))
     )
 }
 
-/** فاصلهٔ کوچک افقی (کمکی). */
 @Composable
 fun HGap(w: Dp = Space.s) = Box(Modifier.width(w))
 
-/**
- * نوار ترکیبی درست / نادرست / بی‌پاسخ (سهم هر کدام از کل) برای کارنامه‌ها.
- * در RTL از راست پر می‌شود؛ قطعه‌های صفر حذف می‌شوند.
- */
 @Composable
 fun CompositionBar(
     parts: List<Pair<Int, Color>>,
     modifier: Modifier = Modifier,
-    height: Dp = 10.dp
+    height: Dp = 8.dp
 ) {
     val total = parts.sumOf { it.first }.coerceAtLeast(1)
     val track = MaterialTheme.colorScheme.surfaceVariant

@@ -4,25 +4,27 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /*
- * ─────────────────────────────────────────────────────────────────────────────
- *  سیستم طراحی v7 («آرام») — از صفر
- * ─────────────────────────────────────────────────────────────────────────────
- *  • قلم: وزیرمتن برای همهٔ رابط کاربری؛ Scheherazade New فقط برای متن عربی.
- *  • رنگ: پنج پالت آرام و کم‌اشباع (روشن + تیره) و Material You (رنگ پویا).
- *    پس‌زمینه‌ها کمی گرم و کاغذی‌اند (نه سفید/مشکی خشک)، سطح‌ها با «پله‌های تُنال»
- *    از هم جدا می‌شوند نه با سایه و کادر تیره؛ رنگ تأکیدی فقط برای کار اصلی هر صفحه.
- *  • فاصله: شبکهٔ ۴dp. شکل: گوشه‌های نرم ۱۲/۱۶/۲۰/۲۸. ارتفاع: تقریباً تخت.
- *  • حرکت: گذارهای کوتاه با منحنی «تأکیدی» Material 3؛ همه با «کاهش حرکت» خاموش می‌شوند.
+ * سیستم طراحی مینیمال و تمیز Material 3:
+ *  • پس‌زمینهٔ روشن کاغذی و آرام (#FAF9F6)، کارت‌های سفید با خط مویی ظریف (#E5E2DC) و بدون سایه.
+ *  • در حالت شب: سرمه‌ای/خاکستریِ تیرهٔ چشم‌نواز و نسخهٔ مشکی خالص AMOLED.
+ *  • بدون گرافیک سنگین، شیدرها، هاله‌های نئونی یا انیمیشن‌های تزئینی مداوم.
  */
 
-/** فاصله‌ها (شبکهٔ ۴dp). */
 object Space {
     val xxs = 2.dp
     val xs = 4.dp
@@ -32,137 +34,119 @@ object Space {
     val xl = 20.dp
     val xxl = 28.dp
     val xxxl = 40.dp
-    /** حاشیهٔ افقی همهٔ صفحه‌ها. */
     val screen = 20.dp
-    /** فاصلهٔ عمودی بین دو بخش. */
-    val section = 28.dp
-    /** فاصلهٔ بین کارت‌های پشت‌سرهم. */
+    val section = 24.dp
     val stack = 10.dp
 }
 
-/** شعاع گوشه‌ها. */
 object Radius {
     val xs = 8.dp
     val s = 12.dp
     val m = 16.dp
     val l = 20.dp
-    val xl = 28.dp
+    val xl = 24.dp
 }
 
-/** ارتفاع (سایه) — طراحی تقریباً تخت است. */
 object Elevation {
     val none = 0.dp
-    val low = 1.dp
-    val mid = 3.dp
-    /** کارت‌های روز: سایهٔ دولایهٔ نرم (فقط حالت روشن). */
-    val card = 6.dp
-    /** دکمهٔ اصلی: هالهٔ رنگی ملایم زیر دکمه. */
-    val button = 8.dp
-    val nav = 6.dp
+    val low = 0.dp
+    val mid = 0.dp
+    val card = 0.dp
+    val button = 0.dp
+    val nav = 0.dp
 }
 
-/** Graphics Pro: شفافیت‌های مشترک نمودارها (فقط تزئینی؛ از رنگ‌های تم ساخته می‌شوند). */
 object Tint {
-    /** شفافیت خط شبکهٔ نمودار. */
-    const val chartGrid = 0.35f
+    const val chartGrid = 0.25f
 }
 
-/** حرکت: مدت‌ها و منحنی‌های استاندارد. */
 object Motion {
-    const val SHORT = 160
-    const val MEDIUM = 260
-    const val LONG = 380
+    const val SHORT = 140
+    const val MEDIUM = 210
+    const val LONG = 260
 
-    /** منحنی تأکیدی کاهنده (ورود). */
     val Emphasized = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
-    /** منحنی استاندارد (حرکت داخل صفحه). */
     val Standard = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-    /** منحنی خروج. */
     val Exit = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 
     fun <T> enter() = tween<T>(MEDIUM, easing = Emphasized)
     fun <T> exit() = tween<T>(SHORT, easing = Exit)
-    fun <T> gentleSpring() = spring<T>(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
-    /** فنر کمی کشسان برای نشانگرها و بازخورد لمس (بدون لرزش اضافه). */
-    fun <T> snappySpring() = spring<T>(dampingRatio = 0.78f, stiffness = 420f)
+    fun <T> gentleSpring() = spring<T>(dampingRatio = 0.92f, stiffness = Spring.StiffnessMedium)
+    fun <T> snappySpring() = spring<T>(dampingRatio = 0.85f, stiffness = 500f)
 }
 
-/**
- * پالت‌های آرام. هر پالت یک نسخهٔ روشن و یک نسخهٔ تیره دارد؛ رنگ‌ها کم‌اشباع و نرم‌اند
- * تا مطالعهٔ طولانی چشم را خسته نکند.
- */
 enum class CalmPalette(val title: String, val swatch: Color) {
-    SAGE("مریمی", Color(0xFF4F7A68)),
-    OCEAN("آبی آرام", Color(0xFF3F6E95)),
-    LAVENDER("اسطوخودوس", Color(0xFF6B62A8)),
-    SAND("شنی گرم", Color(0xFF9A6B3F)),
-    ROSE("گلبهی", Color(0xFFA35866));
+    SAGE("مریمی", Color(0xFF2E6F5E)),
+    OCEAN("آبی آرام", Color(0xFF285F8A)),
+    LAVENDER("نیلی ملایم", Color(0xFF56519E)),
+    SAND("شنی گرم", Color(0xFF8C5A32)),
+    ROSE("گلبهی", Color(0xFF964A5B));
 
     fun scheme(dark: Boolean): ColorScheme = if (dark) darkScheme() else lightScheme()
 
     private fun lightScheme(): ColorScheme = when (this) {
         SAGE -> light(
-            primary = 0xFF3F6E5B, primaryContainer = 0xFFD3EADF, onPrimaryContainer = 0xFF0F2A1F,
-            secondary = 0xFF5C6F86, secondaryContainer = 0xFFDDE6F1,
-            tertiary = 0xFFA0703A, tertiaryContainer = 0xFFF6E3CB,
-            bg = 0xFFF6F5F1, tint = 0xFF3F6E5B
+            primary = 0xFF2E6F5E, primaryContainer = 0xFFDDF0E8, onPrimaryContainer = 0xFF0E2C23,
+            secondary = 0xFF4F667A, secondaryContainer = 0xFFE3EBF2,
+            tertiary = 0xFF996736, tertiaryContainer = 0xFFF5E6D5,
+            bg = 0xFFFAF9F6, tint = 0xFF2E6F5E
         )
         OCEAN -> light(
-            primary = 0xFF33628A, primaryContainer = 0xFFD5E5F4, onPrimaryContainer = 0xFF0B2236,
-            secondary = 0xFF4E7A70, secondaryContainer = 0xFFD7EBE5,
-            tertiary = 0xFF9A6A3E, tertiaryContainer = 0xFFF4E2CF,
-            bg = 0xFFF4F6F8, tint = 0xFF33628A
+            primary = 0xFF285F8A, primaryContainer = 0xFFDCEBF7, onPrimaryContainer = 0xFF0C2438,
+            secondary = 0xFF4B736C, secondaryContainer = 0xFFDCECE8,
+            tertiary = 0xFF96633B, tertiaryContainer = 0xFFF5E4D3,
+            bg = 0xFFF8FAFC, tint = 0xFF285F8A
         )
         LAVENDER -> light(
-            primary = 0xFF5D559B, primaryContainer = 0xFFE3E0F6, onPrimaryContainer = 0xFF1C1745,
-            secondary = 0xFF6E6380, secondaryContainer = 0xFFEBE3F2,
-            tertiary = 0xFF9C5D6E, tertiaryContainer = 0xFFF6DEE4,
-            bg = 0xFFF7F5F9, tint = 0xFF5D559B
+            primary = 0xFF56519E, primaryContainer = 0xFFE6E4F8, onPrimaryContainer = 0xFF1B1746,
+            secondary = 0xFF645D78, secondaryContainer = 0xFFECE6F4,
+            tertiary = 0xFF985869, tertiaryContainer = 0xFFF6E0E6,
+            bg = 0xFFFAF9FC, tint = 0xFF56519E
         )
         SAND -> light(
-            primary = 0xFF85592F, primaryContainer = 0xFFF4E0CB, onPrimaryContainer = 0xFF2D1A07,
-            secondary = 0xFF5F6F5A, secondaryContainer = 0xFFE2EBDC,
-            tertiary = 0xFF4D6F86, tertiaryContainer = 0xFFDAE7F0,
-            bg = 0xFFF8F4EE, tint = 0xFF85592F
+            primary = 0xFF85562E, primaryContainer = 0xFFF4E4D2, onPrimaryContainer = 0xFF2E1A08,
+            secondary = 0xFF5A6B56, secondaryContainer = 0xFFE4EDE0,
+            tertiary = 0xFF476982, tertiaryContainer = 0xFFDEE9F2,
+            bg = 0xFFFAF8F4, tint = 0xFF85562E
         )
         ROSE -> light(
-            primary = 0xFF934B5A, primaryContainer = 0xFFF6DCE1, onPrimaryContainer = 0xFF33121A,
-            secondary = 0xFF6F6276, secondaryContainer = 0xFFEDE3F0,
-            tertiary = 0xFF52745F, tertiaryContainer = 0xFFDCEDE2,
-            bg = 0xFFF9F5F5, tint = 0xFF934B5A
+            primary = 0xFF914758, primaryContainer = 0xFFF7E0E5, onPrimaryContainer = 0xFF331119,
+            secondary = 0xFF6A5F72, secondaryContainer = 0xFFEEE5F1,
+            tertiary = 0xFF4D6F5B, tertiaryContainer = 0xFFDFEEE4,
+            bg = 0xFFFAF8F8, tint = 0xFF914758
         )
     }
 
     private fun darkScheme(): ColorScheme = when (this) {
         SAGE -> dark(
-            primary = 0xFF9DD3BC, onPrimary = 0xFF0C2B20, primaryContainer = 0xFF2A4A3D,
-            secondary = 0xFFB3C6DD, secondaryContainer = 0xFF34445A,
-            tertiary = 0xFFE7C08E, tertiaryContainer = 0xFF4E3A22,
-            bg = 0xFF111614, tint = 0xFF9DD3BC
+            primary = 0xFF8FD0B9, onPrimary = 0xFF0A291E, primaryContainer = 0xFF1F4035,
+            secondary = 0xFFAAC0D4, secondaryContainer = 0xFF2D3E50,
+            tertiary = 0xFFE0B887, tertiaryContainer = 0xFF473520,
+            bg = 0xFF101312, tint = 0xFF8FD0B9
         )
         OCEAN -> dark(
-            primary = 0xFFA3C9EC, onPrimary = 0xFF0A2840, primaryContainer = 0xFF22425E,
-            secondary = 0xFFA9D1C5, secondaryContainer = 0xFF2C4A43,
-            tertiary = 0xFFE5C19B, tertiaryContainer = 0xFF4C3824,
-            bg = 0xFF0F1418, tint = 0xFFA3C9EC
+            primary = 0xFF95C2E8, onPrimary = 0xFF09253C, primaryContainer = 0xFF1E3C56,
+            secondary = 0xFF9FC9BE, secondaryContainer = 0xFF28433D,
+            tertiary = 0xFFE0BA92, tertiaryContainer = 0xFF473421,
+            bg = 0xFF0F1317, tint = 0xFF95C2E8
         )
         LAVENDER -> dark(
-            primary = 0xFFC6C0F2, onPrimary = 0xFF262058, primaryContainer = 0xFF3D3670,
-            secondary = 0xFFD1C3DE, secondaryContainer = 0xFF463C54,
-            tertiary = 0xFFEFB5C3, tertiaryContainer = 0xFF5A3440,
-            bg = 0xFF131219, tint = 0xFFC6C0F2
+            primary = 0xFFBDB7EE, onPrimary = 0xFF231D54, primaryContainer = 0xFF352F66,
+            secondary = 0xFFC9BCD6, secondaryContainer = 0xFF3E354B,
+            tertiary = 0xFFE8AEBC, tertiaryContainer = 0xFF522F3A,
+            bg = 0xFF121117, tint = 0xFFBDB7EE
         )
         SAND -> dark(
-            primary = 0xFFEBC199, onPrimary = 0xFF3A2410, primaryContainer = 0xFF55391E,
-            secondary = 0xFFC2D2B9, secondaryContainer = 0xFF3A4636,
-            tertiary = 0xFFAFCBE0, tertiaryContainer = 0xFF2F4656,
-            bg = 0xFF16130F, tint = 0xFFEBC199
+            primary = 0xFFE4B990, onPrimary = 0xFF36210E, primaryContainer = 0xFF4D331B,
+            secondary = 0xFFBACBB2, secondaryContainer = 0xFF344030,
+            tertiary = 0xFFA6C3D8, tertiaryContainer = 0xFF2A3F4E,
+            bg = 0xFF14120F, tint = 0xFFE4B990
         )
         ROSE -> dark(
-            primary = 0xFFF0B3BF, onPrimary = 0xFF46161F, primaryContainer = 0xFF63303B,
-            secondary = 0xFFD5C5DA, secondaryContainer = 0xFF483D4E,
-            tertiary = 0xFFAFD3BB, tertiaryContainer = 0xFF2F4A39,
-            bg = 0xFF171213, tint = 0xFFF0B3BF
+            primary = 0xFFEBAAB8, onPrimary = 0xFF42141E, primaryContainer = 0xFF5B2B36,
+            secondary = 0xFFCEBED3, secondaryContainer = 0xFF413747,
+            tertiary = 0xFFA7CCB3, tertiaryContainer = 0xFF2B4333,
+            bg = 0xFF151112, tint = 0xFFEBAAB8
         )
     }
 
@@ -172,9 +156,7 @@ enum class CalmPalette(val title: String, val swatch: Color) {
 }
 
 private fun c(v: Long) = Color(v)
-
-/** ترکیب دو رنگ (برای ساخت پله‌های تُنال سطح‌ها از رنگ زمینه و رنگ اصلی). */
-private fun mix(a: Long, b: Long, t: Float): Color = androidx.compose.ui.graphics.lerp(c(a), c(b), t)
+private fun mix(a: Long, b: Long, t: Float): Color = lerp(c(a), c(b), t)
 
 private fun light(
     primary: Long, primaryContainer: Long, onPrimaryContainer: Long,
@@ -189,30 +171,30 @@ private fun light(
     secondary = c(secondary),
     onSecondary = Color.White,
     secondaryContainer = c(secondaryContainer),
-    onSecondaryContainer = mix(secondary, 0xFF000000, 0.6f),
+    onSecondaryContainer = mix(secondary, 0xFF000000, 0.65f),
     tertiary = c(tertiary),
     onTertiary = Color.White,
     tertiaryContainer = c(tertiaryContainer),
-    onTertiaryContainer = mix(tertiary, 0xFF000000, 0.6f),
+    onTertiaryContainer = mix(tertiary, 0xFF000000, 0.65f),
     background = c(bg),
-    onBackground = Color(0xFF1C1F1E),
-    surface = mix(bg, 0xFFFFFFFF, 0.7f),
-    onSurface = Color(0xFF1C1F1E),
-    surfaceVariant = mix(bg, tint, 0.08f),
-    onSurfaceVariant = Color(0xFF5A605D),
+    onBackground = Color(0xFF161918),
+    surface = c(bg),
+    onSurface = Color(0xFF161918),
+    surfaceVariant = mix(bg, tint, 0.06f),
+    onSurfaceVariant = Color(0xFF5C6260),
     surfaceTint = Color.Transparent,
-    outline = Color(0xFF8D9390),
-    outlineVariant = mix(bg, 0xFF000000, 0.09f),
-    error = Color(0xFFB3423A),
+    outline = Color(0xFF8C928F),
+    outlineVariant = mix(bg, 0xFF000000, 0.10f),
+    error = Color(0xFFB33E36),
     onError = Color.White,
-    errorContainer = Color(0xFFF8DEDA),
+    errorContainer = Color(0xFFF9E0DD),
     onErrorContainer = Color(0xFF410E0B),
-    inverseSurface = Color(0xFF2E3230),
-    inverseOnSurface = Color(0xFFF0F1EF),
+    inverseSurface = Color(0xFF2B2F2D),
+    inverseOnSurface = Color(0xFFF3F3F1),
     inversePrimary = mix(primary, 0xFFFFFFFF, 0.55f),
     scrim = Color.Black,
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = mix(bg, 0xFFFFFFFF, 0.5f),
+    surfaceContainerLow = mix(bg, 0xFF000000, 0.025f),
     surfaceContainer = mix(bg, tint, 0.035f),
     surfaceContainerHigh = mix(bg, tint, 0.06f),
     surfaceContainerHighest = mix(bg, tint, 0.09f)
@@ -227,123 +209,94 @@ private fun dark(
     primary = c(primary),
     onPrimary = c(onPrimary),
     primaryContainer = c(primaryContainer),
-    onPrimaryContainer = mix(primary, 0xFFFFFFFF, 0.6f),
+    onPrimaryContainer = mix(primary, 0xFFFFFFFF, 0.65f),
     secondary = c(secondary),
-    onSecondary = mix(secondary, 0xFF000000, 0.75f),
+    onSecondary = mix(secondary, 0xFF000000, 0.78f),
     secondaryContainer = c(secondaryContainer),
-    onSecondaryContainer = mix(secondary, 0xFFFFFFFF, 0.6f),
+    onSecondaryContainer = mix(secondary, 0xFFFFFFFF, 0.65f),
     tertiary = c(tertiary),
-    onTertiary = mix(tertiary, 0xFF000000, 0.75f),
+    onTertiary = mix(tertiary, 0xFF000000, 0.78f),
     tertiaryContainer = c(tertiaryContainer),
-    onTertiaryContainer = mix(tertiary, 0xFFFFFFFF, 0.6f),
+    onTertiaryContainer = mix(tertiary, 0xFFFFFFFF, 0.65f),
     background = c(bg),
-    onBackground = Color(0xFFE4E6E4),
-    surface = mix(bg, tint, 0.05f),
-    onSurface = Color(0xFFE4E6E4),
-    surfaceVariant = mix(bg, tint, 0.12f),
-    onSurfaceVariant = Color(0xFFB1B7B4),
+    onBackground = Color(0xFFE7EAE8),
+    surface = mix(bg, 0xFFFFFFFF, 0.03f),
+    onSurface = Color(0xFFE7EAE8),
+    surfaceVariant = mix(bg, 0xFFFFFFFF, 0.08f),
+    onSurfaceVariant = Color(0xFFA7AEAB),
     surfaceTint = Color.Transparent,
-    outline = Color(0xFF757B78),
-    outlineVariant = mix(bg, 0xFFFFFFFF, 0.12f),
-    error = Color(0xFFF2A79F),
+    outline = Color(0xFF727875),
+    outlineVariant = mix(bg, 0xFFFFFFFF, 0.11f),
+    error = Color(0xFFF2A39B),
     onError = Color(0xFF5A1712),
     errorContainer = Color(0xFF6E2A23),
-    onErrorContainer = Color(0xFFF8DEDA),
-    inverseSurface = Color(0xFFE4E6E4),
-    inverseOnSurface = Color(0xFF2E3230),
+    onErrorContainer = Color(0xFFF9E0DD),
+    inverseSurface = Color(0xFFE7EAE8),
+    inverseOnSurface = Color(0xFF2B2F2D),
     inversePrimary = mix(primary, 0xFF000000, 0.45f),
     scrim = Color.Black,
-    surfaceContainerLowest = mix(bg, 0xFF000000, 0.35f),
-    // ui-beauty: پله‌های تُنال کمی بازتر تا کارت‌ها در شب لایه‌لایه و خوانا از زمینه جدا شوند.
-    surfaceContainerLow = mix(bg, tint, 0.04f),
-    surfaceContainer = mix(bg, tint, 0.07f),
-    surfaceContainerHigh = mix(bg, tint, 0.105f),
-    surfaceContainerHighest = mix(bg, tint, 0.15f)
+    surfaceContainerLowest = mix(bg, 0xFF000000, 0.30f),
+    surfaceContainerLow = mix(bg, 0xFFFFFFFF, 0.035f),
+    surfaceContainer = mix(bg, tint, 0.055f),
+    surfaceContainerHigh = mix(bg, tint, 0.085f),
+    surfaceContainerHighest = mix(bg, tint, 0.12f)
 )
 
-/** نسخهٔ مشکی خالص (AMOLED). */
 fun ColorScheme.amoledBlack(): ColorScheme = copy(
     background = Color.Black,
-    surface = Color(0xFF0A0A0B),
-    surfaceVariant = Color(0xFF1E1F21),
+    surface = Color(0xFF090A0B),
+    surfaceVariant = Color(0xFF1A1B1D),
     surfaceContainerLowest = Color.Black,
-    surfaceContainerLow = Color(0xFF060607),
-    surfaceContainer = Color(0xFF0E0F10),
-    surfaceContainerHigh = Color(0xFF161719),
-    surfaceContainerHighest = Color(0xFF1F2022),
-    outlineVariant = Color(0xFF2A2B2E)
+    surfaceContainerLow = Color(0xFF0D0E10),
+    surfaceContainer = Color(0xFF121316),
+    surfaceContainerHigh = Color(0xFF191B1E),
+    surfaceContainerHighest = Color(0xFF222428),
+    outlineVariant = Color(0xFF2A2C30)
 )
 
-/*
- * ─────────────────────────────────────────────────────────────────────────────
- *  ظاهر «مینیمال مدرن» به سبک رابط پیکسل (اندروید تازه، حس Material 3 Expressive)
- *  تنظیمات › ظاهر؛ پیش‌فرض روشن. خاموش‌کردن کلید ظاهر قبلی را دقیقاً برمی‌گرداند.
- * ─────────────────────────────────────────────────────────────────────────────
- *  • رنگ: رنگ پویا (Material You) اگر کاربر انتخاب کرده، وگرنه پالت انتخابی؛ سطح‌ها پله‌های
- *    تُنال (surfaceContainer) به‌جای کادر و سایه.
- *  • شکل: کارت‌ها ۲۴، قاب بالای صفحه ۲۸، دکمه‌ها و حالت‌های انتخاب کپسولی، ردیف‌های گروهی
- *    با گوشهٔ داخلی ۴ و فاصلهٔ ۲.
- *  • تصویر و گرافیک سنگین ندارد؛ فقط آیکون‌های خطی کوچک.
- *  • حرکت: فنرهای کشسان ملایم؛ «کاهش حرکت» همه را خاموش می‌کند.
- */
+val LocalMinimalModern = staticCompositionLocalOf { true }
 
-/** آیا ظاهر «مینیمال مدرن» فعال است؟ در CalmTheme از CalmPrefs فراهم می‌شود. */
-val LocalMinimalModern = androidx.compose.runtime.staticCompositionLocalOf { false }
-
-/** میان‌بر خواندن پرچم مینیمال مدرن. */
-@androidx.compose.runtime.Composable
-@androidx.compose.runtime.ReadOnlyComposable
+@Composable
+@ReadOnlyComposable
 fun minimalModern(): Boolean = LocalMinimalModern.current
 
-/** توکن‌های ظاهر مینیمال مدرن (سبک پیکسل). */
 object Minimal {
-    /** گوشهٔ کارت‌ها و گروه‌ها. */
-    val card = 24.dp
-    /** گوشهٔ قاب بالای صفحه. */
-    val hero = 28.dp
-    /** گوشهٔ داخلی ردیف‌های یک گروه. */
+    val card = 18.dp
+    val hero = 20.dp
     val groupInner = 4.dp
-    /** فاصلهٔ بین ردیف‌های یک گروه. */
     val groupGap = 2.dp
-    /** ارتفاع دکمهٔ اصلی کپسولی. */
-    val buttonHeight = 52.dp
-    /** شکل کپسولی دکمه‌ها و حالت‌های انتخاب. */
-    val pill = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50)
+    val buttonHeight = 50.dp
+    val pill = RoundedCornerShape(percent = 50)
 
-    /** فنرهای کشسان (Expressive). */
-    fun <T> pressSpring() = spring<T>(dampingRatio = 0.55f, stiffness = 900f)
-    fun <T> tabSpring() = spring<T>(dampingRatio = 0.65f, stiffness = 500f)
+    fun <T> pressSpring() = spring<T>(dampingRatio = 0.85f, stiffness = 700f)
+    fun <T> tabSpring() = spring<T>(dampingRatio = 0.88f, stiffness = 550f)
 }
 
-/** سطح قاب بالای صفحه: رنگ اصلی (روز) / ظرف رنگ اصلی (شب)؛ متن سفید در هر دو خوانا می‌ماند. */
 fun ColorScheme.minimalHeroColor(dark: Boolean): Color =
-    if (dark) androidx.compose.ui.graphics.lerp(primaryContainer, Color.Black, 0.15f)
-    else androidx.compose.ui.graphics.lerp(primary, Color.Black, 0.08f)
+    if (dark) lerp(primaryContainer, Color.Black, 0.15f)
+    else lerp(primary, Color.Black, 0.08f)
 
-/** همان [minimalHeroColor] برای فراخوانی بدون import. */
 fun minimalHeroColorOf(scheme: ColorScheme, dark: Boolean): Color = scheme.minimalHeroColor(dark)
 
-/** خط مویی واقعی ۱ پیکسل فیزیکی. */
-@androidx.compose.runtime.Composable
-@androidx.compose.runtime.ReadOnlyComposable
-fun hairline(): androidx.compose.ui.unit.Dp = (1f / androidx.compose.ui.platform.LocalDensity.current.density).dp
+@Composable
+@ReadOnlyComposable
+fun hairline(): Dp = (1f / LocalDensity.current.density).dp
 
-/**
- * طرح رنگ سبک پیکسل: رنگ پویا دست‌نخورده می‌ماند (پله‌های تُنال خودش را دارد)؛ برای پالت‌ها
- * در حالت روز زمینه روشن‌تر و پله‌های ظرف کمی واضح‌تر می‌شوند تا کارت‌ها بدون کادر جدا شوند.
- */
 fun ColorScheme.toMinimalModern(dark: Boolean, dynamic: Boolean): ColorScheme {
     if (dynamic || dark) return this
-    val bg = androidx.compose.ui.graphics.lerp(background, Color.White, 0.55f)
-    fun step(t: Float) = androidx.compose.ui.graphics.lerp(bg, primary, t)
+    val bg = lerp(background, Color.White, 0.45f)
+    fun step(t: Float) = lerp(bg, primary, t)
     return copy(
         background = bg,
         surface = bg,
         surfaceContainerLowest = Color.White,
-        surfaceContainerLow = step(0.035f),
-        surfaceContainer = step(0.065f),
-        surfaceContainerHigh = step(0.095f),
-        surfaceContainerHighest = step(0.13f),
-        surfaceVariant = step(0.13f)
+        surfaceContainerLow = lerp(bg, Color.Black, 0.025f),
+        surfaceContainer = step(0.035f),
+        surfaceContainerHigh = step(0.06f),
+        surfaceContainerHighest = step(0.09f),
+        surfaceVariant = step(0.08f)
     )
 }
+
+fun contrastOn(bg: Color): Color =
+    if (bg.luminance() > 0.45f) Color(0xFF161918) else Color.White

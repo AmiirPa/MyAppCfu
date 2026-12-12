@@ -43,7 +43,6 @@ import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.ui.KonkoorUiState
-import com.example.ui.calm.art.BouncingDots
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
@@ -180,7 +179,10 @@ fun StuckOnTopicSheet(
         val list = nodes
         when {
             list == null -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                BouncingDots(Modifier.size(width = 64.dp, height = 24.dp))
+                androidx.compose.material3.CircularProgressIndicator(
+                    strokeWidth = 2.5.dp,
+                    modifier = Modifier.size(28.dp)
+                )
             }
             list.isEmpty() -> Text(
                 "این درس نقطهٔ شروع مسیر است و پیش‌نیازی ندارد. می‌توانی با خیال راحت از همین‌جا شروع کنی.",

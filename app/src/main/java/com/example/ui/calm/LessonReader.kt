@@ -1,8 +1,5 @@
 package com.example.ui.calm
 
-import com.example.ui.calm.art.sharedArt
-import com.example.ui.calm.art.lessonArtKey
-
 import com.example.ui.calm.reading.applyMarks
 import com.example.ui.calm.reading.markerTints
 import com.example.ui.calm.reading.importantUnderlines
@@ -34,6 +31,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.horizontalScroll
@@ -47,6 +45,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Close
@@ -520,7 +519,10 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         if (!finished) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = ScreenPadding, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -988,11 +990,7 @@ private fun SectionKicker(text: String, kind: com.example.ui.calm.art.GlyphKind 
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(
-                androidx.compose.ui.graphics.Brush.horizontalGradient(
-                    listOf(c.primary.copy(alpha = if (dark) 0.24f else 0.12f), c.tertiary.copy(alpha = if (dark) 0.18f else 0.08f))
-                )
-            )
+            .background(c.primary.copy(alpha = if (dark) 0.18f else 0.10f))
             .padding(start = 5.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)
     ) {
         com.example.ui.calm.art.GlyphBadge(kind, c.primary, size = 24.dp)
@@ -1063,27 +1061,16 @@ private fun IntroSection(
         artSize = 92.dp,
         minHeight = 150.dp,
         tag = "lesson_hero",
-        motifSubjectId = subjectId,
-        artModifier = Modifier.sharedArt(lessonArtKey(lesson.id)),
-        art = { m -> com.example.ui.calm.art.SubjectIllustration(subjectId, m) },
-        // v8: پس‌زمینهٔ یکتای همین درس (نقش‌مایهٔ کتاب + هش درس) با حرکت ظریف حلقهٔ مشترک
-        backdrop = { m -> com.example.ui.calm.art.LessonHeroArt(lesson, m) },
         footer = {
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                // جلد کوچک کتابِ همین درس، تا هویت کتاب بالای خواننده هم دیده شود
                 val bookName = remember(lesson.id) { bookTitleFor(subjectId, lesson.grade) }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.testTag("lesson_hero_book")
                 ) {
-                    // «نمایش تصاویر» خاموش ← بدون جلد مصوّر (همان قاعدهٔ پس‌زمینهٔ درس)
-                    if (com.example.ui.calm.art.illustrationsOn()) {
-                        com.example.ui.calm.art.BookCoverObject(subjectId, lesson.grade, width = 20.dp, corner = 4.dp)
-                        Spacer(Modifier.width(6.dp))
-                    }
                     com.example.ui.calm.art.GlassChip(bookName)
                 }
                 com.example.ui.calm.art.GlassChip("${faDigits(sectionCount)} بخش", strong = true)
@@ -1270,12 +1257,11 @@ private fun StepSection(lesson: ZeroLesson, s: LessonSection.Step, accent: Color
         ) { ReadingText(detailText, accent, cardBullets = true) }
     }
     if (s.withDiagram) LessonVisualLabEntry(lesson, accent)
-    StepOrnament(lesson)
 }
 
 /**
  * تنها ورودی «نقشهٔ ذهنی، کدینگ و نمودار متحرک» در خواننده (فقط در گام اول):
- * قاب تاشوی مصوّر به رنگ همان درس؛ محتوای سنگین فقط بعد از لمس ساخته می‌شود.
+ * قاب تاشوی تمیز به رنگ همان درس؛ محتوای سنگین فقط بعد از لمس ساخته می‌شود.
  */
 @Composable
 private fun LessonVisualLabEntry(lesson: ZeroLesson, accent: Color) {
@@ -1292,18 +1278,6 @@ private fun LessonVisualLabEntry(lesson: ZeroLesson, accent: Color) {
     ) {
         LessonInteractiveVisualCard(lesson = lesson, subjectColor = accent)
     }
-}
-
-/** نوار تزئینی پایان هر گام با نقش‌مایهٔ همان درس. */
-@Composable
-private fun StepOrnament(lesson: ZeroLesson) {
-    val subjectId = remember(lesson.id) { lesson.normalizedSubjectId() }
-    Spacer(Modifier.height(22.dp))
-    com.example.ui.calm.art.SectionOrnament(
-        subjectId,
-        MaterialTheme.colorScheme.primary,
-        Modifier.fillMaxWidth().height(34.dp)
-    )
 }
 
 @Composable
@@ -1629,17 +1603,22 @@ fun QuietBox(title: String? = null, content: @Composable () -> Unit) {
 
 @Composable
 private fun FinishedSection(next: ZeroLesson?, onNext: (ZeroLesson) -> Unit, onBack: () -> Unit) {
-    if (com.example.ui.calm.art.illustrationsOn()) {
-        // v7 فوق‌گرافیکی ۲: پرتوهای نور + انفجار کاغذ رنگی + جام شناور
-        Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-            com.example.ui.calm.art.ConfettiBurst(Modifier.fillMaxSize(), count = 56)
-            com.example.ui.calm.art.ArtStage(Modifier.size(180.dp), accent = Color(0xFFF59E0B)) { m ->
-                com.example.ui.calm.art.TrophyArt(m)
-            }
+    Spacer(Modifier.height(24.dp))
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        modifier = Modifier.size(68.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(36.dp)
+            )
         }
-    } else {
-        Spacer(Modifier.height(32.dp))
     }
+    Spacer(Modifier.height(16.dp))
     Text("آفرین!", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
     Spacer(Modifier.height(8.dp))
     Text(

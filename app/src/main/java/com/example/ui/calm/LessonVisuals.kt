@@ -52,7 +52,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -187,8 +186,8 @@ fun LessonPartCard(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(accent.copy(alpha = if (dark) 0.14f else 0.07f), c.surfaceContainerLow)))
-            .border(BorderStroke(1.dp, accent.copy(alpha = if (dark) 0.30f else 0.18f)), shape)
+            .background(c.surfaceContainerLow)
+            .border(BorderStroke(1.dp, accent.copy(alpha = if (dark) 0.28f else 0.18f)), shape)
             .startAccentBar(accent.copy(alpha = 0.85f))
             .let { if (tag != null) it.testTag(tag) else it }
             .padding(start = 18.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)

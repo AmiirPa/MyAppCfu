@@ -48,10 +48,12 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.EventNote
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.EventNote
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
@@ -101,7 +103,7 @@ enum class CalmTab(val label: String, val icon: ImageVector, val selectedIcon: I
     /** برنامه‌ریز کنکور (ماژول‌های :planner و :engine): برنامه‌ی روزانه‌ی کتاب‌محور، زنگ‌ها، ویجت‌ها و تنظیمات برنامه */
     PLAN("برنامه‌ی امروز", Icons.Outlined.EventNote, Icons.Filled.EventNote),
     SUBJECTS("دروس", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
-    TOOLS("ابزارها", Icons.Outlined.EventNote, Icons.Filled.EventNote),
+    TOOLS("ابزارها", Icons.Outlined.GridView, Icons.Filled.GridView),
     ME("من", Icons.Outlined.Person, Icons.Filled.Person)
 }
 
@@ -379,16 +381,8 @@ fun CalmAppRoot(
             else -> 840.dp
         }
 
-        // مینیمال مدرن: زمینهٔ تخت و آرام؛ صحنه‌های پس‌زمینه و هالهٔ شب کشیده نمی‌شوند
-        // (انتخاب پس‌زمینهٔ کاربر حفظ می‌شود و با خاموش‌کردن کلید برمی‌گردد).
-        if (!immersive && !com.example.ui.calm.ds.minimalModern()) {
-            // شب: هالهٔ رنگی و ذرات نور بسیار ظریف زیر همهٔ صفحه‌ها (فقط تم تیره/مشکی).
-            com.example.ui.calm.art.NightAmbience(Modifier.fillMaxSize())
-            com.example.ui.calm.art.backgrounds.AppBackgroundHost(com.example.ui.calm.art.backgrounds.backgroundSubjectOf(top))
-        }
-
         Scaffold(
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
@@ -430,12 +424,10 @@ fun CalmAppRoot(
                                     selected = selected,
                                     onClick = { selectTab(t) },
                                     icon = {
-                                        com.example.ui.calm.art.NavGlyphIcon(
-                                            glyph = t.glyph(),
-                                            progress = if (selected) 1f else 0f,
-                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            accent = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
-                                            modifier = Modifier.size(24.dp)
+                                        Icon(
+                                            imageVector = if (selected) t.selectedIcon else t.icon,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(22.dp)
                                         )
                                     },
                                     label = {

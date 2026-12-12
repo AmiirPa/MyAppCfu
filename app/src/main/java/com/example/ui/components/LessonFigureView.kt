@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -126,10 +124,9 @@ fun LessonFigureCard(figure: LessonFigure, modifier: Modifier = Modifier) {
                 scaleX = sc; scaleY = sc
                 translationY = (1f - v) * 12.dp.toPx()
             }
-            .shadow(if (dark) 0.dp else 6.dp, outer, ambientColor = accent.copy(alpha = 0.35f), spotColor = accent.copy(alpha = 0.35f))
             .border(
-                1.4.dp,
-                Brush.linearGradient(listOf(accent.copy(alpha = 0.75f), accent2.copy(alpha = 0.45f), accent.copy(alpha = 0.15f))),
+                1.dp,
+                cs.outlineVariant.copy(alpha = if (dark) 0.7f else 0.85f),
                 outer
             ),
         shape = outer,
@@ -153,11 +150,7 @@ fun LessonFigureCard(figure: LessonFigure, modifier: Modifier = Modifier) {
                 Modifier
                     .fillMaxWidth()
                     .clip(inner)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(accent.copy(alpha = if (dark) 0.10f else 0.06f), cs.surfaceVariant.copy(alpha = if (dark) 0.35f else 0.45f))
-                        )
-                    )
+                    .background(if (dark) cs.surfaceContainer else cs.surfaceContainerLow)
                     .drawBehind {
                         // شبکهٔ نقطه‌ای کاغذ شطرنجی
                         val step = 16.dp.toPx()
@@ -192,14 +185,14 @@ fun LessonFigureCard(figure: LessonFigure, modifier: Modifier = Modifier) {
     }
 }
 
-/** نشان کوچک «شکل»: کاشی گرادیانی با مثلث، دایره و مربع سفید. */
+/** نشان کوچک «شکل»: کاشی تخت با مثلث، دایره و مربع. */
 @Composable
 private fun FigureBadge(a: Color, b: Color) {
     Canvas(
         Modifier
             .size(30.dp)
             .clip(RoundedCornerShape(9.dp))
-            .background(Brush.linearGradient(listOf(a, b)))
+            .background(a)
     ) {
         val w = size.width
         val white = Color.White.copy(alpha = 0.95f)
@@ -255,14 +248,8 @@ fun InlineAnimatedSvgDiagramCard(
         modifier = modifier
             .fillMaxWidth()
             .border(
-                1.2.dp,
-                Brush.linearGradient(
-                    listOf(
-                        accentColor.copy(alpha = 0.7f),
-                        cs.tertiary.copy(alpha = 0.45f),
-                        accentColor.copy(alpha = 0.2f)
-                    )
-                ),
+                1.dp,
+                cs.outlineVariant.copy(alpha = if (dark) 0.7f else 0.85f),
                 outer
             ),
         shape = outer,
@@ -297,14 +284,7 @@ fun InlineAnimatedSvgDiagramCard(
                 Modifier
                     .fillMaxWidth()
                     .clip(inner)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                accentColor.copy(alpha = if (dark) 0.10f else 0.06f),
-                                cs.surfaceVariant.copy(alpha = if (dark) 0.30f else 0.42f)
-                            )
-                        )
-                    )
+                    .background(if (dark) cs.surfaceContainer else cs.surfaceContainerLow)
                     .drawBehind {
                         val step = 16.dp.toPx()
                         val r = 0.85.dp.toPx()

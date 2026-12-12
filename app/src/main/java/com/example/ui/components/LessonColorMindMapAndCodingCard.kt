@@ -73,9 +73,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import com.example.ui.calm.ds.contrastOn
+import com.example.ui.calm.ds.hairline
 import com.example.ui.components.mindmap.MindContrast
 import com.example.ui.components.mindmap.toMindNode
 import androidx.compose.ui.graphics.Path
@@ -132,32 +133,14 @@ fun LessonColorMindMapAndCodingSuite(
                 .testTag("lesson_color_mindmap_coding_suite"),
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
             ),
-            border = BorderStroke(
-                1.5.dp,
-                Brush.linearGradient(
-                    listOf(
-                        Color(0xFF2563EB).copy(alpha = 0.65f),
-                        Color(0xFF7C3AED).copy(alpha = 0.65f),
-                        Color(0xFF059669).copy(alpha = 0.65f),
-                        Color(0xFFD97706).copy(alpha = 0.65f)
-                    )
-                )
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                accentColor.copy(alpha = 0.08f),
-                                MaterialTheme.colorScheme.surface
-                            )
-                        )
-                    )
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -1488,10 +1471,10 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                 .testTag("all_subjects_mindmap_coding_explorer"),
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
             ),
-            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -1512,7 +1495,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                             Icon(
                                 imageVector = Icons.Default.AutoAwesome,
                                 contentDescription = "اطلس مایندمپ و کدینگ",
-                                tint = Color.White,
+                                tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -1570,7 +1553,7 @@ fun AllSubjectsMindMapAndCodingExplorerCard(
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = col,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = contrastOn(col),
                                 containerColor = col.copy(alpha = 0.08f),
                                 labelColor = col
                             ),
@@ -1811,7 +1794,7 @@ internal fun LessonToolsSegmentedBar(activeTab: Int, accent: Color, onSelect: (I
                                 Icon(
                                     imageVector = icon,
                                     contentDescription = null,
-                                    tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = if (selected) contrastOn(fill) else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -1820,7 +1803,7 @@ internal fun LessonToolsSegmentedBar(activeTab: Int, accent: Color, onSelect: (I
                                 text = label,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                color = if (selected) contrastOn(fill) else MaterialTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.Center,
                                 maxLines = 2
                             )

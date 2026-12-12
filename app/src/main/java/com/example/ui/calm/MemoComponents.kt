@@ -66,6 +66,7 @@ import com.example.data.memorization.MemoItem
 import com.example.data.memorization.MemoKind
 import com.example.data.memorization.MemorizationCatalog
 import com.example.data.memorization.MemorizedStore
+import com.example.ui.calm.ds.contrastOn
 import com.example.ui.components.BidiFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -146,8 +147,8 @@ internal fun MemoStudyControlsRow(
                 shape = RoundedCornerShape(14.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = accent,
-                    selectedLabelColor = Color.White,
-                    selectedLeadingIconColor = Color.White
+                    selectedLabelColor = contrastOn(accent),
+                    selectedLeadingIconColor = contrastOn(accent)
                 ),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
@@ -204,7 +205,7 @@ internal fun MemoKindFilterRow(
                 shape = RoundedCornerShape(14.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = accent,
-                    selectedLabelColor = Color.White
+                    selectedLabelColor = contrastOn(accent)
                 ),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
@@ -219,7 +220,7 @@ internal fun MemoKindFilterRow(
                 shape = RoundedCornerShape(14.dp),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = accent,
-                    selectedLabelColor = Color.White
+                    selectedLabelColor = contrastOn(accent)
                 ),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()

@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.SubjectCatalog
 import com.example.data.curriculum.ZeroLesson
+import com.example.ui.calm.ds.contrastOn
+import com.example.ui.calm.ds.hairline
 import com.example.data.curriculum.normalizedSubjectId
 import com.example.data.curriculum.officialTextbookReference
 import com.example.data.curriculum.prerequisiteStepOrder
@@ -758,9 +760,9 @@ fun SmartStudyPlannerCard(
                 .fillMaxWidth()
                 .testTag("smart_study_planner_card"),
             shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+            border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -1100,7 +1102,7 @@ fun SmartStudyPlannerCard(
                                                         text = "مطالعه فوری",
                                                         style = MaterialTheme.typography.labelSmall,
                                                         fontWeight = FontWeight.Black,
-                                                        color = Color.White,
+                                                        color = contrastOn(Color(0xFFDC2626)),
                                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                                     )
                                                 }
@@ -1464,7 +1466,7 @@ fun SmartStudyPlannerCard(
                                             text = "${BidiFormatter.toPersianDigits(hDay.toString())} $selectedShamsiMonthName: ${hTitle.substringBefore(" (")}",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isChosenHol) Color.White else Color(0xFFE11D48),
+                                            color = if (isChosenHol) contrastOn(Color(0xFFE11D48)) else Color(0xFFE11D48),
                                             maxLines = 1,
                                             softWrap = false,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -1524,7 +1526,7 @@ fun SmartStudyPlannerCard(
                                     text = if (isWeekendSchedule) "حالت تعطیل" else "حالت عادی",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isWeekendSchedule) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
+                                    color = if (isWeekendSchedule) contrastOn(Color(0xFFE11D48)) else MaterialTheme.colorScheme.onPrimaryContainer,
                                     maxLines = 1,
                                     softWrap = false,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -1929,7 +1931,7 @@ fun SmartStudyPlannerCard(
                                             text = slot.timeRange,
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Black,
-                                            color = Color.White,
+                                            color = contrastOn(slot.accentColor),
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
@@ -2022,7 +2024,7 @@ fun SmartStudyPlannerCard(
                                                 text = "مطالعه ◀",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color.White,
+                                                color = contrastOn(slot.accentColor),
                                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
                                             )
                                         }
@@ -2044,7 +2046,7 @@ fun SmartStudyPlannerCard(
                                                 text = if (isMastered) "🟢 بلد شدم (تسلط کامل)" else "✓ بلد شدم",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (isMastered) Color.White else Color(0xFF16A34A),
+                                                color = if (isMastered) contrastOn(Color(0xFF16A34A)) else Color(0xFF16A34A),
                                                 textAlign = TextAlign.Center,
                                                 modifier = Modifier.padding(vertical = 5.dp)
                                             )
