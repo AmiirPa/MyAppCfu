@@ -1,6 +1,8 @@
 package com.example.ui.components
 
 import com.example.data.curriculum.normalizedSubjectId
+import com.example.ui.calm.ds.contrastOn
+import com.example.ui.calm.ds.hairline
 import com.example.ui.theme.resolveDynamicAccent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -204,19 +206,10 @@ fun LessonInteractiveVisualCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
         ),
-        border = BorderStroke(
-            1.dp,
-            Brush.linearGradient(
-                listOf(
-                    diagramAccent.copy(alpha = 0.45f),
-                    MaterialTheme.colorScheme.primaryContainer,
-                    diagramAccent.copy(alpha = 0.25f)
-                )
-            )
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -234,14 +227,7 @@ fun LessonInteractiveVisualCard(
                     modifier = Modifier
                         .size(32.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    diagramAccent.copy(alpha = 0.85f),
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-                                )
-                            )
-                        )
+                        .background(MaterialTheme.colorScheme.primary)
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
@@ -348,15 +334,7 @@ fun LessonInteractiveVisualCard(
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
                         shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(
-                            1.dp,
-                            Brush.linearGradient(
-                                listOf(
-                                    diagramAccent.copy(alpha = 0.35f),
-                                    MaterialTheme.colorScheme.outlineVariant
-                                )
-                            )
-                        ),
+                        border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -507,15 +485,7 @@ fun LessonInteractiveVisualCard(
                         Surface(
                             color = MaterialTheme.colorScheme.surface,
                             shape = RoundedCornerShape(20.dp),
-                            border = BorderStroke(
-                                1.dp,
-                                Brush.linearGradient(
-                                    listOf(
-                                        diagramAccent.copy(alpha = 0.35f),
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    )
-                                )
-                            ),
+                            border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -541,15 +511,7 @@ fun LessonInteractiveVisualCard(
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f),
                             shape = RoundedCornerShape(20.dp),
-                            border = BorderStroke(
-                                1.dp,
-                                Brush.linearGradient(
-                                    listOf(
-                                        diagramAccent.copy(alpha = 0.35f),
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    )
-                                )
-                            ),
+                            border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -946,19 +908,13 @@ private fun InteractiveMathVisualAnimator(
                             fontWeight = FontWeight.Bold,
                             color = col,
                         )
+                        val barFill = if (isSelected) col else col.copy(alpha = 0.72f)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(h)
                                 .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 6.dp, bottomEnd = 6.dp))
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            if (isSelected) col.copy(alpha = 0.85f) else col.copy(alpha = 0.65f),
-                                            col.copy(alpha = 0.35f)
-                                        )
-                                    )
-                                )
+                                .background(barFill)
                                 .border(
                                     width = if (isSelected) 2.dp else 1.dp,
                                     color = col,
@@ -971,7 +927,7 @@ private fun InteractiveMathVisualAnimator(
                                     text = BidiFormatter.formatLtrFormula(labels[idx]),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White,
+                                    color = contrastOn(barFill),
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(horizontal = 2.dp)
                                 )
@@ -2722,7 +2678,7 @@ private fun InteractivePhilosophyVisualAnimator(
                         Surface(
                             color = Color(0xFFE11D48),
                             shape = RoundedCornerShape(50),
-                            shadowElevation = 2.dp,
+                            shadowElevation = 0.dp,
                             modifier = Modifier
                                 .scale(if (activeStep == 0) pulseScale else 1f)
                                 .clickable { onSelectStep(0) }
@@ -5919,22 +5875,14 @@ fun SlowLearnerSuperMethodCard(
             .testTag("slow_learner_super_method_card"),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        border = BorderStroke(hairline(), MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            accentColor.copy(alpha = 0.14f),
-                            MaterialTheme.colorScheme.surface
-                        )
-                    )
-                )
-                .border(1.5.dp, accentColor.copy(alpha = 0.38f), RoundedCornerShape(22.dp))
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -5952,7 +5900,7 @@ fun SlowLearnerSuperMethodCard(
                         Text(
                             text = "🚀 متد اختراعی دیرآموز (تضمین ۱۰۰٪ کنکور)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
+                            color = contrastOn(accentColor),
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )

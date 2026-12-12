@@ -1895,7 +1895,7 @@ fun InAppTextbookPdfViewerDialog(
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surface
                                 ),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 if (pageIdx == 0) {
                                     // صفحه اول: جلد گرافیکی کادربندی‌شده + فهرست رسمی فصول + فهرست درسنامه‌ها
@@ -2517,7 +2517,7 @@ fun InAppTextbookPdfViewerDialog(
                                 ) {
                                     Card(
                                         shape = RoundedCornerShape(16.dp),
-                                        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                                         colors = CardDefaults.cardColors(containerColor = Color.White),
                                         border = BorderStroke(2.dp, accentColor)
                                     ) {

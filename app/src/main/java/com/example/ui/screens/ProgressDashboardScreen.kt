@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,21 +23,20 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import com.example.ui.calm.reading.ArabicAwareText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.KonkoorViewModel
+import com.example.ui.calm.ds.hairline
 import com.example.ui.components.BidiFormatter
-import com.example.ui.theme.resolveDynamicAccent
 
 /**
  * صفحه گزارش پیشرفت (§۹ الحاقیه).
@@ -54,34 +54,23 @@ fun ProgressDashboardScreen(
     val focusSessions by viewModel.focusSessionsToday.collectAsStateWithLifecycle()
     val focusInterruptions by viewModel.focusInterruptionsToday.collectAsStateWithLifecycle()
     val achievements by viewModel.achievements.collectAsStateWithLifecycle()
-    val accent = resolveDynamicAccent(MaterialTheme.colorScheme.secondary)
-    val headerGradient = Brush.linearGradient(
-        listOf(
-            accent.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f),
-            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f)
-        )
-    )
-    val cardGradient = Brush.linearGradient(
-        listOf(
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.secondaryContainer
-        )
-    )
+    val c = MaterialTheme.colorScheme
+    val cardBorder = BorderStroke(hairline(), c.outlineVariant)
+    val cardColors = CardDefaults.cardColors(containerColor = c.surfaceContainerLowest)
+    val zeroElevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(headerGradient)
-                .padding(16.dp)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            color = c.surfaceContainerLow,
+            border = cardBorder
         ) {
-            Column {
+            Column(modifier = Modifier.padding(16.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -89,16 +78,14 @@ fun ProgressDashboardScreen(
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(
-                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.20f)
-                            ),
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(c.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.TrendingUp,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = c.onPrimaryContainer,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -106,7 +93,7 @@ fun ProgressDashboardScreen(
                         text = "گزارش پیشرفت",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = c.onSurface,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis
@@ -116,7 +103,7 @@ fun ProgressDashboardScreen(
                 Text(
                     text = "این گزارش فقط از کار واقعی تو ساخته می‌شود؛ هر جا داده کم باشد، به‌جای عدد حدسی «داده کافی نیست» می‌بینی.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = c.onSurfaceVariant
                 )
             }
         }
@@ -126,12 +113,10 @@ fun ProgressDashboardScreen(
         // اگر امروز جلسه‌ای ثبت نشده، «داده کافی نیست» نشان داده می‌شود.
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color.Transparent
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(cardGradient, RoundedCornerShape(16.dp))
+            colors = cardColors,
+            border = cardBorder,
+            elevation = zeroElevation,
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Row(
@@ -195,16 +180,13 @@ fun ProgressDashboardScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         // پیشرفت هفتگی: هنوز سری هفتگی واقعی (روزبه‌روز) در ViewModel نیست،
-        // پس هیچ میله‌ای با عدد حدسی کشیده نمی‌شود و «داده کافی نیست» می‌ماند؛
-        // نوار رنگی زیر تیتر فقط تزئینی است و مقداری را نشان نمی‌دهد.
+        // پس هیچ میله‌ای با عدد حدسی کشیده نمی‌شود و «داده کافی نیست» می‌ماند.
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color.Transparent
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(cardGradient, RoundedCornerShape(16.dp))
+            colors = cardColors,
+            border = cardBorder,
+            elevation = zeroElevation,
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Row(
@@ -237,14 +219,6 @@ fun ProgressDashboardScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(headerGradient)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "داده کافی نیست",
                     style = MaterialTheme.typography.bodyLarge,
@@ -264,12 +238,10 @@ fun ProgressDashboardScreen(
         // بابت عقب‌افتادگی سرزنش نمی‌کند.
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color.Transparent
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(cardGradient, RoundedCornerShape(16.dp))
+            colors = cardColors,
+            border = cardBorder,
+            elevation = zeroElevation,
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Row(
@@ -388,12 +360,10 @@ fun ProgressDashboardScreen(
                     val value = report?.let { AdaptiveUiLabels.metricValueOrInsufficient(it, row) }
                     Card(
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color.Transparent
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(cardGradient, RoundedCornerShape(16.dp))
+                        colors = cardColors,
+                        border = cardBorder,
+                        elevation = zeroElevation,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Row(

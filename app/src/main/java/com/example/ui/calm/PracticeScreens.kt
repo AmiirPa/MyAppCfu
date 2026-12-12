@@ -52,9 +52,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -90,38 +87,38 @@ fun PracticeScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Ca
             onBack = if (asPage) fun() { nav.pop() } else null,
             tag = "practice_hero",
             modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-            art = { m -> com.example.ui.calm.art.PracticeTargetArt(m) },
             footer = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             "مرور هوشمند امروز",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSurface
                         )
                         Text(
                             if (queue.isEmpty()) "مرور با فاصله · امروز خالی"
                             else "مرور با فاصله · ${faDigits(queue.size)} مورد",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.82f)
+                            color = colors.onSurfaceVariant
                         )
                     }
                     Spacer(Modifier.width(12.dp))
-                    Surface(
+                    Button(
                         onClick = { nav.push(Route.Review) },
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color.White,
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp),
                         modifier = Modifier.heightIn(min = 46.dp).testTag("practice_review_button")
                     ) {
-                        Box(Modifier.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
-                            Text(
-                                text = if (queue.isEmpty()) "وضعیت مرور" else "شروع مرور",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = com.example.ui.calm.art.rememberHeroGradient(colors.primary)[1]
-                            )
-                        }
+                        Text(
+                            text = if (queue.isEmpty()) "وضعیت مرور" else "شروع مرور",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
@@ -214,10 +211,9 @@ private fun PracticeGridCard(
     CalmCard(
         modifier = modifier,
         onClick = onClick,
-        contentPadding = PaddingValues(0.dp)
+        contentPadding = PaddingValues(16.dp)
     ) {
-      // Graphics Pro (2): هالهٔ رنگی گوشهٔ کارت با رنگ همان نوع تمرین
-      Column(Modifier.fillMaxWidth().accentWash(accent).padding(16.dp)) {
+      Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -263,7 +259,7 @@ fun ReviewScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Calm
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
         item { BackHeader("مرور امروز", subtitle = if (queue.isEmpty()) null else "${faDigits(queue.size)} مورد", onBack = { nav.pop() }) }
         if (queue.isEmpty()) {
-            item { EmptyStateView("برای امروز مروری نمانده. فردا دوباره سر بزن.", art = { m -> com.example.ui.calm.art.TrophyArt(m) }) }
+            item { EmptyStateView("برای امروز مروری نمانده. فردا دوباره سر بزن.") }
         }
         items(queue, key = { it.itemId }) { card ->
             val lesson = lessonById[card.topicId]
@@ -272,9 +268,9 @@ fun ReviewScreen(viewModel: KonkoorViewModel, uiState: KonkoorUiState, nav: Calm
             CalmCard(
                 modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 6.dp),
                 accentBorder = subject.color,
-                contentPadding = PaddingValues(0.dp)
+                contentPadding = PaddingValues(16.dp)
             ) {
-              Column(Modifier.fillMaxWidth().accentWash(subject.color, 0.8f).padding(16.dp)) {
+              Column(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SubjectSvgBadge(subjectId = subject.id, size = 40.dp, iconSize = 20.dp)
                     Spacer(Modifier.width(12.dp))
@@ -380,10 +376,10 @@ fun FlashcardScreen(subjectId: String?, viewModel: KonkoorViewModel, uiState: Ko
             CalmCard(
                 onClick = { flipped = !flipped },
                 accentBorder = if (flipped) CalmSuccess else accent,
-                contentPadding = PaddingValues(0.dp),
+                contentPadding = PaddingValues(24.dp),
                 modifier = Modifier.heightIn(min = 240.dp)
             ) {
-              Box(Modifier.fillMaxWidth().heightIn(min = 240.dp).accentWash(if (flipped) CalmSuccess else accent, 1.2f).padding(24.dp)) {
+              Box(Modifier.fillMaxWidth().heightIn(min = 192.dp)) {
                 AnimatedContent(
                     targetState = flipped,
                     transitionSpec = {

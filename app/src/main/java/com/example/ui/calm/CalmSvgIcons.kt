@@ -1363,113 +1363,85 @@ object CalmSvgIcons {
 }
 
 /**
- * قاب آیکون SVG رنگی برای هر درس با پس‌زمینهٔ ملایم و کادر ظریف هم‌رنگ درس.
+ * قاب آیکون SVG مینیمال برای هر درس با پس‌زمینهٔ تُنال نرم و آیکون هم‌رنگ درس.
  */
 @Composable
 fun SubjectSvgBadge(
     subjectId: String,
     size: Dp = 44.dp,
-    iconSize: Dp = 24.dp,
+    iconSize: Dp = 22.dp,
     modifier: Modifier = Modifier
 ) {
     val meta = androidx.compose.runtime.remember(subjectId) { SubjectCatalog.getSubjectById(subjectId) }
-    val accent = readableAccent(meta.color)
-    // v7 فوق‌گرافیکی: کاشی «جواهری» با گرادیان رنگ درس، برق ملایم بالای کاشی و آیکون سفید.
-    GemTile(accent = meta.color, size = size, shape = RoundedCornerShape(size * 0.32f), modifier = modifier) {
+    val tint = readableAccent(meta.color)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(size * 0.28f))
+            .background(tint.copy(alpha = 0.12f)),
+        contentAlignment = Alignment.Center
+    ) {
         Icon(
             imageVector = CalmSvgIcons.forSubject(subjectId),
             contentDescription = meta.shortTitle,
-            tint = Color.White,
+            tint = tint,
             modifier = Modifier.size(iconSize)
         )
     }
 }
 
-/** کاشی گرادیانی براق (پایهٔ همهٔ آیکون‌های رنگی). */
-@Composable
-fun GemTile(accent: Color, size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    if (com.example.ui.calm.ds.minimalModern()) {
-        MinimalIconTile(size = size, shape = shape, modifier = modifier, content = content)
-        return
-    }
-    // رنگ‌های روشن (پالت‌های تیره) کمی تیره می‌شوند تا آیکون سفید همیشه خوانا باشد.
-    val lum = accent.luminance()
-    val base = if (lum > 0.40f) androidx.compose.ui.graphics.lerp(accent, Color.Black, ((lum - 0.40f) * 1.6f + 0.25f).coerceAtMost(0.6f)) else accent
-    val top = androidx.compose.ui.graphics.lerp(base, Color.White, 0.18f)
-    // v7 گرافیکی: گرادیان دورنگ (فام چرخیده) + سایهٔ رنگی نرم + لبهٔ نوری
-    val bottom = androidx.compose.ui.graphics.lerp(com.example.ui.calm.art.Vivid.hueShift(base, 26f), Color.Black, 0.24f)
-    Box(
-        modifier = modifier
-            .size(size)
-            .shadow(size * 0.14f, shape, ambientColor = base.copy(alpha = 0.55f), spotColor = base.copy(alpha = 0.55f))
-            .clip(shape)
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(top, bottom)))
-            .border(
-                0.8.dp,
-                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.50f), Color.White.copy(alpha = 0.04f))),
-                shape
-            )
-            .drawBehind {
-                drawCircle(
-                    androidx.compose.ui.graphics.Brush.radialGradient(
-                        listOf(Color.White.copy(alpha = 0.32f), Color.Transparent),
-                        center = androidx.compose.ui.geometry.Offset(this.size.width * 0.75f, this.size.height * 0.1f),
-                        radius = this.size.maxDimension * 0.7f
-                    ),
-                    radius = this.size.maxDimension * 0.7f,
-                    center = androidx.compose.ui.geometry.Offset(this.size.width * 0.75f, this.size.height * 0.1f)
-                )
-            },
-        contentAlignment = Alignment.Center
-    ) { content() }
-}
-
 /**
- * کاشی آیکون «مینیمال مدرن» (سبک پیکسل): دایرهٔ تُنال ظرف رنگ اصلی، آیکون تک‌رنگ هم‌خانواده.
- * آیکون‌های سفیدِ فراخوان‌ها با ترکیب SrcIn در یک لایهٔ کوچک به رنگ متن درمی‌آیند؛
- * فقط در مرحلهٔ رسم و بدون تخصیص در هر فریم.
+ * قاب آیکون تُنال مینیمال (جایگزین کاشی‌های براق و سه‌بعدی قدیمی).
  */
 @Composable
-private fun MinimalIconTile(size: Dp, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier, content: @Composable () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val ink = c.onPrimaryContainer
+fun GemTile(
+    accent: Color,
+    size: Dp,
+    shape: androidx.compose.ui.graphics.Shape,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val tint = readableAccent(accent)
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
-            .background(c.primaryContainer),
+            .clip(shape)
+            .background(tint.copy(alpha = 0.12f)),
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            Modifier
-                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    drawRect(ink, blendMode = androidx.compose.ui.graphics.BlendMode.SrcIn)
-                },
-            contentAlignment = Alignment.Center
-        ) { content() }
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalContentColor provides tint
+        ) {
+            content()
+        }
     }
 }
 
 /**
- * قاب آیکون SVG عمومی با رنگ دلخواه برای دسته‌بندی‌ها، کارت‌های پروفایل و ابزارها.
+ * قاب آیکون SVG عمومی با پس‌زمینهٔ تُنال نرم برای دسته‌بندی‌ها، کارت‌های پروفایل و ابزارها.
  */
 @Composable
 fun SvgIconBox(
     icon: ImageVector,
     tint: Color = MaterialTheme.colorScheme.primary,
     size: Dp = 42.dp,
-    iconSize: Dp = 22.dp,
+    iconSize: Dp = 20.dp,
     circular: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val shape = if (circular) CircleShape else RoundedCornerShape(size * 0.3f)
-    GemTile(accent = tint, size = size, shape = shape, modifier = modifier) {
+    val shape = if (circular) CircleShape else RoundedCornerShape(size * 0.28f)
+    val iconTint = readableAccent(tint)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(iconTint.copy(alpha = 0.12f)),
+        contentAlignment = Alignment.Center
+    ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color.White,
+            tint = iconTint,
             modifier = Modifier.size(iconSize)
         )
     }

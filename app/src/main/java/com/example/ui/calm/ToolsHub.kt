@@ -124,7 +124,7 @@ fun ToolsHubScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boole
                     onClick = { nav.push(Route.Practice) },
                     tag = "hub_practice_page",
                     modifier = Modifier.weight(1f),
-                    art = { m -> com.example.ui.calm.art.PracticeTargetArt(m) }
+                    art = {}
                 )
                 com.example.ui.calm.art.ArtTile(
                     title = "حفظ‌کردنی‌ها",
@@ -133,7 +133,7 @@ fun ToolsHubScreen(viewModel: KonkoorViewModel, nav: CalmNavigator, asTab: Boole
                     onClick = { nav.push(Route.Memorize(null)) },
                     tag = "hub_memorize",
                     modifier = Modifier.weight(1f),
-                    art = { m -> com.example.ui.calm.art.PageFlipBookArt(m, accent = MaterialTheme.colorScheme.tertiary) }
+                    art = {}
                 )
             }
         }
@@ -193,8 +193,7 @@ fun StudyResourcesScreen(nav: CalmNavigator) {
                 onBack = { nav.pop() },
                 titleLarge = false,
                 tag = "resources_hero",
-                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp),
-                art = { m -> com.example.ui.calm.art.GearsArt(m) }
+                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 4.dp)
             )
         }
         hubSection("memo", "رمزها و واژه‌نامه", memo, nav)

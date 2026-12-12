@@ -74,11 +74,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +83,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.adaptive.MasterSmartPlan
+import com.example.ui.calm.ds.contrastOn
 import com.example.data.adaptive.PlannerProfile
 import com.example.data.adaptive.SmartBlockKind
 import com.example.data.adaptive.SmartRoadmapPlannerEngine
@@ -373,141 +370,106 @@ private fun SmartPlannerHeroHeader(
     }
     val doneSlots = studySlots.count { it.isCompleted }
     val todayFraction = if (studySlots.isEmpty()) 0f else doneSlots.toFloat() / studySlots.size
-    val heroStart = remember(colors.primary, isDark) {
-        if (isDark) lerp(colors.primary, Color(0xFF0F172A), 0.45f)
-        else lerp(colors.primary, Color(0xFF0B3B49), 0.25f)
-    }
-    val heroEnd = remember(heroStart) { lerp(heroStart, Color(0xFF090E1A), 0.45f) }
-    // مینیمال مدرن: سطح زغالی تخت (همان قاب بالای صفحه‌های دیگر)، بدون گرادیان، دایره و سایه.
-    val minimal = com.example.ui.calm.ds.minimalModern()
-    val ink = remember(colors.primary, colors.primaryContainer, isDark) { com.example.ui.calm.ds.minimalHeroColorOf(colors, isDark) }
-    val heroBrush = remember(heroStart, heroEnd, minimal, ink) {
-        if (minimal) androidx.compose.ui.graphics.SolidColor(ink) else Brush.linearGradient(listOf(heroStart, heroEnd))
-    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp)
     ) {
-        Surface(
-            shape = RoundedCornerShape(if (minimal) com.example.ui.calm.ds.Minimal.hero else 26.dp),
-            color = Color.Transparent,
-            shadowElevation = if (isDark || minimal) 0.dp else 8.dp,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(heroBrush)
-                    .drawBehind {
-                        if (minimal) return@drawBehind
-                        drawCircle(
-                            color = Color.White.copy(alpha = 0.08f),
-                            radius = size.maxDimension * 0.40f,
-                            center = Offset(size.width * 0.12f, size.height * 0.15f)
+        com.example.ui.calm.art.MinimalHeroSurface(tag = "planner_hero") {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "برنامه‌ریز هوشمند و نقشهٔ راه",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSurface
                         )
-                        drawCircle(
-                            color = Color.White.copy(alpha = 0.05f),
-                            radius = size.maxDimension * 0.30f,
-                            center = Offset(size.width * 0.90f, size.height * 0.92f)
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = "${plan.profile.goal.shortTitle} • ${plan.profile.level.title} • روزی ${faDigits(plan.profile.dailyHours)} ساعت",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    .padding(18.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Spacer(Modifier.width(10.dp))
+                    com.example.ui.calm.art.HeroRing(
+                        fraction = todayFraction,
+                        size = 54.dp,
+                        stroke = 5.dp,
+                        label = "${faDigits((todayFraction * 100).toInt())}٪"
+                    )
+                }
+
+                // شمارش معکوس واقعی نهایی و کنکور ۱۴۰۶ + پیشرفت کل مسیر
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HeroMetricPill(
+                        label = "تا نهایی ۱۴۰۶",
+                        value = "${faDigits(plan.daysToNahaee1406)} روز",
+                        modifier = Modifier.weight(1f)
+                    )
+                    HeroMetricPill(
+                        label = "تا کنکور ۱۴۰۶",
+                        value = "${faDigits(plan.daysToKonkoor1406)} روز",
+                        modifier = Modifier.weight(1f)
+                    )
+                    HeroMetricPill(
+                        label = "تکمیل نقشه راه",
+                        value = "${faDigits((plan.overallRoadmapFraction * 100).toInt())}٪",
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Surface(
+                    onClick = onToggleConfig,
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (configExpanded) colors.primaryContainer else colors.surfaceContainerHigh,
+                    border = BorderStroke(com.example.ui.calm.ds.hairline(), colors.outlineVariant.copy(alpha = 0.65f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("planner_toggle_config_btn")
+                ) {
+                    val fg = if (configExpanded) colors.onPrimaryContainer else colors.onSurface
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 11.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "برنامه‌ریز هوشمند و نقشهٔ راه",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White
-                            )
-                            Spacer(Modifier.height(3.dp))
-                            Text(
-                                text = "${plan.profile.goal.shortTitle} • ${plan.profile.level.title} • روزی ${faDigits(plan.profile.dailyHours)} ساعت",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.85f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        ProgressRing(
-                            fraction = todayFraction,
-                            size = 54.dp,
-                            stroke = 5.5.dp,
-                            label = "${faDigits((todayFraction * 100).toInt())}٪",
-                            barColor = Color(0xFF34D399)
-                        )
-                    }
-
-                    // شمارش معکوس واقعی نهایی و کنکور ۱۴۰۶ + پیشرفت کل مسیر
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        HeroMetricPill(
-                            label = "تا نهایی ۱۴۰۶",
-                            value = "${faDigits(plan.daysToNahaee1406)} روز",
-                            modifier = Modifier.weight(1f)
-                        )
-                        HeroMetricPill(
-                            label = "تا کنکور ۱۴۰۶",
-                            value = "${faDigits(plan.daysToKonkoor1406)} روز",
-                            modifier = Modifier.weight(1f)
-                        )
-                        HeroMetricPill(
-                            label = "تکمیل نقشه راه",
-                            value = "${faDigits((plan.overallRoadmapFraction * 100).toInt())}٪",
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    Surface(
-                        onClick = onToggleConfig,
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color.White.copy(alpha = if (configExpanded) 0.26f else 0.16f),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("planner_toggle_config_btn")
-                    ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 11.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Tune,
-                                    contentDescription = "تنظیم هوشمند برنامه",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(
-                                    text = if (configExpanded) "بستن تنظیمات شخصی‌سازی" else "شخصی‌سازی هدف، ساعت مطالعه و نقاط ضعف",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                            }
                             Icon(
-                                imageVector = if (configExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
+                                imageVector = Icons.Filled.Tune,
+                                contentDescription = "تنظیم هوشمند برنامه",
+                                tint = fg,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = if (configExpanded) "بستن تنظیمات شخصی‌سازی" else "شخصی‌سازی هدف، ساعت مطالعه و نقاط ضعف",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = fg
                             )
                         }
+                        Icon(
+                            imageVector = if (configExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                            contentDescription = null,
+                            tint = fg,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
             }
@@ -517,9 +479,11 @@ private fun SmartPlannerHeroHeader(
 
 @Composable
 private fun HeroMetricPill(label: String, value: String, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = Color.White.copy(alpha = 0.14f),
+        color = colors.surfaceContainer,
+        border = BorderStroke(com.example.ui.calm.ds.hairline(), colors.outlineVariant.copy(alpha = 0.55f)),
         modifier = modifier
     ) {
         Column(
@@ -529,14 +493,14 @@ private fun HeroMetricPill(label: String, value: String, modifier: Modifier = Mo
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                color = colors.onSurface,
                 maxLines = 1
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.White.copy(alpha = 0.80f),
+                color = colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1064,7 +1028,7 @@ internal fun TimeBlockedSlotCard(
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = kindAccent,
-                    contentColor = Color.White
+                    contentColor = contrastOn(kindAccent)
                 ),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 modifier = Modifier
