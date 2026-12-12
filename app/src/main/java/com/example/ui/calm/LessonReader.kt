@@ -16,6 +16,9 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.foundation.layout.width
@@ -460,6 +463,41 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             }
         }
 
+        // «متوجه شدم» (دکمهٔ پایین و کلید ۵ در «حالت هانوفر»): همان کار قبلی دکمه، بی‌هیچ تغییر.
+        val onUnderstood: () -> Unit = {
+            val isLast = index == sections.lastIndex
+            if (isLast) {
+                viewModel.saveLessonState(
+                    lesson,
+                    true,
+                    progress?.isBookmarked ?: false,
+                    progress?.userNote ?: "",
+                    progress?.masteryPercent ?: 0
+                )
+                finished = true
+            } else {
+                index++
+            }
+        }
+        // «حالت هانوفر»: ۴/۶، * / # و ← → (راست‌به‌چپ) بخش قبلی/بعدی، ۲/۸ پیمایش، ۵ «متوجه شدم».
+        val keyScroll = remember(lesson.id) { arrayOfNulls<androidx.compose.foundation.ScrollState>(1) }
+        val keyScope = rememberCoroutineScope()
+        com.example.ui.keypad.RegisterReaderKeys { k ->
+            when (k) {
+                com.example.ui.keypad.ReaderKey.PREV -> { if (!finished && index > 0) index--; true }
+                com.example.ui.keypad.ReaderKey.NEXT -> { if (!finished && index < sections.lastIndex) index++; true }
+                com.example.ui.keypad.ReaderKey.CONFIRM -> { if (!finished) onUnderstood(); true }
+                com.example.ui.keypad.ReaderKey.SCROLL_UP, com.example.ui.keypad.ReaderKey.SCROLL_DOWN -> {
+                    val sc = keyScroll[0]
+                    if (sc != null) {
+                        val dy = if (k == com.example.ui.keypad.ReaderKey.SCROLL_UP) -260f else 260f
+                        keyScope.launch { sc.animateScrollBy(dy) }
+                    }
+                    true
+                }
+            }
+        }
+
         // ── متن بخش ──
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             val reduceMotion = com.example.ui.calm.art.reduceMotion()
@@ -479,28 +517,39 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 },
                 label = "lessonSection"
             ) { i ->
+                val sectionScroll = rememberScrollState()
+                val shownIndex = if (finished) -1 else index
+                androidx.compose.runtime.SideEffect { if (i == shownIndex) keyScroll[0] = sectionScroll }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(sectionScroll)
                         .widthIn(max = 680.dp)
                         .padding(horizontal = 22.dp, vertical = 20.dp)
                 ) {
                     if (i == -1) {
                         FinishedSection(nextLesson, onNext = { n -> nav.openLesson(n.id) }, onBack = { nav.pop() })
+                        // «حفظ کن» (تاشو): اشتباه فقط از همان ثبت نتیجهٔ مینی‌چک موجود ثبت می‌شود.
+                        Spacer(Modifier.height(16.dp))
+                        com.example.ui.learn.LessonRecallCard(lesson, onRecallMiss = { viewModel.recordMiniCheckAttempt(lesson, false) })
                     } else {
                         when (val s = sections[i]) {
-                            LessonSection.Intro -> IntroSection(
-                                lesson,
-                                sections.size,
-                                prerequisiteLinks = prerequisiteLinks,
-                                onOpenLesson = { id -> if (id != lesson.id) nav.push(Route.Lesson(id)) },
-                                allLessons = uiState.allLessons,
-                                progress = uiState.lessonProgressMap,
-                                glossary = glossaryLookup,
-                                initialPrereqs = prep.prereqs,
-                                initialChain = prep.chain
-                            )
+                            LessonSection.Intro -> {
+                                IntroSection(
+                                    lesson,
+                                    sections.size,
+                                    prerequisiteLinks = prerequisiteLinks,
+                                    onOpenLesson = { id -> if (id != lesson.id) nav.push(Route.Lesson(id)) },
+                                    allLessons = uiState.allLessons,
+                                    progress = uiState.lessonProgressMap,
+                                    glossary = glossaryLookup,
+                                    initialPrereqs = prep.prereqs,
+                                    initialChain = prep.chain
+                                )
+                                // «با شکل ببین · قدم ۱ از N» (تاشو، یک قدم در هر لحظه؛ داده‌های افزوده، متن درس دست‌نخورده)
+                                Spacer(Modifier.height(12.dp))
+                                com.example.ui.learn.LessonDiagramCard(lesson)
+                            }
                             is LessonSection.Step -> StepSection(lesson, s, accent)
                             is LessonSection.Example -> ExampleSection(s, accent)
                             is LessonSection.Summary -> SummarySection(s, lesson.id)
@@ -532,20 +581,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 PrimaryAction(
                     if (isLast) "متوجه شدم، تمام" else "متوجه شدم",
                     modifier = Modifier.weight(2f)
-                ) {
-                    if (isLast) {
-                        viewModel.saveLessonState(
-                            lesson,
-                            true,
-                            progress?.isBookmarked ?: false,
-                            progress?.userNote ?: "",
-                            progress?.masteryPercent ?: 0
-                        )
-                        finished = true
-                    } else {
-                        index++
-                    }
-                }
+                ) { onUnderstood() }
             }
         }
     }

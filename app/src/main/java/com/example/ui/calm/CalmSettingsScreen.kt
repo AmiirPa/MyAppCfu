@@ -160,6 +160,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
 
         item(key = "arabic_font") { com.example.ui.calm.reading.ArabicFontSettingsCard() }
         item(key = "figure_font") { com.example.ui.calm.reading.FigureFontSettingsCard() }
+        item(key = "keypad_mode") { com.example.ui.keypad.KeypadSettingsCard() }
 
         // ───────── درس و مطالعه ─────────
         item(key = "study") {
