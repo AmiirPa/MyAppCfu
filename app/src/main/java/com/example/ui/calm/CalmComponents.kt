@@ -235,7 +235,7 @@ fun CalmCard(
     contentPadding: PaddingValues = PaddingValues(Gap.l),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    if (com.example.ui.theme.isMinimalUi()) CalmCardMinimal(modifier = modifier, onClick = onClick, tonal = tonal, accentBorder = accentBorder, contentPadding = contentPadding, content = content) else CalmCardClassic(modifier = modifier, onClick = onClick, tonal = tonal, accentBorder = accentBorder, contentPadding = contentPadding, content = content)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.CalmCardWash(modifier = modifier, onClick = onClick, tonal = tonal, accentBorder = accentBorder, contentPadding = contentPadding, content = content) else if (com.example.ui.theme.isMinimalUi()) CalmCardMinimal(modifier = modifier, onClick = onClick, tonal = tonal, accentBorder = accentBorder, contentPadding = contentPadding, content = content) else CalmCardClassic(modifier = modifier, onClick = onClick, tonal = tonal, accentBorder = accentBorder, contentPadding = contentPadding, content = content)
 }
 
 @Composable
@@ -391,7 +391,7 @@ fun SectionHeader(
     action: String? = null,
     onAction: (() -> Unit)? = null
 ) {
-    if (com.example.ui.theme.isMinimalUi()) SectionHeaderMinimal(title = title, modifier = modifier, action = action, onAction = onAction) else SectionHeaderClassic(title = title, modifier = modifier, action = action, onAction = onAction)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.SectionHeaderWash(title, modifier, action, onAction) else if (com.example.ui.theme.isMinimalUi()) SectionHeaderMinimal(title = title, modifier = modifier, action = action, onAction = onAction) else SectionHeaderClassic(title = title, modifier = modifier, action = action, onAction = onAction)
 }
 
 @Composable
@@ -516,7 +516,7 @@ fun GroupRow(
     leading: (@Composable () -> Unit)? = null,
     onClick: () -> Unit
 ) {
-    if (com.example.ui.theme.isMinimalUi()) GroupRowMinimal(title = title, modifier = modifier, subtitle = subtitle, icon = icon, tint = tint, trailingText = trailingText, showChevron = showChevron, leading = leading, onClick = onClick) else GroupRowClassic(title = title, modifier = modifier, subtitle = subtitle, icon = icon, tint = tint, trailingText = trailingText, showChevron = showChevron, leading = leading, onClick = onClick)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.GroupRowWash(title, modifier, subtitle, icon, tint, trailingText, showChevron, leading, onClick) else if (com.example.ui.theme.isMinimalUi()) GroupRowMinimal(title = title, modifier = modifier, subtitle = subtitle, icon = icon, tint = tint, trailingText = trailingText, showChevron = showChevron, leading = leading, onClick = onClick) else GroupRowClassic(title = title, modifier = modifier, subtitle = subtitle, icon = icon, tint = tint, trailingText = trailingText, showChevron = showChevron, leading = leading, onClick = onClick)
 }
 
 @Composable
@@ -673,7 +673,7 @@ private fun GroupRowMinimal(
 /** جداکنندهٔ داخل GroupCard که از زیر آیکون ردیف شروع می‌شود. */
 @Composable
 fun GroupDivider(inset: Dp = 62.dp) {
-    if (com.example.ui.theme.isMinimalUi()) GroupDividerMinimal(inset = inset) else GroupDividerClassic(inset = inset)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.DividerWash() else if (com.example.ui.theme.isMinimalUi()) GroupDividerMinimal(inset = inset) else GroupDividerClassic(inset = inset)
 }
 
 @Composable
@@ -796,7 +796,7 @@ fun StatusPill(
     containerColor: Color = color.copy(alpha = 0.12f),
     modifier: Modifier = Modifier
 ) {
-    if (com.example.ui.theme.isMinimalUi()) StatusPillMinimal(text = text, color = color, containerColor = containerColor, modifier = modifier) else StatusPillClassic(text = text, color = color, containerColor = containerColor, modifier = modifier)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.StatusPillWash(text, color, modifier) else if (com.example.ui.theme.isMinimalUi()) StatusPillMinimal(text = text, color = color, containerColor = containerColor, modifier = modifier) else StatusPillClassic(text = text, color = color, containerColor = containerColor, modifier = modifier)
 }
 
 @Composable
@@ -949,7 +949,7 @@ private fun ModernSearchFieldMinimal(
 /** خط جداکنندهٔ ظریف برای ردیف‌های درون کارت. */
 @Composable
 fun MinimalDivider(modifier: Modifier = Modifier) {
-    if (com.example.ui.theme.isMinimalUi()) MinimalDividerMinimal(modifier = modifier) else MinimalDividerClassic(modifier = modifier)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.DividerWash(modifier) else if (com.example.ui.theme.isMinimalUi()) MinimalDividerMinimal(modifier = modifier) else MinimalDividerClassic(modifier = modifier)
 }
 
 @Composable
@@ -1054,7 +1054,7 @@ fun ScreenTitle(
     trailing: (@Composable () -> Unit)? = null,
     art: (@Composable (Modifier) -> Unit)? = null
 ) {
-    if (com.example.ui.theme.isMinimalUi()) ScreenTitleMinimal(title = title, subtitle = subtitle, trailing = trailing, art = art) else ScreenTitleClassic(title = title, subtitle = subtitle, trailing = trailing, art = art)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.ScreenTitleWash(title, subtitle, trailing) else if (com.example.ui.theme.isMinimalUi()) ScreenTitleMinimal(title = title, subtitle = subtitle, trailing = trailing, art = art) else ScreenTitleClassic(title = title, subtitle = subtitle, trailing = trailing, art = art)
 }
 
 @Composable
@@ -1150,7 +1150,7 @@ private fun ScreenTitleMinimal(
 /** سربرگ صفحه‌های داخلی با دکمهٔ بازگشت تُنال (فلش در RTL خودکار برعکس می‌شود). */
 @Composable
 fun BackHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
-    if (com.example.ui.theme.isMinimalUi()) BackHeaderMinimal(title = title, subtitle = subtitle, onBack = onBack, trailing = trailing) else BackHeaderClassic(title = title, subtitle = subtitle, onBack = onBack, trailing = trailing)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.BackHeaderWash(title, subtitle, onBack, trailing) else if (com.example.ui.theme.isMinimalUi()) BackHeaderMinimal(title = title, subtitle = subtitle, onBack = onBack, trailing = trailing) else BackHeaderClassic(title = title, subtitle = subtitle, onBack = onBack, trailing = trailing)
 }
 
 @Composable
@@ -1247,7 +1247,7 @@ private fun BackHeaderMinimal(title: String, subtitle: String? = null, onBack: (
 /** عنوان بخش: درشت‌تر و خواناتر، بدون رنگ رقیب. */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    if (com.example.ui.theme.isMinimalUi()) SectionLabelMinimal(text = text, modifier = modifier) else SectionLabelClassic(text = text, modifier = modifier)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.SectionHeaderWash(text, modifier, null, null) else if (com.example.ui.theme.isMinimalUi()) SectionLabelMinimal(text = text, modifier = modifier) else SectionLabelClassic(text = text, modifier = modifier)
 }
 
 @Composable
@@ -1327,7 +1327,7 @@ fun ThinProgress(
     height: Dp = 6.dp,
     barColor: Color = MaterialTheme.colorScheme.primary
 ) {
-    if (com.example.ui.theme.isMinimalUi()) ThinProgressMinimal(fraction = fraction, modifier = modifier, height = height, barColor = barColor) else ThinProgressClassic(fraction = fraction, modifier = modifier, height = height, barColor = barColor)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.ThinProgressWash(fraction, modifier, height, barColor) else if (com.example.ui.theme.isMinimalUi()) ThinProgressMinimal(fraction = fraction, modifier = modifier, height = height, barColor = barColor) else ThinProgressClassic(fraction = fraction, modifier = modifier, height = height, barColor = barColor)
 }
 
 @Composable
@@ -1564,7 +1564,7 @@ fun CalmRow(
 
 @Composable
 fun IconBubble(icon: ImageVector, size: Dp = 42.dp, tint: Color = MaterialTheme.colorScheme.primary) {
-    if (com.example.ui.theme.isMinimalUi()) IconBubbleMinimal(icon = icon, size = size, tint = tint) else IconBubbleClassic(icon = icon, size = size, tint = tint)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.IconBubbleWash(icon, size, tint) else if (com.example.ui.theme.isMinimalUi()) IconBubbleMinimal(icon = icon, size = size, tint = tint) else IconBubbleClassic(icon = icon, size = size, tint = tint)
 }
 
 @Composable
@@ -1637,7 +1637,7 @@ fun EmptyStateView(
     modifier: Modifier = Modifier,
     art: @Composable (Modifier) -> Unit = { m -> com.example.ui.calm.art.EmptyBoxArt(m) }
 ) {
-    if (com.example.ui.theme.isMinimalUi()) EmptyStateViewMinimal(message = message, modifier = modifier, art = art) else EmptyStateViewClassic(message = message, modifier = modifier, art = art)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.EmptyStateViewWash(message, modifier) else if (com.example.ui.theme.isMinimalUi()) EmptyStateViewMinimal(message = message, modifier = modifier, art = art) else EmptyStateViewClassic(message = message, modifier = modifier, art = art)
 }
 
 @Composable
@@ -1700,7 +1700,7 @@ fun HeroBanner(
     onClick: (() -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null
 ) {
-    if (com.example.ui.theme.isMinimalUi()) HeroBannerMinimal(title = title, subtitle = subtitle, modifier = modifier, art = art, onClick = onClick, footer = footer) else HeroBannerClassic(title = title, subtitle = subtitle, modifier = modifier, art = art, onClick = onClick, footer = footer)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.HeroBannerWash(title, subtitle, modifier, onClick, footer) else if (com.example.ui.theme.isMinimalUi()) HeroBannerMinimal(title = title, subtitle = subtitle, modifier = modifier, art = art, onClick = onClick, footer = footer) else HeroBannerClassic(title = title, subtitle = subtitle, modifier = modifier, art = art, onClick = onClick, footer = footer)
 }
 
 @Composable
@@ -1790,7 +1790,7 @@ fun PrimaryAction(
     icon: ImageVector? = null,
     onClick: () -> Unit
 ) {
-    if (com.example.ui.theme.isMinimalUi()) PrimaryActionMinimal(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick) else PrimaryActionClassic(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.WashButton(text = text, onClick = onClick, modifier = modifier, icon = icon, enabled = enabled) else if (com.example.ui.theme.isMinimalUi()) PrimaryActionMinimal(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick) else PrimaryActionClassic(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick)
 }
 
 @Composable
@@ -1891,7 +1891,7 @@ fun SecondaryAction(
     icon: ImageVector? = null,
     onClick: () -> Unit
 ) {
-    if (com.example.ui.theme.isMinimalUi()) SecondaryActionMinimal(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick) else SecondaryActionClassic(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick)
+    if (com.example.ui.theme.isWashUi()) com.example.ui.wash.WashGhostButton(text = text, onClick = onClick, modifier = modifier, icon = icon, enabled = enabled) else if (com.example.ui.theme.isMinimalUi()) SecondaryActionMinimal(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick) else SecondaryActionClassic(text = text, modifier = modifier, enabled = enabled, icon = icon, onClick = onClick)
 }
 
 @Composable

@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -253,6 +254,44 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
     }
 
     androidx.compose.runtime.CompositionLocalProvider(LocalLessonMarks provides markScope, LocalGlossary provides glossaryLookup) {
+    if (com.example.ui.theme.isWashUi()) {
+        // redesign-wash: همان بخش‌ها و همان وضعیت، داخل خوانندهٔ «موج رنگ» با شش حالت خواندن.
+        WashLessonReaderBody(
+            lesson = lesson,
+            sections = sections,
+            subjectId = subject.id,
+            index = index,
+            onIndexChange = { index = it.coerceIn(0, (sections.size - 1).coerceAtLeast(0)) },
+            finished = finished,
+            onFinish = {
+                viewModel.saveLessonState(
+                    lesson,
+                    true,
+                    progress?.isBookmarked ?: false,
+                    progress?.userNote ?: "",
+                    progress?.masteryPercent ?: 0
+                )
+                finished = true
+            },
+            chosenOption = chosenOption,
+            onChoose = { opt ->
+                if (chosenOption == -1) {
+                    chosenOption = opt
+                    viewModel.recordMiniCheckAttempt(lesson, opt == lesson.miniCheck.correctIndex)
+                }
+            },
+            isOptional = isOptional,
+            bookmarked = progress?.isBookmarked == true,
+            onToggleBookmark = { viewModel.toggleBookmark(lesson) },
+            nextLesson = nextLesson,
+            prerequisiteLinks = prerequisiteLinks,
+            glossary = glossaryLookup,
+            viewModel = viewModel,
+            uiState = uiState,
+            nav = nav,
+            lessonById = lessonById
+        )
+    } else {
     Column(modifier = Modifier.fillMaxSize()) {
         // ── سربرگ آرام با آیکون SVG درس ──
         Row(
@@ -528,6 +567,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 }
             }
         }
+    }
     }
 }
 }
@@ -1846,4 +1886,268 @@ private fun FinishedSectionMinimal(next: ZeroLesson?, onNext: (ZeroLesson) -> Un
         Spacer(Modifier.height(12.dp))
     }
     TextButton(onClick = onBack) { Text("فعلاً کافی است، برگرد") }
+}
+
+/* ───────────── redesign-wash: خوانندهٔ «موج رنگ» ───────────── */
+
+/**
+ * بدنهٔ خوانندهٔ درس در سبک «موج رنگ». همان بخش‌ها (IntroSection، StepSection، ExampleSection، SummarySection
+ * با واژه‌نامه و کادرها، CheckSection) و همان کارها (حفظی‌ها، نشان، پیش‌نیازها، فهرست بخش‌ها، بازگشت به درس قبلی،
+ * ذخیرهٔ تکمیل) — فقط ظرف و حالت خواندن عوض می‌شود (com.example.ui.wash.WashReaderFrame).
+ */
+@Composable
+private fun WashLessonReaderBody(
+    lesson: ZeroLesson,
+    sections: List<LessonSection>,
+    subjectId: String,
+    index: Int,
+    onIndexChange: (Int) -> Unit,
+    finished: Boolean,
+    onFinish: () -> Unit,
+    chosenOption: Int,
+    onChoose: (Int) -> Unit,
+    isOptional: Boolean,
+    bookmarked: Boolean,
+    onToggleBookmark: () -> Unit,
+    nextLesson: ZeroLesson?,
+    prerequisiteLinks: List<com.example.data.curriculum.LessonPrerequisiteLink>,
+    glossary: GlossaryLookup?,
+    viewModel: KonkoorViewModel,
+    uiState: KonkoorUiState,
+    nav: CalmNavigator,
+    lessonById: Map<String, ZeroLesson>
+) {
+    val accent = MaterialTheme.colorScheme.primary
+    val parts = remember(sections) { sections.map { sectionPart(it) } }
+    val labels = remember(sections) { sections.map { sectionShortLabel(it) } }
+    var showOutline by remember { mutableStateOf(false) }
+    var showStuck by remember(lesson.id) { mutableStateOf(false) }
+    val hasPrerequisites = remember(lesson.id, uiState.allLessons) {
+        runCatching { StuckResolver.hasAnyLink(lesson, uiState.allLessons) }.getOrDefault(false)
+    }
+    val previousLessonId = nav.stack.getOrNull(nav.stack.lastIndex - 1)?.let { it as? Route.Lesson }?.lessonId
+    val previousTitle = remember(previousLessonId) { previousLessonId?.let { lessonById[it]?.title } }
+    val dark = com.example.ui.wash.LocalWashColors.current?.dark ?: (MaterialTheme.colorScheme.background.red < 0.5f)
+    val wc = remember(subjectId, dark) { com.example.ui.wash.WashPalette.colors(subjectId, dark) }
+
+    com.example.ui.wash.WashReaderFrame(
+        subjectId = subjectId,
+        breadcrumb = remember(lesson.id) { lessonBreadcrumb(lesson, subjectId) },
+        sectionLabels = labels,
+        index = index,
+        onIndexChange = onIndexChange,
+        finished = finished,
+        onFinish = onFinish,
+        onClose = { nav.pop() },
+        headerActions = {
+            if (!finished && sections.size > 1) {
+                com.example.ui.wash.WashIconButton(
+                    androidx.compose.material.icons.Icons.AutoMirrored.Filled.List,
+                    "فهرست بخش‌ها",
+                    onClick = { showOutline = true },
+                    modifier = Modifier.testTag("lesson_outline_btn")
+                )
+            }
+        },
+        chips = {
+            com.example.ui.wash.WashChip(
+                "حفظی‌های این درس",
+                selected = false,
+                icon = Icons.Outlined.Lightbulb,
+                onClick = { nav.push(Route.LessonMemorize(lesson.id)) },
+                modifier = Modifier.testTag("lesson_memorize_btn")
+            )
+            com.example.ui.wash.WashChip(
+                if (bookmarked) "نشان‌شده" else "نشان کردن",
+                selected = bookmarked,
+                icon = if (bookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                onClick = onToggleBookmark
+            )
+            if (hasPrerequisites) {
+                com.example.ui.wash.WashChip(
+                    "مشکل دارم؟ پیش‌نیازها",
+                    selected = false,
+                    onClick = { showStuck = true },
+                    modifier = Modifier.testTag("stuck_on_topic_btn")
+                )
+            }
+            if (previousTitle != null) {
+                com.example.ui.wash.WashChip(
+                    "بازگشت به «$previousTitle»",
+                    selected = false,
+                    onClick = { nav.pop() },
+                    modifier = Modifier.widthIn(max = 260.dp).testTag("back_to_previous_lesson")
+                )
+            }
+            if (isOptional) OptionalBadge()
+        },
+        track = {
+            LessonStepTrack(
+                parts = parts,
+                current = index,
+                finished = finished,
+                onClick = if (!finished && sections.size > 1) ({ showOutline = true }) else null
+            )
+        },
+        section = { i ->
+            when (val s = sections.getOrNull(i)) {
+                null -> Unit
+                LessonSection.Intro -> IntroSection(
+                    lesson,
+                    sections.size,
+                    prerequisiteLinks = prerequisiteLinks,
+                    onOpenLesson = { id -> if (id != lesson.id) nav.push(Route.Lesson(id)) },
+                    allLessons = uiState.allLessons,
+                    progress = uiState.lessonProgressMap,
+                    glossary = glossary
+                )
+                is LessonSection.Step -> StepSection(lesson, s, accent)
+                is LessonSection.Example -> ExampleSection(s, accent)
+                is LessonSection.Summary -> SummarySection(s, lesson.id)
+                LessonSection.Check -> CheckSection(lesson, chosenOption, onChoose)
+            }
+        },
+        focusText = {
+            WashFocusLessonText(lesson)
+            if (sections.any { it == LessonSection.Check }) {
+                Spacer(Modifier.height(16.dp))
+                CheckSection(lesson, chosenOption, onChoose)
+            }
+        },
+        finishedContent = {
+            val nextTitle = remember(nextLesson?.id) {
+                nextLesson?.let { n -> runCatching { BidiFormatter.formatMixedPersianText(n.title) }.getOrDefault(n.title) }
+            }
+            com.example.ui.wash.WashCompletion(
+                colors = wc,
+                nextTitle = nextTitle,
+                onNext = { nextLesson?.let { nav.openLesson(it.id) } },
+                onBack = { nav.pop() }
+            )
+        }
+    )
+
+    if (showStuck) {
+        StuckOnTopicSheet(
+            lesson = lesson,
+            uiState = uiState,
+            onOpenLesson = { id ->
+                showStuck = false
+                if (id != lesson.id) nav.push(Route.Lesson(id))
+            },
+            onDismiss = { showStuck = false }
+        )
+    }
+    if (!finished && showOutline && sections.size > 1) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { showOutline = false }) {
+            val c = MaterialTheme.colorScheme
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(com.example.ui.wash.WashShapes.l)
+                    .background(c.surface)
+                    .padding(12.dp)
+            ) {
+                Text("بخش‌های این درس", style = MaterialTheme.typography.headlineSmall, color = c.onSurface, modifier = Modifier.padding(bottom = 8.dp))
+                androidx.compose.foundation.lazy.LazyColumn(
+                    state = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = (index - 2).coerceAtLeast(0)),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)
+                ) {
+                    items(sections.size, key = { "wo_$it" }) { i ->
+                        val sel = i == index
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 3.dp)
+                                .clip(com.example.ui.wash.WashShapes.m)
+                                .background(if (sel) c.primary else Color.Transparent)
+                                .clickable { onIndexChange(i); showOutline = false }
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            com.example.ui.calm.art.GlyphBadge(parts[i].glyph, lessonPartAccent(parts[i]), size = 30.dp)
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                labels[i],
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (sel) c.onPrimary else c.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (i < index) Icon(Icons.Filled.Check, contentDescription = "خوانده شد", tint = if (sel) c.onPrimary else c.primary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * «متن کامل / تمرکز»: کل درس به‌صورت متن ساده با حروف درشت (مقیاس درشت‌تر در WashReaderFrame).
+ * همهٔ محتوا: عنوان، چرا سخت است، همهٔ گام‌ها با نمودار متنی و رمز حفظ، مثال‌ها با پاسخ و دام، فرمول‌ها،
+ * نکته‌ها، دام‌های کنکور و واژه‌نامه (کادر). سؤال پایانی تعاملی پس از آن می‌آید.
+ */
+@Composable
+private fun WashFocusLessonText(lesson: ZeroLesson) {
+    val c = MaterialTheme.colorScheme
+    val accent = c.primary
+    Text(displayLessonTitle(lesson), style = MaterialTheme.typography.headlineMedium, color = c.onSurface)
+    if (lesson.subtitle.isNotBlank()) {
+        Text(lesson.subtitle, style = MaterialTheme.typography.titleSmall, color = c.onSurfaceVariant)
+    }
+    if (lesson.whyStudentsStruggle.isNotBlank()) {
+        Spacer(Modifier.height(10.dp))
+        QuietBox("سخت است؟") { ReadingText(lesson.whyStudentsStruggle, accent) }
+    }
+    lesson.steps.filter { it.title.isNotBlank() || it.simpleExplanation.isNotBlank() }.forEachIndexed { i, st ->
+        Spacer(Modifier.height(18.dp))
+        Text("${faDigits(i + 1)}. ${st.title}", style = MaterialTheme.typography.titleLarge, color = c.onSurface)
+        Spacer(Modifier.height(6.dp))
+        if (st.simpleExplanation.isNotBlank()) ReadingText(st.simpleExplanation, accent)
+        if (st.visualDiagramText.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            ReadingText(st.visualDiagramText, accent)
+        }
+        val hook = com.example.data.curriculum.MnemonicPurge1406.display(st.memoryTrick)
+        if (hook.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            QuietBox("یادت بماند") { ReadingText(hook, accent) }
+        }
+    }
+    lesson.workedExamples.filter { it.question.isNotBlank() }.forEachIndexed { i, ex ->
+        Spacer(Modifier.height(18.dp))
+        Text("مثال ${faDigits(i + 1)}", style = MaterialTheme.typography.titleLarge, color = c.onSurface)
+        ReadingText(ex.question, accent)
+        if (ex.stepByStepSolution.isNotBlank()) {
+            Spacer(Modifier.height(6.dp))
+            QuietBox("پاسخ گام‌به‌گام") { ReadingText(ex.stepByStepSolution, accent) }
+        }
+        if (ex.commonTrapAlert.isNotBlank()) {
+            Spacer(Modifier.height(6.dp))
+            QuietBox("حواست باشد") { ReadingText(ex.commonTrapAlert, accent) }
+        }
+    }
+    val formulas = lesson.goldenFormulas.map { it.trim() }.filter { it.isNotBlank() }.distinct()
+    if (formulas.isNotEmpty()) {
+        Spacer(Modifier.height(18.dp))
+        QuietBox("فرمول‌های طلایی") { formulas.forEach { ReadingText("• $it", accent) } }
+    }
+    val points = lesson.keyPoints.map { it.trim() }.filter { it.isNotBlank() && it !in formulas }.distinct()
+    if (points.isNotEmpty()) {
+        Spacer(Modifier.height(12.dp))
+        QuietBox("نکته‌های مهم") { points.forEach { ReadingText("• $it", accent) } }
+    }
+    val traps = lesson.examTraps.map { it.trim() }.filter { it.isNotBlank() }.distinct()
+    if (traps.isNotEmpty()) {
+        Spacer(Modifier.height(12.dp))
+        QuietBox("دام‌های کنکور") { traps.forEach { ReadingText("• $it", accent) } }
+    }
+    val glossary = lesson.glossary.filter { it.term.isNotBlank() && it.meaning.isNotBlank() }
+    if (glossary.isNotEmpty()) {
+        Spacer(Modifier.height(12.dp))
+        QuietBox("واژه‌نامه") {
+            glossary.forEach { g -> ReadingText("${g.term}: ${g.meaning}", accent) }
+        }
+    }
 }

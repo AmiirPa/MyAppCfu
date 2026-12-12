@@ -102,7 +102,21 @@ fun ToolHost(
         androidx.compose.runtime.CompositionLocalProvider(LocalMinimalHostTitle provides (if (minimalUi) hostTitle else null)) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (route.tool) {
-                ToolId.PLANNER -> SmartPlannerAndRoadmapScreen(
+                ToolId.PLANNER -> if (com.example.ui.theme.isWashUi()) {
+                    // redesign-wash: نوار «امروز» با بلوک‌های رنگی بالای همان برنامه‌ریز کامل
+                    com.example.ui.wash.WashPlannerFrame(viewModel, uiState, nav) {
+                        SmartPlannerAndRoadmapScreen(
+                            viewModel = viewModel,
+                            uiState = uiState,
+                            nav = nav,
+                            initialSection = when (route.arg) {
+                                "roadmap" -> 1
+                                "weekly" -> 2
+                                else -> 0
+                            }
+                        )
+                    }
+                } else SmartPlannerAndRoadmapScreen(
                     viewModel = viewModel,
                     uiState = uiState,
                     nav = nav,
