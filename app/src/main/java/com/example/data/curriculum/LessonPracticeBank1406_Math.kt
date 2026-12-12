@@ -1204,6 +1204,966 @@ internal object LessonPracticeBank1406Math {
             options = listOf("8^(1/3)", "2^(3/2)", "(−8)^(1/3)", "5^(2/5)"),
             correctIndex = 2,
             explanation = "کتاب توان گویا را فقط برای پایهٔ مثبت تعریف می‌کند؛ ³√(−8) معنا دارد ولی (−8)^(1/3) تعریف نشده است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d1-moadele-masael-tosifi",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۱ معادله و مسائل توصیفی",
+            question = "ریشهٔ معادلهٔ درجهٔ اول ۵x − ۱۵ = ۰ کدام است؟",
+            options = listOf("−۳", "۱۵", "۱/۳", "۳"),
+            correctIndex = 3,
+            explanation = "در ax + b = ۰ جواب x = −b/a است: x = ۱۵/۵ = ۳."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d1-moadele-masael-tosifi",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۱ معادله و مسائل توصیفی",
+            question = "کدام معادله از درجهٔ دوم است؟",
+            options = listOf("۲x + ۳ = ۷", "x(x − ۲) = ۵", "۳x − ۱ = x + ۴", "x/۲ + ۱ = ۰"),
+            correctIndex = 1,
+            explanation = "x(x − ۲) = ۵ پس از ضرب به x² − ۲x − ۵ = ۰ می‌رسد که بزرگ‌ترین توان x در آن ۲ است؛ بقیه درجهٔ اول‌اند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d1-moadele-masael-tosifi",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۱ معادله و مسائل توصیفی",
+            question = "جواب‌های معادلهٔ (x + ۴)(x − ۱) = ۰ کدام‌اند؟",
+            options = listOf("x = ۴ یا x = −۱", "فقط x = ۱", "x = −۴ یا x = ۱", "x = −۴ یا x = −۱"),
+            correctIndex = 2,
+            explanation = "قاعدهٔ ضرب صفر: x + ۴ = ۰ ⇒ x = −۴ یا x − ۱ = ۰ ⇒ x = ۱."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d1-moadele-masael-tosifi",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۱ معادله و مسائل توصیفی",
+            question = "از ۷ برابر عددی ۵ واحد کم کردیم و حاصل ۳۰ شد. آن عدد کدام است؟",
+            options = listOf("۵", "۲۵/۷", "۳۵", "۴"),
+            correctIndex = 0,
+            explanation = "ترجمه به معادله: ۷x − ۵ = ۳۰ ⇒ ۷x = ۳۵ ⇒ x = ۵."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d1-moadele-masael-tosifi",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۱ معادله و مسائل توصیفی",
+            question = "طول مستطیلی ۲ متر بیشتر از عرض آن و مساحتش ۲۴ مترمربع است. عرض مستطیل چند متر است؟",
+            options = listOf("۴", "۶", "۱۲", "۴ یا −۶"),
+            correctIndex = 0,
+            explanation = "x(x + ۲) = ۲۴ ⇒ x² + ۲x − ۲۴ = ۰ ⇒ (x + ۶)(x − ۴) = ۰. طول منفی پذیرفته نیست، پس عرض ۴ متر است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d1-moadele-masael-tosifi",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۱ معادله و مسائل توصیفی",
+            question = "جواب‌های معادلهٔ ۲x² = ۸x کدام است؟",
+            options = listOf("فقط x = ۴", "فقط x = ۰", "x = ۰ یا x = ۴", "x = ۴ یا x = −۴"),
+            correctIndex = 2,
+            explanation = "۲x² − ۸x = ۰ ⇒ ۲x(x − ۴) = ۰ ⇒ x = ۰ یا x = ۴. اگر دو طرف را بر x تقسیم کنیم ریشهٔ صفر گم می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d1-moadele-masael-tosifi",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۱ معادله و مسائل توصیفی",
+            question = "در حکایت پرندگان جزیرهٔ قشم: «ما + ما + نصف ما + نصف نصف ما + ۱ = ۱۰۰». «ما» چند تاست؟",
+            options = listOf("۴۰", "۳۶", "۳۳", "۴۴"),
+            correctIndex = 1,
+            explanation = "x + x + x/۲ + x/۴ + ۱ = ۱۰۰ ⇒ ۱۱x/۴ = ۹۹ ⇒ x = ۳۶."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d1-moadele-masael-tosifi",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۱ معادله و مسائل توصیفی",
+            question = "ضلع مربعی x و قطر آن ۶ است. با رابطهٔ فیثاغورس (x² + x² = قطر²) مقدار x² کدام است؟",
+            options = listOf("۳۶", "۹", "۶", "۱۸"),
+            correctIndex = 3,
+            explanation = "۲x² = ۳۶ ⇒ x² = ۱۸ (و x = √۱۸؛ جواب منفی برای طول پذیرفته نیست)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d3-moadele-gooya",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۳ معادله‌های گویا",
+            question = "جواب معادلهٔ (x − ۵)/(x + ۲) = ۰ کدام است؟",
+            options = listOf("x = −۲", "x = ۵ یا x = −۲", "x = ۵", "جواب ندارد"),
+            correctIndex = 2,
+            explanation = "کسر صفر است اگر صورت صفر و مخرج ناصفر باشد: x − ۵ = ۰ ⇒ x = ۵ و در این مقدار x + ۲ ≠ ۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d3-moadele-gooya",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۳ معادله‌های گویا",
+            question = "جواب معادلهٔ (x² − ۱۶)/(x − ۴) = ۰ کدام است؟",
+            options = listOf("x = −۴", "x = ۴", "x = ۴ یا x = −۴", "جواب ندارد"),
+            correctIndex = 0,
+            explanation = "صورت در x = ۴ و x = −۴ صفر می‌شود، ولی x = ۴ مخرج را صفر می‌کند و حذف می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d3-moadele-gooya",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۳ معادله‌های گویا",
+            question = "جواب معادلهٔ (x² − x)/x = ۰ کدام است؟",
+            options = listOf("x = ۰", "x = ۰ یا x = ۱", "جواب ندارد", "x = ۱"),
+            correctIndex = 3,
+            explanation = "صورت x(x − ۱) در x = ۰ و x = ۱ صفر است؛ x = ۰ مخرج را صفر می‌کند و غیرمجاز است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d3-moadele-gooya",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۳ معادله‌های گویا",
+            question = "معادلهٔ x/(x − ۳) = ۳/(x − ۳) چه جوابی دارد؟",
+            options = listOf("x = ۳", "جواب ندارد", "x = ۰", "x = −۳"),
+            correctIndex = 1,
+            explanation = "با شرط x ≠ ۳ و ضرب در مخرج، x = ۳ به دست می‌آید که همان مقدار غیرمجاز است؛ پس معادله جواب ندارد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d3-moadele-gooya",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۳ معادله‌های گویا",
+            question = "جواب معادلهٔ ۶/x = ۲ کدام است؟",
+            options = listOf("x = ۱۲", "x = ۳", "x = ۱/۳", "x = ۴"),
+            correctIndex = 1,
+            explanation = "با شرط x ≠ ۰: ۶ = ۲x ⇒ x = ۳."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d3-moadele-gooya",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۳ معادله‌های گویا",
+            question = "جواب معادلهٔ ۲/x + ۱ = ۵/x کدام است؟",
+            options = listOf("x = −۳", "x = ۷", "x = ۳/۷", "x = ۳"),
+            correctIndex = 3,
+            explanation = "۲/x − ۵/x + ۱ = ۰ ⇒ (x − ۳)/x = ۰ ⇒ x = ۳ و x ≠ ۰ برقرار است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d3-moadele-gooya",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۳ معادله‌های گویا",
+            question = "به ازای کدام مقدار a، x = ۲ جواب معادلهٔ (x + a)/(x − ۱) = ۴ است؟",
+            options = listOf("a = ۲", "a = ۶", "a = −۲", "a = ۴"),
+            correctIndex = 0,
+            explanation = "جایگذاری x = ۲: (۲ + a)/۱ = ۴ ⇒ a = ۲. مخرج در x = ۲ برابر ۱ است و صفر نمی‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f1-d3-moadele-gooya",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۱ درس ۳ معادله‌های گویا",
+            question = "علی ۳ کیلومتر را با سرعت متوسط ۱۲ کیلومتر بر ساعت می‌رود. از ۳/t = ۱۲ زمان رفتن چند دقیقه است؟",
+            options = listOf("۴ دقیقه", "۳۶ دقیقه", "۱۵ دقیقه", "۲۵ دقیقه"),
+            correctIndex = 2,
+            explanation = "t = ۳/۱۲ = ۱/۴ ساعت و ۱/۴ × ۶۰ = ۱۵ دقیقه (t ≠ ۰ پس معادله معنا دارد)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d1-mafhoom-tabe",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۱ مفهوم تابع",
+            question = "کدام مجموعه از زوج‌های مرتب تابع نیست؟",
+            options = listOf("{(۱، ۷)، (۲، ۷)، (۳، ۷)}", "{(۰، ۰)، (۱، ۱)، (۲، ۴)}", "{(−۱، ۲)، (۱، ۲)، (۲، ۳)}", "{(۳، ۱)، (۴، ۲)، (۳، ۵)}"),
+            correctIndex = 3,
+            explanation = "در گزینهٔ درست ورودی ۳ دو خروجی ۱ و ۵ دارد. تکرار خروجی در گزینه‌های دیگر اشکالی ندارد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d1-mafhoom-tabe",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۱ مفهوم تابع",
+            question = "به ازای کدام مقدار a، رابطهٔ {(۲، ۳)، (۵، a − ۱)، (۵، ۸)} تابع است؟",
+            options = listOf("۸", "۹", "۷", "۳"),
+            correctIndex = 1,
+            explanation = "ورودی ۵ باید فقط یک خروجی داشته باشد: a − ۱ = ۸ ⇒ a = ۹."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d1-mafhoom-tabe",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۱ مفهوم تابع",
+            question = "در نمودار پیکانی یک رابطه، کدام وضعیت تابع بودن را از بین می‌برد؟",
+            options = listOf("رسیدن دو پیکان به یک عضو مجموعهٔ دوم", "بی‌پیکان ماندن یک عضو مجموعهٔ دوم", "خارج شدن دو پیکان از یک عضو مجموعهٔ اول", "یکسان بودن خروجی همهٔ عضوها"),
+            correctIndex = 2,
+            explanation = "در تابع از هر عضو مجموعهٔ اول دقیقاً یک پیکان خارج می‌شود؛ «چند به یک» تابع است ولی «یک به چند» تابع نیست."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d1-mafhoom-tabe",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۱ مفهوم تابع",
+            question = "کدام رابطه تابع است؟",
+            options = listOf("هر شهروند ← کد ملی او", "هر عدد مثبت ← عددهایی که مربعشان آن عدد است", "هر مادر ← فرزندانش", "هر شهر ← خیابان‌هایش"),
+            correctIndex = 0,
+            explanation = "هر شهروند دقیقاً یک کد ملی دارد. در بقیه یک ورودی می‌تواند چند خروجی داشته باشد (مثلاً ۴ ← ۲ و −۲)."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d1-mafhoom-tabe",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۱ مفهوم تابع",
+            question = "آزمون خط عمودی برای چه کاری به کار می‌رود؟",
+            options = listOf("تشخیص اینکه یک نمودار در صفحه نمودار تابع است یا نه", "پیدا کردن شیب خط", "تعیین برد تابع", "پیدا کردن محل برخورد با محور xها"),
+            correctIndex = 0,
+            explanation = "اگر هر خط عمودی نمودار را حداکثر در یک نقطه قطع کند، نمودار مربوط به یک تابع است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d1-mafhoom-tabe",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۱ مفهوم تابع",
+            question = "کدام شکل در صفحهٔ مختصات نمودار یک تابع نیست؟",
+            options = listOf("خط راست غیرقائم", "سهمی y = x²", "دایره", "خط افقی y = ۳"),
+            correctIndex = 2,
+            explanation = "یک خط عمودی دایره را در دو نقطه قطع می‌کند؛ پس دایره نمودار تابع نیست."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d1-mafhoom-tabe",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۱ مفهوم تابع",
+            question = "رابطهٔ {(۱، ۴)، (۲، ۴)، (۳، ۴)} چه وضعیتی دارد؟",
+            options = listOf("تابع نیست، چون خروجی‌ها تکراری‌اند", "تابع است؛ تکرار خروجی اشکالی ندارد", "تابع نیست، چون فقط یک خروجی دارد", "فقط وقتی تابع است که ورودی‌ها هم برابر باشند"),
+            correctIndex = 1,
+            explanation = "ورودی‌های ۱، ۲ و ۳ هر کدام فقط یک خروجی دارند. بررسی تابع روی ورودی‌هاست، نه خروجی‌ها."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d1-mafhoom-tabe",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۱ مفهوم تابع",
+            question = "تابع بودن یک مجموعه از زوج‌های مرتب با کدام شرط سنجیده می‌شود؟",
+            options = listOf("همهٔ مؤلفه‌های دوم با هم متفاوت باشند", "مؤلفهٔ اول و دوم هر زوج برابر باشند", "تعداد زوج‌ها عددی زوج باشد", "هیچ دو زوجی مؤلفهٔ اول یکسان و مؤلفهٔ دوم متفاوت نداشته باشند"),
+            correctIndex = 3,
+            explanation = "اگر (a، b) و (a، c) در رابطه باشند و b ≠ c، یک ورودی دو خروجی دارد و رابطه تابع نیست."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d3-nemoodar-khatti",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۳ نمودار تابع خطی",
+            question = "شیب خطی که از نقطه‌های (۰، ۲) و (۳، ۱۱) می‌گذرد کدام است؟",
+            options = listOf("۹", "۱/۳", "۳", "۱۱/۳"),
+            correctIndex = 2,
+            explanation = "شیب = (۱۱ − ۲)/(۳ − ۰) = ۹/۳ = ۳."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d3-nemoodar-khatti",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۳ نمودار تابع خطی",
+            question = "خط y = ۴x − ۸ محور xها را در کدام نقطه قطع می‌کند؟",
+            options = listOf("(۲، ۰)", "(۰، −۸)", "(−۲، ۰)", "(۸، ۰)"),
+            correctIndex = 0,
+            explanation = "روی محور xها y = ۰ است: ۴x − ۸ = ۰ ⇒ x = ۲ (همان x = −b/a). نقطهٔ (۰، −۸) برخورد با محور yهاست."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d3-nemoodar-khatti",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۳ نمودار تابع خطی",
+            question = "خط y = −۲x + ۵ محور yها را در کدام عرض قطع می‌کند؟",
+            options = listOf("−۲", "۵/۲", "−۵", "۵"),
+            correctIndex = 3,
+            explanation = "در x = ۰ مقدار تابع b = ۵ است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d3-nemoodar-khatti",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۳ نمودار تابع خطی",
+            question = "کدام خط صعودی است؟",
+            options = listOf("y = −۲x + ۱", "y = ۰٫۵x − ۳", "y = ۴", "y = −x"),
+            correctIndex = 1,
+            explanation = "شیب مثبت یعنی خط بالا می‌رود؛ فقط ۰٫۵ مثبت است. y = ۴ افقی (شیب صفر) است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d3-nemoodar-khatti",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۳ نمودار تابع خطی",
+            question = "معادلهٔ خطی که از (۰، ۱) و (۲، ۷) می‌گذرد کدام است؟",
+            options = listOf("y = ۳x + ۷", "y = ۳x + ۱", "y = ۲x + ۱", "y = x + ۳"),
+            correctIndex = 1,
+            explanation = "شیب = (۷ − ۱)/(۲ − ۰) = ۳ و عرض از مبدأ ۱ است، پس y = ۳x + ۱."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d3-nemoodar-khatti",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۳ نمودار تابع خطی",
+            question = "کرایهٔ تاکسی ۱۵ هزار تومان ورودی و هر کیلومتر ۴ هزار تومان است. کرایهٔ ۱۰ کیلومتر چقدر است؟",
+            options = listOf("۴۰ هزار تومان", "۱۹۰ هزار تومان", "۶۰ هزار تومان", "۵۵ هزار تومان"),
+            correctIndex = 3,
+            explanation = "تابع خطی f(x) = ۴x + ۱۵ و f(۱۰) = ۴۰ + ۱۵ = ۵۵ هزار تومان."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d3-nemoodar-khatti",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۳ نمودار تابع خطی",
+            question = "چاپخانه‌ای پس از ۲ ساعت ۱۰۰ و پس از ۵ ساعت ۲۵۰ کتاب چاپ کرده است. شیب خط و معنای آن کدام است؟",
+            options = listOf("۵۰؛ تعداد کتاب چاپ‌شده در هر ساعت", "۵۰؛ تعداد کل کتاب‌ها", "۱۵۰؛ تعداد کتاب در هر ساعت", "۳؛ ساعت لازم برای هر کتاب"),
+            correctIndex = 0,
+            explanation = "شیب = (۲۵۰ − ۱۰۰)/(۵ − ۲) = ۱۵۰/۳ = ۵۰؛ یعنی تغییر تعداد کتاب در هر ساعت."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f2-d3-nemoodar-khatti",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۲ درس ۳ نمودار تابع خطی",
+            question = "شیب خط افقی y = ۷ چند است؟",
+            options = listOf("۷", "۱", "صفر", "تعریف نشده"),
+            correctIndex = 2,
+            explanation = "y با تغییر x عوض نمی‌شود، پس تغییر y صفر و شیب صفر است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f3-d1-gerdavari-dadeha",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۳ درس ۱ گردآوری داده‌ها",
+            question = "متغیر «تعداد خواهر و برادر» از کدام نوع است؟",
+            options = listOf("کیفی اسمی", "کیفی ترتیبی", "نه کمّی و نه کیفی", "کمّی"),
+            correctIndex = 3,
+            explanation = "مقدار این متغیر عددی است که با شمارش به دست می‌آید؛ پس کمّی است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f3-d1-gerdavari-dadeha",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۳ درس ۱ گردآوری داده‌ها",
+            question = "متغیر «مدرک تحصیلی (دیپلم، کارشناسی، کارشناسی ارشد)» از کدام نوع است؟",
+            options = listOf("کیفی اسمی", "کیفی ترتیبی", "کمّی", "کمّی پیوسته"),
+            correctIndex = 1,
+            explanation = "مقدارها عدد نیستند ولی ترتیب طبیعی دارند؛ پس کیفی ترتیبی است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f3-d1-gerdavari-dadeha",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۳ درس ۱ گردآوری داده‌ها",
+            question = "متغیر «رشتهٔ تحصیلی» از کدام نوع است؟",
+            options = listOf("کیفی ترتیبی", "کمّی", "کیفی اسمی", "کمّی گسسته"),
+            correctIndex = 2,
+            explanation = "رشته‌ها عدد نیستند و ترتیب طبیعی هم ندارند؛ پس کیفی اسمی‌اند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f3-d1-gerdavari-dadeha",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۳ درس ۱ گردآوری داده‌ها",
+            question = "آزمایش عمر باتری‌های یک کارخانه با مصرف کامل باتری انجام می‌شود. کدام روش مناسب است؟",
+            options = listOf("نمونه‌گیری", "سرشماری", "آزمایش همهٔ باتری‌های تولیدشده", "بررسی فقط باتری‌های معیوب"),
+            correctIndex = 0,
+            explanation = "آزمایش مخرب است؛ اگر همه آزمایش شوند چیزی برای فروش نمی‌ماند، پس نمونه‌گیری می‌کنیم."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f3-d1-gerdavari-dadeha",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۳ درس ۱ گردآوری داده‌ها",
+            question = "برای تخمین میانگین وزن ماهی‌های یک حوضچه، ۲۰ ماهی صید و وزن شده‌اند. این ۲۰ ماهی چه نامیده می‌شوند؟",
+            options = listOf("نمونه", "جامعهٔ آماری", "متغیر", "سرشماری"),
+            correctIndex = 0,
+            explanation = "همهٔ ماهی‌های حوضچه جامعه‌اند و ۲۰ ماهی بررسی‌شده بخشی از آن، یعنی نمونه."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f3-d1-gerdavari-dadeha",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۳ درس ۱ گردآوری داده‌ها",
+            question = "کدام مورد سرشماری است؟",
+            options = listOf("پرسیدن نظر ۱۰۰ نفر از مردم یک شهر", "آزمایش ۵ لامپ از یک محموله", "ثبت قد همهٔ ۳۰ دانش‌آموز یک کلاس برای پژوهشی دربارهٔ همان کلاس", "وزن کردن چند ماهی از یک حوضچه"),
+            correctIndex = 2,
+            explanation = "در سرشماری همهٔ اعضای جامعه بررسی می‌شوند؛ جامعه همان ۳۰ نفر کلاس است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f3-d1-gerdavari-dadeha",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۳ درس ۱ گردآوری داده‌ها",
+            question = "نظرسنجی دربارهٔ برنامهٔ ورزشی مدرسه فقط از اعضای تیم والیبال انجام شده است. مشکل اصلی چیست؟",
+            options = listOf("اندازهٔ جامعه کوچک است", "نمونه نمایندهٔ همهٔ دانش‌آموزان مدرسه نیست", "متغیر کمّی است", "به جای نمونه‌گیری سرشماری شده است"),
+            correctIndex = 1,
+            explanation = "نمونه باید نمایندهٔ جامعه باشد؛ اعضای تیم ورزشی نظر ویژه‌ای دارند و نتیجه سوگیر می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f3-d1-gerdavari-dadeha",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۳ درس ۱ گردآوری داده‌ها",
+            question = "در مسابقه‌ای رتبه‌ها با «۱، ۲، ۳» ثبت شده‌اند. متغیر «رتبه» از کدام نوع است؟",
+            options = listOf("کمّی، چون با عدد نوشته شده", "کیفی اسمی", "کمّی پیوسته", "کیفی ترتیبی؛ عدد فقط برچسب ترتیب است"),
+            correctIndex = 3,
+            explanation = "عدد بودن برچسب متغیر را کمّی نمی‌کند؛ رتبه فقط ترتیب را نشان می‌دهد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d1-nemoodar-yek-motaghayyere",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۱ نمودارهای یک‌متغیره",
+            question = "از ۶۰ دانش‌آموز، ۱۵ نفر رشتهٔ انسانی‌اند. زاویهٔ قطاع این گروه در نمودار دایره‌ای چند درجه است؟",
+            options = listOf("۱۵°", "۲۵°", "۹۰°", "۶۰°"),
+            correctIndex = 2,
+            explanation = "زاویه = (فراوانی ÷ کل) × ۳۶۰° = ۱۵/۶۰ × ۳۶۰ = ۹۰°."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d1-nemoodar-yek-motaghayyere",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۱ نمودارهای یک‌متغیره",
+            question = "قطاعی ۱۴۴ درجه است و کل داده‌ها ۲۰۰ نفر است. فراوانی آن دسته چند است؟",
+            options = listOf("۸۰", "۱۴۴", "۴۰", "۷۲"),
+            correctIndex = 0,
+            explanation = "۱۴۴/۳۶۰ = ۰٫۴ و ۰٫۴ × ۲۰۰ = ۸۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d1-nemoodar-yek-motaghayyere",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۱ نمودارهای یک‌متغیره",
+            question = "در نمودار دایره‌ای، دسته‌ای با ۴۵ درصد داده‌ها چند درجه است؟",
+            options = listOf("۴۵°", "۱۳۵°", "۱۸۰°", "۱۶۲°"),
+            correctIndex = 3,
+            explanation = "۰٫۴۵ × ۳۶۰ = ۱۶۲ درجه؛ درصد را با درجه برابر نگیر."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d1-nemoodar-yek-motaghayyere",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۱ نمودارهای یک‌متغیره",
+            question = "پنج عدد نمودار جعبه‌ای کدام‌اند؟",
+            options = listOf("میانگین، میانه، مد، دامنه، واریانس", "کمترین، Q₁، میانه، Q₃، بیشترین", "کمترین، میانگین، میانه، مد، بیشترین", "Q₁، Q₂، Q₃، میانگین، انحراف معیار"),
+            correctIndex = 1,
+            explanation = "نمودار جعبه‌ای با کمترین، چارک اول، میانه، چارک سوم و بیشترین رسم می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d1-nemoodar-yek-motaghayyere",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۱ نمودارهای یک‌متغیره",
+            question = "در نمودار جعبه‌ای، طول جعبه برابر کدام است؟",
+            options = listOf("بیشترین منهای کمترین", "Q₃ − Q₁ (دامنهٔ میان‌چارکی)", "میانه منهای Q₁", "میانگین داده‌ها"),
+            correctIndex = 1,
+            explanation = "جعبه از Q₁ تا Q₃ کشیده می‌شود؛ طولش IQR است. بیشترین منهای کمترین دامنه است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d1-nemoodar-yek-motaghayyere",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۱ نمودارهای یک‌متغیره",
+            question = "پنج عدد ۲، ۵، ۹، ۱۴، ۲۰ (به ترتیب کمترین، Q₁، میانه، Q₃، بیشترین) داده شده است. دامنهٔ میان‌چارکی کدام است؟",
+            options = listOf("۱۸", "۴", "۵", "۹"),
+            correctIndex = 3,
+            explanation = "IQR = Q₃ − Q₁ = ۱۴ − ۵ = ۹؛ عدد ۱۸ دامنه است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d1-nemoodar-yek-motaghayyere",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۱ نمودارهای یک‌متغیره",
+            question = "برای نشان دادن سهم هر رشته از کل دانش‌آموزان یک مدرسه کدام نمودار مناسب‌تر است؟",
+            options = listOf("دایره‌ای", "پراکنش", "جعبه‌ای", "راداری"),
+            correctIndex = 0,
+            explanation = "نمودار دایره‌ای سهم هر دسته از کل را نشان می‌دهد و برای متغیر کیفی مناسب است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d1-nemoodar-yek-motaghayyere",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۱ نمودارهای یک‌متغیره",
+            question = "در نمودار نقطه‌ای، بالای عدد ۱۲ چهار نقطه رسم شده است. یعنی چه؟",
+            options = listOf("۱۲ نفر نمرهٔ ۴ گرفته‌اند", "میانهٔ داده‌ها ۱۲ است", "دادهٔ ۱۲ چهار بار تکرار شده است", "چهار داده بیشتر از ۱۲ است"),
+            correctIndex = 2,
+            explanation = "در نمودار نقطه‌ای هر داده یک نقطه است و تکرارها روی هم قرار می‌گیرند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d2-nemoodar-chand-motaghayyere",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۲ نمودارهای چندمتغیره",
+            question = "برای بررسی رابطهٔ قد و وزن دانش‌آموزان کدام نمودار مناسب است؟",
+            options = listOf("دایره‌ای", "راداری", "میله‌ای", "پراکنش"),
+            correctIndex = 3,
+            explanation = "دو متغیر کمّی برای هر فرد ⇒ هر فرد یک نقطهٔ (x، y) در نمودار پراکنش."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d2-nemoodar-chand-motaghayyere",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۲ نمودارهای چندمتغیره",
+            question = "نمودار راداری برای چه کاری مناسب است؟",
+            options = listOf("نمایش سهم دسته‌ها از کل", "مقایسهٔ چند متغیر برای یک یا چند فرد", "نمایش رابطهٔ فقط دو متغیر", "نمایش پنج عدد خلاصهٔ داده‌ها"),
+            correctIndex = 1,
+            explanation = "در نمودار راداری هر متغیر یک محور از مرکز است؛ مثل مقایسهٔ نمرهٔ درس‌های یک دانش‌آموز."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d2-nemoodar-chand-motaghayyere",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۲ نمودارهای چندمتغیره",
+            question = "در نمودار حبابی، اندازهٔ هر حباب چه چیزی را نشان می‌دهد؟",
+            options = listOf("فراوانی داده‌ها", "شیب رابطه", "مقدار متغیر سوم", "میانگین دو متغیر دیگر"),
+            correctIndex = 2,
+            explanation = "دو محور دو متغیر را نشان می‌دهند و اندازهٔ حباب متغیر سوم را."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d2-nemoodar-chand-motaghayyere",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۲ نمودارهای چندمتغیره",
+            question = "در نمودار پراکنش، با افزایش ساعت مطالعه نقطه‌ها رو به بالا رفته‌اند. نوع رابطه کدام است؟",
+            options = listOf("افزایشی", "کاهشی", "بدون رابطهٔ روشن", "ثابت"),
+            correctIndex = 0,
+            explanation = "نقطه‌های رو به بالا یعنی با زیاد شدن یک متغیر، دیگری هم زیاد می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d2-nemoodar-chand-motaghayyere",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۲ نمودارهای چندمتغیره",
+            question = "نقطه‌های نمودار پراکنش «دمای هوا» و «فروش بخاری» از بالا و چپ به سمت پایین و راست کشیده شده‌اند. نوع رابطه کدام است؟",
+            options = listOf("کاهشی", "افزایشی", "بدون رابطهٔ روشن", "ثابت"),
+            correctIndex = 0,
+            explanation = "با زیاد شدن دما فروش بخاری کم شده است؛ نقطه‌های رو به پایین یعنی رابطهٔ کاهشی."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d2-nemoodar-chand-motaghayyere",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۲ نمودارهای چندمتغیره",
+            question = "در نمودار پراکنش هر نقطه نمایندهٔ چیست؟",
+            options = listOf("یک دسته با فراوانی‌اش", "یک متغیر روی محوری شعاعی", "یک فرد با دو مقدار (x، y)", "یک چارک از داده‌ها"),
+            correctIndex = 2,
+            explanation = "هر فرد با یک نقطه نشان داده می‌شود که طول و عرضش مقدار دو متغیر اوست."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d2-nemoodar-chand-motaghayyere",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۲ نمودارهای چندمتغیره",
+            question = "کدام کار در تفسیر نمودار پراکنش نادرست است؟",
+            options = listOf("خواندن جهت رابطه از روند نقطه‌ها", "نتیجه گرفتن رابطهٔ علت و معلولی فقط از جهت نقطه‌ها", "رسم هر فرد با یک نقطه", "استفاده از آن برای دو متغیر کمّی"),
+            correctIndex = 1,
+            explanation = "نمودار پراکنش فقط هم‌جهتی دو متغیر را نشان می‌دهد؛ علت و معلول را ثابت نمی‌کند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math1-f4-d2-nemoodar-chand-motaghayyere",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۱ · فصل ۴ درس ۲ نمودارهای چندمتغیره",
+            question = "نمودار پراکنش، حبابی و راداری به ترتیب چند متغیر را نشان می‌دهند؟",
+            options = listOf("۱، ۲، ۳", "۲، ۲، ۳", "۳، ۲، ۲", "۲، ۳، چند متغیر"),
+            correctIndex = 3,
+            explanation = "پراکنش: دو متغیر؛ حبابی: دو محور + اندازهٔ حباب = سه متغیر؛ راداری: چند متغیر."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f1-d2-estedlal-riazi",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۲ استدلال ریاضی",
+            question = "«اگر کسی تب داشته باشد، بیمار است. علی بیمار است؛ پس تب دارد.» این استدلال چیست؟",
+            options = listOf("قیاس استثنایی معتبر", "اثبات با عکس نقیض", "مغالطه؛ از درستی تالی، مقدم نتیجه گرفته شده است", "استدلال با کمیت ناوردا"),
+            correctIndex = 2,
+            explanation = "از «p ⇒ q» و «q» نمی‌توان «p» را نتیجه گرفت؛ بیماری علت‌های دیگری هم دارد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f1-d2-estedlal-riazi",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۲ استدلال ریاضی",
+            question = "از دو مقدمهٔ «p ⇒ q» و «p» کدام نتیجه معتبر است؟",
+            options = listOf("q", "~q", "~p", "هیچ نتیجه‌ای نمی‌توان گرفت"),
+            correctIndex = 0,
+            explanation = "این قیاس استثنایی است: ((p ⇒ q) ∧ p) ⇒ q همیشه درست است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f1-d2-estedlal-riazi",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۲ استدلال ریاضی",
+            question = "عکس نقیض گزارهٔ «اگر n² زوج باشد، n زوج است» کدام است؟",
+            options = listOf("اگر n زوج باشد، n² زوج است", "اگر n² فرد باشد، n فرد است", "اگر n فرد باشد، n² زوج است", "اگر n فرد باشد، n² فرد است"),
+            correctIndex = 3,
+            explanation = "عکس نقیض p ⇒ q گزارهٔ ~q ⇒ ~p است: نقیض «n زوج است» یعنی «n فرد است» در جای مقدم."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f1-d2-estedlal-riazi",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۲ استدلال ریاضی",
+            question = "«عددی را در نصف خودش ضرب کردیم و ۱۲ افزودیم؛ حاصل ۵ برابر عدد شد.» (مسئلهٔ شیخ بهایی) عدد کدام است؟",
+            options = listOf("فقط ۴", "۴ یا ۶", "فقط ۶", "۲ یا ۱۲"),
+            correctIndex = 1,
+            explanation = "x · (x/۲) + ۱۲ = ۵x ⇒ x² − ۱۰x + ۲۴ = ۰ ⇒ (x − ۴)(x − ۶) = ۰؛ هر دو جواب در مسئله صدق می‌کنند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f1-d2-estedlal-riazi",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۲ استدلال ریاضی",
+            question = "سه لیوان داریم که دو تا وارونه‌اند و هر بار دقیقاً دو لیوان را برمی‌گردانیم. آیا همه می‌توانند رو به بالا شوند؟",
+            options = listOf("خیر؛ چون تعداد لیوان‌های وارونه همیشه فرد می‌ماند", "بله؛ با یک حرکت، یعنی برگرداندن همان دو لیوان وارونه", "خیر؛ با هیچ تعداد حرکتی ممکن نیست", "فقط با دست‌کم سه حرکت"),
+            correctIndex = 1,
+            explanation = "s = ۲ زوج است و هر حرکت s را به اندازهٔ −۲، ۰ یا +۲ تغییر می‌دهد؛ با برگرداندن دو لیوان وارونه s = ۰ می‌شود. (در مثال کتاب s = ۱ فرد بود و کار ناممکن.)"
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f1-d2-estedlal-riazi",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۲ استدلال ریاضی",
+            question = "دانش‌آموزی x² = ۲x را با تقسیم دو طرف بر x حل کرد و فقط x = ۲ را یافت. خطای او چیست؟",
+            options = listOf("باید از دو طرف جذر می‌گرفت", "x = ۲ جواب معادله نیست", "معادله جواب ندارد", "تقسیم بر x که ممکن است صفر باشد؛ ریشهٔ x = ۰ گم شد"),
+            correctIndex = 3,
+            explanation = "درستش: x² − ۲x = ۰ ⇒ x(x − ۲) = ۰ ⇒ x = ۰ یا x = ۲."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f1-d2-estedlal-riazi",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۲ استدلال ریاضی",
+            question = "ادعا: «اگر a > b آنگاه ac > bc». کدام مقدارها مثال نقض این ادعاست؟",
+            options = listOf("a = ۳، b = ۱، c = −۲", "a = ۳، b = ۱، c = ۲", "a = ۵، b = ۴، c = ۱", "a = ۲، b = ۱، c = ۱۰"),
+            correctIndex = 0,
+            explanation = "۳ > ۱ ولی ac = −۶ و bc = −۲ و −۶ > −۲ نادرست است؛ ضرب در عدد منفی جهت نامساوی را برمی‌گرداند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f1-d2-estedlal-riazi",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۱ درس ۲ استدلال ریاضی",
+            question = "عبارت «حاصل‌ضرب دو عدد حقیقی برابر مجموع آن‌هاست» به زبان نمادین کدام است؟",
+            options = listOf("x + y = ۲xy", "x/y = x + y", "xy = x + y", "xy = ۲(x + y)"),
+            correctIndex = 2,
+            explanation = "دو عدد را x و y بنامیم: حاصل‌ضرب xy و مجموع x + y است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d1-tavabe-sabet-chandzabete-hamani",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۱ توابع ثابت، چندضابطه‌ای و همانی",
+            question = "اگر {(۱، ۲a − ۱)، (۳، ۵)، (۴، b)} یک تابع ثابت باشد، a + b کدام است؟",
+            options = listOf("۵", "۳", "۱۱", "۸"),
+            correctIndex = 3,
+            explanation = "در تابع ثابت همهٔ مؤلفه‌های دوم برابرند: ۲a − ۱ = ۵ ⇒ a = ۳ و b = ۵؛ پس a + b = ۸."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d1-tavabe-sabet-chandzabete-hamani",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۱ توابع ثابت، چندضابطه‌ای و همانی",
+            question = "f(x) = ۲x − ۱ برای x < ۲ و f(x) = x² برای x ≥ ۲. مقدار f(۲) + f(۰) کدام است؟",
+            options = listOf("۴", "۳", "۲", "۵"),
+            correctIndex = 1,
+            explanation = "۲ در بازهٔ x ≥ ۲ است: f(۲) = ۴؛ ۰ در بازهٔ اول است: f(۰) = −۱. جمع = ۳."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d1-tavabe-sabet-chandzabete-hamani",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۱ توابع ثابت، چندضابطه‌ای و همانی",
+            question = "نمودار تابع ثابت f(x) = c با دامنهٔ اعداد حقیقی چه شکلی دارد؟",
+            options = listOf("خطی قائم", "نیمساز ناحیهٔ اول و سوم", "خطی افقی", "سهمی"),
+            correctIndex = 2,
+            explanation = "خروجی برای همهٔ x برابر c است، پس نمودار خط افقی y = c است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d1-tavabe-sabet-chandzabete-hamani",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۱ توابع ثابت، چندضابطه‌ای و همانی",
+            question = "نمودار تابع همانی با دامنهٔ اعداد حقیقی کدام است؟",
+            options = listOf("نیمساز ناحیهٔ اول و سوم", "نیمساز ناحیهٔ دوم و چهارم", "محور xها", "خطی افقی که از (۰، ۱) می‌گذرد"),
+            correctIndex = 0,
+            explanation = "f(x) = x هر عدد را به خودش نسبت می‌دهد؛ نمودارش خط y = x است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d1-tavabe-sabet-chandzabete-hamani",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۱ توابع ثابت، چندضابطه‌ای و همانی",
+            question = "اگر {(a، ۳)، (۴، b)، (۷، c)} تابع همانی باشد، a + b + c کدام است؟",
+            options = listOf("۱۴", "۱۱", "۷", "۱۰"),
+            correctIndex = 0,
+            explanation = "در تابع همانی ورودی و خروجی برابرند: a = ۳، b = ۴ و c = ۷؛ جمع ۱۴."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d1-tavabe-sabet-chandzabete-hamani",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۱ توابع ثابت، چندضابطه‌ای و همانی",
+            question = "دربارهٔ توابع ثابت، همانی و چندضابطه‌ای کدام گزاره درست است؟",
+            options = listOf("هر تابعی که دامنه و بردش برابر باشد همانی است", "برد تابع ثابت دست‌کم دو عضو دارد", "در تابع همانی دامنه و برد همواره برابرند", "در تابع چندضابطه‌ای بازه‌های دامنه می‌توانند هم‌پوشانی داشته باشند"),
+            correctIndex = 2,
+            explanation = "عکس گزارهٔ درست برقرار نیست: {(۱، ۲)، (۲، ۱)} دامنه و برد برابر دارد ولی همانی نیست. هم‌پوشانی بازه‌ها هم تابع بودن را از بین می‌برد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d1-tavabe-sabet-chandzabete-hamani",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۱ توابع ثابت، چندضابطه‌ای و همانی",
+            question = "هزینهٔ توقفگاه: C(n) = ۱۰۰۰ برای ۱ ≤ n ≤ ۴ و C(n) = ۲۰۰۰ برای ۵ ≤ n ≤ ۱۰. مقدار C(۴) + C(۵) کدام است؟",
+            options = listOf("۲۰۰۰", "۳۰۰۰", "۴۰۰۰", "۱۰۰۰"),
+            correctIndex = 1,
+            explanation = "۴ در بازهٔ اول است: C(۴) = ۱۰۰۰؛ ۵ در بازهٔ دوم: C(۵) = ۲۰۰۰؛ جمع ۳۰۰۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math2-f2-d1-tavabe-sabet-chandzabete-hamani",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۲ · فصل ۲ درس ۱ توابع ثابت، چندضابطه‌ای و همانی",
+            question = "کدام موقعیت با تابع ثابت مدل می‌شود؟",
+            options = listOf("هر دانش‌آموز یک کتاب می‌گیرد (تعداد کتاب برحسب تعداد دانش‌آموز)", "بلیت تا ساعت ۱۸ یک قیمت و بعد از آن قیمت دیگری دارد", "کرایه با هر کیلومتر ۴ هزار تومان زیاد می‌شود", "قیمت یک لیتر شیر در همهٔ ساعت‌های یک روز ۲۰ هزار تومان است"),
+            correctIndex = 3,
+            explanation = "خروجی برای همهٔ ورودی‌ها یکی است ⇒ ثابت. گزینهٔ کتاب‌ها همانی و گزینهٔ بلیت چندضابطه‌ای است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d3-charkhe-amar",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۳ چرخهٔ آمار",
+            question = "ترتیب درست گام‌های چرخهٔ آمار کدام است؟",
+            options = listOf("طرح و برنامه‌ریزی ← بیان مسئله ← گردآوری داده‌ها ← تحلیل ← نتیجه‌گیری", "بیان مسئله ← گردآوری داده‌ها ← طرح و برنامه‌ریزی ← تحلیل ← نتیجه‌گیری", "بیان مسئله ← طرح و برنامه‌ریزی ← گردآوری داده‌ها ← تحلیل ← بحث و نتیجه‌گیری", "گردآوری داده‌ها ← بیان مسئله ← تحلیل ← طرح و برنامه‌ریزی ← نتیجه‌گیری"),
+            correctIndex = 2,
+            explanation = "پنج گام کتاب به همین ترتیب است: اول مسئله شفاف می‌شود، بعد روش طراحی، سپس داده جمع و تحلیل و در پایان تفسیر می‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d3-charkhe-amar",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۳ چرخهٔ آمار",
+            question = "کنار گذاشتن پاسخ «۳۰ ساعت استفاده از گوشی در روز» در کدام گام چرخهٔ آمار انجام می‌شود؟",
+            options = listOf("گردآوری داده‌ها (پاک‌سازی)", "بیان مسئله", "طرح و برنامه‌ریزی", "بحث و نتیجه‌گیری"),
+            correctIndex = 0,
+            explanation = "در گام گردآوری از درستی داده‌ها مطمئن می‌شویم و پاسخ‌های ناممکن (بیش از ۲۴ ساعت) را کنار می‌گذاریم."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d3-charkhe-amar",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۳ چرخهٔ آمار",
+            question = "داده‌ها: ۲، ۳، ۳، ۴، ۵، ۴۸. کدام معیار گرایش به مرکز نمایندهٔ بهتری است؟",
+            options = listOf("میانگین، چون همهٔ داده‌ها را به کار می‌برد", "میانگین، چون از میانه بزرگ‌تر است", "هیچ معیار مرکزی معنا ندارد", "میانه، چون دادهٔ ۴۸ دورافتاده است"),
+            correctIndex = 3,
+            explanation = "میانگین (حدود ۱۰٫۸) زیر اثر دادهٔ دورافتاده بالا رفته، ولی میانه (۳٫۵) نمایندهٔ بیشتر داده‌هاست."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d3-charkhe-amar",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۳ چرخهٔ آمار",
+            question = "وقتی داده‌های یک متغیر کمّی دورافتاده دارند، کتاب کدام نمودار را مطمئن‌ترین می‌داند؟",
+            options = listOf("نمودار دایره‌ای", "نمودار جعبه‌ای", "نمودار میله‌ای با میلهٔ خطا", "نمودار راداری"),
+            correctIndex = 1,
+            explanation = "با دادهٔ دورافتاده میانه و دامنهٔ میان‌چارکی گزارش می‌شود و نمودار جعبه‌ای همین‌ها را نشان می‌دهد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d3-charkhe-amar",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۳ چرخهٔ آمار",
+            question = "چرا این فرایند «چرخه» نامیده می‌شود؟",
+            options = listOf("چون داده‌ها همیشه با نمودار دایره‌ای نمایش داده می‌شوند", "چون نتیجه‌گیری اغلب پرسش تازه‌ای می‌سازد و دوباره از بیان مسئله شروع می‌کنیم", "چون گام‌ها را می‌توان به هر ترتیبی انجام داد", "چون فقط یک بار و بدون بازگشت انجام می‌شود"),
+            correctIndex = 1,
+            explanation = "پاسخ هر پژوهش پرسش‌های تازه می‌آورد و کیفیت هر گام بر گام‌های دیگر اثر می‌گذارد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d3-charkhe-amar",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۳ چرخهٔ آمار",
+            question = "تعداد قبولی‌های مدرسه‌ای از ۲ به ۶ نفر رسیده است. درصد تغییر کدام است؟",
+            options = listOf("۳۰۰٪", "۴٪", "۶۶٪", "۲۰۰٪"),
+            correctIndex = 3,
+            explanation = "درصد تغییر = (۶ − ۲)/۲ × ۱۰۰ = ۲۰۰٪؛ درصد بزرگ روی پایهٔ کوچک می‌تواند گمراه‌کننده باشد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d3-charkhe-amar",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۳ چرخهٔ آمار",
+            question = "پژوهشگری نتیجهٔ نظرسنجی یک مدرسه را به همهٔ دانش‌آموزان کشور تعمیم داده است. اشکال در کدام گام است؟",
+            options = listOf("بحث و نتیجه‌گیری (تعمیم نابجا)", "گردآوری داده‌ها", "بیان مسئله", "تحلیل داده‌ها"),
+            correctIndex = 0,
+            explanation = "نتایج فقط برای همان جامعه و همان شرایط معتبرند و نباید بی‌دلیل تعمیم داده شوند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f1-d3-charkhe-amar",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۱ درس ۳ چرخهٔ آمار",
+            question = "بی‌نام بودن (محرمانه بودن) پرسش‌نامه چه فایده‌ای دارد؟",
+            options = listOf("تحلیل داده‌ها کوتاه‌تر می‌شود", "دیگر به نمونه‌گیری نیازی نیست", "پاسخ‌ها به واقعیت نزدیک‌تر می‌شوند", "میانگین پاسخ‌ها بزرگ‌تر می‌شود"),
+            correctIndex = 2,
+            explanation = "پاسخ‌دهنده وقتی شناخته نشود راحت‌تر واقعیت را می‌گوید."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f2-d1-modelsazi-donbale",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۱ مدل‌سازی و دنباله",
+            question = "جملهٔ پنجم دنبالهٔ aₙ = ۲n + ۳ کدام است؟",
+            options = listOf("۱۰", "۸", "۲۵", "۱۳"),
+            correctIndex = 3,
+            explanation = "a₅ = ۲ × ۵ + ۳ = ۱۳."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f2-d1-modelsazi-donbale",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۱ مدل‌سازی و دنباله",
+            question = "رابطهٔ بازگشتی کامل دنبالهٔ ۲، ۶، ۱۸، ۵۴، … کدام است؟",
+            options = listOf("aₙ₊₁ = aₙ + ۴ و a₁ = ۲", "aₙ₊₁ = ۳aₙ و a₁ = ۲", "aₙ₊₁ = ۳aₙ بدون جملهٔ اول", "aₙ = ۲n"),
+            correctIndex = 1,
+            explanation = "هر جمله ۳ برابر قبلی است و رابطهٔ بازگشتی فقط همراه با جملهٔ اول دنباله را یکتا مشخص می‌کند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f2-d1-modelsazi-donbale",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۱ مدل‌سازی و دنباله",
+            question = "جملهٔ عمومی دنبالهٔ ۵، ۸، ۱۱، ۱۴، … کدام است؟",
+            options = listOf("aₙ = ۵n", "aₙ = n + ۳", "aₙ = ۳n + ۲", "aₙ = ۳n + ۵"),
+            correctIndex = 2,
+            explanation = "هر جمله ۳ تا بیشتر از قبلی است؛ با n = ۱: ۳ + ۲ = ۵ و با n = ۴: ۱۲ + ۲ = ۱۴."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f2-d1-modelsazi-donbale",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۱ مدل‌سازی و دنباله",
+            question = "در دنبالهٔ فیبوناچی (a₁ = a₂ = ۱ و aₙ₊₂ = aₙ₊₁ + aₙ) جملهٔ هشتم کدام است؟",
+            options = listOf("۲۱", "۱۳", "۳۴", "۱۶"),
+            correctIndex = 0,
+            explanation = "۱، ۱، ۲، ۳، ۵، ۸، ۱۳، ۲۱؛ جملهٔ هشتم ۲۱ است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f2-d1-modelsazi-donbale",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۱ مدل‌سازی و دنباله",
+            question = "دامنهٔ کدام مدل زیرمجموعه‌ای از اعداد طبیعی است؟",
+            options = listOf("تعداد مسافران پیاده‌شده در ایستگاه nام مترو", "دمای اتاق در هر لحظه", "رنگ چراغ راهنمایی در لحظهٔ t", "مساحت دایره برحسب شعاع"),
+            correctIndex = 0,
+            explanation = "وقتی پاسخ به «مرحله یا ایستگاه nام» بستگی دارد دامنه از اعداد طبیعی است؛ بقیه در هر لحظه یا هر عدد مثبت تعریف می‌شوند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f2-d1-modelsazi-donbale",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۱ مدل‌سازی و دنباله",
+            question = "در مدل چراغ راهنمایی کتاب (سبز ۲۵، زرد ۵ و قرمز ۱۵ ثانیه؛ سبز = ۱، زرد = ۲، قرمز = ۳) مقدار f(۴۰) کدام است؟",
+            options = listOf("۱", "۲", "۳", "۴۰"),
+            correctIndex = 2,
+            explanation = "۳۰ ≤ ۴۰ < ۴۵ است، پس چراغ قرمز و f(۴۰) = ۳."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f2-d1-modelsazi-donbale",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۱ مدل‌سازی و دنباله",
+            question = "اگر aₙ₊₁ = aₙ + ۲n و a₁ = ۳ باشد، a₄ کدام است؟",
+            options = listOf("۹", "۱۵", "۱۳", "۱۱"),
+            correctIndex = 1,
+            explanation = "a₂ = ۳ + ۲ = ۵، a₃ = ۵ + ۴ = ۹، a₄ = ۹ + ۶ = ۱۵."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f2-d1-modelsazi-donbale",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۲ درس ۱ مدل‌سازی و دنباله",
+            question = "نمودار یک دنباله چه ویژگی‌ای دارد؟",
+            options = listOf("خطی پیوسته", "منحنی بسته", "نقطه‌هایی با طول منفی", "نقطه‌های جدای (n، aₙ) که نباید به هم وصل شوند"),
+            correctIndex = 3,
+            explanation = "دامنهٔ دنباله اعداد طبیعی است؛ پس نمودار فقط نقطه‌های جدا با طول ۱، ۲، ۳، … است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d3-tabe-nemayi",
+            subjectId = "math",
+            number = 1,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۳ تابع نمایی",
+            question = "کدام تابع نمایی است؟",
+            options = listOf("y = (−۳)ˣ", "y = ۱ˣ", "y = (۰٫۳)ˣ", "y = x³"),
+            correctIndex = 2,
+            explanation = "پایهٔ تابع نمایی باید مثبت و مخالف ۱ باشد و متغیر در نما. x³ توانی است، نه نمایی."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d3-tabe-nemayi",
+            subjectId = "math",
+            number = 2,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۳ تابع نمایی",
+            question = "برد تابع y = ۵ˣ کدام است؟",
+            options = listOf("اعداد حقیقی مثبت", "همهٔ اعداد حقیقی", "اعداد بزرگ‌تر یا مساوی ۱", "اعداد صحیح مثبت"),
+            correctIndex = 0,
+            explanation = "تابع نمایی از ℝ به ℝ⁺ است؛ خروجی همیشه مثبت است و نمودار محور x را قطع نمی‌کند."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d3-tabe-nemayi",
+            subjectId = "math",
+            number = 3,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۳ تابع نمایی",
+            question = "حاصل ۲⁻³ کدام است؟",
+            options = listOf("−۸", "−۶", "۸", "۱/۸"),
+            correctIndex = 3,
+            explanation = "توان منفی یعنی معکوس: ۲⁻³ = ۱/۲³ = ۱/۸؛ عدد منفی نمی‌شود."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d3-tabe-nemayi",
+            subjectId = "math",
+            number = 4,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۳ تابع نمایی",
+            question = "سرمایهٔ ۲۰ میلیون تومانی با سود سالانهٔ ۱۰٪ رشد نمایی دارد. موجودی پس از ۲ سال چقدر است؟",
+            options = listOf("۲۴ میلیون تومان", "۲۴٫۲ میلیون تومان", "۲۲ میلیون تومان", "۴۰ میلیون تومان"),
+            correctIndex = 1,
+            explanation = "f(t) = c(۱ + r)ᵗ = ۲۰ × ۱٫۱² = ۲۰ × ۱٫۲۱ = ۲۴٫۲. عدد ۲۴ حاصل رشد خطی است."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d3-tabe-nemayi",
+            subjectId = "math",
+            number = 5,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۳ تابع نمایی",
+            question = "جمعیتی ۱۰۰۰ نفری سالانه ۲۰٪ کاهش می‌یابد (زوال نمایی). جمعیت پس از ۲ سال؟",
+            options = listOf("۶۰۰ نفر", "۶۴۰ نفر", "۸۰۰ نفر", "۹۶۰ نفر"),
+            correctIndex = 1,
+            explanation = "f(t) = c(۱ − r)ᵗ = ۱۰۰۰ × ۰٫۸² = ۱۰۰۰ × ۰٫۶۴ = ۶۴۰."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d3-tabe-nemayi",
+            subjectId = "math",
+            number = 6,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۳ تابع نمایی",
+            question = "تابع y = (½)ˣ کدام ویژگی را دارد؟",
+            options = listOf("صعودی است و از نقطهٔ (۰، ۱) می‌گذرد", "نزولی است و از مبدأ می‌گذرد", "تابع ثابت است", "نزولی است و از نقطهٔ (۰، ۱) می‌گذرد"),
+            correctIndex = 3,
+            explanation = "برای ۰ < a < ۱ تابع نمایی نزولی است و چون a⁰ = ۱، نمودار از (۰، ۱) می‌گذرد."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d3-tabe-nemayi",
+            subjectId = "math",
+            number = 7,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۳ تابع نمایی",
+            question = "یک سلول بنیادی در هر مرحله دو برابر می‌شود. پس از چند مرحله ۵۱۲ سلول داریم؟",
+            options = listOf("۹", "۸", "۱۰", "۲۵۶"),
+            correctIndex = 0,
+            explanation = "تعداد پس از n مرحله ۲ⁿ است و ۲⁹ = ۵۱۲."
+        ),
+        LessonPracticeQuestion(
+            lessonId = "math3-f3-d3-tabe-nemayi",
+            subjectId = "math",
+            number = 8,
+            sourceTag = "ریاضی و آمار ۳ · فصل ۳ درس ۳ تابع نمایی",
+            question = "نمودار y = (⅓)ˣ نسبت به نمودار y = ۳ˣ چه وضعی دارد؟",
+            options = listOf("قرینهٔ آن نسبت به محور xهاست", "همان نمودار است", "قرینهٔ آن نسبت به محور yهاست", "سه واحد پایین‌تر از آن است"),
+            correctIndex = 2,
+            explanation = "نمودار (۱/a)ˣ قرینهٔ aˣ نسبت به محور y است، چون (۱/۳)ˣ = ۳⁻ˣ."
         )
     )
 }
