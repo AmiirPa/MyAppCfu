@@ -4063,8 +4063,8 @@ private fun Arabic14SighaGraphicalTableFigureBody(accentColor: Color) {
         )
     }
 
-    // «جدول / نمای نموداری»: جدول موجود پیش‌فرض است؛ نمای نموداری همان ردیف‌ها را با آدمک‌های جنسیت‌دار نشان می‌دهد.
-    var sighaDiagramView by rememberSaveable { mutableStateOf(false) }
+    // «جدول / نمای نموداری»: نمای نموداری (آدمک‌های جنسیت‌دار) پیش‌فرض است؛ جدول موجود یک لمس دورتر می‌ماند.
+    var sighaDiagramView by rememberSaveable { mutableStateOf(true) }
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("arabic_14_sigha_view_toggle"),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -4269,7 +4269,7 @@ private fun Arabic14SighaGraphicalTableFigureBody(accentColor: Color) {
                                     Surface(
                                         color = r.roomColor,
                                         shape = CircleShape,
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(28.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Text(
@@ -4344,7 +4344,7 @@ private fun Arabic14SighaGraphicalTableFigureBody(accentColor: Color) {
                                     Surface(
                                         color = r.roomColor,
                                         shape = CircleShape,
-                                        modifier = Modifier.size(22.dp)
+                                        modifier = Modifier.size(28.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Text(
@@ -6490,7 +6490,7 @@ private fun FifteenChartFamiliesGalleryCardFigureBody(
                             Text(
                                 text = "${item.id}. ${item.nameFa}",
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                fontSize = 12.sp
+                                fontSize = 14.sp
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
