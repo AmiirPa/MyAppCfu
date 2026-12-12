@@ -19,6 +19,15 @@ object ArabicScript {
 
     fun isHarakat(c: Char): Boolean = c in '\u064B'..'\u0652' || c == '\u0670'
 
+    /**
+     * هر نشانهٔ ترکیبی خط عربی (حرکات، همزهٔ بالا/پایین «ٔ ٕ»، مد «ٓ»، نشانه‌های قرآنی).
+     * این‌ها همیشه جزو کلمهٔ حرف پیش از خودشان‌اند تا مرز قلم/اندازه هرگز بین حرف و نشانه‌اش نیفتد
+     * (وگرنه نشانه با قلم دیگری جدا از حرف کشیده می‌شود و پیوستگی حروف می‌شکند).
+     */
+    fun isCombiningMark(c: Char): Boolean =
+        c in '\u0610'..'\u061A' || c in '\u064B'..'\u065F' || c == '\u0670' ||
+            c in '\u06D6'..'\u06DC' || c in '\u06DF'..'\u06E4' || c in '\u06E7'..'\u06E8' || c in '\u06EA'..'\u06ED'
+
     /** حرف خط عربی/فارسی (بدون حرکات). */
     fun isArabicScriptLetter(c: Char): Boolean =
         c in '\u0621'..'\u064A' || c in '\u0671'..'\u06D3' || c == '\u0640' || c in '\u06FA'..'\u06FF'
@@ -28,7 +37,7 @@ object ArabicScript {
     private const val PERSIAN_ONLY = "پچژگ"
     private const val GAP = " \u00A0،؛؟.!:«»()[]-–\u200F\u200E"
 
-    private fun isWordChar(c: Char) = isArabicScriptLetter(c) || isHarakat(c) || c == '\u200C'
+    private fun isWordChar(c: Char) = isArabicScriptLetter(c) || isCombiningMark(c) || c == '\u200C'
 
     /** کلمه حرف مخصوص عربی دارد و حرف ویژهٔ فارسی ندارد. */
     fun isArabicOnlyWord(w: String): Boolean =
@@ -111,6 +120,37 @@ object ArabicScript {
         return all.filter { r ->
             r.isVerse || !persianText || ((r.start until r.end).count { i -> isHarakat(text[i]) } >= 2 || (r.start until r.end).any { i -> text[i] in STRONG_ARABIC })
         }
+    }
+
+    /**
+     * بازهٔ [start, end) را طوری گسترش می‌دهد که هیچ مرز سبکی (رنگ، وزن، قلم) بین حرف و نشانه‌های ترکیبی‌اش
+     * نیفتد: نشانه‌های پس از end جزو بازه می‌شوند و اگر start روی نشانه باشد، حرف پیش از آن هم می‌آید.
+     */
+    fun expandOverMarks(text: CharSequence, start: Int, end: Int): Pair<Int, Int> {
+        var s = start.coerceIn(0, text.length)
+        var e = end.coerceIn(s, text.length)
+        while (s > 0 && s < text.length && isCombiningMark(text[s])) s--
+        while (e < text.length && isCombiningMark(text[e])) e++
+        return s to e
+    }
+
+    /**
+     * کلمه‌هایی (حروف خط عربی/فارسی + نشانه‌ها) که دست‌کم یک نشانهٔ ترکیبی دارند، مثل «بَ» یا «بِ» در برچسب شکل‌ها.
+     * هر بازه کل کلمه است، پس مرزش هرگز بین حرف و نشانه نمی‌افتد.
+     */
+    fun markedWordRanges(text: String): List<IntRange> {
+        val out = ArrayList<IntRange>()
+        var i = 0
+        val n = text.length
+        while (i < n) {
+            if (isWordChar(text[i]) && text[i] != '\u200C') {
+                val s = i
+                var marks = false
+                while (i < n && isWordChar(text[i])) { if (isCombiningMark(text[i])) marks = true; i++ }
+                if (marks) out.add(s until i)
+            } else i++
+        }
+        return out
     }
 
     /** آیا متن دست‌کم یک تکهٔ عربی دارد؟ */

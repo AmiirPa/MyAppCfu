@@ -32,8 +32,8 @@ import com.example.ui.theme.DiacriticsColorPalette
  */
 
 object ArabicNaskh {
-    /** قلم عربی پیش‌فرض وقتی فونتی داده نشده: فونت گوشی (قلم خود اندروید). */
-    val family: FontFamily get() = FontFamily.Default
+    /** قلم عربی پیش‌فرض وقتی فونتی داده نشده: قلم نسخ خود اندروید (حرف و حرکت در یک قلم؛ نه شهرزاد). */
+    val family: FontFamily get() = com.example.ui.calm.reading.SystemArabicFont.family
 
     /** شهرزاد جدید (SIL Scheherazade New، مجوز OFL)؛ هنوز در برنامه هست و از «فونت عبارات عربی» انتخاب می‌شود. */
     val scheherazadeNew: FontFamily by lazy(LazyThreadSafetyMode.PUBLICATION) {
@@ -101,7 +101,9 @@ data class ReadingDecor(
     /** فونت آیه‌های داخل ﴿﴾؛ null = همان [arabicFamily]. */
     val verseFamily: FontFamily? = null,
     /** اندازهٔ جدای متن عربی نسبت به متن فارسی کنارش. */
-    val arabicTextScale: Float = 1.12f
+    val arabicTextScale: Float = 1.12f,
+    /** «حرکات رنگی» فقط با قلم عربیِ مخصوص (ArabicFontSpec.marksColorSafe)؛ وگرنه حرکات هم‌رنگ متن. */
+    val marksColorSafe: Boolean = false
 )
 
 /** قلم نسخ برای عربیِ حرکت‌دار + رنگ حرکات (اگر «حرکات رنگی» روشن باشد). */
@@ -116,10 +118,14 @@ fun AnnotatedString.Builder.applyArabicDecor(text: String, decor: ReadingDecor) 
             r.end
         )
     }
-    if (decor.coloredHarakat) {
-        for (idx in text.indices) {
-            val c = text[idx]
-            if (isHarakat(c)) addStyle(SpanStyle(color = decor.palette.colorForDiacritic(c, decor.isDark)), idx, idx + 1)
+    // رنگ جدای حرکت فقط داخل تکه‌های عربی و فقط با قلم عربیِ مخصوص؛ با قلم برنامه/گوشی رنگ جدا
+    // حرف و حرکتش را دو تکه می‌کشد و پیوستگی حروف می‌شکند، پس آنجا حرکات هم‌رنگ متن می‌مانند.
+    if (decor.coloredHarakat && decor.marksColorSafe) {
+        for (r in com.example.ui.calm.reading.ArabicScript.runs(text)) {
+            for (idx in r.start until r.end) {
+                val c = text[idx]
+                if (isHarakat(c)) addStyle(SpanStyle(color = decor.palette.colorForDiacritic(c, decor.isDark)), idx, idx + 1)
+            }
         }
     }
 }

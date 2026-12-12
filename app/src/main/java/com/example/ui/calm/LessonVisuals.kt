@@ -412,9 +412,15 @@ internal fun parseFlowDiagram(raw: String): FlowDiagram? {
  * کارت نمودار گام: اگر متن نمودار جریانی باشد، با گره‌ها و پیکان‌های رسم‌شده نمایش داده می‌شود؛
  * وگرنه (جدول، کادر، فرمول) همان نمایشگر هوشمند قبلی داخل قاب کارت.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LessonDiagramCard(rawText: String, modifier: Modifier = Modifier) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { LessonDiagramCardFigureBody(rawText = rawText, modifier = modifier) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LessonDiagramCardFigureBody(rawText: String, modifier: Modifier = Modifier) {
     val accent = lessonPartAccent(LessonPart.DIAGRAM)
     val flow = remember(rawText) { runCatching { parseFlowDiagram(rawText) }.getOrNull() }
     if (flow == null) {

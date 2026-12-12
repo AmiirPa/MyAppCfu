@@ -102,6 +102,12 @@ private fun Color.luminanceApprox(): Float = 0.2126f * red + 0.7152f * green + 0
  */
 @Composable
 fun LessonFigureCard(figure: LessonFigure, modifier: Modifier = Modifier) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { LessonFigureCardFigureBody(figure = figure, modifier = modifier) }
+}
+
+@Composable
+private fun LessonFigureCardFigureBody(figure: LessonFigure, modifier: Modifier = Modifier) {
     val doc = remember(figure.svg) { runCatching { MiniSvg.parse(figure.svg) }.getOrNull() }
     val cs = MaterialTheme.colorScheme
     val dark = cs.surface.luminanceApprox() < 0.5f
@@ -213,6 +219,15 @@ fun InlineAnimatedSvgDiagram(
     svg: String,
     modifier: Modifier = Modifier
 ) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { InlineAnimatedSvgDiagramFigureBody(svg = svg, modifier = modifier) }
+}
+
+@Composable
+private fun InlineAnimatedSvgDiagramFigureBody(
+    svg: String,
+    modifier: Modifier = Modifier
+) {
     val doc = remember(svg) { runCatching { MiniSvg.parse(svg) }.getOrNull() }
     val cs = MaterialTheme.colorScheme
     if (doc != null) {
@@ -232,6 +247,18 @@ fun InlineAnimatedSvgDiagram(
  */
 @Composable
 fun InlineAnimatedSvgDiagramCard(
+    title: String,
+    subtitle: String = "",
+    svg: String,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+    modifier: Modifier = Modifier
+) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { InlineAnimatedSvgDiagramCardFigureBody(title = title, subtitle = subtitle, svg = svg, accentColor = accentColor, modifier = modifier) }
+}
+
+@Composable
+private fun InlineAnimatedSvgDiagramCardFigureBody(
     title: String,
     subtitle: String = "",
     svg: String,
@@ -321,6 +348,8 @@ fun InlineAnimatedSvgDiagramCard(
 fun MiniSvgImage(doc: MiniSvg.Doc, modifier: Modifier = Modifier) {
     val palette = rememberFigurePalette()
     val measurer = rememberTextMeasurer()
+    // برچسب‌های SVG با قلم کارت (تنظیمات › «فونت شکل‌ها و نمودارها»؛ پیش‌فرض همان قلم برنامه)
+    val textFamily = MaterialTheme.typography.bodyMedium.fontFamily
     val density = LocalDensity.current
     val reduceMotion = com.example.ui.calm.art.reduceMotion()
     var timeSec by remember(doc) { mutableFloatStateOf(0f) }
@@ -342,7 +371,7 @@ fun MiniSvgImage(doc: MiniSvg.Doc, modifier: Modifier = Modifier) {
             scale(s, s, pivot = Offset.Zero)
             translate(-doc.minX, -doc.minY)
         }) {
-            val ctx = RenderCtx(palette, measurer, density, t, pathCache)
+            val ctx = RenderCtx(palette, measurer, density, t, pathCache, textFamily)
             drawChildren(doc.root, ctx, Inherited())
         }
     }
@@ -353,7 +382,8 @@ private class RenderCtx(
     val measurer: TextMeasurer,
     val density: Density,
     val t: Float,
-    val pathCache: HashMap<String, Path>
+    val pathCache: HashMap<String, Path>,
+    val fontFamily: androidx.compose.ui.text.font.FontFamily? = null
 )
 
 private data class Inherited(
@@ -615,9 +645,11 @@ private fun DrawScope.drawSvgText(n: MiniSvg.Node, inh: Inherited, ctx: RenderCt
         color = color.copy(alpha = (color.alpha * inh.fillOpacity * inh.opacity).coerceIn(0f, 1f)),
         fontSize = fontSizeSp,
         fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+        fontFamily = ctx.fontFamily,
         textAlign = TextAlign.Start
     )
-    val layout = ctx.measurer.measure(text, style)
+    // حرف و حرکتش با یک قلم (با فونت گوشی: قلم نسخ اندروید برای کلمه‌های حرکت‌دار)
+    val layout = ctx.measurer.measure(com.example.ui.calm.reading.SystemArabicFont.shapeMarkedWords(text, ctx.fontFamily), style)
     val w = layout.size.width.toFloat()
     val left = when (inh.textAnchor) {
         "middle" -> x - w / 2f

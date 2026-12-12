@@ -110,6 +110,15 @@ fun LessonInteractiveVisualCard(
     lesson: ZeroLesson,
     subjectColor: Color
 ) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { LessonInteractiveVisualCardFigureBody(lesson = lesson, subjectColor = subjectColor) }
+}
+
+@Composable
+private fun LessonInteractiveVisualCardFigureBody(
+    lesson: ZeroLesson,
+    subjectColor: Color
+) {
     val resolvedSubjectId = if (
         lesson.subjectId.equals("arooz", ignoreCase = true) ||
         lesson.id.contains("arooz", ignoreCase = true) ||
@@ -144,6 +153,17 @@ fun WorkedExampleVisualDiagram(
     example: com.example.data.curriculum.WorkedExample,
     accentColor: Color
 ) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { WorkedExampleVisualDiagramFigureBody(lesson = lesson, exampleIndex = exampleIndex, example = example, accentColor = accentColor) }
+}
+
+@Composable
+private fun WorkedExampleVisualDiagramFigureBody(
+    lesson: ZeroLesson,
+    exampleIndex: Int,
+    example: com.example.data.curriculum.WorkedExample,
+    accentColor: Color
+) {
     val resolvedSubjectId = if (
         lesson.subjectId.equals("arooz", ignoreCase = true) ||
         lesson.id.contains("arooz", ignoreCase = true) ||
@@ -164,9 +184,20 @@ fun WorkedExampleVisualDiagram(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LessonInteractiveVisualCard(
+    lessonId: String,
+    subjectId: String,
+    accentColor: Color,
+    lessonTitle: String = ""
+) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { LessonInteractiveVisualCardFigureBody(lessonId = lessonId, subjectId = subjectId, accentColor = accentColor, lessonTitle = lessonTitle) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LessonInteractiveVisualCardFigureBody(
     lessonId: String,
     subjectId: String,
     accentColor: Color,
@@ -3751,6 +3782,16 @@ fun SubjectGraphicalMasterTable(
     lessonId: String = "",
     accentColor: Color
 ) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { SubjectGraphicalMasterTableFigureBody(subjectId = subjectId, lessonId = lessonId, accentColor = accentColor) }
+}
+
+@Composable
+private fun SubjectGraphicalMasterTableFigureBody(
+    subjectId: String,
+    lessonId: String = "",
+    accentColor: Color
+) {
     if (subjectId == "arabic") {
         Arabic14SighaGraphicalTable(accentColor = accentColor)
         return
@@ -3958,6 +3999,12 @@ fun SubjectGraphicalMasterTable(
  */
 @Composable
 fun Arabic14SighaGraphicalTable(accentColor: Color) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { Arabic14SighaGraphicalTableFigureBody(accentColor = accentColor) }
+}
+
+@Composable
+private fun Arabic14SighaGraphicalTableFigureBody(accentColor: Color) {
     var selectedRootIdx by remember { mutableIntStateOf(0) }
     var selectedRoomFilter by remember { mutableIntStateOf(0) } // 0=همه، 1=غایب، 2=مخاطب، 3=متکلم
     var compactGridView by remember { mutableStateOf(true) }
@@ -4355,9 +4402,19 @@ fun Arabic14SighaGraphicalTable(accentColor: Color) {
 /**
  * Reusable Graphical Tree Diagram (نمودار درختی) for every subject.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SubjectGraphicalMasterTree(
+    subjectId: String,
+    lessonId: String = "",
+    accentColor: Color
+) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { SubjectGraphicalMasterTreeFigureBody(subjectId = subjectId, lessonId = lessonId, accentColor = accentColor) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SubjectGraphicalMasterTreeFigureBody(
     subjectId: String,
     lessonId: String = "",
     accentColor: Color
@@ -5522,6 +5579,20 @@ fun WorkedExampleVisualDiagram(
     trapAlert: String,
     accentColor: Color
 ) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { WorkedExampleVisualDiagramFigureBody(lessonId = lessonId, subjectId = subjectId, exampleIndex = exampleIndex, question = question, solution = solution, trapAlert = trapAlert, accentColor = accentColor) }
+}
+
+@Composable
+private fun WorkedExampleVisualDiagramFigureBody(
+    lessonId: String,
+    subjectId: String,
+    exampleIndex: Int,
+    question: String,
+    solution: String,
+    trapAlert: String,
+    accentColor: Color
+) {
     var activeNode by remember(lessonId, exampleIndex) { mutableIntStateOf(0) }
 
     val solutionSteps = remember(solution) {
@@ -5853,6 +5924,15 @@ fun WorkedExampleVisualDiagram(
  */
 @Composable
 fun SlowLearnerSuperMethodCard(
+    lesson: ZeroLesson,
+    accentColor: Color
+) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { SlowLearnerSuperMethodCardFigureBody(lesson = lesson, accentColor = accentColor) }
+}
+
+@Composable
+private fun SlowLearnerSuperMethodCardFigureBody(
     lesson: ZeroLesson,
     accentColor: Color
 ) {
@@ -6247,9 +6327,17 @@ data class ChartFamilyInfo(
     val color: Color
 )
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FifteenChartFamiliesGalleryCard(
+    modifier: Modifier = Modifier
+) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { FifteenChartFamiliesGalleryCardFigureBody(modifier = modifier) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FifteenChartFamiliesGalleryCardFigureBody(
     modifier: Modifier = Modifier
 ) {
     val chartFamilies = remember {

@@ -66,6 +66,12 @@ import com.example.data.memorization.MemoTable
 
 @Composable
 fun MemoFigureView(figure: MemoFigure, modifier: Modifier = Modifier, zoomable: Boolean = true) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { MemoFigureViewFigureBody(figure = figure, modifier = modifier, zoomable = zoomable) }
+}
+
+@Composable
+private fun MemoFigureViewFigureBody(figure: MemoFigure, modifier: Modifier = Modifier, zoomable: Boolean = true) {
     var full by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)

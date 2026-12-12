@@ -159,6 +159,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
         }
 
         item(key = "arabic_font") { com.example.ui.calm.reading.ArabicFontSettingsCard() }
+        item(key = "figure_font") { com.example.ui.calm.reading.FigureFontSettingsCard() }
 
         // ───────── درس و مطالعه ─────────
         item(key = "study") {
@@ -178,7 +179,7 @@ fun CalmSettingsScreen(nav: CalmNavigator) {
                     range = 30f..300f,
                     steps = 17
                 ) { controller.updateDailyStudyGoalMinutes((it / 15f).roundToInt() * 15) }
-                SwitchRow("اعراب رنگی", "فتحه، کسره، ضمه و … هر کدام یک رنگ (عربی و قرآن)", controller.isColoredDiacriticsEnabled, "switch_colored_harakat") { controller.updateColoredDiacritics(it) }
+                SwitchRow("اعراب رنگی", "فتحه، کسره، ضمه و … هر کدام یک رنگ (عربی و قرآن؛ با یک فونت عربی جدا در «فونت عبارات عربی»)", controller.isColoredDiacriticsEnabled, "switch_colored_harakat") { controller.updateColoredDiacritics(it) }
                 SwitchRow("هایلایت نکته‌های مهم", "پس‌زمینهٔ ملایم برای خط‌های «نکته»", controller.isHighlighterEnabled, "switch_highlighter") { controller.updateHighlighter(it) }
                 SwitchRow("خط زیر نکته‌های مهم", "یک خط صاف و تمیز زیر مطالب خیلی مهم (بدون کادر رنگی پشتش)", controller.isUnderlineKeyPointsEnabled, "switch_underline") { controller.updateUnderlineKeyPoints(it) }
                 SwitchRow("«اول این‌ها رو بلد باش» بالای درس", "پیش‌نیازها و اصطلاح‌های لازم پیش از شروع", controller.showPrerequisitesBeforeLesson, "switch_prereq") { controller.updateShowPrerequisitesBeforeLesson(it) }

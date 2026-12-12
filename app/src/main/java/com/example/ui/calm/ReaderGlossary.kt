@@ -150,10 +150,11 @@ fun AnnotatedString.withGlossaryTerms(
         while (true) {
             val i = src.indexOf(term, from)
             if (i < 0) break
-            val r = i until (i + term.length)
+            // حرکت‌های پس از اصطلاح (مثل «كتبَ») جزو بازه می‌شوند تا مرز سبک بین حرف و حرکتش نیفتد
+            val r = i until com.example.ui.calm.reading.ArabicScript.expandOverMarks(src, i, i + term.length).second
             // مرز واژه: پیش و پس از اصطلاح حرف فارسی/عربی نچسبیده باشد (تا «مسند» داخل «مسندالیه» علامت نخورد)
-            val beforeOk = i == 0 || !src[i - 1].isLetter()
-            val afterIdx = i + term.length
+            val beforeOk = i == 0 || !(src[i - 1].isLetter() || com.example.ui.calm.reading.ArabicScript.isCombiningMark(src[i - 1]))
+            val afterIdx = r.last + 1
             val afterOk = afterIdx >= src.length || !src[afterIdx].isLetter() || src[afterIdx] == '\u200C'
             if (beforeOk && afterOk && taken.none { it.first <= r.last && r.first <= it.last } &&
                 styledTaken.none { it.first <= r.last && r.first <= it.last }) {
