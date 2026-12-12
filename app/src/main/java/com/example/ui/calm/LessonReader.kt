@@ -1990,6 +1990,9 @@ private fun WashLessonReaderBody(
             )
         },
         section = { i ->
+            // redesign-wash: لایهٔ مبتدی + نمودار توضیحی + «حفظ کن» بالای مقدمه (داده‌های افزوده؛ متن درس دست‌نخورده).
+            // اشتباه در «حفظ کن» از همان مسیر موجود (ثبت نتیجهٔ مینی‌چک ← موتور تطبیقی و صف مرور) ثبت می‌شود.
+            if (i == 0) com.example.ui.wash.WashLessonDiagram(lesson, onRecallMiss = { viewModel.recordMiniCheckAttempt(lesson, false) })
             when (val s = sections.getOrNull(i)) {
                 null -> Unit
                 LessonSection.Intro -> IntroSection(
@@ -2008,6 +2011,7 @@ private fun WashLessonReaderBody(
             }
         },
         focusText = {
+            com.example.ui.wash.WashLessonDiagram(lesson, onRecallMiss = { viewModel.recordMiniCheckAttempt(lesson, false) })
             WashFocusLessonText(lesson)
             if (sections.any { it == LessonSection.Check }) {
                 Spacer(Modifier.height(16.dp))
