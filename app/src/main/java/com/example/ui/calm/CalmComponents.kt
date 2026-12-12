@@ -986,7 +986,8 @@ fun PrimaryAction(
         interactionSource = interaction,
         modifier = modifier
             .heightIn(min = Minimal.buttonHeight)
-            .minimalPress(interaction),
+            .minimalPress(interaction)
+            .then(com.example.ui.keypad.keypadRing(Minimal.pill)),
         shape = Minimal.pill,
         colors = ButtonDefaults.buttonColors(
             containerColor = c.primary,
@@ -1041,7 +1042,8 @@ fun SecondaryAction(
         interactionSource = interaction,
         modifier = modifier
             .heightIn(min = Minimal.buttonHeight)
-            .minimalPress(interaction),
+            .minimalPress(interaction)
+            .then(com.example.ui.keypad.keypadRing(Minimal.pill)),
         shape = Minimal.pill,
         contentPadding = PaddingValues(horizontal = 24.dp)
     ) {

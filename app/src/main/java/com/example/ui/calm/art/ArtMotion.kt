@@ -34,7 +34,9 @@ fun systemAnimationsOff(): Boolean {
 }
 
 @Composable
-fun reduceMotion(): Boolean = LocalAppThemeController.current.reduceMotionEnabled || systemAnimationsOff()
+fun reduceMotion(): Boolean = LocalAppThemeController.current.reduceMotionEnabled || systemAnimationsOff() ||
+    // «حالت هانوفر / گوشی دکمه‌ای»: حرکت کمتر (فقط وقتی روشن است)
+    com.example.ui.keypad.keypadModeActive()
 
 @Composable
 fun rememberLoop(

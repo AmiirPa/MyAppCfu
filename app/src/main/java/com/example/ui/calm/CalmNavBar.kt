@@ -1,5 +1,8 @@
 package com.example.ui.calm
 
+import com.example.ui.keypad.keypadFocusRing
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -123,6 +126,9 @@ private fun CleanNavItem(
     Column(
         modifier = modifier
             .fillMaxHeight()
+            // «حالت هانوفر»: کلید ۰ / منو فوکوس را روی تب فعلی می‌آورد؛ حلقهٔ فوکوس فقط با ورودی کلیدی
+            .then(if (selected) Modifier.focusRequester(com.example.ui.keypad.LocalKeypadNavFocus.current) else Modifier)
+            .keypadFocusRing(RoundedCornerShape(16.dp))
             .clickable(interactionSource = interaction, indication = null, role = Role.Tab) {
                 if (!selected) haptic()
                 onClick()
