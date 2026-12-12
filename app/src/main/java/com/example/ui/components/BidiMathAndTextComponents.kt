@@ -1720,17 +1720,21 @@ private fun buildRichHighlightedPersianText(
         }
 
         // 4. Color Arabic diacritics when enabled
+        //    (only inside the Arabic runs that get the dedicated Arabic font, so a colour span never splits
+        //    a letter from its mark in the app/phone font — that breaks cursive joining and mark placement)
         if (isColoredDiacritics) {
-            for (idx in strippedText.indices) {
-                val ch = strippedText[idx]
-                if (isArabicDiacriticMark(ch)) {
-                    addStyle(
-                        style = SpanStyle(
-                            color = diacriticsPalette.colorForDiacritic(ch, isDarkTheme)
-                        ),
-                        start = idx,
-                        end = idx + 1
-                    )
+            for (run in com.example.ui.calm.reading.ArabicScript.fontRuns(strippedText)) {
+                for (idx in run.start until run.end) {
+                    val ch = strippedText[idx]
+                    if (isArabicDiacriticMark(ch)) {
+                        addStyle(
+                            style = SpanStyle(
+                                color = diacriticsPalette.colorForDiacritic(ch, isDarkTheme)
+                            ),
+                            start = idx,
+                            end = idx + 1
+                        )
+                    }
                 }
             }
         }
@@ -1764,7 +1768,7 @@ fun BiDiText(
         revision
     ) {
         themeController.customFontFamily ?: themeController.selectedFontPreset.toFontFamily(forceBold = isBoldMode)
-    }
+    }.let { app -> com.example.ui.calm.reading.LocalFigureFontFamily.current ?: app } // داخل کارت شکل/نمودار: «فونت شکل‌ها و نمودارها»
 
     // موتور مرکزی ریاضی: اگر متن فرمول نمایشی دارد، نثر با همین BiDiProseBlock و فرمول با رندر بومی رسم می‌شود.
     val mathBlocks = remember(text) {
@@ -1857,7 +1861,8 @@ private fun BiDiProseBlock(
     val hasExplicitMarkdown = formatted.contains("**") || formatted.contains("__")
     val hasGuillemets = formatted.contains("«") && formatted.contains("»")
     val hasColonOrKeyword = formatted.contains(":") || formatted.contains("⟹") || formatted.contains("⟵")
-    val hasArabicDiacritics = isColoredDiacritics && containsArabicDiacritic
+    // «حرکات رنگی» فقط با قلم عربیِ مخصوص: با قلم برنامه/گوشی رنگ جدای حرکت پیوستگی حروف را می‌شکند
+    val hasArabicDiacritics = isColoredDiacritics && containsArabicDiacritic && arabicFont.marksColorSafe
     val enableSmartHighlights = hasExplicitMarkdown || effectiveHighlightActive || isUnderlineMode || hasGuillemets || hasColonOrKeyword
 
     val primaryEmphasisColor = if (color != Color.Unspecified && color != colorScheme.onSurface && color != colorScheme.onSurfaceVariant) {
@@ -2910,7 +2915,8 @@ fun SvgVectorMathFormulaDiagram(
     if (formula.isBlank()) return
     val themeController = com.example.ui.theme.LocalAppThemeController.current
     val isBoldMode = themeController.isBoldTextEnabled
-    val activeFontFamily = themeController.customFontFamily
+    val activeFontFamily = com.example.ui.calm.reading.LocalFigureFontFamily.current
+        ?: themeController.customFontFamily
         ?: themeController.selectedFontPreset.toFontFamily(forceBold = isBoldMode)
     val isPureFormula = remember(formula) {
         BidiFormatter.isPredominantlyLtrFormulaOrEnglish(formula)
