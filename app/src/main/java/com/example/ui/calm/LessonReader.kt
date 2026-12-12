@@ -346,7 +346,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                 com.example.ui.calm.art.GlyphBadge(part.glyph, lessonPartAccent(part), size = 24.dp)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "${sectionShortLabel(sections[index])} · ${faDigits(index + 1)} از ${faDigits(sections.size)}",
+                    // جداکنندهٔ «·» با فونت گوشی درست شکل صفر فارسی «۰» است («گام ۲ · ۳» مثل «گام ۲۰۳» دیده می‌شد)
+                    text = "${sectionShortLabel(sections[index])} — ${faDigits(index + 1)} از ${faDigits(sections.size)}",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = lessonPartAccent(part),
@@ -855,7 +856,8 @@ private fun readingDecorFor(
         markBackground = controller.selectedHighlighterPalette.resolveBackground(isDark, controller.highlightIntensity.coerceAtLeast(1)),
         arabicFamily = arabicFont.family,
         verseFamily = arabicFont.verseFamily,
-        arabicTextScale = arabicFont.scale
+        arabicTextScale = arabicFont.scale,
+        marksColorSafe = arabicFont.marksColorSafe
     )
 }
 

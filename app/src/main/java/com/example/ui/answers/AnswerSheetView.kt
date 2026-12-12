@@ -221,11 +221,19 @@ fun QuestionFigure(questionId: String, description: String? = null, modifier: Mo
 
 @Composable
 fun VennFigure(spec: VennFigures1406.Spec, description: String, modifier: Modifier = Modifier) {
+    // «فونت شکل‌ها و نمودارها» (تنظیمات)
+    com.example.ui.calm.reading.ProvideFigureFont { VennFigureFigureBody(spec = spec, description = description, modifier = modifier) }
+}
+
+@Composable
+private fun VennFigureFigureBody(spec: VennFigures1406.Spec, description: String, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     val dark = c.surface.luminance() < 0.5f
     val line = if (dark) Color(0xFFDCE4EE) else Color(0xFF26303C)
     val hatch = c.primary
     val measurer = rememberTextMeasurer()
+    // برچسب‌های کشیده‌شدهٔ نمودار ون با قلم کارت (پیش‌فرض همان قلم برنامه = فونت گوشی)
+    val labelFamily = androidx.compose.material3.MaterialTheme.typography.bodyMedium.fontFamily
     Box(
         modifier
             .fillMaxWidth()
@@ -269,7 +277,7 @@ fun VennFigure(spec: VennFigures1406.Spec, description: String, modifier: Modifi
             val stroke = Stroke(width = 2f * k)
             if (spec.drawUniverse) drawPath(universe, line.copy(alpha = 0.7f), style = Stroke(width = 1.5f * k))
             circles.forEach { drawPath(it, line, style = stroke) }
-            val labelStyle = TextStyle(fontSize = (15f * k / density).sp, fontWeight = FontWeight.Bold, color = line)
+            val labelStyle = TextStyle(fontSize = (15f * k / density).sp, fontWeight = FontWeight.Bold, color = line, fontFamily = labelFamily)
             spec.circles.forEach { ci ->
                 val m = measurer.measure(ci.label, labelStyle)
                 drawText(m, topLeft = Offset(ci.labelX * k - m.size.width / 2f, ci.labelY * k - m.size.height / 2f))
