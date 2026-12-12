@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -389,12 +390,13 @@ private fun TimelineView(b: DTimeline) {
     Column {
         FigText(b.title, style = MaterialTheme.typography.titleSmall, color = c.onSurface)
         b.events.forEach { (y, t) ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 44.dp)) {
-                Box(Modifier.width(4.dp).height(44.dp).background(c.primary))
+            // خط زمان همراه ارتفاع متن کشیده می‌شود (متن چندخطی از خط جدا نمی‌افتد)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).heightIn(min = 48.dp)) {
+                Box(Modifier.width(4.dp).fillMaxHeight().background(c.primary))
                 Box(Modifier.size(14.dp).clip(CircleShape).background(c.primary))
                 Spacer(Modifier.width(8.dp))
                 FigText(y, style = MaterialTheme.typography.titleMedium, color = c.primary, modifier = Modifier.widthIn(min = 52.dp))
-                FigText(t, style = MaterialTheme.typography.bodySmall, color = c.onSurface)
+                FigText(t, style = MaterialTheme.typography.bodyMedium, color = c.onSurface, modifier = Modifier.weight(1f).padding(vertical = 4.dp))
             }
         }
     }
@@ -412,7 +414,7 @@ private fun ConceptView(b: DConcept) {
                 pair.forEach { (t, m) ->
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(Radius.s)).background(c.primaryContainer).border(2.dp, c.primary.copy(alpha = 0.5f), RoundedCornerShape(Radius.s)).padding(8.dp)) {
                         FigText(t, style = MaterialTheme.typography.titleSmall, color = c.onPrimaryContainer)
-                        if (m.isNotBlank()) FigText(m, style = MaterialTheme.typography.labelSmall, color = c.onPrimaryContainer)
+                        if (m.isNotBlank()) FigText(m, style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer)
                     }
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
@@ -455,7 +457,7 @@ fun LessonMathVisual(kind: MathKind) {
         Canvas(Modifier.fillMaxWidth().height(190.dp)) {
             val t = p.value
             val w = size.width; val h = size.height
-            val label = baseStyle.copy(fontSize = 13.sp, color = ink, fontWeight = FontWeight.Bold, textDirection = TextDirection.Ltr)
+            val label = baseStyle.copy(fontSize = 14.sp, color = ink, fontWeight = FontWeight.Bold, textDirection = TextDirection.Ltr)
             fun txt(s: String, x: Float, y: Float, col: Color = ink) {
                 drawText(tm, s, Offset(x, y), label.copy(color = col))
             }
