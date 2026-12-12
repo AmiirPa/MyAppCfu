@@ -363,6 +363,8 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             }
             // main 80655eb: «مشکل دارم / پیش‌نیازها» فقط وقتی پیش‌نیاز صریح دارد
             if (hasPrerequisites) StuckButton { showStuck = true }
+            // «سبک خواندن»: تغییر سریع از داخل درس (همان تنظیم ذخیره‌شده)
+            if (!finished) ReadingStyleQuickSwitch()
             if (!finished && sections.size > 1) {
                 IconButton(onClick = { showOutline = true }, modifier = Modifier.testTag("lesson_outline_btn")) {
                     Icon(
@@ -480,7 +482,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
             }
         }
         // «حالت هانوفر»: ۴/۶، * / # و ← → (راست‌به‌چپ) بخش قبلی/بعدی، ۲/۸ پیمایش، ۵ «متوجه شدم».
-        val keyScroll = remember(lesson.id) { arrayOfNulls<androidx.compose.foundation.ScrollState>(1) }
+        val keyScroll = remember(lesson.id) { arrayOfNulls<androidx.compose.foundation.gestures.ScrollableState>(1) }
         val keyScope = rememberCoroutineScope()
         com.example.ui.keypad.RegisterReaderKeys { k ->
             when (k) {
@@ -499,7 +501,122 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
         }
 
         // ── متن بخش ──
+        // «سبک خواندن» (reading_style_prefs_v1): عمودی = همان رفتار قبلی؛ بقیه فقط شیوهٔ نمایش همین بخش‌ها.
+        val readingMode = rememberReadingStyle()
+        val sectionBody: @Composable (Int) -> Unit = { i ->
+            if (i == -1) {
+                FinishedSection(nextLesson, onNext = { n -> nav.openLesson(n.id) }, onBack = { nav.pop() })
+                // «حفظ کن» (تاشو): اشتباه فقط از همان ثبت نتیجهٔ مینی‌چک موجود ثبت می‌شود.
+                Spacer(Modifier.height(16.dp))
+                com.example.ui.learn.LessonRecallCard(lesson, onRecallMiss = { viewModel.recordMiniCheckAttempt(lesson, false) })
+            } else {
+                when (val s = sections[i]) {
+                    LessonSection.Intro -> {
+                        IntroSection(
+                            lesson,
+                            sections.size,
+                            prerequisiteLinks = prerequisiteLinks,
+                            onOpenLesson = { id -> if (id != lesson.id) nav.push(Route.Lesson(id)) },
+                            allLessons = uiState.allLessons,
+                            progress = uiState.lessonProgressMap,
+                            glossary = glossaryLookup,
+                            initialPrereqs = prep.prereqs,
+                            initialChain = prep.chain
+                        )
+                        // «با شکل ببین · قدم ۱ از N» (تاشو، یک قدم در هر لحظه؛ داده‌های افزوده، متن درس دست‌نخورده)
+                        Spacer(Modifier.height(12.dp))
+                        com.example.ui.learn.LessonDiagramCard(lesson)
+                    }
+                    is LessonSection.Step -> StepSection(lesson, s, accent)
+                    is LessonSection.Example -> ExampleSection(s, accent)
+                    is LessonSection.Summary -> SummarySection(s, lesson.id)
+                    LessonSection.Check -> CheckSection(lesson, chosenOption) { opt ->
+                        if (chosenOption == -1) {
+                            chosenOption = opt
+                            viewModel.recordMiniCheckAttempt(lesson, opt == lesson.miniCheck.correctIndex)
+                        }
+                    }
+                }
+            }
+        }
+        val useSwipe = readingMode == ReadingStyle.SWIPE && !finished && sections.size > 1
+        val useCompact = readingMode == ReadingStyle.COMPACT && !finished && sections.isNotEmpty()
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            if (useSwipe) {
+                // «کارت‌های کشویی»: هر بخش یک کارت؛ راست‌به‌چپ (بعدی از چپ)، نقطه‌ها و شمارنده زیر کارت.
+                Column(Modifier.fillMaxSize()) {
+                    SyncedSwipePager(
+                        count = sections.size,
+                        index = index,
+                        onIndexChange = { index = it },
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        key = { "sec_$it" }
+                    ) { p ->
+                        val pageScroll = rememberScrollState()
+                        androidx.compose.runtime.SideEffect { if (p == index) keyScroll[0] = pageScroll }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(pageScroll)
+                                .widthIn(max = 680.dp)
+                                .padding(horizontal = 22.dp, vertical = 20.dp)
+                        ) { sectionBody(p) }
+                    }
+                    PageDotsAndCounter(sections.size, index, lessonPartAccent(parts[index]), Modifier.padding(horizontal = ScreenPadding))
+                }
+            } else if (useCompact) {
+                // «فهرست جمع‌وجور»: عنوان همهٔ بخش‌ها؛ هر بار یک بخش باز (همان بخش فعلی).
+                var collapsed by rememberSaveable(lesson.id) { mutableStateOf(false) }
+                val listState = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = index)
+                androidx.compose.runtime.SideEffect { keyScroll[0] = listState }
+                val compactReduce = com.example.ui.calm.art.reduceMotion()
+                androidx.compose.runtime.LaunchedEffect(index) {
+                    collapsed = false
+                    val visible = listState.layoutInfo.visibleItemsInfo.any { it.index == index && it.offset >= 0 }
+                    if (!visible) { if (compactReduce) listState.scrollToItem(index) else listState.animateScrollToItem(index) }
+                }
+                androidx.compose.foundation.lazy.LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize().widthIn(max = 720.dp).testTag("reading_compact_list"),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(sections.size, key = { "compact_$it" }) { secIdx ->
+                        val sec = sections[secIdx]
+                        val part = parts[secIdx]
+                        val pAccent = lessonPartAccent(part)
+                        val open = secIdx == index && !collapsed
+                        CompactRowFrame(open, pAccent) {
+                            CompactRowHeader(
+                                title = "${sectionShortLabel(sec)} — ${faDigits(secIdx + 1)} از ${faDigits(sections.size)}",
+                                subtitle = (sec as? LessonSection.Step)?.step?.title?.takeIf { it.isNotBlank() }
+                                    ?: if (sec == LessonSection.Intro) lesson.title else null,
+                                expanded = open,
+                                accent = pAccent,
+                                leading = {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        com.example.ui.calm.art.GlyphBadge(part.glyph, pAccent, size = 32.dp)
+                                        if (secIdx < index) {
+                                            Box(
+                                                Modifier.align(Alignment.BottomEnd).size(15.dp).background(CalmSuccess, CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) { Icon(Icons.Filled.Check, contentDescription = "خوانده شد", tint = Color.White, modifier = Modifier.size(11.dp)) }
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.testTag("compact_header_$secIdx")
+                            ) {
+                                if (secIdx == index) collapsed = !collapsed else { index = secIdx; collapsed = false }
+                            }
+                            if (open) {
+                                Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 18.dp, top = 4.dp)) {
+                                    sectionBody(secIdx)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
             val reduceMotion = com.example.ui.calm.art.reduceMotion()
             AnimatedContent(
                 targetState = if (finished) -1 else index,
@@ -527,47 +644,38 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                         .widthIn(max = 680.dp)
                         .padding(horizontal = 22.dp, vertical = 20.dp)
                 ) {
-                    if (i == -1) {
-                        FinishedSection(nextLesson, onNext = { n -> nav.openLesson(n.id) }, onBack = { nav.pop() })
-                        // «حفظ کن» (تاشو): اشتباه فقط از همان ثبت نتیجهٔ مینی‌چک موجود ثبت می‌شود.
-                        Spacer(Modifier.height(16.dp))
-                        com.example.ui.learn.LessonRecallCard(lesson, onRecallMiss = { viewModel.recordMiniCheckAttempt(lesson, false) })
-                    } else {
-                        when (val s = sections[i]) {
-                            LessonSection.Intro -> {
-                                IntroSection(
-                                    lesson,
-                                    sections.size,
-                                    prerequisiteLinks = prerequisiteLinks,
-                                    onOpenLesson = { id -> if (id != lesson.id) nav.push(Route.Lesson(id)) },
-                                    allLessons = uiState.allLessons,
-                                    progress = uiState.lessonProgressMap,
-                                    glossary = glossaryLookup,
-                                    initialPrereqs = prep.prereqs,
-                                    initialChain = prep.chain
-                                )
-                                // «با شکل ببین · قدم ۱ از N» (تاشو، یک قدم در هر لحظه؛ داده‌های افزوده، متن درس دست‌نخورده)
-                                Spacer(Modifier.height(12.dp))
-                                com.example.ui.learn.LessonDiagramCard(lesson)
-                            }
-                            is LessonSection.Step -> StepSection(lesson, s, accent)
-                            is LessonSection.Example -> ExampleSection(s, accent)
-                            is LessonSection.Summary -> SummarySection(s, lesson.id)
-                            LessonSection.Check -> CheckSection(lesson, chosenOption) { opt ->
-                                if (chosenOption == -1) {
-                                    chosenOption = opt
-                                    viewModel.recordMiniCheckAttempt(lesson, opt == lesson.miniCheck.correctIndex)
-                                }
-                            }
-                        }
-                    }
+                    sectionBody(i)
                 }
+            }
             }
         }
 
         // ── قبلی / متوجه شدم ──
         if (!finished) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            if (readingMode == ReadingStyle.PAGED && sections.size > 1) {
+                // «صفحه‌به‌صفحه»: دکمه‌های بزرگ «قبلی / بعدی» + همان «متوجه شدم» (بی‌تغییر).
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = ScreenPadding, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    BigPrevNextBar(
+                        count = sections.size,
+                        current = index,
+                        accent = lessonPartAccent(parts[index]),
+                        onPrev = { if (index > 0) index-- },
+                        onNext = { if (index < sections.lastIndex) index++ }
+                    )
+                    val isLast = index == sections.lastIndex
+                    PrimaryAction(
+                        if (isLast) "متوجه شدم، تمام" else "متوجه شدم",
+                        modifier = Modifier.fillMaxWidth()
+                    ) { onUnderstood() }
+                }
+            } else {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -582,6 +690,7 @@ fun LessonReaderScreen(lessonId: String, viewModel: KonkoorViewModel, uiState: K
                     if (isLast) "متوجه شدم، تمام" else "متوجه شدم",
                     modifier = Modifier.weight(2f)
                 ) { onUnderstood() }
+            }
             }
         }
     }
