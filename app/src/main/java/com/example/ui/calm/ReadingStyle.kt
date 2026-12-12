@@ -28,7 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.AutoStories
@@ -85,7 +85,7 @@ enum class ReadingStyle(val label: String, val subtitle: String) {
             VERTICAL -> Icons.Outlined.ViewAgenda
             SWIPE -> Icons.Outlined.ViewCarousel
             PAGED -> Icons.Outlined.AutoStories
-            COMPACT -> Icons.AutoMirrored.Outlined.List
+            COMPACT -> Icons.Outlined.UnfoldMore
         }
 }
 
@@ -241,6 +241,17 @@ fun PageDotsAndCounter(count: Int, current: Int, accent: androidx.compose.ui.gra
                             .background(if (on) accent else c.outline.copy(alpha = 0.55f), CircleShape)
                     )
                 }
+            }
+            Spacer(Modifier.width(12.dp))
+        } else if (count > 15) {
+            // بیش از ۱۵ کارت: نوار ثابت (بی‌حرکت) از راست به چپ به‌جای نقطه‌ها
+            Box(Modifier.width(140.dp).heightIn(min = 8.dp).background(c.outline.copy(alpha = 0.30f), RoundedCornerShape(4.dp))) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(((current + 1).toFloat() / count).coerceIn(0f, 1f))
+                        .heightIn(min = 8.dp)
+                        .background(accent, RoundedCornerShape(4.dp))
+                )
             }
             Spacer(Modifier.width(12.dp))
         }
@@ -438,5 +449,19 @@ fun RegisterCardKeys(
                 true
             }
         }
+    }
+}
+
+/** برچسب کوچک «کارت ۱ از ۲۰» / «سؤال» در سبک‌های تازه، با حروف دست‌کم ۱۴sp. */
+@Composable
+fun ReadingPill(text: String, color: androidx.compose.ui.graphics.Color) {
+    Surface(shape = RoundedCornerShape(999.dp), color = color.copy(alpha = 0.11f)) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge.atLeast14(),
+            fontWeight = FontWeight.Bold,
+            color = color,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+        )
     }
 }
