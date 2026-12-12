@@ -26,7 +26,7 @@ object ArabicScript {
     // «أ ؤ ئ» عمداً نیستند: در فارسی هم زیادند (قرائت، مسئله، رئیس، مؤثر، تأثیر)
     private const val ARABIC_ONLY = "ةيكىإٱ"
     private const val PERSIAN_ONLY = "پچژگ"
-    private const val GAP = " \u00A0،؛؟.!:«»()[]-–\u200F\u200E"
+    private const val GAP = " \u00A0،؛؟.!:«»()[]-–\u200F\u200E/+,⟵←→…"
 
     private fun isWordChar(c: Char) = isArabicScriptLetter(c) || isHarakat(c) || c == '\u200C'
 
@@ -58,10 +58,48 @@ object ArabicScript {
         if (words.isEmpty()) return emptyList()
         // پل: کلمهٔ کوتاه بی‌نشانه (≤ ۳ حرف، بدون حرف فارسی) بین دو کلمهٔ عربی
         val arabic = BooleanArray(words.size) { words[it].arabic }
-        for (k in 1 until words.size - 1) {
-            if (!arabic[k] && arabic[k - 1] && arabic[k + 1]) {
+        // یک‌دستی عبارت: تا وقتی چیزی عوض می‌شود، همسایه‌های عبارت عربی را به آن بچسبان تا یک عبارت
+        // (مثل «ذاکَ هُوَ اللّهُ» یا «تُ، نا، تَ، تِ، تُما») نیمی با قلم فارسی و نیمی با قلم عربی نوشته نشود.
+        // «نرم»: کلمهٔ دارای حرکت (حتی یک حرکت)، جز کسرهٔ اضافهٔ فارسی در آخر کلمه («فاعلِ»)
+        val soft = BooleanArray(words.size) { k ->
+            val w = text.substring(words[k].s, words[k].e)
+            val h = w.count { isHarakat(it) }
+            // تنوین نصبِ قیدهای فارسی («مثلاً»، «کاملاً») هم حساب نیست، مگر نمونهٔ نشانه با «ـ» باشد («ـً»)
+            w.none { it in PERSIAN_ONLY } && h >= 1 && !(h == 1 && w.last() == '\u0650') &&
+                !(h == 1 && '\u064B' in w && '\u0640' !in w)
+        }
+        fun near(a: Int, b: Int) = gapOk(text, words[a].e, words[b].s)
+        // اصطلاح عربیِ تک‌حرکتی که تنها آمده (گزینهٔ تست، چیپ واژه‌نامه: «فاعِل»، «غائِب») یا تنها داخل «»:
+        // عربی است، مگر تکهٔ تلفظ فارسی با خط تیره باشد («سَ-لام»، «ما-دَر»)
+        for (k in words.indices) {
+            if (arabic[k] || !soft[k]) continue
+            val s = words[k].s
+            val e = words[k].e
+            val hyphen = (s > 0 && text[s - 1] == '-') || (e < text.length && text[e] == '-')
+            if (hyphen) continue
+            val before = text.substring(0, s).trimEnd()
+            val after = text.substring(e).trimStart()
+            val alone = before.isEmpty() && after.isEmpty()
+            val quoted = (before.endsWith('«') && after.startsWith('»')) || (before.endsWith('(') && after.startsWith(')'))
+            if (alone || quoted || isStrongSingle(text.substring(s, e))) arabic[k] = true
+        }
+        var changed = true
+        while (changed) {
+            changed = false
+            for (k in words.indices) {
+                if (arabic[k]) continue
                 val w = text.substring(words[k].s, words[k].e)
-                if (w.length <= 3 && w.none { it in PERSIAN_ONLY } && gapOk(text, words[k - 1].e, words[k].s) && gapOk(text, words[k].e, words[k + 1].s)) arabic[k] = true
+                if (w.any { it in PERSIAN_ONLY } || w in PERSIAN_STOP) continue
+                val leftA = k > 0 && arabic[k - 1] && near(k - 1, k)
+                val rightA = k < words.size - 1 && arabic[k + 1] && near(k, k + 1)
+                val leftS = k > 0 && (arabic[k - 1] || soft[k - 1]) && near(k - 1, k)
+                val rightS = k < words.size - 1 && (arabic[k + 1] || soft[k + 1]) && near(k, k + 1)
+                // ۱) کلمهٔ حرکت‌دار کنار عبارت عربی
+                val marked = soft[k] && (leftA || rightA)
+                // ۲) ذرّهٔ کوتاه بی‌نشانه (≤ ۲ حرف: «في»، «من»، «لا») بین دو کلمهٔ عربی، یا بین عربی و حرکت‌دار؛
+                //    کلمهٔ فارسیِ سه‌حرفی مثل «خبر»، «فعل»، «مثل» میان دو کلمهٔ عربی فارسی می‌ماند
+                val bridge = w.length <= 2 && leftS && rightS && (leftA || rightA)
+                if (marked || bridge) { arabic[k] = true; changed = true }
             }
         }
         val out = ArrayList<ArabicRun>()
@@ -79,6 +117,31 @@ object ArabicScript {
         }
         if (curS >= 0) out.add(ArabicRun(curS, curE, insideVerse(text, curS, curE)))
         return out
+    }
+
+    /** واژه‌های دستوری فارسی که هرگز به عبارت عربیِ کنارشان نمی‌چسبند. */
+    private val PERSIAN_STOP = setOf("در", "را", "با", "از", "که", "است", "تا", "بر", "به", "هم", "نه", "این", "آن", "اگر", "یک", "دو", "سه")
+
+    // ذرّه‌ها و اصطلاح‌های پرکاربرد عربی که در متن فارسی با یک حرکت می‌آیند
+    private val ARABIC_SINGLE_TERMS = setOf(
+        "لَن", "لَم", "قَد", "ربّ", "لعلّ", "اللّه", "حتّی", "هُما", "هُم", "أَنا", "مِن", "مَع", "فِی", "قُل", "هٰذا",
+        "فاعِل", "مَفعول", "کاتِب", "عالِم", "ناصِر", "ناقِص", "واحِد", "مَکتوب", "مِفتاح", "یُساوی", "نَعلم", "تَرانی"
+    )
+
+    /**
+     * کلمهٔ تک‌حرکتی که بی‌شک عربی است: آخرش فتحه/ضمه/تنوین رفع و جر دارد (فارسی هرگز ندارد: «کانَ»، «قالَ»)،
+     * سکون دارد، همزهٔ حرکت‌دار دارد («أَنا»)، نمونهٔ پسوند/پیشوند با «ـ» است («لِـ»، «ـً»)،
+     * «الـ» با حرکت دارد («النّاس»)، یا از اصطلاح‌های شناخته‌شده است.
+     */
+    private fun isStrongSingle(w: String): Boolean {
+        val core = w.trim('\u0640')
+        if (core.isEmpty()) return false
+        if (core != w) return true
+        if ('\u0652' in w) return true
+        for (j in 0 until w.length - 1) if (w[j] in "أإؤ" && isHarakat(w[j + 1])) return true
+        if (w.startsWith("ال") && w.length > 3) return true
+        if (w in ARABIC_SINGLE_TERMS) return true
+        return core.last() in "\u064E\u064F\u064C\u064D"
     }
 
     private fun gapOk(text: String, from: Int, to: Int): Boolean {
@@ -109,7 +172,7 @@ object ArabicScript {
         if (!strict || all.isEmpty()) return all
         val persianText = text.any { it == '\u06CC' || it == '\u06A9' }
         return all.filter { r ->
-            r.isVerse || !persianText || ((r.start until r.end).count { i -> isHarakat(text[i]) } >= 2 || (r.start until r.end).any { i -> text[i] in STRONG_ARABIC })
+            r.isVerse || !persianText || (r.start until r.end).any { i -> isHarakat(text[i]) } || (r.start until r.end).any { i -> text[i] in STRONG_ARABIC }
         }
     }
 

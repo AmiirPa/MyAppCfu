@@ -63,15 +63,15 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
     /** آیا فایل این فونت دلخواه هنوز در حافظهٔ برنامه هست و اندروید می‌تواند بخواندش؟ */
     fun isCustomUsable(font: CustomArabicFont): Boolean = customFamily(font.path) != null
 
-    /** فونتِ تکه‌های عربی عادی. */
-    fun family(c: ArabicFontConfig = config): FontFamily {
+    /** فونتِ تکه‌های عربی عادی؛ null = همان قلم فارسی برنامه (فونتی روی عربی گذاشته نمی‌شود). */
+    fun family(c: ArabicFontConfig = config): FontFamily? {
         val choice = c.effectiveChoice(selectedCustomFile(c) != null)
         if (choice == ArabicFontChoice.CUSTOM) c.selectedCustom?.let { f -> customFamily(f.path)?.let { return it } }
-        return builtInFamily(if (choice == ArabicFontChoice.CUSTOM) ArabicFontChoice.DEFAULT else choice)
+        return familyOf(if (choice == ArabicFontChoice.CUSTOM) ArabicFontChoice.DEFAULT else choice)
     }
 
     /** فونت آیه‌ها (﴿…﴾). */
-    fun verseFamily(c: ArabicFontConfig = config): FontFamily =
+    fun verseFamily(c: ArabicFontConfig = config): FontFamily? =
         if (c.quranFontForVerses) builtInFamily(ArabicFontChoice.AMIRI_QURAN) else family(c)
 
     /** همان فونت فهرست برای پیش‌نمایش ردیف هر فونت دلخواه. */
@@ -179,17 +179,42 @@ class ArabicFontStore internal constructor(private val appContext: Context, priv
 
         private val families = HashMap<ArabicFontChoice, FontFamily>()
 
+        /** قلم یک گزینه؛ null برای «همان قلم فارسی برنامه». */
+        fun familyOf(choice: ArabicFontChoice): FontFamily? =
+            if (choice == ArabicFontChoice.APP_FONT) null else builtInFamily(choice)
+
         fun builtInFamily(choice: ArabicFontChoice): FontFamily = synchronized(families) {
             families.getOrPut(choice) {
                 when (choice) {
                     ArabicFontChoice.AMIRI -> FontFamily(Font(R.font.amiri, FontWeight.Normal), Font(R.font.amiri_bold, FontWeight.Bold))
-                    ArabicFontChoice.NOTO_NASKH -> FontFamily(Font(R.font.droid_naskh, FontWeight.Normal))
+                    ArabicFontChoice.NOTO_NASKH -> FontFamily(Font(R.font.noto_naskh_arabic, FontWeight.Normal))
+                    ArabicFontChoice.MIRZA -> FontFamily(Font(R.font.mirza, FontWeight.Normal), Font(R.font.mirza_bold, FontWeight.Bold))
+                    ArabicFontChoice.NOTO_KUFI -> FontFamily(Font(R.font.noto_kufi_arabic, FontWeight.Normal))
+                    ArabicFontChoice.KUFAM -> FontFamily(Font(R.font.kufam, FontWeight.Normal))
+                    ArabicFontChoice.REEM_KUFI -> FontFamily(Font(R.font.reem_kufi, FontWeight.Normal))
+                    ArabicFontChoice.IBM_PLEX_ARABIC -> FontFamily(Font(R.font.ibm_plex_sans_arabic, FontWeight.Normal), Font(R.font.ibm_plex_sans_arabic_bold, FontWeight.Bold))
+                    ArabicFontChoice.CAIRO -> FontFamily(Font(R.font.cairo, FontWeight.Normal))
+                    ArabicFontChoice.ALMARAI -> FontFamily(Font(R.font.almarai, FontWeight.Normal), Font(R.font.almarai_bold, FontWeight.Bold))
+                    ArabicFontChoice.ALEXANDRIA -> FontFamily(Font(R.font.alexandria, FontWeight.Normal))
+                    ArabicFontChoice.CHANGA -> FontFamily(Font(R.font.changa, FontWeight.Normal))
+                    ArabicFontChoice.EL_MESSIRI -> FontFamily(Font(R.font.el_messiri, FontWeight.Normal))
+                    ArabicFontChoice.AREF_RUQAA -> FontFamily(Font(R.font.aref_ruqaa, FontWeight.Normal), Font(R.font.aref_ruqaa_bold, FontWeight.Bold))
+                    ArabicFontChoice.NOTO_NASTALIQ -> FontFamily(Font(R.font.noto_nastaliq_urdu, FontWeight.Normal))
+                    ArabicFontChoice.VAZIRMATN -> FontFamily(Font(R.font.vazirmatn, FontWeight.Normal), Font(R.font.vazirmatn_bold, FontWeight.Bold))
                     ArabicFontChoice.LATEEF -> FontFamily(Font(R.font.lateef, FontWeight.Normal))
                     ArabicFontChoice.HARMATTAN -> FontFamily(Font(R.font.harmattan, FontWeight.Normal), Font(R.font.harmattan_bold, FontWeight.Bold))
                     ArabicFontChoice.MARKAZI -> FontFamily(Font(R.font.markazi_text, FontWeight.Normal))
                     ArabicFontChoice.AMIRI_QURAN -> FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
                     ArabicFontChoice.SYSTEM -> FontFamily.Default
-                    else -> FontFamily(Font(R.font.scheherazade_new, FontWeight.Normal), Font(R.font.scheherazade_new, FontWeight.Bold))
+                    // Bold واقعی (scheherazade_bold = Scheherazade New Bold 700) تا عبارت عربی در عنوان‌های پررنگ کنار فارسیِ Bold نازک نماند
+                    else -> FontFamily(
+                        Font(R.font.scheherazade_new, FontWeight.Normal),
+                        Font(R.font.scheherazade_new, FontWeight.Medium),
+                        Font(R.font.scheherazade_bold, FontWeight.SemiBold),
+                        Font(R.font.scheherazade_bold, FontWeight.Bold),
+                        Font(R.font.scheherazade_bold, FontWeight.ExtraBold),
+                        Font(R.font.scheherazade_bold, FontWeight.Black)
+                    )
                 }
             }
         }

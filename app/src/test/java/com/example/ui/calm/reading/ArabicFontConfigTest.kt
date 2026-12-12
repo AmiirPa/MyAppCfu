@@ -12,9 +12,30 @@ class ArabicFontConfigTest {
     @Test
     fun defaults_when_nothing_saved() {
         val c = ArabicFontConfig.load(MapKeyValueStore())
-        assertEquals(ArabicFontChoice.SCHEHERAZADE_NEW, c.choice)
-        assertEquals(ArabicFontConfig.DEFAULT_SCALE, c.textScale, 0.0001f)
+        assertEquals(ArabicFontChoice.APP_FONT, c.choice)
+        assertEquals(1.0f, c.textScale, 0.0001f)
         assertFalse(c.quranFontForVerses)
+    }
+
+    @Test
+    fun old_scheherazade_default_migrates_once_to_app_font() {
+        val kv = MapKeyValueStore()
+        kv.put(mapOf(ArabicFontConfig.K_CHOICE to "scheherazade_new", ArabicFontConfig.K_SCALE to 1.12f))
+        val c = ArabicFontConfig.load(kv)
+        assertEquals(ArabicFontChoice.APP_FONT, c.choice)
+        assertEquals(1.0f, c.textScale, 0.0001f)
+        // بعد از مهاجرت، انتخاب دوبارهٔ شهرزاد توسط کاربر می‌ماند
+        ArabicFontConfig.save(kv, c.selectBuiltIn(ArabicFontChoice.SCHEHERAZADE_NEW))
+        assertEquals(ArabicFontChoice.SCHEHERAZADE_NEW, ArabicFontConfig.load(kv).choice)
+    }
+
+    @Test
+    fun other_saved_choices_survive_migration() {
+        val kv = MapKeyValueStore()
+        kv.put(mapOf(ArabicFontConfig.K_CHOICE to "amiri", ArabicFontConfig.K_SCALE to 1.3f))
+        val c = ArabicFontConfig.load(kv)
+        assertEquals(ArabicFontChoice.AMIRI, c.choice)
+        assertEquals(1.3f, c.textScale, 0.0001f)
     }
 
     @Test
@@ -159,7 +180,7 @@ class ArabicFontConfigTest {
 
     @Test
     fun bundled_arabic_fonts_pass_inspection_with_harakat() {
-        for (f in listOf("scheherazade_new.ttf", "amiri.ttf", "amiri_quran.ttf", "droid_naskh.ttf", "lateef.ttf", "harmattan.ttf", "markazi_text.ttf")) {
+        for (f in listOf("scheherazade_new.ttf", "amiri.ttf", "amiri_quran.ttf", "noto_naskh_arabic.ttf", "lateef.ttf", "harmattan.ttf", "markazi_text.ttf", "noto_kufi_arabic.ttf", "mirza.ttf", "kufam.ttf", "ibm_plex_sans_arabic.ttf", "cairo.ttf", "almarai.ttf", "alexandria.ttf", "changa.ttf", "el_messiri.ttf", "aref_ruqaa.ttf", "noto_nastaliq_urdu.ttf", "reem_kufi.ttf", "vazirmatn.ttf")) {
             val r = FontFileInspector.inspect(font(f).readBytes())
             assertTrue("$f: $r", r.isFont && r.hasArabic && r.hasHarakat)
         }

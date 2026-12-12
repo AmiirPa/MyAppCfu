@@ -931,7 +931,7 @@ enum class ArabicFontPreset(
         persianTitle = "شهرزاد جدید (Scheherazade New — حرکات کامل و خوانا)",
         shortTitle = "شهرزاد",
         regularRes = com.example.R.font.scheherazade_new,
-        boldRes = com.example.R.font.scheherazade_new
+        boldRes = com.example.R.font.scheherazade_bold
     );
 
     fun toFontFamily(forceBold: Boolean = false): FontFamily? {

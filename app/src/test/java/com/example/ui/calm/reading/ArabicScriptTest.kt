@@ -94,4 +94,44 @@ class ArabicScriptTest {
         val s = "«سلام» را بگو: «سَ-لام»؛ «مادر» را بگو: «ما-دَر»؛ «هش-تُ-رود»."
         assertTrue(texts(s).isEmpty())
     }
+
+    @Test
+    fun whole_phrase_gets_one_font_even_with_single_harakat_words() {
+        // «ذاکَ» یک حرکت دارد و با «ک» فارسی نوشته شده؛ باید با «هُوَ اللّهُ» یک تکه شود، نه نیمی فارسی نیمی عربی
+        assertEquals(listOf("ذاکَ هُوَ اللّهُ"), texts("عربی دهم — درس ۱: ذاکَ هُوَ اللّهُ"))
+        assertEquals(listOf("ذاکَ هُوَ اللّهُ"), strict("بازگشت به «درس ۱: ذاکَ هُوَ اللّهُ — مرور صیغه‌ها»"))
+        // فهرست شناسه‌ها با «،» یک عبارت است
+        assertEquals(listOf("تُ، نا، تَ، تِ، تُما، تُمْ"), texts("شناسه‌های تُ، نا، تَ، تِ، تُما، تُمْ برای ماضی"))
+    }
+
+    @Test
+    fun persian_ezafe_kasra_next_to_arabic_stays_persian() {
+        assertEquals(listOf("عَلِمَ"), texts("فاعلِ عَلِمَ را پیدا کن"))
+    }
+
+    @Test
+    fun single_harakat_term_alone_or_quoted_is_arabic() {
+        // گزینهٔ تست و چیپ واژه‌نامه: «فاعِل» کنار «مَفْعول» نباید قلم دیگری بگیرد
+        assertEquals(listOf("فاعِل"), strict("فاعِل"))
+        assertEquals(listOf("غائِب"), strict("غائِب"))
+        assertEquals(listOf("فاعِل"), strict("«فاعِل» یعنی انجام‌دهنده"))
+        // تلفظ فارسی با خط تیره همچنان فارسی است
+        assertTrue(texts("«سَ-لام»").isEmpty())
+    }
+
+    @Test
+    fun single_harakat_arabic_with_final_vowel_or_sukun_is_arabic() {
+        assertEquals(listOf("کانَ + قَدْ"), strict("کانَ + قَدْ + ماضی = ماضی بعید (نوشته بود)"))
+        assertEquals(listOf("قالَ ⟵ یَقولُ ⟵ قُلْ"), strict("قالَ ⟵ یَقولُ ⟵ قُلْ"))
+        assertEquals(listOf("أَنا"), strict("من (أَنا)"))
+    }
+
+    @Test
+    fun persian_adverbs_shadda_and_short_persian_words_stay_persian() {
+        assertTrue(strict("املا و تلفظ کاملاً یکسان + معنی کاملاً متفاوت (مثلاً روان = روح)").isEmpty())
+        assertTrue(strict("مؤثّر و اوّل و محبّت").isEmpty())
+        assertTrue(strict("کُشتی گرفتن").isEmpty())
+        // «خبر» میان دو کلمهٔ عربی فارسی می‌ماند
+        assertEquals(listOf("غَفورٌ", "إِنَّ"), strict("غَفورٌ خبر إِنَّ است"))
+    }
 }

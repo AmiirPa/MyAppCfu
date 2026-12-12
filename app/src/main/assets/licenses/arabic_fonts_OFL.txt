@@ -2,7 +2,7 @@ Arabic fonts bundled in res/font, all under the SIL Open Font License 1.1:
 - scheherazade_new.ttf — Scheherazade New, (c) 1994-2026 SIL Global
 - amiri.ttf, amiri_bold.ttf — Amiri, (c) 2010-2022 The Amiri Project Authors
 - amiri_quran.ttf — Amiri Quran, (c) 2010-2022 The Amiri Quran Project Authors (google/fonts ofl/amiriquran)
-- droid_naskh.ttf — Noto Naskh Arabic, (c) 2022 The Noto Project Authors
+- noto_naskh_arabic.ttf — Noto Naskh Arabic, (c) 2022 The Noto Project Authors
 - lateef.ttf — Lateef, (c) 1994-2025 SIL Global
 - harmattan.ttf, harmattan_bold.ttf — Harmattan, (c) SIL Global
 - markazi_text.ttf — Markazi Text, (c) 2017 The Markazi Text Project Authors
@@ -98,3 +98,15 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+Added (google/fonts, SIL Open Font License 1.1):
+- noto_kufi_arabic.ttf, noto_nastaliq_urdu.ttf — Noto Kufi Arabic / Noto Nastaliq Urdu, (c) The Noto Project Authors
+- mirza.ttf, mirza_bold.ttf — Mirza, (c) KB-Studio
+- kufam.ttf — Kufam, (c) The Kufam Project Authors
+- reem_kufi.ttf — Reem Kufi, (c) The Reem Kufi Project Authors
+- ibm_plex_sans_arabic.ttf, ibm_plex_sans_arabic_bold.ttf — IBM Plex Sans Arabic, (c) IBM Corp.
+- cairo.ttf — Cairo, (c) The Cairo Project Authors
+- almarai.ttf, almarai_bold.ttf — Almarai, (c) Boutros Fonts
+- alexandria.ttf — Alexandria, (c) The Alexandria Project Authors
+- changa.ttf — Changa, (c) The Changa Project Authors
+- el_messiri.ttf — El Messiri, (c) The El Messiri Project Authors
+- aref_ruqaa.ttf, aref_ruqaa_bold.ttf — Aref Ruqaa, (c) The Aref Ruqaa Project Authors

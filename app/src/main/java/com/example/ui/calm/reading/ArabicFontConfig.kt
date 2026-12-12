@@ -7,9 +7,23 @@ package com.example.ui.calm.reading
  */
 
 enum class ArabicFontChoice(val id: String, val title: String, val note: String) {
-    SCHEHERAZADE_NEW("scheherazade_new", "شهرزاد جدید", "پیش‌فرض؛ حرکات درشت و جدا (SIL)"),
+    APP_FONT("app_font", "همان قلم فارسی برنامه", "پیش‌فرض؛ عبارت عربی با همان قلم متن فارسی"),
+    SCHEHERAZADE_NEW("scheherazade_new", "شهرزاد جدید", "حرکات درشت و جدا (SIL)"),
     AMIRI("amiri", "امیری", "نسخ کتابی کلاسیک، شبیه کتاب درسی"),
-    NOTO_NASKH("noto_naskh", "نوتو نسخ", "نسخ ساده و تمیز (Google Noto)"),
+    NOTO_NASKH("noto_naskh", "نوتو نسخ عربی", "نسخ استاندارد و تمیز گوگل؛ حرکات دقیق"),
+    MIRZA("mirza", "میرزا", "نسخ ظریف و کتابی، مناسب متن بلند"),
+    NOTO_KUFI("noto_kufi", "نوتو کوفی", "کوفی مدرن و خوانای گوگل"),
+    KUFAM("kufam", "کوفام", "کوفی شیک و هندسی"),
+    REEM_KUFI("reem_kufi", "ریم کوفی", "کوفی کلاسیک تزئینی، برای عنوان‌ها"),
+    IBM_PLEX_ARABIC("ibm_plex_arabic", "آی‌بی‌ام پلکس عربی", "بی‌سریف حرفه‌ای و بسیار خوانا"),
+    CAIRO("cairo", "قاهره (Cairo)", "بی‌سریف محبوب و مدرن"),
+    ALMARAI("almarai", "المراعی", "بی‌سریف گرد و تمیز، پرطرفدار"),
+    ALEXANDRIA("alexandria", "اسکندریه", "بی‌سریف مدرن و پهن"),
+    CHANGA("changa", "چنگا", "بی‌سریف فشرده و امروزی"),
+    EL_MESSIRI("el_messiri", "المسیری", "نسخ مدرن و خوش‌فرم"),
+    AREF_RUQAA("aref_ruqaa", "عارف رقعه", "خط رقعه، دست‌نویس‌گونه و شیک"),
+    NOTO_NASTALIQ("noto_nastaliq", "نوتو نستعلیق", "نستعلیق خوش‌خط"),
+    VAZIRMATN("vazirmatn", "وزیرمتن", "بی‌سریف فارسی‌عربی، هماهنگ با رابط برنامه"),
     LATEEF("lateef", "لطیف", "نستعلیق‌گونهٔ خوانا با حرکات واضح (SIL)"),
     HARMATTAN("harmattan", "هرمتان", "ساده و گرد، برای اندازهٔ کوچک (SIL)"),
     MARKAZI("markazi", "مرکزی", "نسخ مدرن و فشرده"),
@@ -18,7 +32,7 @@ enum class ArabicFontChoice(val id: String, val title: String, val note: String)
     CUSTOM("custom", "فونت دلخواه", "فایل ttf/otf خودت از گوشی");
 
     companion object {
-        val DEFAULT = SCHEHERAZADE_NEW
+        val DEFAULT = APP_FONT
         fun fromId(id: String?): ArabicFontChoice = entries.firstOrNull { it.id == id } ?: DEFAULT
         /** فونت‌های داخلی برنامه + «پیش‌فرض گوشی» (بدون «فونت دلخواه» که فهرست جدا دارد). */
         val builtIns: List<ArabicFontChoice> get() = entries.filter { it != CUSTOM }
@@ -118,7 +132,8 @@ data class ArabicFontConfig(
     companion object {
         const val MIN_SCALE = 0.85f
         const val MAX_SCALE = 1.6f
-        const val DEFAULT_SCALE = 1.12f
+        /** ۱ = هم‌اندازهٔ متن فارسی کنارش (پیش‌فرض با قلم خود برنامه). */
+        const val DEFAULT_SCALE = 1.0f
         const val MAX_CUSTOM_FONTS = 12
 
         const val K_CHOICE = "arabic_font_choice_v1"
@@ -129,6 +144,8 @@ data class ArabicFontConfig(
         const val K_CUSTOM_SELECTED = "arabic_font_custom_selected_v2"
         const val K_SCALE = "arabic_text_scale_v1"
         const val K_QURAN = "arabic_quran_for_verses_v2"
+        /** یک‌بار: پیش‌فرض قدیمی (شهرزاد، ۱٫۱۲) به پیش‌فرض تازه (قلم فارسی برنامه، ۱) برمی‌گردد. */
+        const val K_DEFAULT_MIGRATED = "arabic_font_default_app_font_v3"
         const val LEGACY_ID = "legacy"
 
         fun load(kv: KeyValueStore): ArabicFontConfig {
@@ -140,12 +157,19 @@ data class ArabicFontConfig(
                 list = listOf(CustomArabicFont(LEGACY_ID, kv.getString(K_NAME) ?: "فونت دلخواه", legacyPath))
                 if (selected == null) selected = LEGACY_ID
             }
-            val choice = ArabicFontChoice.fromId(kv.getString(K_CHOICE))
+            var choice = ArabicFontChoice.fromId(kv.getString(K_CHOICE))
+            var scale = kv.getFloat(K_SCALE, DEFAULT_SCALE).let { if (it.isNaN()) DEFAULT_SCALE else it.coerceIn(MIN_SCALE, MAX_SCALE) }
+            if (!kv.getBoolean(K_DEFAULT_MIGRATED, false)) {
+                // پیش‌فرض قدیمی (شهرزاد با ۱٫۱۲) ذخیره شده بود → پیش‌فرض تازه؛ انتخاب‌های دیگر کاربر دست نمی‌خورد
+                if (choice == ArabicFontChoice.SCHEHERAZADE_NEW) choice = ArabicFontChoice.APP_FONT
+                if (kotlin.math.abs(scale - 1.12f) < 0.001f) scale = DEFAULT_SCALE
+                kv.put(mapOf(K_DEFAULT_MIGRATED to true, K_CHOICE to choice.id, K_SCALE to scale))
+            }
             return ArabicFontConfig(
                 choice = choice,
                 customFonts = list,
                 selectedCustomId = selected?.takeIf { id -> list.any { it.id == id } },
-                textScale = kv.getFloat(K_SCALE, DEFAULT_SCALE).let { if (it.isNaN()) DEFAULT_SCALE else it.coerceIn(MIN_SCALE, MAX_SCALE) },
+                textScale = scale,
                 quranFontForVerses = kv.getBoolean(K_QURAN, false)
             )
         }
