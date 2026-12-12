@@ -50,6 +50,10 @@ import java.util.Locale
  * @param route a deep-link route («focus/12», «plan/20500», «pause», …) to open once; [onRouteConsumed] clears it
  * @param trusted false for a route that came from outside the app (another app's intent): only the read-only routes of
  *   [PlannerRoutes.EXTERNAL] are opened then (audit M15)
+ * @param hostVerseFont the host's Arabic font for verses (see [LocalHostVerseFont])
+ * @param active false while the section is composed but not on screen (the host's tab pager builds the page next to the
+ *   one shown): the planner's self-opening dialogs (permission explainer, method walkthrough, plan diff, capacity sheet,
+ *   messages, «ثبت مشکوک») wait until it is shown, instead of popping up over another tab of the host
  */
 @Composable
 fun KonkurPlannerSection(
@@ -58,12 +62,21 @@ fun KonkurPlannerSection(
     onTab: (String) -> Unit = {},
     route: String? = null,
     trusted: Boolean = false,
-    onRouteConsumed: () -> Unit = {}
+    onRouteConsumed: () -> Unit = {},
+    active: Boolean = true,
+    hostVerseFont: androidx.compose.ui.text.font.FontFamily? = null
 ) {
     val ctx = LocalContext.current
     // opening the planner tab pulls what changed in «دروس» (a finished / unticked lesson) right away, not only on resume
     LaunchedEffect(Unit) { ir.konkur.planner.PlannerNs.activate(ctx.applicationContext); ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx.applicationContext) }
+    // MyAppCfu: once, when exact alarms / the battery exemption are missing — what makes session notifications late
+    if (active) ir.konkur.planner.notify.DeliveryPrompt()
     val vm: MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    // the host's tab pager keeps this section composed while the student is on another tab, so neither the first
+    // composition nor ON_RESUME runs when they come back to it: what changed in «دروس» / مرورها meanwhile is pulled now
+    LaunchedEffect(active) {
+        if (active) { ir.konkur.planner.bridge.PlannerSync.onHostProgressChanged(ctx.applicationContext); vm.refreshDashboard() }
+    }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
@@ -93,7 +106,21 @@ fun KonkurPlannerSection(
             override fun getResources(): android.content.res.Resources = res
         }
     }
-    CompositionLocalProvider(LocalContext provides faCtx, androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
+    // off screen the planner's NavHost must not take the system back press: with a planner screen open and the host's
+    // «امروز» tab shown, back popped the hidden planner instead of acting on the visible tab. A private dispatcher nobody
+    // calls stands in for the real one until the section is shown again.
+    val hostBackOwner = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current
+    val hostLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val idleBackOwner = remember(hostLifecycleOwner) {
+        object : androidx.activity.OnBackPressedDispatcherOwner {
+            override val onBackPressedDispatcher: androidx.activity.OnBackPressedDispatcher = androidx.activity.OnBackPressedDispatcher()
+            override val lifecycle: androidx.lifecycle.Lifecycle get() = hostLifecycleOwner.lifecycle
+        }
+    }
+    val backOwner: androidx.activity.OnBackPressedDispatcherOwner = if (active && hostBackOwner != null) hostBackOwner else idleBackOwner
+    CompositionLocalProvider(LocalContext provides faCtx, androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+        LocalPlannerActive provides active, androidx.activity.compose.LocalOnBackPressedDispatcherOwner provides backOwner,
+        LocalHostVerseFont provides hostVerseFont) {
         // the host screen already sits below the status bar (its header): the planner's own status-bar paddings are 0 here
         Box(modifier.consumeWindowInsets(WindowInsets.statusBars)) {
             val appState by vm.appPrefs.collectAsStateWithLifecycle()
@@ -115,7 +142,7 @@ fun KonkurPlannerSection(
                     val appP by vm.appPrefs.collectAsStateWithLifecycle()
                     // the host's section switcher picks the inner tab: back to the tab's root screen when it changes
                     LaunchedEffect(tab) { if (p.onboardingDone) runCatching { nav.popBackStack("main", false) } }
-                    if (ir.konkur.planner.data.AutoPopups.mayOpen(appP, ir.konkur.planner.data.AutoPopups.PERMISSION)) NotificationPermissionAsk()
+                    if (active && ir.konkur.planner.data.AutoPopups.mayOpen(appP, ir.konkur.planner.data.AutoPopups.PERMISSION)) NotificationPermissionAsk()
                     AppNav(nav, vm, if (p.onboardingDone) "main" else "onboarding", tab) { onTab(it) }
                     LaunchedEffect(pendingRoute, p.onboardingDone) {
                         val r = pendingRoute
@@ -130,14 +157,16 @@ fun KonkurPlannerSection(
                             pendingRoute = null
                         }
                     }
-                    vm.diff?.let { d -> DiffDialog(d) { vm.diff = null } }
-                    vm.capacity?.let { c -> CapacitySheet(c) { vm.capacity = null } }
+                    if (active) vm.diff?.let { d -> DiffDialog(d) { vm.diff = null } }
+                    if (active) vm.capacity?.let { c -> CapacitySheet(c) { vm.capacity = null } }
                     val ctxT = LocalContext.current
-                    if (!ir.konkur.planner.data.AutoPopups.mayOpen(appP, ir.konkur.planner.data.AutoPopups.MESSAGE)) vm.message?.let { m ->
-                        LaunchedEffect(m) { android.widget.Toast.makeText(ctxT, Fa.text(m), android.widget.Toast.LENGTH_LONG).show(); vm.message = null }
-                    } else vm.message?.let { m ->
-                        AlertDialog(onDismissRequest = { vm.message = null }, confirmButton = { TextButton({ vm.message = null }) { Text("باشه") } },
-                            text = { Text(Fa.text(m)) })
+                    if (active) {
+                        if (!ir.konkur.planner.data.AutoPopups.mayOpen(appP, ir.konkur.planner.data.AutoPopups.MESSAGE)) vm.message?.let { m ->
+                            LaunchedEffect(m) { android.widget.Toast.makeText(ctxT, Fa.text(m), android.widget.Toast.LENGTH_LONG).show(); vm.message = null }
+                        } else vm.message?.let { m ->
+                            AlertDialog(onDismissRequest = { vm.message = null }, confirmButton = { TextButton({ vm.message = null }) { Text("باشه") } },
+                                text = { Text(Fa.text(m)) })
+                        }
                     }
                     if (vm.busy) BusyOverlay()
                 }
@@ -145,6 +174,15 @@ fun KonkurPlannerSection(
         }
     }
 }
+
+/**
+ * the host app's font for Arabic verses / phrases (its «فونت عبارات عربی» setting), so a verse in the planner looks like
+ * the same verse anywhere else in the app; null = the planner's own verse font
+ */
+val LocalHostVerseFont = compositionLocalOf<androidx.compose.ui.text.font.FontFamily?> { null }
+
+/** false while the planner section is composed off screen (see [KonkurPlannerSection]'s `active`) */
+val LocalPlannerActive = compositionLocalOf { true }
 
 /** the Activity behind a (wrapped) context */
 tailrec fun Context.findActivity(): android.app.Activity? = when (this) {
@@ -215,6 +253,8 @@ private fun BusyOverlay() {
     }
 }
 
+private const val NOTIF_ASKED_KEY = "notifAsked2"
+
 @Composable
 private fun NotificationPermissionAsk() {
     if (Build.VERSION.SDK_INT < 33) return
@@ -222,15 +262,18 @@ private fun NotificationPermissionAsk() {
     val sp = remember(ctx) { ctx.getSharedPreferences(ir.konkur.planner.PlannerNs.sp("perm"), Context.MODE_PRIVATE) }
     // audit L6: asked once automatically; after a denial the explainer never re-opens by itself on every start — the
     // permissions screen (Settings › بررسی اجازه‌ها) opens the system notification settings instead
-    var asked by rememberSaveable { mutableStateOf(sp.getBoolean("notifAsked", false)) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { sp.edit().putBoolean("notifAsked", true).apply(); asked = true }
+    // «notifAsked2»: until now the planner tab was composed beside «امروز» by the host's pager, so this explainer opened
+    // over the host's first screen and a dismissal there («بعداً») stopped it for good — Android 13+ then never asked and
+    // no planner notification could show. Asked once more, now only when the planner tab is on screen.
+    var asked by rememberSaveable { mutableStateOf(sp.getBoolean(NOTIF_ASKED_KEY, false)) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { sp.edit().putBoolean(NOTIF_ASKED_KEY, true).apply(); asked = true }
     val granted = androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
     if (!granted && !asked) {
         PermissionExplainDialog(
             "اجازه‌ی اعلان",
             "برای اینکه سر هر جلسه بنویسد «الان شروع درس …»، پایان جلسه و استراحت را خبر بدهد و مرورهای روزانه را یادت بیندازد، برنامه باید اعلان نشان دهد. هیچ تبلیغی ارسال نمی‌شود.",
             onConfirm = { launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS) },
-            onDismiss = { sp.edit().putBoolean("notifAsked", true).apply(); asked = true })
+            onDismiss = { sp.edit().putBoolean(NOTIF_ASKED_KEY, true).apply(); asked = true })
     }
 }
 
@@ -312,7 +355,7 @@ fun AppNav(nav: NavHostController, vm: MainViewModel, start: String, tab: String
         composable("stats") { PushedTab("آمار", { nav.popBackStack() }) { StatsScreen(vm) { r -> val m = routeAlias(r); if (m in TAB_ROUTES) { onTab(m); nav.popBackStack("main", false) } else nav.safeNavigate(m) } } }
     }
     // v9 row 43: a too-early «خواندم» anywhere in the app → «ثبت مشکوک» asks for the real minutes
-    vm.suspectFor?.let { id ->
+    if (LocalPlannerActive.current) vm.suspectFor?.let { id ->
         val sb by vm.block(id).collectAsStateWithLifecycle(null)
         sb?.let { SuspectSheet(vm, it) { vm.suspectFor = null } }
     }
@@ -328,7 +371,7 @@ fun MainTabs(vm: MainViewModel, nav: NavHostController, tab: String, onTab: (Str
     Box(Modifier.fillMaxSize()) {
         holder.SaveableStateProvider(t) {
             when (t) {
-                "today" -> { HomeScreen(vm, go); MethodWalkthrough(vm) }
+                "today" -> { HomeScreen(vm, go); if (LocalPlannerActive.current) MethodWalkthrough(vm) }
                 "lessons" -> LessonsHub(vm, go)
                 "tests" -> TestsHub(vm, go)
                 else -> SettingsHub(vm, go)

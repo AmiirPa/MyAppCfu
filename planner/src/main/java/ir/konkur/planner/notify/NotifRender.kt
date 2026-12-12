@@ -35,6 +35,10 @@ object NotifRender {
         "heart" -> R.drawable.nv_ic_heart; "sun" -> R.drawable.nv_ic_sun; "moon" -> R.drawable.nv_ic_moon
         "test" -> R.drawable.nv_ic_test; "exam" -> R.drawable.nv_ic_exam; "review_book" -> R.drawable.ic_stat_review
         "cup" -> R.drawable.nv_ic_cup; "pause" -> R.drawable.nv_ic_pause; "shield" -> R.drawable.nv_ic_shield
+        // MyAppCfu: subject glyphs added with [SubjectIcons]
+        "feather" -> R.drawable.nv_ic_feather; "scroll" -> R.drawable.nv_ic_scroll; "scales" -> R.drawable.nv_ic_scales
+        "chart" -> R.drawable.nv_ic_chart; "atom" -> R.drawable.nv_ic_atom; "flask" -> R.drawable.nv_ic_flask
+        "leaf" -> R.drawable.nv_ic_leaf; "triangle" -> R.drawable.nv_ic_triangle
         else -> R.drawable.nv_ic_book
     }
 
@@ -121,7 +125,7 @@ object NotifRender {
         // subject icon
         if (st.icon == NotifStyles.Icon.NONE || bare) rv.setViewVisibility(R.id.nv_icon_box, View.GONE) else {
             rv.setImageViewResource(R.id.nv_icon_bg, if (st.icon == NotifStyles.Icon.SQUARE) R.drawable.nv_sq else R.drawable.nv_circle)
-            rv.setImageViewResource(R.id.nv_icon, icon(NotifStyles.iconKey(c.icon ?: c.subject)))
+            rv.setImageViewResource(R.id.nv_icon, icon(SubjectIcons.forCard(c.subject, c.icon)))
             if (band) { p.tint(R.id.nv_icon_bg, d.bandFg, n.bandFg); p.tint(R.id.nv_icon, d.bandBg, n.bandBg) }
             else { p.tint(R.id.nv_icon_bg, d.iconBg, n.iconBg); p.tint(R.id.nv_icon, d.iconFg, n.iconFg) }
         }
@@ -278,14 +282,19 @@ object NotifRender {
     fun largeIconSpec(card: NotifCard): Pair<Int, Int> {
         val glyph = when {
             card.icon == "dayend" -> R.drawable.st_missed
+            // MyAppCfu: a session card (start / running / end) always shows its subject — never the break cup on a study card
+            card.what != null -> icon(SubjectIcons.forCard(card.subject, card.icon))
             card.kind == NotifCard.Kind.WAKE -> R.drawable.nv_ic_sun
             card.kind == NotifCard.Kind.BED || card.kind == NotifCard.Kind.LIGHTS_OUT -> R.drawable.nv_ic_moon
             card.kind == NotifCard.Kind.BREAK -> R.drawable.nv_ic_cup
             card.kind == NotifCard.Kind.PAUSE -> R.drawable.nv_ic_pause
             card.kind == NotifCard.Kind.FOCUS -> R.drawable.nv_ic_shield
-            else -> icon(NotifStyles.iconKey(card.icon ?: card.subject))
+            // MyAppCfu: the subject's own glyph (an analysis of an economy test is the coin, not a generic sheet); the kind of
+            // work is the small status-bar icon. Kind glyphs only without a subject.
+            else -> icon(SubjectIcons.forCard(card.subject, card.icon))
         }
-        val col = when (card.kind) {
+        val col = if (card.what != null && card.subject != "break" && card.subject != null) ir.konkur.planner.ui.theme.subjectArgb(card.subject)
+        else if (card.what != null && card.subject == "break") 0xFF17803F.toInt() else when (card.kind) {
             NotifCard.Kind.WAKE -> 0xFFE8892B.toInt(); NotifCard.Kind.BED, NotifCard.Kind.LIGHTS_OUT -> 0xFF4B4FC4.toInt()
             NotifCard.Kind.BREAK -> 0xFF17803F.toInt()
             else -> if (card.icon == "dayend") 0xFFB4235A.toInt() else card.subject?.let { ir.konkur.planner.ui.theme.subjectArgb(it) } ?: 0xFF5B6CF0.toInt()

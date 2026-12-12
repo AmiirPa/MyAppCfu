@@ -29,7 +29,16 @@ data class NotifCard(
     /** v10: subject of the «بعدی:» session — colours its task-kind icon (null = the app accent) */
     val nextSubject: String? = null,
     /** v13 Android 16 Live Update of the running session (segments / points / chip text); null = a normal notification */
-    val live: LiveSpec.Plan? = null
+    val live: LiveSpec.Plan? = null,
+    /* MyAppCfu 2026-12-11 — a session card in ONE fixed order ([SessionCard]): what / when / status (+ the live countdown) */
+    /** what to study: subject + the lesson's real title + amount («اقتصاد دهم درس ۱: کسب و کار و کارآفرینی و ۵ تست»); null = not a session card */
+    val what: String? = null,
+    /** when: «۱۶:۱۵ تا ۱۶:۴۹» (bidi-safe) */
+    val whenRange: String? = null,
+    /** status: «در حال مطالعه، تا پایان» … (the countdown, when there is one, is drawn right after it) */
+    val status: String? = null,
+    /** the block this card is about (one session per card, never two sessions mixed) */
+    val blockId: Long? = null
 ) {
     enum class Kind(val type: String) {
         BEFORE("before"), START("study"), RUNNING("ongoing"), BREAK("end"), DAY_END("end"), PAUSE("pause"), RESUMED("pause"),
@@ -41,7 +50,7 @@ data class NotifCard(
 
     /** a short signature of what the user sees — identical signatures are never re-posted (tap-safety, see [PostGate]) */
     fun signature(): String = listOf(kind.name, headline, meta, next ?: "", subject ?: "", progress?.let { (it * 20).toInt() } ?: -1,
-        countdownTo?.div(1000) ?: 0, actions.joinToString("|") { it.label + ":" + it.what }).joinToString("¦")
+        countdownTo?.div(1000) ?: 0, actions.joinToString("|") { it.label + ":" + it.what }, what ?: "", whenRange ?: "", status ?: "", blockId ?: -1).joinToString("¦")
 }
 
 object NotifRules {
@@ -265,24 +274,8 @@ object NotifStyles {
     }
 
     /** subject → icon key (vector drawable «nv_ic_<key>») */
-    fun iconKey(subject: String?): String = when (subject) {
-        "test" -> "test"; "exam" -> "exam"; "review" -> "review_book"
-        "literature", "farsi", "negaresh" -> "quill"
-        "arabic" -> "arabic"
-        "math" -> "sigma"
-        "economy" -> "coins"
-        "history" -> "column"
-        "geography" -> "globe"
-        "sociology" -> "people"
-        "philosophy_logic" -> "bulb"
-        "psychology" -> "brain"
-        "dini" -> "crescent"
-        "english" -> "abc"
-        "hoosh_moallemi", "talim_tarbiat" -> "school"
-        "salamat", "health" -> "heart"
-        "wake" -> "sun"; "bed" -> "moon"; "break" -> "cup"; "pause" -> "pause"
-        else -> "book"
-    }
+    /** MyAppCfu: one subject → glyph mapping for the whole planner ([SubjectIcons]) */
+    fun iconKey(subject: String?): String = SubjectIcons.key(subject)
 }
 
 /**

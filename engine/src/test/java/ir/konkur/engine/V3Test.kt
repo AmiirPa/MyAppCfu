@@ -74,7 +74,8 @@ class V3Test {
         val l = dp.layout(v.input, v.plan, emptyList(), DayRequest(day, DayStart.FROM_NOW, now))
         assertTrue(l.blocks.isNotEmpty())
         assertTrue("first block at now ${Fa.clock(l.startMinute)}", l.blocks.filter { it.id !in emptySet<String>() }.all { it.start >= now })
-        assertEquals(now, l.blocks.minOf { it.start })
+        // MyAppCfu 2026-12-11: sessions start on the 5-minute grid ([TimeGrid]) — 17:07 → 17:10, never before «now»
+        assertTrue("first block on the grid after now", l.blocks.minOf { it.start } in now..TimeGrid.up(now))
         val at = 22 * 60 + 40
         val l2 = dp.layout(v.input, v.plan, emptyList(), DayRequest(day, DayStart.AT_TIME, now, startAt = at, endAt = 23 * 60 + 50))
         // v13.1 (Amir 2026-12-06: «نه، همین الان بچین» — nothing forced except study): a window the student CHOSE by hand

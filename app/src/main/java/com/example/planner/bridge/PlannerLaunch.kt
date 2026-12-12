@@ -42,7 +42,12 @@ object PlannerLaunch {
         val trusted = ir.konkur.planner.PlannerEntry.isTrusted(context, intent)
         intent.removeExtra(ir.konkur.planner.PlannerEntry.EXTRA_ROUTE)
         intent.removeExtra(ir.konkur.planner.PlannerEntry.EXTRA_TOKEN)
-        if (route == null) return trusted   // a bare planner intent (e.g. alarm-clock info) still opens the planner
+        // a bare planner intent (e.g. the alarm-clock icon of the status bar) still opens the planner: it was only
+        // returning true, and nothing opened the planner tab (CalmApp opens it only for a pending route)
+        if (route == null) {
+            if (trusted) _pendingRoute.value = PendingRoute("today", true)
+            return trusted
+        }
         _pendingRoute.value = PendingRoute(route, trusted)
         return true
     }
@@ -73,6 +78,14 @@ object PlannerLaunch {
     }
 
     fun onProgressMaybeChanged() { appContext?.let { onProgressMaybeChanged(it) } }
+
+    /** the app's light / dark mode or font changed: the planner's widgets and session card are drawn again in it */
+    fun onAppearanceChanged(context: Context) {
+        if (!available) return
+        val app = context.applicationContext
+        if (!ir.konkur.planner.PlannerNs.isActivated(app)) return
+        runCatching { ir.konkur.planner.notify.UiMode.check(app, force = true) }
+    }
 
     /** the application context MainActivity handed over ([init]); null before that (tests) */
     fun context(): Context? = appContext

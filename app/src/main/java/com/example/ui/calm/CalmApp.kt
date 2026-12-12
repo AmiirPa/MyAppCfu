@@ -316,8 +316,11 @@ fun CalmAppRoot(
     // برنامه‌ریز کنکور: اعلان/ویجت/کاشی با یک مسیر برنامه‌ریز آمده → صفحهٔ «برنامه‌ریز هوشمند» باز می‌شود
     val plannerRoute by com.example.planner.bridge.PlannerLaunch.pendingRoute.collectAsState()
     // (حالا تب «برنامه‌ی امروز» است؛ زیر اندروید ۸ که برنامه‌ریز کنکور نیست، همان صفحه‌ی ابزار قبلی باز می‌شود)
-    LaunchedEffect(plannerRoute) {
-        if (plannerRoute == null) return@LaunchedEffect
+    // the route is read once here, at composition: the planner section may consume (clear) it before this effect runs,
+    // and reading the delegated state inside the effect then saw null and the planner tab never opened
+    val plannerRouteNow = plannerRoute
+    LaunchedEffect(plannerRouteNow) {
+        if (plannerRouteNow == null) return@LaunchedEffect
         // یک برنامه‌ریز: همیشه تب «برنامه‌ی امروز» (صفحه‌ی ابزار تکراری حذف شد)
         if (nav.stack.isNotEmpty() || tab != CalmTab.PLAN) selectTab(CalmTab.PLAN)
     }
@@ -550,7 +553,7 @@ fun CalmAppRoot(
                                             when (CalmTab.entries[page]) {
                                                 CalmTab.TODAY -> TodayScreen(viewModel, uiState, nav)
                                                 // برنامه‌ریز کنکور در تب خودش؛ بخش ۰ = «امروز» برنامه‌ی کتاب‌محور (زیر اندروید ۸: برنامه‌ی قبلی)
-                                                CalmTab.PLAN -> SmartPlannerAndRoadmapScreen(viewModel, uiState, nav, initialSection = 0)
+                                                CalmTab.PLAN -> SmartPlannerAndRoadmapScreen(viewModel, uiState, nav, initialSection = 0, active = pageVisible)
                                                 CalmTab.SUBJECTS -> SubjectsScreen(uiState, nav)
                                                 CalmTab.TOOLS -> ToolsHubScreen(viewModel, nav, asTab = true)
                                                 CalmTab.ME -> ProfileScreen(viewModel, uiState, nav, currentUserId)
